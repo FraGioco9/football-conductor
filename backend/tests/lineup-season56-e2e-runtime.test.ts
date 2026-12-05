@@ -1,3 +1,4 @@
+import {reviewHistoricalPayrollSeason} from '../src/historical-payroll-entitlement.ts';
 import {readAdminEconomySummary,readAdminEconomyReconciliation,readAdminEconomyClubs,parseEconomyPage} from '../src/admin-inspection.ts';
 import {prepareRewardSettlement,readRewardSettlementManifest,projectFinalRewardEvidence,buildRewardManifest,type PreparedRewardSettlement} from '../src/reward-settlement-evidence.ts';
 import {planRewardSettlement,type RewardPlan} from '../src/reward-settlement-plan.mjs';
@@ -821,6 +822,20 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
  expect((await lifecycleDb.prepare("SELECT * FROM payroll_claims ORDER BY id").all()).results).toEqual(priorClaims);
  world=prepared.world;
  expect(world).toMatchObject({seasonNumber:2,day:0,phase:'preparing'});
+ // PC-F1 I5.3: independently reconstruct the real archived sporting
+ // entitlement after preparation, without resetting or changing the clock.
+ const historyBefore=await readWorld(db);
+ const journalBefore=await count('economic_transactions');
+ const historicalPayroll=await reviewHistoricalPayrollSeason(lifecycleDb,1);
+ expect(historicalPayroll).toMatchObject({status:'review-only',enrolled:true,season:1,
+  archiveHash:proof.archiveHash,summaryHash:proof.summaryHash,
+  rewardManifestHashes:[day28Proof.manifest.manifestHash,certifiedFinal.manifest.manifestHash],
+  coachPaydaysVerified:2,payrollRuns:640});
+ await expect(reviewHistoricalPayrollSeason(lifecycleDb,2)).rejects.toThrow('historical_payroll_entitlement_invalid');
+ expect(await readWorld(db)).toEqual(historyBefore);
+ expect(await count('economic_transactions')).toBe(journalBefore);
+ expect((await lifecycleDb.prepare("SELECT COUNT(*) AS n FROM payroll_canonical_proofs").first<{n:number}>())?.n).toBe(0);
+
  const finals=await readMatchDirectory(db,1,54);
  expect(finals.publication).toBe('published');
  expect(finals.fixtures).toContainEqual(expect.objectContaining({competitionId:'int-1',phaseId:'final',status:'completed'}));

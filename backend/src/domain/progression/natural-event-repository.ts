@@ -14,8 +14,11 @@ import {prepareJointDailyDevelopment,type TrainingNumericalRules} from './traini
 import {readFrozenTrainingInput,prepareDestinationTrainingInput,prepareDestinationTrainingClub,destinationTrainingMember} from './training-configuration-repository.ts';
 import {prepareNaturalOnlyEligibilityGuards} from './training-authority.ts';
 import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
-import {readDailyAdmissionPage,readDailyAdmissionEvidence} from './daily-event-admission.ts';
+import {readDailyAdmissionPage,readDailyAdmissionEvidence,readDailyAdmissionSource} from './daily-event-admission.ts';
 import {classifyDailyUnit,nextDailyBoundary,type ObservedUnit,type FrozenDailyUnit} from './daily-event-policy.ts';
+import {appendOrderedManifestPage,verifyOrderedManifestPage} from './ordered-manifest-append.ts';
+import {prepareOrderedManifestSeal} from './ordered-manifest-seal.ts';
+import {readOrderedFrozenScope,orderedReceiptGuards} from './ordered-manifest-processing.ts';
 import type {WorldV1} from '../../types.ts';
 import type {StoredProgression} from './private-progression-repository.ts';
 import type {FrozenTrainingInput} from './training-daily.ts';
@@ -24,7 +27,7 @@ type Attributes=Readonly<Record<string,number>>;
 type ReceiptRow={event_id:string;event_sequence:number;world_generation:string;world_revision:number;season:number;day:number;request_hash:string;before_hash:string;after_hash:string;committed_at_ms:number;change_count:number};
 type BaselineRow={attributes_json:string};
 type DestinationMember={event_id:string;player_id:number;frozen_payload_json:string;frozen_xp_json:string;origin_generation:string;entry_season:number;prior_sequence:number;training_revision:number|null;training_config_json:string|null;contract_id:number|null;club_key:string|null;training_club:string|null;affiliation_episode:string|null;training_input_json:string|null;training_freeze_hash:string|null;request_hash:string;before_hash:string;after_hash:string;history_hash:string;derived_hash:string;change_count:number;scope_hash:string;phase:string;source_revision:number};
-type DestinationCommit={source:WorldV1;member:DestinationMember;training:TrainingNumericalRules};
+type DestinationCommit={source:WorldV1;member:DestinationMember;training:TrainingNumericalRules;orderedGuards?:Statement[]};
 const destinationMember=(db:Database,eventId:string,playerId:number)=>db.prepare('SELECT m.*,d.scope_hash,d.phase,d.source_revision FROM progression_daily_manifest m JOIN progression_daily_events d ON d.event_id=m.event_id WHERE m.event_id=? AND m.player_id=?').bind(eventId,playerId).first<DestinationMember>();
 async function destinationRequestHash(eventId:string,revision:number,playerId:number,scopeHash:string,payloadHash:string,contractId:number|null,rulesetHash:string,naturalHash:string,trainingHash:string|null,inputJson:string|null,training:TrainingNumericalRules,beforeHash:string,afterHash:string,historyHash:string,derivedHash:string){
  return progressionDigest(['fa-destination-candidate-v2',eventId,revision,playerId,scopeHash,payloadHash,contractId,rulesetHash,naturalHash,trainingHash?[trainingHash,inputJson,training.version,training.mode,training.baseDailyUnits]:null,beforeHash,afterHash,historyHash,derivedHash]);
@@ -78,12 +81,13 @@ function naturalPlayer(playerId:number,payload:CanonicalPlayer):NaturalPlayer{
  * Candidate hashes are not a persisted freeze, receipt or authority token. */
 type AdmissionPage=Awaited<ReturnType<typeof readDailyAdmissionPage>>;
 type PagePreparation={admission:AdmissionPage;cutoffs:Map<string,Awaited<ReturnType<typeof prepareDestinationTrainingClub>>>};
-async function destinationEvidence(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,shared?:PagePreparation){
- check(whole(playerId,1),'invalid destination player');
- const next=nextDailyBoundary(source),boundary={...next.target,revision:source.revision};
- const admission=shared?.admission??await readDailyAdmissionPage(db,next.source,context,playerId-1,1);
- const member=admission.members.find(m=>m.playerId===playerId);
- if(!member||member.playerId!==playerId||member.initialization!=='present')throw Error('player not initialized or admitted');
+/** Shared computation: identical canonical private XP, baseline, history and
+ * digest path for v1 and ordered F4. Eligibility and CAS belong to the caller. */
+type CalculationMember=AdmissionPage['members'][number];
+type CalculationCutoff=Readonly<{member:Readonly<{contractId:number;payloadHash:string}>;input:FrozenTrainingInput;candidateHash:string}>;
+async function computeDestinationCalculation<C extends CalculationCutoff>(db:Database,next:ReturnType<typeof nextDailyBoundary>,member:CalculationMember,scopeHash:string,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,resolveCutoff:()=>Promise<C|null>){
+ const playerId=member.playerId,boundary={...next.target,revision:next.source.revision};
+ check(member.initialization==='present','player not initialized or admitted');
  const snapshot=await readPrivateProgressionSnapshot(db,playerId,boundary,context),stored=snapshot.stored;
  if(!stored)throw Error('player progression not initialized');
  check(member.payloadHash===await progressionDigest(['fa-training-player-v1',snapshot.first.payload_json]),'destination player changed');
@@ -96,7 +100,8 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  const beforeHash=await stateHash(player.attributes,stored.state);
  if(last)check(last.after_hash===beforeHash&&last.world_generation===boundary.generation&&(last.season<boundary.season||(last.season===boundary.season&&last.day<boundary.day)),'progression history continuity conflict');
  else await verifiedIntroductionBaseline(stored,player.attributes);
- const cutoff=member.trainingClub===null?null:shared?await destinationTrainingMember(shared.cutoffs.get(member.trainingClub)!,playerId):await prepareDestinationTrainingInput(db,member.trainingClub,playerId,next.source);
+ const cutoff=await resolveCutoff();
+ check((cutoff===null)===(member.trainingClub===null),'missing destination cutoff');
  if(cutoff)check(cutoff.member.contractId===member.contractId&&cutoff.member.payloadHash===member.payloadHash,'destination cutoff changed');
  const plan=await prepareDailyPlan(player,stored,boundary,context,rules,cutoff?{input:cutoff.input,training}:undefined);
  const afterHash=await stateHash(plan.attributes,plan.state);
@@ -104,7 +109,16 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  const historyHash=await progressionDigest(['fa-daily-history-v1',history]);
  const projectedDerivedHash=await progressionDigest(['fa-daily-projected-derived-v1',plan.worldUpdates]);
  const bound=requirePrivateProgressionContext(context);
- const requestHash=await destinationRequestHash(next.eventId,source.revision,playerId,admission.scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await naturalNumericalRulesHash(rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
+ const requestHash=await destinationRequestHash(next.eventId,next.source.revision,playerId,scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await naturalNumericalRulesHash(rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
+ return {snapshot,stored,baseline,last,cutoff,plan,requestHash,beforeHash,afterHash,historyHash,projectedDerivedHash};
+}
+async function destinationEvidence(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,shared?:PagePreparation){
+ check(whole(playerId,1),'invalid destination player');
+ const next=nextDailyBoundary(source);
+ const admission=shared?.admission??await readDailyAdmissionPage(db,next.source,context,playerId-1,1);
+ const member=admission.members.find(m=>m.playerId===playerId);
+ if(!member||member.playerId!==playerId||member.initialization!=='present')throw Error('player not initialized or admitted');
+ const {snapshot,stored,last,cutoff,plan,requestHash,beforeHash,afterHash,historyHash,projectedDerivedHash}=await computeDestinationCalculation(db,next,member,admission.scopeHash,context,rules,training,async()=>member.trainingClub===null?null:shared?await destinationTrainingMember(shared.cutoffs.get(member.trainingClub)!,playerId):await prepareDestinationTrainingInput(db,member.trainingClub,playerId,next.source));
  // Recheck the exact XP and payload rows; admission is reread to detect
  // affiliation/canonical scope drift. This is still not an atomic world freeze.
  const guards=[abortUnless(db,'SELECT 1 FROM generated_players p JOIN world_state w ON w.id=1 WHERE p.id=? AND p.payload_json=? AND w.generation=? AND w.revision=? AND w.season_number=? AND w.day=? AND w.phase=?',[playerId,snapshot.first.payload_json,source.generation,source.revision,source.seasonNumber,source.day,source.phase]),exactXpGuard(db,playerId,stored.state),...(cutoff?.guards??[]),
@@ -118,6 +132,50 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  }
  const unit=Object.freeze({eventId:next.eventId,playerId,requestHash,beforeHash,afterHash,historyHash,projectedDerivedHash,changeCount:plan.changes.length,trainingCandidateHash:cutoff?.candidateHash??null});
  return {unit,guards,scopeHash:admission.scopeHash,member,payloadJson:snapshot.first.payload_json,xpJson:JSON.stringify(xpRows(stored.state)),priorSequence:last?.event_sequence??0,cutoff};
+}
+/** REVIEW ONLY: canonical ordered Pending append. No runtime caller or
+ * activation. Uses the same calculation as the legacy manifest and receipt
+ * writer, but eligibility comes exclusively from the historical pin.
+ * Full epoch/receipt lineage and ordered phase guards remain separate gates. */
+async function prepareOrderedDestinationCalculationSource(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
+ const a=await readDailyAdmissionSource(db,source,context),next=a.boundary;
+ const orderedSource:Parameters<typeof appendOrderedManifestPage>[1]={
+  boundary:{...next.target,sourceRevision:a.world.revision},baseScopeHash:a.scopeHash,activeClubs:[...a.active],training:next.training,
+  generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},guards:a.guards
+ };
+ const compute:Parameters<typeof appendOrderedManifestPage>[2]=async (unit,scopeHash,eventId)=>{
+  check(eventId===next.eventId,'ordered destination event mismatch');
+  const m=unit.member;
+  const e=await computeDestinationCalculation(db,next,m,scopeHash,context,rules,training,async()=>unit.cutoff);
+  const p=e.snapshot.first,h=e.stored,l=e.last;
+  check(p.origin===m.originGeneration&&p.entry_season===m.entrySeason,'ordered destination identity changed');
+  const guards=[
+   exactXpGuard(db,m.playerId,h.state),
+   abortUnless(db,'SELECT 1 FROM player_progression_baselines WHERE player_id=? AND attributes_json=?',[m.playerId,e.baseline.attributes_json]),
+   abortUnless(db,`SELECT 1 FROM player_progression_state WHERE player_id=? AND origin_generation=? AND ruleset_version=? AND draw_key_version=? AND key_check=? AND ruleset_hash=?
+    AND baseline_attribute_hash=? AND baseline_world_generation=? AND baseline_world_revision=? AND baseline_season=? AND baseline_day=? AND timing_quantile_ppb=? AND initialized_at_ms=?`,[
+     m.playerId,h.state.identity.originGeneration,h.state.rulesetVersion,h.drawKeyVersion,a.bound.keyCheck,a.bound.rulesetHash,h.baseline.attributeHash,h.baseline.generation,h.baseline.revision,h.baseline.season,h.baseline.day,h.timingQuantilePpb,h.initializedAtMs]),
+   abortUnless(db,'SELECT 1 WHERE (SELECT COALESCE(MAX(event_sequence),0) FROM player_progression_event_receipts WHERE player_id=?)=?',[m.playerId,l?.event_sequence??0]),
+   ...(l?[abortUnless(db,`SELECT 1 FROM player_progression_event_receipts WHERE player_id=? AND event_id=? AND event_sequence=? AND world_generation=? AND world_revision=?
+    AND season=? AND day=? AND request_hash=? AND before_hash=? AND after_hash=? AND committed_at_ms=? AND change_count=?`,[m.playerId,l.event_id,l.event_sequence,l.world_generation,l.world_revision,l.season,l.day,l.request_hash,l.before_hash,l.after_hash,l.committed_at_ms,l.change_count])]:[])
+  ];
+  return {payloadJson:p.payload_json,xpJson:JSON.stringify(xpRows(h.state)),priorSequence:l?.event_sequence??0,requestHash:e.requestHash,beforeHash:e.beforeHash,afterHash:e.afterHash,historyHash:e.historyHash,derivedHash:e.projectedDerivedHash,changeCount:e.plan.changes.length,guards};
+ };
+ return {orderedSource,compute,next};
+}
+export async function appendOrderedIsolatedDestinationPage(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,afterPlayerId=0,limit=10){
+ const {orderedSource,compute}=await prepareOrderedDestinationCalculationSource(db,source,context,rules,training);
+ return appendOrderedManifestPage(db,orderedSource,compute,afterPlayerId,limit);
+}
+/** Review-only exact Pending verification; no insert or grant. */
+export async function verifyOrderedIsolatedDestinationPage(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,afterPlayerId=0,limit=10){
+ const {orderedSource,compute}=await prepareOrderedDestinationCalculationSource(db,source,context,rules,training);
+ return verifyOrderedManifestPage(db,orderedSource,compute,afterPlayerId,limit);
+}
+/** Review-only Pending seal plan, with the canonical calculator and source. */
+export async function prepareOrderedIsolatedDestinationSeal(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
+ const {orderedSource,compute,next}=await prepareOrderedDestinationCalculationSource(db,source,context,rules,training);
+ return prepareOrderedManifestSeal(db,orderedSource,next,compute);
 }
 export async function prepareIsolatedDestinationUnit(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
  return (await destinationEvidence(db,playerId,source,context,rules,training)).unit;
@@ -209,6 +267,27 @@ export async function commitIsolatedDestinationMember(db:Database,playerId:numbe
  check(pin,'destination progression pin mismatch');
  return commitDailyEvent(db,playerId,{...next.target,revision:source.revision},context,rules,undefined,{source:next.source,member:m,training});
 }
+/** REVIEW ONLY: same single receipt/XP writer, with pinned historical eligibility.
+ * No reconstruction of a current club roster after Frozen. No runtime hook. */
+export async function commitOrderedIsolatedDestinationMember(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
+ const a=await readDailyAdmissionSource(db,source,context),next=a.boundary;
+ const orderedSource={boundary:{...next.target,sourceRevision:a.world.revision},baseScopeHash:a.scopeHash,activeClubs:[...a.active],training:next.training,
+  generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},guards:a.guards};
+ const frozen=await readOrderedFrozenScope(db,orderedSource,next);
+ const m=await destinationMember(db,next.eventId,playerId);
+ if(!m||m.scope_hash!==frozen.h.scope_hash||m.phase!==frozen.h.phase||m.source_revision!==a.world.revision)throw Error('ordered destination manifest unavailable');
+ // Bind the receipt's redundant rules metadata to the actual supplied rules.
+ // Missing receipt is allowed before Processing's first atomic grant only.
+ const numericalHash=await naturalNumericalRulesHash(rules);
+ const rulesGuard=abortUnless(db,"SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM player_progression_event_receipts WHERE event_id=? AND player_id=? AND (ruleset_version IS NOT ? OR natural_rules_hash IS NOT ?))",[next.eventId,playerId,a.bound.rules.version,numericalHash]);
+ const guards=[...orderedReceiptGuards(db,frozen,playerId,m.request_hash),rulesGuard];
+ // Receipt-first paths also require independently verified pinned identity.
+ await db.batch(guards);
+ const committed=await commitDailyEvent(db,playerId,{...next.target,revision:a.world.revision},context,rules,undefined,{source:next.source,member:m,training,orderedGuards:guards});
+ const confirmed=await readOrderedFrozenScope(db,orderedSource,next);
+ await db.batch([...orderedReceiptGuards(db,confirmed,playerId,m.request_hash),rulesGuard]);
+ return committed;
+}
 async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:Joint,destination?:DestinationCommit){
  check(whole(playerId,1)&&whole(boundary.revision),'invalid progression request');
  const eventId=dailyProgressionEventId(boundary),bound=requirePrivateProgressionContext(context);
@@ -243,10 +322,12 @@ async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,co
  const frozenInput=dm?.training_input_json?JSON.parse(dm.training_input_json) as FrozenTrainingInput:null;
  if(dm){
   check(dm.frozen_payload_json===snapshot.first.payload_json&&dm.frozen_xp_json===JSON.stringify(xpRows(stored.state))&&dm.before_hash===beforeHash&&dm.prior_sequence===sequence-1,'stale destination member');
-  const a=await readDailyAdmissionPage(db,destination!.source,context,playerId-1,1),m=a.members[0];
-  check(a.scopeHash===dm.scope_hash&&m?.playerId===playerId&&m.contractId===dm.contract_id&&m.clubKey===dm.club_key&&m.trainingClub===dm.training_club,'destination eligibility changed');
+  if(!destination!.orderedGuards){
+   const a=await readDailyAdmissionPage(db,destination!.source,context,playerId-1,1),m=a.members[0];
+   check(a.scopeHash===dm.scope_hash&&m?.playerId===playerId&&m.contractId===dm.contract_id&&m.clubKey===dm.club_key&&m.trainingClub===dm.training_club,'destination eligibility changed');
+  }
  }
- const eligibilityGuards=dm?[abortUnless(db,`SELECT 1 FROM progression_daily_events d JOIN progression_daily_manifest m ON m.event_id=d.event_id
+ const eligibilityGuards=dm?[...(destination?.orderedGuards??[]),abortUnless(db,`SELECT 1 FROM progression_daily_events d JOIN progression_daily_manifest m ON m.event_id=d.event_id
  WHERE d.event_id=? AND d.phase='Processing' AND d.source_revision=? AND d.scope_hash=? AND m.player_id=? AND m.request_hash=?
 `,[eventId,boundary.revision,dm.scope_hash,playerId,requestHash]),
   abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM progression_stale_daily_payload WHERE event_id=? AND player_id=?)',[eventId,playerId]),
@@ -332,11 +413,20 @@ function expectedDailyUnit(m:DestinationMember):FrozenDailyUnit{
 }
 /** Independently observe actual committed rows. Only the derived market index
  * is repairable; conflicting receipt, private state or history fails closed. */
-async function observeDestination(db:Database,playerId:number,source:WorldV1,context:ProgressionContext){
+async function observeDestination(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,ordered=false){
  const next=nextDailyBoundary(source),m=await destinationMember(db,next.eventId,playerId);
  if(!m||m.source_revision!==source.revision||!['Processing','Reconciliation','Completed'].includes(m.phase))throw Error('destination observation unavailable');
+ let orderedGuards:Statement[]=[];
+ if(ordered){
+  const a=await readDailyAdmissionSource(db,source,context);
+  const frozen=await readOrderedFrozenScope(db,{boundary:{...a.boundary.target,sourceRevision:a.world.revision},baseScopeHash:a.scopeHash,activeClubs:[...a.active],training:a.boundary.training,generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},guards:a.guards},a.boundary);
+  check(m.scope_hash===frozen.h.scope_hash&&m.phase===frozen.h.phase,'ordered observation scope changed');
+  orderedGuards=orderedReceiptGuards(db,frozen,playerId,m.request_hash);
+  await db.batch(orderedGuards);
+ }else{
  const a=await readDailyAdmissionPage(db,source,context,playerId-1,1);
  check(a.scopeHash===m.scope_hash&&a.members[0]?.playerId===playerId&&a.members[0].contractId===m.contract_id&&a.members[0].clubKey===m.club_key&&a.members[0].trainingClub===m.training_club,'destination scope changed');
+ }
  const snapshot=await readPrivateProgressionSnapshot(db,playerId,source,context),stored=snapshot.stored;
  if(!stored)throw Error('missing destination state');
  const p=JSON.parse(snapshot.first.payload_json) as CanonicalPlayer;
@@ -358,7 +448,7 @@ async function observeDestination(db:Database,playerId:number,source:WorldV1,con
  const actual:ObservedUnit={playerId,stateHash:await stateHash(p.attributes,stored.state),historyHash:await progressionDigest(['fa-daily-history-v1',history]),derivedHash:indexReady?projectedHash:await progressionDigest(['fa-daily-stale-derived-v1',index]),receipt:r?{eventId:r.event_id,playerId,requestHash:r.request_hash,beforeHash:r.before_hash,afterHash:r.after_hash,changeCount:r.change_count,committedAtMs:r.committed_at_ms,trainingFreezeHash:m.training_freeze_hash}:null};
  const expected=expectedDailyUnit(m),status=classifyDailyUnit(next.eventId,expected,actual);
  if(r)check(projectedHash===expected.derivedHash,'canonical derived projection changed');
- const guards=[abortUnless(db,`SELECT 1 FROM generated_players p JOIN progression_daily_events d ON d.event_id=?
+ const guards=[...orderedGuards,abortUnless(db,`SELECT 1 FROM generated_players p JOIN progression_daily_events d ON d.event_id=?
  JOIN world_state w ON w.id=1 WHERE p.id=? AND p.payload_json=? AND d.phase IN ('Reconciliation','Completed')
  AND w.generation=d.generation AND w.revision=d.source_revision AND w.season_number=d.season AND w.day+1=d.day`,[next.eventId,playerId,snapshot.first.payload_json]),exactXpGuard(db,playerId,stored.state)];
  return {m,expected,actual,status,guards,history,payloadJson:snapshot.first.payload_json,xpJson:JSON.stringify(xpRows(stored.state)),index,version,update};
@@ -370,15 +460,26 @@ export async function inspectIsolatedDestinationMember(db:Database,playerId:numb
  return {playerId,status:o.status};
 }
 /** Reconcile a committed unit; repair a stale index via CAS only. */
+/** REVIEW ONLY: observe a pinned member without reconstructing the roster. */
+export async function inspectOrderedIsolatedDestinationMember(db:Database,playerId:number,source:WorldV1,context:ProgressionContext){
+ const o=await observeDestination(db,playerId,source,context,true);
+ return {playerId,status:o.status};
+}
+export async function reconcileOrderedIsolatedDestinationMember(db:Database,playerId:number,source:WorldV1,context:ProgressionContext){
+ return reconcileDestinationMember(db,playerId,source,context,true);
+}
 export async function reconcileIsolatedDestinationMember(db:Database,playerId:number,source:WorldV1,context:ProgressionContext){
- let o=await observeDestination(db,playerId,source,context);
+ return reconcileDestinationMember(db,playerId,source,context,false);
+}
+async function reconcileDestinationMember(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,ordered:boolean){
+ let o=await observeDestination(db,playerId,source,context,ordered);
  if(o.status==='missing'||!['Reconciliation','Completed'].includes(o.m.phase))throw Error('daily unit not ready for reconciliation');
  if(o.status==='reconcile'){
   await db.batch([...o.guards,abortUnless(db,'SELECT 1 FROM player_progression_event_receipts WHERE event_id=? AND player_id=? AND request_hash=? AND committed_at_ms=?',[o.m.event_id,playerId,o.m.request_hash,o.actual.receipt!.committedAtMs]),
    abortUnless(db,'SELECT 1 FROM player_market_values WHERE player_id=? AND input_revision=? AND config_version IS ? AND market_value_cc IS ?',[playerId,o.index.input_revision,o.index.config_version,o.index.market_value_cc]),
    marketValueIndexWrite(db,o.version,[o.update]),
    abortUnless(db,'SELECT 1 FROM player_market_values WHERE player_id=? AND input_revision=? AND config_version=? AND market_value_cc IS ?',[playerId,o.index.input_revision,o.version,o.update.value])]);
-  o=await observeDestination(db,playerId,source,context);
+  o=await observeDestination(db,playerId,source,context,ordered);
  }
  check(o.status==='complete','daily reconciliation incomplete');
  const x=o.actual,values=[o.m.event_id,playerId,o.payloadJson,o.xpJson,JSON.stringify(o.history),x.stateHash,x.historyHash,x.derivedHash,x.receipt!.committedAtMs,o.index.input_revision,o.version,o.index.market_value_cc];

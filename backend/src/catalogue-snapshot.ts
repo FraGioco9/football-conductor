@@ -89,3 +89,6 @@ export async function validateApprovedSeasonOneSnapshot(input:unknown,catalogue:
  validateSeasonOneParticipants((input as ApprovedSnapshot|null)?.bindings as readonly SnapshotBinding[]);
  return validateApprovedSnapshot(input,catalogue);
 }
+
+// The offline receipt converter uses the exact same sorted-key serialization.
+export {canonical as canonicalJson};

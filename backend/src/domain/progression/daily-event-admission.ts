@@ -15,8 +15,8 @@ const check=(c:unknown,m:string)=>{if(!c)throw Error(m);};
 const whole=(n:number,min=0)=>Number.isSafeInteger(n)&&n>=min;
 const population=`FROM generated_players p JOIN world_state w ON w.id=1
  WHERE p.entry_season<=w.season_number AND json_extract(p.payload_json,'$.career_status')='active'`;
-export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,context:ProgressionContext,afterPlayerId=0,limit=DAILY_MANIFEST_PAGE_SIZE){
- check(whole(afterPlayerId)&&whole(limit,1)&&limit<=DAILY_MANIFEST_PAGE_SIZE,'invalid daily inventory page');
+/** Canonical common source evidence, independent of any contract page. */
+export async function readDailyAdmissionSource(db:Database,source:WorldV1,context:ProgressionContext){
  const boundary=nextDailyBoundary(source),world=await readWorld(db),bound=requirePrivateProgressionContext(context);
  check(JSON.stringify(world)===JSON.stringify(boundary.source),'stale daily inventory');
  const authority=await loadSeasonSnapshotAuthority(db,world);
@@ -34,6 +34,11 @@ export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,cont
   abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM opening_world_staging)',[]),
   abortUnless(db,`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM generated_players p JOIN world_state w ON w.id=1 WHERE p.entry_season<=w.season_number AND COALESCE(json_extract(p.payload_json,'$.career_status'),'') NOT IN ('active','retired'))`,[])
  ];
+ return {boundary,world,bound,stored,snapshotHash,active,scopeHash,guards};
+}
+export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,context:ProgressionContext,afterPlayerId=0,limit=DAILY_MANIFEST_PAGE_SIZE){
+ check(whole(afterPlayerId)&&whole(limit,1)&&limit<=DAILY_MANIFEST_PAGE_SIZE,'invalid daily inventory page');
+ const {boundary,world,bound,snapshotHash,active,scopeHash,guards}=await readDailyAdmissionSource(db,source,context);
  const result=await db.batch([...guards,
   db.prepare('SELECT COUNT(*) AS n '+population),
   db.prepare(`SELECT p.id AS player_id,p.world_generation AS origin,p.entry_season,p.payload_json,a.contract_id,a.club_key,

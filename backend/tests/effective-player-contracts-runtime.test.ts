@@ -87,3 +87,40 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  expect((await db.prepare('SELECT COUNT(*) n FROM player_signed_contracts').first<{n:number}>())?.n).toBe(6);
  // Disposable D1 test isolation rolls back storage; do not bypass immutability triggers.
 });
+
+test('#777 PC-F1 mandate evidence stays exclusive, private and transaction-current',async()=>{
+ const {readPlayerRepresentationAuthority,prepareAgentNegotiationGuard}=await import('../src/player-negotiation-authority.ts');
+ const bindings=env as unknown as {DB:Database;TEST_MIGRATIONS:Parameters<typeof applyD1Migrations>[1]};
+ const db=bindings.DB;
+ await applyD1Migrations(db as Parameters<typeof applyD1Migrations>[0],bindings.TEST_MIGRATIONS);
+ const gen=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:string}>())!.generation;
+ const batch=crypto.randomUUID(),now=1800000000;
+ // This file shares D1 state across tests: use fresh IDs and the actual current tick.
+ const high=(await db.prepare('SELECT COALESCE(MAX(id),0) AS n FROM generated_players').first<{n:number}>())!.n;
+ const player=high+1,retired=high+2;
+ const clock=(await db.prepare('SELECT season_number,day FROM world_state WHERE id=1').first<{season_number:number;day:number}>())!;
+ const tick=clock.season_number===0?0:(clock.season_number-1)*56+Math.max(clock.day,1)-1;
+ await db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,0,'fixture','{}','[]',2,'fixture','committed',?,?,?)").bind(batch,gen,now,now+3600,now).run();
+ for(const id of [player,retired])await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,?)').bind(id,batch,gen,JSON.stringify({id,age:22,retirement_age:40,career_status:id===player?'active':'retired'}),now).run();
+ const ai=await readPlayerRepresentationAuthority(db,player);
+ expect(ai.representation).toEqual({kind:'ai'});
+ await expect(readPlayerRepresentationAuthority(db,retired)).rejects.toMatchObject({status:403});
+ const owner=crypto.randomUUID(),other=crypto.randomUUID();
+ for(const id of [owner,other])await db.prepare("INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,1,?,'active',?,?)").bind(id,id+'@example.invalid','fixture',now,now,now).run();
+ const digest='a'.repeat(64),csrfDigest='b'.repeat(64);
+ await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,1,?,?,?,?)').bind(digest,owner,csrfDigest,now,now,now+3600).run();
+ const session={actor:{id:owner},digest,csrfDigest};
+ await expect(prepareAgentNegotiationGuard(db,session,player,now)).rejects.toMatchObject({status:403});
+ const insert=(account:string,key:string)=>db.prepare('INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,?,?,?)').bind(player,gen,account,tick,now*1000,key);
+ await insert(owner,'pc-f1-owner').run();
+ await expect(db.batch(ai.guards)).rejects.toThrow();
+ await expect(insert(other,'pc-f1-duplicate').run()).rejects.toThrow();
+ const current=await prepareAgentNegotiationGuard(db,session,player,now);
+ expect(current.mandateId).toBeGreaterThan(0);
+ await db.batch(current.guards);
+ await expect(prepareAgentNegotiationGuard(db,{...session,actor:{id:other}},player,now)).rejects.toMatchObject({status:403});
+ await db.prepare("UPDATE player_accounts SET status='disabled' WHERE id=?").bind(owner).run();
+ expect((await readPlayerRepresentationAuthority(db,player)).representation).toEqual({kind:'human',mandateId:current.mandateId,accountId:owner,canAct:false});
+ await expect(db.batch(current.guards)).rejects.toThrow();
+ await expect(prepareAgentNegotiationGuard(db,session,player,now)).rejects.toMatchObject({status:403});
+});

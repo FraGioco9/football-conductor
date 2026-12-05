@@ -9,7 +9,7 @@ import {readWorld} from './world-repository.ts';
 import {canonicalHash,type ApprovedSnapshot} from './catalogue-snapshot.ts';
 import {loadSeasonSportingEvidence} from './season-sporting-evidence.ts';
 import {replayLineupSeasonV1} from './lineup-season-replay.ts';
-import {verifyLineupSeasonArchiveV1,type LineupSeasonArchiveProofV1} from './lineup-season-archive-proof.ts';
+import {verifyLineupSeasonArchiveV1,requireVerifiedLineupArchiveProof,type LineupSeasonArchiveProofV1} from './lineup-season-archive-proof.ts';
 import type {Progression,FinalizedSportingMatch} from './knockout-progression.ts';
 import {rankLeagueTable,type LeagueRow} from './league-standings.ts';
 import {planRewardSettlement,type RewardProjection,type RewardPlan} from './reward-settlement-plan.mjs';
@@ -93,6 +93,38 @@ export async function buildRewardManifest(plan:RewardPlan,configVersion:string):
  return Object.freeze({...body,manifestHash:await canonicalHash(rewardManifestV1(configVersion,plan))});
 }
 
+/** Shared digest of an immutable verified sporting prefix, not live authority. */
+function rewardEvidenceDigest(world:WorldV1,evidence:LineupSeasonArchiveProofV1['evidence'],
+ history:LineupSeasonArchiveProofV1['history'],entrantReceipts:Awaited<ReturnType<typeof verifiedEntrantReceipts>>,
+ payday:28|56,archiveHash:string|null){
+ return canonicalHash({
+  schemaVersion:1,generation:world.generation,season:world.seasonNumber,day:payday,
+  participantsHash:evidence.snapshot.participantsHash,rulesHash:evidence.snapshot.rulesHash,
+  calendarHash:evidence.calendar.calendar_hash,entrantReceipts,
+  dayHashes:history.days.slice(0,payday).map(d=>d.hash),
+  resultCount:history.days.slice(0,payday).reduce((n,d)=>n+d.payload.results.length,0),
+  archiveHash:payday===56?archiveHash:null
+ });
+}
+
+/** Historical audit only: real replay proof required; does not mint a
+ * PreparedRewardSettlement capability, authorize posting or change the clock. */
+export async function reconstructArchivedRewardManifests(db:Database,world:WorldV1,
+ proof:LineupSeasonArchiveProofV1,pin:RewardVersionPin){
+ requireVerifiedLineupArchiveProof(proof);
+ const {evidence,history}=proof;
+ if(world.phase!=='closed'||world.day!==56||world.seasonNumber!==evidence.schedule.season||
+    world.generation!==evidence.season.generation||pin.rewardVersion!=='draft-5')return invalid();
+ const entrantReceipts=await verifiedEntrantReceipts(db,world,evidence.snapshot);
+ const digest=(day:28|56)=>rewardEvidenceDigest(world,evidence,history,entrantReceipts,day,proof.archiveHash);
+ const base={generation:world.generation,season:world.seasonNumber,rewardVersion:pin.rewardVersion};
+ const previousManifest=await buildRewardManifest(planRewardSettlement({...base,day:28,evidenceHash:await digest(28),
+  competitions:evidence.snapshot.bindings.map(b=>({competitionId:b.competitionId,entrants:b.clubIds}))}),pin.configVersion);
+ const manifest=await buildRewardManifest(planRewardSettlement({...base,day:56,evidenceHash:await digest(56),
+  competitions:await projectFinalRewardEvidence(proof)}),pin.configVersion);
+ return {previousManifest,manifest};
+}
+
 /** Exact current official payday only: no debug, backfill, closed or skipped day.
  * Explicit pin is a preview input from server code, not evidence of activation.
  * Day28 validates full persisted sporting prefix as well as entrant receipts;
@@ -109,14 +141,7 @@ export async function prepareRewardSettlement(db:Database,pin:RewardVersionPin){
  const evidence=proof?.evidence??await loadSeasonSportingEvidence(db,world);
  const entrantReceipts=await verifiedEntrantReceipts(db,world,evidence.snapshot);
  const history=proof?.history??await replayLineupSeasonV1(db,world,evidence,day);
- const digest=async(payday:28|56)=>canonicalHash({
-  schemaVersion:1,generation:world.generation,season:world.seasonNumber,day:payday,
-  participantsHash:evidence.snapshot.participantsHash,rulesHash:evidence.snapshot.rulesHash,
-  calendarHash:evidence.calendar.calendar_hash,entrantReceipts,
-  dayHashes:history.days.slice(0,payday).map(d=>d.hash),
-  resultCount:history.days.slice(0,payday).reduce((n,d)=>n+d.payload.results.length,0),
-  archiveHash:payday===56?proof?.archiveHash??null:null
- });
+ const digest=(payday:28|56)=>rewardEvidenceDigest(world,evidence,history,entrantReceipts,payday,proof?.archiveHash??null);
  const evidenceHash=await digest(day);
  const competitions=proof?await projectFinalRewardEvidence(proof):
   evidence.snapshot.bindings.map(b=>({competitionId:b.competitionId,entrants:b.clubIds}));

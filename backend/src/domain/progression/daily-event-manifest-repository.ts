@@ -4,9 +4,12 @@ import type {Database} from '../../database.ts';
 import {abortUnless} from '../../atomic-guard.ts';
 import type {WorldV1} from '../../types.ts';
 import {canonicalHash} from '../../catalogue-snapshot.ts';
-import {readDailyAdmissionPage} from './daily-event-admission.ts';
+import {readDailyAdmissionPage,readDailyAdmissionSource} from './daily-event-admission.ts';
+import {prepareOrderedDailyManifestHeader} from './ordered-daily-manifest-header.ts';
+import {prepareOrderedManifestProcessing,readOrderedFrozenScope} from './ordered-manifest-processing.ts';
+import {prepareOrderedReconciliation,prepareOrderedCompletion,prepareOrderedCompletionBarrier} from './ordered-manifest-completion.ts';
 import {beginDailyManifest,appendDailyManifestPage,completeDailyManifest,nextDailyBoundary,DAILY_MANIFEST_PAGE_SIZE,reconcileDailyManifestPage,proposeDailyCompletion} from './daily-event-policy.ts';
-import {verifyIsolatedDestinationPage,reconcileIsolatedDestinationMember} from './natural-event-repository.ts';
+import {verifyIsolatedDestinationPage,reconcileIsolatedDestinationMember,reconcileOrderedIsolatedDestinationMember,prepareOrderedIsolatedDestinationSeal} from './natural-event-repository.ts';
 import type {NaturalNumericalRules} from './natural-development.ts';
 import type {TrainingNumericalRules} from './training-daily.ts';
 import {requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
@@ -14,6 +17,33 @@ type Header={event_id:string;source_revision:number;scope_hash:string;expected_c
 type Member={player_id:number;request_hash:string;before_hash:string;after_hash:string;history_hash:string;derived_hash:string;change_count:number;training_freeze_hash:string|null};
 const check=(v:unknown,m:string)=>{if(!v)throw Error(m);};
 const header=(db:Database,id:string)=>db.prepare('SELECT * FROM progression_daily_events WHERE event_id=?').bind(id).first<Header>();
+/** Ordered-only REVIEW preparation. Returns the complete batch plan but
+ * never executes it; the existing v1 open/seal/receipt paths remain unchanged.
+ * Only isolated native F4 rehearsal may consume this after all dependent
+ * historical member and phase guards are ready. */
+export async function prepareOrderedIsolatedDailyManifestOpen(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await readDailyAdmissionSource(db,source,context);
+ return prepareOrderedDailyManifestHeader(db,{
+  boundary:{...a.boundary.target,sourceRevision:a.world.revision},
+  baseScopeHash:a.scopeHash,snapshot:a.stored,
+  generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},
+  guards:a.guards
+ });
+}
+/** REVIEW ONLY: ordered Pending -> Frozen plan. Caller must execute the
+ * returned batch atomically in the disposable rehearsal. No live activation. */
+export async function prepareOrderedIsolatedDailyManifestSeal(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
+ return prepareOrderedIsolatedDestinationSeal(db,source,context,rules,training);
+}
+/** REVIEW ONLY: Frozen retry / Frozen -> Processing plan. No XP grant or
+ * official hook; caller executes the complete plan on the disposable DB. */
+export async function prepareOrderedIsolatedDailyProcessing(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await readDailyAdmissionSource(db,source,context),next=a.boundary;
+ return prepareOrderedManifestProcessing(db,{
+  boundary:{...next.target,sourceRevision:a.world.revision},baseScopeHash:a.scopeHash,activeClubs:[...a.active],training:next.training,
+  generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},guards:a.guards
+ },next);
+}
 export async function openIsolatedDailyManifest(db:Database,source:WorldV1,context:ProgressionContext){
  const a=await readDailyAdmissionPage(db,source,context,0,1),b=requirePrivateProgressionContext(context),id=a.boundary.eventId;
  const prior=await header(db,id);
@@ -87,6 +117,32 @@ export async function beginIsolatedDailyProcessing(db:Database,source:WorldV1,co
 }
 
 /** All units need a matching immutable receipt before reconciliation begins. */
+/** REVIEW ONLY: canonical ordered source for post-grant phases. */
+async function orderedPostReceiptSource(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await readDailyAdmissionSource(db,source,context);
+ return {next:a.boundary,orderedSource:{boundary:{...a.boundary.target,sourceRevision:a.world.revision},baseScopeHash:a.scopeHash,activeClubs:[...a.active],training:a.boundary.training,generationPin:{rulesetVersion:a.bound.rules.version,keyVersion:a.bound.keyVersion,keyCheck:a.bound.keyCheck,rulesetHash:a.bound.rulesetHash},guards:a.guards}};
+}
+export async function prepareOrderedIsolatedDailyReconciliation(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await orderedPostReceiptSource(db,source,context);
+ return prepareOrderedReconciliation(db,a.orderedSource,a.next);
+}
+export async function reconcileOrderedIsolatedDailyPage(db:Database,source:WorldV1,context:ProgressionContext,afterPlayerId=0,limit=DAILY_MANIFEST_PAGE_SIZE){
+ check(Number.isSafeInteger(afterPlayerId)&&afterPlayerId>=0&&Number.isSafeInteger(limit)&&limit>=1&&limit<=DAILY_MANIFEST_PAGE_SIZE,'invalid reconciliation page');
+ const a=await orderedPostReceiptSource(db,source,context),f=await readOrderedFrozenScope(db,a.orderedSource,a.next);
+ check(['Reconciliation','Completed'].includes(f.h.phase),'ordered reconciliation unavailable');
+ const {results}=await db.prepare('SELECT player_id FROM progression_daily_manifest WHERE event_id=? AND player_id>? ORDER BY player_id LIMIT ?').bind(f.id,afterPlayerId,limit).all<{player_id:number}>();
+ await db.batch(f.guards);
+ for(const m of results)await reconcileOrderedIsolatedDestinationMember(db,m.player_id,source,context);
+ return {count:results.length,nextPlayerId:results.at(-1)?.player_id??afterPlayerId};
+}
+export async function prepareOrderedIsolatedDailyCompletion(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await orderedPostReceiptSource(db,source,context);
+ return prepareOrderedCompletion(db,a.orderedSource,a.next);
+}
+export async function prepareOrderedIsolatedDailyCompletionBarrier(db:Database,source:WorldV1,context:ProgressionContext){
+ const a=await orderedPostReceiptSource(db,source,context);
+ return prepareOrderedCompletionBarrier(db,a.orderedSource,a.next);
+}
 export async function beginIsolatedDailyReconciliation(db:Database,source:WorldV1,context:ProgressionContext){
  const a=await readDailyAdmissionPage(db,source,context,0,1),id=a.boundary.eventId,h=await header(db,id);
  if(!h||h.scope_hash!==a.scopeHash||h.source_revision!==source.revision||h.expected_count!==a.total||!['Processing','Reconciliation'].includes(h.phase))throw Error('invalid reconciliation source');
