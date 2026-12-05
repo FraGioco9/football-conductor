@@ -1,11 +1,12 @@
 // Exceptional full-scale Opening World diagnostic; not part of the operator suite.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,writeFile} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,writeFile,cp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openLocalDatabase} from '../tools/operator-local.mts';
 import {prepareSeason} from '../src/commands.ts';
+import {createOrderedCheckpointPopulationEvidenceReview} from '../src/ordered-checkpoint-population-evidence.ts';
 import {prepareOrderedBaselineCapture} from '../src/ordered-epoch-baseline.ts';
 import {createOrderedReviewBudget} from '../src/ordered-review-budget.ts';
 import {resetWorld} from '../src/reset-world-command.ts';
@@ -55,6 +56,8 @@ if(process.env.FA_RUN_OPENING_WORLD_FULL_REHEARSAL!==undefined)throw Error('Reti
 if(process.env.FC_RUN_OPENING_WORLD_FULL_REHEARSAL!=='1')throw Error('Explicit Opening World rehearsal authorization required');
 const pcBaselineReview=process.env.FC_RUN_PC_F1_OPENING_BASELINE_REVIEW==='1';
 if(process.env.FC_RUN_PC_F1_OPENING_BASELINE_REVIEW!==undefined&&!pcBaselineReview)throw Error('PC-F1 opening baseline review requires explicit value 1');
+const pcPopulationReview=process.env.FC_RUN_PC_F1_OPENING_POPULATION_REVIEW==='1';
+if(process.env.FC_RUN_PC_F1_OPENING_POPULATION_REVIEW!==undefined&&(!pcPopulationReview||!pcBaselineReview))throw Error('PC-F1 opening population review requires baseline and population review flags set to 1');
 
 /** Measure the actual canonical calls inside the isolated adapter, without changing
  * SQL, bypassing guards or accessing a network binding. Prepared guards not
@@ -296,7 +299,14 @@ test('opening world end-to-end: audited 150 + 6250, all 320 treasuries, 6400 ter
   const started=await prepareSeason(db,session,{expectedGeneration:published.world.generation,expectedRevision:published.world.revision},'opening-full-prepare-after-publication',catalogue,now);
   assert.equal(started.world.seasonNumber,1);assert.equal(started.world.phase,'preparing');
   console.log('opening full fixture: PASS 150 retained / 6250 new / 320 funded / 6400 signed / 256 full rosters / publication and restart');
-  if(pcBaselineReview)await rehearsePcOpeningBaseline(db,after,active);
+  if(pcBaselineReview){
+   const baseline=await rehearsePcOpeningBaseline(db,after,active);
+   if(pcPopulationReview){
+    await handle.close();handle=undefined;
+    await rehearsePcOpeningPopulation(state,baseline,after);
+    return;
+   }
+  }
   // #779: continue the SAME published local D1 (no second population, no
   // direct signing, no artificial expiry/retirement, no eligibility changes).
   await rehearsePublishedLifecycle(db,session,now,after,catalogue,planSource);
@@ -357,6 +367,44 @@ async function rehearsePcOpeningBaseline(db:Database,opening:Awaited<ReturnType<
  assert.equal(await journal(),initialJournal);
  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
  console.log('PC_F1_REAL_OPENING_BASELINE_RESULT '+JSON.stringify({population:6400,terms:6400,clubs:256,repeat:'identical',scope:'S1-D0',epoch:'absent',authority:'not-certified',activation:'HOLD'}));
+ return first;
+}
+
+/** Q2-D consumes the actual local opening on a private state copy. The
+ * disposable epoch and first seal are fixtures for the review reader. */
+async function rehearsePcOpeningPopulation(
+ state:string,baseline:Awaited<ReturnType<typeof rehearsePcOpeningBaseline>>,
+ opening:Awaited<ReturnType<typeof readOpeningObservation>>
+){
+ const fork=await mkdtemp(join(tmpdir(),'fc-q2d-fork-'));
+ try{
+  await cp(state,fork,{recursive:true});
+  const isolated=await openLocalDatabase(fork,{requireExisting:true,migrate:false});
+  try{
+   const db=isolated.db,world=await readWorld(db),g=world.generation,revision=world.revision+1;
+   const at=Date.now();
+   // Local proof only, on a disposable copy of the exact signed opening.
+   await db.batch([
+    db.prepare('DROP TRIGGER player_contract_clock_epochs_hold_insert'),
+    db.prepare('DROP TRIGGER player_contract_day_cutoffs_hold_insert'),
+    db.prepare("INSERT INTO player_contract_clock_epochs VALUES(?,0,?,?,?,'contract-clock-v2')").bind(g,world.revision,baseline.digest,at),
+    db.prepare("INSERT INTO player_contract_day_cutoffs VALUES(?,0,0,?,?,'contract-clock-v2')").bind(g,revision,at),
+    db.prepare("UPDATE world_state SET day=1,phase='active',revision=? WHERE id=1").bind(revision)
+   ]);
+   const session=await createOrderedCheckpointPopulationEvidenceReview(db,baseline.manifest,{generation:g,seasonNumber:1,day:1,phase:'active',revision,watermark:0});
+   const pages=[];
+   for(let i=0;i<session.plan.pages.length;i+=8){
+    pages.push(...await Promise.all(session.plan.pages.slice(i,i+8).map(page=>session.preparePage(page.ordinal))));
+   }
+   const aggregate=await session.assemble(pages);
+   assert.equal(aggregate.populationCount,6400);
+   assert.deepEqual(aggregate.players.map(p=>p.playerId),opening.rawRows.map(r=>r.id));
+   assert.ok(aggregate.players.every(p=>p.current&&p.future===null&&p.mandate===null));
+   const certificate=await session.certify(pages);
+   assert.deepEqual(await session.certify(pages),certificate);
+   console.log('PC_F1_Q2_D_CANONICAL_LOCAL '+JSON.stringify({pages:pages.length,...certificate}));
+  }finally{await isolated.close();}
+ }finally{await rm(fork,{recursive:true,force:true});}
 }
 
 /** #779: actual full-opening local fixture, not an estimate from slot intents.
