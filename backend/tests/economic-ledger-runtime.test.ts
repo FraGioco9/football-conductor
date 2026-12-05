@@ -1,10 +1,12 @@
 import {beforeAll,expect,it} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
+import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import type {Database} from '../src/database.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,provisionWallet,readEconomicBalance,reconcileEconomy,economicReconciliationGuard,reserveEconomicFunds,releaseEconomicFunds,financeSessionGuard,reconcileAndFreezeEconomy,type LedgerIntent} from '../src/economic-ledger.ts';
 
 import {parseEconomyPage,readAdminEconomyLedger} from '../src/admin-inspection.ts';
+import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt} from '../src/private-finance-read.ts';
 import {planRewardSettlement,rewardPostingIntents,reconcileRewardPlan} from '../src/reward-settlement-plan.mjs';
 
 const binding=env as any,db=binding.DB as Database;
@@ -189,6 +191,127 @@ it('#776 consumes synthetic annual Rewards hold, resumes missing intents and rec
 it('checks dedicated live capability, blocks reset after initialization, reconciles and freezes',async()=>{
  const digest='a'.repeat(64),csrf='b'.repeat(64),id='economy-fixture';
  await db.prepare('INSERT INTO player_sessions VALUES(?,?,?,?,?,?,?)').bind(digest,id,1,csrf,now,now,now+1000).run();
+ // D01-M02: only the disposable canonical runtime fixture. An ordinary
+ // authenticated user need not have Admin permissions to read their own wallet.
+ const session={actor:{id},digest,csrfDigest:csrf},wallet={kind:'wallet'} as const;
+ // Create a bounded same-second history using only the existing synthetic
+ // ledger fixture. Paired reversals preserve stock and both balances.
+ const preScaleWallet=await balance('user:'+id),preScaleClub=await balance('club:IT-1');
+ for(let i=0;i<26;i++){
+  const tx=await post(intent('d01-page-'+i,'PAYROLL_HUMAN','club:IT-1','user:'+id,1));
+  await post({...intent('d01-page-reverse-'+i,'REVERSAL','user:'+id,'club:IT-1',1),reversalOf:tx.id});
+ }
+ expect(await balance('user:'+id)).toBe(preScaleWallet);
+ expect(await balance('club:IT-1')).toBe(preScaleClub);
+ const beforeJournal=await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first();
+ const own=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams(),now);
+ const ledgerBalance=await readEconomicBalance(db,'user:'+id,access());
+ expect(ledgerBalance).not.toBeNull();
+ expect(own.current).toMatchObject({status:'available',balance:{
+  balanceCc:String(ledgerBalance!.balance_cc*1000),heldCc:String(ledgerBalance!.reserved_cc*1000),availableCc:String(ledgerBalance!.available_cc*1000)
+ },outstandingCc:null,restrictedCc:null,netFinancialPositionCc:null});
+ expect(own.ccDenomination).toBe('cc-denomination-v2');
+ expect(own.checkpoint).toBeNull();
+ expect(own.completeSeasonStatement).toBe(false);
+ expect(own.transactions.rows).toHaveLength(50);
+ expect(own.transactions.hasMore).toBe(true);
+ expect(own.transactions.continuationStatus).toBe('unavailable');
+ expect((await readPrivateFinanceCcBalance(db,session,wallet,now)).current).toEqual(own.current);
+ expect(own.transactions.rows.every(r=>r.balanceAfterCc===null)).toBe(true);
+ expect(own.transactions.nextCursor).toBeNull();
+ const expectedOwn=(await db.prepare('SELECT t.id,e.amount_cc FROM economic_entries e JOIN economic_transactions t ON t.id=e.transaction_id WHERE e.account_id=? ORDER BY t.occurred_at DESC,t.id DESC LIMIT 50').bind('user:'+id).all<{id:string;amount_cc:number}>()).results;
+ expect(own.transactions.rows.map(r=>[r.receiptRef,r.amountCc])).toEqual(expectedOwn.map(r=>[r.id,String(r.amount_cc*1000)]));
+ const receipt=await readPrivateFinanceCcReceipt(db,session,wallet,expectedOwn[0].id,now);
+ expect(receipt.receipt.amountCc).toBe(String(expectedOwn[0].amount_cc*1000));
+ for(const forbidden of ['account_id','owner_id','actor_id','business_key','request_key','lines_json','source_id','generation'])expect(receipt.receipt).not.toHaveProperty(forbidden);
+ const foreign=await db.prepare("SELECT t.id FROM economic_transactions t WHERE NOT EXISTS(SELECT 1 FROM economic_entries e WHERE e.transaction_id=t.id AND e.account_id=?) LIMIT 1").bind('user:'+id).first<{id:string}>();
+ expect(foreign).not.toBeNull();
+ await expect(readPrivateFinanceCcReceipt(db,session,wallet,foreign!.id,now)).rejects.toMatchObject({status:404});
+ const outgoing=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('direction=out&sort=amount&order=asc'),now);
+ expect(outgoing.transactions.rows.every(r=>Number(r.amountCc)<0)).toBe(true);
+ const byAmount=(await db.prepare('SELECT t.id,e.amount_cc FROM economic_entries e JOIN economic_transactions t ON t.id=e.transaction_id WHERE e.account_id=? AND e.amount_cc<0 ORDER BY e.amount_cc ASC,t.id ASC LIMIT 50').bind('user:'+id).all<{id:string;amount_cc:number}>()).results;
+ expect(outgoing.transactions.rows.map(r=>[r.receiptRef,r.amountCc])).toEqual(byAmount.map(r=>[r.id,String(r.amount_cc*1000)]));
+ const asc=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('order=asc'),now);
+ const byDateAsc=(await db.prepare('SELECT t.id FROM economic_entries e JOIN economic_transactions t ON t.id=e.transaction_id WHERE e.account_id=? ORDER BY t.occurred_at ASC,t.id ASC LIMIT 50').bind('user:'+id).all<{id:string}>()).results;
+ expect(asc.transactions.rows.map(r=>r.receiptRef)).toEqual(byDateAsc.map(r=>r.id));
+ // D01: G08 V1's explicit category rank, not SQL lexical ordering.
+ const ranks=['initial-capital','rewards','player-payroll','coach-payroll','coach-dismissal','coach-resignation','other'];
+ const categoryAsc=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('sort=category&order=asc'),now);
+ const categoryDesc=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('sort=category&order=desc'),now);
+ const expectedCategories=(categoryAsc.transactions.categoryTotals??[]).map(r=>r.category);
+ expect(expectedCategories).toEqual([...expectedCategories].sort((a,b)=>ranks.indexOf(a)-ranks.indexOf(b)));
+ expect(expectedCategories).toContain('player-payroll');
+ expect(expectedCategories).toContain('other');
+ // Build an independent ordered reference via one filtered page per category,
+ // with the same-direction immutable UUID tie break. No offset or cursor.
+ for(const order of ['asc','desc'] as const){
+  const wanted=order==='asc'?ranks:[...ranks].reverse();
+  const expected:string[]=[];
+  for(const category of wanted){
+   const filtered=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams({category,sort:'category',order}),now);
+   expected.push(...filtered.transactions.rows.map(r=>r.receiptRef));
+  }
+  const actual=order==='asc'?categoryAsc:categoryDesc;
+  expect(actual.transactions.rows.map(r=>r.receiptRef)).toEqual(expected.slice(0,50));
+  expect(actual.transactions.rows.every((row,i,rows)=>i===0||(order==='asc'
+   ?ranks.indexOf(rows[i-1].category)<ranks.indexOf(row.category)||rows[i-1].category===row.category&&rows[i-1].receiptRef<row.receiptRef
+   :ranks.indexOf(rows[i-1].category)>ranks.indexOf(row.category)||rows[i-1].category===row.category&&rows[i-1].receiptRef>row.receiptRef))).toBe(true);
+ }
+ const payroll=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('category=player-payroll&q=payroll'),now);
+ expect(payroll.transactions.totals?.count).toBeGreaterThanOrEqual(52);
+ expect(payroll.transactions.rows.every(r=>r.category==='player-payroll')).toBe(true);
+ expect(payroll.transactions.rows.some(r=>r.reversalOf!==null)).toBe(true);
+ const empty=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('from=2099-01-01'),now);
+ expect(empty.transactions).toMatchObject({status:'empty',rows:[],totals:{count:0,incomingCc:'0',outgoingCc:'0',netCc:'0'}});
+ await expect(readPrivateFinanceActualCc(db,{...session,digest:'c'.repeat(64)},wallet,new URLSearchParams(),now)).rejects.toMatchObject({status:503});
+ await expect(readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('accountId=reserve'),now)).rejects.toMatchObject({status:422});
+ const allOwn=(await db.prepare('SELECT e.amount_cc FROM economic_entries e WHERE e.account_id=?').bind('user:'+id).all<{amount_cc:number}>()).results;
+ const incoming=allOwn.reduce((n,r)=>n+Math.max(r.amount_cc,0),0),outflow=allOwn.reduce((n,r)=>n+Math.min(r.amount_cc,0),0);
+ expect(own.transactions.totals).toMatchObject({count:allOwn.length,incomingCc:String(incoming*1000),outgoingCc:String(outflow*1000),netCc:String((incoming+outflow)*1000)});
+ expect(own.transactions.categoryTotals?.reduce((n,r)=>n+Number(r.netCc),0)).toBe((incoming+outflow)*1000);
+ // Identity is derived from the session; substituting another actor while
+ // keeping the original session digest cannot read anything.
+ const otherId='d01-no-wallet',otherDigest='d'.repeat(64),otherCsrf='e'.repeat(64);
+ await db.prepare("INSERT INTO player_accounts(id,email_normalized,password_verifier,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,'active',?,?)").bind(otherId,'d01-no-wallet@example.invalid','fixture',now,now,now).run();
+ await db.prepare('INSERT INTO player_sessions VALUES(?,?,?,?,?,?,?)').bind(otherDigest,otherId,1,otherCsrf,now,now,now+1000).run();
+ const other={actor:{id:otherId},digest:otherDigest,csrfDigest:otherCsrf};
+ await expect(readPrivateFinanceActualCc(db,{...session,actor:{id:otherId}},wallet,new URLSearchParams(),now)).rejects.toMatchObject({status:503});
+ const absent=await readPrivateFinanceActualCc(db,other,wallet,new URLSearchParams(),now);
+ expect(absent.current).toMatchObject({status:'uninitialized',balance:null});
+ expect((await readPrivateFinanceCcBalance(db,other,wallet,now)).current).toEqual(absent.current);
+ expect(absent.transactions).toMatchObject({status:'uninitialized',rows:[],totals:null});
+ expect(await readEconomicBalance(db,'user:'+otherId,access())).toBeNull();
+ await expect(readPrivateFinanceCcReceipt(db,other,wallet,expectedOwn[0].id,now)).rejects.toMatchObject({status:404});
+ await provisionWallet(db,otherId,now,access());
+ const zero=await readPrivateFinanceActualCc(db,other,wallet,new URLSearchParams(),now);
+ expect(zero.current).toMatchObject({status:'available',balance:{balanceCc:'0',heldCc:'0',availableCc:'0'}});
+ expect((await readPrivateFinanceCcBalance(db,other,wallet,now)).current).toEqual(zero.current);
+ expect(zero.transactions).toMatchObject({status:'empty',rows:[],totals:{count:0,netCc:'0'}});
+ await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(otherDigest).run();
+ await expect(readPrivateFinanceActualCc(db,other,wallet,new URLSearchParams(),now)).rejects.toMatchObject({status:503});
+ await expect(readPrivateFinanceCcBalance(db,other,wallet,now)).rejects.toMatchObject({status:503});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toEqual(beforeJournal);
+
+ // D01-M02 General native coverage: an authorized President in this
+ // legacy synthetic economy must not see a provisioned treasury as a
+ // completed canonical Genesis. No positive certified opening is faked.
+ const snapshot=await loadApprovedSnapshot();
+ const activeClubs=snapshot.bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>b.clubIds);
+ const clubKey=activeClubs[0],scope={kind:'club',clubKey} as const;
+ await expect(readPrivateFinanceCcBalance(db,session,scope,now)).rejects.toMatchObject({status:403});
+ await db.prepare('INSERT INTO club_license_state(club_key,account_id,version,updated_at,updated_by) VALUES(?,?,?,?,?)').bind(clubKey,id,1,now,id).run();
+ const incomplete=await readPrivateFinanceCcBalance(db,session,scope,now);
+ expect(incomplete.current).toMatchObject({status:'unavailable',balance:null});
+ const unavailableHistory=await readPrivateFinanceActualCc(db,session,scope,new URLSearchParams(),now);
+ expect(unavailableHistory.current).toEqual(incomplete.current);
+ expect(unavailableHistory.transactions).toMatchObject({status:'unavailable',rows:[],totals:null});
+ expect(unavailableHistory.unassignedClubTransactions).toBeNull();
+ await expect(readPrivateFinanceCcBalance(db,session,{kind:'club',clubKey:activeClubs[1]},now)).rejects.toMatchObject({status:403});
+ await db.prepare('UPDATE club_license_state SET account_id=NULL,version=2 WHERE club_key=?').bind(clubKey).run();
+ await expect(readPrivateFinanceCcBalance(db,session,scope,now)).rejects.toMatchObject({status:403});
+ expect((await readPrivateFinanceCcBalance(db,session,wallet,now)).current).toEqual(own.current);
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toEqual(beforeJournal);
+
  const guard=()=>[financeSessionGuard(db,id,digest,csrf,'read',now)];
  await expect(readEconomicBalance(db,'reserve',guard())).rejects.toThrow();
  await db.prepare("INSERT INTO account_permissions(account_id,permission,granted_at,granted_by) VALUES(?,'admin.access',?,'fixture')").bind(id,now).run();
@@ -224,4 +347,16 @@ it('canonical ledger rejects ARC or mixed input while preserving V1 journal byte
  }
  const {encodeLedgerLinesV1}=await import('../src/economic-evidence-codec.mjs');
  expect(encodeLedgerLinesV1(good.lines)).toBe(JSON.stringify([{accountId:'club:IT-1',amountArc:-1},{accountId:'reserve',amountArc:1}]));
+});
+
+it('D01-M02 validates scope-specific UTC periods and rejects unsupported continuation or unsafe selectors',()=>{
+ const wallet={kind:'wallet'} as const,club={kind:'club',clubKey:'IT-1'} as const;
+ expect(parsePrivateFinanceQuery(wallet,new URLSearchParams('from=2026-12-05&to=2026-12-05&direction=in&q=REWARD'))).toMatchObject({
+  from:Date.parse('2026-12-05T00:00:00Z')/1000,until:Date.parse('2026-12-06T00:00:00Z')/1000,direction:'in',search:'reward'
+ });
+ expect(parsePrivateFinanceQuery(club,new URLSearchParams('season=3&category=rewards&sort=category&order=asc'))).toMatchObject({season:3,category:'rewards',sort:'category',order:'asc'});
+ for(const q of ['season=3','from=2026-02-30','from=2026-12-06&to=2026-12-05','direction=in&direction=out','sort=amount_cc','category=ARC_ACQUISITION','q='+('x'.repeat(81)),'cursor=abc','checkpoint=abc','accountId=reserve']){
+  expect(()=>parsePrivateFinanceQuery(wallet,new URLSearchParams(q))).toThrow('invalid_private_finance_query');
+ }
+ expect(()=>parsePrivateFinanceQuery(club,new URLSearchParams('from=2026-12-05'))).toThrow('invalid_private_finance_query');
 });
