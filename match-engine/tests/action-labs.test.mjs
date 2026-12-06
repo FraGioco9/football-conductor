@@ -796,6 +796,8 @@ test('ME-02 full-length Carry must enter the goal on both sides in all fixed pha
     const movement=f.smallSidedMovementDecisions?.find(d=>d.id===actor.id);
     maxBodyX=Math.max(maxBodyX,dir*actor.x);
     const events=projectPerformedLabActions(f,lab.focus).filter(e=>e.kind==='carry');
+    const canonical=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action'&&r.type==='CARRY');
+    assert.deepEqual(canonical.map(r=>[r.actorId,r.occurrenceTick,r.carryPhase]),events.map(e=>[e.id,e.contactStartTick??f.physicsTick,e.carryPhase]),'same native Carry execution must retain approved phase and original occurrence');
     for(const e of events){if(e.carryPhase!==phase)wrongPhases++;touches++;lastTouchTick=e.contactStartTick??f.physicsTick;}
     lastMovement=movement;
     if(dir*f.ball.position.x>=49&&(events.length||k%60===0||carryRunwayFinished(f)))nearGoal.push({tick:f.physicsTick,ball:f.ball.position,velocity:f.ball.velocity,actor:{x:actor.x,y:actor.y,vx:actor.vx,vy:actor.vy},kind:movement?.kind,stage:movement?.carryCycle?.stage,target:movement?.target,bound:movement?.goalMouthBodyLimitM,starts:f.starts,touches:events.length});
