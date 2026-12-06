@@ -190,14 +190,19 @@ test('#1022 F1-P real isolated ground pass uses shared canonical execution journ
 
 test('F1-B4 moving receiver LAB uses original native pair and reports real launch, lead and live movement evidence',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
- for(const side of ['home','away'])for(const variantIndex of [0,1,2]){
+ for(const side of ['home','away'])for(const variantIndex of [0,1,2,3,4,5,6,7,8]){
   const setup=smallSidedSetup('pass-pair',side,INITIAL_PLAYERS,{variantIndex,movingGroundReceiver:true});
-  const lab=createControlledActionLab(R,'pass-pair',{shotSide:side,variantIndex,movingGroundReceiver:true});
+  const options={shotSide:side,variantIndex,movingGroundReceiver:true};
+  const lab=createControlledActionLab(R,'pass-pair',options);
+  const replay=variantIndex<3?createControlledActionLab(R,'pass-pair',options):null;
   try{
-   assert.equal(setup.movingGroundReceiver.kind,['forward','lateral','diagonal'][variantIndex]);
+   assert.equal(setup.movingGroundReceiver.kind,['forward','lateral','diagonal'][variantIndex%3]);
    const original=setup.staged.find(p=>p.id===side+'-9');
-   let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0;
+   const distanceM=Math.hypot(original.x-setup.ball.x,original.y-setup.ball.y);
+   assert.ok(Math.abs(distanceM-[6,8,10][Math.floor(variantIndex/3)])<1e-8);
+   let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0,contact=null;
    for(let i=0;i<360;i++){
+    const prior=frame;
     frame=lab.step();
     const p=frame.observedMovementPlayers.find(p=>p.id===original.id);
     maxTravel=Math.max(maxTravel,Math.hypot(p.x-original.x,p.y-original.y));
@@ -209,9 +214,24 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
     }
     const d=frame.smallSidedMovementDecisions?.find(d=>d.id===original.id&&d.kind==='ground-receive-approach');
     if(d){approaches++;assert.equal(d.groundLeadApproach.recipientId,original.id);assert.equal(d.groundLeadApproach.observationTick,frame.physicsTick-1);assert.equal(d.groundLeadApproach.estimatedOnly,true);}
+    if(frame.passPairAudit.receiverTick===frame.physicsTick){
+     const foot=frame.nativePairedFootEvidence?.[original.id];
+     contact={preVelocity:prior.ball.velocity,postVelocity:frame.ball.velocity,ballPosition:frame.ball.position,
+      receiver:{x:p.x,y:p.y,vx:p.vx,vy:p.vy,facingRad:p.facingRad},starts:frame.starts,
+      shoePosition:foot?.exclusiveFootPosition??null,shoeStarts:foot?.started??null,
+      rejection:frame.physicalRejectionAudit??null};
+    }
+    if(replay){
+     const repeat=replay.step();
+     assert.deepEqual(repeat.ball,frame.ball,'same native seed ball');
+     assert.deepEqual(repeat.starts,frame.starts);
+     assert.deepEqual(repeat.action,frame.action);
+     assert.deepEqual(repeat.smallSidedMovementDecisions,frame.smallSidedMovementDecisions);
+     assert.deepEqual(replay.canonicalActionJournalLatest(),lab.canonicalActionJournalLatest());
+    }
    }
    const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
-   const row={side,variantIndex,lead:!!launch?.passTarget?.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM,launchTick:launch?.tick??null,recipientMotion:launch?.passTarget?.recipientMotion??null,leadTarget:launch?.passTarget?.leadTarget??null,contactMode:audit.receivingContact?.mode??null,passCount:journal.actions.filter(a=>a.type==='PASS').length,receptionCount:journal.actions.filter(a=>a.type==='RECEPTION').length};
+   const row={side,variantIndex,distanceM,lead:!!launch?.passTarget?.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM,launchTick:launch?.tick??null,recipientMotion:launch?.passTarget?.recipientMotion??null,leadTarget:launch?.passTarget?.leadTarget??null,contactMode:audit.receivingContact?.mode??null,priorSampleSpeedMps:audit.receivingContact?.priorSampleSpeedMps??null,postSolverSpeedMps:audit.receivingContact?.postSolverSpeedMps??null,followThrough:audit.receiverFollowThrough??null,contact,passCount:journal.actions.filter(a=>a.type==='PASS').length,receptionCount:journal.actions.filter(a=>a.type==='RECEPTION').length,replayed:!!replay};
    console.log('F1_B_MOVING_NATIVE_CASE '+JSON.stringify(row));
    assert.ok(maxTravel>0.1,'actual receiver run required');
    assert.ok(launch,'one actual native pass required');
@@ -219,9 +239,26 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    assert.equal(row.receptionCount,audit.receivingContact?.cushion?.actualPhysicsImpulseApplied===true?1:0);
    assert.equal(audit.officialPassCompleted,false);assert.equal(audit.officialReception,false);
    if(audit.receivingContact)assert.equal(audit.receivingContact.realRapierShoeStart,true);
+   if(replay)assert.deepEqual(replay.canonicalActionJournalSnapshot(),journal);
    rows.push(row);
-  }finally{lab.dispose();}
+  }finally{lab.dispose();replay?.dispose();}
  }
- console.log('F1_B_MOVING_NATIVE_MATRIX '+JSON.stringify(rows));
- assert.ok(rows.some(x=>x.lead&&x.approaches>0),'positive native lead and live approach witness required');
+ console.log('F1_B_MOVING_NATIVE_MATRIX '+JSON.stringify(rows.map(({contact,followThrough,...r})=>r)));
+ assert.equal(rows.length,18);
+ // Freeze the six witnessed 6m lead/contact cases as regression gates.
+ // New 8/10m distances remain measurement candidates, not claimed success.
+ for(const row of rows.filter(r=>r.variantIndex<3)){
+  assert.equal(row.lead,true,JSON.stringify(row));
+  assert.ok(row.approaches>0,JSON.stringify(row));
+  assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
+  assert.equal(row.replayed,true);
+  if(row.variantIndex<2)assert.equal(row.receptionCount,1,JSON.stringify(row));
+ }
+ for(const variantIndex of [0,1,2]){
+  const home=rows.find(r=>r.side==='home'&&r.variantIndex===variantIndex);
+  const away=rows.find(r=>r.side==='away'&&r.variantIndex===variantIndex);
+  assert.ok(Math.abs(home.receiverTick-away.receiverTick)<=1,'mirrored reception timing');
+  assert.equal(home.receptionCount,away.receptionCount,'mirrored control recognition');
+  assert.ok(Math.abs(home.liveGap-away.liveGap)<0.01,'mirrored measured gap');
+ }
 });
