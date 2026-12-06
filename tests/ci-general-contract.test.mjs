@@ -149,10 +149,10 @@ test('static app preview returns marked empty 404s only for absent Worker probes
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('CI-ARCH-02 active workflow inventory is exactly six; only General runs automatically on PR/push',()=>{
+test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs automatically on PR/push',()=>{
  const root=new URL('../.github/workflows/',import.meta.url);
  const names=readdirSync(root).filter(name=>/\.ya?ml$/.test(name)).sort();
- assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
+ assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');
   assert.match(source,/^  workflow_dispatch:$/m,name);
