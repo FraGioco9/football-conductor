@@ -146,7 +146,7 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
   }
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   const activePage=await evalJs("(()=>{const el=id=>document.getElementById(id),menu=el('preset-options');return {groups:[...menu.querySelectorAll('.me-scenario-group-label')].map(x=>x.textContent),choices:menu.querySelectorAll('[role=option]').length,selected:el('preset-value').textContent,visibleComboboxes:[...document.querySelectorAll('.me-toolbar [role=combobox]')].filter(x=>x.getClientRects().length>0).length,attributesHidden:el('me-inline-rating-control').hidden,diagnosticsClosed:!el('me-observation-details').open,legacyAbsent:!menu.querySelector('[data-value=drop]'),nestedMenus:el('me-observation-details').querySelectorAll('details,select,[role=combobox]').length,legacyTextHidden:el('me-inline-observation').hidden};})()");
-  assert.deepEqual(activePage,{groups:['Movement','Carry phases','Passing','Shooting','Goalkeeping','Dribbling & defending','Collective situations'],choices:49,selected:'Carry · Moderate',visibleComboboxes:3,attributesHidden:true,diagnosticsClosed:true,legacyAbsent:true,nestedMenus:0,legacyTextHidden:true});
+  assert.deepEqual(activePage,{groups:['Movement','Carry phases','Passing','Shooting','Goalkeeping','Dribbling & defending','Collective situations'],choices:50,selected:'Carry · Moderate',visibleComboboxes:3,attributesHidden:true,diagnosticsClosed:true,legacyAbsent:true,nestedMenus:0,legacyTextHidden:true});
   const movementUI=await evalJs(`(()=>{const el=id=>document.getElementById(id);
    const select=value=>{el('preset-trigger').click();[...el('preset-options').querySelectorAll('[data-value]')].find(o=>o.dataset.value===value).click();};
    select('movement:running-sprint');el('step').click();
@@ -600,6 +600,18 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
    assert.equal(sample.popup,false);
    process.stdout.write('ME_628_GROUND_PASS_CHROME '+JSON.stringify(sample)+'\\n');
   }
+  // New current-only moving ground pass uses the same native pair, no
+  // separate physics engine; the display distinguishes forecast from contact.
+  const movingPass=await evalJs(`(()=>{const el=id=>document.getElementById(id);
+   el('preset-trigger').click();[...el('preset-options').querySelectorAll('[data-value]')].find(x=>x.dataset.value==='action:pass-pair:moving').click();
+   for(let i=0;i<180;i++)el('step').click();
+   return {label:el('preset-value').textContent,readout:el('me-inline-observation').textContent,count:el('me-decisions-count').textContent,metrics:[...el('me-active-metrics').querySelectorAll('dt')].map(x=>x.textContent),popup:el('action-labs-dialog').open};
+  })()`);
+  assert.equal(movingPass.label,'Pass · Ground (moving)');
+  assert.equal(movingPass.count,'2 on field');assert.equal(movingPass.popup,false);
+  assert.match(movingPass.readout,/moving receiver · forward/);
+  assert.deepEqual(movingPass.metrics,['Receiver run','Lead estimate','Receiver at launch','Closest predicted point gap','Closest live receiver gap','Reception']);
+  process.stdout.write('F1_B_MOVING_GROUND_CHROME '+JSON.stringify(movingPass)+'\\n');
   for(const side of ['home','away']){
    const cross=await evalJs("(()=>{"+
     "document.getElementById('preset-trigger').click();"+
