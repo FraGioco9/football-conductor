@@ -1127,12 +1127,8 @@ scenario('ordered payroll durable source seal proposal is append-only and verifi
  const input={runId:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,worldRevision:6557,watermark:81,
   policyVersion:'policy-v1',sourceHash:hash,evidenceDigest:'a'.repeat(64),claimDigest:'b'.repeat(64)};
  const seal=await buildOrderedPayrollSourceSeal(input);
- f.s.exec(`CREATE TABLE payroll_runs(id TEXT PRIMARY KEY);
- CREATE TABLE pc_payroll_source_seals (
- run_id TEXT PRIMARY KEY REFERENCES payroll_runs(id),generation TEXT,season INTEGER,day INTEGER,world_revision INTEGER,
- operation_watermark INTEGER,policy_version TEXT,source_hash TEXT,evidence_digest TEXT,claim_digest TEXT,snapshot_json TEXT,snapshot_digest TEXT);
- CREATE TRIGGER pc_payroll_source_seals_no_update BEFORE UPDATE ON pc_payroll_source_seals BEGIN SELECT RAISE(ABORT,'immutable'); END;
- CREATE TRIGGER pc_payroll_source_seals_no_delete BEFORE DELETE ON pc_payroll_source_seals BEGIN SELECT RAISE(ABORT,'immutable'); END;`);
+ f.s.exec('CREATE TABLE payroll_runs(id TEXT PRIMARY KEY)');
+ f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-source-seals.REVIEW.sql',import.meta.url),'utf8'));
  f.run("INSERT INTO payroll_runs VALUES(?)",input.runId);
  f.run(seal.insertStatement,...seal.insertValues);
  const row=f.s.prepare('SELECT * FROM pc_payroll_source_seals WHERE run_id=?').get(input.runId);
