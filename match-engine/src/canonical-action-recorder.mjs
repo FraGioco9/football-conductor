@@ -58,15 +58,17 @@ export function createCanonicalActionRecorder(){
    const actor=action.playerId,side=sourceFoot(actor);
    const aerial=action.nativeExclusiveHeadStart===true||action.nativeExclusiveAerialControlStart===true;
    const anchor=side&&!aerial?shoeKey(actor,tick,side):key('executor',actor,tick);
-   const type=action.action==='aerial-control'?'RECEPTION':String(action.action).toUpperCase();
+   const type=({
+    'aerial-control':'RECEPTION','standing-tackle':'TACKLE','sliding-tackle':'TACKLE'
+   })[action.action]??String(action.action).toUpperCase();
    candidate(type,actor,tick,anchor,'native-executor',key('executor',actor,tick),{
-    technique:action.nativeVolley===true?'volley':action.nativeExclusiveHeadStart===true?'header':action.surface??null,
+    technique:action.nativeVolley===true?'volley':action.nativeExclusiveHeadStart===true?'header':action.defensiveTarget?.intervention??action.surface??null,
     profile:action.labShotCalibration?.profile??action.shotProfile??null,
     deliveryProfile:action.passTarget?.deliveryProfile??action.crossTarget?.deliveryProfile??null,
     loftedProfile:action.passTarget?.loftedProfile??null,
     firstTime:action.firstTimeShotEvidence?true:null,
     targetId:action.passTarget?.recipientId??action.crossTarget?.recipientId??action.recipientId??null,
-    carryPhase:action.decisionContext?.nativeCarryTouch?.phaseProposal?.phase??action.decisionContext?.nativeCarryTouch?.carryPhase??null,
+    carryPhase:action.action==='carry'?(action.decisionContext?.nativeCarryTouch?.phaseProposal?.phase??action.decisionContext?.nativeCarryTouch?.carryPhase??decisions.find(d=>d.id===actor&&d.tick===tick&&d.kind==='carry-ball'&&d.originalCanonicalMover===true&&d.readOnly===true)?.carryPhase??null):null,
     contactId:side&&!aerial?contact(actor,tick,side):null
    });
   }
