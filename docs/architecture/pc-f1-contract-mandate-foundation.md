@@ -563,3 +563,8 @@ The current 0062 `payroll_canonical_proofs` table intentionally references the `
 ### F4d source-seal DDL review fixture
 
 Added a review-only D1 table/DDL fixture with typed generation/payday/world coordinates, operation watermark, policy and source/evidence/claim digests, canonical snapshot JSON CHECK equality for every denormalized coordinate, and immutable update/delete triggers. The native reduced SQLite scenario executes the returned candidate INSERT statement, reads/verifies the persisted row, and rejects update, delete, duplicate insert and altered watermark. This is explicitly not a migration and remains unconnected to production runtime; a separately approved additive migration is still required to materialize the table.
+
+
+### F4d additive migration 0070 — HOLD
+
+Added `0070_ordered_payroll_source_seals.sql`: immutable source-seal rows bind exact payroll run, generation/season/payday, world revision, operation watermark, policy version, source/evidence/claim digests and canonical snapshot JSON, with a generation/payday lookup index. Insert, update and delete remain blocked by HOLD/immutability triggers. The unrouted candidate first-seal planner now places the source-seal insert in the same payroll seal batch immediately after the run row; the HOLD trigger aborts and rolls back the batch until separately authorized activation. Full migration-chain Python test checks additive DDL, integrity/FKs, insert HOLD, append-only updates/deletes and row tamper constraints. Migration source is not applied to any database.

@@ -243,13 +243,18 @@ export async function sealClubPayrollWithOrderedEvidence(db:Database,session:Adm
  const run:Run={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
  const combined=await prepareCombinedPaydayFunding(db,world,clubKey,now,cash,all.map(c=>c.dueBaseCc-c.previousPaidBaseCc),true);
  const seal=await preparePayrollSealRows(db,run,currentClaims,oldClaims,cash,combined.requiresFull,true);
+ const sourceSeal=await buildOrderedPayrollSourceSeal({runId,generation,season,day,worldRevision:world.revision,
+  watermark,policyVersion:policy,sourceHash,evidenceDigest:evidence.digest,claimDigest:await canonicalHash(seal.claimRows)});
+ const sealStatements=[...seal.statements];
+ if(!sealStatements.length)return fail('payroll_source_seal_invalid');
+ sealStatements.splice(1,0,db.prepare(sourceSeal.insertStatement).bind(...sourceSeal.insertValues));
  await db.batch([...access(),...rewardGuards,priorGuard(),...evidence.guards,...combined.guards,
   economicAssert(db,'SELECT 1 FROM economic_control WHERE id=1 AND posting_enabled=1 AND active_version=?',[policy]),
   economicAssert(db,"SELECT 1 FROM economic_available_balances WHERE id=? AND kind='CLUB_TREASURY' AND available_cc=? AND reserved_cc=0",[treasury,cash]),
   economicAssert(db,`SELECT 1 FROM (${oldSql}) WHERE snapshot=?`,[...args,oldSnapshot]),
   economicAssert(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_runs WHERE id=?)',[runId]),
-  ...combined.sealEffects,...seal.statements]);
- return {runId,sourceHash,seal:seal.planHash,entitlementDigest:evidence.digest,claims:currentClaims.length,plannedBaseCc:seal.plan.paidBaseCc,arrearsBaseCc:seal.plan.arrearsBaseCc,status:'sealed' as const};
+  ...combined.sealEffects,...sealStatements]);
+ return {runId,sourceHash,seal:seal.planHash,sourceSeal:sourceSeal.digest,entitlementDigest:evidence.digest,claims:currentClaims.length,plannedBaseCc:seal.plan.paidBaseCc,arrearsBaseCc:seal.plan.arrearsBaseCc,status:'sealed' as const};
 }
 
 /** PC-F1 finance F4 review: resume ONLY a previously ordered-sealed run.
