@@ -2059,8 +2059,37 @@ export function carryRunwayFinished(frame){
  return frame?.scenarioId==='carry-solo'&&!!frame.refereeEvidence?.lastEvent;
 }
 
-// Read-only current-tick projection for the modern Actions table.
-// Distinguish intentional effective touches from passive physical contacts.
+// Presentation-only aliases of the shared engine journal. No inference,
+// deduplication by player/tick, or scene-specific classification here.
+export function projectCanonicalLabActions(records,ids){
+ const labels={carry:'Carry',pass:'Pass',cross:'Cross',reception:'First touch',shot:'Shot',clearance:'Clearance',
+  tackle:'Tackle',interception:'Interception',block:'Block','shoulder-challenge':'Shoulder challenge',
+  dive:'Dive','high-claim':'High claim',catch:'Catch',punch:'Punch',parry:'Parry','keeper-distribution':'Keeper distribution',feint:'Feint'};
+ return Object.freeze(records.filter(r=>ids.includes(r.actorId)&&(r.kind==='action'||r.kind==='evidence'&&r.source==='native-sole-brake')).map(r=>{
+  // Preserve the already accepted Brake diagnostic row, explicitly not a
+  // counted canonical action. The journal and all action counters exclude it.
+  let kind=r.kind==='evidence'?'brake':r.type.toLowerCase().replaceAll('_','-'),label=labels[kind]??kind;
+  if(kind==='brake')label='Brake · Sole contact';
+  else if(kind==='carry')label=carryPhaseLabel(r.carryPhase);
+  else if(r.technique==='header'){label='Header · '+label;kind='header-'+kind;}
+  else if(r.technique==='volley'){label='Volley';kind='volley';}
+  else if(kind==='pass'&&r.deliveryProfile==='lofted'){
+   kind='lofted-pass';label=r.loftedProfile==='switch'?'Switch of play':r.loftedProfile==='short'?'Short lofted pass':'Lofted pass';
+  }else if(kind==='reception'){
+   if(r.technique==='chest'||r.technique==='foot'){
+    kind=r.technique+'-control';label=r.technique==='chest'?'Chest control':'Aerial foot control';
+   }else kind='receiving-contact';
+  }else if(kind==='keeper-distribution'){
+   kind=r.releaseKind==='clearance'?'keeper-clearance':'keeper-pass';
+   label=r.releaseKind==='clearance'?'Keeper clearance':'Keeper distribution';
+  }else if(kind==='tackle'&&r.technique==='sliding-tackle')label='Sliding tackle contact';
+  return Object.freeze({id:r.actorId,kind,label,recordId:r.recordId,recordKind:r.kind,canonicalType:r.type??null,
+   occurrenceId:r.occurrenceId,occurrenceTick:r.occurrenceTick,recognitionTick:r.recognitionTick});
+ }));
+}
+
+// Historical diagnostic projection retained for existing research comparators.
+// It is not the canonical Actions table or a canonical count authority.
 export function projectPerformedLabActions(frame,ids){
  const tick=frame.physicsTick,events=[];
  if(!Number.isSafeInteger(tick)||tick<=0)return Object.freeze([]);
