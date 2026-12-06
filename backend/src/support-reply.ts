@@ -40,12 +40,18 @@ export async function executeSupportReply(db:Database,environment:SupportEnviron
   .bind(command.requestId,actor,hash,now,message.subject,message.text,command.id,command.version,message.to,now,environment,actor,now,now).run();
  if(reserved.meta.changes!==1){const prior=await lookup();if(prior&&prior.request_hash===hash)return result(prior);throw conflict()}
  // A crash from here onward leaves PENDING and must never trigger resend.
- // Check revocation/expiry again immediately before dispatch.
+ // Atomically claim the reserved receipt immediately before provider dispatch.
+ // A restricted cancellation can win only BEFORE this claim. Once claimed,
+ // a crash stays fenced even if no provider call actually occurred.
  let outcome:ReplyOutcome={state:'UNKNOWN'};
  try{
   const fresh=Math.max(now,Math.floor(Date.now()/1000));
-  const allowed=await db.prepare("SELECT 1 AS allowed FROM support_conversations c WHERE "+guard).bind(command.id,command.version,message.to,fresh,environment,actor,fresh,fresh).first();
-  if(!allowed)outcome={state:'REJECTED'};
+  const claim=await db.prepare("UPDATE support_reply_attempts SET dispatch_claimed_at=? WHERE id=? AND request_hash=? AND state='PENDING' AND dispatch_claimed_at IS NULL AND EXISTS(SELECT 1 FROM support_conversations c WHERE "+guard+")").bind(fresh,command.requestId,hash,command.id,command.version,message.to,fresh,environment,actor,fresh,fresh).run();
+  if(claim.meta.changes!==1){
+   const prior=await lookup();
+   if(prior?.state==='REJECTED'&&prior.request_hash===hash)return result(prior);
+   outcome={state:'REJECTED'};
+  }
   else{
    const delivered=await transport.send(message);
    outcome=delivered?.state==='ACCEPTED'&&validProviderId(delivered.providerId)?delivered:delivered?.state==='REJECTED'?delivered:{state:'UNKNOWN'};
@@ -55,13 +61,19 @@ export async function executeSupportReply(db:Database,environment:SupportEnviron
  // Finish receipt and increment version atomically. Update substantive
  // activity only on confirmed provider acceptance, never change case status.
  // If commit fails, original PENDING receipt continues to fence all sends.
+ // If an authorized cancellation won before dispatch, return its receipt;
+ // never overwrite it or manufacture acceptance.
  const final=await db.batch([
   db.prepare("UPDATE support_conversations SET version=version+1,latest_at=CASE WHEN ?='ACCEPTED' THEN MAX(latest_at,?) ELSE latest_at END WHERE id=? AND EXISTS(SELECT 1 FROM support_reply_attempts WHERE id=? AND conversation_id=support_conversations.id AND state='PENDING' AND request_hash=?) AND "+identity)
    .bind(outcome.state,finished,command.id,command.requestId,hash,environment),
   db.prepare("UPDATE support_reply_attempts SET state=?,finished_at=?,provider_id=?,sequence=CASE WHEN ?='ACCEPTED' THEN (SELECT version FROM support_conversations WHERE id=support_reply_attempts.conversation_id) ELSE NULL END WHERE id=? AND request_hash=? AND state='PENDING' AND "+identity)
    .bind(outcome.state,finished,outcome.state==='ACCEPTED'?outcome.providerId:null,outcome.state,command.requestId,hash,environment)
  ]);
- if(final[0].meta.changes!==1||final[1].meta.changes!==1)throw new ApiError(503,'support_unavailable');
+ if(final[0].meta.changes!==1||final[1].meta.changes!==1){
+  const prior=await lookup();
+  if(prior?.state==='REJECTED'&&prior.request_hash===hash)return result(prior);
+  throw new ApiError(503,'support_unavailable');
+ }
  await authorize(db,environment,actor);
  return {receiptId:command.requestId,state:outcome.state};
 }

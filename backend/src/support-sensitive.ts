@@ -18,8 +18,8 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([environment,actor,c.operation,c.id,c.version,c.evidenceRef,c.attemptId,c.providerId,c.offset])));
  const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
  // A versioned, exact conversation scope. UNKNOWN is a finished provider
- // attempt; PENDING is deliberately not recoverable while a dispatcher may
- // still be active. A separate certified quiescence process is necessary.
+ // attempt. Only an unclaimed PENDING reservation can be cancelled by
+ // atomic competition with the dispatch claim; claimed PENDING remains fenced.
  let condition="c.id=? AND c.version=? AND c.purge_started_at IS NULL AND "+identity+" AND "+grant;
  const params:unknown[]=[c.id,c.version,environment,actor,capability];
  if(c.operation==='VERIFY_RECIPIENT'){
@@ -28,6 +28,8 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   // Revocation must remain possible even with an unresolved provider attempt.
   // It cannot recall an already dispatched message or unlock the receipt.
   condition+=" AND EXISTS(SELECT 1 FROM support_verified_recipients v WHERE v.conversation_id=c.id)";
+ }else if(c.operation==='CANCEL_UNCLAIMED'){
+  condition+=" AND EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.id=? AND a.conversation_id=c.id AND a.state='PENDING' AND a.dispatch_claimed_at IS NULL)";params.push(c.attemptId);
  }else if(c.operation.startsWith('RECONCILE_')){
   condition+=" AND EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.id=? AND a.conversation_id=c.id AND a.state='UNKNOWN')";params.push(c.attemptId);
  }else if(c.operation==='EXPORT_PAGE'){
@@ -80,6 +82,8 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   // Immediately deny access and future sends. Reuse bounded physical purge
   // with an expired resolved record; no claim that provider backups are gone.
   add("UPDATE support_conversations SET restricted=1,status='RESOLVED',resolved_at=?,expires_at=? WHERE id=? AND "+selected,now-1,now,c.id);
+ }else if(c.operation==='CANCEL_UNCLAIMED'){
+  add("UPDATE support_reply_attempts SET state='REJECTED',finished_at=? WHERE id=? AND conversation_id=? AND state='PENDING' AND dispatch_claimed_at IS NULL AND "+selected,now,c.attemptId,c.id);
  }else{
   const accepted=c.operation==='RECONCILE_ACCEPTED';
   add("UPDATE support_reply_attempts SET state=?,provider_id=?,sequence=CASE WHEN ?=1 THEN (SELECT version+1 FROM support_conversations WHERE id=?) ELSE NULL END WHERE id=? AND conversation_id=? AND state='UNKNOWN' AND "+selected,accepted?'ACCEPTED':'REJECTED',c.providerId,accepted?1:0,c.id,c.attemptId,c.id);

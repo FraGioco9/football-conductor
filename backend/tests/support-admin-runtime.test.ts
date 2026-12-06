@@ -284,6 +284,28 @@ describe('Restricted Support manual operations',()=>{
   const last=await post(await confirm(more.command,more.response));
   expect(await last.json()).toMatchObject({items:[{direction:'INBOUND',body:'private fourth text'}],nextOffset:null,scopeLimitReached:false});
  });
+ it('cancels only an unclaimed reservation and preserves claimed PENDING lock',async()=>{
+  const first=await mail();await grant('RECOVERY');
+  const attempt=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,?,?,'PENDING','Re: Help','Synthetic')").bind(attempt,first.conversationId,identity.playerId,'a'.repeat(64),1,now()-5).run();
+  const prepared=await prepare('CANCEL_UNCLAIMED',first.conversationId,1,{attemptId:attempt});
+  const cmd=await confirm(prepared.command,prepared.response);
+  // A concurrent claim wins after preparation. Execution must recheck.
+  await sdb.prepare('UPDATE support_reply_attempts SET dispatch_claimed_at=? WHERE id=?').bind(now(),attempt).run();
+  expect((await post(cmd)).status).toBe(409);
+  expect((await prepare('CANCEL_UNCLAIMED',first.conversationId,1,{attemptId:attempt})).response.status).toBe(409);
+  expect(await sdb.prepare('SELECT state FROM support_reply_attempts WHERE id=?').bind(attempt).first()).toEqual({state:'PENDING'});
+  // Separate synthetic conversation, never undo a real claim.
+  const second=await mail('Another request'),reservation=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,?,?,'PENDING','Re: Help','Synthetic')").bind(reservation,second.conversationId,identity.playerId,'b'.repeat(64),1,now()-5).run();
+  const cancel=await prepare('CANCEL_UNCLAIMED',second.conversationId,1,{attemptId:reservation});
+  const execute=await confirm(cancel.command,cancel.response);
+  expect((await post(execute)).status).toBe(200);
+  expect((await post(execute)).status).toBe(409);
+  expect(await sdb.prepare('SELECT state,dispatch_claimed_at FROM support_reply_attempts WHERE id=?').bind(reservation).first()).toEqual({state:'REJECTED',dispatch_claimed_at:null});
+  const late=await sdb.prepare("UPDATE support_reply_attempts SET dispatch_claimed_at=? WHERE id=? AND state='PENDING' AND dispatch_claimed_at IS NULL").bind(now(),reservation).run();
+  expect(late.meta.changes).toBe(0);
+ });
  it('only reconciles finished UNKNOWN evidence, never dispatches, and rejects PENDING reconciliation',async()=>{
   const first=await mail();await grant('RECOVERY');
   const attempt=crypto.randomUUID();

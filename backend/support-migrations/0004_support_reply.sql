@@ -19,6 +19,7 @@ CREATE TABLE support_reply_attempts (
  expected_version INTEGER NOT NULL,
  created_at INTEGER NOT NULL,
  finished_at INTEGER,
+ dispatch_claimed_at INTEGER CHECK(dispatch_claimed_at IS NULL OR dispatch_claimed_at>=created_at),
  state TEXT NOT NULL CHECK(state IN ('PENDING','ACCEPTED','REJECTED','UNKNOWN')),
  subject TEXT NOT NULL,
  body TEXT NOT NULL,
