@@ -990,3 +990,46 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
  f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=80');await assert.rejects(f.db.batch(p.guards));
  await assert.rejects(prepareOrderedPaydayEvidence(f.db,a.manifest,scope));
 });
+
+
+import {preparePayrollSealRows} from '../src/payroll-seal-plan.ts';
+scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is blocked atomically by storage HOLD',async f=>{
+ f.add(1);f.add(2);f.term(1,1);f.term(2,2);
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.s.exec(`CREATE TABLE player_contract_promotion_boundaries(contract_id INTEGER,annual_salary_cc INTEGER,effective_season INTEGER);
+ CREATE TABLE economic_assertions(must_be_true INTEGER CHECK(must_be_true=1));
+ CREATE TABLE payroll_runs(id TEXT PRIMARY KEY,generation TEXT,season INTEGER,day INTEGER,club_key TEXT,world_revision INTEGER,policy_version TEXT,source_hash TEXT);
+ CREATE TABLE payroll_claims(id TEXT PRIMARY KEY,run_id TEXT REFERENCES payroll_runs(id),contract_id INTEGER,mandate_id INTEGER,recipient_id TEXT,from_tick INTEGER,to_tick INTEGER,annual_salary_cc INTEGER,due_cc INTEGER);
+ CREATE TABLE payroll_allocations(id TEXT PRIMARY KEY,run_id TEXT REFERENCES payroll_runs(id),claim_id TEXT REFERENCES payroll_claims(id),planned_cc INTEGER);
+ CREATE TABLE payroll_run_milestones(run_id TEXT REFERENCES payroll_runs(id),kind TEXT,digest TEXT,PRIMARY KEY(run_id,kind));
+ CREATE TABLE pc_payroll_seal_obligations(run_id TEXT PRIMARY KEY REFERENCES payroll_runs(id),kind TEXT NOT NULL DEFAULT 'sealed' CHECK(kind='sealed'),FOREIGN KEY(run_id,kind) REFERENCES payroll_run_milestones(run_id,kind) DEFERRABLE INITIALLY DEFERRED);
+ CREATE TRIGGER payroll_seal_hold BEFORE INSERT ON pc_payroll_seal_obligations BEGIN SELECT RAISE(ABORT,'contract integration storage HOLD'); END;`);
+ for(let tick=57;tick<=111;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=56,revision=6556");
+ const p=await prepareOrderedPaydayEvidence(f.db,a.manifest,{...reviewScope,day:56,revision:6556});
+ const run={id:'review-new',generation,season:2,day:56 as const,club_key:'IT-1',world_revision:6556,policy_version:'review-policy',source_hash:p.digest};
+ const old={...p.claims[0],id:'review-old-claim',day:28 as const,fromTick:56,toTick:84,dueBaseCc:62,previousPaidBaseCc:12};
+ f.run("INSERT INTO payroll_runs VALUES('review-old',?,2,28,'IT-1',6528,'review-policy',?)",generation,hash);
+ f.run("INSERT INTO payroll_claims VALUES('review-old-claim','review-old',1,NULL,'reserve',56,84,125,62)");
+ const ordered=await preparePayrollSealRows(f.db,run,p.claims,[old],70,false,true);
+ const legacy=await preparePayrollSealRows(f.db,run,p.claims,[old],70,false);
+ assert.equal(ordered.planHash,legacy.planHash);assert.deepEqual(ordered.claimRows,legacy.claimRows);assert.deepEqual(ordered.allocations,legacy.allocations);
+ assert.equal(ordered.plan.allocations.find(x=>x.id===old.id)?.paidBaseCc,50);
+ assert.equal(ordered.plan.paidBaseCc,70);assert.equal(ordered.plan.arrearsBaseCc,106);
+ await assert.rejects(preparePayrollSealRows(f.db,run,p.claims,[old],70,true,true),/coach_payday_insufficient_combined_funds/);
+ const n=(table:string)=>f.s.prepare('SELECT COUNT(*) AS n FROM '+table).get()?.n;
+ await assert.rejects(f.db.batch([...p.guards,...ordered.statements]),/contract integration storage HOLD/);
+ assert.equal(n('payroll_runs'),1);assert.equal(n('payroll_claims'),1);assert.equal(n('payroll_allocations'),0);assert.equal(n('pc_payroll_seal_obligations'),0);
+ // Disposable reduced storage proof only. No replacement of live SQL or ledger.
+ f.s.exec('DROP TRIGGER payroll_seal_hold');
+ const withoutSeal=ordered.statements.filter((_,i)=>i!==4);
+ await assert.rejects(f.db.batch([...p.guards,...withoutSeal]));
+ assert.equal(n('payroll_runs'),1);assert.equal(n('pc_payroll_seal_obligations'),0);
+ f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=80');
+ await assert.rejects(f.db.batch([...p.guards,...ordered.statements]));
+ assert.equal(n('payroll_runs'),1);
+ f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,80,0,6525,2000001,'contract-clock-v2')",generation);
+ await f.db.batch([...p.guards,...ordered.statements]);
+ assert.equal(n('payroll_runs'),2);assert.equal(n('payroll_claims'),3);assert.equal(n('payroll_allocations'),3);assert.equal(n('pc_payroll_seal_obligations'),1);
+ await assert.rejects(f.db.batch([...p.guards,...ordered.statements]));
+});
