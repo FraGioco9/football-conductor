@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
 import type {Database,Statement,SqlResult} from '../src/database.ts';
 import {prepareOrderedBaselineCapture as capture,prepareOrderedEpochCutover as prepareCutover,verifyOrderedBaseline as verify} from '../src/ordered-epoch-baseline.ts';
 const generation='00000000-0000-4000-8000-000000000001',hash='a'.repeat(64),runKey='b'.repeat(64);
@@ -147,7 +148,16 @@ scenario('first cutoff brackets canonical day entry and rolls back a failed seal
  const baseline=await capture(f.db,source,hash);
  installReviewSchema(f);
  f.run('DELETE FROM player_contract_day_cutoffs');
- f.run("INSERT INTO player_contract_clock_epochs VALUES(?,56,6500,?,'contract-clock-v2')",generation,baseline.digest);
+ f.s.exec(`ALTER TABLE player_contract_clock_epochs ADD COLUMN recorded_at_ms INTEGER;
+ CREATE TRIGGER player_contract_clock_epochs_hold_insert BEFORE INSERT ON player_contract_clock_epochs
+ BEGIN SELECT RAISE(ABORT,'contract clock HOLD'); END;
+ CREATE TRIGGER player_contract_day_cutoffs_hold_insert BEFORE INSERT ON player_contract_day_cutoffs
+ BEGIN SELECT RAISE(ABORT,'contract clock HOLD'); END;`);
+ f.s.exec(readFileSync(new URL('./fixtures/ordered-opening-cutover.sql',import.meta.url),'utf8'));
+ await assert.rejects(f.db.batch([f.db.prepare("INSERT INTO player_contract_clock_epochs(generation,first_tick,baseline_revision,baseline_digest,recorded_at_ms,policy_version) VALUES(?,0,6500,?,1000,'contract-clock-v2')").bind(generation,baseline.digest)]),/invalid opening contract epoch/);
+ const epoch=await prepareCutover(f.db,source,hash,baseline.digest,1000);
+ await f.db.batch(epoch.statements);
+ assert.throws(()=>f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,56,0,6501,2000000,'contract-clock-v2')",generation),/invalid opening contract cutoff/);
  const scope={generation,seasonNumber:2,revision:6500,baselineDigest:baseline.digest};
  await assert.rejects(prepareOrderedFirstCutoff(f.db,{...scope,baselineDigest:'0'.repeat(64)},2000000));
  const plan=await prepareOrderedFirstCutoff(f.db,scope,2000000);
@@ -159,6 +169,9 @@ scenario('first cutoff brackets canonical day entry and rolls back a failed seal
  await assert.rejects(f.db.batch(statements),/cutoff HOLD/);
  assert.equal(f.s.prepare('SELECT revision FROM world_state WHERE id=1').get()?.revision,6500);
  f.s.exec('DROP TRIGGER cutoff_review_hold');
+ const invalidSeal=f.db.prepare("INSERT INTO player_contract_day_cutoffs VALUES(?,56,1,6501,2000000,'contract-clock-v2')").bind(generation);
+ await assert.rejects(f.db.batch([enter,invalidSeal]),/invalid opening contract cutoff/);
+ assert.equal(f.s.prepare('SELECT revision FROM world_state WHERE id=1').get()?.revision,6500);
  await f.db.batch(statements);
  const result=f.s.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs').get();
  assert.deepEqual({...result},{tick:56,sealed_order:0,world_revision:6501});
