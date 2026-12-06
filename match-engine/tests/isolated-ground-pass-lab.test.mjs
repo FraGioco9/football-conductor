@@ -188,6 +188,18 @@ test('#1022 F1-P real isolated ground pass uses shared canonical execution journ
  }finally{lab.dispose();}
 });
 
+// The recorder deliberately namespaces record IDs and links by session.
+// Compare the whole graph after replacing only the verified session token,
+// including nested serialized occurrence IDs. Preserve all other data.
+function normalizeMovingReplayJournal(value,sessionId){
+ assert.match(sessionId,/^action-session-\d+$/);
+ const namespace=new RegExp(sessionId+'(?![0-9])','g');
+ const visit=v=>typeof v==='string'?v.replace(namespace,'action-session-REPLAY'):
+  Array.isArray(v)?v.map(visit):
+  v!==null&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,visit(x)])):v;
+ return visit(value);
+}
+
 test('F1-B4 moving receiver LAB uses original native pair and reports real launch, lead and live movement evidence',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
  for(const side of ['home','away'])for(const variantIndex of [0,1,2,3,4,5,6,7,8]){
@@ -200,6 +212,9 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    const original=setup.staged.find(p=>p.id===side+'-9');
    const distanceM=Math.hypot(original.x-setup.ball.x,original.y-setup.ball.y);
    assert.ok(Math.abs(distanceM-[6,8,10][Math.floor(variantIndex/3)])<1e-8);
+   const sessionId=lab.canonicalActionJournalSnapshot().sessionId;
+   const replaySessionId=replay?.canonicalActionJournalSnapshot().sessionId;
+   if(replay)assert.notEqual(replaySessionId,sessionId,'independent recorder namespaces');
    let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0,contact=null;
    for(let i=0;i<360;i++){
     const prior=frame;
@@ -227,7 +242,12 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
      assert.deepEqual(repeat.starts,frame.starts);
      assert.deepEqual(repeat.action,frame.action);
      assert.deepEqual(repeat.smallSidedMovementDecisions,frame.smallSidedMovementDecisions);
-     assert.deepEqual(replay.canonicalActionJournalLatest(),lab.canonicalActionJournalLatest());
+     const actual=lab.canonicalActionJournalLatest(),again=replay.canonicalActionJournalLatest();
+     for(const [records,id] of [[actual,sessionId],[again,replaySessionId]])for(const record of records){
+      assert.equal(record.sessionId,id);
+      assert.equal(record.recordId,JSON.stringify([id,record.occurrenceId]));
+     }
+     assert.deepEqual(normalizeMovingReplayJournal(again,replaySessionId),normalizeMovingReplayJournal(actual,sessionId));
     }
    }
    const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
@@ -239,7 +259,7 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    assert.equal(row.receptionCount,audit.receivingContact?.cushion?.actualPhysicsImpulseApplied===true?1:0);
    assert.equal(audit.officialPassCompleted,false);assert.equal(audit.officialReception,false);
    if(audit.receivingContact)assert.equal(audit.receivingContact.realRapierShoeStart,true);
-   if(replay)assert.deepEqual(replay.canonicalActionJournalSnapshot(),journal);
+   if(replay)assert.deepEqual(normalizeMovingReplayJournal(replay.canonicalActionJournalSnapshot(),replaySessionId),normalizeMovingReplayJournal(journal,sessionId));
    rows.push(row);
   }finally{lab.dispose();replay?.dispose();}
  }
