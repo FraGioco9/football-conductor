@@ -390,3 +390,18 @@ test('canonical Carry episodes link confirmed acts without changing action count
  observe(7,{carry:true,purpose:'SHIELDING'});assert.equal(r.snapshot().episodes.filter(e=>e.type==='SHIELDING').length,1);
  assert.equal(r.snapshot().actionCount,4);
 });
+
+
+test('touch-free Shielding requires the actual selected waypoint and physical geometry; no Carry or action is fabricated',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2';
+ const observe=(tick,{selected=true,geometry=true,competing=false,stale=false}={})=>r.observe({tick,
+  decisions:[{id:actor,tick,kind:'carry-ball',originalCanonicalMover:true,readOnly:true,...(selected?{shieldingWaypoint:{tick:stale?tick-1:tick,actorId:actor,opponentId:rival,source:'selected-native-shielding-waypoint'}}:{})}],
+  shieldGeometry:geometry?[{actorId:actor,opponentId:rival}]:[],foot:competing?{active:[rival]}:null});
+ observe(1,{selected:false});observe(2,{geometry:false});observe(3,{competing:true});observe(4,{stale:true});
+ assert.equal(r.snapshot().episodes.length,0);
+ observe(5);observe(6);assert.equal(r.snapshot().actionCount,0);
+ const ep=r.snapshot().episodes[0];assert.equal(ep.type,'SHIELDING');assert.equal(ep.startTick,5);assert.equal(ep.actionIds.length,0);assert.equal(ep.evidenceIds.length,1);assert.equal(ep.endTick,null);
+ assert.equal(r.snapshot(4).episodes.length,0);
+ observe(7,{geometry:false});assert.equal(r.snapshot().episodes[0].endTick,7);
+ observe(8);assert.equal(r.snapshot().episodes.length,2);assert.equal(r.snapshot().actionCount,0);
+});

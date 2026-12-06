@@ -171,6 +171,7 @@ export function createCanonicalActionRecorder(){
   const carryDecision=id=>decisions.some(d=>d.id===id&&d.tick===tick&&d.kind==='carry-ball'&&d.originalCanonicalMover===true&&d.readOnly===true);
   const activeContacts=[...(foot?.active??[]),...(foot?.started??[]),...(body?.lowerLegBallContacts??[]),...(body?.lowerLegBallStarts??[]),...(body?.headBallContacts??[]),...(body?.headBallStarts??[]),...(body?.aerialControlContacts??[]),...(body?.aerialControlStarts??[]),...keepers.filter(k=>k.contact||k.contactStarted||k.catchState?.active).map(k=>k.keeperId)];
   const shieldObserved=(actor,opponent)=>shieldGeometry.some(g=>g.actorId===actor&&g.opponentId===opponent);
+  const selectedShield=(actor,opponent)=>decisions.some(d=>d.id===actor&&d.tick===tick&&d.kind==='carry-ball'&&d.originalCanonicalMover===true&&d.readOnly===true&&d.shieldingWaypoint?.tick===tick&&d.shieldingWaypoint.source==='selected-native-shielding-waypoint'&&d.shieldingWaypoint.actorId===actor&&d.shieldingWaypoint.opponentId===opponent);
   const interrupted=actor=>restarting||activeContacts.some(id=>id!==actor)||newActions.some(a=>a.type!=='SHOULDER_CHALLENGE'&&a.type!=='DIVE'&&a.type!=='HIGH_CLAIM'&&(a.actorId!==actor||a.type!=='CARRY'));
   function closeEpisode(ep,reason){
    append('episode-end','canonical-carry-grouping',tick,ep.actorId,key(ep.id,'end'),{episodeId:ep.id,episodeType:ep.type,reason});
@@ -196,6 +197,19 @@ export function createCanonicalActionRecorder(){
    if(a.carryPurpose==='DRIBBLE')linkEpisode('DRIBBLE',a,a.opponentId);
    if(a.carryPurpose==='SHIELDING'&&shieldObserved(a.actorId,a.opponentId))linkEpisode('SHIELDING',a,a.opponentId);
    for(const ep of [...openEpisodes.values()])if(ep.actorId===a.actorId&&(interrupted(a.actorId)||!carryDecision(a.actorId)))closeEpisode(ep,'continuity-not-evidenced');
+  }
+  // A selected shared mover shielding waypoint plus actual observed
+  // body-between-ball-and-opponent geometry proves a protective movement
+  // episode even without a ball touch. No action or possession is created.
+  for(const g of shieldGeometry){
+   const actor=g.actorId,opponent=g.opponentId;
+   if(!validActor(actor)||!validActor(opponent)||actor===opponent||!selectedShield(actor,opponent)||interrupted(actor))continue;
+   const slot=key(actor,'SHIELDING');let ep=openEpisodes.get(slot);
+   if(ep&&ep.opponentId!==opponent){closeEpisode(ep,'changed-context');ep=null;}
+   if(ep)continue;
+   const evidenceId=append('evidence','native-shielding-movement',tick,actor,key('shielding-movement',actor,opponent,tick),{opponentId:opponent,selectedWaypoint:true,bodyBetweenObserved:true,officialPossession:false});
+   const id=append('episode-start','canonical-carry-grouping',tick,actor,key('SHIELDING',actor,opponent,tick,'movement'),{episodeType:'SHIELDING',opponentId:opponent,counting:false,evidenceId});
+   openEpisodes.set(slot,{id,type:'SHIELDING',actorId:actor,opponentId:opponent,startTick:tick});
   }
   // An authenticated receiving execution proves an observed receiving act,
   // not sustained control, pass completion or an official statistic.
@@ -265,10 +279,10 @@ export function projectCanonicalCurrentActions(records){
 export function projectCanonicalEpisodes(records,actions=projectCanonicalCurrentActions(records)){
  const valid=new Set(actions.filter(a=>a.type==='CARRY').map(a=>a.recordId)),episodes=new Map();
  for(const r of records){
-  if(r.kind==='episode-start')episodes.set(r.recordId,{episodeId:r.recordId,type:r.episodeType,actorId:r.actorId,opponentId:r.opponentId,startTick:r.occurrenceTick,recognitionTick:r.recognitionTick,endTick:null,actionIds:[]});
+  if(r.kind==='episode-start')episodes.set(r.recordId,{episodeId:r.recordId,type:r.episodeType,actorId:r.actorId,opponentId:r.opponentId,startTick:r.occurrenceTick,recognitionTick:r.recognitionTick,endTick:null,actionIds:[],evidenceIds:r.evidenceId?[r.evidenceId]:[]});
   const ep=episodes.get(r.episodeId);if(!ep)continue;
   if(r.kind==='episode-link'&&valid.has(r.actionId)&&!ep.actionIds.includes(r.actionId))ep.actionIds.push(r.actionId);
   if(r.kind==='episode-end')ep.endTick=r.occurrenceTick;
  }
- return Object.freeze([...episodes.values()].filter(e=>e.actionIds.length).map(e=>Object.freeze({...e,actionIds:Object.freeze(e.actionIds),counting:false})));
+ return Object.freeze([...episodes.values()].filter(e=>e.actionIds.length||e.evidenceIds.length).map(e=>Object.freeze({...e,actionIds:Object.freeze(e.actionIds),evidenceIds:Object.freeze(e.evidenceIds),counting:false})));
 }

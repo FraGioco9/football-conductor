@@ -1218,7 +1218,7 @@ export function createEngine(RAPIER, input = {}, {
     const shieldGeometry=[];
     // Record actual post-step shielding geometry only for a current
     // canonical carrier decision, never from fixture or UI labels.
-    if(!restarting&&playerFrame&&recorderBody&&smallSided){
+    if(!restarting&&!otherSurface&&playerFrame&&recorderBody&&smallSided){
      const participants=playerFrame.players.filter(p=>smallSided.activeIds.includes(p.id));
      const at=body.translation();
      for(const d of playerFrame.smallSidedMovementDecisions??[]){
