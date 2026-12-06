@@ -32,7 +32,7 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
         a,b,c,d=anchors
         base=a*(b/a)**((s-60)/10) if s<=70 else b*(c/b)**((s-70)/15) if s<=85 else c*(d/c)**((s-85)/14)
         return base*(rewards[j]/rewards[0])**elasticity
-    floors=[wage(46,j) for j in range(7)]
+    floors=[] if market else [wage(46,j) for j in range(7)]
     for y in range(seasons):
         used=[0.]*256; slots=[0]*256; counts=[[0]*len(ROLES) for _ in STATUS]; alive=[]; offers=[]; moves=0; new=0
         for p in players:
@@ -91,6 +91,7 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
     return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R18 budget offers" if market else "experimental R17 club payroll utilization",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument("--market",action="store_true")
     p.add_argument("--seed",type=int,required=True)
     p.add_argument("--seasons",type=int,default=75)
     p.add_argument("--burn",type=int,default=30)
@@ -101,7 +102,7 @@ def main():
     c=json.loads(Path(a.config).read_text())
     rewards=c["rewards_millions"]; limit=c["salary_cap"]
     if len(rewards)!=7 or any(not math.isfinite(x) or x<=0 for x in rewards) or not 0<limit<=1: p.error("invalid config")
-    result=run(a.seed,a.seasons,a.burn,rewards,limit)
+    result=run(a.seed,a.seasons,a.burn,rewards,1.0 if a.market else limit,market=a.market)
     out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
     (out/"result.json").write_text(json.dumps(result,indent=2,allow_nan=False))
     with (out/"annual.csv").open("w",newline="") as f:
