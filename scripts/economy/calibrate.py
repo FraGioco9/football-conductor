@@ -16,7 +16,13 @@ def evaluate(x,seeds,rewards,cap):
     occupancy=statistics.mean(a["occupied"] for a in annual)/6400
     loss=sum(math.log(means[t]/v)**2 if means[t] and means[t]>0 else 100 for t,v in TARGETS.items())
     loss+=4*max(0,.98-occupancy)**2
-    return dict(loss=loss,valid=True,anchors=anchors,elasticity=x[3],means=means,counts={t:list(map(len,s)) for t,s in cells.items()},occupancy=occupancy,payroll=statistics.mean(a["payroll"] for a in annual),sample_gate=all(len(s)>=30 for ss in cells.values() for s in ss))
+    careers=[c for r in runs for c in r['complete_careers']]
+    placement=[[statistics.mean(a['skill_status_counts'][i][j] for a in annual) for j in range(7)] for i in range(5)]
+    exposure={t:[sum(c['status_seasons'][j] for c in careers if c['tier']==t) for j in range(7)] for t in range(1,6)}
+    free={t:sum(c['free_seasons'] for c in careers if c['tier']==t) for t in range(1,6)}
+    assert all(sum(c['status_seasons'])+c['free_seasons']==c['retirement']-c['activation'] for c in careers)
+    assert all(sum(map(sum,a['skill_status_counts']))==a['occupied'] for a in annual)
+    return dict(placement=placement,career_status_seasons=exposure,career_free_seasons=free,loss=loss,valid=True,anchors=anchors,elasticity=x[3],means=means,counts={t:list(map(len,s)) for t,s in cells.items()},occupancy=occupancy,payroll=statistics.mean(a["payroll"] for a in annual),sample_gate=all(len(s)>=30 for ss in cells.values() for s in ss))
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--config",default="scripts/economy/config.json")
@@ -30,6 +36,7 @@ def main():
     holdout=[20261209,20261210,20261211]
     x=[.0825,.27,2.75,.55]
     history=[]
+    assert set(train).isdisjoint(holdout)
     def score(v):
         result=evaluate(v,train,rewards,cap)
         history.append(dict(parameters=v.copy(),**result))
