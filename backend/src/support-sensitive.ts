@@ -15,7 +15,7 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  const c=action.command,capability=sensitiveCapability(c.operation);
  if(!await db.prepare("SELECT 1 AS allowed WHERE "+identity).bind(environment).first())throw new ApiError(503,'support_unavailable');
  if(!await db.prepare("SELECT 1 AS allowed WHERE "+grant).bind(actor,capability).first())throw new ApiError(403,'permission_denied');
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([environment,actor,c.operation,c.id,c.version,c.evidenceRef,c.attemptId,c.providerId])));
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([environment,actor,c.operation,c.id,c.version,c.evidenceRef,c.attemptId,c.providerId,c.offset])));
  const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
  // A versioned, exact conversation scope. UNKNOWN is a finished provider
  // attempt; PENDING is deliberately not recoverable while a dispatcher may
@@ -26,6 +26,8 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   condition+=" AND c.restricted=0 AND (c.expires_at IS NULL OR c.expires_at>?) AND NOT "+uncertain;params.push(now);
  }else if(c.operation.startsWith('RECONCILE_')){
   condition+=" AND EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.id=? AND a.conversation_id=c.id AND a.state='UNKNOWN')";params.push(c.attemptId);
+ }else if(c.operation==='EXPORT_PAGE'){
+  condition+=" AND c.restricted=0 AND (c.expires_at IS NULL OR c.expires_at>?) AND NOT "+uncertain;params.push(now);
  }else if(c.operation==='ERASE'){
   condition+=" AND NOT "+uncertain+" AND NOT "+held;
  }else if(c.operation==='RELEASE_HOLD'){
@@ -44,6 +46,23 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  const statements:Statement[]=[
   db.prepare("UPDATE support_sensitive_confirmations SET consumed_by=? WHERE id=? AND actor_id=? AND session_scope=? AND command_hash=? AND consumed_by IS NULL AND expires_at>? AND "+guard).bind(execution,action.confirmationId,actor,auth.sessionScope,hash,now,...params)
  ];
+ // Export consumes the exact one-use ticket and records access in the same
+ // transaction as the bounded snapshot read. No temporary file or URL.
+ if(c.operation==='EXPORT_PAGE'){
+  const offset=c.offset!;
+  const audit=db.prepare("INSERT INTO support_sensitive_audit(id,actor_id,occurred_at,operation,evidence_ref) SELECT ?,?,?,'EXPORT_PAGE',? WHERE "+selected).bind(execution,actor,now,c.evidenceRef,...bound);
+  const rows=db.prepare("SELECT c.id AS conversation_id,c.correspondent,c.subject AS conversation_subject,c.status,c.version,m.direction,m.state,m.subject,m.body,m.event_at,m.omitted_attachment_count FROM support_conversations c LEFT JOIN (SELECT conversation_id,id,'INBOUND' AS direction,'RECEIVED' AS state,subject,body,received_at AS event_at,omitted_attachment_count FROM support_inbound_messages WHERE conversation_id=? UNION ALL SELECT conversation_id,id,'OUTBOUND' AS direction,state,subject,body,finished_at AS event_at,0 FROM support_reply_attempts WHERE conversation_id=? AND state IN ('ACCEPTED','REJECTED')) m ON m.conversation_id=c.id WHERE c.id=? AND "+selected+" ORDER BY m.event_at,m.direction,m.id LIMIT 4 OFFSET ?").bind(c.id,c.id,c.id,...bound,offset);
+  const results=await db.batch([statements[0],audit,rows]);
+  if(results[0].meta.changes!==1||results[1].meta.changes!==1)throw conflict();
+  type ExportRow={conversation_id:string;correspondent:string;conversation_subject:string;status:string;version:number;direction:string|null;state:string|null;subject:string|null;body:string|null;event_at:number|null;omitted_attachment_count:number|null};
+  const page=results[2].results as ExportRow[];
+  const items=page.slice(0,3).filter(row=>row.direction!==null).map(row=>({direction:row.direction,state:row.state,subject:row.subject,body:row.body,eventAt:row.event_at,omittedAttachmentCount:row.omitted_attachment_count}));
+  const more=page.length>3;
+  // 500-message cap; never call a truncated response a complete export.
+  // Offset 498 would otherwise return 501 items.
+  const cap=500-offset;
+  return {ok:true,version:c.version,conversationId:c.id,offset,items:items.slice(0,cap),nextOffset:more&&offset+3<500?offset+3:null,scopeLimitReached:items.length>cap||more&&offset+3>=500,reviewRequired:true};
+ }
  const add=(sql:string,...args:unknown[])=>statements.push(db.prepare(sql).bind(...args,...bound));
  if(c.operation==='VERIFY_RECIPIENT'){
   add("INSERT INTO support_verified_recipients(conversation_id,recipient,verified_at,expires_at,verified_by) SELECT id,correspondent,?,?,? FROM support_conversations WHERE id=? AND "+selected+" ON CONFLICT(conversation_id) DO UPDATE SET recipient=excluded.recipient,verified_at=excluded.verified_at,expires_at=excluded.expires_at,verified_by=excluded.verified_by",now,now+30*86400,actor,c.id);

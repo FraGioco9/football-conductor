@@ -230,6 +230,30 @@ describe('Restricted Support manual operations',()=>{
   expect((await post({op:'detail',id:first.conversationId})).status).toBe(404);
   expect(await sdb.prepare('SELECT restricted,status FROM support_conversations').first()).toMatchObject({restricted:1,status:'RESOLVED'});
  });
+ it('exports scoped pages only after fresh privacy confirmation, omits internal identifiers, and refuses replay',async()=>{
+  const first=await mail('private first text');
+  await mail('private second text','<a@example.invalid>');
+  await mail('private third text','<a@example.invalid>');
+  await mail('private fourth text','<a@example.invalid>');
+  const unrelated=await mail('unrelated secret');
+  expect(unrelated.conversationId).not.toBe(first.conversationId);
+  expect((await prepare('EXPORT_PAGE',first.conversationId,4,{offset:0})).response.status).toBe(403);
+  await grant('PRIVACY');
+  const prepared=await prepare('EXPORT_PAGE',first.conversationId,4,{offset:0});
+  const cmd=await confirm(prepared.command,prepared.response);
+  const response=await post(cmd);
+  expect(response.status).toBe(200);
+  const data=await response.json() as any;
+  expect(data).toMatchObject({ok:true,version:4,offset:0,nextOffset:3,scopeLimitReached:false,reviewRequired:true});
+  expect(data.items).toHaveLength(3);
+  expect(JSON.stringify(data)).not.toContain('unrelated secret');
+  expect(JSON.stringify(data)).not.toContain('fingerprint');
+  expect(JSON.stringify(data)).not.toContain('provider_id');
+  expect((await post(cmd)).status).toBe(409);
+  const more=await prepare('EXPORT_PAGE',first.conversationId,4,{offset:3});
+  const last=await post(await confirm(more.command,more.response));
+  expect(await last.json()).toMatchObject({items:[{direction:'INBOUND'}],nextOffset:null,scopeLimitReached:false});
+ });
  it('only reconciles finished UNKNOWN evidence, never dispatches, and rejects PENDING reconciliation',async()=>{
   const first=await mail();await grant('RECOVERY');
   const attempt=crypto.randomUUID();

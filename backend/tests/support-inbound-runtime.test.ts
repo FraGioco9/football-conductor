@@ -3,6 +3,7 @@ import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import type {Database} from '../src/database.ts';
 import support from '../src/support-worker.ts';
+import {maintainSupport} from '../src/support-maintenance.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
 import {SUPPORT_ADDRESS} from '../src/support-mail-policy.ts';
@@ -158,5 +159,18 @@ describe('Dedicated Email Routing event (disposable D1 only)',()=>{
   expect((await purgeExpiredSupport(db,'local',due-1)).auditDeleted).toBe(0);
   expect((await purgeExpiredSupport(db,'local',due)).auditDeleted).toBe(1);
   expect((await purgeExpiredSupport(db,'local',due)).auditDeleted).toBe(0);
+ });
+});
+
+describe('Gated maintenance event',()=>{
+ it('requires explicit enablement and matching environment before any purge',async()=>{
+  const first=await accepted();await resolve(first.conversationId,2000);
+  const due=supportRetentionDeadline(2000);
+  const config={SUPPORT_DB:db,SUPPORT_MODE:'local',SUPPORT_ENABLED:'true',SUPPORT_MAINTENANCE_ENABLED:'true',SUPPORT_MAINTENANCE_CERTIFIED:'true'};
+  await expect(maintainSupport({...config,SUPPORT_MAINTENANCE_CERTIFIED:undefined},due)).rejects.toThrow('support_maintenance_unavailable');
+  await expect(maintainSupport({...config,SUPPORT_MODE:'preview'},due)).rejects.toThrow('support_maintenance_unavailable');
+  expect(await count('support_conversations')).toBe(1);
+  expect((await maintainSupport(config,due)).conversationsDeleted).toBe(1);
+  expect((await maintainSupport(config,due)).conversationsDeleted).toBe(0);
  });
 });

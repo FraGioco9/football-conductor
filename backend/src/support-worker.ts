@@ -8,11 +8,12 @@ import {SUPPORT_INTERNAL_URL,parseSupportAction,supportActor,supportEnvironment,
 import {receiveSupportEmail,type SupportIncomingEmail,type SupportIngressEnv} from './support-email-event.ts';
 import {isSensitive} from './support-sensitive-policy.ts';
 import {executeSupportSensitive} from './support-sensitive.ts';
+import {maintainSupport,type SupportMaintenanceEnv} from './support-maintenance.ts';
 import {executeSupportReply} from './support-reply.ts';
 import {nativeSupportReplyTransport,type SupportReplyEnv} from './support-reply-transport.ts';
 import {SUPPORT_REQUEST_LIMIT} from './support-wire.ts';
 import {executeSupportAction} from './support-admin-store.ts';
-export interface SupportWorkerEnv extends SupportReplyEnv,SupportIngressEnv{
+export interface SupportWorkerEnv extends SupportReplyEnv,SupportIngressEnv,SupportMaintenanceEnv{
  SUPPORT_DB?:Database;SUPPORT_MODE?:string;SUPPORT_INTERNAL_TOKEN?:string;SUPPORT_ENABLED?:string;
 }
 function equalToken(a:string,b:string){
@@ -21,6 +22,7 @@ function equalToken(a:string,b:string){
  return different===0;
 }
 export default {
+ async scheduled(_event:unknown,env:SupportWorkerEnv):Promise<void>{await maintainSupport(env)},
  async email(message:SupportIncomingEmail,env:SupportWorkerEnv):Promise<void>{await receiveSupportEmail(message,env)},
  async fetch(request:Request,env:SupportWorkerEnv):Promise<Response>{
   try{

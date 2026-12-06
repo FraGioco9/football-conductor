@@ -3,8 +3,8 @@
 // itself evidence. No email text, provider payload or raw identity document.
 import {ApiError} from './errors.ts';
 import {supportId,supportToken} from './support-wire.ts';
-export type SensitiveOperation='VERIFY_RECIPIENT'|'REVOKE_RECIPIENT'|'RECONCILE_ACCEPTED'|'RECONCILE_REJECTED'|'HOLD'|'RELEASE_HOLD'|'ERASE';
-export type SensitiveCommand={operation:SensitiveOperation;id:string;version:number;evidenceRef:string;attemptId:string|null;providerId:string|null};
+export type SensitiveOperation='VERIFY_RECIPIENT'|'REVOKE_RECIPIENT'|'RECONCILE_ACCEPTED'|'RECONCILE_REJECTED'|'HOLD'|'RELEASE_HOLD'|'ERASE'|'EXPORT_PAGE';
+export type SensitiveCommand={operation:SensitiveOperation;id:string;version:number;evidenceRef:string;attemptId:string|null;providerId:string|null;offset:number|null};
 export type SensitiveAction={op:'sensitive_prepare'|'sensitive_execute';command:SensitiveCommand;confirmationId:string|null};
 const invalid=()=>new ApiError(422,'invalid_support_request');
 export function parseSensitiveAction(value:Record<string,unknown>):SensitiveAction{
@@ -13,16 +13,17 @@ export function parseSensitiveAction(value:Record<string,unknown>):SensitiveActi
  if(value.op==='sensitive_execute'?!supportId(value.confirmationId):value.confirmationId!=null)throw invalid();
  if(!value.command||typeof value.command!=='object'||Array.isArray(value.command))throw invalid();
  const c=value.command as Record<string,unknown>;
- if(Object.keys(c).some(k=>!['operation','id','version','evidenceRef','attemptId','providerId'].includes(k)))throw invalid();
+ if(Object.keys(c).some(k=>!['operation','id','version','evidenceRef','attemptId','providerId','offset'].includes(k)))throw invalid();
  if(!supportId(c.id)||typeof c.version!=='number'||!Number.isSafeInteger(c.version)||c.version<0||!supportId(c.evidenceRef))throw invalid();
  const operation=c.operation;
- if(operation!=='VERIFY_RECIPIENT'&&operation!=='REVOKE_RECIPIENT'&&operation!=='RECONCILE_ACCEPTED'&&operation!=='RECONCILE_REJECTED'&&operation!=='HOLD'&&operation!=='RELEASE_HOLD'&&operation!=='ERASE')throw invalid();
+ if(operation!=='VERIFY_RECIPIENT'&&operation!=='REVOKE_RECIPIENT'&&operation!=='RECONCILE_ACCEPTED'&&operation!=='RECONCILE_REJECTED'&&operation!=='HOLD'&&operation!=='RELEASE_HOLD'&&operation!=='ERASE'&&operation!=='EXPORT_PAGE')throw invalid();
+ if(operation==='EXPORT_PAGE'?(typeof c.offset!=='number'||!Number.isSafeInteger(c.offset)||c.offset<0||c.offset>=500||c.offset%3!==0):c.offset!=null)throw invalid();
  const reconcile=operation==='RECONCILE_ACCEPTED'||operation==='RECONCILE_REJECTED';
  if(reconcile?!supportId(c.attemptId):c.attemptId!=null)throw invalid();
  // Only a confirmed acceptance has a provider reference. It is not a
  // fabricated RFC Message-ID. Manual evidence must establish exact attempt.
  if(operation==='RECONCILE_ACCEPTED'?(typeof c.providerId!=='string'||!/^[\x21-\x7e]{1,254}$/.test(c.providerId)):c.providerId!=null)throw invalid();
- return {op:value.op,confirmationId:value.op==='sensitive_execute'?value.confirmationId as string:null,command:{operation,id:c.id,version:c.version,evidenceRef:c.evidenceRef,attemptId:reconcile?c.attemptId as string:null,providerId:operation==='RECONCILE_ACCEPTED'?c.providerId as string:null}};
+ return {op:value.op,confirmationId:value.op==='sensitive_execute'?value.confirmationId as string:null,command:{operation,id:c.id,version:c.version,evidenceRef:c.evidenceRef,attemptId:reconcile?c.attemptId as string:null,providerId:operation==='RECONCILE_ACCEPTED'?c.providerId as string:null,offset:operation==='EXPORT_PAGE'?c.offset as number:null}};
 }
 export const isSensitive=(action:{op:string}):action is SensitiveAction=>action.op==='sensitive_prepare'||action.op==='sensitive_execute';
 export function sensitiveCapability(operation:SensitiveOperation){
