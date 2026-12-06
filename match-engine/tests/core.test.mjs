@@ -220,7 +220,7 @@ test('LAB-05 bounce and mass/inertia revision remain deterministic across reset'
 
 // F1-P #1022: synthetic inputs exercise journal semantics only; native
 // integration is separately asserted below and in the real pass LAB.
-import {createCanonicalActionRecorder} from '../src/canonical-action-recorder.mjs';
+import {createCanonicalActionRecorder,projectCanonicalCurrentActions} from '../src/canonical-action-recorder.mjs';
 test('canonical journal separates contacts, intent, delayed execution and repeat evidence',()=>{
  const r=createCanonicalActionRecorder(),actor='home-10';
  const foot={started:[actor],nativePairedFeet:{[actor]:{started:['left']}}};
@@ -247,7 +247,7 @@ test('canonical journal deduplicates causal execution, preserves distinct same-t
  const action={tick:1,playerId:actor,action:'pass',appliedByRapier:true,actualPhysicsImpulseApplied:true};
  r.observe({tick:1,foot,action,reception:{tick:1,actorId:actor,nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true},
   keepers:[{tick:1,keeperId,started:true,plan:{kind:'shot'},contactStarted:true,
-   highHandAction:{tick:1,kind:'punch',actualPhysicsImpulseApplied:true}}]});
+   highHandAction:{tick:1,kind:'punch',actualPhysicsImpulseApplied:true,nativeExclusiveHandStart:true,actualNativeSolverContact:true}}]});
  assert.deepEqual(r.snapshot().actions.map(a=>a.type).sort(),['DIVE','PUNCH']);
  assert.ok(r.snapshot().records.some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
  assert.equal(new Set(r.snapshot().actions.map(a=>a.recordId)).size,2);
@@ -279,4 +279,52 @@ test('real ball-only core and reset expose isolated journals without invented ac
    assert.equal(reset.canonicalActionJournalSnapshot().actionCount,0);
   }finally{reset.dispose();}
  }finally{e.dispose();}
+});
+
+
+test('canonical journal links actual receiving action but never grants pass completion',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',receiver='home-9';
+ r.observe({tick:1,action:{tick:1,playerId:actor,action:'pass',passTarget:{recipientId:receiver},appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+ const delivery=r.snapshot().actions[0];
+ r.observe({tick:2,reception:{tick:2,actorId:receiver,originalPassTick:1,originalPassActorId:actor,nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true}});
+ const outcome=r.snapshot().records.find(x=>x.kind==='outcome');
+ assert.equal(outcome.actionId,delivery.recordId);assert.equal(outcome.outcome,'receiving-action-observed');
+ assert.equal(outcome.officialPassCompleted,false);assert.equal(r.snapshot().actionCount,2);
+ assert.equal(r.snapshot(1).records.some(x=>x.kind==='outcome'),false);
+});
+
+test('missing original native shoe START does not manufacture delayed Carry evidence',()=>{
+ const r=createCanonicalActionRecorder();
+ r.observe({tick:1});
+ r.observe({tick:2,carryEvents:[{id:'home-10',kind:'carry',source:'native-solver-contact',foot:'left',contactStartTick:1,tick:2,additionalImpulseApplied:false,solverImpulseEstimateNs:.1}]});
+ assert.equal(r.snapshot().actionCount,0);
+ assert.equal(r.snapshot().records.some(x=>x.kind==='contact'),false);
+ assert.ok(r.snapshot().records.some(x=>x.reason==='missing-authenticated-shoe-start'));
+});
+
+test('read-side revisions preserve original action identity and historical evidence',()=>{
+ const r=createCanonicalActionRecorder();
+ r.observe({tick:1,action:{tick:1,playerId:'home-10',action:'pass',appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+ const a=r.snapshot().actions[0];
+ assert.throws(()=>r.revise({actionId:a.recordId,evidenceId:'unknown',reason:'invalid',type:'SHOT'}),/Evidence-backed/);
+ // Synthetic immutable revision records exercise read-side behavior only.
+ // No current live native source has retraction authority.
+ const revision=Object.freeze({kind:'revision',recordId:'revision-1',actionId:a.recordId,previousRevisionId:null,type:'CROSS',recognitionTick:2});
+ const retraction=Object.freeze({kind:'revision',recordId:'revision-2',actionId:a.recordId,previousRevisionId:revision.recordId,invalidated:true,recognitionTick:3});
+ assert.equal(projectCanonicalCurrentActions([a,revision])[0].recordId,a.recordId);
+ assert.equal(projectCanonicalCurrentActions([a,revision])[0].type,'CROSS');
+ assert.equal(projectCanonicalCurrentActions([a,revision,retraction]).length,0);
+ assert.equal(a.type,'PASS');assert.equal(r.snapshot().actionCount,1);
+});
+
+test('keeper release is a separate observed outcome, not another action or SAVE',()=>{
+ const r=createCanonicalActionRecorder(),keeperId='home-1';
+ r.observe({tick:1,keepers:[{tick:1,keeperId,contactStarted:true}]});
+ r.observe({tick:2,keepers:[{tick:2,keeperId,catchState:{active:true,heldSince:1,confirmedTick:2}}]});
+ const a=r.snapshot().actions[0];
+ r.observe({tick:3,keepers:[{tick:3,keeperId,catchState:{released:true},boundedRelease:{tick:3,confirmedGripTick:2}}]});
+ assert.equal(a.type,'CATCH');assert.equal(a.occurrenceTick,1);assert.equal(a.recognitionTick,2);
+ const outcome=r.snapshot().records.find(x=>x.kind==='outcome');
+ assert.equal(outcome.actionId,a.recordId);assert.equal(outcome.releaseReason,'bounded-release');
+ assert.equal(outcome.officialSave,false);assert.equal(r.snapshot().actionCount,1);
 });
