@@ -1,10 +1,16 @@
 name: Economy simulation (experimental)
 on:
   workflow_dispatch:
+    inputs:
+      calibrate:
+        description: Run automatic salary calibration instead of baseline simulation
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   simulation:
+    if: ${{ !inputs.calibrate }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -47,4 +53,21 @@ jobs:
         with:
           name: economy-summary
           path: summary/
+          if-no-files-found: error
+  calibration:
+    if: ${{ inputs.calibrate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/economy/calibrate.py --output calibration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: economy-calibration
+          path: calibration/
           if-no-files-found: error
