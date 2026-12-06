@@ -36,6 +36,7 @@
     "backend/tests/player-password-reset-runtime.test.ts",
     "backend/tests/cloudflare-preview-delivery-runtime.test.ts",
     "backend/tests/support-inbound-runtime.test.ts",
+    "backend/tests/support-admin-runtime.test.ts",
     "backend/tests/admin-operator-migration-runtime.test.ts",
     "backend/tests/http-contract-runtime.test.ts",
     "backend/tests/http-public-runtime.test.ts",

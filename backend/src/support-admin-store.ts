@@ -1,0 +1,77 @@
+// Support-only data plane. The application Worker never binds this database.
+import type {Database} from './database.ts';
+import {ApiError} from './errors.ts';
+import {supportRetentionDeadline} from './support-retention.ts';
+import type {SupportEnvironment} from './support-mail-policy.ts';
+import {SUPPORT_PAGE,SUPPORT_DETAIL_PAGE} from './support-wire.ts';
+import type {SupportAction} from './support-wire.ts';
+
+const eligible="c.restricted=0 AND (c.expires_at IS NULL OR c.expires_at>?)";
+const identity="EXISTS(SELECT 1 FROM support_store_identity WHERE singleton=1 AND environment=?)";
+const grants=(manage:boolean)=>"EXISTS(SELECT 1 FROM support_admin_grants g WHERE g.actor_id=? AND g.can_read=1"+(manage?" AND g.can_manage=1":"")+")";
+const readFields="c.id,c.correspondent,c.subject,c.status,c.latest_at,c.version,COALESCE(s.revision,0) AS read_revision,CASE WHEN EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.conversation_id=c.id AND m.sequence>COALESCE(s.through_sequence,0)) THEN 1 ELSE 0 END AS unread";
+const readJoin=" FROM support_conversations c LEFT JOIN support_read_state s ON s.conversation_id=c.id AND s.actor_id=?";
+type Summary={id:string;correspondent:string;subject:string;status:string;latest_at:number;version:number;read_revision:number;unread:number};
+type Message={id:string;sequence:number;received_at:number;subject:string;body:string;omitted_attachment_count:number};
+const missing=()=>new ApiError(404,'support_unavailable');
+const conflict=()=>new ApiError(409,'support_conflict');
+
+async function authorize(db:Database,environment:SupportEnvironment,actor:string,manage:boolean){
+ const marker=await db.prepare("SELECT environment FROM support_store_identity WHERE singleton=1").first<{environment:string}>();
+ if(marker?.environment!==environment)throw new ApiError(503,'support_unavailable');
+ if(!await db.prepare("SELECT 1 AS allowed FROM support_admin_grants WHERE actor_id=? AND can_read=1"+(manage?" AND can_manage=1":"")).bind(actor).first())throw new ApiError(403,'permission_denied');
+}
+export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:SupportAction){
+ const manage=action.op==='status';
+ await authorize(db,environment,actor,manage);
+ const gate=eligible+" AND "+identity+" AND "+grants(manage);
+ const args=[now,environment,actor];
+ if(action.op==='list'){
+  let where=gate,params:unknown[]=[actor,...args];
+  if(action.filter==='ACTIVE')where+=" AND c.status!='RESOLVED'";
+  else if(action.filter!=='ALL'){where+=" AND c.status=?";params.push(action.filter)}
+  if(action.search){where+=" AND (instr(lower(c.subject),lower(?))>0 OR instr(lower(c.correspondent),lower(?))>0)";params.push(action.search,action.search)}
+  if(action.cursor){where+=" AND (c.latest_at<? OR (c.latest_at=? AND c.id>?))";params.push(action.cursor.at,action.cursor.at,action.cursor.id)}
+  const rows=(await db.prepare("SELECT "+readFields+readJoin+" WHERE "+where+" ORDER BY c.latest_at DESC,c.id LIMIT "+(SUPPORT_PAGE+1)).bind(...params).all<Summary>()).results;
+  const items=rows.slice(0,SUPPORT_PAGE),last=items.at(-1);
+  await authorize(db,environment,actor,false);
+  return {items,nextCursor:rows.length>SUPPORT_PAGE&&last?{at:last.latest_at,id:last.id}:null};
+ }
+ if(action.op==='detail'){
+  // One statement gives a coherent conversation/version and bounded message page.
+  // The LEFT JOIN also represents a valid empty page without exposing expired cases.
+  const before=action.before??Number.MAX_SAFE_INTEGER;
+  const rows=(await db.prepare("SELECT "+readFields+",m.id AS message_id,m.sequence,m.received_at,m.subject AS message_subject,m.body,m.omitted_attachment_count"+readJoin+
+   " LEFT JOIN support_inbound_messages m ON m.conversation_id=c.id AND m.sequence<? WHERE c.id=? AND "+gate+" ORDER BY m.sequence DESC LIMIT "+(SUPPORT_DETAIL_PAGE+1))
+   .bind(actor,before,action.id,...args).all<Summary&{message_id:string|null;sequence:number|null;received_at:number;message_subject:string;body:string;omitted_attachment_count:number}>()).results;
+  if(!rows.length)throw missing();
+  const first=rows[0];
+  const conversation:Summary={id:first.id,correspondent:first.correspondent,subject:first.subject,status:first.status,latest_at:first.latest_at,version:first.version,read_revision:first.read_revision,unread:first.unread};
+  const page=rows.filter(r=>r.message_id!==null).slice(0,SUPPORT_DETAIL_PAGE);
+  const messages:Message[]=page.map(r=>({id:r.message_id!,sequence:r.sequence!,received_at:r.received_at,subject:r.message_subject,body:r.body,omitted_attachment_count:r.omitted_attachment_count})).reverse();
+  await authorize(db,environment,actor,false);
+  return {conversation,messages,nextBefore:rows.length>SUPPORT_DETAIL_PAGE?messages[0].sequence:null};
+ }
+ if(action.op==='read'){
+  // Explicit personal acknowledgement of the exact conversation version,
+  // never implicit on list/detail. Both the conversation and read-state revision
+  // are conditional so a concurrent inbound or second tab cannot be overwritten.
+  const result=await db.prepare("INSERT INTO support_read_state(conversation_id,actor_id,through_sequence,revision) SELECT c.id,?,CASE WHEN ?=1 THEN 0 ELSE COALESCE((SELECT MAX(m.sequence) FROM support_inbound_messages m WHERE m.conversation_id=c.id),0) END,?+1 FROM support_conversations c WHERE c.id=? AND c.version=? AND "+gate+
+   " AND COALESCE((SELECT s.revision FROM support_read_state s WHERE s.conversation_id=c.id AND s.actor_id=?),0)=? ON CONFLICT(conversation_id,actor_id) DO UPDATE SET through_sequence=excluded.through_sequence,revision=excluded.revision")
+   .bind(actor,action.unread?1:0,action.readRevision,action.id,action.version,...args,actor,action.readRevision).run();
+  if(result.meta.changes!==1){await authorize(db,environment,actor,false);throw conflict()}
+  return {ok:true,readRevision:action.readRevision+1};
+ }
+ // An audit event and state update share one D1 batch and identical conditional
+ // guards. No subject/address/body or conversation ID in the retained audit.
+ const guard="c.id=? AND c.version=? AND "+gate+" AND c.status!=? AND (c.status!='RESOLVED' OR ?=1)";
+ const condition=[action.id,action.version,...args,action.status,action.reopenConfirmed?1:0];
+ const resolved=action.status==='RESOLVED'?now:null;
+ const expiry=resolved===null?null:supportRetentionDeadline(resolved);
+ const results=await db.batch([
+  db.prepare("INSERT INTO support_status_audit(id,actor_id,occurred_at,operation,reason_code) SELECT ?,?,?,?,CASE WHEN c.status='RESOLVED' THEN 'CONTINUING_SUPPORT_NEED' ELSE NULL END FROM support_conversations c WHERE "+guard).bind(crypto.randomUUID(),actor,now,action.status,...condition),
+  db.prepare("UPDATE support_conversations AS c SET status=?,resolved_at=?,expires_at=?,version=version+1 WHERE "+guard).bind(action.status,resolved,expiry,...condition)
+ ]);
+ if(results[0].meta.changes!==1||results[1].meta.changes!==1){await authorize(db,environment,actor,true);throw conflict()}
+ return {ok:true,version:action.version+1};
+}

@@ -56,7 +56,7 @@ export async function persistSupportInbound(db:Database,input:SupportIngestInput
    .bind(fingerprint,attempt,...matchArgs,newId,input.now,input.environment),
   db.prepare("INSERT INTO support_conversations(id,correspondent,subject,status,created_at,latest_at) SELECT conversation_id,?,?,'OPEN',?,? FROM support_receipts WHERE attempt_id=? AND conversation_id=?")
    .bind(sender,projection.subject,input.now,input.now,attempt,newId),
-  db.prepare("INSERT INTO support_inbound_messages(id,conversation_id,fingerprint,external_message_id,received_at,subject,body,omitted_attachment_count) SELECT ?,conversation_id,fingerprint,?,?,?,?,? FROM support_receipts WHERE attempt_id=?")
+  db.prepare("INSERT INTO support_inbound_messages(id,conversation_id,fingerprint,external_message_id,sequence,received_at,subject,body,omitted_attachment_count) SELECT ?,r.conversation_id,r.fingerprint,?,c.version+1,?,?,?,? FROM support_receipts r JOIN support_conversations c ON c.id=r.conversation_id WHERE r.attempt_id=?")
    .bind(messageId,external,input.now,projection.subject,projection.body,projection.omittedAttachmentCount,attempt),
   db.prepare("UPDATE support_conversations SET status='OPEN',resolved_at=NULL,expires_at=NULL,latest_at=MAX(latest_at,?),version=version+1 WHERE id=(SELECT conversation_id FROM support_receipts WHERE attempt_id=?)")
    .bind(input.now,attempt)

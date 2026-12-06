@@ -45,10 +45,12 @@ CREATE TABLE support_inbound_messages (
  conversation_id TEXT NOT NULL REFERENCES support_conversations(id) ON DELETE CASCADE,
  fingerprint TEXT UNIQUE NOT NULL REFERENCES support_receipts(fingerprint),
  external_message_id TEXT,
+ sequence INTEGER NOT NULL CHECK(sequence>=1),
  received_at INTEGER NOT NULL,
  subject TEXT NOT NULL,
  body TEXT NOT NULL,
  omitted_attachment_count INTEGER NOT NULL CHECK(omitted_attachment_count BETWEEN 0 AND 5)
 );
+CREATE UNIQUE INDEX support_inbound_sequence ON support_inbound_messages(conversation_id,sequence);
 CREATE INDEX support_inbound_thread ON support_inbound_messages(external_message_id);
 CREATE INDEX support_inbound_order ON support_inbound_messages(conversation_id,received_at,id);

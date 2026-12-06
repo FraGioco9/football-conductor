@@ -1,0 +1,30 @@
+// Dedicated private Support Worker source. No Wrangler routes/bindings are
+// provisioned here. Never expose this Worker publicly. The transport credential
+// is separate from all session, transactional-email and account credentials.
+import type {Database} from './database.ts';
+import {ApiError} from './errors.ts';
+import {httpJson,httpError,readJsonBody} from './http-contract.ts';
+import {SUPPORT_INTERNAL_URL,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
+import {executeSupportAction} from './support-admin-store.ts';
+export interface SupportWorkerEnv{
+ SUPPORT_DB?:Database;SUPPORT_MODE?:string;SUPPORT_INTERNAL_TOKEN?:string;SUPPORT_ENABLED?:string;
+}
+function equalToken(a:string,b:string){
+ let different=0;
+ for(let i=0;i<64;i++)different|=a.charCodeAt(i)^b.charCodeAt(i);
+ return different===0;
+}
+export default {
+ async fetch(request:Request,env:SupportWorkerEnv):Promise<Response>{
+  try{
+   if(request.url!==SUPPORT_INTERNAL_URL||request.method!=='POST')throw new ApiError(404,'support_unavailable');
+   if(env.SUPPORT_ENABLED!=='true'||!supportEnvironment(env.SUPPORT_MODE)||!supportToken(env.SUPPORT_INTERNAL_TOKEN)||!env.SUPPORT_DB)throw new ApiError(503,'support_unavailable');
+   const token=request.headers.get('X-Support-Internal');
+   if(!supportToken(token)||!equalToken(token,env.SUPPORT_INTERNAL_TOKEN))throw new ApiError(403,'permission_denied');
+   const actor=request.headers.get('X-Support-Actor');
+   if(!supportActor(actor)||request.headers.get('X-Support-Environment')!==env.SUPPORT_MODE)throw new ApiError(403,'permission_denied');
+   const action=parseSupportAction(await readJsonBody(request));
+   return httpJson('account',200,await executeSupportAction(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action));
+  }catch(error){return httpError('account',error,'support_unavailable')}
+ }
+};
