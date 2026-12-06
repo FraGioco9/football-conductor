@@ -2,6 +2,7 @@
  * A matched request is only a typed intent, NEVER authentication or authority.
  * The existing guarded reader remains the sole source of financial facts. */
 import {ApiError} from './errors.ts';
+import {httpJson} from './http-contract.ts';
 import clubs from '../../data/clubs.json' with {type:'json'};
 import {CC_DENOMINATION} from '../../assets/cc-denomination.mjs';
 
@@ -207,4 +208,31 @@ export function validatePrivateFinanceDto(intent:PrivateFinanceIntent,value:unkn
   page(g.rows,u,true);
  }else ensure(d.unassignedClubMovements===null&&d.unassignedClubTransactions===null);
  return d;
+}
+
+/** Isolated wire response for an already classified finance intent. The caller
+ * owns request admission, upstream body limits, and authorization. */
+export function privateFinanceTransportResponse(
+ intent:PrivateFinanceIntent,
+ status:number,
+ denomination:string|null,
+ payload:unknown
+):Response{
+ if(status===200&&denomination===CC_DENOMINATION.version){
+  try{
+   return httpJson('account',200,validatePrivateFinanceDto(intent,payload),{
+    'X-FC-CC-Denomination':CC_DENOMINATION.version
+   });
+  }catch{
+   return httpJson('account',503,{error:{code:'private_finance_unavailable'}});
+  }
+ }
+ switch(status){
+  case 401:return httpJson('account',401,{error:{code:'authentication_required'}});
+  case 403:return httpJson('account',403,{error:{code:'forbidden'}});
+  case 404:return httpJson('account',404,{error:{code:'not_found'}});
+  case 405:return httpJson('account',405,{error:{code:'method_not_allowed'}},{Allow:'GET'});
+  case 422:return httpJson('account',422,{error:{code:'invalid_private_finance_query'}});
+  default:return httpJson('account',503,{error:{code:'private_finance_unavailable'}});
+ }
 }

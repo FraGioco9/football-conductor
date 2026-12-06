@@ -300,7 +300,7 @@ test('G08: exact own hold consumption, foreign credit and manual release reconci
 
 
 // D01-M02 checkpoint 22: pure typed intent and DTO contracts; no HTTP registration.
-import {parsePrivateFinanceIntent,validatePrivateFinanceDto,validatePrivateFinanceBalance,PRIVATE_FINANCE_CATEGORIES} from '../src/private-finance-contract.ts';
+import {parsePrivateFinanceIntent,validatePrivateFinanceDto,validatePrivateFinanceBalance,privateFinanceTransportResponse,PRIVATE_FINANCE_CATEGORIES} from '../src/private-finance-contract.ts';
 import {ApiError as FinanceContractError} from '../src/errors.ts';
 const fWallet={kind:'wallet'} as const;
 const fClub={kind:'club',clubKey:'IT-1'} as const;
@@ -506,5 +506,36 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
   // Existing Shared Preview does not yet apply finance-specific wire headers.
   assert.equal(response.headers.Vary,undefined,item.name);
   assert.equal(response.headers['X-FC-CC-Denomination'],undefined,item.name);
+ }
+});
+
+test('D01 isolated finance transport validates the marker and applies the private response policy',async()=>{
+ const intent=fIntent('/api/account/wallet/cc/transactions');
+ const dto=fHistory();
+ const marker=dto.ccDenomination;
+ const cases=[
+  {status:200,denomination:marker,body:dto,expectedStatus:200},
+  {status:200,denomination:null,body:dto,expectedStatus:503},
+  {status:200,denomination:marker+', '+marker,body:dto,expectedStatus:503},
+  {status:200,denomination:marker,body:{...dto,ccDenomination:'wrong'},expectedStatus:503},
+  {status:200,denomination:marker,body:{...dto,privateDetail:'internal'},expectedStatus:503},
+  ...[401,403,404,405,422,503,302].map(status=>({
+   status,denomination:marker,body:{error:{code:'internal',detail:'private'}},expectedStatus:status===302?503:status
+  }))
+ ];
+ for(const item of cases){
+  const response=privateFinanceTransportResponse(intent,item.status,item.denomination,item.body);
+  assert.equal(response.status,item.expectedStatus);
+  assert.equal(response.headers.get('Cache-Control'),'private, no-store, max-age=0');
+  assert.equal(response.headers.get('Pragma'),'no-cache');
+  assert.equal(response.headers.get('Referrer-Policy'),'no-referrer');
+  assert.equal(response.headers.get('X-Robots-Tag'),'noindex, nofollow');
+  assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
+  assert.equal(response.headers.get('Vary'),'Cookie');
+  assert.equal(response.headers.get('X-FC-CC-Denomination'),item.expectedStatus===200?marker:null);
+  assert.equal(response.headers.get('Allow'),item.expectedStatus===405?'GET':null);
+  const body=await response.text();
+  if(item.expectedStatus===200)assert.equal(body,JSON.stringify(dto));
+  else assert.match(body,/^\{"error":\{"code":"[a-z_]+"\}\}$/);
  }
 });
