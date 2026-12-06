@@ -356,3 +356,81 @@ test('F1-B5 guarded collective and full-field opt-in use authentic shared delive
  // Positive moving-lead coverage is promoted to gates only after measurement.
  for(const full of [false,true])assert.ok(rows.some(r=>(r.id==='full-field-native')===full&&r.passes>0),'native adapter pass witness required');
 });
+
+
+test('F1-B6 bounded native geometry discovery for collective and full-field moving ground leads',
+ {timeout:240000},async()=>{
+ const R=await initializeRapier(rapier),rows=[];
+ const candidates=[
+  ...['overload-2v1','duel-3v3'].flatMap(id=>
+   [1,2,3,4,5].map(variantIndex=>({id,variantIndex,full:false}))),
+  ...[1,2,3,4,5,6].map(variantIndex=>({id:'full-field-native',variantIndex,full:true}))
+ ];
+ for(const side of ['home','away'])for(const candidate of candidates){
+  const {id,variantIndex,full}=candidate;
+  const lab=full?
+   createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
+   createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,
+    collectiveApproaches:true,groundLeadEnabled:true});
+  try{
+   const deliveries=new Map(),leads=[],approaches=[],receptions=[];
+   const limit=full?600:360;
+   let ticks=0;
+   for(let i=1;i<=limit;i++){
+    const f=lab.step();ticks=i;
+    const tick=full?f.tick:f.physicsTick;
+    const players=full?f.players:f.observedMovementPlayers;
+    const active=full?f.activeIds:lab.focus;
+    const decisions=full?f.decisions:f.smallSidedMovementDecisions;
+    const receipt=full?f.reception:f.latestOrientedReception;
+    const records=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action');
+    assert.equal(tick,i);
+    assert.equal(f.officialMatchResult,null);
+    assert.equal(full?f.officialPossession:f.officialMatchPossession,false);
+    for(const d of decisions??[])if(d.kind==='ground-receive-approach'){
+     const p=d.groundLeadApproach,delivery=deliveries.get(p.deliveryTick);
+     assert.ok(delivery,'approach must reference an earlier real lead pass: '+JSON.stringify({id,side,variantIndex,tick,p}));
+     assert.equal(p.recipientId,d.id);
+     assert.equal(p.actorId,delivery.playerId);
+     assert.equal(p.recipientId,delivery.recipientId);
+     assert.equal(p.observationTick,tick-1);
+     assert.equal(p.estimatedOnly,true);
+     assert.ok(active.includes(d.id));
+     approaches.push({tick,recipientId:d.id,deliveryTick:p.deliveryTick});
+    }
+    const a=f.action;
+    if(a?.action==='pass'&&a.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='PASS'&&r.actorId===a.playerId&&r.occurrenceTick===tick).length,1);
+     if(a.passTarget?.leadTarget){
+      const passer=players.find(p=>p.id===a.playerId);
+      const receiver=players.find(p=>p.id===a.recipientId);
+      assert.ok(active.includes(a.playerId)&&active.includes(a.recipientId));
+      assert.ok(passer&&receiver);
+      assert.equal(passer.team,receiver.team);
+      assert.equal(a.passTarget.deliveryProfile==='lofted',false);
+      assert.equal(a.appliedByRapier,true);
+      assert.equal(a.passTarget.leadTarget.estimatedOnly,true);
+      assert.ok(Math.hypot(a.passTarget.recipientMotion.vx,a.passTarget.recipientMotion.vy)>0.05);
+      deliveries.set(tick,a);
+      leads.push({tick,actor:a.playerId,recipient:a.recipientId});
+     }
+    }
+    if(receipt?.tick===tick&&receipt.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='RECEPTION'&&r.actorId===receipt.actorId).length,1);
+     receptions.push({tick,actor:receipt.actorId});
+    }
+    if(full?f.phase!=='first-half':!!f.refereeEvidence?.lastEvent)break;
+   }
+   const journal=lab.canonicalActionJournalSnapshot();
+   assert.equal(journal.officialMatchAuthority,false);
+   const row={id,side,variantIndex,full,ticks,
+    passes:journal.actions.filter(a=>a.type==='PASS').length,
+    leads:leads.length,approaches:approaches.length,receptions:receptions.length,
+    leadCases:leads};
+   rows.push(row);
+   console.log('F1_B_COLLECTIVE_DISCOVERY_CASE '+JSON.stringify(row));
+  }finally{lab.dispose();}
+ }
+ console.log('F1_B_COLLECTIVE_DISCOVERY_MATRIX '+JSON.stringify(rows));
+ assert.equal(rows.length,candidates.length*2);
+});
