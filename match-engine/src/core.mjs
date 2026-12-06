@@ -1,4 +1,5 @@
 import {createNativeCarryContactObserver} from './native-carry-contact-events.mjs';
+import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
 import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
 import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
 // ME-01: isolated, deterministic 3D physics core. No browser, HTTP, D1 or football-world dependencies.
@@ -922,6 +923,7 @@ export function createEngine(RAPIER, input = {}, {
     return Object.freeze({x:a.x,y:a.y,z:a.z});
   }
   const carryContactObserver=pairedShoeBridge&&actionExecutor?createNativeCarryContactObserver():null;
+  const canonicalActionRecorder=createCanonicalActionRecorder();
   if(nativeMatchReferee)nativeMatchReferee.observe({physics:snapshot(),
     playerFrame:{tick:0,players:stagedShoes},foot:shoeBridge.snapshot(),solver:null});
   function step(playerFrame,restartPlacement=null) {
@@ -1174,6 +1176,12 @@ export function createEngine(RAPIER, input = {}, {
      if(nativeRestartTake?.tick===tick&&nativeRestartTake.type==='throw-in')
       nativeMatchReferee.recordNativeThrowIn(nativeRestartTake);
     }
+    // Record once at the common completed native step, after executor,
+    // carry, receiving and keeper observations. No LAB projection or ball writes.
+    canonicalActionRecorder.observe({tick,foot:shoeBridge?.snapshot()??null,
+     body:smallBodyGuard?.snapshot()??null,action:actionExecutor?.actionSnapshot()??null,
+     carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,
+     keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[]});
     return result;
   }
   // B05b: one original native Rapier shoe START, one outbound physical
@@ -1625,6 +1633,14 @@ export function createEngine(RAPIER, input = {}, {
     }
   }
   return Object.freeze({scenario, ballProperties, snapshot, angularVelocity, step, dispose,
+    canonicalActionJournalSnapshot:(asOfTick)=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     return canonicalActionRecorder.snapshot(asOfTick);
+    },
+    canonicalActionJournalLatest:()=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     return canonicalActionRecorder.latest();
+    },
     ...(diagnosticNativeOpeningRequired?{placeNativeOpening}:{}),
     ...(diagnosticPeriodAuthority?{recordDiagnosticPeriodEnd}:{}),
     ...(diagnosticNativeHalfTicks!==null?{placeNativeSecondHalf,
