@@ -231,7 +231,7 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
   assert.deepEqual(flat.labels,['Player speed','Ball gap','Touches','Distance','Peak speed','Mean touch gap']);
   assert.equal(flat.values.length,6);assert.ok(flat.values.some(x=>x.endsWith(' km/h')));
   await evalJs("document.getElementById('me-observation-details').open=false");
-  const actionLog=await evalJs("(()=>{const el=id=>document.getElementById(id),filter=el('me-performed-player'),rows=()=>[...el('me-performed-rows').rows].map(r=>({player:r.dataset.player,action:r.dataset.action,tick:+r.dataset.tick,hidden:r.hidden}));"+
+  const actionLog=await evalJs("(()=>{const el=id=>document.getElementById(id),filter=el('me-performed-player'),rows=()=>[...el('me-performed-rows').rows].map(r=>({player:r.dataset.player,action:r.dataset.action,tick:+r.dataset.tick,hidden:r.hidden,canonicalId:r.dataset.canonicalId,recordKind:r.dataset.recordKind,recognitionTick:+r.dataset.recognitionTick}));"+
    "const carry=rows();el('preset-trigger').click();document.querySelector('#preset-options [data-value=\\\"action:pass-pair\\\"]').click();"+
    "const start=rows(),menu=el('me-performed-player-options'),trigger=el('me-performed-player-trigger'),options=[...menu.querySelectorAll('[role=option]')].map(o=>o.dataset.value);for(let i=0;i<240;i++)el('step').click();"+
    "const all=rows(),choose=i=>{trigger.click();menu.querySelectorAll('[role=option]')[i].click();};choose(1);const first=rows();"+
@@ -245,6 +245,8 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
    assert.equal(new Set(actionLog.carry.map(x=>x.tick+'|'+x.player+'|'+x.action)).size,actionLog.carry.length);
   assert.deepEqual(actionLog.start,[]);assert.equal(actionLog.options.length,3);
   assert.ok(actionLog.all.some(x=>x.action==='pass'));
+  assert.ok(actionLog.all.every(x=>x.canonicalId&&x.recordKind==='action'&&x.recognitionTick>=x.tick),'modern Actions must consume confirmed canonical engine records');
+  assert.equal(new Set(actionLog.all.map(x=>x.canonicalId)).size,actionLog.all.length);
   assert.ok(actionLog.all.some(x=>x.action==='receiving-contact'));
   assert.ok(actionLog.all.every(x=>actionLog.options.includes(x.player)&&x.tick>0));
   assert.equal(new Set(actionLog.all.map(x=>x.tick+'|'+x.player+'|'+x.action)).size,actionLog.all.length);
