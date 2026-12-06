@@ -19,8 +19,8 @@ export default defineConfig({
     wrangler: { configPath: './wrangler.toml' },
     miniflare: {
       // Disposable D1 binding exists only in the local test runner.
-      d1Databases: ['DB'],
-      bindings: { TEST_MIGRATIONS: await readD1Migrations(path.resolve('migrations')), COACH_GRAPH_PROBE_SQL: coachStatements },
+      d1Databases: ['DB','SUPPORT_DB'],
+      bindings: { TEST_MIGRATIONS: await readD1Migrations(path.resolve('migrations')), COACH_GRAPH_PROBE_SQL: coachStatements, SUPPORT_TEST_MIGRATIONS: await readD1Migrations(path.resolve('support-migrations')) },
     },
   }))],
   test: { include: ['tests/*runtime.test.ts','tests/d1-integration.test.ts'] },

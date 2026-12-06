@@ -1,7 +1,7 @@
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseSupportMime} from '../src/support-mime.ts';
-import {SUPPORT_ADDRESS,SUPPORT_LIMITS} from '../src/support-mail-policy.ts';
+import {SUPPORT_ADDRESS,SUPPORT_LIMITS as L} from '../src/support-mail-policy.ts';
 
 const sender='Person@example.invalid';
 const prefix='From: Person <'+sender+'>\r\nSubject: Help\r\n';

@@ -1,0 +1,65 @@
+// #1021: bounded expiry maintenance for isolated text-only Support D1.
+// No scheduler, remote invocation, Admin action, or provider backup mutation.
+import type {Database} from './database.ts';
+import type {SupportEnvironment} from './support-mail-policy.ts';
+const DAY=86400;
+export const SUPPORT_PURGE_LIMIT=25;
+export const SUPPORT_PURGE_ROWS=50;
+export function supportRetentionDeadline(resolvedAt:number):number{
+ if(!Number.isSafeInteger(resolvedAt)||resolvedAt<0||resolvedAt>253370764799)throw Error('support_invalid_time');
+ const date=new Date(resolvedAt*1000),day=date.getUTCDate();
+ date.setUTCDate(1);date.setUTCFullYear(date.getUTCFullYear()+1);
+ const max=new Date(date.getTime());max.setUTCMonth(max.getUTCMonth()+1,0);
+ date.setUTCDate(Math.min(day,max.getUTCDate()));
+ return date.getTime()/1000;
+}
+export function supportReviewDue(latestAt:number,now:number):boolean{
+ return Number.isSafeInteger(latestAt)&&latestAt>=0&&Number.isSafeInteger(now)&&now-latestAt>=30*DAY;
+}
+export function supportConversationAccessible(row:{restricted:number;expires_at:number|null},now:number):boolean{
+ return Number.isSafeInteger(now)&&now>=0&&row.restricted===0&&(row.expires_at===null||Number.isSafeInteger(row.expires_at)&&row.expires_at>now);
+}
+const identity="EXISTS(SELECT 1 FROM support_store_identity WHERE singleton=1 AND environment=?)";
+const noHold=(kind:string,target:string)=>"NOT EXISTS(SELECT 1 FROM support_preservation_holds h WHERE h.target_kind='"+kind+"' AND h.target_id="+target+")";
+async function checkIdentity(db:Database,environment:SupportEnvironment){
+ if(!['local','preview','production'].includes(environment))throw Error('support_store_unavailable');
+ const row=await db.prepare('SELECT environment FROM support_store_identity WHERE singleton=1').first<{environment:string}>();
+ if(row?.environment!==environment)throw Error('support_store_unavailable');
+}
+export async function purgeExpiredSupport(db:Database,environment:SupportEnvironment,now:number,limit=SUPPORT_PURGE_LIMIT){
+ if(!Number.isSafeInteger(now)||now<0||now>253402300799-30*DAY||!Number.isSafeInteger(limit)||limit<1||limit>SUPPORT_PURGE_LIMIT)throw Error('support_invalid_purge');
+ await checkIdentity(db,environment);
+ // This deliberately excludes held items regardless of review expiry. They
+ // require human review, never automatic release or access expansion.
+ const rows=await db.prepare("SELECT kind,id FROM ("+
+  "SELECT 'CONVERSATION' AS kind,id,expires_at AS due FROM support_conversations c WHERE status='RESOLVED' AND expires_at<=? AND "+noHold('CONVERSATION','c.id')+
+  " UNION ALL SELECT 'QUARANTINE',attempt_id,expires_at FROM support_receipts r WHERE disposition='QUARANTINED' AND expires_at<=? AND "+noHold('QUARANTINE','r.attempt_id')+
+  " UNION ALL SELECT 'TOMBSTONE',attempt_id,expires_at FROM support_receipts r WHERE disposition='TOMBSTONE' AND expires_at<=? AND NOT EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.fingerprint=r.fingerprint)"+
+  ") ORDER BY due,kind,id LIMIT ?").bind(now,now,now,limit).all<{kind:string;id:string}>();
+ const out={selected:rows.results.length,conversationsDeleted:0,messagesDeleted:0,receiptsMinimized:0,tombstonesDeleted:0};
+ for(const target of rows.results){
+  if(target.kind==='CONVERSATION'){
+   // Every stage rechecks current expiry, hold and environment inside the
+   // same transaction. First logically restrict, then delete bounded batches.
+   // Receipts remain associated until all original text is gone.
+   const eligible="id=? AND status='RESOLVED' AND expires_at<=? AND "+identity+" AND "+noHold('CONVERSATION','support_conversations.id');
+   const started="EXISTS(SELECT 1 FROM support_conversations c WHERE c.id=? AND c.restricted=1 AND c.purge_started_at IS NOT NULL AND c.status='RESOLVED' AND c.expires_at<=? AND "+noHold('CONVERSATION','c.id')+") AND "+identity;
+   const args=[target.id,now,environment];
+   const result=await db.batch([
+    db.prepare("UPDATE support_conversations SET restricted=1,purge_started_at=COALESCE(purge_started_at,?),version=version+1 WHERE "+eligible+" AND purge_started_at IS NULL").bind(now,...args),
+    db.prepare("DELETE FROM support_inbound_messages WHERE id IN (SELECT id FROM support_inbound_messages WHERE conversation_id=? ORDER BY received_at,id LIMIT "+SUPPORT_PURGE_ROWS+") AND "+started).bind(target.id,...args),
+    db.prepare("UPDATE support_receipts SET disposition='TOMBSTONE',conversation_id=NULL,quarantine_reason=NULL,expires_at=MAX(?,received_at+?) WHERE fingerprint IN (SELECT fingerprint FROM support_receipts WHERE conversation_id=? AND disposition='ACCEPTED' ORDER BY fingerprint LIMIT "+SUPPORT_PURGE_ROWS+") AND "+started+" AND NOT EXISTS(SELECT 1 FROM support_inbound_messages WHERE conversation_id=?)").bind(now+30*DAY,30*DAY,target.id,...args,target.id),
+    db.prepare("DELETE FROM support_conversations WHERE "+eligible+" AND restricted=1 AND purge_started_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM support_inbound_messages WHERE conversation_id=support_conversations.id) AND NOT EXISTS(SELECT 1 FROM support_receipts WHERE conversation_id=support_conversations.id)").bind(...args)
+   ]);
+   out.messagesDeleted+=result[1].meta.changes;out.receiptsMinimized+=result[2].meta.changes;out.conversationsDeleted+=result[3].meta.changes;
+  }else if(target.kind==='QUARANTINE'){
+   const result=await db.prepare("UPDATE support_receipts SET disposition='TOMBSTONE',quarantine_reason=NULL,expires_at=MAX(?,received_at+?) WHERE attempt_id=? AND disposition='QUARANTINED' AND expires_at<=? AND "+identity+" AND "+noHold('QUARANTINE','support_receipts.attempt_id')).bind(now+30*DAY,30*DAY,target.id,now,environment).run();
+   out.receiptsMinimized+=result.meta.changes;
+  }else if(target.kind==='TOMBSTONE'){
+   const result=await db.prepare("DELETE FROM support_receipts WHERE attempt_id=? AND disposition='TOMBSTONE' AND expires_at<=? AND "+identity+" AND NOT EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.fingerprint=support_receipts.fingerprint)").bind(target.id,now,environment).run();
+   out.tombstonesDeleted+=result.meta.changes;
+  }else throw Error('support_invalid_purge_target');
+ }
+ await checkIdentity(db,environment);
+ return out;
+}
