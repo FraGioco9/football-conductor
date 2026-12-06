@@ -9,8 +9,8 @@ import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {annualRewardHoldId,rewardCalendarEnrollment} from '../src/reward-calendar-gate.ts';
 import {rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
 import {readWorld} from '../src/world-repository.ts';
-import {readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource,parsePrivateFinanceQuery} from '../src/private-finance-read.ts';
-import {g08ContextBinding,readG08IsolatedPage,type G08Dependencies,type G08Query} from '../src/private-finance-g08.ts';
+import {readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource,createPrivateFinanceG08SqlSource,parsePrivateFinanceQuery} from '../src/private-finance-read.ts';
+import {g08ContextBinding,readG08IsolatedPage,readG08SqlPage,type G08Dependencies,type G08Query} from '../src/private-finance-g08.ts';
 import {economicAssert,postEconomicOperation,readEconomicBalance,reconcileEconomy,reserveEconomicFunds,releaseEconomicFunds} from '../src/economic-ledger.ts';
 import {planEconomicGenesis,planGenesisRewardHold} from '../src/economic-genesis-plan.mjs';
 import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget,readGenesisClubFunding,requireEconomicGenesisGuard,type OpeningContractForecast} from '../src/economic-genesis.ts';
@@ -107,6 +107,12 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  const nativePage=await readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null);
  expect(nativePage.rows).toEqual([detail.receipt]);
  expect(nativePage.current.balanceCc).toBe(String(opening.amountBaseCc*1000));
+ const sqlNative=createPrivateFinanceG08SqlSource(db,session,scope,'fixture-local',()=>now);
+ const sqlDeps={source:sqlNative.source,keyring:nativeDeps.keyring,now:nativeDeps.now,fence:nativeDeps.fence};
+ const sqlPage=await readG08SqlPage(sqlDeps,sqlNative.context,nativeQuery,null);
+ expect(sqlPage.rows).toEqual(nativePage.rows);expect(sqlPage.current).toEqual(nativePage.current);
+ const revision=()=>db.prepare('SELECT revision FROM economic_account_revisions WHERE account_id=?').bind('club:'+clubKey).first<{revision:number}>();
+ const originalRevision=await revision();expect(originalRevision!.revision).toBe(1);
  const nativeBinding=await g08ContextBinding(native.context);
  const capture=()=>native.source.capture(native.context,nativeBinding,nativeQuery,nativeDeps.bounds);
  const originalCapture=await capture();
@@ -118,9 +124,12 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  await reserveEconomicFunds(db,{id:'d01-g08-fixture-hold',accountId:'club:'+clubKey,purpose:'COMMITMENT',
   sourceId:'d01-g08-fixture-hold',configVersion:plan.version,amountCc:1,actorId:'fixture'},{access:access()},now);
  const held=await capture();expect(held.heldBase).toBe(1);expect(held.holds).toHaveLength(1);
+ expect((await revision())!.revision).toBe(originalRevision!.revision+1);
  await releaseEconomicFunds(db,'d01-g08-fixture-release','d01-g08-fixture-hold',1,'fixture',{access:access()},now);
  const released=await capture();expect(released.balanceBase).toBe(originalCapture.balanceBase);expect(released.heldBase).toBe(0);
  expect(released.releases).toHaveLength(1);expect(released.counts.proofs).toBe(3);
+ expect((await revision())!.revision).toBe(originalRevision!.revision+2);
+ expect((await readG08SqlPage(sqlDeps,sqlNative.context,nativeQuery,null)).rows).toEqual(nativePage.rows);
  const exactFacts=2*(released.counts.legs+released.counts.holds+released.counts.releases)+released.knownSeasons.length;
  const exactCapture=await native.source.capture(native.context,nativeBinding,nativeQuery,{...nativeDeps.bounds,maxFacts:exactFacts});
  expect(exactCapture.counts).toEqual(released.counts);
@@ -158,6 +167,7 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  }
  await expect(readPrivateFinanceCcReceipt(db,session,scope,ownOpening!.id,now)).rejects.toMatchObject({status:403});
  await expect(readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null)).rejects.toMatchObject({status:403});
+ await expect(readG08SqlPage(sqlDeps,sqlNative.context,nativeQuery,null)).rejects.toMatchObject({status:403});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toMatchObject({n:321});
 
  await db.prepare("UPDATE world_state SET season_number=1,phase='preparing',revision=1 WHERE id=1").run();

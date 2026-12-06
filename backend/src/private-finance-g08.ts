@@ -94,6 +94,22 @@ export interface G08Source {
  capture(context:Readonly<G08Context>,binding:string,query:Readonly<G08Query>,bounds:Readonly<G08Bounds>):Promise<G08Snapshot>;
 }
 export type G08Dependencies={fence:G08Fence;source:G08Source;keyring:G08Keyring;bounds:G08Bounds;now:()=>number};
+/** SQL revision candidate: a trusted, same-batch source, never client input.
+ * The immutable ledger plus atomic revision maintenance and independent A3
+ * epoch are prerequisites. No operational authority is wired here. */
+export type G08SqlTotal={count:number;incomingCc:string;outgoingCc:string;netCc:string};
+export type G08SqlRow=ReturnType<typeof row>;
+export type G08SqlCapture={
+ environment:string;scope:G08Context['scope'];binding:string;authorityProof:string;
+ generation:string;currentSeason:number;selectedSeason:number|null;genesisProof:string|null;
+ revision:number;balanceBase:number;heldBase:number;anchorFound:boolean;
+ rows:G08SqlRow[];totals:G08SqlTotal;categoryTotals:Array<{category:Category}&G08SqlTotal>;
+};
+export interface G08SqlSource{
+ authorize(context:Readonly<G08Context>):Promise<string|null>;
+ capturePage(context:Readonly<G08Context>,binding:string,query:Readonly<G08Query>,anchor:string|null):Promise<G08SqlCapture>;
+}
+export type G08SqlDependencies=Omit<G08Dependencies,'source'|'bounds'>&{source:G08SqlSource};
 export type G08Continuation={checkpoint:string;cursor:string};
 type TokenKind='checkpoint'|'cursor';
 type Checkpoint=readonly [string,string,string,number,number]; // epoch, query hash, snapshot hash, issued, expiry
@@ -261,7 +277,7 @@ function row(r:G08Leg,generation:string){
   sporting:r.generation===null?null:{season:r.season!,day:r.day!,currentGeneration:r.generation===generation},
   reversalOf:r.reversalOf,balanceAfterCc:null};
 }
-async function authorized(source:G08Source,c:Readonly<G08Context>){
+async function authorized(source:Pick<G08Source,'authorize'>,c:Readonly<G08Context>){
  let proof:string|null;try{proof=await source.authorize(c)}catch{throw down()}
  if(proof===null)throw denied();
  if(!str(proof,512))throw down();return proof;
@@ -271,10 +287,10 @@ async function authorized(source:G08Source,c:Readonly<G08Context>){
  * claim of SQL pushdown, D1 batch, provider fencing or performance proof.
  * Existing internal actual-CC adapter remains unmodified and no caller
  * is wired to this function. */
-async function readPage(deps:G08Dependencies,context:G08Context,query:G08Query,continuation:G08Continuation|null){
+async function readPage(deps:G08Dependencies|G08SqlDependencies,context:G08Context,query:G08Query,continuation:G08Continuation|null){
  const c=validateContext(context);
  const initialProof=await authorized(deps.source,c);
- const q=validateQuery(c,query),bounds=validateBounds(deps.bounds);
+ const q=validateQuery(c,query);
  if(continuation!==null&&(!continuation||!exactKeys(continuation,['checkpoint','cursor'])))throw bad();
  // Copy browser tokens before awaiting dependencies.
  const tokens=continuation===null?null:{checkpoint:continuation.checkpoint,cursor:continuation.cursor};
@@ -290,31 +306,60 @@ async function readPage(deps:G08Dependencies,context:G08Context,query:G08Query,c
   grant=Object.freeze({...g});
   if(!hex(grant.id)||!hex(grant.epoch)||grant.environment!==c.environment||grant.binding!==binding||!int(grant.deadline,clock(deps.now)+1,Number.MAX_SAFE_INTEGER))throw down();
   if(cp&&cp[0]!==grant.epoch)throw stale();
-  const captured=await deps.source.capture(c,binding,q,bounds);
-  const s=canonicalSnapshot(captured,c,binding,bounds);
-  if(s.authorityProof!==initialProof)throw stale();
-  const selected=c.scope==='wallet'||q.group==='unassigned'?null:q.season??s.currentSeason;
-  if(selected!==null&&selected!==s.currentSeason&&!s.known.includes(selected))throw down();
-  const queryHash=await digest(JSON.stringify(['g08-query-v1',c.scope,q.group,s.generation,selected,q.from,q.until,q.category,q.direction,q.search,q.sort,q.order]));
-  const snapshotHash=await digest(s.canonical);
-  if(cp&&(cp[1]!==queryHash||cp[2]!==snapshotHash))throw stale();
-  const matches=s.legs.filter(r=>matched(r,c,q,s.generation,selected)).sort((a,b)=>compare(a,b,q));
-  const anchor=cursor===null?null:matches.find(r=>r.id===cursor[6]);
-  if(cursor!==null&&!anchor)throw stale();
-  const after=matches.filter(r=>!anchor||compare(r,anchor,q)>0).slice(0,G08_PAGE_SIZE+1);
-  if(cursor!==null&&after.length===0)throw stale();
-  const page=after.slice(0,G08_PAGE_SIZE),hasMore=after.length>G08_PAGE_SIZE;
+  let selected:number|null,snapshotHash:string,queryHash:string,authorityProof:string,balanceBase:number,heldBase:number;
+  let page:G08SqlRow[],hasMore:boolean,summary:G08SqlTotal,groups:Array<{category:Category}&G08SqlTotal>;
+  if('capturePage' in deps.source){
+   const s=await deps.source.capturePage(c,binding,q,cursor?.[6]??null);
+   if(!s||s.environment!==c.environment||s.scope!==c.scope||s.binding!==binding||!uuid(s.generation)||
+      !str(s.authorityProof,512)||!int(s.revision,0,Number.MAX_SAFE_INTEGER)||!int(s.currentSeason,0,9999999999)||
+      !int(s.balanceBase,0,LIMIT)||!int(s.heldBase,0,s.balanceBase)||
+      (c.scope==='wallet'?s.genesisProof!==null:!str(s.genesisProof,512)))throw down();
+   authorityProof=s.authorityProof;balanceBase=s.balanceBase;heldBase=s.heldBase;
+   selected=c.scope==='wallet'||q.group==='unassigned'?null:q.season??s.currentSeason;
+   if(s.selectedSeason!==selected||selected!==null&&selected>s.currentSeason)throw down();
+   // Separate query/snapshot domain: reference tokens cannot be used as SQL
+   // revision tokens, even if they use the same test key and restore epoch.
+   queryHash=await digest(JSON.stringify(['g08-sql-query-v1',c.scope,q.group,s.generation,selected,q.from,q.until,q.category,q.direction,q.search,q.sort,q.order]));
+   snapshotHash=await digest(JSON.stringify(['g08-sql-revision-v1',c.environment,c.scope,binding,s.authorityProof,s.generation,
+    c.scope==='wallet'?null:s.currentSeason,selected,s.genesisProof,s.revision,s.balanceBase,s.heldBase]));
+   if(authorityProof!==initialProof||cp&&(cp[1]!==queryHash||cp[2]!==snapshotHash))throw stale();
+   if(cursor!==null&&!s.anchorFound)throw stale();
+   if(!Array.isArray(s.rows)||s.rows.length>G08_PAGE_SIZE+1||!s.totals||!int(s.totals.count,0,Number.MAX_SAFE_INTEGER)||
+      s.rows.length>s.totals.count||!Array.isArray(s.categoryTotals)||s.categoryTotals.length>G08_CATEGORIES.length||
+      new Set(s.rows.map(r=>r.receiptRef)).size!==s.rows.length||s.rows.some(r=>!uuid(r.receiptRef)))throw down();
+   if(cursor===null&&s.rows.length!==Math.min(G08_PAGE_SIZE+1,s.totals.count))throw down();
+   if(cursor!==null&&s.rows.length===0)throw stale();
+   page=s.rows.slice(0,G08_PAGE_SIZE);hasMore=s.rows.length>G08_PAGE_SIZE;summary=s.totals;groups=s.categoryTotals;
+  }else{
+   if(!('bounds' in deps))throw down();
+   const captured=await deps.source.capture(c,binding,q,validateBounds(deps.bounds));
+   const s=canonicalSnapshot(captured,c,binding,validateBounds(deps.bounds));
+   authorityProof=s.authorityProof;balanceBase=s.balanceBase;heldBase=s.heldBase;
+   if(authorityProof!==initialProof)throw stale();
+   selected=c.scope==='wallet'||q.group==='unassigned'?null:q.season??s.currentSeason;
+   if(selected!==null&&selected!==s.currentSeason&&!s.known.includes(selected))throw down();
+   queryHash=await digest(JSON.stringify(['g08-query-v1',c.scope,q.group,s.generation,selected,q.from,q.until,q.category,q.direction,q.search,q.sort,q.order]));
+   snapshotHash=await digest(s.canonical);
+   if(cp&&(cp[1]!==queryHash||cp[2]!==snapshotHash))throw stale();
+   const matches=s.legs.filter(r=>matched(r,c,q,s.generation,selected)).sort((a,b)=>compare(a,b,q));
+   const anchor=cursor===null?null:matches.find(r=>r.id===cursor[6]);
+   if(cursor!==null&&!anchor)throw stale();
+   const after=matches.filter(r=>!anchor||compare(r,anchor,q)>0).slice(0,G08_PAGE_SIZE+1);
+   if(cursor!==null&&after.length===0)throw stale();
+   page=after.slice(0,G08_PAGE_SIZE).map(r=>row(r,s.generation));hasMore=after.length>G08_PAGE_SIZE;
+   summary=totals(matches);groups=G08_CATEGORIES.filter(k=>matches.some(r=>r.category===k)).map(k=>({category:k,...totals(matches.filter(r=>r.category===k))}));
+  }
   const now=clock(deps.now);
   if(now<initialNow||now>=grant.deadline)throw down();
   const claims:Checkpoint=cp??[grant.epoch,queryHash,snapshotHash,now,now+G08_TOKEN_AGE];
   if(now>=claims[4])throw stale();
   const checkpoint=tokens?.checkpoint??await seal('checkpoint',claims,deps.keyring,binding);
-  const nextCursor=hasMore?await seal('cursor',[...claims,await digest(checkpoint),page[page.length-1].id],deps.keyring,binding):null;
+  const nextCursor=hasMore?await seal('cursor',[...claims,await digest(checkpoint),page[page.length-1].receiptRef],deps.keyring,binding):null;
   const result={schemaVersion:1,ccDenomination:CC_DENOMINATION.version,observedAt:now,period:{group:q.group,season:selected,from:q.from,untilExclusive:q.until},
-   current:{balanceCc:cc(BigInt(s.balanceBase)),heldCc:cc(BigInt(s.heldBase)),availableCc:cc(BigInt(s.balanceBase-s.heldBase))},
-   rows:page.map(r=>row(r,s.generation)),totals:totals(matches),categoryTotals:G08_CATEGORIES.filter(k=>matches.some(r=>r.category===k)).map(k=>({category:k,...totals(matches.filter(r=>r.category===k))})),
+   current:{balanceCc:cc(BigInt(balanceBase)),heldCc:cc(BigInt(heldBase)),availableCc:cc(BigInt(balanceBase-heldBase))},
+   rows:page,totals:summary,categoryTotals:groups,
    limit:G08_PAGE_SIZE,hasMore,checkpoint,nextCursor,expiresAt:claims[4],completeSeasonStatement:false};
-  if(await authorized(deps.source,c)!==s.authorityProof)throw stale();
+  if(await authorized(deps.source,c)!==authorityProof)throw stale();
   const finalNow=clock(deps.now);
   if(finalNow>=claims[4])throw stale();
   if(finalNow<now||finalNow>=grant.deadline)throw down();
@@ -335,6 +380,15 @@ async function readPage(deps:G08Dependencies,context:G08Context,query:G08Query,c
 /** Normalize even failures before acquiring a lease; never expose storage,
  * crypto, token payload or dependency exception details. */
 export async function readG08IsolatedPage(deps:G08Dependencies,context:G08Context,query:G08Query,continuation:G08Continuation|null){
+ try{return await readPage(deps,context,query,continuation)}catch(e){
+  if(e instanceof ApiError&&[403,409,422,503].includes(e.status)&&['private_finance_forbidden','private_finance_restart','invalid_private_finance_query','private_finance_unavailable'].includes(e.code))throw new ApiError(e.status,e.code);
+  throw down();
+ }
+}
+
+/** Same token, authority and fence lifecycle as the reference reader, but
+ * only the bounded SQL page and exact aggregates cross the D1 boundary. */
+export async function readG08SqlPage(deps:G08SqlDependencies,context:G08Context,query:G08Query,continuation:G08Continuation|null){
  try{return await readPage(deps,context,query,continuation)}catch(e){
   if(e instanceof ApiError&&[403,409,422,503].includes(e.status)&&['private_finance_forbidden','private_finance_restart','invalid_private_finance_query','private_finance_unavailable'].includes(e.code))throw new ApiError(e.status,e.code);
   throw down();

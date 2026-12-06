@@ -8,7 +8,7 @@ import {clubTreasuryId,userWalletId,CC_LIMIT} from './economic-ledger.ts';
 import {clubSessionGuard,prepareClubCapabilityGuard,readClubAuthority,exactEvidenceGuard,type ClubSessionIdentity} from './club-role-authority.ts';
 import {capabilitiesFor} from './club-role-policy.ts';
 import {abortUnless} from './atomic-guard.ts';
-import {g08ContextBinding,type G08Context,type G08Source,type G08Snapshot,type G08Bounds,type G08Leg,type G08Hold,type G08Release} from './private-finance-g08.ts';
+import {g08ContextBinding,type G08Context,type G08Source,type G08Snapshot,type G08Bounds,type G08Leg,type G08Hold,type G08Release,type G08Query,type G08SqlSource,type G08SqlCapture} from './private-finance-g08.ts';
 import {CC_DENOMINATION,baseToCc} from '../../assets/cc-denomination.mjs';
 
 import {PRIVATE_FINANCE_CATEGORIES as categories,parsePrivateFinanceQuery,type PrivateFinanceScope,type FinanceQuery} from './private-finance-contract.ts';
@@ -119,10 +119,11 @@ function scopedCte(receiptOnly=false,capture=false){return `WITH owned AS (${own
  ELSE 'other' END AS category FROM legs
  )`;}
 const scopedHistory=scopedCte();
-function filtered(scope:PrivateFinanceScope,q:FinanceQuery){
+function filtered(scope:PrivateFinanceScope,q:FinanceQuery,unassigned=false){
  const where:string[]=[],args:unknown[]=[];
  if(scope.kind==='club'){
-  where.push("generation=current_generation AND season=COALESCE(?,(SELECT season_number FROM world_state WHERE id=1))");args.push(q.season);
+  if(unassigned)where.push('generation IS NULL');
+  else{where.push("generation=current_generation AND season=COALESCE(?,(SELECT season_number FROM world_state WHERE id=1))");args.push(q.season)}
  }else{
   if(q.from!==null){where.push('occurred_at>=?');args.push(q.from)}
   if(q.until!==null){where.push('occurred_at<?');args.push(q.until)}
@@ -394,6 +395,69 @@ export function createPrivateFinanceG08NativeSource(db:Database,session:ClubSess
    // canonical byte bound; no partial snapshot or truncation can escape.
    if(new TextEncoder().encode(JSON.stringify(snapshot)).byteLength>maxBytes)throw unavailable();
    return snapshot;
+  }
+ };
+ return {context,source};
+}
+
+/** G08-A2 revision/SQL candidate. Authority and revision evidence are read
+ * in the same guarded batch as the current position, filtered aggregates
+ * and SQL keyset page. No full-history materialization in Worker memory.
+ * Aggregates still scan own history; no production CPU/latency claim. */
+export function createPrivateFinanceG08SqlSource(db:Database,session:ClubSessionIdentity,scope:PrivateFinanceScope,environment:string,now:()=>number):{context:G08Context;source:G08SqlSource}{
+ const identity:ClubSessionIdentity={actor:{id:session.actor.id},digest:session.digest,csrfDigest:session.csrfDigest};
+ const ownScope:PrivateFinanceScope=scope.kind==='club'?{kind:'club',clubKey:scope.clubKey}:{kind:'wallet'};
+ const native=createPrivateFinanceG08NativeSource(db,identity,ownScope,environment,now),context=native.context;
+ const source:G08SqlSource={
+  authorize:c=>native.source.authorize(c),
+  async capturePage(c,binding,q:Readonly<G08Query>,anchor):Promise<G08SqlCapture>{
+   if(c.environment!==context.environment||c.subject!==context.subject||c.sessionBinding!==context.sessionBinding||c.scope!==context.scope||
+      binding!==await g08ContextBinding(context))throw new ApiError(403,'private_finance_forbidden');
+   if(anchor!==null&&!isUuid(anchor))throw unavailable();
+   const p=await prepareNativeScope(db,identity,ownScope,checkedInt(now(),1,Number.MAX_SAFE_INTEGER)),s=p.scope;
+   const club=ownScope.kind==='club',f=filtered(ownScope,q,q.group==='unassigned'),args=[...ownedArgs(s),...f.args];
+   const matched=scopedCte(false,true)+', matched AS (SELECT '+selection+' FROM classified'+f.sql+')';
+   const key=q.sort==='date'?'occurred_at':q.sort==='amount'?'amount_cc':categoryRank;
+   const order=q.order==='asc'?'ASC':'DESC',op=q.order==='asc'?'>':'<';
+   const aggregates="COUNT(*) AS n,CAST(COALESCE(SUM(CASE WHEN amount_cc>0 THEN amount_cc ELSE 0 END),0) AS TEXT) AS incoming,CAST(COALESCE(SUM(CASE WHEN amount_cc<0 THEN amount_cc ELSE 0 END),0) AS TEXT) AS outgoing,CAST(COALESCE(SUM(amount_cc),0) AS TEXT) AS net";
+   // Resolve the anchor from the SAME scoped and filtered relation, never
+   // trust a client-supplied sort value. Immutable UUID is the tie break.
+   const pageSql=anchor===null?matched+' SELECT '+selection+' FROM matched':
+    matched+', anchor AS (SELECT id AS anchor_id,'+key+' AS anchor_key FROM matched WHERE id=?) SELECT '+selection+
+    ' FROM matched CROSS JOIN anchor WHERE ('+key+op+'anchor_key OR ('+key+'=anchor_key AND id'+op+'anchor_id))';
+   const [credential,meta,revision,summary,groups,page,...rest]=await guardedRead(db,s,[
+    nativeSessionProof(db,identity),metaStatement(db,s,club&&q.group==='period'?q.season:null),
+    db.prepare('WITH owned AS ('+ownedSql+') SELECT r.revision FROM owned a JOIN economic_account_revisions r ON r.account_id=a.id').bind(...ownedArgs(s)),
+    db.prepare(matched+' SELECT '+aggregates+' FROM matched').bind(...args),
+    db.prepare(matched+' SELECT category,'+aggregates+' FROM matched GROUP BY category ORDER BY '+categoryRank).bind(...args),
+    db.prepare(pageSql+' ORDER BY '+key+' '+order+',id '+order+' LIMIT 51').bind(...args,...(anchor===null?[]:[anchor])),
+    ...(anchor===null?[]:[db.prepare(matched+' SELECT id FROM matched WHERE id=? LIMIT 2').bind(...args,anchor)]),
+    ...(club?[nativeGenesisStatement(db,s)]:[])
+   ]);
+   const m=projectMeta(meta.results,ownScope);
+   if(m.status!=='available'||revision.results.length!==1||club&&q.group==='period'&&!m.seasonKnown)throw unavailable();
+   const {coverage:_coverage,...totals}=projectTotals(summary.results);
+   const categoryTotals=groups.results.map(r=>{
+    if(!categories.includes(r.category as Category))throw unavailable();
+    const {coverage:_coverage,...t}=projectTotals([r]);return {category:r.category as Category,...t};
+   });
+   if(new Set(categoryTotals.map(r=>r.category)).size!==categoryTotals.length||
+      categoryTotals.reduce((sum,r)=>sum+BigInt(r.count),0n)!==BigInt(totals.count)||
+      (['incomingCc','outgoingCc','netCc'] as const).some(k=>categoryTotals.reduce((sum,r)=>sum+BigInt(r[k]),0n)!==BigInt(totals[k])))throw unavailable();
+   const rows=page.results.map(projectRow);
+   if(rows.length>51||new Set(rows.map(r=>r.receiptRef)).size!==rows.length||
+      anchor!==null&&rows.some(r=>r.receiptRef===anchor))throw unavailable();
+   const anchorRows=anchor===null?[]:rest[0].results;
+   if(anchorRows.length>1||anchorRows.length===1&&anchorRows[0].id!==anchor)throw unavailable();
+   const r=meta.results[0],balanceBase=checkedInt(r.balance_cc,0,CC_LIMIT);
+   return {environment:context.environment,scope:context.scope,binding,
+    authorityProof:await nativeAuthorityProof(credential.results,identity,p.role),generation:m.generation,
+    currentSeason:checkedInt(r.season_number,0,9999999999),
+    selectedSeason:club&&q.group==='period'?m.selectedSeason:null,
+    genesisProof:club?nativeGenesisProof(rest[anchor===null?0:1].results,m.generation):null,
+    revision:checkedInt(revision.results[0].revision,0,Number.MAX_SAFE_INTEGER),balanceBase,
+    heldBase:checkedInt(r.reserved_cc,0,balanceBase),anchorFound:anchor===null||anchorRows.length===1,
+    rows,totals,categoryTotals};
   }
  };
  return {context,source};

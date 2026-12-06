@@ -8,8 +8,8 @@ import type {Database,Statement,SqlResult} from '../src/database.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,provisionWallet,readEconomicBalance,reconcileEconomy,economicReconciliationGuard,reserveEconomicFunds,releaseEconomicFunds,financeSessionGuard,reconcileAndFreezeEconomy,type LedgerIntent} from '../src/economic-ledger.ts';
 
 import {parseEconomyPage,readAdminEconomyLedger} from '../src/admin-inspection.ts';
-import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource} from '../src/private-finance-read.ts';
-import {g08ContextBinding,readG08IsolatedPage,type G08Dependencies,type G08Query,type G08Continuation} from '../src/private-finance-g08.ts';
+import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource,createPrivateFinanceG08SqlSource} from '../src/private-finance-read.ts';
+import {g08ContextBinding,readG08IsolatedPage,readG08SqlPage,type G08Dependencies,type G08Query,type G08Continuation} from '../src/private-finance-g08.ts';
 import {parsePrivateFinanceIntent,validatePrivateFinanceBalance,validatePrivateFinanceDto} from '../src/private-finance-contract.ts';
 import {planRewardSettlement,rewardPostingIntents,reconcileRewardPlan} from '../src/reward-settlement-plan.mjs';
 
@@ -386,6 +386,36 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
  };
  const measuredNative=createPrivateFinanceG08NativeSource(measured,session,wallet,'fixture-local',()=>now);
  const binding=await g08ContextBinding(measuredNative.context);
+ // SQL revision source is independently compared with the full capture oracle
+ // for every sort/order, without exposing cursors through HTTP.
+ const sqlNative=createPrivateFinanceG08SqlSource(db,session,wallet,'fixture-local',()=>now);
+ const sqlDeps={source:sqlNative.source,keyring:deps.keyring,now:deps.now,fence:deps.fence};
+ for(const sort of ['date','amount','category'] as const)for(const order of ['asc','desc'] as const){
+  const q={...query,sort,order};
+  let reference=await readG08IsolatedPage(deps,native.context,q,null),page=await readG08SqlPage(sqlDeps,sqlNative.context,q,null);
+  const sqlCheckpoint=page.checkpoint;let loops=0;
+  for(;;){
+   expect(page.rows).toEqual(reference.rows);expect(page.totals).toEqual(reference.totals);
+   expect(page.categoryTotals).toEqual(reference.categoryTotals);expect(page.current).toEqual(reference.current);
+   expect(page.hasMore).toBe(reference.hasMore);expect(page.checkpoint).toBe(sqlCheckpoint);
+   if(!page.nextCursor||!reference.nextCursor){expect(page.nextCursor).toBeNull();expect(reference.nextCursor).toBeNull();break}
+   if(++loops>10)throw Error('SQL fixture traversal did not terminate');
+   reference=await readG08IsolatedPage(deps,native.context,q,{checkpoint:reference.checkpoint,cursor:reference.nextCursor});
+   page=await readG08SqlPage(sqlDeps,sqlNative.context,q,{checkpoint:page.checkpoint,cursor:page.nextCursor});
+  }
+ }
+ const revision=(accountId:string)=>db.prepare('SELECT revision FROM economic_account_revisions WHERE account_id=?').bind(accountId).first<{revision:number}>();
+ const priorRevision=await revision('user:'+id),priorClubRevision=await revision('club:IT-1'),priorForeign=await revision('club:IT-2');
+ const sqlFirst=await readG08SqlPage(sqlDeps,sqlNative.context,query,null);
+ const refFirst=await readG08IsolatedPage(deps,native.context,query,null);
+ if(!sqlFirst.nextCursor||!refFirst.nextCursor)throw Error('expected two-page fixture');
+ await expect(readG08SqlPage(sqlDeps,sqlNative.context,query,{checkpoint:refFirst.checkpoint,cursor:refFirst.nextCursor})).rejects.toMatchObject({status:409});
+ // A rejected financial transaction rolls revision changes back too.
+ await expect(postEconomicOperation(db,intent('d01-sql-rejected','PAYROLL_HUMAN','club:IT-1','user:'+id,1),
+  {...guards(),effects:[economicAssert(db,'SELECT 1 WHERE 0')]},now)).rejects.toThrow();
+ expect(await revision('user:'+id)).toEqual(priorRevision);
+ expect(await revision('club:IT-1')).toEqual(priorClubRevision);
+ expect(await revision('club:IT-2')).toEqual(priorForeign);
  const exactFactCount=2*expectedIds.length;
  const captures=[];
  for(let sample=0;sample<3;sample++){
@@ -469,6 +499,20 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
  expect((await readPrivateFinanceCcBalance(db,session,wallet,now)).current).toEqual(own.current);
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toEqual(beforeJournal);
 
+ // Only after the unchanged-journal assertions: append and reverse a
+ // fixture movement. Net balance unchanged, both own revisions advance,
+ // unrelated club revision unchanged; old SQL cursor must restart.
+ const tx=await post(intent('d01-sql-revision-change','PAYROLL_HUMAN','club:IT-1','user:'+id,1));
+ const replayRevision=await revision('user:'+id);
+ expect(replayRevision!.revision).toBe(priorRevision!.revision+1);
+ expect((await post(intent('d01-sql-revision-change','PAYROLL_HUMAN','club:IT-1','user:'+id,1))).id).toBe(tx.id);
+ expect(await revision('user:'+id)).toEqual(replayRevision);
+ await post({...intent('d01-sql-revision-reverse','REVERSAL','user:'+id,'club:IT-1',1),reversalOf:tx.id});
+ expect((await revision('user:'+id))!.revision).toBe(priorRevision!.revision+2);
+ expect((await revision('club:IT-1'))!.revision).toBe(priorClubRevision!.revision+2);
+ expect(await revision('club:IT-2')).toEqual(priorForeign);
+ expect(await balance('user:'+id)).toBe(preScaleWallet);
+ await expect(readG08SqlPage(sqlDeps,sqlNative.context,query,{checkpoint:sqlFirst.checkpoint,cursor:sqlFirst.nextCursor})).rejects.toMatchObject({status:409});
  const guard=()=>[financeSessionGuard(db,id,digest,csrf,'read',now)];
  await expect(readEconomicBalance(db,'reserve',guard())).rejects.toThrow();
  await db.prepare("INSERT INTO account_permissions(account_id,permission,granted_at,granted_by) VALUES(?,'admin.access',?,'fixture')").bind(id,now).run();
