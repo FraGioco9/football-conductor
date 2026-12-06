@@ -15,9 +15,9 @@ const scope=scopeFor([[club,0]]);
 const activeClubs=['IT','ENG','ES','DE','FR','PT','NL','BR'].flatMap(c=>Array.from({length:32},(_,i)=>`${c}-${i+1}`));
 const episode=(id:number)=>JSON.stringify([generation,club,id]);
 const payload=(speed=50)=>JSON.stringify({career_status:'active',primary_position:'CM',secondary_positions:['AM'],attributes:{...Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,50])),speed}});
-const fixture=(mode:number,absent=false,history:'none'|'renewal'|'reentry'='none',day=8)=>{
+const fixture=(mode:number,absent=false,history:'none'|'renewal'|'reentry'='none',day=8,watermark=1)=>{
  const eventId=JSON.stringify(['progression-daily-v1',generation,1,day]);
- const eventScope=(revs:unknown)=>createHash('sha256').update(JSON.stringify(['fa-daily-admission-v2',base,eventId,generation,day-1,10,1,'daily-training-snapshot-v2',revs])).digest('hex');
+ const eventScope=(revs:unknown)=>createHash('sha256').update(JSON.stringify(['fa-daily-admission-v2',base,eventId,generation,day-1,10,watermark,'daily-training-snapshot-v2',revs])).digest('hex');
  const s=new DatabaseSync(':memory:');s.exec('PRAGMA foreign_keys=ON; PRAGMA recursive_triggers='+mode);
  s.exec(`CREATE TABLE world_state(id INTEGER PRIMARY KEY CHECK(id=1),generation TEXT,revision INTEGER,season_number INTEGER,day INTEGER,phase TEXT);
  CREATE TABLE seasons(season_number INTEGER PRIMARY KEY,generation TEXT,participants_hash TEXT,rules_hash TEXT,snapshot_json TEXT);
@@ -42,7 +42,7 @@ const fixture=(mode:number,absent=false,history:'none'|'renewal'|'reentry'='none
  s.exec(readFileSync(new URL('./fixtures/ordered-training-snapshot-admission.REVIEW.sql',import.meta.url),'utf8'));
  s.exec(readFileSync(new URL('./fixtures/ordered-affiliation.REVIEW.sql',import.meta.url),'utf8'));
  ins("INSERT INTO world_state VALUES(1,?,10,1,?,'active')",generation,day-1);ins("INSERT INTO player_contract_clock_epochs VALUES(?,0,1,?,1,'contract-clock-v2')",generation,'e'.repeat(64));
- const op=(n:number)=>{ins('INSERT INTO player_contract_clock_operations VALUES(?,?,?,10)',generation,n,day-2);ins('INSERT INTO pc_clock_fact_completions VALUES(?,?)',generation,n);ins('INSERT INTO pc_clock_fact_obligations VALUES(?,?)',generation,n)};op(1);
+ const op=(n:number)=>{ins('INSERT INTO player_contract_clock_operations VALUES(?,?,?,10)',generation,n,day-2);ins('INSERT INTO pc_clock_fact_completions VALUES(?,?)',generation,n);ins('INSERT INTO pc_clock_fact_obligations VALUES(?,?)',generation,n)};if(watermark)op(1);
  ins('INSERT INTO seasons VALUES(1,?,?,?,?)',generation,'a'.repeat(64),'b'.repeat(64),'{}');
  ins('INSERT INTO progression_generation_pins VALUES(?,?,?,?,?)',generation,'r','k','c'.repeat(64),'d'.repeat(64));
  for(let p=1;p<=3;p++)ins('INSERT INTO generated_players VALUES(?,1,?,?)',p,payload(p===2?99:50),generation);
@@ -173,9 +173,10 @@ for(const mode of [0,1]){
  run('same-batch receipt guard rejects changed phase or player origin',async f=>{await enter(f);const g=await guard(f);f.ins('UPDATE generated_players SET world_generation=? WHERE id=1','00000000-0000-4000-8000-000000000002');await assert.rejects(f.db.batch(g));f.ins('UPDATE generated_players SET world_generation=? WHERE id=1',generation);f.ins("UPDATE progression_daily_events SET phase='Reconciliation'");await assert.rejects(f.db.batch(g))});
 }
 
+import {prepareOrderedNextCutoff} from '../src/ordered-cutoff-chain.ts';
 import {prepareOrderedReconciliation as reconcile,prepareOrderedCompletion as complete,prepareOrderedCompletionBarrier as barrier,prepareOrderedCompletedDailyCutoffPin as cutoffPin} from '../src/domain/progression/ordered-manifest-completion.ts';
 for(const mode of [0,1]){
- const run=(name:string,fn:(f:ReturnType<typeof fixture>)=>Promise<void>)=>test(name+' / '+mode,async()=>{const f=fixture(mode);try{
+ const run=(name:string,fn:(f:ReturnType<typeof fixture>)=>Promise<void>,watermark=1)=>test(name+' / '+mode,async()=>{const f=fixture(mode,false,'none',8,watermark);try{
   const migration=readFileSync(new URL('../migrations/0061_progression_daily_event_storage.sql',import.meta.url),'utf8');
   const from=migration.indexOf('CREATE VIEW progression_contract_episodes AS'),to=migration.indexOf('-- While an isolated freeze',from),freeze=migration.indexOf('CREATE TRIGGER progression_daily_freeze_evidence_guard',from),end=migration.indexOf('-- Extend the existing single receipt guard',freeze);
   f.s.exec(migration.slice(from,to<0?freeze:to));f.s.exec(migration.slice(freeze,end));f.s.exec(readFileSync(new URL('./fixtures/ordered-f4-stale-routing.REVIEW.sql',import.meta.url),'utf8'));
@@ -214,5 +215,33 @@ for(const mode of [0,1]){
   await assert.rejects(f.db.batch([...pin.guards,f.db.prepare('UPDATE world_state SET day=8,revision=11')]));
   assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7);
  });
+ run('verified F4 cutoff and day entry commit or roll back together',async f=>{
+  f.s.exec(`ALTER TABLE player_contract_clock_operations ADD COLUMN kind TEXT;
+   CREATE TABLE pc_contract_term_events(generation TEXT,operation_order INTEGER);
+   CREATE TABLE player_agent_mandates(world_generation TEXT,clock_start_order INTEGER,clock_end_event_order INTEGER);
+   CREATE TABLE player_contract_day_cutoffs(generation TEXT,tick INTEGER,sealed_order INTEGER,world_revision INTEGER,sealed_at_ms INTEGER,policy_version TEXT,PRIMARY KEY(generation,tick));`);
+  for(let tick=0;tick<7;tick++)f.ins("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,1000,'contract-clock-v2')",generation,tick,tick+2);
+  const scope={generation,revision:10,seasonNumber:1,day:7,phase:'active' as const};
+  const prepare=()=>prepareOrderedNextCutoff(f.db,scope,'e'.repeat(64),2000,f.source);
+  await assert.rejects(prepare());
+  await finish(f);
+  const p=await prepare();
+  const transition=f.db.prepare('UPDATE world_state SET day=8,revision=11');
+  const batch=[...p.beforeDayEntry,transition,...p.afterDayEntry];
+  f.ins('UPDATE player_market_values SET input_revision=1 WHERE player_id=1');
+  await assert.rejects(f.db.batch(batch));
+  assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7);
+  f.ins('UPDATE player_market_values SET input_revision=0 WHERE player_id=1');
+  const fresh=await prepare();
+  f.s.exec("CREATE TRIGGER reject_test_f4_cutoff BEFORE INSERT ON player_contract_day_cutoffs BEGIN SELECT RAISE(ABORT,'test seal failure'); END");
+  const commit=[...fresh.beforeDayEntry,transition,...fresh.afterDayEntry];
+  await assert.rejects(f.db.batch(commit),/test seal failure/);
+  assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7);
+  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs').get()!.n,7);
+  f.s.exec('DROP TRIGGER reject_test_f4_cutoff');
+  await f.db.batch(commit);
+  assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,8);
+  assert.deepEqual({...f.s.prepare('SELECT sealed_order,world_revision FROM player_contract_day_cutoffs WHERE tick=7').get()},{sealed_order:0,world_revision:11});
+ },0);
  run('dependent mutation rolls back when completed barrier fails',async f=>{await finish(f);const b=await barrier(f.db,f.source,next);f.ins('UPDATE player_market_values SET input_revision=1 WHERE player_id=1');await assert.rejects(f.db.batch([...b.statements,f.db.prepare('UPDATE world_state SET day=8,revision=11')]));assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7)});
 }
