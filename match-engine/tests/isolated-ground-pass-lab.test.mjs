@@ -434,3 +434,104 @@ test('F1-B6 bounded native geometry discovery for collective and full-field movi
  console.log('F1_B_COLLECTIVE_DISCOVERY_MATRIX '+JSON.stringify(rows));
  assert.equal(rows.length,candidates.length*2);
 });
+
+
+test('F1-B7 collective and full-field lead candidates preserve exact original delivery through native reception',
+ {timeout:120000},async()=>{
+ const R=await initializeRapier(rapier),rows=[];
+ const cases=[
+  {id:'duel-3v3',variantIndex:1,full:false},
+  {id:'full-field-native',variantIndex:5,full:true}
+ ];
+ for(const {id,variantIndex,full} of cases){
+  const side='home';
+  const lab=full?
+   createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
+   createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,
+    collectiveApproaches:true,groundLeadEnabled:true});
+  try{
+   const deliveries=new Map(),leads=[],approaches=[],receptions=[];
+   const limit=full?600:360;
+   let ticks=0;
+   for(let i=1;i<=limit;i++){
+    const f=lab.step();ticks=i;
+    const tick=full?f.tick:f.physicsTick;
+    const players=full?f.players:f.observedMovementPlayers;
+    const active=full?f.activeIds:lab.focus;
+    const decisions=full?f.decisions:f.smallSidedMovementDecisions;
+    const receipt=full?f.reception:f.latestOrientedReception;
+    const records=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action');
+    assert.equal(tick,i);
+    assert.equal(f.officialMatchResult,null);
+    assert.equal(full?f.officialPossession:f.officialMatchPossession,false);
+    for(const d of decisions??[])if(d.kind==='ground-receive-approach'){
+     const p=d.groundLeadApproach,delivery=deliveries.get(p.deliveryTick);
+     assert.ok(delivery,'receiver approach must trace to an earlier native lead pass');
+     assert.equal(p.recipientId,d.id);
+     assert.equal(p.actorId,delivery.playerId);
+     assert.equal(p.recipientId,delivery.recipientId);
+     assert.equal(p.observationTick,tick-1);
+     assert.equal(p.estimatedOnly,true);
+     assert.ok(active.includes(d.id));
+     approaches.push({tick,deliveryTick:p.deliveryTick,actor:p.actorId,recipient:p.recipientId});
+    }
+    const a=f.action;
+    if(a?.action==='pass'&&a.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='PASS'&&r.actorId===a.playerId&&r.occurrenceTick===tick).length,1);
+     if(a.passTarget?.leadTarget){
+      const passer=players.find(p=>p.id===a.playerId);
+      const receiver=players.find(p=>p.id===a.recipientId);
+      assert.ok(active.includes(a.playerId)&&active.includes(a.recipientId));
+      assert.ok(passer&&receiver);
+      assert.equal(passer.team,receiver.team);
+      assert.equal(a.appliedByRapier,true);
+      assert.equal(a.passTarget.leadTarget.estimatedOnly,true);
+      assert.ok(Math.hypot(a.passTarget.recipientMotion.vx,a.passTarget.recipientMotion.vy)>0.05);
+      deliveries.set(tick,a);
+      leads.push({tick,actor:a.playerId,recipient:a.recipientId});
+     }
+    }
+    if(receipt?.tick===tick&&receipt.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='RECEPTION'&&r.actorId===receipt.actorId&&r.occurrenceTick===tick).length,1);
+     const source=deliveries.get(receipt.originalPassTick);
+     const matchesLead=!!source&&source.playerId===receipt.originalPassActorId&&
+      source.recipientId===receipt.actorId;
+     receptions.push({tick,actor:receipt.actorId,originalPassTick:receipt.originalPassTick,
+      originalPassActorId:receipt.originalPassActorId,matchesLead,
+      nativeExclusiveShoeStart:receipt.nativeExclusiveShoeStart,
+      originalRapierBallBody:receipt.originalRapierBallBody,
+      officialMatchAction:receipt.officialMatchAction,
+      officialPossession:receipt.officialPossession});
+    }
+    if(full?f.phase!=='first-half':!!f.refereeEvidence?.lastEvent)break;
+   }
+   const journal=lab.canonicalActionJournalSnapshot();
+   assert.equal(journal.officialMatchAuthority,false);
+   const linked=receptions.filter(r=>r.matchesLead);
+   const row={id,side,variantIndex,full,ticks,leads,approachCount:approaches.length,
+    firstApproach:approaches[0]??null,receptions,leadReceptionCount:linked.length};
+   console.log('F1_B_COLLECTIVE_LEAD_PROVENANCE '+JSON.stringify(row));
+   rows.push(row);
+   assert.equal(leads.length,1,JSON.stringify(row));
+   assert.deepEqual(leads[0],{tick:109,actor:'home-11',recipient:'home-9'});
+   assert.ok(approaches.length>=1,JSON.stringify(row));
+   assert.ok(approaches.every(p=>p.deliveryTick===leads[0].tick&&
+    p.actor===leads[0].actor&&p.recipient===leads[0].recipient),JSON.stringify(row));
+   assert.equal(linked.length,1,JSON.stringify(row));
+   const reception=linked[0];
+   assert.ok(reception.tick>leads[0].tick);
+   assert.equal(reception.originalPassTick,leads[0].tick);
+   assert.equal(reception.originalPassActorId,leads[0].actor);
+   assert.equal(reception.actor,leads[0].recipient);
+   assert.equal(reception.nativeExclusiveShoeStart,true);
+   assert.equal(reception.originalRapierBallBody,true);
+   assert.equal(reception.officialMatchAction,false);
+   assert.equal(reception.officialPossession,false);
+   assert.equal(journal.actions.filter(a=>a.type==='PASS'&&a.actorId===leads[0].actor&&
+    a.occurrenceTick===leads[0].tick).length,1);
+   assert.equal(journal.actions.filter(a=>a.type==='RECEPTION'&&a.actorId===reception.actor&&
+    a.occurrenceTick===reception.tick).length,1);
+  }finally{lab.dispose();}
+ }
+ assert.equal(rows.length,2);
+});
