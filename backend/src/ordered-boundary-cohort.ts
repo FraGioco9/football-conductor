@@ -3,10 +3,13 @@
  * historical cohort recovery, qualification authority or activation.
  */
 import type {Database,Statement} from './database.ts';
-import {abortUnless} from './atomic-guard.ts';
+import {abortUnless,packReviewGuards} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
-import {assertBoundaryClosureCoverage,type BoundaryPlayer} from './ordered-boundary-coverage.ts';
+import {assertBoundaryClosureCoverage,expectedBoundaryClosures,type BoundaryPlayer} from './ordered-boundary-coverage.ts';
 import type {BoundaryReceipt} from './ordered-season-boundary-receipt.ts';
+import type {BaselineManifest} from './ordered-epoch-baseline.ts';
+import {prepareOrderedHistoryContext} from './ordered-history-review.ts';
+import {packOrderedPlayerSourceGuards,prepareOrderedPlayerHistoryPage} from './ordered-player-history.ts';
 type Source=Readonly<{generation:string;revision:number;seasonNumber:number}>;
 type CohortRow=readonly [playerId:number,entrySeason:number,age:number,retirementAge:number];
 const PAGE=100,MAX_ROWS=20000;
@@ -73,4 +76,71 @@ export function bindBoundaryCohort(cohort:Cohort,players:readonly BoundaryPlayer
  const projected=players.map(p=>[p.playerId,p.entrySeason,p.age,p.retirementAge]).sort((a,b)=>a[0]-b[0]);
  if(JSON.stringify(projected)!==JSON.stringify(cohort.rows)||receipt.worldRevision!==cohort.source.revision)return invalid();
  return assertBoundaryClosureCoverage(cohort.scope,players,receipt);
+}
+
+
+/** Source-only boundary plan. Derive closures from the complete independent
+ * D56 cohort and receipt-certified player histories, not supplied projections.
+ * All returned guards belong before any aging or boundary writes in the
+ * consuming transaction. The digest does not grant sporting/financial
+ * qualification authority, select storage or authorize a writer. */
+export async function prepareOrderedBoundaryPlan(db:Database,manifest:BaselineManifest,input:Source){
+ const cohort=await prepareBoundaryCohort(db,input);
+ const {source,scope}=cohort;
+ const context=await prepareOrderedHistoryContext(db,manifest,{
+  ...source,phase:'closed',day:56,watermark:scope.watermark
+ });
+ const {baseline,prefix,chain}=context;
+ const guards=new Set<Statement>([...cohort.guards,...baseline.guards,...chain.guards,...context.cohort.guards]);
+ const active=new Map(cohort.rows.map(row=>[row[0],row]));
+ const eligible=context.cohort.rows.filter(row=>row[1]<=source.seasonNumber);
+ const renewalEdges=new Map<number,number>();
+ // The only pending edge at D56 is the one still present in the
+ // independently verified ordered receipt prefix. Retractions remove it.
+ for(const operation of prefix.operations){
+  if(operation.version==='boundary-v1'){
+   for(const {event} of operation.events)if(event.kind==='close')renewalEdges.delete(event.termId);
+  }else if(operation.event){
+   const event=operation.event;
+   if(event.kind==='renewal')renewalEdges.set(event.oldId,event.newId);
+   else if(event.kind==='cancel_renewal')renewalEdges.delete(event.oldId);
+   else if(event.kind==='close')renewalEdges.delete(event.termId);
+  }
+ }
+ const players:BoundaryPlayer[]=[];
+ for(let offset=0;offset<eligible.length;offset+=64){
+  const identities=eligible.slice(offset,offset+64);
+  const projected=await prepareOrderedPlayerHistoryPage(db,prefix,identities.map(row=>row[0]));
+  for(let i=0;i<identities.length;i++){
+   const [id,entry]=identities[i],{history,evidence,guards:own}=projected[i];
+   if(evidence.entrySeason!==entry)return invalid();
+   for(const guard of own)guards.add(guard);
+   const demographic=active.get(id);
+   // Project even already retired eligible identities so a hidden live
+   // term or mandate cannot be omitted from the boundary check.
+   if(evidence.careerStatus==='retired'){
+    if(demographic||history.current||history.future||history.mandate)return invalid();
+    continue;
+   }
+   if(evidence.careerStatus!=='active'||!demographic||demographic[1]!==entry)return invalid();
+   active.delete(id);
+   const term=(p:NonNullable<typeof history.current>)=>{
+    const row=evidence.termRows.find(r=>Array.isArray(r)&&r[0]===p.id);
+    if(!Array.isArray(row)||!whole(row[7],1))return invalid();
+    return {id:p.id,start:p.start,end:p.end,scheduledEndTick:row[7] as number};
+   };
+   const current=history.current?{...term(history.current),
+    endKind:renewalEdges.has(history.current.id)?'renewal' as const:'scheduled' as const}:null;
+   const future=history.future?term(history.future):null;
+   if(current?.endKind==='renewal'&&renewalEdges.get(current.id)!==future?.id)return invalid();
+   players.push({playerId:id,entrySeason:entry,age:demographic[2],retirementAge:demographic[3],
+    current,future,mandateId:history.mandate?.id??null});
+  }
+ }
+ if(active.size)return invalid();
+ const closures=expectedBoundaryClosures(scope,players);
+ const digest=await canonicalHash(['contract-boundary-plan-review-v1',source,scope,baseline.digest,
+  prefix.digest,chain.digest,context.cohort.digest,cohort.digest,players,closures]);
+ return {source,scope,digest,players,closures,
+  guards:packReviewGuards(db,packOrderedPlayerSourceGuards(db,source.generation,[...guards],eligible.length))};
 }

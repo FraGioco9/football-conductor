@@ -843,3 +843,33 @@ test('Q2-C on local D1 certifies all pages and rolls back player and shared sour
   await assert.rejects(db.batch([...writes,receipt]));
  }finally{f.close();await mf.dispose();}
 });
+
+
+import {prepareOrderedBoundaryPlan} from '../src/ordered-boundary-cohort.ts';
+scenario('D56 boundary plan derives exact closures from independently read histories and demographics',async f=>{
+ for(let i=1;i<=5;i++)f.add(i);
+ f.term(1,1);f.term(3,3);f.term(4,4);
+ f.run('UPDATE player_signed_contracts SET duration_seasons=3,scheduled_end_tick=168 WHERE id IN (3,4)');
+ f.run("INSERT INTO player_agent_mandates VALUES(2,2,?,'agent',0,NULL,1000,'mandate-2',0,NULL)",generation);
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.run("UPDATE generated_players SET payload_json=json_object('age',25,'retirement_age',35,'career_status','active')");
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',34) WHERE id IN (2,3)");
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.career_status','retired','$.age',35) WHERE id=5");
+ for(let tick=57;tick<=111;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=56,revision=6557,phase='closed'");
+ const end={generation,seasonNumber:2,revision:6557};
+ const plan=await prepareOrderedBoundaryPlan(f.db,a.manifest,end);
+ assert.deepEqual(plan.players.map(p=>p.playerId),[1,2,3,4]);
+ assert.deepEqual(plan.closures,{termClosures:[[1,1,'expiry'],[3,3,'retirement']],mandateClosures:[[2,2]],retiredPlayerIds:[2,3]});
+ await f.db.batch(plan.guards);
+ assert.equal((await prepareOrderedBoundaryPlan(f.db,a.manifest,end)).digest,plan.digest);
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',33) WHERE id=3");
+ await assert.rejects(f.db.batch(plan.guards));
+ const changed=await prepareOrderedBoundaryPlan(f.db,a.manifest,end);
+ assert.notEqual(changed.digest,plan.digest);assert.deepEqual(changed.closures.retiredPlayerIds,[2]);
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.career_status','retired') WHERE id=4");
+ await assert.rejects(prepareOrderedBoundaryPlan(f.db,a.manifest,end));
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.career_status','active') WHERE id=4");
+ f.run("UPDATE player_signed_contracts SET annual_salary_cc=126,ai_demand_cc=126 WHERE id=1");
+ await assert.rejects(f.db.batch(changed.guards));await assert.rejects(prepareOrderedBoundaryPlan(f.db,a.manifest,end));
+});
