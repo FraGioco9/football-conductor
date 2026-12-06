@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier} from '../src/core.mjs';
-import {createControlledActionLab} from '../src/action-labs.mjs';
+import {createControlledActionLab,createNativeFullFieldSession} from '../src/action-labs.mjs';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
 import {CURRENT_LAB_DYNAMICS_VERSION} from '../src/physical-receiving-cushion-m25.mjs';
@@ -265,8 +265,18 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
  }
  console.log('F1_B_MOVING_NATIVE_MATRIX '+JSON.stringify(rows.map(({contact,followThrough,...r})=>r)));
  assert.equal(rows.length,18);
- // Freeze the six witnessed 6m lead/contact cases as regression gates.
- // New 8/10m distances remain measurement candidates, not claimed success.
+ // Freeze all 18 measured positive lead/contact witnesses.
+ for(const row of rows){
+  assert.equal(row.lead,true,JSON.stringify(row));
+  assert.ok(row.approaches>0,JSON.stringify(row));
+  assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
+  assert.ok(row.liveGap<0.35,JSON.stringify(row));
+  if(row.variantIndex===2){
+   assert.deepEqual([...row.contact.shoeStarts].sort(),['left','right']);
+   assert.equal(row.contact.rejection.noActionReason,'native-paired-foot-contact-not-exclusive');
+   assert.equal(row.receptionCount,0,'ambiguous double shoe contact cannot execute a reception');
+  }else assert.equal(row.receptionCount,1,JSON.stringify(row));
+ }
  for(const row of rows.filter(r=>r.variantIndex<3)){
   assert.equal(row.lead,true,JSON.stringify(row));
   assert.ok(row.approaches>0,JSON.stringify(row));
@@ -281,4 +291,68 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
   assert.equal(home.receptionCount,away.receptionCount,'mirrored control recognition');
   assert.ok(Math.abs(home.liveGap-away.liveGap)<0.01,'mirrored measured gap');
  }
+});
+
+test('F1-B5 guarded collective and full-field opt-in use authentic shared delivery and canonical journal',{timeout:180000},async()=>{
+ const R=await initializeRapier(rapier),rows=[];
+ const cases=[
+  ...[['overload-2v1',0],['duel-2v2',0],['duel-3v3',0],['duel-3v3',9]].map(([id,variantIndex])=>({id,variantIndex})),
+  ...[0,2,3].map(variantIndex=>({id:'full-field-native',variantIndex}))
+ ];
+ for(const side of ['home','away'])for(const {id,variantIndex} of cases){
+  const full=id==='full-field-native';
+  const lab=full?createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
+   createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,collectiveApproaches:true,groundLeadEnabled:true});
+  try{
+   const deliveries=new Map(),leads=[],approaches=[],receptions=[];
+   let ticks=0;
+   for(let i=1;i<=(full?600:360);i++){
+    const f=lab.step();ticks=i;
+    const tick=full?f.tick:f.physicsTick,players=full?f.players:f.observedMovementPlayers;
+    const active=full?f.activeIds:lab.focus;
+    const decisions=full?f.decisions:f.smallSidedMovementDecisions;
+    const receipt=full?f.reception:f.latestOrientedReception;
+    const records=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action');
+    assert.equal(tick,i);
+    assert.equal(f.officialMatchResult,null);
+    assert.equal(full?f.officialPossession:f.officialMatchPossession,false);
+    for(const d of decisions??[])if(d.kind==='ground-receive-approach'){
+     const p=d.groundLeadApproach,delivery=deliveries.get(p.deliveryTick);
+     assert.ok(delivery,'live approach requires an earlier actual lead launch');
+     assert.equal(p.recipientId,d.id);assert.equal(p.actorId,delivery.playerId);
+     assert.equal(p.recipientId,delivery.recipientId);assert.equal(p.observationTick,tick-1);
+     assert.equal(p.estimatedOnly,true);assert.ok(active.includes(d.id));
+     approaches.push({tick,recipientId:d.id,deliveryTick:p.deliveryTick});
+    }
+    const a=f.action;
+    if(a?.action==='pass'&&a.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='PASS'&&r.actorId===a.playerId&&r.occurrenceTick===tick).length,1);
+     if(a.passTarget?.leadTarget){
+      const target=a.passTarget.leadTarget;
+      const passer=players.find(p=>p.id===a.playerId),receiver=players.find(p=>p.id===a.recipientId);
+      assert.ok(active.includes(a.playerId)&&active.includes(a.recipientId));
+      assert.equal(passer.team,receiver.team);assert.equal(a.passTarget.deliveryProfile==='lofted',false);
+      assert.equal(a.appliedByRapier,true);assert.equal(target.estimatedOnly,true);
+      assert.ok(Math.hypot(a.passTarget.recipientMotion.vx,a.passTarget.recipientMotion.vy)>0.05);
+      deliveries.set(tick,a);leads.push({tick,actor:a.playerId,recipient:a.recipientId,target});
+     }
+    }
+    if(receipt?.tick===tick&&receipt.actualPhysicsImpulseApplied===true){
+     assert.equal(records.filter(r=>r.type==='RECEPTION'&&r.actorId===receipt.actorId).length,1);
+     receptions.push({tick,actor:receipt.actorId});
+    }
+    if(full?f.phase!=='first-half':!!f.refereeEvidence?.lastEvent)break;
+   }
+   const journal=lab.canonicalActionJournalSnapshot();
+   assert.equal(journal.officialMatchAuthority,false);
+   const row={id,side,variantIndex,ticks,passes:journal.actions.filter(a=>a.type==='PASS').length,leads,approaches,receptions};
+   console.log('F1_B_COLLECTIVE_NATIVE_CASE '+JSON.stringify(row));
+   rows.push({id,side,variantIndex,ticks,passes:row.passes,leads:leads.length,approaches:approaches.length,receptions:receptions.length});
+  }finally{lab.dispose();}
+ }
+ console.log('F1_B_COLLECTIVE_NATIVE_MATRIX '+JSON.stringify(rows));
+ assert.equal(rows.length,14);
+ // This discovery matrix must observe actual native passes in each adapter.
+ // Positive moving-lead coverage is promoted to gates only after measurement.
+ for(const full of [false,true])assert.ok(rows.some(r=>(r.id==='full-field-native')===full&&r.passes>0),'native adapter pass witness required');
 });
