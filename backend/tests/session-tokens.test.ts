@@ -506,6 +506,17 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
   // Existing Shared Preview does not yet apply finance-specific wire headers.
   assert.equal(response.headers.Vary,undefined,item.name);
   assert.equal(response.headers['X-FC-CC-Denomination'],undefined,item.name);
+  // Apply the finance contract to what the bridge actually emitted.
+  const financeResponse=privateFinanceTransportResponse(
+   intent,response.status,response.headers['X-FC-CC-Denomination']??null,
+   JSON.parse(response.body.toString('utf8'))
+  );
+  assert.equal(financeResponse.status,item.status===200?503:item.status,item.name);
+  assert.equal(financeResponse.headers.get('Vary'),'Cookie',item.name);
+  assert.equal(financeResponse.headers.get('Cache-Control'),'private, no-store, max-age=0',item.name);
+  assert.deepEqual(await financeResponse.json(),{error:{
+   code:item.status===403?'forbidden':'private_finance_unavailable'
+  }},item.name);
  }
 });
 
