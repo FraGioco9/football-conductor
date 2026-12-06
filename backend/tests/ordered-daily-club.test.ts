@@ -173,6 +173,53 @@ for(const mode of [0,1]){
  run('same-batch receipt guard rejects changed phase or player origin',async f=>{await enter(f);const g=await guard(f);f.ins('UPDATE generated_players SET world_generation=? WHERE id=1','00000000-0000-4000-8000-000000000002');await assert.rejects(f.db.batch(g));f.ins('UPDATE generated_players SET world_generation=? WHERE id=1',generation);f.ins("UPDATE progression_daily_events SET phase='Reconciliation'");await assert.rejects(f.db.batch(g))});
 }
 
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+async function rehearseF4CutoffOnD1(f:ReturnType<typeof fixture>,scope:{generation:string;revision:number;seasonNumber:number;day:number;phase:'active'}){
+ const mf=new Miniflare(convertV4MiniflareOptions({
+  modules:true,script:'export default {fetch(){return new Response()}}',d1Databases:['DB']
+ }));
+ try{
+  const db=await mf.getD1Database('DB') as unknown as Database;
+  const objects=f.s.prepare("SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid").all() as {name:string;type:string;sql:string}[];
+  const tables=objects.filter(o=>o.type==='table');
+  await db.batch(tables.map(o=>db.prepare(o.sql)));
+  const seed=[db.prepare('PRAGMA defer_foreign_keys=ON')];
+  for(const {name} of tables){
+   const quoted='"'+name.replaceAll('"','""')+'"';
+   for(const row of f.s.prepare('SELECT * FROM '+quoted).all()){
+    const values=Object.values(row);
+    seed.push(db.prepare('INSERT INTO '+quoted+' VALUES('+values.map(()=>'?').join(',')+')').bind(...values));
+   }
+  }
+  await db.batch(seed);
+  await db.batch(objects.filter(o=>o.type!=='table').map(o=>db.prepare(o.sql)));
+  const source={...f.source,guards:[abortUnless(db,'SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=?',
+   [scope.generation,scope.revision])]};
+  const next=nextDailyBoundary({schemaVersion:1,...scope});
+  await assert.rejects(prepareOrderedNextCutoff(db,scope,'e'.repeat(64),2000,source));
+  const completion=await complete(db,source,next);
+  await db.batch(completion.statements);
+  const plan=await prepareOrderedNextCutoff(db,scope,'e'.repeat(64),2000,source);
+  const transition=db.prepare('UPDATE world_state SET day=8,revision=11');
+  const batch=[...plan.beforeDayEntry,transition,...plan.afterDayEntry];
+  const check=async(day:number,cutoffs:number)=>{
+   assert.equal((await db.prepare('SELECT day FROM world_state').first<{day:number}>())?.day,day);
+   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs').first<{n:number}>())?.n,cutoffs);
+  };
+  await db.prepare('UPDATE player_market_values SET input_revision=1 WHERE player_id=1').run();
+  await assert.rejects(db.batch(batch));
+  await check(7,7);
+  await db.prepare('UPDATE player_market_values SET input_revision=0 WHERE player_id=1').run();
+  await db.prepare("CREATE TRIGGER reject_native_f4_cutoff BEFORE INSERT ON player_contract_day_cutoffs BEGIN SELECT RAISE(ABORT,'native seal failure'); END").run();
+  await assert.rejects(db.batch(batch),/native seal failure/);
+  await check(7,7);
+  await db.prepare('DROP TRIGGER reject_native_f4_cutoff').run();
+  await db.batch(batch);
+  await check(8,8);
+  assert.deepEqual(await db.prepare('SELECT sealed_order,world_revision FROM player_contract_day_cutoffs WHERE tick=7').first(),{sealed_order:0,world_revision:11});
+ }finally{await mf.dispose();}
+}
+
 import {prepareOrderedNextCutoff} from '../src/ordered-cutoff-chain.ts';
 import {prepareOrderedReconciliation as reconcile,prepareOrderedCompletion as complete,prepareOrderedCompletionBarrier as barrier,prepareOrderedCompletedDailyCutoffPin as cutoffPin} from '../src/domain/progression/ordered-manifest-completion.ts';
 for(const mode of [0,1]){
@@ -224,7 +271,11 @@ for(const mode of [0,1]){
   const scope={generation,revision:10,seasonNumber:1,day:7,phase:'active' as const};
   const prepare=()=>prepareOrderedNextCutoff(f.db,scope,'e'.repeat(64),2000,f.source);
   await assert.rejects(prepare());
-  await finish(f);
+  await ready(f);
+  for(const player of [1,2,3])observe(f,player);
+  if(mode===0)await rehearseF4CutoffOnD1(f,scope);
+  const completion=await complete(f.db,f.source,next);
+  await f.db.batch(completion.statements);
   const p=await prepare();
   const transition=f.db.prepare('UPDATE world_state SET day=8,revision=11');
   const batch=[...p.beforeDayEntry,transition,...p.afterDayEntry];
