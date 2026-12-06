@@ -125,3 +125,41 @@ export async function verifyOrderedPayrollSourceSeal(row:{run_id:string;generati
   return fail('payroll_source_seal_invalid');
  return {snapshot:required,digest:row.snapshot_digest};
 }
+
+
+/** Load an already sealed source and claim snapshot for stable same-payday
+ * resume. No current world/player projection is used to re-price old claims.
+ * Exact row and claim snapshots are retained as guards for every later batch. */
+export async function prepareOrderedPayrollStoredSeal(db:Database,run:PayrollSealRun){
+ const row=await db.prepare('SELECT * FROM pc_payroll_source_seals WHERE run_id=?').bind(run.id).first<{
+  run_id:string;generation:string;season:number;day:number;world_revision:number;operation_watermark:number;
+  policy_version:string;source_hash:string;evidence_digest:string;claim_digest:string;snapshot_json:string;snapshot_digest:string
+ }>();
+ if(!row)return fail('payroll_source_seal_missing');
+ const verified=await verifyOrderedPayrollSourceSeal(row,run.id);
+ if(row.generation!==run.generation||row.season!==run.season||row.day!==run.day||
+  row.world_revision!==run.world_revision||row.policy_version!==run.policy_version||row.source_hash!==run.source_hash)
+  return fail('payroll_source_seal_invalid');
+ const sql=`SELECT COALESCE(json_group_array(json_array(id,run_id,contract_id,mandate_id,recipient_id,from_tick,to_tick,annual_salary_cc,due_cc)),'[]') AS snapshot
+  FROM (SELECT * FROM payroll_claims WHERE run_id=? ORDER BY id)`;
+ const saved=await db.prepare(sql).bind(run.id).first<{snapshot:string}>();
+ if(!saved||typeof saved.snapshot!=='string'||saved.snapshot.length>500000)return fail('payroll_source_claims_invalid');
+ const claimRows:unknown=JSON.parse(saved.snapshot);
+ if(!Array.isArray(claimRows)||claimRows.some((x)=>!Array.isArray(x)||x.length!==9||
+  typeof x[0]!=='string'||x[1]!==run.id||!Number.isSafeInteger(x[2])||
+  !(x[3]===null||Number.isSafeInteger(x[3]))||typeof x[4]!=='string'||
+  !Number.isSafeInteger(x[5])||!Number.isSafeInteger(x[6])||x[6]<=x[5]||
+  !Number.isSafeInteger(x[7])||x[7]<=0||!Number.isSafeInteger(x[8])||x[8]<=0))
+  return fail('payroll_source_claims_invalid');
+ const claimDigest=await canonicalHash(claimRows);
+ if(claimDigest!==row.claim_digest)return fail('payroll_source_claims_invalid');
+ const sourceSealSql='SELECT 1 FROM pc_payroll_source_seals WHERE run_id=? AND generation=? AND season=? AND day=? AND world_revision=? AND operation_watermark=? AND policy_version=? AND source_hash=? AND evidence_digest=? AND claim_digest=? AND snapshot_json=? AND snapshot_digest=?';
+ const claimGuardSql=`SELECT 1 FROM (${sql}) WHERE snapshot=?`;
+ const runGuardSql='SELECT 1 FROM payroll_runs WHERE id=? AND generation=? AND season=? AND day=? AND club_key=? AND world_revision=? AND policy_version=? AND source_hash=?';
+ const guards=[
+  economicAssert(db,runGuardSql,[run.id,run.generation,run.season,run.day,run.club_key,run.world_revision,run.policy_version,run.source_hash]),
+  economicAssert(db,sourceSealSql,[row.run_id,row.generation,row.season,row.day,row.world_revision,row.operation_watermark,row.policy_version,row.source_hash,row.evidence_digest,row.claim_digest,row.snapshot_json,row.snapshot_digest]),
+  economicAssert(db,claimGuardSql,[run.id,saved.snapshot])
+ ];
+ return {row,verified,claimRows:claimRows as unknown[][],claimSnapshot:saved.snapshot,claimDigest,guards};
+}

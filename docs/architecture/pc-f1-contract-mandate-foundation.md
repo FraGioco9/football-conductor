@@ -568,3 +568,8 @@ Added a review-only D1 table/DDL fixture with typed generation/payday/world coor
 ### F4d additive migration 0070 — HOLD
 
 Added `0070_ordered_payroll_source_seals.sql`: immutable source-seal rows bind exact payroll run, generation/season/payday, world revision, operation watermark, policy version, source/evidence/claim digests and canonical snapshot JSON, with a generation/payday lookup index. Insert, update and delete remain blocked by HOLD/immutability triggers. The unrouted candidate first-seal planner now places the source-seal insert in the same payroll seal batch immediately after the run row; the HOLD trigger aborts and rolls back the batch until separately authorized activation. Full migration-chain Python test checks additive DDL, integrity/FKs, insert HOLD, append-only updates/deletes and row tamper constraints. Migration source is not applied to any database.
+
+
+### F4d stable same-payday resume via persisted source seal — HOLD
+
+Ordered resume and read-only reconciliation now load the persisted `pc_payroll_source_seals` row, verify all denormalized coordinates and its canonical digest, recompute the digest of immutable sealed `payroll_claims`, and retain exact database predicates for the run, source seal and claims. They no longer re-run current player/contract projection to rediscover old payday claims, so same-day operations after seal cannot re-price the original claim snapshot. Resume still uses the shared canonical payment/receipt path and existing finance/Coach/reward guards; reconciliation stays read-only. This depends on the new 0070 table and remains non-routable behind the INSERT HOLD. Post-day archive/replay after the world advances to another season/day and full native D1 320-club execution remain outside this slice.
