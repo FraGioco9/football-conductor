@@ -7,7 +7,7 @@ import {parsePrepareRequest,parseIdempotencyKey,type PrepareRequest} from './com
 import {abortUnless,sessionGuard,replay,type Outcome} from './command-guards.ts';
 import {readWorld} from './world-repository.ts';
 import {proposeAdministrativeMilestones,proposeEndSeasonMilestones,proposeRewardMilestones,assertAdministrativeDayComplete} from './domain/calendar/admin-calendar-policy.ts';
-import {prepareOrderedFirstCutoff} from './ordered-cutoff-chain.ts';
+import {prepareOrderedFirstCutoff,prepareOrderedNextCutoff} from './ordered-cutoff-chain.ts';
 import {planAdministrativeAdvanceLineupV1,type AdvanceEventRow} from './admin-calendar-advance-plan-lineup-v1.ts';
 
 export async function advanceAdministrativeClockLineupV1(db:Database,session:AdminSession,action:'start'|'advance',input:PrepareRequest,keyInput:string,now:number):Promise<Outcome>{
@@ -20,6 +20,14 @@ export async function startAdministrativeClockWithOrderedCutoff(
 ):Promise<Outcome>{
  if(!/^[a-f0-9]{64}$/.test(baselineDigest))throw new ApiError(409,'calendar_event_prerequisites');
  return executeAdministrativeClock(db,session,'start',input,keyInput,now,baselineDigest);
+}
+
+/** Source-only ordered variant of the ordinary administrative advance. */
+export async function advanceAdministrativeClockWithOrderedCutoff(
+ db:Database,session:AdminSession,input:PrepareRequest,keyInput:string,now:number,baselineDigest:string
+):Promise<Outcome>{
+ if(!/^[a-f0-9]{64}$/.test(baselineDigest))throw new ApiError(409,'calendar_event_prerequisites');
+ return executeAdministrativeClock(db,session,'advance',input,keyInput,now,baselineDigest);
 }
 
 async function executeAdministrativeClock(
@@ -48,7 +56,10 @@ async function executeAdministrativeClock(
  const after={...world,phase:'active' as const,day:world.day+1,revision:world.revision+1};
  const operationId=crypto.randomUUID(),result:Outcome={world:after,operationId};
  try{
-  const ordered=baselineDigest===undefined?undefined:await prepareOrderedFirstCutoff(db,{...world,baselineDigest},now*1000);
+  const first=baselineDigest!==undefined&&starting
+   ?await prepareOrderedFirstCutoff(db,{...world,baselineDigest},now*1000):undefined;
+  const next=baselineDigest!==undefined&&advancing
+   ?await prepareOrderedNextCutoff(db,{...world,phase:'active'},baselineDigest,now*1000):undefined;
   await db.batch([
    sessionGuard(db,session,now),
    abortUnless(db,'SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=? AND season_number=? AND phase=? AND day=?',[world.generation,world.revision,world.seasonNumber,world.phase,world.day]),
@@ -59,10 +70,10 @@ async function executeAdministrativeClock(
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM match_lineup_result_receipts WHERE generation=? AND season_number=?)=0',[world.generation,world.seasonNumber]),
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM season_knockout_ties WHERE season_number=?)=0',[world.seasonNumber]),
    ...plan.guards,
-   ...(ordered?[ordered.beforeDayEntry]:[]),
+   ...(first?[first.beforeDayEntry]:next?.beforeDayEntry??[]),
    ...plan.writes,
    db.prepare('UPDATE world_state SET phase=?,day=?,revision=revision+1 WHERE id=1 AND generation=? AND revision=?').bind(after.phase,after.day,world.generation,world.revision),
-   ...(ordered?.afterDayEntry??[]),
+   ...(first?.afterDayEntry??next?.afterDayEntry??[]),
    db.prepare('INSERT INTO admin_operations(id,generation,idempotency_key,request_hash,account_id,command,expected_revision,resulting_revision,outcome_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(operationId,world.generation,key,hash,session.actor.id,name,world.revision,after.revision,JSON.stringify(result),now),
   ]);
   return result;

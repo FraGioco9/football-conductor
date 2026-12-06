@@ -102,6 +102,7 @@
     "backend/tests/ordered-daily-members.test.ts": "backend-contract",
     "backend/tests/fixtures/ordered-affiliation.REVIEW.sql": "support",
     "backend/tests/fixtures/ordered-r2-pinned-affiliation.REVIEW.sql": "support",
+    "backend/tests/fixtures/ordered-opening-cutover.sql": "support",
     "backend/tests/fixtures/ordered-f4-stale-routing.REVIEW.sql": "support",
     "backend/tests/fixtures/ordered-training-snapshot-admission.REVIEW.sql": "support",
     "backend/tests/payroll-history-conversion.test.mjs": "backend-contract",

@@ -21,19 +21,34 @@ WHEN NOT EXISTS (
 )
 BEGIN SELECT RAISE(ABORT,'invalid opening contract epoch'); END;
 
-CREATE TRIGGER player_contract_day_cutoffs_opening_insert
+CREATE TRIGGER player_contract_day_cutoffs_administrative_insert
 BEFORE INSERT ON player_contract_day_cutoffs
 WHEN NOT EXISTS (
  SELECT 1 FROM world_state w
  JOIN player_contract_clock_epochs e ON e.generation=w.generation
  WHERE w.id=1 AND w.generation=NEW.generation AND w.revision=NEW.world_revision
- AND w.season_number>=1 AND w.day=1 AND w.phase='active'
- AND NEW.tick=e.first_tick AND NEW.tick=(w.season_number-1)*56
- AND NEW.world_revision>e.baseline_revision
- AND NEW.sealed_order=0 AND NEW.policy_version=e.policy_version
- AND NOT EXISTS (SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation)
- AND NOT EXISTS (SELECT 1 FROM player_contract_clock_operations o WHERE o.generation=w.generation)
- AND NOT EXISTS (SELECT 1 FROM pc_clock_fact_obligations o WHERE o.generation=w.generation)
- AND NOT EXISTS (SELECT 1 FROM pc_clock_fact_completions c WHERE c.generation=w.generation)
+ AND w.season_number>=1 AND w.day BETWEEN 1 AND 13 AND w.phase='active'
+ AND NEW.tick=(w.season_number-1)*56+w.day-1
+ AND NEW.world_revision>e.baseline_revision AND NEW.policy_version=e.policy_version
+ AND NOT EXISTS (SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation AND d.tick>=NEW.tick)
+ AND NEW.sealed_order=(SELECT COUNT(*) FROM player_contract_clock_operations o WHERE o.generation=w.generation)
+ AND NEW.sealed_order=(SELECT COALESCE(MAX(o.operation_order),0) FROM player_contract_clock_operations o WHERE o.generation=w.generation)
+ AND NOT EXISTS (
+  SELECT 1 FROM player_contract_clock_operations o WHERE o.generation=w.generation AND (
+   o.observed_tick>=NEW.tick OR o.world_revision>=NEW.world_revision
+   OR NOT EXISTS (SELECT 1 FROM pc_clock_fact_obligations b WHERE b.generation=o.generation AND b.operation_order=o.operation_order)
+   OR NOT EXISTS (SELECT 1 FROM pc_clock_fact_completions c WHERE c.generation=o.generation AND c.operation_order=o.operation_order)
+  )
+ )
+ AND (
+  (w.day=1 AND NEW.tick=e.first_tick AND NEW.sealed_order=0
+   AND NOT EXISTS (SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation)
+   AND NOT EXISTS (SELECT 1 FROM pc_clock_fact_obligations o WHERE o.generation=w.generation)
+   AND NOT EXISTS (SELECT 1 FROM pc_clock_fact_completions c WHERE c.generation=w.generation))
+  OR (w.day>=2 AND EXISTS (
+   SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation
+   AND d.tick=NEW.tick-1 AND d.sealed_order<=NEW.sealed_order AND d.world_revision<NEW.world_revision
+  ))
+ )
 )
 BEGIN SELECT RAISE(ABORT,'invalid opening contract cutoff'); END;

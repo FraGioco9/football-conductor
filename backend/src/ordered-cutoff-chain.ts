@@ -5,7 +5,8 @@
 import type {Database,Statement} from './database.ts';
 import {abortUnless} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
-import type {prepareOrderedOperationPrefix} from './ordered-operation-prefix.ts';
+import {prepareOrderedDailyOrderPin,type OrderedDailySource} from './ordered-contract-operation-fence.ts';
+import {prepareOrderedOperationPrefix} from './ordered-operation-prefix.ts';
 type Prefix=Awaited<ReturnType<typeof prepareOrderedOperationPrefix>>;
 type Cutoff=readonly [tick:number,sealedOrder:number,revision:number,recordedAtMs:number];
 const invalid=():never=>{throw Error('ordered_cutoff_chain_invalid')};
@@ -49,6 +50,28 @@ export async function prepareOrderedFirstCutoff(
   afterDayEntry:[abortUnless(db,eligible,after),db.prepare(`INSERT INTO player_contract_day_cutoffs
    (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
    VALUES(?,?,0,?,?,'contract-clock-v2')`).bind(generation,tick,destinationRevision,sealedAtMs)]};
+}
+/** Prepare the next day seal from the complete, unchanged source prefix. */
+export async function prepareOrderedNextCutoff(
+ db:Database,source:OrderedDailySource,baselineDigest:string,sealedAtMs:number
+){
+ if(source.phase!=='active'||!whole(source.revision+1,1)||!whole(sealedAtMs,1))return invalid();
+ const pin=await prepareOrderedDailyOrderPin(db,source);
+ const prefix=await prepareOrderedOperationPrefix(db,{...pin.source,phase:'active',watermark:pin.latestOrder});
+ if(prefix.epoch.baselineDigest!==baselineDigest)return invalid();
+ const chain=await prepareOrderedCutoffChain(db,prefix);
+ const {generation,seasonNumber,revision,day}=pin.source;
+ const tick=pin.destinationTick,destinationRevision=revision+1;
+ const destinationGuard=abortUnless(db,`SELECT 1 FROM world_state w
+  WHERE w.id=1 AND w.generation=? AND w.season_number=? AND w.revision=? AND w.day=? AND w.phase='active'
+  AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation AND d.tick>=?)
+  AND (SELECT COUNT(*) FROM player_contract_clock_operations o WHERE o.generation=w.generation)=?
+  AND (SELECT COALESCE(MAX(o.operation_order),0) FROM player_contract_clock_operations o WHERE o.generation=w.generation)=?`,
+ [generation,seasonNumber,destinationRevision,day+1,tick,pin.latestOrder,pin.latestOrder]);
+ return {beforeDayEntry:[...pin.guards,...chain.guards],
+  afterDayEntry:[destinationGuard,db.prepare(`INSERT INTO player_contract_day_cutoffs
+   (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
+   VALUES(?,?,?,?,?,'contract-clock-v2')`).bind(generation,tick,pin.latestOrder,destinationRevision,sealedAtMs)]};
 }
 export async function prepareOrderedCutoffChain(db:Database,prefix:Prefix){
  const {scope,epoch}=prefix,g=scope.generation,first=epoch.firstTick,last=(scope.seasonNumber-1)*56+scope.day-1,count=last-first+1;

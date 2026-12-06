@@ -7,7 +7,7 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {prepareSeason} from '../src/commands.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {initializeAdministrativeEvents} from '../src/admin-calendar-initialize.ts';
-import {advanceAdministrativeClockLineupV1 as advanceAdministrativeClock,startAdministrativeClockWithOrderedCutoff} from '../src/admin-calendar-clock-lineup-v1.ts';
+import {advanceAdministrativeClockLineupV1 as advanceAdministrativeClock,startAdministrativeClockWithOrderedCutoff,advanceAdministrativeClockWithOrderedCutoff} from '../src/admin-calendar-clock-lineup-v1.ts';
 import {stageDomesticCalendar} from '../src/admin-domestic-stage.ts';
 import {completeConfirmationEvent} from '../src/admin-calendar-confirm.ts';
 import {readWorld} from '../src/world-repository.ts';
@@ -95,4 +95,25 @@ it('commits ordered first cutoff, day entry and receipt as one native D1 batch',
  expect(await start()).toEqual(result);
  expect(await db.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs WHERE generation=?').bind(world.generation).all())
   .toMatchObject({results:[{tick:(world.seasonNumber-1)*56,sealed_order:0,world_revision:result.world.revision}]});
+ world=result.world;
+ for(const id of ['domestic:entrants','international:entrants']){
+  world=(await completeConfirmationEvent(db,session,{...cmd(),eventId:id},'ordered-confirm-'+id,now)).world;
+ }
+ const day2Source=cmd(),day2Key='clock-ordered-day2-0001';
+ const advance=()=>advanceAdministrativeClockWithOrderedCutoff(db,session,day2Source,day2Key,now,digest);
+ await db.prepare(`CREATE TRIGGER test_ordered_cutoff_failure BEFORE INSERT ON player_contract_day_cutoffs
+  BEGIN SELECT RAISE(ABORT,'test seal failure'); END`).run();
+ await expect(advance()).rejects.toMatchObject({status:503});
+ expect(await readWorld(db)).toEqual(world);
+ expect(await db.prepare('SELECT id FROM admin_operations WHERE generation=? AND idempotency_key=?').bind(world.generation,day2Key).first()).toBeNull();
+ await db.prepare('DROP TRIGGER test_ordered_cutoff_failure').run();
+ const day2=await advance();
+ expect(day2.world).toMatchObject({phase:'active',day:2,revision:day2Source.expectedRevision+1});
+ expect(await advance()).toEqual(day2);
+ expect(await db.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs WHERE generation=? ORDER BY tick').bind(world.generation).all())
+  .toMatchObject({results:[
+   {tick:(world.seasonNumber-1)*56,sealed_order:0,world_revision:result.world.revision},
+   {tick:(world.seasonNumber-1)*56+1,sealed_order:0,world_revision:day2.world.revision},
+  ]});
+
 });
