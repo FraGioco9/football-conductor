@@ -528,3 +528,8 @@ Review-only fixture and reduced SQLite scenario. Checks per-day cutoff availabil
 ### F4b CI type correction
 
 Exact HEAD ae8933b2469093afc854a318b22951257eee1e13 run 47678483832 backend typecheck rejected a test helper default inference (`mandate` inferred as null). Annotate the helper as number|null; no implementation or SQL changes. Await fresh exact-head CI before treating F4b as certified.
+
+
+### F4b fixture arity correction
+
+Exact HEAD 45f87874e354e83ef861f6c138f9d269555f6313 run 47678608079 backend test reached the ordered payroll guard scenario and failed because its positional mandate insert supplied 10 values to the 13-column review schema. The test now inserts the complete named base/clock columns explicitly, leaving future clock end fields NULL. No runtime, production SQL or migration change.
