@@ -216,3 +216,67 @@ test('LAB-05 bounce and mass/inertia revision remain deterministic across reset'
     }finally{restarted.dispose();}
   }finally{a.dispose();b.dispose();}
 });
+
+
+// F1-P #1022: synthetic inputs exercise journal semantics only; native
+// integration is separately asserted below and in the real pass LAB.
+import {createCanonicalActionRecorder} from '../src/canonical-action-recorder.mjs';
+test('canonical journal separates contacts, intent, delayed execution and repeat evidence',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10';
+ const foot={started:[actor],nativePairedFeet:{[actor]:{started:['left']}}};
+ r.observe({tick:1,foot,decisions:[{id:actor,tick:1,kind:'carry-ball',carryPhase:'control',originalCanonicalMover:true,readOnly:true}]});
+ assert.equal(r.snapshot().actionCount,0);
+ assert.ok(r.snapshot().records.some(x=>x.kind==='contact'));
+ assert.ok(r.snapshot().records.some(x=>x.kind==='intent'));
+ const touch={id:actor,kind:'carry',source:'native-solver-contact',foot:'left',contactStartTick:1,tick:2,additionalImpulseApplied:false,solverImpulseEstimateNs:.1,carryPhase:'control'};
+ r.observe({tick:2,carryEvents:[touch]});
+ const a=r.snapshot().actions[0];
+ assert.equal(a.type,'CARRY');assert.equal(a.occurrenceTick,1);assert.equal(a.recognitionTick,2);
+ assert.equal(a.carryPhase,'control');assert.ok(Object.isFrozen(a));
+ assert.equal(r.snapshot(1).actionCount,0);
+ r.observe({tick:3,carryEvents:[{...touch,tick:3}]});
+ assert.equal(r.snapshot().actionCount,1);assert.equal(r.snapshot().actions[0].recordId,a.recordId);
+ assert.equal(r.latest().filter(x=>x.kind==='action').length,0);
+ assert.throws(()=>r.observe({tick:5}),/consecutive/);
+ assert.throws(()=>r.snapshot(4),/outside/);
+});
+
+test('canonical journal deduplicates causal execution, preserves distinct same-tick keeper acts and fails closed on conflict',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',keeperId='away-1';
+ const foot={started:[actor],nativePairedFeet:{[actor]:{started:['right']}}};
+ const action={tick:1,playerId:actor,action:'pass',appliedByRapier:true,actualPhysicsImpulseApplied:true};
+ r.observe({tick:1,foot,action,reception:{tick:1,actorId:actor,nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true},
+  keepers:[{tick:1,keeperId,started:true,plan:{kind:'shot'},contactStarted:true,
+   highHandAction:{tick:1,kind:'punch',actualPhysicsImpulseApplied:true}}]});
+ assert.deepEqual(r.snapshot().actions.map(a=>a.type).sort(),['DIVE','PUNCH']);
+ assert.ok(r.snapshot().records.some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
+ assert.equal(new Set(r.snapshot().actions.map(a=>a.recordId)).size,2);
+});
+
+test('canonical journal identities are session-local and deterministic occurrence keys replay independently',()=>{
+ const run=()=>{
+  const r=createCanonicalActionRecorder();
+  r.observe({tick:1,action:{tick:1,playerId:'home-10',action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+  r.observe({tick:2,action:{tick:2,playerId:'home-10',action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:false}});
+  return r.snapshot();
+ };
+ const a=run(),b=run();
+ assert.equal(a.actionCount,1);assert.equal(b.actionCount,1);
+ assert.notEqual(a.sessionId,b.sessionId);assert.notEqual(a.actions[0].recordId,b.actions[0].recordId);
+ assert.equal(a.actions[0].occurrenceId,b.actions[0].occurrenceId);
+});
+
+test('real ball-only core and reset expose isolated journals without invented actions',()=>{
+ const e=createEngine(RAPIER,{preset:'drop'});
+ try{
+  for(let i=0;i<60;i++)e.step();
+  const a=e.canonicalActionJournalSnapshot();
+  assert.equal(a.asOfTick,60);assert.equal(a.actionCount,0);assert.deepEqual(a.records,[]);
+  const reset=e.reset();
+  try{
+   assert.notEqual(reset.canonicalActionJournalSnapshot().sessionId,a.sessionId);
+   assert.equal(reset.canonicalActionJournalSnapshot().asOfTick,0);
+   assert.equal(reset.canonicalActionJournalSnapshot().actionCount,0);
+  }finally{reset.dispose();}
+ }finally{e.dispose();}
+});
