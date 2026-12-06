@@ -650,3 +650,98 @@ test('D01 admitted finance ingress is GET-only, loopback-only, bounded and priva
   if(item.status===405)assert.equal(response.headers.allow,'GET');
  }
 });
+
+
+// G08-A3: transactionally serialized disposable storage, no DO binding.
+import {createG08RestoreAuthority,initializeFreshG08Authority,type G08AuthorityStorage,type G08AuthorityTransaction} from '../src/private-finance-restore-authority.ts';
+function restoreFixture(){
+ let state:unknown,tail:Promise<unknown>=Promise.resolve(),time=gNow,failCommit=false;
+ const store:G08AuthorityStorage={transaction<T>(callback:(tx:G08AuthorityTransaction)=>Promise<T>):Promise<T>{
+  const operation=tail.then(async()=>{
+   let pending=structuredClone(state);
+   const result=await callback({
+    async get<T>(){return structuredClone(pending) as T|undefined},
+    async put<T>(_key:string,value:T){pending=structuredClone(value)}
+   });
+   if(failCommit)throw Error('fixture commit failed');
+   state=pending;return result;
+  });
+  tail=operation.catch(()=>undefined);return operation;
+ }};
+ const target={environment:gContext.environment,databaseIdentity:'fixture-db',configurationIdentity:'fixture-config'};
+ const authority=()=>createG08RestoreAuthority(store,target,()=>time);
+ return {store,target,authority,setTime(v:number){time=v},setFail(v:boolean){failCommit=v},
+  corrupt(){state={version:0}},bootstrap:()=>initializeFreshG08Authority(store,target,'a'.repeat(64))};
+}
+test('G08-A3: absent/corrupt/mismatched authority fails closed, bootstrap is explicit and one-time',async()=>{
+ const f=restoreFixture(),a=f.authority(),binding='b'.repeat(64);
+ await assert.rejects(a.readFence.acquire(f.target.environment,binding),gDown);
+ const epoch=await f.bootstrap();assert.match(epoch,/^[a-f0-9]{64}$/);
+ await assert.rejects(f.bootstrap(),gStale);
+ const wrong=createG08RestoreAuthority(f.store,{...f.target,databaseIdentity:'other-db'},()=>gNow);
+ await assert.rejects(wrong.readFence.acquire(f.target.environment,binding),gDown);
+ await assert.rejects(a.readFence.acquire('other-pool',binding),gDown);
+ const g=await a.readFence.acquire(f.target.environment,binding);
+ assert.equal(g.epoch,epoch);assert.equal(await a.readFence.finalize({...g,binding:'c'.repeat(64)}),false);
+ assert.equal((await a.recovery.inspect()).activeGrants,1);
+ assert.equal(await a.readFence.finalize(g),true);assert.equal(await a.readFence.finalize(g),false);
+ f.corrupt();await assert.rejects(a.readFence.acquire(f.target.environment,binding),gDown);
+ await assert.rejects(f.bootstrap(),gStale);
+});
+test('G08-A3: fenced leases persist on restart and expiry never proves termination',async()=>{
+ const f=restoreFixture(),epoch=await f.bootstrap(),a=f.authority(),binding='b'.repeat(64),operation='c'.repeat(64);
+ const [one,two]=await Promise.all([a.readFence.acquire(f.target.environment,binding),a.readFence.acquire(f.target.environment,binding)]);
+ assert.notEqual(one.id,two.id);
+ const fenced=await a.recovery.fence(operation,epoch);
+ assert.notEqual(fenced.epoch,epoch);assert.equal(fenced.activeGrants,2);
+ assert.deepEqual(await a.recovery.fence(operation,epoch),fenced);
+ const restarted=f.authority();f.setTime(gNow+3600);
+ await assert.rejects(restarted.readFence.acquire(f.target.environment,binding),gDown);
+ await assert.rejects(restarted.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64)),gStale);
+ assert.equal((await restarted.recovery.inspect()).activeGrants,2);
+ assert.equal(await restarted.readFence.finalize(one),false);
+ await assert.rejects(restarted.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64)),gStale);
+ assert.equal(await restarted.recovery.attestTerminated(operation,fenced.epoch,two.id,'e'.repeat(64)),true);
+ assert.equal(await restarted.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64)),true);
+ assert.equal(await restarted.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64)),true);
+ await assert.rejects(restarted.readFence.acquire(f.target.environment,binding),gDown);
+ const fresh=await restarted.recovery.resume(operation,fenced.epoch,'f'.repeat(64));
+ assert.notEqual(fresh,epoch);assert.notEqual(fresh,fenced.epoch);
+ assert.equal((await f.authority().recovery.inspect()).status,'READY');
+ await assert.rejects(restarted.recovery.fence(operation,epoch),gStale);
+});
+test('G08-A3: commit failure never returns a grant or READY transition; exact scope retained',async()=>{
+ const f=restoreFixture(),epoch=await f.bootstrap(),a=f.authority(),binding='b'.repeat(64),operation='c'.repeat(64);
+ f.setFail(true);await assert.rejects(a.readFence.acquire(f.target.environment,binding),gDown);
+ f.setFail(false);assert.equal((await a.recovery.inspect()).activeGrants,0);
+ const fenced=await a.recovery.fence(operation,epoch);
+ await a.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64));
+ f.setFail(true);await assert.rejects(a.recovery.resume(operation,fenced.epoch,'f'.repeat(64)),gDown);
+ f.setFail(false);assert.equal((await f.authority().recovery.inspect()).status,'RECONCILING');
+ await assert.rejects(a.readFence.acquire(f.target.environment,binding),gDown);
+});
+test('G08-A3: identical ledger after controlled restore rejects old sealed cursor',async()=>{
+ const f=restoreFixture(),epoch=await f.bootstrap(),a=f.authority(),g=await gFixture();
+ g.deps.fence=a.readFence;
+ const first=await g.read(),pair=gContinue(first),operation='c'.repeat(64);
+ const fenced=await a.recovery.fence(operation,epoch);
+ await assert.rejects(g.read(gQuery,pair),gDown);
+ await a.recovery.beginReconciliation(operation,fenced.epoch,'d'.repeat(64));
+ await a.recovery.resume(operation,fenced.epoch,'f'.repeat(64));
+ g.deps.fence=f.authority().readFence;
+ await assert.rejects(g.read(gQuery,pair),gStale);
+ const fresh=await g.read();assert.deepEqual(fresh.rows,first.rows);
+ assert.equal((await a.recovery.inspect()).activeGrants,0);
+});
+test('G08-A3: serialized fence during capture prevents result escape',async()=>{
+ const f=restoreFixture(),epoch=await f.bootstrap(),a=f.authority(),g=await gFixture();
+ g.deps.fence=a.readFence;
+ const capture=g.deps.source.capture.bind(g.deps.source),operation='c'.repeat(64);
+ g.deps.source.capture=async(...args)=>{
+  const facts=await capture(...args);
+  await a.recovery.fence(operation,epoch);
+  return facts;
+ };
+ await assert.rejects(g.read(),gDown);
+ const state=await a.recovery.inspect();assert.equal(state.status,'FENCED');assert.equal(state.activeGrants,0);
+});
