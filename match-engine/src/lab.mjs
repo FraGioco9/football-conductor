@@ -82,8 +82,17 @@ function updatePerformedFilter(){
 }
 function recordPerformedActions(){
  if(archiveMode)return;
- const ids=activeLab.focus,events=projectCanonicalLabActions(activeLab.canonicalActionJournalLatest(),ids);
+ const ids=activeLab.focus,delta=activeLab.canonicalActionJournalLatest();
  const tbody=byId('me-performed-rows'),selected=byId('me-performed-player').value;
+ // A revision changes the current projection, not the historical journal.
+ // Rebuild only on revision, keeping the ordinary tick path incremental.
+ let records=delta;
+ if(delta.some(r=>r.kind==='revision')){
+  const snapshot=activeLab.canonicalActionJournalSnapshot();
+  records=[...snapshot.actions,...snapshot.records.filter(r=>r.kind==='evidence'&&r.source==='native-sole-brake')];
+  performedActionKeys.clear();tbody.replaceChildren();
+ }
+ const events=projectCanonicalLabActions(records,ids);
  for(const event of events){
   if(performedActionKeys.has(event.recordId))continue;
   performedActionKeys.add(event.recordId);
@@ -102,6 +111,7 @@ function recordPerformedActions(){
   tbody.insertBefore(row,before??null);
   if(!row.hidden)byId('me-performed-empty').hidden=true;
  }
+ if(delta.some(r=>r.kind==='revision'))updatePerformedFilter();
 }
 byId('me-performed-player').addEventListener('change',updatePerformedFilter);
 const smallSidedDecisionLabels=Object.freeze({
