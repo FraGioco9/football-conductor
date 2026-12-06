@@ -136,7 +136,7 @@ export const PLAYER_REJOIN_HANDOFF_MAX_BLEND=0.7;
 export const PLAYER_OBSERVED_MOTION_THRESHOLD_MPS=0.2;
 export const PLAYER_OBSERVED_VECTOR_SECONDS=0.4;
 export const PLAYER_OBSERVED_PATH_WINDOW_TICKS=120;
-const PLAYER_KINEMATIC_LIMITS=Object.freeze({
+export const PLAYER_KINEMATIC_LIMITS=Object.freeze({
  dt:PLAYER_DT,maxSpeed:historicalRunningCapacity('sprint').maxSpeedMps,
  acceleration:PLAYER_ACCEL_MPS2,braking:PLAYER_BRAKE_MPS2,
  turnRate:PLAYER_TURN_RAD_PER_S,
