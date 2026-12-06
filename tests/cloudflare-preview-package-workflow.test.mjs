@@ -50,7 +50,10 @@ for(const name of repositoryWorkflows){
  });
  test(name+' rejects reused names and foreign repository identities in Bash',{skip:process.platform==='win32'?'Linux CI executes the Bash matrix; Windows runs static contracts':false},()=>{
   const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
-  const guards=workflow.split('\n').filter(line=>line.trimStart().startsWith('[[ "$GITHUB_REPOSITORY_ID"')||line.trimStart().startsWith('[[ "$GITHUB_REPOSITORY"'));
+  // Exercise the original main release guard pair independently of the temporary Support Draft path.
+  const release=name==='manual-cloudflare-dev-preview.yml'?workflow.split('\n  package:\n')[1]?.split('\n  deploy:\n')[0]:workflow;
+  assert.ok(release);
+  const guards=release.split('\n').filter(line=>line.trimStart().startsWith('[[ "$GITHUB_REPOSITORY_ID"')||line.trimStart().startsWith('[[ "$GITHUB_REPOSITORY"'));
   assert.equal(guards.length,2);
   for(const [repository,id,expected] of [
    ['FraGioco9/football-architect','1405554413',1],
@@ -208,4 +211,19 @@ test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic 
  const general=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
  assert.match(general,/support-app-preview-offline-package/);
  assert.doesNotMatch(general,/connector-handoff|CLOUDFLARE_API_TOKEN|secrets\./);
+});
+
+test('SI-06C staging identity guard rejects foreign repositories, non-owner and mismatched dispatch in Bash',{skip:process.platform==='win32'?'Linux CI executes the Bash matrix':false},()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
+ const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
+ assert.ok(stage);
+ const guards=stage.split('\n').filter(line=>line.trimStart().startsWith('[[ "$GITHUB_REPOSITORY"'));
+ assert.equal(guards.length,1);
+ const valid={GITHUB_REPOSITORY:'FraGioco9/football-conductor',GITHUB_REPOSITORY_ID:'1405554413',GITHUB_ACTOR:'FraGioco9',GITHUB_TRIGGERING_ACTOR:'FraGioco9',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/support-inbox-1021',GITHUB_SHA:'a'.repeat(40),EXPECTED_SHA:'a'.repeat(40)};
+ const cases=[{}, {GITHUB_REPOSITORY:'FraGioco9/football-architect'}, {GITHUB_REPOSITORY:'other/football-conductor'}, {GITHUB_REPOSITORY_ID:'999999999'}, {GITHUB_ACTOR:'other'}, {GITHUB_TRIGGERING_ACTOR:'other'}, {GITHUB_EVENT_NAME:'pull_request'}, {GITHUB_REF:'refs/heads/main'}, {GITHUB_SHA:'b'.repeat(40)}, {EXPECTED_SHA:'b'.repeat(40)}, ...Object.keys(valid).map(key=>({[key]:''}))];
+ for(const [i,patch] of cases.entries()){
+  const run=spawnSync('bash',['-c','set -euo pipefail\n'+guards[0]],{env:{...process.env,...valid,...patch},encoding:'utf8'});
+  assert.ifError(run.error);
+  assert.equal(run.status,i===0?0:1,JSON.stringify(patch)+' / '+run.stderr);
+ }
 });
