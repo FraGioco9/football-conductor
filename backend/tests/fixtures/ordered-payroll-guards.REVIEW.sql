@@ -40,8 +40,9 @@ BEGIN
       AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=r.generation
        AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick AND NOT (
         (m.start_tick,m.clock_start_order)<=(d.tick,d.sealed_order)
-        AND (CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order
-         THEN (m.clock_end_tick,m.clock_end_order) ELSE (COALESCE(m.end_tick,9007199254740991),0) END)>(d.tick,d.sealed_order)))))))
+        AND ((CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_tick ELSE COALESCE(m.end_tick,9007199254740991) END)>d.tick
+         OR ((CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_tick ELSE COALESCE(m.end_tick,9007199254740991) END)=d.tick
+         AND (CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_order ELSE 0 END)>d.sealed_order))))))))
   THEN RAISE(ABORT,'invalid ordered payroll claim') END;
 END;
 
@@ -60,9 +61,9 @@ BEGIN
      ON d.generation=c.world_generation AND d.tick BETWEEN (r.season-1)*56+r.day-28 AND (r.season-1)*56+r.day-1
      WHERE c.world_generation=r.generation AND c.club_key=r.club_key
       AND (c.start_tick,c.clock_start_order)<=(d.tick,d.sealed_order)
-      AND (CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order
-       THEN (c.clock_end_tick,c.clock_end_order)
-       ELSE (COALESCE(c.closed_tick,c.scheduled_end_tick),0) END)>(d.tick,d.sealed_order)
+      AND ((CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_tick ELSE COALESCE(c.closed_tick,c.scheduled_end_tick) END)>d.tick
+       OR ((CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_tick ELSE COALESCE(c.closed_tick,c.scheduled_end_tick) END)=d.tick
+       AND (CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_order ELSE 0 END)>d.sealed_order))
       AND NOT EXISTS(SELECT 1 FROM payroll_claims p WHERE p.run_id=r.id AND p.contract_id=c.id
        AND p.from_tick<=d.tick AND p.to_tick>d.tick))
    AND NOT EXISTS(SELECT 1 FROM payroll_claims p WHERE p.run_id=r.id AND NOT EXISTS(

@@ -543,3 +543,8 @@ Exact HEAD 8a5fe8d97e2397ad5b62698da9c1c0072b21f8f3 run 47685721223 failed the S
 ### Finance F4c — shared receipt verifier and ordered read-only reconciliation
 
 Extract the ledger-derived allocation, receipt, arrears and completion checks into a pure verifier used by the existing canonical settlement continuation. Add an unrouted read-only ordered club adapter which recomputes the sealed daily evidence, requires the current world/revision/policy, ordered seal and exact claims/allocations, then uses that same continuation in inspect-only mode. It cannot post, complete or resume funds. The existing world reconciler remains fail-closed in the presence of ordered seals. Pure tests cover pending, complete, arrears, false seal/completion, duplicate receipt and reversals. The adapter still intentionally fails closed if the ordered prefix changes after sealing because the ordered watermark is not yet persisted in the payroll proof; the next slice must bind a durable proof/watermark and support stable replay. Source/test authored, no CI proof yet. All production HOLDs retained.
+
+
+### F4b SQL fixture completion
+
+The first scalar-conversion patch corrected the legacy-null-agent predicates but left a second human-mandate branch and the seal coverage predicate with row-valued CASE expressions. They are now both converted to equivalent lexicographic scalar tick/order checks. Review fixture only; production guards remain unchanged.
