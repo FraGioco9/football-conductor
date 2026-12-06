@@ -14,7 +14,7 @@ import {clubTreasuryId,userWalletId,economicAssert,financeSessionGuard,economicR
  postFreshEconomicBatch,ECONOMIC_FRESH_BATCH_LIMIT,type LedgerIntent} from './economic-ledger.ts';
 import {payrollAnnualSalarySql} from './player-contract-policy.ts';
 import {planContractClaims,type PayrollClaim,type PayrollContract,type PayrollMandate} from './payroll-plan.mjs';
-import {preparePayrollSealRows} from './payroll-seal-plan.ts';
+import {preparePayrollSealRows,orderedPayrollResumeGuards,type PayrollSealRun} from './payroll-seal-plan.ts';
 import {prepareOrderedPaydayEvidence} from './ordered-payroll-evidence.ts';
 import type {BaselineManifest} from './ordered-epoch-baseline.ts';
 import {prepareCombinedPaydayFunding,commitCombinedPaydayCompletion} from './club-coach-payday-funding.ts';
@@ -22,7 +22,7 @@ import {prepareCombinedPaydayFunding,commitCombinedPaydayCompletion} from './clu
 const actorId='payroll-settlement-v1';
 const canonicalClubs=clubs.map(c=>c.countryId+'-'+c.clubId).sort();
 const fail=(code:string):never=>{throw new ApiError(409,code)};
-type Run={id:string;generation:string;season:number;day:28|56;club_key:string;world_revision:number;policy_version:string;source_hash:string};
+type Run=PayrollSealRun;
 type ContractRow=[number,number,string,string,number,number,number];
 type MandateRow=[number,number,string,string,number,number|null];
 type AllocationRow=[string,string,number];
@@ -51,7 +51,6 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
  WHERE m.world_generation=? AND m.start_tick<? AND COALESCE(m.end_tick,?)>?
  AND EXISTS(SELECT 1 FROM player_signed_contracts c WHERE c.world_generation=m.world_generation AND c.player_id=m.player_id AND c.club_key=? AND c.start_tick<? AND COALESCE(c.closed_tick,c.scheduled_end_tick)>?) ORDER BY m.id)`;
  const ca=[generation,clubKey,hi,lo],ma=[generation,hi,hi,lo,clubKey,hi,lo];
- const allocationSql="SELECT COALESCE(json_group_array(json_array(id,claim_id,planned_cc)),'[]') AS snapshot FROM (SELECT id,claim_id,planned_cc FROM payroll_allocations WHERE run_id=? ORDER BY id)";
  const priorGuard=()=>economicAssert(db,`SELECT 1 WHERE NOT EXISTS(
  SELECT 1 FROM season_admin_events e JOIN seasons s ON s.season_number=e.season_number
  WHERE s.generation=? AND e.kind='settle-rewards' AND (e.season_number*56+e.scheduled_day)<?
@@ -79,6 +78,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
  // Signing hold attribution is #775/#801 territory; never mistake earmarked wages for lost liquidity.
  if(balance.reserved_cc!==0)return fail('payroll_commitment_hold_unavailable');
  const sourceGuards=()=>[
+  economicAssert(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM pc_payroll_seal_obligations WHERE run_id=?)',[runId]),
   economicAssert(db,'SELECT 1 WHERE ('+contractsSql.replace(' AS snapshot','')+')=?',[...ca,contractSnapshot]),
   economicAssert(db,'SELECT 1 WHERE ('+mandatesSql.replace(' AS snapshot','')+')=?',[...ma,mandateSnapshot]),
   economicAssert(db,'SELECT 1 FROM economic_control WHERE id=1 AND posting_enabled=1 AND active_version=?',[policy])
@@ -101,7 +101,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   const all=[...oldClaims,...currentClaims];
   if(all.length>1000)return fail('payroll_club_manifest_too_large');
   const combined=await prepareCombinedPaydayFunding(db,world,clubKey,now,cash,all.map(c=>c.dueBaseCc-c.previousPaidBaseCc),true);
-  const sealRun={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
+  const sealRun:Run={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
   const sealPlan=await preparePayrollSealRows(db,sealRun,currentClaims,oldClaims,cash,combined.requiresFull);
   // Seal verifies every signed-contract entitlement and every older outstanding claim.
   // CAS the old outstanding amounts as well as the treasury and source snapshot.
@@ -116,6 +116,17 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   run=sealRun;
  }
  if(run.generation!==generation||run.season!==season||run.day!==day||run.club_key!==clubKey||run.world_revision!==world.revision||run.policy_version!==policy||run.source_hash!==sourceHash)return fail('payroll_run_stale');
+ return continueSealedPayroll(db,world,run,now,access,rewardGuards,priorGuard,sourceGuards);
+}
+
+/** Shared canonical payment and completion path. No new journal, receipt
+ * codec or Coach settlement path. Caller owns the source-specific guards. */
+async function continueSealedPayroll(db:Database,world:WorldV1,run:Run,now:number,
+ access:()=>Statement[],rewardGuards:Statement[],priorGuard:()=>Statement,sourceGuards:()=>Statement[]){
+ const {id:runId,generation,season,day,club_key:clubKey,policy_version:policy,source_hash:sourceHash}=run;
+ const treasury=clubTreasuryId(clubKey);
+ const guards=()=>[...access(),...rewardGuards,priorGuard()];
+ const allocationSql="SELECT COALESCE(json_group_array(json_array(id,claim_id,planned_cc)),'[]') AS snapshot FROM (SELECT id,claim_id,planned_cc FROM payroll_allocations WHERE run_id=? ORDER BY id)";
  const inspect=async()=>{
   const result=await db.batch([...guards(),...sourceGuards(),
    db.prepare(allocationSql).bind(runId),
@@ -231,7 +242,7 @@ export async function sealClubPayrollWithOrderedEvidence(db:Database,session:Adm
  const currentClaims=evidence.claims.filter(c=>c.clubKey===clubKey),all=[...oldClaims,...currentClaims];
  if(all.length>1000)return fail('payroll_club_manifest_too_large');
  const sourceHash=await canonicalHash({schema:'ordered-payroll-source-v1',paydayDigest:evidence.digest,clubKey,claims:currentClaims});
- const run={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
+ const run:Run={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
  const combined=await prepareCombinedPaydayFunding(db,world,clubKey,now,cash,all.map(c=>c.dueBaseCc-c.previousPaidBaseCc),true);
  const seal=await preparePayrollSealRows(db,run,currentClaims,oldClaims,cash,combined.requiresFull,true);
  await db.batch([...access(),...rewardGuards,priorGuard(),...evidence.guards,...combined.guards,
@@ -241,6 +252,42 @@ export async function sealClubPayrollWithOrderedEvidence(db:Database,session:Adm
   economicAssert(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_runs WHERE id=?)',[runId]),
   ...combined.sealEffects,...seal.statements]);
  return {runId,sourceHash,seal:seal.planHash,entitlementDigest:evidence.digest,claims:currentClaims.length,plannedBaseCc:seal.plan.paidBaseCc,arrearsBaseCc:seal.plan.arrearsBaseCc,status:'sealed' as const};
+}
+
+/** PC-F1 finance F4 review: resume ONLY a previously ordered-sealed run.
+ * Existing storage HOLD makes such a run unavailable in production. This
+ * function is not routed. Reconstructs evidence from the exact current
+ * revision and watermark; a later same-day operation fails closed rather
+ * than recalculating a sealed obligation or posting a different amount.
+ */
+export async function resumeClubPayrollWithOrderedEvidence(db:Database,session:AdminSession,clubKey:string,now:number,manifest:BaselineManifest){
+ if(!session?.unified)throw new ApiError(403,'economic_authority_required');
+ if(!canonicalClubs.includes(clubKey))return fail('payroll_club_catalogue_invalid');
+ const operator=session.unified,world=await readWorld(db);
+ if(world.phase!=='active'||(world.day!==28&&world.day!==56)||world.seasonNumber<1)return fail('payroll_payday_required');
+ const {generation,seasonNumber:season,day}=world,runId=['payroll',generation,season,day,clubKey].join(':');
+ const access=()=>['read','post'].map(cap=>financeSessionGuard(db,operator.playerId,operator.sessionDigest,operator.csrfDigest,cap as 'read'|'post',now));
+ const rewardGuards=[requireEconomicGenesisGuard(db,generation),...await prepareRewardPayrollGuards(db,world,day,true)];
+ const priorGuard=()=>economicAssert(db,`SELECT 1 WHERE NOT EXISTS(
+ SELECT 1 FROM season_admin_events e JOIN seasons s ON s.season_number=e.season_number
+ WHERE s.generation=? AND e.kind='settle-rewards' AND (e.season_number*56+e.scheduled_day)<?
+ AND NOT EXISTS(SELECT 1 FROM payroll_runs r JOIN payroll_run_milestones m ON m.run_id=r.id AND m.kind='completed'
+ WHERE r.generation=? AND r.club_key=? AND r.season=e.season_number AND r.day=e.scheduled_day))`,
+ [generation,season*56+day,generation,clubKey]);
+ const snap=await db.batch([...access(),...rewardGuards,priorGuard(),
+  db.prepare('SELECT COALESCE(MAX(operation_order),0) AS watermark FROM player_contract_clock_operations WHERE generation=?').bind(generation),
+  db.prepare("SELECT active_version FROM economic_control WHERE id=1 AND posting_enabled=1"),
+  db.prepare("SELECT r.* FROM payroll_runs r JOIN pc_payroll_seal_obligations o ON o.run_id=r.id AND o.kind='sealed' JOIN payroll_run_milestones m ON m.run_id=r.id AND m.kind='sealed' WHERE r.id=?").bind(runId)]);
+ const [ws,ps,rs]=snap.slice(-3),watermark=ws.results[0]?.watermark,policy=ps.results[0]?.active_version,run=rs.results[0] as unknown as Run|undefined;
+ if(!run||typeof watermark!=='number'||!Number.isSafeInteger(watermark)||watermark<0||typeof policy!=='string')return fail('ordered_payroll_resume_not_certified');
+ if(run.id!==runId||run.generation!==generation||run.season!==season||run.day!==day||run.club_key!==clubKey||run.world_revision!==world.revision||run.policy_version!==policy)return fail('payroll_run_stale');
+ const evidence=await prepareOrderedPaydayEvidence(db,manifest,{generation,revision:world.revision,seasonNumber:season,day,phase:'active',watermark});
+ const currentClaims=evidence.claims.filter(c=>c.clubKey===clubKey);
+ const sourceHash=await canonicalHash({schema:'ordered-payroll-source-v1',paydayDigest:evidence.digest,clubKey,claims:currentClaims});
+ if(run.source_hash!==sourceHash)return fail('payroll_source_mismatch');
+ const sourceGuards=()=>[...evidence.guards,...orderedPayrollResumeGuards(db,run,currentClaims),
+  economicAssert(db,'SELECT 1 FROM economic_control WHERE id=1 AND posting_enabled=1 AND active_version=?',[policy])];
+ return continueSealedPayroll(db,world,run,now,access,rewardGuards,priorGuard,sourceGuards);
 }
 
 /** World-level read-only reconciliation. A per-club receipt is not a full payday.
@@ -299,7 +346,8 @@ async function reconcilePayrollEvidence(db:Database,world:WorldV1,access:Stateme
  const {generation,seasonNumber:season,day}=world;
  if(new Set(canonicalClubs).size!==320||canonicalClubs.length!==320)return fail('payroll_club_catalogue_invalid');
  const scope=[generation,season,day],lo=(season-1)*56+day-28,hi=lo+28;
- const rewardGuards=[requireEconomicGenesisGuard(db,generation),...await prepareRewardPayrollGuards(db,world,day,true)];
+ const rewardGuards=[requireEconomicGenesisGuard(db,generation),...await prepareRewardPayrollGuards(db,world,day,true),
+  economicAssert(db,`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_runs r JOIN pc_payroll_seal_obligations o ON o.run_id=r.id WHERE r.generation=? AND r.season=? AND r.day=?)`,scope)];
  const contractsSql=`SELECT club_key,json_group_array(json_array(id,player_id,world_generation,club_key,start_tick,end_tick,annual_salary_cc)) AS snapshot
    FROM (SELECT id,player_id,world_generation,club_key,start_tick,COALESCE(closed_tick,scheduled_end_tick) AS end_tick,${payrollAnnualSalarySql(season)} AS annual_salary_cc
    FROM player_signed_contracts WHERE world_generation=? AND start_tick<? AND COALESCE(closed_tick,scheduled_end_tick)>? ORDER BY club_key,id) GROUP BY club_key`;

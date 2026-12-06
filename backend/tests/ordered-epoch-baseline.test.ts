@@ -992,7 +992,7 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
 });
 
 
-import {preparePayrollSealRows} from '../src/payroll-seal-plan.ts';
+import {preparePayrollSealRows,orderedPayrollResumeGuards} from '../src/payroll-seal-plan.ts';
 scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is blocked atomically by storage HOLD',async f=>{
  f.add(1);f.add(2);f.term(1,1);f.term(2,2);
  const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
@@ -1031,5 +1031,15 @@ scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is
  f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,80,0,6525,2000001,'contract-clock-v2')",generation);
  await f.db.batch([...p.guards,...ordered.statements]);
  assert.equal(n('payroll_runs'),2);assert.equal(n('payroll_claims'),3);assert.equal(n('payroll_allocations'),3);assert.equal(n('pc_payroll_seal_obligations'),1);
+ const resume=orderedPayrollResumeGuards(f.db,run,p.claims);
+ await f.db.batch([...p.guards,...resume]);
+ await assert.rejects(f.db.batch(orderedPayrollResumeGuards(f.db,{...run,source_hash:'f'.repeat(64)},p.claims)));
+ f.run("UPDATE payroll_claims SET due_cc=due_cc+1 WHERE id=?",p.claims[0].id);
+ await assert.rejects(f.db.batch(resume));
+ f.run("UPDATE payroll_claims SET due_cc=due_cc-1 WHERE id=?",p.claims[0].id);
+ f.run("DELETE FROM payroll_allocations WHERE run_id=? AND claim_id=?",run.id,p.claims[0].id);
+ await assert.rejects(f.db.batch(resume));
+ f.run("INSERT INTO payroll_allocations VALUES(?,?,?,?)",...(()=>{const row=ordered.allocations.find(x=>x[1]===p.claims[0].id)!;return [row[0],run.id,row[1],row[2]] as const})());
+ await f.db.batch(resume);
  await assert.rejects(f.db.batch([...p.guards,...ordered.statements]));
 });

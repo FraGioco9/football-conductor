@@ -39,3 +39,20 @@ export async function preparePayrollSealRows(db:Database,run:PayrollSealRun,curr
  }
  return {plan,planHash,claimRows,allocations,statements};
 }
+
+
+/** Exact ordered run and immutable current claims must be rechecked before
+ * every inspection, posting batch and completion. The canonical continuation
+ * separately checks the allocation digest, payment receipts and ledger. */
+export function orderedPayrollResumeGuards(db:Database,run:PayrollSealRun,currentClaims:readonly PayrollClaim[]):Statement[]{
+ const claimRows=currentClaims.map(c=>[c.id,run.id,c.contractId,c.mandateId,c.accountId===null?'reserve':userWalletId(c.accountId),c.fromTick,c.toTick,c.annualSalaryBaseCc,c.dueBaseCc])
+  .sort((a,b)=>String(a[0])<String(b[0])?-1:String(a[0])>String(b[0])?1:0);
+ return [
+  economicAssert(db,`SELECT 1 FROM payroll_runs r JOIN pc_payroll_seal_obligations o ON o.run_id=r.id AND o.kind='sealed'
+   JOIN payroll_run_milestones m ON m.run_id=r.id AND m.kind='sealed'
+   WHERE r.id=? AND r.generation=? AND r.season=? AND r.day=? AND r.club_key=? AND r.world_revision=? AND r.policy_version=? AND r.source_hash=?`,
+   [run.id,run.generation,run.season,run.day,run.club_key,run.world_revision,run.policy_version,run.source_hash]),
+  economicAssert(db,`SELECT 1 WHERE (SELECT COALESCE(json_group_array(json_array(id,run_id,contract_id,mandate_id,recipient_id,from_tick,to_tick,annual_salary_cc,due_cc)),'[]') FROM (SELECT * FROM payroll_claims WHERE run_id=? ORDER BY id))=?`,[run.id,JSON.stringify(claimRows)]),
+  economicAssert(db,`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_claims c WHERE c.run_id=? AND NOT EXISTS(SELECT 1 FROM payroll_allocations a WHERE a.run_id=c.run_id AND a.claim_id=c.id))`,[run.id])
+ ];
+}
