@@ -293,10 +293,10 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  const target={environment,databaseIdentity:'fixture-d1',configurationIdentity:'fixture-v1'};
  await initializeFreshG08Authority(authorityStore,target,'a'.repeat(64));
  const endpoint=createG08DurableEndpoint(authorityStore,target,()=>now),fence=createG08DurableFenceClient(endpoint,environment);
- const raw=new Uint8Array(32).fill(91),policy={keyId:'scale-fixture',environment,fingerprint:await g08KeyFingerprint(raw),notBefore:now-1,sealUntil:now+60,openUntil:now+660,maxUses:512};
- await registerG08KeyBudget(keyStore,policy);
+ const raw=new Uint8Array(32).fill(91),scaleKeyPolicy={keyId:'scale-fixture',environment,fingerprint:await g08KeyFingerprint(raw),notBefore:now-1,sealUntil:now+60,openUntil:now+660,maxUses:512};
+ await registerG08KeyBudget(keyStore,scaleKeyPolicy);
  const source=createPrivateFinanceG08SqlSource(measured,session,wallet,environment,()=>now);
- const keyring=await createG08ManagedKeyring(keyStore,environment,policy.keyId,[{policy,raw}],()=>now);
+ const keyring=await createG08ManagedKeyring(keyStore,environment,scaleKeyPolicy.keyId,[{policy:scaleKeyPolicy,raw}],()=>now);
  const dependencies={source:source.source,fence,keyring,now:()=>now},scaleBinding=await g08ContextBinding(source.context);
  const smallReference=createPrivateFinanceG08NativeSource(db,session,wallet,environment,()=>now);
  await expect(smallReference.source.capture(smallReference.context,scaleBinding,scaleQuery,{maxFacts:2048,maxBytes:2*1024*1024})).rejects.toMatchObject({status:503});
