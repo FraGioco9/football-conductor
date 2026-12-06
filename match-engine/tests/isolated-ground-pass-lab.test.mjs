@@ -149,3 +149,31 @@ test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground 
  assert.ok(rows.some(row=>row.receivingContact.mode==='active-cushion'),
   'Harder passes must exercise the authentic M25 first-touch path');
 });
+
+
+test('#1022 F1-P real isolated ground pass uses shared canonical execution journal',{timeout:30000},async()=>{
+ const R=await initializeRapier(rapier),lab=createControlledActionLab(R,'pass-pair',{shotSide:'home',variantIndex:0});
+ try{
+  assert.equal(lab.canonicalActionJournalSnapshot().actionCount,0);
+  let executions=0,receptions=0;
+  for(let i=1;i<=240;i++){
+   const frame=lab.step(),records=lab.canonicalActionJournalLatest(),actions=records.filter(r=>r.kind==='action');
+   assert.ok(records.every(r=>r.recognitionTick===i&&r.occurrenceTick<=i));
+   if(frame.action?.action==='pass'&&frame.action.actualPhysicsImpulseApplied===true){
+    executions++;
+    assert.equal(actions.filter(r=>r.type==='PASS'&&r.actorId===frame.action.playerId&&r.occurrenceTick===i).length,1);
+   }
+   if(frame.latestOrientedReception?.tick===i&&frame.latestOrientedReception.actualPhysicsImpulseApplied===true){
+    receptions++;
+    assert.equal(actions.filter(r=>r.type==='RECEPTION'&&r.actorId===frame.latestOrientedReception.actorId).length,1);
+   }
+  }
+  const journal=lab.canonicalActionJournalSnapshot();
+  assert.equal(executions,1);
+  assert.equal(journal.actions.filter(r=>r.type==='PASS').length,executions);
+  assert.equal(journal.actions.filter(r=>r.type==='RECEPTION').length,receptions);
+  assert.ok(journal.records.some(r=>r.kind==='contact'));
+  assert.ok(journal.actions.every(r=>lab.focus.includes(r.actorId)));
+  assert.equal(journal.officialMatchAuthority,false);
+ }finally{lab.dispose();}
+});
