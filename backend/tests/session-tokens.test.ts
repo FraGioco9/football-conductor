@@ -446,3 +446,66 @@ test('D01 Request URL normalization loses the original path before intent parsin
  assert.equal(parsed.pathname,path);
  assert.equal(parsePrivateFinanceIntent(request.method,parsed.pathname)?.operation,'overview');
 });
+
+test('D01 Shared Preview bridge preserves finance DTO bytes with an injected upstream',async()=>{
+ // @ts-expect-error The Node-only Shared Preview bridge has no TypeScript declaration.
+ const {proxySharedNonproduction}=await import('../../tools/shared-nonproduction-proxy.mjs');
+ const target='https://preview.example.invalid';
+ const host='app.localhost:2000';
+ const path='/api/account/wallet/cc/transactions';
+ const intent=fIntent(path);
+ const token='a'.repeat(64);
+ const marker='cc-denomination-v2';
+ const data=fHistory();
+ const content=Buffer.from(JSON.stringify(data));
+ const environment={schemaVersion:1,pool:'dev-preview',origin:target,sharedWorld:true,separateSignIn:true};
+ const cases=[
+  {name:'valid finance payload',origin:'http://'+host,pool:'dev-preview',upstreamStatus:200,status:200,calls:2},
+  {name:'foreign origin',origin:'http://localhost:2000',pool:'dev-preview',upstreamStatus:200,status:403,calls:0},
+  {name:'wrong Preview pool',origin:'http://'+host,pool:'other',upstreamStatus:200,status:503,calls:1},
+  {name:'upstream redirect',origin:'http://'+host,pool:'dev-preview',upstreamStatus:302,status:503,calls:2},
+ ];
+ for(const item of cases){
+  const calls:string[]=[];
+  const request={method:'GET',headers:{host,origin:item.origin,cookie:'fc_player_local='+token}};
+  const response={
+   status:0,headers:{} as Record<string,string>,body:Buffer.alloc(0),
+   writeHead(status:number,headers:Record<string,string>){this.status=status;this.headers=headers},
+   end(body:Buffer|string){this.body=Buffer.from(body)}
+  };
+  const send=async(url:URL,options:{method?:string;headers:Record<string,string>;body?:Buffer})=>{
+   assert.equal(url.origin,target);
+   calls.push(url.pathname);
+   assert.equal(options.headers['x-fa-expected-pool'],'dev-preview');
+   if(url.pathname==='/api/dev/environment'){
+    assert.equal(options.headers.cookie,undefined);
+    return {status:200,body:Buffer.from(JSON.stringify({...environment,pool:item.pool})),headers:{}};
+   }
+   assert.equal(url.pathname,path);
+   assert.equal(options.method,'GET');
+   assert.equal(options.body?.length,0);
+   assert.equal(options.headers.origin,target);
+   assert.equal(options.headers.cookie,'__Host-fc_player='+token);
+   return {status:item.upstreamStatus,body:content,headers:{'x-fc-cc-denomination':marker}};
+  };
+  assert.equal(await proxySharedNonproduction(request,response,{
+   target,path,body:Buffer.alloc(0),publicRead:false,send
+  }),true);
+  assert.equal(response.status,item.status,item.name);
+  assert.deepEqual(calls,['/api/dev/environment',path].slice(0,item.calls),item.name);
+  assert.equal(response.headers['Cache-Control'],'no-store',item.name);
+  if(item.status===200){
+   assert.deepEqual(response.body,content);
+   const payload=JSON.parse(response.body.toString('utf8'));
+   assert.deepEqual(validatePrivateFinanceDto(intent,payload),data);
+   assert.equal(payload.ccDenomination,marker);
+   assert.equal(payload.transactions.rows[0].amountCc,data.transactions.rows[0].amountCc);
+  }else{
+   const payload=JSON.parse(response.body.toString('utf8'));
+   assert.deepEqual(Object.keys(payload),['error'],item.name);
+  }
+  // Existing Shared Preview does not yet apply finance-specific wire headers.
+  assert.equal(response.headers.Vary,undefined,item.name);
+  assert.equal(response.headers['X-FC-CC-Denomination'],undefined,item.name);
+ }
+});
