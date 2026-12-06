@@ -1,8 +1,8 @@
 // Conservative, bounded MIME text projection for #1021. No browser DOM,
 // network, file storage, provider calls or execution of message content.
 // Unsupported/ambiguous syntax is rejected rather than silently dropping text.
-import {SUPPORT_ADDRESS,SUPPORT_LIMITS as L,canonicalSupportAddress,projectSupportText,validSupportMessageId} from './support-mail-policy.ts';
-import type {ParsedSupportText} from './support-mail-policy.ts';
+import {SUPPORT_ADDRESS,SUPPORT_PREVIEW_ADDRESS,supportMailboxAllowed,SUPPORT_LIMITS as L,canonicalSupportAddress,projectSupportText,validSupportMessageId} from './support-mail-policy.ts';
+import type {ParsedSupportText,SupportEnvironment} from './support-mail-policy.ts';
 
 const fail=(code='support_mime_invalid'):never=>{throw Error(code)};
 const utf8=new TextEncoder();
@@ -202,7 +202,7 @@ function htmlText(html:string):string{
  // Output MUST be rendered with textContent, never innerHTML. Unsupported
  // malformed tags fail closed. No URL/attribute is emitted or followed.
  let result='',pos=0,tags=0;
- const lower=html.toLowerCase();
+ const lower=html.replace(/[A-Z]/g,c=>c.toLowerCase());
  const suppressed:string[]=[];
  while(pos<html.length){
   if(html[pos]!=='<'){
@@ -295,10 +295,10 @@ function entity(raw:string,start:number,end:number,depth:number,b:Budget,root?:{
  return {body,plain:type.kind==='text/plain'};
 }
 
-export function parseSupportMime(raw:Uint8Array,sender:string,recipient:string):{parsed:ParsedSupportText;externalMessageId:string|null;references:string[]}{
+export function parseSupportMime(raw:Uint8Array,sender:string,recipient:string,environment:SupportEnvironment='local'):{parsed:ParsedSupportText;externalMessageId:string|null;references:string[]}{
  if(!(raw instanceof Uint8Array)||!raw.length||raw.length>L.rawBytes)fail('support_raw_limit');
  const envelope=canonicalSupportAddress(sender);
- if(recipient!==SUPPORT_ADDRESS||!envelope||envelope===SUPPORT_ADDRESS)fail('support_invalid_envelope');
+ if(!supportMailboxAllowed(environment,recipient)||!envelope||envelope===SUPPORT_ADDRESS||envelope===SUPPORT_PREVIEW_ADDRESS)fail('support_invalid_envelope');
  const b:Budget={headerBytes:0,alternativesBytes:0,entities:0,depth:0,attachmentSizes:[],attachmentBytes:0};
  const root:{headers:Headers}={headers:new Map()};
  const text=entity(binary(raw),0,raw.length,1,b,root);

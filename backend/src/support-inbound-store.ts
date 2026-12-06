@@ -1,7 +1,7 @@
 // Isolated Support storage. No active Worker or Admin route calls this module.
 // Only a trusted bounded MIME parser/ingestion handler may construct inputs.
 import type {Database} from './database.ts';
-import {canonicalSupportAddress,projectSupportText,supportReceiptFingerprint,validSupportMessageId,SUPPORT_ADDRESS,SUPPORT_LIMITS} from './support-mail-policy.ts';
+import {canonicalSupportAddress,projectSupportText,supportReceiptFingerprint,validSupportMessageId,SUPPORT_ADDRESS,SUPPORT_PREVIEW_ADDRESS,supportMailboxAllowed,SUPPORT_LIMITS} from './support-mail-policy.ts';
 import type {ParsedSupportText,SupportEnvironment} from './support-mail-policy.ts';
 
 type QuarantineReason='BODY_UNAVAILABLE'|'AMBIGUOUS_SENDER'|'MALFORMED_SAFE_METADATA';
@@ -23,7 +23,7 @@ async function requireSupportIdentity(db:Database,environment:SupportEnvironment
 
 export async function persistSupportInbound(db:Database,input:SupportIngestInput):Promise<SupportIngestResult>{
  if(!Number.isSafeInteger(input.now)||input.now<0||input.now>253402300799-thirtyDays)throw Error('support_invalid_time');
- if(input.recipient!==SUPPORT_ADDRESS)throw Error('support_invalid_envelope');
+ if(!supportMailboxAllowed(input.environment,input.recipient))throw Error('support_invalid_envelope');
  const fingerprint=await supportReceiptFingerprint(input.environment,input.raw,input.sender,input.recipient);
  const sender=canonicalSupportAddress(input.sender);
  const attempt=crypto.randomUUID();
@@ -40,7 +40,7 @@ export async function persistSupportInbound(db:Database,input:SupportIngestInput
   if(existing?.present===1)return {disposition:'DUPLICATE'};
   throw Error('support_store_unavailable');
  }
- if(input.disposition!=='ACCEPTED'||!sender||sender===SUPPORT_ADDRESS||input.parsed.rawBytes!==input.raw.byteLength)throw Error('support_invalid_ingest');
+ if(input.disposition!=='ACCEPTED'||!sender||(sender===SUPPORT_ADDRESS||sender===SUPPORT_PREVIEW_ADDRESS)||input.parsed.rawBytes!==input.raw.byteLength)throw Error('support_invalid_ingest');
  const projection=projectSupportText(input.parsed);
  const external=validSupportMessageId(input.externalMessageId)?input.externalMessageId:null;
  // Invalid/over-budget reference lists do not join a thread. The authoritative

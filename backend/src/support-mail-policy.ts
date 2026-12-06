@@ -1,6 +1,8 @@
 // #1021: pure text-only Support policy. No provider, database or HTTP binding.
 // Input must come from a separately bounded MIME parser, not browser JSON.
 export const SUPPORT_ADDRESS='support@footballconductor.com';
+// Proposed isolated literal, not a configured route.
+export const SUPPORT_PREVIEW_ADDRESS='support-preview@footballconductor.com';
 export const SUPPORT_LIMITS=Object.freeze({
  rawBytes:15*1024*1024,bodyBytes:128*1024,alternativesBytes:512*1024,
  headerBytes:64*1024,entities:50,depth:8,attachments:5,
@@ -8,6 +10,9 @@ export const SUPPORT_LIMITS=Object.freeze({
  subjectBytes:512,references:32
 });
 export type SupportEnvironment='local'|'preview'|'production';
+// Local and Preview synthetic fixtures may still exercise the canonical mailbox.
+// The external email event is stricter: Preview never accepts production mail.
+export const supportMailboxAllowed=(environment:SupportEnvironment,recipient:string)=>recipient===SUPPORT_ADDRESS||environment==='preview'&&recipient===SUPPORT_PREVIEW_ADDRESS;
 export type SupportStatus='OPEN'|'WAITING_FOR_REPLY'|'RESOLVED';
 const utf8=new TextEncoder();
 const controls=/[\x00-\x1f\x7f-\x9f]/u;
@@ -35,7 +40,7 @@ export async function supportReceiptFingerprint(environment:SupportEnvironment,r
  if(!['local','preview','production'].includes(environment))fail('support_invalid_environment');
  if(!(raw instanceof Uint8Array)||!bounded(raw.byteLength,SUPPORT_LIMITS.rawBytes)||!raw.byteLength)fail('support_raw_limit');
  const to=canonicalSupportAddress(recipient),from=sender===''?'':canonicalSupportAddress(sender);
- if(to!==SUPPORT_ADDRESS||from===null)fail('support_invalid_envelope');
+ if(!to||!supportMailboxAllowed(environment,to)||from===null)fail('support_invalid_envelope');
  const parts=[utf8.encode('support-receipt-v1'),utf8.encode(environment),utf8.encode(from!),utf8.encode(to!),raw];
  const framed=new Uint8Array(parts.reduce((n,p)=>n+4+p.byteLength,0));
  const view=new DataView(framed.buffer);

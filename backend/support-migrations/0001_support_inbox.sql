@@ -17,7 +17,7 @@ CREATE TABLE support_conversations (
  resolved_at INTEGER,
  expires_at INTEGER,
  restricted INTEGER NOT NULL DEFAULT 0 CHECK(restricted IN (0,1)),
- CHECK((status='RESOLVED' AND resolved_at IS NOT NULL AND expires_at>resolved_at)
+ CHECK((status='RESOLVED' AND resolved_at IS NOT NULL AND expires_at IS NOT NULL AND expires_at>resolved_at)
   OR (status!='RESOLVED' AND resolved_at IS NULL AND expires_at IS NULL))
 );
 CREATE INDEX support_conversations_latest ON support_conversations(latest_at DESC,id);
@@ -34,8 +34,8 @@ CREATE TABLE support_receipts (
  quarantine_reason TEXT CHECK(quarantine_reason IN ('BODY_UNAVAILABLE','AMBIGUOUS_SENDER','MALFORMED_SAFE_METADATA')),
  expires_at INTEGER,
  CHECK((disposition='ACCEPTED' AND conversation_id IS NOT NULL AND quarantine_reason IS NULL AND expires_at IS NULL)
- OR (disposition='QUARANTINED' AND conversation_id IS NULL AND quarantine_reason IS NOT NULL AND expires_at>received_at)
- OR (disposition='TOMBSTONE' AND conversation_id IS NULL AND quarantine_reason IS NULL AND expires_at>received_at))
+ OR (disposition='QUARANTINED' AND conversation_id IS NULL AND quarantine_reason IS NOT NULL AND expires_at IS NOT NULL AND expires_at>received_at)
+ OR (disposition='TOMBSTONE' AND conversation_id IS NULL AND quarantine_reason IS NULL AND expires_at IS NOT NULL AND expires_at>received_at))
 );
 CREATE INDEX support_receipts_expiry ON support_receipts(expires_at);
 CREATE INDEX support_receipts_conversation ON support_receipts(conversation_id);
@@ -54,3 +54,9 @@ CREATE TABLE support_inbound_messages (
 CREATE UNIQUE INDEX support_inbound_sequence ON support_inbound_messages(conversation_id,sequence);
 CREATE INDEX support_inbound_thread ON support_inbound_messages(external_message_id);
 CREATE INDEX support_inbound_order ON support_inbound_messages(conversation_id,received_at,id);
+
+-- Restorable local epoch. Compare against an independently held witness.
+CREATE TABLE support_restore_identity (
+ singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+ epoch TEXT NOT NULL CHECK(length(epoch)=64 AND epoch NOT GLOB '*[^0-9a-f]*')
+);

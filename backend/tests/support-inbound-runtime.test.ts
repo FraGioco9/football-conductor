@@ -6,11 +6,11 @@ import support from '../src/support-worker.ts';
 import {maintainSupport} from '../src/support-maintenance.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
-import {SUPPORT_ADDRESS} from '../src/support-mail-policy.ts';
+import {SUPPORT_ADDRESS,SUPPORT_PREVIEW_ADDRESS} from '../src/support-mail-policy.ts';
 import {purgeExpiredSupport,supportRetentionDeadline,supportConversationAccessible,supportReviewDue} from '../src/support-retention.ts';
 
-const binding=env as {SUPPORT_DB:Database;DB:Database;SUPPORT_TEST_MIGRATIONS:readonly unknown[]};
-const db=binding.SUPPORT_DB;
+const binding=env as {SUPPORT_DB:Database;SUPPORT_RECOVERY_DB:Database;DB:Database;SUPPORT_TEST_MIGRATIONS:readonly unknown[];SUPPORT_RECOVERY_TEST_MIGRATIONS:readonly unknown[]};
+const db=binding.SUPPORT_DB,witness=binding.SUPPORT_RECOVERY_DB,epoch='a'.repeat(64);
 const sender='Person@example.invalid';
 const day=86400;
 const mail=(text:string,now=1000,reference='')=>{
@@ -26,9 +26,10 @@ async function accepted(text='Hello',now=1000){
 async function resolve(id:string,at:number){
  await db.prepare("UPDATE support_conversations SET status='RESOLVED',resolved_at=?,expires_at=?,version=version+1 WHERE id=?").bind(at,supportRetentionDeadline(at),id).run();
 }
-beforeAll(async()=>applyD1Migrations(db,binding.SUPPORT_TEST_MIGRATIONS));
+beforeAll(async()=>{await applyD1Migrations(db,binding.SUPPORT_TEST_MIGRATIONS);await applyD1Migrations(witness,binding.SUPPORT_RECOVERY_TEST_MIGRATIONS)});
 beforeEach(async()=>{
- await db.batch(['support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
+ await witness.prepare('DELETE FROM support_recovery_guard').run();
+ await db.batch(['support_admin_grants','support_restore_identity','support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
  await db.prepare("INSERT INTO support_store_identity VALUES(1,'local')").run();
 });
 describe('Support-only disposable Worker D1 (#1021)',()=>{
@@ -108,12 +109,16 @@ describe('Support-only disposable Worker D1 (#1021)',()=>{
 });
 
 describe('Dedicated Email Routing event (disposable D1 only)',()=>{
- const config=()=>({SUPPORT_DB:db,SUPPORT_MODE:'production',SUPPORT_ENABLED:'true',SUPPORT_INGRESS_ENABLED:'true',SUPPORT_INGRESS_CERTIFIED:'true'});
- async function productionMarker(){await db.prepare("UPDATE support_store_identity SET environment='production'").run()}
- function event(text='Hello',from=sender,to=SUPPORT_ADDRESS,rawSize?:number){
+ const config=()=>({SUPPORT_DB:db,SUPPORT_RECOVERY_DB:witness,SUPPORT_MODE:'production',SUPPORT_ENABLED:'true',SUPPORT_INGRESS_ENABLED:'true',SUPPORT_INGRESS_CERTIFIED:'true'});
+ async function marker(mode:'preview'|'production'){
+  await db.batch([db.prepare('UPDATE support_store_identity SET environment=?').bind(mode),db.prepare('INSERT INTO support_restore_identity VALUES(1,?)').bind(epoch)]);
+  await witness.prepare("INSERT INTO support_recovery_guard VALUES(1,?,?,'ACTIVE')").bind(mode,epoch).run();
+ }
+ const productionMarker=()=>marker('production');
+ function event(text='Hello',from=sender,to=SUPPORT_ADDRESS,rawSize?:number,proof?:string){
   const raw=new TextEncoder().encode('From: '+sender+'\r\nSubject: Help\r\n\r\n'+text);
   const rejected:string[]=[];
-  return {rejected,message:{from,to,rawSize:rawSize??raw.length,raw:new ReadableStream<Uint8Array>({start(c){c.enqueue(raw);c.close()}}),setReject(reason:string){rejected.push(reason)}}};
+  return {rejected,message:{from,to,headers:new Headers(proof?{'X-FC-Support-Preview':proof}:{}),rawSize:rawSize??raw.length,raw:new ReadableStream<Uint8Array>({start(c){c.enqueue(raw);c.close()}}),setReject(reason:string){rejected.push(reason)}}};
  }
  it('fails closed without explicit certification or with mismatched environment, before consuming raw',async()=>{
   for(const env of [{...config(),SUPPORT_INGRESS_CERTIFIED:undefined},{...config(),SUPPORT_MODE:'preview'},config()]){
@@ -122,6 +127,39 @@ describe('Dedicated Email Routing event (disposable D1 only)',()=>{
    expect(e.rejected).toEqual([]);expect(e.message.raw.locked).toBe(false);
   }
   expect(await count('support_receipts')).toBe(0);
+ });
+ it('isolates Preview ingress by literal route, proof, sender and independent identity',async()=>{
+  await marker('preview');
+  const proof='b'.repeat(64);
+  const preview={...config(),SUPPORT_MODE:'preview',SUPPORT_PREVIEW_INGRESS_ENABLED:'true',SUPPORT_PREVIEW_INGRESS_SENDERS:sender,SUPPORT_PREVIEW_INGRESS_TOKEN:proof};
+  for(const e of [event('Hello',sender,SUPPORT_ADDRESS,undefined,proof),event('Hello',sender,SUPPORT_PREVIEW_ADDRESS),event('Hello','other@example.invalid',SUPPORT_PREVIEW_ADDRESS,undefined,proof)]){
+   await support.email(e.message,preview);expect(e.rejected).toHaveLength(1);
+  }
+  expect(await count('support_receipts')).toBe(0);
+  for(let i=0;i<2;i++){
+   const e=event('Synthetic Preview',sender,SUPPORT_PREVIEW_ADDRESS,undefined,proof);
+   await support.email(e.message,preview);expect(e.rejected).toEqual([]);
+  }
+  expect(await count('support_inbound_messages')).toBe(1);
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED',epoch=?").bind('c'.repeat(64)).run();
+  const fenced=event('Another synthetic fixture',sender,SUPPORT_PREVIEW_ADDRESS,undefined,proof);
+  await expect(support.email(fenced.message,preview)).rejects.toThrow('support_ingress_unavailable');
+  expect(fenced.rejected).toEqual([]);
+  expect(await count('support_inbound_messages')).toBe(1);
+ });
+ it('fences private reads and scheduled maintenance after external epoch rotation or missing witness',async()=>{
+  await productionMarker();
+  await support.email(event().message,config());
+  const env={...config(),SUPPORT_INTERNAL_TOKEN:'d'.repeat(64),SUPPORT_MAINTENANCE_ENABLED:'true',SUPPORT_MAINTENANCE_CERTIFIED:'true'};
+  const req=()=>new Request('https://support.internal/v1',{method:'POST',headers:{'Content-Type':'application/json','X-Support-Internal':'d'.repeat(64),'X-Support-Actor':'synthetic-operator','X-Support-Environment':'production'},body:'{"op":"access"}'});
+  await db.prepare("INSERT INTO support_admin_grants VALUES('synthetic-operator',1,1)").run();
+  expect((await support.fetch(req(),env)).status).toBe(200);
+  expect((await support.fetch(req(),{...env,SUPPORT_RECOVERY_DB:undefined})).status).toBe(503);
+  expect((await support.fetch(req(),{...env,SUPPORT_RECOVERY_DB:db})).status).toBe(503);
+  await witness.prepare('UPDATE support_recovery_guard SET epoch=?').bind('e'.repeat(64)).run();
+  expect((await support.fetch(req(),env)).status).toBe(503);
+  await expect(maintainSupport(env)).rejects.toThrow('support_maintenance_unavailable');
+  expect(await count('support_inbound_messages')).toBe(1);
  });
  it('commits exact mailbox event once and deduplicates replay without replying',async()=>{
   await productionMarker();
