@@ -23,14 +23,15 @@ def sample_roles(r):
 def skill(p):
     t,e,a,s,f = p[:5]
     return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-p[10]/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
-def run(seed,seasons,burn,rewards,limit):
+def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.55):
     r=random.Random(seed)
     players=[]; pools=[[] for _ in STATUS]; annual=[]; careers=[]
     cap=[rewards[j]*limit for j in STATUS]
     groups=[[k for k,j in enumerate(STATUS) if j==i] for i in range(7)]
     def wage(s,j):
-        base=.0825*(.27/.0825)**((s-60)/10) if s<=70 else .27*(2.75/.27)**((s-70)/15) if s<=85 else 2.75*(10/2.75)**((s-85)/14)
-        return base*(rewards[j]/rewards[0])**.55
+        a,b,c,d=anchors
+        base=a*(b/a)**((s-60)/10) if s<=70 else b*(c/b)**((s-70)/15) if s<=85 else c*(d/c)**((s-85)/14)
+        return base*(rewards[j]/rewards[0])**elasticity
     floors=[wage(46,j) for j in range(7)]
     for y in range(seasons):
         used=[0.]*256; slots=[0]*256; counts=[[0]*len(ROLES) for _ in STATUS]; alive=[]; offers=[]; moves=0; new=0
