@@ -1,6 +1,6 @@
 /** G08-A1/A2 isolated candidate. No Worker registration, D1 access, binding,
  * real key provisioning or restore control plane. Only trusted, injected
- * source/fence/key providers. A3 and native D1 adapter remain HOLD. */
+ * source/fence/key providers. Native source candidate is separate; A3 remains HOLD. */
 import {ApiError} from './errors.ts';
 import clubs from '../../data/clubs.json' with {type:'json'};
 // Static catalogue validates identity only, never active status or authority.
@@ -54,6 +54,8 @@ function cc(n:bigint){
  * sessionBinding is an internal server value; neither it nor subject is
  * returned, encrypted as token content, or used as a signing key. */
 export type G08Context={environment:string;subject:string;sessionBinding:string;scope:'wallet'|`club:${string}`};
+/** Shared internal binding derivation; never a browser-provided authority. */
+export const g08ContextBinding=(c:Readonly<G08Context>)=>digest(JSON.stringify(['g08-binding-v1',c.environment,c.scope,c.subject,c.sessionBinding]));
 export type G08Query={group:'period'|'unassigned';season:number|null;from:number|null;until:number|null;category:Category|null;direction:'all'|'in'|'out';search:string;sort:'date'|'amount'|'category';order:'asc'|'desc'};
 export type G08Grant={id:string;epoch:string;environment:string;binding:string;deadline:number};
 export interface G08Fence {
@@ -276,7 +278,7 @@ async function readPage(deps:G08Dependencies,context:G08Context,query:G08Query,c
  if(continuation!==null&&(!continuation||!exactKeys(continuation,['checkpoint','cursor'])))throw bad();
  // Copy browser tokens before awaiting dependencies.
  const tokens=continuation===null?null:{checkpoint:continuation.checkpoint,cursor:continuation.cursor};
- const binding=await digest(JSON.stringify(['g08-binding-v1',c.environment,c.scope,c.subject,c.sessionBinding]));
+ const binding=await g08ContextBinding(c);
  activeKey(deps.keyring);
  const initialNow=clock(deps.now);
  const cp=tokens===null?null:await open('checkpoint',tokens.checkpoint,deps.keyring,binding,initialNow) as Checkpoint;

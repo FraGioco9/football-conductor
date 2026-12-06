@@ -5,7 +5,10 @@
 import type {Database,Statement} from './database.ts';
 import {ApiError} from './errors.ts';
 import {clubTreasuryId,userWalletId,CC_LIMIT} from './economic-ledger.ts';
-import {clubSessionGuard,prepareClubCapabilityGuard,type ClubSessionIdentity} from './club-role-authority.ts';
+import {clubSessionGuard,prepareClubCapabilityGuard,readClubAuthority,exactEvidenceGuard,type ClubSessionIdentity} from './club-role-authority.ts';
+import {capabilitiesFor} from './club-role-policy.ts';
+import {abortUnless} from './atomic-guard.ts';
+import {g08ContextBinding,type G08Context,type G08Source,type G08Snapshot,type G08Bounds,type G08Leg,type G08Hold,type G08Release} from './private-finance-g08.ts';
 import {CC_DENOMINATION,baseToCc} from '../../assets/cc-denomination.mjs';
 
 import {PRIVATE_FINANCE_CATEGORIES as categories,parsePrivateFinanceQuery,type PrivateFinanceScope,type FinanceQuery} from './private-finance-contract.ts';
@@ -89,9 +92,10 @@ function projectMeta(rows:Record<string,unknown>[],scope:PrivateFinanceScope):Me
 // category follows the original only if a matching opposite own leg exists.
 // Restrict classification to journal-backed purposes; commercial source
 // details and competition/Academy subtype attribution remain unproven.
-function scopedCte(receiptOnly=false){return `WITH owned AS (${ownedSql}),
+function scopedCte(receiptOnly=false,capture=false){return `WITH owned AS (${ownedSql}),
  legs AS (
  SELECT t.id,t.occurred_at,t.generation,t.season,t.day,e.amount_cc,
+ ${capture?'t.purpose,t.reversal_of,t.hold_id,t.source_id,t.config_version,t.actor_kind,t.actor_id,t.request_hash,e.line_no,':''}
  CASE WHEN t.purpose='REVERSAL' AND o.purpose<>'REVERSAL' AND oe.amount_cc=-e.amount_cc THEN o.id ELSE NULL END AS original_ref,
  CASE WHEN t.purpose='REVERSAL' AND o.purpose<>'REVERSAL' AND oe.amount_cc=-e.amount_cc THEN o.purpose WHEN t.purpose<>'REVERSAL' THEN t.purpose ELSE '' END AS source_purpose,
  CASE WHEN t.purpose='REVERSAL' AND o.purpose<>'REVERSAL' AND oe.amount_cc=-e.amount_cc THEN oe.amount_cc ELSE e.amount_cc END AS source_amount,
@@ -103,6 +107,7 @@ function scopedCte(receiptOnly=false){return `WITH owned AS (${ownedSql}),
  ${receiptOnly?'WHERE t.id=?':''}
  ), classified AS (
  SELECT id,occurred_at,generation,season,day,amount_cc,original_ref,current_generation,
+ ${capture?'purpose,reversal_of,hold_id,source_id,config_version,actor_kind,actor_id,request_hash,line_no,':''}
  CASE
  WHEN scope_kind='CLUB_TREASURY' AND source_purpose='CLUB_OPENING' AND source_amount>0 THEN 'initial-capital'
  WHEN scope_kind='CLUB_TREASURY' AND source_purpose='REWARD' AND source_amount>0 THEN 'rewards'
@@ -234,4 +239,153 @@ export async function readPrivateFinanceCcReceipt(db:Database,session:ClubSessio
  const receipt=projectRow(row.results[0]);
  if(receipt.receiptRef!==receiptRef)throw unavailable();
  return {...dto(scope,now),receipt};
+}
+
+/** G08-A2 native D1 candidate. These are conservative development guardrails,
+ * not measured production capacity. No HTTP, real fence or key binding. */
+export const G08_NATIVE_MAX_FACTS=2048;
+export const G08_NATIVE_MAX_BYTES=2*1024*1024;
+const nativeText=(v:unknown,max:number):string=>{
+ if(typeof v!=='string'||!v.length||v.length>max||/[\u0000-\u001f\u007f]/.test(v))throw unavailable();
+ return v;
+};
+const nativeNullableText=(v:unknown,max:number)=>v===null?null:nativeText(v,max);
+const nativeNullableInt=(v:unknown,min:number,max:number)=>v===null?null:checkedInt(v,min,max);
+async function nativeDigest(value:unknown){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function nativeSessionProof(db:Database,session:ClubSessionIdentity){
+ return db.prepare('SELECT credential_version,created_at,expires_at FROM player_sessions WHERE token_digest=? AND account_id=? AND csrf_digest=?')
+  .bind(session.digest,session.actor.id,session.csrfDigest);
+}
+async function nativeAuthorityProof(rows:Record<string,unknown>[],session:ClubSessionIdentity,role:readonly unknown[]){
+ if(rows.length!==1)throw unavailable();
+ const r=rows[0];
+ return nativeDigest(['g08-native-authority-v1',session.actor.id,session.digest,session.csrfDigest,
+  checkedInt(r.credential_version,1,Number.MAX_SAFE_INTEGER),checkedInt(r.created_at,1,Number.MAX_SAFE_INTEGER),
+  checkedInt(r.expires_at,1,Number.MAX_SAFE_INTEGER),role]);
+}
+async function prepareNativeScope(db:Database,session:ClubSessionIdentity,scope:PrivateFinanceScope,now:number){
+ if(scope.kind==='wallet')return {scope:await prepareScope(db,session,scope,now),role:[] as readonly unknown[]};
+ // Reuse the canonical active-club and effective-President authority. The
+ // exact evidence and live session are rechecked in the final data batch.
+ const p=await readClubAuthority(db,scope.clubKey,now);
+ if(!capabilitiesFor(p.authority,session.actor.id).includes('finances'))throw new ApiError(403,'private_finance_forbidden');
+ const owned:OwnedScope={id:clubTreasuryId(scope.clubKey),kind:'CLUB_TREASURY',owner:scope.clubKey,
+  guards:[clubSessionGuard(db,session,now),...p.membership,exactEvidenceGuard(db,scope.clubKey,p.row)]};
+ return {scope:owned,role:[p.world.generation,p.row.license_account,p.row.license_version,p.row.president_eligible] as const};
+}
+function nativeCountsSql(club:boolean){return 'WITH owned AS ('+ownedSql+') SELECT '+[
+ '(SELECT COUNT(*) FROM owned a JOIN economic_entries e ON e.account_id=a.id) AS legs',
+ '(SELECT COUNT(*) FROM owned a JOIN economic_holds h ON h.account_id=a.id) AS holds',
+ '(SELECT COUNT(*) FROM owned a JOIN economic_holds h ON h.account_id=a.id JOIN economic_hold_releases r ON r.hold_id=h.id) AS releases',
+ (club?'(SELECT COUNT(*) FROM seasons p WHERE p.generation=(SELECT generation FROM world_state WHERE id=1))':'0')+' AS seasons'
+ ].join(',');}
+function nativeGenesisStatement(db:Database,s:OwnedScope){
+ return db.prepare('WITH owned AS ('+ownedSql+'), matched AS ('+
+ 'SELECT g.generation,g.version,t.id,j.value AS amount,g.expected_funded_clubs,g.funded_clubs '+
+ 'FROM world_state w JOIN owned a ON 1=1 JOIN economic_genesis_status g ON g.generation=w.generation '+
+ 'JOIN economic_policy_versions p ON p.version=g.version JOIN json_each(p.club_opening_json) j ON j.key=a.owner_id '+
+ 'JOIN economic_entries e ON e.account_id=a.id JOIN economic_transactions t ON t.id=e.transaction_id '+
+ "WHERE w.id=1 AND g.completed=1 AND g.funded_clubs=g.expected_funded_clubs AND j.type='integer' AND j.value>0 "+
+ "AND e.amount_cc=j.value AND t.purpose='CLUB_OPENING' AND t.config_version=g.version AND t.source_id=a.owner_id "+
+ "AND t.business_key='economic-genesis:club:'||a.owner_id AND t.generation IS NULL) SELECT * FROM matched LIMIT 2")
+ .bind(...ownedArgs(s));
+}
+function nativeGenesisProof(rows:Record<string,unknown>[],generation:string){
+ if(rows.length!==1)throw unavailable();
+ const r=rows[0],expected=checkedInt(r.expected_funded_clubs,1,320),funded=checkedInt(r.funded_clubs,1,320);
+ if(r.generation!==generation||!isUuid(r.id)||expected!==funded)throw unavailable();
+ return JSON.stringify([generation,nativeText(r.version,100),r.id,checkedInt(r.amount,1,CC_LIMIT),expected,funded]);
+}
+/** Internal factory: caller supplies already authenticated session and
+ * trusted environment identity. The resulting source cannot switch account,
+ * club, session or environment using the G08 context argument. */
+export function createPrivateFinanceG08NativeSource(db:Database,session:ClubSessionIdentity,scope:PrivateFinanceScope,environment:string,now:()=>number):{context:G08Context;source:G08Source}{
+ const identity:ClubSessionIdentity={actor:{id:nativeText(session.actor.id,160)},digest:session.digest,csrfDigest:session.csrfDigest};
+ if(!/^[a-f0-9]{64}$/.test(identity.digest)||!/^[a-f0-9]{64}$/.test(identity.csrfDigest))throw unavailable();
+ const ownScope:PrivateFinanceScope=scope.kind==='club'?{kind:'club',clubKey:scope.clubKey}:{kind:'wallet'};
+ const context:G08Context=Object.freeze({environment:nativeText(environment,128),subject:identity.actor.id,
+  sessionBinding:identity.digest,scope:ownScope.kind==='club'?('club:'+ownScope.clubKey) as G08Context['scope']:'wallet'});
+ const matches=(c:Readonly<G08Context>)=>c.environment===context.environment&&c.subject===context.subject&&c.sessionBinding===context.sessionBinding&&c.scope===context.scope;
+ const prepare=async()=>prepareNativeScope(db,identity,ownScope,checkedInt(now(),1,Number.MAX_SAFE_INTEGER));
+ const source:G08Source={
+  async authorize(c){
+   if(!matches(c))return null;
+   try{
+    const p=await prepare();
+    const [credential]=await guardedRead(db,p.scope,[nativeSessionProof(db,identity)]);
+    return await nativeAuthorityProof(credential.results,identity,p.role);
+   }catch(e){if(e instanceof ApiError&&e.status===403)return null;throw unavailable()}
+  },
+  async capture(c,binding,q,bounds:Readonly<G08Bounds>):Promise<G08Snapshot>{
+   if(!matches(c)||binding!==await g08ContextBinding(context))throw new ApiError(403,'private_finance_forbidden');
+   const maxFacts=Math.min(checkedInt(bounds.maxFacts,1,100000),G08_NATIVE_MAX_FACTS);
+   const maxBytes=Math.min(checkedInt(bounds.maxBytes,1,16*1024*1024),G08_NATIVE_MAX_BYTES);
+   const p=await prepare(),s=p.scope,club=ownScope.kind==='club',args=ownedArgs(s);
+   const countSql=nativeCountsSql(club);
+   // Bound total transferred rows BEFORE selecting facts, inside the SAME
+   // guarded batch. Count each fact's associated actor evidence as a fact.
+   // Counts may still scan the own-account index; scale is not certified.
+   const cap=abortUnless(db,'SELECT 1 FROM ('+countSql+') c WHERE 2*(legs+holds+releases)+seasons<=?',[...args,maxFacts]);
+   const [credential,meta,count,legs,holds,releases,...clubRows]=await guardedRead(db,{...s,guards:[...s.guards,cap]},[
+    nativeSessionProof(db,identity),metaStatement(db,s,club&&q.group==='period'?q.season:null),
+    db.prepare(countSql).bind(...args),
+    db.prepare(scopedCte(false,true)+' SELECT * FROM classified ORDER BY id LIMIT ?').bind(...args,maxFacts+1),
+    db.prepare('WITH owned AS ('+ownedSql+') SELECT h.id,h.amount_cc,h.purpose,h.source_id,h.config_version,h.created_at,h.actor_id FROM owned a JOIN economic_holds h ON h.account_id=a.id ORDER BY h.id LIMIT ?').bind(...args,maxFacts+1),
+    db.prepare('WITH owned AS ('+ownedSql+') SELECT r.id,r.hold_id,r.amount_cc,r.transaction_id,r.created_at,r.actor_id, '+
+     'CASE WHEN r.transaction_id IS NULL OR t.actor_id=r.actor_id THEN 1 ELSE 0 END AS actor_matches '+
+     'FROM owned a JOIN economic_holds h ON h.account_id=a.id JOIN economic_hold_releases r ON r.hold_id=h.id '+
+     'LEFT JOIN economic_transactions t ON t.id=r.transaction_id ORDER BY r.id LIMIT ?').bind(...args,maxFacts+1),
+    ...(club?[db.prepare('SELECT season_number FROM seasons WHERE generation=(SELECT generation FROM world_state WHERE id=1) ORDER BY season_number LIMIT ?').bind(maxFacts+1),nativeGenesisStatement(db,s)]:[])
+   ]);
+   const m=projectMeta(meta.results,ownScope);
+   if(m.status!=='available'||count.results.length!==1||club&&q.group==='period'&&!m.seasonKnown)throw unavailable();
+   const n=count.results[0],r=meta.results[0];
+   const counts={legs:checkedInt(n.legs,0,maxFacts),holds:checkedInt(n.holds,0,maxFacts),releases:checkedInt(n.releases,0,maxFacts),proofs:0};
+   const seasonCount=checkedInt(n.seasons,0,maxFacts);
+   if(2*(counts.legs+counts.holds+counts.releases)+seasonCount>maxFacts||
+      legs.results.length!==counts.legs||holds.results.length!==counts.holds||releases.results.length!==counts.releases)throw unavailable();
+   const proofs:Array<readonly [string,string]>=[];
+   const capturedLegs:G08Leg[]=legs.results.map(v=>{
+    if(!isUuid(v.id)||v.reversal_of!==v.original_ref||!categories.includes(v.category as Category))throw unavailable();
+    const actor=nativeText(v.actor_id,160),kind=nativeText(v.actor_kind,16),requestHash=nativeText(v.request_hash,64);
+    if(!['system','admin','user'].includes(kind)||!/^[a-f0-9]{64}$/.test(requestHash))throw unavailable();
+    proofs.push(['leg:'+v.id,JSON.stringify([kind,actor,requestHash,checkedInt(v.line_no,0,15)])]);
+    return {id:v.id,occurredAt:checkedInt(v.occurred_at,1,Number.MAX_SAFE_INTEGER),
+     generation:nativeNullableText(v.generation,36),season:nativeNullableInt(v.season,0,9999999999),day:nativeNullableInt(v.day,0,56),
+     amountBase:checkedInt(v.amount_cc,-CC_LIMIT,CC_LIMIT),purpose:nativeText(v.purpose,64),category:v.category as Category,
+     reversalOf:nativeNullableText(v.original_ref,36),holdRef:nativeNullableText(v.hold_id,240),
+     sourceRef:nativeText(v.source_id,240),configVersion:nativeText(v.config_version,100)};
+   });
+   // IDs are ordered inside the batch; ordinal proof keys avoid putting
+   // arbitrary-length hold/release identifiers in the proof-key field.
+   const capturedHolds:G08Hold[]=holds.results.map((v,i)=>{
+    proofs.push(['hold:'+i,JSON.stringify([nativeText(v.actor_id,160)])]);
+    return {id:nativeText(v.id,240),amountBase:checkedInt(v.amount_cc,1,CC_LIMIT),purpose:nativeText(v.purpose,64),
+     sourceRef:nativeText(v.source_id,240),configVersion:nativeText(v.config_version,100),createdAt:checkedInt(v.created_at,1,Number.MAX_SAFE_INTEGER)};
+   });
+   const capturedReleases:G08Release[]=releases.results.map((v,i)=>{
+    if(v.actor_matches!==1)throw unavailable();
+    proofs.push(['release:'+i,JSON.stringify([nativeText(v.actor_id,160)])]);
+    return {id:nativeText(v.id,240),holdRef:nativeText(v.hold_id,240),amountBase:checkedInt(v.amount_cc,1,CC_LIMIT),
+     transactionRef:nativeNullableText(v.transaction_id,36),createdAt:checkedInt(v.created_at,1,Number.MAX_SAFE_INTEGER)};
+   });
+   counts.proofs=proofs.length;
+   const knownSeasons=club?clubRows[0].results.map(v=>checkedInt(v.season_number,0,9999999999)):[];
+   if(knownSeasons.length!==seasonCount)throw unavailable();
+   const balanceBase=checkedInt(r.balance_cc,0,CC_LIMIT),heldBase=checkedInt(r.reserved_cc,0,balanceBase);
+   const snapshot:G08Snapshot={complete:true,environment:context.environment,scope:context.scope,binding,
+    authorityProof:await nativeAuthorityProof(credential.results,identity,p.role),generation:m.generation,
+    currentSeason:checkedInt(r.season_number,0,9999999999),knownSeasons,
+    genesisProof:club?nativeGenesisProof(clubRows[1].results,m.generation):null,
+    balanceBase,heldBase,counts,legs:capturedLegs,holds:capturedHolds,releases:capturedReleases,proofs};
+   // Conservative serialized source bound in addition to the model's exact
+   // canonical byte bound; no partial snapshot or truncation can escape.
+   if(new TextEncoder().encode(JSON.stringify(snapshot)).byteLength>maxBytes)throw unavailable();
+   return snapshot;
+  }
+ };
+ return {context,source};
 }

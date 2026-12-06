@@ -8,7 +8,8 @@ import type {Database} from '../src/database.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,provisionWallet,readEconomicBalance,reconcileEconomy,economicReconciliationGuard,reserveEconomicFunds,releaseEconomicFunds,financeSessionGuard,reconcileAndFreezeEconomy,type LedgerIntent} from '../src/economic-ledger.ts';
 
 import {parseEconomyPage,readAdminEconomyLedger} from '../src/admin-inspection.ts';
-import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt} from '../src/private-finance-read.ts';
+import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource} from '../src/private-finance-read.ts';
+import {readG08IsolatedPage,type G08Dependencies,type G08Query,type G08Continuation} from '../src/private-finance-g08.ts';
 import {parsePrivateFinanceIntent,validatePrivateFinanceBalance,validatePrivateFinanceDto} from '../src/private-finance-contract.ts';
 import {planRewardSettlement,rewardPostingIntents,reconcileRewardPlan} from '../src/reward-settlement-plan.mjs';
 
@@ -322,6 +323,39 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
  expect(empty.transactions).toMatchObject({status:'empty',rows:[],totals:{count:0,incomingCc:'0',outgoingCc:'0',netCc:'0'}});
  await expect(readPrivateFinanceActualCc(db,{...session,digest:'c'.repeat(64)},wallet,new URLSearchParams(),now)).rejects.toMatchObject({status:503});
  await expect(readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams('accountId=reserve'),now)).rejects.toMatchObject({status:422});
+ // A2 native same-batch source, real disposable D1 history, synthetic
+ // key/fence only. Compare every sort/order with existing native first page
+ // and independently verify complete own-account receipt membership.
+ const native=createPrivateFinanceG08NativeSource(db,session,wallet,'fixture-local',()=>now);
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(31),'AES-GCM',false,['encrypt','decrypt']);
+ const deps:G08Dependencies={source:native.source,keyring:{activeId:'fixture',keys:new Map([['fixture',key]])},
+  bounds:{maxFacts:2048,maxBytes:2*1024*1024},now:()=>now,
+  fence:{async acquire(environment,binding){return {id:'a'.repeat(64),epoch:'b'.repeat(64),environment,binding,deadline:now+1000}},
+   async finalize(){return true},async discard(){}}};
+ const expectedIds=(await db.prepare('SELECT transaction_id AS id FROM economic_entries WHERE account_id=? ORDER BY transaction_id').bind('user:'+id).all<{id:string}>()).results.map(v=>v.id);
+ const query:G08Query={...parsePrivateFinanceQuery(wallet,new URLSearchParams()),group:'period'};
+ for(const sort of ['date','amount','category'] as const)for(const order of ['asc','desc'] as const){
+  const q={...query,sort,order};
+  const reference=await readPrivateFinanceActualCc(db,session,wallet,new URLSearchParams({sort,order}),now);
+  let page=await readG08IsolatedPage(deps,native.context,q,null);
+  expect(page.rows).toEqual(reference.transactions.rows);
+  expect(page.totals).toMatchObject({count:reference.transactions.totals!.count,netCc:reference.transactions.totals!.netCc});
+  const firstCheckpoint=page.checkpoint,seen=page.rows.map(v=>v.receiptRef);
+  let iterations=0;
+  while(page.nextCursor){
+   if(++iterations>10)throw Error('G08 fixture traversal did not terminate');
+   const continuation:G08Continuation={checkpoint:page.checkpoint,cursor:page.nextCursor};
+   page=await readG08IsolatedPage(deps,native.context,q,continuation);
+   expect(page.checkpoint).toBe(firstCheckpoint);
+   seen.push(...page.rows.map(v=>v.receiptRef));
+  }
+  expect(seen.slice().sort()).toEqual(expectedIds);
+  expect(new Set(seen).size).toBe(seen.length);
+ }
+ await expect(readG08IsolatedPage({...deps,bounds:{...deps.bounds,maxFacts:20}},native.context,query,null)).rejects.toMatchObject({status:503});
+ await expect(readG08IsolatedPage({...deps,bounds:{...deps.bounds,maxBytes:100}},native.context,query,null)).rejects.toMatchObject({status:503});
+ expect(await native.source.authorize({...native.context,subject:'foreign-user'})).toBeNull();
+ expect((await readPrivateFinanceCcBalance(db,session,wallet,now)).current).toEqual(own.current);
  const allOwn=(await db.prepare('SELECT e.amount_cc FROM economic_entries e WHERE e.account_id=?').bind('user:'+id).all<{amount_cc:number}>()).results;
  const incoming=allOwn.reduce((n,r)=>n+Math.max(r.amount_cc,0),0),outflow=allOwn.reduce((n,r)=>n+Math.min(r.amount_cc,0),0);
  expect(own.transactions.totals).toMatchObject({count:allOwn.length,incomingCc:String(incoming*1000),outgoingCc:String(outflow*1000),netCc:String((incoming+outflow)*1000)});
@@ -344,7 +378,11 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
  expect(zero.current).toMatchObject({status:'available',balance:{balanceCc:'0',heldCc:'0',availableCc:'0'}});
  expect((await readPrivateFinanceCcBalance(db,other,wallet,now)).current).toEqual(zero.current);
  expect(zero.transactions).toMatchObject({status:'empty',rows:[],totals:{count:0,netCc:'0'}});
+ const emptyNative=createPrivateFinanceG08NativeSource(db,other,wallet,'fixture-local',()=>now);
+ const emptyPage=await readG08IsolatedPage({...deps,source:emptyNative.source},emptyNative.context,query,null);
+ expect(emptyPage.rows).toEqual([]);expect(emptyPage.current.balanceCc).toBe('0');
  await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(otherDigest).run();
+ await expect(readG08IsolatedPage({...deps,source:emptyNative.source},emptyNative.context,query,null)).rejects.toMatchObject({status:503});
  await expect(readPrivateFinanceActualCc(db,other,wallet,new URLSearchParams(),now)).rejects.toMatchObject({status:503});
  await expect(readPrivateFinanceCcBalance(db,other,wallet,now)).rejects.toMatchObject({status:503});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toEqual(beforeJournal);

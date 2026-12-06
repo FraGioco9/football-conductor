@@ -9,8 +9,9 @@ import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {annualRewardHoldId,rewardCalendarEnrollment} from '../src/reward-calendar-gate.ts';
 import {rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
 import {readWorld} from '../src/world-repository.ts';
-import {readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt} from '../src/private-finance-read.ts';
-import {economicAssert,postEconomicOperation,readEconomicBalance,reconcileEconomy,reserveEconomicFunds} from '../src/economic-ledger.ts';
+import {readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource,parsePrivateFinanceQuery} from '../src/private-finance-read.ts';
+import {g08ContextBinding,readG08IsolatedPage,type G08Dependencies,type G08Query} from '../src/private-finance-g08.ts';
+import {economicAssert,postEconomicOperation,readEconomicBalance,reconcileEconomy,reserveEconomicFunds,releaseEconomicFunds} from '../src/economic-ledger.ts';
 import {planEconomicGenesis,planGenesisRewardHold} from '../src/economic-genesis-plan.mjs';
 import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget,readGenesisClubFunding,requireEconomicGenesisGuard,type OpeningContractForecast} from '../src/economic-genesis.ts';
 const binding=env as any,db=binding.DB as Database,now=1770000000;
@@ -94,6 +95,35 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
   expect(own.unassignedClubTransactions).toMatchObject({rows:[{receiptRef:ownOpening!.id,sporting:null,category:'initial-capital'}],hasMore:false,nextCursor:null});
   expect(own.transactions.rows.some(r=>r.receiptRef===ownOpening!.id)).toBe(false);
  }
+ // A2: complete scoped capture of one actual Genesis club among 320,
+ // with separate unassigned group, exact policy evidence and synthetic key/fence.
+ const native=createPrivateFinanceG08NativeSource(db,session,scope,'fixture-local',()=>now);
+ const nativeKey=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(37),'AES-GCM',false,['encrypt','decrypt']);
+ const nativeDeps:G08Dependencies={source:native.source,keyring:{activeId:'fixture',keys:new Map([['fixture',nativeKey]])},
+  bounds:{maxFacts:2048,maxBytes:2*1024*1024},now:()=>now,
+  fence:{async acquire(environment,binding){return {id:'a'.repeat(64),epoch:'b'.repeat(64),environment,binding,deadline:now+1000}},
+   async finalize(){return true},async discard(){}}};
+ const nativeQuery:G08Query={...parsePrivateFinanceQuery(scope,new URLSearchParams()),group:'unassigned'};
+ const nativePage=await readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null);
+ expect(nativePage.rows).toEqual([detail.receipt]);
+ expect(nativePage.current.balanceCc).toBe(String(opening.amountBaseCc*1000));
+ const nativeBinding=await g08ContextBinding(native.context);
+ const capture=()=>native.source.capture(native.context,nativeBinding,nativeQuery,nativeDeps.bounds);
+ const originalCapture=await capture();
+ expect(originalCapture.legs.map(v=>v.id)).toEqual([ownOpening!.id]);
+ expect(originalCapture.genesisProof).not.toBeNull();
+ expect(originalCapture.holds).toEqual([]);
+ // Disposable hold/release facts change the native snapshot without
+ // introducing a posting or changing the final balance.
+ await reserveEconomicFunds(db,{id:'d01-g08-fixture-hold',accountId:'club:'+clubKey,purpose:'COMMITMENT',
+  sourceId:'d01-g08-fixture-hold',configVersion:plan.version,amountCc:1,actorId:'fixture'},{access:access()},now);
+ const held=await capture();expect(held.heldBase).toBe(1);expect(held.holds).toHaveLength(1);
+ await releaseEconomicFunds(db,'d01-g08-fixture-release','d01-g08-fixture-hold',1,'fixture',{access:access()},now);
+ const released=await capture();expect(released.balanceBase).toBe(originalCapture.balanceBase);expect(released.heldBase).toBe(0);
+ expect(released.releases).toHaveLength(1);expect(released.counts.proofs).toBe(3);
+ expect((await readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null)).rows).toEqual(nativePage.rows);
+ const foreignNative=createPrivateFinanceG08NativeSource(db,session,{kind:'club',clubKey:active[1]},'fixture-local',()=>now);
+ await expect(readG08IsolatedPage({...nativeDeps,source:foreignNative.source},foreignNative.context,nativeQuery,null)).rejects.toMatchObject({status:403});
  // Registered opt-in local HTTP path, same disposable Genesis database.
  const httpNow=Math.floor(Date.now()/1000),token='f'.repeat(64),httpDigest=await digestOpaqueToken(token);
  await db.prepare('INSERT INTO player_sessions VALUES(?,?,?,?,?,?,?)').bind(httpDigest,actorId,1,csrfDigest,httpNow,httpNow,httpNow+1000).run();
@@ -123,6 +153,7 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
   await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(httpDigest).run();
  }
  await expect(readPrivateFinanceCcReceipt(db,session,scope,ownOpening!.id,now)).rejects.toMatchObject({status:403});
+ await expect(readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null)).rejects.toMatchObject({status:403});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toMatchObject({n:321});
 
  await db.prepare("UPDATE world_state SET season_number=1,phase='preparing',revision=1 WHERE id=1").run();
