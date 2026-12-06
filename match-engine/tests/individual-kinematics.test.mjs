@@ -248,3 +248,40 @@ test('ME-886 LOC-05 launch acceleration tapers and sharper turns shed more speed
  assert.ok(speedAt(0)>speedAt(Math.PI/2));
  assert.ok(speedAt(Math.PI/2)>speedAt(Math.PI));
 });
+
+import {nativeGroundPassDistanceScale,planNativeGroundLeadPass,planNativeGroundReceiverApproach} from '../src/native-ground-lead-pass.mjs';
+
+test('F1-B1 shared rolling lead predicts mirrored forward/lateral/diagonal running recipients, never a completed pass',()=>{
+ const fixture={ball:{x:0,y:0},velocity:{x:0,y:0},spin:{x:0,y:0},
+  limits,deceleration:0.8,maxTimeS:3,reachToleranceM:0.25,ballMassKg:0.43,
+  ballRadiusM:0.11,ballInertiaKgM2:2/3*0.43*0.11**2,baseImpulseNs:2.4,isLegalTarget:()=>true};
+ for(const [vx,vy] of [[1.8,0],[0,2],[1.4,1.4]]){
+  const receiver={x:8,y:0,vx,vy};
+  const a=planNativeGroundLeadPass({...fixture,receiver});
+  const b=planNativeGroundLeadPass({...fixture,receiver:{x:-8,y:0,vx:-vx,vy}});
+  assert.equal(a.status,'candidate');assert.equal(b.status,'candidate');
+  close(a.target.x,-b.target.x);close(a.target.y,b.target.y);close(a.estimatedArrivalS,b.estimatedArrivalS);
+  close(a.impulseNs.x,-b.impulseNs.x);close(a.impulseNs.y,b.impulseNs.y);
+  assert.ok(Math.hypot(a.target.x-receiver.x,a.target.y-receiver.y)>0.1);
+  assert.equal(a.officialPassCompleted,false);assert.equal(a.officialPossession,false);assert.equal(a.estimatedOnly,true);
+  assert.ok(a.estimatedErrorM<=fixture.reachToleranceM);
+  assert.deepEqual(planNativeGroundLeadPass({...fixture,receiver}),a);
+ }
+ assert.equal(planNativeGroundLeadPass({...fixture,receiver:{x:8,y:0,vx:0,vy:0}}).status,'stationary');
+ assert.equal(planNativeGroundLeadPass({...fixture,receiver:{x:8,y:0,vx:2,vy:0},isLegalTarget:()=>false}).status,'unavailable');
+ assert.equal(planNativeGroundLeadPass({...fixture,receiver:{x:8,y:0,vx:limits.maxSpeed+1,vy:0}}).status,'unavailable');
+ assert.equal(planNativeGroundLeadPass({...fixture,receiver:{x:40,y:0,vx:2,vy:0}}).status,'unavailable');
+ for(const [distance,scale] of [[6,1.85],[12,2.45],[20,3.25]])close(nativeGroundPassDistanceScale(distance),scale);
+});
+test('F1-B1 reactive receiving prediction follows measured rolling trajectory, rejects absent and unreachable paths',()=>{
+ const sample={ball:{x:0,y:0},velocity:{x:8,y:0},receiver:{x:6,y:1,vx:0,vy:0},
+  limits,deceleration:0.8,maxTimeS:3,reachToleranceM:0.25,isLegalTarget:()=>true};
+ const a=planNativeGroundReceiverApproach(sample);
+ assert.equal(a.status,'candidate');assert.ok(a.target.x>0);close(a.target.y,0);
+ assert.equal(a.officialPossession,false);
+ const b=planNativeGroundReceiverApproach({...sample,ball:{x:0,y:0},velocity:{x:-8,y:0},receiver:{x:-6,y:1,vx:0,vy:0}});
+ assert.equal(b.status,'candidate');close(b.target.x,-a.target.x);close(b.target.y,a.target.y);
+ assert.deepEqual(planNativeGroundReceiverApproach(sample),a);
+ for(const overrides of [{velocity:{x:0,y:0}},{receiver:{x:6,y:30,vx:0,vy:0}},{isLegalTarget:()=>false},{maxTimeS:0.01}])
+  assert.equal(planNativeGroundReceiverApproach({...sample,...overrides}).status,'unavailable');
+});
