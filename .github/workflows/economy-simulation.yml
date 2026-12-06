@@ -1,10 +1,6 @@
 name: Economy simulation (experimental)
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/economy/**'
-      - '.github/workflows/economy-simulation.yml'
 permissions:
   contents: read
 jobs:
@@ -25,13 +21,7 @@ jobs:
       - name: Run isolated simulation
         env:
           SEED: ${{ matrix.seed }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" = pull_request ]; then
-            python scripts/economy/simulate.py --seed "$SEED" --seasons 5 --burn 2 --output results
-          else
-            python scripts/economy/simulate.py --seed "$SEED" --output results
-          fi
+        run: python scripts/economy/simulate.py --seed "$SEED" --output results
       - uses: actions/upload-artifact@v4
         with:
           name: economy-${{ matrix.seed }}
