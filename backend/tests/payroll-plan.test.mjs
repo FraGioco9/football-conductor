@@ -1,6 +1,6 @@
 import test from 'node:test';
 import {baseToCc} from '../../assets/cc-denomination.mjs';
-import {planContractClaims,allocateClubPayroll,nextPaydayAffordability,guaranteedParticipationForClub} from '../src/payroll-plan.mjs';
+import {planContractClaims,planSealedPlayerClaims,allocateClubPayroll,nextPaydayAffordability,guaranteedParticipationForClub} from '../src/payroll-plan.mjs';
 function assert(ok,msg){if(!ok)throw new Error(msg);}
 function same(a,b){assert(JSON.stringify(a)===JSON.stringify(b),`expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);}
 function rejects(fn){let failed=false;try{fn()}catch{failed=true}assert(failed,'expected rejection');}
@@ -55,4 +55,43 @@ test('affordability counts canonical participation only, with both installments 
  same(guaranteedParticipationForClub([domestic,cup],'IT-40',28),0);
  rejects(()=>guaranteedParticipationForClub([domestic,domestic],'IT-1',28));
  rejects(()=>guaranteedParticipationForClub([{...domestic,clubIds:['IT-1']}],'IT-1',28));
+});
+
+
+test('ordered daily seal accrual preserves exact legacy claim IDs, routing and cumulative rounding',()=>{
+ const generation='fixture',playerId=7;
+ for(const season of [1,2])for(const day of [28,56])for(const wage of [1,2,40,101,1120,1e12]){
+  const first=(season-1)*56;
+  for(const [a,b] of [[0,56],[1,56],[14,45],[28,56],[55,56],[0,20]]){
+   const c={id:1,playerId,clubKey:'IT-1',generation,startTick:first+a,endTick:first+b};
+   const mandates=[{id:1,playerId,generation,accountId:'agent-a',startTick:first+14,endTick:first+28},{id:2,playerId,generation,accountId:'agent-b',startTick:first+28,endTick:null}];
+   const days=Array.from({length:day},(_,i)=>{
+    const tick=first+i,m=mandates.find(m=>m.startTick<=tick&&(m.endTick===null||tick<m.endTick));
+    return {tick,contract:tick>=c.startTick&&tick<c.endTick?{id:c.id,clubKey:c.clubKey,annualSalaryBaseCc:wage}:null,mandate:m?{id:m.id,accountId:m.accountId}:null};
+   });
+   same(planSealedPlayerClaims(generation,playerId,season,day,days),planContractClaims(c,mandates,season,day,wage));
+  }
+ }
+});
+test('ordered seals route same-day changes only from next cutoff and never rewrite old claims',()=>{
+ const generation='fixture',playerId=7;
+ const A={id:1,clubKey:'IT-1',annualSalaryBaseCc:101},B={id:2,clubKey:'IT-2',annualSalaryBaseCc:103};
+ const agent={id:1,accountId:'agent-a'},next={id:2,accountId:'agent-b'};
+ // Release/transfer after tick 27 cutoff: old club and old agent still
+ // earn tick 27. Free agent at tick 28, successor first earns tick 29.
+ const days=Array.from({length:56},(_,tick)=>({tick,contract:tick<28?A:tick===28?null:B,mandate:tick<28?agent:next}));
+ const before=planSealedPlayerClaims(generation,playerId,1,28,days.slice(0,28));
+ same(before.map(c=>[c.contractId,c.accountId,c.fromTick,c.toTick,c.dueBaseCc]),[[1,'agent-a',0,28,50]]);
+ const after=planSealedPlayerClaims(generation,playerId,1,56,days);
+ same(after.map(c=>[c.contractId,c.accountId,c.fromTick,c.toTick,c.dueBaseCc]),[[2,'agent-b',29,56,49]]);
+ same(planSealedPlayerClaims(generation,playerId,1,28,days.slice(0,28)),before);
+ // Mandate changes do not reset the contract's cumulative earning origin.
+ const continuous=Array.from({length:56},(_,tick)=>({tick,contract:A,mandate:tick<28?agent:next}));
+ same(planSealedPlayerClaims(generation,playerId,1,56,continuous).map(c=>[c.accountId,c.dueBaseCc]),[['agent-b',51]]);
+ const bad=(i,patch)=>days.map((r,j)=>i===j?{...r,...patch}:r);
+ rejects(()=>planSealedPlayerClaims(generation,playerId,1,56,days.slice(1)));
+ rejects(()=>planSealedPlayerClaims(generation,playerId,1,56,bad(29,{tick:28})));
+ rejects(()=>planSealedPlayerClaims(generation,playerId,1,56,bad(30,{contract:{...B,annualSalaryBaseCc:104}})));
+ rejects(()=>planSealedPlayerClaims(generation,playerId,1,56,bad(30,{contract:A})));
+ rejects(()=>planSealedPlayerClaims(generation,playerId,1,56,bad(30,{mandate:{...next,accountId:'other'}})));
 });

@@ -34,6 +34,54 @@ export function planContractClaims(contract,mandates,season,day,effectiveAnnualS
  }
  return claims;
 }
+/** PC-F1 source-only accrual from independently certified daily seals.
+ * Supply exactly one row for every entered day of this player's season,
+ * including explicit free-agent/non-earning days. The caller must certify
+ * identity, complete cutoff history, contract/mandate facts and effective
+ * salary (including promotion floors) and consume all guards atomically.
+ * No storage reads, financial authority, legacy conversion or posting. */
+export function planSealedPlayerClaims(generation,playerId,season,day,days){
+ key(generation);id(playerId);
+ const {first,start,end}=period(season,day);
+ if(!Array.isArray(days)||days.length!==day)throw new Error('incomplete_payroll_seals');
+ const origins=new Map(),mandateAccounts=new Map(),claims=[];
+ let segment=null;
+ function flush(){
+  if(!segment)return;
+  const {contractId,clubKey,annualSalaryBaseCc,mandateId,accountId,fromTick,toTick,origin}=segment;
+  const dueBaseCc=earnedBetween(annualSalaryBaseCc,fromTick-origin,toTick-origin);
+  if(dueBaseCc>0)claims.push({id:`payroll:${generation}:${contractId}:${season}:${day}:${fromTick}:${toTick}`,generation,contractId,playerId,clubKey,season,day,fromTick,toTick,annualSalaryBaseCc,mandateId,accountId,dueBaseCc,previousPaidBaseCc:0});
+  segment=null;
+ }
+ for(let i=0;i<day;i++){
+  const row=days[i],tick=first+i;
+  if(!row||row.tick!==tick||!Object.hasOwn(row,'contract')||!Object.hasOwn(row,'mandate'))throw new Error('invalid_payroll_seal');
+  const c=row.contract,m=row.mandate;
+  if(m!==null){
+   if(!m||typeof m!=='object')throw new Error('invalid_payroll_mandate');
+   id(m.id);key(m.accountId);
+   if(mandateAccounts.has(m.id)&&mandateAccounts.get(m.id)!==m.accountId)throw new Error('inconsistent_payroll_mandate');
+   mandateAccounts.set(m.id,m.accountId);
+  }
+  if(c===null){flush();continue;}
+  if(!c||typeof c!=='object')throw new Error('invalid_payroll_contract');
+  const contractId=id(c.id),clubKey=key(c.clubKey),annualSalaryBaseCc=integer(c.annualSalaryBaseCc,1);
+  let term=origins.get(contractId);
+  if(!term){term={origin:tick,last:tick,clubKey,annualSalaryBaseCc};origins.set(contractId,term);}
+  else{
+   if(term.last!==tick-1||term.clubKey!==clubKey||term.annualSalaryBaseCc!==annualSalaryBaseCc)throw new Error('inconsistent_payroll_term');
+   term.last=tick;
+  }
+  if(tick<start)continue;
+  const mandateId=m?.id??null,accountId=m?.accountId??null;
+  if(segment&&(segment.contractId!==contractId||segment.mandateId!==mandateId||segment.accountId!==accountId||segment.toTick!==tick))flush();
+  if(!segment)segment={contractId,clubKey,annualSalaryBaseCc,mandateId,accountId,fromTick:tick,toTick:tick+1,origin:term.origin};
+  else segment.toTick=tick+1;
+ }
+ flush();
+ if(claims.some(c=>c.fromTick<start||c.toTick>end))throw new Error('invalid_payroll_claim_scope');
+ return claims;
+}
 export function allocateClubPayroll(clubKey,claims,cashBaseCc,season,day,generation){
  key(clubKey);key(generation);integer(cashBaseCc);
  const current=period(season,day).end, seen=new Set();
