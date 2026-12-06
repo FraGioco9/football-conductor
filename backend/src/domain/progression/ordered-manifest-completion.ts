@@ -58,5 +58,23 @@ export async function prepareOrderedCompletionBarrier(db:Database,source:Source,
  // No writes from a Completed proof; pin the initial Completed phase too.
  // Reject if a concurrently read proof does not match the initial manifest.
  if(p.manifestRoot!==a.h.manifest_root)return bad();
- return {...p,statements:[...a.guards,...p.statements]};
+ return {...p,eventId:a.id,operationWatermark:a.operationWatermark,statements:[...a.guards,...p.statements]};
+}
+
+/** F4 supplies the order already pinned in the verified destination manifest.
+ * Keep its completion guards and require the current operation tip to match. */
+export async function prepareOrderedCompletedDailyCutoffPin(db:Database,source:Source,next:NextDailyBoundary){
+ const completed=await prepareOrderedCompletionBarrier(db,source,next);
+ const s=next.source;
+ const latest=completed.operationWatermark;
+ const sql=`SELECT 1 FROM world_state w WHERE w.id=1 AND w.generation=? AND w.revision=?
+  AND w.season_number=? AND w.day=? AND w.phase=?
+  AND (SELECT COUNT(*) FROM player_contract_clock_operations o WHERE o.generation=w.generation)=?
+  AND (SELECT COALESCE(MAX(o.operation_order),0) FROM player_contract_clock_operations o WHERE o.generation=w.generation)=?
+  AND NOT EXISTS(SELECT 1 FROM progression_daily_events d WHERE d.generation=w.generation
+   AND (d.phase<>'Completed' OR (d.season=w.season_number AND d.day=w.day+1 AND d.event_id<>?)))`;
+ const args=[s.generation,s.revision,s.seasonNumber,s.day,s.phase,latest,latest,completed.eventId];
+ if(!await db.prepare(sql).bind(...args).first())return bad();
+ return {source:s,latestOrder:latest,destinationTick:(s.seasonNumber-1)*56+s.day,
+  guards:[...completed.statements,abortUnless(db,sql,args)]};
 }

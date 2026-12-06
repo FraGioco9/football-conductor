@@ -173,7 +173,7 @@ for(const mode of [0,1]){
  run('same-batch receipt guard rejects changed phase or player origin',async f=>{await enter(f);const g=await guard(f);f.ins('UPDATE generated_players SET world_generation=? WHERE id=1','00000000-0000-4000-8000-000000000002');await assert.rejects(f.db.batch(g));f.ins('UPDATE generated_players SET world_generation=? WHERE id=1',generation);f.ins("UPDATE progression_daily_events SET phase='Reconciliation'");await assert.rejects(f.db.batch(g))});
 }
 
-import {prepareOrderedReconciliation as reconcile,prepareOrderedCompletion as complete,prepareOrderedCompletionBarrier as barrier} from '../src/domain/progression/ordered-manifest-completion.ts';
+import {prepareOrderedReconciliation as reconcile,prepareOrderedCompletion as complete,prepareOrderedCompletionBarrier as barrier,prepareOrderedCompletedDailyCutoffPin as cutoffPin} from '../src/domain/progression/ordered-manifest-completion.ts';
 for(const mode of [0,1]){
  const run=(name:string,fn:(f:ReturnType<typeof fixture>)=>Promise<void>)=>test(name+' / '+mode,async()=>{const f=fixture(mode);try{
   const migration=readFileSync(new URL('../migrations/0061_progression_daily_event_storage.sql',import.meta.url),'utf8');
@@ -202,5 +202,17 @@ for(const mode of [0,1]){
  run('completion final CAS rejects stale index and XP',async f=>{await ready(f);for(const p of [1,2,3])observe(f,p);const a=await complete(f.db,f.source,next);f.ins('UPDATE player_market_values SET input_revision=1 WHERE player_id=2');await assert.rejects(f.db.batch(a.statements));f.ins('UPDATE player_market_values SET input_revision=0 WHERE player_id=2');f.ins('UPDATE player_attribute_xp_state SET residual_units=2 WHERE player_id=3');await assert.rejects(f.db.batch(a.statements));assert.equal(phase(f),'Reconciliation')});
  run('completed barrier rejects stale index then accepts superseding proof with same root',async f=>{const a=await finish(f);const b=await barrier(f.db,f.source,next);await f.db.batch(b.statements);f.ins('UPDATE player_market_values SET input_revision=1 WHERE player_id=2');await assert.rejects(f.db.batch(b.statements));observe(f,2,2,1);const c=await barrier(f.db,f.source,next);await f.db.batch(c.statements);assert.equal(c.receiptRoot,a.receiptRoot)});
  run('completed barrier rejects historical corruption and population replacement',async f=>{await finish(f);const b=await barrier(f.db,f.source,next);f.ins('UPDATE club_training_revisions SET config_json=? WHERE club_key=?',f.bytes+' ',club);await assert.rejects(f.db.batch(b.statements));f.ins('UPDATE club_training_revisions SET config_json=? WHERE club_key=?',f.bytes,club);f.ins('UPDATE generated_players SET payload_json=? WHERE id=3',JSON.stringify({career_status:'retired'}));f.ins('INSERT INTO generated_players VALUES(?,?,?,?)',4,1,payload(),generation);await assert.rejects(f.db.batch(b.statements))});
+ run('completed F4 hands off only its persisted operation watermark',async f=>{
+  await assert.rejects(cutoffPin(f.db,f.source,next));
+  await finish(f);
+  const pin=await cutoffPin(f.db,f.source,next);
+  assert.equal(pin.latestOrder,1);
+  assert.equal(pin.destinationTick,7);
+  await f.db.batch(pin.guards);
+  f.ins('INSERT INTO player_contract_clock_operations VALUES(?,?,?,10)',generation,2,6);
+  await assert.rejects(cutoffPin(f.db,f.source,next));
+  await assert.rejects(f.db.batch([...pin.guards,f.db.prepare('UPDATE world_state SET day=8,revision=11')]));
+  assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7);
+ });
  run('dependent mutation rolls back when completed barrier fails',async f=>{await finish(f);const b=await barrier(f.db,f.source,next);f.ins('UPDATE player_market_values SET input_revision=1 WHERE player_id=1');await assert.rejects(f.db.batch([...b.statements,f.db.prepare('UPDATE world_state SET day=8,revision=11')]));assert.equal(f.s.prepare('SELECT day FROM world_state').get()!.day,7)});
 }

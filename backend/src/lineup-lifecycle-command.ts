@@ -18,7 +18,7 @@ import {planLineupSportingDayV1,type StagedLineupDayV1} from './lineup-sporting-
 import {tieKey} from './knockout-progression.ts';
 import {preparePayrollCalendarGuards} from './payroll-settlement-command.ts';
 import {prepareCoachPaydayCalendarGuards} from './club-coach-calendar-guards.ts';
-import {prepareOrderedNextCutoff} from './ordered-cutoff-chain.ts';
+import {prepareOrderedNextCutoff,type OrderedCutoffDailyEvidence} from './ordered-cutoff-chain.ts';
 import {activePlayerReadPrefixWrite} from './active-player-read-prefix.ts';
 
 type Evidence=Awaited<ReturnType<typeof loadSeasonSportingEvidence>>;
@@ -144,22 +144,23 @@ export async function executeLineupLifecycleV1(
 /** Source-only sporting advance for the ordered cutover rehearsal. */
 export async function advanceLineupLifecycleWithOrderedCutoff(
  db:Database,session:AdminSession,input:PrepareRequest,idempotencyKey:string,now:number,
- baselineDigest:string,authorizationNow:()=>number|Promise<number>=()=>Math.floor(Date.now()/1000)
+ baselineDigest:string,authorizationNow:()=>number|Promise<number>=()=>Math.floor(Date.now()/1000),
+ dailyEvidence?:OrderedCutoffDailyEvidence
 ):Promise<Outcome>{
  if(!/^[a-f0-9]{64}$/.test(baselineDigest))invalid('lineup_lifecycle_plan_invalid');
- return executeLineupLifecycle(db,session,'advance',input,idempotencyKey,now,authorizationNow,baselineDigest);
+ return executeLineupLifecycle(db,session,'advance',input,idempotencyKey,now,authorizationNow,baselineDigest,dailyEvidence);
 }
 
 async function executeLineupLifecycle(
  db:Database,session:AdminSession,action:'start'|'advance',
  input:PrepareRequest,idempotencyKey:string,now:number,
- authorizationNow:()=>number|Promise<number>,baselineDigest?:string
+ authorizationNow:()=>number|Promise<number>,baselineDigest?:string,dailyEvidence?:OrderedCutoffDailyEvidence
 ):Promise<Outcome>{
  const command=parsePrepareRequest(input),key=parseIdempotencyKey(idempotencyKey);
  if(!['start','advance'].includes(action))throw new ApiError(422,'invalid_lifecycle_command');
  if(!Number.isSafeInteger(now)||now<=0)throw new ApiError(503,'lifecycle_unavailable');
  const commandName=action==='start'?'start-season-v1':'advance-season-v1';
- const requestHash=await hashText(JSON.stringify({command:commandName,actor:session.actor.id,...command,...(baselineDigest===undefined?{}:{baselineDigest})}));
+ const requestHash=await hashText(JSON.stringify({command:commandName,actor:session.actor.id,...command,...(baselineDigest===undefined?{}:{baselineDigest}),...(dailyEvidence?{dailyScope:dailyEvidence.baseScopeHash}:{})}));
  // Sporting-day planning can take tens of seconds. A concurrent authenticated
  // read may touch last_seen_at after the request's initial "now". Recheck the
  // session against a fresh clock at each transaction/recovery boundary; keep
@@ -200,7 +201,7 @@ async function executeLineupLifecycle(
    world:proposal.after,operationId
   };
   const orderedCutoff=baselineDigest===undefined?undefined:
-   await prepareOrderedNextCutoff(db,{...world,phase:'active'},baselineDigest,now*1000);
+   await prepareOrderedNextCutoff(db,{...world,phase:'active'},baselineDigest,now*1000,dailyEvidence);
   const statements=buildLineupLifecycleBatchV1(
    db,session,now,world,proposal,evidence,prefixGuards,planned,
    operationId,key,requestHash,await sessionTime(),orderedCutoff

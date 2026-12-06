@@ -39,7 +39,7 @@ export async function readOrderedFrozenScope(db:Database,source:Source,next:Next
   abortUnless(db,'SELECT 1 FROM progression_daily_events WHERE event_id=? AND phase=? AND manifest_root=? AND scope_hash=? AND expected_count=? AND source_revision=?',[id,h.phase,h.manifest_root,e.scopeHash,e.expectedCount,b.sourceRevision]),
   abortUnless(db,'SELECT 1 FROM progression_generation_pins WHERE generation=? AND ruleset_version=? AND draw_key_version=? AND key_check=? AND ruleset_hash=?',[b.generation,g.rulesetVersion,g.keyVersion,g.keyCheck,g.rulesetHash]),
   abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM progression_stale_daily_scope WHERE event_id=?)',[id])];
- return {id,h,guards,source:s};
+ return {id,h,guards,source:s,operationWatermark:e.pin.operationWatermark};
 }
 /** Frozen retry and Frozen -> Processing. Reconstruct root from stored
  * immutable rows, not from a new Training cutoff or current XP. After any

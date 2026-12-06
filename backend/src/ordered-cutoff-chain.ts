@@ -5,6 +5,10 @@
 import type {Database,Statement} from './database.ts';
 import {abortUnless} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
+import {prepareOrderedCompletedDailyCutoffPin} from './domain/progression/ordered-manifest-completion.ts';
+import {nextDailyBoundary} from './domain/progression/daily-event-policy.ts';
+import type {WorldV1} from './types.ts';
+export type OrderedCutoffDailyEvidence=Parameters<typeof prepareOrderedCompletedDailyCutoffPin>[1];
 import {prepareOrderedDailyOrderPin,type OrderedDailySource} from './ordered-contract-operation-fence.ts';
 import {prepareOrderedOperationPrefix} from './ordered-operation-prefix.ts';
 type Prefix=Awaited<ReturnType<typeof prepareOrderedOperationPrefix>>;
@@ -53,10 +57,12 @@ export async function prepareOrderedFirstCutoff(
 }
 /** Prepare the next day seal from the complete, unchanged source prefix. */
 export async function prepareOrderedNextCutoff(
- db:Database,source:OrderedDailySource,baselineDigest:string,sealedAtMs:number
+ db:Database,source:OrderedDailySource,baselineDigest:string,sealedAtMs:number,dailyEvidence?:OrderedCutoffDailyEvidence
 ){
  if(source.phase!=='active'||!whole(source.revision+1,1)||!whole(sealedAtMs,1))return invalid();
- const pin=await prepareOrderedDailyOrderPin(db,source);
+ const pin=dailyEvidence
+  ?await prepareOrderedCompletedDailyCutoffPin(db,dailyEvidence,nextDailyBoundary({schemaVersion:1,...source} satisfies WorldV1))
+  :await prepareOrderedDailyOrderPin(db,source);
  const prefix=await prepareOrderedOperationPrefix(db,{...pin.source,phase:'active',watermark:pin.latestOrder});
  if(prefix.epoch.baselineDigest!==baselineDigest)return invalid();
  const chain=await prepareOrderedCutoffChain(db,prefix);
