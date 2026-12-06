@@ -1043,3 +1043,33 @@ scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is
  await f.db.batch(resume);
  await assert.rejects(f.db.batch([...p.guards,...ordered.statements]));
 });
+
+
+scenario('ordered payroll SQL review guard checks sealed days, human mandate recipient and complete club coverage',async f=>{
+ f.add(1);f.term(1,1);
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.s.exec(`CREATE TABLE player_contract_promotion_boundaries(contract_id INTEGER,annual_salary_cc INTEGER,effective_season INTEGER);
+ CREATE TABLE payroll_runs(id TEXT PRIMARY KEY,generation TEXT,season INTEGER,day INTEGER,club_key TEXT,world_revision INTEGER,policy_version TEXT,source_hash TEXT);
+ CREATE TABLE payroll_claims(id TEXT PRIMARY KEY,run_id TEXT,contract_id INTEGER,mandate_id INTEGER,recipient_id TEXT,from_tick INTEGER,to_tick INTEGER,annual_salary_cc INTEGER,due_cc INTEGER);
+ CREATE TABLE payroll_allocations(id TEXT PRIMARY KEY,run_id TEXT,claim_id TEXT,planned_cc INTEGER);
+ CREATE TABLE payroll_run_milestones(run_id TEXT,kind TEXT,digest TEXT);
+ CREATE TABLE pc_payroll_seal_obligations(run_id TEXT,kind TEXT);
+ CREATE VIEW payroll_claim_outstanding AS SELECT id,run_id,0 AS outstanding_cc FROM payroll_claims;`);
+ for(let tick=56;tick<84;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=28,revision=6528,phase='active'");
+ f.run("INSERT INTO payroll_runs VALUES('ordered',?,2,28,'IT-1',6528,'policy',?)",generation,hash);
+ f.run("INSERT INTO pc_payroll_seal_obligations VALUES('ordered','sealed')");
+ f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-guards.REVIEW.sql',import.meta.url),'utf8'));
+ const claim=(id='claim',wage=125,recipient='reserve',mandate=null)=>f.db.prepare('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)').bind(id,'ordered',1,mandate,recipient,56,84,wage,62);
+ await assert.rejects(claim('bad-rate',126).run());
+ f.run("INSERT INTO player_agent_mandates VALUES(7,1,?,'agent',0,NULL,1000,'mandate-7',0,NULL)",generation);
+ await assert.rejects(claim('bad-null-recipient').run());
+ await assert.rejects(claim('wrong-agent',125,'user:other',7).run());
+ f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=70');
+ await assert.rejects(claim('missing-seal-day',125,'user:agent',7).run());
+ f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,70,0,6515,2000001,'contract-clock-v2')",generation);
+ await claim('valid-human',125,'user:agent',7).run();
+ await assert.rejects(f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run());
+ f.run("INSERT INTO payroll_allocations VALUES('allocation','ordered','valid-human',62)");
+ await f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run();
+});
