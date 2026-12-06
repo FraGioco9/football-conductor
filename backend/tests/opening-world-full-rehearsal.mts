@@ -7,7 +7,8 @@ import {join} from 'node:path';
 import {openLocalDatabase} from '../tools/operator-local.mts';
 import {prepareSeason} from '../src/commands.ts';
 import {createOrderedCheckpointPopulationEvidenceReview} from '../src/ordered-checkpoint-population-evidence.ts';
-import {prepareOrderedBaselineCapture} from '../src/ordered-epoch-baseline.ts';
+import {prepareOrderedBaselineCapture,prepareOrderedEpochCutover} from '../src/ordered-epoch-baseline.ts';
+import {readOrderedBoundaryReceipt} from '../src/ordered-season-boundary-receipt.ts';
 import {createOrderedReviewBudget} from '../src/ordered-review-budget.ts';
 import {resetWorld} from '../src/reset-world-command.ts';
 import {captureRetainedOpeningEvidence,verifyRetainedOpeningEvidence,rebaseLocalRetainedPlayers} from '../src/opening-world-retained.ts';
@@ -33,17 +34,17 @@ import type {Database,Statement} from '../src/database.ts';
 import {executeDevOperator} from '../src/dev-operator.ts';
 import {prepareSportingReset,executeSportingReset} from '../src/sporting-reset-preview.ts';
 import {initializeAdministrativeEvents} from '../src/admin-calendar-initialize.ts';
-import {advanceAdministrativeClockLineupV1} from '../src/admin-calendar-clock-lineup-v1.ts';
+import {advanceAdministrativeClockLineupV1,startAdministrativeClockWithOrderedCutoff,advanceAdministrativeClockWithOrderedCutoff} from '../src/admin-calendar-clock-lineup-v1.ts';
 import {completeConfirmationEvent} from '../src/admin-calendar-confirm.ts';
 import {stageDomesticCalendar} from '../src/admin-domestic-stage.ts';
 import {executeInternationalDraw} from '../src/admin-international-draw.ts';
 import {publishInternationalCalendarLineupV1} from '../src/admin-calendar-publish-lineup-v1.ts';
-import {executeLineupLifecycleV1} from '../src/lineup-lifecycle-command.ts';
+import {executeLineupLifecycleV1,advanceLineupLifecycleWithOrderedCutoff} from '../src/lineup-lifecycle-command.ts';
 import {archiveSeasonLineupV1} from '../src/season-archive-command-lineup-v1.ts';
 import {closeSeasonLineupV1} from '../src/season-close-command-lineup-v1.ts';
 import {readSeasonTwoCandidate} from '../src/season-two-candidate-read.ts';
 import {approveSeasonTwoSnapshot} from '../src/season-two-approval-command.ts';
-import {prepareSeasonTwo} from '../src/season-two-prepare-command.ts';
+import {prepareSeasonTwo,prepareSeasonTwoWithOrderedBoundary} from '../src/season-two-prepare-command.ts';
 import {rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
 import {prepareRewardSettlement} from '../src/reward-settlement-evidence.ts';
 import {executeRewardSettlementBatch} from '../src/reward-settlement-command.ts';
@@ -58,6 +59,10 @@ const pcBaselineReview=process.env.FC_RUN_PC_F1_OPENING_BASELINE_REVIEW==='1';
 if(process.env.FC_RUN_PC_F1_OPENING_BASELINE_REVIEW!==undefined&&!pcBaselineReview)throw Error('PC-F1 opening baseline review requires explicit value 1');
 const pcPopulationReview=process.env.FC_RUN_PC_F1_OPENING_POPULATION_REVIEW==='1';
 if(process.env.FC_RUN_PC_F1_OPENING_POPULATION_REVIEW!==undefined&&(!pcPopulationReview||!pcBaselineReview))throw Error('PC-F1 opening population review requires baseline and population review flags set to 1');
+
+const pcBoundaryReview=process.env.FC_RUN_PC_F1_OPENING_BOUNDARY_REVIEW==='1';
+if(process.env.FC_RUN_PC_F1_OPENING_BOUNDARY_REVIEW!==undefined&&(!pcBoundaryReview||!pcBaselineReview||pcPopulationReview))
+ throw Error('PC-F1 boundary review requires baseline review, boundary review=1 and no population-only review');
 
 /** Measure the actual canonical calls inside the isolated adapter, without changing
  * SQL, bypassing guards or accessing a network binding. Prepared guards not
@@ -301,6 +306,19 @@ test('opening world end-to-end: audited 150 + 6250, all 320 treasuries, 6400 ter
   console.log('opening full fixture: PASS 150 retained / 6250 new / 320 funded / 6400 signed / 256 full rosters / publication and restart');
   if(pcBaselineReview){
    const baseline=await rehearsePcOpeningBaseline(db,after,active);
+   if(pcBoundaryReview){
+    await handle.close();handle=undefined;
+    const fork=await mkdtemp(join(tmpdir(),'fc-pc-boundary-fork-'));
+    try{
+     await cp(state,fork,{recursive:true});
+     const isolated=await openLocalDatabase(fork,{requireExisting:true,migrate:false});
+     try{
+      await installBoundaryReviewFixtures(isolated.db,baseline);
+      await rehearsePublishedLifecycle(isolated.db,session,now,after,catalogue,planSource,baseline);
+     }finally{await isolated.close();}
+    }finally{await rm(fork,{recursive:true,force:true});}
+    return;
+   }
    if(pcPopulationReview){
     await handle.close();handle=undefined;
     await rehearsePcOpeningPopulation(state,baseline,after);
@@ -407,6 +425,29 @@ async function rehearsePcOpeningPopulation(
  }finally{await rm(fork,{recursive:true,force:true});}
 }
 
+/** Only this explicitly opted-in, private temporary fork receives review
+ * DDL. Keep all update/delete and unrelated writer HOLDs in place. */
+async function installBoundaryReviewFixtures(db:Database,baseline:Awaited<ReturnType<typeof rehearsePcOpeningBaseline>>){
+ for(const file of ['ordered-opening-cutover.sql','ordered-boundary-lifecycle.REVIEW.sql']){
+  const sql=await readFile(new URL('./fixtures/'+file,import.meta.url),'utf8');
+  // Each fixture contains exactly two DROP and two CREATE TRIGGER statements.
+  // Match whole trigger bodies, not semicolons inside a BEGIN/END block.
+  const statements=sql.match(/^DROP TRIGGER[^\n]*;|^CREATE TRIGGER[\s\S]*?^(?:END;|BEGIN SELECT RAISE\(ABORT,[^\n]*\); END;)/gm)??[];
+  assert.equal(statements.length,4,file);
+  await db.batch(statements.map(q=>db.prepare(q)));
+ }
+ const epoch=await prepareOrderedEpochCutover(db,baseline.manifest.source,baseline.manifest.authorityDigest,baseline.digest,Date.now());
+ await db.batch(epoch.statements);
+ // Only season-boundary append storage is opened in this local fork; this
+ // fixture has no mandate or ordinary operations. No production admission.
+ await db.batch([
+  db.prepare('DROP TRIGGER player_contract_clock_operations_hold_insert'),
+  db.prepare('DROP TRIGGER pc_clock_fact_obligations_storage_hold_insert'),
+  db.prepare('DROP TRIGGER pc_clock_fact_completions_storage_hold_insert'),
+  db.prepare('DROP TRIGGER pc_contract_term_events_hold_insert')
+ ]);
+}
+
 /** #779: actual full-opening local fixture, not an estimate from slot intents.
  * All monetary operations use the same isolated D1 and canonical services.
  * The original 150 rows are synthetic stand-ins for DEV, not DEV identities.
@@ -414,7 +455,8 @@ async function rehearsePcOpeningPopulation(
 async function rehearsePublishedLifecycle(
  db:Database,session:AdminSession,now:number,
  before:Awaited<ReturnType<typeof readOpeningObservation>>,
- catalogue:Awaited<ReturnType<typeof loadApprovedSnapshot>>,source:string
+ catalogue:Awaited<ReturnType<typeof loadApprovedSnapshot>>,source:string,
+ orderedBaseline?:Awaited<ReturnType<typeof rehearsePcOpeningBaseline>>
 ){
  type World=Awaited<ReturnType<typeof readWorld>>;
  let world=await readWorld(db);
@@ -499,20 +541,24 @@ async function rehearsePublishedLifecycle(
  const play=async()=>{
   await fresh();
   await step(initializeAdministrativeEvents(db,session,command(),key('events'),now));
-  await step(advanceAdministrativeClockLineupV1(db,session,'start',command(),key('start'),now));
+  await step(orderedBaseline?startAdministrativeClockWithOrderedCutoff(db,session,command(),key('start'),now,orderedBaseline.digest):
+   advanceAdministrativeClockLineupV1(db,session,'start',command(),key('start'),now));
   for(const eventId of ['domestic:entrants','international:entrants']){
    // Season Zero confirmations, when present, were already carried forward.
    const event=await db.prepare("SELECT status FROM season_admin_events WHERE season_number=? AND event_id=?").bind(world.seasonNumber,eventId).first<{status:string}>();
    if(event?.status!=='completed')await step(completeConfirmationEvent(db,session,{...command(),eventId},key('confirm-'+eventId),now));
   }
-  await step(advanceAdministrativeClockLineupV1(db,session,'advance',command(),key('day2'),now));
+  await step(orderedBaseline?advanceAdministrativeClockWithOrderedCutoff(db,session,command(),key('day2'),now,orderedBaseline.digest):
+   advanceAdministrativeClockLineupV1(db,session,'advance',command(),key('day2'),now));
   await step(stageDomesticCalendar(db,session,command(),key('domestic'),now));
-  await step(advanceAdministrativeClockLineupV1(db,session,'advance',command(),key('day3'),now));
+  await step(orderedBaseline?advanceAdministrativeClockWithOrderedCutoff(db,session,command(),key('day3'),now,orderedBaseline.digest):
+   advanceAdministrativeClockLineupV1(db,session,'advance',command(),key('day3'),now));
   await step(executeInternationalDraw(db,session,command(),key('draw'),now));
   await step(publishInternationalCalendarLineupV1(db,session,command(),key('publish'),now));
   for(let day=4;day<=56;day++){
    await fresh();
-   await step(executeLineupLifecycleV1(db,session,'advance',command(),key('sport-'+day),now));
+   await step(orderedBaseline?advanceLineupLifecycleWithOrderedCutoff(db,session,command(),key('sport-'+day),now,orderedBaseline.digest):
+    executeLineupLifecycleV1(db,session,'advance',command(),key('sport-'+day),now));
    assert.equal(world.day,day);
    if(day===28||day===56)await payday(day);
   }
@@ -535,6 +581,73 @@ async function rehearsePublishedLifecycle(
  assert.equal((await invokeDevAdapter(db,session,now,source,'reserve-next')).done,true);
  await fresh();
  const priorWorld=command(),prepareKey=key('prepare-next');
+ if(orderedBaseline){
+  // The actual authenticated command owns the world transition, sporting
+  // qualification, retirement/career triggers and admin receipt. Inject a
+  // failure at the final admin receipt, after aging, to test D1 rollback.
+  const seals=(await db.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs ORDER BY tick').all<{tick:number;sealed_order:number;world_revision:number}>()).results;
+  assert.equal(seals.length,56);
+  assert.ok(seals.every((r,i)=>r.tick===i&&r.sealed_order===0&&(i===0||r.world_revision>seals[i-1].world_revision)));
+  const priorCareer=(await db.prepare('SELECT * FROM player_career_milestones ORDER BY player_id,kind').all()).results;
+  const priorRetirements=(await db.prepare('SELECT * FROM player_retirement_seasons ORDER BY player_id').all()).results;
+  const priorPayloads=(await db.prepare('SELECT id,payload_json FROM generated_players ORDER BY id').all<{id:number;payload_json:string}>()).results;
+  const unchanged=async()=>{
+   assert.deepEqual(await readWorld(db),world);
+   assert.deepEqual(await terms(),originalTerms);
+   assert.deepEqual((await db.prepare('SELECT id,payload_json FROM generated_players ORDER BY id').all()).results,priorPayloads);
+   assert.deepEqual((await db.prepare('SELECT * FROM player_career_milestones ORDER BY player_id,kind').all()).results,priorCareer);
+   assert.deepEqual((await db.prepare('SELECT * FROM player_retirement_seasons ORDER BY player_id').all()).results,priorRetirements);
+   assert.deepEqual(await payrollClaims(1),priorClaims);
+   for(const table of ['player_contract_clock_operations','pc_contract_term_events','pc_clock_fact_obligations','pc_clock_fact_completions'])
+    assert.equal(await count('SELECT COUNT(*) AS n FROM '+table),0);
+   assert.equal(await count('SELECT COUNT(*) AS n FROM seasons WHERE season_number=2'),0);
+   assert.equal(await count("SELECT COUNT(*) AS n FROM season_admin_events WHERE season_number=1 AND event_id='season:next-prepare' AND status='scheduled'"),1);
+  };
+  await assert.rejects(prepareSeasonTwo(db,session,priorWorld,prepareKey,now));await unchanged();
+  await db.prepare(`CREATE TRIGGER pc_boundary_review_abort_receipt BEFORE INSERT ON admin_operations
+   WHEN NEW.command='prepare-season-two-v2' BEGIN SELECT RAISE(ABORT,'review final receipt failure'); END;`).run();
+  try{
+   await assert.rejects(prepareSeasonTwoWithOrderedBoundary(db,session,priorWorld,prepareKey,now,orderedBaseline.manifest));
+   await unchanged();
+  }finally{await db.prepare('DROP TRIGGER pc_boundary_review_abort_receipt').run();}
+  await fresh();
+  const started=performance.now();
+  const prepared=await prepareSeasonTwoWithOrderedBoundary(db,session,priorWorld,prepareKey,now,orderedBaseline.manifest);
+  assert.deepEqual(await prepareSeasonTwoWithOrderedBoundary(db,session,priorWorld,prepareKey,now,orderedBaseline.manifest),prepared);
+  await assert.rejects(prepareSeasonTwo(db,session,priorWorld,prepareKey,now),{code:'idempotency_conflict'});
+  world=prepared.world;assert.equal(world.seasonNumber,2);assert.equal(world.day,0);assert.equal(world.phase,'preparing');
+  const retired=priorPayloads.filter(r=>{const p=JSON.parse(r.payload_json);return p.age+1>=p.retirement_age;}).map(r=>r.id);
+  assert.ok(retired.length>0);
+  const retirementIds=new Set(retired);
+  const expectedClosures=originalTerms.filter(t=>retirementIds.has(t.player_id)||t.scheduled_end_tick===56)
+   .map(t=>[t.id,t.player_id,retirementIds.has(t.player_id)?'retirement':'expiry','event']);
+  const receipt=await readOrderedBoundaryReceipt(db,world.generation,1);
+  assert.deepEqual(receipt.receipt.termClosures,expectedClosures);
+  assert.deepEqual(receipt.receipt.mandateClosures,[]);
+  assert.equal(receipt.receipt.worldRevision,priorWorld.expectedRevision);
+  assert.deepEqual(await terms(),originalTerms);
+  const actual=(await db.prepare('SELECT id,payload_json FROM generated_players ORDER BY id').all<{id:number;payload_json:string}>()).results;
+  assert.deepEqual(actual.map(r=>({id:r.id,p:JSON.parse(r.payload_json)})),priorPayloads.map(r=>{
+   const p=JSON.parse(r.payload_json);return {id:r.id,p:{...p,age:p.age+1,career_status:retirementIds.has(r.id)?'retired':'active'}};
+  }));
+  const milestones=(await db.prepare("SELECT player_id,season_number,age FROM player_career_milestones WHERE kind='retired' ORDER BY player_id").all<{player_id:number;season_number:number;age:number}>()).results;
+  assert.deepEqual(milestones.map(m=>m.player_id),retired);
+  assert.ok(milestones.every(m=>m.season_number===1&&m.age>=33&&m.age<=40));
+  assert.deepEqual((await db.prepare('SELECT player_id FROM player_retirement_seasons ORDER BY player_id').all<{player_id:number}>()).results.map(r=>r.player_id),retired);
+  assert.deepEqual(await payrollClaims(1),priorClaims);
+  assert.deepEqual((await db.prepare("SELECT * FROM season_archives WHERE season_number=1").all()).results,originalArchives);
+  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
+  await fresh();
+  await step(initializeAdministrativeEvents(db,session,command(),key('events'),now));
+  await step(startAdministrativeClockWithOrderedCutoff(db,session,command(),key('start'),now,orderedBaseline.digest,receipt.resultDigest));
+  const seal=await db.prepare('SELECT sealed_order,world_revision FROM player_contract_day_cutoffs WHERE generation=? AND tick=56').bind(world.generation).first<{sealed_order:number;world_revision:number}>();
+  assert.deepEqual(seal,{sealed_order:1,world_revision:world.revision});
+  assert.equal(await count('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs'),57);
+  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
+  console.log('PC_F1_REAL_OPENING_BOUNDARY_RESULT '+JSON.stringify({population:actual.length,retired:retired.length,closures:expectedClosures.length,seals:57,rollback:'verified',replay:'identical',scope:'S2-D1',elapsedMs:Math.round(performance.now()-started),activation:'HOLD',authority:'disposable-review-only'}));
+  // Do not play Season 2 using unconverted legacy roster/payroll readers.
+  return;
+ }
  const prepared=await prepareSeasonTwo(db,session,priorWorld,prepareKey,now);
  assert.deepEqual(await prepareSeasonTwo(db,session,priorWorld,prepareKey,now),prepared);
  world=prepared.world;
