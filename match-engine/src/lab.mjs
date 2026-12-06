@@ -598,7 +598,7 @@ function render() {
         ' native shoe/impulse')+
        (lastInlineFootballAction.contextual?' · contextual choice':''):'')+
       (f.passPairAudit?
-       ' · stationary target · distance-calibrated ground pass (DEV)'+
+       (f.passPairAudit.movingReceiver?' · moving receiver · '+f.passPairAudit.movingReceiver+' · '+(f.passPairAudit.leadTarget?'predicted meeting point':'no lead estimate'):' · stationary target')+' · distance-calibrated ground pass (DEV)'+
        (f.passPairAudit.attempted?
         ' · distance '+f.passPairAudit.targetDistanceM.toFixed(1)+' m'+
         ' · launch '+fmtKmh(f.passPairAudit.launchSpeedMps)+' km/h'+
