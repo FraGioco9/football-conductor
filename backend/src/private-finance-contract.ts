@@ -1,4 +1,4 @@
-/** D01-M02 checkpoint 22: isolated contract, not registered in any dispatcher.
+/** D01-M02: typed private read contract; registration is separately gated.
  * A matched request is only a typed intent, NEVER authentication or authority.
  * The existing guarded reader remains the sole source of financial facts. */
 import {ApiError} from './errors.ts';
@@ -227,6 +227,11 @@ export function privateFinanceTransportResponse(
    return httpJson('account',503,{error:{code:'private_finance_unavailable'}});
   }
  }
+ return privateFinanceErrorResponse(status);
+}
+
+/** Safe errors for recognized finance requests even before intent/authentication. */
+export function privateFinanceErrorResponse(status:number):Response{
  switch(status){
   case 401:return httpJson('account',401,{error:{code:'authentication_required'}});
   case 403:return httpJson('account',403,{error:{code:'forbidden'}});

@@ -1,5 +1,5 @@
 import {CC_DENOMINATION} from '../../assets/cc-denomination.mjs';
-import {parsePrivateFinanceIntent,privateFinanceTransportResponse} from './private-finance-contract.ts';
+import {parsePrivateFinanceIntent,privateFinanceErrorResponse,privateFinanceTransportResponse} from './private-finance-contract.ts';
 import {readPrivateFinanceActualCc,readPrivateFinanceCcReceipt} from './private-finance-read.ts';
 import {requestPlayerEmailChange} from './player-email-change.ts';
 import {httpJson,httpError,routeMethod,readCompatibleSessionCookie,readJsonBody} from './http-contract.ts';
@@ -169,7 +169,13 @@ export async function handleLocalPrivateFinance(request:Request,env:PlayerEnv):P
  try{
   const url=new URL(request.url);
   const intent=parsePrivateFinanceIntent(request.method,url.pathname+url.search);
-  if(!intent)return json(404,{error:{code:'not_found'}});
+  if(!intent)return privateFinanceErrorResponse(404);
+  // Direct Worker use is local only. The DEV ingress must validate the original
+  // origin-form target before the Request URL has been normalized.
+  if(url.hostname!=='app.localhost')return privateFinanceErrorResponse(403);
+  if(request.body!==null||request.headers.has('Transfer-Encoding')||
+     (request.headers.has('Content-Length')&&request.headers.get('Content-Length')!=='0'))
+   return privateFinanceErrorResponse(422);
   const config=await resolveAccountConfiguration(request,env,'private_finance_unavailable');
   if(request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),config.origin);
   const {token}=readCompatibleSessionCookie(request,config.cookie,config.canonicalCookie);
@@ -180,8 +186,6 @@ export async function handleLocalPrivateFinance(request:Request,env:PlayerEnv):P
    :await readPrivateFinanceActualCc(db,session,intent.scope,intent.params,now);
   return privateFinanceTransportResponse(intent,200,CC_DENOMINATION.version,payload);
  }catch(error){
-  if(error instanceof ApiError&&[401,403,404,405,422].includes(error.status))
-   return json(error.status,{error:{code:error.code}},error.status===405?{Allow:'GET'}:{});
-  return json(503,{error:{code:'private_finance_unavailable'}});
+  return privateFinanceErrorResponse(error instanceof ApiError?error.status:503);
  }
 }

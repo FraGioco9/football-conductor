@@ -1,6 +1,6 @@
 // Fixed-upstream DEV API bridge: LAN opt-in allows anonymous public GETs only.
 // Operator and Player endpoints always require loopback; never published.
-import {proxySharedNonproduction,protectedResponseLimit,upstreamTimeoutMs} from './shared-nonproduction-proxy.mjs';
+import {proxySharedNonproduction,protectedResponseLimit,upstreamTimeoutMs,localCookie} from './shared-nonproduction-proxy.mjs';
 import {accountClubRoleMethod} from '../backend/src/account-club-role-routes.mjs';
 import {DEV_OPERATOR_MAX_BYTES,DEV_OPERATOR_TIMEOUT_MS} from '../backend/src/dev-operator-wire.mjs';
 import {ADMIN_ROUTE_METHODS,ACCOUNT_ROUTE_METHODS,staticRouteMethod,isTrainingTransportPath} from '../backend/src/api-route-inventory.mjs';
@@ -27,13 +27,19 @@ const lanHostAllowed=(host,lanHosts)=>{
  const known=lanHosts??Object.values(networkInterfaces()).flatMap(items=>(items||[]).filter(x=>x.family==='IPv4'&&!x.internal).map(x=>x.address));
  return known.some(ip=>ipv4(ip)===ipv4(address));
 };
+const legacyDenominationHeader='x-fa-cc-denomination';
 const reply=(res,status,code)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:{code}}));return true};
-export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TARGET,pool=process.env.FC_ADMIN_API_POOL,send,lanEnabled=process.env.FC_DEV_LAN==='1',lanHosts=null,operatorSource=process.env.FC_DEV_OPERATOR_SOURCE,requestUpstream=httpRequest}={}){
+export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TARGET,pool=process.env.FC_ADMIN_API_POOL,send,lanEnabled=process.env.FC_DEV_LAN==='1',lanHosts=null,operatorSource=process.env.FC_DEV_OPERATOR_SOURCE,requestUpstream=httpRequest,financeLocalEnabled=process.env.FC_PRIVATE_FINANCE_HTTP==='local',financePreviewFixture=false}={}){
  const raw=req.url||'';
  if(!/^\/api\/(?:world(?:$|[?/#])|admin(?:\/|$)|account(?:\/|$)|competitions(?:\/|$)|calendar(?:\/|$)|dev(?:\/|$)|clubs(?:\/|$)|players(?:[/?]|$)|profiles(?:[/?]|$)|matches(?:[/?]|$))/.test(raw))return false;
+ const shared=pool==='dev-preview';
+ // The Preview path is test-only and cannot use the default network transport.
+ // Local activation requires independent explicit proxy and Worker opt-ins.
+ const financeNamespace=/^\/api\/(?:account\/wallet|clubs\/[^/?]+\/finances)(?:[/?]|$)/.test(raw);
+ if(financeNamespace&&(!shared&&financeLocalEnabled||shared&&financePreviewFixture&&typeof send==='function'))
+  return proxyPrivateFinance(req,res,{target,shared,send,requestUpstream,raw});
  if(!target)return false;
  // Validate original text too: URL normalizes alternative numeric IP spellings.
- const shared=pool==='dev-preview';
  if(!shared&&!/^http:\/\/(?:127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}\/?$/.test(target))return reply(res,503,'admin_unavailable');
  let url;try{url=new URL(target)}catch{return reply(res,503,'admin_unavailable')}
  const clubHistory=/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/history$/.test(raw);
@@ -186,7 +192,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     for(const key of anonymousRead?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
     if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];
     if(singlePlayer){
-     const canonical=response.headers['x-fc-cc-denomination'],legacy=response.headers['x-fa-cc-denomination'];
+     const canonical=response.headers['x-fc-cc-denomination'],legacy=response.headers[legacyDenominationHeader];
      const version='cc-denomination-v2';
      if((canonical===undefined||canonical===version)&&(legacy===undefined||legacy===version)){
       if(canonical===version)out['X-FC-CC-Denomination']=version;
@@ -200,4 +206,62 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
   upstream.on('timeout',()=>upstream.destroy());upstream.on('error',()=>{if(!res.writableEnded)reply(res,503,'admin_unavailable');resolve(true)});
   upstream.end(body);
  });
+}
+
+/** One raw-target admission and one canonical response contract for both DEV
+ * transports. The shared path is callable only with the explicit fixture gate.
+ * No general route inventory, LAN exception, cookie forwarding or public read
+ * fallback is broadened by this opt-in. */
+async function proxyPrivateFinance(req,res,{target,shared,send,requestUpstream,raw}){
+ const {parsePrivateFinanceIntent,privateFinanceErrorResponse,privateFinanceTransportResponse}=
+  await import('../backend/src/private-finance-contract.ts');
+ const write=async response=>{
+  const body=Buffer.from(await response.arrayBuffer());
+  res.writeHead(response.status,Object.fromEntries(response.headers));res.end(body);return true;
+ };
+ const reject=status=>write(privateFinanceErrorResponse(status));
+ const host=req.headers.host;
+ if(!loopback(req.socket?.remoteAddress)||typeof host!=='string'||!/^app\.localhost(?::\d{1,5})?$/.test(host)||
+    (req.headers.origin!==undefined&&req.headers.origin!=='http://'+host))return reject(403);
+ let intent;
+ try{intent=parsePrivateFinanceIntent(req.method,raw)}catch(error){return reject(error.status===405?405:422)}
+ if(!intent)return reject(404);
+ if(req.headers['transfer-encoding']!==undefined||
+    (req.headers['content-length']!==undefined&&req.headers['content-length']!=='0'))return reject(422);
+ let session;
+ try{session=localCookie(req.headers.cookie)}catch{return reject(403)}
+ try{for await(const chunk of req)if(chunk.length)return reject(422)}catch{return reject(422)}
+ const policy=(status,denomination,payload)=>privateFinanceTransportResponse(intent,status,denomination,payload);
+ if(shared)return proxySharedNonproduction(req,res,{target,path:raw,body:Buffer.alloc(0),publicRead:false,send,privateResponse:policy});
+ if(typeof target!=='string'||!/^http:\/\/(?:127\.0\.0\.1|\[::1\]):[1-9][0-9]{0,4}\/?$/.test(target))return reject(503);
+ let url;
+ try{url=new URL(target)}catch{return reject(503)}
+ const headers={host};
+ if(req.headers.origin!==undefined)headers.origin=req.headers.origin;
+ if(session)headers.cookie=session.replace(/^__Host-(f[ac]_player)=/,'$1_local=');
+ const limit=protectedResponseLimit(raw,false);
+ try{
+  const result=await new Promise((resolve,rejectUpstream)=>{
+   const upstream=requestUpstream({hostname:url.hostname.replace(/^\[|\]$/g,''),port:url.port,path:raw,method:'GET',headers,timeout:upstreamTimeoutMs(raw,'GET')},response=>{
+    const chunks=[];let bytes=0;
+    response.on('data',chunk=>{
+     bytes+=chunk.length;
+     if(bytes>limit){rejectUpstream(new Error('response too large'));upstream.destroy()}
+     else chunks.push(Buffer.from(chunk));
+    });
+    response.on('error',rejectUpstream);
+    response.on('end',()=>{
+     if(!response.complete||bytes>limit||!Number.isInteger(response.statusCode)||response.statusCode<200||response.statusCode>599||response.statusCode>=300&&response.statusCode<400)
+      return rejectUpstream(new Error('invalid response'));
+     resolve({status:response.statusCode,headers:response.headers,body:Buffer.concat(chunks)});
+    });
+   });
+   upstream.on('timeout',()=>{rejectUpstream(new Error('timeout'));upstream.destroy()});
+   upstream.on('error',rejectUpstream);upstream.end(Buffer.alloc(0));
+  });
+  const marker=result.headers['x-fc-cc-denomination'],legacy=result.headers[legacyDenominationHeader];
+  const denomination=typeof marker==='string'&&(legacy===undefined||legacy===marker)?marker:null;
+  const payload=result.status===200?JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(result.body)):null;
+  return write(policy(result.status,denomination,payload));
+ }catch{return reject(503)}
 }

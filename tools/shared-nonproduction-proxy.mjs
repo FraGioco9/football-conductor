@@ -12,6 +12,7 @@ export const upstreamTimeoutMs=(path,method)=>
  path==='/api/admin/seasons/advance'&&method==='POST'?120000:15000;
 import {protectedResponseLimit} from '../backend/src/api-response-bounds.mjs';
 export {protectedResponseLimit};
+const legacyDenominationHeader='x-fa-cc-denomination';
 const fail=res=>{res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":{"code":"environment_unavailable"}}');return true};
 const forbidden=res=>{res.writeHead(403,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":{"code":"forbidden"}}');return true};
 export function sendSharedHttps(url,{method='GET',headers={},body=Buffer.alloc(0),limit=65536,timeoutMs=15000}={}){
@@ -31,7 +32,7 @@ function targetOrigin(target){
  if(url.protocol!=='https:'||url.origin!==target||url.username||url.password||url.search||url.hash||url.pathname!=='/'||isIP(url.hostname.replace(/^\[|\]$/g,''))||!url.hostname.includes('.')||url.hostname.endsWith('.localhost')||url.hostname.endsWith('.local'))throw Error('invalid target');
  return url;
 }
-function localCookie(value){
+export function localCookie(value){
  if(value===undefined)return '';
  if(typeof value!=='string')throw Error('invalid cookie');
  const cookies=value.split(';').map(v=>v.trim()).filter(v=>v.startsWith('fa_player_local=')||v.startsWith('fc_player_local='));
@@ -131,10 +132,11 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   if(body.length)headers['content-length']=body.length;
   const maxResponseBytes=protectedResponseLimit(path,publicRead);
   const result=validResponse(await send(new URL(path,url),{method:req.method,headers,body,limit:maxResponseBytes,timeoutMs:upstreamTimeoutMs(path,req.method)}),maxResponseBytes);
-  const payload=JSON.parse(result.body.toString('utf8'));
+  const payload=JSON.parse(privateResponse?new TextDecoder('utf-8',{fatal:true}).decode(result.body):result.body.toString('utf8'));
   if(privateResponse){
    const denomination=result.headers['x-fc-cc-denomination'];
-   return await respond(result.status,typeof denomination==='string'?denomination:null,payload);
+   const legacy=result.headers[legacyDenominationHeader];
+   return await respond(result.status,typeof denomination==='string'&&(legacy===undefined||legacy===denomination)?denomination:null,payload);
   }
   const out={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
@@ -144,7 +146,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
    if(isTrainingTransportPath(path)&&typeof result.headers['x-csrf-token']==='string')out['X-CSRF-Token']=result.headers['x-csrf-token'];
   }
   if(publicRead&&/^\/api\/players\/[1-9][0-9]*$/.test(path)){
-     const canonical=result.headers['x-fc-cc-denomination'],legacy=result.headers['x-fa-cc-denomination'];
+     const canonical=result.headers['x-fc-cc-denomination'],legacy=result.headers[legacyDenominationHeader];
      const version='cc-denomination-v2';
      if((canonical===undefined||canonical===version)&&(legacy===undefined||legacy===version)){
       if(canonical===version)out['X-FC-CC-Denomination']=version;

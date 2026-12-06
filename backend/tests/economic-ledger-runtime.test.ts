@@ -231,6 +231,20 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
   expect(response.headers.get('Vary')).toBe('Cookie');
   expect(response.headers.get('X-FC-CC-Denomination')).toBe(own.ccDenomination);
   expect(await response.json()).toMatchObject({scope:own.scope,current:own.current,transactions:own.transactions});
+  const httpRead=(suffix:string,extra:RequestInit={})=>worker.fetch(new Request(url+suffix,{headers,...extra}),httpEnv);
+  expect((await httpRead('?order=desc')).status).toBe(200);
+  const invalid=await httpRead('?cursor=x');expect(invalid.status).toBe(422);
+  expect(invalid.headers.get('Vary')).toBe('Cookie');
+  expect((await httpRead('',{method:'POST'})).status).toBe(405);
+  expect((await httpRead('',{headers:{...headers,Origin:'http://localhost:2000'}})).status).toBe(403);
+  expect((await httpRead('',{headers:{Cookie:headers.Cookie+'; '+headers.Cookie}})).status).toBe(401);
+  const receiptRef=own.transactions.rows[0].receiptRef;
+  expect((await httpRead('/'+receiptRef)).status).toBe(200);
+  const absent=await httpRead('/'+crypto.randomUUID());
+  expect(absent.status).toBe(404);
+  expect(absent.headers.get('X-FC-CC-Denomination')).toBeNull();
+  await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(httpDigest).run();
+  expect((await httpRead('')).status).toBe(401);
  }finally{
   await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(httpDigest).run();
  }

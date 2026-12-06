@@ -564,3 +564,89 @@ test('D01 isolated finance transport validates the marker and applies the privat
   else assert.match(body,/^\{"error":\{"code":"[a-z_]+"\}\}$/);
  }
 });
+
+test('D01 admitted finance ingress is GET-only, loopback-only, bounded and private in both isolated transports',async()=>{
+ // @ts-expect-error The Node-only DEV proxy has no TypeScript declaration.
+ const {proxyAdminApi}=await import('../../tools/dev-admin-api-proxy.mjs');
+ const {Readable}=await import('node:stream');
+ const {EventEmitter}=await import('node:events');
+ const host='app.localhost:2000',origin='http://'+host,path='/api/account/wallet/cc/transactions';
+ const target='https://preview.example.invalid',token='a'.repeat(64),marker='cc-denomination-v2';
+ const data=fHistory();
+ const content=Buffer.from(JSON.stringify(data));
+ const environment={schemaVersion:1,pool:'dev-preview',origin:target,sharedWorld:true,separateSignIn:true};
+ const cases=[
+  {name:'success',status:200,forward:true},
+  {name:'query',path:path+'?order=desc',status:200,forward:true},
+  {name:'method',method:'POST',status:405},
+  {name:'dot segment',path:'/api/account/wallet/./overview',status:404},
+  {name:'unknown query',path:path+'?cursor=x',status:422},
+  {name:'duplicate query',path:path+'?sort=date&sort=date',status:422},
+  {name:'foreign host',host:'localhost:2000',status:403},
+  {name:'LAN',address:'192.168.1.20',status:403},
+  {name:'foreign origin',origin:'http://localhost:2000',status:403},
+  {name:'body',body:'x',status:422},
+  {name:'ambiguous cookie',cookie:'fc_player_local='+token+'; fc_player_local='+token,status:403},
+  {name:'authentication denial',upstream:401,status:401,forward:true},
+  {name:'authority denial',upstream:403,status:403,forward:true},
+  {name:'missing receipt',upstream:404,status:404,forward:true},
+  {name:'missing denomination',missingMarker:true,status:503,forward:true},
+  {name:'wrong denomination',marker:'wrong',status:503,forward:true},
+  {name:'malformed body',invalid:true,status:503,forward:true},
+  {name:'oversize',oversize:true,status:503,forward:true},
+  {name:'redirect',upstream:302,status:503,forward:true},
+  {name:'transport error',fail:true,status:503,forward:true},
+ ] as const;
+ for(const shared of [false,true])for(const entry of cases){
+  const item: {name:string;status:number;forward?:boolean;path?:string;method?:string;host?:string;address?:string;origin?:string;body?:string;cookie?:string;upstream?:number;missingMarker?:boolean;marker?:string;invalid?:boolean;oversize?:boolean;fail?:boolean}=entry;
+  const raw=item.path??path,calls:string[]=[];
+  const request=Object.assign(Readable.from(item.body?[Buffer.from(item.body)]:[]),{
+   url:raw,method:item.method??'GET',headers:{host:item.host??host,origin:item.origin??origin,cookie:item.cookie??'fc_player_local='+token},
+   socket:{remoteAddress:item.address??'127.0.0.1'}
+  });
+  const response={status:0,headers:{} as Record<string,string>,body:Buffer.alloc(0),
+   writeHead(status:number,headers:Record<string,string>){this.status=status;this.headers=headers},
+   end(body:Buffer|string){this.body=Buffer.from(body)}
+  };
+  const wire={status:item.upstream??200,body:item.invalid?Buffer.from('{'):item.oversize?Buffer.alloc(65537):content,
+   headers:item.missingMarker?{}:{'x-fc-cc-denomination':item.marker??marker}};
+  const send=async(url:URL,options:{method?:string;headers:Record<string,string>;body?:Buffer})=>{
+   assert.equal(url.origin,target);calls.push(url.pathname+url.search);
+   if(url.pathname==='/api/dev/environment'){
+    assert.equal(options.headers.cookie,undefined);
+    return {status:200,body:Buffer.from(JSON.stringify(environment)),headers:{}};
+   }
+   assert.equal(url.pathname+url.search,raw);assert.equal(options.method,'GET');
+   assert.equal(options.headers.cookie,'__Host-fc_player='+token);
+   assert.equal(options.headers.origin,target);assert.equal(options.body?.length,0);
+   if(item.fail)throw Error('fixture upstream failure');
+   return wire;
+  };
+  const requestUpstream=(options:{path:string;method:string;headers:Record<string,string>},callback:(r:unknown)=>void)=>{
+   calls.push(options.path);assert.equal(options.path,raw);assert.equal(options.method,'GET');
+   assert.equal(options.headers.host,host);assert.equal(options.headers.origin,origin);
+   assert.equal(options.headers.cookie,'fc_player_local='+token);
+   const upstream=Object.assign(new EventEmitter(),{
+    destroy(){},end(body:Buffer){
+     assert.equal(body.length,0);
+     if(item.fail){upstream.emit('error',Error('fixture upstream failure'));return}
+     const incoming=Object.assign(new EventEmitter(),{statusCode:wire.status,headers:wire.headers,complete:true});
+     callback(incoming);incoming.emit('data',wire.body);incoming.emit('end');
+    }
+   });
+   return upstream;
+  };
+  assert.equal(await proxyAdminApi(request,response,{
+   target:shared?target:'http://127.0.0.1:8787',pool:shared?'dev-preview':'local',
+   financeLocalEnabled:!shared,financePreviewFixture:shared,send,requestUpstream,lanEnabled:true
+  }),true,item.name);
+  assert.equal(response.status,item.status,item.name);
+  assert.deepEqual(calls,item.forward?(shared?['/api/dev/environment',raw]:[raw]):[],item.name);
+  assert.equal(response.headers['cache-control'],'private, no-store, max-age=0',item.name);
+  assert.equal(response.headers.vary,'Cookie',item.name);
+  assert.equal(response.headers['x-fc-cc-denomination'],item.status===200?marker:undefined,item.name);
+  if(item.status===200)assert.deepEqual(JSON.parse(response.body.toString()),data,item.name);
+  else assert.deepEqual(Object.keys(JSON.parse(response.body.toString())),['error'],item.name);
+  if(item.status===405)assert.equal(response.headers.allow,'GET');
+ }
+});

@@ -1,4 +1,6 @@
 import {beforeAll,expect,it} from 'vitest';
+import worker from '../src/index.ts';
+import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import clubs from '../../data/clubs.json' with {type:'json'};
@@ -92,7 +94,34 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
   expect(own.unassignedClubTransactions).toMatchObject({rows:[{receiptRef:ownOpening!.id,sporting:null,category:'initial-capital'}],hasMore:false,nextCursor:null});
   expect(own.transactions.rows.some(r=>r.receiptRef===ownOpening!.id)).toBe(false);
  }
- await db.prepare('UPDATE club_license_state SET account_id=NULL,version=2 WHERE club_key=?').bind(clubKey).run();
+ // Registered opt-in local HTTP path, same disposable Genesis database.
+ const httpNow=Math.floor(Date.now()/1000),token='f'.repeat(64),httpDigest=await digestOpaqueToken(token);
+ await db.prepare('INSERT INTO player_sessions VALUES(?,?,?,?,?,?,?)').bind(httpDigest,actorId,1,csrfDigest,httpNow,httpNow,httpNow+1000).run();
+ const origin='http://app.localhost:2000',httpEnv={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PRIVATE_FINANCE_HTTP:'local'} as const;
+ const headers={Cookie:'fc_player_local='+token};
+ const clubPath='/api/clubs/'+clubKey+'/finances';
+ const httpRead=(path:string)=>worker.fetch(new Request(origin+path,{headers}),httpEnv);
+ try{
+  const overview=await httpRead(clubPath+'/overview');
+  expect(overview.status).toBe(200);
+  expect(overview.headers.get('Cache-Control')).toBe('private, no-store, max-age=0');
+  expect(overview.headers.get('X-FC-CC-Denomination')).toBe(own.ccDenomination);
+  expect(await overview.json()).toMatchObject({scope:own.scope,current:own.current});
+  const receipt=await httpRead(clubPath+'/transactions/'+ownOpening!.id);
+  expect(receipt.status).toBe(200);
+  expect(await receipt.json()).toMatchObject({receipt:detail.receipt});
+  const foreign=await httpRead('/api/clubs/'+active[1]+'/finances/overview');
+  expect(foreign.status).toBe(403);
+  const missing=await httpRead(clubPath+'/transactions/'+crypto.randomUUID());
+  const notOwn=await httpRead(clubPath+'/transactions/'+foreignOpening!.id);
+  expect(missing.status).toBe(404);expect(notOwn.status).toBe(404);
+  expect(await missing.json()).toEqual(await notOwn.json());
+  expect(notOwn.headers.get('X-FC-CC-Denomination')).toBeNull();
+  await db.prepare('UPDATE club_license_state SET account_id=NULL,version=2 WHERE club_key=?').bind(clubKey).run();
+  expect((await httpRead(clubPath+'/overview')).status).toBe(403);
+ }finally{
+  await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(httpDigest).run();
+ }
  await expect(readPrivateFinanceCcReceipt(db,session,scope,ownOpening!.id,now)).rejects.toMatchObject({status:403});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toMatchObject({n:321});
 
