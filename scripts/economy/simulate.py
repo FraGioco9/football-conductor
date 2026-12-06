@@ -11,7 +11,7 @@ VAR = [([0,1,2],[.1,.35,.55]),([1,2,3],[.1,.35,.55]),([2,3,4],[.2,.4,.4]),([3,4]
 STATUS = [j for j,n in enumerate(N) for _ in range(n)]
 def skill(p):
     t,e,a,s,f = p[:5]
-    return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-max(0,a-e)/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
+    return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-p[10]/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
 def run(seed,seasons,burn,rewards,limit):
     r=random.Random(seed)
     players=[]; pools=[[] for _ in STATUS]; annual=[]; careers=[]
@@ -25,6 +25,7 @@ def run(seed,seasons,burn,rewards,limit):
         used=[0.]*256; slots=[0]*256; alive=[]; offers=[]; moves=0; new=0
         for p in players:
             p[2]+=1
+            if p[5]>=0: p[10]+=1
             if p[2]>=33 and r.random()<HAZARD[min(p[2]-33,7)]:
                 careers.append([p[0],p[1],p[8],p[9],y])
                 continue
@@ -43,12 +44,12 @@ def run(seed,seasons,burn,rewards,limit):
                 lo,hi=BANDS[t]; a=r.choices([16,17,18,19],[.3,.35,.2,.15])[0]
                 s=r.choices(range(lo,hi+1),range(hi-lo+1,0,-1))[0]
                 f=math.exp((min(99,max(1,r.gauss(47,21)))-47)/60)/1.0726622836874586*.965
-                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y])
+                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0])
             offers.extend((p[3],p,k) for p in pools[k])
         r.shuffle(offers)
         for s,p,origin in sorted(offers,key=lambda x:x[0],reverse=True):
             old=p[5]; p[5]=-1; p[7]=0.
-            for j in ([STATUS[origin]] if origin>=0 else range(7)):
+            for j in ([STATUS[origin]] if origin>=0 else sorted(range(7),key=lambda j:wage(s,j),reverse=True)):
                 w=wage(s,j)
                 candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
                 if not candidates: continue
@@ -66,7 +67,7 @@ def run(seed,seasons,burn,rewards,limit):
         if y>=burn:
             annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
     complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z) for t,a,e,y,z in careers if burn<=y<=seasons-25]
-    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental aggregate R14-G port",annual=annual,complete_careers=complete)
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental aggregate R14-H active-only growth",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--seed",type=int,required=True)
