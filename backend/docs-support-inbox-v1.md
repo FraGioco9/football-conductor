@@ -1,6 +1,6 @@
 # Support Inbox #1021 — source-only foundation (Draft/HOLD)
 
-Owner approved lean text-only V1 on 2026-12-06. This first implementation slice introduces pure inbound/outbound policy and tests, not an active mailbox. No Worker handler, database binding, provider call, public route or UI is enabled.
+Owner approved lean text-only V1 on 2026-12-06. The first two implementation slices introduce pure inbound/outbound policy, a bounded raw stream reader and isolated SQL/store contracts, not an active mailbox. No Worker handler, database binding, provider call, public route or UI is enabled.
 
 ## Source audit and boundaries
 - Current http-admin.ts gates existing Admin routes through authorizeUnifiedAdmin; account-permissions.ts and unified authorization currently allow only admin.access/admin.world.read/admin.world.write. Do not equate any of these with Support capability. Introduce explicit authorization and revocation tests before connecting a private service binding.
@@ -16,3 +16,9 @@ Owner approved lean text-only V1 on 2026-12-06. This first implementation slice 
 5. Separate approvals for merge, provisioning, Preview, routing cutover and retirement. Current Gmail forwarding remains unchanged.
 
 No real messages, remote DB, binding configuration, deployment or billing change. This is not completion of SI-05.
+
+## Second slice: isolated inbound store
+- Separate schema in backend/support-migrations (not backend/migrations); deliberate unconfigured singleton environment marker. No provisioning or runtime configuration. Never apply to gameplay D1.
+- readSupportRaw enforces actual bytes and declared-size consistency; stream reader is not a MIME parser. The store accepts only trusted synthetic/already parsed input, verifies the raw fingerprint and projection budgets, atomically inserts receipt + conversation + inbound message via Database.batch; duplicate fingerprint skips all mutations. Thread match inside transaction, restricted/expired/different-correspondent or ambiguous references cannot join; legitimate eligible resolved/waiting case reopens. No attachment bytes or raw MIME persisted.
+- Quarantine currently stores minimized reason-only receipt with original receipt time and expiration; no release capability or unsafe bytes. Evidence-bearing restricted review, expiry enforcement, purge/tombstones, verified privacy/recovery and bounded parser still required. This is not a complete ingress handler or real-mail readiness.
+- Six synthetic Node contracts exercise actual isolated in-memory SQLite transactions via a test-only D1-shaped adapter; this does not certify Cloudflare D1 batch, provider delivery or hosted Preview. No live mail, shared D1, or generated page changes.
