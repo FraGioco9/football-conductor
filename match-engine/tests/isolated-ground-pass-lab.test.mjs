@@ -210,13 +210,16 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
     const d=frame.smallSidedMovementDecisions?.find(d=>d.id===original.id&&d.kind==='ground-receive-approach');
     if(d){approaches++;assert.equal(d.groundLeadApproach.recipientId,original.id);assert.equal(d.groundLeadApproach.observationTick,frame.physicsTick-1);assert.equal(d.groundLeadApproach.estimatedOnly,true);}
    }
+   const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
+   const row={side,variantIndex,lead:!!launch?.passTarget?.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM,launchTick:launch?.tick??null,recipientMotion:launch?.passTarget?.recipientMotion??null,leadTarget:launch?.passTarget?.leadTarget??null,contactMode:audit.receivingContact?.mode??null,passCount:journal.actions.filter(a=>a.type==='PASS').length,receptionCount:journal.actions.filter(a=>a.type==='RECEPTION').length};
+   console.log('F1_B_MOVING_NATIVE_CASE '+JSON.stringify(row));
    assert.ok(maxTravel>0.1,'actual receiver run required');
    assert.ok(launch,'one actual native pass required');
-   const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
-   assert.equal(journal.actions.filter(a=>a.canonicalType==='PASS').length,1);
+   assert.equal(row.passCount,1);
+   assert.equal(row.receptionCount,audit.receivingContact?.cushion?.actualPhysicsImpulseApplied===true?1:0);
    assert.equal(audit.officialPassCompleted,false);assert.equal(audit.officialReception,false);
    if(audit.receivingContact)assert.equal(audit.receivingContact.realRapierShoeStart,true);
-   rows.push({side,variantIndex,lead:!!launch.passTarget.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM});
+   rows.push(row);
   }finally{lab.dispose();}
  }
  console.log('F1_B_MOVING_NATIVE_MATRIX '+JSON.stringify(rows));
