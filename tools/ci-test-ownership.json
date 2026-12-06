@@ -47,6 +47,7 @@
     "backend/tests/cloudflare-email-delivery.test.ts": "backend-contract",
     "backend/tests/support-mail-policy.test.ts": "backend-contract",
     "backend/tests/support-inbound-store.test.ts": "backend-contract",
+    "backend/tests/support-mime.test.ts": "backend-contract",
     "backend/tests/cloudflare-preview-delivery-runtime.test.ts": "backend-runtime",
     "backend/tests/cloudflare-runtime.d.ts": "support",
     "backend/tests/club-licenses-runtime.test.ts": "backend-runtime",

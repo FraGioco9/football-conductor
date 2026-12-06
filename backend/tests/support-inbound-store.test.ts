@@ -6,6 +6,7 @@ import type {Database,Statement,SqlResult} from '../src/database.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
 import type {SupportIngestInput} from '../src/support-inbound-store.ts';
 import {readSupportRaw} from '../src/support-raw-reader.ts';
+import {ingestSupportText} from '../src/support-ingest.ts';
 import {SUPPORT_ADDRESS,SUPPORT_LIMITS} from '../src/support-mail-policy.ts';
 
 const schema=readFileSync(new URL('../support-migrations/0001_support_inbox.sql',import.meta.url),'utf8');
@@ -46,6 +47,18 @@ describe('Support-only ingress storage and raw-byte boundary (#1021)',()=>{
   await assert.rejects(readSupportRaw(stream([])),/support_raw_size_mismatch/);
   await assert.rejects(readSupportRaw(stream([new Uint8Array(SUPPORT_LIMITS.rawBytes+1)])),/support_raw_limit/);
   await assert.rejects(readSupportRaw(stream([]),SUPPORT_LIMITS.rawBytes+1),/support_raw_limit/);
+ });
+ it('ingests real synthetic MIME bytes through the parser and store; rejected input writes nothing',async()=>{
+  const f=fixture();
+  const raw=new TextEncoder().encode('From: Person@example.invalid\r\nSubject: Help\r\n\r\nHello');
+  const input={environment:'local' as const,sender:'Person@example.invalid',recipient:SUPPORT_ADDRESS,now:1000,declaredSize:raw.length};
+  try{
+   assert.equal((await ingestSupportText(f.db,{...input,stream:stream([raw])})).disposition,'ACCEPTED');
+   assert.equal((await ingestSupportText(f.db,{...input,stream:stream([raw])})).disposition,'DUPLICATE');
+   await assert.rejects(ingestSupportText(f.db,{...input,sender:'Other@example.invalid',stream:stream([raw])}),/support_ambiguous_sender/);
+   assert.equal(count(f.sqlite,'support_receipts'),1);
+   assert.equal(count(f.sqlite,'support_inbound_messages'),1);
+  }finally{f.close()}
  });
  it('persists receipt, conversation and text atomically; identical replay adds nothing',async()=>{
   const f=fixture();
