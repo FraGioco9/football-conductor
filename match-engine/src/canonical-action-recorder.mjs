@@ -8,7 +8,7 @@ export function createCanonicalActionRecorder(){
  const currentActions=new Map(),deliveryIndex=new Map(),gripIndex=new Map(),revisions=new Map();
  // A continuous native torso contact pair permits at most one challenge.
  // Separation (not loss of intent for a tick) closes the contact episode.
- const observedShoulderPairs=new Set(),shotIndex=new Map();
+ const observedShoulderPairs=new Set(),shotIndex=new Map(),openEpisodes=new Map();
  let tick=0,latest=Object.freeze([]);
  const validTick=n=>Number.isSafeInteger(n)&&n>0;
  const validActor=x=>typeof x==='string'&&x.length>0;
@@ -22,7 +22,7 @@ export function createCanonicalActionRecorder(){
   const record=Object.freeze({version:1,sessionId,recordId,occurrenceId,kind,source,actorId,occurrenceTick,recognitionTick:tick,...details});
   seen.add(recordId);byId.set(recordId,record);journal.push(record);return recordId;
  }
- function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],blockObservation=null,restartTake=null}){
+ function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],blockObservation=null,shieldGeometry=[],restarting=false,restartTake=null}){
   if(!validTick(nextTick)||nextTick!==tick+1)throw new TypeError('Canonical action recorder requires consecutive physical ticks');
   tick=nextTick;const first=journal.length,candidates=new Map();
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
@@ -98,6 +98,9 @@ export function createCanonicalActionRecorder(){
    const type=({
     'aerial-control':'RECEPTION','standing-tackle':'TACKLE','sliding-tackle':'TACKLE'
    })[action.action]??String(action.action).toUpperCase();
+   const carryPlan=action.action==='carry'?(action.decisionContext?.nativeCarryTouch??action.decisionContext?.isolatedDribbleTouch):null;
+   const opposed=carryPlan?.fromLiveOpponent===true&&validActor(carryPlan.opponentId)&&carryPlan.opponentId!==actor;
+   const carryPurpose=opposed?(carryPlan.shieldingIntent===true?'SHIELDING':[-1,1].includes(carryPlan.bypassSide)?'DRIBBLE':null):null;
    candidate(type,actor,tick,anchor,'native-executor',key('executor',actor,tick),{
     technique:action.nativeVolley===true?'volley':action.nativeExclusiveHeadStart===true?'header':action.defensiveTarget?.intervention??action.surface??null,
     profile:action.labShotCalibration?.profile??action.shotProfile??null,
@@ -106,6 +109,7 @@ export function createCanonicalActionRecorder(){
     firstTime:action.firstTimeShotEvidence?true:null,
     targetId:action.passTarget?.recipientId??action.crossTarget?.recipientId??action.recipientId??null,
     carryPhase:action.action==='carry'?(action.decisionContext?.nativeCarryTouch?.phaseProposal?.phase??action.decisionContext?.nativeCarryTouch?.carryPhase??decisions.find(d=>d.id===actor&&d.tick===tick&&d.kind==='carry-ball'&&d.originalCanonicalMover===true&&d.readOnly===true)?.carryPhase??null):null,
+    carryPurpose,opponentId:opposed?carryPlan.opponentId:null,
     contactId:side&&!aerial?contact(actor,tick,side):null
    });
   }
@@ -161,6 +165,38 @@ export function createCanonicalActionRecorder(){
     if(first.type==='SHOT')shotIndex.set(key(first.actor,first.occurrence),actionId);
    }
   }
+  // Episodes are non-counting, append-only groupings of authenticated acts.
+  // The continuity rule is deliberately conservative: no inferred control.
+  const newActions=journal.slice(first).filter(r=>r.kind==='action');
+  const carryDecision=id=>decisions.some(d=>d.id===id&&d.tick===tick&&d.kind==='carry-ball'&&d.originalCanonicalMover===true&&d.readOnly===true);
+  const activeContacts=[...(foot?.active??[]),...(foot?.started??[]),...(body?.lowerLegBallContacts??[]),...(body?.lowerLegBallStarts??[]),...(body?.headBallContacts??[]),...(body?.headBallStarts??[]),...(body?.aerialControlContacts??[]),...(body?.aerialControlStarts??[]),...keepers.filter(k=>k.contact||k.contactStarted||k.catchState?.active).map(k=>k.keeperId)];
+  const shieldObserved=(actor,opponent)=>shieldGeometry.some(g=>g.actorId===actor&&g.opponentId===opponent);
+  const interrupted=actor=>restarting||activeContacts.some(id=>id!==actor)||newActions.some(a=>a.type!=='SHOULDER_CHALLENGE'&&a.type!=='DIVE'&&a.type!=='HIGH_CLAIM'&&(a.actorId!==actor||a.type!=='CARRY'));
+  function closeEpisode(ep,reason){
+   append('episode-end','canonical-carry-grouping',tick,ep.actorId,key(ep.id,'end'),{episodeId:ep.id,episodeType:ep.type,reason});
+   openEpisodes.delete(key(ep.actorId,ep.type));
+  }
+  function linkEpisode(type,a,opponentId=null){
+   const slot=key(a.actorId,type);let ep=openEpisodes.get(slot);
+   if(ep&&(ep.opponentId!==opponentId||a.occurrenceTick<ep.startTick)){closeEpisode(ep,'changed-context');ep=null;}
+   if(!ep){
+    const id=append('episode-start','canonical-carry-grouping',a.occurrenceTick,a.actorId,key(type,a.occurrenceId),{episodeType:type,opponentId,counting:false});
+    ep={id,type,actorId:a.actorId,opponentId,startTick:a.occurrenceTick};openEpisodes.set(slot,ep);
+   }
+   append('episode-link','canonical-carry-grouping',a.occurrenceTick,a.actorId,key(ep.id,a.recordId),{episodeId:ep.id,episodeType:type,actionId:a.recordId});
+  }
+  for(const ep of [...openEpisodes.values()]){
+   const nextCarry=newActions.find(a=>a.type==='CARRY'&&a.actorId===ep.actorId);
+   if(interrupted(ep.actorId)||!carryDecision(ep.actorId)||ep.type==='SHIELDING'&&!shieldObserved(ep.actorId,ep.opponentId)||ep.type!=='CONDUCTION'&&nextCarry&&(nextCarry.carryPurpose!==ep.type||nextCarry.opponentId!==ep.opponentId))closeEpisode(ep,'continuity-not-evidenced');
+  }
+  for(const a of newActions.filter(a=>a.type==='CARRY')){
+   // Delayed confirmation does not fabricate earlier continuity. A new
+   // episode can be recognized late but is immediately closed if interrupted.
+   linkEpisode('CONDUCTION',a);
+   if(a.carryPurpose==='DRIBBLE')linkEpisode('DRIBBLE',a,a.opponentId);
+   if(a.carryPurpose==='SHIELDING'&&shieldObserved(a.actorId,a.opponentId))linkEpisode('SHIELDING',a,a.opponentId);
+   for(const ep of [...openEpisodes.values()])if(ep.actorId===a.actorId&&(interrupted(a.actorId)||!carryDecision(a.actorId)))closeEpisode(ep,'continuity-not-evidenced');
+  }
   // An authenticated receiving execution proves an observed receiving act,
   // not sustained control, pass completion or an official statistic.
   for(const record of journal.slice(first)){
@@ -190,7 +226,7 @@ export function createCanonicalActionRecorder(){
   if(!Number.isSafeInteger(asOfTick)||asOfTick<0||asOfTick>tick)throw new RangeError('Canonical action snapshot outside observed ticks');
   const records=freezeList(journal.filter(r=>r.recognitionTick<=asOfTick));
   const actions=projectCanonicalCurrentActions(records);
-  return Object.freeze({version:1,sessionId,asOfTick,records,actions,actionCount:actions.length,officialMatchAuthority:false});
+  return Object.freeze({version:1,sessionId,asOfTick,records,actions,actionCount:actions.length,episodes:projectCanonicalEpisodes(records,actions),officialMatchAuthority:false});
  }
  // Internal only: no core/LAB mutation endpoint. A revision requires a
  // distinct stored native execution evidence record for the same anchor.
@@ -222,4 +258,17 @@ export function projectCanonicalCurrentActions(records){
   actions.set(r.actionId,Object.freeze({...prior,type:r.type,revisionId:r.recordId,revisionRecognitionTick:r.recognitionTick}));
  }
  return Object.freeze([...actions.values()].sort((a,b)=>a.occurrenceTick-b.occurrenceTick||(a.occurrenceId<b.occurrenceId?-1:a.occurrenceId>b.occurrenceId?1:0)));
+}
+
+
+// Current valid Carry links only; historical records remain immutable.
+export function projectCanonicalEpisodes(records,actions=projectCanonicalCurrentActions(records)){
+ const valid=new Set(actions.filter(a=>a.type==='CARRY').map(a=>a.recordId)),episodes=new Map();
+ for(const r of records){
+  if(r.kind==='episode-start')episodes.set(r.recordId,{episodeId:r.recordId,type:r.episodeType,actorId:r.actorId,opponentId:r.opponentId,startTick:r.occurrenceTick,recognitionTick:r.recognitionTick,endTick:null,actionIds:[]});
+  const ep=episodes.get(r.episodeId);if(!ep)continue;
+  if(r.kind==='episode-link'&&valid.has(r.actionId)&&!ep.actionIds.includes(r.actionId))ep.actionIds.push(r.actionId);
+  if(r.kind==='episode-end')ep.endTick=r.occurrenceTick;
+ }
+ return Object.freeze([...episodes.values()].filter(e=>e.actionIds.length).map(e=>Object.freeze({...e,actionIds:Object.freeze(e.actionIds),counting:false})));
 }

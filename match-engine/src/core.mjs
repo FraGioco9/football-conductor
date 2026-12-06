@@ -18,7 +18,7 @@ import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 import {smallSidedSetup,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
-import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge} from './isolated-dribble-touches.mjs';
+import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
 import {nativeKeeperCompetingContact} from './small-sided-native-body-guard.mjs';
@@ -1215,7 +1215,19 @@ export function createEngine(RAPIER, input = {}, {
     if(recorderAction?.tick===tick&&recorderAction.appliedByRapier===true&&recorderAction.actualPhysicsImpulseApplied===true){
      recorderShot=!restarting&&recorderAction.action==='shot'&&['home','away'].includes(recorderAction.team)?Object.freeze({kind:'shot',tick,playerId:recorderAction.playerId,team:recorderAction.team}):null;
     }
-    canonicalActionRecorder.observe({tick,foot:recorderFoot,blockObservation,
+    const shieldGeometry=[];
+    // Record actual post-step shielding geometry only for a current
+    // canonical carrier decision, never from fixture or UI labels.
+    if(!restarting&&playerFrame&&recorderBody&&smallSided){
+     const participants=playerFrame.players.filter(p=>smallSided.activeIds.includes(p.id));
+     const at=body.translation();
+     for(const d of playerFrame.smallSidedMovementDecisions??[]){
+      if(d.tick!==tick||d.kind!=='carry-ball'||d.originalCanonicalMover!==true||d.readOnly!==true)continue;
+      const actor=participants.find(p=>p.id===d.id);if(!actor)continue;
+      for(const opponent of participants)if(opponent.team!==actor.team&&observeDribbleShield(actor,opponent,at))shieldGeometry.push({actorId:actor.id,opponentId:opponent.id});
+     }
+    }
+    canonicalActionRecorder.observe({tick,foot:recorderFoot,blockObservation,shieldGeometry,restarting,
      body:recorderBody,action:actionExecutor?.actionSnapshot()??null,
      shoulderObservations:recorderShoulders,torsoPairs:recorderTorsoPairs,
      carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,

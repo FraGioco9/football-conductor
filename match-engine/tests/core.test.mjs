@@ -366,3 +366,27 @@ test('canonical Block requires deliberate native contact and linked shot; unsucc
  r.observe({tick:5,action:shotAction(5)});
  observe(6,true,true,5);assert.equal(r.snapshot().records.filter(a=>a.kind==='outcome'&&a.outcome==='shot-trajectory-response-observed').length,1);
 });
+
+
+test('canonical Carry episodes link confirmed acts without changing action count, preserve as-of and close on interruption',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2';
+ const observe=(tick,{carry=false,purpose=null,geometry=false,interrupted=false,decision=true}={})=>r.observe({tick,
+  decisions:decision?[{id:actor,tick,kind:'carry-ball',originalCanonicalMover:true,readOnly:true}]:[],
+  foot:interrupted?{active:[rival]}:null,
+  shieldGeometry:geometry?[{actorId:actor,opponentId:rival}]:[],
+  action:carry?{tick,playerId:actor,action:'carry',appliedByRapier:true,actualPhysicsImpulseApplied:true,
+   decisionContext:{nativeCarryTouch:{fromLiveOpponent:!!purpose,opponentId:rival,shieldingIntent:purpose==='SHIELDING',bypassSide:purpose==='DRIBBLE'?1:0}}}:null});
+ observe(1);assert.equal(r.snapshot().episodes.length,0);
+ observe(2,{carry:true,purpose:'DRIBBLE'});assert.equal(r.snapshot().actionCount,1);
+ observe(3,{carry:true,purpose:'DRIBBLE'});assert.equal(r.snapshot().actionCount,2);
+ const dribble=r.snapshot().episodes.find(e=>e.type==='DRIBBLE');assert.equal(dribble.actionIds.length,2);assert.equal(dribble.counting,false);
+ observe(4,{carry:true,purpose:'SHIELDING',geometry:true});assert.equal(r.snapshot().actionCount,3);
+ observe(5,{geometry:true});assert.equal(r.snapshot().actionCount,3);
+ const shield=r.snapshot().episodes.find(e=>e.type==='SHIELDING');assert.equal(shield.actionIds.length,1);assert.equal(shield.endTick,null);
+ observe(6,{interrupted:true});assert.equal(r.snapshot().episodes.find(e=>e.type==='SHIELDING').endTick,6);
+ assert.equal(r.snapshot().episodes.find(e=>e.type==='CONDUCTION').actionIds.length,3);
+ assert.equal(r.snapshot(3).episodes.find(e=>e.type==='DRIBBLE').endTick,null);
+ assert.equal(r.snapshot(3).episodes.some(e=>e.type==='SHIELDING'),false);
+ observe(7,{carry:true,purpose:'SHIELDING'});assert.equal(r.snapshot().episodes.filter(e=>e.type==='SHIELDING').length,1);
+ assert.equal(r.snapshot().actionCount,4);
+});
