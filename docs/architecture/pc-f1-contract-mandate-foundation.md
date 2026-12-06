@@ -445,3 +445,9 @@ The reader currently issues one individual player query per snapshot. That makes
 Each page now reads its ordered snapshots in one D1 batch, reusing the existing single-player SQL and projection. The reader validates page size, ordered unique identities and exact result coverage. Each snapshot still produces its original byte-exact guard for the single final certification transaction.
 
 The local 6400-player synthetic test measured 238 calls from review context through certification: 137 shared, 100 player-page batches, and one final transaction. The 131-player workerd test confirms three player-page batches and rollback on player and shared source drift. The 27-test suite and backend typecheck passed. Hosted runtime limits, actual wire size and timing still require separate qualification.
+
+### Q2-D local D1 scale timing — HOLD
+
+On 02a9b415ffc53ec3cadf0a2d873ef98329fcab8e, the local workerd rollback probe was enlarged to 6400 synthetic signatures with indexed contract and mandate lookups. The 100 page calls completed in 38.7 s including local preparation and projection. Shared context took 2.5 s. Longest page batch was 34 ms. The first final batch took 111 ms and the clean repeat took 147 ms. Each successful certification used 213 statements and 2179915 logical payload bytes. Mutations of the last player's status and the shared world revision were rejected within the final transaction, and rechecking the clean state returned the same certificate.
+
+The full local page phase is distinct from an individual D1 batch duration. These measurements include the local host adapter and do not establish hosted CPU, wire bytes or latency. The separately authorized hosted rehearsal should use a disposable binding, record the complete invocation's CPU and call count, time the single final batch, and repeat both rollback cases. Keep merge and activation in HOLD.
