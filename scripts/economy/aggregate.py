@@ -16,7 +16,15 @@ def aggregate(paths, minimum):
             mean=statistics.mean(values) if values else None
             eligible=len(runs)>=3 and all(len(s)>=minimum for s in samples) and runs[0]["seasons"]>=75
             rows.append(dict(tier=tier,age=age,n=len(values),min_per_seed=min(map(len,samples)),mean_earnings=mean,median_earnings=statistics.median(values) if values else None,sample_gate=eligible,illustrative_price_eur=None if not eligible else __import__("math").ceil(mean/200000/.9*100)/100,illustrative_price_cc=None if not eligible else __import__("math").ceil(mean/.9/1000)*1000))
-    return dict(seeds=[r["seed"] for r in runs],observed_seasons=len(annual),mean_payroll=statistics.mean(a["payroll"] for a in annual),mean_occupied=statistics.mean(a["occupied"] for a in annual),mean_moves=statistics.mean(a["moves"] for a in annual),calibration_approved=False,prices=rows)
+    careers=[c for r in runs for c in r["complete_careers"]]
+    diagnostics=dict(
+        mean_full_rosters=statistics.mean(a["full_rosters"] for a in annual),
+        mean_clubs_two_gk=statistics.mean(a["clubs_two_gk"] for a in annual),
+        mean_role_vacancies=[statistics.mean(a["role_vacancies"][i] for a in annual) for i in range(14)],
+        mean_active_skill_tail={str(t):statistics.mean(a["active_skill_tail"][str(t)] for a in annual) for t in (80,85,90,95,99)},
+        complete_career_count=len(careers),
+        career_peak_share={str(t):sum(c["peak_skill"]>=t for c in careers)/len(careers) if careers else None for t in (90,95,99)})
+    return dict(diagnostics=diagnostics,seeds=[r["seed"] for r in runs],observed_seasons=len(annual),mean_payroll=statistics.mean(a["payroll"] for a in annual),mean_occupied=statistics.mean(a["occupied"] for a in annual),mean_moves=statistics.mean(a["moves"] for a in annual),calibration_approved=False,prices=rows)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",required=True)
