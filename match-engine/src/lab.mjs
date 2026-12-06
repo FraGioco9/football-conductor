@@ -322,7 +322,7 @@ function restart() {
       throw new TypeError('Original small-sided situation requires HOME/AWAY');
     const next=kind==='action'?
       createControlledActionLab(rapier,id,{shotSide:side,
-       variantIndex:activeVariantIndex,shotProfile:activeScene.shotProfile??'power',firstTimeShot:activeScene.firstTimeShot===true,
+       variantIndex:activeVariantIndex,shotProfile:activeScene.shotProfile??'power',firstTimeShot:activeScene.firstTimeShot===true,movingGroundReceiver:activeScene.movingGroundReceiver===true,
        ...resolveInlineActionLabOptions(id,{archiveMode,duelTackleProfile:activeScene.duelTackleProfile??'mixed'}),
        // Current Carry varies only starting state, requested phase and
        // attributes, not research impulse or stride overrides.
@@ -839,6 +839,8 @@ function renderActiveMetrics(f){
    ['Spin',n(shot.attempted?shot.launchSpinRadS:null,' rad/s')],
    ['Flight time',n(shot.crossing?.timeS,' s')],
    ['Result',shot.crossing?(shot.crossing.goal?'Goal':'Miss'):'—']];
+ }else if(pass?.movingReceiver){
+  entries=[['Receiver run',pass.movingReceiver],['Lead estimate',pass.leadTarget?n(pass.leadTarget.estimatedArrivalS,' s'):'—'],['Receiver at launch',pass.recipientMotion?speed(Math.hypot(pass.recipientMotion.vx,pass.recipientMotion.vy)):'—'],['Closest predicted point gap',n(pass.closestTargetGapM,' m')],['Closest live receiver gap',n(pass.closestLiveReceiverGapM,' m')],['Reception',pass.receiverTick!==null?(pass.receivingContact?.cushion?'Active first touch':'Physical contact'):(pass.attempted?'Not observed':'—')]];
  }else if(pass){
   entries=[['Distance',n(pass.targetDistanceM,' m')],['Launch speed',speed(pass.attempted?pass.launchSpeedMps:null)],
    ['Arrival time',n(pass.receiverTick!=null?pass.flightTimeS:null,' s')],
@@ -2391,6 +2393,7 @@ function setupUnifiedScenarioMenu(){
   ]],
   ['Passing',[
    ['action:pass-pair','Pass · Ground'],
+   ...(!archiveMode?[['action:pass-pair:moving','Pass · Ground (moving)']]:[]),
     ['action:cross-pair','Cross · Lofted'],
    ...(!archiveMode?[['action:lofted-short','Pass · Lofted short'],['action:lofted-pass','Pass · Lofted long'],['action:lofted-switch','Pass · Switch of play'],['action:chest-control','Control · Chest'],['action:aerial-foot-control','Control · Aerial foot']]:[])
   ]],
@@ -2435,7 +2438,7 @@ function setupUnifiedScenarioMenu(){
        !((id==='carry-solo'&&(SOLO_CARRY_PHASES.includes(lockedPhase)||!archiveMode&&CARRY_MOVEMENT_LABS.some(s=>s.id===lockedPhase)))||
          (id==='shot-solo'&&LAB_SHOT_PROFILES.includes(lockedPhase))||
          (!archiveMode&&id==='defender-1v1'&&lockedPhase==='block')||
-         (!archiveMode&&id==='pass-pair'&&lockedPhase==='interception')||
+         (!archiveMode&&id==='pass-pair'&&['interception','moving'].includes(lockedPhase))||
          (!archiveMode&&id==='dribble-1v1'&&['standing','sliding','shoulder'].includes(lockedPhase))))))
     throw new Error('Missing authentic LAB scenario '+value);
    const opt=document.createElement('div');
@@ -2478,6 +2481,7 @@ function launchSelectedScenario(value){
  const parts=value.split(':');
  const [kind,id,lockedProfile=null,shotMode=null]=parts;
  const firstTimeShot=shotMode==='first-time';
+ const movingGroundReceiver=!archiveMode&&id==='pass-pair'&&lockedProfile==='moving';
  const carryMovementLab=!archiveMode&&id==='carry-solo'&&CARRY_MOVEMENT_LABS.some(s=>s.id===lockedProfile)?lockedProfile:null;
  const soloCarryLockedPhase=id==='carry-solo'&&SOLO_CARRY_PHASES.includes(lockedProfile)?lockedProfile:null;
  const shotProfile=id==='shot-solo'?(lockedProfile??'power'):null;
@@ -2489,7 +2493,7 @@ function launchSelectedScenario(value){
       !((id==='carry-solo'&&(SOLO_CARRY_PHASES.includes(lockedProfile)||carryMovementLab!==null))||
         (id==='shot-solo'&&LAB_SHOT_PROFILES.includes(lockedProfile))||
         (!archiveMode&&id==='defender-1v1'&&lockedProfile==='block')||
-        (!archiveMode&&id==='pass-pair'&&lockedProfile==='interception')||
+        (!archiveMode&&id==='pass-pair'&&['interception','moving'].includes(lockedProfile))||
         (!archiveMode&&id==='dribble-1v1'&&['standing','sliding','shoulder'].includes(lockedProfile))))))
   throw new RangeError('Invalid Scenario kind');
  const prefix=kind==='action'?'action-labs':'movement-labs';
@@ -2502,10 +2506,10 @@ function launchSelectedScenario(value){
  // Selecting a new exercise starts at V01. Side change and Reset replay
  // the current variation; Next/Previous are the only variation controls.
  if(!activeScene||activeScene.kind!==kind||activeScene.id!==id||
-    activeScene.soloCarryLockedPhase!==soloCarryLockedPhase||activeScene.carryMovementLab!==carryMovementLab||activeScene.shotProfile!==shotProfile||activeScene.firstTimeShot!==firstTimeShot||activeScene.duelTackleProfile!==duelTackleProfile){
+    activeScene.soloCarryLockedPhase!==soloCarryLockedPhase||activeScene.carryMovementLab!==carryMovementLab||activeScene.shotProfile!==shotProfile||activeScene.firstTimeShot!==firstTimeShot||activeScene.duelTackleProfile!==duelTackleProfile||activeScene.movingGroundReceiver!==movingGroundReceiver){
    activeVariantIndex=0;
   }
- activeScene={kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile};
+ activeScene={kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver};
  try{restart();}catch(error){
   disposeInline();restoreOriginalScenario();
   say('LAB could not start: '+error.message,true);

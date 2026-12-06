@@ -120,6 +120,7 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticAutonomousFixtureActionEnabled = false,
   diagnosticLatestLabDynamics = false,
   diagnosticGroundLeadEnabled = false,
+  diagnosticMovingGroundReceiver = false,
   diagnosticIsolatedShotProfile = 'power',
   diagnosticFirstTimeShot = false,
   diagnosticAutonomousCarryEnabled = false,
@@ -183,6 +184,7 @@ export function createEngine(RAPIER, input = {}, {
     throw new TypeError('Current LAB dynamics require original native action authority');
   if(typeof diagnosticGroundLeadEnabled!=='boolean'||(diagnosticGroundLeadEnabled&&(!diagnosticLatestLabDynamics||!diagnosticPlayerFootContactsEnabled||(!diagnosticCollectiveActions||diagnosticSmallSidedSituation===null)&&diagnosticSmallSidedSituation!=='pass-pair')))
     throw new TypeError('Ground lead requires current native pass or collective session');
+  if(typeof diagnosticMovingGroundReceiver!=='boolean'||diagnosticMovingGroundReceiver&&(!diagnosticGroundLeadEnabled||diagnosticSmallSidedSituation!=='pass-pair'||diagnosticDuelTackleProfile!=='mixed'||diagnosticCollectiveActions))throw new TypeError('Moving ground receiver requires original native pass pair');
   if(typeof diagnosticPlayerFootContactsEnabled!=='boolean')
     throw new TypeError('Boolean opt-in required for private shoe physics');
   // M9: the only permitted dual-source mode is explicitly research-only,
@@ -315,7 +317,7 @@ export function createEngine(RAPIER, input = {}, {
    smallSidedSetup(diagnosticSmallSidedSituation,
     diagnosticSmallSidedSide,INITIAL_PLAYERS,
     {variantIndex:diagnosticSmallSidedVariantIndex,
-     carryRunwayStart:diagnosticCarryRunwayStart,rotatedCarryDuel:diagnosticBodyRelativeCarryStance&&diagnosticSmallSidedSituation==='dribble-1v1',tapInStart:diagnosticIsolatedShotProfile==='tap-in',firstTimeShot:diagnosticFirstTimeShot,shoulderStart:diagnosticDuelTackleProfile==='shoulder',interceptionStart:diagnosticDuelTackleProfile==='interception',blockStart:diagnosticDuelTackleProfile==='block'});
+     carryRunwayStart:diagnosticCarryRunwayStart,rotatedCarryDuel:diagnosticBodyRelativeCarryStance&&diagnosticSmallSidedSituation==='dribble-1v1',tapInStart:diagnosticIsolatedShotProfile==='tap-in',firstTimeShot:diagnosticFirstTimeShot,shoulderStart:diagnosticDuelTackleProfile==='shoulder',interceptionStart:diagnosticDuelTackleProfile==='interception',blockStart:diagnosticDuelTackleProfile==='block',movingGroundReceiver:diagnosticMovingGroundReceiver});
    if(!diagnosticPlayerFootContactsEnabled||
       !diagnosticAutonomousFixtureActionEnabled||
       diagnosticPlayerBodyCollidersEnabled||diagnosticSharedContactEventsEnabled||
@@ -542,7 +544,7 @@ export function createEngine(RAPIER, input = {}, {
   smallSidedSetup(diagnosticSmallSidedSituation,
    diagnosticSmallSidedSide,INITIAL_PLAYERS,
    {variantIndex:diagnosticSmallSidedVariantIndex,
-     carryRunwayStart:diagnosticCarryRunwayStart,rotatedCarryDuel:diagnosticBodyRelativeCarryStance&&diagnosticSmallSidedSituation==='dribble-1v1',tapInStart:diagnosticIsolatedShotProfile==='tap-in',firstTimeShot:diagnosticFirstTimeShot,shoulderStart:diagnosticDuelTackleProfile==='shoulder',interceptionStart:diagnosticDuelTackleProfile==='interception',blockStart:diagnosticDuelTackleProfile==='block'});
+     carryRunwayStart:diagnosticCarryRunwayStart,rotatedCarryDuel:diagnosticBodyRelativeCarryStance&&diagnosticSmallSidedSituation==='dribble-1v1',tapInStart:diagnosticIsolatedShotProfile==='tap-in',firstTimeShot:diagnosticFirstTimeShot,shoulderStart:diagnosticDuelTackleProfile==='shoulder',interceptionStart:diagnosticDuelTackleProfile==='interception',blockStart:diagnosticDuelTackleProfile==='block',movingGroundReceiver:diagnosticMovingGroundReceiver});
  // Locked carry exercises keep their experimental physical setup. Open
  // play uses the same ordinary ball and shoe physics for every fixture.
  const isolatedCarry=!diagnosticCollectiveActions&&(smallSided?.id==='dribble-1v1'||smallSided?.id==='carry-solo');
@@ -666,7 +668,7 @@ export function createEngine(RAPIER, input = {}, {
     diagnosticPlayerFootContactsEnabled,diagnosticPlayerBodyCollidersEnabled,
     diagnosticSharedContactEventsEnabled,
     diagnosticResearchBodyEncounter,diagnosticUnstagedBodyFeedbackEnabled,
-    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticGroundLeadEnabled,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
+    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticGroundLeadEnabled,diagnosticMovingGroundReceiver,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
     diagnosticResearchShotAttacker,diagnosticResearchShotBlockedLane,
     diagnosticResearchShotWideCross,diagnosticResearchGoalkeeperSaveSide,
     diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind,

@@ -360,9 +360,10 @@ export function getSmallSidedScenario(id){
 // unrestricted native football. This metadata never enters the action scores.
 export function supportsNativeOpenPlay(id){return byId.get(id)?.nativeOpenPlay===true;}
 export function smallSidedSetup(id,side,canonicalPlayers,{
- variantIndex=0,carryRunwayStart=false,tapInStart=false,firstTimeShot=false,shoulderStart=false,interceptionStart=false,blockStart=false
+ variantIndex=0,carryRunwayStart=false,tapInStart=false,firstTimeShot=false,shoulderStart=false,interceptionStart=false,blockStart=false,movingGroundReceiver=false
 }={}){
  const d=getSmallSidedScenario(id);
+ if(typeof movingGroundReceiver!=='boolean'||movingGroundReceiver&&(id!=='pass-pair'||interceptionStart))throw new TypeError('Moving receiver requires isolated ground pass pair');
  if(typeof blockStart!=='boolean'||blockStart&&(id!=='defender-1v1'||shoulderStart||interceptionStart))throw new TypeError('Block requires three original players');
  if(typeof interceptionStart!=='boolean'||(interceptionStart&&(id!=='pass-pair'||shoulderStart)))throw new TypeError('Interception start requires isolated rolling 1v1');
  if(typeof shoulderStart!=='boolean'||(shoulderStart&&id!=='dribble-1v1'))
@@ -528,25 +529,29 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
  // PASS-01: before-tick-zero geometry only. No opponent or keeper.
  if(id==='pass-pair'){
   const random=seededGeometry(id,variantIndex);
-  const distanceM=[6,12,20][variantIndex%3];
+  const distanceM=movingGroundReceiver?[6,8,10][Math.floor(variantIndex/3)%3]:[6,12,20][variantIndex%3];
   for(let attempt=0;attempt<96;attempt++){
    const bx=variantIndex===0?-12:-16+random()*5;
    const by=variantIndex===0?8:5+random()*7;
    const angle=variantIndex===0?0:(random()-0.5)*0.52;
    const rx=bx+distanceM*Math.cos(angle),ry=by+distanceM*Math.sin(angle);
-   const positions=new Map([[side+'-10',[bx-0.30,by]],[side+'-9',[rx,ry]]]);
+   const positions=new Map([[side+'-10',[bx-(movingGroundReceiver?1.15:0.30),by]],[side+'-9',[rx,ry]]]);
    if(interceptionStart){
     const fraction=0.40+0.20*random(),lateral=(variantIndex%2===0?1:-1)*(0.75+random()*0.65);
     positions.set(opponent+'-2',[bx+fraction*(rx-bx)-Math.sin(angle)*lateral,by+fraction*(ry-by)+Math.cos(angle)*lateral]);
    }
+   const motion=movingGroundReceiver?['forward','lateral','diagonal'][variantIndex%3]:null;
+   const lateral=variantIndex%2===0?1:-1;
+   const runX=motion==='forward'?8:motion==='diagonal'?5.66:0,runY=motion==='lateral'?8*lateral:motion==='diagonal'?5.66*lateral:0;
+   const run=motion?freeze({kind:motion,receiverId:side+'-9',target:freeze({x:dir*(rx+runX),y:ry+runY})}):null;
    const staged=freeze(stage(positions).map(p=>p.id===side+'-9'?
-    freeze({...p,facingRad:Math.atan2(by-ry,dir*(bx-rx))}):p));
+    freeze({...p,facingRad:run?Math.atan2(runY,dir*runX):Math.atan2(by-ry,dir*(bx-rx))}):p));
    if(!physicallySeparated(staged,1.15)){
     if(variantIndex===0&&!interceptionStart)break;
     continue;
    }
-   return freeze({id,side,opponent,variantIndex,activeIds,staged,...(interceptionStart?{interceptionStart:true}:{}),
-    ball:freeze({preset:'roll',seed:'me-small-pass-pair-v'+variantIndex+'-'+side,
+   return freeze({id,side,opponent,variantIndex,activeIds,staged,...(interceptionStart?{interceptionStart:true}:{}),...(run?{movingGroundReceiver:run}:{}),
+    ball:freeze({preset:'roll',seed:'me-small-pass-pair-v'+variantIndex+'-'+side+(run?'-moving':''),
      x:dir*bx,y:by,z:0,vx:0,vy:0,vz:0}),
     genuinePhysicalPlayers:interceptionStart?3:2,officialMatchResult:null});
   }
