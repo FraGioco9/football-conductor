@@ -5,6 +5,7 @@ import {prepareSupportReply} from './support-mail-policy.ts';
 import type {SupportEnvironment} from './support-mail-policy.ts';
 import type {ReplyTransport,ReplyOutcome} from './support-reply-transport.ts';
 import {validProviderId} from './support-reply-transport.ts';
+import type {SupportRecoveryJournal} from './support-recovery-journal.ts';
 import type {SupportAction} from './support-wire.ts';
 type Command=Extract<SupportAction,{op:'reply'}>;
 type Receipt={id:string;request_hash:string;state:'PENDING'|'ACCEPTED'|'REJECTED'|'UNKNOWN'};
@@ -17,8 +18,9 @@ async function authorize(db:Database,environment:SupportEnvironment,actor:string
  if(!await db.prepare("SELECT 1 AS allowed WHERE "+grant).bind(actor).first())throw new ApiError(403,'permission_denied');
 }
 function result(row:Receipt){return {receiptId:row.id,state:row.state==='PENDING'?'UNKNOWN':row.state}}
-export async function executeSupportReply(db:Database,environment:SupportEnvironment,actor:string,now:number,command:Command,transport?:ReplyTransport){
+export async function executeSupportReply(db:Database,environment:SupportEnvironment,actor:string,now:number,command:Command,transport?:ReplyTransport,journal?:SupportRecoveryJournal){
  await authorize(db,environment,actor);
+ if(environment!=='local'&&!journal)throw new ApiError(503,'support_unavailable');
  if(!transport)throw new ApiError(503,'support_unavailable');
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([environment,actor,command.id,command.version,command.recipient,command.body])));
  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
@@ -44,6 +46,7 @@ export async function executeSupportReply(db:Database,environment:SupportEnviron
  // A restricted cancellation can win only BEFORE this claim. Once claimed,
  // a crash stays fenced even if no provider call actually occurred.
  let outcome:ReplyOutcome={state:'UNKNOWN'};
+ let witnessed=false;
  try{
   const fresh=Math.max(now,Math.floor(Date.now()/1000));
   const claim=await db.prepare("UPDATE support_reply_attempts SET dispatch_claimed_at=? WHERE id=? AND request_hash=? AND state='PENDING' AND dispatch_claimed_at IS NULL AND EXISTS(SELECT 1 FROM support_conversations c WHERE "+guard+")").bind(fresh,command.requestId,hash,command.id,command.version,message.to,fresh,environment,actor,fresh,fresh).run();
@@ -53,11 +56,20 @@ export async function executeSupportReply(db:Database,environment:SupportEnviron
    outcome={state:'REJECTED'};
   }
   else{
+   // External claim is durable before invoking the provider. A restored
+   // local receipt/version can never repeat the same witnessed dispatch.
+   if(journal){
+    witnessed=await journal.claimDispatch(command.requestId,command.id,command.version,fresh);
+    if(!witnessed)throw Error('support_dispatch_already_witnessed');
+   }
    const delivered=await transport.send(message);
    outcome=delivered?.state==='ACCEPTED'&&validProviderId(delivered.providerId)?delivered:delivered?.state==='REJECTED'?delivered:{state:'UNKNOWN'};
   }
  }catch{/* Unknown whether transport was invoked or accepted. Never retry. */}
  const finished=Math.max(now,Math.floor(Date.now()/1000));
+ // If witness completion fails, retain local PENDING and external INTENT;
+ // never pretend a provider result has been durably reconciled.
+ if(witnessed)await journal!.finish(command.requestId,outcome.state,finished);
  // Finish receipt and increment version atomically. Update substantive
  // activity only on confirmed provider acceptance, never change case status.
  // If commit fails, original PENDING receipt continues to fence all sends.

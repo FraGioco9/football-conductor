@@ -4,13 +4,15 @@ import type {Database,Statement} from './database.ts';
 import {ApiError} from './errors.ts';
 import type {SupportEnvironment} from './support-mail-policy.ts';
 import {sensitiveCapability,validRecentSupportAuth} from './support-sensitive-policy.ts';
+import type {SupportRecoveryJournal} from './support-recovery-journal.ts';
 import type {RecentSupportAuth,SensitiveAction} from './support-sensitive-policy.ts';
 const conflict=()=>new ApiError(409,'support_conflict');
 const identity="EXISTS(SELECT 1 FROM support_store_identity WHERE singleton=1 AND environment=?)";
 const grant="EXISTS(SELECT 1 FROM support_sensitive_grants g JOIN support_admin_grants a ON a.actor_id=g.actor_id WHERE g.actor_id=? AND g.capability=? AND a.can_read=1 AND a.can_manage=1)";
 const uncertain="EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.conversation_id=c.id AND a.state IN ('PENDING','UNKNOWN'))";
 const held="EXISTS(SELECT 1 FROM support_preservation_holds h WHERE h.target_kind='CONVERSATION' AND h.target_id=c.id)";
-export async function executeSupportSensitive(db:Database,environment:SupportEnvironment,actor:string,now:number,auth:RecentSupportAuth|undefined,action:SensitiveAction){
+export async function executeSupportSensitive(db:Database,environment:SupportEnvironment,actor:string,now:number,auth:RecentSupportAuth|undefined,action:SensitiveAction,journal?:SupportRecoveryJournal){
+ if(environment!=='local'&&!journal)throw new ApiError(503,'support_unavailable');
  if(!validRecentSupportAuth(auth,now))throw new ApiError(403,'permission_denied');
  const c=action.command,capability=sensitiveCapability(c.operation);
  if(!await db.prepare("SELECT 1 AS allowed WHERE "+identity).bind(environment).first())throw new ApiError(503,'support_unavailable');
@@ -45,6 +47,14 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   const inserted=await db.prepare("INSERT INTO support_sensitive_confirmations(id,actor_id,session_scope,command_hash,created_at,expires_at) SELECT ?,?,?,?,?,? WHERE "+guard+" AND (SELECT COUNT(*) FROM support_sensitive_confirmations WHERE actor_id=? AND consumed_by IS NULL AND expires_at>?)<20").bind(id,actor,auth.sessionScope,hash,now,expiresAt,...params,actor,now).run();
   if(inserted.meta.changes!==1)throw conflict();
   return {confirmationId:id,expiresAt};
+ }
+ // A fresh, scoped, currently usable ticket must exist before writing
+ // irreversible privacy intent. The actual batch still rechecks all guards.
+ let deletion:string|undefined;
+ if(c.operation==='ERASE'&&journal){
+  const valid=await db.prepare("SELECT id FROM support_sensitive_confirmations WHERE id=? AND actor_id=? AND session_scope=? AND command_hash=? AND consumed_by IS NULL AND expires_at>? AND "+guard).bind(action.confirmationId,actor,auth.sessionScope,hash,now,...params).first();
+  if(!valid)throw conflict();
+  deletion=await journal.beginDeletion('ERASE',c.id,now,action.confirmationId!);
  }
  const execution=crypto.randomUUID();
  const selected="EXISTS(SELECT 1 FROM support_sensitive_confirmations WHERE id=? AND consumed_by=?)";
@@ -92,6 +102,7 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  add("UPDATE support_conversations SET version=version+1 WHERE id=? AND "+selected,c.id);
  add("INSERT INTO support_sensitive_audit(id,actor_id,occurred_at,operation,evidence_ref) SELECT ?,?,?,?,? WHERE "+selected,execution,actor,now,c.operation,c.evidenceRef);
  const results=await db.batch(statements);
+ if(deletion)await journal!.finish(deletion,results[0].meta.changes===1?'APPLIED':'NO_EFFECT',Math.max(now,Math.floor(Date.now()/1000)));
  if(results[0].meta.changes!==1||results.at(-1)?.meta.changes!==1)throw conflict();
  return {ok:true,version:c.version+1};
 }

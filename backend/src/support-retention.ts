@@ -1,6 +1,7 @@
 // #1021: bounded expiry maintenance for isolated text-only Support D1.
 // No scheduler, remote invocation, Admin action, or provider backup mutation.
 import type {Database} from './database.ts';
+import type {SupportRecoveryJournal} from './support-recovery-journal.ts';
 import type {SupportEnvironment} from './support-mail-policy.ts';
 const DAY=86400;
 export const SUPPORT_PURGE_LIMIT=25;
@@ -27,9 +28,10 @@ async function checkIdentity(db:Database,environment:SupportEnvironment){
  const row=await db.prepare('SELECT environment FROM support_store_identity WHERE singleton=1').first<{environment:string}>();
  if(row?.environment!==environment)throw Error('support_store_unavailable');
 }
-export async function purgeExpiredSupport(db:Database,environment:SupportEnvironment,now:number,limit=SUPPORT_PURGE_LIMIT){
+export async function purgeExpiredSupport(db:Database,environment:SupportEnvironment,now:number,limit=SUPPORT_PURGE_LIMIT,journal?:SupportRecoveryJournal){
  if(!Number.isSafeInteger(now)||now<0||now>253402300799-30*DAY||!Number.isSafeInteger(limit)||limit<1||limit>SUPPORT_PURGE_LIMIT)throw Error('support_invalid_purge');
  await checkIdentity(db,environment);
+ if(environment!=='local'&&!journal)throw Error('support_recovery_fenced');
  // This deliberately excludes held items regardless of review expiry. They
  // require human review, never automatic release or access expansion.
  const rows=await db.prepare("SELECT kind,id FROM ("+
@@ -39,6 +41,9 @@ export async function purgeExpiredSupport(db:Database,environment:SupportEnviron
   ") ORDER BY due,kind,id LIMIT ?").bind(now,now,now,limit).all<{kind:string;id:string}>();
  const out={selected:rows.results.length,conversationsDeleted:0,messagesDeleted:0,receiptsMinimized:0,tombstonesDeleted:0,auditDeleted:0};
  for(const target of rows.results){
+  const kind=target.kind==='CONVERSATION'?'PURGE_CONVERSATION':target.kind==='QUARANTINE'?'PURGE_QUARANTINE':'PURGE_TOMBSTONE';
+  const intent=journal?await journal.beginDeletion(kind,target.id,now):undefined;
+  let changed=0;
   if(target.kind==='CONVERSATION'){
    // Every stage rechecks current expiry, hold and environment inside the
    // same transaction. First logically restrict, then delete bounded batches.
@@ -53,14 +58,18 @@ export async function purgeExpiredSupport(db:Database,environment:SupportEnviron
     db.prepare("DELETE FROM support_reply_attempts WHERE id IN (SELECT id FROM support_reply_attempts WHERE conversation_id=? ORDER BY created_at,id LIMIT "+SUPPORT_PURGE_ROWS+") AND "+started).bind(target.id,...args),
     db.prepare("DELETE FROM support_conversations WHERE "+eligible+" AND restricted=1 AND purge_started_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM support_inbound_messages WHERE conversation_id=support_conversations.id) AND NOT EXISTS(SELECT 1 FROM support_receipts WHERE conversation_id=support_conversations.id) AND NOT EXISTS(SELECT 1 FROM support_reply_attempts WHERE conversation_id=support_conversations.id)").bind(...args)
    ]);
+   changed=result.reduce((sum,row)=>sum+row.meta.changes,0);
    out.messagesDeleted+=result[1].meta.changes;out.receiptsMinimized+=result[2].meta.changes;out.conversationsDeleted+=result[4].meta.changes;
   }else if(target.kind==='QUARANTINE'){
    const result=await db.prepare("UPDATE support_receipts SET disposition='TOMBSTONE',quarantine_reason=NULL,expires_at=MAX(?,received_at+?) WHERE attempt_id=? AND disposition='QUARANTINED' AND expires_at<=? AND "+identity+" AND "+noHold('QUARANTINE','support_receipts.attempt_id')).bind(now+30*DAY,30*DAY,target.id,now,environment).run();
+   changed=result.meta.changes;
    out.receiptsMinimized+=result.meta.changes;
   }else if(target.kind==='TOMBSTONE'){
    const result=await db.prepare("DELETE FROM support_receipts WHERE attempt_id=? AND disposition='TOMBSTONE' AND expires_at<=? AND "+identity+" AND NOT EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.fingerprint=support_receipts.fingerprint)").bind(target.id,now,environment).run();
+   changed=result.meta.changes;
    out.tombstonesDeleted+=result.meta.changes;
   }else throw Error('support_invalid_purge_target');
+  if(intent)await journal!.finish(intent,changed?'APPLIED':'NO_EFFECT',Math.max(now,Math.floor(Date.now()/1000)));
  }
  // Minimized status audit has its own calendar-year clock. Select oldest
  // bounded candidates, then recheck exact occurrence and environment at delete.

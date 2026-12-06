@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import type {Database} from '../src/database.ts';
 import support from '../src/support-worker.ts';
+import {openSupportRecoveryJournal,inspectSupportRestorePage} from '../src/support-recovery-journal.ts';
+import {executeSupportReply} from '../src/support-reply.ts';
 import {maintainSupport} from '../src/support-maintenance.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
@@ -28,7 +30,7 @@ async function resolve(id:string,at:number){
 }
 beforeAll(async()=>{await applyD1Migrations(db,binding.SUPPORT_TEST_MIGRATIONS);await applyD1Migrations(witness,binding.SUPPORT_RECOVERY_TEST_MIGRATIONS)});
 beforeEach(async()=>{
- await witness.prepare('DELETE FROM support_recovery_guard').run();
+ await witness.batch([witness.prepare('DELETE FROM support_recovery_journal'),witness.prepare('DELETE FROM support_recovery_guard')]);
  await db.batch(['support_admin_grants','support_restore_identity','support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
  await db.prepare("INSERT INTO support_store_identity VALUES(1,'local')").run();
 });
@@ -160,6 +162,50 @@ describe('Dedicated Email Routing event (disposable D1 only)',()=>{
   expect((await support.fetch(req(),env)).status).toBe(503);
   await expect(maintainSupport(env)).rejects.toThrow('support_maintenance_unavailable');
   expect(await count('support_inbound_messages')).toBe(1);
+ });
+ it('records deletion intent before purge and fences a simulated restored conversation',async()=>{
+  await productionMarker();
+  await support.email(event().message,config());
+  const row=await db.prepare('SELECT id FROM support_conversations').first<{id:string}>();
+  if(!row)throw Error('fixture');
+  const resolved=Math.floor(Date.now()/1000),due=supportRetentionDeadline(resolved);
+  await resolve(row.id,resolved);
+  const journal=await openSupportRecoveryJournal(config(),'production');
+  // Simulate witness outage at the write boundary: no local purge.
+  await witness.prepare("CREATE TRIGGER witness_test_failure BEFORE INSERT ON support_recovery_journal BEGIN SELECT RAISE(ABORT,'synthetic'); END").run();
+  try{await expect(purgeExpiredSupport(db,'production',due,1,journal)).rejects.toThrow();expect(await count('support_inbound_messages')).toBe(1)}
+  finally{await witness.prepare('DROP TRIGGER witness_test_failure').run()}
+  expect((await purgeExpiredSupport(db,'production',due,1,journal)).conversationsDeleted).toBe(1);
+  expect(await witness.prepare("SELECT kind,target_id,outcome FROM support_recovery_journal").first()).toEqual({kind:'PURGE_CONVERSATION',target_id:row.id,outcome:'APPLIED'});
+  // Simulate old snapshot restoring the erased case, not an actual PITR.
+  await db.prepare("INSERT INTO support_conversations(id,correspondent,subject,status,created_at,latest_at) VALUES(?,'synthetic@example.invalid','synthetic','OPEN',?,?)").bind(row.id,resolved,resolved).run();
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED',epoch=?").bind('f'.repeat(64)).run();
+  const review=await inspectSupportRestorePage(db,witness,'production');
+  expect(review).toMatchObject({items:[{kind:'PURGE_CONVERSATION',targetId:row.id,reviewRequired:true}],activationAuthorized:false,next:null});
+  await expect(support.email(event('Another').message,config())).rejects.toThrow('support_ingress_unavailable');
+ });
+ it('requires an independent dispatch claim, never repeats a witnessed conversation version',async()=>{
+  await productionMarker();
+  await support.email(event().message,config());
+  const row=await db.prepare('SELECT id FROM support_conversations').first<{id:string}>();
+  if(!row)throw Error('fixture');
+  const t=Math.floor(Date.now()/1000),actor='synthetic-operator';
+  await db.batch([db.prepare('INSERT INTO support_admin_grants VALUES(?,1,1)').bind(actor),db.prepare('INSERT INTO support_reply_grants VALUES(?)').bind(actor),db.prepare('INSERT INTO support_verified_recipients VALUES(?,?,?,?,?)').bind(row.id,sender,t-1,t+300,actor)]);
+  const journal=await openSupportRecoveryJournal(config(),'production');
+  const command={op:'reply' as const,id:row.id,version:1,requestId:crypto.randomUUID(),recipient:sender,body:'Synthetic reply'};
+  let calls=0;
+  const transport={allows:()=>true,send:async()=>{calls++;return {state:'ACCEPTED' as const,providerId:'synthetic-provider-id'}}};
+  await expect(executeSupportReply(db,'production',actor,t,command,transport)).rejects.toMatchObject({status:503});
+  expect(calls).toBe(0);
+  expect(await executeSupportReply(db,'production',actor,t,command,transport,journal)).toMatchObject({state:'ACCEPTED'});
+  expect(await witness.prepare('SELECT kind,target_id,conversation_id,expected_version,outcome FROM support_recovery_journal').first()).toEqual({kind:'DISPATCH',target_id:command.requestId,conversation_id:row.id,expected_version:1,outcome:'ACCEPTED'});
+  // Old snapshot before send, even a new request ID cannot repeat that version.
+  await db.batch([db.prepare('DELETE FROM support_reply_attempts'),db.prepare('UPDATE support_conversations SET version=1 WHERE id=?').bind(row.id)]);
+  expect(await executeSupportReply(db,'production',actor,t,{...command,requestId:crypto.randomUUID()},transport,journal)).toMatchObject({state:'UNKNOWN'});
+  expect(calls).toBe(1);
+  expect(await witness.prepare('SELECT COUNT(*) AS n FROM support_recovery_journal').first()).toEqual({n:1});
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED'").run();
+  expect(await inspectSupportRestorePage(db,witness,'production')).toMatchObject({items:[{kind:'DISPATCH',reviewRequired:true}],activationAuthorized:false});
  });
  it('commits exact mailbox event once and deduplicates replay without replying',async()=>{
   await productionMarker();
