@@ -155,7 +155,7 @@ jobs:
           NODE
           cd "$RUNNER_TEMP/fc-support-app-preview"
           "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
-            --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle --no-autoconfig \
+            --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle \
             --message "SI-06C disabled Preview $EXPECTED_SHA" --tag "si06c-$EXPECTED_SHA"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
