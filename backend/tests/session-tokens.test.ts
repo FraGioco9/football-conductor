@@ -466,6 +466,7 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
   {name:'upstream redirect',origin:'http://'+host,pool:'dev-preview',upstreamStatus:302,status:503,calls:2},
  ];
  for(const item of cases){
+  for(const withPolicy of [false,true]){
   const calls:string[]=[];
   const request={method:'GET',headers:{host,origin:item.origin,cookie:'fc_player_local='+token}};
   const response={
@@ -488,10 +489,22 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
    return {status:item.upstreamStatus,body:content,headers:{'x-fc-cc-denomination':marker}};
   };
   assert.equal(await proxySharedNonproduction(request,response,{
-   target,path,body:Buffer.alloc(0),publicRead:false,send
+   target,path,body:Buffer.alloc(0),publicRead:false,send,
+   privateResponse:withPolicy?(status:number,denomination:string|null,payload:unknown)=>
+    privateFinanceTransportResponse(intent,status,denomination,payload):undefined
   }),true);
   assert.equal(response.status,item.status,item.name);
   assert.deepEqual(calls,['/api/dev/environment',path].slice(0,item.calls),item.name);
+  if(withPolicy){
+   assert.equal(response.headers['cache-control'],'private, no-store, max-age=0',item.name);
+   assert.equal(response.headers.vary,'Cookie',item.name);
+   assert.equal(response.headers['x-fc-cc-denomination'],item.status===200?marker:undefined,item.name);
+   if(item.status===200)assert.deepEqual(response.body,content);
+   else assert.deepEqual(JSON.parse(response.body.toString('utf8')),{error:{
+    code:item.status===403?'forbidden':'private_finance_unavailable'
+   }});
+   continue;
+  }
   assert.equal(response.headers['Cache-Control'],'no-store',item.name);
   if(item.status===200){
    assert.deepEqual(response.body,content);
@@ -517,6 +530,7 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
   assert.deepEqual(await financeResponse.json(),{error:{
    code:item.status===403?'forbidden':'private_finance_unavailable'
   }},item.name);
+ }
  }
 });
 

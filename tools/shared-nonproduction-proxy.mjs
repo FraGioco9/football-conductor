@@ -97,15 +97,25 @@ export async function verifySharedPreviewReadiness(target,{send=sendSharedHttps,
   return {ready:true,count:directory.count};
  }catch{return {ready:false,reason:'shared_preview_unreachable'}}
 }
-export async function proxySharedNonproduction(req,res,{target,path,body,publicRead,send=sendSharedHttps}){
+export async function proxySharedNonproduction(req,res,{target,path,body,publicRead,send=sendSharedHttps,privateResponse}){
+ // The optional response policy is supplied only by a caller that has
+ // already admitted a private intent. Registered routes use the default.
+ const respond=async(status,denomination,payload)=>{
+  const response=privateResponse(status,denomination,payload);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  res.writeHead(response.status,Object.fromEntries(response.headers));
+  res.end(bytes);return true;
+ };
+ const reject=()=>privateResponse?respond(403,null,null):forbidden(res);
+ const unavailable=()=>privateResponse?respond(503,null,null):fail(res);
  let url,session;
- try{url=targetOrigin(target)}catch{return fail(res)}
+ try{url=targetOrigin(target)}catch{return unavailable()}
  // The caller already validates loopback socket, Host, method, path and body bound.
  // Private endpoints additionally require app.localhost, and POST requires exact Origin.
  const origin=`http://${req.headers.host}`;
- if(!publicRead&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return forbidden(res);
- if((req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==origin)return forbidden(res);
- try{session=publicRead?'':localCookie(req.headers.cookie)}catch{return forbidden(res)}
+ if(!publicRead&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return reject();
+ if((req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==origin)return reject();
+ try{session=publicRead?'':localCookie(req.headers.cookie)}catch{return reject()}
  try{
   const marker={'x-fa-expected-pool':'dev-preview'};
   const handshake=validResponse(await send(new URL('/api/dev/environment',url),{headers:{...marker},limit:1024}),1024);
@@ -121,7 +131,11 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   if(body.length)headers['content-length']=body.length;
   const maxResponseBytes=protectedResponseLimit(path,publicRead);
   const result=validResponse(await send(new URL(path,url),{method:req.method,headers,body,limit:maxResponseBytes,timeoutMs:upstreamTimeoutMs(path,req.method)}),maxResponseBytes);
-  JSON.parse(result.body.toString('utf8'));
+  const payload=JSON.parse(result.body.toString('utf8'));
+  if(privateResponse){
+   const denomination=result.headers['x-fc-cc-denomination'];
+   return await respond(result.status,typeof denomination==='string'?denomination:null,payload);
+  }
   const out={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
   if(!publicRead){
@@ -138,7 +152,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
      }
     }
   res.writeHead(result.status,out);res.end(result.body);return true;
- }catch{return fail(res)}
+ }catch{return unavailable()}
 }
 
 /**
