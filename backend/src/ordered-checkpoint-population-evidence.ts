@@ -8,11 +8,11 @@ import {finishReviewGuardBatch,packReviewGuards} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import type {BaselineManifest} from './ordered-epoch-baseline.ts';
 import {prepareOrderedHistoryContext} from './ordered-history-review.ts';
-import {packOrderedPlayerSourceGuards,prepareOrderedPlayerHistoryEvidence} from './ordered-player-history.ts';
+import {packOrderedPlayerSourceGuards,prepareOrderedPlayerHistoryPage} from './ordered-player-history.ts';
 import {buildOrderedCheckpointPopulationPlan} from './ordered-checkpoint-population-plan.ts';
 import type {Header,Seal} from './ordered-checkpoint-protocol.ts';
 type Scope=Parameters<typeof prepareOrderedHistoryContext>[2];
-type Projection=Awaited<ReturnType<typeof prepareOrderedPlayerHistoryEvidence>>;
+type Projection=Awaited<ReturnType<typeof prepareOrderedPlayerHistoryPage>>[number];
 type Player=Projection['history']&{playerId:number;entrySeason:number};
 type Evidence=Readonly<{identity:BaselineManifest['players'][number];careerStatus:unknown;termRows:unknown;mandateRows:unknown;history:Projection['history']}>;
 type PageEvidence=Readonly<{schema:'contract-checkpoint-population-evidence-page-review-v1';planDigest:string;pageDigest:string;ordinal:number;rows:readonly Evidence[];digest:string}>;
@@ -27,8 +27,9 @@ export async function createOrderedCheckpointPopulationEvidenceReview(db:Databas
  const preparePage=async(ordinal:number):Promise<PageEvidence>=>{
   if(!Number.isSafeInteger(ordinal)||ordinal<0||ordinal>=plan.pages.length)return invalid();
   const page=plan.pages[ordinal],rows:Evidence[]=[],guards=new Set<Statement>();
-  for(const identity of page.identities){
-   const {history,evidence,guards:own}=await prepareOrderedPlayerHistoryEvidence(db,prefix,identity[0]);
+  const projections=await prepareOrderedPlayerHistoryPage(db,prefix,page.identities.map(([id])=>id));
+  for(const [index,identity] of page.identities.entries()){
+   const {history,evidence,guards:own}=projections[index];
    if(evidence.entrySeason!==identity[1])return invalid();
    rows.push({identity:[...identity],careerStatus:evidence.careerStatus,termRows:evidence.termRows,mandateRows:evidence.mandateRows,history});
    for(const guard of own)guards.add(guard);

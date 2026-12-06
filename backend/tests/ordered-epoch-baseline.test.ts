@@ -653,14 +653,18 @@ scenario('Q2-B exact multi-page coverage rejects omissions, reordering, copies, 
 scenario('Q2-C certifies all 6400 synthetic players in one final budgeted batch',async f=>{
  for(let i=1;i<=6400;i++){f.add(i*2);f.term(i,i*2);}
  const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
- const session=await populationEvidence(f.db,a.manifest,reviewScope),pages=[];
+ const meter=budget(f.db,{maxCalls:1000,maxBatchStatements:512,maxBatchPayloadBytes:4*1024*1024});
+ const session=await populationEvidence(meter.db,a.manifest,reviewScope),pages=[];
+ const sharedCalls=meter.metrics().calls;
  for(const page of session.plan.pages)pages.push(await session.preparePage(page.ordinal));
+ assert.equal(meter.metrics().calls-sharedCalls,100);
  const certificate=await session.certify(pages);
+ assert.equal(meter.metrics().calls-sharedCalls,101);
  assert.equal(pages.length,100);
  assert.equal(certificate.populationCount,6400);
  assert.equal(certificate.usage.calls,1);
  assert.ok(certificate.usage.largestBatch<=512);
- console.log('PC_F1_Q2C_RESOURCE_PROBE',JSON.stringify(certificate.usage));
+ console.log('PC_F1_Q2C_RESOURCE_PROBE',JSON.stringify({sharedCalls,...meter.metrics(),final:certificate.usage}));
 });
 
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
@@ -699,7 +703,9 @@ test('Q2-C on local D1 certifies all pages and rolls back player and shared sour
   const scope={generation,revision:6402,seasonNumber:1,day:1,phase:'active' as const,watermark:0};
   const session=await populationEvidence(db,a.manifest,scope);
   const pages=[];
+  calls=0;
   for(const page of session.plan.pages)pages.push(await session.preparePage(page.ordinal));
+  assert.equal(calls,3);
   calls=0;
   const result=await session.certify(pages);
   assert.equal(result.populationCount,131);

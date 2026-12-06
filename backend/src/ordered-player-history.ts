@@ -59,9 +59,26 @@ const cutoffSql=`SELECT json_array(d.sealed_order,d.world_revision,d.sealed_at_m
  AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations o WHERE o.generation=d.generation AND ((o.operation_order<=d.sealed_order AND (o.observed_tick>d.tick OR o.world_revision>=d.world_revision)) OR (o.operation_order>d.sealed_order AND o.world_revision<d.world_revision)))`;
 export async function prepareOrderedPlayerHistoryEvidence(db:Database,prefix:Prefix,playerId:number,target:Target={kind:'latest'}){
  if(!whole(playerId,1)||!target||!['latest','sealed'].includes(target.kind))return invalid();
+ const row=await db.prepare(snapshotSql).bind(playerId,prefix.scope.generation).first<{snapshot:string}>();
+ return projectPlayerSnapshot(db,prefix,playerId,target,row);
+}
+
+/** Fetch an internally planned page in a single D1 call. Each statement
+ * uses the same snapshot query as the single-player reviewer. */
+export async function prepareOrderedPlayerHistoryPage(db:Database,prefix:Prefix,ids:readonly number[]){
+ const players=[...ids];
+ if(players.length<1||players.length>64||players.some((id,i)=>!whole(id,1)||(i>0&&id<=players[i-1])))return invalid();
+ const results=await db.batch(players.map(id=>db.prepare(snapshotSql).bind(id,prefix.scope.generation)));
+ if(results.length!==players.length)return invalid();
+ return Promise.all(results.map(({results},i)=>{
+  if(results.length!==1)return invalid();
+  return projectPlayerSnapshot(db,prefix,players[i],{kind:'latest'},results[0]);
+ }));
+}
+
+async function projectPlayerSnapshot(db:Database,prefix:Prefix,playerId:number,target:Target,row:Record<string,unknown>|null){
  const {scope,epoch}=prefix,g=scope.generation,w=scope.watermark,latestTick=(scope.seasonNumber-1)*56+scope.day-1;
  const args=[playerId,g];
- const row=await db.prepare(snapshotSql).bind(...args).first<{snapshot:string}>();
  if(!row||typeof row.snapshot!=='string'||row.snapshot.length>500000)return invalid();
  const s=tuple(JSON.parse(row.snapshot),6),entry=num(s[2]);
  if(s[0]!==playerId||s[1]!==g||entry>scope.seasonNumber||!['active','retired'].includes(str(s[3]))||!Array.isArray(s[4])||!Array.isArray(s[5])||s[4].length>MAX_ROWS||s[5].length>MAX_ROWS)return invalid();
