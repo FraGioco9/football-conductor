@@ -479,3 +479,8 @@ Parent 6e6f4b3aef2b36d56d1b33d90f4346ec1467332b General 47664267892 all six jobs
 ### Canonical prepare-next source integration and lifecycle dispatch review — HOLD
 
 Source-only S1→S2 and S2+ variants invoke the existing authenticated preparation commands, bind epoch manifest digest into idempotency, derive the qualification anchor from validated sporting approval and existing financial enrollment (S2+), and bracket the exact existing world CAS with boundary candidate facts and postconditions. Production callers and migrations remain unchanged. Review-only replacement of 0046/0050 lifecycle triggers preserves canonical qualification, age and retirement paths; epoch-bearing transitions require the matching completed boundary and suppress duplicate legacy closures. Reduced SQLite scenario uses the actual qualified lifecycle trigger body (with review dispatch), checks rejection without receipt, rollback if qualification proof missing, observed retirement at source season, unchanged legacy terms/mandate endpoints and replay rejection. This is not a full native D1 or real command integration certification: reduced parents and simulated retirement observer, no activation of operation/event admission, no persistent authority or payroll cutover. New tests authored, not locally executed.
+
+
+### CI ownership correction — HOLD
+
+Exact HEAD 7f621edc1ed77dc0c82965e3b13ccf5cb57cb247 run 47665961379 source/site failed discovery: new ordered-boundary-lifecycle.REVIEW.sql lacked a support owner. Register the fixture, preserving the existing discovery gate. Other jobs are not yet certified at this checkpoint. No production source, schema or runtime changes.
