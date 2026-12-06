@@ -1,0 +1,87 @@
+import argparse, csv, json, math, random
+from pathlib import Path
+
+N = [16,32,56,24,8,56,64]
+W = [52.773,26.23,9.608142857,5.092333333,3.796,2.78,1.093]
+BANDS = [(80,84),(73,79),(65,72),(56,64),(46,55)]
+GAIN = [6.39,9.33,12.56,14.44,14.87]
+HAZARD = [.02,.05,.12,.25,.45,.70,.90,1]
+FIXED = [[0,1,1],[1,2,2],[2,3],[3,4],[4]*5]
+VAR = [([0,1,2],[.1,.35,.55]),([1,2,3],[.1,.35,.55]),([2,3,4],[.2,.4,.4]),([3,4],[.25,.75]),([4],[1])]
+STATUS = [j for j,n in enumerate(N) for _ in range(n)]
+def skill(p):
+    t,e,a,s,f = p[:5]
+    return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-max(0,a-e)/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
+def run(seed,seasons,burn,rewards,limit):
+    r=random.Random(seed)
+    players=[]; pools=[[] for _ in STATUS]; annual=[]; careers=[]
+    cap=[rewards[j]*limit for j in STATUS]
+    groups=[[k for k,j in enumerate(STATUS) if j==i] for i in range(7)]
+    def wage(s,j):
+        base=.15*(.35/.15)**((s-60)/10) if s<=70 else .35*(2/.35)**((s-70)/15) if s<=85 else 2*5**((s-85)/14)
+        return base*(rewards[j]/rewards[0])**.55
+    floors=[wage(46,j) for j in range(7)]
+    for y in range(seasons):
+        used=[0.]*256; slots=[0]*256; alive=[]; offers=[]; moves=0; new=0
+        for p in players:
+            p[2]+=1
+            if p[2]>=33 and r.random()<HAZARD[min(p[2]-33,7)]:
+                careers.append([p[0],p[1],p[8],p[9],y])
+                continue
+            alive.append(p)
+            if p[5]>=0 and p[6]>y:
+                used[p[5]]+=p[7]; slots[p[5]]+=1
+            else:
+                offers.append((skill(p),p,-1))
+        players=alive
+        for k,j in enumerate(STATUS):
+            st=[0,1,2,3,2,3,4][j]
+            pools[k]=[p for p in pools[k] if p[2]+1<20]
+            for p in pools[k]:
+                p[2]+=1; p[1]=p[2]
+            for t in FIXED[st]+r.choices(*VAR[st],k=5-len(FIXED[st])):
+                lo,hi=BANDS[t]; a=r.choices([16,17,18,19],[.3,.35,.2,.15])[0]
+                s=r.choices(range(lo,hi+1),range(hi-lo+1,0,-1))[0]
+                f=math.exp((min(99,max(1,r.gauss(47,21)))-47)/60)/1.0726622836874586*.965
+                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y])
+            offers.extend((p[3],p,k) for p in pools[k])
+        r.shuffle(offers)
+        for s,p,origin in sorted(offers,key=lambda x:x[0],reverse=True):
+            old=p[5]; p[5]=-1; p[7]=0.
+            for j in ([STATUS[origin]] if origin>=0 else range(7)):
+                w=wage(s,j)
+                candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
+                if not candidates: continue
+                k=old if old in candidates else min(candidates,key=lambda k:used[k]/cap[k])
+                p[5]=k; p[6]=y+(3 if origin>=0 else 2); p[7]=w
+                used[k]+=w; slots[k]+=1; moves+=int(old>=0 and old!=k)
+                if origin>=0:
+                    p[9]=y; players.append(p); new+=1
+                break
+        for k in range(256):
+            pools[k]=[p for p in pools[k] if p[5]<0]
+            assert slots[k]<=25 and used[k]<=cap[k]+1e-8
+        for p in players: p[8]+=p[7]
+        assert sum(slots)==sum(p[5]>=0 for p in players)
+        if y>=burn:
+            annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
+    complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z) for t,a,e,y,z in careers if burn<=y<=seasons-25]
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental aggregate R14-G port",annual=annual,complete_careers=complete)
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--seed",type=int,required=True)
+    p.add_argument("--seasons",type=int,default=75)
+    p.add_argument("--burn",type=int,default=30)
+    p.add_argument("--config",default="scripts/economy/config.json")
+    p.add_argument("--output",required=True)
+    a=p.parse_args()
+    if not 0<=a.burn<a.seasons<=150: p.error("invalid seasons/burn")
+    c=json.loads(Path(a.config).read_text())
+    rewards=c["rewards_millions"]; limit=c["salary_cap"]
+    if len(rewards)!=7 or any(not math.isfinite(x) or x<=0 for x in rewards) or not 0<limit<=1: p.error("invalid config")
+    result=run(a.seed,a.seasons,a.burn,rewards,limit)
+    out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
+    (out/"result.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    with (out/"annual.csv").open("w",newline="") as f:
+        rows=result["annual"]; w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+if __name__=="__main__": main()
