@@ -4,8 +4,8 @@ import {readSupportRaw} from './support-raw-reader.ts';
 import {parseSupportMime} from './support-mime.ts';
 import {persistSupportInbound} from './support-inbound-store.ts';
 
-// Internal source-only orchestration; no Cloudflare email handler, binding,
-// public HTTP endpoint or automatic SMTP acknowledgement is configured here.
+// Internal source-only orchestration; the dedicated email event calls this.
+// No configured routing, public HTTP endpoint or SMTP acknowledgement guarantee.
 export async function ingestSupportText(db:Database,input:{
  environment:SupportEnvironment;sender:string;recipient:string;now:number;
  stream:ReadableStream<Uint8Array>;declaredSize?:number;

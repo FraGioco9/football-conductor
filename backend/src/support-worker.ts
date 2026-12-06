@@ -5,11 +5,12 @@ import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {httpJson,httpError,readJsonBody} from './http-contract.ts';
 import {SUPPORT_INTERNAL_URL,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
+import {receiveSupportEmail,type SupportIncomingEmail,type SupportIngressEnv} from './support-email-event.ts';
 import {executeSupportReply} from './support-reply.ts';
 import {nativeSupportReplyTransport,type SupportReplyEnv} from './support-reply-transport.ts';
 import {SUPPORT_REQUEST_LIMIT} from './support-wire.ts';
 import {executeSupportAction} from './support-admin-store.ts';
-export interface SupportWorkerEnv extends SupportReplyEnv{
+export interface SupportWorkerEnv extends SupportReplyEnv,SupportIngressEnv{
  SUPPORT_DB?:Database;SUPPORT_MODE?:string;SUPPORT_INTERNAL_TOKEN?:string;SUPPORT_ENABLED?:string;
 }
 function equalToken(a:string,b:string){
@@ -18,6 +19,7 @@ function equalToken(a:string,b:string){
  return different===0;
 }
 export default {
+ async email(message:SupportIncomingEmail,env:SupportWorkerEnv):Promise<void>{await receiveSupportEmail(message,env)},
  async fetch(request:Request,env:SupportWorkerEnv):Promise<Response>{
   try{
    if(request.url!==SUPPORT_INTERNAL_URL||request.method!=='POST')throw new ApiError(404,'support_unavailable');

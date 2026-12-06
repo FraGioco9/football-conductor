@@ -37,7 +37,7 @@ export async function purgeExpiredSupport(db:Database,environment:SupportEnviron
   " UNION ALL SELECT 'QUARANTINE',attempt_id,expires_at FROM support_receipts r WHERE disposition='QUARANTINED' AND expires_at<=? AND "+noHold('QUARANTINE','r.attempt_id')+
   " UNION ALL SELECT 'TOMBSTONE',attempt_id,expires_at FROM support_receipts r WHERE disposition='TOMBSTONE' AND expires_at<=? AND NOT EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.fingerprint=r.fingerprint)"+
   ") ORDER BY due,kind,id LIMIT ?").bind(now,now,now,limit).all<{kind:string;id:string}>();
- const out={selected:rows.results.length,conversationsDeleted:0,messagesDeleted:0,receiptsMinimized:0,tombstonesDeleted:0};
+ const out={selected:rows.results.length,conversationsDeleted:0,messagesDeleted:0,receiptsMinimized:0,tombstonesDeleted:0,auditDeleted:0};
  for(const target of rows.results){
   if(target.kind==='CONVERSATION'){
    // Every stage rechecks current expiry, hold and environment inside the
@@ -61,6 +61,15 @@ export async function purgeExpiredSupport(db:Database,environment:SupportEnviron
    const result=await db.prepare("DELETE FROM support_receipts WHERE attempt_id=? AND disposition='TOMBSTONE' AND expires_at<=? AND "+identity+" AND NOT EXISTS(SELECT 1 FROM support_inbound_messages m WHERE m.fingerprint=support_receipts.fingerprint)").bind(target.id,now,environment).run();
    out.tombstonesDeleted+=result.meta.changes;
   }else throw Error('support_invalid_purge_target');
+ }
+ // Minimized status audit has its own calendar-year clock. Select oldest
+ // bounded candidates, then recheck exact occurrence and environment at delete.
+ // A year is at least 365 days; exact calendar expiry handles leap dates.
+ const audit=(await db.prepare('SELECT id,occurred_at FROM support_status_audit WHERE occurred_at<=? ORDER BY occurred_at,id LIMIT '+SUPPORT_PURGE_ROWS).bind(now-365*DAY).all<{id:string;occurred_at:number}>()).results;
+ for(const row of audit){
+  if(supportRetentionDeadline(row.occurred_at)>now)continue;
+  const removed=await db.prepare('DELETE FROM support_status_audit WHERE id=? AND occurred_at=? AND '+identity).bind(row.id,row.occurred_at,environment).run();
+  out.auditDeleted+=removed.meta.changes;
  }
  await checkIdentity(db,environment);
  return out;

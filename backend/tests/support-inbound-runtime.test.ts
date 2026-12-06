@@ -2,6 +2,7 @@ import {beforeAll,beforeEach,describe,expect,it} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import type {Database} from '../src/database.ts';
+import support from '../src/support-worker.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
 import {SUPPORT_ADDRESS} from '../src/support-mail-policy.ts';
@@ -26,7 +27,7 @@ async function resolve(id:string,at:number){
 }
 beforeAll(async()=>applyD1Migrations(db,binding.SUPPORT_TEST_MIGRATIONS));
 beforeEach(async()=>{
- await db.batch(['support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
+ await db.batch(['support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
  await db.prepare("INSERT INTO support_store_identity VALUES(1,'local')").run();
 });
 describe('Support-only disposable Worker D1 (#1021)',()=>{
@@ -102,5 +103,60 @@ describe('Support-only disposable Worker D1 (#1021)',()=>{
   expect(await purgeExpiredSupport(db,'local',due+2,1)).toMatchObject({messagesDeleted:0,receiptsMinimized:2,conversationsDeleted:1});
   expect(await count('support_receipts')).toBe(52);
   expect(await count('support_conversations')).toBe(0);
+ });
+});
+
+describe('Dedicated Email Routing event (disposable D1 only)',()=>{
+ const config=()=>({SUPPORT_DB:db,SUPPORT_MODE:'production',SUPPORT_ENABLED:'true',SUPPORT_INGRESS_ENABLED:'true',SUPPORT_INGRESS_CERTIFIED:'true'});
+ async function productionMarker(){await db.prepare("UPDATE support_store_identity SET environment='production'").run()}
+ function event(text='Hello',from=sender,to=SUPPORT_ADDRESS,rawSize?:number){
+  const raw=new TextEncoder().encode('From: '+sender+'\r\nSubject: Help\r\n\r\n'+text);
+  const rejected:string[]=[];
+  return {rejected,message:{from,to,rawSize:rawSize??raw.length,raw:new ReadableStream<Uint8Array>({start(c){c.enqueue(raw);c.close()}}),setReject(reason:string){rejected.push(reason)}}};
+ }
+ it('fails closed without explicit certification or with mismatched environment, before consuming raw',async()=>{
+  for(const env of [{...config(),SUPPORT_INGRESS_CERTIFIED:undefined},{...config(),SUPPORT_MODE:'preview'},config()]){
+   const e=event();
+   await expect(support.email(e.message,env)).rejects.toThrow('support_ingress_unavailable');
+   expect(e.rejected).toEqual([]);expect(e.message.raw.locked).toBe(false);
+  }
+  expect(await count('support_receipts')).toBe(0);
+ });
+ it('commits exact mailbox event once and deduplicates replay without replying',async()=>{
+  await productionMarker();
+  for(let i=0;i<2;i++){
+   const e=event();
+   await support.email(e.message,config());
+   expect(e.rejected).toEqual([]);
+  }
+  expect(await count('support_receipts')).toBe(1);
+  expect(await count('support_inbound_messages')).toBe(1);
+ });
+ it('rejects permanent policy violations without normal storage or raw evidence leakage',async()=>{
+  await productionMarker();
+  for(const e of [event('private text',sender,'other@example.invalid'),event('private text','other@example.invalid'),event(''),event('private text',sender,SUPPORT_ADDRESS,16*1024*1024)]){
+   await support.email(e.message,config());
+   expect(e.rejected).toHaveLength(1);
+   expect(e.rejected[0]).not.toContain('private text');
+   expect(e.rejected[0]).not.toContain(sender);
+  }
+  expect(await count('support_receipts')).toBe(0);
+ });
+ it('does not acknowledge or permanently reject a failed storage transaction',async()=>{
+  await productionMarker();
+  await db.prepare("CREATE TRIGGER support_event_test_failure BEFORE INSERT ON support_inbound_messages BEGIN SELECT RAISE(ABORT,'private synthetic error'); END").run();
+  const e=event();
+  try{
+   await expect(support.email(e.message,config())).rejects.toThrow('support_ingress_unavailable');
+   expect(e.rejected).toEqual([]);expect(await count('support_receipts')).toBe(0);
+  }finally{await db.prepare('DROP TRIGGER support_event_test_failure').run()}
+  await support.email(event().message,config());expect(await count('support_inbound_messages')).toBe(1);
+ });
+ it('purges minimized audit at exact calendar expiry, independently of conversation retention',async()=>{
+  const leap=Date.UTC(2024,1,29,12)/1000,due=supportRetentionDeadline(leap);
+  await db.prepare("INSERT INTO support_status_audit(id,actor_id,occurred_at,operation) VALUES('audit-test','test-actor',?,'OPEN')").bind(leap).run();
+  expect((await purgeExpiredSupport(db,'local',due-1)).auditDeleted).toBe(0);
+  expect((await purgeExpiredSupport(db,'local',due)).auditDeleted).toBe(1);
+  expect((await purgeExpiredSupport(db,'local',due)).auditDeleted).toBe(0);
  });
 });
