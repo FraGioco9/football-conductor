@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import type {Database,Statement,SqlResult} from '../src/database.ts';
-import {prepareOrderedBaselineCapture as capture,verifyOrderedBaseline as verify} from '../src/ordered-epoch-baseline.ts';
+import {prepareOrderedBaselineCapture as capture,prepareOrderedEpochCutover as prepareCutover,verifyOrderedBaseline as verify} from '../src/ordered-epoch-baseline.ts';
 const generation='00000000-0000-4000-8000-000000000001',hash='a'.repeat(64),runKey='b'.repeat(64);
 const source={generation,revision:6500,seasonNumber:2};
 function fixture(){
@@ -63,6 +63,33 @@ scenario('rejects unsafe cutover, missing publication, future legacy closure and
  f.run('UPDATE player_signed_contracts SET signed_mandate_id=NULL,ai_demand_cc=125');
  f.run('INSERT INTO player_contract_clock_operations VALUES(?)',generation);await assert.rejects(capture(f.db,source,hash));
 });
+scenario('cutover candidate binds the approved digest and atomically pins the original facts',async f=>{
+ f.add(1);f.term(1,1);
+ f.s.exec(`ALTER TABLE player_contract_clock_epochs ADD COLUMN recorded_at_ms INTEGER;
+ CREATE TRIGGER player_contract_clock_epochs_hold_insert BEFORE INSERT ON player_contract_clock_epochs
+ BEGIN SELECT RAISE(ABORT,'contract clock HOLD'); END;`);
+ const a=await capture(f.db,source,hash);
+ await assert.rejects(prepareCutover(f.db,source,hash,'0'.repeat(64),1000),/ordered_baseline_invalid/);
+ await assert.rejects(prepareCutover(f.db,source,hash,a.digest,0),/ordered_baseline_invalid/);
+ const p=await prepareCutover(f.db,source,hash,a.digest,1000);
+ assert.deepEqual(p.manifest,a.manifest);
+ await assert.rejects(f.db.batch(p.statements),/contract clock HOLD/);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_clock_epochs').get()?.n,0);
+ // The production HOLD remains installed. Exercise candidate insertion only in this fixture.
+ f.s.exec('DROP TRIGGER player_contract_clock_epochs_hold_insert');
+ f.run('UPDATE world_state SET revision=6501');
+ await assert.rejects(f.db.batch(p.statements));
+ f.run('UPDATE world_state SET revision=6500');
+ f.run('UPDATE player_signed_contracts SET annual_salary_cc=126,ai_demand_cc=126 WHERE id=1');
+ await assert.rejects(f.db.batch(p.statements));
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_clock_epochs').get()?.n,0);
+ f.run('UPDATE player_signed_contracts SET annual_salary_cc=125,ai_demand_cc=125 WHERE id=1');
+ await f.db.batch(p.statements);
+ assert.equal((await verify(f.db,a.manifest)).digest,a.digest);
+ await assert.rejects(f.db.batch(p.statements));
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_clock_epochs').get()?.n,1);
+});
+
 scenario('S0 cutover captures 6400 synthetic signatures without inventing post-epoch facts',async f=>{
  f.run("UPDATE world_state SET season_number=0,phase='unstarted',revision=6401");
  const s={generation,revision:6401,seasonNumber:0};

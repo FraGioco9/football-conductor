@@ -103,6 +103,23 @@ export async function prepareOrderedBaselineCapture(db:Database,input:Source,aut
  const digest=await canonicalHash(manifest);
  return {manifest,digest,guards:[abortUnless(db,freshSql,args),...o.guards,...p.guards,...t.guards,...m.guards]};
 }
+/**
+ * Prepare the epoch insertion from an independently approved baseline digest.
+ * The caller must execute the entire batch in order. The existing migration
+ * HOLD trigger rejects the insertion until the cutover DDL is approved.
+ */
+export async function prepareOrderedEpochCutover(
+ db:Database,source:Source,authorityDigest:string,expectedBaselineDigest:string,recordedAtMs:number
+){
+ if(!hex(expectedBaselineDigest)||!whole(recordedAtMs,1))return bad();
+ const {manifest,digest,guards}=await prepareOrderedBaselineCapture(db,source,authorityDigest);
+ if(digest!==expectedBaselineDigest)return bad();
+ const insert=db.prepare(`INSERT INTO player_contract_clock_epochs
+  (generation,first_tick,baseline_revision,baseline_digest,recorded_at_ms,policy_version)
+  VALUES(?,?,?,?,?,'contract-clock-v2')`)
+  .bind(manifest.source.generation,manifest.firstTick,manifest.source.revision,digest,recordedAtMs);
+ return {manifest,digest,statements:[...guards,insert]};
+}
 /** The original manifest must come from the trusted cutover artifact.
  * Later identities may be added; they cannot introduce new order-zero facts.
  * No reconstruction from a mutable post-cutover population. */
