@@ -535,3 +535,96 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
  }
  assert.equal(rows.length,2);
 });
+
+
+test('F1-B8 AWAY overload lead follows native ball and receiver beyond the first 360 ticks',
+ {timeout:90000},async()=>{
+ const R=await initializeRapier(rapier),side='away',id='overload-2v1',variantIndex=0;
+ const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
+  bodyGuardEnabled:true,collectiveApproaches:true,groundLeadEnabled:true});
+ try{
+  const actorId='away-9',recipientId='away-10';
+  const deliveries=new Map(),leads=[],approaches=[],samples=[],linkedReceptions=[],rejections=[];
+  let minGap=Infinity,lastTick=0,stopReason='tick-limit';
+  for(let i=1;i<=520;i++){
+   const f=lab.step();lastTick=i;
+   const tick=f.physicsTick,players=f.observedMovementPlayers;
+   const receiver=players.find(p=>p.id===recipientId);
+   assert.ok(receiver,'canonical AWAY recipient remains in frame');
+   assert.equal(f.officialMatchPossession,false);
+   assert.equal(f.officialMatchResult,null);
+   const decisions=f.smallSidedMovementDecisions??[];
+   for(const d of decisions)if(d.id===recipientId&&d.kind==='ground-receive-approach'){
+    const p=d.groundLeadApproach,delivery=deliveries.get(p.deliveryTick);
+    assert.ok(delivery,'AWAY movement must reference an earlier real lead pass');
+    assert.equal(p.actorId,actorId);
+    assert.equal(p.recipientId,recipientId);
+    assert.equal(delivery.playerId,actorId);
+    assert.equal(delivery.recipientId,recipientId);
+    assert.equal(p.observationTick,tick-1);
+    assert.equal(p.estimatedOnly,true);
+    approaches.push({tick,deliveryTick:p.deliveryTick,target:p.target});
+   }
+   const a=f.action;
+   if(a?.action==='pass'&&a.actualPhysicsImpulseApplied===true&&
+      a.passTarget?.leadTarget){
+    assert.equal(a.appliedByRapier,true);
+    assert.equal(a.playerId,actorId);
+    assert.equal(a.recipientId,recipientId);
+    deliveries.set(tick,a);
+    leads.push({tick,actor:a.playerId,recipient:a.recipientId,
+     target:a.passTarget.leadTarget,
+     recipientMotion:a.passTarget.recipientMotion});
+   }
+   const ball=f.ball, gap=Math.hypot(ball.position.x-receiver.x,ball.position.y-receiver.y);
+   minGap=Math.min(minGap,gap);
+   const foot=f.nativePairedFootEvidence?.[recipientId]??null;
+   const starts=f.starts??[];
+   const receipt=f.latestOrientedReception;
+   if(receipt?.tick===tick&&receipt.actualPhysicsImpulseApplied===true){
+    const source=deliveries.get(receipt.originalPassTick);
+    const matchesLead=!!source&&source.playerId===receipt.originalPassActorId&&
+     source.recipientId===receipt.actorId;
+    linkedReceptions.push({tick,actor:receipt.actorId,
+     originalPassTick:receipt.originalPassTick,
+     originalPassActorId:receipt.originalPassActorId,matchesLead,
+     nativeExclusiveShoeStart:receipt.nativeExclusiveShoeStart,
+     originalRapierBallBody:receipt.originalRapierBallBody,
+     officialMatchAction:receipt.officialMatchAction,
+     officialPossession:receipt.officialPossession});
+   }
+   if(starts.includes(recipientId)){
+    rejections.push({tick,starts,started:foot?.started??null,
+     exclusiveFootPosition:foot?.exclusiveFootPosition??null,
+     noActionReason:f.physicalRejectionAudit?.noActionReason??null});
+   }
+   if(leads.length&& (tick%15===0||gap<2||starts.includes(recipientId))){
+    samples.push({tick,gapM:gap,
+     ball:{position:ball.position,velocity:ball.velocity},
+     receiver:{x:receiver.x,y:receiver.y,vx:receiver.vx,vy:receiver.vy,
+      facingRad:receiver.facingRad},
+     movement:decisions.find(d=>d.id===recipientId&&
+      d.kind==='ground-receive-approach')?.groundLeadApproach??null,
+     shoe:{started:foot?.started??null,
+      exclusiveFootPosition:foot?.exclusiveFootPosition??null},
+     starts});
+   }
+   if(f.refereeEvidence?.lastEvent){stopReason='referee-event';break;}
+  }
+  const journal=lab.canonicalActionJournalSnapshot();
+  assert.equal(journal.officialMatchAuthority,false);
+  const row={id,side,variantIndex,lastTick,stopReason,leads,
+   approachCount:approaches.length,firstApproach:approaches[0]??null,
+   lastApproach:approaches.at(-1)??null,minGapM:minGap,
+   linkedReceptions,samples,rejections,
+   passActions:journal.actions.filter(a=>a.type==='PASS').length,
+   receptionActions:journal.actions.filter(a=>a.type==='RECEPTION').length};
+  console.log('F1_B_AWAY_EXTENDED_NATIVE_TRACE '+JSON.stringify(row));
+  assert.equal(leads.length,1,JSON.stringify(row));
+  assert.deepEqual({tick:leads[0].tick,actor:leads[0].actor,recipient:leads[0].recipient},
+   {tick:311,actor:actorId,recipient:recipientId});
+  assert.ok(approaches.length>=29,JSON.stringify(row));
+  assert.ok(lastTick>360,'observe the original delivery beyond the earlier 360-tick cap');
+  assert.equal(journal.officialMatchAuthority,false);
+ }finally{lab.dispose();}
+});
