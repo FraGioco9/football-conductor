@@ -142,7 +142,7 @@ function installReviewSchema(f:ReturnType<typeof fixture>){
  CREATE TABLE player_generation_drafts(id TEXT PRIMARY KEY,world_generation TEXT,season_number INTEGER,status TEXT,count INTEGER,committed_at INTEGER);`);
  f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,56,0,6501,2000000,'contract-clock-v2')",generation);
 }
-import {prepareOrderedFirstCutoff} from '../src/ordered-cutoff-chain.ts';
+import {prepareOrderedFirstCutoff,prepareOrderedSeasonOpeningCutoff} from '../src/ordered-cutoff-chain.ts';
 scenario('first cutoff brackets canonical day entry and rolls back a failed seal',async f=>{
  f.add(1);f.term(1,1);
  const baseline=await capture(f.db,source,hash);
@@ -408,8 +408,18 @@ scenario('checkpoint predecessor allows receipted season boundary closures witho
  f.run('INSERT INTO pc_clock_fact_completions VALUES(?,1)',generation);f.run('INSERT INTO pc_clock_fact_obligations VALUES(?,1)',generation);
  f.run("UPDATE player_signed_contracts SET clock_end_tick=112,clock_end_order=0,clock_end_event_order=1,clock_end_kind='retirement' WHERE id=1");
  f.run("UPDATE player_agent_mandates SET clock_end_tick=112,clock_end_order=0,clock_end_event_order=1,clock_end_kind='retirement' WHERE id=1");
- f.run("UPDATE world_state SET season_number=3,day=1,revision=6558,phase='active'");
- f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,112,1,6558,2000003,'contract-clock-v2')",generation);
+ f.run("UPDATE world_state SET season_number=3,day=0,revision=6557,phase='preparing'");
+ const opening={generation,seasonNumber:3,revision:6557,baselineDigest:a.digest};
+ await assert.rejects(prepareOrderedSeasonOpeningCutoff(f.db,opening,'0'.repeat(64),2000003));
+ const seal=await prepareOrderedSeasonOpeningCutoff(f.db,opening,p.resultDigest,2000003);
+ const enter=f.db.prepare("UPDATE world_state SET day=1,revision=6558,phase='active'");
+ const batch=[...seal.beforeDayEntry,enter,...seal.afterDayEntry];
+ f.s.exec("CREATE TRIGGER reject_boundary_seal BEFORE INSERT ON player_contract_day_cutoffs WHEN NEW.tick=112 BEGIN SELECT RAISE(ABORT,'test boundary seal failure'); END");
+ await assert.rejects(f.db.batch(batch),/test boundary seal failure/);
+ assert.equal(f.s.prepare('SELECT day FROM world_state').get()?.day,0);
+ f.s.exec('DROP TRIGGER reject_boundary_seal');
+ await f.db.batch(batch);
+ await assert.rejects(f.db.batch(batch));
  const scope={...checkpointScope,seasonNumber:3,revision:6558,watermark:1};
  const second=await admit(f.db,a.manifest,scope);await f.db.batch(second.statements);
  assert.notEqual(second.checkpoint.roots.terms,first.checkpoint.roots.terms);assert.notEqual(second.checkpoint.roots.mandates,first.checkpoint.roots.mandates);

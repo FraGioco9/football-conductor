@@ -5,6 +5,7 @@
 import type {Database,Statement} from './database.ts';
 import {abortUnless} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
+import {readOrderedBoundaryReceipt} from './ordered-season-boundary-receipt.ts';
 import {prepareOrderedCompletedDailyCutoffPin} from './domain/progression/ordered-manifest-completion.ts';
 import {nextDailyBoundary} from './domain/progression/daily-event-policy.ts';
 import type {WorldV1} from './types.ts';
@@ -78,6 +79,45 @@ export async function prepareOrderedNextCutoff(
   afterDayEntry:[destinationGuard,db.prepare(`INSERT INTO player_contract_day_cutoffs
    (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
    VALUES(?,?,?,?,?,'contract-clock-v2')`).bind(generation,tick,pin.latestOrder,destinationRevision,sealedAtMs)]};
+}
+/**
+ * Stage D0 → D1 after a qualified, already committed season boundary.
+ * The caller supplies the independently accepted receipt digest.
+ */
+export async function prepareOrderedSeasonOpeningCutoff(
+ db:Database,source:{generation:string;seasonNumber:number;revision:number;baselineDigest:string},
+ expectedBoundaryDigest:string,sealedAtMs:number
+){
+ const {generation,seasonNumber,revision,baselineDigest}=source;
+ const tick=(seasonNumber-1)*56,destinationRevision=revision+1;
+ if(!whole(seasonNumber,2)||!whole(tick)||!whole(revision)||!whole(destinationRevision,1)||!whole(sealedAtMs,1)||
+  !/^[a-f0-9]{64}$/.test(baselineDigest)||!/^[a-f0-9]{64}$/.test(expectedBoundaryDigest))return invalid();
+ const eligible=`SELECT o.operation_order AS boundary_order FROM world_state w
+  JOIN player_contract_clock_epochs e ON e.generation=w.generation
+  JOIN player_contract_clock_operations o ON o.generation=w.generation AND o.observed_tick=? AND o.kind='season_boundary'
+  JOIN player_contract_day_cutoffs d ON d.generation=w.generation AND d.tick=o.observed_tick-1
+  WHERE w.id=1 AND w.generation=? AND w.season_number=? AND w.revision=? AND w.day=? AND w.phase=?
+  AND e.baseline_digest=? AND e.policy_version='contract-clock-v2' AND e.first_tick<o.observed_tick
+  AND o.result_digest=? AND o.world_revision>d.world_revision AND o.world_revision<=?
+  AND d.sealed_order<o.operation_order AND d.policy_version=e.policy_version
+  AND o.operation_order=(SELECT COUNT(*) FROM player_contract_clock_operations x WHERE x.generation=w.generation)
+  AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations x WHERE x.generation=w.generation AND x.operation_order<>o.operation_order
+   AND (x.operation_order<1 OR x.operation_order>=o.operation_order OR x.observed_tick>=o.observed_tick OR x.world_revision>o.world_revision))
+  AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs x WHERE x.generation=w.generation AND (x.tick<e.first_tick OR x.tick>=o.observed_tick))
+  AND (SELECT COUNT(*) FROM player_contract_day_cutoffs x WHERE x.generation=w.generation)=o.observed_tick-e.first_tick`;
+ const args=(rev:number,day:number,phase:string)=>[tick,generation,seasonNumber,rev,day,phase,baselineDigest,expectedBoundaryDigest,revision];
+ const before=args(revision,0,'preparing'),after=args(destinationRevision,1,'active');
+ const row=await db.prepare(eligible).bind(...before).first<{boundary_order:number}>();
+ if(!row||!whole(row.boundary_order,1))return invalid();
+ const {boundary_order:order}=row;
+ const receipt=await readOrderedBoundaryReceipt(db,generation,order);
+ if(receipt.resultDigest!==expectedBoundaryDigest||receipt.receipt.request.boundaryTick!==tick)return invalid();
+ const pin=(values:unknown[])=>abortUnless(db,`SELECT 1 FROM (${eligible}) WHERE boundary_order=?`,[...values,order]);
+ return {tick,destinationRevision,
+  beforeDayEntry:[pin(before),...receipt.guards],
+  afterDayEntry:[pin(after),db.prepare(`INSERT INTO player_contract_day_cutoffs
+   (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
+   VALUES(?,?,?,?,?,'contract-clock-v2')`).bind(generation,tick,order,destinationRevision,sealedAtMs)]};
 }
 export async function prepareOrderedCutoffChain(db:Database,prefix:Prefix){
  const {scope,epoch}=prefix,g=scope.generation,first=epoch.firstTick,last=(scope.seasonNumber-1)*56+scope.day-1,count=last-first+1;
