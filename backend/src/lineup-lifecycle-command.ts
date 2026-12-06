@@ -18,6 +18,7 @@ import {planLineupSportingDayV1,type StagedLineupDayV1} from './lineup-sporting-
 import {tieKey} from './knockout-progression.ts';
 import {preparePayrollCalendarGuards} from './payroll-settlement-command.ts';
 import {prepareCoachPaydayCalendarGuards} from './club-coach-calendar-guards.ts';
+import {prepareOrderedNextCutoff} from './ordered-cutoff-chain.ts';
 import {activePlayerReadPrefixWrite} from './active-player-read-prefix.ts';
 
 type Evidence=Awaited<ReturnType<typeof loadSeasonSportingEvidence>>;
@@ -98,7 +99,7 @@ export function buildLineupLifecycleBatchV1(
  db:Database,session:AdminSession,now:number,world:WorldV1,
  proposal:LifecycleProposal,evidence:Evidence,prefixGuards:Statement[],
  planned:StagedLineupDayV1,operationId:string,key:string,requestHash:string,
- sessionNow:number=now
+ sessionNow:number=now,orderedCutoff?:Awaited<ReturnType<typeof prepareOrderedNextCutoff>>
 ):Statement[]{
  if(!Number.isSafeInteger(now)||now<=0||proposal.before.revision!==world.revision||
   proposal.after.day!==planned.day||planned.day!==world.day+1||
@@ -117,9 +118,11 @@ export function buildLineupLifecycleBatchV1(
    [world.seasonNumber,'scheduled',world.day]),
   ...prefixGuards,
   ...planned.guards,
+  ...(orderedCutoff?.beforeDayEntry??[]),
   ...planned.writes,
   db.prepare('UPDATE world_state SET revision=revision+1,phase=?,day=? WHERE id=1 AND generation=? AND revision=?')
    .bind(proposal.after.phase,proposal.after.day,world.generation,world.revision),
+  ...(orderedCutoff?.afterDayEntry??[]),
   db.prepare('INSERT INTO admin_operations(id,generation,idempotency_key,request_hash,account_id,command,expected_revision,resulting_revision,outcome_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
    .bind(operationId,world.generation,key,requestHash,session.actor.id,
     proposal.command==='start'?'start-season-v1':'advance-season-v1',
@@ -135,11 +138,28 @@ export async function executeLineupLifecycleV1(
  input:PrepareRequest,idempotencyKey:string,now:number,
  authorizationNow:()=>number|Promise<number>=()=>Math.floor(Date.now()/1000)
 ):Promise<Outcome>{
+ return executeLineupLifecycle(db,session,action,input,idempotencyKey,now,authorizationNow);
+}
+
+/** Source-only sporting advance for the ordered cutover rehearsal. */
+export async function advanceLineupLifecycleWithOrderedCutoff(
+ db:Database,session:AdminSession,input:PrepareRequest,idempotencyKey:string,now:number,
+ baselineDigest:string,authorizationNow:()=>number|Promise<number>=()=>Math.floor(Date.now()/1000)
+):Promise<Outcome>{
+ if(!/^[a-f0-9]{64}$/.test(baselineDigest))invalid('lineup_lifecycle_plan_invalid');
+ return executeLineupLifecycle(db,session,'advance',input,idempotencyKey,now,authorizationNow,baselineDigest);
+}
+
+async function executeLineupLifecycle(
+ db:Database,session:AdminSession,action:'start'|'advance',
+ input:PrepareRequest,idempotencyKey:string,now:number,
+ authorizationNow:()=>number|Promise<number>,baselineDigest?:string
+):Promise<Outcome>{
  const command=parsePrepareRequest(input),key=parseIdempotencyKey(idempotencyKey);
  if(!['start','advance'].includes(action))throw new ApiError(422,'invalid_lifecycle_command');
  if(!Number.isSafeInteger(now)||now<=0)throw new ApiError(503,'lifecycle_unavailable');
  const commandName=action==='start'?'start-season-v1':'advance-season-v1';
- const requestHash=await hashText(JSON.stringify({command:commandName,actor:session.actor.id,...command}));
+ const requestHash=await hashText(JSON.stringify({command:commandName,actor:session.actor.id,...command,...(baselineDigest===undefined?{}:{baselineDigest})}));
  // Sporting-day planning can take tens of seconds. A concurrent authenticated
  // read may touch last_seen_at after the request's initial "now". Recheck the
  // session against a fresh clock at each transaction/recovery boundary; keep
@@ -179,9 +199,11 @@ export async function executeLineupLifecycleV1(
   const operationId=crypto.randomUUID(),result:Outcome={
    world:proposal.after,operationId
   };
+  const orderedCutoff=baselineDigest===undefined?undefined:
+   await prepareOrderedNextCutoff(db,{...world,phase:'active'},baselineDigest,now*1000);
   const statements=buildLineupLifecycleBatchV1(
    db,session,now,world,proposal,evidence,prefixGuards,planned,
-   operationId,key,requestHash,await sessionTime()
+   operationId,key,requestHash,await sessionTime(),orderedCutoff
   );
   statements.push(await activePlayerReadPrefixWrite(db,result.world,operationId,evidence.calendar.calendar_hash,
    [...history.days.map(d=>d.hash),planned.dayEvidence.hash],planned.nextProgression.results.size));

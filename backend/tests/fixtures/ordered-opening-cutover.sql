@@ -1,4 +1,4 @@
--- T02-B opening-only candidate for an isolated rehearsal.
+-- T02-B same-season candidate for an isolated rehearsal.
 -- Keep it outside migrations until the full writer and cutover are approved.
 -- The application's guarded baseline batch authenticates the manifest digest.
 DROP TRIGGER player_contract_clock_epochs_hold_insert;
@@ -21,13 +21,13 @@ WHEN NOT EXISTS (
 )
 BEGIN SELECT RAISE(ABORT,'invalid opening contract epoch'); END;
 
-CREATE TRIGGER player_contract_day_cutoffs_administrative_insert
+CREATE TRIGGER player_contract_day_cutoffs_same_season_insert
 BEFORE INSERT ON player_contract_day_cutoffs
 WHEN NOT EXISTS (
  SELECT 1 FROM world_state w
  JOIN player_contract_clock_epochs e ON e.generation=w.generation
  WHERE w.id=1 AND w.generation=NEW.generation AND w.revision=NEW.world_revision
- AND w.season_number>=1 AND w.day BETWEEN 1 AND 13 AND w.phase='active'
+ AND w.season_number>=1 AND w.day BETWEEN 1 AND 56 AND w.phase='active'
  AND NEW.tick=(w.season_number-1)*56+w.day-1
  AND NEW.world_revision>e.baseline_revision AND NEW.policy_version=e.policy_version
  AND NOT EXISTS (SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation AND d.tick>=NEW.tick)

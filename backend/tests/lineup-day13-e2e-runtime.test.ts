@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import openingCutover from './fixtures/ordered-opening-cutover.sql?raw';
 import {readMatchDirectory} from '../src/public-match-directory.ts';
 /** Isolated Worker D1 day-13 E2E. Immutable V2 rows are never torn down. */
 import {beforeAll,it,expect} from 'vitest';
@@ -8,12 +10,12 @@ import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedSignedTestTerm,closeSignedTestTerm} from './fixtures/signed-contracts.ts';
 import {prepareSeason} from '../src/commands.ts';
 import {initializeAdministrativeEvents} from '../src/admin-calendar-initialize.ts';
-import {advanceAdministrativeClockLineupV1} from '../src/admin-calendar-clock-lineup-v1.ts';
+import {startAdministrativeClockWithOrderedCutoff,advanceAdministrativeClockWithOrderedCutoff} from '../src/admin-calendar-clock-lineup-v1.ts';
 import {completeConfirmationEvent} from '../src/admin-calendar-confirm.ts';
 import {stageDomesticCalendar} from '../src/admin-domestic-stage.ts';
 import {executeInternationalDraw} from '../src/admin-international-draw.ts';
 import {publishInternationalCalendarLineupV1} from '../src/admin-calendar-publish-lineup-v1.ts';
-import {executeLineupLifecycleV1} from '../src/lineup-lifecycle-command.ts';
+import {advanceLineupLifecycleWithOrderedCutoff} from '../src/lineup-lifecycle-command.ts';
 import {resetWorld} from '../src/reset-world-command.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {readWorld} from '../src/world-repository.ts';
@@ -49,17 +51,23 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
  const step=async(next:Promise<{world:World}>)=>{world=(await next).world;};
  await step(prepareSeason(db,session,cmd(),'day13-prepare-000001',await loadApprovedSnapshot(),now));
  await step(initializeAdministrativeEvents(db,session,cmd(),'day13-initialize-0001',now));
- await step(advanceAdministrativeClockLineupV1(db,session,'start',cmd(),'day13-start-0000001',now));
+ const digest='a'.repeat(64);
+ const cutoverDdl=openingCutover.split(/(?=^(?:DROP|CREATE) TRIGGER )/m).slice(1);
+ await db.batch(cutoverDdl.map(sql=>db.prepare(sql)));
+ await db.prepare(`INSERT INTO player_contract_clock_epochs
+  (generation,first_tick,baseline_revision,baseline_digest,recorded_at_ms,policy_version)
+  VALUES(?,0,?,?,?,'contract-clock-v2')`).bind(world.generation,world.revision,digest,now*1000).run();
+ await step(startAdministrativeClockWithOrderedCutoff(db,session,cmd(),'day13-start-0000001',now,digest));
  for(const eventId of ['domestic:entrants','international:entrants'])
   await step(completeConfirmationEvent(db,session,{...cmd(),eventId},
    'day13-confirm-'+eventId,now));
- await step(advanceAdministrativeClockLineupV1(db,session,'advance',cmd(),'day13-admin2-000001',now));
+ await step(advanceAdministrativeClockWithOrderedCutoff(db,session,cmd(),'day13-admin2-000001',now,digest));
  await step(stageDomesticCalendar(db,session,cmd(),'day13-domestic-00001',now));
  const partial=await readMatchDirectory(db,1,13);
  expect(partial.publication).toBe('partial');
  expect(partial.fixtures).toHaveLength(128);
  expect(partial.fixtures.every(f=>(f as {result:unknown}).result===null)).toBe(true);
- await step(advanceAdministrativeClockLineupV1(db,session,'advance',cmd(),'day13-admin3-000001',now));
+ await step(advanceAdministrativeClockWithOrderedCutoff(db,session,cmd(),'day13-admin3-000001',now,digest));
  await step(executeInternationalDraw(db,session,cmd(),'day13-draw-00000001',now));
  await step(publishInternationalCalendarLineupV1(db,session,cmd(),'day13-publish-000001',now));
  expect(world.day).toBe(3);
@@ -95,7 +103,7 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
  }
  expect(await count('player_signed_contracts')).toBe(43);
  for(let day=4;day<=12;day++){
-  await step(executeLineupLifecycleV1(db,session,'advance',cmd(),'day13-empty-'+day+'-000000',now));
+  await step(advanceLineupLifecycleWithOrderedCutoff(db,session,cmd(),'day13-empty-'+day+'-000000',now,digest));
   expect(world.day).toBe(day);
  }
  expect(await count('season_lineup_day_outcomes')).toBe(12);
@@ -104,6 +112,7 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
   .toMatchObject({status:'scheduled',result:null,kickoff:null});
  expect((await readPublicMatchStatisticsV1(db,String(full.public_id))).statistics).toBeNull();
  const oldWorld=world,oldCommand=cmd();
+ expect(await count('player_contract_day_cutoffs')).toBe(12);
  await db.prepare("CREATE TRIGGER fail_day13_audit BEFORE INSERT ON admin_operations WHEN NEW.command='advance-season-v1' BEGIN SELECT RAISE(ABORT,'late day13 failure'); END").run();
  let failureClockReads=0;
  const failureClock=async()=>{
@@ -116,8 +125,8 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
   return failureClockReads>=2?now+16:now;
  };
  try{
-  await expect(executeLineupLifecycleV1(db,session,'advance',oldCommand,
-   'day13-actual-000001',now,failureClock)).rejects.toMatchObject({status:503});
+  await expect(advanceLineupLifecycleWithOrderedCutoff(db,session,oldCommand,
+   'day13-actual-000001',now,digest,failureClock)).rejects.toMatchObject({status:503});
   expect(failureClockReads).toBeGreaterThanOrEqual(3);
  }finally{
   await db.prepare('UPDATE player_sessions SET last_seen_at=? WHERE token_digest=?')
@@ -125,6 +134,7 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
   await db.prepare('DROP TRIGGER fail_day13_audit').run();
  }
  expect(await readWorld(db)).toEqual(oldWorld);
+ expect(await count('player_contract_day_cutoffs')).toBe(12);
  expect(await count('match_lineup_result_receipts')).toBe(0);
  expect(await count('season_lineup_day_outcomes')).toBe(12);
  let successClockReads=0;
@@ -136,17 +146,20 @@ it('#613 day13 real XI/fallback results, atomic failure/retry, immutable V2 repl
   }
   return successClockReads>=2?now+20:now;
  };
- const committed=await executeLineupLifecycleV1(db,session,'advance',oldCommand,
-  'day13-actual-000001',now,successClock);
+ const committed=await advanceLineupLifecycleWithOrderedCutoff(db,session,oldCommand,
+  'day13-actual-000001',now,digest,successClock);
  expect(successClockReads).toBe(2);
  await db.prepare('UPDATE player_sessions SET last_seen_at=? WHERE token_digest=?')
   .bind(now,session.unified!.sessionDigest).run();
  world=committed.world;
  expect(world.day).toBe(13);
- expect(await executeLineupLifecycleV1(db,session,'advance',oldCommand,
-  'day13-actual-000001',now)).toEqual(committed);
- await expect(executeLineupLifecycleV1(db,session,'advance',oldCommand,
-  'day13-second-000001',now)).rejects.toMatchObject({status:409});
+ expect(await count('player_contract_day_cutoffs')).toBe(13);
+ expect(await db.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs WHERE generation=? AND tick=12')
+  .bind(world.generation).first()).toEqual({tick:12,sealed_order:0,world_revision:world.revision});
+ expect(await advanceLineupLifecycleWithOrderedCutoff(db,session,oldCommand,
+  'day13-actual-000001',now,digest)).toEqual(committed);
+ await expect(advanceLineupLifecycleWithOrderedCutoff(db,session,oldCommand,
+  'day13-second-000001',now,digest)).rejects.toMatchObject({status:409});
  expect(await count('season_day_outcomes')).toBe(0);
  expect(await count('season_lineup_day_outcomes')).toBe(13);
  expect(await count('match_lineup_result_receipts')).toBe(128);
