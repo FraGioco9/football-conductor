@@ -191,3 +191,34 @@ test('retired workflow source fixtures retain the exact historical Git blobs',()
   assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),sha,name);
  }
 });
+
+test('ECON-SIM isolated smoke validates role coverage and aggregation',async()=>{
+ const {spawnSync}=await import('node:child_process');
+ const {mkdtempSync,rmSync,readFileSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const out=mkdtempSync(join(tmpdir(),'economy-smoke-'));
+ const run=(args)=>{
+  const result=spawnSync('python3',args,{cwd:root,encoding:'utf8',timeout:120000});
+  assert.equal(result.status,0,result.error?.message||result.stderr);
+ };
+ try{
+  for(const seed of [20261206,20261207,20261208]){
+   run(['scripts/economy/simulate.py','--seed',String(seed),'--seasons','3','--burn','1','--output',join(out,String(seed))]);
+   const data=JSON.parse(readFileSync(join(out,String(seed),'result.json'),'utf8'));
+   assert.equal(data.annual.length,2);
+   for(const a of data.annual){
+    assert.equal(a.occupied+a.role_vacancies.reduce((x,y)=>x+y,0),6400);
+    assert.ok(a.payroll>=0 && a.occupied<=6400);
+   }
+  }
+  run(['scripts/economy/aggregate.py','--input',out,'--output',join(out,'summary')]);
+  const summary=JSON.parse(readFileSync(join(out,'summary','summary.json'),'utf8'));
+  assert.equal(summary.observed_seasons,6);
+  assert.equal(summary.prices.length,20);
+  assert.equal(summary.calibration_approved,false);
+  assert.ok(summary.prices.every(p=>!p.sample_gate && p.illustrative_price_eur===null));
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
