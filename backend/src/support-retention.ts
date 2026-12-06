@@ -71,6 +71,13 @@ export async function purgeExpiredSupport(db:Database,environment:SupportEnviron
   const removed=await db.prepare('DELETE FROM support_status_audit WHERE id=? AND occurred_at=? AND '+identity).bind(row.id,row.occurred_at,environment).run();
   out.auditDeleted+=removed.meta.changes;
  }
+ const sensitiveAudit=(await db.prepare('SELECT id,occurred_at FROM support_sensitive_audit WHERE occurred_at<=? ORDER BY occurred_at,id LIMIT '+SUPPORT_PURGE_ROWS).bind(now-365*DAY).all<{id:string;occurred_at:number}>()).results;
+ for(const row of sensitiveAudit){
+  if(supportRetentionDeadline(row.occurred_at)>now)continue;
+  const removed=await db.prepare('DELETE FROM support_sensitive_audit WHERE id=? AND occurred_at=? AND '+identity).bind(row.id,row.occurred_at,environment).run();
+  out.auditDeleted+=removed.meta.changes;
+ }
+ await db.prepare('DELETE FROM support_sensitive_confirmations WHERE id IN (SELECT id FROM support_sensitive_confirmations WHERE expires_at<=? ORDER BY expires_at,id LIMIT '+SUPPORT_PURGE_ROWS+') AND '+identity).bind(now,environment).run();
  await checkIdentity(db,environment);
  return out;
 }

@@ -1,3 +1,4 @@
+import {parseSensitiveAction,type SensitiveAction} from './support-sensitive-policy.ts';
 import {ApiError} from './errors.ts';
 import type {SupportStatus,SupportEnvironment} from './support-mail-policy.ts';
 
@@ -15,6 +16,7 @@ export const supportId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{
 const integer=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
 const status=(v:unknown):v is SupportStatus=>v==='OPEN'||v==='WAITING_FOR_REPLY'||v==='RESOLVED';
 export type SupportAction=
+ |SensitiveAction
  |{op:'access'}
  |{op:'reply';id:string;version:number;requestId:string;recipient:string;body:string}
  |{op:'list';filter:'ACTIVE'|'ALL'|SupportStatus;search:string;cursor:{at:number;id:string}|null}
@@ -27,6 +29,7 @@ function record(value:unknown,keys:string[]):Record<string,unknown>{
  return value as Record<string,unknown>;
 }
 export function parseSupportAction(value:unknown):SupportAction{
+ if(value&&typeof value==='object'&&!Array.isArray(value)&&['sensitive_prepare','sensitive_execute'].includes(String((value as Record<string,unknown>).op)))return parseSensitiveAction(value as Record<string,unknown>);
  const p=record(value,['op','filter','search','cursor','id','before','version','readRevision','unread','status','reopenConfirmed','requestId','recipient','body']);
  if(p.op==='reply'){
   record(value,['op','id','version','requestId','recipient','body']);

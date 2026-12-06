@@ -66,7 +66,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    const support=await authorizeUnifiedAdmin(db,playerToken,now,'admin.access');
    await playerRequireCsrf(support.csrfDigest,request.headers.get('X-CSRF-Token'));
    if(new URL(request.url).search)throw new ApiError(422,'invalid_admin_query');
-   return handleAuthorizedSupport(request,env,support.actor.id);
+   return handleAuthorizedSupport(request,env,support.actor.id,{db,digest:support.digest,now});
   }
   const isWrite=request.method!=='GET';
   const player=await authorizeUnifiedAdmin(db,playerToken,now,

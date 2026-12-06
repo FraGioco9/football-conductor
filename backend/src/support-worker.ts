@@ -6,6 +6,8 @@ import {ApiError} from './errors.ts';
 import {httpJson,httpError,readJsonBody} from './http-contract.ts';
 import {SUPPORT_INTERNAL_URL,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
 import {receiveSupportEmail,type SupportIncomingEmail,type SupportIngressEnv} from './support-email-event.ts';
+import {isSensitive} from './support-sensitive-policy.ts';
+import {executeSupportSensitive} from './support-sensitive.ts';
 import {executeSupportReply} from './support-reply.ts';
 import {nativeSupportReplyTransport,type SupportReplyEnv} from './support-reply-transport.ts';
 import {SUPPORT_REQUEST_LIMIT} from './support-wire.ts';
@@ -29,6 +31,7 @@ export default {
    const actor=request.headers.get('X-Support-Actor');
    if(!supportActor(actor)||request.headers.get('X-Support-Environment')!==env.SUPPORT_MODE)throw new ApiError(403,'permission_denied');
    const action=parseSupportAction(await readJsonBody(request,SUPPORT_REQUEST_LIMIT));
+   if(isSensitive(action))return httpJson('account',200,await executeSupportSensitive(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),{sessionScope:request.headers.get('X-Support-Session-Scope')??'',authenticatedAt:Number(request.headers.get('X-Support-Recent-Auth'))},action));
    if(action.op==='reply')return httpJson('account',200,await executeSupportReply(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action,nativeSupportReplyTransport(env,env.SUPPORT_MODE)));
    return httpJson('account',200,await executeSupportAction(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action,nativeSupportReplyTransport(env,env.SUPPORT_MODE)));
   }catch(error){return httpError('account',error,'support_unavailable')}

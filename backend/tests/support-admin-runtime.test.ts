@@ -32,7 +32,7 @@ async function mail(text='Hello',reference=''){
 beforeAll(async()=>{await applyD1Migrations(db,binding.TEST_MIGRATIONS);await applyD1Migrations(sdb,binding.SUPPORT_TEST_MIGRATIONS)});
 beforeEach(async()=>{
  await db.batch(['player_admin_operator_links','account_permissions','player_sessions','player_accounts','admin_accounts'].map(t=>db.prepare('DELETE FROM '+t)));
- await sdb.batch(['support_read_state','support_status_audit','support_admin_grants','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>sdb.prepare('DELETE FROM '+t)));
+ await sdb.batch(['support_sensitive_confirmations','support_sensitive_audit','support_read_state','support_status_audit','support_admin_grants','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>sdb.prepare('DELETE FROM '+t)));
  identity=await seedUnifiedOperator(db,'support-test','support-test@example.invalid',now(),token);
  await sdb.batch([sdb.prepare("INSERT INTO support_store_identity VALUES(1,'local')"),sdb.prepare('INSERT INTO support_admin_grants VALUES(?,1,1)').bind(identity.playerId)]);
  calls=0;
@@ -182,5 +182,63 @@ describe('Human reply receipt and native adapter (synthetic only)',()=>{
   expect(sent).toEqual([{from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',headers:{'In-Reply-To':'<a@example.invalid>','References':'<a@example.invalid>'}}]);
   const unknown=nativeSupportReplyTransport({...config,SUPPORT_EMAIL:{async send(){return {}}}},'preview')!;
   expect(await unknown.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:null})).toEqual({state:'UNKNOWN'});
+ });
+});
+
+describe('Restricted Support manual operations',()=>{
+ async function prepare(operation:string,id:string,version:number,extra:Record<string,unknown>={}){
+  const command={operation,id,version,evidenceRef:crypto.randomUUID(),...extra};
+  const response=await post({op:'sensitive_prepare',command});
+  return {command,response};
+ }
+ async function confirm(command:unknown,response:Response){
+  expect(response.status).toBe(200);
+  const {confirmationId}=await response.json() as {confirmationId:string};
+  return {op:'sensitive_execute',command,confirmationId};
+ }
+ async function grant(capability:string){await sdb.prepare('INSERT INTO support_sensitive_grants VALUES(?,?)').bind(identity.playerId,capability).run()}
+ it('requires independently granted capability and recent canonical session, not client headers',async()=>{
+  const first=await mail();
+  expect((await prepare('VERIFY_RECIPIENT',first.conversationId,1)).response.status).toBe(403);
+  await grant('RECIPIENT');
+  await db.prepare('UPDATE player_sessions SET created_at=?').bind(now()-301).run();
+  const command={operation:'VERIFY_RECIPIENT',id:first.conversationId,version:1,evidenceRef:crypto.randomUUID()};
+  expect((await post({op:'sensitive_prepare',command},{'X-Support-Recent-Auth':String(now()),'X-Support-Session-Scope':'a'.repeat(64)})).status).toBe(403);
+  expect(await sdb.prepare('SELECT * FROM support_verified_recipients').first()).toBeNull();
+ });
+ it('binds confirmation to exact scope, consumes once and derives verified address from stored conversation',async()=>{
+  const first=await mail();await grant('RECIPIENT');
+  const {command,response}=await prepare('VERIFY_RECIPIENT',first.conversationId,1);
+  const cmd=await confirm(command,response);
+  expect((await post({...cmd,command:{...command,evidenceRef:crypto.randomUUID()}})).status).toBe(409);
+  expect((await post(cmd)).status).toBe(200);
+  expect((await post(cmd)).status).toBe(409);
+  expect(await sdb.prepare('SELECT recipient,verified_by FROM support_verified_recipients').first()).toMatchObject({recipient:'Person@example.invalid',verified_by:identity.playerId});
+  const revoke=await prepare('REVOKE_RECIPIENT',first.conversationId,2);
+  expect((await post(await confirm(revoke.command,revoke.response))).status).toBe(200);
+  expect(await sdb.prepare('SELECT * FROM support_verified_recipients').first()).toBeNull();
+ });
+ it('blocks erasure while held; release and verified early erasure immediately deny ordinary access',async()=>{
+  const first=await mail();await grant('PRIVACY');
+  const hold=await prepare('HOLD',first.conversationId,1);
+  expect((await post(await confirm(hold.command,hold.response))).status).toBe(200);
+  expect((await prepare('ERASE',first.conversationId,2)).response.status).toBe(409);
+  const release=await prepare('RELEASE_HOLD',first.conversationId,2);
+  expect((await post(await confirm(release.command,release.response))).status).toBe(200);
+  const erase=await prepare('ERASE',first.conversationId,3);
+  expect((await post(await confirm(erase.command,erase.response))).status).toBe(200);
+  expect((await post({op:'detail',id:first.conversationId})).status).toBe(404);
+  expect(await sdb.prepare('SELECT restricted,status FROM support_conversations').first()).toMatchObject({restricted:1,status:'RESOLVED'});
+ });
+ it('only reconciles finished UNKNOWN evidence, never dispatches, and rejects PENDING reconciliation',async()=>{
+  const first=await mail();await grant('RECOVERY');
+  const attempt=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,?,?,'PENDING','Re: Help','Synthetic')").bind(attempt,first.conversationId,identity.playerId,'a'.repeat(64),1,now()-5).run();
+  const extra={attemptId:attempt,providerId:'synthetic-provider-id'};
+  expect((await prepare('RECONCILE_ACCEPTED',first.conversationId,1,extra)).response.status).toBe(409);
+  await sdb.prepare("UPDATE support_reply_attempts SET state='UNKNOWN',finished_at=? WHERE id=?").bind(now(),attempt).run();
+  const recovery=await prepare('RECONCILE_ACCEPTED',first.conversationId,1,extra);
+  expect((await post(await confirm(recovery.command,recovery.response))).status).toBe(200);
+  expect(await sdb.prepare('SELECT state,sequence FROM support_reply_attempts WHERE id=?').bind(attempt).first()).toMatchObject({state:'ACCEPTED',sequence:2});
  });
 });

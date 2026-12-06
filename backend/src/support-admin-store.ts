@@ -21,7 +21,7 @@ async function authorize(db:Database,environment:SupportEnvironment,actor:string
  if(marker?.environment!==environment)throw new ApiError(503,'support_unavailable');
  if(!await db.prepare("SELECT 1 AS allowed FROM support_admin_grants WHERE actor_id=? AND can_read=1"+(manage?" AND can_manage=1":"")).bind(actor).first())throw new ApiError(403,'permission_denied');
 }
-export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:Exclude<SupportAction,{op:'reply'}>,transport?:ReplyTransport){
+export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:Exclude<SupportAction,{op:'reply'|'sensitive_prepare'|'sensitive_execute'}>,transport?:ReplyTransport){
  const manage=action.op==='status';
  await authorize(db,environment,actor,manage);
  if(action.op==='access'){
