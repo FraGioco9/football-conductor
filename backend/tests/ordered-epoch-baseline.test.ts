@@ -795,5 +795,36 @@ test('Q2-C on local D1 certifies all pages and rolls back player and shared sour
   assert.deepEqual(await session.certify(pages),result);
   assert.equal(calls,4);
   console.log('PC_F1_Q2_D1',JSON.stringify(result.usage));
+  // Move the isolated database to a prepared second season with a sealed
+  // previous season and an already accepted, empty boundary receipt.
+  await raw.batch([
+   raw.prepare("WITH RECURSIVE ticks(t) AS (VALUES(1) UNION ALL SELECT t+1 FROM ticks WHERE t<55) INSERT INTO player_contract_day_cutoffs SELECT ?,t,0,6402+t,2000000,'contract-clock-v2' FROM ticks").bind(generation),
+   raw.prepare("UPDATE world_state SET season_number=2,day=0,phase='preparing',revision=6459 WHERE id=1"),
+   raw.prepare("CREATE TRIGGER player_contract_clock_epochs_hold_insert BEFORE INSERT ON player_contract_clock_epochs BEGIN SELECT RAISE(ABORT,'HOLD'); END"),
+   raw.prepare("CREATE TRIGGER player_contract_day_cutoffs_hold_insert BEFORE INSERT ON player_contract_day_cutoffs BEGIN SELECT RAISE(ABORT,'HOLD'); END")
+  ]);
+  const ddl=readFileSync(new URL('./fixtures/ordered-opening-cutover.sql',import.meta.url),'utf8').split(/(?=^(?:DROP|CREATE) TRIGGER )/m).slice(1);
+  await raw.batch(ddl.map(sql=>raw.prepare(sql)));
+  const {prepareOrderedBoundaryReceipt}=await import('../src/ordered-season-boundary-receipt.ts');
+  const boundary=await prepareOrderedBoundaryReceipt(db,{
+   schema:'contract-boundary-facts-v1',request:{generation,operationKey:'native-boundary-56',boundaryTick:56,qualificationDigest:hash},
+   operationOrder:1,worldRevision:6459,recordedAtMs:2000001,termClosures:[],mandateClosures:[]
+  });
+  await raw.batch([
+   raw.prepare("INSERT INTO player_contract_clock_operations(generation,operation_order,observed_tick,world_revision,recorded_at_ms,kind,operation_key,request_hash,result_digest,result_json) VALUES(?,1,56,6459,2000001,'season_boundary',?,?,?,?)").bind(generation,'native-boundary-56',boundary.requestHash,boundary.resultDigest,boundary.resultJson),
+   raw.prepare('INSERT INTO pc_clock_fact_completions VALUES(?,1)').bind(generation),
+   raw.prepare('INSERT INTO pc_clock_fact_obligations VALUES(?,1)').bind(generation)
+  ]);
+  const seal=await prepareOrderedSeasonOpeningCutoff(db,{generation,seasonNumber:2,revision:6459,baselineDigest:a.digest},boundary.resultDigest,2000002);
+  const enter=db.prepare("UPDATE world_state SET day=1,phase='active',revision=6460 WHERE id=1");
+  const writes=[...seal.beforeDayEntry,enter,...seal.afterDayEntry];
+  const receipt=db.prepare("INSERT INTO admin_operations VALUES('test-start',?,'start-admin-calendar-v1',6459,6460,?,'{}','test-start')").bind(generation,hash);
+  await assert.rejects(db.batch([...writes,receipt,receipt]));
+  assert.equal(await raw.prepare('SELECT day FROM world_state WHERE id=1').first('day'),0);
+  assert.equal(await raw.prepare('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs WHERE tick=56').first('n'),0);
+  await db.batch([...writes,receipt]);
+  assert.equal(await raw.prepare('SELECT sealed_order FROM player_contract_day_cutoffs WHERE tick=56').first('sealed_order'),1);
+  assert.equal(await raw.prepare('SELECT day FROM world_state WHERE id=1').first('day'),1);
+  await assert.rejects(db.batch([...writes,receipt]));
  }finally{f.close();await mf.dispose();}
 });
