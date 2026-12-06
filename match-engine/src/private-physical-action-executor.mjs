@@ -885,6 +885,10 @@ export function createPrivatePhysicalActionExecutor({
  return Object.freeze({
   apply,clearForDeadBall,
   actionSnapshot:()=>{ensureOpen();return action;},
+  groundLeadDeliverySnapshot:()=>{ensureOpen();const d=pendingDelivery;
+   if(groundLeadDecelerationMps2===null||!d?.leadTarget||d.kind!=='pass'||d.lofted||d.airborne||d.actualPhysicsImpulseApplied!==true)return null;
+   return Object.freeze({...d,source:'native-executor-pending-ground-lead',observationTick:tick,ballRadiusM,decelerationMps2:groundLeadDecelerationMps2});
+  },
   rejectionSnapshot:()=>{ensureOpen();return audit;},
   cushionSnapshot:()=>{ensureOpen();return firstCushion;},
   latestReceptionSnapshot:()=>{ensureOpen();return latestCushion;},
