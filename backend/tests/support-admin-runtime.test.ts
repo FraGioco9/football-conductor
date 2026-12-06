@@ -7,6 +7,7 @@ import support from '../src/support-worker.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {SUPPORT_ADDRESS} from '../src/support-mail-policy.ts';
 import {SUPPORT_INTERNAL_URL} from '../src/support-wire.ts';
+import {executeSupportAction} from '../src/support-admin-store.ts';
 import {executeSupportReply} from '../src/support-reply.ts';
 import {nativeSupportReplyTransport,type ReplyTransport} from '../src/support-reply-transport.ts';
 import {parseSupportAction} from '../src/support-wire.ts';
@@ -145,6 +146,23 @@ describe('Human reply receipt and native adapter (synthetic only)',()=>{
   await expect(executeSupportReply(sdb,'local',identity.playerId,now(),{...command,version:2,requestId:crypto.randomUUID()},transport)).rejects.toMatchObject({status:409});
   expect((await post({op:'status',id:command.id,version:2,status:'RESOLVED',reopenConfirmed:false})).status).toBe(409);
   expect(count).toBe(1);
+ });
+ it('projects mixed timeline in sequence, capability and uncertainty without exposing provider IDs',async()=>{
+  const {first,command}=await fixture();
+  const transport:ReplyTransport={allows:()=>true,send:async()=>({state:'ACCEPTED',providerId:'synthetic-secret-provider-id'})};
+  const detail=()=>executeSupportAction(sdb,'local',identity.playerId,now(),{op:'detail',id:first.conversationId,before:null},transport);
+  expect(await detail()).toMatchObject({reply:{canReply:true,state:null}});
+  expect(await (await post({op:'detail',id:first.conversationId})).json()).toMatchObject({reply:{canReply:false,state:null}});
+  await executeSupportReply(sdb,'local',identity.playerId,now(),command,transport);
+  await mail('Follow up','<a@example.invalid>');
+  const data=await detail();
+  expect(data).toMatchObject({conversation:{version:3,unread:1},messages:[
+   {sequence:1,direction:'INBOUND',body:'Hello'},
+   {sequence:2,direction:'OUTBOUND',body:'Thank you'},
+   {sequence:3,direction:'INBOUND',body:'Follow up'}]});
+  expect(JSON.stringify(data)).not.toContain('synthetic-secret-provider-id');
+  await executeSupportReply(sdb,'local',identity.playerId,now(),{...command,version:3,requestId:crypto.randomUUID()}, {allows:()=>true,send:async()=>({state:'UNKNOWN'})});
+  expect(await detail()).toMatchObject({reply:{canReply:false,state:'UNKNOWN'},messages:[{sequence:1},{sequence:2},{sequence:3}]});
  });
  it('never sends to a client-selected alternate recipient or with unauthorized fields',async()=>{
   const {command}=await fixture();let count=0;

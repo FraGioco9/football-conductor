@@ -58,8 +58,8 @@ export async function executeSupportReply(db:Database,environment:SupportEnviron
  const final=await db.batch([
   db.prepare("UPDATE support_conversations SET version=version+1,latest_at=CASE WHEN ?='ACCEPTED' THEN MAX(latest_at,?) ELSE latest_at END WHERE id=? AND EXISTS(SELECT 1 FROM support_reply_attempts WHERE id=? AND conversation_id=support_conversations.id AND state='PENDING' AND request_hash=?) AND "+identity)
    .bind(outcome.state,finished,command.id,command.requestId,hash,environment),
-  db.prepare("UPDATE support_reply_attempts SET state=?,finished_at=?,provider_id=? WHERE id=? AND request_hash=? AND state='PENDING' AND "+identity)
-   .bind(outcome.state,finished,outcome.state==='ACCEPTED'?outcome.providerId:null,command.requestId,hash,environment)
+  db.prepare("UPDATE support_reply_attempts SET state=?,finished_at=?,provider_id=?,sequence=CASE WHEN ?='ACCEPTED' THEN (SELECT version FROM support_conversations WHERE id=support_reply_attempts.conversation_id) ELSE NULL END WHERE id=? AND request_hash=? AND state='PENDING' AND "+identity)
+   .bind(outcome.state,finished,outcome.state==='ACCEPTED'?outcome.providerId:null,outcome.state,command.requestId,hash,environment)
  ]);
  if(final[0].meta.changes!==1||final[1].meta.changes!==1)throw new ApiError(503,'support_unavailable');
  await authorize(db,environment,actor);

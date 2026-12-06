@@ -28,7 +28,7 @@ export default {
    if(!supportActor(actor)||request.headers.get('X-Support-Environment')!==env.SUPPORT_MODE)throw new ApiError(403,'permission_denied');
    const action=parseSupportAction(await readJsonBody(request,SUPPORT_REQUEST_LIMIT));
    if(action.op==='reply')return httpJson('account',200,await executeSupportReply(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action,nativeSupportReplyTransport(env,env.SUPPORT_MODE)));
-   return httpJson('account',200,await executeSupportAction(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action));
+   return httpJson('account',200,await executeSupportAction(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action,nativeSupportReplyTransport(env,env.SUPPORT_MODE)));
   }catch(error){return httpError('account',error,'support_unavailable')}
  }
 };

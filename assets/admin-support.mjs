@@ -1,5 +1,5 @@
 // #1021 Admin-only Support workspace, independent from the gameplay Inbox.
-// No persistent storage, URL selectors, automatic read acknowledgement or send.
+// No persistent storage, URL selectors, automatic read acknowledgement or automatic send.
 const keys=['title','description','back','refresh','search','apply','active','all','OPEN','WAITING_FOR_REPLY','RESOLVED','empty','select','older','previous','next','read','unread','markRead','markUnread','change','omitted','loading','unavailable','denied','changed','unknown','resolveConfirm','reopenConfirm','ackConfirm','replyUnavailable','noSubject'];
 const words={
  en:['Support Inbox','Read and manage support emails','Back to Admin','Refresh','Search subject or sender','Search','Active','All','Open','Waiting for reply','Resolved','No conversations.','Select a conversation.','Earlier messages','Previous page','Next page','Read','Unread','Mark as read','Mark as unread','Change status','Attachments omitted','Loading…','Support is unavailable. Refresh to try again.','Access denied.','Conversation changed. Refresh before continuing.','Outcome not confirmed. Refresh before repeating any action.','Resolve this conversation? Resolved mail is retained for 12 months.','Reopen because support is still needed?','Mark the whole conversation as read, including earlier messages?','Sending replies is not enabled yet.','(No subject)'],
@@ -8,13 +8,15 @@ const words={
  es:['Bandeja de soporte','Consultar y gestionar correos de soporte','Volver a Admin','Actualizar','Buscar asunto o remitente','Buscar','Activas','Todas','Abierta','Esperando respuesta','Resuelta','No hay conversaciones.','Selecciona una conversación.','Mensajes anteriores','Página anterior','Página siguiente','Leída','No leída','Marcar como leída','Marcar como no leída','Cambiar estado','Adjuntos omitidos','Cargando…','Soporte no disponible. Actualiza para reintentar.','Acceso denegado.','Conversación modificada. Actualiza antes de continuar.','Resultado no confirmado. Actualiza antes de repetir una acción.','¿Resolver la conversación? Los correos resueltos se conservan 12 meses.','¿Reabrir porque aún se necesita soporte?','¿Marcar toda la conversación como leída, incluidos los mensajes anteriores?','El envío de respuestas aún no está habilitado.','(Sin asunto)'],
  fr:['Boîte de support','Consulter et gérer les e-mails de support','Retour à Admin','Actualiser','Rechercher un objet ou un expéditeur','Rechercher','Actives','Toutes','Ouverte','En attente de réponse','Résolue','Aucune conversation.','Sélectionnez une conversation.','Messages précédents','Page précédente','Page suivante','Lue','Non lue','Marquer comme lue','Marquer comme non lue','Changer le statut','Pièces jointes omises','Chargement…','Support indisponible. Actualisez pour réessayer.','Accès refusé.','Conversation modifiée. Actualisez avant de continuer.','Résultat non confirmé. Actualisez avant de répéter une action.','Résoudre la conversation ? Les e-mails résolus sont conservés 12 mois.','Rouvrir car une assistance reste nécessaire ?','Marquer toute la conversation comme lue, y compris les messages précédents ?','Envoi des réponses non activé.','(Sans objet)']
 };
-const labels=lang=>Object.fromEntries(keys.map((k,i)=>[k,(words[lang]??words.en)[i]]));
+const replyWords={"en":["Reply","Send reply","To","Send this reply to","Received","Accepted by provider (delivery not confirmed)","Send pending or unconfirmed. Further replies blocked.","Reply not accepted.","Reply unavailable: verified recipient, permission and enabled transport required."],"it":["Risposta","Invia risposta","A","Inviare questa risposta a","Ricevuta","Accettata dal provider (consegna non confermata)","Invio in sospeso o incerto. Ulteriori risposte bloccate.","Risposta non accettata.","Risposta non disponibile: occorrono destinatario verificato, autorizzazione e invio abilitato."],"de":["Antwort","Antwort senden","An","Diese Antwort senden an","Empfangen","Vom Anbieter angenommen (Zustellung nicht bestätigt)","Versand ausstehend oder unbestätigt. Weitere Antworten gesperrt.","Antwort nicht angenommen.","Antwort nicht verfügbar: bestätigter Empfänger, Berechtigung und aktivierter Versand erforderlich."],"es":["Respuesta","Enviar respuesta","Para","Enviar esta respuesta a","Recibido","Aceptado por el proveedor (entrega no confirmada)","Envío pendiente o incierto. Más respuestas bloqueadas.","Respuesta no aceptada.","Respuesta no disponible: se requiere destinatario verificado, permiso y envío habilitado."],"fr":["Réponse","Envoyer la réponse","À","Envoyer cette réponse à","Reçu","Accepté par le fournisseur (livraison non confirmée)","Envoi en attente ou incertain. Autres réponses bloquées.","Réponse non acceptée.","Réponse indisponible : destinataire vérifié, autorisation et envoi activé requis."]};
+const replyKeys=["reply","sendReply","to","sendConfirm","received","accepted","sendBlocked","rejected","replyBlocked"];
+const labels=lang=>({...Object.fromEntries(keys.map((k,i)=>[k,(words[lang]??words.en)[i]])),...Object.fromEntries(replyKeys.map((k,i)=>[k,(replyWords[lang]??replyWords.en)[i]]))});
 const id=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const integer=v=>Number.isSafeInteger(v)&&v>=0;
 const statuses=['OPEN','WAITING_FOR_REPLY','RESOLVED'];
 const summary=v=>v&&id(v.id)&&typeof v.correspondent==='string'&&v.correspondent.length<=254&&typeof v.subject==='string'&&v.subject.length<=512&&statuses.includes(v.status)&&integer(v.latest_at)&&integer(v.version)&&integer(v.read_revision)&&[0,1].includes(v.unread);
 const validCursor=v=>v===null||v&&integer(v.at)&&id(v.id);
-const validMessage=v=>v&&id(v.id)&&integer(v.sequence)&&integer(v.received_at)&&typeof v.subject==='string'&&typeof v.body==='string'&&v.body.length<=131072&&integer(v.omitted_attachment_count)&&v.omitted_attachment_count<=5;
+const validMessage=v=>v&&id(v.id)&&integer(v.sequence)&&integer(v.received_at)&&typeof v.subject==='string'&&typeof v.body==='string'&&v.body.length<=131072&&integer(v.omitted_attachment_count)&&v.omitted_attachment_count<=5&&['INBOUND','OUTBOUND'].includes(v.direction);
 export function mountSupport(win){
  const doc=win.document,host=doc.querySelector('#app-admin'),directory=host?.querySelector('[data-admin-directory]');
  if(!directory||host.querySelector('[data-support-workspace]'))return;
@@ -47,7 +49,7 @@ export function mountSupport(win){
  function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;card.hidden=true;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
  function close(){invalidate();if(host.dataset.adminAccess==='granted'&&!doc.hidden)void probe()}
  function message(key){feedback.textContent=key?tr()[key]:''}
- function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value)}
+ function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value)}
  async function request(payload,signal){
   const session=await win.fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
   if(!session.ok)throw {status:session.status};
@@ -64,7 +66,7 @@ export function mountSupport(win){
   const ticket=++epoch;controller=new AbortController();const signal=controller.signal;
   const timer=win.setTimeout(()=>controller?.abort(),12000);
   controls(true);message('loading');
-  try{await fn(signal,()=>ticket===epoch&&active&&!signal.aborted);if(ticket===epoch)message('')}
+  try{const notice=await fn(signal,()=>ticket===epoch&&active&&!signal.aborted);if(ticket===epoch)message(notice||'')}
   catch(error){
    if(ticket!==epoch)return;
    // Clear all previous private data on failure. Never retry a write.
@@ -107,7 +109,7 @@ export function mountSupport(win){
  async function previous(){if(history.length&&!busy){const target=history.pop();selected=null;clearDetail();await loadList(target)}}
  async function fetchDetail(target,before,signal,valid){
   const data=await request({op:'detail',id:target,before},signal);
-  if(!summary(data?.conversation)||data.conversation.id!==target||!Array.isArray(data.messages)||data.messages.length>3||!data.messages.every(validMessage)||!(data.nextBefore===null||integer(data.nextBefore)&&data.nextBefore>0))throw Error('invalid_detail');
+  if(!summary(data?.conversation)||data.conversation.id!==target||!Array.isArray(data.messages)||data.messages.length>3||!data.messages.every(validMessage)||typeof data.reply?.canReply!=='boolean'||![null,'PENDING','ACCEPTED','REJECTED','UNKNOWN'].includes(data.reply.state)||!(data.nextBefore===null||integer(data.nextBefore)&&data.nextBefore>0))throw Error('invalid_detail');
   if(!valid())return;selected=target;current=data.conversation;
   for(const b of list.querySelectorAll('[data-support-conversation]'))b.setAttribute('aria-pressed',String(b.dataset.supportConversation===selected));
   renderDetail(data);
@@ -119,7 +121,7 @@ export function mountSupport(win){
   actions.append(button(c.unread?'markRead':'markUnread',()=>{
    if(!c.unread||win.confirm(tr().ackConfirm))void mutate({op:'read',id:c.id,version:c.version,readRevision:c.read_revision,unread:!c.unread});
   }));
-  if(canManage){
+  if(canManage&&!['PENDING','UNKNOWN'].includes(data.reply.state)){
    const select=el('select');select.setAttribute('aria-label',tr().change);
    for(const status of statuses){const opt=el('option','',tr()[status]);opt.value=status;select.append(opt)}select.value=c.status;
    const change=button('change',()=>{const status=select.value;if(status===c.status)return;if(status==='RESOLVED'&&!win.confirm(tr().resolveConfirm))return;if(c.status==='RESOLVED'&&!win.confirm(tr().reopenConfirm))return;void mutate({op:'status',id:c.id,version:c.version,status,reopenConfirmed:c.status==='RESOLVED'})});
@@ -128,12 +130,35 @@ export function mountSupport(win){
   right.append(actions);
   if(data.nextBefore!==null)right.append(button('older',()=>void showDetail(c.id,data.nextBefore)));
   for(const m of data.messages){
-   const article=el('article','support-message');article.append(el('h4','',m.subject||tr().noSubject),el('p','support-row-meta',date(m.received_at)),el('div','support-body',m.body));
+   const article=el('article','support-message');article.append(el('h4','',m.subject||tr().noSubject),el('p','support-row-meta',tr()[m.direction==='OUTBOUND'?'accepted':'received']+' · '+date(m.received_at)),el('div','support-body',m.body));
    if(m.omitted_attachment_count)article.append(el('p','support-omission',tr().omitted+': '+m.omitted_attachment_count));
    right.append(article);
   }
-  right.append(el('p','support-row-meta',tr().replyUnavailable));
+  const blocked=['PENDING','UNKNOWN'].includes(data.reply.state);
+  if(blocked)right.append(el('p','support-omission',tr().sendBlocked));
+  else if(data.reply.state==='REJECTED')right.append(el('p','support-omission',tr().rejected));
+  if(!data.reply.canReply||blocked){right.append(el('p','support-row-meta',tr().replyBlocked));return}
+  const composer=el('section','support-composer'),label=el('label','',tr().reply);
+  const text=el('textarea');text.id='support-reply-body';text.rows=5;text.maxLength=131072;text.autocomplete='off';text.spellcheck=true;
+  label.htmlFor=text.id;
+  const send=button('sendReply',()=>{
+   if(busy||!text.value.trim()||new TextEncoder().encode(text.value).length>131072)return;
+   if(!win.confirm(tr().sendConfirm+' '+c.correspondent+'?'))return;
+   const body=text.value;
+   void submitReply({op:'reply',id:c.id,version:c.version,requestId:win.crypto.randomUUID(),recipient:c.correspondent,body});
+  },true);
+  send.dataset.supportSend='';
+  const update=()=>{const disabled=!text.value.trim()||new TextEncoder().encode(text.value).length>131072;send.dataset.disabled=String(disabled);send.disabled=busy||disabled};
+  text.addEventListener('input',update);update();
+  composer.append(el('p','support-row-meta',tr().to+': '+c.correspondent),label,text,send);right.append(composer);
  }
+ async function submitReply(payload){return run(async(signal,valid)=>{
+  const result=await request(payload,signal);
+  if(result?.receiptId!==payload.requestId||!['ACCEPTED','REJECTED','UNKNOWN'].includes(result.state))throw Error('unconfirmed');
+  if(!valid())return;
+  await fetchList(cursor,signal,valid);if(valid())await fetchDetail(payload.id,null,signal,valid);
+  return result.state==='ACCEPTED'?'accepted':result.state==='REJECTED'?'rejected':'sendBlocked';
+ },true)}
  async function showDetail(target,before=null){return run((signal,valid)=>fetchDetail(target,before,signal,valid))}
  async function mutate(payload){return run(async(signal,valid)=>{
   const result=await request(payload,signal);if(result?.ok!==true)throw Error('unconfirmed');

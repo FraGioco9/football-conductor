@@ -67,7 +67,7 @@ try{
   await scenario('support-admin-desktop',{authenticated:true},async page=>{
    const id='00000000-0000-4000-8000-000000000001',csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
    const item={id,correspondent:'sender@example.invalid',subject:'Support test',status:'OPEN',latest_at:1796500000,version:1,read_revision:0,unread:1};
-   let deny=false,reads=0;
+   let deny=false,reads=0,sends=0,replyState=null;
    await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read']}}));
    await page.route('**/api/admin/inspection/access',r=>r.fulfill({json:{monitoring:true,audit:true}}));
    await page.route('**/api/admin/session',r=>r.fulfill({json:{actor,csrfToken:csrf}}));
@@ -76,7 +76,8 @@ try{
     const p=request.postDataJSON();if(deny)return r.fulfill({status:403,json:{error:{code:'permission_denied'}}});
     if(p.op==='access')return r.fulfill({json:{available:true,canManage:true}});
     if(p.op==='list')return r.fulfill({json:{items:[item],nextCursor:null}});
-    if(p.op==='detail')return r.fulfill({json:{conversation:item,messages:[{id,sequence:1,received_at:item.latest_at,subject:item.subject,body:'<script>literal text</script>',omitted_attachment_count:1}],nextBefore:null}});
+    if(p.op==='detail')return r.fulfill({json:{conversation:item,messages:[{id,sequence:1,received_at:item.latest_at,subject:item.subject,body:'<script>literal text</script>',omitted_attachment_count:1,direction:'INBOUND'},...(sends?[{id:'00000000-0000-4000-8000-000000000002',sequence:2,received_at:item.latest_at,subject:'Re: Support test',body:'Synthetic reply',omitted_attachment_count:0,direction:'OUTBOUND'}]:[])],nextBefore:null,reply:{canReply:replyState!=='UNKNOWN',state:replyState}}});
+    if(p.op==='reply'){assert.equal(p.recipient,item.correspondent);assert.equal(p.body,'Synthetic reply');sends++;replyState=sends===1?'ACCEPTED':'UNKNOWN';item.version++;return r.fulfill({json:{receiptId:p.requestId,state:replyState}})}
     if(p.op==='read'){reads++;item.unread=0;item.read_revision++;return r.fulfill({json:{ok:true,readRevision:item.read_revision}})}
     return r.fulfill({status:422,json:{}});
    });
@@ -85,6 +86,10 @@ try{
    assert.equal(await page.locator('.support-body script').count(),0);assert.equal(reads,0);
    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Mark as read',exact:true}).click();
    await page.getByRole('button',{name:'Mark as unread',exact:true}).waitFor();assert.equal(reads,1);
+   await page.locator('#support-reply-body').fill('Synthetic reply');page.once('dialog',d=>d.accept());await page.locator('[data-support-send]').click();
+   await page.getByText('Accepted by provider (delivery not confirmed)',{exact:true}).waitFor();assert.equal(sends,1);
+   await page.locator('#support-reply-body').fill('Synthetic reply');page.once('dialog',d=>d.accept());await page.locator('[data-support-send]').click();
+   await page.locator('.support-feedback').filter({hasText:'Send pending or unconfirmed. Further replies blocked.'}).waitFor();assert.equal(sends,2);assert.equal(await page.locator('[data-support-send]').count(),0);
    deny=true;await page.locator('[data-support-refresh]').click();await page.getByText('Access denied.',{exact:true}).waitFor();assert.equal(await page.locator('.support-body').count(),0);
   });
   await scenario('account-authenticated',{authenticated:true},async page=>{

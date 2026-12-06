@@ -23,6 +23,8 @@ CREATE TABLE support_reply_attempts (
  subject TEXT NOT NULL,
  body TEXT NOT NULL,
  provider_id TEXT,
+ sequence INTEGER CHECK(sequence>=1),
+ CHECK((state='ACCEPTED' AND sequence IS NOT NULL) OR (state!='ACCEPTED' AND sequence IS NULL)),
  CHECK((state='PENDING' AND finished_at IS NULL AND provider_id IS NULL)
  OR (state='ACCEPTED' AND finished_at IS NOT NULL AND provider_id IS NOT NULL)
  OR (state IN ('REJECTED','UNKNOWN') AND finished_at IS NOT NULL AND provider_id IS NULL))
@@ -30,3 +32,5 @@ CREATE TABLE support_reply_attempts (
 CREATE UNIQUE INDEX support_reply_single_flight ON support_reply_attempts(conversation_id) WHERE state IN ('PENDING','UNKNOWN');
 CREATE UNIQUE INDEX support_reply_version ON support_reply_attempts(conversation_id,expected_version);
 CREATE INDEX support_reply_timeline ON support_reply_attempts(conversation_id,created_at,id);
+
+CREATE UNIQUE INDEX support_reply_sequence ON support_reply_attempts(conversation_id,sequence) WHERE state='ACCEPTED';
