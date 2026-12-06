@@ -100,7 +100,7 @@ function scopedCte(receiptOnly=false,capture=false){return `WITH owned AS (${own
  CASE WHEN t.purpose='REVERSAL' AND o.purpose<>'REVERSAL' AND oe.amount_cc=-e.amount_cc THEN o.purpose WHEN t.purpose<>'REVERSAL' THEN t.purpose ELSE '' END AS source_purpose,
  CASE WHEN t.purpose='REVERSAL' AND o.purpose<>'REVERSAL' AND oe.amount_cc=-e.amount_cc THEN oe.amount_cc ELSE e.amount_cc END AS source_amount,
  a.kind AS scope_kind,w.generation AS current_generation
- FROM owned a JOIN economic_entries e ON e.account_id=a.id JOIN economic_transactions t ON t.id=e.transaction_id
+ FROM owned a ${capture?'CROSS JOIN economic_entries e INDEXED BY economic_entries_account ON e.account_id=a.id CROSS JOIN':'JOIN economic_entries e ON e.account_id=a.id JOIN'} economic_transactions t ON t.id=e.transaction_id
  JOIN world_state w ON w.id=1
  LEFT JOIN economic_transactions o ON o.id=t.reversal_of
  LEFT JOIN economic_entries oe ON oe.transaction_id=o.id AND oe.account_id=a.id
@@ -276,12 +276,19 @@ async function prepareNativeScope(db:Database,session:ClubSessionIdentity,scope:
   guards:[clubSessionGuard(db,session,now),...p.membership,exactEvidenceGuard(db,scope.clubKey,p.row)]};
  return {scope:owned,role:[p.world.generation,p.row.license_account,p.row.license_version,p.row.president_eligible] as const};
 }
+/** An overflow sentinel, not a truncated successful count. In an accepted
+ * snapshot every count is exact; an oversized scope stops before meta/facts.
+ * Each indexed count visits at most its lookahead number of matching rows. */
 function nativeCountsSql(club:boolean){return 'WITH owned AS ('+ownedSql+') SELECT '+[
- '(SELECT COUNT(*) FROM owned a JOIN economic_entries e ON e.account_id=a.id) AS legs',
- '(SELECT COUNT(*) FROM owned a JOIN economic_holds h ON h.account_id=a.id) AS holds',
- '(SELECT COUNT(*) FROM owned a JOIN economic_holds h ON h.account_id=a.id JOIN economic_hold_releases r ON r.hold_id=h.id) AS releases',
- (club?'(SELECT COUNT(*) FROM seasons p WHERE p.generation=(SELECT generation FROM world_state WHERE id=1))':'0')+' AS seasons'
+ '(SELECT COUNT(*) FROM (SELECT 1 FROM owned a CROSS JOIN economic_entries e INDEXED BY economic_entries_account ON e.account_id=a.id LIMIT ?)) AS legs',
+ '(SELECT COUNT(*) FROM (SELECT 1 FROM owned a CROSS JOIN economic_holds h INDEXED BY economic_holds_account ON h.account_id=a.id LIMIT ?)) AS holds',
+ '(SELECT COUNT(*) FROM (SELECT 1 FROM owned a CROSS JOIN economic_holds h INDEXED BY economic_holds_account ON h.account_id=a.id CROSS JOIN economic_hold_releases r INDEXED BY economic_releases_hold ON r.hold_id=h.id LIMIT ?)) AS releases',
+ (club?'(SELECT COUNT(*) FROM (SELECT 1 FROM seasons p WHERE p.generation=(SELECT generation FROM world_state WHERE id=1) LIMIT ?))':'0')+' AS seasons'
  ].join(',');}
+function nativeCountArgs(s:OwnedScope,maxFacts:number,club:boolean){
+ const lookahead=Math.floor(maxFacts/2)+1;
+ return [...ownedArgs(s),lookahead,lookahead,lookahead,...(club?[maxFacts+1]:[])];
+}
 function nativeGenesisStatement(db:Database,s:OwnedScope){
  return db.prepare('WITH owned AS ('+ownedSql+'), matched AS ('+
  'SELECT g.generation,g.version,t.id,j.value AS amount,g.expected_funded_clubs,g.funded_clubs '+
@@ -324,19 +331,21 @@ export function createPrivateFinanceG08NativeSource(db:Database,session:ClubSess
    const maxFacts=Math.min(checkedInt(bounds.maxFacts,1,100000),G08_NATIVE_MAX_FACTS);
    const maxBytes=Math.min(checkedInt(bounds.maxBytes,1,16*1024*1024),G08_NATIVE_MAX_BYTES);
    const p=await prepare(),s=p.scope,club=ownScope.kind==='club',args=ownedArgs(s);
-   const countSql=nativeCountsSql(club);
-   // Bound total transferred rows BEFORE selecting facts, inside the SAME
-   // guarded batch. Count each fact's associated actor evidence as a fact.
-   // Counts may still scan the own-account index; scale is not certified.
-   const cap=abortUnless(db,'SELECT 1 FROM ('+countSql+') c WHERE 2*(legs+holds+releases)+seasons<=?',[...args,maxFacts]);
+   const countSql=nativeCountsSql(club),countArgs=nativeCountArgs(s,maxFacts,club);
+   // Bound matching-row probes and transferred facts BEFORE selecting data,
+   // inside the SAME guarded batch. An overflow sentinel always exceeds
+   // maxFacts even if only one count overflows. Successful counts are exact.
+   const cap=abortUnless(db,'SELECT 1 FROM ('+countSql+') c WHERE 2*(legs+holds+releases)+seasons<=?',[...countArgs,maxFacts]);
    const [credential,meta,count,legs,holds,releases,...clubRows]=await guardedRead(db,{...s,guards:[...s.guards,cap]},[
     nativeSessionProof(db,identity),metaStatement(db,s,club&&q.group==='period'?q.season:null),
-    db.prepare(countSql).bind(...args),
-    db.prepare(scopedCte(false,true)+' SELECT * FROM classified ORDER BY id LIMIT ?').bind(...args,maxFacts+1),
-    db.prepare('WITH owned AS ('+ownedSql+') SELECT h.id,h.amount_cc,h.purpose,h.source_id,h.config_version,h.created_at,h.actor_id FROM owned a JOIN economic_holds h ON h.account_id=a.id ORDER BY h.id LIMIT ?').bind(...args,maxFacts+1),
+    db.prepare(countSql).bind(...countArgs),
+    // Canonical snapshot sorts immutable leg IDs itself. No SQL global order
+    // or duplicate temp sort is required for this complete bounded capture.
+    db.prepare(scopedCte(false,true)+' SELECT * FROM classified LIMIT ?').bind(...args,maxFacts+1),
+    db.prepare('WITH owned AS ('+ownedSql+') SELECT h.id,h.amount_cc,h.purpose,h.source_id,h.config_version,h.created_at,h.actor_id FROM owned a CROSS JOIN economic_holds h INDEXED BY economic_holds_account ON h.account_id=a.id ORDER BY h.id LIMIT ?').bind(...args,maxFacts+1),
     db.prepare('WITH owned AS ('+ownedSql+') SELECT r.id,r.hold_id,r.amount_cc,r.transaction_id,r.created_at,r.actor_id, '+
      'CASE WHEN r.transaction_id IS NULL OR t.actor_id=r.actor_id THEN 1 ELSE 0 END AS actor_matches '+
-     'FROM owned a JOIN economic_holds h ON h.account_id=a.id JOIN economic_hold_releases r ON r.hold_id=h.id '+
+     'FROM owned a CROSS JOIN economic_holds h INDEXED BY economic_holds_account ON h.account_id=a.id CROSS JOIN economic_hold_releases r INDEXED BY economic_releases_hold ON r.hold_id=h.id '+
      'LEFT JOIN economic_transactions t ON t.id=r.transaction_id ORDER BY r.id LIMIT ?').bind(...args,maxFacts+1),
     ...(club?[db.prepare('SELECT season_number FROM seasons WHERE generation=(SELECT generation FROM world_state WHERE id=1) ORDER BY season_number LIMIT ?').bind(maxFacts+1),nativeGenesisStatement(db,s)]:[])
    ]);

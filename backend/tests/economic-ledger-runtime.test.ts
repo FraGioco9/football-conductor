@@ -4,12 +4,12 @@ import {beforeAll,expect,it} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
-import type {Database} from '../src/database.ts';
+import type {Database,Statement,SqlResult} from '../src/database.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,provisionWallet,readEconomicBalance,reconcileEconomy,economicReconciliationGuard,reserveEconomicFunds,releaseEconomicFunds,financeSessionGuard,reconcileAndFreezeEconomy,type LedgerIntent} from '../src/economic-ledger.ts';
 
 import {parseEconomyPage,readAdminEconomyLedger} from '../src/admin-inspection.ts';
 import {parsePrivateFinanceQuery,readPrivateFinanceActualCc,readPrivateFinanceCcBalance,readPrivateFinanceCcReceipt,createPrivateFinanceG08NativeSource} from '../src/private-finance-read.ts';
-import {readG08IsolatedPage,type G08Dependencies,type G08Query,type G08Continuation} from '../src/private-finance-g08.ts';
+import {g08ContextBinding,readG08IsolatedPage,type G08Dependencies,type G08Query,type G08Continuation} from '../src/private-finance-g08.ts';
 import {parsePrivateFinanceIntent,validatePrivateFinanceBalance,validatePrivateFinanceDto} from '../src/private-finance-contract.ts';
 import {planRewardSettlement,rewardPostingIntents,reconcileRewardPlan} from '../src/reward-settlement-plan.mjs';
 
@@ -352,6 +352,65 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
   expect(seen.slice().sort()).toEqual(expectedIds);
   expect(new Set(seen).size).toBe(seen.length);
  }
+ // Instrument the actual native source, not a copied query. Capture is one
+ // guarded batch and must transfer exactly the complete bounded own facts.
+ type Recorded={sql:string;args:unknown[];raw:Statement};
+ const recorded=new WeakMap<Statement,Recorded>();
+ const observed:Recorded[][]=[],rowReads:number[]=[],durations:number[]=[],returned:number[]=[];
+ let nativeRowsAvailable=true;
+ function instrument(sql:string,args:unknown[],raw:Statement):Statement{
+  const statement:Statement={
+   bind(...v){return instrument(sql,v,raw.bind(...v))},
+   first<T=Record<string,unknown>>(){return raw.first<T>()},
+   all<T=Record<string,unknown>>():Promise<SqlResult<T>>{return raw.all<T>()},
+   run<T=Record<string,unknown>>():Promise<SqlResult<T>>{return raw.run<T>()}
+  };
+  recorded.set(statement,{sql,args,raw});return statement;
+ }
+ const measured:Database={
+  prepare(sql){return instrument(sql,[],db.prepare(sql))},
+  async batch(statements){
+   const records=statements.map(s=>{const r=recorded.get(s);if(!r)throw Error('untracked G08 statement');return r});
+   observed.push(records);
+   const started=performance.now(),results=await db.batch(records.map(r=>r.raw));durations.push(performance.now()-started);
+   let count=0,read=0;
+   for(const result of results){
+    const meta=result.meta as {changes:number;rows_read?:number;rows_written?:number};
+    expect(meta.changes).toBe(0);
+    if(typeof meta.rows_written==='number')expect(meta.rows_written).toBe(0);
+    if(typeof meta.rows_read==='number')read+=meta.rows_read;else nativeRowsAvailable=false;
+    count+=result.results.length;
+   }
+   rowReads.push(read);returned.push(count);return results;
+  }
+ };
+ const measuredNative=createPrivateFinanceG08NativeSource(measured,session,wallet,'fixture-local',()=>now);
+ const binding=await g08ContextBinding(measuredNative.context);
+ const exactFactCount=2*expectedIds.length;
+ const captures=[];
+ for(let sample=0;sample<3;sample++){
+  const capture=await measuredNative.source.capture(measuredNative.context,binding,query,{maxFacts:exactFactCount,maxBytes:deps.bounds.maxBytes});
+  expect(capture.legs.map(v=>v.id).sort()).toEqual(expectedIds);
+  expect(capture.counts).toEqual({legs:expectedIds.length,holds:0,releases:0,proofs:expectedIds.length});
+  captures.push(new TextEncoder().encode(JSON.stringify(capture)).byteLength);
+ }
+ expect(observed).toHaveLength(3);
+ const exactBatch=observed[0];
+ const countQuery=exactBatch.find(r=>r.sql.startsWith('WITH owned AS')&&r.sql.includes('AS legs')&&r.sql.includes('AS releases'));
+ const legQuery=exactBatch.find(r=>r.sql.includes('SELECT * FROM classified LIMIT ?'));
+ if(!countQuery||!legQuery)throw Error('missing native G08 count or leg query');
+ expect(countQuery.args.slice(-3)).toEqual(Array(3).fill(expectedIds.length+1));
+ const plan=async(r:Recorded)=>(await db.prepare('EXPLAIN QUERY PLAN '+r.sql).bind(...r.args).all<{detail:string}>()).results.map(v=>v.detail);
+ const countPlan=await plan(countQuery),legPlan=await plan(legQuery);
+ const countDetails=countPlan.join('\n'),legDetails=legPlan.join('\n');
+ for(const index of ['economic_entries_account','economic_holds_account','economic_releases_hold'])expect(countDetails).toContain(index);
+ expect(legDetails).toContain('economic_entries_account');
+ expect(legDetails).not.toMatch(/USE TEMP B-TREE FOR ORDER BY/i);
+ expect(legDetails).not.toMatch(/\bSCAN (?:e|t|economic_entries|economic_transactions)\b/i);
+ // One fact below the boundary must reject the entire snapshot.
+ await expect(measuredNative.source.capture(measuredNative.context,binding,query,{maxFacts:exactFactCount-1,maxBytes:deps.bounds.maxBytes})).rejects.toMatchObject({status:503});
+ console.log('D01-G08-NATIVE-METRICS '+JSON.stringify({samples:3,scope:'synthetic-wallet',legs:expectedIds.length,
+  returnedRows:returned,nativeRowsRead:nativeRowsAvailable?rowReads:null,batchMs:durations,bytes:captures,countPlan,legPlan}));
  await expect(readG08IsolatedPage({...deps,bounds:{...deps.bounds,maxFacts:20}},native.context,query,null)).rejects.toMatchObject({status:503});
  await expect(readG08IsolatedPage({...deps,bounds:{...deps.bounds,maxBytes:100}},native.context,query,null)).rejects.toMatchObject({status:503});
  expect(await native.source.authorize({...native.context,subject:'foreign-user'})).toBeNull();

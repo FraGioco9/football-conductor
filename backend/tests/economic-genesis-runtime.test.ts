@@ -121,6 +121,10 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  await releaseEconomicFunds(db,'d01-g08-fixture-release','d01-g08-fixture-hold',1,'fixture',{access:access()},now);
  const released=await capture();expect(released.balanceBase).toBe(originalCapture.balanceBase);expect(released.heldBase).toBe(0);
  expect(released.releases).toHaveLength(1);expect(released.counts.proofs).toBe(3);
+ const exactFacts=2*(released.counts.legs+released.counts.holds+released.counts.releases)+released.knownSeasons.length;
+ const exactCapture=await native.source.capture(native.context,nativeBinding,nativeQuery,{...nativeDeps.bounds,maxFacts:exactFacts});
+ expect(exactCapture.counts).toEqual(released.counts);
+ await expect(native.source.capture(native.context,nativeBinding,nativeQuery,{...nativeDeps.bounds,maxFacts:exactFacts-1})).rejects.toMatchObject({status:503});
  expect((await readG08IsolatedPage(nativeDeps,native.context,nativeQuery,null)).rows).toEqual(nativePage.rows);
  const foreignNative=createPrivateFinanceG08NativeSource(db,session,{kind:'club',clubKey:active[1]},'fixture-local',()=>now);
  await expect(readG08IsolatedPage({...nativeDeps,source:foreignNative.source},foreignNative.context,nativeQuery,null)).rejects.toMatchObject({status:403});
