@@ -3273,7 +3273,7 @@ export function createPlayerMovement(options={}){
      !isNativeRecoveryLocked(collectiveControl,p.id,tick+1)?
      ordinaryOffBallRunningIntensity(collectiveApproaches[p.id]?.kind,Math.hypot(target.x-p.x,target.y-p.y)):null;
     if(ordinaryIntensity)ordinaryRunningIntensities.set(p.id,ordinaryIntensity);
-    const baseLimits=runningIntent?referenceRunningLimits(runningIntent.intensity,PLAYER_KINEMATIC_LIMITS):restartPlacement?PLAYER_KINEMATIC_LIMITS:ordinaryIntensity?referenceRunningLimits(ordinaryIntensity,limits):p.id===smallSided?.movingGroundReceiver?.receiverId&&!movingGroundPassReleased?referenceRunningLimits('jog',limits):limits;
+    const baseLimits=runningIntent?referenceRunningLimits(runningIntent.intensity,PLAYER_KINEMATIC_LIMITS):restartPlacement?PLAYER_KINEMATIC_LIMITS:ordinaryIntensity?referenceRunningLimits(ordinaryIntensity,limits):p.id===smallSided?.movingGroundReceiver?.receiverId&&!movingGroundPassReleased?referenceRunningLimits('slow',limits):limits;
     const maxX=smallSided&&smallActive.has(p.id)?
      nativeCarryBodyMaxX({player:p,ball,target,polarity:attackPolarity,
       carryActive:!restartPlacement&&!!openCarryMotion[p.id]?.cycle}):baseLimits.maxX;
