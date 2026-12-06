@@ -24,15 +24,16 @@ BEGIN
    AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d
     WHERE d.generation=r.generation AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick
     AND NOT ((c.start_tick,c.clock_start_order)<=(d.tick,d.sealed_order)
-     AND (CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order
-       THEN (c.clock_end_tick,c.clock_end_order)
-       ELSE (COALESCE(c.closed_tick,c.scheduled_end_tick),0) END)>(d.tick,d.sealed_order)))
+     AND ((CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_tick ELSE COALESCE(c.closed_tick,c.scheduled_end_tick) END)>d.tick
+       OR ((CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_tick ELSE COALESCE(c.closed_tick,c.scheduled_end_tick) END)=d.tick
+       AND (CASE WHEN c.clock_end_event_order IS NOT NULL AND c.clock_end_event_order<=d.sealed_order THEN c.clock_end_order ELSE 0 END)>d.sealed_order))))
    AND ((NEW.mandate_id IS NULL AND NEW.recipient_id='reserve' AND NOT EXISTS(
      SELECT 1 FROM player_agent_mandates m JOIN player_contract_day_cutoffs d ON d.generation=m.world_generation
      WHERE m.player_id=c.player_id AND m.world_generation=r.generation AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick
       AND (m.start_tick,m.clock_start_order)<=(d.tick,d.sealed_order)
-      AND (CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order
-       THEN (m.clock_end_tick,m.clock_end_order) ELSE (COALESCE(m.end_tick,9007199254740991),0) END)>(d.tick,d.sealed_order)))
+      AND ((CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_tick ELSE COALESCE(m.end_tick,9007199254740991) END)>d.tick
+       OR ((CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_tick ELSE COALESCE(m.end_tick,9007199254740991) END)=d.tick
+       AND (CASE WHEN m.clock_end_event_order IS NOT NULL AND m.clock_end_event_order<=d.sealed_order THEN m.clock_end_order ELSE 0 END)>d.sealed_order))))
     OR (NEW.mandate_id IS NOT NULL AND EXISTS(
      SELECT 1 FROM player_agent_mandates m WHERE m.id=NEW.mandate_id AND m.player_id=c.player_id
       AND m.world_generation=r.generation AND NEW.recipient_id='user:'||m.account_id
