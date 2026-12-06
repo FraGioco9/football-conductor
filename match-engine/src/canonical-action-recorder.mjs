@@ -24,7 +24,7 @@ export function createCanonicalActionRecorder(){
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
   function sourceFoot(actor){
    const pair=foot?.nativePairedFeet?.[actor];
-   return pair?.started?.length===1?pair.started[0]:foot?.started?.includes(actor)?'unspecified':null;
+   return pair?(pair.started?.length===1?pair.started[0]:null):foot?.started?.includes(actor)?'unspecified':null;
   }
   function contact(actor,t,side){
    return append('contact','native-shoe-start',t,actor,shoeKey(actor,t,side),{surface:side});
@@ -64,7 +64,7 @@ export function createCanonicalActionRecorder(){
     profile:action.labShotCalibration?.profile??action.shotProfile??null,
     deliveryProfile:action.passTarget?.deliveryProfile??action.crossTarget?.deliveryProfile??null,
     loftedProfile:action.passTarget?.loftedProfile??null,
-    firstTime:action.firstTimeShotEvidence?.actualPhysicsImpulseApplied===true||!!action.firstTimeShotEvidence,
+    firstTime:action.firstTimeShotEvidence?true:null,
     targetId:action.passTarget?.recipientId??action.crossTarget?.recipientId??action.recipientId??null,
     carryPhase:action.decisionContext?.nativeCarryTouch?.phaseProposal?.phase??action.decisionContext?.nativeCarryTouch?.carryPhase??null,
     contactId:side&&!aerial?contact(actor,tick,side):null
