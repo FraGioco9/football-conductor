@@ -48,6 +48,14 @@ describe('Support Admin private service boundary',()=>{
   await sdb.prepare('DELETE FROM support_admin_grants').run();
   expect((await post({op:'list'})).status).toBe(403);
  });
+ it('returns only capability metadata for the directory probe',async()=>{
+  await mail('private content');
+  expect(await (await post({op:'access'})).json()).toEqual({available:true,canManage:true});
+  await sdb.prepare('UPDATE support_admin_grants SET can_manage=0').run();
+  expect(await (await post({op:'access'})).json()).toEqual({available:true,canManage:false});
+  await sdb.prepare('DELETE FROM support_admin_grants').run();
+  expect((await post({op:'access'})).status).toBe(403);
+ });
  it('lists safe metadata and bounded detail without marking read or exposing receipts',async()=>{
   const first=await mail('<script>literal text</script>');
   const list=await post({op:'list',search:'help'});

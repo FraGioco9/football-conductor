@@ -256,7 +256,10 @@ const writeOutput=(path,content)=>{
  // Derived pages inherit the Competitions shell, but never its Rewards assets.
  content=stripRewardsAssets(content);
  content=augmentRewardsShell(path,content,competitionManifest.competitions,encode);
- if(path==='admin/index.html')content=augmentAuditDirectory(augmentMatchesDirectory(augmentMonitoringDirectory(augmentInspectionDirectory(content))));
+ if(path==='admin/index.html'){
+  content=augmentAuditDirectory(augmentMatchesDirectory(augmentMonitoringDirectory(augmentInspectionDirectory(content))));
+  content=content.replace('</head>','  <link rel="stylesheet" href="/assets/admin-support.css">\n  <script type="module" src="/assets/admin-support.mjs"></script>\n</head>');
+ }
  writeFinal(path,content);
  if(path==='admin/contracts/index.html'){
   const sharedShell=content.replace('  <script src="/assets/admin-licenses.js" defer></script>\n','').replace('  <link rel="stylesheet" href="/assets/admin-licenses.css">\n','');

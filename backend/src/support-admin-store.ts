@@ -24,6 +24,11 @@ async function authorize(db:Database,environment:SupportEnvironment,actor:string
 export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:SupportAction){
  const manage=action.op==='status';
  await authorize(db,environment,actor,manage);
+ if(action.op==='access'){
+  const row=await db.prepare('SELECT can_manage FROM support_admin_grants WHERE actor_id=? AND can_read=1 AND '+identity).bind(actor,environment).first<{can_manage:number}>();
+  if(!row)throw new ApiError(403,'permission_denied');
+  return {available:true,canManage:row.can_manage===1};
+ }
  const gate=eligible+" AND "+identity+" AND "+grants(manage);
  const args=[now,environment,actor];
  if(action.op==='list'){

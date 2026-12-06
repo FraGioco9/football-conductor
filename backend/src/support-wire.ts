@@ -13,6 +13,7 @@ export const supportId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{
 const integer=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
 const status=(v:unknown):v is SupportStatus=>v==='OPEN'||v==='WAITING_FOR_REPLY'||v==='RESOLVED';
 export type SupportAction=
+ |{op:'access'}
  |{op:'list';filter:'ACTIVE'|'ALL'|SupportStatus;search:string;cursor:{at:number;id:string}|null}
  |{op:'detail';id:string;before:number|null}
  |{op:'read';id:string;version:number;readRevision:number;unread:boolean}
@@ -24,6 +25,7 @@ function record(value:unknown,keys:string[]):Record<string,unknown>{
 }
 export function parseSupportAction(value:unknown):SupportAction{
  const p=record(value,['op','filter','search','cursor','id','before','version','readRevision','unread','status','reopenConfirmed']);
+ if(p.op==='access'){record(value,['op']);return {op:'access'}}
  if(p.op==='list'){
   record(value,['op','filter','search','cursor']);
   const filter=p.filter??'ACTIVE',search=p.search??'';

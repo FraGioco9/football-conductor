@@ -1,0 +1,24 @@
+/* #1021: existing Admin panel and control tokens, desktop-first. */
+.app-admin-view [data-support-workspace][hidden],.app-admin-view .admin-directory[hidden]{display:none!important}
+.support-workspace{display:grid;min-width:0;gap:12px}
+.support-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.support-bar h2{margin:0 auto 0 0;font-size:var(--fc-text-panel-heading)}
+.support-feedback{min-height:1.5em;margin:0;color:var(--text);overflow-wrap:anywhere}
+.support-grid{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:var(--app-page-section-gap);align-items:start;min-width:0}
+.support-list,.support-detail{display:grid;gap:12px;min-width:0;max-height:70vh;overflow:auto;align-content:start}
+.support-filters{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
+.support-filters input{grid-column:1/-1}
+.support-workspace :is(input,select){min-width:0;box-sizing:border-box;min-height:var(--fc-control-height-regular);border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;padding:8px}
+.support-rows{display:grid;gap:6px;min-width:0}
+.support-row{width:100%;display:grid;gap:4px;text-align:start;padding:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;border-radius:8px;cursor:pointer;min-width:0}
+.support-row[aria-pressed=true]{border-color:currentColor;box-shadow:inset 3px 0 currentColor}
+.support-row[data-unread=false] strong{font-weight:500}
+.support-row :is(.support-subject,.support-correspondent,.support-row-meta){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.support-detail :is(h3,p){margin:0;overflow-wrap:anywhere}
+.support-message{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:8px;min-width:0}
+.support-message h4{margin:0;overflow-wrap:anywhere}
+.support-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;unicode-bidi:plaintext}
+.support-row-meta,.support-omission{font-size:var(--fc-text-control);color:var(--muted,var(--text))}
+.support-workspace :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.support-workspace button:disabled{opacity:.55;cursor:default}
+@media(max-width:850px){.support-grid{grid-template-columns:1fr}.support-list,.support-detail{max-height:none}}
