@@ -107,6 +107,16 @@ test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground 
    }
    assert.equal(count,1,'one native pass '+side+' '+variantIndex);
    const audit=frame.passPairAudit;
+   // Every existing mirrored 6/12/20m physical regression must agree
+   // with the shared recorder, including passive versus executed control.
+   const journal=lab.canonicalActionJournalSnapshot();
+   const passes=journal.actions.filter(a=>a.type==='PASS'),receives=journal.actions.filter(a=>a.type==='RECEPTION');
+   assert.equal(passes.length,1);assert.equal(passes[0].actorId,side+'-10');assert.equal(passes[0].targetId,receiver.id);assert.equal(passes[0].occurrenceTick,audit.passTick);
+   if(audit.receivingContact?.cushion){
+    assert.equal(receives.length,1);assert.equal(receives[0].actorId,receiver.id);assert.equal(receives[0].occurrenceTick,audit.receiverTick);
+    assert.ok(journal.records.some(r=>r.kind==='outcome'&&r.actionId===passes[0].recordId&&r.outcome==='receiving-action-observed'&&r.relatedIds.includes(receives[0].recordId)&&r.officialPassCompleted===false));
+   }else assert.equal(receives.length,0,'passive receiving contact must not count as executed RECEPTION');
+   assert.equal(journal.actionCount,1+receives.length);assert.equal(journal.officialMatchAuthority,false);
    assert.ok(audit.launchSpeedMps>0);
    assert.ok(Number.isFinite(audit.closestTargetGapM));
    rows.push({side,variantIndex,distanceM:distance,...audit});
@@ -148,4 +158,32 @@ test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground 
  }
  assert.ok(rows.some(row=>row.receivingContact.mode==='active-cushion'),
   'Harder passes must exercise the authentic M25 first-touch path');
+});
+
+
+test('#1022 F1-P real isolated ground pass uses shared canonical execution journal',{timeout:30000},async()=>{
+ const R=await initializeRapier(rapier),lab=createControlledActionLab(R,'pass-pair',{shotSide:'home',variantIndex:0});
+ try{
+  assert.equal(lab.canonicalActionJournalSnapshot().actionCount,0);
+  let executions=0,receptions=0;
+  for(let i=1;i<=240;i++){
+   const frame=lab.step(),records=lab.canonicalActionJournalLatest(),actions=records.filter(r=>r.kind==='action');
+   assert.ok(records.every(r=>r.recognitionTick===i&&r.occurrenceTick<=i));
+   if(frame.action?.action==='pass'&&frame.action.actualPhysicsImpulseApplied===true){
+    executions++;
+    assert.equal(actions.filter(r=>r.type==='PASS'&&r.actorId===frame.action.playerId&&r.occurrenceTick===i).length,1);
+   }
+   if(frame.latestOrientedReception?.tick===i&&frame.latestOrientedReception.actualPhysicsImpulseApplied===true){
+    receptions++;
+    assert.equal(actions.filter(r=>r.type==='RECEPTION'&&r.actorId===frame.latestOrientedReception.actorId).length,1);
+   }
+  }
+  const journal=lab.canonicalActionJournalSnapshot();
+  assert.equal(executions,1);
+  assert.equal(journal.actions.filter(r=>r.type==='PASS').length,executions);
+  assert.equal(journal.actions.filter(r=>r.type==='RECEPTION').length,receptions);
+  assert.ok(journal.records.some(r=>r.kind==='contact'));
+  assert.ok(journal.actions.every(r=>lab.focus.includes(r.actorId)));
+  assert.equal(journal.officialMatchAuthority,false);
+ }finally{lab.dispose();}
 });

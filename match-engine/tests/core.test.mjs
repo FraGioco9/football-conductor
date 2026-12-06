@@ -216,3 +216,192 @@ test('LAB-05 bounce and mass/inertia revision remain deterministic across reset'
     }finally{restarted.dispose();}
   }finally{a.dispose();b.dispose();}
 });
+
+
+// F1-P #1022: synthetic inputs exercise journal semantics only; native
+// integration is separately asserted below and in the real pass LAB.
+import {createCanonicalActionRecorder,projectCanonicalCurrentActions} from '../src/canonical-action-recorder.mjs';
+test('canonical journal separates contacts, intent, delayed execution and repeat evidence',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10';
+ const foot={started:[actor],nativePairedFeet:{[actor]:{started:['left']}}};
+ r.observe({tick:1,foot,decisions:[{id:actor,tick:1,kind:'carry-ball',carryPhase:'control',originalCanonicalMover:true,readOnly:true}]});
+ assert.equal(r.snapshot().actionCount,0);
+ assert.ok(r.snapshot().records.some(x=>x.kind==='contact'));
+ assert.ok(r.snapshot().records.some(x=>x.kind==='intent'));
+ const touch={id:actor,kind:'carry',source:'native-solver-contact',foot:'left',contactStartTick:1,tick:2,additionalImpulseApplied:false,solverImpulseEstimateNs:.1,carryPhase:'control'};
+ r.observe({tick:2,carryEvents:[touch]});
+ const a=r.snapshot().actions[0];
+ assert.equal(a.type,'CARRY');assert.equal(a.occurrenceTick,1);assert.equal(a.recognitionTick,2);
+ assert.equal(a.carryPhase,'control');assert.ok(Object.isFrozen(a));
+ assert.equal(r.snapshot(1).actionCount,0);
+ r.observe({tick:3,carryEvents:[{...touch,tick:3}]});
+ assert.equal(r.snapshot().actionCount,1);assert.equal(r.snapshot().actions[0].recordId,a.recordId);
+ assert.equal(r.latest().filter(x=>x.kind==='action').length,0);
+ assert.throws(()=>r.observe({tick:5}),/consecutive/);
+ assert.throws(()=>r.snapshot(4),/outside/);
+});
+
+test('canonical journal deduplicates causal execution, preserves distinct same-tick keeper acts and fails closed on conflict',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',keeperId='away-1';
+ const foot={started:[actor],nativePairedFeet:{[actor]:{started:['right']}}};
+ const action={tick:1,playerId:actor,action:'pass',appliedByRapier:true,actualPhysicsImpulseApplied:true};
+ r.observe({tick:1,foot,action,reception:{tick:1,actorId:actor,nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true},
+  keepers:[{tick:1,keeperId,started:true,plan:{kind:'shot'},contactStarted:true,
+   highHandAction:{tick:1,kind:'punch',actualPhysicsImpulseApplied:true,nativeExclusiveHandStart:true,actualNativeSolverContact:true}}]});
+ assert.deepEqual(r.snapshot().actions.map(a=>a.type).sort(),['DIVE','PUNCH']);
+ assert.ok(r.snapshot().records.some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
+ assert.equal(new Set(r.snapshot().actions.map(a=>a.recordId)).size,2);
+});
+
+test('canonical journal identities are session-local and deterministic occurrence keys replay independently',()=>{
+ const run=()=>{
+  const r=createCanonicalActionRecorder();
+  r.observe({tick:1,action:{tick:1,playerId:'home-10',action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+  r.observe({tick:2,action:{tick:2,playerId:'home-10',action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:false}});
+  return r.snapshot();
+ };
+ const a=run(),b=run();
+ assert.equal(a.actionCount,1);assert.equal(b.actionCount,1);
+ assert.notEqual(a.sessionId,b.sessionId);assert.notEqual(a.actions[0].recordId,b.actions[0].recordId);
+ assert.equal(a.actions[0].occurrenceId,b.actions[0].occurrenceId);
+});
+
+test('real ball-only core and reset expose isolated journals without invented actions',()=>{
+ const e=createEngine(RAPIER,{preset:'drop'});
+ try{
+  for(let i=0;i<60;i++)e.step();
+  const a=e.canonicalActionJournalSnapshot();
+  assert.equal(a.asOfTick,60);assert.equal(a.actionCount,0);assert.deepEqual(a.records,[]);
+  const reset=e.reset();
+  try{
+   assert.notEqual(reset.canonicalActionJournalSnapshot().sessionId,a.sessionId);
+   assert.equal(reset.canonicalActionJournalSnapshot().asOfTick,0);
+   assert.equal(reset.canonicalActionJournalSnapshot().actionCount,0);
+  }finally{reset.dispose();}
+ }finally{e.dispose();}
+});
+
+
+test('canonical journal links actual receiving action but never grants pass completion',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',receiver='home-9';
+ r.observe({tick:1,action:{tick:1,playerId:actor,action:'pass',passTarget:{recipientId:receiver},appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+ const delivery=r.snapshot().actions[0];
+ r.observe({tick:2,reception:{tick:2,actorId:receiver,originalPassTick:1,originalPassActorId:actor,nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true}});
+ const outcome=r.snapshot().records.find(x=>x.kind==='outcome');
+ assert.equal(outcome.actionId,delivery.recordId);assert.equal(outcome.outcome,'receiving-action-observed');
+ assert.equal(outcome.officialPassCompleted,false);assert.equal(r.snapshot().actionCount,2);
+ assert.equal(r.snapshot(1).records.some(x=>x.kind==='outcome'),false);
+});
+
+test('missing original native shoe START does not manufacture delayed Carry evidence',()=>{
+ const r=createCanonicalActionRecorder();
+ r.observe({tick:1});
+ r.observe({tick:2,carryEvents:[{id:'home-10',kind:'carry',source:'native-solver-contact',foot:'left',contactStartTick:1,tick:2,additionalImpulseApplied:false,solverImpulseEstimateNs:.1}]});
+ assert.equal(r.snapshot().actionCount,0);
+ assert.equal(r.snapshot().records.some(x=>x.kind==='contact'),false);
+ assert.ok(r.snapshot().records.some(x=>x.reason==='missing-authenticated-shoe-start'));
+});
+
+test('read-side revisions preserve original action identity and historical evidence',()=>{
+ const r=createCanonicalActionRecorder();
+ r.observe({tick:1,action:{tick:1,playerId:'home-10',action:'pass',appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+ const a=r.snapshot().actions[0];
+ assert.throws(()=>r.revise({actionId:a.recordId,evidenceId:'unknown',reason:'invalid',type:'SHOT'}),/Evidence-backed/);
+ // Synthetic immutable revision records exercise read-side behavior only.
+ // No current live native source has retraction authority.
+ const revision=Object.freeze({kind:'revision',recordId:'revision-1',actionId:a.recordId,previousRevisionId:null,type:'CROSS',recognitionTick:2});
+ const retraction=Object.freeze({kind:'revision',recordId:'revision-2',actionId:a.recordId,previousRevisionId:revision.recordId,invalidated:true,recognitionTick:3});
+ assert.equal(projectCanonicalCurrentActions([a,revision])[0].recordId,a.recordId);
+ assert.equal(projectCanonicalCurrentActions([a,revision])[0].type,'CROSS');
+ assert.equal(projectCanonicalCurrentActions([a,revision,retraction]).length,0);
+ assert.equal(a.type,'PASS');assert.equal(r.snapshot().actionCount,1);
+});
+
+test('keeper release is a separate observed outcome, not another action or SAVE',()=>{
+ const r=createCanonicalActionRecorder(),keeperId='home-1';
+ r.observe({tick:1,keepers:[{tick:1,keeperId,contactStarted:true}]});
+ r.observe({tick:2,keepers:[{tick:2,keeperId,catchState:{active:true,heldSince:1,confirmedTick:2}}]});
+ const a=r.snapshot().actions[0];
+ r.observe({tick:3,keepers:[{tick:3,keeperId,catchState:{released:true},boundedRelease:{tick:3,confirmedGripTick:2}}]});
+ assert.equal(a.type,'CATCH');assert.equal(a.occurrenceTick,1);assert.equal(a.recognitionTick,2);
+ const outcome=r.snapshot().records.find(x=>x.kind==='outcome');
+ assert.equal(outcome.actionId,a.recordId);assert.equal(outcome.releaseReason,'bounded-release');
+ assert.equal(outcome.officialSave,false);assert.equal(r.snapshot().actionCount,1);
+});
+
+
+test('canonical shoulder counts authenticated deliberate contact once per continuous pair, irrespective of success',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2',pair=[actor,rival].sort().join('|');
+ const observe=(tick,{contact=true,intent=true,impact=true,successful=false,ambiguous=false}={})=>{
+  const decision=id=>({tick,id,kind:'shoulder-challenge',originalCanonicalMover:true,readOnly:true});
+  const witness=(actorId,opponentId)=>({tick,actorId,opponentId,source:'native-rapier-solver-manifold',physicalContact:true,ballImpulseCreated:false,successful});
+  r.observe({tick,torsoPairs:contact?[pair]:[],decisions:intent?[decision(actor),...(ambiguous?[decision(rival)]:[])]:[],
+   shoulderObservations:impact?[witness(actor,rival),...(ambiguous?[witness(rival,actor)]:[])]:[]});
+ };
+ observe(1,{intent:false});assert.equal(r.snapshot().actionCount,0);
+ observe(2,{contact:false});assert.equal(r.snapshot().actionCount,0);
+ observe(3);assert.equal(r.snapshot().actionCount,1);
+ const a=r.snapshot().actions[0];assert.equal(a.type,'SHOULDER_CHALLENGE');assert.equal(a.targetId,rival);assert.equal(a.occurrenceTick,3);
+ observe(4,{intent:false});observe(5,{successful:true});assert.equal(r.snapshot().actionCount,1);
+ observe(6,{contact:false,impact:false});observe(7,{successful:true});assert.equal(r.snapshot().actionCount,2);
+ observe(8,{contact:false,impact:false});observe(9,{ambiguous:true});assert.equal(r.snapshot().actionCount,2);
+ assert.ok(r.latest().some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
+ assert.equal(r.snapshot(2).actionCount,0);assert.equal(r.snapshot(5).actionCount,1);
+});
+
+
+test('canonical Block requires deliberate native contact and linked shot; unsuccessful act still counts',()=>{
+ const r=createCanonicalActionRecorder(),actor='away-2',shooter='home-10';
+ const shotAction=tick=>({tick,playerId:shooter,action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true});
+ r.observe({tick:1,action:shotAction(1)});
+ const shot=r.snapshot().actions[0];
+ const observe=(tick,intent,blocked,shotTick=1)=>r.observe({tick,body:{lowerLegBallStarts:[actor]},
+  decisions:intent?[{id:actor,tick,kind:'block-shot',originalCanonicalMover:true,readOnly:true}]:[],
+  blockObservation:{tick,contactTick:tick,actorId:actor,shotActorId:shooter,shotTick,contactSource:'native-leg-solver',blocked}});
+ observe(2,false,true);assert.equal(r.snapshot().actionCount,1);
+ observe(3,true,true,2);assert.equal(r.snapshot().actionCount,1);
+ observe(4,true,false);const block=r.snapshot().actions.find(a=>a.type==='BLOCK');
+ assert.equal(block.shotId,shot.recordId);assert.equal(block.blockResponseObserved,false);
+ assert.equal(r.snapshot().records.filter(a=>a.kind==='outcome').length,0);
+ r.observe({tick:5,action:shotAction(5)});
+ observe(6,true,true,5);assert.equal(r.snapshot().records.filter(a=>a.kind==='outcome'&&a.outcome==='shot-trajectory-response-observed').length,1);
+});
+
+
+test('canonical Carry episodes link confirmed acts without changing action count, preserve as-of and close on interruption',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2';
+ const observe=(tick,{carry=false,purpose=null,geometry=false,interrupted=false,decision=true}={})=>r.observe({tick,
+  decisions:decision?[{id:actor,tick,kind:'carry-ball',originalCanonicalMover:true,readOnly:true}]:[],
+  foot:interrupted?{active:[rival]}:null,
+  shieldGeometry:geometry?[{actorId:actor,opponentId:rival}]:[],
+  action:carry?{tick,playerId:actor,action:'carry',appliedByRapier:true,actualPhysicsImpulseApplied:true,
+   decisionContext:{nativeCarryTouch:{fromLiveOpponent:!!purpose,opponentId:rival,shieldingIntent:purpose==='SHIELDING',bypassSide:purpose==='DRIBBLE'?1:0}}}:null});
+ observe(1);assert.equal(r.snapshot().episodes.length,0);
+ observe(2,{carry:true,purpose:'DRIBBLE'});assert.equal(r.snapshot().actionCount,1);
+ observe(3,{carry:true,purpose:'DRIBBLE'});assert.equal(r.snapshot().actionCount,2);
+ const dribble=r.snapshot().episodes.find(e=>e.type==='DRIBBLE');assert.equal(dribble.actionIds.length,2);assert.equal(dribble.counting,false);
+ observe(4,{carry:true,purpose:'SHIELDING',geometry:true});assert.equal(r.snapshot().actionCount,3);
+ observe(5,{geometry:true});assert.equal(r.snapshot().actionCount,3);
+ const shield=r.snapshot().episodes.find(e=>e.type==='SHIELDING');assert.equal(shield.actionIds.length,1);assert.equal(shield.endTick,null);
+ observe(6,{interrupted:true});assert.equal(r.snapshot().episodes.find(e=>e.type==='SHIELDING').endTick,6);
+ assert.equal(r.snapshot().episodes.find(e=>e.type==='CONDUCTION').actionIds.length,3);
+ assert.equal(r.snapshot(3).episodes.find(e=>e.type==='DRIBBLE').endTick,null);
+ assert.equal(r.snapshot(3).episodes.some(e=>e.type==='SHIELDING'),false);
+ observe(7,{carry:true,purpose:'SHIELDING'});assert.equal(r.snapshot().episodes.filter(e=>e.type==='SHIELDING').length,1);
+ assert.equal(r.snapshot().actionCount,4);
+});
+
+
+test('touch-free Shielding requires the actual selected waypoint and physical geometry; no Carry or action is fabricated',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2';
+ const observe=(tick,{selected=true,geometry=true,competing=false,stale=false}={})=>r.observe({tick,
+  decisions:[{id:actor,tick,kind:'carry-ball',originalCanonicalMover:true,readOnly:true,...(selected?{shieldingWaypoint:{tick:stale?tick-1:tick,actorId:actor,opponentId:rival,source:'selected-native-shielding-waypoint'}}:{})}],
+  shieldGeometry:geometry?[{actorId:actor,opponentId:rival}]:[],foot:competing?{active:[rival]}:null});
+ observe(1,{selected:false});observe(2,{geometry:false});observe(3,{competing:true});observe(4,{stale:true});
+ assert.equal(r.snapshot().episodes.length,0);
+ observe(5);observe(6);assert.equal(r.snapshot().actionCount,0);
+ const ep=r.snapshot().episodes[0];assert.equal(ep.type,'SHIELDING');assert.equal(ep.startTick,5);assert.equal(ep.actionIds.length,0);assert.equal(ep.evidenceIds.length,1);assert.equal(ep.endTick,null);
+ assert.equal(r.snapshot(4).episodes.length,0);
+ observe(7,{geometry:false});assert.equal(r.snapshot().episodes[0].endTick,7);
+ observe(8);assert.equal(r.snapshot().episodes.length,2);assert.equal(r.snapshot().actionCount,0);
+});

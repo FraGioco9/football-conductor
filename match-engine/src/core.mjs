@@ -1,4 +1,6 @@
 import {createNativeCarryContactObserver} from './native-carry-contact-events.mjs';
+import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
+import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
 import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
 import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
 // ME-01: isolated, deterministic 3D physics core. No browser, HTTP, D1 or football-world dependencies.
@@ -11,12 +13,12 @@ import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNat
 import {createPrivateRapier22BodyBridge} from './rapier-22-body-bridge.mjs';
 import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
-import {nativeLabFundamentalMask,nativeLabAerialSequence,nativeKeeperSequenceInterrupted,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
+import {nativeLabFundamentalMask,nativeLabAerialSequence,nativeKeeperSequenceInterrupted,nativePermittedAerialSurfaces,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 import {smallSidedSetup,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
-import {createNativeBallControlObserver,createDribbleTransitionObserver} from './isolated-dribble-touches.mjs';
+import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
 import {nativeKeeperCompetingContact} from './small-sided-native-body-guard.mjs';
@@ -922,6 +924,8 @@ export function createEngine(RAPIER, input = {}, {
     return Object.freeze({x:a.x,y:a.y,z:a.z});
   }
   const carryContactObserver=pairedShoeBridge&&actionExecutor?createNativeCarryContactObserver():null;
+  const canonicalActionRecorder=createCanonicalActionRecorder();
+  let recorderShot=null;
   if(nativeMatchReferee)nativeMatchReferee.observe({physics:snapshot(),
     playerFrame:{tick:0,players:stagedShoes},foot:shoeBridge.snapshot(),solver:null});
   function step(playerFrame,restartPlacement=null) {
@@ -1174,6 +1178,61 @@ export function createEngine(RAPIER, input = {}, {
      if(nativeRestartTake?.tick===tick&&nativeRestartTake.type==='throw-in')
       nativeMatchReferee.recordNativeThrowIn(nativeRestartTake);
     }
+    // Record once at the common completed native step, after executor,
+    // carry, receiving and keeper observations. No LAB projection or ball writes.
+    const recorderBody=smallBodyGuard?.snapshot()??null;
+    const recorderTorsoPairs=restarting?[]:recorderBody?.nativeOpposingTorsoPairs??[];
+    // Use the same native manifold classifier in isolated and collective
+    // sessions, not their success/recovery counters or scenario UI labels.
+    const recorderShoulders=[];
+    if(recorderTorsoPairs.length&&nativeDefensiveInterventionAllowed(nativeFundamentals,'shoulder-challenge')){
+     const plans=[...Object.values(playerFrame?.nativeShoulders??{}),playerFrame?.duelShoulder].filter(Boolean);
+     for(const plan of plans){
+      const impact=observeNativeShoulderChallenge({tick,plan,players:playerFrame.players,ball:body.translation(),torsoPairs:recorderTorsoPairs,bodies:recorderBody.bodies});
+      if(impact)recorderShoulders.push(impact);
+     }
+    }
+    // Independent read-only shot provenance; never use the LAB's outcome
+    // counter. Any intervening native player contact ends the witness.
+    const recorderFoot=shoeBridge?.snapshot()??null,recorderAction=actionExecutor?.actionSnapshot()??null;
+    const recorderHands=keeperSnapshots();
+    const blockStarts=recorderFoot?.started??[],blockLegs=recorderBody?.lowerLegBallStarts??[];
+    const blockActive=recorderFoot?.active??[],blockActiveLegs=recorderBody?.lowerLegBallContacts??[];
+    const otherSurface=!!(recorderBody?.headBallContacts?.length||recorderBody?.aerialControlContacts?.length||recorderHands.some(k=>k.contact||k.contactStarted||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick));
+    let blockObservation=null;
+    if(recorderShot&&!restarting&&!otherSurface&&nativeDefensiveInterventionAllowed(nativeFundamentals,'block')&&
+       blockStarts.length+blockLegs.length===1&&blockActive.length+blockActiveLegs.length===1&&
+       preStepBall&&Math.hypot(preStepBall.velocity.x,preStepBall.velocity.y,preStepBall.velocity.z)>=0.6&&preStepBall.velocity.x*attackDirection(recorderShot.team,nativeAttackPolarity)>0.25){
+     const actor=blockStarts[0]??blockLegs[0];
+     const decision=playerFrame?.smallSidedMovementDecisions?.find(d=>d.id===actor&&d.tick===tick&&d.kind==='block-shot'&&d.originalCanonicalMover===true&&d.readOnly===true);
+     const deliberate=decision&&(diagnosticCollectiveActions||playerFrame?.defensiveDecision?.kind==='block'&&playerFrame.blockApproach?.actorId===actor);
+     if(deliberate&&(blockLegs.length?blockActiveLegs[0]===actor:blockActive[0]===actor&&hasExclusiveNativeShoeStart(recorderFoot,actor))){
+      const observed=observeNativeShotBlock({tick,delivery:recorderShot,players:playerFrame.players,starts:blockStarts,bodyStarts:blockLegs,before:preStepBall.velocity,after:postSolverVelocity,attackPolarity:nativeAttackPolarity});
+      if(observed)blockObservation=Object.freeze({...observed,shotActorId:recorderShot.playerId});
+     }
+    }
+    if(recorderShot&&(restarting||otherSurface||tick-recorderShot.tick>180||blockStarts.length||blockLegs.length||[...blockActive,...blockActiveLegs].some(id=>id!==recorderShot.playerId)))recorderShot=null;
+    if(recorderAction?.tick===tick&&recorderAction.appliedByRapier===true&&recorderAction.actualPhysicsImpulseApplied===true){
+     recorderShot=!restarting&&recorderAction.action==='shot'&&['home','away'].includes(recorderAction.team)?Object.freeze({kind:'shot',tick,playerId:recorderAction.playerId,team:recorderAction.team}):null;
+    }
+    const shieldGeometry=[];
+    // Record actual post-step shielding geometry only for a current
+    // canonical carrier decision, never from fixture or UI labels.
+    if(!restarting&&!otherSurface&&playerFrame&&recorderBody&&smallSided){
+     const participants=playerFrame.players.filter(p=>smallSided.activeIds.includes(p.id));
+     const at=body.translation();
+     for(const d of playerFrame.smallSidedMovementDecisions??[]){
+      if(d.tick!==tick||d.kind!=='carry-ball'||d.originalCanonicalMover!==true||d.readOnly!==true)continue;
+      const actor=participants.find(p=>p.id===d.id);if(!actor)continue;
+      for(const opponent of participants)if(opponent.team!==actor.team&&observeDribbleShield(actor,opponent,at))shieldGeometry.push({actorId:actor.id,opponentId:opponent.id});
+     }
+    }
+    canonicalActionRecorder.observe({tick,foot:recorderFoot,blockObservation,shieldGeometry,restarting,
+     body:recorderBody,action:actionExecutor?.actionSnapshot()??null,
+     shoulderObservations:recorderShoulders,torsoPairs:recorderTorsoPairs,
+     carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,
+     keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[],
+     restartTake:nativeRestartTake});
     return result;
   }
   // B05b: one original native Rapier shoe START, one outbound physical
@@ -1625,6 +1684,14 @@ export function createEngine(RAPIER, input = {}, {
     }
   }
   return Object.freeze({scenario, ballProperties, snapshot, angularVelocity, step, dispose,
+    canonicalActionJournalSnapshot:(asOfTick)=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     return canonicalActionRecorder.snapshot(asOfTick);
+    },
+    canonicalActionJournalLatest:()=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     return canonicalActionRecorder.latest();
+    },
     ...(diagnosticNativeOpeningRequired?{placeNativeOpening}:{}),
     ...(diagnosticPeriodAuthority?{recordDiagnosticPeriodEnd}:{}),
     ...(diagnosticNativeHalfTicks!==null?{placeNativeSecondHalf,
