@@ -19,6 +19,157 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  support_prepare:
+    name: Verify owner and exact Support Draft artifact (no credentials)
+    if: ${{ github.ref == 'refs/heads/support-inbox-1021' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+    outputs:
+      run_id: ${{ steps.support_gate.outputs.run_id }}
+      source_tree: ${{ steps.support_gate.outputs.source_tree }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.expected_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify owner, canonical Draft branch and latest exact PR CI
+        id: support_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node backend/tools/gate-support-app-stage.mjs
+
+  support_stage:
+    name: Stage disabled Support application Preview (owner-only Draft, no deployment)
+    if: ${{ github.ref == 'refs/heads/support-inbox-1021' }}
+    needs: support_prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      SOURCE_TREE: ${{ needs.support_prepare.outputs.source_tree }}
+      CLOUDFLARE_ACCOUNT_ID: e20c88bb42826f59efea469af0f82f96
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: support-app-preview-offline-package
+          run-id: ${{ needs.support_prepare.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/fc-support-app-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independently verify immutable package and prepare disabled staging configuration
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import {readdirSync,readFileSync,lstatSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {createHash} from 'node:crypto';
+          const root=process.env.RUNNER_TEMP+'/fc-support-app-preview',actual=[];
+          function list(p=''){
+            for(const e of readdirSync(join(root,p),{withFileTypes:true})){
+              const rel=p?p+'/'+e.name:e.name,full=join(root,rel);
+              if(e.isSymbolicLink()||lstatSync(full).isSymbolicLink())throw Error('Unsafe symlink');
+              if(e.isDirectory())list(rel);else if(e.isFile())actual.push(rel);else throw Error('Unexpected file');
+            }
+          }
+          if('https://app.preview.footballconductor.com'!=='https://app.preview.footballconductor.com')throw Error('Unapproved Preview origin');
+          list();
+          const m=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
+          const c=JSON.parse(readFileSync(join(root,'wrangler.json'),'utf8'));
+          const db='49fd05a0-47c1-4861-a9ca-1852e2ab11a7';
+          if(m.schemaVersion!==1||m.sourceSha!==process.env.EXPECTED_SHA||m.sourceTree!==process.env.SOURCE_TREE||!Array.isArray(m.files)||m.files.length<20||m.pool!=='dev-preview'||m.publicationAuthorized!==false||m.origin!=='https://app.preview.footballconductor.com')throw Error('Manifest mismatch');
+          if(m.target?.accountId!==process.env.CLOUDFLARE_ACCOUNT_ID||m.target?.databaseId!==db)throw Error('Cloudflare target mismatch');
+          if(JSON.stringify(actual.filter(p=>p!=='manifest.json').sort())!==JSON.stringify(m.files.map(x=>x.path).sort()))throw Error('Inventory mismatch');
+          for(const f of m.files){
+            if(typeof f.path!=='string'||f.path.includes('..')||f.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(f.sha256))throw Error('Invalid file');
+            const bytes=readFileSync(join(root,f.path));
+            if(bytes.length!==f.bytes||createHash('sha256').update(bytes).digest('hex')!==f.sha256)throw Error('Artifact hash mismatch');
+          }
+          if(c.name!=='preview'||c.account_id!==process.env.CLOUDFLARE_ACCOUNT_ID||c.main!=='./bundle/preview.js'||c.no_bundle!==true||c.workers_dev!==false||c.preview_urls!==false)throw Error('Wrong Worker name');
+          if(c.vars?.PLAYER_MODE!=='preview'||c.vars?.PLAYER_ORIGIN!=='https://app.preview.footballconductor.com'||c.vars?.PLAYER_TRUSTED_SOURCE!=='cloudflare'||c.vars?.PREVIEW_SOURCE_SHA!==process.env.EXPECTED_SHA)throw Error('Wrong runtime origin');
+          if(c.d1_databases?.length!==1||c.d1_databases[0].binding!=='DB'||c.d1_databases[0].database_id!==db||c.d1_databases[0].database_name!=='football-conductor-dev')throw Error('Wrong D1 binding');
+          if(c.assets?.binding!=='ASSETS'||c.assets?.run_worker_first!==true||c.assets?.directory!=='./assets')throw Error('Missing same-origin assets');
+          if(!actual.includes('bundle/preview.js')||!actual.includes('assets/account/login/index.html')||!actual.includes('assets/players/index.html'))throw Error('Missing app');
+          for(const file of ['assets/admin/index.html','assets/assets/admin-support.mjs','assets/assets/admin-support.css'])if(!actual.includes(file))throw Error('Missing Support UI');
+          const html=readFileSync(join(root,'assets/admin/index.html'),'utf8');
+          if(!html.includes('admin-support.mjs')||!html.includes('admin-support.css'))throw Error('Missing Support UI references');
+          // Require canonical exact config, no extra bindings, route, or trigger.
+          const expected={name:'preview',account_id:'e20c88bb42826f59efea469af0f82f96',compatibility_date:'2026-10-26',workers_dev:false,preview_urls:false,vars:{PLAYER_MODE:'preview',PLAYER_ORIGIN:'https://app.preview.footballconductor.com',PLAYER_TRUSTED_SOURCE:'cloudflare',PREVIEW_SOURCE_SHA:process.env.EXPECTED_SHA},triggers:{crons:['15 * * * *']},d1_databases:[{binding:'DB',database_name:'football-conductor-dev',database_id:db}],assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'},main:'./bundle/preview.js',no_bundle:true,find_additional_modules:true,base_dir:'./bundle',rules:[{type:'CompiledWasm',globs:['**/*.wasm'],fallthrough:true}]};
+          const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
+          if(JSON.stringify(canon(c))!==JSON.stringify(canon(expected)))throw Error('Unexpected config');
+          const stage={...c,keep_vars:true,vars:{...c.vars,SUPPORT_ENABLED:'false'},services:[{binding:'SUPPORT_SERVICE',service:'football-conductor-support-preview'}]};
+          writeFileSync(join(root,'wrangler-support-stage.json'),JSON.stringify(stage,null,2)+'\n',{flag:'wx'});
+          console.log('Verified exact immutable Support Preview package and fixed disabled staging config');
+          NODE
+      - name: Install pinned Wrangler outside public package
+        run: npm install --prefix "$RUNNER_TEMP/fc-support-wrangler" wrangler@4.153.0 --no-audit --no-fund
+      - name: Reconfirm exact PR HEAD and main before credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == FraGioco9/football-conductor && "$GITHUB_REPOSITORY_ID" == 1405554413 && "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 && "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/support-inbox-1021 && "$GITHUB_SHA" == "$EXPECTED_SHA" ]] || exit 1
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/1025" --jq '.head.sha')" == "$EXPECTED_SHA" ]] || exit 1
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/1025" --jq '.draft and .state=="open" and (.merged|not)')" == true ]] || exit 1
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')" == "$(gh api "repos/$GITHUB_REPOSITORY/pulls/1025" --jq '.base.sha')" ]] || exit 1
+      - name: Upload staged version only (never deploy or change routes)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          // Read-only provider preflight for the owner-only staging step. No secret
+          // values are requested, printed, or stored. The final deploy is separate.
+          import assert from 'node:assert/strict';
+          const token=process.env.CLOUDFLARE_API_TOKEN,account='e20c88bb42826f59efea469af0f82f96';
+          assert.ok(token,'Missing existing Preview API credential');
+          const root='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
+          const get=async path=>{const x=await fetch(root+path,{headers:{Authorization:'Bearer '+token}});if(!x.ok)throw Error('Cloudflare metadata unavailable: HTTP '+x.status);const j=await x.json();if(j.success!==true)throw Error('Cloudflare metadata unavailable');return j.result};
+          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='99dbd71f-9f4e-4694-b435-129d04dae2fc';
+          const app=await get('/workers/'+appId),s=await get('/workers/'+supportId);
+          assert.equal(app.name,'preview');assert.equal(s.name,'football-conductor-support-preview');
+          assert.equal(app.subdomain?.enabled,false);assert.equal(app.subdomain?.previews_enabled,false);assert.equal(s.subdomain?.enabled,false);assert.equal(s.subdomain?.previews_enabled,false);
+          const a=await get('/workers/'+appId+'/versions/latest'),d=await get('/scripts/preview/deployments');
+          assert.equal(a.id,prior);
+          assert.deepEqual(d.deployments[0].versions,[{version_id:prior,percentage:100}]);
+          const expected={ASSETS:'assets',DB:'d1',GMAIL_CLIENT_ID:'secret_text',GMAIL_CLIENT_SECRET:'secret_text',GMAIL_REFRESH_TOKEN:'secret_text',PLAYER_EMAIL_DELIVERY_ENABLED:'plain_text',PLAYER_EMAIL_FROM:'plain_text',PLAYER_EMAIL_PREVIEW_RECIPIENTS:'plain_text',PLAYER_MODE:'plain_text',PLAYER_ORIGIN:'plain_text',PLAYER_TRUSTED_SOURCE:'plain_text',PREVIEW_SOURCE_SHA:'plain_text',SUPPORT_ENABLED:'plain_text',SUPPORT_INTERNAL_TOKEN:'secret_text',SUPPORT_SERVICE:'service'};
+          assert.deepEqual(Object.fromEntries(a.bindings.map(b=>[b.name,b.type])),expected);
+          const binding=name=>a.bindings.find(b=>b.name===name);
+          assert.equal(binding('DB').database_id??binding('DB').id,'49fd05a0-47c1-4861-a9ca-1852e2ab11a7');
+          assert.equal(binding('PLAYER_MODE').text,'preview');assert.equal(binding('PLAYER_ORIGIN').text,'https://app.preview.footballconductor.com');assert.equal(binding('SUPPORT_ENABLED').text,'false');assert.equal(binding('SUPPORT_SERVICE').service,'football-conductor-support-preview');
+          const sv=await get('/workers/'+supportId+'/versions/latest');
+          assert.equal(sv.id,'71ecb252-4b38-4a67-af1e-b22c09cee60d');
+          for(const name of ['SUPPORT_ENABLED','SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_MAINTENANCE_ENABLED'])assert.equal(sv.bindings.find(b=>b.name===name)?.text,'false');
+          console.log('Preview source/version, all 15 binding types and disabled Support metadata verified; stage only.');
+          NODE
+          cd "$RUNNER_TEMP/fc-support-app-preview"
+          "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
+            --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle --no-autoconfig \
+            --message "SI-06C disabled Preview $EXPECTED_SHA" --tag "si06c-$EXPECTED_SHA"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const url='https://api.cloudflare.com/client/v4/accounts/e20c88bb42826f59efea469af0f82f96/workers/workers/4f5ccde2d1db4d728a3e8a3319007872/versions/latest';
+          const r=await fetch(url,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
+          assert.ok(r.ok,'Staged metadata unavailable');
+          const j=await r.json();assert.equal(j.success,true);
+          const v=j.result;assert.notEqual(v.id,'99dbd71f-9f4e-4694-b435-129d04dae2fc');
+          assert.equal(v.bindings.find(b=>b.name==='PREVIEW_SOURCE_SHA')?.text,process.env.EXPECTED_SHA);
+          assert.equal(v.bindings.find(b=>b.name==='SUPPORT_ENABLED')?.text,'false');
+          assert.match(v.id,/^[a-f0-9-]{36}$/);
+          console.log('SI06C_STAGED_VERSION '+v.id);
+          NODE
+
   package:
     if: ${{ github.ref == 'refs/heads/main' }}
     name: Verify main CI and build immutable public Worker package
@@ -244,65 +395,3 @@ jobs:
             redirect="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{redirect_url}' "$SITE_ORIGIN/dashboard")"
             [[ "$redirect" == "$PREVIEW_ORIGIN/dashboard" ]] || { echo "Wrong Preview app destination"; exit 1; }
           fi
-
-  support_stage:
-    name: Stage disabled Support application Preview (owner-only Draft, no deployment)
-    if: ${{ github.ref == 'refs/heads/support-inbox-1021' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      EXPECTED_SHA: ${{ inputs.expected_sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.expected_sha }}
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Verify owner, canonical Draft branch and latest exact PR CI
-        id: support_gate
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          node backend/tools/gate-support-app-stage.mjs
-      - uses: actions/download-artifact@v4
-        with:
-          name: support-app-preview-offline-package
-          run-id: ${{ steps.support_gate.outputs.run_id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/fc-support-app-preview
-      - name: Independently verify immutable package and prepare disabled staging configuration
-        env:
-          SOURCE_TREE: ${{ steps.support_gate.outputs.source_tree }}
-        run: |
-          set -euo pipefail
-          node --experimental-strip-types backend/tools/prepare-support-app-stage.mjs "$RUNNER_TEMP/fc-support-app-preview" "$EXPECTED_SHA" "$SOURCE_TREE"
-      - name: Install pinned Wrangler outside public package
-        run: npm install --prefix "$RUNNER_TEMP/fc-support-wrangler" wrangler@4.153.0 --no-audit --no-fund
-      - name: Upload staged version only (never deploy or change routes)
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: e20c88bb42826f59efea469af0f82f96
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
-          set -euo pipefail
-          node backend/tools/preflight-support-app-stage.mjs
-          [[ -n "$CLOUDFLARE_API_TOKEN" ]] || exit 1
-          export WRANGLER_OUTPUT_FILE_PATH="$(mktemp)"
-          cd "$RUNNER_TEMP/fc-support-app-preview"
-          "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
-            --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle \
-            --message "SI-06C disabled Preview $EXPECTED_SHA" --tag "si06c-$EXPECTED_SHA"
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          const rows=readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH,'utf8').trim().split('\n').map(x=>JSON.parse(x));
-          const records=rows.filter(x=>x.type==='version-upload');
-          assert.equal(records.length,1);
-          const v=records[0];assert.equal(v.worker_name,'preview');assert.match(v.version_id,/^[a-f0-9-]{36}$/);
-          console.log('SI06C_STAGED_VERSION '+v.version_id);
-          NODE

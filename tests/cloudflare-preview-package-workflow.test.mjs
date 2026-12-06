@@ -189,11 +189,19 @@ test('DEV Preview requires all six actual general CI jobs on the exact latest at
 test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic deployment',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
  assert.match(workflow,/package:\n    if: \$\{\{ github.ref == 'refs\/heads\/main' \}\}/);
- const stage=workflow.split('\n  support_stage:\n')[1];
+ const prepare=workflow.split('\n  support_prepare:\n')[1]?.split('\n  support_stage:\n')[0];
+ const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
+ assert.ok(prepare);assert.match(prepare,/gate-support-app-stage\.mjs/);
+ assert.doesNotMatch(prepare,/secrets\.|CLOUDFLARE_API_TOKEN/);
  assert.ok(stage);
  assert.match(stage,/if: \$\{\{ github.ref == 'refs\/heads\/support-inbox-1021' \}\}/);
- assert.match(stage,/gate-support-app-stage\.mjs/);
- assert.match(stage,/preflight-support-app-stage\.mjs/);
+ assert.match(stage,/needs: support_prepare/);
+ assert.doesNotMatch(stage,/actions\/checkout|git clone|npm ci/);
+ const verify=stage.indexOf('Independently verify immutable package'),secret=stage.indexOf('secrets.CLOUDFLARE_PREVIEW_API_TOKEN');
+ assert.ok(verify>=0&&secret>verify);
+ assert.match(stage,/Artifact hash mismatch/);
+ assert.match(stage,/m\.sourceTree!==process\.env\.SOURCE_TREE/);
+ assert.match(stage,/15 binding types and disabled Support metadata verified/);
  assert.match(stage,/versions upload/);
  assert.match(stage,/--keep-vars --no-bundle/);
  assert.doesNotMatch(stage,/wrangler["']?\s+deploy|versions deploy|d1 execute|secret put|--remote/);
