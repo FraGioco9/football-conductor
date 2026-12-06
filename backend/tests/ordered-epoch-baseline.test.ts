@@ -1120,3 +1120,25 @@ scenario('ordered payroll durable source seal pins world revision, operation wat
  const malformed=await buildOrderedPayrollSourceSeal({...input,watermark:-1}).catch(e=>e);
  assert.ok(malformed instanceof Error);
 });
+
+
+import {buildOrderedPayrollSourceSeal,verifyOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
+scenario('ordered payroll durable source seal proposal is append-only and verifies exact database coordinates',async f=>{
+ const input={runId:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,worldRevision:6557,watermark:81,
+  policyVersion:'policy-v1',sourceHash:hash,evidenceDigest:'a'.repeat(64),claimDigest:'b'.repeat(64)};
+ const seal=await buildOrderedPayrollSourceSeal(input);
+ f.s.exec(`CREATE TABLE payroll_runs(id TEXT PRIMARY KEY);
+ CREATE TABLE pc_payroll_source_seals (
+ run_id TEXT PRIMARY KEY REFERENCES payroll_runs(id),generation TEXT,season INTEGER,day INTEGER,world_revision INTEGER,
+ operation_watermark INTEGER,policy_version TEXT,source_hash TEXT,evidence_digest TEXT,claim_digest TEXT,snapshot_json TEXT,snapshot_digest TEXT);
+ CREATE TRIGGER pc_payroll_source_seals_no_update BEFORE UPDATE ON pc_payroll_source_seals BEGIN SELECT RAISE(ABORT,'immutable'); END;
+ CREATE TRIGGER pc_payroll_source_seals_no_delete BEFORE DELETE ON pc_payroll_source_seals BEGIN SELECT RAISE(ABORT,'immutable'); END;`);
+ f.run("INSERT INTO payroll_runs VALUES(?)",input.runId);
+ f.run(seal.insertStatement,...seal.insertValues);
+ const row=f.s.prepare('SELECT * FROM pc_payroll_source_seals WHERE run_id=?').get(input.runId);
+ assert.deepEqual((await verifyOrderedPayrollSourceSeal(row as never,input.runId)).snapshot,seal.snapshot);
+ assert.throws(()=>f.run("UPDATE pc_payroll_source_seals SET operation_watermark=82 WHERE run_id=?",input.runId),/immutable/);
+ assert.throws(()=>f.run("DELETE FROM pc_payroll_source_seals WHERE run_id=?",input.runId),/immutable/);
+ assert.throws(()=>f.run(seal.insertStatement,...seal.insertValues),/UNIQUE|PRIMARY KEY/);
+ await assert.rejects(verifyOrderedPayrollSourceSeal({...row as object,operation_watermark:82} as never,input.runId));
+});
