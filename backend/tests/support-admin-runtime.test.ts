@@ -7,6 +7,9 @@ import support from '../src/support-worker.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {SUPPORT_ADDRESS} from '../src/support-mail-policy.ts';
 import {SUPPORT_INTERNAL_URL} from '../src/support-wire.ts';
+import {executeSupportReply} from '../src/support-reply.ts';
+import {nativeSupportReplyTransport,type ReplyTransport} from '../src/support-reply-transport.ts';
+import {parseSupportAction} from '../src/support-wire.ts';
 import {seedUnifiedOperator} from './fixtures/unified-operator.ts';
 
 const binding=env as any,db=binding.DB as Database,sdb=binding.SUPPORT_DB as Database;
@@ -102,5 +105,64 @@ describe('Support Admin private service boundary',()=>{
   expect((await post({op:'status',id:first.conversationId,version:1,status:'WAITING_FOR_REPLY',reopenConfirmed:false})).status).toBe(200);
   await db.prepare("DELETE FROM account_permissions WHERE permission='admin.access' AND account_id=?").bind(identity.playerId).run();
   expect((await post({op:'list'})).status).toBe(403);
+ });
+});
+
+describe('Human reply receipt and native adapter (synthetic only)',()=>{
+ async function fixture(){
+  const first=await mail();
+  const t=now();
+  await sdb.batch([sdb.prepare('INSERT INTO support_reply_grants VALUES(?)').bind(identity.playerId),
+   sdb.prepare('INSERT INTO support_verified_recipients VALUES(?,?,?,?,?)').bind(first.conversationId,'Person@example.invalid',t-1,t+3600,identity.playerId)]);
+  const command={op:'reply' as const,id:first.conversationId,version:1,requestId:crypto.randomUUID(),recipient:'Person@example.invalid',body:'Thank you'};
+  return {first,command};
+ }
+ it('fails closed without live enablement, explicit grant and current independently verified recipient',async()=>{
+  const {command}=await fixture();
+  expect((await post(command)).status).toBe(503);
+  let count=0;const transport:ReplyTransport={allows:()=>true,send:async()=>{count++;return {state:'ACCEPTED',providerId:'synthetic-id'}}};
+  await sdb.prepare('DELETE FROM support_verified_recipients').run();
+  await expect(executeSupportReply(sdb,'local',identity.playerId,now(),command,transport)).rejects.toMatchObject({status:409});
+  await sdb.prepare('DELETE FROM support_reply_grants').run();
+  await expect(executeSupportReply(sdb,'local',identity.playerId,now(),command,transport)).rejects.toMatchObject({status:403});
+  expect(count).toBe(0);
+ });
+ it('reserves one durable attempt, returns same receipt on replay and never duplicates concurrent calls',async()=>{
+  const {first,command}=await fixture();
+  let count=0;const transport:ReplyTransport={allows:()=>true,send:async()=>{count++;return {state:'ACCEPTED',providerId:'synthetic-id'}}};
+  const execute=()=>executeSupportReply(sdb,'local',identity.playerId,now(),command,transport);
+  await Promise.all([execute(),execute()]);
+  expect(count).toBe(1);
+  expect(await execute()).toEqual({receiptId:command.requestId,state:'ACCEPTED'});
+  expect(await sdb.prepare('SELECT status,version FROM support_conversations WHERE id=?').bind(first.conversationId).first()).toEqual({status:'OPEN',version:2});
+  await expect(executeSupportReply(sdb,'local',identity.playerId,now(),{...command,body:'Changed'},transport)).rejects.toMatchObject({status:409});
+ });
+ it('blocks new sends and lifecycle changes when acceptance is uncertain',async()=>{
+  const {command}=await fixture();let count=0;
+  const transport:ReplyTransport={allows:()=>true,send:async()=>{count++;throw Error('synthetic provider timeout')}};
+  expect(await executeSupportReply(sdb,'local',identity.playerId,now(),command,transport)).toMatchObject({state:'UNKNOWN'});
+  expect(await executeSupportReply(sdb,'local',identity.playerId,now(),command,transport)).toMatchObject({state:'UNKNOWN'});
+  await expect(executeSupportReply(sdb,'local',identity.playerId,now(),{...command,version:2,requestId:crypto.randomUUID()},transport)).rejects.toMatchObject({status:409});
+  expect((await post({op:'status',id:command.id,version:2,status:'RESOLVED',reopenConfirmed:false})).status).toBe(409);
+  expect(count).toBe(1);
+ });
+ it('never sends to a client-selected alternate recipient or with unauthorized fields',async()=>{
+  const {command}=await fixture();let count=0;
+  const transport:ReplyTransport={allows:()=>true,send:async()=>{count++;return {state:'REJECTED'}}};
+  await expect(executeSupportReply(sdb,'local',identity.playerId,now(),{...command,recipient:'other@example.invalid'},transport)).rejects.toMatchObject({status:409});
+  expect(()=>parseSupportAction({...command,cc:'other@example.invalid'})).toThrow();
+  expect(count).toBe(0);
+ });
+ it('uses only fixed native text sender and allowed threading headers; ambiguous provider result stays unknown',async()=>{
+  const sent:unknown[]=[];
+  const config={SUPPORT_SEND_ENABLED:'true',SUPPORT_SEND_CERTIFIED:'true',SUPPORT_SEND_FROM:SUPPORT_ADDRESS,SUPPORT_SEND_PREVIEW_RECIPIENTS:'Person@example.invalid',SUPPORT_EMAIL:{async send(message:unknown){sent.push(message);return {messageId:'synthetic-provider-id'}}}};
+  expect(nativeSupportReplyTransport(config,'local')).toBeUndefined();
+  expect(nativeSupportReplyTransport({...config,SUPPORT_SEND_CERTIFIED:undefined},'preview')).toBeUndefined();
+  const transport=nativeSupportReplyTransport(config,'preview')!;
+  expect(transport.allows('other@example.invalid')).toBe(false);
+  expect(await transport.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:'<a@example.invalid>'})).toEqual({state:'ACCEPTED',providerId:'synthetic-provider-id'});
+  expect(sent).toEqual([{from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',headers:{'In-Reply-To':'<a@example.invalid>','References':'<a@example.invalid>'}}]);
+  const unknown=nativeSupportReplyTransport({...config,SUPPORT_EMAIL:{async send(){return {}}}},'preview')!;
+  expect(await unknown.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:null})).toEqual({state:'UNKNOWN'});
  });
 });

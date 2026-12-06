@@ -1,6 +1,6 @@
 import {ApiError} from './errors.ts';
 import {httpJson,httpError,readJsonBody} from './http-contract.ts';
-import {SUPPORT_INTERNAL_URL,SUPPORT_RESPONSE_LIMIT,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
+import {SUPPORT_INTERNAL_URL,SUPPORT_RESPONSE_LIMIT,SUPPORT_REQUEST_LIMIT,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
 export interface SupportAdminEnv{
  PLAYER_MODE?:string;SUPPORT_ENABLED?:string;SUPPORT_ADMIN_ACTOR_ID?:string;SUPPORT_INTERNAL_TOKEN?:string;
  SUPPORT_SERVICE?:{fetch(request:Request):Promise<Response>};
@@ -21,7 +21,7 @@ export async function handleAuthorizedSupport(request:Request,env:SupportAdminEn
  try{
   if(env.SUPPORT_ENABLED!=='true'||!supportEnvironment(env.PLAYER_MODE)||!supportActor(env.SUPPORT_ADMIN_ACTOR_ID)||!supportToken(env.SUPPORT_INTERNAL_TOKEN)||typeof env.SUPPORT_SERVICE?.fetch!=='function')throw new ApiError(503,'support_unavailable');
   if(actor!==env.SUPPORT_ADMIN_ACTOR_ID)throw new ApiError(403,'permission_denied');
-  const action=parseSupportAction(await readJsonBody(request));
+  const action=parseSupportAction(await readJsonBody(request,SUPPORT_REQUEST_LIMIT));
   const result=await env.SUPPORT_SERVICE.fetch(new Request(SUPPORT_INTERNAL_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Support-Internal':env.SUPPORT_INTERNAL_TOKEN,'X-Support-Actor':actor,'X-Support-Environment':env.PLAYER_MODE},body:JSON.stringify(action)}));
   if(result.status!==200){
    const code=result.status===403?'permission_denied':result.status===404?'support_unavailable':result.status===409?'support_conflict':result.status===422?'invalid_support_request':'support_unavailable';

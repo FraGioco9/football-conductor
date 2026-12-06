@@ -21,7 +21,7 @@ async function authorize(db:Database,environment:SupportEnvironment,actor:string
  if(marker?.environment!==environment)throw new ApiError(503,'support_unavailable');
  if(!await db.prepare("SELECT 1 AS allowed FROM support_admin_grants WHERE actor_id=? AND can_read=1"+(manage?" AND can_manage=1":"")).bind(actor).first())throw new ApiError(403,'permission_denied');
 }
-export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:SupportAction){
+export async function executeSupportAction(db:Database,environment:SupportEnvironment,actor:string,now:number,action:Exclude<SupportAction,{op:'reply'}>){
  const manage=action.op==='status';
  await authorize(db,environment,actor,manage);
  if(action.op==='access'){
@@ -69,7 +69,7 @@ export async function executeSupportAction(db:Database,environment:SupportEnviro
  }
  // An audit event and state update share one D1 batch and identical conditional
  // guards. No subject/address/body or conversation ID in the retained audit.
- const guard="c.id=? AND c.version=? AND "+gate+" AND c.status!=? AND (c.status!='RESOLVED' OR ?=1)";
+ const guard="c.id=? AND c.version=? AND "+gate+" AND c.status!=? AND (c.status!='RESOLVED' OR ?=1) AND NOT EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.conversation_id=c.id AND a.state IN ('PENDING','UNKNOWN'))";
  const condition=[action.id,action.version,...args,action.status,action.reopenConfirmed?1:0];
  const resolved=action.status==='RESOLVED'?now:null;
  const expiry=resolved===null?null:supportRetentionDeadline(resolved);

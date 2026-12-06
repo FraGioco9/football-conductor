@@ -5,8 +5,11 @@ import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {httpJson,httpError,readJsonBody} from './http-contract.ts';
 import {SUPPORT_INTERNAL_URL,parseSupportAction,supportActor,supportEnvironment,supportToken} from './support-wire.ts';
+import {executeSupportReply} from './support-reply.ts';
+import {nativeSupportReplyTransport,type SupportReplyEnv} from './support-reply-transport.ts';
+import {SUPPORT_REQUEST_LIMIT} from './support-wire.ts';
 import {executeSupportAction} from './support-admin-store.ts';
-export interface SupportWorkerEnv{
+export interface SupportWorkerEnv extends SupportReplyEnv{
  SUPPORT_DB?:Database;SUPPORT_MODE?:string;SUPPORT_INTERNAL_TOKEN?:string;SUPPORT_ENABLED?:string;
 }
 function equalToken(a:string,b:string){
@@ -23,7 +26,8 @@ export default {
    if(!supportToken(token)||!equalToken(token,env.SUPPORT_INTERNAL_TOKEN))throw new ApiError(403,'permission_denied');
    const actor=request.headers.get('X-Support-Actor');
    if(!supportActor(actor)||request.headers.get('X-Support-Environment')!==env.SUPPORT_MODE)throw new ApiError(403,'permission_denied');
-   const action=parseSupportAction(await readJsonBody(request));
+   const action=parseSupportAction(await readJsonBody(request,SUPPORT_REQUEST_LIMIT));
+   if(action.op==='reply')return httpJson('account',200,await executeSupportReply(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action,nativeSupportReplyTransport(env,env.SUPPORT_MODE)));
    return httpJson('account',200,await executeSupportAction(env.SUPPORT_DB,env.SUPPORT_MODE,actor,Math.floor(Date.now()/1000),action));
   }catch(error){return httpError('account',error,'support_unavailable')}
  }
