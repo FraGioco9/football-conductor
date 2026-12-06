@@ -285,3 +285,19 @@ test('F1-B1 reactive receiving prediction follows measured rolling trajectory, r
  for(const overrides of [{velocity:{x:0,y:0}},{receiver:{x:6,y:30,vx:0,vy:0}},{isLegalTarget:()=>false},{maxTimeS:0.01}])
   assert.equal(planNativeGroundReceiverApproach({...sample,...overrides}).status,'unavailable');
 });
+
+import {planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
+test('F1-B3 live receiving approach requires current authenticated delivery provenance and measured grounded trajectory',()=>{
+ const receiver={id:'home-9',team:'home',role:'forward',x:6,y:1,vx:0,vy:0};
+ const delivery={source:'native-executor-pending-ground-lead',observationTick:24,tick:20,kind:'pass',lofted:false,airborne:false,
+  actualPhysicsImpulseApplied:true,leadTarget:{estimatedOnly:true,x:12,y:5},actorId:'home-10',recipientId:receiver.id,team:'home',ballRadiusM:0.11,decelerationMps2:0.8};
+ const input={delivery,tick:24,ball:{x:0,y:0,z:0.11},velocity:{x:8,y:0,z:0},receiver,limits,isLegalTarget:()=>true};
+ const a=planPendingNativeGroundLeadReception(input);
+ assert.equal(a.status,'candidate');assert.equal(a.deliveryTick,20);assert.equal(a.observationTick,24);assert.equal(a.actorId,'home-10');
+ close(a.target.y,0);assert.notDeepEqual(a.target,{x:12,y:5});assert.equal(a.officialPossession,false);
+ for(const d of [null,{...delivery,observationTick:23},{...delivery,actualPhysicsImpulseApplied:false},{...delivery,recipientId:'home-8'},{...delivery,airborne:true},{...delivery,lofted:true},{...delivery,leadTarget:null},{...delivery,tick:25}]){
+  assert.equal(planPendingNativeGroundLeadReception({...input,delivery:d}).status,'unavailable');
+ }
+ assert.equal(planPendingNativeGroundLeadReception({...input,ball:{...input.ball,z:1}}).status,'unavailable');
+ assert.equal(planPendingNativeGroundLeadReception({...input,velocity:{x:0,y:0,z:0}}).status,'unavailable');
+});

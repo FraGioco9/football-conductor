@@ -119,6 +119,7 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticUnstagedBodyFeedbackEnabled = false,
   diagnosticAutonomousFixtureActionEnabled = false,
   diagnosticLatestLabDynamics = false,
+  diagnosticGroundLeadEnabled = false,
   diagnosticIsolatedShotProfile = 'power',
   diagnosticFirstTimeShot = false,
   diagnosticAutonomousCarryEnabled = false,
@@ -180,6 +181,8 @@ export function createEngine(RAPIER, input = {}, {
     throw new TypeError('Shot profile is available only in current isolated shot LAB');
   if(typeof diagnosticLatestLabDynamics!=='boolean'||(diagnosticLatestLabDynamics&&!diagnosticAutonomousFixtureActionEnabled))
     throw new TypeError('Current LAB dynamics require original native action authority');
+  if(typeof diagnosticGroundLeadEnabled!=='boolean'||(diagnosticGroundLeadEnabled&&(!diagnosticLatestLabDynamics||!diagnosticPlayerFootContactsEnabled||(!diagnosticCollectiveActions||diagnosticSmallSidedSituation===null)&&diagnosticSmallSidedSituation!=='pass-pair')))
+    throw new TypeError('Ground lead requires current native pass or collective session');
   if(typeof diagnosticPlayerFootContactsEnabled!=='boolean')
     throw new TypeError('Boolean opt-in required for private shoe physics');
   // M9: the only permitted dual-source mode is explicitly research-only,
@@ -663,7 +666,7 @@ export function createEngine(RAPIER, input = {}, {
     diagnosticPlayerFootContactsEnabled,diagnosticPlayerBodyCollidersEnabled,
     diagnosticSharedContactEventsEnabled,
     diagnosticResearchBodyEncounter,diagnosticUnstagedBodyFeedbackEnabled,
-    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
+    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticGroundLeadEnabled,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
     diagnosticResearchShotAttacker,diagnosticResearchShotBlockedLane,
     diagnosticResearchShotWideCross,diagnosticResearchGoalkeeperSaveSide,
     diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind,
@@ -830,6 +833,7 @@ export function createEngine(RAPIER, input = {}, {
        })
       }:{}),
       nativeActionPolicy:diagnosticCollectiveActions,
+      groundLeadDecelerationMps2:diagnosticGroundLeadEnabled?diagnosticGrassRollDecelerationMps2:null,
       ...(!diagnosticCollectiveActions&&smallSided?.variantIndex>0&&!smallSided.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?{
        smallSidedDecisionContext:Object.freeze({
         situationId:smallSided.id,
@@ -1774,6 +1778,7 @@ export function createEngine(RAPIER, input = {}, {
     }:{}),
     ...(actionExecutor?{
       uniformAutonomousActionSnapshot:()=>actionExecutor.actionSnapshot(),
+      groundLeadDeliverySnapshot:()=>actionExecutor.groundLeadDeliverySnapshot(),
       physicalRejectionAuditSnapshot:()=>actionExecutor.rejectionSnapshot(),
       researchReceivingCushionSnapshot:()=>actionExecutor.cushionSnapshot(),
       latestLabReceptionSnapshot:()=>actionExecutor.latestReceptionSnapshot(),

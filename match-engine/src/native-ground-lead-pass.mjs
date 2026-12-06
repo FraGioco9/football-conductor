@@ -108,3 +108,19 @@ export function planNativeGroundReceiverApproach(input={}){
  }
  return fail('no-reachable-live-rolling-point');
 }
+
+// Read-only delivery from the completed executor step. A stale, interrupted,
+// airborne or non-lead delivery cannot request receiver movement.
+export function planPendingNativeGroundLeadReception({delivery,tick,ball,velocity,receiver,limits,isLegalTarget}={}){
+ if(!delivery||delivery.source!=='native-executor-pending-ground-lead'||delivery.observationTick!==tick||
+    !Number.isSafeInteger(tick)||!Number.isSafeInteger(delivery.tick)||delivery.tick>tick||tick-delivery.tick>=180||
+    delivery.kind!=='pass'||delivery.lofted!==false||delivery.airborne!==false||
+    delivery.actualPhysicsImpulseApplied!==true||delivery.leadTarget?.estimatedOnly!==true||
+    delivery.recipientId!==receiver?.id||delivery.team!==receiver?.team||delivery.actorId===receiver?.id||
+    receiver?.role==='goalkeeper'||!finite(ball?.z)||!finite(velocity?.z)||
+    !finite(delivery.ballRadiusM)||delivery.ballRadiusM<=0||Math.abs(ball.z-delivery.ballRadiusM)>0.02||Math.abs(velocity.z)>0.25)
+  return fail('no-current-ground-lead-delivery');
+ const result=planNativeGroundReceiverApproach({ball,velocity,receiver,limits,deceleration:delivery.decelerationMps2,isLegalTarget});
+ if(result.status!=='candidate')return result;
+ return frozen({...result,deliveryTick:delivery.tick,actorId:delivery.actorId,recipientId:delivery.recipientId,observationTick:tick});
+}
