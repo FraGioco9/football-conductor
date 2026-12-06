@@ -92,7 +92,7 @@ export async function prepareOrderedSeasonOpeningCutoff(
  const tick=(seasonNumber-1)*56,destinationRevision=revision+1;
  if(!whole(seasonNumber,2)||!whole(tick)||!whole(revision)||!whole(destinationRevision,1)||!whole(sealedAtMs,1)||
   !/^[a-f0-9]{64}$/.test(baselineDigest)||!/^[a-f0-9]{64}$/.test(expectedBoundaryDigest))return invalid();
- const eligible=`SELECT o.operation_order AS boundary_order FROM world_state w
+ const eligible=`SELECT o.operation_order AS boundary_order,e.first_tick,e.baseline_revision FROM world_state w
   JOIN player_contract_clock_epochs e ON e.generation=w.generation
   JOIN player_contract_clock_operations o ON o.generation=w.generation AND o.observed_tick=? AND o.kind='season_boundary'
   JOIN player_contract_day_cutoffs d ON d.generation=w.generation AND d.tick=o.observed_tick-1
@@ -104,17 +104,43 @@ export async function prepareOrderedSeasonOpeningCutoff(
   AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations x WHERE x.generation=w.generation AND x.operation_order<>o.operation_order
    AND (x.operation_order<1 OR x.operation_order>=o.operation_order OR x.observed_tick>=o.observed_tick OR x.world_revision>o.world_revision))
   AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs x WHERE x.generation=w.generation AND (x.tick<e.first_tick OR x.tick>=o.observed_tick))
-  AND (SELECT COUNT(*) FROM player_contract_day_cutoffs x WHERE x.generation=w.generation)=o.observed_tick-e.first_tick`;
+  AND (SELECT COUNT(*) FROM player_contract_day_cutoffs x WHERE x.generation=w.generation)=o.observed_tick-e.first_tick
+  AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations x
+   LEFT JOIN player_contract_day_cutoffs c ON c.generation=x.generation AND c.tick=x.observed_tick
+   WHERE x.generation=w.generation AND x.operation_order<>o.operation_order AND
+    (c.tick IS NULL OR (CASE WHEN x.kind='season_boundary' THEN x.operation_order<>c.sealed_order OR x.world_revision>=c.world_revision
+     ELSE x.operation_order<=c.sealed_order OR x.world_revision<c.world_revision END)))`;
  const args=(rev:number,day:number,phase:string)=>[tick,generation,seasonNumber,rev,day,phase,baselineDigest,expectedBoundaryDigest,revision];
  const before=args(revision,0,'preparing'),after=args(destinationRevision,1,'active');
- const row=await db.prepare(eligible).bind(...before).first<{boundary_order:number}>();
- if(!row||!whole(row.boundary_order,1))return invalid();
- const {boundary_order:order}=row;
+ const row=await db.prepare(eligible).bind(...before).first<{boundary_order:number;first_tick:number;baseline_revision:number}>();
+ if(!row||!whole(row.boundary_order,1)||!whole(row.first_tick)||row.first_tick%56!==0||
+  !whole(row.baseline_revision)||tick-row.first_tick<56||tick-row.first_tick>MAX_DAYS)return invalid();
+ const {boundary_order:order,first_tick:first,baseline_revision:baselineRevision}=row;
  const receipt=await readOrderedBoundaryReceipt(db,generation,order);
  if(receipt.resultDigest!==expectedBoundaryDigest||receipt.receipt.request.boundaryTick!==tick)return invalid();
- const pin=(values:unknown[])=>abortUnless(db,`SELECT 1 FROM (${eligible}) WHERE boundary_order=?`,[...values,order]);
+ // Certify and pin every preceding seal, not only the immediately prior day.
+ // The boundary receipt is already committed; exclude it from the old chain.
+ const historyGuards:Statement[]=[];
+ let afterTick=first-1,previousRevision=baselineRevision,previousOrder=0;
+ while(afterTick<tick-1){
+  const values=[generation,afterTick];
+  const saved=await db.prepare(pageSql).bind(...values).first<{snapshot:string}>();
+  if(!saved||typeof saved.snapshot!=='string'||saved.snapshot.length>30000)return invalid();
+  const raw:unknown=JSON.parse(saved.snapshot);
+  if(!Array.isArray(raw)||!raw.length||raw.length>PAGE)return invalid();
+  historyGuards.push(abortUnless(db,`SELECT 1 FROM (${pageSql}) WHERE snapshot=?`,[...values,saved.snapshot]));
+  for(const c of raw){
+   if(!Array.isArray(c)||c.length!==6||c[0]!==afterTick+1||c[0]>=tick||
+    !whole(c[1],previousOrder)||c[1]>=order||!whole(c[2],previousRevision+1)||
+    c[2]>=receipt.receipt.worldRevision||!whole(c[3],1)||c[4]!=='contract-clock-v2'||c[5]!==c[1]||
+    (c[0]===first&&c[1]!==0))return invalid();
+   afterTick=c[0];previousRevision=c[2];previousOrder=c[1];
+  }
+ }
+ if(afterTick!==tick-1)return invalid();
+ const pin=(values:unknown[])=>abortUnless(db,`SELECT 1 FROM (${eligible}) WHERE boundary_order=? AND first_tick=? AND baseline_revision=?`,[...values,order,first,baselineRevision]);
  return {tick,destinationRevision,
-  beforeDayEntry:[pin(before),...receipt.guards],
+  beforeDayEntry:[pin(before),...historyGuards,...receipt.guards],
   afterDayEntry:[pin(after),db.prepare(`INSERT INTO player_contract_day_cutoffs
    (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
    VALUES(?,?,?,?,?,'contract-clock-v2')`).bind(generation,tick,order,destinationRevision,sealedAtMs)]};

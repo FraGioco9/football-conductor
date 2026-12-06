@@ -815,10 +815,25 @@ test('Q2-C on local D1 certifies all pages and rolls back player and shared sour
    raw.prepare('INSERT INTO pc_clock_fact_completions VALUES(?,1)').bind(generation),
    raw.prepare('INSERT INTO pc_clock_fact_obligations VALUES(?,1)').bind(generation)
   ]);
-  const seal=await prepareOrderedSeasonOpeningCutoff(db,{generation,seasonNumber:2,revision:6459,baselineDigest:a.digest},boundary.resultDigest,2000002);
+  const seasonalSource={generation,seasonNumber:2,revision:6459,baselineDigest:a.digest};
+  await assert.rejects(prepareOrderedSeasonOpeningCutoff(db,seasonalSource,'0'.repeat(64),2000002));
+  // An old seal with a non-monotonic revision must not be accepted just
+  // because the final old-day seal and boundary digest still match.
+  await raw.prepare('UPDATE player_contract_day_cutoffs SET world_revision=6402 WHERE tick=10').run();
+  await assert.rejects(prepareOrderedSeasonOpeningCutoff(db,seasonalSource,boundary.resultDigest,2000002));
+  await raw.prepare('UPDATE player_contract_day_cutoffs SET world_revision=6412 WHERE tick=10').run();
+  const seal=await prepareOrderedSeasonOpeningCutoff(db,seasonalSource,boundary.resultDigest,2000002);
   const enter=db.prepare("UPDATE world_state SET day=1,phase='active',revision=6460 WHERE id=1");
   const writes=[...seal.beforeDayEntry,enter,...seal.afterDayEntry];
   const receipt=db.prepare("INSERT INTO admin_operations VALUES('test-start',?,'start-admin-calendar-v1',6459,6460,?,'{}','test-start')").bind(generation,hash);
+  // A drift in an early seal after preparation must abort the complete
+  // transaction, even if its changed timestamp is individually valid.
+  fault='UPDATE player_contract_day_cutoffs SET sealed_at_ms=2000003 WHERE tick=10';
+  await assert.rejects(db.batch([...writes,receipt]));
+  fault='';
+  assert.equal(await raw.prepare('SELECT sealed_at_ms FROM player_contract_day_cutoffs WHERE tick=10').first('sealed_at_ms'),2000000);
+  assert.equal(await raw.prepare('SELECT day FROM world_state WHERE id=1').first('day'),0);
+  assert.equal(await raw.prepare('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs WHERE tick=56').first('n'),0);
   await assert.rejects(db.batch([...writes,receipt,receipt]));
   assert.equal(await raw.prepare('SELECT day FROM world_state WHERE id=1').first('day'),0);
   assert.equal(await raw.prepare('SELECT COUNT(*) AS n FROM player_contract_day_cutoffs WHERE tick=56').first('n'),0);
