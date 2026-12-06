@@ -14,6 +14,7 @@ on:
           - engine-contact
           - engine-pressure
           - progression-scale
+          - contracts-opening-boundary
       expected_sha:
         description: Exact SHA of the selected branch
         type: string
@@ -38,7 +39,7 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY_ID" == 1405554413 && "$GITHUB_REPOSITORY" == FraGioco9/football-conductor ]]
           [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
           [[ "$GITHUB_REF" == refs/heads/* && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
-          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale) ;; *) exit 1 ;; esac
+          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale|contracts-opening-boundary) ;; *) exit 1 ;; esac
   players:
     needs: verify
     if: ${{ inputs.diagnostic == 'players' }}
@@ -504,5 +505,48 @@ jobs:
         with:
           name: d12-f4-local-scale-${{ github.sha }}
           path: ${{ runner.temp }}/d12-f4-scale.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  contracts-opening-boundary:
+    needs: verify
+    if: ${{ inputs.diagnostic == 'contracts-opening-boundary' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact branch head
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          echo "PC_F1_BOUNDARY_EXACT_HEAD $EXPECTED"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - name: Canonical 6400-player opening boundary rehearsal (disposable D1 only)
+        env:
+          FC_RUN_OPENING_WORLD_FULL_REHEARSAL: '1'
+          FC_RUN_PC_F1_OPENING_BASELINE_REVIEW: '1'
+          FC_RUN_PC_F1_OPENING_BOUNDARY_REVIEW: '1'
+          WRANGLER_SEND_METRICS: 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset FC_RUN_PC_F1_OPENING_POPULATION_REVIEW
+          node --experimental-strip-types --test backend/tests/opening-world-full-rehearsal.mts 2>&1 | tee "$RUNNER_TEMP/pc-f1-boundary.log"
+          grep -q 'PC_F1_REAL_OPENING_BOUNDARY_RESULT ' "$RUNNER_TEMP/pc-f1-boundary.log"
+      - name: Retain exact-head local boundary evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-f1-opening-boundary-${{ github.sha }}
+          path: ${{ runner.temp }}/pc-f1-boundary.log
           if-no-files-found: warn
           retention-days: 7

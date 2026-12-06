@@ -252,3 +252,19 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
  assert.ok(read('.github/workflows/landing-checks.yml').includes('path: '+legacy+'trusted-public'));
  assert.ok(read('.github/workflows/admin-world-checks.yml').includes('path: '+legacy+'trusted-base'));
 });
+
+
+test('PC-F1 opening boundary is manual, exact-head and disposable-only',()=>{
+ const workflow=read('.github/workflows/ci-diagnostics.yml');
+ assert.match(workflow,/^  workflow_dispatch:$/m);
+ assert.doesNotMatch(workflow,/^  (?:push|pull_request|schedule|workflow_run):/m);
+ assert.match(workflow,/^          - contracts-opening-boundary$/m);
+ assert.match(workflow,/case "\$DIAGNOSTIC" in [^\n]*\|contracts-opening-boundary\)/);
+ const job=workflow.split('\n  contracts-opening-boundary:\n')[1];
+ assert.ok(job);
+ for(const expected of ["needs: verify","inputs.diagnostic == 'contracts-opening-boundary'","persist-credentials: false",
+  'FC_RUN_OPENING_WORLD_FULL_REHEARSAL:', 'FC_RUN_PC_F1_OPENING_BASELINE_REVIEW:', 'FC_RUN_PC_F1_OPENING_BOUNDARY_REVIEW:',
+  'set -euo pipefail','PC_F1_REAL_OPENING_BOUNDARY_RESULT','backend/tests/opening-world-full-rehearsal.mts','pc-f1-boundary.log'])
+  assert.ok(job.includes(expected),expected);
+ assert.doesNotMatch(job,/CLOUDFLARE_API_TOKEN|secrets\.|--remote|wrangler deploy/);
+});
