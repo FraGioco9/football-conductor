@@ -1181,7 +1181,8 @@ export function createEngine(RAPIER, input = {}, {
     canonicalActionRecorder.observe({tick,foot:shoeBridge?.snapshot()??null,
      body:smallBodyGuard?.snapshot()??null,action:actionExecutor?.actionSnapshot()??null,
      carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,
-     keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[]});
+     keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[],
+     restartTake:nativeRestartTake});
     return result;
   }
   // B05b: one original native Rapier shoe START, one outbound physical
