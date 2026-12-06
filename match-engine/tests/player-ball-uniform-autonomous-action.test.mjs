@@ -755,3 +755,24 @@ test('ME-01 shared native ground shot selects greatest eligible keeper clearance
   }
  }
 });
+
+import {refineNativeGroundPassTarget} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {PLAYER_KINEMATIC_LIMITS} from '../src/player-movement.mjs';
+import {nativeGroundPassDistanceScale} from '../src/native-ground-lead-pass.mjs';
+test('F1-B2 refinement preserves selected actor and recipient, current target fields and stationary fallback',()=>{
+ const actor={id:'home-10',team:'home',role:'forward',x:-0.5,y:0,vx:0,vy:0};
+ const receiver={id:'home-9',team:'home',role:'forward',x:8,y:0,vx:1.8,vy:0};
+ const choice=Object.freeze({action:'pass',playerId:actor.id,recipientId:receiver.id,team:'home',impulseNs:Object.freeze({x:2.4,y:0,z:0}),passTarget:Object.freeze({originX:0,originY:0,recipientX:8,recipientY:0,distanceM:8,recipientId:receiver.id,passCompleted:false})});
+ const context={players:[actor,receiver],ball:{x:0,y:0,z:0.11},velocity:{x:0,y:0,z:0},spin:{x:0,y:0,z:0},limits:PLAYER_KINEMATIC_LIMITS,deceleration:0.8,ballMassKg:0.43,ballRadiusM:0.11,ballInertiaKgM2:2/3*0.43*0.11**2};
+ const refined=refineNativeGroundPassTarget(choice,context);
+ assert.notEqual(refined,choice);assert.equal(refined.playerId,choice.playerId);assert.equal(refined.recipientId,choice.recipientId);
+ assert.equal(refined.passTarget.recipientX,8);assert.equal(refined.passTarget.distanceM,8);
+ assert.ok(refined.passTarget.leadTarget.x>8);assert.equal(refined.passTarget.leadTarget.estimatedOnly,true);assert.equal(refined.passTarget.passCompleted,false);
+ assert.ok(Math.abs(Math.hypot(refined.impulseNs.x,refined.impulseNs.y)-2.4)<1e-8);
+ assert.ok(nativeGroundPassDistanceScale(refined.passTarget.leadTarget.distanceM)>nativeGroundPassDistanceScale(8));
+ assert.equal(refineNativeGroundPassTarget(choice,{...context,players:[actor,{...receiver,vx:0}]}),choice);
+ assert.equal(refineNativeGroundPassTarget(choice,{...context,players:[actor,receiver,{id:'away-2',team:'away',x:4,y:0}]}),choice);
+ const lofted={...choice,passTarget:{...choice.passTarget,deliveryProfile:'lofted'}};
+ assert.equal(refineNativeGroundPassTarget(lofted,context),lofted);
+ assert.equal(choice.passTarget.leadTarget,undefined);
+});

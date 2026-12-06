@@ -1,5 +1,6 @@
 import {attackDirection,validateAttackPolarity,inNativeGroundShotRange,NATIVE_GROUND_SHOT_MAX_RANGE_M} from './match-directions.mjs';
 import {nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
+import {planNativeGroundLeadPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed} from './native-fundamental-mask.mjs';
 // ME-PB-55 / A4.2b.1: self-contained, uniform 22-player football action
 // policy, called ONLY after an INTERNAL genuine Rapier shoe START.
@@ -231,6 +232,35 @@ export function chooseRecipient(actor,ball,players,attackPolarity=1,{requiredRec
  return choices[0]??null;
 }
 
+
+// Refine an already selected legal ground pass. No new recipient selection,
+// contact authority or movement policy; the executor still owns the sole
+// physical application. Preserve original current-recipient audit fields.
+export function refineNativeGroundPassTarget(choice,{players,ball,velocity,spin,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,attackPolarity=1}={}){
+ if(choice?.action!=='pass'||choice.passTarget?.deliveryProfile==='lofted'||choice.impulseNs?.z!==0||!Array.isArray(players))return choice;
+ const actor=players.find(p=>p.id===choice.playerId),receiver=players.find(p=>p.id===choice.passTarget?.recipientId);
+ if(!actor||!receiver||actor.id===receiver.id||actor.team!==receiver.team||receiver.role==='goalkeeper'||
+    !Number.isFinite(receiver.vx)||!Number.isFinite(receiver.vy)||Math.hypot(receiver.vx,receiver.vy)<=0.05)return choice;
+ // Never extend a contested special-case lane or change recipient ranking.
+ // Both original and proposed target obey the ordinary existing pass policy.
+ if(!chooseRecipient(actor,ball,players,attackPolarity,{requiredRecipientId:receiver.id}))return choice;
+ const dir=attackDirection(actor.team,attackPolarity);
+ const plan=planNativeGroundLeadPass({ball,velocity,spin,receiver,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,
+  baseImpulseNs:ACTION_IMPULSE_NS.pass,isLegalTarget:target=>{
+   const d=Math.hypot(target.x-actor.x,target.y-actor.y);
+   return d>=3&&d<=25&&(target.x-actor.x)*dir>=-3&&
+    lineClearance(ball,target,actor.team,players)>=PASS_LANE_MIN_CLEARANCE_M&&nearOpponent(target,actor.team,players)>=1.6;
+  }});
+ if(plan.status!=='candidate')return choice;
+ const scale=nativeGroundPassDistanceScale(plan.distanceM);
+ // The usual single executor calibration applies the magnitude once.
+ const impulseNs=Object.freeze({x:plan.impulseNs.x/scale,y:plan.impulseNs.y/scale,z:0});
+ return Object.freeze({...choice,impulseNs,passTarget:Object.freeze({...choice.passTarget,
+  leadTarget:Object.freeze({x:plan.target.x,y:plan.target.y,distanceM:plan.distanceM,estimatedArrivalS:plan.estimatedArrivalS,
+   estimatedErrorM:plan.estimatedErrorM,estimatedRollingSpeedMps:plan.estimatedRollingSpeedMps,source:plan.source,estimatedOnly:true}),
+  recipientMotion:Object.freeze({vx:receiver.vx,vy:receiver.vy})
+ })});
+}
 
 // AERIAL-02: shared live shot lane and recipient decisions, with a
 // provisional bounded redirect after a genuine native head contact.
