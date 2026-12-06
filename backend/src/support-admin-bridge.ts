@@ -10,9 +10,9 @@ export interface SupportAdminEnv{
 async function boundedResponse(response:Response){
  const reader=response.body?.getReader();
  if(!reader)throw new ApiError(503,'support_unavailable');
- const parts:Uint8Array[]=[];let total=0;
+ const parts:Uint8Array[]=[];let total=0,reads=0;
  try{
-  for(;;){const part=await reader.read();if(part.done)break;total+=part.value.byteLength;if(total>SUPPORT_RESPONSE_LIMIT){await reader.cancel();throw new ApiError(503,'support_unavailable')}parts.push(part.value)}
+  for(;;){const part=await reader.read();if(part.done)break;total+=part.value.byteLength;if(++reads>65536||total>SUPPORT_RESPONSE_LIMIT){await reader.cancel();throw new ApiError(503,'support_unavailable')}if(part.value.byteLength)parts.push(part.value.slice())}
  }finally{reader.releaseLock()}
  const bytes=new Uint8Array(total);let at=0;for(const p of parts){bytes.set(p,at);at+=p.byteLength}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

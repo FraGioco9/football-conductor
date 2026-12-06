@@ -15,6 +15,7 @@ export async function readSupportRaw(stream:ReadableStream<Uint8Array>,declaredS
    if(item.done)break;
    if(++reads>65536||!(item.value instanceof Uint8Array)||item.value.byteLength>max-total)
     throw Error('support_raw_limit');
+   if(declaredSize!==undefined&&item.value.byteLength>declaredSize-total)throw Error('support_raw_size_mismatch');
    if(item.value.byteLength){chunks.push(item.value.slice());total+=item.value.byteLength}
   }
   if(!total||(declaredSize!==undefined&&total!==declaredSize))throw Error('support_raw_size_mismatch');

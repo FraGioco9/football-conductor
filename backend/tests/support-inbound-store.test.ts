@@ -44,6 +44,7 @@ describe('Support-only ingress storage and raw-byte boundary (#1021)',()=>{
  it('collects actual bounded raw bytes and rejects mismatched or oversized streams',async()=>{
   assert.deepEqual(await readSupportRaw(stream([Uint8Array.of(1),Uint8Array.of(2,3)]),3),Uint8Array.of(1,2,3));
   await assert.rejects(readSupportRaw(stream([Uint8Array.of(1)]),2),/support_raw_size_mismatch/);
+  await assert.rejects(readSupportRaw(stream([Uint8Array.of(1,2)]),1),/support_raw_size_mismatch/);
   await assert.rejects(readSupportRaw(stream([])),/support_raw_size_mismatch/);
   await assert.rejects(readSupportRaw(stream([new Uint8Array(SUPPORT_LIMITS.rawBytes+1)])),/support_raw_limit/);
   await assert.rejects(readSupportRaw(stream([]),SUPPORT_LIMITS.rawBytes+1),/support_raw_limit/);

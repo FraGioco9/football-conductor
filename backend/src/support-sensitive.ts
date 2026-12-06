@@ -22,8 +22,12 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  // still be active. A separate certified quiescence process is necessary.
  let condition="c.id=? AND c.version=? AND c.purge_started_at IS NULL AND "+identity+" AND "+grant;
  const params:unknown[]=[c.id,c.version,environment,actor,capability];
- if(c.operation==='VERIFY_RECIPIENT'||c.operation==='REVOKE_RECIPIENT'){
+ if(c.operation==='VERIFY_RECIPIENT'){
   condition+=" AND c.restricted=0 AND (c.expires_at IS NULL OR c.expires_at>?) AND NOT "+uncertain;params.push(now);
+ }else if(c.operation==='REVOKE_RECIPIENT'){
+  // Revocation must remain possible even with an unresolved provider attempt.
+  // It cannot recall an already dispatched message or unlock the receipt.
+  condition+=" AND EXISTS(SELECT 1 FROM support_verified_recipients v WHERE v.conversation_id=c.id)";
  }else if(c.operation.startsWith('RECONCILE_')){
   condition+=" AND EXISTS(SELECT 1 FROM support_reply_attempts a WHERE a.id=? AND a.conversation_id=c.id AND a.state='UNKNOWN')";params.push(c.attemptId);
  }else if(c.operation==='EXPORT_PAGE'){
@@ -36,7 +40,7 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  const guard="EXISTS(SELECT 1 FROM support_conversations c WHERE "+condition+")";
  if(action.op==='sensitive_prepare'){
   const id=crypto.randomUUID(),expiresAt=Math.min(now+300,auth.authenticatedAt+300);
-  const inserted=await db.prepare("INSERT INTO support_sensitive_confirmations(id,actor_id,session_scope,command_hash,created_at,expires_at) SELECT ?,?,?,?,?,? WHERE "+guard).bind(id,actor,auth.sessionScope,hash,now,expiresAt,...params).run();
+  const inserted=await db.prepare("INSERT INTO support_sensitive_confirmations(id,actor_id,session_scope,command_hash,created_at,expires_at) SELECT ?,?,?,?,?,? WHERE "+guard+" AND (SELECT COUNT(*) FROM support_sensitive_confirmations WHERE actor_id=? AND consumed_by IS NULL AND expires_at>?)<20").bind(id,actor,auth.sessionScope,hash,now,expiresAt,...params,actor,now).run();
   if(inserted.meta.changes!==1)throw conflict();
   return {confirmationId:id,expiresAt};
  }
@@ -51,7 +55,7 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
  if(c.operation==='EXPORT_PAGE'){
   const offset=c.offset!;
   const audit=db.prepare("INSERT INTO support_sensitive_audit(id,actor_id,occurred_at,operation,evidence_ref) SELECT ?,?,?,'EXPORT_PAGE',? WHERE "+selected).bind(execution,actor,now,c.evidenceRef,...bound);
-  const rows=db.prepare("SELECT c.id AS conversation_id,c.correspondent,c.subject AS conversation_subject,c.status,c.version,m.direction,m.state,m.subject,m.body,m.event_at,m.omitted_attachment_count FROM support_conversations c LEFT JOIN (SELECT conversation_id,id,'INBOUND' AS direction,'RECEIVED' AS state,subject,body,received_at AS event_at,omitted_attachment_count FROM support_inbound_messages WHERE conversation_id=? UNION ALL SELECT conversation_id,id,'OUTBOUND' AS direction,state,subject,body,finished_at AS event_at,0 FROM support_reply_attempts WHERE conversation_id=? AND state IN ('ACCEPTED','REJECTED')) m ON m.conversation_id=c.id WHERE c.id=? AND "+selected+" ORDER BY m.event_at,m.direction,m.id LIMIT 4 OFFSET ?").bind(c.id,c.id,c.id,...bound,offset);
+  const rows=db.prepare("SELECT c.id AS conversation_id,c.correspondent,c.subject AS conversation_subject,c.status,c.version,m.direction,m.state,m.subject,m.body,m.event_at,m.omitted_attachment_count FROM support_conversations c LEFT JOIN (SELECT conversation_id,id,'INBOUND' AS direction,'RECEIVED' AS state,subject,body,received_at AS event_at,omitted_attachment_count,sequence AS ordering FROM support_inbound_messages WHERE conversation_id=? UNION ALL SELECT conversation_id,id,'OUTBOUND' AS direction,state,subject,body,finished_at AS event_at,0,COALESCE(sequence,expected_version) AS ordering FROM support_reply_attempts WHERE conversation_id=? AND state IN ('ACCEPTED','REJECTED')) m ON m.conversation_id=c.id WHERE c.id=? AND "+selected+" ORDER BY m.ordering,m.event_at,m.direction,m.id LIMIT 4 OFFSET ?").bind(c.id,c.id,c.id,...bound,offset);
   const results=await db.batch([statements[0],audit,rows]);
   if(results[0].meta.changes!==1||results[1].meta.changes!==1)throw conflict();
   type ExportRow={conversation_id:string;correspondent:string;conversation_subject:string;status:string;version:number;direction:string|null;state:string|null;subject:string|null;body:string|null;event_at:number|null;omitted_attachment_count:number|null};
@@ -61,7 +65,7 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   // 500-message cap; never call a truncated response a complete export.
   // Offset 498 would otherwise return 501 items.
   const cap=500-offset;
-  return {ok:true,version:c.version,conversationId:c.id,offset,items:items.slice(0,cap),nextOffset:more&&offset+3<500?offset+3:null,scopeLimitReached:items.length>cap||more&&offset+3>=500,reviewRequired:true};
+  return {ok:true,version:c.version,conversationId:c.id,conversation:page[0]?{correspondent:page[0].correspondent,subject:page[0].conversation_subject,status:page[0].status}:null,offset,items:items.slice(0,cap),nextOffset:more&&offset+3<500?offset+3:null,scopeLimitReached:items.length>cap||more&&offset+3>=500,reviewRequired:true};
  }
  const add=(sql:string,...args:unknown[])=>statements.push(db.prepare(sql).bind(...args,...bound));
  if(c.operation==='VERIFY_RECIPIENT'){

@@ -179,6 +179,8 @@ describe('Human reply receipt and native adapter (synthetic only)',()=>{
   const transport=nativeSupportReplyTransport(config,'preview')!;
   expect(transport.allows('other@example.invalid')).toBe(false);
   expect(await transport.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:'<a@example.invalid>'})).toEqual({state:'ACCEPTED',providerId:'synthetic-provider-id'});
+  expect(await transport.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'a'.repeat(131073),inReplyTo:null})).toEqual({state:'REJECTED'});
+  expect(await transport.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help\r\nBcc: other@example.invalid',text:'Hi',inReplyTo:null})).toEqual({state:'REJECTED'});
   expect(sent).toEqual([{from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',headers:{'In-Reply-To':'<a@example.invalid>','References':'<a@example.invalid>'}}]);
   const unknown=nativeSupportReplyTransport({...config,SUPPORT_EMAIL:{async send(){return {}}}},'preview')!;
   expect(await unknown.send({from:SUPPORT_ADDRESS,to:'Person@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:null})).toEqual({state:'UNKNOWN'});
@@ -218,6 +220,32 @@ describe('Restricted Support manual operations',()=>{
   expect((await post(await confirm(revoke.command,revoke.response))).status).toBe(200);
   expect(await sdb.prepare('SELECT * FROM support_verified_recipients').first()).toBeNull();
  });
+ it('revokes a verified recipient even when a pending send is fenced; never clears the receipt',async()=>{
+  const first=await mail();await grant('RECIPIENT');
+  const verified=await prepare('VERIFY_RECIPIENT',first.conversationId,1);
+  expect((await post(await confirm(verified.command,verified.response))).status).toBe(200);
+  const attempt=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,?,?,'PENDING','Re: Help','Synthetic')").bind(attempt,first.conversationId,identity.playerId,'a'.repeat(64),2,now()).run();
+  const revoke=await prepare('REVOKE_RECIPIENT',first.conversationId,2);
+  expect((await post(await confirm(revoke.command,revoke.response))).status).toBe(200);
+  expect(await sdb.prepare('SELECT * FROM support_verified_recipients').first()).toBeNull();
+  expect(await sdb.prepare('SELECT state FROM support_reply_attempts WHERE id=?').bind(attempt).first()).toEqual({state:'PENDING'});
+  expect((await prepare('VERIFY_RECIPIENT',first.conversationId,3)).response.status).toBe(409);
+ });
+ it('bounds unconsumed confirmations and rejects a different session',async()=>{
+  const first=await mail();await grant('PRIVACY');
+  const prepared=await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0});
+  const cmd=await confirm(prepared.command,prepared.response);
+  const supportPolicy=await import('../src/support-sensitive-policy.ts');
+  const action=parseSupportAction(cmd);
+  if(!supportPolicy.isSensitive(action))throw Error('expected sensitive');
+  const {executeSupportSensitive}=await import('../src/support-sensitive.ts');
+  await expect(executeSupportSensitive(sdb,'local',identity.playerId,now(),{sessionScope:'f'.repeat(64),authenticatedAt:now()-1},action)).rejects.toMatchObject({status:409});
+  for(let n=1;n<20;n++)expect((await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0})).response.status).toBe(200);
+  expect((await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0})).response.status).toBe(409);
+  expect((await post(cmd)).status).toBe(200);
+  expect((await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0})).response.status).toBe(200);
+ });
  it('blocks erasure while held; release and verified early erasure immediately deny ordinary access',async()=>{
   const first=await mail();await grant('PRIVACY');
   const hold=await prepare('HOLD',first.conversationId,1);
@@ -246,13 +274,15 @@ describe('Restricted Support manual operations',()=>{
   const data=await response.json() as any;
   expect(data).toMatchObject({ok:true,version:4,offset:0,nextOffset:3,scopeLimitReached:false,reviewRequired:true});
   expect(data.items).toHaveLength(3);
+  expect(data.conversation).toMatchObject({correspondent:'Person@example.invalid',subject:'Help',status:'OPEN'});
+  expect(data.items.map((row:any)=>row.body)).toEqual(['private first text','private second text','private third text']);
   expect(JSON.stringify(data)).not.toContain('unrelated secret');
   expect(JSON.stringify(data)).not.toContain('fingerprint');
   expect(JSON.stringify(data)).not.toContain('provider_id');
   expect((await post(cmd)).status).toBe(409);
   const more=await prepare('EXPORT_PAGE',first.conversationId,4,{offset:3});
   const last=await post(await confirm(more.command,more.response));
-  expect(await last.json()).toMatchObject({items:[{direction:'INBOUND'}],nextOffset:null,scopeLimitReached:false});
+  expect(await last.json()).toMatchObject({items:[{direction:'INBOUND',body:'private fourth text'}],nextOffset:null,scopeLimitReached:false});
  });
  it('only reconciles finished UNKNOWN evidence, never dispatches, and rejects PENDING reconciliation',async()=>{
   const first=await mail();await grant('RECOVERY');

@@ -1,8 +1,8 @@
 // Separate native Email Sending boundary. Never shares transactional EMAIL.
 // Documented structured Workers API and allowlisted reply headers. Provider
 // acceptance is NOT proof of recipient delivery or an RFC Message-ID.
-import {SUPPORT_ADDRESS,canonicalSupportAddress,validSupportMessageId} from './support-mail-policy.ts';
-import type {prepareSupportReply,SupportEnvironment} from './support-mail-policy.ts';
+import {SUPPORT_ADDRESS,canonicalSupportAddress,validSupportMessageId,prepareSupportReply} from './support-mail-policy.ts';
+import type {SupportEnvironment} from './support-mail-policy.ts';
 export type ReplyMessage=ReturnType<typeof prepareSupportReply>;
 export type ReplyOutcome={state:'ACCEPTED';providerId:string}|{state:'REJECTED'}|{state:'UNKNOWN'};
 export type ReplyTransport={allows:(to:string)=>boolean;send:(message:ReplyMessage)=>Promise<ReplyOutcome>};
@@ -22,6 +22,8 @@ export function nativeSupportReplyTransport(env:SupportReplyEnv,mode:SupportEnvi
  const allows=(to:string)=>canonicalSupportAddress(to)===to&&to!==SUPPORT_ADDRESS&&(mode==='production'||recipients.includes(to));
  return {allows,async send(message){
   if(message.from!==SUPPORT_ADDRESS||!allows(message.to)||message.inReplyTo!==null&&!validSupportMessageId(message.inReplyTo))return {state:'REJECTED'};
+  // Defense in depth: even a future direct caller cannot bypass text budgets.
+  try{const checked=prepareSupportReply({correspondent:message.to,verifiedRecipient:message.to,subject:message.subject,body:message.text,parentMessageId:message.inReplyTo});if(checked.subject!==message.subject)return {state:'REJECTED'}}catch{return {state:'REJECTED'}}
   const payload:NativeMessage={from:SUPPORT_ADDRESS,to:message.to,subject:message.subject,text:message.text};
   if(message.inReplyTo)payload.headers={'In-Reply-To':message.inReplyTo,'References':message.inReplyTo};
   try{
