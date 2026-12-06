@@ -141,6 +141,31 @@ function installReviewSchema(f:ReturnType<typeof fixture>){
  CREATE TABLE player_generation_drafts(id TEXT PRIMARY KEY,world_generation TEXT,season_number INTEGER,status TEXT,count INTEGER,committed_at INTEGER);`);
  f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,56,0,6501,2000000,'contract-clock-v2')",generation);
 }
+import {prepareOrderedFirstCutoff} from '../src/ordered-cutoff-chain.ts';
+scenario('first cutoff brackets canonical day entry and rolls back a failed seal',async f=>{
+ f.add(1);f.term(1,1);
+ const baseline=await capture(f.db,source,hash);
+ installReviewSchema(f);
+ f.run('DELETE FROM player_contract_day_cutoffs');
+ f.run("INSERT INTO player_contract_clock_epochs VALUES(?,56,6500,?,'contract-clock-v2')",generation,baseline.digest);
+ const scope={generation,seasonNumber:2,revision:6500,baselineDigest:baseline.digest};
+ await assert.rejects(prepareOrderedFirstCutoff(f.db,{...scope,baselineDigest:'0'.repeat(64)},2000000));
+ const plan=await prepareOrderedFirstCutoff(f.db,scope,2000000);
+ const enter=f.db.prepare("UPDATE world_state SET day=1, phase='active', revision=6501 WHERE id=1");
+ const statements=[plan.beforeDayEntry,enter,...plan.afterDayEntry];
+ await assert.rejects(f.db.batch([plan.beforeDayEntry,...plan.afterDayEntry]));
+ f.s.exec(`CREATE TRIGGER cutoff_review_hold BEFORE INSERT ON player_contract_day_cutoffs
+  BEGIN SELECT RAISE(ABORT,'cutoff HOLD'); END;`);
+ await assert.rejects(f.db.batch(statements),/cutoff HOLD/);
+ assert.equal(f.s.prepare('SELECT revision FROM world_state WHERE id=1').get()?.revision,6500);
+ f.s.exec('DROP TRIGGER cutoff_review_hold');
+ await f.db.batch(statements);
+ const result=f.s.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs').get();
+ assert.deepEqual({...result},{tick:56,sealed_order:0,world_revision:6501});
+ await assert.rejects(f.db.batch(statements));
+ const reviewed=await review(f.db,baseline.manifest,reviewScope,[1]);
+ await f.db.batch(reviewed.guards);
+});
 const newPlayer=(f:ReturnType<typeof fixture>,id:number,batch='new',season=2)=>f.run('INSERT INTO generated_players(id,world_generation,entry_season,batch_id,created_at) VALUES(?,?,?,?,2001)',id,generation,season,batch);
 const newBatch=(f:ReturnType<typeof fixture>,count=2)=>f.run("INSERT INTO player_generation_drafts VALUES('new',?,2,'committed',?,2001)",generation,count);
 scenario('composed review shares global guards and binds latest and sealed projections',async f=>{

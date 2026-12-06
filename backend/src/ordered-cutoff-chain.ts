@@ -22,6 +22,34 @@ const pageSql=`SELECT COALESCE(json_group_array(json(row_json)),'[]') AS snapsho
  SELECT json_array(d.tick,d.sealed_order,d.world_revision,d.sealed_at_ms,d.policy_version,
  (SELECT COALESCE(MAX(o.operation_order),0) FROM player_contract_clock_operations o WHERE o.generation=d.generation AND o.world_revision<d.world_revision)) AS row_json
  FROM player_contract_day_cutoffs d WHERE d.generation=? AND d.tick>? ORDER BY d.tick LIMIT ${PAGE})`;
+/**
+ * Place beforeDayEntry before the canonical D0 → D1 transition and
+ * afterDayEntry immediately after it, in the same ordered batch.
+ * The first seal has order zero. The caller owns calendar/F4 authorization.
+ */
+export async function prepareOrderedFirstCutoff(
+ db:Database,source:{generation:string;seasonNumber:number;revision:number;baselineDigest:string},sealedAtMs:number
+){
+ const {generation,seasonNumber,revision,baselineDigest}=source;
+ const tick=(seasonNumber-1)*56,destinationRevision=revision+1;
+ if(!Number.isSafeInteger(tick)||!whole(seasonNumber,1)||!whole(tick)||!whole(revision)||
+  !whole(destinationRevision,1)||!whole(sealedAtMs,1)||!/^[a-f0-9]{64}$/.test(baselineDigest))return invalid();
+ const eligible=`SELECT 1 FROM world_state w JOIN player_contract_clock_epochs e ON e.generation=w.generation
+  WHERE w.id=1 AND w.generation=? AND w.season_number=? AND w.revision=? AND w.day=? AND w.phase=?
+  AND e.first_tick=? AND e.baseline_revision<=? AND e.baseline_digest=? AND e.policy_version='contract-clock-v2'
+  AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d WHERE d.generation=w.generation)
+  AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations o WHERE o.generation=w.generation)
+  AND NOT EXISTS(SELECT 1 FROM pc_clock_fact_obligations o WHERE o.generation=w.generation)
+  AND NOT EXISTS(SELECT 1 FROM pc_clock_fact_completions c WHERE c.generation=w.generation)`;
+ const args=(rev:number,day:number,phase:string)=>[generation,seasonNumber,rev,day,phase,tick,revision,baselineDigest];
+ const before=args(revision,0,'preparing'),after=args(destinationRevision,1,'active');
+ if(!await db.prepare(eligible).bind(...before).first())return invalid();
+ return {tick,destinationRevision,
+  beforeDayEntry:abortUnless(db,eligible,before),
+  afterDayEntry:[abortUnless(db,eligible,after),db.prepare(`INSERT INTO player_contract_day_cutoffs
+   (generation,tick,sealed_order,world_revision,sealed_at_ms,policy_version)
+   VALUES(?,?,0,?,?,'contract-clock-v2')`).bind(generation,tick,destinationRevision,sealedAtMs)]};
+}
 export async function prepareOrderedCutoffChain(db:Database,prefix:Prefix){
  const {scope,epoch}=prefix,g=scope.generation,first=epoch.firstTick,last=(scope.seasonNumber-1)*56+scope.day-1,count=last-first+1;
  if(!whole(first)||first%56!==0||!whole(last,first)||!whole(count,1)||count>MAX_DAYS||!whole(epoch.baselineRevision)||!whole(scope.revision)||!whole(scope.watermark))return invalid();
