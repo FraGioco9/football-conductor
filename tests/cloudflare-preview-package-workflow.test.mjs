@@ -207,6 +207,8 @@ test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic 
  assert.match(stage,/15 binding types and disabled Support metadata verified/);
  assert.match(stage,/versions upload/);
  assert.match(stage,/--keep-vars --no-bundle/);
+ assert.doesNotMatch(stage,/--no-autoconfig/);
+ assert.match(stage,/wrangler-support-stage\.json" --keep-vars --no-bundle/);
  assert.doesNotMatch(stage,/wrangler["']?\s+deploy|versions deploy|d1 execute|secret put|--remote/);
  const general=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
  assert.match(general,/support-app-preview-offline-package/);
