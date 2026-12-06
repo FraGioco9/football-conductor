@@ -317,6 +317,8 @@ export async function readOrderedPayrollClub(db:Database,session:AdminSession,cl
 }
 
 /** World-level read-only reconciliation. A per-club receipt is not a full payday.
+ * No new calendar event or global settlement table. Missing runs remain pending.
+ */
 export async function reconcilePayrollPayday(db:Database,session:AdminSession,now:number){
  if(!session?.unified)throw new ApiError(403,'economic_authority_required');
  const operator=session.unified,world=await readWorld(db);
