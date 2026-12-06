@@ -27,7 +27,7 @@ jobs:
       - name: Run isolated simulation
         env:
           SEED: ${{ matrix.seed }}
-        run: python scripts/economy/simulate.py --seed "$SEED" --output results
+        run: python scripts/economy/simulate.py --market --seasons 120 --seed "$SEED" --output results
       - uses: actions/upload-artifact@v4
         with:
           name: economy-${{ matrix.seed }}
