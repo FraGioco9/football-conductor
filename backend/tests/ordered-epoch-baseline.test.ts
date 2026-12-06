@@ -965,3 +965,28 @@ scenario('D56 ordered lifecycle dispatch preserves the canonical qualified SQL a
  assert.equal(f.s.prepare('SELECT season_number FROM world_state').get()?.season_number,3);
  await assert.rejects(f.db.batch(batch));
 });
+
+
+import {prepareOrderedPaydayEvidence} from '../src/ordered-payroll-evidence.ts';
+scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and promotion projection',async f=>{
+ f.add(1);f.add(2);f.add(3);f.term(1,1);f.term(2,2);
+ f.run("UPDATE player_signed_contracts SET annual_salary_cc=25,minimum_cc=20,reference_cc=20,maximum_cc=40,ai_demand_cc=25 WHERE id=2");
+ f.run("INSERT INTO player_agent_mandates VALUES(1,1,?,'agent',0,NULL,1000,'mandate-1',0,NULL)",generation);
+ f.run('UPDATE player_signed_contracts SET signed_mandate_id=1,ai_demand_cc=NULL WHERE id=1');
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.s.exec('CREATE TABLE player_contract_promotion_boundaries(contract_id INTEGER,annual_salary_cc INTEGER,effective_season INTEGER); INSERT INTO player_contract_promotion_boundaries VALUES(2,40,2);');
+ for(let tick=57;tick<=111;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=56,revision=6556");
+ const scope={...reviewScope,day:56,revision:6556};
+ const p=await prepareOrderedPaydayEvidence(f.db,a.manifest,scope);
+ assert.equal(p.population,3);assert.equal(p.earningDays,56);assert.equal(p.totalDueBaseCc,83);
+ assert.deepEqual(p.claims.map(c=>[c.contractId,c.accountId,c.annualSalaryBaseCc,c.fromTick,c.toTick,c.dueBaseCc]),[[1,'agent',125,84,112,63],[2,null,40,84,112,20]]);
+ await f.db.batch(p.guards);
+ assert.equal((await prepareOrderedPaydayEvidence(f.db,a.manifest,scope)).digest,p.digest);
+ f.run('DELETE FROM player_contract_promotion_boundaries');await assert.rejects(f.db.batch(p.guards));
+ f.run('INSERT INTO player_contract_promotion_boundaries VALUES(2,40,2)');await f.db.batch(p.guards);
+ f.run('UPDATE player_signed_contracts SET annual_salary_cc=26 WHERE id=2');await assert.rejects(f.db.batch(p.guards));
+ f.run('UPDATE player_signed_contracts SET annual_salary_cc=25 WHERE id=2');
+ f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=80');await assert.rejects(f.db.batch(p.guards));
+ await assert.rejects(prepareOrderedPaydayEvidence(f.db,a.manifest,scope));
+});

@@ -76,7 +76,23 @@ export async function prepareOrderedPlayerHistoryPage(db:Database,prefix:Prefix,
  }));
 }
 
-async function projectPlayerSnapshot(db:Database,prefix:Prefix,playerId:number,target:Target,row:Record<string,unknown>|null){
+/** Internal multi-day review. The caller must independently verify and retain
+ * the complete cutoff-chain guards; supplied points alone are not evidence. */
+export async function prepareOrderedPlayerPayrollPage(db:Database,prefix:Prefix,ids:readonly number[],points:readonly Point[]){
+ const players=[...ids],cutoffs=points.map(p=>({...p}));
+ if(players.length<1||players.length>64||players.some((id,i)=>!whole(id,1)||(i>0&&id<=players[i-1]))||
+  cutoffs.length<1||cutoffs.length>56||cutoffs.some((p,i)=>!whole(p.tick,prefix.epoch.firstTick)||p.tick>(prefix.scope.seasonNumber-1)*56+prefix.scope.day-1||!whole(p.order)||p.order>prefix.scope.watermark||(i>0&&(p.tick!==cutoffs[i-1].tick+1||p.order<cutoffs[i-1].order))))return invalid();
+ const results=await db.batch(players.map(id=>db.prepare(snapshotSql).bind(id,prefix.scope.generation)));
+ if(results.length!==players.length)return invalid();
+ return Promise.all(results.map(async({results},i)=>{
+  if(results.length!==1)return invalid();
+  const result=await projectPlayerSnapshot(db,prefix,players[i],{kind:'latest'},results[0],cutoffs);
+  if(!result.payroll)return invalid();
+  return {evidence:result.evidence,guards:result.guards,payroll:result.payroll};
+ }));
+}
+
+async function projectPlayerSnapshot(db:Database,prefix:Prefix,playerId:number,target:Target,row:Record<string,unknown>|null,payrollPoints?:readonly Point[]){
  const {scope,epoch}=prefix,g=scope.generation,w=scope.watermark,latestTick=(scope.seasonNumber-1)*56+scope.day-1;
  const args=[playerId,g];
  if(!row||typeof row.snapshot!=='string'||row.snapshot.length>500000)return invalid();
@@ -135,7 +151,15 @@ async function projectPlayerSnapshot(db:Database,prefix:Prefix,playerId:number,t
  const latest=project({tick:latestTick,order:w},w);
  if(s[3]==='retired'&&(latest.current||latest.future||latest.mandate))return invalid();
  const evidence={entrySeason:entry,careerStatus:s[3],termRows:s[4],mandateRows:s[5]};
- if(target.kind==='latest')return {history:{...latest,point:{tick:latestTick,order:w},watermark:w},evidence,guards};
+ if(target.kind==='latest'){
+  const payroll=payrollPoints?.map(point=>{
+   if(entry>Math.floor(point.tick/56)+1)return invalid();
+   const p=project(point,point.order);
+   return {tick:point.tick,contract:p.current?{id:p.current.id,clubKey:p.current.clubKey}:null,
+    mandate:p.mandate?{id:p.mandate.id,accountId:p.mandate.accountId}:null};
+  });
+  return {history:{...latest,point:{tick:latestTick,order:w},watermark:w},evidence,guards,payroll};
+ }
  if(!whole(target.tick,epoch.firstTick)||target.tick>latestTick||entry>Math.floor(target.tick/56)+1)return invalid();
  const cutArgs=[g,target.tick,w,scope.revision,epoch.baselineRevision];
  const cut=await db.prepare(cutoffSql).bind(...cutArgs).first<{snapshot:string}>();
