@@ -107,6 +107,16 @@ test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground 
    }
    assert.equal(count,1,'one native pass '+side+' '+variantIndex);
    const audit=frame.passPairAudit;
+   // Every existing mirrored 6/12/20m physical regression must agree
+   // with the shared recorder, including passive versus executed control.
+   const journal=lab.canonicalActionJournalSnapshot();
+   const passes=journal.actions.filter(a=>a.type==='PASS'),receives=journal.actions.filter(a=>a.type==='RECEPTION');
+   assert.equal(passes.length,1);assert.equal(passes[0].actorId,side+'-10');assert.equal(passes[0].targetId,receiver.id);assert.equal(passes[0].occurrenceTick,audit.passTick);
+   if(audit.receivingContact?.cushion){
+    assert.equal(receives.length,1);assert.equal(receives[0].actorId,receiver.id);assert.equal(receives[0].occurrenceTick,audit.receiverTick);
+    assert.ok(journal.records.some(r=>r.kind==='outcome'&&r.actionId===passes[0].recordId&&r.outcome==='receiving-action-observed'&&r.relatedIds.includes(receives[0].recordId)&&r.officialPassCompleted===false));
+   }else assert.equal(receives.length,0,'passive receiving contact must not count as executed RECEPTION');
+   assert.equal(journal.actionCount,1+receives.length);assert.equal(journal.officialMatchAuthority,false);
    assert.ok(audit.launchSpeedMps>0);
    assert.ok(Number.isFinite(audit.closestTargetGapM));
    rows.push({side,variantIndex,distanceM:distance,...audit});

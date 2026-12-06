@@ -717,6 +717,7 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
   ['dribble-1v1','mixed',['carry','tackle','interception','clearance','standing-tackle','sliding-tackle','shoulder-challenge'],[]],
   ...['defender-1v1','overload-2v1','duel-2v2','duel-3v3'].map(id=>[id,'mixed',full,['head','chest','foot']])
  ];
+ const journalMatrix=[];
  for(const [id,profile,allowed,surfaces] of cases)for(const side of ['home','away']){
   const label=id+'/'+profile+'/'+side;
   const session=createCurrentActionLab(R,id,{shotSide:side,...resolveInlineActionLabOptions(id,{duelTackleProfile:profile})});
@@ -729,8 +730,44 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
    assert.ok(Object.isFrozen(initial.allowedFundamentals),label);
    assert.ok(Object.isFrozen(initial.permittedAerialSurfaces),label);
    assert.equal(initial.action,null,label);
-   for(let tick=1;tick<=60;tick++){
+   // F1-P: retain the original mask checks and extend the defended
+   // exercises to observe the real recorder over a longer contact window.
+   const horizon=['dribble-1v1','defender-1v1','duel-2v2','duel-3v3'].includes(id)?360:60;
+   const history=new Map(),anchors=new Set(),counts={},sources={},unresolved={};
+   const nativeKinds=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','KEEPER_DISTRIBUTION']);
+   for(let tick=1;tick<=horizon;tick++){
     const f=session.step(),a=f.action;
+    const delta=session.canonicalActionJournalLatest();
+    const decisions=f.smallSidedMovementDecisions??[];
+    for(const record of delta){
+     assert.equal(record.recognitionTick,tick,label);assert.ok(record.occurrenceTick>0&&record.occurrenceTick<=tick,label);
+     assert.ok(session.focus.includes(record.actorId),label+': nonparticipant journal actor');
+     assert.ok(Object.isFrozen(record)&&!history.has(record.recordId),label+': repeated or mutable record');
+     for(const link of [...(record.relatedIds??[]),record.contactId,record.shotId,record.actionId,record.episodeId,record.evidenceId].filter(Boolean))
+      assert.ok(history.has(link),label+': missing or future causal link '+record.kind);
+     if(record.kind==='action'){
+      assert.ok(nativeKinds.has(record.type),label+': unsupported execution '+record.type);
+      assert.ok(!anchors.has(record.executionAnchor),label+': duplicate execution anchor');anchors.add(record.executionAnchor);
+      assert.ok(record.relatedIds.length>0&&record.relatedIds.every(link=>{const e=history.get(link);return e?.kind==='evidence'&&e.actorId===record.actorId&&e.occurrenceTick===record.occurrenceTick&&e.executionAnchor===record.executionAnchor;}),label+': action without matching execution evidence');
+      counts[record.type]=(counts[record.type]??0)+1;sources[record.source]=(sources[record.source]??0)+1;
+      if(record.source==='native-shoulder-challenge'){
+       assert.ok(decisions.some(d=>d.id===record.actorId&&d.tick===tick&&d.kind==='shoulder-challenge'),label);
+       assert.ok(f.smallSidedNativeBodyGuard?.nativeOpposingTorsoPairs.includes([record.actorId,record.targetId].sort().join('|')),label+': shoulder without native opposing manifold');
+      }
+      if(record.source==='native-shot-block'){
+       assert.ok(decisions.some(d=>d.id===record.actorId&&d.tick===tick&&d.kind==='block-shot'),label);
+       assert.equal(history.get(record.shotId)?.type,'SHOT',label);
+       assert.equal(history.get(record.contactId)?.kind,'contact',label);
+      }
+     }
+     if(record.kind==='evidence'&&record.source==='native-shielding-movement'){
+      assert.ok(decisions.some(d=>d.id===record.actorId&&d.tick===tick&&d.shieldingWaypoint?.opponentId===record.opponentId&&d.shieldingWaypoint?.tick===tick),label+': missing selected movement witness');
+      assert.equal(record.bodyBetweenObserved,true,label);
+      sources[record.source]=(sources[record.source]??0)+1;
+     }
+     if(record.kind==='unresolved')unresolved[record.reason]=(unresolved[record.reason]??0)+1;
+     history.set(record.recordId,record);
+    }
     assert.equal(f.physicsTick,tick,label);
     assert.deepEqual(f.allowedFundamentals,initial.allowedFundamentals,label);
     assert.deepEqual(f.movementFundamentals,f.allowedFundamentals,label);
@@ -746,8 +783,25 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
     }
     if(f.latestOrientedReception?.tick===tick)assert.ok(allowed.includes('reception'),label);
    }
+   const snapshot=session.canonicalActionJournalSnapshot();
+   assert.equal(snapshot.asOfTick,horizon,label);assert.equal(snapshot.officialMatchAuthority,false,label);
+   assert.deepEqual(snapshot.records,[...history.values()],label+': delta/snapshot disagreement');
+   assert.equal(snapshot.actionCount,Object.values(counts).reduce((sum,n)=>sum+n,0),label+': non-counting record counted');
+   assert.equal(new Set(snapshot.actions.map(r=>r.recordId)).size,snapshot.actionCount,label);
+   const asOf=Math.floor(horizon/2);
+   assert.deepEqual(session.canonicalActionJournalSnapshot(asOf).records,snapshot.records.filter(r=>r.recognitionTick<=asOf),label+': future leakage');
+   for(const ep of snapshot.episodes){
+    assert.equal(ep.counting,false,label);assert.ok(ep.actionIds.length||ep.evidenceIds.length,label);
+    assert.ok(ep.actionIds.every(link=>history.get(link)?.type==='CARRY'),label);
+    assert.ok(ep.evidenceIds.every(link=>history.get(link)?.source==='native-shielding-movement'),label);
+   }
+   journalMatrix.push({label,ticks:horizon,actions:counts,executionSources:sources,unresolved,episodes:snapshot.episodes.reduce((out,e)=>(out[e.type]=(out[e.type]??0)+1,out),{})});
   }finally{session.dispose();}
  }
+ // An empty witness count is explicitly a coverage gap, not positive
+ // mechanism acceptance. Keep the report for the exact-head CI review.
+ console.log('F1_P_NATIVE_JOURNAL_MATRIX '+JSON.stringify(journalMatrix));
+ assert.equal(journalMatrix.length,cases.length*2);
 });
 
 
