@@ -445,7 +445,10 @@ export function createControlledMovementLab(RAPIER,id,{side='home'}={}){
  function dispose(){if(!disposed){
   disposed=true;engine?.dispose();actionSession?.dispose();
  }}
- return Object.freeze({scene,snapshot,step,dispose});
+ const journalSource=actionSession??engine;
+ return Object.freeze({scene,snapshot,step,dispose,
+  canonicalActionJournalSnapshot:journalSource.canonicalActionJournalSnapshot,
+  canonicalActionJournalLatest:journalSource.canonicalActionJournalLatest});
 }
 
 // The existing Rapier clock remains synchronized, with its unused ball hidden
@@ -475,7 +478,9 @@ function createBallFreeMovementLab(RAPIER,scene){
   return latest;
  }
  record(engine.snapshot(),mover.snapshot());
- return Object.freeze({scene,snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
+ return Object.freeze({scene,canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
+  canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
+  snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
   step(){if(disposed)throw Error('Movement LAB disposed');
    const frame=mover.step(engine.snapshot().ball.position),physical=engine.step();
    if(frame.tick!==physical.tick)throw Error('Movement clock mismatch');

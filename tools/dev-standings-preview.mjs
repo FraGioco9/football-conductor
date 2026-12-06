@@ -56,6 +56,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/intent-driven-solo-carry.mjs': 'match-engine/src/intent-driven-solo-carry.mjs',
   '/__fc_match_engine__/native-fixed-carry-impulse.mjs': 'match-engine/src/native-fixed-carry-impulse.mjs',
   '/__fc_match_engine__/native-carry-contact-events.mjs': 'match-engine/src/native-carry-contact-events.mjs',
+  '/__fc_match_engine__/canonical-action-recorder.mjs': 'match-engine/src/canonical-action-recorder.mjs',
   '/__fc_match_engine__/native-open-carry-cycle.mjs': 'match-engine/src/native-open-carry-cycle.mjs',
   '/__fc_match_engine__/native-sole-brake-policy.mjs': 'match-engine/src/native-sole-brake-policy.mjs',
   '/__fc_match_engine__/physical-receiving-cushion-m25.mjs': 'match-engine/src/physical-receiving-cushion-m25.mjs',
