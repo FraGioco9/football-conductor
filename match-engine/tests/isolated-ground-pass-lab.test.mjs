@@ -596,7 +596,16 @@ test('F1-B8 AWAY overload lead follows native ball and receiver beyond the first
    if(starts.includes(recipientId)){
     rejections.push({tick,starts,started:foot?.started??null,
      exclusiveFootPosition:foot?.exclusiveFootPosition??null,
-     noActionReason:f.physicalRejectionAudit?.noActionReason??null});
+     shoeEvidence:foot,
+     noActionReason:f.physicalRejectionAudit?.noActionReason??null,
+     rejectionAudit:f.physicalRejectionAudit??null,
+     action:f.action??null,
+     reception:receipt?.tick===tick?receipt:null,
+     receiver:{x:receiver.x,y:receiver.y,vx:receiver.vx,vy:receiver.vy,
+      facingRad:receiver.facingRad},
+     ball:{position:ball.position,velocity:ball.velocity},
+     canonicalActions:lab.canonicalActionJournalLatest().filter(r=>
+      r.kind==='action'&&r.occurrenceTick===tick)});
    }
    if(leads.length&& (tick%15===0||gap<2||starts.includes(recipientId))){
     samples.push({tick,gapM:gap,
