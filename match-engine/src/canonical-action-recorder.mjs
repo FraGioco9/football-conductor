@@ -8,7 +8,7 @@ export function createCanonicalActionRecorder(){
  const currentActions=new Map(),deliveryIndex=new Map(),gripIndex=new Map(),revisions=new Map();
  // A continuous native torso contact pair permits at most one challenge.
  // Separation (not loss of intent for a tick) closes the contact episode.
- const observedShoulderPairs=new Set();
+ const observedShoulderPairs=new Set(),shotIndex=new Map();
  let tick=0,latest=Object.freeze([]);
  const validTick=n=>Number.isSafeInteger(n)&&n>0;
  const validActor=x=>typeof x==='string'&&x.length>0;
@@ -22,7 +22,7 @@ export function createCanonicalActionRecorder(){
   const record=Object.freeze({version:1,sessionId,recordId,occurrenceId,kind,source,actorId,occurrenceTick,recognitionTick:tick,...details});
   seen.add(recordId);byId.set(recordId,record);journal.push(record);return recordId;
  }
- function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],restartTake=null}){
+ function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],blockObservation=null,restartTake=null}){
   if(!validTick(nextTick)||nextTick!==tick+1)throw new TypeError('Canonical action recorder requires consecutive physical ticks');
   tick=nextTick;const first=journal.length,candidates=new Map();
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
@@ -76,6 +76,19 @@ export function createCanonicalActionRecorder(){
     const actor=impact.actorId;
     const contactId=append('contact','native-opposing-torso-manifold',tick,actor,key(anchor,actor),{surface:'torso',opponentId:impact.opponentId});
     candidate('SHOULDER_CHALLENGE',actor,tick,anchor,'native-shoulder-challenge',key(anchor,actor),{targetId:impact.opponentId,contactId});
+   }
+  }
+  const block=blockObservation;
+  if(block?.tick===tick&&block.contactTick===tick&&validActor(block.actorId)&&validActor(block.shotActorId)&&
+     decisions.some(d=>d.id===block.actorId&&d.tick===tick&&d.kind==='block-shot'&&d.originalCanonicalMover===true&&d.readOnly===true)){
+   const shotId=shotIndex.get(key(block.shotActorId,block.shotTick));
+   const shot=currentActions.get(shotId),actor=block.actorId,side=sourceFoot(actor);
+   const leg=block.contactSource==='native-leg-solver'&&body?.lowerLegBallStarts?.includes(actor);
+   const shoe=block.contactSource==='native-shoe-start'&&side;
+   if(shot?.type==='SHOT'&&shot.occurrenceTick<tick&&(leg||shoe)){
+    const anchor=leg?key('lower-leg',actor,tick):shoeKey(actor,tick,side);
+    const contactId=leg?key(sessionId,key('contact',anchor)):contact(actor,tick,side);
+    candidate('BLOCK',actor,tick,anchor,'native-shot-block',key('block',anchor),{contactId,shotId,blockResponseObserved:block.blocked===true});
    }
   }
   if(action?.tick===tick&&action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true&&validActor(action.playerId)){
@@ -145,11 +158,14 @@ export function createCanonicalActionRecorder(){
     confirmed.set(anchor,{type:first.type,actionId});currentActions.set(actionId,byId.get(actionId));
     if(['PASS','CROSS','KEEPER_DISTRIBUTION'].includes(first.type))deliveryIndex.set(key(first.actor,first.occurrence),actionId);
     if(first.type==='CATCH')gripIndex.set(first.actor,actionId);
+    if(first.type==='SHOT')shotIndex.set(key(first.actor,first.occurrence),actionId);
    }
   }
   // An authenticated receiving execution proves an observed receiving act,
   // not sustained control, pass completion or an official statistic.
   for(const record of journal.slice(first)){
+   if(record.kind==='action'&&record.type==='BLOCK'&&record.blockResponseObserved===true)
+    append('outcome','native-shot-block',record.occurrenceTick,record.actorId,key(record.recordId,'response'),{actionId:record.recordId,outcome:'shot-trajectory-response-observed',relatedIds:freezeList([record.shotId]),officialSave:false});
    if(record.kind!=='action'||record.type!=='RECEPTION'||!validTick(record.deliveryTick))continue;
    const deliveryId=deliveryIndex.get(key(record.deliveryActorId,record.deliveryTick));
    const delivery=currentActions.get(deliveryId);

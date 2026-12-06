@@ -1,5 +1,6 @@
 import {createNativeCarryContactObserver} from './native-carry-contact-events.mjs';
 import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
+import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
 import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
 import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
 // ME-01: isolated, deterministic 3D physics core. No browser, HTTP, D1 or football-world dependencies.
@@ -924,6 +925,7 @@ export function createEngine(RAPIER, input = {}, {
   }
   const carryContactObserver=pairedShoeBridge&&actionExecutor?createNativeCarryContactObserver():null;
   const canonicalActionRecorder=createCanonicalActionRecorder();
+  let recorderShot=null;
   if(nativeMatchReferee)nativeMatchReferee.observe({physics:snapshot(),
     playerFrame:{tick:0,players:stagedShoes},foot:shoeBridge.snapshot(),solver:null});
   function step(playerFrame,restartPlacement=null) {
@@ -1190,7 +1192,30 @@ export function createEngine(RAPIER, input = {}, {
       if(impact)recorderShoulders.push(impact);
      }
     }
-    canonicalActionRecorder.observe({tick,foot:shoeBridge?.snapshot()??null,
+    // Independent read-only shot provenance; never use the LAB's outcome
+    // counter. Any intervening native player contact ends the witness.
+    const recorderFoot=shoeBridge?.snapshot()??null,recorderAction=actionExecutor?.actionSnapshot()??null;
+    const recorderHands=keeperSnapshots();
+    const blockStarts=recorderFoot?.started??[],blockLegs=recorderBody?.lowerLegBallStarts??[];
+    const blockActive=recorderFoot?.active??[],blockActiveLegs=recorderBody?.lowerLegBallContacts??[];
+    const otherSurface=!!(recorderBody?.headBallContacts?.length||recorderBody?.aerialControlContacts?.length||recorderHands.some(k=>k.contact||k.contactStarted||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick));
+    let blockObservation=null;
+    if(recorderShot&&!restarting&&!otherSurface&&nativeDefensiveInterventionAllowed(nativeFundamentals,'block')&&
+       blockStarts.length+blockLegs.length===1&&blockActive.length+blockActiveLegs.length===1&&
+       preStepBall&&Math.hypot(preStepBall.velocity.x,preStepBall.velocity.y,preStepBall.velocity.z)>=0.6&&preStepBall.velocity.x*attackDirection(recorderShot.team,nativeAttackPolarity)>0.25){
+     const actor=blockStarts[0]??blockLegs[0];
+     const decision=playerFrame?.smallSidedMovementDecisions?.find(d=>d.id===actor&&d.tick===tick&&d.kind==='block-shot'&&d.originalCanonicalMover===true&&d.readOnly===true);
+     const deliberate=decision&&(diagnosticCollectiveActions||playerFrame?.defensiveDecision?.kind==='block'&&playerFrame.blockApproach?.actorId===actor);
+     if(deliberate&&(blockLegs.length?blockActiveLegs[0]===actor:blockActive[0]===actor&&hasExclusiveNativeShoeStart(recorderFoot,actor))){
+      const observed=observeNativeShotBlock({tick,delivery:recorderShot,players:playerFrame.players,starts:blockStarts,bodyStarts:blockLegs,before:preStepBall.velocity,after:postSolverVelocity,attackPolarity:nativeAttackPolarity});
+      if(observed)blockObservation=Object.freeze({...observed,shotActorId:recorderShot.playerId});
+     }
+    }
+    if(recorderShot&&(restarting||otherSurface||tick-recorderShot.tick>180||blockStarts.length||blockLegs.length||[...blockActive,...blockActiveLegs].some(id=>id!==recorderShot.playerId)))recorderShot=null;
+    if(recorderAction?.tick===tick&&recorderAction.appliedByRapier===true&&recorderAction.actualPhysicsImpulseApplied===true){
+     recorderShot=!restarting&&recorderAction.action==='shot'&&['home','away'].includes(recorderAction.team)?Object.freeze({kind:'shot',tick,playerId:recorderAction.playerId,team:recorderAction.team}):null;
+    }
+    canonicalActionRecorder.observe({tick,foot:recorderFoot,blockObservation,
      body:recorderBody,action:actionExecutor?.actionSnapshot()??null,
      shoulderObservations:recorderShoulders,torsoPairs:recorderTorsoPairs,
      carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,

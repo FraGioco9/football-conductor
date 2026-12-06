@@ -348,3 +348,21 @@ test('canonical shoulder counts authenticated deliberate contact once per contin
  assert.ok(r.latest().some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
  assert.equal(r.snapshot(2).actionCount,0);assert.equal(r.snapshot(5).actionCount,1);
 });
+
+
+test('canonical Block requires deliberate native contact and linked shot; unsuccessful act still counts',()=>{
+ const r=createCanonicalActionRecorder(),actor='away-2',shooter='home-10';
+ const shotAction=tick=>({tick,playerId:shooter,action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true});
+ r.observe({tick:1,action:shotAction(1)});
+ const shot=r.snapshot().actions[0];
+ const observe=(tick,intent,blocked,shotTick=1)=>r.observe({tick,body:{lowerLegBallStarts:[actor]},
+  decisions:intent?[{id:actor,tick,kind:'block-shot',originalCanonicalMover:true,readOnly:true}]:[],
+  blockObservation:{tick,contactTick:tick,actorId:actor,shotActorId:shooter,shotTick,contactSource:'native-leg-solver',blocked}});
+ observe(2,false,true);assert.equal(r.snapshot().actionCount,1);
+ observe(3,true,true,2);assert.equal(r.snapshot().actionCount,1);
+ observe(4,true,false);const block=r.snapshot().actions.find(a=>a.type==='BLOCK');
+ assert.equal(block.shotId,shot.recordId);assert.equal(block.blockResponseObserved,false);
+ assert.equal(r.snapshot().records.filter(a=>a.kind==='outcome').length,0);
+ r.observe({tick:5,action:shotAction(5)});
+ observe(6,true,true,5);assert.equal(r.snapshot().records.filter(a=>a.kind==='outcome'&&a.outcome==='shot-trajectory-response-observed').length,1);
+});
