@@ -916,3 +916,52 @@ scenario('D56 boundary writer and aging postconditions commit or roll back as on
  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE closed_tick IS NOT NULL OR clock_end_event_order IS NOT NULL').get()?.n,0);
  await assert.rejects(f.db.batch(batch));
 });
+
+
+scenario('D56 ordered lifecycle dispatch preserves the canonical qualified SQL aging trigger',async f=>{
+ for(let i=1;i<=4;i++)f.add(i);
+ f.term(1,1);f.term(3,3);f.term(4,4);
+ f.run('UPDATE player_signed_contracts SET duration_seasons=3,scheduled_end_tick=168 WHERE id IN (3,4)');
+ f.run("INSERT INTO player_agent_mandates VALUES(2,2,?,'agent',0,NULL,1000,'mandate-2',0,NULL)",generation);
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.run("UPDATE generated_players SET payload_json=json_object('age',25,'retirement_age',35,'career_status','active')");
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',34) WHERE id IN (2,3)");
+ for(let tick=57;tick<=111;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=56,revision=6557,phase='closed'");
+ f.s.exec(`CREATE TABLE seasons(season_number INTEGER PRIMARY KEY,generation TEXT);
+ CREATE TABLE season_membership_approvals(generation TEXT,target_season INTEGER,source_archive_hash TEXT,snapshot_hash TEXT);
+ CREATE TABLE season_membership_approval_proofs(generation TEXT,target_season INTEGER,source_summary_hash TEXT);
+ CREATE TABLE season_archives(generation TEXT,season_number INTEGER,archive_hash TEXT);
+ CREATE TABLE season_archive_summaries(generation TEXT,season_number INTEGER,archive_hash TEXT,summary_hash TEXT);
+ CREATE TABLE season_admin_events(season_number INTEGER,event_id TEXT,status TEXT,receipt_hash TEXT);
+ CREATE TABLE retired_observed(player_id INTEGER,season INTEGER,age INTEGER);
+ CREATE TRIGGER record_retired_review AFTER UPDATE OF payload_json ON generated_players
+ WHEN json_extract(OLD.payload_json,'$.career_status')='active' AND json_extract(NEW.payload_json,'$.career_status')='retired'
+ BEGIN INSERT INTO retired_observed SELECT NEW.id,season_number,json_extract(NEW.payload_json,'$.age') FROM world_state WHERE id=1; END;`);
+ for(const [file,name] of [['0046_player_lifecycle_season_two.sql','player_lifecycle_season_two'],['0050_player_lifecycle_all_seasons.sql','player_lifecycle_qualified_season']]){
+  const migration=readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8');
+  const body=migration.match(new RegExp('CREATE TRIGGER '+name+'[\\s\\S]*?\\nEND;'))?.[0];
+  assert.ok(body);f.s.exec(body);
+ }
+ f.s.exec(readFileSync(new URL('./fixtures/ordered-boundary-lifecycle.REVIEW.sql',import.meta.url),'utf8'));
+ f.run("INSERT INTO seasons VALUES(3,?)",generation);
+ f.run("INSERT INTO season_membership_approvals VALUES(?,3,'archive','snapshot')",generation);
+ f.run("INSERT INTO season_membership_approval_proofs VALUES(?,3,'summary')",generation);
+ f.run("INSERT INTO season_archives VALUES(?,2,'archive')",generation);
+ f.run("INSERT INTO season_archive_summaries VALUES(?,2,'archive','summary')",generation);
+ f.run("INSERT INTO season_admin_events VALUES(2,'season:close','completed','archive'),(2,'season:next-prepare','completed','snapshot')");
+ const enter=f.db.prepare("UPDATE world_state SET season_number=3,day=0,phase='preparing',revision=6558");
+ await assert.rejects(f.db.batch([enter]),/ordered season boundary required/);
+ const p=await prepareOrderedBoundaryWriteCandidate(f.db,a.manifest,{generation,seasonNumber:2,revision:6557},'season-boundary:2',hash,2000002);
+ const batch=[...p.beforeAging,enter,...p.afterAging];
+ await assert.rejects(f.db.batch([...p.beforeAging,f.db.prepare("DELETE FROM season_membership_approval_proofs"),enter,...p.afterAging]),/invalid qualified lifecycle transition/);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_clock_operations').get()?.n,0);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM retired_observed').get()?.n,0);
+ await f.db.batch(batch);
+ assert.equal((await readOrderedBoundaryReceipt(f.db,generation,1)).resultDigest,p.resultDigest);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE closed_tick IS NOT NULL').get()?.n,0);
+ assert.equal(f.s.prepare('SELECT end_tick FROM player_agent_mandates WHERE id=2').get()?.end_tick,null);
+ assert.deepEqual(f.s.prepare('SELECT player_id,season,age FROM retired_observed ORDER BY player_id').all().map(row=>({...row})),[{player_id:2,season:2,age:35},{player_id:3,season:2,age:35}]);
+ assert.equal(f.s.prepare('SELECT season_number FROM world_state').get()?.season_number,3);
+ await assert.rejects(f.db.batch(batch));
+});
