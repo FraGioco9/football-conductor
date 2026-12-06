@@ -1,0 +1,39 @@
+name: Economy simulation (experimental)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/economy/**'
+      - '.github/workflows/economy-simulation.yml'
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [20261206, 20261207, 20261208]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated simulation
+        env:
+          SEED: ${{ matrix.seed }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            python scripts/economy/simulate.py --seed "$SEED" --seasons 5 --burn 2 --output results
+          else
+            python scripts/economy/simulate.py --seed "$SEED" --output results
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: economy-${{ matrix.seed }}
+          path: results/
+          if-no-files-found: error
