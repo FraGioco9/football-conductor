@@ -523,3 +523,8 @@ Parent 441f0ff5bc314d2ba906a3d8376df23245a8052d General 47676506683 backend type
 ### Finance F4b — additive ordered claim and seal SQL review guards
 
 Review-only fixture and reduced SQLite scenario. Checks per-day cutoff availability, completed ordered operations, term and mandate effective at the sealed point, exact recipient and salary, cumulative earning, complete contract-by-day club claim coverage and prior arrears allocation before seal. Tests wrong wage, absent/wrong agent, missing cutoff day and missing allocation. These are additive review triggers in the fixture, not migration replacements; production legacy claim/seal guards and 0062 HOLD stay untouched. Ordered transfer/renewal parity against existing legacy trigger branches and full mixed historical reconciliation still remain open; no operational path enabled.
+
+
+### F4b CI type correction
+
+Exact HEAD ae8933b2469093afc854a318b22951257eee1e13 run 47678483832 backend typecheck rejected a test helper default inference (`mandate` inferred as null). Annotate the helper as number|null; no implementation or SQL changes. Await fresh exact-head CI before treating F4b as certified.

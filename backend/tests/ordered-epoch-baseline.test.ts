@@ -1060,7 +1060,7 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  f.run("INSERT INTO payroll_runs VALUES('ordered',?,2,28,'IT-1',6528,'policy',?)",generation,hash);
  f.run("INSERT INTO pc_payroll_seal_obligations VALUES('ordered','sealed')");
  f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-guards.REVIEW.sql',import.meta.url),'utf8'));
- const claim=(id='claim',wage=125,recipient='reserve',mandate=null)=>f.db.prepare('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)').bind(id,'ordered',1,mandate,recipient,56,84,wage,62);
+ const claim=(id='claim',wage=125,recipient='reserve',mandate:number|null=null)=>f.db.prepare('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)').bind(id,'ordered',1,mandate,recipient,56,84,wage,62);
  await assert.rejects(claim('bad-rate',126).run());
  f.run("INSERT INTO player_agent_mandates VALUES(7,1,?,'agent',0,NULL,1000,'mandate-7',0,NULL)",generation);
  await assert.rejects(claim('bad-null-recipient').run());
