@@ -187,3 +187,38 @@ test('#1022 F1-P real isolated ground pass uses shared canonical execution journ
   assert.equal(journal.officialMatchAuthority,false);
  }finally{lab.dispose();}
 });
+
+test('F1-B4 moving receiver LAB uses original native pair and reports real launch, lead and live movement evidence',{timeout:120000},async()=>{
+ const R=await initializeRapier(rapier),rows=[];
+ for(const side of ['home','away'])for(const variantIndex of [0,1,2]){
+  const setup=smallSidedSetup('pass-pair',side,INITIAL_PLAYERS,{variantIndex,movingGroundReceiver:true});
+  const lab=createControlledActionLab(R,'pass-pair',{shotSide:side,variantIndex,movingGroundReceiver:true});
+  try{
+   assert.equal(setup.movingGroundReceiver.kind,['forward','lateral','diagonal'][variantIndex]);
+   const original=setup.staged.find(p=>p.id===side+'-9');
+   let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0;
+   for(let i=0;i<360;i++){
+    frame=lab.step();
+    const p=frame.observedMovementPlayers.find(p=>p.id===original.id);
+    maxTravel=Math.max(maxTravel,Math.hypot(p.x-original.x,p.y-original.y));
+    assert.equal(frame.officialMatchPossession,false);
+    if(frame.action?.action==='pass'){
+     assert.equal(launch,null);launch=frame.action;
+     assert.equal(launch.appliedByRapier,true);assert.equal(launch.actualPhysicsImpulseApplied,true);
+     assert.equal(launch.recipientId,original.id);
+    }
+    const d=frame.smallSidedMovementDecisions?.find(d=>d.id===original.id&&d.kind==='ground-receive-approach');
+    if(d){approaches++;assert.equal(d.groundLeadApproach.recipientId,original.id);assert.equal(d.groundLeadApproach.observationTick,frame.physicsTick-1);assert.equal(d.groundLeadApproach.estimatedOnly,true);}
+   }
+   assert.ok(maxTravel>0.1,'actual receiver run required');
+   assert.ok(launch,'one actual native pass required');
+   const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
+   assert.equal(journal.actions.filter(a=>a.canonicalType==='PASS').length,1);
+   assert.equal(audit.officialPassCompleted,false);assert.equal(audit.officialReception,false);
+   if(audit.receivingContact)assert.equal(audit.receivingContact.realRapierShoeStart,true);
+   rows.push({side,variantIndex,lead:!!launch.passTarget.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM});
+  }finally{lab.dispose();}
+ }
+ console.log('F1_B_MOVING_NATIVE_MATRIX '+JSON.stringify(rows));
+ assert.ok(rows.some(x=>x.lead&&x.approaches>0),'positive native lead and live approach witness required');
+});

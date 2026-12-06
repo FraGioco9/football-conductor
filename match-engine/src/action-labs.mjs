@@ -474,7 +474,7 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
@@ -567,9 +567,11 @@ export function createControlledActionLab(RAPIER,id,{
     ((soloSprintCadenceScale!==1||soloSprintLateralTrackScale!==1)&&
      (id!=='carry-solo'||!bodyGuardEnabled)))
   throw new TypeError('Sprint cadence and lateral-tracking research require guarded solo Carry');
+ if(typeof movingGroundReceiver!=='boolean'||movingGroundReceiver&&(id!=='pass-pair'||duelTackleProfile!=='mixed'||collectiveApproaches||historicalEvidenceBaseline))throw new TypeError('Moving ground receiver requires current isolated pass pair');
+ groundLeadEnabled=groundLeadEnabled||movingGroundReceiver;
  const smallSided=spec.mode==='situation'?
   smallSidedSetup(id,shotSide,INITIAL_PLAYERS,{
-   variantIndex,carryRunwayStart,tapInStart:shotProfile==='tap-in',firstTimeShot,shoulderStart:duelTackleProfile==='shoulder',interceptionStart:duelTackleProfile==='interception',blockStart:duelTackleProfile==='block'
+   variantIndex,carryRunwayStart,tapInStart:shotProfile==='tap-in',firstTimeShot,shoulderStart:duelTackleProfile==='shoulder',interceptionStart:duelTackleProfile==='interception',blockStart:duelTackleProfile==='block',movingGroundReceiver
   }):null;
  const refereeMode=spec.mode==='referee';
  if(typeof historicalEvidenceBaseline!=='boolean'||(historicalEvidenceBaseline&&smallSided))
@@ -674,7 +676,7 @@ export function createControlledActionLab(RAPIER,id,{
  const engine=createEngine(RAPIER,initial,{
   diagnosticPlayerFootContactsEnabled:true,
   diagnosticAutonomousFixtureActionEnabled:!refereeMode,
-  diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,
+  diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticMovingGroundReceiver:movingGroundReceiver,
   diagnosticIsolatedShotProfile:shotProfile,diagnosticFirstTimeShot:firstTimeShot,
    ...(firstTimeShot?{diagnosticInitialRollFraction:1}:{}),
   ...(smallSided?{
@@ -732,6 +734,7 @@ export function createControlledActionLab(RAPIER,id,{
    ...(duelTackleProfile==='shoulder'?{researchShoulderStart:true}:{}),
    ...(duelTackleProfile==='interception'?{researchInterceptionStart:true}:{}),
    ...(duelTackleProfile==='block'?{researchBlockStart:true}:{}),
+   ...(movingGroundReceiver?{researchMovingGroundReceiver:true}:{}),
    ...(shotProfile==='tap-in'?{researchTapInStart:true}:{}),
    ...(firstTimeShot?{researchFirstTimeShot:true}:{}),
    ...(variantIndex>0?{researchSmallSidedVariantIndex:variantIndex}:{}),
@@ -790,6 +793,7 @@ export function createControlledActionLab(RAPIER,id,{
  let interceptionAudit=duelTackleProfile==='interception'?Object.freeze({phase:'ready',passTick:null,interceptionTick:null,carryTick:null,recipientTick:null}):null;
  let passPairAudit=id==='pass-pair'&&!interceptionAudit?Object.freeze({
   attempted:false,passTick:null,receiverTick:null,targetDistanceM:null,
+  ...(movingGroundReceiver?{movingReceiver:smallSided.movingGroundReceiver.kind,leadTarget:null,closestLiveReceiverGapM:null}:{}),
   launchSpeedMps:null,peakBallSpeedMps:0,closestTargetGapM:null,
   peakGroundClearanceM:0,flightTimeS:null,
   receivingContact:null,receiverFollowThrough:null,
@@ -1121,7 +1125,8 @@ export function createControlledActionLab(RAPIER,id,{
     const target=nativeAction.passTarget;
     passPairAudit=Object.freeze({...passPairAudit,attempted:true,
      passTick:physics.tick,targetDistanceM:target.distanceM,
-     targetX:target.recipientX,targetY:target.recipientY,
+     targetX:target.leadTarget?.x??target.recipientX,targetY:target.leadTarget?.y??target.recipientY,
+     ...(movingGroundReceiver?{leadTarget:target.leadTarget??null,recipientMotion:target.recipientMotion??null,recipientAtLaunch:Object.freeze({x:target.recipientX,y:target.recipientY})}:{}),
      launchSpeedMps:Math.hypot(physics.ball.velocity.x,physics.ball.velocity.y),
      appliedImpulseNs:Math.hypot(nativeAction.impulseNs.x,nativeAction.impulseNs.y),
      calibrationScale:nativeAction.isolatedGroundPassCalibration?.scale??1});
@@ -1129,6 +1134,8 @@ export function createControlledActionLab(RAPIER,id,{
    if(passPairAudit.attempted&&passPairAudit.receiverTick===null){
     const pos=physics.ball.position,vel=physics.ball.velocity;
     const gap=Math.hypot(pos.x-passPairAudit.targetX,pos.y-passPairAudit.targetY);
+    const liveReceiver=playerFrame.players.find(p=>p.id===shotSide+'-9');
+    const liveGap=Math.hypot(pos.x-liveReceiver.x,pos.y-liveReceiver.y);
     const receive=decisionEvidence.firstPossibleReception;
     const cushion=receive?engine.researchReceivingCushionSnapshot():null;
     if(cushion&&(cushion.tick!==physics.tick||cushion.actorId!==receive.playerId))
@@ -1142,6 +1149,7 @@ export function createControlledActionLab(RAPIER,id,{
     passPairAudit=Object.freeze({...passPairAudit,
      peakBallSpeedMps:Math.max(passPairAudit.peakBallSpeedMps,Math.hypot(vel.x,vel.y)),
      closestTargetGapM:Math.min(passPairAudit.closestTargetGapM??Infinity,gap),
+     ...(movingGroundReceiver?{closestLiveReceiverGapM:Math.min(passPairAudit.closestLiveReceiverGapM??Infinity,liveGap)}:{}),
      peakGroundClearanceM:Math.max(passPairAudit.peakGroundClearanceM,Math.max(0,pos.z-0.11)),
      receiverTick:receive?.tick??null,
      flightTimeS:receive?(receive.tick-passPairAudit.passTick)*FIXED_DT:null,
@@ -1153,7 +1161,7 @@ export function createControlledActionLab(RAPIER,id,{
        Math.hypot(vel.x,vel.y),
       postContactSpeedMps:Math.hypot(vel.x,vel.y),
       cushion,mode:cushion?'active-cushion':'passive-contact',
-      targetGapM:gap,position:Object.freeze({...pos}),realRapierShoeStart:true,readOnly:true,
+      targetGapM:gap,...(movingGroundReceiver?{liveReceiverGapM:liveGap}:{}),position:Object.freeze({...pos}),realRapierShoeStart:true,readOnly:true,
       officialReception:false
      }):null});
    }
@@ -1168,7 +1176,7 @@ export function createControlledActionLab(RAPIER,id,{
      const sample=Object.freeze({tick:physics.tick,
       directedTravelM:dir?dx*dir.x+dy*dir.y:null,
       crossTrackM:dir?Math.abs(dx*dir.y-dy*dir.x):null,
-      gapM:Math.hypot(pos.x-passPairAudit.targetX,pos.y-passPairAudit.targetY),
+      gapM:movingGroundReceiver?Math.hypot(pos.x-playerFrame.players.find(p=>p.id===shotSide+'-9').x,pos.y-playerFrame.players.find(p=>p.id===shotSide+'-9').y):Math.hypot(pos.x-passPairAudit.targetX,pos.y-passPairAudit.targetY),
       speedMps:Math.hypot(vel.x,vel.y)});
      const prior=passPairAudit.receiverFollowThrough;
      passPairAudit=Object.freeze({...passPairAudit,
