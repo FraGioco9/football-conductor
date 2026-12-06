@@ -573,3 +573,8 @@ Added `0070_ordered_payroll_source_seals.sql`: immutable source-seal rows bind e
 ### F4d stable same-payday resume via persisted source seal — HOLD
 
 Ordered resume and read-only reconciliation now load the persisted `pc_payroll_source_seals` row, verify all denormalized coordinates and its canonical digest, recompute the digest of immutable sealed `payroll_claims`, and retain exact database predicates for the run, source seal and claims. They no longer re-run current player/contract projection to rediscover old payday claims, so same-day operations after seal cannot re-price the original claim snapshot. Resume still uses the shared canonical payment/receipt path and existing finance/Coach/reward guards; reconciliation stays read-only. This depends on the new 0070 table and remains non-routable behind the INSERT HOLD. Post-day archive/replay after the world advances to another season/day and full native D1 320-club execution remain outside this slice.
+
+
+### F4b human-mandate SQL predicate diagnostic
+
+The latest backend fixture rejected the valid human mandate claim. Added a pre-insert diagnostic assertion which isolates run/contract validity, cutoff count, mandate identity and per-cutoff interval, effective salary and due calculation. This will reveal which exact fixture premise diverges before changing the review-only trigger; no runtime or production schema changes.

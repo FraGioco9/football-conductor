@@ -1068,6 +1068,21 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=70');
  await assert.rejects(claim('missing-seal-day',125,'user:agent',7).run());
  f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,70,0,6515,2000001,'contract-clock-v2')",generation);
+ const diag=f.s.prepare(`SELECT
+  (SELECT COUNT(*) FROM payroll_runs r JOIN player_signed_contracts c ON c.id=1
+   WHERE r.id='ordered' AND r.generation=c.world_generation AND r.club_key=c.club_key
+    AND 56>=MAX(c.start_tick,(r.season-1)*56+r.day-28)
+    AND 84<=MIN(COALESCE(c.closed_tick,c.scheduled_end_tick),(r.season-1)*56+r.day)) AS run_contract,
+  (SELECT COUNT(*) FROM player_contract_day_cutoffs d WHERE d.generation=? AND d.tick BETWEEN 56 AND 83) AS cutoff_count,
+  (SELECT COUNT(*) FROM player_contract_day_cutoffs d WHERE d.generation=? AND d.tick BETWEEN 56 AND 83
+   AND NOT (0<d.tick OR (0=d.tick AND 0<=d.sealed_order))) AS mandate_start_bad,
+  (SELECT COUNT(*) FROM player_contract_day_cutoffs d WHERE d.generation=? AND d.tick BETWEEN 56 AND 83
+   AND NOT (9007199254740991>d.tick OR (9007199254740991=d.tick AND 0>d.sealed_order))) AS mandate_end_bad,
+  (SELECT COUNT(*) FROM player_agent_mandates m WHERE m.id=7 AND m.player_id=1 AND m.world_generation=? AND 'user:agent'='user:'||m.account_id) AS mandate_identity,
+  (SELECT 125=(SELECT annual_salary_cc FROM player_signed_contracts WHERE id=1)) AS salary_ok,
+  (SELECT 62=(125*(84-MAX(0,56)))/56-(125*(56-MAX(0,56)))/56) AS due_ok
+ `).get(generation,generation,generation,generation);
+ assert.deepEqual(diag,{run_contract:1,cutoff_count:28,mandate_start_bad:0,mandate_end_bad:0,mandate_identity:1,salary_ok:1,due_ok:1},JSON.stringify(diag));
  await claim('valid-human',125,'user:agent',7).run();
  await assert.rejects(f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run());
  f.run("INSERT INTO payroll_allocations VALUES('allocation','ordered','valid-human',62)");
