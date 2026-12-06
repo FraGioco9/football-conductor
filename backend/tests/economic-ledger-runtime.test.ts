@@ -1,3 +1,5 @@
+import worker from '../src/index.ts';
+import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {beforeAll,expect,it} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
@@ -210,6 +212,29 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
  if(!walletIntent||walletIntent.operation!=='transactions')throw new Error('Expected wallet transactions intent');
  expect(validatePrivateFinanceDto(walletIntent,own)).toBe(own);
  const walletBalance=await readPrivateFinanceCcBalance(db,session,wallet,now);
+ const httpNow=Math.floor(Date.now()/1000),token='e'.repeat(64);
+ const httpDigest=await digestOpaqueToken(token);
+ await db.prepare('INSERT INTO player_sessions VALUES(?,?,?,?,?,?,?)')
+  .bind(httpDigest,id,1,csrf,httpNow,httpNow,httpNow+1000).run();
+ const origin='http://app.localhost:2000';
+ const httpEnv={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PRIVATE_FINANCE_HTTP:'local'} as const;
+ const url=origin+'/api/account/wallet/cc/transactions';
+ const headers={Cookie:'fc_player_local='+token};
+ try{
+  expect((await worker.fetch(new Request(url,{headers}),{...httpEnv,PRIVATE_FINANCE_HTTP:undefined})).status).toBe(404);
+  const denied=await worker.fetch(new Request(url),httpEnv);
+  expect(denied.status).toBe(401);
+  expect(denied.headers.get('Cache-Control')).toBe('private, no-store, max-age=0');
+  expect(denied.headers.get('X-FC-CC-Denomination')).toBeNull();
+  const response=await worker.fetch(new Request(url,{headers}),httpEnv);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Vary')).toBe('Cookie');
+  expect(response.headers.get('X-FC-CC-Denomination')).toBe(own.ccDenomination);
+  expect(await response.json()).toMatchObject({scope:own.scope,current:own.current,transactions:own.transactions});
+ }finally{
+  await db.prepare('DELETE FROM player_sessions WHERE token_digest=?').bind(httpDigest).run();
+ }
+
  expect(validatePrivateFinanceBalance(wallet,walletBalance)).toBe(walletBalance);
  await expect(readPrivateFinanceCcBalance(db,{...session,csrfDigest:'c'.repeat(64)},wallet,now))
   .rejects.toMatchObject({status:503,message:'private_finance_unavailable'});

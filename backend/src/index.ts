@@ -4,7 +4,7 @@ import {readPublicMatchContextV1} from './public-match-context.ts';
 import {httpJson,routeMethod} from './http-contract.ts';
 import {assertEnvironmentPool,resolveAccountConfiguration} from './environment-pool.ts';
 import {handleAdmin,type AdminEnv} from './http-admin.ts';
-import {handlePlayer,type PlayerEnv} from './http-player.ts';
+import {handlePlayer,handleLocalPrivateFinance,type PlayerEnv} from './http-player.ts';
 import {trainingRoute} from './api-route-inventory.mjs';
 import {cloudflareEmailDeliveries,type CloudflareDeliveryEnv} from './cloudflare-email-delivery.ts';
 import {gmailEmailDeliveries,type GmailDeliveryEnv} from './gmail-email-delivery.ts';
@@ -28,6 +28,7 @@ import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery}
 import { readWorld, type WorldDatabase } from './world-repository.ts';
 
 export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, GmailDeliveryEnv, LocalInboxEnv {
+  PRIVATE_FINANCE_HTTP?: 'local';
   DB?: WorldDatabase;
 }
 
@@ -42,6 +43,9 @@ export default {
     // A Dev bridge cannot accidentally dispatch credentials or commands to Production.
     const expected=[request.headers.get('X-FC-Expected-Pool'),request.headers.get('X-FA-Expected-Pool')].filter(value=>value!==null);
     if(expected.some(value=>value!=='dev-preview')||(expected.length>0&&env.PLAYER_MODE!=='preview'))return json(503,{error:{code:'environment_unavailable'}});
+    if(env.PRIVATE_FINANCE_HTTP==='local'&&env.PLAYER_MODE==='local'&&
+       /^(?:\/api\/account\/wallet|\/api\/clubs\/[^/]+\/finances)(?:\/|$)/.test(url.pathname))
+      return handleLocalPrivateFinance(request,env);
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;

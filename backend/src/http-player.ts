@@ -1,3 +1,6 @@
+import {CC_DENOMINATION} from '../../assets/cc-denomination.mjs';
+import {parsePrivateFinanceIntent,privateFinanceTransportResponse} from './private-finance-contract.ts';
+import {readPrivateFinanceActualCc,readPrivateFinanceCcReceipt} from './private-finance-read.ts';
 import {requestPlayerEmailChange} from './player-email-change.ts';
 import {httpJson,httpError,routeMethod,readCompatibleSessionCookie,readJsonBody} from './http-contract.ts';
 import {resolveAccountConfiguration} from './environment-pool.ts';
@@ -158,5 +161,27 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
   if(training)return httpError('account',method==='POST'?trainingWriteError(error):trainingReadError(error),'training_unavailable');
   if(inbox&&inboxSchemaMissing(error))return json(503,{error:{code:'inbox_schema_unavailable'}});
   return httpError('account',error,inbox?'inbox_unavailable':'player_unavailable');
+ }
+}
+
+/** Local opt-in only. Public and Preview ingress require separate registration. */
+export async function handleLocalPrivateFinance(request:Request,env:PlayerEnv):Promise<Response>{
+ try{
+  const url=new URL(request.url);
+  const intent=parsePrivateFinanceIntent(request.method,url.pathname+url.search);
+  if(!intent)return json(404,{error:{code:'not_found'}});
+  const config=await resolveAccountConfiguration(request,env,'private_finance_unavailable');
+  if(request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),config.origin);
+  const {token}=readCompatibleSessionCookie(request,config.cookie,config.canonicalCookie);
+  const db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
+  const session=await playerAuthenticate(db,token,now);
+  const payload=intent.operation==='receipt'
+   ?await readPrivateFinanceCcReceipt(db,session,intent.scope,intent.receiptRef,now)
+   :await readPrivateFinanceActualCc(db,session,intent.scope,intent.params,now);
+  return privateFinanceTransportResponse(intent,200,CC_DENOMINATION.version,payload);
+ }catch(error){
+  if(error instanceof ApiError&&[401,403,404,405,422].includes(error.status))
+   return json(error.status,{error:{code:error.code}},error.status===405?{Allow:'GET'}:{});
+  return json(503,{error:{code:'private_finance_unavailable'}});
  }
 }
