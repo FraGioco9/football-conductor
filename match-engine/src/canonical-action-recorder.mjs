@@ -1,10 +1,11 @@
 // #1022 F1-P: engine-owned, session-local diagnostic journal. No physics or sporting authority.
-// First integration slice: immutable evidence and confirmed-action capture. Corrections, outcome attribution and UI cutover follow on this Draft.
+// Immutable evidence and confirmed actions. Outcomes describe only proven native observations.
 let nextSession=0;
 export function createCanonicalActionRecorder(){
  const sessionId=`action-session-${++nextSession}`;
  const types=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','PARRY','KEEPER_DISTRIBUTION','FEINT']);
- const journal=[],seen=new Set(),confirmed=new Map(),lastIntents=new Map();
+ const journal=[],seen=new Set(),byId=new Map(),confirmed=new Map(),lastIntents=new Map();
+ const currentActions=new Map(),deliveryIndex=new Map(),gripIndex=new Map(),revisions=new Map();
  let tick=0,latest=Object.freeze([]);
  const validTick=n=>Number.isSafeInteger(n)&&n>0;
  const validActor=x=>typeof x==='string'&&x.length>0;
@@ -16,9 +17,9 @@ export function createCanonicalActionRecorder(){
   const recordId=key(sessionId,occurrenceId);
   if(seen.has(recordId))return recordId;
   const record=Object.freeze({version:1,sessionId,recordId,occurrenceId,kind,source,actorId,occurrenceTick,recognitionTick:tick,...details});
-  seen.add(recordId);journal.push(record);return recordId;
+  seen.add(recordId);byId.set(recordId,record);journal.push(record);return recordId;
  }
- function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[]}){
+ function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],restartTake=null}){
   if(!validTick(nextTick)||nextTick!==tick+1)throw new TypeError('Canonical action recorder requires consecutive physical ticks');
   tick=nextTick;const first=journal.length,candidates=new Map();
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
@@ -47,7 +48,7 @@ export function createCanonicalActionRecorder(){
   }
   function candidate(type,actor,occurrence,anchor,source,sourceKey,details={}){
    if(!validActor(actor)||!validTick(occurrence)||occurrence>tick)return;
-   const evidenceId=append('evidence',source,occurrence,actor,sourceKey,{proposedType:type,...details});
+   const evidenceId=append('evidence',source,occurrence,actor,sourceKey,{proposedType:type,executionAnchor:anchor,...details});
    if(!types.has(type)){
     append('unresolved',source,occurrence,actor,key(anchor,'unsupported'),{reason:'unsupported-executed-type',relatedIds:freezeList([evidenceId])});return;
    }
@@ -76,9 +77,13 @@ export function createCanonicalActionRecorder(){
    if(touch?.tick!==tick||touch.source!=='native-solver-contact'||touch.additionalImpulseApplied!==false||
       !validTick(touch.contactStartTick)||touch.contactStartTick>tick||!validActor(touch.id)||
       !['left','right'].includes(touch.foot)||
-      !(touch.solverImpulseEstimateNs>0||touch.manifoldNormalImpulseSumNs>0))continue;
+      !(Number.isFinite(touch.solverImpulseEstimateNs)&&touch.solverImpulseEstimateNs>0||Number.isFinite(touch.manifoldNormalImpulseSumNs)&&touch.manifoldNormalImpulseSumNs>0))continue;
    const anchor=shoeKey(touch.id,touch.contactStartTick,touch.foot);
-   const details={carryPhase:touch.carryPhase??null,contactId:contact(touch.id,touch.contactStartTick,touch.foot),technique:touch.kind==='brake'?'sole-brake':null};
+   const contactId=key(sessionId,key('contact',anchor));
+   if(!byId.has(contactId)){
+    append('unresolved','native-carry-solver',touch.contactStartTick,touch.id,key(anchor,'missing-start'),{reason:'missing-authenticated-shoe-start'});continue;
+   }
+   const details={carryPhase:touch.carryPhase??null,contactId,technique:touch.kind==='brake'?'sole-brake':null};
    if(touch.kind==='carry')candidate('CARRY',touch.id,touch.contactStartTick,anchor,'native-carry-solver',key(anchor,'carry-confirmation'),details);
    else if(touch.kind==='brake')append('evidence','native-sole-brake',touch.contactStartTick,touch.id,key(anchor,'brake'),details);
   }
@@ -96,7 +101,7 @@ export function createCanonicalActionRecorder(){
     candidate(type,actor,tick,key('keeper-maneuver',actor,tick),'native-keeper-maneuver',key('keeper-maneuver',actor,tick),{technique:keeper.plan?.kind??null});
    }
    const punch=keeper.highHandAction;
-   if(punch?.tick===tick&&punch.kind==='punch'&&punch.actualPhysicsImpulseApplied===true)
+   if(punch?.tick===tick&&punch.kind==='punch'&&punch.actualPhysicsImpulseApplied===true&&punch.nativeExclusiveHandStart===true&&punch.actualNativeSolverContact===true)
     candidate('PUNCH',actor,tick,key('keeper-hand-act',actor,tick),'native-keeper-punch',key('keeper-punch',actor,tick));
    const grip=keeper.catchState;
    if(grip?.confirmedTick===tick&&validTick(grip.heldSince)&&grip.active===true)
@@ -112,16 +117,70 @@ export function createCanonicalActionRecorder(){
     append('unresolved','canonical-correlation',first.occurrence,first.actor,key(anchor,'conflict',tick),{reason:'conflicting-execution-evidence',relatedIds});continue;
    }
    if(prior)continue;
-   const actionId=append('action',first.source,first.occurrence,first.actor,anchor,{type:first.type,...first.details,relatedIds});
-   if(actionId)confirmed.set(anchor,{type:first.type,actionId});
+   const actionId=append('action',first.source,first.occurrence,first.actor,anchor,{type:first.type,executionAnchor:anchor,...first.details,relatedIds});
+   if(actionId){
+    confirmed.set(anchor,{type:first.type,actionId});currentActions.set(actionId,byId.get(actionId));
+    if(['PASS','CROSS','KEEPER_DISTRIBUTION'].includes(first.type))deliveryIndex.set(key(first.actor,first.occurrence),actionId);
+    if(first.type==='CATCH')gripIndex.set(first.actor,actionId);
+   }
   }
+  // An authenticated receiving execution proves an observed receiving act,
+  // not sustained control, pass completion or an official statistic.
+  for(const record of journal.slice(first)){
+   if(record.kind!=='action'||record.type!=='RECEPTION'||!validTick(record.deliveryTick))continue;
+   const deliveryId=deliveryIndex.get(key(record.deliveryActorId,record.deliveryTick));
+   const delivery=currentActions.get(deliveryId);
+   if(delivery&&delivery.targetId===record.actorId&&delivery.occurrenceTick<record.occurrenceTick)
+    append('outcome','native-receiving-cushion',record.occurrenceTick,delivery.actorId,key(deliveryId,record.recordId,'receipt'),{outcome:'receiving-action-observed',actionId:deliveryId,relatedIds:freezeList([record.recordId]),officialPassCompleted:false});
+  }
+  for(const keeper of keepers??[]){
+   if(keeper?.tick!==tick||!keeper.catchState?.released)continue;
+   const actionId=gripIndex.get(keeper.keeperId),grip=currentActions.get(actionId);
+   if(!grip)continue;
+   const distribution=keeper.distribution,bounded=keeper.boundedRelease;
+   const reason=distribution?.tick===tick&&distribution.confirmedGripTick===grip.recognitionTick?'distribution':bounded?.tick===tick&&bounded.confirmedGripTick===grip.recognitionTick?'bounded-release':'release-observed';
+   append('outcome','native-keeper-grip',tick,keeper.keeperId,key(actionId,'release'),{actionId,outcome:'grip-released',releaseReason:reason,officialSave:false});gripIndex.delete(keeper.keeperId);
+  }
+  // A native restart receipt is real evidence, but restart purpose is not
+  // yet an approved base action mapping. Preserve it without inventing PASS.
+  if(restartTake?.tick===tick&&restartTake.sameOriginalRapierWorld===true&&restartTake.physicalImpulseApplied===true)
+   append('evidence','native-restart-take',tick,restartTake.actorId,key('restart-take',restartTake.actorId,tick),{restartType:restartTake.type,sourceEventTick:restartTake.sourceEventTick??null});
   latest=freezeList(journal.slice(first));return latest;
  }
  function snapshot(asOfTick=tick){
   if(!Number.isSafeInteger(asOfTick)||asOfTick<0||asOfTick>tick)throw new RangeError('Canonical action snapshot outside observed ticks');
   const records=freezeList(journal.filter(r=>r.recognitionTick<=asOfTick));
-  const actions=freezeList(records.filter(r=>r.kind==='action').sort((a,b)=>a.occurrenceTick-b.occurrenceTick||(a.occurrenceId<b.occurrenceId?-1:a.occurrenceId>b.occurrenceId?1:0)));
+  const actions=projectCanonicalCurrentActions(records);
   return Object.freeze({version:1,sessionId,asOfTick,records,actions,actionCount:actions.length,officialMatchAuthority:false});
  }
- return Object.freeze({observe,snapshot,latest:()=>latest});
+ // Internal only: no core/LAB mutation endpoint. A revision requires a
+ // distinct stored native execution evidence record for the same anchor.
+ // Conflict alone is not retraction; no live source is authorized to retract yet.
+ function revise({actionId,evidenceId,reason,type}){
+  const original=byId.get(actionId),evidence=byId.get(evidenceId),prior=currentActions.get(actionId);
+  if(original?.kind!=='action'||!prior||evidence?.kind!=='evidence'||evidence.executionAnchor!==original.executionAnchor||
+   evidence.actorId!==original.actorId||evidence.occurrenceTick!==original.occurrenceTick||!types.has(type)||evidence.proposedType!==type||
+   typeof reason!=='string'||!reason.trim()||type===prior.type)throw new TypeError('Evidence-backed canonical reclassification required');
+  const previousRevisionId=revisions.get(actionId)??null;
+  const id=append('revision','canonical-evidence-review',original.occurrenceTick,original.actorId,key(actionId,previousRevisionId,evidenceId,type),{actionId,previousRevisionId,type,reason:reason.trim(),relatedIds:freezeList([evidenceId])});
+  revisions.set(actionId,id);currentActions.set(actionId,Object.freeze({...prior,type}));
+  latest=freezeList([...latest,byId.get(id)]);return byId.get(id);
+ }
+ return Object.freeze({observe,snapshot,latest:()=>latest,revise});
+}
+
+// Pure read-side projection: logical revisions never remove original history.
+// Invalidation is supported by the projection, but no current native producer
+// has authority to issue retractions. No public engine/LAB correction method.
+export function projectCanonicalCurrentActions(records){
+ const actions=new Map(),revisionHeads=new Map();
+ for(const r of records){
+  if(r.kind==='action'){actions.set(r.recordId,r);continue;}
+  if(r.kind!=='revision'||!actions.has(r.actionId)||r.previousRevisionId!==(revisionHeads.get(r.actionId)??null))continue;
+  const prior=actions.get(r.actionId);
+  revisionHeads.set(r.actionId,r.recordId);
+  if(r.invalidated===true){actions.delete(r.actionId);continue;}
+  actions.set(r.actionId,Object.freeze({...prior,type:r.type,revisionId:r.recordId,revisionRecognitionTick:r.recognitionTick}));
+ }
+ return Object.freeze([...actions.values()].sort((a,b)=>a.occurrenceTick-b.occurrenceTick||(a.occurrenceId<b.occurrenceId?-1:a.occurrenceId>b.occurrenceId?1:0)));
 }
