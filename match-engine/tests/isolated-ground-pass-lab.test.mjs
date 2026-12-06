@@ -537,7 +537,7 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
 });
 
 
-test('F1-B8 AWAY overload lead follows native ball and receiver beyond the first 360 ticks',
+test('F1-B9 AWAY moving lead recipient resolves exclusive shoe contact as open-lane shot, not reception',
  {timeout:90000},async()=>{
  const R=await initializeRapier(rapier),side='away',id='overload-2v1',variantIndex=0;
  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
@@ -634,6 +634,37 @@ test('F1-B8 AWAY overload lead follows native ball and receiver beyond the first
    {tick:311,actor:actorId,recipient:recipientId});
   assert.ok(approaches.length>=29,JSON.stringify(row));
   assert.ok(lastTick>360,'observe the original delivery beyond the earlier 360-tick cap');
+  const contact=rejections.find(x=>x.tick===387);
+  assert.ok(contact,JSON.stringify(row));
+  assert.deepEqual(contact.starts,[recipientId]);
+  assert.deepEqual(contact.started,['left']);
+  assert.equal(contact.action?.action,'shot');
+  assert.equal(contact.action.playerId,recipientId);
+  assert.equal(contact.action.team,side);
+  assert.equal(contact.action.physicalTrigger,'same-tick-real-rapier-shoe-start');
+  assert.equal(contact.action.appliedByRapier,true);
+  assert.equal(contact.action.actualPhysicsImpulseApplied,true);
+  assert.equal(contact.action.physicalPrerequisites.exclusiveShoeStart,true);
+  assert.equal(contact.action.physicalPrerequisites.originalPhysicalGuardsPassed,true);
+  assert.equal(contact.action.officialMatchAction,false);
+  assert.equal(contact.action.officialMatchPossession,false);
+  assert.equal(contact.action.officialGoalEvidence,false);
+  assert.equal(contact.action.shotTarget.attemptOnly,true);
+  assert.equal(contact.action.shotTarget.goalScored,null);
+  assert.equal(contact.action.decisionContext.rule,'unblocked-near-post-lane');
+  assert.equal(contact.action.decisionContext.smallSidedChoice.selected,'shot');
+  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canShoot,true);
+  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canPass,false);
+  assert.equal(contact.reception,null);
+  assert.equal(contact.rejectionAudit.firstFailedGate,null);
+  assert.equal(contact.rejectionAudit.passedInputGates,true);
+  assert.equal(contact.rejectionAudit.actionSelected,true);
+  assert.equal(contact.canonicalActions.length,1);
+  assert.equal(contact.canonicalActions[0].type,'SHOT');
+  assert.equal(contact.canonicalActions[0].actorId,recipientId);
+  assert.equal(contact.canonicalActions[0].occurrenceTick,387);
+  assert.equal(row.receptionActions,0);
+  assert.equal(row.linkedReceptions.length,0);
   assert.equal(journal.officialMatchAuthority,false);
  }finally{lab.dispose();}
 });
