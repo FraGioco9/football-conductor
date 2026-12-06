@@ -23,7 +23,7 @@ def sample_roles(r):
 def skill(p):
     t,e,a,s,f = p[:5]
     return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-p[10]/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
-def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.55):
+def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.55,market=False):
     r=random.Random(seed)
     players=[]; pools=[[] for _ in STATUS]; annual=[]; careers=[]
     cap=[rewards[j]*limit for j in STATUS]
@@ -59,18 +59,22 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
                 pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0,role,s,[0]*7,0])
             offers.extend((p[3],p,k) for p in pools[k])
         r.shuffle(offers)
-        for s,p,origin in sorted(offers,key=lambda x:x[0],reverse=True):
-            old=p[5]; p[5]=-1; p[7]=0.
-            for j in ([STATUS[origin]] if origin>=0 else sorted(range(7),key=lambda j:wage(s,j),reverse=True)):
-                w=wage(s,j)
-                candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and counts[k][p[11]]<QUOTA[p[11]] and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
-                if not candidates: continue
-                k=old if old in candidates else min(candidates,key=lambda k:used[k]/cap[k])
-                p[5]=k; p[6]=y+(3 if origin>=0 else 2); p[7]=w
-                used[k]+=w; slots[k]+=1; counts[k][p[11]]+=1; moves+=int(old>=0 and old!=k)
-                if origin>=0:
-                    p[9]=y; players.append(p); new+=1
-                break
+        if market:
+            from market import allocate
+            moves,new=allocate(offers,players,used,slots,counts,cap,STATUS,QUOTA,ROLES,y)
+        else:
+            for s,p,origin in sorted(offers,key=lambda x:x[0],reverse=True):
+                old=p[5]; p[5]=-1; p[7]=0.
+                for j in ([STATUS[origin]] if origin>=0 else sorted(range(7),key=lambda j:wage(s,j),reverse=True)):
+                    w=wage(s,j)
+                    candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and counts[k][p[11]]<QUOTA[p[11]] and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
+                    if not candidates: continue
+                    k=old if old in candidates else min(candidates,key=lambda k:used[k]/cap[k])
+                    p[5]=k; p[6]=y+(3 if origin>=0 else 2); p[7]=w
+                    used[k]+=w; slots[k]+=1; counts[k][p[11]]+=1; moves+=int(old>=0 and old!=k)
+                    if origin>=0:
+                        p[9]=y; players.append(p); new+=1
+                    break
         for k in range(256):
             pools[k]=[p for p in pools[k] if p[5]<0]
             assert slots[k]<=25 and used[k]<=cap[k]+1e-8
@@ -84,7 +88,7 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
         if y>=burn:
             annual.append(dict(club_utilization=[used[k]/rewards[j] for k,j in enumerate(STATUS)],season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,full_rosters=sum(s==25 for s in slots),clubs_two_gk=sum(c[0]>=2 for c in counts),active_skill_tail={str(t):sum(p[5]>=0 and skill(p)>=t for p in players) for t in (80,85,90,95,99)},role_vacancies=[sum(QUOTA[i]-c[i] for c in counts) for i in range(len(ROLES))],skill_status_counts=[[sum(p[5]>=0 and STATUS[p[5]]==j and lo<=skill(p)<hi for p in players) for j in range(7)] for lo,hi in [(0,55),(55,65),(65,75),(75,85),(85,100)]],status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
     complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z,peak_skill=peak,status_seasons=exposure,free_seasons=free) for t,a,e,y,z,peak,exposure,free in careers if burn<=y<=seasons-25]
-    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R17 club payroll utilization; unchanged role quotas and progression",annual=annual,complete_careers=complete)
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R18 budget offers" if market else "experimental R17 club payroll utilization",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--seed",type=int,required=True)
