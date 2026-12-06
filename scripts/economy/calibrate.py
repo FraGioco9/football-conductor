@@ -1,0 +1,52 @@
+"""Experimental simulation-based salary calibration; no external dependencies."""
+import argparse, json, math, statistics
+from pathlib import Path
+from simulate import run
+
+TARGETS={1:299.99*200000*.9,5:2.99*200000*.9}
+BOUNDS=[(.025,.25),(.12,.65),(1.,5.),(.25,.9)]
+def evaluate(x,seeds,rewards,cap):
+    anchors=(*x[:3],10.)
+    if not anchors[0]<anchors[1]<anchors[2]<anchors[3]:
+        return dict(loss=1e9,valid=False)
+    runs=[run(seed,75,30,rewards,cap,anchors,x[3]) for seed in seeds]
+    annual=[a for r in runs for a in r["annual"]]
+    cells={t:[[c["earnings"] for c in r["complete_careers"] if c["tier"]==t and c["age"]==17] for r in runs] for t in TARGETS}
+    means={t:statistics.mean([v for s in cells[t] for v in s]) if any(cells[t]) else None for t in TARGETS}
+    occupancy=statistics.mean(a["occupied"] for a in annual)/6400
+    loss=sum(math.log(means[t]/v)**2 if means[t] and means[t]>0 else 100 for t,v in TARGETS.items())
+    loss+=4*max(0,.98-occupancy)**2
+    return dict(loss=loss,valid=True,anchors=anchors,elasticity=x[3],means=means,counts={t:list(map(len,s)) for t,s in cells.items()},occupancy=occupancy,payroll=statistics.mean(a["payroll"] for a in annual),sample_gate=all(len(s)>=30 for ss in cells.values() for s in ss))
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--config",default="scripts/economy/config.json")
+    p.add_argument("--output",required=True)
+    p.add_argument("--rounds",type=int,default=3)
+    a=p.parse_args()
+    if not 1<=a.rounds<=6:p.error("rounds must be 1..6")
+    cfg=json.loads(Path(a.config).read_text())
+    rewards,cap=cfg["rewards_millions"],cfg["salary_cap"]
+    train=[20261206,20261207,20261208]
+    holdout=[20261209,20261210,20261211]
+    x=[.0825,.27,2.75,.55]
+    history=[]
+    def score(v):
+        result=evaluate(v,train,rewards,cap)
+        history.append(dict(parameters=v.copy(),**result))
+        print(json.dumps(history[-1]),flush=True)
+        return result
+    best=score(x)
+    for k in range(a.rounds):
+        for i,(lo,hi) in enumerate(BOUNDS):
+            step=.22/(2**k)
+            candidates=[]
+            for sign in (-1,1):
+                v=x.copy()
+                v[i]=max(lo,min(hi,v[i]*math.exp(sign*step)))
+                if v!=x:candidates.append((v,score(v)))
+            for v,r in candidates:
+                if r["loss"]<best["loss"]:x,best=v,r
+    validation=evaluate(x,holdout,rewards,cap)
+    out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
+    (out/"calibration.json").write_text(json.dumps(dict(training_seeds=train,validation_seeds=holdout,targets=TARGETS,bounds=BOUNDS,history=history,best=best,validation=validation,calibration_approved=False),indent=2,allow_nan=False))
+if __name__=="__main__":main()
