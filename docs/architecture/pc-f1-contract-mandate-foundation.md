@@ -548,3 +548,8 @@ Extract the ledger-derived allocation, receipt, arrears and completion checks in
 ### F4b SQL fixture completion
 
 The first scalar-conversion patch corrected the legacy-null-agent predicates but left a second human-mandate branch and the seal coverage predicate with row-valued CASE expressions. They are now both converted to equivalent lexicographic scalar tick/order checks. Review fixture only; production guards remain unchanged.
+
+
+### F4c reconciliation arithmetic test correction
+
+The pure projection test now expects dueBaseCc=paid+outstanding (120), with 20 arrears and 30 current pending; arrears are a classification of outstanding, not an amount deducted from the total due. No runtime change.

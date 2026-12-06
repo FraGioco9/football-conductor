@@ -1090,7 +1090,7 @@ scenario('pure payroll reconciliation validates the sealed allocation and ledger
  ];
  const seal=await canonicalHash({sourceHash,allocations});
  const pending=await verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows,receipts});
- assert.deepEqual([pending.plannedBaseCc,pending.paidBaseCc,pending.arrearsBaseCc,pending.pendingBaseCc,pending.dueBaseCc,pending.status],[100,70,20,30,90,'pending']);
+ assert.deepEqual([pending.plannedBaseCc,pending.paidBaseCc,pending.arrearsBaseCc,pending.pendingBaseCc,pending.dueBaseCc,pending.status],[100,70,20,30,120,'pending']);
  const completeHash=await canonicalHash(payrollCompletionV1({runId,seal,plannedCc:100,paidCc:100,arrearsCc:20,receipts}));
  const complete=await verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:completeHash,allocations,rows:[
   {...rows[0],paid_cc:70,outstanding_cc:20},{...rows[1],paid_cc:30,outstanding_cc:0}
