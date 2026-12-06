@@ -7,15 +7,16 @@ import {ApiError} from './errors.ts';
 import {createG08RestoreAuthority,initializeFreshG08Authority,type G08AuthorityStorage,type G08AuthorityTransaction} from './private-finance-restore-authority.ts';
 import type {G08Fence,G08Grant} from './private-finance-g08.ts';
 
-type Target=Parameters<typeof createG08RestoreAuthority>[1];
-type RecoveryCommand=
+export type G08RestoreTarget=Parameters<typeof createG08RestoreAuthority>[1];
+type Target=G08RestoreTarget;
+export type RecoveryCommand=
  | {kind:'bootstrap';proof:string}
  | {kind:'inspect'}
  | {kind:'fence';operation:string;epoch:string}
  | {kind:'terminate';operation:string;epoch:string;grantId:string;proof:string}
  | {kind:'begin';operation:string;epoch:string;proof:string}
  | {kind:'resume';operation:string;epoch:string;proof:string};
-type OperatorRequest={command:RecoveryCommand;attestation:string};
+export type OperatorRequest={command:RecoveryCommand;attestation:string};
 type OperatorVerifier=(target:Readonly<Target>,request:Readonly<OperatorRequest>)=>Promise<boolean>;
 type DurableStorage={transaction<T>(callback:(tx:G08AuthorityTransaction)=>Promise<T>):Promise<T>};
 type Stub={fetch(request:Request):Promise<Response>};
@@ -37,7 +38,7 @@ export function adaptG08DurableStorage(storage:DurableStorage):G08AuthorityStora
   put:<T>(key:string,value:T)=>tx.put(key,value)
  }))};
 }
-async function boundedJson(request:Request|Response):Promise<unknown>{
+export async function boundedG08Json(request:Request|Response):Promise<unknown>{
  const limit=8192,reader=request.body?.getReader();
  if(!reader)throw unavailable();
  let bytes=0;const chunks:Uint8Array[]=[];
@@ -52,7 +53,7 @@ async function boundedJson(request:Request|Response):Promise<unknown>{
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(body));
  }catch{throw unavailable()}finally{reader.releaseLock()}
 }
-function parseCommand(value:unknown):RecoveryCommand{
+export function parseG08RecoveryCommand(value:unknown):RecoveryCommand{
  if(!object(value))throw denied();
  if(exact(value,['kind'])&&value.kind==='inspect')return {kind:'inspect'};
  if(exact(value,['kind','proof'])&&value.kind==='bootstrap'&&hex(value.proof))return {kind:'bootstrap',proof:value.proof};
@@ -76,7 +77,7 @@ export function createG08DurableEndpoint(storage:DurableStorage,target:Target,no
    if(url.origin!==host||url.search||url.hash||request.method!=='POST'||!['/acquire','/finalize','/discard','/operator'].includes(url.pathname))return json(404,{error:'not_found'});
    if(request.headers.get('Content-Type')!=='application/json')throw denied();
    if(url.pathname==='/operator'&&!verifyOperator)throw denied();
-   const body=await boundedJson(request);
+   const body=await boundedG08Json(request);
    if(url.pathname==='/acquire'){
     if(!exact(body,['environment','binding'])||body.environment!==identity.environment||!hex(body.binding))throw denied();
     return json(200,await authority.readFence.acquire(identity.environment,body.binding));
@@ -87,7 +88,7 @@ export function createG08DurableEndpoint(storage:DurableStorage,target:Target,no
     await authority.readFence.discard(body);return json(200,{discarded:true});
    }
    if(!exact(body,['command','attestation'])||typeof body.attestation!=='string'||body.attestation.length<1||body.attestation.length>4096)throw denied();
-   const command=Object.freeze(parseCommand(body.command));
+   const command=Object.freeze(parseG08RecoveryCommand(body.command));
    const input=Object.freeze({command,attestation:body.attestation});
    if(await verifyOperator!(identity,input)!==true)throw denied();
    const r=authority.recovery;
@@ -114,7 +115,7 @@ export function createG08DurableFenceClient(stub:Stub,environment:string):G08Fen
   try{
    const response=await stub.fetch(new Request(host+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
    if(response.status!==200||response.headers.get('Content-Type')!=='application/json')throw unavailable();
-   return await boundedJson(response);
+   return await boundedG08Json(response);
   }catch{throw unavailable()}
  }
  return {
@@ -150,7 +151,7 @@ export class PrivateFinanceRestoreDurableObject{
   const verify:OperatorVerifier|undefined=verifier?async(target,input)=>{
    const response=await verifier.fetch(new Request('https://g08-operator-verifier.internal/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,...input})}));
    if(response.status!==200||response.headers.get('Content-Type')!=='application/json')return false;
-   const result=await boundedJson(response);return exact(result,['verified'])&&result.verified===true;
+   const result=await boundedG08Json(response);return exact(result,['verified'])&&result.verified===true;
   }:undefined;
   this.#endpoint=createG08DurableEndpoint(state.storage,env.G08_AUTHORITY_TARGET,()=>Math.floor(Date.now()/1000),verify);
  }

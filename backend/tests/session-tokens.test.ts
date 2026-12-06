@@ -811,3 +811,73 @@ test('G08-A3 concrete DO candidate: separate verifier service, no public dispatc
  assert.equal(calls,5);
  assert.equal((await f.authority().recovery.inspect()).status,'READY');
 });
+
+// G08-A3 dedicated trust roots and key budgets: disposable fixtures only.
+import {createG08OperatorVerifier,g08OperatorSignedBytes} from '../src/private-finance-operator-verifier.ts';
+import {createG08ManagedKeyring,g08KeyFingerprint,registerG08KeyBudget,retireG08KeyBudget} from '../src/private-finance-managed-keys.ts';
+import type {RecoveryCommand} from '../src/private-finance-restore-do.ts';
+function independentMapStore():G08AuthorityStorage{
+ let state=new Map<string,unknown>(),tail:Promise<unknown>=Promise.resolve();
+ return {transaction<T>(callback:(tx:G08AuthorityTransaction)=>Promise<T>):Promise<T>{
+  const op=tail.then(async()=>{const copy=structuredClone(state);
+   const result=await callback({async get<V>(key:string){return copy.get(key) as V|undefined},async put<V>(key:string,value:V){copy.set(key,structuredClone(value))}});
+   state=copy;return result});
+  tail=op.catch(()=>undefined);return op;
+ }};
+}
+test('G08-A3 verifier: exact signed target/command, one-use nonce, expiry and independent evidence',async()=>{
+ const f=restoreFixture(),store=independentMapStore(),pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+ let time=gNow,allowed=true;
+ const trust=new Map([['operator-fixture',{publicKey:pair.publicKey,allowed:['bootstrap','fence'] as const,notBefore:gNow-100,notAfter:gNow+1000}]]);
+ const service=createG08OperatorVerifier(f.target,trust,store,()=>time,async()=>allowed);
+ const b64=(b:Uint8Array)=>Buffer.from(b).toString('base64url');
+ const command:RecoveryCommand={kind:'bootstrap',proof:'a'.repeat(64)};
+ const sign=async(c:RecoveryCommand,nonce:string,issuedAt=gNow,expiresAt=gNow+30)=>{
+  const claims={keyId:'operator-fixture',nonce,issuedAt,expiresAt};
+  const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},pair.privateKey,g08OperatorSignedBytes(f.target,c,claims));
+  return 'g08op1.'+b64(new TextEncoder().encode(JSON.stringify(claims)))+'.'+b64(new Uint8Array(sig));
+ };
+ const call=(attestation:string,c:RecoveryCommand=command,target=f.target)=>service.fetch(new Request('https://g08-operator-verifier.internal/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,command:c,attestation})}));
+ const signed=await sign(command,'b'.repeat(64));
+ assert.equal((await call(signed,{kind:'bootstrap',proof:'c'.repeat(64)})).status,403);
+ assert.equal((await call(signed,command,{...f.target,databaseIdentity:'wrong'})).status,403);
+ allowed=false;assert.equal((await call(signed)).status,403);allowed=true;
+ const statuses=await Promise.all([call(signed),call(signed)]);assert.deepEqual(statuses.map(r=>r.status).sort(),[200,403]);
+ const restarted=createG08OperatorVerifier(f.target,trust,store,()=>time,async()=>true);
+ assert.equal((await restarted.fetch(new Request('https://g08-operator-verifier.internal/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:f.target,command,attestation:signed})}))).status,403);
+ const expired=await sign(command,'d'.repeat(64));time=gNow+30;assert.equal((await call(expired)).status,403);
+ time=gNow;const inspect:RecoveryCommand={kind:'inspect'};
+ assert.equal((await call(await sign(inspect,'e'.repeat(64)),inspect)).status,403);
+ assert.equal((await call(await sign(command,'f'.repeat(64),gNow,gNow+61))).status,403);
+});
+test('G08-A3 managed keys: durable seal budget, nonextractable material, rotation and retirement',async()=>{
+ const store=independentMapStore(),environment=gContext.environment,raw=new Uint8Array(32).fill(41),raw2=new Uint8Array(32).fill(42);
+ let time=gNow;
+ const policy={keyId:'managed-one',environment,fingerprint:await g08KeyFingerprint(raw),notBefore:gNow-100,sealUntil:gNow+300,openUntil:gNow+900,maxUses:2};
+ const p2={...policy,keyId:'managed-two',fingerprint:await g08KeyFingerprint(raw2),sealUntil:gNow+600,openUntil:gNow+1200,maxUses:10};
+ const material={policy,raw},material2={policy:p2,raw:raw2};
+ const load=()=>createG08ManagedKeyring(store,environment,policy.keyId,[material],()=>time);
+ await assert.rejects(load(),gDown);
+ await registerG08KeyBudget(store,policy);await assert.rejects(registerG08KeyBudget(store,policy),gDown);
+ await assert.rejects(registerG08KeyBudget(store,{...policy,keyId:'renamed'}),gDown);
+ const ring=await load();assert.equal(ring.keys.get(policy.keyId)!.extractable,false);
+ const f=await gFixture();f.deps.keyring=ring;
+ const first=await f.read(),continuation=gContinue(first);
+ f.deps.keyring=await load();await assert.rejects(f.read(),gDown); // budget persisted across ring recreation
+ await registerG08KeyBudget(store,p2);
+ f.deps.keyring=await createG08ManagedKeyring(store,environment,p2.keyId,[material,material2],()=>time);
+ const next=await f.read(gQuery,continuation);assert.equal(next.checkpoint,first.checkpoint);
+ await retireG08KeyBudget(store,policy);
+ f.deps.keyring=await createG08ManagedKeyring(store,environment,p2.keyId,[material,material2],()=>time);
+ await assert.rejects(f.read(gQuery,continuation),gStale);
+ await assert.rejects(createG08ManagedKeyring(store,environment,p2.keyId,[{policy:p2,raw}],()=>time),gDown);
+ time=gNow+600;await assert.rejects(createG08ManagedKeyring(store,environment,p2.keyId,[material2],()=>time),gDown);
+});
+test('G08-A3 managed keys: concurrent reservations cannot exceed one lifetime budget',async()=>{
+ const store=independentMapStore(),raw=new Uint8Array(32).fill(43),policy={keyId:'one-use',environment:gContext.environment,fingerprint:await g08KeyFingerprint(raw),notBefore:gNow-1,sealUntil:gNow+60,openUntil:gNow+660,maxUses:1};
+ await registerG08KeyBudget(store,policy);
+ const load=()=>createG08ManagedKeyring(store,policy.environment,policy.keyId,[{policy,raw}],()=>gNow);
+ const [a,b]=await Promise.all([load(),load()]);
+ const results=await Promise.allSettled([a.reserveSeal!(policy.keyId),b.reserveSeal!(policy.keyId)]);
+ assert.deepEqual(results.map(r=>r.status).sort(),['fulfilled','rejected']);
+});

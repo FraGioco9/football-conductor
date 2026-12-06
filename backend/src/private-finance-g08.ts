@@ -67,7 +67,7 @@ export interface G08Fence {
   * operation terminated merely because its deadline elapsed. Idempotent. */
  discard(grant:G08Grant):Promise<void>;
 }
-export type G08Keyring={activeId:string;keys:ReadonlyMap<string,CryptoKey>};
+export type G08Keyring={activeId:string;keys:ReadonlyMap<string,CryptoKey>;reserveSeal?:(keyId:string)=>Promise<void>};
 export type G08Bounds={maxFacts:number;maxBytes:number};
 /** Captured own-account facts ONLY. Source must enforce the same authenticated
  * scope and authority in the SAME primary batch as all these facts, verify
@@ -155,6 +155,9 @@ function aad(kind:TokenKind,kid:string,binding:string){
 async function seal(kind:TokenKind,payload:Checkpoint|Cursor,ring:G08Keyring,binding:string){
  const kid=activeKey(ring),key=keyFor(ring,kid)!;
  try{
+  // Managed rings must durably reserve a use before encryption; failed
+  // encryption still spends the reservation. Unmanaged rings are fixture-only.
+  if(ring.reserveSeal)await ring.reserveSeal(kid);
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(kind,kid,binding),tagLength:128},key,enc.encode(JSON.stringify(payload)));
   const token=[VERSION,kid,b64(iv),b64(new Uint8Array(ciphertext))].join('.');
