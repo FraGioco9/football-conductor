@@ -1890,6 +1890,7 @@ export function createPlayerMovement(options={}){
         (options.researchShoulderStart===true?1:0)+
         (options.researchInterceptionStart===true?1:0)+
         (options.researchBlockStart===true?1:0)+
+        (options.researchMovingGroundReceiver===true?1:0)+
         (options.researchTapInStart===true?1:0)+
          (options.researchFirstTimeShot===true?1:0)+
         (options.researchSmallSidedBodyFeedback===true?1:0)+

@@ -1368,6 +1368,16 @@ test('#628 small-sided catalog replaces only visible elementary exercise UI; arc
  }),TypeError);
 });
 
+test('F1-B moving receiver mover accepts only its bounded native pass-pair option',()=>{
+ for(const side of ['home','away']){
+  const options={researchSmallSidedSituation:'pass-pair',researchSmallSidedSide:side,researchMovingGroundReceiver:true};
+  assert.doesNotThrow(()=>createPlayerMovement(options));
+  for(const extra of [{researchMovingGroundReceiver:false},{researchSmallSidedSituation:'cross-pair'},{researchInterceptionStart:true},{researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true},{unexpectedOption:true}]){
+   assert.throws(()=>createPlayerMovement({...options,...extra}),TypeError);
+  }
+ }
+});
+
 test('#628 five genuine small-sided scenes HOME/AWAY have only physical participants, deterministic native ball and source-only actions',
  {timeout:120000},async()=>{
  const R=await initializeRapier(rapier);
@@ -1483,7 +1493,7 @@ test('#628 selected situations reuse main field/elevation and original transport
  assert.doesNotMatch(js,/me-inline-bodyguard|activeBodyGuardEnabled/);
  assert.doesNotMatch(html,/id="me-inline-bodyguard"/);
  assert.match(js,/createControlledMovementLab\(rapier,id,\{side\}\)/);
- assert.match(js,/activeScene=\{kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile\}/);
+ assert.match(js,/activeScene=\{kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver\}/);
  assert.match(js,/carryMovementLabIntent\(activeScene\.carryMovementLab,byId\('me-inline-side'\)\.value,old\.physicsTick\)/);
  assert.match(js,/intent\?activeLab\.step\(intent\):activeLab\.step\(\)/);
  assert.match(js,/if\s*\(activeLab\)drawInlinePlayers/);
