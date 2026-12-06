@@ -298,6 +298,8 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   }
   function dispose(){if(!disposed){disposed=true;engine.dispose();}}
   return Object.freeze({snapshot,step,placeRestart,placeSecondHalf,advanceRestart,dispose,
+   canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
+   canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
    ...(nativeOpeningRequired?{placeOpening}:{})});
  }catch(error){engine.dispose();throw error;}
 }
@@ -1581,7 +1583,9 @@ export function createControlledActionLab(RAPIER,id,{
   challengeSide:selectedChallengeSide,
   challengeScene:selectedChallengeSide?challengeScene:null,
   // Read-only access to the same Rapier body, for native cycle diagnostics.
-  angularVelocity:()=>engine.angularVelocity(),snapshot,step,dispose});
+  angularVelocity:()=>engine.angularVelocity(),snapshot,step,dispose,
+  canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
+  canonicalActionJournalLatest:engine.canonicalActionJournalLatest});
 }
 const label=id=>id.replace('home-','Home #').replace('away-','Away #');
 const number=n=>Number(n).toFixed(2);
