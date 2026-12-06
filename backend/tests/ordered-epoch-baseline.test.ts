@@ -873,3 +873,46 @@ scenario('D56 boundary plan derives exact closures from independently read histo
  f.run("UPDATE player_signed_contracts SET annual_salary_cc=126,ai_demand_cc=126 WHERE id=1");
  await assert.rejects(f.db.batch(changed.guards));await assert.rejects(prepareOrderedBoundaryPlan(f.db,a.manifest,end));
 });
+
+
+import {prepareOrderedBoundaryWriteCandidate} from '../src/ordered-boundary-cohort.ts';
+import {readOrderedBoundaryReceipt} from '../src/ordered-season-boundary-receipt.ts';
+scenario('D56 boundary writer and aging postconditions commit or roll back as one candidate batch',async f=>{
+ for(let i=1;i<=4;i++)f.add(i);
+ f.term(1,1);f.term(3,3);f.term(4,4);
+ f.run('UPDATE player_signed_contracts SET duration_seasons=3,scheduled_end_tick=168 WHERE id IN (3,4)');
+ f.run("INSERT INTO player_agent_mandates VALUES(2,2,?,'agent',0,NULL,1000,'mandate-2',0,NULL)",generation);
+ const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
+ f.run("UPDATE generated_players SET payload_json=json_object('age',25,'retirement_age',35,'career_status','active')");
+ f.run("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',34) WHERE id IN (2,3)");
+ for(let tick=57;tick<=111;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run("UPDATE world_state SET day=56,revision=6557,phase='closed'");
+ const end={generation,seasonNumber:2,revision:6557};
+ const p=await prepareOrderedBoundaryWriteCandidate(f.db,a.manifest,end,'boundary-candidate-112',hash,2000002);
+ assert.deepEqual(p.receipt.termClosures,[[1,1,'expiry','event'],[3,3,'retirement','event']]);
+ assert.deepEqual(p.receipt.mandateClosures,[[2,2]]);
+ const age=f.db.prepare(`UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',json_extract(payload_json,'$.age')+1,
+  '$.career_status',CASE WHEN json_extract(payload_json,'$.age')+1>=json_extract(payload_json,'$.retirement_age') THEN 'retired' ELSE 'active' END)
+  WHERE world_generation=? AND entry_season<=2 AND json_extract(payload_json,'$.career_status')='active'`).bind(generation);
+ const enter=f.db.prepare("UPDATE world_state SET season_number=3,day=0,phase='preparing',revision=6558");
+ const batch=[...p.beforeAging,age,enter,...p.afterAging];
+ const unchanged=()=>{
+  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_contract_clock_operations').get()?.n,0);
+  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM pc_contract_term_events').get()?.n,0);
+  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM pc_clock_fact_obligations').get()?.n,0);
+  assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM pc_clock_fact_completions').get()?.n,0);
+  assert.equal(f.s.prepare('SELECT clock_end_event_order FROM player_agent_mandates WHERE id=2').get()?.clock_end_event_order,null);
+  assert.equal(f.s.prepare('SELECT revision FROM world_state').get()?.revision,6557);
+  assert.equal(f.s.prepare("SELECT json_extract(payload_json,'$.age') age FROM generated_players WHERE id=2").get()?.age,34);
+ };
+ await assert.rejects(f.db.batch([...p.beforeAging,enter,...p.afterAging]));unchanged();
+ await assert.rejects(f.db.batch([...p.beforeAging,age,enter,
+  f.db.prepare('DELETE FROM pc_contract_term_events WHERE contract_id=1'),...p.afterAging]));unchanged();
+ await f.db.batch(batch);
+ assert.equal((await readOrderedBoundaryReceipt(f.db,generation,1)).resultDigest,p.resultDigest);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM pc_contract_term_events').get()?.n,2);
+ assert.equal(f.s.prepare("SELECT json_extract(payload_json,'$.career_status') status FROM generated_players WHERE id=2").get()?.status,'retired');
+ assert.equal(f.s.prepare("SELECT json_extract(payload_json,'$.age') age FROM generated_players WHERE id=4").get()?.age,26);
+ assert.equal(f.s.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE closed_tick IS NOT NULL OR clock_end_event_order IS NOT NULL').get()?.n,0);
+ await assert.rejects(f.db.batch(batch));
+});

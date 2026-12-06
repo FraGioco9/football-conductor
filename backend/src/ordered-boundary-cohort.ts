@@ -6,7 +6,7 @@ import type {Database,Statement} from './database.ts';
 import {abortUnless,packReviewGuards} from './atomic-guard.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {assertBoundaryClosureCoverage,expectedBoundaryClosures,type BoundaryPlayer} from './ordered-boundary-coverage.ts';
-import type {BoundaryReceipt} from './ordered-season-boundary-receipt.ts';
+import {prepareOrderedBoundaryReceipt,type BoundaryReceipt} from './ordered-season-boundary-receipt.ts';
 import type {BaselineManifest} from './ordered-epoch-baseline.ts';
 import {prepareOrderedHistoryContext} from './ordered-history-review.ts';
 import {packOrderedPlayerSourceGuards,prepareOrderedPlayerHistoryPage} from './ordered-player-history.ts';
@@ -143,4 +143,63 @@ export async function prepareOrderedBoundaryPlan(db:Database,manifest:BaselineMa
   prefix.digest,chain.digest,context.cohort.digest,cohort.digest,players,closures]);
  return {source,scope,digest,players,closures,
   guards:packReviewGuards(db,packOrderedPlayerSourceGuards(db,source.generation,[...guards],eligible.length))};
+}
+
+
+/** Source-only candidate for a single prepare-next transaction. The caller
+ * must independently verify qualification/finance and consume ALL guards,
+ * facts, canonical aging/world writes and postconditions in the same batch.
+ * The existing operation/event/mandate storage HOLDs prevent live execution.
+ * All term closures use the append-only event table; never rewrite signatures. */
+export async function prepareOrderedBoundaryWriteCandidate(
+ db:Database,manifest:BaselineManifest,input:Source,operationKey:string,
+ qualificationDigest:string,recordedAtMs:number
+){
+ if(!/^[a-f0-9]{64}$/.test(qualificationDigest)||!whole(recordedAtMs,1))return invalid();
+ const plan=await prepareOrderedBoundaryPlan(db,manifest,input);
+ const {generation:g,revision,seasonNumber}=plan.source,{boundaryTick:tick,watermark}=plan.scope;
+ if(!whole(revision+1,1))return invalid();
+ const order=watermark+1;
+ const termClosures:BoundaryReceipt['termClosures']=plan.closures.termClosures.map(([id,player,kind])=>[id,player,kind,'event']);
+ // Bind the independently supplied authority anchor to the exact source plan.
+ // This is a commitment, not an independent authorization of that anchor.
+ const boundQualification=await canonicalHash(['contract-boundary-qualification-binding-v1',qualificationDigest,plan.digest]);
+ const proof=await prepareOrderedBoundaryReceipt(db,{
+  schema:'contract-boundary-facts-v1',request:{generation:g,operationKey,boundaryTick:tick,qualificationDigest:boundQualification},
+  operationOrder:order,worldRevision:revision,recordedAtMs,
+  termClosures,mandateClosures:plan.closures.mandateClosures
+ });
+ assertBoundaryClosureCoverage(plan.scope,plan.players,proof.receipt);
+ const facts:Statement[]=[
+  db.prepare(`INSERT INTO player_contract_clock_operations
+   (generation,operation_order,observed_tick,world_revision,recorded_at_ms,kind,operation_key,request_hash,result_digest,result_json)
+   VALUES(?,?,?,?,?,'season_boundary',?,?,?,?)`).bind(g,order,tick,revision,recordedAtMs,operationKey,proof.requestHash,proof.resultDigest,proof.resultJson),
+  db.prepare('INSERT INTO pc_clock_fact_obligations(generation,operation_order) VALUES(?,?)').bind(g,order)
+ ];
+ const afterAging:Statement[]=[abortUnless(db,`SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND revision=? AND day=0 AND phase='preparing'`,[g,seasonNumber+1,revision+1])];
+ const chunks=<T>(rows:readonly T[],consume:(json:string)=>void)=>{
+  for(let i=0;i<rows.length;i+=100)consume(JSON.stringify(rows.slice(i,i+100)));
+ };
+ chunks(termClosures,json=>facts.push(db.prepare(`INSERT INTO pc_contract_term_events
+  (generation,operation_order,contract_id,kind,effective_tick,effective_order,successor_contract_id,retracts_renewal_order)
+  SELECT ?,?,json_extract(j.value,'$[0]'),json_extract(j.value,'$[2]'),?,0,NULL,NULL FROM json_each(?) j`)
+  .bind(g,order,tick,json)));
+ chunks(plan.closures.mandateClosures,json=>facts.push(db.prepare(`UPDATE player_agent_mandates SET clock_end_tick=?,clock_end_order=0,clock_end_event_order=?,clock_end_kind='retirement'
+  WHERE world_generation=? AND end_tick IS NULL AND clock_end_event_order IS NULL AND id IN (SELECT json_extract(value,'$[0]') FROM json_each(?))`)
+  .bind(tick,order,g,json)));
+ facts.push(db.prepare('INSERT INTO pc_clock_fact_completions(generation,operation_order) VALUES(?,?)').bind(g,order),...proof.guards);
+ // The actual lifecycle writer owns aging; prove the complete expected
+ // demographic result and recheck all closure facts after it runs.
+ const retired=new Set(plan.closures.retiredPlayerIds);
+ chunks(plan.players.map(p=>[p.playerId,p.age+1,retired.has(p.playerId)?'retired':'active',p.retirementAge,p.entrySeason]),json=>{
+  afterAging.push(abortUnless(db,`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM json_each(?) j WHERE NOT EXISTS(
+   SELECT 1 FROM generated_players p WHERE p.world_generation=? AND p.id=json_extract(j.value,'$[0]')
+   AND json_type(p.payload_json,'$.age')='integer' AND json_extract(p.payload_json,'$.age')=json_extract(j.value,'$[1]')
+   AND json_extract(p.payload_json,'$.career_status')=json_extract(j.value,'$[2]')
+   AND json_extract(p.payload_json,'$.retirement_age')=json_extract(j.value,'$[3]')
+   AND p.entry_season=json_extract(j.value,'$[4]')))`,[json,g]));
+ });
+ afterAging.push(...proof.guards);
+ return {source:plan.source,planDigest:plan.digest,receipt:proof.receipt,resultDigest:proof.resultDigest,
+  beforeAging:[...plan.guards,...facts],afterAging};
 }
