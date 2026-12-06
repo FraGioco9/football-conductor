@@ -149,10 +149,10 @@ test('static app preview returns marked empty 404s only for absent Worker probes
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('CI-ARCH-02 active workflow inventory is exactly six; only General runs automatically on PR/push',()=>{
+test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs automatically on PR/push',()=>{
  const root=new URL('../.github/workflows/',import.meta.url);
  const names=readdirSync(root).filter(name=>/\.ya?ml$/.test(name)).sort();
- assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
+ assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');
   assert.match(source,/^  workflow_dispatch:$/m,name);
@@ -190,4 +190,35 @@ test('retired workflow source fixtures retain the exact historical Git blobs',()
   const bytes=readFileSync(new URL('../docs/ci/legacy-workflow-fixtures/'+name,import.meta.url));
   assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),sha,name);
  }
+});
+
+test('ECON-SIM isolated smoke validates role coverage and aggregation',async()=>{
+ const {spawnSync}=await import('node:child_process');
+ const {mkdtempSync,rmSync,readFileSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const out=mkdtempSync(join(tmpdir(),'economy-smoke-'));
+ const run=(args)=>{
+  const result=spawnSync('python3',args,{cwd:root,encoding:'utf8',timeout:120000});
+  assert.equal(result.status,0,result.error?.message||result.stderr);
+ };
+ try{
+  for(const seed of [20261206,20261207,20261208]){
+   run(['scripts/economy/simulate.py','--seed',String(seed),'--seasons','3','--burn','1','--output',join(out,String(seed))]);
+   const data=JSON.parse(readFileSync(join(out,String(seed),'result.json'),'utf8'));
+   assert.equal(data.annual.length,2);
+   for(const a of data.annual){
+    assert.equal(a.occupied+a.role_vacancies.reduce((x,y)=>x+y,0),6400);
+    assert.ok(a.payroll>=0 && a.occupied<=6400);
+   }
+  }
+  run(['scripts/economy/aggregate.py','--input',out,'--output',join(out,'summary')]);
+  const summary=JSON.parse(readFileSync(join(out,'summary','summary.json'),'utf8'));
+  assert.equal(summary.observed_seasons,6);
+  assert.equal(summary.prices.length,20);
+  assert.equal(summary.calibration_approved,false);
+  assert.ok(summary.prices.every(p=>!p.sample_gate && p.illustrative_price_eur===null));
+ }finally{rmSync(out,{recursive:true,force:true})}
 });
