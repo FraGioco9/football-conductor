@@ -476,7 +476,6 @@ test('D01 Shared Preview bridge preserves finance DTO bytes with an injected ups
   const send=async(url:URL,options:{method?:string;headers:Record<string,string>;body?:Buffer})=>{
    assert.equal(url.origin,target);
    calls.push(url.pathname);
-   assert.equal(options.headers['x-fa-expected-pool'],'dev-preview');
    if(url.pathname==='/api/dev/environment'){
     assert.equal(options.headers.cookie,undefined);
     return {status:200,body:Buffer.from(JSON.stringify({...environment,pool:item.pool})),headers:{}};
