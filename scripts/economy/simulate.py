@@ -82,9 +82,9 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
             else: p[14]+=1
         assert sum(slots)==sum(p[5]>=0 for p in players)
         if y>=burn:
-            annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,full_rosters=sum(s==25 for s in slots),clubs_two_gk=sum(c[0]>=2 for c in counts),active_skill_tail={str(t):sum(p[5]>=0 and skill(p)>=t for p in players) for t in (80,85,90,95,99)},role_vacancies=[sum(QUOTA[i]-c[i] for c in counts) for i in range(len(ROLES))],skill_status_counts=[[sum(p[5]>=0 and STATUS[p[5]]==j and lo<=skill(p)<hi for p in players) for j in range(7)] for lo,hi in [(0,55),(55,65),(65,75),(75,85),(85,100)]],status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
+            annual.append(dict(club_utilization=[used[k]/rewards[j] for k,j in enumerate(STATUS)],season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,full_rosters=sum(s==25 for s in slots),clubs_two_gk=sum(c[0]>=2 for c in counts),active_skill_tail={str(t):sum(p[5]>=0 and skill(p)>=t for p in players) for t in (80,85,90,95,99)},role_vacancies=[sum(QUOTA[i]-c[i] for c in counts) for i in range(len(ROLES))],skill_status_counts=[[sum(p[5]>=0 and STATUS[p[5]]==j and lo<=skill(p)<hi for p in players) for j in range(7)] for lo,hi in [(0,55),(55,65),(65,75),(75,85),(85,100)]],status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
     complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z,peak_skill=peak,status_seasons=exposure,free_seasons=free) for t,a,e,y,z,peak,exposure,free in careers if burn<=y<=seasons-25]
-    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R15-B refined salary curve; unchanged role quotas and progression",annual=annual,complete_careers=complete)
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R17 club payroll utilization; unchanged role quotas and progression",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--seed",type=int,required=True)
