@@ -12,7 +12,7 @@ import {runSpinDecayDiagnostics} from '/__fc_match_engine__/spin-decay-qa.mjs';
 import {reviewSpinRetentionEvidence} from '/__fc_match_engine__/spin-retention-evidence.mjs';
 import {reviewLiftInputContributions} from '/__fc_match_engine__/lift-input-qa.mjs';
 import {runContactImpactDiagnostics} from '/__fc_match_engine__/contact-impact-qa.mjs';
-import {mountControlledActionLabs,createControlledActionLab,projectActiveLabDecisions,projectPerformedLabActions,resolveInlineActionLabOptions,carryRunwayFinished,CARRY_MOVEMENT_LABS,carryMovementLabIntent,isCarryTurnLab} from '/__fc_match_engine__/action-labs.mjs';
+import {mountControlledActionLabs,createControlledActionLab,projectActiveLabDecisions,projectCanonicalLabActions,resolveInlineActionLabOptions,carryRunwayFinished,CARRY_MOVEMENT_LABS,carryMovementLabIntent,isCarryTurnLab} from '/__fc_match_engine__/action-labs.mjs';
 import {mountControlledMovementLabs,createControlledMovementLab} from '/__fc_match_engine__/movement-labs.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from '/__fc_match_engine__/small-sided-lab-scenarios.mjs';
 import {LAB_SHOT_PROFILES,LAB_SHOT_LABELS} from '/__fc_match_engine__/lab-shot-calibration.mjs';
@@ -80,31 +80,26 @@ function updatePerformedFilter(){
  const empty=byId('me-performed-empty');
  empty.hidden=visible!==0;empty.textContent='No actions yet';
 }
-function recordPerformedActions(frame){
+function recordPerformedActions(){
  if(archiveMode)return;
- const tick=frame.physicsTick,ids=activeLab.focus,events=projectPerformedLabActions(frame,ids);
+ const ids=activeLab.focus,events=projectCanonicalLabActions(activeLab.canonicalActionJournalLatest(),ids);
  const tbody=byId('me-performed-rows'),selected=byId('me-performed-player').value;
  for(const event of events){
-  if(!ids.includes(event.id)||typeof event.kind!=='string')continue;
-  // Carry exercises show confirmed actions only. The common engine still
-  // records every physical START; a delayed solver confirmation appears
-  // once as Carry at its original contact tick, never as a temporary row.
-  if(activeScene.id==='carry-solo'&&event.kind==='ball-contact')continue;
-  const eventTick=event.contactStartTick??tick;
-  const key=eventTick+'|'+event.id+'|'+event.kind;
-  if(performedActionKeys.has(key))continue;
-  performedActionKeys.add(key);
-  if(event.kind==='carry'&&eventTick<tick){
-   const prior=[...tbody.rows].find(row=>row.dataset.tick===String(eventTick)&&row.dataset.player===event.id&&row.dataset.action==='ball-contact');
-   if(prior){prior.dataset.action='carry';prior.cells[2].textContent=event.label;continue;}
-  }
+  if(performedActionKeys.has(event.recordId))continue;
+  performedActionKeys.add(event.recordId);
+  const eventTick=event.occurrenceTick;
   const row=document.createElement('tr');
   row.dataset.tick=String(eventTick);row.dataset.player=event.id;row.dataset.action=event.kind;
+  row.dataset.canonicalId=event.recordId;row.dataset.canonicalType=event.canonicalType??'';
+  row.dataset.recordKind=event.recordKind;row.dataset.occurrenceId=event.occurrenceId;
+  row.dataset.recognitionTick=String(event.recognitionTick);
   row.hidden=selected!==''&&selected!==event.id;
   for(const value of [(eventTick*FIXED_DT).toFixed(2)+' s',humanPlayer(event.id),event.label]){
    const cell=document.createElement('td');cell.textContent=value;row.append(cell);
   }
-  tbody.prepend(row);
+  const before=[...tbody.rows].find(prior=>Number(prior.dataset.tick)<eventTick||
+   Number(prior.dataset.tick)===eventTick&&prior.dataset.occurrenceId>event.occurrenceId);
+  tbody.insertBefore(row,before??null);
   if(!row.hidden)byId('me-performed-empty').hidden=true;
  }
 }
@@ -389,7 +384,7 @@ function advance() {
     const observed=intent?activeLab.step(intent):activeLab.step();
     if(activeScene.kind==='action'){
       if(archiveMode)trackOnFieldDecisionChanges(observed);
-      else recordPerformedActions(observed);
+      else recordPerformedActions();
     }
     if(activeScene.kind==='action'&&observed.action?.appliedByRapier)
       lastInlineFootballAction=Object.freeze({
