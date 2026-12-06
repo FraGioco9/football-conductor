@@ -29,7 +29,7 @@ def run(seed,seasons,burn,rewards,limit):
     cap=[rewards[j]*limit for j in STATUS]
     groups=[[k for k,j in enumerate(STATUS) if j==i] for i in range(7)]
     def wage(s,j):
-        base=.095*(.28/.095)**((s-60)/10) if s<=70 else .28*(2.5/.28)**((s-70)/15) if s<=85 else 2.5*4**((s-85)/14)
+        base=.0825*(.27/.0825)**((s-60)/10) if s<=70 else .27*(2.75/.27)**((s-70)/15) if s<=85 else 2.75*(10/2.75)**((s-85)/14)
         return base*(rewards[j]/rewards[0])**.55
     floors=[wage(46,j) for j in range(7)]
     for y in range(seasons):
@@ -81,7 +81,7 @@ def run(seed,seasons,burn,rewards,limit):
         if y>=burn:
             annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,full_rosters=sum(s==25 for s in slots),clubs_two_gk=sum(c[0]>=2 for c in counts),active_skill_tail={str(t):sum(p[5]>=0 and skill(p)>=t for p in players) for t in (80,85,90,95,99)},role_vacancies=[sum(QUOTA[i]-c[i] for c in counts) for i in range(len(ROLES))],status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
     complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z,peak_skill=peak) for t,a,e,y,z,peak in careers if burn<=y<=seasons-25]
-    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R15-A steeper salary curve; unchanged role quotas and progression",annual=annual,complete_careers=complete)
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental R15-B refined salary curve; unchanged role quotas and progression",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--seed",type=int,required=True)
