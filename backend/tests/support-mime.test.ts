@@ -14,7 +14,7 @@ const html=(text:string)=>'Content-Type: text/html; charset=utf-8\r\n\r\n'+text;
 const attachment='Content-Type: application/pdf; name="file.pdf"\r\nContent-Disposition: attachment; filename="file.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\nYWJj';
 describe('bounded Support MIME text parser (#1021)',()=>{
  it('decodes plain UTF-8, folded headers, encoded subject and safe thread references',()=>{
-  const result=parse('From: Person <'+sender+'>\r\nSubject: =?UTF-8?B?Q2Fmww6k=?=\r\n\t=?UTF-8?Q?_help?=\r\nMessage-ID: <a@example.invalid>\r\nIn-Reply-To: <b@example.invalid>\r\nReferences: <c@example.invalid>\r\n'+plain('Café'));
+  const result=parse('From: Person <'+sender+'>\r\nSubject: =?UTF-8?B?Q2Fmw6k=?=\r\n\t=?UTF-8?Q?_help?=\r\nMessage-ID: <a@example.invalid>\r\nIn-Reply-To: <b@example.invalid>\r\nReferences: <c@example.invalid>\r\n'+plain('Café'));
   assert.equal(result.parsed.subject,'Café help');
   assert.equal(result.parsed.body,'Café');
   assert.equal(result.externalMessageId,'<a@example.invalid>');

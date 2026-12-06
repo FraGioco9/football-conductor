@@ -201,7 +201,8 @@ function htmlText(html:string):string{
  // Nonexecuting lexical extraction, not HTML sanitization for rendering.
  // Output MUST be rendered with textContent, never innerHTML. Unsupported
  // malformed tags fail closed. No URL/attribute is emitted or followed.
- let result='',pos=0;
+ let result='',pos=0,tags=0;
+ const lower=html.toLowerCase();
  const suppressed:string[]=[];
  while(pos<html.length){
   if(html[pos]!=='<'){
@@ -209,6 +210,7 @@ function htmlText(html:string):string{
    if(!suppressed.length)result+=html.slice(pos,end);
    pos=end;continue;
   }
+  if(++tags>16384)fail('support_mime_limit');
   if(html.startsWith('<!--',pos)){
    const end=html.indexOf('-->',pos+4);if(end<0)fail();
    pos=end+3;continue;
@@ -217,7 +219,6 @@ function htmlText(html:string):string{
   // Never interpret JavaScript or stylesheet text as markup.
   if(suppressed.length&&['script','style','title'].includes(suppressed.at(-1)!)){
    const name=suppressed.at(-1)!;
-   const lower=html.toLowerCase();
    let end=lower.indexOf('</'+name,pos);
    while(end>=0&&!/[\s>]/.test(html[end+name.length+2]??''))end=lower.indexOf('</'+name,end+2);
    if(end<0)fail();
