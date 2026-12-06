@@ -184,3 +184,20 @@ test('DEV Preview requires all six actual general CI jobs on the exact latest at
  assert.throws(()=>check({secondGeneral:{...g,run_attempt:2,status:'in_progress',conclusion:null}}),/direct run changed during job verification/);
  assert.throws(()=>check({errorAt:'repos/'+repository+'/actions/runs/10/attempts/1/jobs?per_page=100'}),/API error/);
 });
+
+
+test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic deployment',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
+ assert.match(workflow,/package:\n    if: \$\{\{ github.ref == 'refs\/heads\/main' \}\}/);
+ const stage=workflow.split('\n  support_stage:\n')[1];
+ assert.ok(stage);
+ assert.match(stage,/if: \$\{\{ github.ref == 'refs\/heads\/support-inbox-1021' \}\}/);
+ assert.match(stage,/gate-support-app-stage\.mjs/);
+ assert.match(stage,/preflight-support-app-stage\.mjs/);
+ assert.match(stage,/versions upload/);
+ assert.match(stage,/--keep-vars --no-bundle/);
+ assert.doesNotMatch(stage,/wrangler["']?\s+deploy|versions deploy|d1 execute|secret put|--remote/);
+ const general=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
+ assert.match(general,/support-app-preview-offline-package/);
+ assert.doesNotMatch(general,/connector-handoff|CLOUDFLARE_API_TOKEN|secrets\./);
+});

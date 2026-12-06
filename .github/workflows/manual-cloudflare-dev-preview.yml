@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   package:
+    if: ${{ github.ref == 'refs/heads/main' }}
     name: Verify main CI and build immutable public Worker package
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -243,3 +244,65 @@ jobs:
             redirect="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{redirect_url}' "$SITE_ORIGIN/dashboard")"
             [[ "$redirect" == "$PREVIEW_ORIGIN/dashboard" ]] || { echo "Wrong Preview app destination"; exit 1; }
           fi
+
+  support_stage:
+    name: Stage disabled Support application Preview (owner-only Draft, no deployment)
+    if: ${{ github.ref == 'refs/heads/support-inbox-1021' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.expected_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify owner, canonical Draft branch and latest exact PR CI
+        id: support_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node backend/tools/gate-support-app-stage.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: support-app-preview-offline-package
+          run-id: ${{ steps.support_gate.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/fc-support-app-preview
+      - name: Independently verify immutable package and prepare disabled staging configuration
+        env:
+          SOURCE_TREE: ${{ steps.support_gate.outputs.source_tree }}
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types backend/tools/prepare-support-app-stage.mjs "$RUNNER_TEMP/fc-support-app-preview" "$EXPECTED_SHA" "$SOURCE_TREE"
+      - name: Install pinned Wrangler outside public package
+        run: npm install --prefix "$RUNNER_TEMP/fc-support-wrangler" wrangler@4.153.0 --no-audit --no-fund
+      - name: Upload staged version only (never deploy or change routes)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: e20c88bb42826f59efea469af0f82f96
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          node backend/tools/preflight-support-app-stage.mjs
+          [[ -n "$CLOUDFLARE_API_TOKEN" ]] || exit 1
+          export WRANGLER_OUTPUT_FILE_PATH="$(mktemp)"
+          cd "$RUNNER_TEMP/fc-support-app-preview"
+          "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
+            --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle \
+            --message "SI-06C disabled Preview $EXPECTED_SHA" --tag "si06c-$EXPECTED_SHA"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const rows=readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH,'utf8').trim().split('\n').map(x=>JSON.parse(x));
+          const records=rows.filter(x=>x.type==='version-upload');
+          assert.equal(records.length,1);
+          const v=records[0];assert.equal(v.worker_name,'preview');assert.match(v.version_id,/^[a-f0-9-]{36}$/);
+          console.log('SI06C_STAGED_VERSION '+v.version_id);
+          NODE
