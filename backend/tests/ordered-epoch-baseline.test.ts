@@ -1105,24 +1105,6 @@ scenario('pure payroll reconciliation validates the sealed allocation and ledger
 
 
 import {buildOrderedPayrollSourceSeal,verifyOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
-scenario('ordered payroll durable source seal pins world revision, operation watermark and evidence digests',async f=>{
- const input={runId:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,worldRevision:6557,watermark:81,
-  policyVersion:'policy-v1',sourceHash:hash,evidenceDigest:'a'.repeat(64),claimDigest:'b'.repeat(64)};
- const seal=await buildOrderedPayrollSourceSeal(input);
- assert.equal(seal.snapshot.watermark,81);assert.equal(seal.digest,await (await import('../src/catalogue-snapshot.ts')).canonicalHash(seal.snapshot));
- const row={run_id:input.runId,generation,season:2,day:56,world_revision:6557,operation_watermark:81,
-  policy_version:'policy-v1',source_hash:hash,evidence_digest:'a'.repeat(64),claim_digest:'b'.repeat(64),
-  snapshot_json:seal.snapshotJson,snapshot_digest:seal.digest};
- assert.deepEqual((await verifyOrderedPayrollSourceSeal(row,input.runId)).snapshot,seal.snapshot);
- await assert.rejects(verifyOrderedPayrollSourceSeal({...row,operation_watermark:82},input.runId));
- await assert.rejects(verifyOrderedPayrollSourceSeal({...row,snapshot_digest:'0'.repeat(64)},input.runId));
- await assert.rejects(verifyOrderedPayrollSourceSeal(row,'other-run'));
- const malformed=await buildOrderedPayrollSourceSeal({...input,watermark:-1}).catch(e=>e);
- assert.ok(malformed instanceof Error);
-});
-
-
-import {buildOrderedPayrollSourceSeal,verifyOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
 scenario('ordered payroll durable source seal proposal is append-only and verifies exact database coordinates',async f=>{
  const input={runId:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,worldRevision:6557,watermark:81,
   policyVersion:'policy-v1',sourceHash:hash,evidenceDigest:'a'.repeat(64),claimDigest:'b'.repeat(64)};
