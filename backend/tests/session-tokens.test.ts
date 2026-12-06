@@ -745,3 +745,69 @@ test('G08-A3: serialized fence during capture prevents result escape',async()=>{
  await assert.rejects(g.read(),gDown);
  const state=await a.recovery.inspect();assert.equal(state.status,'FENCED');assert.equal(state.activeGrants,0);
 });
+
+
+// G08-A3 DO transport: actual adapter interfaces with disposable storage/stubs.
+// No Cloudflare namespace, real service binding or public ingress.
+import {createG08DurableEndpoint,createG08DurableFenceClient,PrivateFinanceRestoreDurableObject} from '../src/private-finance-restore-do.ts';
+const doRequest=(path:string,body:unknown)=>new Request('https://g08-authority.internal'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+test('G08-A3 transport: read client cannot bootstrap, operator verifier mandatory and target-bound',async()=>{
+ const f=restoreFixture(),binding='b'.repeat(64),proof='a'.repeat(64);
+ const closed=createG08DurableEndpoint(f.store,f.target,()=>gNow);
+ const client=createG08DurableFenceClient(closed,f.target.environment);
+ assert.deepEqual(Object.keys(client).sort(),['acquire','discard','finalize']);
+ await assert.rejects(client.acquire(f.target.environment,binding),gDown);
+ assert.equal((await closed.fetch(doRequest('/operator',{command:{kind:'bootstrap',proof},attestation:'fixture'}))).status,403);
+ assert.equal((await closed.fetch(doRequest('/other',{}))).status,404);
+ let verified=0;
+ const endpoint=createG08DurableEndpoint(f.store,f.target,()=>gNow,async(target,input)=>{
+  verified++;assert.deepEqual(target,f.target);
+  return input.attestation==='fixture-approved'&&input.command.kind==='bootstrap'&&input.command.proof===proof;
+ });
+ assert.equal((await endpoint.fetch(doRequest('/operator',{command:{kind:'bootstrap',proof},attestation:'wrong'}))).status,403);
+ const bootstrap=await endpoint.fetch(doRequest('/operator',{command:{kind:'bootstrap',proof},attestation:'fixture-approved'}));
+ assert.equal(bootstrap.status,200);assert.equal(verified,2);
+ const epoch=(await bootstrap.json() as {epoch:string}).epoch;
+ const read=createG08DurableFenceClient(endpoint,f.target.environment);
+ const g=await read.acquire(f.target.environment,binding);assert.equal(g.epoch,epoch);
+ assert.equal(await read.finalize(g),true);assert.equal(await read.finalize(g),false);
+ await assert.rejects(read.acquire('foreign',binding),gDown);
+ const next=await read.acquire(f.target.environment,binding);await read.discard(next);await read.discard(next);
+ assert.equal((await f.authority().recovery.inspect()).activeGrants,0);
+});
+test('G08-A3 transport: rejects malformed wire inputs and invalid provider replies',async()=>{
+ const f=restoreFixture();await f.bootstrap();
+ const endpoint=createG08DurableEndpoint(f.store,f.target,()=>gNow);
+ const b='b'.repeat(64);
+ for(const body of [{environment:f.target.environment,binding:b,actor:'foreign'},{environment:'foreign',binding:b},{environment:f.target.environment,binding:'x'}])
+  assert.equal((await endpoint.fetch(doRequest('/acquire',body))).status,403);
+ const oversized=new Request('https://g08-authority.internal/acquire',{method:'POST',headers:{'Content-Type':'application/json'},body:'x'.repeat(8193)});
+ assert.equal((await endpoint.fetch(oversized)).status,503);
+ assert.equal((await endpoint.fetch(new Request('https://g08-authority.internal/acquire'))).status,404);
+ const client=createG08DurableFenceClient({async fetch(){return new Response(JSON.stringify({id:b,epoch:b,environment:'foreign',binding:b,deadline:gNow+60}),{headers:{'Content-Type':'application/json'}})}},f.target.environment);
+ await assert.rejects(client.acquire(f.target.environment,b),gDown);
+ assert.equal((await f.authority().recovery.inspect()).activeGrants,0);
+});
+test('G08-A3 concrete DO candidate: separate verifier service, no public dispatch or implicit bootstrap',async()=>{
+ const f=restoreFixture(),proof='a'.repeat(64),operation='c'.repeat(64);
+ let calls=0;
+ const instance=new PrivateFinanceRestoreDurableObject({storage:f.store},{G08_AUTHORITY_TARGET:f.target,G08_OPERATOR_VERIFIER:{
+  async fetch(request){calls++;assert.equal(request.url,'https://g08-operator-verifier.internal/verify');
+   const body=await request.json() as {target:unknown;attestation:string};
+   assert.deepEqual(body.target,f.target);
+   return new Response(JSON.stringify({verified:body.attestation==='approved-fixture'}),{headers:{'Content-Type':'application/json'}})}
+ }});
+ const admin=(command:unknown,attestation='approved-fixture')=>instance.fetch(doRequest('/operator',{command,attestation}));
+ const bootstrap=await admin({kind:'bootstrap',proof});assert.equal(bootstrap.status,200);
+ const epoch=(await bootstrap.json() as {epoch:string}).epoch;
+ const read=createG08DurableFenceClient(instance,f.target.environment);
+ const grant=await read.acquire(f.target.environment,'b'.repeat(64));
+ assert.equal((await admin({kind:'fence',operation,epoch},'denied')).status,403);
+ const fenced=await admin({kind:'fence',operation,epoch});assert.equal(fenced.status,200);
+ const next=(await fenced.json() as {epoch:string}).epoch;
+ assert.equal(await read.finalize(grant),false);
+ assert.equal((await admin({kind:'begin',operation,epoch:next,proof})).status,200);
+ assert.equal((await admin({kind:'resume',operation,epoch:next,proof})).status,200);
+ assert.equal(calls,5);
+ assert.equal((await f.authority().recovery.inspect()).status,'READY');
+});
