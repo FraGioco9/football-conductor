@@ -84,7 +84,7 @@ test('#502 both generated detail shells match canonical renderer and reserve fir
   assert.ok(style.includes('.app-player-stats-table .app-player-stats-loading .app-player-stats-skeleton-label{min-height:34px}'));
   assert.doesNotMatch(script,/localStorage|innerHTML/);
   assert.match(bootstrap,/const viewScrollKey=preview\?null:'football-conductor:player-views-scroll:'\+location\.pathname;/);
-  assert.match(bootstrap,/let raw=sessionStorage\.getItem\(viewScrollKey\)/);
+  assert.match(bootstrap,/const raw=sessionStorage\.getItem\(viewScrollKey\)/);
   assert.doesNotMatch(bootstrap,/football-architect:player-views-scroll:/);
   assert.doesNotMatch(script,/restoreViewScroll|viewScrollKey|saveViewScroll/);
   assert.match(bootstrap,/sessionStorage\.setItem\(viewScrollKey,String\(viewBar\.scrollLeft\)\)/);

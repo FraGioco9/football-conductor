@@ -7,15 +7,17 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
 import {provisionWallet,economicAssert,reconcileEconomy,postEconomicOperation,postFreshEconomicBatch,reserveEconomicFunds} from '../src/economic-ledger.ts';
 import {createOpaqueToken,digestOpaqueToken} from '../src/session-tokens.ts';
-import {executeCoachFinancialExit} from '../src/club-coach-exit-plans.ts';
+import {executeCoachFinancialExit,prepareCoachExit} from '../src/club-coach-exit-plans.ts';
 import {executeCoachNewTermAcceptance} from '../src/club-coach-invitation-plans.ts';
 import {handlePlayer} from '../src/http-player.ts';
+import {playerCsrfFor} from '../src/player-auth.ts';
 import {prepareExistingCoachCommitments,verifyOpeningCoachCommitments} from '../src/club-coach-funding.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {seedUnifiedOperator} from './fixtures/unified-operator.ts';
 import {changeClubLicense} from '../src/club-licenses.ts';
-import {readClubAuthority,readAccountClubAuthority} from '../src/club-role-authority.ts';
+import {readClubAuthority,readAccountClubAuthority,prepareClubCapabilityGuard,sessionClubAuthority} from '../src/club-role-authority.ts';
 import {prepareAccountRoleDeletion} from '../src/club-role-account-deletion.ts';
+import type {ClubCapability} from '../src/club-role-policy.ts';
 import {hashPassword} from '../src/passwords.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {sendCoachInvitation,resolveCoachInvitationWithoutPayment} from '../src/club-coach-invitation-commands.ts';
@@ -34,7 +36,7 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  await fundOpeningFixture(db,now);
  const generation=(await q('SELECT generation FROM world_state WHERE id=1').first<{generation:string}>())!.generation;
  const session=async(id:string)=>{
-  const token=createOpaqueToken(),csrfToken=createOpaqueToken();
+  const token=createOpaqueToken(),csrfToken=await playerCsrfFor(token);
   const digest=await digestOpaqueToken(token),csrfDigest=await digestOpaqueToken(csrfToken);
   await db.batch([
    q("INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?, 'synthetic',1,?,'active',?,?)",id,id+'@example.invalid',now,now,now),
@@ -66,6 +68,21 @@ it('executes authenticated financial exits in a genuinely funded opening world',
   'SELECT * FROM economic_transactions ORDER BY id','SELECT * FROM economic_available_balances ORDER BY id'
  ].map(async sql=>(await q(sql).all()).results));
  const balance=async(id:string)=>(await q('SELECT balance_cc FROM economic_available_balances WHERE id=?',id).first<{balance_cc:number}>())!.balance_cc;
+ // CRA-04: independent expected sets, never derive the oracle from the
+ // production capability constants. This verifies the actual guarded batch,
+ // not just a UI hint or authorization by name.
+ const presidentCapabilities=['license','finances','club-contracts','academy','coach-appointment','roster'] as const;
+ const coachCapabilities=['lineup','tactics','training','roster'] as const;
+ const allCapabilities:readonly ClubCapability[]=[...presidentCapabilities,'lineup','tactics','training'];
+ const checkCapabilities=async(who:typeof president,club:string,at:number,allowed:readonly ClubCapability[])=>{
+  for(const capability of allCapabilities){
+   if(allowed.includes(capability)){
+    const proof=await prepareClubCapabilityGuard(db,who,club,capability,at);
+    expect(proof.capabilities).toEqual(allowed);
+    await db.batch(proof.guards);
+   }else await expect(prepareClubCapabilityGuard(db,who,club,capability,at)).rejects.toMatchObject({code:'club_role_forbidden'});
+  }
+ };
  const term=await appoint(2,now+2),initial=await snapshot(),at=now+3;
  const dismissal={contractId:term,expectedVersion:1,action:'dismissed' as const,requestKey:crypto.randomUUID(),confirmed:true};
  await expect(executeCoachFinancialExit(db,outsider,dismissal,at)).rejects.toMatchObject({code:'club_role_forbidden'});
@@ -178,9 +195,11 @@ it('executes authenticated financial exits in a genuinely funded opening world',
 
  // Exercise actual HTTP security boundary using the same funded world.
  const origin='http://localhost:2000',httpEnv={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
+ // Keep the reviewed local transport name explicit and shared by all fixture requests.
+ const fixtureCookie=(token:string)=>'fa_player_local='+token;
  const post=(path:string,who:typeof president,body:unknown,key:string,csrf=who.csrfToken,requestOrigin=origin)=>
-  handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{method:'POST',headers:{Cookie:'fa_player_local='+who.token,Origin:requestOrigin,'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(body)}),httpEnv);
- const get=(path:string,who:typeof president)=>handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{headers:{Cookie:'fa_player_local='+who.token}}),httpEnv);
+  handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{method:'POST',headers:{Cookie:fixtureCookie(who.token),Origin:requestOrigin,'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(body)}),httpEnv);
+ const get=(path:string,who:typeof president)=>handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{headers:{Cookie:fixtureCookie(who.token)}}),httpEnv);
  const exitPath='contracts/'+replacedZero.contractId+'/dismiss',exitKey=crypto.randomUUID(),body={expectedVersion:1,confirmed:true};
  const beforeHttp=await snapshot();
  expect((await get(exitPath,president)).status).toBe(405);
@@ -200,6 +219,13 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  const afterHttp=await snapshot();
  expect(await (await post(exitPath,president,body,exitKey)).json()).toEqual({contractId:replacedZero.contractId,kind:'dismissed',version:2});
  expect(await snapshot()).toEqual(afterHttp);
+ // With no distinct Coach, the President has both capability sets. The
+ // candidate has no sporting authority until actual acceptance.
+ const fallbackAt=Math.floor(Date.now()/1000);
+ await checkCapabilities(president,'IT-1',fallbackAt,allCapabilities);
+ await checkCapabilities(next,'IT-1',fallbackAt,[]);
+ const fallbackProof=await prepareClubCapabilityGuard(db,president,'IT-1','tactics',fallbackAt);
+ expect(await snapshot()).toEqual(afterHttp);
  const offerBody={clubKey:'IT-1',username:'exit_next',terms:{initialSeasons:1,annualSalaryBase:2,autoRenew:false}};
  expect((await post('invitations',president,{...offerBody,intent:'amendment'},crypto.randomUUID())).status).toBe(422);
  expect((await post('invitations',president,{...offerBody,amountBase:3},crypto.randomUUID())).status).toBe(422);
@@ -211,6 +237,17 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  expect(detail.status).toBe(200);
  expect((await get('invitations/'+newOffer.invitationId+'?extra=1',next)).status).toBe(422);
  expect((await detail.json() as {actions:string[]}).actions).toContain('accept');
+ // CRA-04: invitation detail is party-scoped, not club-roster-scoped.
+ // A former Coach and an unrelated verified account cannot read its terms.
+ const inviterDetail=await get('invitations/'+newOffer.invitationId,president);
+ expect(inviterDetail.status).toBe(200);
+ expect(await inviterDetail.json()).toMatchObject({id:newOffer.invitationId,actions:['cancel']});
+ for(const nonParty of [outsider]){
+  const denied=await get('invitations/'+newOffer.invitationId,nonParty);
+  expect(denied.status).toBe(404);
+  expect(await denied.json()).toEqual({error:{code:'coach_invitation_not_found'}});
+  expect(denied.headers.get('Cache-Control')).toContain('private');
+ }
  const pendingHttp=await snapshot();
  expect((await get(acceptPath,next)).status).toBe(405);
  expect((await post(acceptPath,next,{},httpKey,'invalid')).status).toBe(403);
@@ -226,6 +263,26 @@ it('executes authenticated financial exits in a genuinely funded opening world',
   .toEqual({annual_salary_base:2,coach_id:'exit-next',closed_at:null});
  const afterSigned=await snapshot();
  expect(await (await post(acceptPath,next,{},httpKey)).json()).toEqual(acceptedHttp);
+ expect(await snapshot()).toEqual(afterSigned);
+ // The accepted distinct Coach takes the sporting capabilities, not the
+ // President-only functions. The old fallback proof is no longer usable.
+ const splitAt=Math.floor(Date.now()/1000);
+ await expect(db.batch(fallbackProof.guards)).rejects.toThrow();
+ await checkCapabilities(president,'IT-1',splitAt,presidentCapabilities);
+ await checkCapabilities(next,'IT-1',splitAt,coachCapabilities);
+ await checkCapabilities(outsider,'IT-1',splitAt,[]);
+ await checkCapabilities(president,'IT-2',splitAt,[]);
+ await checkCapabilities(next,'IT-2',splitAt,[]);
+ // Inspect the existing private Profile projection, not a new domain route.
+ const privateRoles=async(who:typeof president)=>{
+  const response=await handlePlayer(new Request(origin+'/api/account/club-roles',{headers:{Cookie:fixtureCookie(who.token)}}),httpEnv);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Cache-Control')).toContain('private');
+  return response.json();
+ };
+ expect(await privateRoles(president)).toMatchObject({authority:{clubKey:'IT-1',effectivePresident:true,effectiveCoach:false,capabilities:presidentCapabilities},contract:{id:acceptedHttp.contractId}});
+ expect(await privateRoles(next)).toMatchObject({authority:{clubKey:'IT-1',effectivePresident:false,effectiveCoach:true,capabilities:coachCapabilities},contract:{id:acceptedHttp.contractId},outgoingInvitation:null,canInvite:false});
+ expect(await privateRoles(outsider)).toMatchObject({authority:{clubKey:null,capabilities:[]},contract:null,outgoingInvitation:null,canInvite:false});
  expect(await snapshot()).toEqual(afterSigned);
  expect((await reconcileEconomy(db,[economicAssert(db,'SELECT 1')])).ok).toBe(true);
  expect((await q('PRAGMA foreign_key_check').all()).results).toEqual([]);
@@ -276,12 +333,83 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  await expect(prepareAccountRoleDeletion(db,president.actor.id,roleNow)).rejects.toMatchObject({code:'account_active_roles'});
  expect(await snapshot()).toEqual(roleBefore);
  expect((await readClubAuthority(db,clubKey,roleNow)).authority).toMatchObject({presidentAccount:president.actor.id,coachAccount:coachId});
+ // CRA-01: an earlier capability proof is not an entitlement to a later batch.
+ const presidentProof=await prepareClubCapabilityGuard(db,president,clubKey,'club-contracts',roleNow);
+ const coachProof=await prepareClubCapabilityGuard(db,next,clubKey,'training',roleNow);
+ await db.batch(presidentProof.guards);
+ await db.batch(coachProof.guards);
+ await expect(prepareClubCapabilityGuard(db,president,clubKey,'training',roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ await expect(prepareClubCapabilityGuard(db,next,clubKey,'club-contracts',roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ await expect(prepareClubCapabilityGuard(db,outsider,clubKey,'roster',roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ const wrongCredential=await prepareClubCapabilityGuard(db,{...next,digest:president.digest},clubKey,'training',roleNow);
+ await expect(db.batch(wrongCredential.guards)).rejects.toThrow();
+ // CRA-03: consent must come from the incumbent and pin the exact term,
+ // session and custody. A positive plan is not a fulfilled acquisition.
+ const acquisition={contractId:acceptedHttp.contractId,expectedVersion:1,action:'license_acquired' as const,requestKey:crypto.randomUUID(),confirmed:true};
+ await expect(prepareCoachExit(db,next,{...acquisition,confirmed:false},roleNow)).rejects.toMatchObject({code:'coach_license_consent_required'});
+ await expect(prepareCoachExit(db,president,acquisition,roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ await expect(prepareCoachExit(db,outsider,acquisition,roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ await expect(prepareCoachExit(db,next,{...acquisition,expectedVersion:2},roleNow)).rejects.toMatchObject({code:'stale_coach_contract'});
+ const acquisitionPlan=await prepareCoachExit(db,next,acquisition,roleNow);
+ if(acquisitionPlan.replay)throw new Error('unexpected acquisition replay');
+ expect(acquisitionPlan).toMatchObject({requiresSettlement:false,requiresCustodyFulfillment:true,posting:null,resignationPenaltyBase:null,dismissalBase:null,expectedLicenseVersion:1,expectedLicenseAccount:president.actor.id});
+ await db.batch(acquisitionPlan.guards);
+ // No actual custody fulfillment is wired. A deliberately aborted batch must
+ // leave even the event and proposed closure unapplied.
+ await expect(db.batch([...acquisitionPlan.guards,...acquisitionPlan.beforePosting,...acquisitionPlan.afterPosting,economicAssert(db,'SELECT 1 WHERE 0')])).rejects.toThrow();
+ expect(await snapshot()).toEqual(roleBefore);
+ // CRA-03: a real outgoing replacement proposal must become terminal in
+ // the same custody batch, without releasing the incumbent or any wages.
+ const custodyOffer=await sendCoachInvitation(db,president,clubKey,'exit_outsider',
+  {initialSeasons:1,annualSalaryBase:2,autoRenew:false},crypto.randomUUID(),roleNow);
+ const beforeCustody=await snapshot();
+ const custodyState=async()=>Promise.all([
+  q('SELECT * FROM club_license_state WHERE club_key=?',clubKey).first(),
+  q('SELECT * FROM club_license_events WHERE club_key=? ORDER BY version',clubKey).all().then(r=>r.results)
+ ]);
+ const beforeCustodyState=await custodyState();
+ await q("CREATE TRIGGER fail_cra03_custody_notice BEFORE INSERT ON inbox_messages WHEN NEW.template_key='coach.invitation_cancelled' BEGIN SELECT RAISE(ABORT,'fixture custody rollback'); END").run();
+ try{await expect(custody(null,president.actor.id,1)).rejects.toMatchObject({code:'club_license_unavailable'})}
+ finally{await q('DROP TRIGGER fail_cra03_custody_notice').run()}
+ expect(await snapshot()).toEqual(beforeCustody);
+ expect(await custodyState()).toEqual(beforeCustodyState);
  await custody(null,president.actor.id,1);
+ const afterRevocation=await snapshot();
+ expect(await q('SELECT status,resolved_at FROM club_coach_invitations WHERE id=?',custodyOffer.invitationId).first()).toEqual({status:'cancelled',resolved_at:roleNow});
+ const terminalId='coach-invitation-terminal:'+custodyOffer.invitationId;
+ const licenseReceipt=await q('SELECT id FROM club_license_events WHERE club_key=? AND version=2',clubKey).first<{id:string}>();
+ expect(licenseReceipt).not.toBeNull();
+ expect(await q("SELECT kind,actor_id,json_extract(payload_json,'$.reason') AS reason,json_extract(payload_json,'$.licenseEventId') AS licenseEventId FROM club_coach_events WHERE id=?",terminalId).first()).toEqual({kind:'cancelled',actor_id:admin.unified!.playerId,reason:'license_changed',licenseEventId:licenseReceipt!.id});
+ expect(await q("SELECT recipient_account_id,template_key FROM inbox_messages WHERE source_type='club_coach_event' AND source_id=? ORDER BY recipient_account_id",terminalId).all().then(r=>r.results)).toEqual([
+  {recipient_account_id:outsider.actor.id,template_key:'coach.invitation_cancelled'},
+  {recipient_account_id:president.actor.id,template_key:'coach.invitation_cancelled'}
+ ]);
+ expect(await q('SELECT * FROM club_coach_contracts WHERE id=?',acceptedHttp.contractId).first()).toEqual(incumbent);
+ expect(afterRevocation[2]).toEqual(beforeCustody[2]); // settlement receipts
+ expect(afterRevocation.slice(5)).toEqual(beforeCustody.slice(5)); // journal and available balances
+ await expect(custody(null,president.actor.id,1)).rejects.toMatchObject({code:'stale_club_license'});
+ await expect(executeCoachNewTermAcceptance(db,outsider,custodyOffer.invitationId,crypto.randomUUID(),roleNow)).rejects.toThrow();
+ expect(await snapshot()).toEqual(afterRevocation);
+ await expect(db.batch([...acquisitionPlan.guards,...acquisitionPlan.beforePosting,...acquisitionPlan.afterPosting])).rejects.toThrow();
+ expect(await snapshot()).toEqual(afterRevocation);
+ await expect(db.batch(presidentProof.guards)).rejects.toThrow();
+ await expect(db.batch(coachProof.guards)).rejects.toThrow(); // custody evidence changed, even for the retained Coach
+ await expect(prepareClubCapabilityGuard(db,president,clubKey,'club-contracts',roleNow)).rejects.toMatchObject({code:'club_role_forbidden'});
+ await db.batch((await prepareClubCapabilityGuard(db,next,clubKey,'training',roleNow)).guards);
  expect((await readClubAuthority(db,clubKey,roleNow)).authority).toMatchObject({formalPresident:null,presidentAccount:null,formalCoach:coachId,coachAccount:coachId});
+ await checkCapabilities(president,clubKey,roleNow,[]);
+ await checkCapabilities(next,clubKey,roleNow,coachCapabilities);
+ expect(await privateRoles(president)).toMatchObject({authority:{clubKey:null,capabilities:[]},contract:null,outgoingInvitation:null,canInvite:false});
+ expect(await snapshot()).toEqual(afterRevocation);
  await custody(replacementPresident.actor.id,null,2);
  expect((await readClubAuthority(db,clubKey,roleNow)).authority).toMatchObject({formalPresident:replacementPresident.actor.id,presidentAccount:replacementPresident.actor.id,formalCoach:coachId,coachAccount:coachId});
  expect(await q('SELECT * FROM club_coach_contracts WHERE id=?',acceptedHttp.contractId).first()).toEqual(incumbent);
+ await checkCapabilities(replacementPresident,clubKey,roleNow,presidentCapabilities);
+ await checkCapabilities(next,clubKey,roleNow,coachCapabilities);
  expect((await readAccountClubAuthority(db,president.actor.id,roleNow)).clubKey).toBeNull();
+ await expect(db.batch(presidentProof.guards)).rejects.toThrow();
+ await db.batch((await prepareClubCapabilityGuard(db,replacementPresident,clubKey,'club-contracts',roleNow)).guards);
+ await db.batch((await prepareClubCapabilityGuard(db,next,clubKey,'training',roleNow)).guards);
  // A deletion plan that saw no pending offer cannot remove an account
  // after a concurrent invitation. Retain the immutable historical evidence.
  const candidate=await session('exit-delete-candidate');
@@ -324,7 +452,7 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  const bounded=await prepareAccountRoleDeletion(db,many.actor.id,roleNow);
  expect(bounded.guards.length+bounded.effects.length).toBe(8);
  const deleteHttp=(pwd:string,csrf=many.csrfToken)=>handlePlayer(new Request(origin+'/api/account/delete',{method:'POST',
-  headers:{Cookie:'fa_player_local='+many.token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},
+  headers:{Cookie:fixtureCookie(many.token),Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},
   body:JSON.stringify({password:pwd,confirmation:'DELETE MY ACCOUNT'})}),httpEnv);
  const manyBefore=await snapshot();
  expect((await deleteHttp('Wrong Disposable Fixture Password')).status).toBe(401);
@@ -370,6 +498,168 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  const afterRace=await snapshot();
  const replayed=await Promise.all([0,1].map(()=>executeCoachNewTermAcceptance(db,raceCandidate,winningProposal.invitationId,winningProposal.key,raceAt)));
  expect(replayed).toEqual([win,win]);expect(await snapshot()).toEqual(afterRace);
+ // CRA-01: credential/session invalidation must fail at the guarded batch,
+ // independently of the still-reserved sporting job. All identities and
+ // clocks below belong to this disposable migrated D1 fixture.
+ const winnerClub=winningProposal.clubKey;
+ const sessionAt=async(version:number,expiresAt:number)=>{
+  const digest=await digestOpaqueToken(createOpaqueToken()),csrfDigest=await digestOpaqueToken(createOpaqueToken());
+  await q('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)',
+   digest,raceCandidate.actor.id,version,csrfDigest,raceAt,raceAt,expiresAt).run();
+  return {actor:raceCandidate.actor,digest,csrfDigest};
+ };
+ const expiring=await sessionAt(1,raceAt+1);
+ await db.batch((await prepareClubCapabilityGuard(db,expiring,winnerClub,'training',raceAt)).guards);
+ const expired=await prepareClubCapabilityGuard(db,expiring,winnerClub,'training',raceAt+1);
+ await expect(db.batch(expired.guards)).rejects.toThrow();
+ const revoked=await prepareClubCapabilityGuard(db,raceCandidate,winnerClub,'training',raceAt);
+ expect(await sessionClubAuthority(db,raceCandidate,raceAt)).toMatchObject({status:'available',clubKey:winnerClub,formalCoach:true,effectiveCoach:true,capabilities:['lineup','tactics','training','roster']});
+ await db.batch(revoked.guards);
+ await q('DELETE FROM player_sessions WHERE token_digest=?',raceCandidate.digest).run();
+ expect(await sessionClubAuthority(db,raceCandidate,raceAt)).toEqual({status:'unavailable',clubKey:null,capabilities:[]});
+ await expect(db.batch(revoked.guards)).rejects.toThrow();
+ expect((await readClubAuthority(db,winnerClub,raceAt)).authority.coachAccount).toBe(raceCandidate.actor.id);
+ const staleCredential=await sessionAt(1,raceAt+3600);
+ const oldCredentialProof=await prepareClubCapabilityGuard(db,staleCredential,winnerClub,'training',raceAt);
+ await db.batch(oldCredentialProof.guards);
+ await q('UPDATE player_accounts SET credential_version=2 WHERE id=?',raceCandidate.actor.id).run();
+ await expect(db.batch(oldCredentialProof.guards)).rejects.toThrow();
+ const replacementCredential=await sessionAt(2,raceAt+3600);
+ const beforeDisable=await prepareClubCapabilityGuard(db,replacementCredential,winnerClub,'training',raceAt);
+ await db.batch(beforeDisable.guards);
+ await q("UPDATE player_accounts SET status='disabled' WHERE id=?",raceCandidate.actor.id).run();
+ await expect(db.batch(beforeDisable.guards)).rejects.toThrow();
+ await expect(prepareClubCapabilityGuard(db,replacementCredential,winnerClub,'training',raceAt)).rejects.toMatchObject({code:'club_role_forbidden'});
+ const disabledRole=(await readClubAuthority(db,winnerClub,raceAt)).authority;
+ expect(disabledRole).toMatchObject({formalCoach:raceCandidate.actor.id,coachAccount:null,coachStatus:'ineligible'});
+ expect(disabledRole.presidentAccount).not.toBeNull();
+ expect(await snapshot()).toEqual(afterRace);
+
+ // CRA-02: seed two historical signed terms in the disposable funded world.
+ // Use real wall-clock HTTP requests against fresh sessions, not client time
+ // or fake timers. Seed old timestamps to avoid a seven-day test wait.
+ const activityPassword='Disposable Activity Fixture Password 855';
+ const activityVerifier=await hashPassword(activityPassword);
+ const activityClubs=(await q("SELECT value AS club FROM json_each(?) j WHERE NOT EXISTS(SELECT 1 FROM club_license_state l WHERE l.club_key=j.value) AND NOT EXISTS(SELECT 1 FROM club_coach_contracts c WHERE c.club_key=j.value AND c.closed_at IS NULL) ORDER BY value LIMIT 2",JSON.stringify(clubs)).all<{club:string}>()).results;
+ expect(activityClubs).toHaveLength(2);
+ for(const [index,entry] of activityClubs.entries()){
+  const club=entry.club,ownerId='activity-president-'+index,coachId='activity-coach-'+index;
+  const wallNow=Math.floor(Date.now()/1000),signedAt=wallNow-604830,threshold=signedAt+604800;
+  const invitation=crypto.randomUUID(),term=crypto.randomUUID();
+  const seedIdentity=async(id:string)=>{
+   const token=createOpaqueToken(),csrfToken=await playerCsrfFor(token),digest=await digestOpaqueToken(token),csrfDigest=await digestOpaqueToken(csrfToken);
+   await db.batch([
+    q("INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,1,?,'active',?,?)",id,id+'@example.invalid',activityVerifier,signedAt-10,signedAt-10,signedAt-10),
+    q("INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,1,?,?,?,?)",digest,id,csrfDigest,wallNow,wallNow,wallNow+3600)
+   ]);
+   return {actor:{id},digest,csrfDigest,token,csrfToken};
+  };
+  const owner=await seedIdentity(ownerId),historicalCoach=await seedIdentity(coachId);
+  await q('INSERT INTO club_license_state VALUES(?,?,1,?,?)',club,ownerId,signedAt-2,'admin').run();
+  await provisionWallet(db,coachId,wallNow,[economicAssert(db,'SELECT 1')]);
+  await db.batch([
+   q(`INSERT INTO club_coach_invitations
+     (id,club_key,inviter_id,candidate_id,license_version,generation,kind,initial_seasons,annual_salary_base,auto_renew,created_at,expires_at)
+     VALUES(?,?,?,?,1,?,'appointment',1,0,1,?,?)`,invitation,club,ownerId,coachId,generation,signedAt-1,signedAt-1+604800),
+   q("UPDATE club_coach_invitations SET status='accepted',resolved_at=? WHERE id=?",signedAt,invitation),
+   q(`INSERT INTO club_coach_contracts
+     (id,club_key,coach_id,invitation_id,generation,signed_at,start_season,start_day,first_payday_tick,initial_seasons,end_season,annual_salary_base,auto_renew)
+     VALUES(?,?,?,?,?,?,1,1,28,1,1,0,1)`,term,club,coachId,invitation,generation,signedAt),
+   q('INSERT INTO account_game_activity(account_id,last_access_at) VALUES(?,?)',coachId,signedAt)
+  ]);
+  expect((await readClubAuthority(db,club,threshold-1)).authority).toMatchObject({formalCoach:coachId,coachAccount:coachId,coachStatus:'active'});
+  expect((await readClubAuthority(db,club,threshold)).authority).toMatchObject({formalCoach:coachId,coachAccount:null,coachStatus:'inactive',presidentAccount:ownerId});
+  const readActivity=()=>q('SELECT last_access_at FROM account_game_activity WHERE account_id=?',coachId).first();
+  const readTerm=()=>q('SELECT version,auto_renew,renewal_disabled_at,renewal_disabled_reason,closed_at,annual_salary_base FROM club_coach_contracts WHERE id=?',term).first();
+  const readAccount=(path:string,who:typeof owner)=>handlePlayer(new Request(origin+'/api/account/'+path,{headers:{Cookie:fixtureCookie(who.token)}}),httpEnv);
+  const inactive={status:'available',clubKey:club,formalCoach:true,effectiveCoach:false,coachStatus:'inactive',capabilities:[]};
+  const untouched=await snapshot(),termBefore=await readTerm();
+  // Inactivity reserves the formal Coach job: no fallback sporting grant.
+  await checkCapabilities(historicalCoach,club,wallNow,[]);
+  await checkCapabilities(owner,club,wallNow,presidentCapabilities);
+  for(const path of ['session','permissions']){
+   const response=await readAccount(path,historicalCoach);
+   expect(response.status).toBe(200);
+   expect(await response.json()).toMatchObject({clubAuthority:inactive});
+  }
+  const roleDetail=await readAccount('club-roles',historicalCoach);
+  expect(roleDetail.status).toBe(200);
+  expect(await roleDetail.json()).toMatchObject({authority:{clubKey:club,formalCoach:true,effectiveCoach:false,coachStatus:'inactive',capabilities:[]}});
+  const ownerPermissions=await readAccount('permissions',owner);
+  expect(ownerPermissions.status).toBe(200);
+  expect(await ownerPermissions.json()).toMatchObject({clubAuthority:{status:'available',clubKey:club,effectivePresident:true,effectiveCoach:false,capabilities:['license','finances','club-contracts','academy','coach-appointment','roster']}});
+  expect((await get('activity',historicalCoach)).status).toBe(405);
+  expect((await post('activity',historicalCoach,{},crypto.randomUUID(),'invalid')).status).toBe(403);
+  expect((await post('activity',historicalCoach,{now:signedAt},crypto.randomUUID())).status).toBe(422);
+  expect(await readActivity()).toEqual({last_access_at:signedAt});
+  expect(await readTerm()).toEqual(termBefore);
+  expect(await snapshot()).toEqual(untouched);
+
+  // A failure in a source-bound notification must roll back the entire
+  // reactivation, including irreversible opt-out and activity time.
+  await q("CREATE TRIGGER fail_cra02_activity_notice BEFORE INSERT ON inbox_messages WHEN NEW.template_key='coach.reactivated' BEGIN SELECT RAISE(ABORT,'fixture activity rollback'); END").run();
+  try{
+   expect((await post('activity',historicalCoach,{},crypto.randomUUID())).ok).toBe(false);
+  }finally{await q('DROP TRIGGER fail_cra02_activity_notice').run()}
+  expect(await readActivity()).toEqual({last_access_at:signedAt});
+  expect(await readTerm()).toEqual(termBefore);
+  expect(await snapshot()).toEqual(untouched);
+
+  const reactivationStart=Math.floor(Date.now()/1000);
+  if(index===0){
+   const response=await post('activity',historicalCoach,{},crypto.randomUUID());
+   expect(response.status).toBe(200);
+   expect(await response.json()).toMatchObject({clubAuthority:{status:'available',clubKey:club,formalCoach:true,effectiveCoach:true,coachStatus:'active',capabilities:['lineup','tactics','training','roster']}});
+  }else{
+   const response=await handlePlayer(new Request(origin+'/api/account/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email:coachId+'@example.invalid',password:activityPassword})}),httpEnv);
+   expect(response.status).toBe(200);
+   expect(await response.json()).toMatchObject({actor:{id:coachId},clubActivityStatus:'recorded'});
+  }
+  const reactivationEnd=Math.floor(Date.now()/1000);
+  const activity=(await q('SELECT last_access_at FROM account_game_activity WHERE account_id=?',coachId).first<{last_access_at:number}>())!.last_access_at;
+  expect(activity).toBeGreaterThanOrEqual(reactivationStart);expect(activity).toBeLessThanOrEqual(reactivationEnd);
+  expect(await readTerm()).toEqual({version:2,auto_renew:1,renewal_disabled_at:threshold,renewal_disabled_reason:'inactivity',closed_at:null,annual_salary_base:0});
+  expect((await readClubAuthority(db,club,reactivationEnd)).authority).toMatchObject({formalCoach:coachId,coachAccount:coachId,coachStatus:'active',presidentAccount:ownerId});
+  await checkCapabilities(historicalCoach,club,reactivationEnd,coachCapabilities);
+  await checkCapabilities(owner,club,reactivationEnd,presidentCapabilities);
+  const events=(await q('SELECT id,kind,occurred_at FROM club_coach_events WHERE contract_id=? ORDER BY kind',term).all<{id:string;kind:string;occurred_at:number}>()).results;
+  expect(events.map(e=>({kind:e.kind,occurred_at:e.occurred_at}))).toEqual([{kind:'inactive',occurred_at:threshold},{kind:'reactivated',occurred_at:activity},{kind:'renewal_disabled',occurred_at:threshold}]);
+  for(const e of events){
+   const deliveries=(await q("SELECT recipient_account_id,template_key FROM inbox_messages WHERE source_type='club_coach_event' AND source_id=? ORDER BY recipient_account_id",e.id).all()).results;
+   expect(deliveries).toEqual([{recipient_account_id:coachId,template_key:'coach.'+e.kind},{recipient_account_id:ownerId,template_key:'coach.'+e.kind}].sort((a,b)=>a.recipient_account_id.localeCompare(b.recipient_account_id)));
+  }
+  const reacted=await snapshot();
+  const repeated=await post('activity',historicalCoach,{},crypto.randomUUID());
+  expect(repeated.status).toBe(200);
+  expect(await snapshot()).toEqual(reacted); // time can refresh, never repeat events/notices or restore renewal
+  expect(await readTerm()).toEqual({version:2,auto_renew:1,renewal_disabled_at:threshold,renewal_disabled_reason:'inactivity',closed_at:null,annual_salary_base:0});
+ }
+
  expect((await reconcileEconomy(db,access.access)).ok).toBe(true);
+ expect((await q('PRAGMA foreign_key_check').all()).results).toEqual([]);
+
+ // CRA-03 negative fixture, last by design: simulate incomplete historical
+ // evidence in disposable D1, never a production fulfillment command.
+ const acquisitionAt=Math.floor(Date.now()/1000);
+ const freshAcquisition=await prepareCoachExit(db,next,acquisition,acquisitionAt);
+ if(freshAcquisition.replay)throw new Error('unexpected acquisition replay');
+ expect(freshAcquisition).toMatchObject({requiresSettlement:false,requiresCustodyFulfillment:true,posting:null,expectedLicenseVersion:3,expectedLicenseAccount:replacementPresident.actor.id});
+ const custodyBeforeIncomplete=await q('SELECT * FROM club_license_state WHERE club_key=?',clubKey).first();
+ const beforeIncomplete=await snapshot();
+ await db.batch([...freshAcquisition.guards,...freshAcquisition.beforePosting]);
+ const eventOnly=await snapshot();
+ expect(await q('SELECT kind,actor_id,contract_id FROM club_coach_events WHERE id=?',freshAcquisition.eventId).first()).toEqual({kind:'license_acquired',actor_id:next.actor.id,contract_id:acquisition.contractId});
+ expect(await q('SELECT closed_at FROM club_coach_contracts WHERE id=?',acquisition.contractId).first()).toEqual({closed_at:null});
+ await expect(prepareCoachExit(db,next,acquisition,acquisitionAt)).rejects.toMatchObject({code:'coach_termination_evidence_invalid'});
+ await expect(prepareCoachExit(db,next,{...acquisition,confirmed:false},acquisitionAt)).rejects.toMatchObject({code:'coach_request_conflict'});
+ expect(await snapshot()).toEqual(eventOnly);
+ // Even a matching closed term is insufficient without linked custody proof.
+ await db.batch(freshAcquisition.afterPosting);
+ const incompleteClosure=await snapshot();
+ expect(await q('SELECT version,closed_at,close_reason FROM club_coach_contracts WHERE id=?',acquisition.contractId).first()).toEqual({version:2,closed_at:acquisitionAt,close_reason:'license_acquired'});
+ await expect(prepareCoachExit(db,next,acquisition,acquisitionAt)).rejects.toMatchObject({code:'coach_termination_evidence_invalid'});
+ expect(await snapshot()).toEqual(incompleteClosure);
+ expect(incompleteClosure.slice(2)).toEqual(beforeIncomplete.slice(2)); // settlements, Inbox, invitations, journal, balances
+ expect(await q('SELECT * FROM club_license_state WHERE club_key=?',clubKey).first()).toEqual(custodyBeforeIncomplete);
  expect((await q('PRAGMA foreign_key_check').all()).results).toEqual([]);
 },120_000);
