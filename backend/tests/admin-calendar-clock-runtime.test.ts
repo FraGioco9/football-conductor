@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import openingCutover from './fixtures/ordered-opening-cutover.sql?raw';
 import {clearTestWorld} from './fixtures/test-world.ts';
 import {beforeAll,beforeEach,it,expect} from 'vitest';
 import {env} from 'cloudflare:workers';
@@ -5,7 +7,7 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {prepareSeason} from '../src/commands.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {initializeAdministrativeEvents} from '../src/admin-calendar-initialize.ts';
-import {advanceAdministrativeClockLineupV1 as advanceAdministrativeClock} from '../src/admin-calendar-clock-lineup-v1.ts';
+import {advanceAdministrativeClockLineupV1 as advanceAdministrativeClock,startAdministrativeClockWithOrderedCutoff} from '../src/admin-calendar-clock-lineup-v1.ts';
 import {stageDomesticCalendar} from '../src/admin-domestic-stage.ts';
 import {completeConfirmationEvent} from '../src/admin-calendar-confirm.ts';
 import {readWorld} from '../src/world-repository.ts';
@@ -69,4 +71,28 @@ it('projects planned and completed milestones for authenticated Admin only',asyn
  const after=await readAdministrativeCalendar(db);
  expect(after.events.find(e=>e.id==='domestic:entrants')).toMatchObject({status:'completed',hasReceipt:true,day:1});
  expect(after.events.find(e=>e.id==='international:entrants')).toMatchObject({status:'scheduled',hasReceipt:false});
+});
+
+it('commits ordered first cutoff, day entry and receipt as one native D1 batch',async()=>{
+ const candidate=openingCutover.split(/(?=^(?:DROP|CREATE) TRIGGER )/m).slice(1);
+ expect(candidate).toHaveLength(4);
+ await db.batch(candidate.map(sql=>db.prepare(sql)));
+ const c=cmd(),digest='a'.repeat(64),key='clock-ordered-cutover-0001';
+ const start=()=>startAdministrativeClockWithOrderedCutoff(db,session,c,key,now,digest);
+ await db.prepare(`INSERT INTO player_contract_clock_epochs
+  (generation,first_tick,baseline_revision,baseline_digest,recorded_at_ms,policy_version)
+  VALUES(?,?,?,?,?,'contract-clock-v2')`)
+  .bind(world.generation,(world.seasonNumber-1)*56,world.revision,digest,now*1000).run();
+ await db.prepare(`CREATE TRIGGER test_ordered_cutoff_failure BEFORE INSERT ON player_contract_day_cutoffs
+  BEGIN SELECT RAISE(ABORT,'test seal failure'); END`).run();
+ await expect(start()).rejects.toMatchObject({status:503});
+ expect(await readWorld(db)).toEqual(world);
+ expect(await db.prepare('SELECT id FROM admin_operations WHERE generation=? AND idempotency_key=?').bind(world.generation,key).first()).toBeNull();
+ expect(await db.prepare('SELECT tick FROM player_contract_day_cutoffs WHERE generation=?').bind(world.generation).first()).toBeNull();
+ await db.prepare('DROP TRIGGER test_ordered_cutoff_failure').run();
+ const result=await start();
+ expect(result.world).toMatchObject({phase:'active',day:1,revision:c.expectedRevision+1});
+ expect(await start()).toEqual(result);
+ expect(await db.prepare('SELECT tick,sealed_order,world_revision FROM player_contract_day_cutoffs WHERE generation=?').bind(world.generation).all())
+  .toMatchObject({results:[{tick:(world.seasonNumber-1)*56,sealed_order:0,world_revision:result.world.revision}]});
 });
