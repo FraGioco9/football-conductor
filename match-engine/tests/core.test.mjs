@@ -328,3 +328,23 @@ test('keeper release is a separate observed outcome, not another action or SAVE'
  assert.equal(outcome.actionId,a.recordId);assert.equal(outcome.releaseReason,'bounded-release');
  assert.equal(outcome.officialSave,false);assert.equal(r.snapshot().actionCount,1);
 });
+
+
+test('canonical shoulder counts authenticated deliberate contact once per continuous pair, irrespective of success',()=>{
+ const r=createCanonicalActionRecorder(),actor='home-10',rival='away-2',pair=[actor,rival].sort().join('|');
+ const observe=(tick,{contact=true,intent=true,impact=true,successful=false,ambiguous=false}={})=>{
+  const decision=id=>({tick,id,kind:'shoulder-challenge',originalCanonicalMover:true,readOnly:true});
+  const witness=(actorId,opponentId)=>({tick,actorId,opponentId,source:'native-rapier-solver-manifold',physicalContact:true,ballImpulseCreated:false,successful});
+  r.observe({tick,torsoPairs:contact?[pair]:[],decisions:intent?[decision(actor),...(ambiguous?[decision(rival)]:[])]:[],
+   shoulderObservations:impact?[witness(actor,rival),...(ambiguous?[witness(rival,actor)]:[])]:[]});
+ };
+ observe(1,{intent:false});assert.equal(r.snapshot().actionCount,0);
+ observe(2,{contact:false});assert.equal(r.snapshot().actionCount,0);
+ observe(3);assert.equal(r.snapshot().actionCount,1);
+ const a=r.snapshot().actions[0];assert.equal(a.type,'SHOULDER_CHALLENGE');assert.equal(a.targetId,rival);assert.equal(a.occurrenceTick,3);
+ observe(4,{intent:false});observe(5,{successful:true});assert.equal(r.snapshot().actionCount,1);
+ observe(6,{contact:false,impact:false});observe(7,{successful:true});assert.equal(r.snapshot().actionCount,2);
+ observe(8,{contact:false,impact:false});observe(9,{ambiguous:true});assert.equal(r.snapshot().actionCount,2);
+ assert.ok(r.latest().some(x=>x.kind==='unresolved'&&x.reason==='conflicting-execution-evidence'));
+ assert.equal(r.snapshot(2).actionCount,0);assert.equal(r.snapshot(5).actionCount,1);
+});

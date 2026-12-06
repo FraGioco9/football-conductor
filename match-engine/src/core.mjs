@@ -12,12 +12,12 @@ import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNat
 import {createPrivateRapier22BodyBridge} from './rapier-22-body-bridge.mjs';
 import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
-import {nativeLabFundamentalMask,nativeLabAerialSequence,nativeKeeperSequenceInterrupted,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
+import {nativeLabFundamentalMask,nativeLabAerialSequence,nativeKeeperSequenceInterrupted,nativePermittedAerialSurfaces,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 import {smallSidedSetup,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
-import {createNativeBallControlObserver,createDribbleTransitionObserver} from './isolated-dribble-touches.mjs';
+import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
 import {nativeKeeperCompetingContact} from './small-sided-native-body-guard.mjs';
@@ -1178,8 +1178,21 @@ export function createEngine(RAPIER, input = {}, {
     }
     // Record once at the common completed native step, after executor,
     // carry, receiving and keeper observations. No LAB projection or ball writes.
+    const recorderBody=smallBodyGuard?.snapshot()??null;
+    const recorderTorsoPairs=restarting?[]:recorderBody?.nativeOpposingTorsoPairs??[];
+    // Use the same native manifold classifier in isolated and collective
+    // sessions, not their success/recovery counters or scenario UI labels.
+    const recorderShoulders=[];
+    if(recorderTorsoPairs.length&&nativeDefensiveInterventionAllowed(nativeFundamentals,'shoulder-challenge')){
+     const plans=[...Object.values(playerFrame?.nativeShoulders??{}),playerFrame?.duelShoulder].filter(Boolean);
+     for(const plan of plans){
+      const impact=observeNativeShoulderChallenge({tick,plan,players:playerFrame.players,ball:body.translation(),torsoPairs:recorderTorsoPairs,bodies:recorderBody.bodies});
+      if(impact)recorderShoulders.push(impact);
+     }
+    }
     canonicalActionRecorder.observe({tick,foot:shoeBridge?.snapshot()??null,
-     body:smallBodyGuard?.snapshot()??null,action:actionExecutor?.actionSnapshot()??null,
+     body:recorderBody,action:actionExecutor?.actionSnapshot()??null,
+     shoulderObservations:recorderShoulders,torsoPairs:recorderTorsoPairs,
      carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,
      keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[],
      restartTake:nativeRestartTake});

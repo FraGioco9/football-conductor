@@ -6,6 +6,9 @@ export function createCanonicalActionRecorder(){
  const types=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','PARRY','KEEPER_DISTRIBUTION','FEINT']);
  const journal=[],seen=new Set(),byId=new Map(),confirmed=new Map(),lastIntents=new Map();
  const currentActions=new Map(),deliveryIndex=new Map(),gripIndex=new Map(),revisions=new Map();
+ // A continuous native torso contact pair permits at most one challenge.
+ // Separation (not loss of intent for a tick) closes the contact episode.
+ const observedShoulderPairs=new Set();
  let tick=0,latest=Object.freeze([]);
  const validTick=n=>Number.isSafeInteger(n)&&n>0;
  const validActor=x=>typeof x==='string'&&x.length>0;
@@ -19,7 +22,7 @@ export function createCanonicalActionRecorder(){
   const record=Object.freeze({version:1,sessionId,recordId,occurrenceId,kind,source,actorId,occurrenceTick,recognitionTick:tick,...details});
   seen.add(recordId);byId.set(recordId,record);journal.push(record);return recordId;
  }
- function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],restartTake=null}){
+ function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],restartTake=null}){
   if(!validTick(nextTick)||nextTick!==tick+1)throw new TypeError('Canonical action recorder requires consecutive physical ticks');
   tick=nextTick;const first=journal.length,candidates=new Map();
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
@@ -54,6 +57,26 @@ export function createCanonicalActionRecorder(){
    }
    const list=candidates.get(anchor)??[];
    list.push({type,actor,occurrence,anchor,source,details,evidenceId});candidates.set(anchor,list);
+  }
+  const liveTorsoPairs=new Set(torsoPairs);
+  for(const pair of observedShoulderPairs)if(!liveTorsoPairs.has(pair))observedShoulderPairs.delete(pair);
+  const shoulderGroups=new Map();
+  for(const impact of shoulderObservations){
+   if(impact?.tick!==tick||impact.source!=='native-rapier-solver-manifold'||impact.physicalContact!==true||
+      impact.ballImpulseCreated!==false||!validActor(impact.actorId)||!validActor(impact.opponentId)||impact.actorId===impact.opponentId||
+      !decisions.some(d=>d.id===impact.actorId&&d.tick===tick&&d.kind==='shoulder-challenge'&&d.originalCanonicalMover===true&&d.readOnly===true))continue;
+   const pair=[impact.actorId,impact.opponentId].sort().join('|');
+   if(!liveTorsoPairs.has(pair)||observedShoulderPairs.has(pair))continue;
+   const group=shoulderGroups.get(pair)??new Map();group.set(impact.actorId,impact);shoulderGroups.set(pair,group);
+  }
+  for(const [pair,group] of shoulderGroups){
+   observedShoulderPairs.add(pair);
+   const anchor=key('shoulder-contact-episode',pair,tick);
+   for(const impact of group.values()){
+    const actor=impact.actorId;
+    const contactId=append('contact','native-opposing-torso-manifold',tick,actor,key(anchor,actor),{surface:'torso',opponentId:impact.opponentId});
+    candidate('SHOULDER_CHALLENGE',actor,tick,anchor,'native-shoulder-challenge',key(anchor,actor),{targetId:impact.opponentId,contactId});
+   }
   }
   if(action?.tick===tick&&action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true&&validActor(action.playerId)){
    const actor=action.playerId,side=sourceFoot(actor);
