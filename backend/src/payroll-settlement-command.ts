@@ -137,7 +137,10 @@ async function continueSealedPayroll(db:Database,world:WorldV1,run:Run,now:numbe
     JOIN economic_transactions t ON t.id=p.transaction_id JOIN payroll_allocations a ON a.id=p.allocation_id WHERE a.run_id=? ORDER BY t.business_key`).bind(runId)]);
   const [a,m,p,t]=result.slice(-4),allocationSnapshot=a.results[0]?.snapshot;
   const allocations=asJson<AllocationRow[]>(allocationSnapshot);
-  const seal=m.results.find(x=>x.kind==='sealed')?.digest,completed=m.results.find(x=>x.kind==='completed')?.digest;
+  const sealRaw=m.results.find(x=>x.kind==='sealed')?.digest,completedRaw=m.results.find(x=>x.kind==='completed')?.digest;
+  if(typeof sealRaw!=='string'||(completedRaw!==undefined&&completedRaw!==null&&typeof completedRaw!=='string'))
+   return fail('payroll_receipt_mismatch');
+  const seal=sealRaw,completed=completedRaw as string|null|undefined;
   const rows=p.results as unknown as ReceiptRow[];
   const verified=await verifyPayrollSettlementProjection({runId,sourceHash,seal,completed,allocations,
    rows,receipts:t.results as unknown as {id:string;business_key:string;request_hash:string;allocation_id:string}[]});

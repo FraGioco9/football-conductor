@@ -553,3 +553,8 @@ The first scalar-conversion patch corrected the legacy-null-agent predicates but
 ### F4c reconciliation arithmetic test correction
 
 The pure projection test now expects dueBaseCc=paid+outstanding (120), with 20 arrears and 30 current pending; arrears are a classification of outstanding, not an amount deducted from the total due. No runtime change.
+
+
+### Finance F4d — durable payroll source seal proposal (review-only, HOLD)
+
+The current 0062 `payroll_canonical_proofs` table intentionally references the `completed` milestone, so it cannot retain source evidence at first seal. Rather than alter that contract, add a source-only planner/verifier for a separate immutable `pc_payroll_source_seals` row: exact run/generation/season/payday/world revision, operation watermark, policy, source/evidence/claim digests and canonical snapshot JSON. It returns an INSERT statement/values but does not execute or add the statement to any runtime batch. A matching DDL/test fixture and append-only trigger proposal are required in a future separately approved additive migration. Pure tests cover canonical digest, row tampering, altered watermark, altered digest and run binding. This makes historical stable replay design explicit without relying on mutable current world state. No migration, payment posting, activation, deploy or database access.

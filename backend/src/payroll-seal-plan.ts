@@ -91,3 +91,37 @@ export async function verifyPayrollSettlementProjection(input:{
  return {plannedBaseCc,paidBaseCc,arrearsBaseCc,pendingBaseCc,dueBaseCc,outstandingBaseCc,receiptHash,
   status:pendingBaseCc===0&&completed!==undefined&&completed!==null?'complete' as const:'pending' as const};
 }
+
+
+/** Durable source seal proposed for the next approved additive migration.
+ * The snapshot is canonical and independent of mutable world_state after
+ * payday. This planner returns, but deliberately does not append, the SQL
+ * statement while 0062 admission remains HOLD. */
+export type OrderedPayrollSourceSeal={
+ runId:string;generation:string;season:number;day:28|56;worldRevision:number;watermark:number;
+ policyVersion:string;sourceHash:string;evidenceDigest:string;claimDigest:string;
+};
+export async function buildOrderedPayrollSourceSeal(input:OrderedPayrollSourceSeal){
+ const {runId,generation,season,day,worldRevision,watermark,policyVersion,sourceHash,evidenceDigest,claimDigest}=input;
+ if(!runId||!generation||!Number.isSafeInteger(season)||season<1||![28,56].includes(day)||
+  !Number.isSafeInteger(worldRevision)||worldRevision<0||!Number.isSafeInteger(watermark)||watermark<0||
+  !policyVersion||![sourceHash,evidenceDigest,claimDigest].every(x=>/^[a-f0-9]{64}$/.test(x)))
+  return fail('payroll_source_seal_invalid');
+ const snapshot={schema:'ordered-payroll-source-seal-v1',run:{id:runId,generation,season,day,worldRevision,policyVersion},
+  watermark,sourceHash,evidenceDigest,claimDigest};
+ const snapshotJson=JSON.stringify(snapshot),digest=await canonicalHash(snapshot);
+ return {snapshot,snapshotJson,digest,
+  insertStatement:`INSERT INTO pc_payroll_source_seals(run_id,generation,season,day,world_revision,operation_watermark,policy_version,source_hash,evidence_digest,claim_digest,snapshot_json,snapshot_digest)
+   VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
+  insertValues:[runId,generation,season,day,worldRevision,watermark,policyVersion,sourceHash,evidenceDigest,claimDigest,snapshotJson,digest] as const};
+}
+export async function verifyOrderedPayrollSourceSeal(row:{run_id:string;generation:string;season:number;day:number;world_revision:number;operation_watermark:number;policy_version:string;source_hash:string;evidence_digest:string;claim_digest:string;snapshot_json:string;snapshot_digest:string},expectedRunId:string){
+ const parsed:unknown=JSON.parse(row.snapshot_json);
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail('payroll_source_seal_invalid');
+ const p=parsed as Record<string,unknown>;
+ const required={schema:'ordered-payroll-source-seal-v1',run:{id:row.run_id,generation:row.generation,season:row.season,day:row.day,worldRevision:row.world_revision,policyVersion:row.policy_version},
+  watermark:row.operation_watermark,sourceHash:row.source_hash,evidenceDigest:row.evidence_digest,claimDigest:row.claim_digest};
+ if(row.run_id!==expectedRunId||JSON.stringify(p)!==JSON.stringify(required)||await canonicalHash(required)!==row.snapshot_digest)
+  return fail('payroll_source_seal_invalid');
+ return {snapshot:required,digest:row.snapshot_digest};
+}
