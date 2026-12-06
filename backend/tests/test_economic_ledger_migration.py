@@ -78,3 +78,45 @@ class EconomicLedgerMigrationTest(unittest.TestCase):
             self.post('PRIMARY_MANDATE_PURCHASE',[('club:IT-1',-1),('reserve',1)])
         self.assertEqual(self.db.execute('SELECT SUM(balance_arc) FROM economic_balances').fetchone()[0],0)
         self.assertEqual(self.db.execute('PRAGMA foreign_key_check').fetchall(),[])
+
+    def test_private_finance_revision_backfill_and_atomicity(self):
+        # The revision migration is independent of the historical denomination
+        # column names. Exercise the actual legacy journal materializers on a
+        # nonempty disposable SQLite fixture; current CC/D1 coverage is separate.
+        self.post('GENESIS_RESERVE', [('issuance', -100), ('reserve', 100)])
+        self.post('CLUB_OPENING', [('reserve', -20), ('club:IT-1', 20)], 'IT-1')
+        self.db.execute("INSERT INTO economic_holds VALUES('fixture-hold','club:IT-1','COMMITMENT','fixture-source','v',5,'fixture',1)")
+        self.db.execute("INSERT INTO economic_hold_releases VALUES('fixture-release','fixture-hold',2,NULL,'fixture',2)")
+        self.db.executescript((ROOT / 'migrations' / '0070_private_finance_account_revision.sql').read_text())
+        def revisions():
+            return dict(self.db.execute('SELECT account_id,revision FROM economic_account_revisions'))
+        self.assertEqual(revisions(), {'issuance': 1, 'reserve': 2, 'club:IT-1': 3})
+        self.db.execute("INSERT INTO player_accounts(id,email_normalized,password_verifier,email_verified_at,status,created_at,updated_at) VALUES('revision-user','revision-user@example.invalid','fixture',1,'active',1,1)")
+        self.db.execute("INSERT INTO economic_accounts VALUES('user:revision-user','USER_WALLET','revision-user',1)")
+        self.assertEqual(revisions()['user:revision-user'], 0)
+        # Debit, automatic hold release and credit are in the same journal
+        # insert. Own club advances twice, wallet once, reserve not at all.
+        self.n += 1
+        key = str(self.n)
+        txid = key.zfill(36)
+        self.db.execute('INSERT INTO economic_transactions(id,business_key,request_key,request_hash,purpose,actor_kind,actor_id,config_version,source_id,occurred_at,hold_id,lines_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (txid,key,key,'a'*64,'PAYROLL_HUMAN','system','fixture','v','fixture',3,'fixture-hold',
+                         json.dumps([dict(accountId='club:IT-1',amountArc=-3),dict(accountId='user:revision-user',amountArc=3)])))
+        self.assertEqual(revisions(), {'issuance': 1, 'reserve': 2, 'club:IT-1': 5, 'user:revision-user': 1})
+        before = revisions()
+        self.db.execute('SAVEPOINT revision_rollback')
+        self.post('REVERSAL', [('club:IT-1',3),('user:revision-user',-3)], reversal=txid)
+        self.assertEqual(revisions()['club:IT-1'], 6)
+        self.db.execute('ROLLBACK TO revision_rollback')
+        self.db.execute('RELEASE revision_rollback')
+        self.assertEqual(revisions(), before)
+        for sql in [
+            "UPDATE economic_account_revisions SET revision=revision-1 WHERE account_id='club:IT-1'",
+            "UPDATE economic_account_revisions SET revision=revision+2 WHERE account_id='club:IT-1'",
+            "DELETE FROM economic_account_revisions WHERE account_id='club:IT-1'",
+            "INSERT OR REPLACE INTO economic_account_revisions VALUES('club:IT-1',0)",
+        ]:
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.db.execute(sql)
+        self.assertEqual(revisions(), before)
+        self.assertEqual(self.db.execute('PRAGMA foreign_key_check').fetchall(), [])
