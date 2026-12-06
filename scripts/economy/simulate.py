@@ -9,6 +9,17 @@ HAZARD = [.02,.05,.12,.25,.45,.70,.90,1]
 FIXED = [[0,1,1],[1,2,2],[2,3],[3,4],[4]*5]
 VAR = [([0,1,2],[.1,.35,.55]),([1,2,3],[.1,.35,.55]),([2,3,4],[.2,.4,.4]),([3,4],[.25,.75]),([4],[1])]
 STATUS = [j for j,n in enumerate(N) for _ in range(n)]
+# Experimental primary-role quotas, not a canonical squad rule.
+ROLES = ["GK","RB","CB","LB","RWB","LWB","DM","CM","AM","RM","LM","RW","LW","ST"]
+WEIGHTS = [9,7,15,7,3,3,9,10,7,5,5,5,5,10]
+QUOTA = [2,2,4,2,1,1,2,3,1,1,1,1,1,3]
+assert sum(QUOTA)==25
+def sample_roles(r):
+    ids=list(range(len(ROLES))); weights=WEIGHTS.copy(); result=[]
+    for _ in range(5):
+        i=r.choices(range(len(ids)),weights)[0]
+        result.append(ids.pop(i)); weights.pop(i)
+    return result
 def skill(p):
     t,e,a,s,f = p[:5]
     return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-p[10]/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
@@ -22,7 +33,7 @@ def run(seed,seasons,burn,rewards,limit):
         return base*(rewards[j]/rewards[0])**.55
     floors=[wage(46,j) for j in range(7)]
     for y in range(seasons):
-        used=[0.]*256; slots=[0]*256; alive=[]; offers=[]; moves=0; new=0
+        used=[0.]*256; slots=[0]*256; counts=[[0]*len(ROLES) for _ in STATUS]; alive=[]; offers=[]; moves=0; new=0
         for p in players:
             p[2]+=1
             if p[5]>=0: p[10]+=1
@@ -31,7 +42,7 @@ def run(seed,seasons,burn,rewards,limit):
                 continue
             alive.append(p)
             if p[5]>=0 and p[6]>y:
-                used[p[5]]+=p[7]; slots[p[5]]+=1
+                used[p[5]]+=p[7]; slots[p[5]]+=1; counts[p[5]][p[11]]+=1
             else:
                 offers.append((skill(p),p,-1))
         players=alive
@@ -40,34 +51,35 @@ def run(seed,seasons,burn,rewards,limit):
             pools[k]=[p for p in pools[k] if p[2]+1<20]
             for p in pools[k]:
                 p[2]+=1; p[1]=p[2]
-            for t in FIXED[st]+r.choices(*VAR[st],k=5-len(FIXED[st])):
+            for t,role in zip(FIXED[st]+r.choices(*VAR[st],k=5-len(FIXED[st])),sample_roles(r)):
                 lo,hi=BANDS[t]; a=r.choices([16,17,18,19],[.3,.35,.2,.15])[0]
                 s=r.choices(range(lo,hi+1),range(hi-lo+1,0,-1))[0]
                 f=math.exp((min(99,max(1,r.gauss(47,21)))-47)/60)/1.0726622836874586*.965
-                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0])
+                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0,role])
             offers.extend((p[3],p,k) for p in pools[k])
         r.shuffle(offers)
         for s,p,origin in sorted(offers,key=lambda x:x[0],reverse=True):
             old=p[5]; p[5]=-1; p[7]=0.
             for j in ([STATUS[origin]] if origin>=0 else sorted(range(7),key=lambda j:wage(s,j),reverse=True)):
                 w=wage(s,j)
-                candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
+                candidates=[k for k in ([origin] if origin>=0 else groups[j]) if slots[k]<25 and counts[k][p[11]]<QUOTA[p[11]] and used[k]+w+floors[j]*(24-slots[k])<=cap[k]+1e-9]
                 if not candidates: continue
                 k=old if old in candidates else min(candidates,key=lambda k:used[k]/cap[k])
                 p[5]=k; p[6]=y+(3 if origin>=0 else 2); p[7]=w
-                used[k]+=w; slots[k]+=1; moves+=int(old>=0 and old!=k)
+                used[k]+=w; slots[k]+=1; counts[k][p[11]]+=1; moves+=int(old>=0 and old!=k)
                 if origin>=0:
                     p[9]=y; players.append(p); new+=1
                 break
         for k in range(256):
             pools[k]=[p for p in pools[k] if p[5]<0]
             assert slots[k]<=25 and used[k]<=cap[k]+1e-8
+            assert sum(counts[k])==slots[k] and all(x<=q for x,q in zip(counts[k],QUOTA))
         for p in players: p[8]+=p[7]
         assert sum(slots)==sum(p[5]>=0 for p in players)
         if y>=burn:
-            annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
+            annual.append(dict(season=y,payroll=sum(used)*1e6,occupied=sum(slots),free=sum(p[5]<0 for p in players),moves=moves,activations=new,full_rosters=sum(s==25 for s in slots),clubs_two_gk=sum(c[0]>=2 for c in counts),role_vacancies=[sum(QUOTA[i]-c[i] for c in counts) for i in range(len(ROLES))],status_payroll=[sum(used[k] for k in g)/len(g)*1e6 for g in groups]))
     complete=[dict(tier=t+1,age=a,earnings=e*1e6,activation=y,retirement=z) for t,a,e,y,z in careers if burn<=y<=seasons-25]
-    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental aggregate R14-H active-only growth",annual=annual,complete_careers=complete)
+    return dict(seed=seed,seasons=seasons,burn=burn,model="experimental aggregate R14-I primary-role quotas",annual=annual,complete_careers=complete)
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--seed",type=int,required=True)
