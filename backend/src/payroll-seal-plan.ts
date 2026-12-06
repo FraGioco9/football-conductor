@@ -8,6 +8,7 @@ import {canonicalHash} from './catalogue-snapshot.ts';
 import {economicAssert,userWalletId} from './economic-ledger.ts';
 import {allocateClubPayroll,type PayrollClaim} from './payroll-plan.mjs';
 import {ApiError} from './errors.ts';
+import {payrollCompletionV1} from './economic-evidence-codec.mjs';
 export type PayrollSealRun={id:string;generation:string;season:number;day:28|56;club_key:string;world_revision:number;policy_version:string;source_hash:string};
 type AllocationRow=[string,string,number];
 const fail=(code:string):never=>{throw new ApiError(409,code)};
@@ -55,4 +56,38 @@ export function orderedPayrollResumeGuards(db:Database,run:PayrollSealRun,curren
   economicAssert(db,`SELECT 1 WHERE (SELECT COALESCE(json_group_array(json_array(id,run_id,contract_id,mandate_id,recipient_id,from_tick,to_tick,annual_salary_cc,due_cc)),'[]') FROM (SELECT * FROM payroll_claims WHERE run_id=? ORDER BY id))=?`,[run.id,JSON.stringify(claimRows)]),
   economicAssert(db,`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_claims c WHERE c.run_id=? AND NOT EXISTS(SELECT 1 FROM payroll_allocations a WHERE a.run_id=c.run_id AND a.claim_id=c.id))`,[run.id])
  ];
+}
+
+/** Verify immutable allocation plans and ledger-derived payment projections.
+ * This is a pure verifier: an allocation is not treated as a payment receipt. */
+export async function verifyPayrollSettlementProjection(input:{
+ runId:string;sourceHash:string;seal:string;completed:string|null|undefined;
+ allocations:readonly [string,string,number][];
+ rows:readonly {id:string;claim_id:string;planned_cc:number;paid_cc:number;reversed:number;outstanding_cc:number}[];
+ receipts:readonly {id:string;business_key:string;request_hash:string;allocation_id:string}[];
+}){
+ const {runId,sourceHash,seal,completed,allocations,rows,receipts}=input;
+ if(!runId||!/^[a-f0-9]{64}$/.test(sourceHash)||!/^[a-f0-9]{64}$/.test(seal)||
+  new Set(allocations.map(x=>x[0])).size!==allocations.length||
+  new Set(allocations.map(x=>x[1])).size!==allocations.length||rows.length!==allocations.length)
+  return fail('payroll_receipt_mismatch');
+ const sorted=[...allocations].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+ if(await canonicalHash({sourceHash,allocations:sorted})!==seal)return fail('payroll_plan_mismatch');
+ const byId=new Map(rows.map(r=>[r.id,r]));
+ if(byId.size!==rows.length||rows.some(r=>!Number.isSafeInteger(r.planned_cc)||!Number.isSafeInteger(r.paid_cc)||
+  !Number.isSafeInteger(r.outstanding_cc)||r.planned_cc<0||r.paid_cc<0||r.paid_cc>r.planned_cc||r.outstanding_cc<0||r.reversed!==0))
+  return fail('payroll_receipt_mismatch');
+ for(const [id,claimId,planned] of sorted){const r=byId.get(id);if(!r||r.claim_id!==claimId||r.planned_cc!==planned)return fail('payroll_receipt_mismatch');}
+ const txIds=new Set<string>(),business=new Set<string>();
+ for(const r of receipts){if(!r.id||!r.business_key||!r.request_hash||!r.allocation_id||txIds.has(r.id)||business.has(r.business_key)||!byId.has(r.allocation_id))return fail('payroll_receipt_mismatch');txIds.add(r.id);business.add(r.business_key);}
+ const plannedBaseCc=rows.reduce((n,r)=>n+r.planned_cc,0),paidBaseCc=rows.reduce((n,r)=>n+r.paid_cc,0),
+  outstandingBaseCc=rows.reduce((n,r)=>n+r.outstanding_cc,0),pendingBaseCc=plannedBaseCc-paidBaseCc,
+  arrearsBaseCc=outstandingBaseCc-pendingBaseCc,dueBaseCc=paidBaseCc+outstandingBaseCc;
+ if(![plannedBaseCc,paidBaseCc,outstandingBaseCc,pendingBaseCc,arrearsBaseCc,dueBaseCc].every(Number.isSafeInteger)||
+  arrearsBaseCc<0||dueBaseCc!==paidBaseCc+arrearsBaseCc+pendingBaseCc)return fail('payroll_total_invalid');
+ const receiptHash=await canonicalHash(payrollCompletionV1({runId,seal,plannedCc:plannedBaseCc,paidCc:paidBaseCc,arrearsCc:arrearsBaseCc,
+  receipts:[...receipts].sort((a,b)=>a.business_key<b.business_key?-1:a.business_key>b.business_key?1:0)}));
+ if(completed!==undefined&&completed!==null&&(completed!==receiptHash||pendingBaseCc!==0))return fail('payroll_completion_mismatch');
+ return {plannedBaseCc,paidBaseCc,arrearsBaseCc,pendingBaseCc,dueBaseCc,outstandingBaseCc,receiptHash,
+  status:pendingBaseCc===0&&completed!==undefined&&completed!==null?'complete' as const:'pending' as const};
 }

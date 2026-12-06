@@ -992,7 +992,7 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
 });
 
 
-import {preparePayrollSealRows,orderedPayrollResumeGuards} from '../src/payroll-seal-plan.ts';
+import {preparePayrollSealRows,orderedPayrollResumeGuards,verifyPayrollSettlementProjection} from '../src/payroll-seal-plan.ts';
 scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is blocked atomically by storage HOLD',async f=>{
  f.add(1);f.add(2);f.term(1,1);f.term(2,2);
  const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
@@ -1072,4 +1072,33 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  await assert.rejects(f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run());
  f.run("INSERT INTO payroll_allocations VALUES('allocation','ordered','valid-human',62)");
  await f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run();
+});
+
+
+scenario('pure payroll reconciliation validates the sealed allocation and ledger projection',async f=>{
+ const {canonicalHash}=await import('../src/catalogue-snapshot.ts');
+ const {payrollCompletionV1}=await import('../src/economic-evidence-codec.mjs');
+ const runId='payroll:fixture:2:56:IT-1',sourceHash=hash;
+ const allocations=[['allocation-a','claim-a',70],['allocation-b','claim-b',30]] as [string,string,number][];
+ const rows=[
+  {id:'allocation-a',claim_id:'claim-a',planned_cc:70,paid_cc:40,reversed:0,outstanding_cc:50},
+  {id:'allocation-b',claim_id:'claim-b',planned_cc:30,paid_cc:30,reversed:0,outstanding_cc:0}
+ ];
+ const receipts=[
+  {id:'tx-a',business_key:'allocation-a:0',request_hash:hash,allocation_id:'allocation-a'},
+  {id:'tx-b',business_key:'allocation-b:0',request_hash:hash,allocation_id:'allocation-b'}
+ ];
+ const seal=await canonicalHash({sourceHash,allocations});
+ const pending=await verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows,receipts});
+ assert.deepEqual([pending.plannedBaseCc,pending.paidBaseCc,pending.arrearsBaseCc,pending.pendingBaseCc,pending.dueBaseCc,pending.status],[100,70,20,30,90,'pending']);
+ const completeHash=await canonicalHash(payrollCompletionV1({runId,seal,plannedCc:100,paidCc:100,arrearsCc:20,receipts}));
+ const complete=await verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:completeHash,allocations,rows:[
+  {...rows[0],paid_cc:70,outstanding_cc:20},{...rows[1],paid_cc:30,outstanding_cc:0}
+ ],receipts});
+ assert.equal(complete.status,'complete');assert.equal(complete.arrearsBaseCc,20);
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal:'0'.repeat(64),completed:undefined,allocations,rows,receipts}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:completeHash,allocations,rows,receipts}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows:[...rows,{...rows[0],id:'duplicate'}],receipts}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows,receipts:[...receipts,receipts[0]]}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows:rows.map(r=>({...r,reversed:1})),receipts}));
 });
