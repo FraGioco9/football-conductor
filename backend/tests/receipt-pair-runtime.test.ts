@@ -105,3 +105,29 @@ test('receipt reverse deferred FK guards native D1 batch commits',async()=>{
   expect(await rows('SELECT kind FROM '+parent)).toEqual([{kind:'renewal_cancel'}]);
   expect(await rows('PRAGMA foreign_key_check')).toEqual([]);
  },90000);
+
+
+ // Native D1 transaction probe using the exact 0070 migration and reduced
+ // disposable parent tables. No production trigger is removed.
+ test('ordered payroll source seal HOLD rolls back native D1 admission batch',async()=>{
+  const bindings=env as unknown as {DB:Database;TEST_MIGRATIONS:Parameters<typeof applyD1Migrations>[1]};
+  const db=bindings.DB;
+  const migration=bindings.TEST_MIGRATIONS.find(m=>m.name==='0070_ordered_payroll_source_seals.sql');
+  if(!migration)throw new Error('missing exact 0070 migration');
+  // Use uniquely named reduced parents and seal table to avoid shared fixture state.
+  const rename=(sql:string)=>sql.replace(/pc_payroll_source_seals/g,'review0070_source_seals').replace(/payroll_runs/g,'review0070_runs').replace(/economic_policy_versions/g,'review0070_policies');
+  await db.batch([
+   db.prepare('CREATE TABLE review0070_runs(id TEXT PRIMARY KEY NOT NULL)'),
+   db.prepare('CREATE TABLE review0070_policies(version TEXT PRIMARY KEY NOT NULL)'),
+   db.prepare("INSERT INTO review0070_policies VALUES('policy-v1')"),
+   ...migration.queries.map(q=>db.prepare(rename(q)))
+  ]);
+  const generation='00000000-0000-4000-8000-000000000001',hash='a'.repeat(64);
+  const snapshot=JSON.stringify({schema:'ordered-payroll-source-seal-v1',run:{id:'candidate',generation,season:1,day:28,worldRevision:28,policyVersion:'policy-v1'},watermark:0,sourceHash:hash,evidenceDigest:hash,claimDigest:hash});
+  await expect(db.batch([
+   db.prepare("INSERT INTO review0070_runs VALUES('candidate')"),
+   db.prepare('INSERT INTO review0070_source_seals VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind('candidate',generation,1,28,28,0,'policy-v1',hash,hash,hash,snapshot,hash)
+  ])).rejects.toThrow('payroll source seal storage HOLD');
+  expect((await db.prepare('SELECT * FROM review0070_runs').all()).results).toEqual([]);
+  expect((await db.prepare('SELECT * FROM review0070_source_seals').all()).results).toEqual([]);
+ });
