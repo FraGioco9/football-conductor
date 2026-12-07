@@ -49,6 +49,7 @@ import {rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
 import {prepareRewardSettlement} from '../src/reward-settlement-evidence.ts';
 import {executeRewardSettlementBatch} from '../src/reward-settlement-command.ts';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from '../src/payroll-settlement-command.ts';
+import {prepareOrderedPaydayEvidence} from '../src/ordered-payroll-evidence.ts';
 import {readAdminEconomyReconciliation,readAdminEconomySummary} from '../src/admin-inspection.ts';
 import {marketValueIndexReadiness,marketValueIndexVersion,marketValueIndexUpdate,refreshMarketValueIndexBatch} from '../src/player-market-value-index.ts';
 import type {AdminSession} from '../src/auth.ts';
@@ -537,6 +538,36 @@ async function rehearsePublishedLifecycle(
   assert.equal(row.completedClubs,320);assert.equal(row.pendingBaseCc,'0');
   assert.equal(row.paidBaseCc,String(report.paidBaseCc));
   console.log('opening lifecycle payroll:',JSON.stringify({season:world.seasonNumber,day,clubs:report.clubsComplete,dueBaseCc:report.dueBaseCc,paidBaseCc:report.paidBaseCc,arrearsBaseCc:report.arrearsBaseCc}));
+  if(orderedBaseline){
+   const clock=await readWorld(db);
+   const journal=await db.prepare('SELECT COALESCE(MAX(operation_order),0) AS watermark FROM player_contract_clock_operations WHERE generation=?').bind(clock.generation).first<{watermark:number}>();
+   const watermark=journal?.watermark;
+   assert.equal(clock.day,day);assert.equal(clock.seasonNumber,1);
+   assert.ok(typeof watermark==='number'&&Number.isSafeInteger(watermark)&&watermark>=0);
+   const ordered=await prepareOrderedPaydayEvidence(db,orderedBaseline.manifest,{
+    generation:clock.generation,revision:clock.revision,seasonNumber:clock.seasonNumber,
+    day,phase:'active',watermark
+   });
+   assert.equal(ordered.population,6400,'full ordered payroll population');
+   assert.equal(ordered.clubs.length,320,'full ordered payroll club coverage');
+   assert.equal(ordered.claims.length,6400,'one sealed-day salary claim per signed opening player');
+   assert.equal(ordered.claims.reduce((sum,c)=>sum+c.dueBaseCc,0),ordered.totalDueBaseCc);
+   const expected=ordered.claims.map(c=>[c.id,c.contractId,c.mandateId,c.accountId===null?'reserve':'user:'+c.accountId,
+    c.fromTick,c.toTick,c.annualSalaryBaseCc,c.dueBaseCc]).sort((a,b)=>String(a[0])<String(b[0])?-1:String(a[0])>String(b[0])?1:0);
+   const actual=(await db.prepare(`SELECT c.id,c.contract_id,c.mandate_id,c.recipient_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc
+    FROM payroll_claims c JOIN payroll_runs r ON r.id=c.run_id
+    WHERE r.generation=? AND r.season=? AND r.day=? ORDER BY c.id`).bind(clock.generation,clock.seasonNumber,day)
+    .all<{id:string;contract_id:number;mandate_id:number|null;recipient_id:string;from_tick:number;to_tick:number;annual_salary_cc:number;due_cc:number}>()).results;
+   assert.deepEqual(actual.map(c=>[c.id,c.contract_id,c.mandate_id,c.recipient_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc]),expected);
+   await db.batch(ordered.guards);
+   const expectedClubs=ordered.clubs.map(([club,total])=>[club,total]);
+   assert.equal(expectedClubs.length,320);
+   console.log('PC_F1_FULL_OPENING_PAYDAY_EVIDENCE_RESULT '+JSON.stringify({
+    season:clock.seasonNumber,day,population:ordered.population,clubs:ordered.clubs.length,
+    claims:ordered.claims.length,watermark,dueBaseCc:ordered.totalDueBaseCc,
+    legacyParity:'exact',sourceGuards:'PASS'
+   }));
+  }
  };
  const play=async()=>{
   await fresh();
