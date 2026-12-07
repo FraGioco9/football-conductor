@@ -618,3 +618,8 @@ Extend the existing explicitly authorized `contracts-opening-boundary` Opening W
 ### Shared-proof readonly typing correction
 
 Exact HEAD f296445afe7bda44c58e143721e8e5225f6212de typecheck correctly rejected passing frozen readonly proof arrays to mutable batch/planner APIs in the reduced tests. Call sites now take explicit shallow copies when supplying `guards` to the mutable DB batch and `claims` to the legacy/ordered allocator; the shared proof itself remains frozen and unchanged. No production calculation changes.
+
+
+### F5 full Opening World test readonly-guard typing
+
+The new manual full-scale D28/D56 parity test consumes the frozen `OrderedPaydayEvidence` guard list using a shallow array copy for the mutable D1 `batch` API. The proof and guard statements themselves remain frozen and unchanged.

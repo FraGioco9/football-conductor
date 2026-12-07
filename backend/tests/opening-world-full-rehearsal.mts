@@ -559,7 +559,7 @@ async function rehearsePublishedLifecycle(
     WHERE r.generation=? AND r.season=? AND r.day=? ORDER BY c.id`).bind(clock.generation,clock.seasonNumber,day)
     .all<{id:string;contract_id:number;mandate_id:number|null;recipient_id:string;from_tick:number;to_tick:number;annual_salary_cc:number;due_cc:number}>()).results;
    assert.deepEqual(actual.map(c=>[c.id,c.contract_id,c.mandate_id,c.recipient_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc]),expected);
-   await db.batch(ordered.guards);
+   await db.batch([...ordered.guards]);
    const expectedClubs=ordered.clubs.map(([club,total])=>[club,total]);
    assert.equal(expectedClubs.length,320);
    console.log('PC_F1_FULL_OPENING_PAYDAY_EVIDENCE_RESULT '+JSON.stringify({
