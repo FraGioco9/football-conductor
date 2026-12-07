@@ -183,7 +183,7 @@ if __name__=='__main__':
     curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
     split=tuple(Fraction(x*100,700) for x in (400,25,245,30))
     approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
-    configs=[('R23.07',False),('R23.08',True)]
+    configs=[('R23.08',700_000_000,split),('R23.09',950_000_000,tuple(Fraction(x*100,950) for x in (500,50,300,100)))]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,700_000_000,split,curve,approved,reserve_policy)) for name,reserve_policy in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,budget,allocation,curve,approved,True)) for name,budget,allocation in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
