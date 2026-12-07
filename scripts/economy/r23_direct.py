@@ -38,6 +38,8 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     purchase_origin={}
     inherited=Counter()
     origin_stock=Counter()
+    elite_t3_reasons=Counter()
+    short_roster_reasons=Counter()
     anomalous=Counter()
     cumulative=0
     forecast=Counter()
@@ -73,16 +75,21 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
             expected=forecast[i]/8
             turnover=max(1,len(ps)/20)
             target=max(expected/turnover, wallets[i]/max(1,25-len(ps)))
+            stop_reason='academy_empty'
             while len(ps)<25 and available:
                 counts=Counter(GROUP[p.role] for p in ps)
                 minimum=(2,6,6,4)
                 deficits=[g for g in range(4) if counts[g]<minimum[g]]
                 options=[c for c in available.values() if not deficits or GROUP[c.player.role] in deficits]
-                if not options: break
+                if not options:
+                    stop_reason='role_availability'
+                    break
                 # Preserve savings for the best sustainable tier. Below 20,
                 # prioritize coverage and use affordable alternatives.
                 sustainable=[c for c in options if PRICE[c.tier-1]<=max(target,PRICE[-1])]
-                if not sustainable: break
+                if not sustainable:
+                    stop_reason='sustainable_tier_unavailable'
+                    break
                 desired=min(c.tier for c in sustainable)
                 if len(ps)>=20:
                     # Wait for the intended quality rather than fill a permanent slot.
@@ -90,8 +97,16 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                     options=[c for c in sustainable if c.tier<=desired and PRICE[c.tier-1]<=wallets[i]]
                 else:
                     options=[c for c in sustainable if PRICE[c.tier-1]<=wallets[i]]
-                if not options: break
+                if not options:
+                    stop_reason='liquidity_or_wait_policy' if any(PRICE[c.tier-1]>wallets[i] for c in sustainable) else 'desired_tier_unavailable'
+                    break
                 c=max(options,key=lambda c:(c.player.suitability,-c.player.id))
+                if year>burn and clubs[i]['status']==0 and c.tier==3:
+                    higher=[a for a in available.values() if a.tier<3]
+                    compatible=[a for a in higher if not deficits or GROUP[a.player.role] in deficits]
+                    affordable=[a for a in compatible if PRICE[a.tier-1]<=wallets[i]]
+                    reason=('academy_empty' if not higher else 'role_availability' if not compatible else 'liquidity' if not affordable else 'sustainable_target' if not any(PRICE[a.tier-1]<=max(target,PRICE[-1]) for a in affordable) else 'quality_selection')
+                    elite_t3_reasons[reason,'under20' if len(ps)<20 else '20plus']+=1
                 cost=PRICE[c.tier-1]
                 wallets[i]-=cost
                 cumulative+=cost
@@ -103,6 +118,8 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                 purchase_origin[c.player.id]=clubs[i]['status']
                 if year>burn: purchase_status[clubs[i]['status'],c.tier]+=1
                 del available[c.player.id]
+            if year>burn and len(ps)<20:
+                short_roster_reasons[clubs[i]['status'],stop_reason]+=1
         ratings={i:(sum(sorted((p.suitability for p in roster[i]),reverse=True)[:11])+40*max(0,11-len(roster[i])))/11 for i in range(256)}
         tables=domestic(clubs,ratings,rng)
         a,b=qualify(tables)
@@ -136,7 +153,9 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                         if purchase_origin.get(p.id)!=st: inherited[st,t]+=1
     n=seasons-burn
     assert all(sum(origin_stock[s,t,o] for o in range(6))==status_stock[s,t] for s in range(6) for t in range(1,7))
-    return dict(origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    assert sum(short_roster_reasons.values())==totals['under20']
+    assert sum(elite_t3_reasons.values())==purchase_status[0,3]
+    return dict(elite_t3_reasons=[dict(reason=k[0],roster=k[1],annual_count=v/n) for k,v in sorted(elite_t3_reasons.items())],short_roster_reasons=[dict(status=k[0],reason=k[1],annual_count=v/n) for k,v in sorted(short_roster_reasons.items())],origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
