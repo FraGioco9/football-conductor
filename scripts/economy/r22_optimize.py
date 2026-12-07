@@ -17,8 +17,14 @@ def policies(count):
         yield budget,[80,8,9,3],{k:list(range(n,0,-1)) for k,n in zip(KEYS,(16,16,24,24))}
     for _ in range(count):
         budget=rng.randrange(10,51)*50000000
-        cuts=sorted(rng.sample(range(1,100),3))
-        split=[b-a for a,b in zip([0]+cuts,cuts+[100])]
+        while True:
+            d1=rng.randint(45,90)
+            d2=rng.randint(3,25)
+            sovereign=rng.randint(5,35)
+            federation=100-d1-d2-sovereign
+            if 1<=federation<=15 and d1>d2 and sovereign>federation:
+                break
+        split=[d1,d2,sovereign,federation]
         weights={}
         for k,n in zip(KEYS,(16,16,24,24)):
             p=rng.uniform(0,4)
