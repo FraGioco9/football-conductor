@@ -20,6 +20,9 @@ def sample_roles(r):
         i=r.choices(range(len(ids)),weights)[0]
         result.append(ids.pop(i)); weights.pop(i)
     return result
+def secondary_roles(r,role):
+    adjacent={0:[],1:[4,2],2:[1,3,6],3:[5,2],4:[1,9],5:[3,10],6:[2,7],7:[6,8],8:[7,13],9:[4,11],10:[5,12],11:[9,13],12:[10,13],13:[8,11,12]}
+    return [(i,r.choice([.95,1.,1.])) for i in adjacent[role] if r.random()<.30]
 def skill(p):
     t,e,a,s,f = p[:5]
     return min(99,max(1,s+GAIN[t]*f*(1-math.exp(-p[10]/5))/(1-math.exp(-(36-e)/5))-.35*max(0,a-29)**1.5))
@@ -43,7 +46,7 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
                 continue
             alive.append(p)
             if p[5]>=0 and p[6]>y:
-                used[p[5]]+=p[7]; slots[p[5]]+=1; counts[p[5]][p[11]]+=1
+                used[p[5]]+=p[7]; slots[p[5]]+=1; counts[p[5]][p[16] if market else p[11]]+=1
             else:
                 offers.append((skill(p),p,-1))
         players=alive
@@ -56,7 +59,7 @@ def run(seed,seasons,burn,rewards,limit,anchors=(.0825,.27,2.75,10),elasticity=.
                 lo,hi=BANDS[t]; a=r.choices([16,17,18,19],[.3,.35,.2,.15])[0]
                 s=r.choices(range(lo,hi+1),range(hi-lo+1,0,-1))[0]
                 f=math.exp((min(99,max(1,r.gauss(47,21)))-47)/60)/1.0726622836874586*.965
-                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0,role,s,[0]*7,0])
+                pools[k].append([t,a,a,s,f,-1,0,0.,0.,y,0,role,s,[0]*7,0,secondary_roles(r,role) if market else [],role])
             offers.extend((p[3],p,k) for p in pools[k])
         r.shuffle(offers)
         if market:
