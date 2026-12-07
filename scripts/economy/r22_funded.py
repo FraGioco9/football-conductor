@@ -1,4 +1,4 @@
-"""R22 sporting baseline. No wages, no budget, no automatic redemption."""
+"""R22 funded baseline; separate CC and EUR purchasing channels."""
 import random,json,argparse
 from collections import Counter,defaultdict
 from r21_world import opening_world,ROLES
@@ -15,7 +15,7 @@ GROUP={r:i for i,rs in enumerate(GROUPS) for r in rs}
 HAZARD=dict(zip(range(33,40),(.02,.05,.12,.25,.45,.70,1)))
 PRICE=[round(p*100000) for p in PRICES]
 
-def simulate(seed,seasons,burn,budget=1000000000):
+def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1):
     assert 0<=burn<seasons
     rng=random.Random(seed)
     clubs,players=opening_world(seed)
@@ -23,9 +23,10 @@ def simulate(seed,seasons,burn,budget=1000000000):
     history=[]
     wallets=Counter()
     eur_wallet=0
-    weights={k:list(range(n,0,-1)) for k,n in zip(KEYS,(16,16,24,24))}
+    assert sum(split)==100 and min(split)>=0 and power>=1
+    weights={k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
     # Provisional competition split; not a canonical allocation.
-    pools_cc=dict(zip(KEYS,(budget*60//100,budget*20//100,budget*13//100,0)))
+    pools_cc=dict(zip(KEYS,[budget*x//100 for x in split[:3]]+[0]))
     pools_cc['Federation']=budget-sum(pools_cc.values())
     origins={}
     totals=Counter()
@@ -113,7 +114,7 @@ def simulate(seed,seasons,burn,budget=1000000000):
                 for p in ps: status_stock[st,origins.get(p.id,0)]+=1
     n=seasons-burn
     value=sum(redeemed[t]*PRICE[t-1] for t in range(1,7))/n
-    return dict(seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
+    return dict(split=split,power=power,rarity_pass=0<stock[1]<stock[2]<stock[3]<stock[4]<stock[5]<stock[6],seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
         retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
         tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
         status_rosters=[dict(status=st,tiers=[status_stock[st,t]/status_stats[st,'clubs'] for t in range(1,7)],unknown=status_stock[st,0]/status_stats[st,'clubs'],players=status_stats[st,'players']/status_stats[st,'clubs'],quality=status_stats[st,'quality']/max(1,status_stats[st,'players']),xi_quality=status_stats[st,'xi']/max(1,status_stats[st,'xi_count']),known_academy_value_cc=sum(status_stock[st,t]*PRICE[t-1] for t in range(1,7))/status_stats[st,'clubs']) for st in range(6)],
@@ -124,6 +125,8 @@ if __name__=="__main__":
     p.add_argument("--seasons",type=int,default=75)
     p.add_argument("--burn",type=int,default=15)
     p.add_argument("--budget",type=int,default=1000000000)
+    p.add_argument("--split",type=int,nargs=4,default=[60,20,13,7])
+    p.add_argument("--power",type=int,default=1)
     p.add_argument("--seeds",type=int,nargs="+",default=[21,22,23])
     a=p.parse_args()
-    print(json.dumps([simulate(s,a.seasons,a.burn,a.budget) for s in a.seeds],indent=2))
+    print(json.dumps([simulate(s,a.seasons,a.burn,a.budget,a.split,a.power) for s in a.seeds],indent=2))
