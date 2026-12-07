@@ -24,10 +24,10 @@ export function mountSupport(win){
  const tr=()=>labels(doc.documentElement.lang);
  const button=(key,fn,primary=false)=>{const b=el('button','app-link '+(primary?'app-link-primary':'app-link-secondary'),tr()[key]);b.type='button';b.dataset.supportCopy=key;b.addEventListener('click',fn);return b};
  const card=el('section','app-panel admin-directory-card');card.dataset.adminPanel='support';card.hidden=true;
- const heading=el('h2','',tr().title),description=el('p','',tr().description);
- heading.dataset.supportCopy='title';description.dataset.supportCopy='description';
+ const heading=el('h2','',tr().title);
+ heading.dataset.supportCopy='title';
  const openButton=button('title',()=>void open(),true);openButton.dataset.supportOpen='';
- card.append(heading,description,openButton);directory.append(card);
+ card.append(heading,openButton);directory.append(card);
  const workspace=el('section','support-workspace');workspace.dataset.supportWorkspace='';workspace.hidden=true;
  const bar=el('div','support-bar'),title=el('h2','',tr().title);title.dataset.supportCopy='title';
  const back=button('back',close),refresh=button('refresh',()=>void loadList(null,true));refresh.dataset.supportRefresh='';
@@ -130,14 +130,14 @@ export function mountSupport(win){
   right.append(actions);
   if(data.nextBefore!==null)right.append(button('older',()=>void showDetail(c.id,data.nextBefore)));
   for(const m of data.messages){
-   const article=el('article','support-message');article.append(el('h4','',m.subject||tr().noSubject),el('p','support-row-meta',tr()[m.direction==='OUTBOUND'?'accepted':'received']+' · '+date(m.received_at)),el('div','support-body',m.body));
+   const article=el('article','support-message');article.append(el('p','support-row-meta',tr()[m.direction==='OUTBOUND'?'accepted':'received']+' · '+date(m.received_at)),el('div','support-body',m.body));
    if(m.omitted_attachment_count)article.append(el('p','support-omission',tr().omitted+': '+m.omitted_attachment_count));
    right.append(article);
   }
   const blocked=['PENDING','UNKNOWN'].includes(data.reply.state);
-  if(blocked)right.append(el('p','support-omission',tr().sendBlocked));
-  else if(data.reply.state==='REJECTED')right.append(el('p','support-omission',tr().rejected));
-  if(!data.reply.canReply||blocked){right.append(el('p','support-row-meta',tr().replyBlocked));return}
+  if(blocked){right.append(el('p','support-omission',tr().sendBlocked));return}
+  if(data.reply.state==='REJECTED'){right.append(el('p','support-omission',tr().rejected));return}
+  if(!data.reply.canReply)return
   const composer=el('section','support-composer'),label=el('label','',tr().reply);
   const text=el('textarea');text.id='support-reply-body';text.rows=5;text.maxLength=131072;text.autocomplete='off';text.spellcheck=true;
   label.htmlFor=text.id;
