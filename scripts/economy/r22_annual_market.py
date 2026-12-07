@@ -122,7 +122,25 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         # Concurrent ascending offers, constrained by remaining roster budget.
         # Reserve one currency unit per unfilled slot; no quality-to-wage curve.
         slots={i:list(TARGET) for i in remaining}
+        signed=defaultdict(list)
+        rounds=0
         while any(available.values()):
+            rounds+=1
+            if rounds%400==0:
+                # Blend signed players with the previous roster estimate for
+                # unfilled XI places; refresh projected revenue independently.
+                projected={}
+                for i in ratings:
+                    xi=sorted(signed[i],reverse=True)[:11]
+                    projected[i]=(sum(xi)+(11-len(xi))*ratings[i])/11
+                refreshed=Counter()
+                for _ in range(8):
+                    ft=domestic(clubs,projected,rng)
+                    fa,fb=qualify(ft)
+                    fi={"Sovereign":international(fa,projected,rng),"Federation":international(fb,projected,rng)}
+                    refreshed.update(rewards(ft,fi,pools_cc,weights))
+                for i in ratings:
+                    bid_budget[i]=max(0,wallets[i]+refreshed[i]//8-debt[i]-commitments[i])
             proposals=defaultdict(list)
             for i in remaining:
                 if remaining[i]<=0 or bid_budget[i]<=0: continue
@@ -147,6 +165,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 slots[i][g]-=1
                 remaining[i]-=1
                 p.club=i
+                signed[i].append(p.suitability)
                 transfers+=int(p.id in previous and previous[p.id]>=0 and previous[p.id]!=i)
         for p in players:
             if p.club<0: next_wage_history[GROUP[p.role],int(p.suitability//5)].append(0)
