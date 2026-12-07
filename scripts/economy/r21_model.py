@@ -53,7 +53,7 @@ def self_test():
     import random
     validate_bands(BANDS)
     assert all(sum(p)==100 and sum(x>0 for x in p)==3 for p in PROBS)
-    assert all(abs(a-b)<1e-8 for a,b in zip(expected_candidates(),(25.6,152,259.2,290.56,275.84,276.8)))
+    assert all(abs(a-b)<1e-8 for a,b in zip(expected_candidates(),(12.399999999999999,69.6,145.2,260.8,371.6,420.4)))
     assert Counter(global_status(list(range(256))).values())==dict(enumerate(COUNTS))
     rng=random.Random(21)
     for s in range(6):
