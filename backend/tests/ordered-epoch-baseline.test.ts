@@ -1055,6 +1055,7 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  CREATE TABLE payroll_allocations(id TEXT PRIMARY KEY,run_id TEXT,claim_id TEXT,planned_cc INTEGER);
  CREATE TABLE payroll_run_milestones(run_id TEXT,kind TEXT,digest TEXT);
  CREATE TABLE pc_payroll_seal_obligations(run_id TEXT,kind TEXT);
+ CREATE TABLE pc_payroll_source_seals(run_id TEXT PRIMARY KEY,generation TEXT,season INTEGER,day INTEGER,world_revision INTEGER,policy_version TEXT,source_hash TEXT);
  CREATE VIEW payroll_claim_outstanding AS SELECT id,run_id,0 AS outstanding_cc FROM payroll_claims;`);
  f.run('UPDATE player_contract_day_cutoffs SET sealed_order=0');
  for(let tick=57;tick<84;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,0,2000001,'contract-clock-v2')",generation,tick);
@@ -1063,6 +1064,11 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  f.run("INSERT INTO pc_payroll_seal_obligations VALUES('ordered','sealed')");
  f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-guards.REVIEW.sql',import.meta.url),'utf8'));
  const claim=(id='claim',wage=125,recipient='reserve',mandate:number|null=null)=>f.db.prepare('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)').bind(id,'ordered',1,mandate,recipient,56,84,wage,62);
+ await assert.rejects(claim('missing-source').run(),/ordered payroll source seal missing or mismatched/);
+ await assert.rejects(f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run());
+ f.run("INSERT INTO pc_payroll_source_seals VALUES('ordered',?,2,28,6527,'policy',?)",generation,hash);
+ await assert.rejects(claim('stale-source').run(),/ordered payroll source seal missing or mismatched/);
+ f.run("UPDATE pc_payroll_source_seals SET world_revision=6528 WHERE run_id='ordered'");
  await assert.rejects(claim('bad-rate',126).run());
  f.run("INSERT INTO player_agent_mandates(id,player_id,world_generation,account_id,start_tick,end_tick,acquired_at_ms,acquisition_key,clock_start_order,clock_end_event_order,clock_end_tick,clock_end_order,clock_end_kind) VALUES(7,1,?,'agent',0,NULL,1000,'mandate-7',0,NULL,NULL,NULL,NULL)",generation);
  await assert.rejects(claim('bad-null-recipient').run());
