@@ -45,13 +45,9 @@ def apply_growth(previous,increment):
     return min(99,previous+increment)
 
 def academy_price(tier,age,expected_earnings=None):
-    if not 1<=tier<=6 or age not in (16,17,18,19):
+    if not 1<=tier<=6 or age!=16:
         raise ValueError("invalid cohort")
-    if age==16:
-        return PRICES[tier-1]
-    if expected_earnings is None or not math.isfinite(expected_earnings) or expected_earnings<0:
-        raise ValueError("cohort estimate required")
-    return min(299.99,round(expected_earnings/(CC_PER_EUR * RETURN_BPS / 10000),2))
+    return PRICES[tier-1]
 
 def self_test():
     import random
@@ -67,7 +63,7 @@ def self_test():
             assert all(PROBS[s][t-1]>0 for t in ts[3:])
     assert apply_growth(98,3)==99
     assert TARGETS == (26999100, 13499100, 4499100, 1349100, 449100, 89100)
-    assert academy_price(1,17,9000000)==100
+    assert academy_price(1,16)==299.99
 
 if __name__=="__main__":
     self_test()
