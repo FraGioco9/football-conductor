@@ -37,6 +37,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     purchase_status=Counter()
     purchase_origin={}
     inherited=Counter()
+    origin_stock=Counter()
     anomalous=Counter()
     cumulative=0
     forecast=Counter()
@@ -128,17 +129,20 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                 status_stock.update((st,origins.get(p.id,0)) for p in roster[c['id']])
                 for p in roster[c['id']]:
                     t=origins.get(p.id,0)
+                    if t:
+                        origin_stock[st,t,purchase_origin[p.id]]+=1
                     if t and not TARGET[st][t-1]:
                         anomalous[st,t]+=1
                         if purchase_origin.get(p.id)!=st: inherited[st,t]+=1
     n=seasons-burn
-    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    assert all(sum(origin_stock[s,t,o] for o in range(6))==status_stock[s,t] for s in range(6) for t in range(1,7))
+    return dict(origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
     split=tuple(Fraction(x*100,700) for x in (400,25,245,30))
     approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
-    configs=[('R23.06-F',None),('R23.07',approved)]
+    configs=[('R23.07-origin-audit',approved)]
     with ProcessPoolExecutor(max_workers=2) as pool:
         jobs=[(name,pool.submit(simulate,seed,75,25,700_000_000,split,curve,d2)) for name,d2 in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
