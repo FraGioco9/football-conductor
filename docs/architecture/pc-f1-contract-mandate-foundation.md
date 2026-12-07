@@ -578,3 +578,8 @@ Ordered resume and read-only reconciliation now load the persisted `pc_payroll_s
 ### F4b human-mandate SQL predicate diagnostic
 
 The latest backend fixture rejected the valid human mandate claim. Added a pre-insert diagnostic assertion which isolates run/contract validity, cutoff count, mandate identity and per-cutoff interval, effective salary and due calculation. This will reveal which exact fixture premise diverges before changing the review-only trigger; no runtime or production schema changes.
+
+
+### F4b duplicate cutoff fixture correction
+
+Diagnostic run 47719333524 showed 29 rows for a 28-day payday interval: `installReviewSchema` already inserts the opening tick 56, then the SQL review test duplicated it in its generated 56–83 loop. Preserve the canonical opening cutoff and add only ticks 57–83. Guard logic unchanged; exact cutoff count now 28.
