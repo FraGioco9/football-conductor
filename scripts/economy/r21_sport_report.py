@@ -12,6 +12,9 @@ def report(pop, result):
     if len(inputs)!=len(pop["players"]) or len(result["players"])!=len(inputs):
         raise ValueError("population mismatch")
     groups=defaultdict(list)
+    initial_counts={str(t):sum(max(p["attributes"].values())>=t for p in inputs.values()) for t in (90,95,99)}
+    bands=pop["bands"]
+    outside=sum(not bands[p["tier"]-1][0]<=p["initialBestSuitability"]<=bands[p["tier"]-1][1] for p in inputs.values())
     seen=set()
     for p in result["players"]:
         i=p["id"]
@@ -32,6 +35,7 @@ def report(pop, result):
                     attribute_counts={str(t):sum(x[2]>=t for x in v) for t in (90,95,99)})
     return dict(mode="diagnostic-only",seed=pop["seed"],sportingXP=result["sportingXP"],
                 cohorts=[dict(tier=k[0],age=k[1],training=k[2],**summarize(v)) for k,v in sorted(groups.items())],
+                initial_attribute_counts=initial_counts, initial_outside_band=outside,
                 balanced_sample=summarize([x for v in groups.values() for x in v]))
 if __name__=="__main__":
     with open(sys.argv[1]) as f: pop=json.load(f)
