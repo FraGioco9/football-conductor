@@ -7,7 +7,7 @@ TRAIN=[20261206,20261207,20261208]
 TEST=[20261209,20261210,20261211]
 def evaluate(base,x,seeds):
     # Scale total rewards and tilt their distribution by baseline economic strength.
-    raw=[w*(w/base[0])**x[1] for w in base]
+    raw=[w*math.exp(x[1] if i<4 else -x[1]) for i,w in enumerate(base)]
     factor=math.exp(x[0])*sum(n*w for n,w in zip(N,base))/sum(n*w for n,w in zip(N,raw))
     rewards=[w*factor for w in raw]
     runs=[run(s,120,30,rewards,1.,market=True) for s in seeds]
@@ -18,7 +18,8 @@ def evaluate(base,x,seeds):
             groups=[[c["earnings"] for c in r["complete_careers"] if c["tier"]==t and c["age"]==age] for r in runs]
             values=[v for g in groups for v in g]
             cells[t,age]=dict(mean=statistics.mean(values) if values else None,counts=list(map(len,groups)),gate=all(len(g)>=30 for g in groups))
-    loss=sum(math.log(cells[t,16]["mean"]/v)**2 if cells[t,16]["mean"] else 100 for t,v in TARGET.items())
+    errors=[math.log(cells[t,16]['mean']/v) if cells[t,16]['mean'] else -10 for t,v in TARGET.items()]
+    loss=min(e*e for e in errors)+sum(4*max(0,e)**2+.1*min(0,e)**2 for e in errors)
     utilization=[v for a in annual for v in a["club_utilization"]]
     occupancy=statistics.mean(a["occupied"] for a in annual)/6400
     loss+=4*statistics.mean((1-v)**2 for v in utilization)+4*(1-occupancy)**2
@@ -48,10 +49,10 @@ def main():
             x=best["parameters"]
             for sign in (-1,1):
                 v=x.copy();v[i]+=sign*step
-                if not (-3<=v[0]<=3 and -.75<=v[1]<=2):continue
+                if not (-3<=v[0]<=3 and -.5<=v[1]<=.5):continue
                 r=score(v)
                 if r["loss"]<best["loss"]:best=r
     validation=evaluate(base,best["parameters"],TEST)
     out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
-    (out/"calibration.json").write_text(json.dumps(dict(model="R19",targets=TARGET,training_seeds=TRAIN,validation_seeds=TEST,history=history,best=best,validation=validation,calibration_approved=False),indent=2,allow_nan=False))
+    (out/"calibration.json").write_text(json.dumps(dict(model="R20",targets=TARGET,training_seeds=TRAIN,validation_seeds=TEST,history=history,best=best,validation=validation,calibration_approved=False),indent=2,allow_nan=False))
 if __name__=="__main__":main()
