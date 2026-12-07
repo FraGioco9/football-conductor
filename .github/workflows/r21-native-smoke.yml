@@ -1,0 +1,68 @@
+name: R21 native progression smoke
+on:
+  pull_request:
+    paths:
+      - 'backend/tools/r21-native-*.mts'
+      - 'scripts/economy/r21_*.py'
+      - '.github/workflows/r21-native-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Python structural checks
+        run: |
+          python3 scripts/economy/r21_model.py
+          python3 scripts/economy/r21_progression_gate.py
+      - name: Generate isolated fixture
+        run: |
+          mkdir -p r21-smoke
+          python3 - <<'PY'
+          import json
+          c=dict(mode="isolated-test-only",version="r21-smoke-v1",seed=21,perCell=1,
+                 thresholds=[100+(i+1)**2 for i in range(98)],variationBps=0,
+                 weights=dict(essential=150,support=100,additional=65,other=30,outfieldKeeper=3),
+                 secondaryShareBps=[0,1500,2500,3200,3600,3800],
+                 natural=dict(baseDailyUnits=100000,aptitudeScale=40,youthDecay=.025,collapseRate=.55),
+                 trainingDailyUnits=100000)
+          json.dump(c,open("r21-smoke/config.json","w"))
+          PY
+          node --experimental-strip-types backend/tools/r21-native-population.mts r21-smoke/config.json > r21-smoke/population.json
+      - name: Native smoke trajectories
+        run: |
+          python3 - <<'PY'
+          import json
+          p=json.load(open("r21-smoke/population.json"))
+          assert len(p["players"])==336
+          # One short season per stratum; fixture coefficients are NOT calibrated.
+          for x in p["players"]: x["endAge"]=x["age"]
+          json.dump(p,open("r21-smoke/short.json","w"))
+          PY
+          node --experimental-strip-types backend/tools/r21-native-progression.mts r21-smoke/short.json > r21-smoke/trajectories.json
+      - name: Validate output
+        run: |
+          PYTHONPATH=scripts/economy python3 - <<'PY'
+          import json
+          from r21_progression_gate import validate_trajectory
+          r=json.load(open("r21-smoke/trajectories.json"))
+          assert r["mode"]=="isolated-test-only" and r["declines"]==0 and not r["sportingXP"]
+          assert len(r["players"])==336
+          for p in r["players"]:
+              assert len(p["rows"])==2
+              rows=[x["attributes"] for x in p["rows"]]
+              validate_trajectory(rows,list(rows[0]))
+          PY
+          git rev-parse HEAD > r21-smoke/head.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r21-native-smoke
+          path: r21-smoke/
+          retention-days: 7
