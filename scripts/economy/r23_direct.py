@@ -1,6 +1,7 @@
 """R23 isolated direct-redemption experiment."""
 import random,json
 from collections import Counter,defaultdict
+from fractions import Fraction
 from r21_world import opening_world,ROLES
 from r21_model import PRICES,BANDS
 from r21_growth import grow
@@ -17,8 +18,8 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     _,_,weights=next(policies(1))
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     if d1 is not None: weights['D1']=d1
-    assert sum(split)==100 and all(sum(w)==10000 for w in weights.values())
-    pools=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
+    assert sum(Fraction(str(x)) for x in split)==100 and all(sum(w)==10000 for w in weights.values())
+    pools=dict(zip(KEYS,[int(budget*Fraction(str(x))//100) for x in split[:3]]+[0]))
     pools['Federation']=budget-sum(pools.values())
     rng=random.Random(seed)
     clubs,players=opening_world(seed)
@@ -130,10 +131,14 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                         anomalous[st,t]+=1
                         if purchase_origin.get(p.id)!=st: inherited[st,t]+=1
     n=seasons-burn
-    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=split,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
-    configs=[('R23.04-control',1_300_000_000,(65,5,25,5),None),('R23.05-A',1_000_000_000,(70,6.5,20,3.5),None),('R23.05-B',1_000_000_000,(65,6.5,25,3.5),None),('R23.05-C',1_000_000_000,(70,6.5,20,3.5),[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100])]
+    curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
+    configs=[('R23.05-C',1_000_000_000,(70,6.5,20,3.5),curve)]
+    for name,pools in [('R23.06-D',(600,40,230,30)),('R23.06-E',(500,30,240,30)),('R23.06-F',(400,25,245,30))]:
+        total=sum(pools)
+        configs.append((name,total*1_000_000,tuple(Fraction(x*100,total) for x in pools),curve))
     with ProcessPoolExecutor(max_workers=2) as pool:
         jobs=[(name,pool.submit(simulate,seed,75,25,budget,split,d1)) for name,budget,split,d1 in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
