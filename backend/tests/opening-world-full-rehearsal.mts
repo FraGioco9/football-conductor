@@ -561,8 +561,11 @@ async function rehearsePublishedLifecycle(
     .all<{id:string;contract_id:number;mandate_id:number|null;recipient_id:string;from_tick:number;to_tick:number;annual_salary_cc:number;due_cc:number}>()).results;
    assert.deepEqual(actual.map(c=>[c.id,c.contract_id,c.mandate_id,c.recipient_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc]),expected);
    await db.batch([...ordered.guards]);
-   const expectedClubs=ordered.clubs.map(([club,total])=>[club,total]);
-   assert.equal(expectedClubs.length,320);
+   // Ordered evidence covers contract-bearing clubs; legacy settlement also closes empty clubs.
+   assert.equal(contractClubKeys.length,256,'active opening clubs with signed contracts');
+   assert.equal(ordered.clubs.length,256,'ordered contract-bearing clubs');
+   assert.equal(report.clubsComplete-ordered.clubs.length,64,'legacy settlement includes inactive clubs');
+   assert.equal(ordered.totalDueBaseCc,report.dueBaseCc,'ordered and legacy payday totals');
    console.log('PC_F1_FULL_OPENING_PAYDAY_EVIDENCE_RESULT '+JSON.stringify({
     season:clock.seasonNumber,day,population:ordered.population,contractBearingClubs:ordered.clubs.length,
     legacySettledClubs:report.clubsComplete,claims:ordered.claims.length,watermark,dueBaseCc:ordered.totalDueBaseCc,
