@@ -487,11 +487,13 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
   const movingPass=await evalJs(`(()=>{const el=id=>document.getElementById(id);
    el('preset-trigger').click();[...el('preset-options').querySelectorAll('[data-value]')].find(x=>x.dataset.value==='action:pass-pair:moving').click();
    for(let i=0;i<180;i++)el('step').click();
-   return {label:el('preset-value').textContent,readout:el('me-inline-observation').textContent,count:el('me-decisions-count').textContent,metrics:[...el('me-active-metrics').querySelectorAll('dt')].map(x=>x.textContent),popup:el('action-labs-dialog').open};
+   return {label:el('preset-value').textContent,players:[...el('me-performed-player-options').querySelectorAll('[role=option]')].map(x=>x.dataset.value),side:el('me-inline-side').value,values:[...el('me-active-metrics').querySelectorAll('dd')].map(x=>x.textContent),summary:el('me-inline-summary').textContent,metrics:[...el('me-active-metrics').querySelectorAll('dt')].map(x=>x.textContent),popup:el('action-labs-dialog').open};
   })()`);
   assert.equal(movingPass.label,'Pass · Ground (moving)');
-  assert.equal(movingPass.count,'2 on field');assert.equal(movingPass.popup,false);
-  assert.match(movingPass.readout,/moving receiver · forward/);
+  assert.deepEqual(new Set(movingPass.players),new Set(['',movingPass.side+'-9',movingPass.side+'-10']));assert.equal(movingPass.popup,false);
+  assert.equal(movingPass.values[0],'forward');
+  assert.match(movingPass.values[1],/^[0-9.]+ s$/);
+  assert.match(movingPass.summary,/^(Pass observed|Receiving contact observed)$/);
   assert.deepEqual(movingPass.metrics,['Receiver run','Lead estimate','Receiver at launch','Closest predicted point gap','Closest live receiver gap','Reception']);
   process.stdout.write('F1_B_MOVING_GROUND_CHROME '+JSON.stringify(movingPass)+'\\n');
   await send('Page.navigate',{url:'http://app.localhost:2000/dev/match-engine?lab=archive'});
