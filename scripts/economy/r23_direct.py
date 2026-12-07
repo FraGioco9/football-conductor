@@ -79,8 +79,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                     if tier is None: break
                     # Above minimum coverage, defer if one more season's
                     # forecast rewards could finance a better tier.
-                    if len(ps)>=20 and tier>1 and wallets[i]+forecast[i]/8>=PRICE[tier-2]:
-                        break
+                    # Redeem the best currently affordable tier without forecast-based deferral.
                     cost=PRICE[tier-1]
                     player=Player(next_id,i,rng.choice(ROLES),16,sample_quality(rng,tier,BANDS),max(1,min(99,round(rng.gauss(47,21)))),rng.randint(26,29))
                     next_id+=1
@@ -298,13 +297,13 @@ if __name__=='__main__':
             for w,job in jobs:
                 r=job.result()
                 screened[w]=r
-                results.append(dict(scenario='YA-05A.61-screen',objective=score(r),**r))
+                results.append(dict(scenario='YA-05A.62-screen',objective=score(r),**r))
         finalists=sorted(screened,key=lambda w:score(screened[w]))[:3]
         jobs=[(w,s,submit(pool,w,s)) for w in finalists for s in (22,23)]
         for w in finalists:
             r=screened[w]
-            results.append(dict(scenario='YA-05A.61-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.62-final',objective=score(r),**r))
         for w,s,job in jobs:
             r=job.result()
-            results.append(dict(scenario='YA-05A.61-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.62-final',objective=score(r),**r))
     print(json.dumps(results,indent=2))
