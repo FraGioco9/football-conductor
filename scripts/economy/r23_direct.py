@@ -286,8 +286,8 @@ if __name__=='__main__':
             out[j]+=1
         assert sum(out)==10000 and min(out)>0
         return out
-    pools=(800,80,300,100)
-    configs=[('R23.25-A',user_curves),('R23.25-B',{k:(v if k=='D2' else concentrate(v,1.35)) for k,v in user_curves.items()}),('R23.25-C',{k:(v if k=='D2' else concentrate(v,1.8)) for k,v in user_curves.items()})]
+    pools=(600,80,300,100)
+    configs=[('YA-05A.49-F2',user_curves)]
     with ProcessPoolExecutor(max_workers=2) as pool:
         jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,weights,False,False,False,True)) for name,weights in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
