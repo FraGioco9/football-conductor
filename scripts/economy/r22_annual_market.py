@@ -22,6 +22,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
     next_id=6401
     history=[]
     wallets=Counter()
+    debt=Counter()
     eur_wallet=0
     agent_cc=0
     cumulative_cc=0
@@ -45,19 +46,16 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         for p in players:
             if p.club>=0: roster[p.club].append(p)
         ratings={c["id"]:(sum(sorted((p.suitability for p in roster[c["id"]]),reverse=True)[:11])+40*max(0,11-len(roster[c["id"]])))/11 for c in clubs}
-        tables=domestic(clubs,ratings,rng)
-        a,b=qualify(tables)
-        intl={"Sovereign":international(a,ratings,rng),"Federation":international(b,ratings,rng)}
-        annual_rewards=rewards(tables,intl,pools_cc,weights)
-        wallets.update(annual_rewards)
+        # Independent prospective draws, never use realized results to bid.
+        forecast=Counter()
+        for _ in range(8):
+            ft=domestic(clubs,ratings,rng)
+            fa,fb=qualify(ft)
+            fi={"Sovereign":international(fa,ratings,rng),"Federation":international(fb,ratings,rng)}
+            forecast.update(rewards(ft,fi,pools_cc,weights))
+        bid_budget={i:max(0,wallets[i]+forecast[i]//8-debt[i]) for i in ratings}
+        commitments=Counter()
         eur_wallet+=budget//9
-        points={c:(32 if d==1 else 16)-rank for (_,d),row in tables.items() for rank,c in enumerate(row)}
-        for row in intl.values():
-            for rank,c in enumerate(row): points[c]+=24-rank
-        history.append(points)
-        coefficient,statuses=coefficient_status(history,5)
-        order=sorted(coefficient,key=lambda i:(-coefficient[i],-points[i],i))
-        clubs=[dict(c,status=statuses[c["id"]]) for c in mobility(clubs,tables,ratings,rng)]
         survivors=[]
         retired=0
         for p in players:
@@ -127,12 +125,12 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         while any(available.values()):
             proposals=defaultdict(list)
             for i in remaining:
-                if remaining[i]<=0 or wallets[i]<=0: continue
+                if remaining[i]<=0 or bid_budget[i]<=0: continue
                 options=[(available[g][0],g) for g in range(4) if slots[i][g]>0 and available[g]]
                 if not options: continue
                 # Choose strongest marginal addition relative to next alternative.
                 p,g=max(options,key=lambda pg:(pg[0].suitability-(available[pg[1]][1].suitability if len(available[pg[1]])>1 else 0),pg[0].suitability))
-                cap=max(1,wallets[i]//remaining[i])
+                cap=max(1,bid_budget[i]//remaining[i])
                 proposals[g].append((cap,rng.random(),i))
             if not proposals: break
             for g,offers in proposals.items():
@@ -141,9 +139,9 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 p=available[g].pop(0)
                 # Clearing wage: competing offer plus one, bounded by winner budget.
                 wage=min(cap,offers[1][0]+1) if len(offers)>1 else 1
-                if remaining[i]==1: wage=wallets[i]
-                wallets[i]-=wage
-                agent_cc+=wage
+                if remaining[i]==1: wage=bid_budget[i]
+                bid_budget[i]-=wage
+                commitments[i]+=wage
                 wages[origins.get(p.id,0)]+=wage
                 next_wage_history[g,int(p.suitability//5)].append(wage)
                 slots[i][g]-=1
@@ -154,11 +152,34 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             if p.club<0: next_wage_history[GROUP[p.role],int(p.suitability//5)].append(0)
         wage_history=next_wage_history
         employed=[p for p in players if p.club>=0]
+        roster=defaultdict(list)
+        for p in employed: roster[p.club].append(p)
+        ratings={i:(sum(sorted((p.suitability for p in roster[i]),reverse=True)[:11])+40*max(0,11-len(roster[i])))/11 for i in bid_budget}
+        tables=domestic(clubs,ratings,rng)
+        a,b=qualify(tables)
+        intl={"Sovereign":international(a,ratings,rng),"Federation":international(b,ratings,rng)}
+        annual_rewards=rewards(tables,intl,pools_cc,weights)
+        wallets.update(annual_rewards)
+        points={c:(32 if d==1 else 16)-rank for (_,d),row in tables.items() for rank,c in enumerate(row)}
+        for row in intl.values():
+            for rank,c in enumerate(row): points[c]+=24-rank
+        history.append(points)
+        coefficient,statuses=coefficient_status(history,5)
+        order=sorted(coefficient,key=lambda i:(-coefficient[i],-points[i],i))
+        clubs=[dict(c,status=statuses[c["id"]]) for c in mobility(clubs,tables,ratings,rng)]
+        paid=0
+        for i in commitments.keys() | debt.keys() | wallets.keys():
+            due=commitments[i]+debt[i]
+            payment=min(wallets[i],due)
+            wallets[i]-=payment
+            debt[i]=due-payment
+            paid+=payment
+        agent_cc+=paid
         assert min(wallets.values())>=0 and eur_wallet>=0 and agent_cc>=0
         assert sum(wallets.values())+agent_cc==year*budget-cumulative_cc
         assert len(employed)<=6400 and len({p.id for p in players})==len(players)
         if year>burn:
-            totals.update(payroll=sum(wages.values()),transfers=transfers,free_agents=len(players)-len(employed),spent_cc=spent_cc,spent_eur=spent_eur,seasons=1,retired=retired,players=len(employed),opening_stock=sum(p.id<=6400 for p in players))
+            totals.update(payroll=paid,contracted=sum(wages.values()),insolvent_club_seasons=sum(v>0 for v in debt.values()),transfers=transfers,free_agents=len(players)-len(employed),spent_cc=spent_cc,spent_eur=spent_eur,seasons=1,retired=retired,players=len(employed),opening_stock=sum(p.id<=6400 for p in players))
             generated.update(c.tier for c in candidates)
             redeemed.update(c.tier for c in chosen)
             stock.update(origins.get(p.id,0) for p in employed)
@@ -178,7 +199,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
         tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
         status_rosters=[dict(status=st,tiers=[status_stock[st,t]/status_stats[st,'clubs'] for t in range(1,7)],unknown=status_stock[st,0]/status_stats[st,'clubs'],players=status_stats[st,'players']/status_stats[st,'clubs'],quality=status_stats[st,'quality']/max(1,status_stats[st,'players']),xi_quality=status_stats[st,'xi']/max(1,status_stats[st,'xi_count']),known_academy_value_cc=sum(status_stock[st,t]*PRICE[t-1] for t in range(1,7))/status_stats[st,'clubs']) for st in range(6)],
-        redemption_value_cc=value,rewards_cc=budget,spent_cc=totals['spent_cc']/n,eur_purchases_cc_equivalent=totals['spent_eur']/n,payroll=totals["payroll"]/n,transfers=totals["transfers"]/n,free_agents=totals["free_agents"]/n,agent_cc_balance=agent_cc,cc_balance=sum(wallets.values()),eur_balance_equivalent=eur_wallet,rewards_ratio=budget/value if value else None)
+        redemption_value_cc=value,rewards_cc=budget,insolvent_club_seasons=totals['insolvent_club_seasons'],outstanding_debt=sum(debt.values()),contracted_payroll=totals['contracted']/n,spent_cc=totals['spent_cc']/n,eur_purchases_cc_equivalent=totals['spent_eur']/n,payroll=totals["payroll"]/n,transfers=totals["transfers"]/n,free_agents=totals["free_agents"]/n,agent_cc_balance=agent_cc,cc_balance=sum(wallets.values()),eur_balance_equivalent=eur_wallet,rewards_ratio=budget/value if value else None)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
