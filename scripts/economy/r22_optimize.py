@@ -13,18 +13,11 @@ def evaluate(rows):
 
 def policies(count):
     rng=random.Random(2201)
-    for budget in (500000000,750000000,1000000000):
-        yield budget,[80,8,9,3],{k:list(range(n,0,-1)) for k,n in zip(KEYS,(16,16,24,24))}
+    budget=1600000000
+    split=[75,7.5,12.5,5]
+    for power in (0,1,2):
+        yield budget,split,{k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
     for _ in range(count):
-        budget=rng.randrange(10,51)*50000000
-        while True:
-            d1=rng.randint(45,90)
-            d2=rng.randint(3,25)
-            sovereign=rng.randint(5,35)
-            federation=100-d1-d2-sovereign
-            if 1<=federation<=15 and d1>d2 and sovereign>federation:
-                break
-        split=[d1,d2,sovereign,federation]
         weights={}
         for k,n in zip(KEYS,(16,16,24,24)):
             p=rng.uniform(0,4)
