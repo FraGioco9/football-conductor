@@ -286,8 +286,38 @@ if __name__=='__main__':
             out[j]+=1
         assert sum(out)==10000 and min(out)>0
         return out
-    configs=[('YA-05A.55-I1',(400,50,150,40),(1.00,1.00,1.50,1.25)),('YA-05A.55-I2',(400,30,180,30),(1.10,1.00,1.75,1.25)),('YA-05A.55-I3',(350,30,220,40),(1.00,1.00,2.00,1.50))]
-    assert all(sum(p)==640 for _,p,_ in configs)
+    from random import Random
+    rng=Random(5701)
+    bounds=[(250,600),(10,80),(100,350),(20,120)]+[(0.75,2.50)]*4
+    center=(400,30,180,30,1.10,1.00,1.75,1.25)
+    def candidate(base,scale):
+        vals=[max(lo,min(hi,x+rng.uniform(-1,1)*(hi-lo)*scale)) for x,(lo,hi) in zip(base,bounds)]
+        return tuple(int(round(x/5)*5) for x in vals[:4])+tuple(round(x,2) for x in vals[4:])
+    def score(result):
+        counts=[x['clubs'] for x in result['status_finance']]
+        diag=[result['purchase_matrix'][i][i]/counts[i] for i in range(6)]
+        return sum((x-1)**2 for x in diag)/6+100*max(0,0.99-result['coverage'])**2
+    def submit(pool,params,seed):
+        pools=params[:4]
+        weights={k:concentrate(user_curves[k],e) if e!=1 else user_curves[k] for k,e in zip(('D1','D2','Sovereign','Federation'),params[4:])}
+        return pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,weights,False,False,False,True)
+    results=[]
+    screened={}
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,{k:concentrate(user_curves[k],e) if e!=1 else user_curves[k] for k,e in zip(('D1','D2','Sovereign','Federation'),exponents)},False,False,False,True)) for name,pools,exponents in configs for seed in (21,22,23)]
-        print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
+        for stage in range(2):
+            base=center if stage==0 else min(screened,key=lambda p:score(screened[p]))
+            candidates=list(dict.fromkeys([base]+[candidate(base,0.35 if stage==0 else 0.15) for _ in range(7)]))
+            jobs=[(p,submit(pool,p,21)) for p in candidates if p not in screened]
+            for p,job in jobs:
+                result=job.result()
+                screened[p]=result
+                results.append(dict(scenario='YA-05A.57-screen',parameters=p,objective=score(result),**result))
+        finalists=sorted(screened,key=lambda p:score(screened[p]))[:3]
+        jobs=[(p,seed,submit(pool,p,seed)) for p in finalists for seed in (22,23)]
+        for p in finalists:
+            result=screened[p]
+            results.append(dict(scenario='YA-05A.57-final',parameters=p,objective=score(result),**result))
+        for p,seed,job in jobs:
+            result=job.result()
+            results.append(dict(scenario='YA-05A.57-final',parameters=p,objective=score(result),**result))
+    print(json.dumps(results,indent=2))
