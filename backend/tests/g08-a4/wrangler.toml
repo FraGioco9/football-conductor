@@ -1,0 +1,27 @@
+# Local-only workerd configuration for G08-A4.
+# This is not imported by the application Worker or any deploy configuration.
+name = "fa-g08-a4-workerd-test"
+main = "worker.ts"
+compatibility_date = "2026-12-07"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "G08_AUTHORITY"
+class_name = "G08AuthorityDO"
+
+[[durable_objects.bindings]]
+name = "G08_VERIFIER"
+class_name = "G08VerifierDO"
+
+[[durable_objects.bindings]]
+name = "G08_KEY_BUDGET"
+class_name = "G08KeyBudgetDO"
+
+[[migrations]]
+tag = "g08-a4-v1"
+new_sqlite_classes = ["G08AuthorityDO", "G08VerifierDO", "G08KeyBudgetDO"]
+
+[vars]
+G08_TEST_ENVIRONMENT = "g08-a4-workerd"
+G08_TEST_DATABASE_IDENTITY = "local-disposable-do-only"
+G08_TEST_CONFIGURATION_IDENTITY = "g08-a4-workerd-v1"

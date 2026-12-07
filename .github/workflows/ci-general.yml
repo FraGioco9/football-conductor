@@ -59,6 +59,8 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix backend run typecheck
       - run: npm --prefix backend run test:contracts
+      - name: G08-A4 real Durable Object authority, verifier and key-budget integration (local workerd)
+        run: npm --prefix backend run test:g08-a4
       - run: node --test backend/tests/import-graph.test.mjs
       - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
   runtime:

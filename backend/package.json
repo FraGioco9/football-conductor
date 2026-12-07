@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
+    "test:g08-a4": "vitest run --config vitest.g08-a4.config.mts",
     "typecheck": "tsc --noEmit",
     "dev": "wrangler dev --local",
     "dev:shared": "wrangler dev --config wrangler.shared-dev.toml",

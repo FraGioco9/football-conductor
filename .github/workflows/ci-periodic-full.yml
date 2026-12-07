@@ -156,6 +156,8 @@ jobs:
           node backend/tools/audit-import-graph.mjs
       - name: Execute smoke tests in actual local Worker runtime
         run: node tools/ci-run.mjs 7-admin-world-checks -- npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts
+      - name: G08-A4 actual module integration in isolated workerd SQLite Durable Objects
+        run: node tools/ci-run.mjs g08-a4-workerd -- npm --prefix backend run test:g08-a4
       - name: Upload CI diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
