@@ -25,7 +25,7 @@ const now=()=>Math.floor(Date.now()/1000);
 
 async function fixture(label:string){
  const authority=stub(bindings.G08_AUTHORITY,'authority-'+label);
- const verifier=stub(bindings.G08_VERIFIER,'verifier-'+label);
+ const verifier=stub(bindings.G08_VERIFIER,'g08-a4-workerd-verifier');
  const keyBudget=stub(bindings.G08_KEY_BUDGET,'key-budget-'+label);
  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
  const keyId='operator-'+label,proofs={bootstrap:token(),begin:token(),resume:token(),terminate:token()};
