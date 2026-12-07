@@ -992,7 +992,7 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
 });
 
 
-import {preparePayrollSealRows,orderedPayrollResumeGuards,verifyPayrollSettlementProjection,prepareOrderedPayrollStoredSeal,buildOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
+import {preparePayrollSealRows,orderedPayrollResumeGuards,verifyPayrollSettlementProjection,prepareOrderedPayrollStoredSeal,buildOrderedPayrollSourceSeal,verifyOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
 scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is blocked atomically by storage HOLD',async f=>{
  f.add(1);f.add(2);f.term(1,1);f.term(2,2);
  const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
@@ -1120,7 +1120,7 @@ scenario('pure payroll reconciliation validates the sealed allocation and ledger
 });
 
 
-import {buildOrderedPayrollSourceSeal,verifyOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
+
 scenario('ordered payroll durable source seal proposal is append-only and verifies exact database coordinates',async f=>{
  const input={runId:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,worldRevision:6557,watermark:81,
   policyVersion:'policy-v1',sourceHash:hash,evidenceDigest:'a'.repeat(64),claimDigest:'b'.repeat(64)};
