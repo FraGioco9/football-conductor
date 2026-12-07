@@ -50,7 +50,7 @@ async function fixture(label:string){
 it('runs the actual G08 authority, ECDSA verifier, anti-replay and fencing on isolated SQLite Durable Objects',async()=>{
  const f=await fixture('fence');
  const boot:RecoveryCommand={kind:'bootstrap',proof:f.proofs.bootstrap};
- const bootstrap=await f.admin(boot);expect(bootstrap.status).toBe(200);
+ const bootstrap=await f.admin(boot);if(bootstrap.status!==200)throw new Error('bootstrap response '+bootstrap.status+' '+await bootstrap.clone().text());
  const read=createG08DurableFenceClient(f.authority,environment);
  const binding=token();
  const lease=await read.acquire(environment,binding);
@@ -84,7 +84,7 @@ it('runs the actual G08 authority, ECDSA verifier, anti-replay and fencing on is
 });
 
 it('serializes eight concurrent real Durable Object leases and finalizations',async()=>{
- const f=await fixture('concurrency'),boot=await f.admin({kind:'bootstrap',proof:f.proofs.bootstrap});expect(boot.status).toBe(200);
+ const f=await fixture('concurrency'),boot=await f.admin({kind:'bootstrap',proof:f.proofs.bootstrap});if(boot.status!==200)throw new Error('concurrency bootstrap '+boot.status+' '+await boot.clone().text());
  const read=createG08DurableFenceClient(f.authority,environment);
  const grants=await Promise.all(Array.from({length:8},()=>read.acquire(environment,token())));
  expect(new Set(grants.map(x=>x.id)).size).toBe(8);

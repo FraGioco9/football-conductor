@@ -26,6 +26,11 @@ export class G08AuthorityDO extends PrivateFinanceRestoreDurableObject{
    G08_OPERATOR_VERIFIER:verifier
   });
  }
+ async fetch(request:Request){
+  const response=await super.fetch(request);
+  if(response.status===404)console.log('G08_AUTHORITY_ROUTE_DIAGNOSTIC',JSON.stringify({url:request.url,method:request.method,body:await response.clone().text()}));
+  return response;
+ }
 }
 /** Test-only verifier registration surface. It is not part of the production
  * Worker and its namespace exists only in this isolated workerd config. */
@@ -33,6 +38,7 @@ export class G08VerifierDO{
  constructor(private readonly ctx:any){}
  async fetch(request:Request):Promise<Response>{
   const path=new URL(request.url).pathname;
+  if(path==='/verify')console.log('G08_VERIFIER_ROUTE_DIAGNOSTIC',request.url);
   try{
    if(request.method!=='POST')return json({error:'not_found'},404);
    const input=await body(request);
