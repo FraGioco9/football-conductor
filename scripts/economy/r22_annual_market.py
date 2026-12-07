@@ -146,7 +146,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 # for the competing bids already posted in this round.
                 def utility(opt):
                     p,g,rank=opt
-                    rival=max((v[0] for v in proposals[p.id]),default=0)
+                    rival=max((v[0] for v in proposals.get(p.id, ())),default=0)
                     return (p.suitability if rival<cap else -1, -rank)
                 p,g,_=max(options,key=utility)
                 if utility((p,g,0))[0]<0: continue
