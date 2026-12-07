@@ -8,7 +8,7 @@ def grow(suitability, age, aptitude, onset, training=1., sporting=1.):
         raise ValueError("invalid exposure")
     age_factor=math.exp(-.025*(age-16)-.55*max(0,age-onset)**2)
     aptitude_factor=math.exp((aptitude-47)/40)
-    difficulty=((99-suitability)/49)**1.5
+    difficulty=((99-suitability)/49)**0.5
     exposure=.4+.3*training+.3*sporting
     return min(99,suitability+2.5*age_factor*aptitude_factor*difficulty*exposure)
 
