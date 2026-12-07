@@ -15,7 +15,7 @@ def academy(clubs,rng,next_id,bands=BANDS):
     for c in sorted(clubs,key=lambda c:c["id"]):
         roles=rng.sample(ROLES,5)
         for tier,role in zip(academy_tiers(rng,c["status"]),roles):
-            age=rng.choices((16,17,18,19),weights=(30,35,20,15))[0]
+            age=16
             p=Player(next_id,-1,role,age,sample_quality(rng,tier,bands),
                      max(1,min(99,round(rng.gauss(47,21)))),rng.randint(26,29))
             candidates.append(Candidate(p,c["id"],tier))
@@ -48,6 +48,7 @@ def self_test():
     assert QUOTAS[0]==3 and sum(QUOTAS[1:6])==8 and sum(QUOTAS[6:11])==8 and sum(QUOTAS[11:])==6
     candidates,next_id=academy(clubs,rng,6401)
     assert len(candidates)==1280 and next_id==7681
+    assert all(c.player.age==16 for c in candidates)
     assert len({c.player.id for c in candidates})==1280
     p=Player(1,0,"GK",20,60,47,28)
     survivors,remaining,retired,earnings=advance([p],[Contract(1,0,100,1)],1,rng,{}, {})
