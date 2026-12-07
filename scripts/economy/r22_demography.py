@@ -26,6 +26,8 @@ def simulate(seed,seasons,burn):
     generated=Counter()
     redeemed=Counter()
     stock=Counter()
+    status_stock=Counter()
+    status_stats=Counter()
     for year in range(1,seasons+1):
         roster=defaultdict(list)
         for p in players: roster[p.club].append(p)
@@ -73,11 +75,22 @@ def simulate(seed,seasons,burn):
             generated.update(c.tier for c in candidates)
             redeemed.update(c.tier for c in chosen)
             stock.update(origins.get(p.id,0) for p in players)
+            by_club=defaultdict(list)
+            for p in players: by_club[p.club].append(p)
+            for c in clubs:
+                st=c['status']; ps=by_club[c['id']]
+                status_stats[st,'clubs']+=1
+                status_stats[st,'players']+=len(ps)
+                status_stats[st,'quality']+=sum(p.suitability for p in ps)
+                status_stats[st,'xi']+=sum(sorted((p.suitability for p in ps),reverse=True)[:11])
+                status_stats[st,'xi_count']+=min(11,len(ps))
+                for p in ps: status_stock[st,origins.get(p.id,0)]+=1
     n=seasons-burn
     value=sum(redeemed[t]*PRICE[t-1] for t in range(1,7))/n
     return dict(seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
         retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
         tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
+        status_rosters=[dict(status=st,tiers=[status_stock[st,t]/status_stats[st,'clubs'] for t in range(1,7)],unknown=status_stock[st,0]/status_stats[st,'clubs'],players=status_stats[st,'players']/status_stats[st,'clubs'],quality=status_stats[st,'quality']/max(1,status_stats[st,'players']),xi_quality=status_stats[st,'xi']/max(1,status_stats[st,'xi_count']),known_academy_value_cc=sum(status_stock[st,t]*PRICE[t-1] for t in range(1,7))/status_stats[st,'clubs']) for st in range(6)],
         redemption_value_cc=value,rewards_cc=value*.9,unreturned_cc=value*.1)
 
 if __name__=="__main__":
