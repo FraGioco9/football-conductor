@@ -25,3 +25,6 @@ jobs:
 
           python3 scripts/economy/r21_international.py
           python3 scripts/economy/r21_rewards.py
+
+          python3 scripts/economy/r21_market.py
+          python3 scripts/economy/r21_roster.py
