@@ -286,8 +286,8 @@ if __name__=='__main__':
             out[j]+=1
         assert sum(out)==10000 and min(out)>0
         return out
-    pools=(400,50,150,40)
-    configs=[('YA-05A.53-H1',1.25),('YA-05A.53-H2',1.50),('YA-05A.53-H3',2.00)]
+    configs=[('YA-05A.55-I1',(400,50,150,40),(1.00,1.00,1.50,1.25)),('YA-05A.55-I2',(400,30,180,30),(1.10,1.00,1.75,1.25)),('YA-05A.55-I3',(350,30,220,40),(1.00,1.00,2.00,1.50))]
+    assert all(sum(p)==640 for _,p,_ in configs)
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,{k:concentrate(v,exponent) for k,v in user_curves.items()},False,False,False,True)) for name,exponent in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,{k:concentrate(user_curves[k],e) if e!=1 else user_curves[k] for k,e in zip(('D1','D2','Sovereign','Federation'),exponents)},False,False,False,True)) for name,pools,exponents in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
