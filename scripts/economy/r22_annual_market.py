@@ -15,7 +15,7 @@ GROUP={r:i for i,rs in enumerate(GROUPS) for r in rs}
 HAZARD=dict(zip(range(33,40),(.02,.05,.12,.25,.45,.70,1)))
 PRICE=[round(p*100000) for p in PRICES]
 
-def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1):
+def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank_weights=None):
     assert 0<=burn<seasons
     rng=random.Random(seed)
     clubs,players=opening_world(seed)
@@ -25,7 +25,9 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1):
     eur_wallet=0
     agent_cc=0
     assert sum(split)==100 and min(split)>=0 and power>=1
-    weights={k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
+    weights=rank_weights or {k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
+    assert set(weights)==set(KEYS)
+    assert all(len(weights[k])==n and min(weights[k])>=0 and sum(weights[k])>0 and all(a>=b for a,b in zip(weights[k],weights[k][1:])) for k,n in zip(KEYS,(16,16,24,24)))
     # Provisional competition split; not a canonical allocation.
     pools_cc=dict(zip(KEYS,[budget*x//100 for x in split[:3]]+[0]))
     pools_cc['Federation']=budget-sum(pools_cc.values())
