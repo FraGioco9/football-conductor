@@ -1,5 +1,6 @@
 """Experimental season integration; policy inputs are not canonical defaults."""
 from collections import defaultdict
+from r21_model import BANDS
 from r21_competitions import domestic
 from r21_international import qualify,international,mobility,update_status
 from r21_rewards import rewards,coefficient_status
@@ -21,7 +22,7 @@ def season_step(clubs,players,contracts,year,rng,next_id,history,policy):
     _,statuses=coefficient_status(history,policy["window"])
     moved=mobility(clubs,tables,ratings,rng)
     moved=[dict(c,status=statuses[c["id"]]) for c in moved]
-    candidates,next_id=academy(clubs,rng,next_id)
+    candidates,next_id=academy(clubs,rng,next_id,policy.get('bands',BANDS))
     pool=players+[c.player for c in candidates]
     signed,assignments,metrics=clear(clubs,pool,contracts,year,budgets,policy["roles"](pool))
     employed={c.player:c.club for c in signed}
