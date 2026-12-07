@@ -83,7 +83,7 @@ export class G08VerifierDO{
      if(command.kind==='fence')return await this.ctx.storage.get('g08-test-fence:'+command.operation)===true;
      if(command.kind==='terminate')return command.proof===record.proofs.terminate;
      return command.kind==='inspect';
-    }|undefined;
+    };
     const service=createG08OperatorVerifier(target,new Map([[claims.keyId,{
      publicKey,allowed:record.allowed,notBefore:record.notBefore,notAfter:record.notAfter
     }]]),adaptG08DurableStorage(this.ctx.storage as never),epoch,evidence);
