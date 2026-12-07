@@ -1119,6 +1119,12 @@ scenario('pure payroll reconciliation validates the sealed allocation and ledger
   {...rows[0],paid_cc:70,outstanding_cc:20},{...rows[1],paid_cc:30,outstanding_cc:0}
  ],receipts});
  assert.equal(complete.status,'complete');assert.equal(complete.arrearsBaseCc,20);
+ // A later receipt cannot make an earlier partial projection complete.
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:completeHash,allocations,rows,receipts}));
+ // Allocation identity and ledger amounts must agree independently of totals.
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows:rows.map((r,i)=>({...r,claim_id:rows[1-i].claim_id})),receipts}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows:rows.map((r,i)=>i===0?{...r,paid_cc:71}:r),receipts}));
+ await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows,receipts:receipts.map((r,i)=>i===0?{...r,allocation_id:'unknown-allocation'}:r)}));
  await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal:'0'.repeat(64),completed:undefined,allocations,rows,receipts}));
  await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:completeHash,allocations,rows,receipts}));
  await assert.rejects(verifyPayrollSettlementProjection({runId,sourceHash,seal,completed:undefined,allocations,rows:[...rows,{...rows[0],id:'duplicate'}],receipts}));
