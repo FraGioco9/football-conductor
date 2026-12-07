@@ -5,7 +5,7 @@ from r21_growth import grow
 from r21_model import global_status, BANDS
 
 ROLES=("GK","RB","CB","LB","RWB","LWB","DM","CM","AM","RM","LM","RW","LW","ST")
-QUOTAS=(2,2,4,2,1,1,2,3,1,1,1,1,1,3)
+QUOTAS=(3,2,2,2,1,1,2,3,1,1,1,1,1,4)
 
 @dataclass
 class Player:
