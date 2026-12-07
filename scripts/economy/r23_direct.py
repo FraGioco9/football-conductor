@@ -14,10 +14,11 @@ from r22_annual_market import GROUP,HAZARD,PRICE
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
-def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None):
+def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None):
     _,_,weights=next(policies(1))
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     if d1 is not None: weights['D1']=d1
+    if d2 is not None: weights['D2']=d2
     assert sum(Fraction(str(x)) for x in split)==100 and all(sum(w)==10000 for w in weights.values())
     pools=dict(zip(KEYS,[int(budget*Fraction(str(x))//100) for x in split[:3]]+[0]))
     pools['Federation']=budget-sum(pools.values())
@@ -135,10 +136,9 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
-    configs=[('R23.05-C',1_000_000_000,(70,6.5,20,3.5),curve)]
-    for name,pools in [('R23.06-D',(600,40,230,30)),('R23.06-E',(500,30,240,30)),('R23.06-F',(400,25,245,30))]:
-        total=sum(pools)
-        configs.append((name,total*1_000_000,tuple(Fraction(x*100,total) for x in pools),curve))
+    split=tuple(Fraction(x*100,700) for x in (400,25,245,30))
+    approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
+    configs=[('R23.06-F',None),('R23.07',approved)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,budget,split,d1)) for name,budget,split,d1 in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,700_000_000,split,curve,d2)) for name,d2 in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
