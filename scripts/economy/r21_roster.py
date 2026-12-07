@@ -15,7 +15,7 @@ def flexible_slots(clubs,assignments):
         counts={g:sum(v==(i,g) for v in assignments.values()) for g in GROUPS}
         missing=max(0,25-sum(counts.values()))
         for g in GROUPS:
-            slots[i,g]=min(missing,max(0,TARGETS[g]-counts[g]))
+            slots[i,g]=missing if g!="GK" else min(missing,max(0,4-counts[g]))
     return slots
 
 
@@ -31,21 +31,22 @@ def bids(clubs,players,contracts,season,budgets,slots,eligible_roles,limit=3):
     """Propose alternatives per vacant role; settlement enforces actual budget."""
     used=commitments(contracts,season,budgets)
     signed={c.player for c in contracts if c.expiry>=season}
-    pools={r:[] for r in ROLES}
+    roles=tuple(dict.fromkeys(r for _,r in slots))
+    pools={r:[] for r in roles}
     for p in players:
         if p.id not in signed:
             for r in eligible_roles.get(p.id,()):
-                pools[r].append(p)
-    for r in ROLES:
+                if r in pools: pools[r].append(p)
+    for r in roles:
         pools[r].sort(key=lambda p:(-p.suitability,p.id))
     offers=[]
     for c in clubs:
         i=c["id"]
         residual=max(0,budgets[i]-used[i])
-        missing=sum(slots.get((i,r),0) for r in ROLES)
-        if not missing or not residual: continue
+        missing=min(sum(slots.get((i,r),0) for r in roles),25-sum(c.club==i and c.expiry>=season for c in contracts))
+        if missing<=0 or not residual: continue
         share=residual/missing
-        for r in ROLES:
+        for r in roles:
             n=slots.get((i,r),0)
             if not n: continue
             for p in pools[r][:n+limit-1]:
