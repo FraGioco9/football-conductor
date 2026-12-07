@@ -1,0 +1,22 @@
+name: R21 synthetic model
+on:
+  pull_request:
+    paths:
+      - 'scripts/economy/r21_*.py'
+      - '.github/workflows/r21-synthetic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify synthetic model
+        run: |
+          python3 scripts/economy/r21_model.py
+          python3 scripts/economy/r21_growth.py
+          python3 scripts/economy/r21_world.py
