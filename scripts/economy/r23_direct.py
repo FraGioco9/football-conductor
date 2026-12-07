@@ -59,7 +59,7 @@ def simulate(seed,seasons=75,burn=25):
             ps=roster[i]
             expected=forecast[i]/8
             turnover=max(1,len(ps)/20)
-            target=expected/turnover
+            target=max(expected/turnover, wallets[i]/max(1,25-len(ps)))
             while len(ps)<25 and available:
                 counts=Counter(GROUP[p.role] for p in ps)
                 minimum=(2,6,6,4)
@@ -72,7 +72,9 @@ def simulate(seed,seasons=75,burn=25):
                 if not sustainable: break
                 desired=min(c.tier for c in sustainable)
                 if len(ps)>=20:
-                    options=[c for c in sustainable if c.tier==desired and PRICE[c.tier-1]<=wallets[i]]
+                    # Wait for the intended quality rather than fill a permanent slot.
+                    desired=min(t for t in range(1,7) if PRICE[t-1]<=max(target,PRICE[-1]))
+                    options=[c for c in sustainable if c.tier<=desired and PRICE[c.tier-1]<=wallets[i]]
                 else:
                     options=[c for c in sustainable if PRICE[c.tier-1]<=wallets[i]]
                 if not options: break
