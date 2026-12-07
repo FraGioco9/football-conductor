@@ -14,7 +14,7 @@ from r22_annual_market import GROUP,HAZARD,PRICE
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
-def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None):
+def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None,reserve_policy=False):
     _,_,weights=next(policies(1))
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     if d1 is not None: weights['D1']=d1
@@ -100,6 +100,28 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
                 if not options:
                     stop_reason='liquidity_or_wait_policy' if any(PRICE[c.tier-1]>wallets[i] for c in sustainable) else 'desired_tier_unavailable'
                     break
+                if reserve_policy:
+                    # Reserve enough for expected next-season exits plus one
+                    # contingency, net of guaranteed domestic minimum reward.
+                    import math
+                    exits=sum(1 if p.age>=39 else HAZARD.get(p.age,0) for p in ps)
+                    guaranteed=min(pools[k]//8*weights[k][-1]//10000 for k in ('D1','D2'))
+                    if len(ps)>=20:
+                        reserve=max(0,(max(0,20-(len(ps)+1-math.ceil(exits)-1)))*PRICE[-1]-guaranteed)
+                        # Prefer the tier sustainable from revenue per expected exit,
+                        # or one tier better when savings can cover it.
+                        annual_target=expected/max(1,exits)
+                        desired_tier=min(t for t in range(1,7) if PRICE[t-1]<=max(annual_target,PRICE[-1]))
+                        aspirational=max(1,desired_tier-1)
+                        options=[a for a in options if PRICE[a.tier-1]<=wallets[i]-reserve and (len(ps)<23 or a.tier<=aspirational)]
+                        if not options:
+                            stop_reason='preventive_reserve_or_wait'
+                            break
+                    else:
+                        # Keep funds for every remaining minimum-roster slot.
+                        reserve=max(0,19-len(ps))*PRICE[-1]
+                        safe=[a for a in options if PRICE[a.tier-1]<=wallets[i]-reserve]
+                        options=safe or [a for a in options if PRICE[a.tier-1]==min(PRICE[b.tier-1] for b in options)]
                 c=max(options,key=lambda c:(c.player.suitability,-c.player.id))
                 if year>burn and clubs[i]['status']==0 and c.tier==3:
                     higher=[a for a in available.values() if a.tier<3]
@@ -161,7 +183,7 @@ if __name__=='__main__':
     curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
     split=tuple(Fraction(x*100,700) for x in (400,25,245,30))
     approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
-    configs=[('R23.07-origin-audit',approved)]
+    configs=[('R23.07',False),('R23.08',True)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,700_000_000,split,curve,d2)) for name,d2 in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,700_000_000,split,curve,approved,reserve_policy)) for name,reserve_policy in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
