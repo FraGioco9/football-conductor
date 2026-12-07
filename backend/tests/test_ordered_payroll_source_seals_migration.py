@@ -79,6 +79,22 @@ class OrderedPayrollSourceSealMigrationTest(unittest.TestCase):
                 "claim_digest,snapshot_json,snapshot_digest) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
             with self.assertRaisesRegex(sqlite3.IntegrityError, "storage HOLD"):
                 db.execute(insert, values)
+            # A rejected source seal must not leave a partially admitted run.
+            # Model the caller transaction using a savepoint in this disposable fixture.
+            db.execute("SAVEPOINT ordered_admission")
+            candidate = RUN + ":candidate"
+            db.execute(
+                "INSERT INTO payroll_runs(id,generation,season,day,club_key,world_revision,policy_version,source_hash) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (candidate, GEN, 2, 28, "IT-1", 6557, "policy-v1", SOURCE))
+            candidate_values = (candidate, GEN, 2, 28, 6557, 81, "policy-v1", SOURCE,
+                                EVIDENCE, CLAIMS, snapshot(run=candidate, day=28), DIGEST)
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "storage HOLD"):
+                db.execute(insert, candidate_values)
+            db.execute("ROLLBACK TO ordered_admission")
+            db.execute("RELEASE ordered_admission")
+            self.assertIsNone(db.execute("SELECT id FROM payroll_runs WHERE id=?", (candidate,)).fetchone())
+            self.assertEqual(db.execute(f"SELECT COUNT(*) FROM {TABLE}").fetchone(), (0,))
             db.execute(f"DROP TRIGGER {TABLE}_storage_hold_insert")
             db.execute(insert, values)
             with self.assertRaisesRegex(sqlite3.IntegrityError, "immutable"):
