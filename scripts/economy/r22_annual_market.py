@@ -117,19 +117,32 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         remaining={c['id']:25 for c in clubs}
         wages=Counter()
         transfers=0
-        for g,target in enumerate(TARGET):
-            slots={c['id']:target for c in clubs}
-            for p in available[g]:
-                eligible=[i for i in slots if slots[i]>0 and wallets[i]>0]
-                if not eligible: break
-                bids={i:min(wallets[i]-remaining[i]+1,max(1,int(wallets[i]/remaining[i]*(p.suitability/65)**2))) if wallets[i]>=remaining[i] else 1 for i in eligible}
-                i=max(eligible,key=lambda i:(bids[i],rng.random()))
-                wage=wallets[i] if remaining[i]==1 else min(wallets[i],bids[i])
+        # Concurrent ascending offers, constrained by remaining roster budget.
+        # Reserve one currency unit per unfilled slot; no quality-to-wage curve.
+        slots={i:list(TARGET) for i in remaining}
+        while any(available.values()):
+            proposals=defaultdict(list)
+            for i in remaining:
+                if remaining[i]<=0 or wallets[i]<=0: continue
+                options=[(available[g][0],g) for g in range(4) if slots[i][g]>0 and available[g]]
+                if not options: continue
+                # Choose strongest marginal addition relative to next alternative.
+                p,g=max(options,key=lambda pg:(pg[0].suitability-(available[pg[1]][1].suitability if len(available[pg[1]])>1 else 0),pg[0].suitability))
+                cap=max(1,wallets[i]//remaining[i])
+                proposals[g].append((cap,rng.random(),i))
+            if not proposals: break
+            for g,offers in proposals.items():
+                offers.sort(reverse=True)
+                cap,_,i=offers[0]
+                p=available[g].pop(0)
+                # Clearing wage: competing offer plus one, bounded by winner budget.
+                wage=min(cap,offers[1][0]+1) if len(offers)>1 else 1
+                if remaining[i]==1: wage=wallets[i]
                 wallets[i]-=wage
                 agent_cc+=wage
                 wages[origins.get(p.id,0)]+=wage
                 next_wage_history[g,int(p.suitability//5)].append(wage)
-                slots[i]-=1
+                slots[i][g]-=1
                 remaining[i]-=1
                 p.club=i
                 transfers+=int(p.id in previous and previous[p.id]>=0 and previous[p.id]!=i)
