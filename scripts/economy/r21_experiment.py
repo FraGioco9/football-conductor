@@ -28,6 +28,10 @@ def main():
     a=p.parse_args()
     budgets=dict(D1=1000000000,D2=300000000,Sovereign=200000000,Federation=100000000)
     b,s,loss,n=search(budgets,BANDS,lambda b,s:evaluate(b,s,a.seeds,a.seasons,a.burn),a.steps)
-    print(json.dumps(dict(budgets=b,bands=s,loss=loss,evaluations=n,seeds=a.seeds,seasons=a.seasons,burn=a.burn)))
+    details=[]
+    for seed in a.seeds:
+        report,metrics=simulate(seed,a.seasons,policy(b,s),burn=a.burn)
+        details.append(dict(seed=seed,cohorts=[dict(tier=t,age=age,**row) for (t,age),row in sorted(report.items())],metrics=score(report,metrics)))
+    print(json.dumps(dict(budgets=b,bands=s,loss=loss,evaluations=n,seeds=a.seeds,seasons=a.seasons,burn=a.burn,details=details)))
 if __name__=="__main__":
     main()
