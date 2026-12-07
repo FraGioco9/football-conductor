@@ -1,5 +1,9 @@
 name: R21 economic calibration
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/r21-calibration.yml'
   workflow_dispatch:
     inputs:
       exact_sha:
@@ -20,12 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.exact_sha }}
+          ref: ${{ github.event.pull_request.head.sha || inputs.exact_sha }}
       - name: Run isolated experiment
         env:
-          SEASONS: ${{ inputs.seasons }}
-          BURN: ${{ inputs.burn }}
-          STEPS: ${{ inputs.steps }}
+          SEASONS: ${{ inputs.seasons || '30' }}
+          BURN: ${{ inputs.burn || '10' }}
+          STEPS: ${{ inputs.steps || '0' }}
         run: |
           git rev-parse HEAD > head.txt
           python3 scripts/economy/r21_experiment.py --seasons "$SEASONS" --burn "$BURN" --steps "$STEPS" --seeds 21 > result.json
