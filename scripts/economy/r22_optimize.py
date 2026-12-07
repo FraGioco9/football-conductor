@@ -12,17 +12,12 @@ def evaluate(rows):
     return feasible,max(violations)
 
 def policies(count):
-    rng=random.Random(2201)
-    budget=1600000000
-    split=[75,7.5,12.5,5]
-    for power in (0,1,2):
-        yield budget,split,{k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
-    for _ in range(count):
-        weights={}
-        for k,n in zip(KEYS,(16,16,24,24)):
-            p=rng.uniform(0,4)
-            weights[k]=sorted([max(1,round(100*(i/n)**p*rng.uniform(.8,1.2))) for i in range(1,n+1)],reverse=True)
-        yield budget,split,weights
+    d1=[16.5,12,10,9,8,7,6,5.5,5,4.5,4,3.5,3,2.5,2,1.5]
+    d2=[22.5,17.5,12.5,10,8,6.5,5.5,4.5,3.5,2.5,2,1.5,1.25,1,.75,.5]
+    intl=[18,13,9,9,6,6,6,6,3,3,3,3,2,2,2,2,1.25,1.25,1.25,1.25,.5,.5,.5,.5]
+    weights=dict(zip(KEYS,(d1,d2,intl,intl.copy())))
+    assert all(sum(w)==100 for w in weights.values())
+    yield 1600000000,[75,7.5,12.5,5],weights
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
