@@ -196,12 +196,12 @@ scenario('composed review shares global guards and binds latest and sealed proje
 scenario('composed review validates every later batch and refuses uncertain same-season seal membership',async f=>{
  f.add(1);f.term(1,1);const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
  newPlayer(f,2);newPlayer(f,3);await assert.rejects(review(f.db,a.manifest,reviewScope,[1]));newBatch(f);
- const p=await review(f.db,a.manifest,reviewScope,[1,2,3]);assert.equal(p.laterEntrantCount,2);assert.equal(p.populationCount,3);assert.equal(p.players[2].current,null);await f.db.batch(p.guards);
+ const p=await review(f.db,a.manifest,reviewScope,[1,2,3]);assert.equal(p.laterEntrantCount,2);assert.equal(p.populationCount,3);assert.equal(p.players[2].current,null);await f.db.batch([...p.guards]);
  await assert.rejects(review(f.db,a.manifest,reviewScope,[2],{kind:'sealed',tick:56}));
  await f.db.batch((await review(f.db,a.manifest,reviewScope,[1],{kind:'sealed',tick:56})).guards);
- f.run("UPDATE player_generation_drafts SET status='preview'");await assert.rejects(review(f.db,a.manifest,reviewScope,[1]));await assert.rejects(f.db.batch(p.guards));
+ f.run("UPDATE player_generation_drafts SET status='preview'");await assert.rejects(review(f.db,a.manifest,reviewScope,[1]));await assert.rejects(f.db.batch([...p.guards]));
  f.run("UPDATE player_generation_drafts SET status='committed',count=1");await assert.rejects(review(f.db,a.manifest,reviewScope,[1]));
- f.run('UPDATE player_generation_drafts SET count=2');await f.db.batch(p.guards);
+ f.run('UPDATE player_generation_drafts SET count=2');await f.db.batch([...p.guards]);
  f.run('UPDATE generated_players SET entry_season=1 WHERE id=2');await assert.rejects(review(f.db,a.manifest,reviewScope,[1]));
 });
 scenario('composed review rejects identity reuse, mixed scope, duplicate selection and missing seal',async f=>{
@@ -680,7 +680,7 @@ scenario('Q2-B aggregate matches complete small checkpoint oracle and all origin
  assert.equal(p.guards.length,(await review(f.db,a.manifest,reviewScope,p.players.map(x=>x.playerId))).guards.length);
  const index=await buildOrderedPlayerIndex(expected.checkpoint,expected.digest,p.indexEvidence);
  await oracle.accept(expected);assert.equal(index.anchorDigest,oracle.currentIndex()?.anchorDigest);
- await f.db.batch(p.guards);
+ await f.db.batch([...p.guards]);
  // Returned data never aliases private page evidence.
  p.players[0].playerId=999;
  assert.deepEqual((await session.assemble([page])).players,expected.players);
@@ -713,12 +713,12 @@ scenario('Q2-B exact multi-page coverage rejects omissions, reordering, copies, 
  await assert.rejects(session.assemble([pages[0],pages[1],tampered]));
  // Assembly alone cannot certify a live DB: the retained final predicates
  // still reject a historical player change, even on an earlier page.
- await f.db.batch(p.guards);
+ await f.db.batch([...p.guards]);
  f.run("UPDATE generated_players SET payload_json='{\"career_status\":\"retired\"}' WHERE id=2");
- await assert.rejects(f.db.batch(p.guards));
+ await assert.rejects(f.db.batch([...p.guards]));
  await assert.rejects(session.certify(pages));
  f.run("UPDATE generated_players SET payload_json='{\"career_status\":\"active\"}' WHERE id=2");
- await f.db.batch(p.guards);
+ await f.db.batch([...p.guards]);
  assert.deepEqual(await session.certify(pages),certificate);
  // World revision is a shared source predicate and must survive packing.
  f.run('UPDATE world_state SET revision=revision+1');
@@ -982,13 +982,13 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
  assert.equal(isPreparedOrderedPaydayEvidence(p),true);assert.equal(Object.isFrozen(p),true);assert.equal(Object.isFrozen(p.claims),true);assert.equal(Object.isFrozen(p.guards),true);
  assert.equal(p.population,3);assert.equal(p.earningDays,56);assert.equal(p.totalDueBaseCc,83);
  assert.deepEqual(p.claims.map(c=>[c.contractId,c.accountId,c.annualSalaryBaseCc,c.fromTick,c.toTick,c.dueBaseCc]),[[1,'agent',125,84,112,63],[2,null,40,84,112,20]]);
- await f.db.batch(p.guards);
+ await f.db.batch([...p.guards]);
  assert.equal((await prepareOrderedPaydayEvidence(f.db,a.manifest,scope)).digest,p.digest);
- f.run('DELETE FROM player_contract_promotion_boundaries');await assert.rejects(f.db.batch(p.guards));
- f.run('INSERT INTO player_contract_promotion_boundaries VALUES(2,40,2)');await f.db.batch(p.guards);
- f.run('UPDATE player_signed_contracts SET annual_salary_cc=26 WHERE id=2');await assert.rejects(f.db.batch(p.guards));
+ f.run('DELETE FROM player_contract_promotion_boundaries');await assert.rejects(f.db.batch([...p.guards]));
+ f.run('INSERT INTO player_contract_promotion_boundaries VALUES(2,40,2)');await f.db.batch([...p.guards]);
+ f.run('UPDATE player_signed_contracts SET annual_salary_cc=26 WHERE id=2');await assert.rejects(f.db.batch([...p.guards]));
  f.run('UPDATE player_signed_contracts SET annual_salary_cc=25 WHERE id=2');
- f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=80');await assert.rejects(f.db.batch(p.guards));
+ f.run('DELETE FROM player_contract_day_cutoffs WHERE tick=80');await assert.rejects(f.db.batch([...p.guards]));
  await assert.rejects(prepareOrderedPaydayEvidence(f.db,a.manifest,scope));
 });
 
@@ -1012,12 +1012,12 @@ scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is
  const old={...p.claims[0],id:'review-old-claim',day:28 as const,fromTick:56,toTick:84,dueBaseCc:62,previousPaidBaseCc:12};
  f.run("INSERT INTO payroll_runs VALUES('review-old',?,2,28,'IT-1',6528,'review-policy',?)",generation,hash);
  f.run("INSERT INTO payroll_claims VALUES('review-old-claim','review-old',1,NULL,'reserve',56,84,125,62)");
- const ordered=await preparePayrollSealRows(f.db,run,p.claims,[old],70,false,true);
- const legacy=await preparePayrollSealRows(f.db,run,p.claims,[old],70,false);
+ const ordered=await preparePayrollSealRows(f.db,run,[...p.claims],[old],70,false,true);
+ const legacy=await preparePayrollSealRows(f.db,run,[...p.claims],[old],70,false);
  assert.equal(ordered.planHash,legacy.planHash);assert.deepEqual(ordered.claimRows,legacy.claimRows);assert.deepEqual(ordered.allocations,legacy.allocations);
  assert.equal(ordered.plan.allocations.find(x=>x.id===old.id)?.paidBaseCc,50);
  assert.equal(ordered.plan.paidBaseCc,70);assert.equal(ordered.plan.arrearsBaseCc,106);
- await assert.rejects(preparePayrollSealRows(f.db,run,p.claims,[old],70,true,true),/coach_payday_insufficient_combined_funds/);
+ await assert.rejects(preparePayrollSealRows(f.db,run,[...p.claims],[old],70,true,true),/coach_payday_insufficient_combined_funds/);
  const n=(table:string)=>f.s.prepare('SELECT COUNT(*) AS n FROM '+table).get()?.n;
  await assert.rejects(f.db.batch([...p.guards,...ordered.statements]),/contract integration storage HOLD/);
  assert.equal(n('payroll_runs'),1);assert.equal(n('payroll_claims'),1);assert.equal(n('payroll_allocations'),0);assert.equal(n('pc_payroll_seal_obligations'),0);

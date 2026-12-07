@@ -613,3 +613,8 @@ Added a backend review scenario exercising `prepareOrderedPayrollStoredSeal` aga
 ### F5 full Opening World payday parity diagnostic — manual, local D1 only
 
 Extend the existing explicitly authorized `contracts-opening-boundary` Opening World rehearsal. At both D28 and D56, after the existing 320-club legacy payroll has settled in the isolated local D1, independently prepare the new ordered payroll evidence from the same signed 6,400-player baseline and actual 28/56 cutoff chain. Assert all 6,400 players, all 320 clubs and 6,400 exact claims; compare every canonical claim tuple (ID, contract, mandate recipient, ticks, effective wage and due amount) with the actual legacy claims; execute all ordered source guards. Emit `PC_F1_FULL_OPENING_PAYDAY_EVIDENCE_RESULT` with exact payday, population, claims, watermark and total. This is read-only parity evidence; it does not call the ordered payment writer, drop HOLD triggers or write new ordered claims. It remains manual because General CI excludes the 47-minute Opening World rehearsal. The existing Manual Diagnostics workflow with `contracts-opening-boundary` enables the flag and is the next required certification.
+
+
+### Shared-proof readonly typing correction
+
+Exact HEAD f296445afe7bda44c58e143721e8e5225f6212de typecheck correctly rejected passing frozen readonly proof arrays to mutable batch/planner APIs in the reduced tests. Call sites now take explicit shallow copies when supplying `guards` to the mutable DB batch and `claims` to the legacy/ordered allocator; the shared proof itself remains frozen and unchanged. No production calculation changes.
