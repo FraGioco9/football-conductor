@@ -41,7 +41,7 @@ export class G08VerifierDO{
   if(path==='/verify')console.log('G08_VERIFIER_ROUTE_DIAGNOSTIC',request.url);
   try{
    if(request.method!=='POST')return json({error:'not_found'},404);
-   const input=await body(request);
+   const input=await body(request.clone());
    if(path==='/_test/register'){
     const {keyId,publicJwk,allowed,notBefore,notAfter,proofs}=input;
     if(typeof keyId!=='string'||!publicJwk||!Array.isArray(allowed)||!proofs) return json({error:'invalid'},422);
