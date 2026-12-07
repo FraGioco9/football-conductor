@@ -1055,7 +1055,8 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
  CREATE TABLE payroll_run_milestones(run_id TEXT,kind TEXT,digest TEXT);
  CREATE TABLE pc_payroll_seal_obligations(run_id TEXT,kind TEXT);
  CREATE VIEW payroll_claim_outstanding AS SELECT id,run_id,0 AS outstanding_cc FROM payroll_claims;`);
- for(let tick=57;tick<84;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,?,2000001,'contract-clock-v2')",generation,tick,6501+tick-56);
+ f.run('UPDATE player_contract_day_cutoffs SET sealed_order=0');
+ for(let tick=57;tick<84;tick++)f.run("INSERT INTO player_contract_day_cutoffs VALUES(?,?,0,0,2000001,'contract-clock-v2')",generation,tick);
  f.run("UPDATE world_state SET day=28,revision=6528,phase='active'");
  f.run("INSERT INTO payroll_runs VALUES('ordered',?,2,28,'IT-1',6528,'policy',?)",generation,hash);
  f.run("INSERT INTO pc_payroll_seal_obligations VALUES('ordered','sealed')");

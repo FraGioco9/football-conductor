@@ -593,3 +593,8 @@ Run 47719533218 reported all seven diagnostic values exactly equal to expected, 
 ### F4b empty operation-prefix baseline correction
 
 Exact HEAD ce0f251 run 47719713189 shows the positive human claim was still rejected after fixture arity/cutoff fixes. Root cause: review trigger required an operation fact for every cutoff even when `sealed_order=0`; this is the valid empty prefix and the seal guard separately requires total operation count=max order (0). Changed the review-only predicate to accept `sealed_order=0`, and for positive watermarks require the exact contiguous prefix plus a completion and obligation receipt for every operation. This preserves fail-closed behavior while accepting the zero-operation baseline. No production trigger or migration changes.
+
+
+### F4b empty-prefix fixture alignment
+
+The payroll SQL test's cutoffs were stamped with synthetic non-zero `sealed_order` values (6501–6528) but did not install those 6,528 operation rows. That is not a valid sealed-prefix fixture. Normalize all 28 cutoffs in this isolated baseline scenario to watermark 0, matching its deliberately empty operation journal. Positive-watermark/contiguous receipt behavior remains separately enforced by the review predicate; no production code changes.
