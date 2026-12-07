@@ -76,14 +76,21 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
             # Independent on-demand redemption: no shared supply or priority.
             for i in range(256):
                 ps=roster[i]
-                while len(ps)<25:
+                while True:
                     tier=next((t for t in range(1,7) if PRICE[t-1]<=wallets[i]),None)
                     if tier is None: break
-                    # Above minimum coverage, defer if one more season's
-                    # forecast rewards could finance a better tier.
-                    # Redeem the best currently affordable tier without forecast-based deferral.
+                    # At capacity, only replace a weaker player with a genuine upgrade.
                     cost=PRICE[tier-1]
                     player=Player(next_id,i,rng.choice(ROLES),16,sample_quality(rng,tier,BANDS),max(1,min(99,round(rng.gauss(47,21)))),rng.randint(26,29))
+                    if len(ps)>=25:
+                        compatible=[p for p in ps if p.role==player.role]
+                        weakest=min(compatible,key=lambda p:p.suitability,default=None)
+                        if weakest is None or player.suitability<=weakest.suitability: break
+                        ps.remove(weakest)
+                        players.remove(weakest)
+                        origins.pop(weakest.id,None)
+                        purchase_origin.pop(weakest.id,None)
+                        if year>burn: totals['upgrades']+=1
                     next_id+=1
                     c=Candidate(player,i,tier)
                     candidates.append(c)
@@ -223,6 +230,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
         a,b=qualify(tables)
         intl={'Sovereign':international(a,ratings,rng),'Federation':international(b,ratings,rng)}
         income=rewards(tables,intl,pools,weights)
+        post_redemption_wallets=sum(wallets.values())
         wallets.update(income)
         if year>burn:
             for c in clubs:
@@ -269,7 +277,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     assert sum(final_wallets.values())==sum(wallets.values())
     assert sum(status_income.values())==n*budget
     assert sum(status_spend.values())==totals['spent']
-    return dict(high_income_threshold_rate=high_income_threshold/max(1,high_income_observations),supply_mode='unlimited_on_demand' if unlimited else 'finite',status_finance=[dict(status=s,clubs=final_counts[s],annual_income=status_income[s]/n,annual_spend=status_spend[s]/n,annual_net=(status_income[s]-status_spend[s])/n,mean_year_end_wallet=status_wallet_years[s]/n/final_counts[s],final_wallet=final_wallets[s],final_wallet_per_club=final_wallets[s]/final_counts[s]) for s in range(6)],elite_t3_reasons=[dict(reason=k[0],roster=k[1],annual_count=v/n) for k,v in sorted(elite_t3_reasons.items())],short_roster_reasons=[dict(status=k[0],reason=k[1],annual_count=v/n) for k,v in sorted(short_roster_reasons.items())],origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    return dict(post_redemption_wallets=post_redemption_wallets,annual_upgrades=totals['upgrades']/n,high_income_threshold_rate=high_income_threshold/max(1,high_income_observations),supply_mode='unlimited_on_demand' if unlimited else 'finite',status_finance=[dict(status=s,clubs=final_counts[s],annual_income=status_income[s]/n,annual_spend=status_spend[s]/n,annual_net=(status_income[s]-status_spend[s])/n,mean_year_end_wallet=status_wallet_years[s]/n/final_counts[s],final_wallet=final_wallets[s],final_wallet_per_club=final_wallets[s]/final_counts[s]) for s in range(6)],elite_t3_reasons=[dict(reason=k[0],roster=k[1],annual_count=v/n) for k,v in sorted(elite_t3_reasons.items())],short_roster_reasons=[dict(status=k[0],reason=k[1],annual_count=v/n) for k,v in sorted(short_roster_reasons.items())],origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     rng=random.Random(6001)
@@ -309,13 +317,13 @@ if __name__=='__main__':
             for w,job in jobs:
                 r=job.result()
                 screened[w]=r
-                results.append(dict(scenario='YA-05A.63-screen',objective=score(r),**r))
+                results.append(dict(scenario='YA-05A.64-screen',objective=score(r),**r))
         finalists=sorted(screened,key=lambda w:score(screened[w]))[:3]
         jobs=[(w,s,submit(pool,w,s)) for w in finalists for s in (22,23)]
         for w in finalists:
             r=screened[w]
-            results.append(dict(scenario='YA-05A.63-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.64-final',objective=score(r),**r))
         for w,s,job in jobs:
             r=job.result()
-            results.append(dict(scenario='YA-05A.63-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.64-final',objective=score(r),**r))
     print(json.dumps(results,indent=2))
