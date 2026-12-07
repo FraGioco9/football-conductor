@@ -12,7 +12,11 @@ from r22_optimize import policies
 from r22_annual_market import GROUP,HAZARD,PRICE
 
 def simulate(seed,seasons=75,burn=25):
-    budget,split,weights=next(policies(1))
+    _,_,weights=next(policies(1))
+    budget=1_300_000_000
+    split=(70,5,20,5)
+    weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
+    assert sum(split)==100 and all(sum(w)==10000 for w in weights.values())
     pools=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
     pools['Federation']=budget-sum(pools.values())
     rng=random.Random(seed)
@@ -113,6 +117,6 @@ def simulate(seed,seasons=75,burn=25):
                 status_counts[st]+=1
                 status_stock.update((st,origins.get(p.id,0)) for p in roster[c['id']])
     n=seasons-burn
-    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=split,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     print(json.dumps([simulate(s) for s in (21,22,23)],indent=2))
