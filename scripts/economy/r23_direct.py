@@ -10,9 +10,8 @@ from r21_competitions import domestic
 from r21_international import qualify,international,mobility
 from r21_rewards import coefficient_status,rewards,KEYS
 from r22_optimize import policies
-from r22_annual_market import GROUP,HAZARD,PRICE as FULL_PRICE
-PRICE=[p*9//10 for p in FULL_PRICE]
-assert all(p*10==q*9 for p,q in zip(PRICE,FULL_PRICE))
+from r22_annual_market import GROUP,HAZARD,PRICE
+assert PRICE==[29999000,14999000,4999000,1499000,499000,99000]
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
@@ -299,13 +298,13 @@ if __name__=='__main__':
             for w,job in jobs:
                 r=job.result()
                 screened[w]=r
-                results.append(dict(scenario='YA-05A.60-screen',objective=score(r),**r))
+                results.append(dict(scenario='YA-05A.61-screen',objective=score(r),**r))
         finalists=sorted(screened,key=lambda w:score(screened[w]))[:3]
         jobs=[(w,s,submit(pool,w,s)) for w in finalists for s in (22,23)]
         for w in finalists:
             r=screened[w]
-            results.append(dict(scenario='YA-05A.60-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.61-final',objective=score(r),**r))
         for w,s,job in jobs:
             r=job.result()
-            results.append(dict(scenario='YA-05A.60-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.61-final',objective=score(r),**r))
     print(json.dumps(results,indent=2))
