@@ -1153,7 +1153,7 @@ scenario('stored ordered payroll source seal resumes from its immutable watermar
  CREATE TABLE payroll_claims(
   id TEXT PRIMARY KEY,run_id TEXT,contract_id INTEGER,mandate_id INTEGER,recipient_id TEXT,
   from_tick INTEGER,to_tick INTEGER,annual_salary_cc INTEGER,due_cc INTEGER);
- CREATE TABLE player_contract_clock_operations(generation TEXT,operation_order INTEGER,PRIMARY KEY(generation,operation_order));`);
+`);
  f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-source-seals.REVIEW.sql',import.meta.url),'utf8'));
  f.run('INSERT INTO payroll_runs VALUES(?,?,?,?,?,?,?,?)',run.id,run.generation,run.season,run.day,run.club_key,run.world_revision,run.policy_version,run.source_hash);
  for(const row of claims)f.run('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)',...row);

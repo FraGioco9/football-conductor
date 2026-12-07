@@ -623,3 +623,8 @@ Exact HEAD f296445afe7bda44c58e143721e8e5225f6212de typecheck correctly rejected
 ### F5 full Opening World test readonly-guard typing
 
 The new manual full-scale D28/D56 parity test consumes the frozen `OrderedPaydayEvidence` guard list using a shallow array copy for the mutable D1 `batch` API. The proof and guard statements themselves remain frozen and unchanged.
+
+
+### F4d stored-source resume fixture correction
+
+Exact HEAD 8c5d695cafd17f81eb8e818bf0cb3e887f9c558c reached the new replay scenario and failed because `installReviewSchema` already creates `player_contract_clock_operations`. Remove the redundant CREATE from this test and use the canonical table established by the shared review schema; the test still appends operation 81 then 82 to verify stable source watermark 81.
