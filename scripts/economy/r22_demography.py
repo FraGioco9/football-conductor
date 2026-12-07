@@ -1,0 +1,88 @@
+"""R22 sporting baseline. No wages, no budget, no automatic redemption."""
+import random,json,argparse
+from collections import Counter,defaultdict
+from r21_world import opening_world,ROLES
+from r21_model import PRICES,BANDS
+from r21_growth import grow
+from r21_lifecycle import academy
+from r21_competitions import domestic
+from r21_international import qualify,international,mobility
+from r21_rewards import coefficient_status
+
+GROUPS=(ROLES[:1],ROLES[1:6],ROLES[6:11],ROLES[11:])
+TARGET=(3,8,8,6)
+GROUP={r:i for i,rs in enumerate(GROUPS) for r in rs}
+HAZARD=dict(zip(range(33,40),(.02,.05,.12,.25,.45,.70,1)))
+PRICE=[round(p*100000) for p in PRICES]
+
+def simulate(seed,seasons,burn):
+    assert 0<=burn<seasons
+    rng=random.Random(seed)
+    clubs,players=opening_world(seed)
+    next_id=6401
+    history=[]
+    origins={}
+    totals=Counter()
+    generated=Counter()
+    redeemed=Counter()
+    stock=Counter()
+    for year in range(1,seasons+1):
+        roster=defaultdict(list)
+        for p in players: roster[p.club].append(p)
+        ratings={c["id"]:(sum(sorted((p.suitability for p in roster[c["id"]]),reverse=True)[:11])+40*max(0,11-len(roster[c["id"]])))/11 for c in clubs}
+        tables=domestic(clubs,ratings,rng)
+        a,b=qualify(tables)
+        intl={"Sovereign":international(a,ratings,rng),"Federation":international(b,ratings,rng)}
+        points={c:(32 if d==1 else 16)-rank for (_,d),row in tables.items() for rank,c in enumerate(row)}
+        for row in intl.values():
+            for rank,c in enumerate(row): points[c]+=24-rank
+        history.append(points)
+        order,statuses=coefficient_status(history,5)
+        clubs=[dict(c,status=statuses[c["id"]]) for c in mobility(clubs,tables,ratings,rng)]
+        survivors=[]
+        retired=0
+        for p in players:
+            if p.age>=39 or rng.random()<HAZARD.get(p.age,0):
+                retired+=1
+                origins.pop(p.id,None)
+            else:
+                p.suitability=grow(p.suitability,p.age,p.aptitude,p.onset)
+                p.age+=1
+                survivors.append(p)
+        players=survivors
+        counts=Counter((p.club,GROUP[p.role]) for p in players)
+        candidates,next_id=academy(clubs,rng,next_id,BANDS)
+        pools=defaultdict(list)
+        for c in candidates: pools[GROUP[c.player.role]].append(c)
+        # Baseline heuristic: strongest available candidate to strongest club with a vacancy.
+        # No tier restriction or purchase affordability assumed in this phase.
+        for pool in pools.values(): pool.sort(key=lambda c:(c.player.suitability,rng.random()))
+        chosen=[]
+        for g,target in enumerate(TARGET):
+            vacancies=[c for c in order for _ in range(max(0,target-counts[c,g]))]
+            for club,c in zip(vacancies,reversed(pools[g])):
+                p=c.player
+                p.club=club
+                players.append(p)
+                origins[p.id]=c.tier
+                chosen.append(c)
+        assert len(players)<=6400 and len({p.id for p in players})==len(players)
+        if year>burn:
+            totals.update(seasons=1,retired=retired,players=len(players),opening_stock=sum(p.id<=6400 for p in players))
+            generated.update(c.tier for c in candidates)
+            redeemed.update(c.tier for c in chosen)
+            stock.update(origins.get(p.id,0) for p in players)
+    n=seasons-burn
+    value=sum(redeemed[t]*PRICE[t-1] for t in range(1,7))/n
+    return dict(seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
+        retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
+        tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
+        redemption_value_cc=value,rewards_cc=value*.9,unreturned_cc=value*.1)
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--seasons",type=int,default=75)
+    p.add_argument("--burn",type=int,default=15)
+    p.add_argument("--seeds",type=int,nargs="+",default=[21,22,23])
+    a=p.parse_args()
+    print(json.dumps([simulate(s,a.seasons,a.burn) for s in a.seeds],indent=2))
