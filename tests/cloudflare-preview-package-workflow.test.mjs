@@ -204,7 +204,7 @@ test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic 
  assert.ok(verify>=0&&secret>verify);
  assert.match(stage,/Artifact hash mismatch/);
  assert.match(stage,/m\.sourceTree!==process\.env\.SOURCE_TREE/);
- assert.match(stage,/Read-only Support UI, exact app bindings and all send/ingress/maintenance gates verified/);
+ assert.ok(stage.includes('Read-only Support UI, exact app bindings and all send/ingress/maintenance gates verified'));
  assert.match(stage,/versions upload/);
  assert.match(stage,/--keep-vars --no-bundle/);
  assert.doesNotMatch(stage,/--no-autoconfig/);
