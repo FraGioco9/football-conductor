@@ -476,6 +476,10 @@
     "tests/world-divisions.test.mjs": "site-node",
     "tests/world-history-page.test.mjs": "site-node",
     "tests/ci-general-contract.test.mjs": "site-node",
-    "tests/club-crest-metadata.test.mjs": "site-node"
+    "tests/club-crest-metadata.test.mjs": "site-node",
+    "backend/tests/g08-a4/README.md": "support",
+    "backend/tests/g08-a4/worker.ts": "support",
+    "backend/tests/g08-a4/wrangler.toml": "support",
+    "backend/tests/g08-a4/g08-a4-runtime.test.ts": "backend-runtime"
   }
 }

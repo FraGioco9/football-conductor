@@ -71,9 +71,9 @@ export class G08VerifierDO{
      const encoded=parts[1].replace(/-/g,'+').replace(/_/g,'/');
      claims=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded+'='.repeat((4-encoded.length%4)%4)),c=>c.charCodeAt(0))));
     }catch{return json({verified:false},403)}
-    const record=await this.ctx.storage.get<{
+    const record=await this.ctx.storage.get('g08-test-trust:'+claims.keyId) as {
      publicJwk:JsonWebKey;allowed:RecoveryCommand['kind'][];notBefore:number;notAfter:number;proofs:Record<string,string>
-    }>('g08-test-trust:'+claims.keyId);
+    }|undefined;
     if(!record)return json({verified:false},403);
     const publicKey=await crypto.subtle.importKey('jwk',record.publicJwk,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
     const evidence=async({command}: {command:RecoveryCommand})=>{
@@ -83,7 +83,7 @@ export class G08VerifierDO{
      if(command.kind==='fence')return await this.ctx.storage.get('g08-test-fence:'+command.operation)===true;
      if(command.kind==='terminate')return command.proof===record.proofs.terminate;
      return command.kind==='inspect';
-    };
+    }|undefined;
     const service=createG08OperatorVerifier(target,new Map([[claims.keyId,{
      publicKey,allowed:record.allowed,notBefore:record.notBefore,notAfter:record.notAfter
     }]]),adaptG08DurableStorage(this.ctx.storage as never),epoch,evidence);
