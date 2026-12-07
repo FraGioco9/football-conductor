@@ -74,7 +74,10 @@ export function createG08DurableEndpoint(storage:DurableStorage,target:Target,no
  return {async fetch(request:Request):Promise<Response>{
   try{
    const url=new URL(request.url);
-   if(url.origin!==host||url.search||url.hash||request.method!=='POST'||!['/acquire','/finalize','/discard','/operator'].includes(url.pathname))return json(404,{error:'not_found'});
+   // DO stubs normalize the incoming Host to an internal workerd URL.
+   // Namespace binding is the capability boundary; validate exact method/path,
+   // but do not bind authorization to a caller-supplied origin string.
+   if(url.search||url.hash||request.method!=='POST'||!['/acquire','/finalize','/discard','/operator'].includes(url.pathname))return json(404,{error:'not_found'});
    if(request.headers.get('Content-Type')!=='application/json')throw denied();
    if(url.pathname==='/operator'&&!verifyOperator)throw denied();
    const body=await boundedG08Json(request);

@@ -46,7 +46,11 @@ export function createG08OperatorVerifier(target:G08RestoreTarget,trust:Readonly
  const roots=new Map([...trust].map(([id,t])=>[id,{...t,allowed:[...t.allowed]}]));
  return {async fetch(request:Request):Promise<Response>{
   try{
-   if(request.url!=='https://g08-operator-verifier.internal/verify'||request.method!=='POST'||request.headers.get('Content-Type')!=='application/json')return reply(false);
+   // Internal service-binding calls may receive a normalized DO hostname.
+   // The verifier is reachable only through its private namespace binding;
+   // exact method/path and body validation remain authoritative.
+   const url=new URL(request.url);
+   if(url.pathname!=='/verify'||url.search||url.hash||request.method!=='POST'||request.headers.get('Content-Type')!=='application/json')return reply(false);
    const input=await boundedG08Json(request);
    if(!exact(input,['target','command','attestation'])||!exact(input.target,['environment','databaseIdentity','configurationIdentity'])||
       input.target.environment!==identity.environment||input.target.databaseIdentity!==identity.databaseIdentity||input.target.configurationIdentity!==identity.configurationIdentity||
