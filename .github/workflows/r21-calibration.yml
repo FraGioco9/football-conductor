@@ -29,3 +29,5 @@ jobs:
           path: |
             head.txt
             result-*.json
+
+# R23.06 retry after Actions startup failure; experiment unchanged.
