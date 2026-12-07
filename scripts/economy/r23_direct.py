@@ -185,7 +185,9 @@ if __name__=='__main__':
     approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
     allocation=tuple(Fraction(x*100,950) for x in (500,50,300,100))
     concentrated=[2400,1800,1300,1000,800,600,500,400,300,250,200,150,100,100,50,50]
-    configs=[('R23.09',approved),('R23.10',concentrated)]
+    new_budget=2_460_000_000
+    new_allocation=tuple(Fraction(x*100,2460) for x in (1600,160,500,200))
+    configs=[('R23.09',950_000_000,allocation,approved),('R23.11',new_budget,new_allocation,approved)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,950_000_000,allocation,curve,d2,True)) for name,d2 in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,budget,alloc,curve,d2,True)) for name,budget,alloc,d2 in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
