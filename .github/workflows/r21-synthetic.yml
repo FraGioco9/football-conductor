@@ -20,3 +20,5 @@ jobs:
           python3 scripts/economy/r21_model.py
           python3 scripts/economy/r21_growth.py
           python3 scripts/economy/r21_world.py
+
+          python3 scripts/economy/r21_competitions.py
