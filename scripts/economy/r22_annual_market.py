@@ -25,6 +25,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
     eur_wallet=0
     agent_cc=0
     cumulative_cc=0
+    wage_history=defaultdict(list)
     assert sum(split)==100 and min(split)>=0 and power>=1
     weights=rank_weights or {k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
     assert set(weights)==set(KEYS)
@@ -79,9 +80,25 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         # Global academy market: no origin/status eligibility restriction.
         existing=Counter(GROUP[p.role] for p in players)
         deficits={g:max(0,256*t-existing[g]) for g,t in enumerate(TARGET)}
+        # Estimate annual earnings from observed contracts by public quality and role.
+        # Shrink sparse bins toward the global annual wage; no tier input.
+        def expected_return(c):
+            q=c.player.suitability
+            survival=1.0
+            value=0.0
+            for age in range(16,40):
+                key=(GROUP[c.player.role],int(q//5))
+                obs=wage_history.get(key,[])
+                prior=budget/6400
+                annual=(sum(obs)+20*prior)/(len(obs)+20)
+                value+=survival*annual
+                survival*=1-HAZARD.get(age,0)
+                q=grow(q,age,47,28)
+            return value/PRICE[c.tier-1]
         for pool in pools.values():
             rng.shuffle(pool)
-            pool.sort(key=lambda c:(c.player.suitability-40)/PRICE[c.tier-1]**0.35,reverse=True)
+            pool.sort(key=expected_return,reverse=True)
+        next_wage_history=defaultdict(list)
         ordered=[]
         for g in sorted(deficits,key=lambda g:-deficits[g]):
             ordered.extend(pools[g])
@@ -120,10 +137,14 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 wallets[i]-=wage
                 agent_cc+=wage
                 wages[origins.get(p.id,0)]+=wage
+                next_wage_history[g,int(p.suitability//5)].append(wage)
                 slots[i]-=1
                 remaining[i]-=1
                 p.club=i
                 transfers+=int(p.id in previous and previous[p.id]>=0 and previous[p.id]!=i)
+        for p in players:
+            if p.club<0: next_wage_history[GROUP[p.role],int(p.suitability//5)].append(0)
+        wage_history=next_wage_history
         employed=[p for p in players if p.club>=0]
         assert min(wallets.values())>=0 and eur_wallet>=0 and agent_cc>=0
         assert sum(wallets.values())+agent_cc==year*budget-cumulative_cc
