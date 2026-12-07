@@ -34,3 +34,5 @@ jobs:
           python3 scripts/economy/r21_market_cycle.py
 
           python3 scripts/economy/r21_season.py
+
+          python3 scripts/economy/r21_simulation.py
