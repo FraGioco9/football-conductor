@@ -48,7 +48,8 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         tables=domestic(clubs,ratings,rng)
         a,b=qualify(tables)
         intl={"Sovereign":international(a,ratings,rng),"Federation":international(b,ratings,rng)}
-        wallets.update(rewards(tables,intl,pools_cc,weights))
+        annual_rewards=rewards(tables,intl,pools_cc,weights)
+        wallets.update(annual_rewards)
         eur_wallet+=budget//9
         points={c:(32 if d==1 else 16)-rank for (_,d),row in tables.items() for rank,c in enumerate(row)}
         for row in intl.values():
@@ -75,8 +76,6 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         chosen=[]
         spent_cc=spent_eur=0
         # Global academy market: no origin/status eligibility restriction.
-        existing=Counter(GROUP[p.role] for p in players)
-        deficits={g:max(0,256*t-existing[g]) for g,t in enumerate(TARGET)}
         # Demand signal from actual previous-season clearing wages, including
         # unsigned players at zero. No salary schedule or tier eligibility.
         # Rank candidates by absolute expected career surplus, not percentage ROI.
@@ -97,7 +96,6 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         next_wage_history=defaultdict(list)
         for c in ordered:
             g=GROUP[c.player.role]
-            if deficits[g]<=0: continue
             cost=PRICE[c.tier-1]
             # Independent currency budgets; favor the channel furthest from its target.
             prefer_eur=spent_eur*9<spent_cc
@@ -115,7 +113,6 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             players.append(c.player)
             origins[c.player.id]=c.tier
             chosen.append(c)
-            deficits[g]-=1
         # Annual competitive draft: clubs bid their remaining budget per slot,
         # with no tier or academy-origin eligibility restriction.
         available=defaultdict(list)
