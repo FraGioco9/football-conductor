@@ -32,7 +32,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
     assert set(weights)==set(KEYS)
     assert all(len(weights[k])==n and min(weights[k])>=0 and sum(weights[k])>0 and all(a>=b for a,b in zip(weights[k],weights[k][1:])) for k,n in zip(KEYS,(16,16,24,24)))
     # Provisional competition split; not a canonical allocation.
-    pools_cc=dict(zip(KEYS,[budget*x//100 for x in split[:3]]+[0]))
+    pools_cc=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
     pools_cc['Federation']=budget-sum(pools_cc.values())
     origins={}
     totals=Counter()
