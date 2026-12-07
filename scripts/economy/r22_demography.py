@@ -37,7 +37,8 @@ def simulate(seed,seasons,burn):
         for row in intl.values():
             for rank,c in enumerate(row): points[c]+=24-rank
         history.append(points)
-        order,statuses=coefficient_status(history,5)
+        coefficient,statuses=coefficient_status(history,5)
+        order=sorted(coefficient,key=lambda i:(-coefficient[i],-points[i],i))
         clubs=[dict(c,status=statuses[c["id"]]) for c in mobility(clubs,tables,ratings,rng)]
         survivors=[]
         retired=0
