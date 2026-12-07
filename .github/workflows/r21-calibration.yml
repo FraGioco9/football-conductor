@@ -1,0 +1,37 @@
+name: R21 economic calibration
+on:
+  workflow_dispatch:
+    inputs:
+      exact_sha:
+        description: Exact experimental commit
+        required: true
+      seasons:
+        default: '30'
+      burn:
+        default: '10'
+      steps:
+        default: '0'
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.exact_sha }}
+      - name: Run isolated experiment
+        env:
+          SEASONS: ${{ inputs.seasons }}
+          BURN: ${{ inputs.burn }}
+          STEPS: ${{ inputs.steps }}
+        run: |
+          git rev-parse HEAD > head.txt
+          python3 scripts/economy/r21_experiment.py --seasons "$SEASONS" --burn "$BURN" --steps "$STEPS" --seeds 21 > result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r21-calibration
+          path: |
+            head.txt
+            result.json
