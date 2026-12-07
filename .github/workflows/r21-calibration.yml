@@ -1,9 +1,10 @@
-name: R22 sporting demography
+name: R22 funded economy
 on:
   pull_request:
     branches: [main]
     paths:
       - 'scripts/economy/r22_demography.py'
+      - 'scripts/economy/r22_funded.py'
       - '.github/workflows/r21-calibration.yml'
 permissions:
   contents: read
@@ -18,10 +19,12 @@ jobs:
       - name: Run sporting baseline
         run: |
           git rev-parse HEAD > head.txt
-          python3 scripts/economy/r22_demography.py --seasons 75 --burn 15 --seeds 21 22 23 > result.json
+          for budget in 250000000 500000000 1000000000 1500000000; do
+            python3 scripts/economy/r22_funded.py --budget "$budget" --seasons 75 --burn 25 --seeds 21 22 23 > "result-$budget.json"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: r22-demography
+          name: r22-funded
           path: |
             head.txt
-            result.json
+            result-*.json
