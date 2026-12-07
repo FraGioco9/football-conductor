@@ -190,7 +190,8 @@ if __name__=='__main__':
     new_allocation=tuple(Fraction(x*100,2460) for x in (1600,160,500,200))
     concentrated={"D1":[3000,2000,1500,1000,600,450,350,300,200,150,150,100,50,50,50,50],"D2":[3500,2500,1500,1000,400,300,200,100,100,100,100,100,25,25,25,25],"Sovereign":[3000,2000,1500,1000,400,350,300,250,150,150,100,100,100,100,100,100,50,50,50,50,25,25,25,25],"Federation":[3500,2200,1400,900,400,250,200,150,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
     reduced=tuple(Fraction(x*100,1720) for x in (1200,120,300,100))
-    configs=[('R23.12',new_budget,new_allocation),('R23.13',1_720_000_000,reduced)]
+    user_curves={"D1":[2300,1600,1200,1000,800,600,500,400,350,300,250,200,150,130,120,100],"D2":[2000,1600,1200,1000,800,700,600,500,400,300,200,200,150,150,100,100],"Sovereign":[3000,2000,1500,1000,400,400,300,300,150,150,150,150,100,100,50,50,25,25,25,25,25,25,25,25],"Federation":[3500,2200,1400,900,300,300,200,200,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
+    configs=[('R23.13',concentrated),('R23.14',user_curves)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,budget,alloc,curve,approved,True,concentrated)) for name,budget,alloc in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,1_720_000_000,reduced,curve,approved,True,overrides)) for name,overrides in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
