@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       calibrate:
-        description: Run automatic salary calibration instead of baseline simulation
+        description: Run R19 inverse reward calibration instead of market baseline
         type: boolean
         default: false
 permissions:
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/economy/calibrate.py --output calibration
+      - run: python scripts/economy/calibrate_rewards.py --output calibration
       - uses: actions/upload-artifact@v4
         with:
           name: economy-calibration
