@@ -42,7 +42,7 @@ export class G08VerifierDO{
     const key='g08-test-trust:'+keyId;
     if(await this.ctx.storage.get(key)!==undefined)return json({error:'exists'},409);
     await crypto.subtle.importKey('jwk',publicJwk,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-    await this.ctx.storage.transaction(async tx=>{
+    await this.ctx.storage.transaction(async (tx:any)=>{
      if(await tx.get(key)!==undefined)throw new Error('exists');
      await tx.put(key,{publicJwk,allowed,notBefore,notAfter,proofs});
     });
@@ -56,7 +56,7 @@ export class G08VerifierDO{
    if(path==='/_test/rollback'){
     const before=await this.ctx.storage.get('g08-test-rollback');
     let threw=false;
-    try{await this.ctx.storage.transaction(async tx=>{
+    try{await this.ctx.storage.transaction(async (tx:any)=>{
      await tx.put('g08-test-rollback','must-not-commit');
      throw new Error('EXPECTED_G08_ROLLBACK');
     });}catch(error){threw=String(error).includes('EXPECTED_G08_ROLLBACK')}
@@ -95,7 +95,7 @@ export class G08VerifierDO{
 }
 
 export class G08KeyBudgetDO{
- constructor(private readonly ctx:DurableObjectState){}
+ constructor(private readonly ctx:any){}
  async fetch(request:Request):Promise<Response>{
   try{
    if(request.method!=='POST')return json({error:'not_found'},404);
@@ -111,7 +111,9 @@ export class G08KeyBudgetDO{
     if(path==='/_test/retire'){
      await retireG08KeyBudget(store,policy);return json({retired:true});
     }
-    await ring.reserveSeal(policy.keyId);
+    const reserveSeal=ring.reserveSeal;
+    if(!reserveSeal)throw new Error('managed keyring has no durable seal reservation');
+    await reserveSeal(policy.keyId);
     if(path==='/_test/roundtrip'){
      const key=ring.keys.get(policy.keyId);if(!key)throw new Error('key unavailable');
      const iv=crypto.getRandomValues(new Uint8Array(12)),plain=new TextEncoder().encode('g08-a4-managed-key-roundtrip');
