@@ -1,8 +1,9 @@
-name: R22 policy search
+name: R23 direct redemption
 on:
   pull_request:
     branches: [main]
     paths:
+      - 'scripts/economy/r23_direct.py'
       - 'scripts/economy/r22_demography.py'
       - 'scripts/economy/r22_funded.py'
       - 'scripts/economy/r22_annual_market.py'
@@ -21,10 +22,10 @@ jobs:
       - name: Run annual market diagnostic
         run: |
           git rev-parse HEAD > head.txt
-          python3 scripts/economy/r22_optimize.py --count 12 --seasons 75 --burn 25 > result-search.json
+          python3 scripts/economy/r23_direct.py > result-r23.json
       - uses: actions/upload-artifact@v4
         with:
-          name: r22-policy-search
+          name: r23-direct-redemption
           path: |
             head.txt
             result-*.json
