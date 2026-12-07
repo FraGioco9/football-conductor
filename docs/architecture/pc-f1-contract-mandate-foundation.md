@@ -598,3 +598,8 @@ Exact HEAD ce0f251 run 47719713189 shows the positive human claim was still reje
 ### F4b empty-prefix fixture alignment
 
 The payroll SQL test's cutoffs were stamped with synthetic non-zero `sealed_order` values (6501–6528) but did not install those 6,528 operation rows. That is not a valid sealed-prefix fixture. Normalize all 28 cutoffs in this isolated baseline scenario to watermark 0, matching its deliberately empty operation journal. Positive-watermark/contiguous receipt behavior remains separately enforced by the review predicate; no production code changes.
+
+
+### F4d stored-source resume verification — exact same-payday replay
+
+Added a backend review scenario exercising `prepareOrderedPayrollStoredSeal` against the immutable source-seal table fixture plus stored payroll run and claims. It verifies both AI reserve and human-agent recipient rows, exact claim digest and source watermark 81; adds operation 82 after the seal and confirms replay retains watermark 81 and the same proof digest; mutating an existing sealed claim is rejected before resume/post guards; changing the run world revision is rejected. This specifically tests stable same-payday resume without recomputing the current contract projection. Still review-only and gated by 0070 INSERT HOLD; no payment is posted.

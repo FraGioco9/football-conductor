@@ -992,7 +992,7 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
 });
 
 
-import {preparePayrollSealRows,orderedPayrollResumeGuards,verifyPayrollSettlementProjection} from '../src/payroll-seal-plan.ts';
+import {preparePayrollSealRows,orderedPayrollResumeGuards,verifyPayrollSettlementProjection,prepareOrderedPayrollStoredSeal,buildOrderedPayrollSourceSeal} from '../src/payroll-seal-plan.ts';
 scenario('ordered payroll seal shares canonical rows, prioritizes arrears and is blocked atomically by storage HOLD',async f=>{
  f.add(1);f.add(2);f.term(1,1);f.term(2,2);
  const a=await capture(f.db,source,hash);f.install(a.digest);installReviewSchema(f);
@@ -1135,4 +1135,46 @@ scenario('ordered payroll durable source seal proposal is append-only and verifi
  assert.throws(()=>f.run("DELETE FROM pc_payroll_source_seals WHERE run_id=?",input.runId),/immutable/);
  assert.throws(()=>f.run(seal.insertStatement,...seal.insertValues),/UNIQUE|PRIMARY KEY/);
  await assert.rejects(verifyOrderedPayrollSourceSeal({...row as object,operation_watermark:82} as never,input.runId));
+});
+
+scenario('stored ordered payroll source seal resumes from its immutable watermark after later same-day operations',async f=>{
+ const {canonicalHash}=await import('../src/catalogue-snapshot.ts');
+ const run={id:'payroll:g:2:56:IT-1',generation,season:2,day:56 as const,club_key:'IT-1',
+  world_revision:6557,policy_version:'policy-v1',source_hash:hash};
+ const claims=[
+  ['claim-ai',run.id,101,null,'reserve',84,112,125,62],
+  ['claim-human',run.id,102,7,'user:agent',84,112,90,45]
+ ];
+ const claimDigest=await canonicalHash(claims);
+ f.s.exec(`CREATE TABLE payroll_runs(
+  id TEXT PRIMARY KEY,generation TEXT,season INTEGER,day INTEGER,club_key TEXT,
+  world_revision INTEGER,policy_version TEXT,source_hash TEXT);
+ CREATE TABLE payroll_claims(
+  id TEXT PRIMARY KEY,run_id TEXT,contract_id INTEGER,mandate_id INTEGER,recipient_id TEXT,
+  from_tick INTEGER,to_tick INTEGER,annual_salary_cc INTEGER,due_cc INTEGER);
+ CREATE TABLE player_contract_clock_operations(generation TEXT,operation_order INTEGER,PRIMARY KEY(generation,operation_order));`);
+ f.s.exec(readFileSync(new URL('./fixtures/ordered-payroll-source-seals.REVIEW.sql',import.meta.url),'utf8'));
+ f.run('INSERT INTO payroll_runs VALUES(?,?,?,?,?,?,?,?)',run.id,run.generation,run.season,run.day,run.club_key,run.world_revision,run.policy_version,run.source_hash);
+ for(const row of claims)f.run('INSERT INTO payroll_claims VALUES(?,?,?,?,?,?,?,?,?)',...row);
+ const source=await buildOrderedPayrollSourceSeal({runId:run.id,generation,season:2,day:56,worldRevision:6557,
+  watermark:81,policyVersion:run.policy_version,sourceHash:run.source_hash,evidenceDigest:'a'.repeat(64),claimDigest});
+ f.run(source.insertStatement,...source.insertValues);
+ f.run('INSERT INTO player_contract_clock_operations VALUES(?,81)',generation);
+ const stored=await prepareOrderedPayrollStoredSeal(f.db,run);
+ assert.equal(stored.row.operation_watermark,81);
+ assert.equal(stored.claimDigest,claimDigest);
+ assert.deepEqual(stored.claimRows,claims);
+ await f.db.batch(stored.guards);
+ // Later same-day contract operations do not alter the sealed source snapshot.
+ f.run('INSERT INTO player_contract_clock_operations VALUES(?,82)',generation);
+ const replay=await prepareOrderedPayrollStoredSeal(f.db,run);
+ assert.equal(replay.row.operation_watermark,81);
+ assert.equal(replay.verified.digest,source.digest);
+ await f.db.batch(replay.guards);
+ // Any mutation of the sealed claim set is caught before a resume/post batch.
+ f.run("UPDATE payroll_claims SET due_cc=due_cc+1 WHERE id='claim-ai'");
+ await assert.rejects(prepareOrderedPayrollStoredSeal(f.db,run));
+ f.run("UPDATE payroll_claims SET due_cc=due_cc-1 WHERE id='claim-ai'");
+ // A changed run tuple is rejected even when the source seal itself is intact.
+ await assert.rejects(prepareOrderedPayrollStoredSeal(f.db,{...run,world_revision:6558}));
 });
