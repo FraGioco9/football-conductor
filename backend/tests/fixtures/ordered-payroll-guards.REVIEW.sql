@@ -17,10 +17,14 @@ BEGIN
     AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick)=NEW.to_tick-NEW.from_tick
    AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d
     WHERE d.generation=r.generation AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick
-    AND NOT EXISTS(SELECT 1 FROM player_contract_clock_operations op
-     JOIN pc_clock_fact_obligations ob ON ob.generation=op.generation AND ob.operation_order=op.operation_order
-     JOIN pc_clock_fact_completions done ON done.generation=op.generation AND done.operation_order=op.operation_order
-     WHERE op.generation=d.generation AND op.operation_order<=d.sealed_order))
+     AND d.sealed_order>0 AND (
+      (SELECT COUNT(*) FROM player_contract_clock_operations op
+       WHERE op.generation=d.generation AND op.operation_order<=d.sealed_order)<>d.sealed_order
+      OR EXISTS(SELECT 1 FROM player_contract_clock_operations op
+       WHERE op.generation=d.generation AND op.operation_order<=d.sealed_order
+        AND (NOT EXISTS(SELECT 1 FROM pc_clock_fact_obligations ob WHERE ob.generation=op.generation AND ob.operation_order=op.operation_order)
+         OR NOT EXISTS(SELECT 1 FROM pc_clock_fact_completions done WHERE done.generation=op.generation AND done.operation_order=op.operation_order))
+      )))
    AND NOT EXISTS(SELECT 1 FROM player_contract_day_cutoffs d
     WHERE d.generation=r.generation AND d.tick>=NEW.from_tick AND d.tick<NEW.to_tick
     AND NOT ((c.start_tick,c.clock_start_order)<=(d.tick,d.sealed_order)

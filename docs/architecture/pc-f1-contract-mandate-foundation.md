@@ -588,3 +588,8 @@ Diagnostic run 47719333524 showed 29 rows for a 28-day payday interval: `install
 ### F4b diagnostic assertion normalization
 
 Run 47719533218 reported all seven diagnostic values exactly equal to expected, but the assertion compared a SQLite null-prototype record against a plain object. Normalize via object spread so the test proceeds to the actual SQL guard. No predicate changes.
+
+
+### F4b empty operation-prefix baseline correction
+
+Exact HEAD ce0f251 run 47719713189 shows the positive human claim was still rejected after fixture arity/cutoff fixes. Root cause: review trigger required an operation fact for every cutoff even when `sealed_order=0`; this is the valid empty prefix and the seal guard separately requires total operation count=max order (0). Changed the review-only predicate to accept `sealed_order=0`, and for positive watermarks require the exact contiguous prefix plus a completion and obligation receipt for every operation. This preserves fail-closed behavior while accepting the zero-operation baseline. No production trigger or migration changes.
