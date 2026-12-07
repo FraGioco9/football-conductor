@@ -111,53 +111,54 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             players.append(c.player)
             origins[c.player.id]=c.tier
             chosen.append(c)
-        # Annual competitive draft: clubs bid their remaining budget per slot,
-        # with no tier or academy-origin eligibility restriction.
+        # Competitive posted-price market: prices rise only on excess demand.
+        # Reserve a funded place for each remaining roster slot.
         available=defaultdict(list)
         for p in players: available[GROUP[p.role]].append(p)
         for pool in available.values(): pool.sort(key=lambda p:(-p.suitability,p.id))
         remaining={c['id']:25 for c in clubs}
+        slots={i:list(TARGET) for i in remaining}
         wages=Counter()
         transfers=0
-        # Concurrent ascending offers, constrained by remaining roster budget.
-        # Reserve one currency unit per unfilled slot; no quality-to-wage curve.
-        slots={i:list(TARGET) for i in remaining}
         signed=defaultdict(list)
-        rounds=0
+        # Conservative revenue floor, including possible relegation.
+        # No borrowing against uncertain prize money.
+        # Current division is known at contract signing.
+        floors={c['id']:pools_cc['D'+str(c['division'])]//8*min(weights['D'+str(c['division'])])//sum(weights['D'+str(c['division'])]) for c in clubs}
+        bid_budget={i:max(0,wallets[i]+int(floors[i])-debt[i]) for i in remaining}
+        # Price discovery on batches of substitutes, with one offer per club
+        # per round. Uncontested players clear at one accounting unit.
         while any(available.values()):
-            rounds+=1
-            if rounds%400==0:
-                # Blend signed players with the previous roster estimate for
-                # unfilled XI places; refresh projected revenue independently.
-                projected={}
-                for i in ratings:
-                    xi=sorted(signed[i],reverse=True)[:11]
-                    projected[i]=(sum(xi)+(11-len(xi))*ratings[i])/11
-                refreshed=Counter()
-                for _ in range(8):
-                    ft=domestic(clubs,projected,rng)
-                    fa,fb=qualify(ft)
-                    fi={"Sovereign":international(fa,projected,rng),"Federation":international(fb,projected,rng)}
-                    refreshed.update(rewards(ft,fi,pools_cc,weights))
-                for i in ratings:
-                    bid_budget[i]=max(0,wallets[i]+refreshed[i]//8-debt[i]-commitments[i])
             proposals=defaultdict(list)
             for i in remaining:
-                if remaining[i]<=0 or bid_budget[i]<=0: continue
-                options=[(available[g][0],g) for g in range(4) if slots[i][g]>0 and available[g]]
-                if not options: continue
-                # Choose strongest marginal addition relative to next alternative.
-                p,g=max(options,key=lambda pg:(pg[0].suitability-(available[pg[1]][1].suitability if len(available[pg[1]])>1 else 0),pg[0].suitability))
+                if remaining[i]<=0 or bid_budget[i]<remaining[i]: continue
                 cap=max(1,bid_budget[i]//remaining[i])
-                proposals[g].append((cap,rng.random(),i))
+                options=[]
+                for g in range(4):
+                    if slots[i][g]<=0: continue
+                    pool=available[g]
+                    # Wealthier clubs can contest premium candidates;
+                    # others can select an affordable substitute.
+                    for rank,p in enumerate(pool[:64]):
+                        options.append((p,g,rank))
+                if not options: continue
+                # Choose the best available alternative after accounting
+                # for the competing bids already posted in this round.
+                def utility(opt):
+                    p,g,rank=opt
+                    rival=max((v[0] for v in proposals[p.id]),default=0)
+                    return (p.suitability if rival<cap else -1, -rank)
+                p,g,_=max(options,key=utility)
+                if utility((p,g,0))[0]<0: continue
+                proposals[p.id].append((cap,rng.random(),i,g,p))
             if not proposals: break
-            for g,offers in proposals.items():
-                offers.sort(reverse=True)
-                cap,_,i=offers[0]
-                p=available[g].pop(0)
-                # Clearing wage: competing offer plus one, bounded by winner budget.
+            accepted=0
+            for offers in proposals.values():
+                offers.sort(key=lambda x:(x[0],x[1]),reverse=True)
+                cap,_,i,g,p=offers[0]
                 wage=min(cap,offers[1][0]+1) if len(offers)>1 else 1
-                if remaining[i]==1: wage=bid_budget[i]
+                if wage>bid_budget[i]-remaining[i]+1: continue
+                available[g].remove(p)
                 bid_budget[i]-=wage
                 commitments[i]+=wage
                 wages[origins.get(p.id,0)]+=wage
@@ -167,6 +168,8 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 p.club=i
                 signed[i].append(p.suitability)
                 transfers+=int(p.id in previous and previous[p.id]>=0 and previous[p.id]!=i)
+                accepted+=1
+            if not accepted: break
         for p in players:
             if p.club<0: next_wage_history[GROUP[p.role],int(p.suitability//5)].append(0)
         wage_history=next_wage_history
