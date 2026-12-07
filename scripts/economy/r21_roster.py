@@ -2,6 +2,23 @@
 from r21_world import ROLES,QUOTAS
 from r21_market import Offer,commitments
 
+GROUPS={"GK":("GK",),"DEF":ROLES[1:6],"MID":ROLES[6:11],"ATT":ROLES[11:]}
+TARGETS=dict(zip(GROUPS,(3,8,8,6)))
+
+def group_roles(roles):
+    return tuple(g for g,rs in GROUPS.items() if any(r in rs for r in roles))
+
+def flexible_slots(clubs,assignments):
+    slots={(c["id"],g):0 for c in clubs for g in GROUPS}
+    for c in clubs:
+        i=c["id"]
+        counts={g:sum(v==(i,g) for v in assignments.values()) for g in GROUPS}
+        missing=max(0,25-sum(counts.values()))
+        for g in GROUPS:
+            slots[i,g]=min(missing,max(0,TARGETS[g]-counts[g]))
+    return slots
+
+
 def vacancies(clubs,assignments):
     slots={(c["id"],r):n for c in clubs for r,n in zip(ROLES,QUOTAS)}
     for club,role in assignments.values():
