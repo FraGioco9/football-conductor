@@ -10,9 +10,10 @@ def grow(suitability, age, aptitude, onset, training=1., sporting=1.):
     aptitude_factor=math.exp((aptitude-47)/40)
     difficulty=((99-suitability)/49)**0.5
     exposure=.4+.3*training+.3*sporting
-    return min(99,suitability+2.5*age_factor*aptitude_factor*difficulty*exposure)
+    return min(99,suitability+0.9*age_factor*aptitude_factor*difficulty*exposure)
 
 def self_test():
+    assert math.isclose(grow(50,16,47,27),50.9)
     assert grow(99,16,47,27)==99
     assert grow(50,16,47,27)-50>grow(80,16,47,27)-80
     assert grow(50,16,80,27)>grow(50,16,20,27)
