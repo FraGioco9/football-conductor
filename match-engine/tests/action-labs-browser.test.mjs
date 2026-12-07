@@ -482,6 +482,18 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
   }
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   // Historical physics and small-sided fixtures keep the same regression coverage.
+  // New current-only moving ground pass uses the same native pair, no
+  // separate physics engine; the display distinguishes forecast from contact.
+  const movingPass=await evalJs(`(()=>{const el=id=>document.getElementById(id);
+   el('preset-trigger').click();[...el('preset-options').querySelectorAll('[data-value]')].find(x=>x.dataset.value==='action:pass-pair:moving').click();
+   for(let i=0;i<180;i++)el('step').click();
+   return {label:el('preset-value').textContent,readout:el('me-inline-observation').textContent,count:el('me-decisions-count').textContent,metrics:[...el('me-active-metrics').querySelectorAll('dt')].map(x=>x.textContent),popup:el('action-labs-dialog').open};
+  })()`);
+  assert.equal(movingPass.label,'Pass · Ground (moving)');
+  assert.equal(movingPass.count,'2 on field');assert.equal(movingPass.popup,false);
+  assert.match(movingPass.readout,/moving receiver · forward/);
+  assert.deepEqual(movingPass.metrics,['Receiver run','Lead estimate','Receiver at launch','Closest predicted point gap','Closest live receiver gap','Reception']);
+  process.stdout.write('F1_B_MOVING_GROUND_CHROME '+JSON.stringify(movingPass)+'\\n');
   await send('Page.navigate',{url:'http://app.localhost:2000/dev/match-engine?lab=archive'});
   await wait("document.querySelector('#status')?.textContent?.startsWith('Ready')&&document.querySelectorAll('#preset-options [role=option][data-value]').length===24");
   // Actual canvas pixels: the ball stays centred at the same XY at
@@ -600,18 +612,6 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
    assert.equal(sample.popup,false);
    process.stdout.write('ME_628_GROUND_PASS_CHROME '+JSON.stringify(sample)+'\\n');
   }
-  // New current-only moving ground pass uses the same native pair, no
-  // separate physics engine; the display distinguishes forecast from contact.
-  const movingPass=await evalJs(`(()=>{const el=id=>document.getElementById(id);
-   el('preset-trigger').click();[...el('preset-options').querySelectorAll('[data-value]')].find(x=>x.dataset.value==='action:pass-pair:moving').click();
-   for(let i=0;i<180;i++)el('step').click();
-   return {label:el('preset-value').textContent,readout:el('me-inline-observation').textContent,count:el('me-decisions-count').textContent,metrics:[...el('me-active-metrics').querySelectorAll('dt')].map(x=>x.textContent),popup:el('action-labs-dialog').open};
-  })()`);
-  assert.equal(movingPass.label,'Pass · Ground (moving)');
-  assert.equal(movingPass.count,'2 on field');assert.equal(movingPass.popup,false);
-  assert.match(movingPass.readout,/moving receiver · forward/);
-  assert.deepEqual(movingPass.metrics,['Receiver run','Lead estimate','Receiver at launch','Closest predicted point gap','Closest live receiver gap','Reception']);
-  process.stdout.write('F1_B_MOVING_GROUND_CHROME '+JSON.stringify(movingPass)+'\\n');
   for(const side of ['home','away']){
    const cross=await evalJs("(()=>{"+
     "document.getElementById('preset-trigger').click();"+
