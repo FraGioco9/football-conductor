@@ -633,3 +633,8 @@ Exact HEAD 8c5d695cafd17f81eb8e818bf0cb3e887f9c558c reached the new replay scena
 ### F5 active contract-bearing club coverage assertion
 
 The full Opening World includes a 320-club universe, not necessarily 320 clubs with current signed wages. The parity diagnostic now compares ordered evidence club keys with the exact distinct `player_signed_contracts.club_key` set. The existing canonical payroll report separately asserts that all 320 clubs (including clubs with no claims) were settled/reconciled. This avoids treating an inactive/empty club as a missing salary claim while retaining full-universe coverage.
+
+
+### F4d replay fixture assertion sink
+
+Exact HEAD d45f109 reached the stored source-seal replay test; the first two source/claim guards then failed because the minimal fixture omitted `economic_assertions`, the standard `economicAssert` fail-closed sink. Add the same `must_be_true=1` constraint table used by the adjacent seal fixture. This restores the intended semantics: satisfied predicates insert no row, failed predicates abort the guard batch. No production changes.
