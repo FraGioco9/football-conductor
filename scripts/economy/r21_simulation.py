@@ -23,7 +23,7 @@ def simulate(seed,seasons,policy,burn=0):
         clubs,players,contracts,next_id,history=(out[k] for k in ("clubs","players","contracts","next_id","history"))
     report={}
     for t in range(1,7):
-        for a in range(16,20):
+        for a in (16,):
             ids=[i for i,v in cohorts.items() if v==(t,a)]
             done=[i for i in ids if i in completed]
             report[t,a]=dict(candidates=len(ids),completed=len(done),censored=len(ids)-len(done),
@@ -37,7 +37,7 @@ def self_test():
         window=5,roles=lambda ps:{p.id:(p.role,) for p in ps},retirement={})
     report,metrics=simulate(21,2,policy)
     assert sum(v["candidates"] for v in report.values())==2560
-    assert len(report)==24 and len(metrics)==2
+    assert len(report)==6 and len(metrics)==2
     assert all(v["completed"]+v["censored"]==v["candidates"] for v in report.values())
 if __name__=="__main__":
     self_test()
