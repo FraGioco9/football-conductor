@@ -11,9 +11,11 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -60,6 +62,20 @@ jobs:
               validate_trajectory(rows,list(rows[0]))
           PY
           git rev-parse HEAD > r21-smoke/head.txt
+      - name: Full career diagnostic grid
+        run: |
+          for scale in 100 300 1000; do
+            python3 - "$scale" <<'PY'
+          import json,sys
+          c=json.load(open("r21-smoke/population.json"))
+          c["version"]="r21-diagnostic-"+sys.argv[1]
+          c["natural"]["baseDailyUnits"]=int(sys.argv[1])
+          c["trainingDailyUnits"]=int(sys.argv[1])
+          json.dump(c,open("r21-smoke/full-"+sys.argv[1]+".json","w"))
+          PY
+            node --experimental-strip-types backend/tools/r21-native-progression.mts "r21-smoke/full-$scale.json" > "r21-smoke/careers-$scale.json"
+            python3 scripts/economy/r21_sport_report.py "r21-smoke/full-$scale.json" "r21-smoke/careers-$scale.json" > "r21-smoke/report-$scale.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
