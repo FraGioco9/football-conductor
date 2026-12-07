@@ -16,6 +16,11 @@ type Scope=Parameters<typeof prepareOrderedHistoryContext>[2];
 const invalid=():never=>{throw Error('ordered_payroll_evidence_invalid')};
 const whole=(v:unknown,min=0):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min;
 const PAGE=64;
+const preparedEvidenceObjects=new WeakSet<object>();
+export type OrderedPaydayEvidence={readonly scope:Scope;readonly population:number;readonly earningDays:number;readonly claims:readonly PayrollClaim[];readonly clubs:readonly (readonly [string,number])[];readonly totalDueBaseCc:number;readonly digest:string;readonly guards:readonly Statement[]};
+export function isPreparedOrderedPaydayEvidence(value:unknown):value is OrderedPaydayEvidence {
+ return value!==null&&typeof value==='object'&&preparedEvidenceObjects.has(value as object);
+}
 export async function prepareOrderedPaydayEvidence(db:Database,manifest:BaselineManifest,input:Scope){
  const scope={...input};
  if(scope.phase!=='active'||(scope.day!==28&&scope.day!==56)||!whole(scope.seasonNumber,1))return invalid();
@@ -91,6 +96,12 @@ export async function prepareOrderedPaydayEvidence(db:Database,manifest:Baseline
  const totalDueBaseCc=clubs.reduce((sum,r)=>sum+r[1],0);
  if(!whole(totalDueBaseCc))return invalid();
  const digest=await canonicalHash(['ordered-payday-evidence-review-v1',scope,baseline.digest,prefix.digest,chain.digest,cohort.digest,salaryPins,claims,clubs,earningDays]);
- return {scope,population:eligible.length,earningDays,claims,clubs,totalDueBaseCc,digest,
-  guards:packReviewGuards(db,packOrderedPlayerSourceGuards(db,g,[...guards],eligible.length))};
+ const prepared=Object.freeze({
+  scope:Object.freeze({...scope}),population:eligible.length,earningDays,
+  claims:Object.freeze(claims.map(c=>Object.freeze({...c}))),
+  clubs:Object.freeze(clubs.map(([club,total])=>Object.freeze([club,total]) as readonly [string,number])),
+  totalDueBaseCc,digest,guards:Object.freeze(packReviewGuards(db,packOrderedPlayerSourceGuards(db,g,[...guards],eligible.length)))
+ });
+ preparedEvidenceObjects.add(prepared);
+ return prepared;
 }

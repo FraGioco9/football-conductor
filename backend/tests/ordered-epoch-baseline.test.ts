@@ -967,7 +967,7 @@ scenario('D56 ordered lifecycle dispatch preserves the canonical qualified SQL a
 });
 
 
-import {prepareOrderedPaydayEvidence} from '../src/ordered-payroll-evidence.ts';
+import {prepareOrderedPaydayEvidence,isPreparedOrderedPaydayEvidence} from '../src/ordered-payroll-evidence.ts';
 scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and promotion projection',async f=>{
  f.add(1);f.add(2);f.add(3);f.term(1,1);f.term(2,2);
  f.run("UPDATE player_signed_contracts SET annual_salary_cc=25,minimum_cc=20,reference_cc=20,maximum_cc=40,ai_demand_cc=25 WHERE id=2");
@@ -979,6 +979,7 @@ scenario('ordered payroll evidence pins whole cohort, daily seals, salaries and 
  f.run("UPDATE world_state SET day=56,revision=6556");
  const scope={...reviewScope,day:56,revision:6556};
  const p=await prepareOrderedPaydayEvidence(f.db,a.manifest,scope);
+ assert.equal(isPreparedOrderedPaydayEvidence(p),true);assert.equal(Object.isFrozen(p),true);assert.equal(Object.isFrozen(p.claims),true);assert.equal(Object.isFrozen(p.guards),true);
  assert.equal(p.population,3);assert.equal(p.earningDays,56);assert.equal(p.totalDueBaseCc,83);
  assert.deepEqual(p.claims.map(c=>[c.contractId,c.accountId,c.annualSalaryBaseCc,c.fromTick,c.toTick,c.dueBaseCc]),[[1,'agent',125,84,112,63],[2,null,40,84,112,20]]);
  await f.db.batch(p.guards);

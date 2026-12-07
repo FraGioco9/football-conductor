@@ -15,7 +15,7 @@ import {clubTreasuryId,userWalletId,economicAssert,financeSessionGuard,economicR
 import {payrollAnnualSalarySql} from './player-contract-policy.ts';
 import {planContractClaims,type PayrollClaim,type PayrollContract,type PayrollMandate} from './payroll-plan.mjs';
 import {preparePayrollSealRows,verifyPayrollSettlementProjection,buildOrderedPayrollSourceSeal,prepareOrderedPayrollStoredSeal,type PayrollSealRun} from './payroll-seal-plan.ts';
-import {prepareOrderedPaydayEvidence} from './ordered-payroll-evidence.ts';
+import {prepareOrderedPaydayEvidence,isPreparedOrderedPaydayEvidence,type OrderedPaydayEvidence} from './ordered-payroll-evidence.ts';
 import type {BaselineManifest} from './ordered-epoch-baseline.ts';
 import {prepareCombinedPaydayFunding,commitCombinedPaydayCompletion} from './club-coach-payday-funding.ts';
 
@@ -197,7 +197,7 @@ async function continueSealedPayroll(db:Database,world:WorldV1,run:Run,now:numbe
  * Recomputes full evidence for this one club: deliberately bounded review,
  * not a scalable 320-club execution strategy.
  */
-export async function sealClubPayrollWithOrderedEvidence(db:Database,session:AdminSession,clubKey:string,now:number,manifest:BaselineManifest){
+export async function sealClubPayrollWithOrderedEvidence(db:Database,session:AdminSession,clubKey:string,now:number,manifest:BaselineManifest,preparedEvidence?:OrderedPaydayEvidence){
  if(!session?.unified)throw new ApiError(403,'economic_authority_required');
  if(!canonicalClubs.includes(clubKey))return fail('payroll_club_catalogue_invalid');
  const operator=session.unified,world=await readWorld(db),treasury=clubTreasuryId(clubKey);
@@ -236,7 +236,9 @@ export async function sealClubPayrollWithOrderedEvidence(db:Database,session:Adm
    oldSeason*56+oldDay>=season*56+day||typeof recipient!=='string'||(mandateId===null?recipient!=='reserve':!positive(mandateId)||!recipient.startsWith('user:')||recipient.length<=5))return fail('payroll_arrears_invalid');
   return {id,generation,clubKey,contractId,playerId,season:oldSeason,day:oldDay,fromTick,toTick,annualSalaryBaseCc,dueBaseCc,mandateId:mandateId as number|null,accountId:mandateId===null?null:recipient.slice(5),previousPaidBaseCc:dueBaseCc-outstanding};
  });
- const evidence=await prepareOrderedPaydayEvidence(db,manifest,{generation,revision:world.revision,seasonNumber:season,day,phase:'active',watermark});
+ const scope={generation,revision:world.revision,seasonNumber:season,day,phase:'active' as const,watermark};
+ const evidence=preparedEvidence??await prepareOrderedPaydayEvidence(db,manifest,scope);
+ if(!isPreparedOrderedPaydayEvidence(evidence)||JSON.stringify(evidence.scope)!==JSON.stringify(scope)) return fail('ordered_payroll_evidence_invalid');
  const currentClaims=evidence.claims.filter(c=>c.clubKey===clubKey),all=[...oldClaims,...currentClaims];
  if(all.length>1000)return fail('payroll_club_manifest_too_large');
  const sourceHash=await canonicalHash({schema:'ordered-payroll-source-v1',paydayDigest:evidence.digest,clubKey,claims:currentClaims});
