@@ -114,7 +114,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1):
                 for p in ps: status_stock[st,origins.get(p.id,0)]+=1
     n=seasons-burn
     value=sum(redeemed[t]*PRICE[t-1] for t in range(1,7))/n
-    return dict(split=split,power=power,rarity_pass=0<stock[1]<stock[2]<stock[3]<stock[4]<stock[5]<stock[6],seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
+    return dict(split=split,power=power,rarity_pass=0<stock[1]<stock[2]<stock[3]<stock[4]<stock[5]<stock[6],redemption_rarity_pass=0<redeemed[1]<redeemed[2]<redeemed[3]<redeemed[4]<redeemed[5]<redeemed[6],seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
         retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
         tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
         status_rosters=[dict(status=st,tiers=[status_stock[st,t]/status_stats[st,'clubs'] for t in range(1,7)],unknown=status_stock[st,0]/status_stats[st,'clubs'],players=status_stats[st,'players']/status_stats[st,'clubs'],quality=status_stats[st,'quality']/max(1,status_stats[st,'players']),xi_quality=status_stats[st,'xi']/max(1,status_stats[st,'xi_count']),known_academy_value_cc=sum(status_stock[st,t]*PRICE[t-1] for t in range(1,7))/status_stats[st,'clubs']) for st in range(6)],
