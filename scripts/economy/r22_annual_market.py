@@ -10,7 +10,8 @@ from r21_international import qualify,international,mobility
 from r21_rewards import coefficient_status,rewards,KEYS
 
 GROUPS=(ROLES[:1],ROLES[1:6],ROLES[6:11],ROLES[11:])
-TARGET=(3,8,8,6)
+TARGET=(2,7,7,6)
+MAX_TARGET=(3,8,8,7)
 GROUP={r:i for i,rs in enumerate(GROUPS) for r in rs}
 HAZARD=dict(zip(range(33,40),(.02,.05,.12,.25,.45,.70,1)))
 PRICE=[round(p*100000) for p in PRICES]
@@ -93,6 +94,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         ordered.sort(key=surplus,reverse=True)
         next_wage_history=defaultdict(list)
         for c in ordered:
+            if surplus(c)<=0: continue
             g=GROUP[c.player.role]
             cost=PRICE[c.tier-1]
             # Independent currency budgets; favor the channel furthest from its target.
@@ -116,7 +118,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         available=defaultdict(list)
         for p in players: available[GROUP[p.role]].append(p)
         for pool in available.values(): pool.sort(key=lambda p:(-p.suitability,p.id))
-        remaining={c['id']:25 for c in clubs}
+        remaining={c['id']:22 for c in clubs}
         slots={i:list(TARGET) for i in remaining}
         wages=Counter()
         transfers=0
@@ -128,10 +130,17 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         bid_budget={i:max(0,wallets[i]+int(floors[i])-debt[i]) for i in remaining}
         # Price discovery on batches of substitutes, with one offer per club
         # per round. Uncontested players clear at one accounting unit.
+        expanded=False
         while any(available.values()):
+            if not expanded and all(v==0 for v in remaining.values()):
+                expanded=True
+                for i in remaining:
+                    remaining[i]=4
+                    slots[i]=[hi-lo for hi,lo in zip(MAX_TARGET,TARGET)]
             proposals=defaultdict(list)
             for i in remaining:
                 if remaining[i]<=0 or bid_budget[i]<remaining[i]: continue
+                if expanded and bid_budget[i]<max(1,sum(commitments.values())//max(1,sum(len(v) for v in signed.values()))): continue
                 cap=max(1,bid_budget[i]//remaining[i])
                 options=[]
                 for g in range(4):
@@ -199,9 +208,10 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         agent_cc+=paid
         assert min(wallets.values())>=0 and eur_wallet>=0 and agent_cc>=0
         assert sum(wallets.values())+agent_cc==year*budget-cumulative_cc
-        assert len(employed)<=6400 and len({p.id for p in players})==len(players)
+        assert len(employed)<=6656 and len({p.id for p in players})==len(players)
         if year>burn:
             totals.update(payroll=paid,contracted=sum(wages.values()),insolvent_club_seasons=sum(v>0 for v in debt.values()),transfers=transfers,free_agents=len(players)-len(employed),spent_cc=spent_cc,spent_eur=spent_eur,seasons=1,retired=retired,players=len(employed),opening_stock=sum(p.id<=6400 for p in players))
+            totals['covered_min_slots']+=sum(min(22,len(v)) for v in roster.values())
             generated.update(c.tier for c in candidates)
             redeemed.update(c.tier for c in chosen)
             stock.update(origins.get(p.id,0) for p in employed)
@@ -217,7 +227,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 for p in ps: status_stock[st,origins.get(p.id,0)]+=1
     n=seasons-burn
     value=sum(redeemed[t]*PRICE[t-1] for t in range(1,7))/n
-    return dict(split=split,power=power,rarity_pass=0<stock[1]<stock[2]<stock[3]<stock[4]<stock[5]<stock[6],redemption_rarity_pass=0<redeemed[1]<redeemed[2]<redeemed[3]<redeemed[4]<redeemed[5]<redeemed[6],seed=seed,seasons=seasons,burn=burn,occupancy=totals["players"]/(6400*n),
+    return dict(split=split,power=power,rarity_pass=0<stock[1]<stock[2]<stock[3]<stock[4]<stock[5]<stock[6],redemption_rarity_pass=0<redeemed[1]<redeemed[2]<redeemed[3]<redeemed[4]<redeemed[5]<redeemed[6],seed=seed,seasons=seasons,burn=burn,occupancy=totals["covered_min_slots"]/(5632*n),mean_roster=totals["players"]/(256*n),
         retired_per_year=totals["retired"]/n,opening_stock_mean=totals["opening_stock"]/n,
         tiers=[dict(tier=t,generated=generated[t],redeemed=redeemed[t],redeemed_per_year=redeemed[t]/n,stock_mean=stock[t]/n,price_cc=PRICE[t-1]) for t in range(1,7)],
         status_rosters=[dict(status=st,tiers=[status_stock[st,t]/status_stats[st,'clubs'] for t in range(1,7)],unknown=status_stock[st,0]/status_stats[st,'clubs'],players=status_stats[st,'players']/status_stats[st,'clubs'],quality=status_stats[st,'quality']/max(1,status_stats[st,'players']),xi_quality=status_stats[st,'xi']/max(1,status_stats[st,'xi_count']),known_academy_value_cc=sum(status_stock[st,t]*PRICE[t-1] for t in range(1,7))/status_stats[st,'clubs']) for st in range(6)],
