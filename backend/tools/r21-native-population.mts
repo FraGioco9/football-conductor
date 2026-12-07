@@ -16,8 +16,14 @@ for(let tier=1;tier<=6;tier++) for(let age=16;age<=19;age++) for(const primary o
  while(target<hi&&x>=hi-target+1){x-=hi-target+1;target++;}
  const id=players.length+1;
  // Manual dummy identity avoids name catalog dependencies; no identity persisted.
- const candidate=generateTrialWithCatalog({count:1,seed:'r21:'+c.seed+':'+id,age,primaryPosition:primary,primaryNationality:'ITA',firstName:'Synthetic',lastName:'Player',primarySuitability:target},{surnameSource:'temporary-demo-fallback'}).candidates[0];
- const best=Math.max(...[primary,...candidate.secondary_positions].map(r=>calculatePositionSuitability(candidate.attributes,r)));
+ let candidate,best;
+ for(let attempt=0;attempt<128;attempt++){
+ candidate=generateTrialWithCatalog({count:1,seed:'r21:'+c.seed+':'+id+':'+attempt,age,primaryPosition:primary,primaryNationality:'ITA',firstName:'Synthetic',lastName:'Player',primarySuitability:target},{surnameSource:'temporary-demo-fallback'}).candidates[0];
+ best=Math.max(...[primary,...candidate.secondary_positions].map(r=>calculatePositionSuitability(candidate.attributes,r)));
+ if(best>=lo&&best<=hi) break;
+ candidate=undefined;
+ }
+ if(!candidate) throw Error('cannot generate in-band synthetic candidate '+id);
  players.push({id,tier,age,endAge:39,primary,secondary:candidate.secondary_positions,attributes:candidate.attributes,aptitude:candidate.development_aptitude,timingPpb:Math.floor(word(id,'timing')*1e9),trainingEligible:(j+tier+age+roles.indexOf(primary))%2===0,target,initialBestSuitability:best});
 }
-console.log(JSON.stringify({...c,bands,players,sampling:'balanced tier-age-primary strata; primary target; best suitability diagnostic; not world weights'}));
+console.log(JSON.stringify({...c,bands,players,populationSource:'synthetic-native-generator-only',sampling:'balanced tier-age-primary strata; rejection on best natural suitability; not world weights'}));
