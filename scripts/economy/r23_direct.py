@@ -14,11 +14,12 @@ from r22_annual_market import GROUP,HAZARD,PRICE
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
-def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None,reserve_policy=False):
+def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None,reserve_policy=False,rank_overrides=None):
     _,_,weights=next(policies(1))
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     if d1 is not None: weights['D1']=d1
     if d2 is not None: weights['D2']=d2
+    if rank_overrides is not None: weights.update(rank_overrides)
     assert sum(Fraction(str(x)) for x in split)==100 and all(sum(w)==10000 for w in weights.values())
     pools=dict(zip(KEYS,[int(budget*Fraction(str(x))//100) for x in split[:3]]+[0]))
     pools['Federation']=budget-sum(pools.values())
@@ -187,7 +188,8 @@ if __name__=='__main__':
     concentrated=[2400,1800,1300,1000,800,600,500,400,300,250,200,150,100,100,50,50]
     new_budget=2_460_000_000
     new_allocation=tuple(Fraction(x*100,2460) for x in (1600,160,500,200))
-    configs=[('R23.09',950_000_000,allocation,approved),('R23.11',new_budget,new_allocation,approved)]
+    concentrated={"D1":[3000,2000,1500,1000,600,450,350,300,200,150,150,100,50,50,50,50],"D2":[3500,2500,1500,1000,400,300,200,100,100,100,100,100,25,25,25,25],"Sovereign":[3000,2000,1500,1000,400,350,300,250,150,150,100,100,100,100,100,100,50,50,50,50,25,25,25,25],"Federation":[3500,2200,1400,900,400,250,200,150,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
+    configs=[('R23.11',None),('R23.12',concentrated)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,budget,alloc,curve,d2,True)) for name,budget,alloc,d2 in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,new_budget,new_allocation,curve,approved,True,overrides)) for name,overrides in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
