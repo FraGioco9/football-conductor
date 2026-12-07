@@ -11,11 +11,12 @@ from r21_rewards import coefficient_status,rewards,KEYS
 from r22_optimize import policies
 from r22_annual_market import GROUP,HAZARD,PRICE
 
-def simulate(seed,seasons=75,burn=25):
+TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
+
+def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None):
     _,_,weights=next(policies(1))
-    budget=1_300_000_000
-    split=(65,5,25,5)
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
+    if d1 is not None: weights['D1']=d1
     assert sum(split)==100 and all(sum(w)==10000 for w in weights.values())
     pools=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
     pools['Federation']=budget-sum(pools.values())
@@ -31,6 +32,10 @@ def simulate(seed,seasons=75,burn=25):
     stock=Counter()
     status_stock=Counter()
     status_counts=Counter()
+    purchase_status=Counter()
+    purchase_origin={}
+    inherited=Counter()
+    anomalous=Counter()
     cumulative=0
     forecast=Counter()
     for year in range(1,seasons+1):
@@ -39,6 +44,7 @@ def simulate(seed,seasons=75,burn=25):
         for p in players:
             if p.age>=39 or rng.random()<HAZARD.get(p.age,0):
                 origins.pop(p.id,None)
+                purchase_origin.pop(p.id,None)
                 continue
             p.suitability=grow(p.suitability,p.age,p.aptitude,p.onset)
             p.age+=1
@@ -91,6 +97,8 @@ def simulate(seed,seasons=75,burn=25):
                 players.append(c.player)
                 origins[c.player.id]=c.tier
                 bought.append(c)
+                purchase_origin[c.player.id]=clubs[i]['status']
+                if year>burn: purchase_status[clubs[i]['status'],c.tier]+=1
                 del available[c.player.id]
         ratings={i:(sum(sorted((p.suitability for p in roster[i]),reverse=True)[:11])+40*max(0,11-len(roster[i])))/11 for i in range(256)}
         tables=domestic(clubs,ratings,rng)
@@ -116,7 +124,16 @@ def simulate(seed,seasons=75,burn=25):
                 st=c['status']
                 status_counts[st]+=1
                 status_stock.update((st,origins.get(p.id,0)) for p in roster[c['id']])
+                for p in roster[c['id']]:
+                    t=origins.get(p.id,0)
+                    if t and not TARGET[st][t-1]:
+                        anomalous[st,t]+=1
+                        if purchase_origin.get(p.id)!=st: inherited[st,t]+=1
     n=seasons-burn
-    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=split,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,split=split,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
-    print(json.dumps([simulate(s) for s in (21,22,23)],indent=2))
+    from concurrent.futures import ProcessPoolExecutor
+    configs=[('R23.04-control',1_300_000_000,(65,5,25,5),None),('R23.05-A',1_000_000_000,(70,6.5,20,3.5),None),('R23.05-B',1_000_000_000,(65,6.5,25,3.5),None),('R23.05-C',1_000_000_000,(70,6.5,20,3.5),[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100])]
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        jobs=[(name,pool.submit(simulate,seed,75,25,budget,split,d1)) for name,budget,split,d1 in configs for seed in (21,22,23)]
+        print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
