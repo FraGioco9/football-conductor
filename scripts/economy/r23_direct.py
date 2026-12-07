@@ -1,0 +1,116 @@
+"""R23 isolated direct-redemption experiment."""
+import random,json
+from collections import Counter,defaultdict
+from r21_world import opening_world,ROLES
+from r21_model import PRICES,BANDS
+from r21_growth import grow
+from r21_lifecycle import academy
+from r21_competitions import domestic
+from r21_international import qualify,international,mobility
+from r21_rewards import coefficient_status,rewards,KEYS
+from r22_optimize import policies
+from r22_annual_market import GROUP,HAZARD,PRICE
+
+def simulate(seed,seasons=75,burn=25):
+    budget,split,weights=next(policies(1))
+    pools=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
+    pools['Federation']=budget-sum(pools.values())
+    rng=random.Random(seed)
+    clubs,players=opening_world(seed)
+    next_id=6401
+    wallets=Counter()
+    origins={}
+    history=[]
+    totals=Counter()
+    generated=Counter()
+    redeemed=Counter()
+    stock=Counter()
+    status_stock=Counter()
+    status_counts=Counter()
+    cumulative=0
+    forecast=Counter()
+    for year in range(1,seasons+1):
+        roster=defaultdict(list)
+        survivors=[]
+        for p in players:
+            if p.age>=39 or rng.random()<HAZARD.get(p.age,0):
+                origins.pop(p.id,None)
+                continue
+            p.suitability=grow(p.suitability,p.age,p.aptitude,p.onset)
+            p.age+=1
+            survivors.append(p)
+            roster[p.club].append(p)
+        players=survivors
+        ratings={i:(sum(sorted((p.suitability for p in roster[i]),reverse=True)[:11])+40*max(0,11-len(roster[i])))/11 for i in range(256)}
+        forecast.clear()
+        for _ in range(8):
+            ft=domestic(clubs,ratings,rng)
+            a,b=qualify(ft)
+            forecast.update(rewards(ft,{'Sovereign':international(a,ratings,rng),'Federation':international(b,ratings,rng)},pools,weights))
+        candidates,next_id=academy(clubs,rng,next_id,BANDS)
+        available={c.player.id:c for c in candidates}
+        bought=[]
+        # Estimated sustainable replacement cost: annual revenue divided
+        # by expected annual turnover. No status/tier eligibility restrictions.
+        order=list(range(256))
+        rng.shuffle(order)
+        order.sort(key=lambda i:len(roster[i]))
+        for i in order:
+            ps=roster[i]
+            expected=forecast[i]/8
+            turnover=max(1,len(ps)/20)
+            target=expected/turnover
+            while len(ps)<25 and available:
+                counts=Counter(GROUP[p.role] for p in ps)
+                minimum=(2,6,6,4)
+                deficits=[g for g in range(4) if counts[g]<minimum[g]]
+                options=[c for c in available.values() if not deficits or GROUP[c.player.role] in deficits]
+                if not options: break
+                # Preserve savings for the best sustainable tier. Below 20,
+                # prioritize coverage and use affordable alternatives.
+                sustainable=[c for c in options if PRICE[c.tier-1]<=max(target,PRICE[-1])]
+                if not sustainable: break
+                desired=min(c.tier for c in sustainable)
+                if len(ps)>=20:
+                    options=[c for c in sustainable if c.tier==desired and PRICE[c.tier-1]<=wallets[i]]
+                else:
+                    options=[c for c in sustainable if PRICE[c.tier-1]<=wallets[i]]
+                if not options: break
+                c=max(options,key=lambda c:(c.player.suitability,-c.player.id))
+                cost=PRICE[c.tier-1]
+                wallets[i]-=cost
+                cumulative+=cost
+                c.player.club=i
+                ps.append(c.player)
+                players.append(c.player)
+                origins[c.player.id]=c.tier
+                bought.append(c)
+                del available[c.player.id]
+        ratings={i:(sum(sorted((p.suitability for p in roster[i]),reverse=True)[:11])+40*max(0,11-len(roster[i])))/11 for i in range(256)}
+        tables=domestic(clubs,ratings,rng)
+        a,b=qualify(tables)
+        intl={'Sovereign':international(a,ratings,rng),'Federation':international(b,ratings,rng)}
+        wallets.update(rewards(tables,intl,pools,weights))
+        points={c:(32 if d==1 else 16)-rank for (_,d),row in tables.items() for rank,c in enumerate(row)}
+        for row in intl.values():
+            for rank,c in enumerate(row): points[c]+=24-rank
+        history.append(points)
+        _,statuses=coefficient_status(history,5)
+        clubs=[dict(c,status=statuses[c['id']]) for c in mobility(clubs,tables,ratings,rng)]
+        assert min(wallets.values())>=0
+        assert sum(wallets.values())+cumulative==year*budget
+        assert len({p.id for p in players})==len(players)
+        assert all(len(ps)<=25 for ps in roster.values())
+        if year>burn:
+            totals.update(players=len(players),covered=sum(min(20,len(roster[i])) for i in range(256)),under20=sum(len(roster[i])<20 for i in range(256)),spent=sum(PRICE[c.tier-1] for c in bought),unredeemed=len(available))
+            generated.update(c.tier for c in candidates)
+            redeemed.update(c.tier for c in bought)
+            stock.update(origins.get(p.id,0) for p in players)
+            for c in clubs:
+                st=c['status']
+                status_counts[st]+=1
+                status_stock.update((st,origins.get(p.id,0)) for p in roster[c['id']])
+    n=seasons-burn
+    return dict(seed=seed,seasons=seasons,burn=burn,rewards=budget,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
+if __name__=='__main__':
+    print(json.dumps([simulate(s) for s in (21,22,23)],indent=2))
