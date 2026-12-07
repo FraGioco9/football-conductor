@@ -26,3 +26,14 @@
 .support-composer{display:grid;gap:8px;min-width:0;border-top:1px solid var(--border);padding-top:12px}
 .support-composer textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:110px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;padding:10px}
 .support-composer button{justify-self:end}
+
+/* Compact site-native presentation: the conversation panel is the surface;
+   messages sit inside it without nested cards or duplicated subject headings. */
+.support-workspace{gap:16px}
+.support-grid{gap:var(--fc-space-4,var(--app-page-section-gap))}
+.support-list,.support-detail{gap:10px}
+.support-detail>h3{font-size:var(--fc-text-panel-heading);line-height:1.3;letter-spacing:-.01em}
+.support-message{gap:8px;padding:14px 0 0;border:0;border-top:1px solid var(--line,var(--border));border-radius:0}
+.support-message .support-row-meta{margin:0}
+.app-admin-view .admin-directory-card[data-admin-panel="support"]{min-height:110px;gap:10px}
+.support-feedback:empty{display:none}
