@@ -14,7 +14,7 @@ from r22_annual_market import GROUP,HAZARD,PRICE
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
-def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None,reserve_policy=False,rank_overrides=None):
+def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),d1=None,d2=None,reserve_policy=False,rank_overrides=None,fixed_status=False):
     _,_,weights=next(policies(1))
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     if d1 is not None: weights['D1']=d1
@@ -76,6 +76,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
             expected=forecast[i]/8
             turnover=max(1,len(ps)/20)
             target=max(expected/turnover, wallets[i]/max(1,25-len(ps)))
+            if fixed_status: target=max(target,wallets[i])
             stop_reason='academy_empty'
             while len(ps)<25 and available:
                 counts=Counter(GROUP[p.role] for p in ps)
@@ -153,7 +154,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
             for rank,c in enumerate(row): points[c]+=24-rank
         history.append(points)
         _,statuses=coefficient_status(history,5)
-        clubs=[dict(c,status=statuses[c['id']]) for c in mobility(clubs,tables,ratings,rng)]
+        clubs=[dict(c,status=c['status'] if fixed_status else statuses[c['id']]) for c in mobility(clubs,tables,ratings,rng)]
         assert min(wallets.values())>=0
         assert sum(wallets.values())+cumulative==year*budget
         assert len({p.id for p in players})==len(players)
@@ -191,7 +192,7 @@ if __name__=='__main__':
     concentrated={"D1":[3000,2000,1500,1000,600,450,350,300,200,150,150,100,50,50,50,50],"D2":[3500,2500,1500,1000,400,300,200,100,100,100,100,100,25,25,25,25],"Sovereign":[3000,2000,1500,1000,400,350,300,250,150,150,100,100,100,100,100,100,50,50,50,50,25,25,25,25],"Federation":[3500,2200,1400,900,400,250,200,150,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
     reduced=tuple(Fraction(x*100,1720) for x in (1200,120,300,100))
     user_curves={"D1":[2300,1600,1200,1000,800,600,500,400,350,300,250,200,150,130,120,100],"D2":[2000,1600,1200,1000,800,700,600,500,400,300,200,200,150,150,100,100],"Sovereign":[3000,2000,1500,1000,400,400,300,300,150,150,150,150,100,100,50,50,25,25,25,25,25,25,25,25],"Federation":[3500,2200,1400,900,300,300,200,200,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
-    configs=[('R23.13',concentrated),('R23.14',user_curves)]
+    configs=[('R23.14',False),('R23.15',True)]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,1_720_000_000,reduced,curve,approved,True,overrides)) for name,overrides in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,1_720_000_000,reduced,curve,approved,True,user_curves,fixed)) for name,fixed in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
