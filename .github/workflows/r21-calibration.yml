@@ -1,41 +1,27 @@
-name: R21 economic calibration
+name: R22 sporting demography
 on:
   pull_request:
     branches: [main]
     paths:
+      - 'scripts/economy/r22_demography.py'
       - '.github/workflows/r21-calibration.yml'
-  workflow_dispatch:
-    inputs:
-      exact_sha:
-        description: Exact experimental commit
-        required: true
-      seasons:
-        default: '30'
-      burn:
-        default: '10'
-      steps:
-        default: '0'
 permissions:
   contents: read
 jobs:
   experiment:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.exact_sha }}
-      - name: Run isolated experiment
-        env:
-          SEASONS: ${{ inputs.seasons || '30' }}
-          BURN: ${{ inputs.burn || '10' }}
-          STEPS: ${{ inputs.steps || '0' }}
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Run sporting baseline
         run: |
           git rev-parse HEAD > head.txt
-          python3 scripts/economy/r21_experiment.py --seasons "$SEASONS" --burn "$BURN" --steps "$STEPS" --seeds 21 > result.json
+          python3 scripts/economy/r22_demography.py --seasons 75 --burn 15 --seeds 21 22 23 > result.json
       - uses: actions/upload-artifact@v4
         with:
-          name: r21-calibration
+          name: r22-demography
           path: |
             head.txt
             result.json
