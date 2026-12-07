@@ -1,5 +1,30 @@
 -- REVIEW ONLY: ordered payroll SQL predicates; never apply as migration.
 -- Additive test guards. Existing legacy claim/seal guards and every 0062 HOLD remain installed.
+-- Require the durable source seal to match the run before either ordered
+-- claim admission or ordered milestone closure. These are review predicates,
+-- not activation or replacement of legacy guards.
+CREATE TRIGGER payroll_claim_ordered_source_review_guard BEFORE INSERT ON payroll_claims
+WHEN EXISTS(SELECT 1 FROM pc_payroll_seal_obligations WHERE run_id=NEW.run_id)
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(
+  SELECT 1 FROM payroll_runs r JOIN pc_payroll_source_seals s ON s.run_id=r.id
+  WHERE r.id=NEW.run_id AND s.generation=r.generation AND s.season=r.season
+   AND s.day=r.day AND s.world_revision=r.world_revision
+   AND s.policy_version=r.policy_version AND s.source_hash=r.source_hash
+ ) THEN RAISE(ABORT,'ordered payroll source seal missing or mismatched') END;
+END;
+
+CREATE TRIGGER payroll_milestone_ordered_source_review_guard BEFORE INSERT ON payroll_run_milestones
+WHEN NEW.kind='sealed' AND EXISTS(SELECT 1 FROM pc_payroll_seal_obligations WHERE run_id=NEW.run_id)
+BEGIN
+ SELECT CASE WHEN NOT EXISTS(
+  SELECT 1 FROM payroll_runs r JOIN pc_payroll_source_seals s ON s.run_id=r.id
+  WHERE r.id=NEW.run_id AND s.generation=r.generation AND s.season=r.season
+   AND s.day=r.day AND s.world_revision=r.world_revision
+   AND s.policy_version=r.policy_version AND s.source_hash=r.source_hash
+ ) THEN RAISE(ABORT,'ordered payroll source seal missing or mismatched') END;
+END;
+
 CREATE TRIGGER payroll_claim_ordered_review_guard BEFORE INSERT ON payroll_claims
 WHEN EXISTS(SELECT 1 FROM pc_payroll_seal_obligations WHERE run_id=NEW.run_id)
 BEGIN
