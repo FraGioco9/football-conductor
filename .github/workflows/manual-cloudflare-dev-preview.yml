@@ -107,7 +107,7 @@ jobs:
           const expected={name:'preview',account_id:'e20c88bb42826f59efea469af0f82f96',compatibility_date:'2026-10-26',workers_dev:false,preview_urls:false,vars:{PLAYER_MODE:'preview',PLAYER_ORIGIN:'https://app.preview.footballconductor.com',PLAYER_TRUSTED_SOURCE:'cloudflare',PREVIEW_SOURCE_SHA:process.env.EXPECTED_SHA},triggers:{crons:['15 * * * *']},d1_databases:[{binding:'DB',database_name:'football-conductor-dev',database_id:db}],assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'},main:'./bundle/preview.js',no_bundle:true,find_additional_modules:true,base_dir:'./bundle',rules:[{type:'CompiledWasm',globs:['**/*.wasm'],fallthrough:true}]};
           const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
           if(JSON.stringify(canon(c))!==JSON.stringify(canon(expected)))throw Error('Unexpected config');
-          const stage={...c,keep_vars:true,vars:{...c.vars,SUPPORT_ENABLED:'false'},services:[{binding:'SUPPORT_SERVICE',service:'football-conductor-support-preview'}]};
+          const stage={...c,keep_vars:true,vars:{...c.vars,SUPPORT_ENABLED:'true'},services:[{binding:'SUPPORT_SERVICE',service:'football-conductor-support-preview'}]};
           writeFileSync(join(root,'wrangler-support-stage.json'),JSON.stringify(stage,null,2)+'\n',{flag:'wx'});
           console.log('Verified exact immutable Support Preview package and fixed disabled staging config');
           NODE
@@ -136,22 +136,25 @@ jobs:
           assert.ok(token,'Missing existing Preview API credential');
           const root='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
           const get=async path=>{const x=await fetch(root+path,{headers:{Authorization:'Bearer '+token}});if(!x.ok)throw Error('Cloudflare metadata unavailable: HTTP '+x.status);const j=await x.json();if(j.success!==true)throw Error('Cloudflare metadata unavailable');return j.result};
-          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='99dbd71f-9f4e-4694-b435-129d04dae2fc';
+          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9';
           const app=await get('/workers/'+appId),s=await get('/workers/'+supportId);
           assert.equal(app.name,'preview');assert.equal(s.name,'football-conductor-support-preview');
           assert.equal(app.subdomain?.enabled,false);assert.equal(app.subdomain?.previews_enabled,false);assert.equal(s.subdomain?.enabled,false);assert.equal(s.subdomain?.previews_enabled,false);
           const a=await get('/workers/'+appId+'/versions/latest'),d=await get('/scripts/preview/deployments');
           assert.equal(a.id,prior);
           assert.deepEqual(d.deployments[0].versions,[{version_id:prior,percentage:100}]);
-          const expected={ASSETS:'assets',DB:'d1',GMAIL_CLIENT_ID:'secret_text',GMAIL_CLIENT_SECRET:'secret_text',GMAIL_REFRESH_TOKEN:'secret_text',PLAYER_EMAIL_DELIVERY_ENABLED:'plain_text',PLAYER_EMAIL_FROM:'plain_text',PLAYER_EMAIL_PREVIEW_RECIPIENTS:'plain_text',PLAYER_MODE:'plain_text',PLAYER_ORIGIN:'plain_text',PLAYER_TRUSTED_SOURCE:'plain_text',PREVIEW_SOURCE_SHA:'plain_text',SUPPORT_ENABLED:'plain_text',SUPPORT_INTERNAL_TOKEN:'secret_text',SUPPORT_SERVICE:'service'};
+          const expected={ASSETS:'assets',DB:'d1',GMAIL_CLIENT_ID:'secret_text',GMAIL_CLIENT_SECRET:'secret_text',GMAIL_REFRESH_TOKEN:'secret_text',PLAYER_EMAIL_DELIVERY_ENABLED:'plain_text',PLAYER_EMAIL_FROM:'plain_text',PLAYER_EMAIL_PREVIEW_RECIPIENTS:'plain_text',PLAYER_MODE:'plain_text',PLAYER_ORIGIN:'plain_text',PLAYER_TRUSTED_SOURCE:'plain_text',PREVIEW_SOURCE_SHA:'plain_text',SUPPORT_ADMIN_ACTOR_ID:'plain_text',SUPPORT_ENABLED:'plain_text',SUPPORT_INTERNAL_TOKEN:'secret_text',SUPPORT_SERVICE:'service'};
           assert.deepEqual(Object.fromEntries(a.bindings.map(b=>[b.name,b.type])),expected);
           const binding=name=>a.bindings.find(b=>b.name===name);
           assert.equal(binding('DB').database_id??binding('DB').id,'49fd05a0-47c1-4861-a9ca-1852e2ab11a7');
-          assert.equal(binding('PLAYER_MODE').text,'preview');assert.equal(binding('PLAYER_ORIGIN').text,'https://app.preview.footballconductor.com');assert.equal(binding('SUPPORT_ENABLED').text,'false');assert.equal(binding('SUPPORT_SERVICE').service,'football-conductor-support-preview');
+          assert.equal(binding('PLAYER_MODE').text,'preview');assert.equal(binding('PLAYER_ORIGIN').text,'https://app.preview.footballconductor.com');assert.equal(binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db');assert.equal(binding('SUPPORT_ENABLED').text,'true');assert.equal(binding('SUPPORT_SERVICE').service,'football-conductor-support-preview');
           const sv=await get('/workers/'+supportId+'/versions/latest');
-          assert.equal(sv.id,'71ecb252-4b38-4a67-af1e-b22c09cee60d');
-          for(const name of ['SUPPORT_ENABLED','SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_MAINTENANCE_ENABLED'])assert.equal(sv.bindings.find(b=>b.name===name)?.text,'false');
-          console.log('Preview source/version, all 15 binding types and disabled Support metadata verified; stage only.');
+          assert.equal(sv.id,'65c366d5-3ff0-4895-bc3d-2a66c2120a68');
+          const supportVar=name=>sv.bindings.find(b=>b.name===name)?.text;
+          assert.equal(supportVar('SUPPORT_ENABLED'),'true');
+          for(const name of ['SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED'])assert.equal(supportVar(name),'false');
+          assert.equal(sv.bindings.some(b=>b.name==='SUPPORT_EMAIL'),false);
+          console.log('Read-only Support UI, exact app bindings and all send/ingress/maintenance gates verified; stage only.');
           NODE
           cd "$RUNNER_TEMP/fc-support-app-preview"
           "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
@@ -163,11 +166,13 @@ jobs:
           const r=await fetch(url,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
           assert.ok(r.ok,'Staged metadata unavailable');
           const j=await r.json();assert.equal(j.success,true);
-          const v=j.result;assert.notEqual(v.id,'99dbd71f-9f4e-4694-b435-129d04dae2fc');
-          assert.equal(v.bindings.find(b=>b.name==='PREVIEW_SOURCE_SHA')?.text,process.env.EXPECTED_SHA);
-          assert.equal(v.bindings.find(b=>b.name==='SUPPORT_ENABLED')?.text,'false');
+          const v=j.result;assert.notEqual(v.id,'3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9');
+          const binding=name=>v.bindings.find(b=>b.name===name);
+          assert.equal(binding('PREVIEW_SOURCE_SHA')?.text,process.env.EXPECTED_SHA);
+          assert.equal(binding('SUPPORT_ENABLED')?.text,'true');
+          assert.equal(binding('SUPPORT_ADMIN_ACTOR_ID')?.text,'869947cb-8223-42ea-924e-0de1fe21f4db');
           assert.match(v.id,/^[a-f0-9-]{36}$/);
-          console.log('SI06C_STAGED_VERSION '+v.id);
+          console.log('SI07_READ_ONLY_UI_STAGED_VERSION '+v.id);
           NODE
 
   package:
