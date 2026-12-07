@@ -286,8 +286,7 @@ if __name__=='__main__':
             out[j]+=1
         assert sum(out)==10000 and min(out)>0
         return out
-    pools=(600,80,300,100)
-    configs=[('YA-05A.49-F2',user_curves)]
+    configs=[('YA-05A.51-G1',(500,60,200,60)),('YA-05A.51-G2',(400,50,150,40)),('YA-05A.51-G3',(300,40,100,25))]
     with ProcessPoolExecutor(max_workers=2) as pool:
-        jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,weights,False,False,False,True)) for name,weights in configs for seed in (21,22,23)]
+        jobs=[(name,pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,user_curves,False,False,False,True)) for name,pools in configs for seed in (21,22,23)]
         print(json.dumps([dict(scenario=name,**job.result()) for name,job in jobs],indent=2))
