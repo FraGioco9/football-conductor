@@ -18,6 +18,6 @@ for(let tier=1;tier<=6;tier++) for(let age=16;age<=19;age++) for(const primary o
  // Manual dummy identity avoids name catalog dependencies; no identity persisted.
  const candidate=generateTrialWithCatalog({count:1,seed:'r21:'+c.seed+':'+id,age,primaryPosition:primary,primaryNationality:'ITA',firstName:'Synthetic',lastName:'Player',primarySuitability:target},{surnameSource:'temporary-demo-fallback'}).candidates[0];
  const best=Math.max(...[primary,...candidate.secondary_positions].map(r=>calculatePositionSuitability(candidate.attributes,r)));
- players.push({id,tier,age,endAge:39,primary,secondary:candidate.secondary_positions,attributes:candidate.attributes,aptitude:candidate.development_aptitude,timingPpb:Math.floor(word(id,'timing')*1e9),trainingEligible:j%2===0,target,initialBestSuitability:best});
+ players.push({id,tier,age,endAge:39,primary,secondary:candidate.secondary_positions,attributes:candidate.attributes,aptitude:candidate.development_aptitude,timingPpb:Math.floor(word(id,'timing')*1e9),trainingEligible:(j+tier+age+roles.indexOf(primary))%2===0,target,initialBestSuitability:best});
 }
-console.log(JSON.stringify({...c,players,sampling:'balanced tier-age-primary strata; primary target; best suitability diagnostic; not world weights'}));
+console.log(JSON.stringify({...c,bands,players,sampling:'balanced tier-age-primary strata; primary target; best suitability diagnostic; not world weights'}));
