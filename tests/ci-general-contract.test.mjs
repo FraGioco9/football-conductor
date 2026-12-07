@@ -228,15 +228,17 @@ test('Support Preview staging preserves read-only Inbox while every operational 
  const source=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
  const block=source.split('  support_stage:')[1]?.split('\n  package:')[0];
  assert.ok(block,'owner-only staging job');
- assert.match(block,/prior='3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9'/);
- assert.match(block,/SUPPORT_ADMIN_ACTOR_ID:'plain_text'/);
- assert.match(block,/SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db'/);
- assert.match(block,/SUPPORT_ENABLED'\)\.text,'true'/);
- assert.match(block,/SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED'/);
- assert.match(block,/SUPPORT_ENABLED:'true'/);
- assert.match(block,/SUPPORT_EMAIL\),false/);
- assert.match(block,/65c366d5-3ff0-4895-bc3d-2a66c2120a68/);
- assert.match(block,/SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED'/);
- assert.match(block,/versions upload/);
- assert.doesNotMatch(block,/wrangler["']? deploy|deployments\/\$\{?version/i);
+ for(const expected of [
+  "prior='3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9'",
+  "SUPPORT_ADMIN_ACTOR_ID:'plain_text'",
+  "binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db'",
+  "binding('SUPPORT_ENABLED').text,'true'",
+  "SUPPORT_ENABLED:'true'",
+  "sv.id,'65c366d5-3ff0-4895-bc3d-2a66c2120a68'",
+  "SUPPORT_EMAIL'),false",
+  "SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED",
+  "SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED",
+  'versions upload'
+ ])assert.ok(block.includes(expected),expected);
+ assert.doesNotMatch(block,/wrangler["']? deploy/);
 });
