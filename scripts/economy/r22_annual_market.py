@@ -80,24 +80,10 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         # Global academy market: no origin/status eligibility restriction.
         existing=Counter(GROUP[p.role] for p in players)
         deficits={g:max(0,256*t-existing[g]) for g,t in enumerate(TARGET)}
-        # Estimate annual earnings from observed contracts by public quality and role.
-        # Shrink sparse bins toward the global annual wage; no tier input.
-        def expected_return(c):
-            q=c.player.suitability
-            survival=1.0
-            value=0.0
-            for age in range(16,40):
-                key=(GROUP[c.player.role],int(q//5))
-                obs=wage_history.get(key,[])
-                prior=budget/6400
-                annual=(sum(obs)+20*prior)/(len(obs)+20)
-                value+=survival*annual
-                survival*=1-HAZARD.get(age,0)
-                q=grow(q,age,47,28)
-            return value/PRICE[c.tier-1]
+        # Competitive demand: prefer quality, not percentage investment return.
         for pool in pools.values():
             rng.shuffle(pool)
-            pool.sort(key=expected_return,reverse=True)
+            pool.sort(key=lambda c:c.player.suitability,reverse=True)
         next_wage_history=defaultdict(list)
         ordered=[]
         for g in sorted(deficits,key=lambda g:-deficits[g]):
@@ -106,7 +92,12 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             g=GROUP[c.player.role]
             if deficits[g]<=0: continue
             cost=PRICE[c.tier-1]
-            if cost<=agent_cc:
+            # Independent currency budgets; favor the channel furthest from its target.
+            prefer_eur=spent_eur*9<spent_cc
+            if cost<=eur_wallet and (prefer_eur or cost>agent_cc):
+                eur_wallet-=cost
+                spent_eur+=cost
+            elif cost<=agent_cc:
                 agent_cc-=cost
                 spent_cc+=cost
                 cumulative_cc+=cost
@@ -131,9 +122,9 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             for p in available[g]:
                 eligible=[i for i in slots if slots[i]>0 and wallets[i]>0]
                 if not eligible: break
-                bids={i:max(1,wallets[i]//remaining[i]) for i in eligible}
+                bids={i:min(wallets[i]-remaining[i]+1,max(1,int(wallets[i]/remaining[i]*(p.suitability/65)**2))) if wallets[i]>=remaining[i] else 1 for i in eligible}
                 i=max(eligible,key=lambda i:(bids[i],rng.random()))
-                wage=min(wallets[i],bids[i])
+                wage=wallets[i] if remaining[i]==1 else min(wallets[i],bids[i])
                 wallets[i]-=wage
                 agent_cc+=wage
                 wages[origins.get(p.id,0)]+=wage
