@@ -1082,7 +1082,7 @@ scenario('ordered payroll SQL review guard checks sealed days, human mandate rec
   (SELECT 125=(SELECT annual_salary_cc FROM player_signed_contracts WHERE id=1)) AS salary_ok,
   (SELECT 62=(125*(84-MAX(0,56)))/56-(125*(56-MAX(0,56)))/56) AS due_ok
  `).get(generation,generation,generation,generation);
- assert.deepEqual(diag,{run_contract:1,cutoff_count:28,mandate_start_bad:0,mandate_end_bad:0,mandate_identity:1,salary_ok:1,due_ok:1},JSON.stringify(diag));
+ assert.deepEqual({...diag},{run_contract:1,cutoff_count:28,mandate_start_bad:0,mandate_end_bad:0,mandate_identity:1,salary_ok:1,due_ok:1},JSON.stringify(diag));
  await claim('valid-human',125,'user:agent',7).run();
  await assert.rejects(f.db.prepare("INSERT INTO payroll_run_milestones VALUES('ordered','sealed',?)").bind(hash).run());
  f.run("INSERT INTO payroll_allocations VALUES('allocation','ordered','valid-human',62)");

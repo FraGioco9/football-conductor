@@ -583,3 +583,8 @@ The latest backend fixture rejected the valid human mandate claim. Added a pre-i
 ### F4b duplicate cutoff fixture correction
 
 Diagnostic run 47719333524 showed 29 rows for a 28-day payday interval: `installReviewSchema` already inserts the opening tick 56, then the SQL review test duplicated it in its generated 56–83 loop. Preserve the canonical opening cutoff and add only ticks 57–83. Guard logic unchanged; exact cutoff count now 28.
+
+
+### F4b diagnostic assertion normalization
+
+Run 47719533218 reported all seven diagnostic values exactly equal to expected, but the assertion compared a SQLite null-prototype record against a plain object. Normalize via object spread so the test proceeds to the actual SQL guard. No predicate changes.
