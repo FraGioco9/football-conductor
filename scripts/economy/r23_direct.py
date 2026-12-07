@@ -14,7 +14,7 @@ from r22_annual_market import GROUP,HAZARD,PRICE
 def simulate(seed,seasons=75,burn=25):
     _,_,weights=next(policies(1))
     budget=1_300_000_000
-    split=(70,5,20,5)
+    split=(65,5,25,5)
     weights['D1']=[1950,1500,1200,1000,800,700,550,450,350,300,250,250,200,200,150,150]
     assert sum(split)==100 and all(sum(w)==10000 for w in weights.values())
     pools=dict(zip(KEYS,[int(budget*x//100) for x in split[:3]]+[0]))
