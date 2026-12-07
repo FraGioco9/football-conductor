@@ -2,7 +2,7 @@
 import math
 from collections import Counter
 
-COUNTS = (16, 32, 48, 48, 48, 64)
+COUNTS = (8,12,24,48,64,100)
 PRICES = (299.99, 149.99, 49.99, 14.99, 4.99, .99)
 CC_PER_EUR = 100_000
 RETURN_BPS = 9000
