@@ -10,7 +10,9 @@ from r21_competitions import domestic
 from r21_international import qualify,international,mobility
 from r21_rewards import coefficient_status,rewards,KEYS
 from r22_optimize import policies
-from r22_annual_market import GROUP,HAZARD,PRICE
+from r22_annual_market import GROUP,HAZARD,PRICE as FULL_PRICE
+PRICE=[p*9//10 for p in FULL_PRICE]
+assert all(p*10==q*9 for p,q in zip(PRICE,FULL_PRICE))
 
 TARGET=((12,13,0,0,0,0),(3,12,10,0,0,0),(0,3,12,10,0,0),(0,0,3,12,10,0),(0,0,0,3,12,10),(0,0,0,0,5,20))
 
@@ -267,57 +269,43 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     return dict(supply_mode='unlimited_on_demand' if unlimited else 'finite',status_finance=[dict(status=s,clubs=final_counts[s],annual_income=status_income[s]/n,annual_spend=status_spend[s]/n,annual_net=(status_income[s]-status_spend[s])/n,mean_year_end_wallet=status_wallet_years[s]/n/final_counts[s],final_wallet=final_wallets[s],final_wallet_per_club=final_wallets[s]/final_counts[s]) for s in range(6)],elite_t3_reasons=[dict(reason=k[0],roster=k[1],annual_count=v/n) for k,v in sorted(elite_t3_reasons.items())],short_roster_reasons=[dict(status=k[0],reason=k[1],annual_count=v/n) for k,v in sorted(short_roster_reasons.items())],origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
-    curve=[2200,1600,1200,1000,800,700,500,400,300,250,250,200,200,150,150,100]
-    split=tuple(Fraction(x*100,700) for x in (400,25,245,30))
-    approved=[1500,1300,1100,1000,900,800,700,600,500,400,300,300,200,200,100,100]
-    allocation=tuple(Fraction(x*100,950) for x in (500,50,300,100))
-    concentrated=[2400,1800,1300,1000,800,600,500,400,300,250,200,150,100,100,50,50]
-    new_budget=2_460_000_000
-    new_allocation=tuple(Fraction(x*100,2460) for x in (1600,160,500,200))
-    concentrated={"D1":[3000,2000,1500,1000,600,450,350,300,200,150,150,100,50,50,50,50],"D2":[3500,2500,1500,1000,400,300,200,100,100,100,100,100,25,25,25,25],"Sovereign":[3000,2000,1500,1000,400,350,300,250,150,150,100,100,100,100,100,100,50,50,50,50,25,25,25,25],"Federation":[3500,2200,1400,900,400,250,200,150,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
-    reduced=tuple(Fraction(x*100,1720) for x in (1200,120,300,100))
-    user_curves={"D1":[2300,1600,1200,1000,800,600,500,400,350,300,250,200,150,130,120,100],"D2":[2000,1600,1200,1000,800,700,600,500,400,300,200,200,150,150,100,100],"Sovereign":[3000,2000,1500,1000,400,400,300,300,150,150,150,150,100,100,50,50,25,25,25,25,25,25,25,25],"Federation":[3500,2200,1400,900,300,300,200,200,100,100,100,100,100,100,50,50,50,50,50,50,25,25,25,25]}
-    def concentrate(weights, exponent):
-        # Preserve a positive minimum and normalize exactly to basis points.
-        raw=[w**exponent for w in weights]
-        scaled=[1+v/sum(raw)*(10000-len(raw)) for v in raw]
-        out=[int(v) for v in scaled]
+    rng=random.Random(5901)
+    pools=(300,30,200,60)
+    base=[[25,20,15,12,8,6,4,3,2,1.5,1,.75,.5,.5,.4,.35],[30,22,15,10,7,5,3,2,1.5,1,.75,.75,.5,.5,.5,.5],[38,27,15,8,3,3,1.5,1.5,.4,.4,.4,.4,.3,.3,.2,.2,.1,.1,.1,.1,.1,.1,.1,.1],[35,25,15,10,4,3,2,2,.5,.5,.5,.5,.3,.3,.3,.3,.1,.1,.1,.1,.1,.1,.1,.1]]
+    def normalize(raw):
+        raw=sorted(raw,reverse=True)
+        scaled=[1+x/sum(raw)*(10000-len(raw)) for x in raw]
+        out=[int(x) for x in scaled]
         for j in sorted(range(len(out)),key=lambda j:scaled[j]-out[j],reverse=True)[:10000-sum(out)]:
             out[j]+=1
-        assert sum(out)==10000 and min(out)>0
-        return out
-    from random import Random
-    rng=Random(5701)
-    bounds=[(250,600),(10,80),(100,350),(20,120)]+[(0.75,2.50)]*4
-    center=(400,30,180,30,1.10,1.00,1.75,1.25)
-    def candidate(base,scale):
-        vals=[max(lo,min(hi,x+rng.uniform(-1,1)*(hi-lo)*scale)) for x,(lo,hi) in zip(base,bounds)]
-        return tuple(int(round(x/5)*5) for x in vals[:4])+tuple(round(x,2) for x in vals[4:])
-    def score(result):
-        counts=[x['clubs'] for x in result['status_finance']]
-        diag=[result['purchase_matrix'][i][i]/counts[i] for i in range(6)]
-        return sum((x-1)**2 for x in diag)/6+100*max(0,0.99-result['coverage'])**2
-    def submit(pool,params,seed):
-        pools=params[:4]
-        weights={k:concentrate(user_curves[k],e) if e!=1 else user_curves[k] for k,e in zip(('D1','D2','Sovereign','Federation'),params[4:])}
-        return pool.submit(simulate,seed,75,25,sum(pools)*1_000_000,tuple(Fraction(x*100,sum(pools)) for x in pools),curve,approved,True,weights,False,False,False,True)
-    results=[]
+        assert sum(out)==10000 and min(out)>0 and out==sorted(out,reverse=True)
+        return tuple(out)
+    center=tuple(normalize(x) for x in base)
+    def candidate(parent,scale):
+        return tuple(normalize([v*2**rng.uniform(-scale,scale) for v in w]) for w in parent)
+    def score(r):
+        f=r['status_finance']
+        error=sum((x['annual_income']/x['clubs']/PRICE[i]-1)**2 for i,x in enumerate(f))/6
+        return (r['coverage']<.99,error)
+    def submit(pool,w,seed):
+        return pool.submit(simulate,seed,75,25,590000000,tuple(Fraction(x*100,590) for x in pools),None,None,True,dict(zip(('D1','D2','Sovereign','Federation'),w)),False,False,False,True)
     screened={}
+    results=[]
     with ProcessPoolExecutor(max_workers=2) as pool:
         for stage in range(2):
-            base=center if stage==0 else min(screened,key=lambda p:score(screened[p]))
-            candidates=list(dict.fromkeys([base]+[candidate(base,0.35 if stage==0 else 0.15) for _ in range(7)]))
-            jobs=[(p,submit(pool,p,21)) for p in candidates if p not in screened]
-            for p,job in jobs:
-                result=job.result()
-                screened[p]=result
-                results.append(dict(scenario='YA-05A.57-screen',parameters=p,objective=score(result),**result))
-        finalists=sorted(screened,key=lambda p:score(screened[p]))[:3]
-        jobs=[(p,seed,submit(pool,p,seed)) for p in finalists for seed in (22,23)]
-        for p in finalists:
-            result=screened[p]
-            results.append(dict(scenario='YA-05A.57-final',parameters=p,objective=score(result),**result))
-        for p,seed,job in jobs:
-            result=job.result()
-            results.append(dict(scenario='YA-05A.57-final',parameters=p,objective=score(result),**result))
+            parent=center if stage==0 else min(screened,key=lambda w:score(screened[w]))
+            candidates=list(dict.fromkeys([parent]+[candidate(parent,1.2 if stage==0 else .5) for _ in range(7)]))
+            jobs=[(w,submit(pool,w,21)) for w in candidates if w not in screened]
+            for w,job in jobs:
+                r=job.result()
+                screened[w]=r
+                results.append(dict(scenario='YA-05A.59-screen',objective=score(r),**r))
+        finalists=sorted(screened,key=lambda w:score(screened[w]))[:3]
+        jobs=[(w,s,submit(pool,w,s)) for w in finalists for s in (22,23)]
+        for w in finalists:
+            r=screened[w]
+            results.append(dict(scenario='YA-05A.59-final',objective=score(r),**r))
+        for w,s,job in jobs:
+            r=job.result()
+            results.append(dict(scenario='YA-05A.59-final',objective=score(r),**r))
     print(json.dumps(results,indent=2))
