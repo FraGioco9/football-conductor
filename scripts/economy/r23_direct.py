@@ -269,7 +269,7 @@ def simulate(seed,seasons=75,burn=25,budget=1_000_000_000,split=(70,6.5,20,3.5),
     return dict(supply_mode='unlimited_on_demand' if unlimited else 'finite',status_finance=[dict(status=s,clubs=final_counts[s],annual_income=status_income[s]/n,annual_spend=status_spend[s]/n,annual_net=(status_income[s]-status_spend[s])/n,mean_year_end_wallet=status_wallet_years[s]/n/final_counts[s],final_wallet=final_wallets[s],final_wallet_per_club=final_wallets[s]/final_counts[s]) for s in range(6)],elite_t3_reasons=[dict(reason=k[0],roster=k[1],annual_count=v/n) for k,v in sorted(elite_t3_reasons.items())],short_roster_reasons=[dict(status=k[0],reason=k[1],annual_count=v/n) for k,v in sorted(short_roster_reasons.items())],origin_stock=[[[origin_stock[s,t,o]/n for o in range(6)] for t in range(1,7)] for s in range(6)],seed=seed,seasons=seasons,burn=burn,rewards=budget,split=[float(x) for x in split],pools=pools,weights=weights,mean_roster=totals['players']/256/n,coverage=totals['covered']/5120/n,under20=totals['under20']/n,spent=totals['spent']/n,unredeemed=totals['unredeemed']/n,wallets=sum(wallets.values()),tiers=[dict(tier=t,generated=generated[t]/n,redeemed=redeemed[t]/n,stock=stock[t]/n) for t in range(1,7)],purchase_matrix=[[purchase_status[s,t]/n for t in range(1,7)] for s in range(6)],anomalous_stock=[[anomalous[s,t]/n for t in range(1,7)] for s in range(6)],inherited_anomalous_stock=[[inherited[s,t]/n for t in range(1,7)] for s in range(6)],status_rosters=[dict(status=s,tiers=[status_stock[s,t]/status_counts[s] for t in range(1,7)],opening=status_stock[s,0]/status_counts[s]) for s in range(6)])
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
-    rng=random.Random(5901)
+    rng=random.Random(6001)
     pools=(300,30,200,60)
     base=[[25,20,15,12,8,6,4,3,2,1.5,1,.75,.5,.5,.4,.35],[30,22,15,10,7,5,3,2,1.5,1,.75,.75,.5,.5,.5,.5],[38,27,15,8,3,3,1.5,1.5,.4,.4,.4,.4,.3,.3,.2,.2,.1,.1,.1,.1,.1,.1,.1,.1],[35,25,15,10,4,3,2,2,.5,.5,.5,.5,.3,.3,.3,.3,.1,.1,.1,.1,.1,.1,.1,.1]]
     def normalize(raw):
@@ -285,8 +285,8 @@ if __name__=='__main__':
         return tuple(normalize([v*2**rng.uniform(-scale,scale) for v in w]) for w in parent)
     def score(r):
         f=r['status_finance']
-        error=sum((x['annual_income']/x['clubs']/PRICE[i]-1)**2 for i,x in enumerate(f))/6
-        return (r['coverage']<.99,error)
+        error=sum((r['purchase_matrix'][i][i]/x['clubs']-1)**2 for i,x in enumerate(f))/6
+        return (max(0,.99-r['coverage']),error)
     def submit(pool,w,seed):
         return pool.submit(simulate,seed,75,25,590000000,tuple(Fraction(x*100,590) for x in pools),None,None,True,dict(zip(('D1','D2','Sovereign','Federation'),w)),False,False,False,True)
     screened={}
@@ -299,13 +299,13 @@ if __name__=='__main__':
             for w,job in jobs:
                 r=job.result()
                 screened[w]=r
-                results.append(dict(scenario='YA-05A.59-screen',objective=score(r),**r))
+                results.append(dict(scenario='YA-05A.60-screen',objective=score(r),**r))
         finalists=sorted(screened,key=lambda w:score(screened[w]))[:3]
         jobs=[(w,s,submit(pool,w,s)) for w in finalists for s in (22,23)]
         for w in finalists:
             r=screened[w]
-            results.append(dict(scenario='YA-05A.59-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.60-final',objective=score(r),**r))
         for w,s,job in jobs:
             r=job.result()
-            results.append(dict(scenario='YA-05A.59-final',objective=score(r),**r))
+            results.append(dict(scenario='YA-05A.60-final',objective=score(r),**r))
     print(json.dumps(results,indent=2))
