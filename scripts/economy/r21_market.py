@@ -40,7 +40,7 @@ def settle_round(offers,contracts,season,budgets,vacancies,eligible_roles):
         if o.club not in budgets or o.role not in eligible_roles.get(o.player,()):
             continue
         key=(o.club,o.role)
-        if o.player in signed or slots.get(key,0)<=0 or used[o.club]+o.wage>budgets[o.club]:
+        if o.player in signed or slots.get(key,0)<=0 or used[o.club]+o.wage>budgets[o.club] or sum(c.club==o.club for c in active+accepted)>=25:
             continue
         c=Contract(o.player,o.club,o.wage,season+o.duration-1)
         accepted.append(c)
