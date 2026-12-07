@@ -24,6 +24,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
     wallets=Counter()
     eur_wallet=0
     agent_cc=0
+    cumulative_cc=0
     assert sum(split)==100 and min(split)>=0 and power>=1
     weights=rank_weights or {k:[i**power for i in range(n,0,-1)] for k,n in zip(KEYS,(16,16,24,24))}
     assert set(weights)==set(KEYS)
@@ -75,14 +76,23 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         # Experimental aggregate agent investment; no club EUR bailout.
         chosen=[]
         spent_cc=spent_eur=0
-        demand=max(0,6400-len(players))
-        rng.shuffle(candidates)
-        for c in candidates:
-            if len(chosen)>=demand: break
+        # Global academy market: no origin/status eligibility restriction.
+        existing=Counter(GROUP[p.role] for p in players)
+        deficits={g:max(0,256*t-existing[g]) for g,t in enumerate(TARGET)}
+        for pool in pools.values():
+            rng.shuffle(pool)
+            pool.sort(key=lambda c:(c.player.suitability-40)/PRICE[c.tier-1]**0.35,reverse=True)
+        ordered=[]
+        for g in sorted(deficits,key=lambda g:-deficits[g]):
+            ordered.extend(pools[g])
+        for c in ordered:
+            g=GROUP[c.player.role]
+            if deficits[g]<=0: continue
             cost=PRICE[c.tier-1]
             if cost<=agent_cc:
                 agent_cc-=cost
                 spent_cc+=cost
+                cumulative_cc+=cost
             elif cost<=eur_wallet:
                 eur_wallet-=cost
                 spent_eur+=cost
@@ -90,8 +100,9 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
             players.append(c.player)
             origins[c.player.id]=c.tier
             chosen.append(c)
+            deficits[g]-=1
         # Annual competitive draft: clubs bid their remaining budget per slot,
-        # adjusted for the quality of the candidate relative to alternatives.
+        # with no tier or academy-origin eligibility restriction.
         available=defaultdict(list)
         for p in players: available[GROUP[p.role]].append(p)
         for pool in available.values(): pool.sort(key=lambda p:(-p.suitability,p.id))
@@ -115,6 +126,7 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
                 transfers+=int(p.id in previous and previous[p.id]>=0 and previous[p.id]!=i)
         employed=[p for p in players if p.club>=0]
         assert min(wallets.values())>=0 and eur_wallet>=0 and agent_cc>=0
+        assert sum(wallets.values())+agent_cc==year*budget-cumulative_cc
         assert len(employed)<=6400 and len({p.id for p in players})==len(players)
         if year>burn:
             totals.update(payroll=sum(wages.values()),transfers=transfers,free_agents=len(players)-len(employed),spent_cc=spent_cc,spent_eur=spent_eur,seasons=1,retired=retired,players=len(employed),opening_stock=sum(p.id<=6400 for p in players))
