@@ -70,24 +70,31 @@ def simulate(seed,seasons,burn,budget=1000000000,split=(60,20,13,7),power=1,rank
         players=survivors
         previous={p.id:p.club for p in players}
         for p in players: p.club=-1
-        counts=Counter()
         candidates,next_id=academy(clubs,rng,next_id,BANDS)
-        pools=defaultdict(list)
-        for c in candidates: pools[GROUP[c.player.role]].append(c)
         # Experimental aggregate agent investment; no club EUR bailout.
         chosen=[]
         spent_cc=spent_eur=0
         # Global academy market: no origin/status eligibility restriction.
         existing=Counter(GROUP[p.role] for p in players)
         deficits={g:max(0,256*t-existing[g]) for g,t in enumerate(TARGET)}
-        # Competitive demand: prefer quality, not percentage investment return.
-        for pool in pools.values():
-            rng.shuffle(pool)
-            pool.sort(key=lambda c:c.player.suitability,reverse=True)
+        # Demand signal from actual previous-season clearing wages, including
+        # unsigned players at zero. No salary schedule or tier eligibility.
+        # Rank candidates by absolute expected career surplus, not percentage ROI.
+        means={k:(sum(v)+10*budget/6400)/(len(v)+10) for k,v in wage_history.items()}
+        def surplus(c):
+            q=c.player.suitability
+            g=GROUP[c.player.role]
+            survival=1.0
+            value=0.0
+            for age in range(16,40):
+                value+=survival*means.get((g,int(q//5)),budget/6400)
+                survival*=1-HAZARD.get(age,0)
+                q=grow(q,age,47,28)
+            return value-PRICE[c.tier-1]
+        ordered=list(candidates)
+        rng.shuffle(ordered)
+        ordered.sort(key=surplus,reverse=True)
         next_wage_history=defaultdict(list)
-        ordered=[]
-        for g in sorted(deficits,key=lambda g:-deficits[g]):
-            ordered.extend(pools[g])
         for c in ordered:
             g=GROUP[c.player.role]
             if deficits[g]<=0: continue
