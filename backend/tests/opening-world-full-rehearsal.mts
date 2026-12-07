@@ -549,8 +549,9 @@ async function rehearsePublishedLifecycle(
     day,phase:'active',watermark
    });
    assert.equal(ordered.population,6400,'full ordered payroll population');
-   assert.equal(ordered.clubs.length,320,'full ordered payroll club coverage');
    assert.equal(ordered.claims.length,6400,'one sealed-day salary claim per signed opening player');
+   const contractClubKeys=(await db.prepare('SELECT DISTINCT club_key FROM player_signed_contracts WHERE world_generation=? ORDER BY club_key').bind(clock.generation).all<{club_key:string}>()).results.map(r=>r.club_key);
+   assert.deepEqual(ordered.clubs.map(([club])=>club),contractClubKeys,'ordered evidence covers every club with signed contracts');
    assert.equal(ordered.claims.reduce((sum,c)=>sum+c.dueBaseCc,0),ordered.totalDueBaseCc);
    const expected=ordered.claims.map(c=>[c.id,c.contractId,c.mandateId,c.accountId===null?'reserve':'user:'+c.accountId,
     c.fromTick,c.toTick,c.annualSalaryBaseCc,c.dueBaseCc]).sort((a,b)=>String(a[0])<String(b[0])?-1:String(a[0])>String(b[0])?1:0);
@@ -563,8 +564,8 @@ async function rehearsePublishedLifecycle(
    const expectedClubs=ordered.clubs.map(([club,total])=>[club,total]);
    assert.equal(expectedClubs.length,320);
    console.log('PC_F1_FULL_OPENING_PAYDAY_EVIDENCE_RESULT '+JSON.stringify({
-    season:clock.seasonNumber,day,population:ordered.population,clubs:ordered.clubs.length,
-    claims:ordered.claims.length,watermark,dueBaseCc:ordered.totalDueBaseCc,
+    season:clock.seasonNumber,day,population:ordered.population,contractBearingClubs:ordered.clubs.length,
+    legacySettledClubs:report.clubsComplete,claims:ordered.claims.length,watermark,dueBaseCc:ordered.totalDueBaseCc,
     legacyParity:'exact',sourceGuards:'PASS'
    }));
   }

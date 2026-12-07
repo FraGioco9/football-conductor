@@ -628,3 +628,8 @@ The new manual full-scale D28/D56 parity test consumes the frozen `OrderedPayday
 ### F4d stored-source resume fixture correction
 
 Exact HEAD 8c5d695cafd17f81eb8e818bf0cb3e887f9c558c reached the new replay scenario and failed because `installReviewSchema` already creates `player_contract_clock_operations`. Remove the redundant CREATE from this test and use the canonical table established by the shared review schema; the test still appends operation 81 then 82 to verify stable source watermark 81.
+
+
+### F5 active contract-bearing club coverage assertion
+
+The full Opening World includes a 320-club universe, not necessarily 320 clubs with current signed wages. The parity diagnostic now compares ordered evidence club keys with the exact distinct `player_signed_contracts.club_key` set. The existing canonical payroll report separately asserts that all 320 clubs (including clubs with no claims) were settled/reconciled. This avoids treating an inactive/empty club as a missing salary claim while retaining full-universe coverage.
