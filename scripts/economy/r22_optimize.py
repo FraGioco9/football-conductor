@@ -15,8 +15,8 @@ def policies(count):
     d1=[16.5,12,10,9,8,7,6,5.5,5,4.5,4,3.5,3,2.5,2,1.5]
     d2=[22.5,17.5,12.5,10,8,6.5,5.5,4.5,3.5,2.5,2,1.5,1.25,1,.75,.5]
     intl=[18,13,9,9,6,6,6,6,3,3,3,3,2,2,2,2,1.25,1.25,1.25,1.25,.5,.5,.5,.5]
-    weights=dict(zip(KEYS,(d1,d2,intl,intl.copy())))
-    assert all(sum(w)==100 for w in weights.values())
+    weights=dict(zip(KEYS,([round(v*100) for v in w] for w in (d1,d2,intl,intl))))
+    assert all(sum(w)==10000 for w in weights.values())
     yield 1600000000,[75,7.5,12.5,5],weights
 
 if __name__=='__main__':
