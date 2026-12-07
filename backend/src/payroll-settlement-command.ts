@@ -255,7 +255,8 @@ export async function sealClubPayrollWithOrderedEvidence(db:Database,session:Adm
   economicAssert(db,"SELECT 1 FROM economic_available_balances WHERE id=? AND kind='CLUB_TREASURY' AND available_cc=? AND reserved_cc=0",[treasury,cash]),
   economicAssert(db,`SELECT 1 FROM (${oldSql}) WHERE snapshot=?`,[...args,oldSnapshot]),
   economicAssert(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM payroll_runs WHERE id=?)',[runId]),
-  ...combined.sealEffects,...sealStatements]);
+  ...combined.sealEffects,...sealStatements,
+  economicAssert(db,`SELECT 1 FROM pc_payroll_source_seals WHERE run_id=? AND generation=? AND season=? AND day=? AND world_revision=? AND operation_watermark=? AND policy_version=? AND source_hash=? AND evidence_digest=? AND claim_digest=? AND snapshot_json=? AND snapshot_digest=?`,[...sourceSeal.insertValues])]);
  return {runId,sourceHash,seal:seal.planHash,sourceSeal:sourceSeal.digest,entitlementDigest:evidence.digest,claims:currentClaims.length,plannedBaseCc:seal.plan.paidBaseCc,arrearsBaseCc:seal.plan.arrearsBaseCc,status:'sealed' as const};
 }
 
