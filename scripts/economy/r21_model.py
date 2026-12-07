@@ -4,7 +4,9 @@ from collections import Counter
 
 COUNTS = (16, 32, 48, 48, 48, 64)
 PRICES = (299.99, 149.99, 49.99, 14.99, 4.99, .99)
-TARGETS = (53998200, 26998200, 8998200, 2698200, 898200, 178200)
+CC_PER_EUR = 100_000
+RETURN_BPS = 9000
+TARGETS = tuple(round(p * CC_PER_EUR * RETURN_BPS / 10000) for p in PRICES)
 BANDS = ((80,84),(74,79),(67,73),(60,66),(52,59),(42,51))
 FIXED = ((1,2,2),(2,3,3),(2,3,4),(3,4,4),(4,5,5),(5,6,6))
 PROBS = ((20,35,45,0,0,0),(5,30,65,0,0,0),(0,10,35,55,0,0),
@@ -49,7 +51,7 @@ def academy_price(tier,age,expected_earnings=None):
         return PRICES[tier-1]
     if expected_earnings is None or not math.isfinite(expected_earnings) or expected_earnings<0:
         raise ValueError("cohort estimate required")
-    return min(299.99,round(expected_earnings/180000,2))
+    return min(299.99,round(expected_earnings/(CC_PER_EUR * RETURN_BPS / 10000),2))
 
 def self_test():
     import random
@@ -64,7 +66,8 @@ def self_test():
             assert len(ts)==5 and ts[:3]==FIXED[s]
             assert all(PROBS[s][t-1]>0 for t in ts[3:])
     assert apply_growth(98,3)==99
-    assert academy_price(1,17,18000000)==100
+    assert TARGETS == (26999100, 13499100, 4499100, 1349100, 449100, 89100)
+    assert academy_price(1,17,9000000)==100
 
 if __name__=="__main__":
     self_test()
