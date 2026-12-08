@@ -1,0 +1,51 @@
+name: Context nationality weight audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/context-nationality-weight-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {selectContextNationality,PLAYABLE_NATIONALITIES as playable} from './backend/src/player-context-nationality.mjs';
+          import {COUNTRIES} from './backend/src/players-generator-core.mjs';
+          const pairs=[...readFileSync('tools/players-generation-trial.mjs','utf8').match(/const relatedPairs=\[([\s\S]*?)\];/)[1].matchAll(/'([A-Z]{3})-([A-Z]{3})'/g)];
+          const links=new Set(pairs.flatMap(([,a,b])=>[a+':'+b,b+':'+a]));
+          const compatible=(a,b)=>links.has(a+':'+b);
+          const codes=COUNTRIES.map(c=>c.code);
+          for(const clubCountry of playable){
+            const args={clubCountry,countries:COUNTRIES,compatible};
+            for(const [category,first] of [[true,.85],[false,.95]]){
+              const pool=codes.filter(c=>c!==clubCountry&&playable.includes(c)===category);
+              const weights=pool.map(c=>compatible(c,clubCountry)?3:1);
+              const total=weights.reduce((a,b)=>a+b,0);
+              const counts=new Map();
+              for(let i=0;i<total;i++){
+                const draws=[first,(i+.5)/total,.99];
+                const r=selectContextNationality({...args,rng:()=>draws.shift()??.99});
+                counts.set(r.primary,(counts.get(r.primary)||0)+1);
+              }
+              pool.forEach((c,i)=>assert.equal(counts.get(c),weights[i]));
+            }
+            for(const secondary of codes){
+              for(let i=0;i<100;i++){
+                let state=i+1;
+                const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+                const r=selectContextNationality({...args,rng,secondary});
+                assert.equal(r.secondary,secondary);
+                assert.notEqual(r.primary,secondary);
+              }
+            }
+            console.log(clubCountry,'exact 3:1 weights and fixed secondary PASS');
+          }
+          JS
