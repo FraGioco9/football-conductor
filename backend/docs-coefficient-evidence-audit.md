@@ -1,0 +1,23 @@
+# COEF-F2 — Sporting evidence authority audit
+
+Refs #1030 / #1031. Reviewed base `f5f32e6d06df519a193fc683d3bbe00c3d858554`. Backend only; merge, migration application and deployment HOLD.
+
+## Verified source boundaries
+
+- `http-admin.ts` wires `lineup-lifecycle-command.ts`, `season-archive-command-lineup-v1.ts`, `season-close-command-lineup-v1.ts` and `sporting-reset-preview.ts`. Older unversioned paths in historical documentation are not current authorities.
+- `world-repository.ts` supplies world generation/revision/season/day/phase. Public sporting and match reads guard against stale world changes.
+- `lineup-season-replay.ts` verifies immutable official per-match receipts and day envelopes. Reuse verified replay rather than public HTTP, debug fixtures or a new simulation.
+- `league-standings.ts` exports canonical `rankLeagueTable`; reuse league placement rather than reimplementing tie rules. Domestic postseason is not league placement.
+- `knockout-progression.ts` owns tie progression; reuse verified advancement, not guessed scores. Verify extra-time score semantics before adapting; penalties must not change match points.
+- `season-snapshot-authority.ts` and `season-sporting-evidence.ts` are existing snapshot/evidence dependencies of the verified sporting reads.
+- `lineup-lifecycle-command.ts` builds the atomic sporting-day batch; archive and close commands independently verify archive proof and use guarded D1 batches. Official coefficients must not become effective before successful close.
+- `season-archive-read.ts` provides closed-season history; `public-world-history.ts` excludes active seasons and checks world consistency.
+- `sporting-reset-preview.ts` delegates to `reset-world-command.ts`, which rotates generation and clears sporting records atomically. Coefficient persistence must participate in the same reset boundary.
+
+## Remaining gates
+
+Restore inventory and actual restore integration remain unverified. Inspect exact replay score and advancement shapes, active membership and calendar publication boundaries before implementing adapters. Inspect current migration inventory before assigning migration numbers. Do not treat missing evidence as zero points. No database or runtime certification claimed.
+
+## Proposed persistence direction (not a schema approval or implementation)
+
+Generation-scoped club and country seasonal facts and versioned live/official snapshots. Preserve full-precision ordering, immutable closed facts, source provenance and atomic guarded writes. Validate reset/restore, idempotency, inactive seasons and reactivation. No frontend or economic consumers.
