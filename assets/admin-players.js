@@ -142,8 +142,7 @@
   // dedicated-page round trip without leaking those values into a query string
   // or persistent browser storage.
   if(form){
-   // A previous build may still own the generator history entry.
-   const restored=win.history.state?.fcAdminGeneratorOptions??win.history.state?.faAdminGeneratorOptions;
+   const restored=win.history.state?.fcAdminGeneratorOptions;
    if(restored&&typeof restored==='object'&&!Array.isArray(restored)){
     const set=(key,value)=>{
      const field=form.querySelector('[data-players-option="'+key+'"]');
