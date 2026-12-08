@@ -23,6 +23,21 @@ export function mountSupport(win){
  const el=(tag,cls='',text='')=>{const n=doc.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n};
  const tr=()=>labels(doc.documentElement.lang);
  const button=(key,fn,primary=false)=>{const b=el('button','app-link '+(primary?'app-link-primary':'app-link-secondary'),tr()[key]);b.type='button';b.dataset.supportCopy=key;b.addEventListener('click',fn);return b};
+ // Use the site's shared dropdown presentation with a native select as the value model.
+ const dropdown=select=>{
+  const wrap=el('div','language-control support-dropdown'),trigger=el('button','language-trigger'),value=el('span'),menu=el('div','language-menu');
+  trigger.type='button';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  trigger.setAttribute('aria-label',select.getAttribute('aria-label'));menu.setAttribute('role','listbox');menu.hidden=true;
+  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','language-chevron');svg.setAttribute('width','16');svg.setAttribute('height','16');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m6 9 6 6 6-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');svg.append(path);trigger.append(value,svg);
+  select.hidden=true;select.tabIndex=-1;
+  const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
+  const paint=()=>{value.textContent=select.options[select.selectedIndex]?.textContent||'';trigger.setAttribute('aria-label',select.getAttribute('aria-label'));trigger.disabled=select.disabled;menu.replaceChildren();for(const opt of select.options){const b=el('button','language-option',opt.textContent);b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(opt.value===select.value));b.addEventListener('click',()=>{if(select.disabled)return;select.value=opt.value;close();paint();trigger.focus()});menu.append(b)}};
+  trigger.addEventListener('click',()=>{if(select.disabled)return;if(!menu.hidden){close();return}paint();menu.hidden=false;trigger.setAttribute('aria-expanded','true');(menu.querySelector('[aria-selected="true"]')||menu.firstElementChild)?.focus()});
+  wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))close()});
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();trigger.focus()}else if(!menu.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const items=[...menu.children],i=items.indexOf(doc.activeElement);items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()}});
+  wrap.append(select,trigger,menu);paint();wrap.supportPaint=()=>{close();paint()};return wrap;
+ };
  const card=el('section','app-panel admin-directory-card');card.dataset.adminPanel='support';card.hidden=true;
  const heading=el('h2','',tr().title);
  heading.dataset.supportCopy='title';
@@ -37,7 +52,7 @@ export function mountSupport(win){
  const form=el('form','support-filters'),search=el('input');search.type='search';search.maxLength=128;search.autocomplete='off';search.spellcheck=false;search.setAttribute('aria-label',tr().search);search.placeholder=tr().search;
  const filter=el('select');filter.setAttribute('aria-label',tr().active);
  for(const value of ['ACTIVE','ALL',...statuses]){const opt=el('option','',tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value]);opt.value=value;filter.append(opt)}
- const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,filter,apply);
+ const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,dropdown(filter),apply);
  const list=el('div','support-rows');list.dataset.supportRows='';
  const pager=el('div','support-bar'),prev=button('previous',()=>void previous()),next=button('next',()=>void nextPage());pager.append(prev,next);
  left.append(form,list,pager);right.dataset.supportDetail='';
@@ -45,11 +60,11 @@ export function mountSupport(win){
  let active=false,canManage=false,epoch=0,controller=null,busy=false,actor=null;
  let selected=null,cursor=null,nextCursor=null,history=[],criteria={filter:'ACTIVE',search:''},current=null;
  function clearDetail(){current=null;right.replaceChildren(el('p','',tr().select))}
- function clearContent(){list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
+ function clearContent(){list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';filter.parentElement.supportPaint();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
  function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;card.hidden=true;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
  function close(){invalidate();if(host.dataset.adminAccess==='granted'&&!doc.hidden)void probe()}
  function message(key){feedback.textContent=key?tr()[key]:''}
- function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value)}
+ function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value);workspace.querySelectorAll('.support-dropdown').forEach(n=>n.supportPaint())}
  async function request(payload,signal){
   const session=await win.fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
   if(!session.ok)throw {status:session.status};
@@ -125,7 +140,7 @@ export function mountSupport(win){
    const select=el('select');select.setAttribute('aria-label',tr().change);
    for(const status of statuses){const opt=el('option','',tr()[status]);opt.value=status;select.append(opt)}select.value=c.status;
    const change=button('change',()=>{const status=select.value;if(status===c.status)return;if(status==='RESOLVED'&&!win.confirm(tr().resolveConfirm))return;if(c.status==='RESOLVED'&&!win.confirm(tr().reopenConfirm))return;void mutate({op:'status',id:c.id,version:c.version,status,reopenConfirmed:c.status==='RESOLVED'})});
-   actions.append(select,change);
+   actions.append(dropdown(select),change);
   }
   right.append(actions);
   if(data.nextBefore!==null)right.append(button('older',()=>void showDetail(c.id,data.nextBefore)));
@@ -170,7 +185,7 @@ export function mountSupport(win){
  win.addEventListener('pagehide',invalidate);
  win.addEventListener('pageshow',event=>{if(event.persisted&&host.dataset.adminAccess==='granted')void probe()});
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)invalidate();else if(host.dataset.adminAccess==='granted')void probe()});
- new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=tr()[opt.value==='ACTIVE'?'active':opt.value==='ALL'?'all':opt.value];if(host.dataset.adminAccess==='granted')void probe()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=tr()[opt.value==='ACTIVE'?'active':opt.value==='ALL'?'all':opt.value];filter.parentElement.supportPaint();if(host.dataset.adminAccess==='granted')void probe()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  clearContent();
  if(host.dataset.adminAccess==='granted')void probe();
 }
