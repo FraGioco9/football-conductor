@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "overrides": [
+    {
+      "id": 2733708,
+      "city": "Tagilde",
+      "country": "POR",
+      "population": 1861,
+      "reference_year": 2011,
+      "scope": "former Tagilde freguesia; territorial proxy, not settlement-only population",
+      "source": "Instituto Nacional de Estatística, Censos 2011",
+      "source_url": "https://www.cm-carrazedadeansiaes.pt/cmcarrazedadeansiaes/uploads/writer_file/document/4111/censos2011_rdefinitivos_norte_3.pdf#page=109",
+      "corroborating_url": "https://www.cm-vizela.pt/wp-content/uploads/2022/11/PMDFCI-CADERNO-I-DIAGN%C3%93STICO_2.pdf#page=32",
+      "related_geonames_id": 8011396
+    }
+  ]
+}
