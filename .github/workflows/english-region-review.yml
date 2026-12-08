@@ -1,0 +1,44 @@
+name: English region review
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/english-region-review.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve pinned regional evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16201072531/zip > evidence.zip
+          echo "056567b4f7d9b87ee0d348677223277c1dfc8ebf7c0b2e7952183925269baa95  evidence.zip" | sha256sum -c
+          unzip -q evidence.zip
+      - name: Extract district crosswalk inputs
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          from collections import defaultdict
+          report=json.loads(pathlib.Path('region-audit.json').read_text())
+          districts=defaultdict(list)
+          for r in report['rows']:
+              if r['admin1']=='GB.ENG':
+                  districts[r['admin2']].append(r)
+          result=[]
+          for code,rows in sorted(districts.items()):
+              names={tuple(r['district'] or []) for r in rows}
+              assert len(names)==1
+              item=dict(code=code,district=rows[0]['district'],count=len(rows),cities=sorted(r['name'] for r in rows))
+              result.append(item)
+              print(json.dumps(item,ensure_ascii=False))
+          assert sum(x['count'] for x in result)==sum(report['english_admin2'].values())
+          pathlib.Path('english-district-review.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print('Districts:',len(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: english-district-review
+          path: english-district-review.json
