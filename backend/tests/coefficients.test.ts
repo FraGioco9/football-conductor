@@ -1,8 +1,14 @@
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import type { Fixture } from '../src/initial-schedule.ts';
-import {domesticUnits,internationalUnits,countryUnits,weightedUnits,compareUnits,compareRanked} from '../src/domain/qualification/coefficients.ts';
+import {domesticUnits,internationalUnits,clubUnits,countryUnits,weightedUnits,compareUnits,compareRanked} from '../src/domain/qualification/coefficients.ts';
 const f=(n:number)=>({numerator:BigInt(n),denominator:1n});
+it('club components share a 100-point scale and keep the international weight at zero', () => {
+ assert.equal(compareUnits(clubUnits(3000, 0), f(2000)), 0);
+ assert.equal(compareUnits(clubUnits(0, 42 * 30), f(1000)), 0);
+ assert.equal(compareUnits(clubUnits(3000, 42 * 30), f(3000)), 0);
+ assert.equal(compareUnits(clubUnits(2400, 630), clubUnits(3000, 0)), -1);
+});
 describe('COEF arithmetic',()=>{
  it('uses exact domestic endpoints and equal boundary',()=>{
   assert.deepEqual([domesticUnits(1,1),domesticUnits(1,16),domesticUnits(2,1),domesticUnits(2,16)],[3000,1500,1500,0]);
@@ -95,8 +101,8 @@ describe('COEF history', () => {
     publication_hash: 'b'.repeat(64), archive_hash: 'b'.repeat(64) };
   };
   const world = { schema_version: 1, generation: '99c8ae1c-0656-4a64-9c7d-dec0a4b43fcf',
-   revision: 90, season_number: 3, day: 10, phase: 'active' };
-  const live = await snapshot(3, 10, false);
+   revision: 90, season_number: 3, day: 20, phase: 'active' };
+  const live = await snapshot(3, 20, false);
   const inactive = await snapshot(2, 56, true);
   const original = await snapshot(1, 56, false);
   let rows = [inactive, original];
@@ -113,7 +119,12 @@ describe('COEF history', () => {
   assert.deepEqual(liveRanking?.seasons, [3, 2, 1]);
   const points = liveRanking?.clubs.find(club => club.id === 'IT-1')?.points;
   assert.ok(points);
-  assert.equal(BigInt(points.numerator) * 3n, BigInt(points.denominator) * 200n);
+  assert.equal(BigInt(points.numerator) * 9n, BigInt(points.denominator) * 400n);
+  assert.deepEqual(liveRanking?.clubs.find(club => club.id === 'IT-1')?.seasonPoints, [
+   { numerator: '252000', denominator: '3780' },
+   { numerator: '0', denominator: '30' },
+   { numerator: '252000', denominator: '3780' },
+  ]);
   const official = await readSportingCoefficients(db, { mode: 'official' });
   assert.equal(official?.season, 2);
   assert.ok(!official?.clubs.some(club => club.id === 'IT-1'));

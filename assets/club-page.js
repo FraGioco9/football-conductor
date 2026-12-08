@@ -374,6 +374,38 @@
   // on an actual locale change. Navigating views must not rewrite header
   // text, crest src/attributes, or flag markup, even during API completion.
   let headerLanguage=null;
+  let coefficientMode,coefficientData,coefficientFailed=false,coefficientRequest;
+  const coefficientModule=()=>import('/assets/sporting-coefficients.mjs');
+  const paintCoefficient=()=>{
+   const slot=host.querySelector('[data-club-coefficient]');
+   if(!slot)return;
+   void coefficientModule().then(async ui=>{
+    if(!isActive()||!slot.isConnected)return;
+    const debug=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+    const provider=window.fcDevCoefficientRankings;
+    const mode=debug?'dev:'+(provider?.key()??'pending'):'live';
+    if(coefficientMode===mode){
+     ui.paintClubCoefficient(slot,coefficientData,coefficientFailed);
+     return;
+    }
+    coefficientMode=mode;coefficientData=undefined;coefficientFailed=false;
+    const request={};coefficientRequest=request;
+    ui.paintClubCoefficient(slot);
+    if(debug&&!provider)return;
+    try{
+     const data=debug?await provider.read({signal:lifetimeSignal})
+      :await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientData=debug&&data?{season:data.season,seasons:data.seasons,rows:data.clubs.filter(row=>row.id===clubKey)}:data;
+    }catch{
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientFailed=true;
+    }
+    ui.paintClubCoefficient(host.querySelector('[data-club-coefficient]'),coefficientData,coefficientFailed);
+   }).catch(()=>{});
+  };
+  for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready'])
+   window.addEventListener(event,paintCoefficient,{signal:lifetimeSignal});
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();
@@ -518,6 +550,7 @@
    for(const link of host.querySelectorAll('a[href]'))if(window.fcAppHref)link.href=window.fcAppHref(link.getAttribute('href'));
    bindDivisionLinks(host);
    bindDescription(host);
+   paintCoefficient();
    if(active){
     const replacement=activeTranslate?host.querySelector('[data-translate-club]')
      :activeHistoryToggle?host.querySelector('[data-club-history-toggle="'+activeHistoryToggle+'"]')
@@ -817,7 +850,12 @@
      if(!isActive())return;
      if(rosterWorld?.generation!==world?.generation||rosterWorld?.revision!==world?.revision){
       const previous=rosterWorld;rosterWorld=world;
-      if(previous)invalidateRoster(true);
+      if(previous){
+       invalidateRoster(true);
+       coefficientMode=undefined;
+       coefficientRequest=null;
+       paintCoefficient();
+      }
      }
      updateRosterPresentation();
     }));

@@ -1,4 +1,4 @@
-import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures} from "./dev-standings-preview-data.mjs";
+import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures,previewClubCups} from "./dev-standings-preview-data.mjs";
 import {aggregatePreviewStats} from "./stats-data.mjs";
 
 async function startClubSummary(){
@@ -15,7 +15,8 @@ async function refresh(){
  const version=++revision;
  const route=window.fcClubModel?.route(location.pathname),progress=readPreviewClubProgress(sessionStorage);
  const viewedSeason=()=>{const raw=new URLSearchParams(location.search).get('season');return /^(0|[1-9]\d{0,8})$/.test(raw||'')?Number(raw):progress.season;};
- const identity=JSON.stringify([location.pathname,viewedSeason(),progress]);
+ const day=Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1;
+ const identity=JSON.stringify([location.pathname,viewedSeason(),progress,day]);
  if(!enabled()||!route){publish(null);publishHistory(null);publishFixtures(null);return;}
  try{
   catalogue??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'no-store'}).then(async response=>{
@@ -23,11 +24,12 @@ async function refresh(){
    const data=await response.json();if(!competitionModel.validManifest(data))throw Error('Invalid club competition data');return data;
   }).catch(error=>{catalogue=null;throw error});
   const data=await catalogue;
-  if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage)]))return;
+  if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
   const division=data.divisions.find(d=>d.countryId===route.countryId&&d.clubs.some(c=>c.clubId===route.clubId));
   const summary=division?createPreviewClubSummary(division,route.clubId,progress):null;
-  const history=division?createPreviewClubHistory(division,route.clubId,progress):null;
-  if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage)]))return;
+  const history=division?createPreviewClubHistory(division,route.clubId,progress,{manifest:data,day}):null;
+  if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
+  if(summary)summary.international=previewClubCups(data,route.countryId+'-'+route.clubId,progress.season,day);
   publish(summary);
   const clock=window.fcWorldState?.get?.();
   publishHistory(history?{...history,worldDay:clock?.source==='dev'?clock.current?.day:null}:null);

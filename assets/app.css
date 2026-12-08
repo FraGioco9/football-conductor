@@ -329,14 +329,14 @@ html[data-theme="light"] .calendar-event--international{background:#EEE8F8;color
 .app-world-standing-table tr>*{padding:3px 4px;border:0;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:nowrap}
 .app-world-standing-table thead th{height:36px;background:#172d30;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.03em}
 .app-world-standing-table tbody tr>*{height:68px;background:var(--surface)}
-.app-world-standing-table tbody tr:nth-child(even)>*:not(:nth-child(10)){background:rgba(100,203,169,.025)}
+.app-world-standing-table tbody tr:nth-child(even)>*:not(:is(:nth-child(10),.coefficient-active)){background:rgba(100,203,169,.025)}
 .app-world-standing-table tbody tr:last-child>*{border-bottom:0}
 .app-world-standing-table tr>*:first-child{position:sticky;left:0;z-index:2;width:38px;min-width:38px;max-width:38px;background:var(--surface)}
 .app-world-standing-table tr>*:nth-child(2){position:sticky;left:38px;z-index:2;width:auto;min-width:148px;text-align:left;background:var(--surface);box-shadow:1px 0 var(--line)}
 .app-world-standing-table thead tr>*:first-child,.app-world-standing-table thead tr>*:nth-child(2){z-index:3;background:#172d30}
 .app-world-standing-table tr>*:nth-child(n+3):nth-child(-n+10){width:55px;min-width:55px;max-width:55px}
-.app-world-standing-table tr>*:nth-child(10){background:#26473e;color:#e6ffed;font-weight:800;box-shadow:inset 1px 0 #3b7060,inset -1px 0 #3b7060}
-.app-world-standing-table thead tr>*:nth-child(10){background:#305c4c;color:#effff4}
+.app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#26473e;color:#e6ffed;font-weight:800;box-shadow:inset 1px 0 #3b7060,inset -1px 0 #3b7060}
+.app-world-standing-table thead tr>*:is(:nth-child(10),.coefficient-active){background:#305c4c;color:#effff4}
 .app-world-standing-table tr>*:last-child{width:140px;min-width:140px;max-width:140px}
 .app-world-club-identity{display:flex;align-items:center;gap:8px;min-width:0}
 .app-world-club-crest-placeholder{display:grid;place-items:center;position:relative;flex:0 0 48px;width:48px;height:48px;box-sizing:border-box;border:0;border-radius:0;background:transparent}
@@ -408,7 +408,7 @@ html[data-competition-view="rewards"] #competition-tab-rewards{color:var(--text)
 /* STANDINGS-SUBVIEWS: same compact second-level navigation as Club Roster. */
 #competition-panel-standings>.app-standings-subviews{display:flex;align-items:center;gap:4px;min-width:0;height:42px;min-height:42px;overflow-x:auto;overflow-y:hidden;margin:0;padding:0;border:0;scrollbar-width:none;overscroll-behavior-x:contain}
 #competition-panel-standings>.app-standings-subviews::-webkit-scrollbar{display:none}
-#competition-panel-standings>.app-standings-subviews .app-competition-tab{box-sizing:border-box;flex:0 0 92px;width:92px;min-width:92px;max-width:92px;height:32px;min-height:32px;padding:5px;border-radius:6px;font-size:11px;line-height:1.2}
+#competition-panel-standings>.app-standings-subviews .app-competition-tab{box-sizing:border-box;flex:0 0 92px;width:106px;min-width:106px;max-width:106px;height:32px;min-height:32px;padding:5px;border-radius:6px;font-size:11px;line-height:1.2}
 #competition-panel-standings>.app-standings-subviews .app-competition-tab[aria-pressed="true"]{color:var(--text);background:#21483d}
 html[data-theme="light"] #competition-panel-standings>.app-standings-subviews .app-competition-tab[aria-pressed="true"]{background:#D9EEE1;color:#174C37}
 #competition-panel-standings>.app-standings-subviews .app-competition-tab[hidden]{display:none!important}
@@ -506,9 +506,9 @@ html[data-theme="light"] .app-world-form-tooltip{border-color:#A8C2B4;background
 html[data-theme="light"] .app-world-form-tooltip-meta,html[data-theme="light"] .app-world-form-tooltip-context{color:#526F62}
 html[data-theme="light"] .app-world-form-tooltip-context{border-top-color:#D3E3D9}
 html[data-theme="light"] .app-world-standing-table thead th,html[data-theme="light"] .app-world-standing-table thead tr>*:first-child,html[data-theme="light"] .app-world-standing-table thead tr>*:nth-child(2){background:#E8F1EB;color:#31594A}
-html[data-theme="light"] .app-world-standing-table tbody tr:nth-child(even)>*:not(:nth-child(10)){background:#F5F9F6}
-html[data-theme="light"] .app-world-standing-table tr>*:nth-child(10){background:#D4EBDD;color:#174936;box-shadow:inset 1px 0 #A5CCB2,inset -1px 0 #A5CCB2}
-html[data-theme="light"] .app-world-standing-table thead tr>*:nth-child(10){background:#B7DCC7;color:#173F30}
+html[data-theme="light"] .app-world-standing-table tbody tr:nth-child(even)>*:not(:is(:nth-child(10),.coefficient-active)){background:#F5F9F6}
+html[data-theme="light"] .app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#D4EBDD;color:#174936;box-shadow:inset 1px 0 #A5CCB2,inset -1px 0 #A5CCB2}
+html[data-theme="light"] .app-world-standing-table thead tr>*:is(:nth-child(10),.coefficient-active){background:#B7DCC7;color:#173F30}
 html[data-theme="light"] .app-world-club-crest-placeholder{border:0;background:transparent}
 html[data-theme="light"] .app-competition-tab:hover{background:#EAF4EE}
 html[data-theme="light"]:not([data-competition-view]) .app-competition-tab.is-active,
@@ -543,9 +543,9 @@ html[data-theme="light"] .app-world-mobile-stat{background:#F5F9F6;border-color:
   .app-world-standing-table thead th{height:40px;font-size:11.5px}
   .app-world-standing-table tbody tr>*{height:68px}
   .app-world-club-name{font-size:13px;font-weight:700;line-height:1.25}
-  .app-world-standing-table tbody tr>*:nth-child(10){font-size:14px;font-weight:800}
-  .app-world-standing-table tbody tr:focus-within>*:not(:nth-child(10)){background:rgba(100,203,169,.075)}
-  html[data-theme="light"] .app-world-standing-table tbody tr:focus-within>*:not(:nth-child(10)){background:#E7F4EB}
+  .app-world-standing-table tbody tr>*:is(:nth-child(10),.coefficient-active){font-size:14px;font-weight:800}
+  .app-world-standing-table tbody tr:focus-within>*:not(:is(:nth-child(10),.coefficient-active)){background:rgba(100,203,169,.075)}
+  html[data-theme="light"] .app-world-standing-table tbody tr:focus-within>*:not(:is(:nth-child(10),.coefficient-active)){background:#E7F4EB}
   html[data-theme="light"] .app-world-form-dot:focus-visible{outline-color:var(--focus)}
 }
 @media (min-width:1160px) {
@@ -1838,7 +1838,7 @@ html[data-theme="light"] .app-players-table thead th{background:#E8F1EB;color:#3
 .app-players-tabs .app-competition-tab:focus-visible,.app-players-group:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-players-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:44px;min-width:0;margin-top:0}
 .app-players-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:34px;flex:1 1 auto;gap:8px;max-width:472px;min-width:0}
-html:not([data-players-view="attributes"]) .app-players-groups{visibility:hidden;pointer-events:none}
+html:not([data-players-view="attributes"]) .app-players-groups:not(.coefficient-subviews){visibility:hidden;pointer-events:none}
 .app-players-group{box-sizing:border-box;flex:none;width:100%;min-width:0;max-width:none;height:34px;min-height:34px;padding:6px 5px;font-size:11px;white-space:normal;line-height:1.2;transition:background-color .18s ease,color .18s ease}
 .app-players-toolbar+.app-players-table-scroll{margin-top:0}
 .app-players-table[data-players-table-mode="attributes"]{min-width:982px}
@@ -2432,3 +2432,31 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 /* #955: theme-specific competition artwork is reserved and inline at first paint. */
 html{--fc-logo-light-display:none;--fc-logo-dark-display:block}
 html[data-theme="light"]{--fc-logo-light-display:block;--fc-logo-dark-display:none}
+
+/* Coefficient view selection and season column widths. */
+html[data-coefficient-view="competitions"] #coefficient-rankings,
+html:not([data-coefficient-view]) #coefficient-rankings,
+html[data-coefficient-view="coefficients"] #competition-catalogue,
+html[data-coefficient-scope="clubs"] [data-coefficient-table="countries"],
+html[data-coefficient-scope="countries"] [data-coefficient-table="clubs"]{display:none}
+html[data-coefficient-view="competitions"] [data-coefficient-view="competitions"],
+html[data-coefficient-view="coefficients"] [data-coefficient-view="coefficients"],
+html[data-coefficient-scope="clubs"] [data-coefficient-scope="clubs"],
+html[data-coefficient-scope="countries"] [data-coefficient-scope="countries"]{color:var(--text);background:#21483d}
+html[data-theme="light"][data-coefficient-view="competitions"] [data-coefficient-view="competitions"],
+html[data-theme="light"][data-coefficient-view="coefficients"] [data-coefficient-view="coefficients"],
+html[data-theme="light"][data-coefficient-scope="clubs"] [data-coefficient-scope="clubs"],
+html[data-theme="light"][data-coefficient-scope="countries"] [data-coefficient-scope="countries"]{color:#174c37;background:#d9eee1}
+.coefficient-table-view{margin-top:0}
+.coefficient-table-view>.app-world-standing-scroll{display:block!important}
+.coefficient-table.app-world-standing-table tbody tr>*{height:42px}
+.coefficient-table .app-world-club-crest-placeholder{width:30px;height:30px;flex-basis:30px}
+
+.coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:106px;min-width:106px;max-width:106px}
+.coefficient-table.app-world-standing-table tr>.coefficient-active{width:110px;min-width:110px;max-width:110px}
+.coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron,
+.coefficient-table th[aria-sort="descending"] .app-players-sort-chevron{visibility:visible;opacity:1}
+.coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron{transform:translateY(-50%) rotate(180deg)}
+
+.coefficient-table.app-world-standing-table{min-width:880px}
+.coefficient-table .app-players-sort-chevron{left:100%;width:14px;height:14px}

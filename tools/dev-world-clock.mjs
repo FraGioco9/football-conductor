@@ -1,4 +1,5 @@
 /* CAL-WORLD-56A: DEV-only world progress; never included in the public artifact. */
+export const DEBUG_MAX_SEASON=6;
 export const SEASON_KEY='football-conductor:standings-dev-season';
 export const DAY_KEY='football-conductor:calendar-dev-world-day';
 export const ROUNDS_KEY='football-conductor:standings-dev-matchdays';
@@ -13,7 +14,7 @@ export const nationalProgress=day=>{
 };
 export function createDevWorldClock(storage=sessionStorage,dispatch=()=>{}){
   let revision=0;
-  const read=()=>{const season=stored(storage,SEASON_KEY,0,4,1);return Object.freeze({season,day:season===0?1:stored(storage,DAY_KEY,1,56,1)})};
+  const read=()=>{const season=stored(storage,SEASON_KEY,0,DEBUG_MAX_SEASON,1);return Object.freeze({season,day:season===0?1:stored(storage,DAY_KEY,1,56,1)})};
   const snapshot=s=>s.season===0?null:({source:{kind:'dev',reference:'fictional DEV clock'},current:{season:s.season,day:s.day}});
   const progress=s=>s.season===0?0:nationalProgress(s.day);
   const emit=(s,previous)=>{
@@ -22,7 +23,7 @@ export function createDevWorldClock(storage=sessionStorage,dispatch=()=>{}){
     if(s.day!==previous.day)dispatch('fc:dev-world-day-change',{season:s.season,day:s.day});
   };
   const commit=(next)=>{
-    if(!valid(next.season,0,4)||!valid(next.day,1,56))return false;
+    if(!valid(next.season,0,DEBUG_MAX_SEASON)||!valid(next.day,1,56))return false;
     if(next.season===0)next={season:0,day:1};
     const before=read();
     if(next.season!==0&&before.season===next.season&&before.day===next.day)return true;

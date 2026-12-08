@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {createPreviewStandings,createPreviewPostseason} from "../tools/dev-standings-preview-data.mjs";
+import {createPreviewStandings,createPreviewPostseason,createPreviewCoefficientRankings,createPreviewInternationalCup,createPreviewCupSeasonData} from "../tools/dev-standings-preview-data.mjs";
 import {it1Demo} from "./fixtures/it-1-demo.mjs";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -904,4 +904,53 @@ test('NAV-PERSIST-01 Competition page ignores obsolete manifest and dependency c
  releaseDependency();await second.ready;
  assert.equal(events.length,count);assert.equal(JSON.stringify(readStates),after);assert.deepEqual(loads,['world-calendar-model.js']);
  assert.equal(window.fcCompetitionContext,undefined);assert.equal(window.fcStandingsMobile,undefined);
+});
+
+test('DEV coefficient preview follows current domestic progress and retains completed seasonal values',()=>{
+ assert.equal(createPreviewCoefficientRankings(manifest,{season:0,day:1,matchdays:0}),null);
+ const preseason=createPreviewCoefficientRankings(manifest,{season:1,day:12,matchdays:0});
+ assert.equal(preseason.clubs.length,256);
+ assert.ok(preseason.clubs.every(row=>row.seasonPoints[0].numerator==='0'));
+ assert.ok(preseason.countries.every(row=>row.seasonPoints[0].numerator==='0'));
+ const first=createPreviewCoefficientRankings(manifest,{season:2,day:13,matchdays:1});
+ const later=createPreviewCoefficientRankings(manifest,{season:2,day:16,matchdays:4});
+ assert.deepEqual(later.seasons,[2,1]);
+ assert.equal(later.countries.length,8);
+ assert.equal(later.clubs.length,256);
+ const earlier=new Map(first.clubs.map(row=>[row.id,row.seasonPoints]));
+ assert.ok(later.clubs.some(row=>row.seasonPoints[0].numerator!==earlier.get(row.id)[0].numerator));
+ for(const row of later.clubs)assert.deepEqual(row.seasonPoints[1],earlier.get(row.id)[1]);
+});
+
+test('DEV season 6 coefficients use both international cups without changing completed fixtures',()=>{
+ const end=createPreviewCoefficientRankings(manifest,{season:6,day:56,matchdays:33});
+ const early=createPreviewCoefficientRankings(manifest,{season:6,day:13,matchdays:1});
+ assert.deepEqual(end.seasons,[6,5,4,3,2]);
+ assert.equal(end.clubs.length,256);
+ assert.equal(end.countries.length,8);
+ assert.ok(end.countries.every(row=>Number(row.seasonPoints[0].numerator)>0));
+ assert.ok(early.countries.every(row=>row.seasonPoints[0].numerator==='0'));
+ const entrants=manifest.divisions.filter(d=>d.tier===1)
+  .flatMap(d=>d.clubs.slice(0,3).map(c=>c.countryId+'-'+c.clubId));
+ for(const definition of manifest.competitions.filter(c=>c.category==='international')){
+  const final=createPreviewInternationalCup(definition,entrants,6,56);
+  assert.equal(final.fixtures.length,93);
+  assert.equal(final.fixtures.filter(fixture=>fixture.phase==='final').length,1);
+  const mid=createPreviewInternationalCup(definition,entrants,6,45);
+  assert.deepEqual(mid.fixtures,final.fixtures.filter(fixture=>fixture.day<=45));
+ }
+});
+
+test('DEV Cup page projects both cups from the same clock, including future fixtures without scores',()=>{
+ for(const id of ['int-1','int-2']){
+  const early=createPreviewCupSeasonData(manifest,id,6,1);
+  const late=createPreviewCupSeasonData(manifest,id,6,56);
+  assert.equal(early.participants.length,24);
+  assert.equal(early.fixtures.length,72);
+  assert.ok(early.fixtures.every(f=>f.homeGoals===null&&f.homeId.split('-')[0]!==f.awayId.split('-')[0]));
+  assert.equal(late.statistics.overview.matchesPlayed,93);
+  assert.equal(late.statistics.standings.length,24);
+  assert.ok(late.statistics.standings.every(row=>row.played===6));
+  assert.equal(late.results.filter(row=>row.winnerId).length,11);
+ }
 });
