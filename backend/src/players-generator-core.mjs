@@ -418,7 +418,50 @@ function secondaryWeight(role,secondary,foot){
  if(weight>0&&secondary===invertedFootTarget(role,foot))weight*=3;
  return weight;
 }
+// C01 applies to new Admin generation. Historical preview and opening replay
+// use their original policy unless the caller explicitly selects C01.
+const c01SecondaryCompatibility={
+ GK:['','',''],
+ RB:['RWB','LB LWB RM','DM RW'],
+ CB:['DM','LB RB','LWB RWB CM'],
+ LB:['LWB','RB RWB LM','DM LW'],
+ RWB:['RB RM','LWB RW','LB LM'],
+ LWB:['LB LM','RWB LW','RB RM'],
+ DM:['CM','LB RB','LWB RWB AM'],
+ CM:['DM AM','LM RM','LW RW LWB RWB'],
+ AM:['CM LM','RM LW RW','DM'],
+ RM:['RWB RW','RB LM','CM AM LW'],
+ LM:['LWB LB LW','RM CM','AM RW'],
+ RW:['RM LW','AM RWB','LM RB'],
+ LW:['LM RW','AM LWB','LB RM'],
+ ST:['AM','LW RW','LM RM']
+};
+const c01Prerequisites={RB:{RM:'RWB'},LB:{LM:'LWB'},CM:{LWB:'LM',RWB:'RM'}};
+const oppositeFlank={LB:'RB',RB:'LB',LWB:'RWB',RWB:'LWB'};
+function sampleC01Secondaries(role,foot,rng,options){
+ const prerequisites=c01Prerequisites[role]??{};
+ const allowed=position=>options.allowedSecondaries===undefined||options.allowedSecondaries.includes(position);
+ const candidates=c01SecondaryCompatibility[role].flatMap((tier,index)=>
+  tier.split(' ').filter(position=>position&&allowed(position)&&
+   (!prerequisites[position]||allowed(prerequisites[position])))
+   .map(position=>({position,weight:[4,2,1][index]})));
+ const count=options.secondaryCount??(candidates.length===0?0:
+  weighted([0,1,2,3,4,5].slice(0,candidates.length+1),AUTO_SECONDARY_COUNT_WEIGHTS.slice(0,candidates.length+1),rng));
+ if(!Number.isInteger(count)||count<0||count>5||count>candidates.length)
+  throw Error('Secondary-position count impossible with role restrictions');
+ const boosted=foot==='both'?oppositeFlank[role]:invertedFootTarget(role,foot);
+ const result=[];
+ while(result.length<count){
+  const eligible=candidates.filter(({position})=>!result.includes(position)&&
+   (!prerequisites[position]||result.includes(prerequisites[position])));
+  const selected=weighted(eligible,eligible.map(({position,weight})=>position===boosted?weight*3:weight),rng);
+  result.push(selected.position);
+ }
+ return result;
+}
 function secondaryPositions(role,foot,rng,options){
+ if(options.secondaryPositionPolicy==='c01'&&options.secondaryPositions===undefined)
+  return sampleC01Secondaries(role,foot,rng,options);
  if(role==='GK'&&options.secondaryCount!==undefined&&options.secondaryCount!==0)throw Error('Secondary-position count impossible with role restrictions');
  const all=POSITIONS.filter(s=>s!==role&&secondaryWeight(role,s,foot)>0&&(options.allowedSecondaries===undefined||options.allowedSecondaries.includes(s)));
  if(options.secondaryPositions!==undefined){
@@ -494,8 +537,11 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
   const [ageLo,ageHi]=validRange(options.age,16,19);
   age=discrete(rng,ageLo,ageHi,[30,35,20,15].slice(ageLo-16,ageHi-15));
  }
- const foot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
- if(!['left','right'].includes(foot))throw Error('Invalid preferred foot');
+ const ordinaryFoot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
+ const c01=options.secondaryPositionPolicy==='c01';
+ const foot=c01&&options.preferredFoot===undefined&&seededRandom('c01-foot:'+trialSeed+':'+index)()<.05?
+  'both':ordinaryFoot;
+ if(!(c01?['left','right','both']:['left','right']).includes(foot))throw Error('Invalid preferred foot');
  const secondaries=secondaryPositions(position,foot,rng,options);
  // Assign one stable per-footballer model, not a new role for each attribute.
  // A separate deterministic PRNG preserves the old candidate identity stream.
@@ -560,6 +606,7 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  return candidate;
 }
 export function generateTrialWithCatalog(options={},nationalNamePools){
+ if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
  const count=options.count??100,seed=options.seed??'fa-players-01';
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
  if(typeof seed!=='string'||!seed.length)throw Error('Seed must be a nonempty string');

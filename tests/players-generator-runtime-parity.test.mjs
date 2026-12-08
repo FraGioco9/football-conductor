@@ -44,3 +44,30 @@ test('internal opening candidates preserve youth replay and generate older ages 
  assert.throws(()=>generateTrialWithCatalog({count:1,age:20},pools));
  assert.throws(()=>generateOpeningCandidateWithCatalog({age:40},pools));
 });
+
+test('C01 automatic secondaries respect prerequisites and preferred-foot overrides',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={secondaryPositionPolicy:'c01',seed:'c01-roles-01',count:100};
+ for(const [role,pairs] of [
+  ['RB',[['RM','RWB']]],['LB',[['LM','LWB']]],['CM',[['LWB','LM'],['RWB','RM']]]
+ ]){
+  const options={...opts,primaryPosition:role,preferredFoot:'both',secondaryCount:5};
+  const trial=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(trial,generateTrial(options));
+  for(const player of trial.candidates){
+   assert.equal(player.preferred_foot,'both');
+   const positions=player.secondary_positions;
+   assert.equal(new Set(positions).size,5);
+   assert.ok(!positions.includes('CB')&&!positions.includes('ST'));
+   for(const [dependent,required] of pairs)
+    if(positions.includes(dependent))assert.ok(positions.indexOf(required)>=0&&positions.indexOf(required)<positions.indexOf(dependent));
+  }
+ }
+ const direct=generateTrialWithCatalog({...opts,primaryPosition:'CM',secondaryCount:1,allowedSecondaries:['LW','LWB']},pools);
+ assert.ok(direct.candidates.every(player=>player.secondary_positions.join() === 'LW'));
+ assert.throws(()=>generateTrialWithCatalog({...opts,primaryPosition:'CM',secondaryCount:1,allowedSecondaries:['LWB']},pools),/count impossible/);
+ const gk=generateTrialWithCatalog({...opts,seed:'c01-gk-feet',count:1000,primaryPosition:'GK'},pools);
+ const ambidextrous=gk.candidates.filter(player=>player.preferred_foot==='both').length;
+ assert.ok(ambidextrous>=30&&ambidextrous<=70);
+ assert.ok(gk.candidates.every(player=>player.secondary_positions.length===0));
+});

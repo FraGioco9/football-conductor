@@ -127,12 +127,13 @@ test('Returning from an automatic preview does not pin the one-time auto seed',(
 test('Generator Primary suitability min/max inputs reuse the existing inclusive API contract',()=>{
  const require=createRequire(import.meta.url);
  const {makeOptions}=require('../assets/admin-players.js');
- assert.deepEqual(makeOptions({}),{});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'65',primarySuitabilityMax:'80'}),{primarySuitability:[65,80]});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'70'}),{primarySuitability:[70,90]});
- assert.deepEqual(makeOptions({primarySuitabilityMax:'80'}),{primarySuitability:[1,80]});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'75',primarySuitabilityMax:'75'}),{primarySuitability:75});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'1',primarySuitabilityMax:'90'}),{primarySuitability:[1,90]});
+ assert.deepEqual(makeOptions({}),{secondaryPositionPolicy:'c01'});
+ assert.equal(makeOptions({preferredFoot:'both'}).preferredFoot,'both');
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'65',primarySuitabilityMax:'80'}),{secondaryPositionPolicy:'c01',primarySuitability:[65,80]});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'70'}),{secondaryPositionPolicy:'c01',primarySuitability:[70,90]});
+ assert.deepEqual(makeOptions({primarySuitabilityMax:'80'}),{secondaryPositionPolicy:'c01',primarySuitability:[1,80]});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'75',primarySuitabilityMax:'75'}),{secondaryPositionPolicy:'c01',primarySuitability:75});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'1',primarySuitabilityMax:'90'}),{secondaryPositionPolicy:'c01',primarySuitability:[1,90]});
  for(const raw of [
   {primarySuitabilityMin:'0'},{primarySuitabilityMax:'91'},
   {primarySuitabilityMin:'80',primarySuitabilityMax:'70'},
