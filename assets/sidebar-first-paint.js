@@ -50,8 +50,8 @@ const onClubs=path==='/clubs';
 const onPlayers=path==='/players'||/^\/players\/[1-9][0-9]*$/.test(path);
 const selected=path==='/transfers'?nav.querySelector('[data-shell-word="transfers"]'):path==='/history'?nav.querySelector('[data-nav01-history]'):onPlayers?nav.querySelector('[data-nav01-players]'):path==='/matches'?nav.querySelector('[data-nav01-matches]'):onClubs?nav.querySelector('[data-nav01-clubs]'):nav.querySelector('#app-nav-'+(onCompetition?'divisions':path==='/settings'?'settings':(path==='/admin'||path.startsWith('/admin/'))?'admin':path==='/dashboard'?'dashboard':''));
 for(const link of nav.querySelectorAll('.fc-shell-link')){const active=link===selected;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-let opened=false;try{const saved=sessionStorage.getItem('fc-nav01-expanded'),legacy=saved==='true'||saved==='false'?saved:sessionStorage.getItem('fa-nav01-expanded');opened=legacy==='true';}catch{}
-function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));sessionStorage.removeItem('fa-nav01-expanded');}catch{}paint();}
+let opened=false;try{opened=sessionStorage.getItem('fc-nav01-expanded')==='true';}catch{}
+function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));}catch{}paint();}
 button.addEventListener('click',()=>expand(button.getAttribute('aria-expanded')!=='true'));
 button.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();expand(button.getAttribute('aria-expanded')!=='true');}});
 expand(opened);
