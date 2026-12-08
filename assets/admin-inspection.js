@@ -11,7 +11,12 @@ const filterCopy={"en":{"all":"All","country":"Country","ready":"Ready","account
 const periodCopy={"en":{"humanPaid":"Paid to human agents","aiPaid":"Paid to AI / reserve","paidSplitNote":"Human agents and AI / reserve are components of paid wages, not additional expenses.","forecast":"Configured budget (DRAFT)","periodsLoading":"Loading periods…","periodsUnavailable":"Period data unavailable."},"it":{"humanPaid":"Pagati ad agenti umani","aiPaid":"Pagati ad AI / riserva","paidSplitNote":"Agenti umani e AI / riserva sono componenti degli stipendi pagati, non spese aggiuntive.","forecast":"Budget configurato (DRAFT)","periodsLoading":"Caricamento periodi…","periodsUnavailable":"Dati del periodo non disponibili."},"de":{"humanPaid":"An menschliche Agenten bezahlt","aiPaid":"An KI / Reserve bezahlt","paidSplitNote":"Menschliche Agenten und KI / Reserve sind Bestandteile der gezahlten Gehälter, keine zusätzlichen Ausgaben.","forecast":"Konfiguriertes Budget (DRAFT)","periodsLoading":"Zeiträume werden geladen…","periodsUnavailable":"Zeitraumdaten nicht verfügbar."},"es":{"humanPaid":"Pagados a agentes humanos","aiPaid":"Pagados a IA / reserva","paidSplitNote":"Agentes humanos e IA / reserva son componentes de los salarios pagados, no gastos adicionales.","forecast":"Presupuesto configurado (DRAFT)","periodsLoading":"Cargando períodos…","periodsUnavailable":"Datos del período no disponibles."},"fr":{"humanPaid":"Versés aux agents humains","aiPaid":"Versés à l’IA / réserve","paidSplitNote":"Les agents humains et l’IA / réserve sont des composantes des salaires versés, et non des dépenses supplémentaires.","forecast":"Budget configuré (DRAFT)","periodsLoading":"Chargement des périodes…","periodsUnavailable":"Données de période indisponibles."}};
 const text=k=>{const period=(periodCopy[doc.documentElement.lang]||periodCopy.en)[k];if(period)return period;const filtered=(filterCopy[doc.documentElement.lang]||filterCopy.en)[k];if(filtered)return filtered;const economic=(economyCopy[doc.documentElement.lang]||economyCopy.en)[k];if(economic)return economic;const monitored=(monitoringCopy[doc.documentElement.lang]||monitoringCopy.en)[k];if(monitored)return monitored;const copy=(resetCopy[doc.documentElement.lang]||resetCopy.en)[k];if(copy)return copy;const x=extraKeys.indexOf(k);if(x>=0)return (extra[doc.documentElement.lang]||extra.en)[x];const i=keys.indexOf(k);return i<0?k:(translations[doc.documentElement.lang]||translations.en)[i]};
 const translate=()=>{doc.querySelectorAll('[data-inspection-copy]').forEach(n=>{n.textContent=text(n.dataset.inspectionCopy)});host?.querySelector('[data-admin-back]')?.setAttribute('aria-label',text('back'));};
-for(const lang of Object.keys(resetCopy))Object.assign(resetCopy[lang],executionCopy[lang]);
+for(const lang of Object.keys(resetCopy))Object.assign(resetCopy[lang],executionCopy[lang],{
+ playersResetPrompt:'Delete all players and their contracts. Type RESET PLAYERS.',
+ playersResetDone:'Players deleted.',
+ player_reset_blocked:'Player reset blocked by protected records.'
+});
+Object.assign(resetCopy.it,{playersResetPrompt:'Elimina tutti i giocatori e i loro contratti. Digita RESET PLAYERS.',playersResetDone:'Giocatori eliminati.',player_reset_blocked:'Reset giocatori bloccato da record protetti.'});
 translate();if(!root){
  // Directory visibility is painted atomically by the shared Admin controller.
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});return
@@ -49,7 +54,7 @@ const economyRequest=async path=>{
  return data;
 };
 const showAccess=(base,pageAccess)=>{host.dataset.adminAccess=pageAccess?'granted':'denied';host.hidden=!pageAccess;window.fcAdminAccess=base;window.dispatchEvent(new CustomEvent('fc:admin-access',{detail:base}))};
-const sync=()=>{root.setAttribute('aria-busy',String(busy));if(mode==='economy')root.dataset.inspectionHydrating=String(busy&&!summary);all('[data-inspection-filter],[data-inspection-apply],[data-inspection-clear]').forEach(n=>n.disabled=!allowed||busy||statusKey==='stale');dropdowns.forEach(update=>update());paintPaydayControls();if(mode==='economy')for(const kind of ['clubs','ledger'])paintListControls(kind);all('[data-inspection-scope]').forEach(n=>n.disabled=!allowed||busy);const b=el('[data-inspection-preview]');if(b)b.disabled=!allowed||busy||!all('[data-inspection-scope]:checked').length;el('[data-inspection-refresh]').disabled=busy;const confirm=el('[data-inspection-copy="confirm"],[data-inspection-copy="downloadEvidence"]');if(confirm){confirm.disabled=!allowed||busy||preview?.executable!==true;const k=preview?.executable&&!evidenceExported?'downloadEvidence':'confirm';confirm.dataset.inspectionCopy=k;confirm.textContent=text(k)}};
+const sync=()=>{root.setAttribute('aria-busy',String(busy));if(mode==='economy')root.dataset.inspectionHydrating=String(busy&&!summary);all('[data-inspection-filter],[data-inspection-apply],[data-inspection-clear]').forEach(n=>n.disabled=!allowed||busy||statusKey==='stale');dropdowns.forEach(update=>update());paintPaydayControls();if(mode==='economy')for(const kind of ['clubs','ledger'])paintListControls(kind);all('[data-inspection-scope]').forEach(n=>n.disabled=!allowed||busy);const b=el('[data-inspection-preview]');if(b)b.disabled=!allowed||busy||!all('[data-inspection-scope]:checked').length;el('[data-inspection-refresh]').disabled=busy;const confirm=el('[data-inspection-copy="confirm"],[data-inspection-copy="downloadEvidence"]');if(confirm){confirm.disabled=!allowed||busy||preview?.executable!==true;const k=preview?.executable&&preview.retainedEvidence&&!evidenceExported?'downloadEvidence':'confirm';confirm.dataset.inspectionCopy=k;confirm.textContent=text(k)}};
 function renderList(kind){
  const page=pages[kind],body=el('[data-inspection-list="'+kind+'"]');if(!body)return;
  body.replaceChildren();const n=kind==='clubs'?5:8;
@@ -269,7 +274,22 @@ function exportEvidence(value,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
  const a=doc.createElement('a');a.href=url;a.download=name;doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+async function confirmPlayersReset(){
+ if(!allowed||busy||preview?.executable!==true||preview.confirmation!=='RESET PLAYERS')return;
+ const p=preview;
+ if(window.prompt(text('playersResetPrompt')+'\n'+text('players')+': '+number(p.counts.generated_players)+' · '+text('contracts')+': '+number(p.counts.player_signed_contracts))!==p.confirmation)return;
+ const current=++token;busy=true;sync();setStatus('checking');
+ try{
+  const session=await request('/api/admin/session');if(current!==token)return;
+  const result=await request('/api/admin/players/reset',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:JSON.stringify({confirmation:p.confirmation})});
+  if(current!==token)return;
+  if(result.reset!==true)throw Error('invalid reset receipt');
+  preview=null;renderPreview();setStatus('playersResetDone');window.dispatchEvent(new Event('fc:world-invalidated'));
+ }catch(e){if(current===token){preview=null;renderPreview();setStatus(e.status===409?'player_reset_blocked':e.status===401||e.status===403?'denied':'failed');if(e.status===401||e.status===403){allowed=false;clear();content.hidden=true;showAccess(e.status!==401,false)}}}
+ finally{if(current===token){busy=false;sync()}}
+}
 async function confirmSportingReset(){
+ if(preview?.confirmation==='RESET PLAYERS')return confirmPlayersReset();
  if(!allowed||busy||preview?.executable!==true||!preview.retainedEvidence)return;
  const p=preview;
  if(!evidenceExported){exportEvidence(p.retainedEvidence,'retained-before-reset-'+p.world.generation+'.json');evidenceExported=true;setStatus('saveEvidence');sync();return}
