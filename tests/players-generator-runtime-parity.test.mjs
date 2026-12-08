@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -70,4 +70,32 @@ test('C01 automatic secondaries respect prerequisites and preferred-foot overrid
  const ambidextrous=gk.candidates.filter(player=>player.preferred_foot==='both').length;
  assert.ok(ambidextrous>=30&&ambidextrous<=70);
  assert.ok(gk.candidates.every(player=>player.secondary_positions.length===0));
+});
+
+test('The Admin marked curve reduces outfield dispersion as suitability rises',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const spread=players=>players.reduce((sum,player)=>{
+  const values=Object.values(player.attributes).slice(0,16);
+  const average=values.reduce((a,b)=>a+b)/values.length;
+  return sum+Math.sqrt(values.reduce((acc,value)=>acc+(value-average)**2,0)/values.length);
+ },0)/players.length;
+ const averageDispersions=[];
+ for(const target of [45,60,75,85,90]){
+  const opts={count:100,seed:'c01-marked-curve',primaryPosition:'CM',primarySuitability:target,secondaryPositionPolicy:'c01'};
+  const base=generateTrialWithCatalog(opts,pools);
+  const options={...opts,attributeDispersion:'marked'};
+  const marked=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(marked,generateTrial(options));
+  assert.ok(spread(marked.candidates)<spread(base.candidates));
+  for(const [i,player] of marked.candidates.entries()){
+   assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
+  }
+  averageDispersions.push(spread(marked.candidates));
+ }
+ assert.ok(averageDispersions.at(-1)<averageDispersions[0]);
+ const override=generateTrialWithCatalog({count:8,seed:'c01-marked-override',primaryPosition:'CM',
+  primarySuitability:90,attributeDispersion:'marked',attributes:{stamina:51}},pools);
+ assert.ok(override.candidates.every(player=>player.attributes.stamina===51));
+ const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
+ assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
 });

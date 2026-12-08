@@ -268,6 +268,97 @@ function choosePrimarySuitabilityTarget(spec,seed,index){
 // possible, instead of flattening the eight role-important traits.
 // All the final numbers remain integers. Exact manual attributes and explicit
 // attribute ranges stay locked, as they are in the legacy generator.
+// Dispersion targets for outfield generation. A profile keeps its own relative
+// variation, while the cohort target falls as its generated suitability rises.
+const markedDispersionTargets=[[45,10.5],[60,9.8],[75,9],[85,8.3],[90,8]];
+const baselineOutfieldDispersion=[[75,11.2],[85,10.7],[90,10.4]];
+function interpolateDispersion(curve,suitability){
+ const upper=curve.findIndex(([level])=>level>=suitability);
+ if(upper<0)return curve.at(-1)[1];
+ if(upper===0)return curve[0][1];
+ const [lo,loTarget]=curve[upper-1];
+ const [hi,hiTarget]=curve[upper];
+ return loTarget+(hiTarget-loTarget)*(suitability-lo)/(hi-lo);
+}
+function attributeMean(values){
+ return values.reduce((sum,value)=>sum+value,0)/values.length;
+}
+function attributeVariance(values){
+ const center=attributeMean(values);
+ return attributeMean(values.map(value=>(value-center)**2));
+}
+function roundedGroup(values,total){
+ const result=values.map(value=>Math.round(value));
+ let difference=total-result.reduce((sum,value)=>sum+value,0);
+ while(difference){
+  const step=Math.sign(difference);
+  let best=-1,cost=Infinity;
+  for(let i=0;i<values.length;i++){
+   const next=result[i]+step;
+   if(next<1||next>99)continue;
+   const increase=(next-values[i])**2-(result[i]-values[i])**2;
+   if(increase<cost){best=i;cost=increase;}
+  }
+  result[best]+=step;
+  difference-=step;
+ }
+ return result;
+}
+function applyMarkedAttributeDispersion(attributes,role,suitability,overrides){
+ // Keeper calibration is separate. Explicit attribute overrides are fixed.
+ if(role==='GK')return;
+ const fieldSkills=ATTRIBUTES.filter(key=>!keeperAttributes.includes(key));
+ const shaped=Object.values(getPositionAttributeProfile(role));
+ const other=fieldSkills.filter(key=>!shaped.flat().includes(key));
+ const groups=[...shaped,other].map(keys=>keys.filter(key=>
+  !Object.prototype.hasOwnProperty.call(overrides??{},key)));
+ const automatic=groups.flat();
+ if(automatic.length<2)return;
+ const centers=groups.map(keys=>keys.length?attributeMean(keys.map(key=>attributes[key])):0);
+ const centersByAttribute=groups.flatMap((keys,i)=>keys.map(()=>centers[i]));
+ const variance=attributeVariance(automatic.map(key=>attributes[key]));
+ const centerVariance=attributeVariance(centersByAttribute);
+ const ratio=Math.min(1,interpolateDispersion(markedDispersionTargets,suitability)/
+  interpolateDispersion(baselineOutfieldDispersion,suitability));
+ const goal=variance*ratio**2;
+ const within=variance-centerVariance;
+ const withinScale=goal<=centerVariance?0:within>0?Math.sqrt((goal-centerVariance)/within):1;
+ const betweenScale=goal>=centerVariance?1:Math.sqrt(goal/centerVariance);
+ const center=attributeMean(centersByAttribute);
+ const values=groups.map((keys,i)=>keys.map(key=>
+  center+betweenScale*(centers[i]-center)+withinScale*(attributes[key]-centers[i])));
+ // Center the continuous profile on the current primary score. The equal-size
+ // role groups contribute 65/25/10 integer units per attribute respectively.
+ const weights=[65,25,10];
+ const sum=(xs)=>xs.reduce((a,b)=>a+b,0);
+ const oldTotals=groups.slice(0,3).map(keys=>sum(keys.map(key=>attributes[key])));
+ const score=oldTotals.reduce((acc,total,i)=>acc+weights[i]*total,0);
+ const freeWeight=weights.reduce((acc,w,i)=>acc+w*groups[i].length,0);
+ const correction=freeWeight?(score-weights.reduce((acc,w,i)=>acc+w*sum(values[i]),0))/freeWeight:0;
+ for(const xs of values){
+  for(let i=0;i<xs.length;i++)xs[i]=Math.max(1,Math.min(99,xs[i]+correction));
+ }
+ const roundedTargets=values.slice(0,3).map(xs=>Math.round(sum(xs)));
+ // Search nearby group totals before rounding individual skills. Keeping the
+ // weighted score exact also preserves the existing suitability tolerance.
+ const min=groups.slice(0,3).map(keys=>keys.length);
+ const max=min.map(count=>99*count);
+ let best=oldTotals;
+ const loss=totals=>totals.reduce((acc,total,i)=>acc+(total-roundedTargets[i])**2,0);
+ let bestLoss=loss(best);
+ for(let a=Math.max(min[0],roundedTargets[0]-10);a<=Math.min(max[0],roundedTargets[0]+10);a++){
+  for(let b=Math.max(min[1],roundedTargets[1]-10);b<=Math.min(max[1],roundedTargets[1]+10);b++){
+   const c=(score-65*a-25*b)/10;
+   if(!Number.isInteger(c)||c<min[2]||c>max[2])continue;
+   const trial=[a,b,c], trialLoss=loss(trial);
+   if(trialLoss<bestLoss){best=trial;bestLoss=trialLoss;}
+  }
+ }
+ for(const [index,keys] of groups.entries()){
+  const rounded=roundedGroup(values[index],best[index]??Math.round(sum(values[index])));
+  for(const [i,key] of keys.entries())attributes[key]=rounded[i];
+ }
+}
 function conditionAttributesToPrimarySuitability(attributes,role,target,overrides){
  const original={...attributes};
  const free=ATTRIBUTES.filter(a=>
@@ -578,6 +669,8 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  const actualPrimarySuitability=useSuitabilityTarget?
   conditionAttributesToPrimarySuitability(attributes,position,
    primarySuitabilityTarget,options.attributes):null;
+ if(options.attributeDispersion==='marked')applyMarkedAttributeDispersion(attributes,position,
+  primarySuitabilityTarget??calculatePositionSuitability(attributes,position),options.attributes);
  const secondary=secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
@@ -606,6 +699,7 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  return candidate;
 }
 export function generateTrialWithCatalog(options={},nationalNamePools){
+ if(options.attributeDispersion!==undefined&&options.attributeDispersion!=='marked')throw Error('Invalid attribute dispersion policy');
  if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
  const count=options.count??100,seed=options.seed??'fa-players-01';
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
