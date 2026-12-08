@@ -29,6 +29,16 @@ jobs:
           if-no-files-found: error
       - name: Restore exact checkout
         run: git restore --worktree .
+      - name: Inventory protocol references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -inE 'x-fa-(expected-pool|cc-denomination)|x-fc-(expected-pool|cc-denomination)' -- . ':!.github/workflows/brand-inventory.yml' > "$RUNNER_TEMP/protocol-references.txt" || test "$?" -eq 1
+          cat "$RUNNER_TEMP/protocol-references.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: protocol-references
+          path: ${{ runner.temp }}/protocol-references.txt
       - name: Inventory authentication references
         shell: bash
         run: |
