@@ -303,7 +303,7 @@
       const data=JSON.parse(JSON.stringify(input));
       const invalid=()=>{throw Error("Invalid postseason results")};
       const count=value=>Number.isInteger(value)&&value>=0&&value<=30;
-      if(!rows||data.divisionId!==division.id||!Number.isInteger(data.season)||data.season<1||data.season>4||
+      if(!rows||data.divisionId!==division.id||!Number.isInteger(data.season)||data.season<1||data.season>6||
          !Number.isInteger(data.matchday)||data.matchday<0||data.matchday>33||!Array.isArray(data.ties))invalid();
       const qualified=rows.every(row=>row.played===roundCount);
       if(qualified!==(data.matchday>=roundCount))invalid();
@@ -1291,7 +1291,7 @@
     if(season!==null&&window.fcDevPreviewMode!==true&&
       document.documentElement.dataset.fcDevSeasons===undefined&&
       !(window.fcDebugEnabled===true&&document.documentElement.dataset.fcDevCurrentSeason!==undefined))return false;
-    if(season!==null&&(!Number.isInteger(season)||season<0||season>4))return false;
+    if(season!==null&&(!Number.isInteger(season)||season<0||season>6))return false;
     if(activeDebugSeason!==season){
       activeDebugSeason=season;
       // Source changes invalidate pending providers even if no data was
@@ -1362,7 +1362,7 @@
     if(required.some(id=>!document.getElementById(id)))throw Error("Incomplete generated page");
     const dataset=document.documentElement?.dataset||{};
     activeDebugSeason=window.fcDebugEnabled!==true||dataset.fcDevCurrentSeason===undefined?null:Number(dataset.fcDevCurrentSeason);
-    const devSeasons=(dataset.fcDevSeasons||"").split(",").map(Number).filter(n=>n>=1&&n<=4);
+    const devSeasons=(dataset.fcDevSeasons||"").split(",").map(Number).filter(n=>n>=1&&n<=6);
     const seasons=activeDebugSeason===null?[1]:devSeasons.length?devSeasons.filter(n=>n<=activeDebugSeason):[1];
     if(!seasons.includes(1))seasons.push(1);
     const initial=!warm&&activeDebugSeason===null&&Number.isInteger(window.fcCompetitionInitialSeason)

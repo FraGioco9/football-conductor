@@ -42,6 +42,10 @@ beforeEach(async()=>{
 });
 describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
  it('rolls back late failure then seals days 1–3 as empty V2, no legacy scores',async()=>{
+  const beforeCalendar=await readSportingCoefficients(db,{mode:'live'});
+  expect(beforeCalendar).toMatchObject({mode:'live',season:1,day:3,seasons:[1]});
+  expect(beforeCalendar?.clubs).toHaveLength(256);
+  expect(beforeCalendar?.clubs.every(row=>row.seasonPoints[0]?.numerator==='0')).toBe(true);
   const before=cmd();
   await db.prepare(
    "CREATE TRIGGER fail_lineup_publication BEFORE INSERT ON admin_operations WHEN NEW.command='publish-international-calendar-v1' BEGIN SELECT RAISE(ABORT,'late audit error'); END"
@@ -81,6 +85,7 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
   expect(live).toMatchObject({mode:'live',season:1,day:3,seasons:[1],world});
   expect(live?.clubs).toHaveLength(256);
   expect(live?.countries).toHaveLength(8);
+  expect(live?.clubs.every(row=>row.seasonPoints[0]?.numerator==='0')).toBe(true);
   expect(await readSportingCoefficients(db,{mode:'official'})).toBeNull();
   const coefficientRequest=(query:string,method='GET')=>worker.fetch(
    new Request('https://example.invalid/api/competitions/coefficients'+query,{method}),{DB:db},

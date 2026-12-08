@@ -1,3 +1,5 @@
+import divisions from '../../data/divisions.json' with {type:'json'};
+import { loadSeasonSnapshotAuthority } from './season-snapshot-authority.ts';
 import { canonicalHash } from './catalogue-snapshot.ts';
 import type { SeasonCoefficientEvidence } from './coefficient-season-evidence.ts';
 import type { Database } from './database.ts';
@@ -123,7 +125,29 @@ export async function readSportingCoefficients(db: Database, request: ReadReques
     ${live ? '' : 'AND p.season_number IS NOT NULL'}
   `).bind(world.generation, COEFFICIENT_VERSION, season, day).first<SnapshotRow>();
 
-  const historical = first ? (await db.prepare(`${snapshotSelect}
+  const preseason = live && day<=12;
+  let anchor:SeasonCoefficientEvidence|null = first ? await decodeSnapshot(first,!live) : null;
+  if(preseason){
+    // Active administrative days precede calendar publication and may have no day snapshot.
+    // The approved roster supplies identities only. No ranking is inferred from its order.
+    if(!anchor){
+      const {snapshot}=await loadSeasonSnapshotAuthority(db,world);
+      const clubs=snapshot.bindings.flatMap(binding=>{
+        const division=divisions.find(item=>item.id===binding.competitionId);
+        return division ? binding.clubIds.map(clubId=>({clubId,countryId:division.countryId,
+          domesticUnits:0,internationalUnits:0})) : [];
+      });
+      const countries=[...new Set(clubs.map(club=>club.countryId))].map(countryId=>({
+        countryId,units:{numerator:0n,denominator:1n},
+      }));
+      anchor={season,throughDay:day,clubs,countries};
+    }else{
+      anchor={...anchor,clubs:anchor.clubs.map(club=>({...club,domesticUnits:0,internationalUnits:0})),
+        countries:anchor.countries.map(country=>({...country,units:{numerator:0n,denominator:1n}}))};
+    }
+  }
+
+  const historical = anchor ? (await db.prepare(`${snapshotSelect}
     WHERE s.generation=? AND s.rules_version=? AND s.season_number BETWEEN ? AND ?
       AND p.season_number IS NOT NULL
     ORDER BY s.season_number DESC
@@ -133,12 +157,11 @@ export async function readSportingCoefficients(db: Database, request: ReadReques
   if (current.generation !== world.generation || current.revision !== world.revision) {
     throw new ApiError(409, 'stale_world');
   }
-  if (!first) return null;
+  if (!anchor) return null;
 
   // A pre-publication prefix may be absent at rollout. A gap within published history is invalid.
   if (historical.some((row, index) => row.season_number !== season - index - 1)) return invalidEvidence();
 
-  const anchor = await decodeSnapshot(first, !live);
   const window = [anchor, ...await Promise.all(historical.map(row => decodeSnapshot(row, true)))];
   return { world, mode: live ? 'live' as const : 'official' as const, season, day,
     seasons: window.map(snapshot => snapshot.season), ...rankSnapshots(anchor, window) };

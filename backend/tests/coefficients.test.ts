@@ -95,8 +95,8 @@ describe('COEF history', () => {
     publication_hash: 'b'.repeat(64), archive_hash: 'b'.repeat(64) };
   };
   const world = { schema_version: 1, generation: '99c8ae1c-0656-4a64-9c7d-dec0a4b43fcf',
-   revision: 90, season_number: 3, day: 10, phase: 'active' };
-  const live = await snapshot(3, 10, false);
+   revision: 90, season_number: 3, day: 20, phase: 'active' };
+  const live = await snapshot(3, 20, false);
   const inactive = await snapshot(2, 56, true);
   const original = await snapshot(1, 56, false);
   let rows = [inactive, original];

@@ -2454,6 +2454,8 @@ html[data-theme="light"][data-coefficient-scope="countries"] [data-coefficient-s
 
 .coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:92px;min-width:92px;max-width:92px}
 .coefficient-table.app-world-standing-table tr>.coefficient-active{width:110px;min-width:110px;max-width:110px}
-.coefficient-sort-indicator{position:absolute;left:calc(100% + 3px);top:0}
-.club-coefficient{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron,
+.coefficient-table th[aria-sort="descending"] .app-players-sort-chevron{visibility:visible;opacity:1}
+.coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron{transform:translateY(-50%) rotate(180deg)}
+.club-overview-layout>.club-coefficient{grid-column:1/-1;padding:12px 18px}
 .club-coefficient [data-coefficient-status]{color:var(--muted)}

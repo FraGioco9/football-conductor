@@ -46,11 +46,11 @@ export async function deriveSeasonCoefficientEvidence(
     const fixtures = schedule.fixtures.filter(fixture => fixture.competitionId === binding.competitionId);
     const coverage = fixtures.some(fixture => fixture.day > lastDay) ? { throughDay: lastDay } : undefined;
     const table = await rankLeagueTable(binding.competitionId, binding.clubIds, fixtures, results, schedule.seed, coverage);
-    for (const { clubId, rank } of table) {
+    for (const { clubId, rank, played } of table) {
       clubs.set(clubId, {
         clubId,
         countryId,
-        domesticUnits: domesticUnits(domestic.tier === 1 ? 1 : 2, rank),
+        domesticUnits: played>0 ? domesticUnits(domestic.tier === 1 ? 1 : 2, rank) : 0,
         internationalUnits: 0,
       });
     }

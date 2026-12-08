@@ -97,22 +97,31 @@ if (navigation && panel) {
    const th=element('th');
    th.scope='col';
    const selected=currentSort?.season===season;
-   if(selected)th.setAttribute('aria-sort',currentSort.ascending?'ascending':'descending');
+   th.setAttribute('aria-sort',selected?(currentSort.ascending?'ascending':'descending'):'none');
    const button=element('button');
    button.type='button';
    button.className='app-players-sort-button';
    button.dataset.sortSeason=String(season);
    const caption=element('span',label);
    caption.className='app-players-sort-label';
-   if(selected){
-    const indicator=element('span',currentSort.ascending?'↑':'↓');
-    indicator.className='coefficient-sort-indicator';
-    indicator.setAttribute('aria-hidden','true');
-    caption.append(indicator);
-   }
+   const ns='http://www.w3.org/2000/svg';
+   const chevron=document.createElementNS(ns,'svg');
+   chevron.classList.add('app-players-sort-chevron');
+   chevron.setAttribute('viewBox','0 0 20 20');
+   chevron.setAttribute('aria-hidden','true');
+   const stroke=document.createElementNS(ns,'path');
+   stroke.setAttribute('d','m5 7 5 5 5-5');
+   stroke.setAttribute('fill','none');
+   stroke.setAttribute('stroke','currentColor');
+   stroke.setAttribute('stroke-width','1.75');
+   stroke.setAttribute('stroke-linecap','round');
+   stroke.setAttribute('stroke-linejoin','round');
+   chevron.append(stroke);
+   caption.append(chevron);
    button.append(caption);
    button.addEventListener('click',()=>{
-    sorting.set(current.scope,{season,ascending:selected?!currentSort.ascending:false});
+    if(selected&&currentSort.ascending)sorting.delete(current.scope);
+    else sorting.set(current.scope,{season,ascending:selected});
     paint();
    });
    th.append(button);

@@ -43,7 +43,7 @@ export async function fetchCoefficients({mode = 'live', scope = 'clubs', club, s
 export function paintClubCoefficient(node, data, failed = false) {
  if (!node) return;
  const t = coefficientCopy();
- node.querySelector('h3').textContent = t.coefficient;
+ node.querySelector('h2').textContent = t.coefficient;
  const status = node.querySelector('[data-coefficient-status]');
  const values = node.querySelector('dl');
  const row = data?.rows[0];

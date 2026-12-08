@@ -403,15 +403,28 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
  const days=new Map(globalThis.fcWorldCalendarModel.createSeason(season).days.flatMap(day=>
   day.events.filter(event=>event.competitionIds.includes(definition.id)).map(event=>[event.marker,day.day])));
  const random=randomSource('DEV-COEF:'+definition.id+':'+season);
- const ordered=entrants.map(id=>({id,key:random()})).sort((a,b)=>a.key-b.key).map(({id})=>id);
- const ranks=new Map(ordered.map(id=>[id,{pts:0,gf:0,ga:0,w:0,awayGoals:0,awayWins:0,opponents:[],matchUnits:0,bonus:0}]));
- const fixtures=[];
+ const groups=new Map();
+ for(const id of entrants){
+  const country=id.split('-')[0];
+  const group=groups.get(country)??[];
+  group.push(id);
+  groups.set(country,group);
+ }
+ if(groups.size!==8||[...groups.values()].some(group=>group.length!==3)||new Set(entrants).size!==24)
+  throw Error('Invalid DEV cup entrants');
+ const shuffle=items=>items.map(value=>({value,key:random()})).sort((a,b)=>a.key-b.key).map(item=>item.value);
+ const ordered=shuffle([...groups.values()]).flatMap(shuffle);
+ const ranks=new Map(ordered.map(id=>[id,{pts:0,gf:0,ga:0,w:0,drawn:0,awayGoals:0,awayWins:0,opponents:[],matchUnits:0,bonus:0,recent:[]}]));
+ const fixtures=[],schedule=[],results=[];
  const multiplier=definition.id==='int-1'?30:15;
  const [league,...knockouts]=definition.rules.phases;
- const play=(day,home,away,phase)=>{
+ const play=(marker,home,away,phase,detail)=>{
+  const day=days.get(marker);
   const score=randomSource('DEV-COEF-MATCH:'+definition.id+':'+season+':'+day+':'+home+':'+away);
-  const fixture={day,home,away,phase,homeGoals:Math.floor(score()*4),awayGoals:Math.floor(score()*4)};
-  fixtures.push(fixture);
+  const played=day<=throughDay;
+  const fixture={day,marker,home,away,phase,homeGoals:played?Math.floor(score()*4):null,awayGoals:played?Math.floor(score()*4):null,...detail};
+  schedule.push(fixture);
+  if(played)fixtures.push(fixture);
   return fixture;
  };
  const credit=({home,away,homeGoals,awayGoals})=>{
@@ -419,24 +432,24 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
   ranks.get(away).matchUnits+=awayGoals>homeGoals?2:homeGoals===awayGoals?1:0;
  };
  for(const [round,marker] of league.calendarEvents.entries()){
-  const day=days.get(marker);
-  if(day>throughDay)break;
-  // Three odd offsets give three home and three away games against six
+  // Three odd offsets between country blocks give three home and three away games against six
   // distinct opponents. Alternate parity splits each offset into two rounds.
-  const offset=2*Math.floor(round/2)+1;
+  const offset=2*Math.floor(round/2)+3;
   for(let i=round%2;i<ordered.length;i+=2){
-   const fixture=play(day,ordered[i],ordered[(i+offset)%ordered.length],'league');
+   const fixture=play(marker,ordered[i],ordered[(i+offset)%ordered.length],'league',{round:round+1});
+   if(fixture.homeGoals===null)continue;
    credit(fixture);
    const {home,away,homeGoals,awayGoals}=fixture,h=ranks.get(home),a=ranks.get(away);
    h.gf+=homeGoals;h.ga+=awayGoals;h.opponents.push(away);
    a.gf+=awayGoals;a.ga+=homeGoals;a.opponents.push(home);a.awayGoals+=awayGoals;
    if(homeGoals>awayGoals){h.pts+=3;h.w++;}
    else if(awayGoals>homeGoals){a.pts+=3;a.w++;a.awayWins++;}
-   else{h.pts++;a.pts++;}
+   else{h.pts++;a.pts++;h.drawn++;a.drawn++;}
+   h.recent.unshift({result:homeGoals>awayGoals?'W':homeGoals===awayGoals?'D':'L',round:round+1,homeId:home,awayId:away});
+   a.recent.unshift({result:awayGoals>homeGoals?'W':awayGoals===homeGoals?'D':'L',round:round+1,homeId:home,awayId:away});
   }
  }
- if(days.get(league.calendarEvents.at(-1))<=throughDay){
-  const values=id=>{
+ const values=id=>{
    const r=ranks.get(id),opponents=r.opponents.map(opponent=>ranks.get(opponent));
    return [r.pts,r.gf-r.ga,r.gf,r.w,r.awayGoals,r.awayWins,
     opponents.reduce((sum,o)=>sum+o.pts,0),opponents.reduce((sum,o)=>sum+o.gf-o.ga,0),
@@ -447,6 +460,7 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
    for(const [i,value] of av.entries())if(value!==bv[i])return bv[i]-value;
    return a<b?-1:a>b?1:0;
   });
+ if(days.get(league.calendarEvents.at(-1))<=throughDay){
   for(const [index,id] of table.slice(0,12).entries())ranks.get(id).bonus=index<4?6:1;
   const winners=new Map();
   const bonuses={playoffs:1,quarterfinals:2,semifinals:4,final:8};
@@ -454,64 +468,97 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
    for(const tie of phase.ties){
     const clubs=tie.participants.map(source=>source.tieId?winners.get(source.tieId):table[source.rank-1]);
     if(clubs.some(id=>!id))continue;
-    clubs.sort((a,b)=>table.indexOf(a)-table.indexOf(b));
-    let balance=0;
+    if(tie.homePolicy!=='neutral')clubs.sort((a,b)=>table.indexOf(a)-table.indexOf(b));
+    let balance=0,winnerId=null;
+    const legs=[];
     for(const [leg, marker] of phase.calendarEvents.entries()){
-     const day=days.get(marker);
-     if(day>throughDay)break;
      const [home,away]=tie.legs===2&&leg===0?[clubs[1],clubs[0]]:clubs;
-     const fixture=play(day,home,away,phase.id);
+     const fixture=play(marker,home,away,phase.id,{round:phase.id+':'+(leg+1),tieId:tie.id,leg:leg+1,neutral:tie.homePolicy==='neutral'});
+     legs.push(fixture.homeGoals===null?null:fixture);
+     if(fixture.homeGoals===null)continue;
      balance+=(fixture.homeGoals-fixture.awayGoals)*(home===clubs[0]?1:-1);
      if(leg===tie.legs-1){
       const shootout=randomSource('DEV-COEF-SHOOTOUT:'+definition.id+':'+season+':'+tie.id);
       const winner=balance===0?clubs[Math.floor(shootout()*2)]:clubs[balance>0?0:1];
       if(balance===0)fixture.shootoutWinner=winner;
+      winnerId=winner;
       winners.set(tie.id,winner);
       ranks.get(winner).bonus+=bonuses[phase.id];
      }
      credit(fixture);
     }
+    results.push({id:tie.id,tieId:tie.id,winnerId,legs});
    }
   }
  }
- return {fixtures,units:new Map([...ranks].map(([id,fact])=>[id,(fact.matchUnits+fact.bonus)*multiplier]))};
+ return {fixtures,schedule,results,ranks,table,units:new Map([...ranks].map(([id,fact])=>[id,(fact.matchUnits+fact.bonus)*multiplier]))};
+}
+
+function previewCupEntrants(manifest, season, index){
+ return manifest.divisions.filter(division=>division.tier===1).flatMap(division=>{
+  const qualified=season===1?division.clubs:createPreviewStandings(division,rounds,season-1).rows.map(row=>row.club);
+  return qualified.slice(index*3,index*3+3);
+ });
+}
+
+/** Read-only projection for the Debug Cup page, sharing the rankings' results. */
+export function createPreviewCupSeasonData(manifest, id, season, day){
+ const definition=manifest.competitions.find(competition=>competition.id===id);
+ if(!definition||!['int-1','int-2'].includes(id))throw Error('Invalid DEV cup');
+ const participants=previewCupEntrants(manifest,season,id==='int-1'?0:1);
+ const byId=new Map(participants.map(club=>[club.countryId+'-'+club.clubId,club]));
+ const cup=createPreviewInternationalCup(definition,[...byId.keys()],season,day);
+ const fixture=g=>({
+  day:g.day,marker:g.marker,round:g.round,phaseId:g.phase,tieId:g.tieId??null,leg:g.leg??null,neutral:g.neutral??false,
+  homeId:g.home,awayId:g.away,homeGoals:g.homeGoals,awayGoals:g.awayGoals,kickoff:null,
+  afterExtraTime:!!g.shootoutWinner,
+  penalties:g.shootoutWinner?{homeId:g.home,awayId:g.away,
+   homeGoals:g.shootoutWinner===g.home?5:4,awayGoals:g.shootoutWinner===g.away?5:4}:null,
+ });
+ const standings=cup.table.map(id=>{
+  const r=cup.ranks.get(id),played=r.opponents.length;
+  return {club:byId.get(id),played,won:r.w,drawn:r.drawn,lost:played-r.w-r.drawn,
+   gf:r.gf,ga:r.ga,gd:r.gf-r.ga,pts:r.pts,recent:r.recent.slice(0,5)};
+ });
+ const totalGoals=cup.fixtures.reduce((total,game)=>total+game.homeGoals+game.awayGoals,0);
+ const matchesPlayed=cup.fixtures.length;
+ const next=cup.schedule.filter(g=>g.day>day).sort((a,b)=>a.day-b.day)[0];
+ return {season,rulesVersion:definition.rules.version,participants,fixtures:cup.schedule.map(fixture),
+  results:cup.results.map(tie=>({...tie,legs:tie.legs.map(game=>game?fixture(game):null)})),
+  statistics:{standings,overview:{matchesPlayed,totalGoals,goalsPerMatch:matchesPlayed?totalGoals/matchesPlayed:0},teams:[],players:[]},
+  currentMatchday:next?.round??null,status:'partial',provenance:{kind:'fictional'}};
 }
 
 /** Coefficient preview for the existing domestic and fictional international results. */
 export function createPreviewCoefficientRankings(manifest, {season, day, matchdays}) {
- if(season===0||matchdays===0)return null;
+ if(season===0)return null;
  if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV coefficient catalogue');
  const seasons=Array.from({length:Math.min(5,season)},(_,index)=>season-index);
  const weights=[6,5,4,3,2].slice(0,seasons.length);
  const weightSum=weights.reduce((sum,weight)=>sum+weight,0);
  const perSeason=seasons.map(number=>{
   const played=previewSeasonMatchdays(number,{season,matchdays});
-  const clubs=new Map(),countries=new Map(),entrants=[[],[]];
+  const clubs=new Map(),countries=new Map();
   for(const division of manifest.divisions){
-   const {countryId,tier,clubs:members}=division;
+   const {countryId,tier}=division;
    const standings=createPreviewStandings(division,played,number);
-   for(const [index,{club}] of standings.rows.entries()){
-    clubs.set(countryId+'-'+club.clubId,(tier===1?3000:1500)-100*index);
+   for(const [index,{club,played:games}] of standings.rows.entries()){
+    clubs.set(countryId+'-'+club.clubId,games>0?(tier===1?3000:1500)-100*index:0);
    }
-   if(tier===1){
-    const qualified=number===1?members:createPreviewStandings(division,rounds,number-1).rows.map(row=>row.club);
-    for(const [i,group] of entrants.entries())group.push(...qualified.slice(i*3,i*3+3).map(club=>countryId+'-'+club.clubId));
-    countries.set(countryId,0);
-   }
+   if(tier===1)countries.set(countryId,0);
   }
-  let hasInternational=false;
   for(const [i,id] of ['int-1','int-2'].entries()){
    const definition=manifest.competitions.find(competition=>competition.id===id);
-   if(!definition||entrants[i].length!==24)throw Error('Incomplete DEV international competition');
-   const cup=createPreviewInternationalCup(definition,entrants[i],number,number===season?day:56);
-   hasInternational ||= cup.fixtures.length>0;
+   const entrants=previewCupEntrants(manifest,number,i).map(club=>club.countryId+'-'+club.clubId);
+   if(!definition)throw Error('Incomplete DEV international competition');
+   const cup=createPreviewInternationalCup(definition,entrants,number,number===season?day:56);
    for(const [clubId,units] of cup.units){
     const countryId=clubId.split('-')[0];
     clubs.set(clubId,clubs.get(clubId)+units);
     countries.set(countryId,countries.get(countryId)+units);
    }
   }
-  return {clubs,countries,hasInternational};
+  return {clubs,countries};
  });
  const exact=(numerator,denominator)=>({numerator:String(numerator),denominator:String(denominator)});
  const rank=(kind,divisor)=>{
@@ -529,5 +576,5 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
   }));
  };
  return {mode:'live',season,day,seasons,clubs:rank('clubs',1),
-  countries:perSeason.some(facts=>facts.hasInternational)?rank('countries',6):[]};
+  countries:rank('countries',6)};
 }
