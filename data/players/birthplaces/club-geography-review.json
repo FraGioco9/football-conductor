@@ -1506,7 +1506,9 @@
       "countryId": "NL",
       "clubId": 11,
       "geonames_id": 2759879,
-      "review_status": "pending-locality-scope"
+      "review_status": "reviewed-city-region",
+      "note": "Almere Stad populated-place proxy for club city Almere; Dutch short name Almere; not municipality ADM2 6544259.",
+      "source": "https://www.geonames.org/2759879"
     },
     {
       "countryId": "NL",
