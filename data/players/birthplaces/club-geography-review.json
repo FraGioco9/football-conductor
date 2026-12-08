@@ -1,0 +1,1926 @@
+{
+  "schema_version": 1,
+  "evidence_run": 48121201638,
+  "mappings": [
+    {
+      "countryId": "BR",
+      "clubId": 1,
+      "geonames_id": 3448439,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 2,
+      "geonames_id": 3451190,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 3,
+      "geonames_id": 3448439,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 4,
+      "geonames_id": 3451190,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 5,
+      "geonames_id": 3470127,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 6,
+      "geonames_id": 3452925,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 7,
+      "geonames_id": 3450554,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 8,
+      "geonames_id": 3464975,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 9,
+      "geonames_id": 3470127,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 10,
+      "geonames_id": 3452925,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 11,
+      "geonames_id": 3399415,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 12,
+      "geonames_id": 3390760,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 13,
+      "geonames_id": 3449433,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 14,
+      "geonames_id": 3469058,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 15,
+      "geonames_id": 3467865,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 16,
+      "geonames_id": 3405870,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 17,
+      "geonames_id": 3462377,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 18,
+      "geonames_id": 3450554,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 19,
+      "geonames_id": 3464975,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 20,
+      "geonames_id": 3399415,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 21,
+      "geonames_id": 3390760,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 22,
+      "geonames_id": 3451328,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 23,
+      "geonames_id": 3448636,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 24,
+      "geonames_id": 3465038,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 25,
+      "geonames_id": 3466537,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 26,
+      "geonames_id": 3394023,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 27,
+      "geonames_id": 3397277,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 28,
+      "geonames_id": 3395981,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 29,
+      "geonames_id": 3471872,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 30,
+      "geonames_id": 3386496,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 31,
+      "geonames_id": 3388368,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 32,
+      "geonames_id": 3458449,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 33,
+      "geonames_id": 3457671,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 34,
+      "geonames_id": 3454244,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 35,
+      "geonames_id": 3466296,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 36,
+      "geonames_id": 3465196,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 37,
+      "geonames_id": 3469968,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 38,
+      "geonames_id": 3459712,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 39,
+      "geonames_id": 3445831,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "BR",
+      "clubId": 40,
+      "geonames_id": 3459505,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 1,
+      "geonames_id": 2867714,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 2,
+      "geonames_id": 2950159,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 3,
+      "geonames_id": 2935517,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 4,
+      "geonames_id": 2911298,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 5,
+      "geonames_id": 2950159,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 6,
+      "geonames_id": 2879139,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 7,
+      "geonames_id": 2925533,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 8,
+      "geonames_id": 2886242,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 9,
+      "geonames_id": 2867714,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 10,
+      "geonames_id": 2825297,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 11,
+      "geonames_id": 2878234,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 12,
+      "geonames_id": 2944388,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 13,
+      "geonames_id": 2911298,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 14,
+      "geonames_id": 2935517,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 15,
+      "geonames_id": 2925533,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 16,
+      "geonames_id": 2879139,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 17,
+      "geonames_id": 2886242,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 18,
+      "geonames_id": 2910831,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 19,
+      "geonames_id": 2861650,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 20,
+      "geonames_id": 2934246,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 21,
+      "geonames_id": 2806654,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 22,
+      "geonames_id": 2925177,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 23,
+      "geonames_id": 2944388,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 24,
+      "geonames_id": 2921466,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 25,
+      "geonames_id": 2869894,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 26,
+      "geonames_id": 2874225,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 27,
+      "geonames_id": 2902584,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 28,
+      "geonames_id": 2954172,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 29,
+      "geonames_id": 2947416,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 30,
+      "geonames_id": 2891122,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 31,
+      "geonames_id": 2892794,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 32,
+      "geonames_id": 2907851,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 33,
+      "geonames_id": 2938913,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 34,
+      "geonames_id": 2844588,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 35,
+      "geonames_id": 2874545,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 36,
+      "geonames_id": 2945024,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 37,
+      "geonames_id": 2934691,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 38,
+      "geonames_id": 2928810,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 39,
+      "geonames_id": 3247449,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "DE",
+      "clubId": 40,
+      "geonames_id": 2867543,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 1,
+      "geonames_id": 2643743,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 2,
+      "geonames_id": 2643123,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 3,
+      "geonames_id": 2644210,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 4,
+      "geonames_id": 2655603,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 5,
+      "geonames_id": 2643743,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 6,
+      "geonames_id": 2643123,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 7,
+      "geonames_id": 2644210,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 8,
+      "geonames_id": 2644688,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 9,
+      "geonames_id": 2641673,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 10,
+      "geonames_id": 2638077,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 11,
+      "geonames_id": 2641170,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 12,
+      "geonames_id": 2654710,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 13,
+      "geonames_id": 2655603,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 14,
+      "geonames_id": 2654675,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 15,
+      "geonames_id": 2644668,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 16,
+      "geonames_id": 2636531,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 17,
+      "geonames_id": 2638077,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 18,
+      "geonames_id": 2641170,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 19,
+      "geonames_id": 2652221,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 20,
+      "geonames_id": 2637487,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 21,
+      "geonames_id": 2633691,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 22,
+      "geonames_id": 2651347,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 23,
+      "geonames_id": 2655095,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 24,
+      "geonames_id": 2636841,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 25,
+      "geonames_id": 2642607,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 26,
+      "geonames_id": 2641181,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 27,
+      "geonames_id": 2646057,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 28,
+      "geonames_id": 2655524,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 29,
+      "geonames_id": 2639912,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 30,
+      "geonames_id": 2655237,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 31,
+      "geonames_id": 2654993,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 32,
+      "geonames_id": 2645425,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 33,
+      "geonames_id": 2654264,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 34,
+      "geonames_id": 2639996,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 35,
+      "geonames_id": 2639577,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 36,
+      "geonames_id": 2634677,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 37,
+      "geonames_id": 2643339,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 38,
+      "geonames_id": 2640194,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 39,
+      "geonames_id": 2655459,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ENG",
+      "clubId": 40,
+      "geonames_id": 2640729,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 1,
+      "geonames_id": 3117735,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 2,
+      "geonames_id": 3128760,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 3,
+      "geonames_id": 3117735,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 4,
+      "geonames_id": 2509954,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 5,
+      "geonames_id": 2510911,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 6,
+      "geonames_id": 3128760,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 7,
+      "geonames_id": 3128026,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 8,
+      "geonames_id": 2509509,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 9,
+      "geonames_id": 3104324,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 10,
+      "geonames_id": 2514256,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 11,
+      "geonames_id": 3110044,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 12,
+      "geonames_id": 3105976,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 13,
+      "geonames_id": 3119841,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 14,
+      "geonames_id": 3121456,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 15,
+      "geonames_id": 2509954,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 16,
+      "geonames_id": 2510911,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 17,
+      "geonames_id": 3128026,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 18,
+      "geonames_id": 2515270,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 19,
+      "geonames_id": 2514256,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 20,
+      "geonames_id": 2512989,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 21,
+      "geonames_id": 3114472,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 22,
+      "geonames_id": 3121437,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 23,
+      "geonames_id": 2518559,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 24,
+      "geonames_id": 3104499,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 25,
+      "geonames_id": 3106672,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 26,
+      "geonames_id": 2517117,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 27,
+      "geonames_id": 2513416,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 28,
+      "geonames_id": 3121424,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 29,
+      "geonames_id": 3114711,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 30,
+      "geonames_id": 2521978,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 31,
+      "geonames_id": 2519240,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 32,
+      "geonames_id": 3109718,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 33,
+      "geonames_id": 2521886,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 34,
+      "geonames_id": 2520600,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 35,
+      "geonames_id": 2511174,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 36,
+      "geonames_id": 2520058,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 37,
+      "geonames_id": 3127461,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 38,
+      "geonames_id": 3111108,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 39,
+      "geonames_id": 2519752,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "ES",
+      "clubId": 40,
+      "geonames_id": 2516326,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 1,
+      "geonames_id": 2988507,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 2,
+      "geonames_id": 2995469,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 3,
+      "geonames_id": 2996944,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 4,
+      "geonames_id": 2988507,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 5,
+      "geonames_id": 2998324,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 6,
+      "geonames_id": 2993458,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 7,
+      "geonames_id": 2990440,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 8,
+      "geonames_id": 2995469,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 9,
+      "geonames_id": 2996944,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 10,
+      "geonames_id": 2972315,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 11,
+      "geonames_id": 3031582,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 12,
+      "geonames_id": 3003093,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 13,
+      "geonames_id": 2990969,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 14,
+      "geonames_id": 2973783,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 15,
+      "geonames_id": 2983990,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 16,
+      "geonames_id": 2980291,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 17,
+      "geonames_id": 2998324,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 18,
+      "geonames_id": 2990440,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 19,
+      "geonames_id": 2972315,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 20,
+      "geonames_id": 3031582,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 21,
+      "geonames_id": 2990969,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 22,
+      "geonames_id": 3030300,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 23,
+      "geonames_id": 2992166,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 24,
+      "geonames_id": 2984114,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 25,
+      "geonames_id": 3003796,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 26,
+      "geonames_id": 3037656,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 27,
+      "geonames_id": 3035843,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 28,
+      "geonames_id": 2994160,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 29,
+      "geonames_id": 3029241,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 30,
+      "geonames_id": 2971549,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 31,
+      "geonames_id": 3020686,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 32,
+      "geonames_id": 2997577,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 33,
+      "geonames_id": 3024635,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 34,
+      "geonames_id": 2971041,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 35,
+      "geonames_id": 3037854,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 36,
+      "geonames_id": 2990363,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 37,
+      "geonames_id": 2990999,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 38,
+      "geonames_id": 3014728,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 39,
+      "geonames_id": 3003603,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "FR",
+      "clubId": 40,
+      "geonames_id": 2989317,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 1,
+      "geonames_id": 3173435,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 2,
+      "geonames_id": 3169070,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 3,
+      "geonames_id": 3165524,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 4,
+      "geonames_id": 3172394,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 5,
+      "geonames_id": 3173435,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 6,
+      "geonames_id": 3169070,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 7,
+      "geonames_id": 3172394,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 8,
+      "geonames_id": 3165524,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 9,
+      "geonames_id": 3182164,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 10,
+      "geonames_id": 3181928,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 11,
+      "geonames_id": 3176959,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 12,
+      "geonames_id": 3176219,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 13,
+      "geonames_id": 3178229,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 14,
+      "geonames_id": 3171457,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 15,
+      "geonames_id": 3181928,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 16,
+      "geonames_id": 3176959,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 17,
+      "geonames_id": 3176219,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 18,
+      "geonames_id": 3164527,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 19,
+      "geonames_id": 3167053,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 20,
+      "geonames_id": 3165185,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 21,
+      "geonames_id": 3165072,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 22,
+      "geonames_id": 2525473,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 23,
+      "geonames_id": 3164603,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 24,
+      "geonames_id": 2523920,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 25,
+      "geonames_id": 3174953,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 26,
+      "geonames_id": 3172629,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 27,
+      "geonames_id": 3170647,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 28,
+      "geonames_id": 3177838,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 29,
+      "geonames_id": 3176515,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 30,
+      "geonames_id": 3181554,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 31,
+      "geonames_id": 3182351,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 32,
+      "geonames_id": 2525068,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 33,
+      "geonames_id": 3173331,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 34,
+      "geonames_id": 3178957,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 35,
+      "geonames_id": 3164419,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 36,
+      "geonames_id": 3171728,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 37,
+      "geonames_id": 3171180,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 38,
+      "geonames_id": 3171168,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 39,
+      "geonames_id": 3168673,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "IT",
+      "clubId": 40,
+      "geonames_id": 3175081,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 1,
+      "geonames_id": 2759794,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 2,
+      "geonames_id": 2747891,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 3,
+      "geonames_id": 2756253,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 4,
+      "geonames_id": 2759794,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 5,
+      "geonames_id": 2747891,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 6,
+      "geonames_id": 2745912,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 7,
+      "geonames_id": 2756253,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 8,
+      "geonames_id": 2747373,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 9,
+      "geonames_id": 2755251,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 10,
+      "geonames_id": 2746301,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 11,
+      "geonames_id": 2759879,
+      "review_status": "pending-locality-scope"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 12,
+      "geonames_id": 2758401,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 13,
+      "geonames_id": 2750053,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 14,
+      "geonames_id": 2756071,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 15,
+      "geonames_id": 2759661,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 16,
+      "geonames_id": 2759706,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 17,
+      "geonames_id": 2755003,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 18,
+      "geonames_id": 2751773,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 19,
+      "geonames_id": 2751283,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 20,
+      "geonames_id": 2756669,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 21,
+      "geonames_id": 2743856,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 22,
+      "geonames_id": 2743477,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 23,
+      "geonames_id": 2756987,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 24,
+      "geonames_id": 2751792,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 25,
+      "geonames_id": 2759821,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 26,
+      "geonames_id": 2759706,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 27,
+      "geonames_id": 2754064,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 28,
+      "geonames_id": 2759798,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 29,
+      "geonames_id": 2748413,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 30,
+      "geonames_id": 2745467,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 31,
+      "geonames_id": 2747596,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 32,
+      "geonames_id": 2759899,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 33,
+      "geonames_id": 2754447,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 34,
+      "geonames_id": 2745641,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 35,
+      "geonames_id": 2749234,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 36,
+      "geonames_id": 2747930,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 37,
+      "geonames_id": 2759875,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 38,
+      "geonames_id": 2751738,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 39,
+      "geonames_id": 2753376,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "NL",
+      "clubId": 40,
+      "geonames_id": 2756136,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 1,
+      "geonames_id": 2267057,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 2,
+      "geonames_id": 2735943,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 3,
+      "geonames_id": 2267057,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 4,
+      "geonames_id": 2742032,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 5,
+      "geonames_id": 2735943,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 6,
+      "geonames_id": 2738752,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 7,
+      "geonames_id": 2740637,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 8,
+      "geonames_id": 2262963,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 9,
+      "geonames_id": 2271772,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 10,
+      "geonames_id": 2742032,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 11,
+      "geonames_id": 2267827,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 12,
+      "geonames_id": 2742611,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 13,
+      "geonames_id": 2268339,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 14,
+      "geonames_id": 2732547,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 15,
+      "geonames_id": 2738752,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 16,
+      "geonames_id": 2740637,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 17,
+      "geonames_id": 2262963,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 18,
+      "geonames_id": 2737824,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 19,
+      "geonames_id": 2732649,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 20,
+      "geonames_id": 2268436,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 21,
+      "geonames_id": 2742416,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 22,
+      "geonames_id": 2740761,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 23,
+      "geonames_id": 2736469,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 24,
+      "geonames_id": 2267095,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 25,
+      "geonames_id": 2735787,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 26,
+      "geonames_id": 2264456,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 27,
+      "geonames_id": 2261639,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 28,
+      "geonames_id": 2732265,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 29,
+      "geonames_id": 2733708,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 30,
+      "geonames_id": 2733352,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 31,
+      "geonames_id": 2739723,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 32,
+      "geonames_id": 2263823,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 33,
+      "geonames_id": 2262581,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 34,
+      "geonames_id": 2266865,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 35,
+      "geonames_id": 2263480,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 36,
+      "geonames_id": 2268406,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 37,
+      "geonames_id": 2270985,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 38,
+      "geonames_id": 2740313,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 39,
+      "geonames_id": 2264508,
+      "review_status": "reviewed-city-region"
+    },
+    {
+      "countryId": "PT",
+      "clubId": 40,
+      "geonames_id": 2738459,
+      "review_status": "reviewed-city-region"
+    }
+  ]
+}
