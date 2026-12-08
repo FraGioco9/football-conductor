@@ -142,16 +142,16 @@ it('custom Preview keeps a single configured origin and rejects cross-host reque
 it('retention cron accepts only the approved app origin and the dev-preview pool',async()=>{
  for(const approved of ['https://app.preview.footballconductor.com']){
   let writes=0;
-  const db={prepare:(sql:string)=>sql.includes('SELECT pool')?{first:async()=>({pool:'dev-preview'})}:{bind:()=>({run:async()=>{writes++;return {meta:{changes:0}}}})},batch:async()=>[]};
+  const db={prepare:(sql:string)=>sql.includes('SELECT pool')?{first:async()=>({pool:'dev-preview'})}:{bind:()=>({run:async()=>{writes++;return {meta:{changes:0}}}})},batch:async(statements:unknown[])=>{writes+=statements.length;return statements.map(()=>({meta:{changes:0}}))}};
   const env={...config,PLAYER_ORIGIN:approved,DB:db as unknown as PreviewEnv['DB']};
   await preview.scheduled({cron:'15 * * * *'},env);
-  expect(writes).toBe(1);
+  expect(writes).toBe(5);
   for(const bad of ['https://preview.football-architect.workers.dev','https://preview.footballconductor.com','https://app.footballconductor.com',approved+'.evil.invalid',approved+'/']){
    await expect(preview.scheduled({cron:'15 * * * *'},{...env,PLAYER_ORIGIN:bad})).rejects.toThrow('preview_retention_unavailable');
   }
   await expect(preview.scheduled({cron:'* * * * *'},env)).rejects.toThrow('preview_retention_unavailable');
   await expect(preview.scheduled({cron:'15 * * * *'},{...env,PLAYER_MODE:'production'})).rejects.toThrow('preview_retention_unavailable');
-  expect(writes).toBe(1);
+  expect(writes).toBe(5);
  }
 });
 
