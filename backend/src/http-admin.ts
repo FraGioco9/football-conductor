@@ -95,7 +95,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    if(!write)throw new ApiError(403,'permission_denied');
    if(new URL(request.url).search)throw new ApiError(422,'invalid_reset_scope');
    const executable=['local','preview'].includes(env.PLAYER_MODE??'');
-    return json(200,{scopes:resetScopes,mode:executable?'sporting_only':'preview_only',executable});
+    return json(200,{scopes:resetScopes,mode:executable?'sporting_and_players':'preview_only',executable});
   }
   if(path==='/api/admin/reset/preview'){
    if(new URL(request.url).search)throw new ApiError(422,'invalid_reset_scope');
@@ -104,6 +104,10 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    const scopes=parseResetScopes(await readJsonBody(request));
    const access=[sessionGuard(db,session,now),economicAssert(db,"SELECT 1 FROM account_permissions WHERE account_id=? AND permission='admin.world.read'",[player.actor.id])];
     const preview=await previewAdminReset(db,access,scopes);
+    if(['local','preview'].includes(env.PLAYER_MODE??'')&&scopes.length===1&&scopes[0]==='players'){
+     const permit=await db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='player_reset_permit'").first();
+     if(permit&&preview.contractSchema==='present')return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
+    }
     if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.world.seasonNumber===0||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
     try{return json(200,await prepareSportingReset(db,session,now))}
     catch(error){
