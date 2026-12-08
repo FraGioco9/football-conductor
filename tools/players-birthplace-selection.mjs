@@ -14,7 +14,7 @@ export function selectCities(rows, country, rank) {
  for(const row of rows) {
   const f=row.split('\t');
   if(f[6]!=='P'||f[8]!==iso|| (iso==='GB'&&f[10]!==GB_ADMIN1[country])) continue;
-  if(!['PPL','PPLA','PPLA2','PPLA3','PPLA4','PPLA5','PPLC'].includes(f[7])) continue;
+  if(!['PPL','PPLA','PPLA2','PPLA3','PPLA4','PPLA5','PPLC','PPLG'].includes(f[7])) continue;
   const id=Number(f[0]), population=Number(f[14]), city=f[1]?.normalize('NFC').trim();
   if(!Number.isSafeInteger(id)||id<=0||!Number.isSafeInteger(population)||population<=0||!city) continue;
   const item={id,city,population};
