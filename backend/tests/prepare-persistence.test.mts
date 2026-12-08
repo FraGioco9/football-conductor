@@ -184,3 +184,88 @@ test('isolated progression checkpoint survives whole-database restore and resume
   assert.deepEqual(await capture(),before);
  }finally{try{await handle?.close()}finally{await rm(root,{recursive:true,force:true})}}
 });
+
+test('coefficient publications and live snapshots survive a whole-store copy and resume independently', async () => {
+ const {readSportingCoefficients}=await import('../src/coefficient-read.ts');
+ const {coefficientPublicationWrite,coefficientSnapshotWrite}=await import('../src/coefficient-storage.ts');
+ const root=await mkdtemp(join(tmpdir(),'fc-coefficient-restore-'));
+ const original=join(root,'original'), restored=join(root,'restored');
+ const calendarHash='a'.repeat(64), archiveHash='b'.repeat(64);
+ const countries=['BR','DE','ENG','ES','FR','IT','NL','PT'];
+ let handle:Awaited<ReturnType<typeof openLocalDatabase>>|undefined;
+ try{
+  handle=await openLocalDatabase(original);
+  const initial=await readWorld(handle.db);
+  const generation=initial.generation;
+  const seedSeason=async(season:number)=>{
+   const {db}=handle!;
+   await db.prepare('INSERT INTO seasons VALUES(?,?,?,?,?,1)')
+    .bind(season,generation,calendarHash,calendarHash,'{}').run();
+  };
+  const publishDay=async(season:number,day:number,revision:number)=>{
+   const {db}=handle!;
+   const payload={schemaVersion:2 as const,simulationVersion:'temporary-lineup-v1' as const,
+    generation,season,day,calendarHash,results:[]};
+   const hash=await snapshots.canonicalHash(payload);
+   const world={...initial,seasonNumber:season,day,revision,phase:'active' as const};
+   const evidence={season,throughDay:day,clubs:countries.flatMap(countryId=>
+    Array.from({length:32},(_,i)=>({clubId:`${countryId}-${i+1}`,countryId,
+     domesticUnits:3000-i*80+day,internationalUnits:0}))),
+    countries:countries.map(countryId=>({countryId,units:{numerator:0n,denominator:6n}}))};
+   await db.batch([
+    db.prepare(`INSERT INTO season_lineup_day_outcomes
+     (season_number,generation,day,calendar_hash,simulation_version,outcome_hash,outcome_json,created_at)
+     VALUES(?,?,?,?,?,?,?,1)`).bind(season,generation,day,calendarHash,payload.simulationVersion,hash,JSON.stringify(payload)),
+    db.prepare("UPDATE world_state SET season_number=?,day=?,revision=?,phase='active' WHERE id=1").bind(season,day,revision),
+    await coefficientSnapshotWrite(db,world,{payload,hash},evidence),
+   ]);
+  };
+  await seedSeason(1);
+  await publishDay(1,56,56);
+  await handle.db.batch([
+   handle.db.prepare('INSERT INTO season_archives VALUES(1,?,?,?,?,?,4082,56,54,1)')
+    .bind(generation,calendarHash,calendarHash,calendarHash,archiveHash),
+   handle.db.prepare("UPDATE world_state SET revision=57,phase='closed' WHERE id=1"),
+   coefficientPublicationWrite(handle.db,{...initial,seasonNumber:1,day:56,revision:57,phase:'closed'},archiveHash),
+  ]);
+  await seedSeason(2);
+  await publishDay(2,1,58);
+  const official=await readSportingCoefficients(handle.db,{mode:'official'});
+  const live=await readSportingCoefficients(handle.db,{mode:'live'});
+  assert.deepEqual(official?.seasons,[1]);
+  assert.deepEqual(live?.seasons,[2,1]);
+
+  await handle.close();
+  handle=undefined;
+  await cp(original,restored,{recursive:true,errorOnExist:true,force:false});
+  handle=await openLocalDatabase(restored,{requireExisting:true,migrate:false});
+  assert.deepEqual(await readSportingCoefficients(handle.db,{mode:'official'}),official);
+  assert.deepEqual(await readSportingCoefficients(handle.db,{mode:'live'}),live);
+  await publishDay(2,2,59);
+  const resumed=await readSportingCoefficients(handle.db,{mode:'live'});
+  assert.equal(resumed?.day,2);
+  assert.notDeepEqual(resumed?.clubs,live?.clubs);
+  assert.deepEqual((await readSportingCoefficients(handle.db,{mode:'official'}))?.clubs,official?.clubs);
+
+  const {seedUnifiedOperator}=await import('./fixtures/unified-operator.ts');
+  const now=Math.floor(Date.now()/1000);
+  const {session}=await seedUnifiedOperator(handle.db,'coefficient-reset','coefficient-reset@example.invalid',now,'e'.repeat(64));
+  const reset=await resetWorld(handle.db,session,{
+   expectedGeneration:generation,expectedRevision:59,confirmation:'RESET SEASON 0',
+  },'coefficient-restored-reset-0001',now);
+  assert.notEqual(reset.world.generation,generation);
+  assert.equal(await readSportingCoefficients(handle.db,{mode:'live'}),null);
+  for(const table of ['sporting_coefficient_publications','sporting_coefficient_snapshots']){
+   const count:{n:number}|null=await handle.db.prepare('SELECT COUNT(*) AS n FROM '+table).first<{n:number}>();
+   assert.equal(count?.n,0);
+  }
+
+  await handle.close();
+  handle=undefined;
+  handle=await openLocalDatabase(original,{requireExisting:true,migrate:false});
+  assert.deepEqual(await readSportingCoefficients(handle.db,{mode:'live'}),live);
+ }finally{
+  await handle?.close();
+  await rm(root,{recursive:true,force:true});
+ }
+});
