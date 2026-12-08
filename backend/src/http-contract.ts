@@ -48,11 +48,3 @@ export async function readJsonBody(request:Request,limit=4096):Promise<unknown>{
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data)) as unknown}
  catch{throw new ApiError(400,'invalid_json')}
 }
-
-/** Read a single pool-specific cookie alias; preserve its name for writes and clears. */
-export function readCompatibleSessionCookie(request:Request,legacy:string,canonical:string):{name:string;token:string}{
- const values=(request.headers.get('Cookie')??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(legacy+'=')||x.startsWith(canonical+'='));
- if(values.length>1)throw new ApiError(401,'unauthorized');
- const value=values[0],name=value?.startsWith(canonical+'=')?canonical:legacy;
- return {name,token:value?.slice(name.length+1)??''};
-}
