@@ -36,7 +36,7 @@ export interface PublicFootballerCard {
 export interface PublicFootballerProfile extends PublicFootballerCard {
   secondary_positions: readonly string[];
   height_cm?: number;
-  preferred_foot?: 'left' | 'right';
+  preferred_foot?: 'left' | 'right' | 'both';
 }
 function record(value: unknown): Record<string, unknown> {
   if (typeof value!=='object'||value===null||Array.isArray(value))
@@ -104,7 +104,7 @@ export function projectPublicFootballerProfile(
     out.height_cm=p.height_cm as number;
   }
   if(p.preferred_foot!==undefined&&p.preferred_foot!==null){
-    if(p.preferred_foot!=='left'&&p.preferred_foot!=='right')
+    if(p.preferred_foot!=='left'&&p.preferred_foot!=='right'&&p.preferred_foot!=='both')
       throw new TypeError('invalid_footballer_preferred_foot');
     out.preferred_foot=p.preferred_foot;
   }
@@ -132,7 +132,7 @@ export interface PublicFootballerDirectoryRecord {
  readonly age:number;
  readonly career_status:string;
  readonly height_cm:number;
- readonly preferred_foot:'left'|'right';
+ readonly preferred_foot:'left' | 'right' | 'both';
  readonly primary_position:string;
  readonly secondary_positions:readonly string[];
  readonly attributes:Readonly<Record<PublicFootballerAttribute,number>>;
