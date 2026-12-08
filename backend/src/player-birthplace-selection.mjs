@@ -1,5 +1,5 @@
 // BP-04/05/09/10/17: pure selection shared by Node and Worker.
-export function selectBirthplace({primary,secondary=null,country='auto',regionId='auto',cityId='auto',catalog,countryWeights,rng,club=null}){
+export function selectBirthplace({primary,secondary=null,country='auto',regionId='auto',cityId='auto',catalog,rng,club=null}){
  const banks=new Map(catalog.map(bank=>[bank.code,bank.cities]));
  if(!banks.has(primary)||primary==='MCO'||(secondary!==null&&(!banks.has(secondary)||secondary===primary||secondary==='MCO')))throw Error('Invalid player nationality');
  if(club&&!banks.get(club.country)?.some(c=>c.id===club.id&&c.region_id===club.region_id))throw Error('Invalid club geography');
@@ -23,7 +23,7 @@ export function selectBirthplace({primary,secondary=null,country='auto',regionId
   selected=weighted(choices,choices.map(c=>c[1]))[0];
   if(selected===null){
    const others=catalog.filter(b=>b.code!==primary&&b.code!==secondary&&b.code!==local&&b.code!=='MCO'&&b.cities.length);
-   selected=weighted(others,others.map(b=>countryWeights?.[b.code]??0)).code;
+   selected=weighted(others,others.map(()=>1)).code;
   }
  }
  let cities=banks.get(selected);
