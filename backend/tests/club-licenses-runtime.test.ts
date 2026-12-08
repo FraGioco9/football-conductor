@@ -51,7 +51,7 @@ let csrf='',accountId='';
 const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 async function call(method:'GET'|'POST'|'PUT',path='',body?:unknown,csrfOverride?:string){
  const response=await handleAdmin(new Request(origin+'/api/admin/club-licenses'+path,{
-  method,headers:{Cookie:'fa_player_local='+token,Origin:origin,...(method==='POST'
+  method,headers:{Cookie:'fc_player_local='+token,Origin:origin,...(method==='POST'
    ?{'Content-Type':'application/json','X-CSRF-Token':csrfOverride??csrf}:{})},
   body:method==='POST'?JSON.stringify(body):undefined
  }),service);
@@ -95,7 +95,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  const inbox=async(path='',body?:unknown,authToken=token,csrfToken=csrf)=>{
   const response=await handlePlayer(new Request(origin+'/api/account/inbox'+path,{
    method:body===undefined?'GET':'POST',
-   headers:{Origin:origin,Cookie:'fa_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken})},
+   headers:{Origin:origin,Cookie:'fc_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken})},
    body:body===undefined?undefined:JSON.stringify(body)
   }),service);
   return {status:response.status,data:await response.json() as any,cache:response.headers.get('Cache-Control')};
@@ -105,7 +105,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  expect(initial.status).toBe(200);
  expect(initial.cache).toContain('no-store');
  expect(initial.data.unreadCount).toBe(2);
- const projection=async(path:string,authToken=token)=>handlePlayer(new Request(origin+path,{headers:{Cookie:'fa_player_local='+authToken}}),service);
+ const projection=async(path:string,authToken=token)=>handlePlayer(new Request(origin+path,{headers:{Cookie:'fc_player_local='+authToken}}),service);
  expect(await (await projection('/api/account/permissions')).json()).toMatchObject({inboxUnreadCount:2});
  expect(await (await projection('/api/account/session')).json()).toMatchObject({inboxUnreadCount:2});
  expect(initial.data.messages).toHaveLength(1);
@@ -157,7 +157,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  const offerCall=async(path:string,body?:unknown,authToken=token,csrfToken=csrf,key=crypto.randomUUID())=>{
   const failures:string[]=[];
   const response=await handlePlayer(new Request(origin+'/api/account/club-roles/invitations'+path,{method:body===undefined?'GET':'POST',
-   headers:{Origin:origin,Cookie:'fa_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken,'Idempotency-Key':key})},
+   headers:{Origin:origin,Cookie:'fc_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken,'Idempotency-Key':key})},
    body:body===undefined?undefined:JSON.stringify(body)}),{...service,DB:traceFixtureDatabase(db,failures)});
   return {status:response.status,data:await response.json() as any,diagnostics:failures};
  };

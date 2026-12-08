@@ -25,7 +25,7 @@ const request=async(path:string,payload?:unknown,headers:Record<string,string>={
  const method=payload===undefined?'GET':'POST';
  return handleAdmin(new Request(url(path),{
   method,
-  headers:{Cookie:'fa_player_local='+token,Origin:origin,...(payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},
+  headers:{Cookie:'fc_player_local='+token,Origin:origin,...(payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{}),...headers},
   body:payload===undefined?undefined:JSON.stringify(payload)
  }),service);
 };

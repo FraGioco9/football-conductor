@@ -16,5 +16,5 @@ export async function seedUnifiedAdminHttp(db:Database,legacyId:string,email:str
  }
  await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
   .bind(digest,playerId,1,await digestOpaqueToken(csrf),now-100,now-10,now+3600).run();
- return {cookie:'fa_player_local='+token,csrf,playerId};
+ return {cookie:'fc_player_local='+token,csrf,playerId};
 }
