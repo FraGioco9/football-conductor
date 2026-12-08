@@ -17,6 +17,8 @@ export async function clearTestWorld(db:Database){
   db.prepare('DELETE FROM season_club_read_projections'),
   db.prepare('DELETE FROM season_player_read_prefixes'),
   db.prepare('DELETE FROM player_retirement_seasons'),
+  db.prepare('DELETE FROM sporting_coefficient_publications'),
+  db.prepare('DELETE FROM sporting_coefficient_snapshots'),
   db.prepare('DELETE FROM match_lineup_result_receipts'),
   db.prepare('DELETE FROM season_lineup_day_outcomes'),
   db.prepare('DELETE FROM season_zero_approvals'),

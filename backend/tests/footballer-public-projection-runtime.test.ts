@@ -67,7 +67,8 @@ test('reject invalid source fields and untrusted authoritative context',()=>{
  for(const ctx of [{publicId:''},{publicId:0},{publicId:-1},{publicId:1.5},{currentAge:-1},{currentAge:18.5}])
   assert.throws(()=>projectPublicFootballerCard(internal,ctx as any),TypeError);
  assert.throws(()=>projectPublicFootballerProfile({...internal,secondary_positions:'ST'} as any),TypeError);
- assert.throws(()=>projectPublicFootballerProfile({...internal,preferred_foot:'both'}),TypeError);
+ assert.equal(projectPublicFootballerProfile({...internal,preferred_foot:'both'}).preferred_foot,'both');
+ assert.throws(()=>projectPublicFootballerProfile({...internal,preferred_foot:'invalid'}),TypeError);
 });
 
 test('approved public JSON publishes the 20 sporting skills, never sensitive generator data',()=>{

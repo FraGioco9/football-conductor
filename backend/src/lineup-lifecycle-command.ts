@@ -20,6 +20,9 @@ import {preparePayrollCalendarGuards} from './payroll-settlement-command.ts';
 import {prepareCoachPaydayCalendarGuards} from './club-coach-calendar-guards.ts';
 import {activePlayerReadPrefixWrite} from './active-player-read-prefix.ts';
 
+import {deriveSeasonCoefficientEvidence} from './coefficient-season-evidence.ts';
+import {coefficientSnapshotWrite} from './coefficient-storage.ts';
+
 type Evidence=Awaited<ReturnType<typeof loadSeasonSportingEvidence>>;
 interface DayRow {
  day:number;generation:string;calendar_hash:string;simulation_version:string;
@@ -179,11 +182,13 @@ export async function executeLineupLifecycleV1(
   const operationId=crypto.randomUUID(),result:Outcome={
    world:proposal.after,operationId
   };
+  const coefficientWrite=await coefficientSnapshotWrite(db,result.world,planned.dayEvidence,
+   await deriveSeasonCoefficientEvidence(planned.nextProgression));
   const statements=buildLineupLifecycleBatchV1(
    db,session,now,world,proposal,evidence,prefixGuards,planned,
    operationId,key,requestHash,await sessionTime()
   );
-  statements.push(await activePlayerReadPrefixWrite(db,result.world,operationId,evidence.calendar.calendar_hash,
+  statements.push(coefficientWrite,await activePlayerReadPrefixWrite(db,result.world,operationId,evidence.calendar.calendar_hash,
    [...history.days.map(d=>d.hash),planned.dayEvidence.hash],planned.nextProgression.results.size));
   try{
    await db.batch(statements);
