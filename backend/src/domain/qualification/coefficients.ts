@@ -17,6 +17,16 @@ export function internationalUnits(competition:'int-1'|'int-2',wins:number,draws
  return units;
 }
 export interface Fraction { numerator:bigint; denominator:bigint }
+export function clubUnits(domestic:number,international:number):Fraction {
+ // Sovereign maximum: 13 wins and 16 champion points, or 11 wins plus
+ // 4 direct-quarterfinal points and 16 champion points.
+ const internationalMax=42n;
+ const domesticMax=100n;
+ return {
+  numerator:2n*BigInt(domestic)*internationalMax+BigInt(international)*domesticMax,
+  denominator:3n*internationalMax,
+ };
+}
 export function countryUnits(participants:readonly number[]):Fraction {
  if(!participants.length||participants.some(v=>!Number.isSafeInteger(v)||v<0)) throw new RangeError('invalid country participants');
  return {numerator:participants.reduce((sum,v)=>sum+BigInt(v),0n),denominator:BigInt(participants.length)};

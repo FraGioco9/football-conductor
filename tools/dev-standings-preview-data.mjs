@@ -536,6 +536,8 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
  const seasons=Array.from({length:Math.min(5,season)},(_,index)=>season-index);
  const weights=[6,5,4,3,2].slice(0,seasons.length);
  const weightSum=weights.reduce((sum,weight)=>sum+weight,0);
+ // Match the official club coefficient: rescale the 42-point cup maximum to 100.
+ const internationalMax=42,domesticMax=100;
  const perSeason=seasons.map(number=>{
   const played=previewSeasonMatchdays(number,{season,matchdays});
   const clubs=new Map(),countries=new Map();
@@ -543,7 +545,7 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
    const {countryId,tier}=division;
    const standings=createPreviewStandings(division,played,number);
    for(const [index,{club,played:games}] of standings.rows.entries()){
-    clubs.set(countryId+'-'+club.clubId,games>0?(tier===1?3000:1500)-100*index:0);
+    clubs.set(countryId+'-'+club.clubId,games>0?2*internationalMax*((tier===1?3000:1500)-100*index):0);
    }
    if(tier===1)countries.set(countryId,0);
   }
@@ -554,7 +556,7 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
    const cup=createPreviewInternationalCup(definition,entrants,number,number===season?day:56);
    for(const [clubId,units] of cup.units){
     const countryId=clubId.split('-')[0];
-    clubs.set(clubId,clubs.get(clubId)+units);
+    clubs.set(clubId,clubs.get(clubId)+domesticMax*units);
     countries.set(countryId,countries.get(countryId)+units);
    }
   }
@@ -575,7 +577,7 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
    id,rank:index+1,points:exact(total,30*weightSum*divisor),seasonPoints:units.map(score=>exact(score,30*divisor)),
   }));
  };
- return {mode:'live',season,day,seasons,clubs:rank('clubs',1),
+ return {mode:'live',season,day,seasons,clubs:rank('clubs',3*internationalMax),
   countries:rank('countries',6)};
 }
 

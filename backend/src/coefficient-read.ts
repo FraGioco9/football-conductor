@@ -4,7 +4,7 @@ import { canonicalHash } from './catalogue-snapshot.ts';
 import type { SeasonCoefficientEvidence } from './coefficient-season-evidence.ts';
 import type { Database } from './database.ts';
 import {
-  COEFFICIENT_VERSION, POINT_SCALE, compareRanked, weightedUnits, type Fraction,
+  COEFFICIENT_VERSION, POINT_SCALE, clubUnits, compareRanked, weightedUnits, type Fraction,
 } from './domain/qualification/coefficients.ts';
 import { ApiError } from './errors.ts';
 import { readWorld } from './world-repository.ts';
@@ -76,9 +76,9 @@ async function decodeSnapshot(row: SnapshotRow, official: boolean): Promise<Seas
 }
 
 function rankSnapshots(first: SeasonCoefficientEvidence, window: SeasonCoefficientEvidence[]) {
-  const clubSeasons = window.map(snapshot => new Map(snapshot.clubs.map(club => [club.clubId, {
-    numerator: BigInt(club.domesticUnits + club.internationalUnits), denominator: 1n,
-  }])));
+  const clubSeasons = window.map(snapshot => new Map(snapshot.clubs.map(club => [
+    club.clubId, clubUnits(club.domesticUnits, club.internationalUnits),
+  ])));
   const countrySeasons = window.map(snapshot => new Map(snapshot.countries.map(country => [country.countryId, country.units])));
   const zero = { numerator: 0n, denominator: 1n };
   const exactPoints = (score: Fraction) => ({
