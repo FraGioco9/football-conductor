@@ -2,8 +2,8 @@ name: Brand inventory
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/brand-inventory.yml'
+  push:
+    branches: [audit/1017-brand-inventory]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,17 @@ jobs:
           if-no-files-found: error
       - name: Restore exact checkout
         run: git restore --worktree .
+      - name: Inventory authentication references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -n -E 'fa_player_local|__Host-fa_player|fa-(admin|player)-csrf-v1|readCompatibleSessionCookie|canonicalCookie' -- . ':!.github/workflows/brand-inventory.yml' > "$RUNNER_TEMP/auth-references.txt" || test "$?" -eq 1
+          cut -d: -f1 "$RUNNER_TEMP/auth-references.txt" | sort | uniq -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auth-references
+          path: ${{ runner.temp }}/auth-references.txt
+          retention-days: 7
       - name: Generate inventory
         shell: bash
         run: |
