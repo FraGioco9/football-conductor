@@ -64,10 +64,9 @@ if (navigation && panel) {
   const countryName = id=>id==='ENG'?(england[language]??england.en):countryTags.has(id)?displayNames.of(id):id;
 
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
-  const notice = data?.coverage==='domestic-only' ? t.debugDomestic : '';
-  status.textContent = failed ? t.error : empty ? (notice ? t.debugCountryUnavailable : t.empty) : notice;
+  status.textContent = failed ? t.error : empty ? t.empty : '';
   status.hidden = !status.textContent;
-  const seasons = data ? Array.from({length:Math.min(data.season,5)},(_,index)=>data.season-index) : [];
+  const seasons = Array.from({length:5},(_,index)=>Math.max(0,(data?.season??0)-index));
   const head = element('tr');
   const header = (label, className) => {
    const th = element('th',label);
@@ -79,8 +78,8 @@ if (navigation && panel) {
   header(isClub?t.club:t.country);
   header(t.coefficient,'coefficient-active');
   for (const season of seasons) {
-   const live = season===data.season&&data.mode==='live';
-   header(t.season+' '+season+(live?' · '+t.live:''),live?'coefficient-live-season':null);
+   const live = season>0&&season===data?.season&&data.mode==='live';
+   header(season>0?t.season+' '+season+(live?' · '+t.live:''):'—',live?'coefficient-live-season':null);
   }
   table.tHead.replaceChildren(head);
   const rows = document.createDocumentFragment();
@@ -92,11 +91,11 @@ if (navigation && panel) {
    if (isClub) {
     const [country,id] = entry.id.split('-');
     const link = element('a',identity?.get(entry.id)?.primaryName??entry.id);
-    link.className = 'app-link';
+    link.className = 'app-world-club-name app-world-standing-club-link';
     const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'});
     link.href = window.fcAppHref?.(href) ?? href;
     name.append(link);
-   } else name.textContent = countryName(entry.id);
+   } else name.append(Object.assign(element('span',countryName(entry.id)),{className:'app-world-club-name'}));
    const active = element('td',formatCoefficient(entry.points,language));
    active.className = 'coefficient-active';
    row.append(name,active);

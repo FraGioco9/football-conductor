@@ -329,14 +329,14 @@ html[data-theme="light"] .calendar-event--international{background:#EEE8F8;color
 .app-world-standing-table tr>*{padding:3px 4px;border:0;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:nowrap}
 .app-world-standing-table thead th{height:36px;background:#172d30;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.03em}
 .app-world-standing-table tbody tr>*{height:68px;background:var(--surface)}
-.app-world-standing-table tbody tr:nth-child(even)>*:not(:nth-child(10)){background:rgba(100,203,169,.025)}
+.app-world-standing-table tbody tr:nth-child(even)>*:not(:is(:nth-child(10),.coefficient-active)){background:rgba(100,203,169,.025)}
 .app-world-standing-table tbody tr:last-child>*{border-bottom:0}
 .app-world-standing-table tr>*:first-child{position:sticky;left:0;z-index:2;width:38px;min-width:38px;max-width:38px;background:var(--surface)}
 .app-world-standing-table tr>*:nth-child(2){position:sticky;left:38px;z-index:2;width:auto;min-width:148px;text-align:left;background:var(--surface);box-shadow:1px 0 var(--line)}
 .app-world-standing-table thead tr>*:first-child,.app-world-standing-table thead tr>*:nth-child(2){z-index:3;background:#172d30}
 .app-world-standing-table tr>*:nth-child(n+3):nth-child(-n+10){width:55px;min-width:55px;max-width:55px}
-.app-world-standing-table tr>*:nth-child(10){background:#26473e;color:#e6ffed;font-weight:800;box-shadow:inset 1px 0 #3b7060,inset -1px 0 #3b7060}
-.app-world-standing-table thead tr>*:nth-child(10){background:#305c4c;color:#effff4}
+.app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#26473e;color:#e6ffed;font-weight:800;box-shadow:inset 1px 0 #3b7060,inset -1px 0 #3b7060}
+.app-world-standing-table thead tr>*:is(:nth-child(10),.coefficient-active){background:#305c4c;color:#effff4}
 .app-world-standing-table tr>*:last-child{width:140px;min-width:140px;max-width:140px}
 .app-world-club-identity{display:flex;align-items:center;gap:8px;min-width:0}
 .app-world-club-crest-placeholder{display:grid;place-items:center;position:relative;flex:0 0 48px;width:48px;height:48px;box-sizing:border-box;border:0;border-radius:0;background:transparent}
@@ -371,7 +371,7 @@ html[data-theme="light"] .calendar-event--international{background:#EEE8F8;color
 .app-world-mobile-stat dt{color:var(--muted);font-size:10px;font-weight:700}
 .app-world-mobile-stat dd{margin:4px 0 0;font-size:13px;font-weight:750}
 @media(min-width:621px){.app-world-compact{display:none!important}}
-@media(max-width:620px){.app-world-standing-scroll{display:none!important}.app-world-standings{overflow:hidden}.app-world-mobile-name{font-size:12px}}
+@media(max-width:620px){.app-world-standing-scroll:not(.coefficient-table-view .app-world-standing-scroll){display:none!important}.app-world-standings{overflow:hidden}.app-world-mobile-name{font-size:12px}}
 @media(max-width:360px){.app-world-mobile-summary{grid-template-columns:21px minmax(0,1fr) 36px;column-gap:4px;padding:8px 5px}.app-world-mobile-points{font-size:15px}.app-world-mobile-name{font-size:11.5px}}
 .app-world-mobile-empty{padding:12px 14px}
 .app-world-mobile-empty .app-competition-status{margin:0}
@@ -506,9 +506,9 @@ html[data-theme="light"] .app-world-form-tooltip{border-color:#A8C2B4;background
 html[data-theme="light"] .app-world-form-tooltip-meta,html[data-theme="light"] .app-world-form-tooltip-context{color:#526F62}
 html[data-theme="light"] .app-world-form-tooltip-context{border-top-color:#D3E3D9}
 html[data-theme="light"] .app-world-standing-table thead th,html[data-theme="light"] .app-world-standing-table thead tr>*:first-child,html[data-theme="light"] .app-world-standing-table thead tr>*:nth-child(2){background:#E8F1EB;color:#31594A}
-html[data-theme="light"] .app-world-standing-table tbody tr:nth-child(even)>*:not(:nth-child(10)){background:#F5F9F6}
-html[data-theme="light"] .app-world-standing-table tr>*:nth-child(10){background:#D4EBDD;color:#174936;box-shadow:inset 1px 0 #A5CCB2,inset -1px 0 #A5CCB2}
-html[data-theme="light"] .app-world-standing-table thead tr>*:nth-child(10){background:#B7DCC7;color:#173F30}
+html[data-theme="light"] .app-world-standing-table tbody tr:nth-child(even)>*:not(:is(:nth-child(10),.coefficient-active)){background:#F5F9F6}
+html[data-theme="light"] .app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#D4EBDD;color:#174936;box-shadow:inset 1px 0 #A5CCB2,inset -1px 0 #A5CCB2}
+html[data-theme="light"] .app-world-standing-table thead tr>*:is(:nth-child(10),.coefficient-active){background:#B7DCC7;color:#173F30}
 html[data-theme="light"] .app-world-club-crest-placeholder{border:0;background:transparent}
 html[data-theme="light"] .app-competition-tab:hover{background:#EAF4EE}
 html[data-theme="light"]:not([data-competition-view]) .app-competition-tab.is-active,
@@ -543,9 +543,9 @@ html[data-theme="light"] .app-world-mobile-stat{background:#F5F9F6;border-color:
   .app-world-standing-table thead th{height:40px;font-size:11.5px}
   .app-world-standing-table tbody tr>*{height:68px}
   .app-world-club-name{font-size:13px;font-weight:700;line-height:1.25}
-  .app-world-standing-table tbody tr>*:nth-child(10){font-size:14px;font-weight:800}
-  .app-world-standing-table tbody tr:focus-within>*:not(:nth-child(10)){background:rgba(100,203,169,.075)}
-  html[data-theme="light"] .app-world-standing-table tbody tr:focus-within>*:not(:nth-child(10)){background:#E7F4EB}
+  .app-world-standing-table tbody tr>*:is(:nth-child(10),.coefficient-active){font-size:14px;font-weight:800}
+  .app-world-standing-table tbody tr:focus-within>*:not(:is(:nth-child(10),.coefficient-active)){background:rgba(100,203,169,.075)}
+  html[data-theme="light"] .app-world-standing-table tbody tr:focus-within>*:not(:is(:nth-child(10),.coefficient-active)){background:#E7F4EB}
   html[data-theme="light"] .app-world-form-dot:focus-visible{outline-color:var(--focus)}
 }
 @media (min-width:1160px) {
@@ -2433,7 +2433,7 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 html{--fc-logo-light-display:none;--fc-logo-dark-display:block}
 html[data-theme="light"]{--fc-logo-light-display:block;--fc-logo-dark-display:none}
 
-/* Coefficients use Players tables and the standings points treatment. */
+/* Coefficient view selection and season column widths. */
 html[data-coefficient-view="competitions"] #coefficient-rankings,
 html:not([data-coefficient-view]) #coefficient-rankings,
 html[data-coefficient-view="coefficients"] #competition-catalogue,
@@ -2447,14 +2447,8 @@ html[data-theme="light"][data-coefficient-view="competitions"] [data-coefficient
 html[data-theme="light"][data-coefficient-view="coefficients"] [data-coefficient-view="coefficients"],
 html[data-theme="light"][data-coefficient-scope="clubs"] [data-coefficient-scope="clubs"],
 html[data-theme="light"][data-coefficient-scope="countries"] [data-coefficient-scope="countries"]{color:#174c37;background:#d9eee1}
-.coefficient-table-view .app-players-table-scroll{margin-top:0}
-.coefficient-table.app-players-table{min-width:780px}
-.coefficient-table.app-players-table :is(th,td):nth-child(2){width:clamp(150px,22%,260px);text-align:left}
-.coefficient-table.app-players-table th:nth-child(n+3){width:auto}
-.coefficient-table.app-players-table th[scope="row"]{font-weight:600;text-align:left}
-.coefficient-table.app-players-table .coefficient-active{background:#26473e;color:#e6ffed;font-weight:800;box-shadow:inset 1px 0 #3b7060,inset -1px 0 #3b7060}
-.coefficient-table.app-players-table thead .coefficient-active{background:#305c4c;color:#effff4}
-html[data-theme="light"] .coefficient-table.app-players-table .coefficient-active{background:#d4ebdd;color:#174936;box-shadow:inset 1px 0 #a5ccb2,inset -1px 0 #a5ccb2}
-html[data-theme="light"] .coefficient-table.app-players-table thead .coefficient-active{background:#b7dcc7;color:#173f30}
+.coefficient-table-view{margin-top:0}
+.coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:92px;min-width:92px;max-width:92px}
+.coefficient-table.app-world-standing-table tr>*:nth-child(3){width:110px;min-width:110px;max-width:110px}
 .club-coefficient{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .club-coefficient [data-coefficient-status]{color:var(--muted)}
