@@ -19,7 +19,7 @@ export interface InternalFootballerRecord {
  readonly secondary_nationality: string|null;
  readonly initial_age: number;
  readonly height_cm: number;
- readonly preferred_foot: 'left'|'right';
+ readonly preferred_foot: 'left' | 'right' | 'both';
  readonly primary_position: string;
  readonly secondary_positions: readonly string[];
  readonly attributes: FootballerAttributes;
@@ -55,7 +55,7 @@ export function projectInternalFootballerRecord(player:unknown):InternalFootball
  if(new Set(secondaries).size!==secondaries.length||secondaries.includes(primary))
   throw new TypeError('invalid_secondary_positions');
  const preferred=p.preferred_foot;
- if(preferred!=='left'&&preferred!=='right')
+ if(preferred!=='left'&&preferred!=='right'&&preferred!=='both')
   throw new TypeError('invalid_preferred_foot');
  const rawAttributes=object(p.attributes,'attributes');
  const attributes={} as Record<FootballerAttribute,number>;

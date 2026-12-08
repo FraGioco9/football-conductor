@@ -21,6 +21,6 @@ export function summarize(trial:TrialResult):{
 export interface OpeningCandidateSlot {age:number;primaryNationality:string;primaryPosition:string;primarySuitabilityTarget:number;generatorSeed:string}
 export function generateOpeningCandidateWithCatalog(slot:OpeningCandidateSlot,pools:unknown):TrialCandidate;
 
-export function calculatePositionSuitability(attributes:Readonly<Record<string,number>>,position:string):number;
+export function calculatePositionSuitability(attributes:Readonly<Record<string,number>>,position:string,goalkeeperSuitability?:'70-30'):number;
 
 export function getPositionAttributeProfile(position:string):{essential:string[];support:string[];additional:string[]};
