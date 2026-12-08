@@ -1,0 +1,45 @@
+name: Club geography review
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/club-geography-review.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve pinned evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16186311014/zip > "$RUNNER_TEMP/evidence.zip"
+          echo "7a40cdc42d8d7a8bd98023c0cbd89cb0bb7c9c6a278c3f348c3c96d09a443ab8  $RUNNER_TEMP/evidence.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/evidence.zip" -d "$RUNNER_TEMP/evidence"
+      - name: Classify candidates
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          rows=json.loads((root/'evidence/club-candidates.json').read_text())
+          catalog={c['id'] for p in pathlib.Path('data/players/birthplaces/countries').glob('*.json') for c in json.loads(p.read_text())['cities']}
+          assert len(rows)==267 and sum(len(r['clubs']) for r in rows)==320
+          counts={}
+          for r in rows:
+              places=[c for c in r['candidates'] if c['feature'].startswith('PPL') and c['feature'] not in ('PPLQ','PPLH','PPLW','PPLX')]
+              existing=[c for c in places if c['id'] in catalog]
+              status='unique-catalog' if len(existing)==1 else 'multiple-catalog' if existing else 'outside-catalog' if places else 'no-populated-place'
+              counts[status]=counts.get(status,0)+1
+              r['status']=status
+              r['populated_candidates']=places
+              r['catalog_candidates']=existing
+              print(json.dumps({'city':r['city'],'country':r['country'],'status':status,'candidates':[{k:c[k] for k in ('id','name','feature','population','admin1','admin2')} for c in (existing or places)]},ensure_ascii=False))
+          print('SUMMARY',json.dumps(counts))
+          (root/'review.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: club-geography-review
+          path: ${{ runner.temp }}/review.json
