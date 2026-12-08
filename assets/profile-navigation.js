@@ -19,7 +19,6 @@
   const KEY='fc:admin:permissions:v1',ANON='fc:player:anonymous:v1';
   let storage=null;
   try{storage=win.sessionStorage}catch{/* unavailable */}
-  for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1','fa:player:anonymous:v1','fa:player:skip-login-session-probe:v1','fa:player:account-entry:v1']){try{storage?.removeItem(key)}catch{}}
   const clear=()=>{try{storage?.removeItem(KEY)}catch{/* no storage */}};
   try{
    const kind=win.performance?.getEntriesByType?.('navigation')?.[0]?.type;

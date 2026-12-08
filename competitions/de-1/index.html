@@ -192,8 +192,6 @@ function paint(){
 }
 // Admin menu visibility is a same-tab UI hint, not privileged authorization.
 function prepaintAdmin(){
- // Legacy permission and visibility hints are discarded, not transferred.
- for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1']){try{sessionStorage.removeItem(key)}catch{}}
  let expected=false;
  try{
   expected=sessionStorage.getItem('fc:admin:nav-visible:v1')==='1';
