@@ -45,31 +45,26 @@
  }
  // Only UI hints are stored, never messages, account IDs or credentials.
  const inboxKey='fc:inbox:hint:v1',epochKey='fc:inbox:session-epoch:v1';
- // Temporary mixed-version bridge: old documents still observe the FA epoch.
- // Never import a legacy account hint. Bind new hints to both epoch values.
- const legacyInboxKey='fa:inbox:hint:v1',legacyEpochKey='fa:inbox:session-epoch:v1';
  const validCount=n=>n===null||Number.isSafeInteger(n)&&n>=0;
  function inboxHint(win){
-  const epoch=()=>{try{return JSON.stringify([win.localStorage.getItem(epochKey)||'',win.localStorage.getItem(legacyEpochKey)||''])}catch{return null}};
+  const epoch=()=>{try{return JSON.stringify([win.localStorage.getItem(epochKey)||''])}catch{return null}};
   let observed=epoch();
-  const clear=()=>{for(const key of [inboxKey,legacyInboxKey]){try{win.sessionStorage.removeItem(key)}catch{}}};
+  const clear=()=>{try{win.sessionStorage.removeItem(inboxKey)}catch{}};
   return {
    read(){try{const e=epoch(),v=JSON.parse(win.sessionStorage.getItem(inboxKey)||'null');return e!==null&&v&&v.epoch===e&&validCount(v.count)?v:null}catch{return null}},
-   hasStored(){try{return win.sessionStorage.getItem(inboxKey)!==null||win.sessionStorage.getItem(legacyInboxKey)!==null}catch{return false}},
-   write(count){const e=epoch();try{if(e!==null&&validCount(count)){win.sessionStorage.setItem(inboxKey,JSON.stringify({epoch:e,count}));win.sessionStorage.removeItem(legacyInboxKey)}}catch{}},
+   hasStored(){try{return win.sessionStorage.getItem(inboxKey)!==null}catch{return false}},
+   write(count){const e=epoch();try{if(e!==null&&validCount(count)){win.sessionStorage.setItem(inboxKey,JSON.stringify({epoch:e,count}))}}catch{}},
    clear,
    invalidate(){
     clear();
-    // Write the same opaque marker to both namespaces. Independent attempts
-    // preserve invalidation for new or old documents if either write fails.
     try{
      const marker=win.crypto.randomUUID();
-     for(const key of [legacyEpochKey,epochKey]){try{win.localStorage.setItem(key,marker)}catch{}}
+     win.localStorage.setItem(epochKey,marker)
     }catch{}
     observed=epoch();
    },
    epochChanged(key){
-    if(key!==epochKey&&key!==legacyEpochKey&&key!==null)return false;
+    if(key!==epochKey&&key!==null)return false;
     const next=epoch(),changed=key===null||next===null||next!==observed;
     observed=next;return changed;
    }

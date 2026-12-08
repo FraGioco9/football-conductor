@@ -393,8 +393,6 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["X-FA-CC-Denomination","currency #891/#894",[["assets/player-detail.js",1]]],
   ["fa-auto-","Phase 3 generation seed compatibility",[["assets/admin-players-preview.js",1],["assets/admin-players.js",1]]],
   ["fa-next-","Phase 3 generation seed compatibility",[["assets/admin-players.js",1]]],
-  ["fa:inbox:hint:v1","Phase 3 browser storage/session compatibility",[["assets/profile-navigation.js",1]]],
-  ["fa:inbox:session-epoch:v1","Phase 3 browser storage/session compatibility",[["assets/profile-navigation.js",1]]],
  ].map(([identifier,owner,records])=>[identifier,{owner,paths:new Map(records)}]));
  // The inventory's own test contains the scoped frontend allowlist and
  // three intentionally synthetic parser tokens. Do not blanket-exempt it.
