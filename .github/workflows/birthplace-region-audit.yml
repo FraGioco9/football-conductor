@@ -1,0 +1,64 @@
+name: Birthplace region audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/birthplace-region-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download geographic sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/regions"
+          cd "$RUNNER_TEMP/regions"
+          for iso in $(node --input-type=module -e "import {GEO_COUNTRIES} from '$GITHUB_WORKSPACE/tools/players-birthplace-selection.mjs'; console.log([...new Set([...Object.values(GEO_COUNTRIES),'MC'])].join(' '))"); do
+            curl -fsSL --retry 3 --max-time 180 "https://download.geonames.org/export/dump/$iso.zip" -o "$iso.zip"
+            unzip -q "$iso.zip" "$iso.txt"
+          done
+          for file in admin1CodesASCII.txt admin2Codes.txt; do
+            curl -fsSL --retry 3 "https://download.geonames.org/export/dump/$file" -o "$file"
+          done
+          sha256sum *.txt *.zip > checksums.txt
+      - name: Audit region and English county coverage
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os, hashlib
+          from collections import Counter
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'regions'
+          base=pathlib.Path('data/players/birthplaces')
+          manifest=json.loads((base/'manifest.json').read_text())
+          wanted={c['id'] for p in (base/'countries').glob('*.json') for c in json.loads(p.read_text())['cities']}
+          wanted.update(x['geonames_id'] for x in json.loads((base/'club-geography-review.json').read_text())['mappings'])
+          def codes(file):
+              return {f[0]:f[1:] for l in (root/file).read_text().splitlines() if len(f:=l.split('\t'))>=4}
+          a1=codes('admin1CodesASCII.txt')
+          a2=codes('admin2Codes.txt')
+          found={}
+          drift=[]
+          for p in sorted(root.glob('??.txt')):
+              old=manifest['source_sha256'].get(p.stem)
+              if old and hashlib.sha256(p.read_bytes()).hexdigest()!=old: drift.append(p.stem)
+              with p.open() as stream:
+                  for line in stream:
+                      f=line.rstrip('\n').split('\t')
+                      if len(f)<19 or not f[0].isdigit() or int(f[0]) not in wanted: continue
+                      k1='.'.join([f[8],f[10]])
+                      k2='.'.join([k1,f[11]])
+                      found[int(f[0])]=dict(id=int(f[0]),name=f[1],iso=f[8],admin1=k1,admin2=k2,region=a1.get(k1),district=a2.get(k2))
+          missing=sorted(wanted-found.keys())
+          unknown=[r for r in found.values() if not r['region']]
+          england=Counter(r['admin2'] for r in found.values() if r['admin1']=='GB.ENG')
+          report=dict(expected=len(wanted),found=len(found),missing=missing,unknown_regions=unknown,source_drift=drift,english_admin2=dict(england),rows=list(found.values()))
+          (root/'region-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!='rows'},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birthplace-region-audit
+          path: |
+            ${{ runner.temp }}/regions/region-audit.json
+            ${{ runner.temp }}/regions/checksums.txt
