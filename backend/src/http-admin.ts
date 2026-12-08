@@ -27,6 +27,7 @@ import {executeInternationalDraw} from './admin-international-draw.ts';
 import {publishInternationalCalendarLineupV1 as publishInternationalCalendar} from './admin-calendar-publish-lineup-v1.ts';
 import {closeSeasonLineupV1 as closeSeason} from './season-close-command-lineup-v1.ts';
 import {archiveSeasonLineupV1 as archiveSeason} from './season-archive-command-lineup-v1.ts';
+import {resetPlayers} from './reset-players-command.ts';
 import {prepareSportingReset,executeSportingReset} from './sporting-reset-preview.ts';
 import {resetScopes,parseResetScopes,previewAdminReset,readAdminEconomySummary,readAdminEconomyReconciliation,readAdminEconomyPeriods,parseEconomySummaryQuery,parseEconomyPage,readAdminEconomyClubs,readAdminEconomyLedger} from './admin-inspection.ts';
 import {economicAssert,financeSessionGuard} from './economic-ledger.ts';
@@ -183,6 +184,13 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(new URL(request.url).search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));
+  }
+  if(path==='/api/admin/players/reset'){
+   if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   const body=await readJsonBody(request);
+   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='confirmation'||(body as {confirmation:unknown}).confirmation!=='RESET PLAYERS')throw new ApiError(422,'invalid_reset_scope');
+   await resetPlayers(db,[sessionGuard(db,session,now)]);
+   return json(200,{reset:true});
   }
   const rawCommand=await readJsonBody(request),key=parseIdempotencyKey(request.headers.get('Idempotency-Key'));
   if(path==='/api/admin/seasons/next-prepare'||path==='/api/admin/seasons/next-approve'){
