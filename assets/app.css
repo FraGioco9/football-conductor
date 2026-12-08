@@ -2453,6 +2453,7 @@ html[data-theme="light"][data-coefficient-scope="countries"] [data-coefficient-s
 .coefficient-table .app-world-club-crest-placeholder{width:30px;height:30px;flex-basis:30px}
 
 .coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:92px;min-width:92px;max-width:92px}
-.coefficient-table.app-world-standing-table tr>*:nth-child(3){width:110px;min-width:110px;max-width:110px}
+.coefficient-table.app-world-standing-table tr>.coefficient-active{width:110px;min-width:110px;max-width:110px}
+.coefficient-sort-indicator{position:absolute;left:calc(100% + 3px);top:0}
 .club-coefficient{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .club-coefficient [data-coefficient-status]{color:var(--muted)}

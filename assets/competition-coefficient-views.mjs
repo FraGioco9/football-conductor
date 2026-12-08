@@ -13,6 +13,7 @@ if (navigation && panel) {
  const england = {en:'England',it:'Inghilterra',de:'England',es:'Inglaterra',fr:'Angleterre'};
  let pending, current, data, failed, identity, requestedKey;
  let publicRevision=0;
+ const sorting=new Map();
 
  function viewUrl(view, scope) {
   const params = new URLSearchParams(location.search);
@@ -67,6 +68,16 @@ if (navigation && panel) {
   status.textContent = failed ? t.error : empty ? t.empty : '';
   status.hidden = !status.textContent;
   const seasons = Array.from({length:5},(_,index)=>Math.max(0,(data?.season??0)-4+index));
+  const currentSort=sorting.get(current.scope);
+  const sortIndex=currentSort?data?.seasons.indexOf(currentSort.season)??-1:-1;
+  const ordered=sortIndex<0?entries:[...entries].sort((a,b)=>{
+   const x=a.seasonPoints[sortIndex],y=b.seasonPoints[sortIndex];
+   if(!x||!y)return x?-1:y?1:a.rank-b.rank;
+   const difference=BigInt(x.numerator)*BigInt(y.denominator)-BigInt(y.numerator)*BigInt(x.denominator);
+   if(difference===0n)return a.rank-b.rank;
+   return (difference>0n?1:-1)*(currentSort.ascending?1:-1);
+  });
+  const focusedSeason=table.contains(document.activeElement)?document.activeElement.dataset.sortSeason:null;
   const head = element('tr');
   const header = (label, className) => {
    const th = element('th',label);
@@ -76,13 +87,42 @@ if (navigation && panel) {
   };
   header(t.rank);
   header(isClub?t.club:t.country);
-  header(t.coefficient,'coefficient-active');
   for (const season of seasons) {
-   header(season>0?t.season+' '+season:'—');
+   const label=season>0?t.season+' '+season:'—';
+   const index=season>0?data?.seasons.indexOf(season)??-1:-1;
+   if(index<0||!entries.some(entry=>entry.seasonPoints[index])){
+    header(label);
+    continue;
+   }
+   const th=element('th');
+   th.scope='col';
+   const selected=currentSort?.season===season;
+   if(selected)th.setAttribute('aria-sort',currentSort.ascending?'ascending':'descending');
+   const button=element('button');
+   button.type='button';
+   button.className='app-players-sort-button';
+   button.dataset.sortSeason=String(season);
+   const caption=element('span',label);
+   caption.className='app-players-sort-label';
+   if(selected){
+    const indicator=element('span',currentSort.ascending?'↑':'↓');
+    indicator.className='coefficient-sort-indicator';
+    indicator.setAttribute('aria-hidden','true');
+    caption.append(indicator);
+   }
+   button.append(caption);
+   button.addEventListener('click',()=>{
+    sorting.set(current.scope,{season,ascending:selected?!currentSort.ascending:false});
+    paint();
+   });
+   th.append(button);
+   head.append(th);
   }
+  header(t.coefficient,'coefficient-active');
   table.tHead.replaceChildren(head);
+  if(focusedSeason)head.querySelector('[data-sort-season="'+focusedSeason+'"]')?.focus({preventScroll:true});
   const rows = document.createDocumentFragment();
-  for (const entry of entries) {
+  for (const entry of ordered) {
    const row = element('tr');
    row.append(element('td',entry.rank));
    const name = element('th');
@@ -101,14 +141,33 @@ if (navigation && panel) {
     crest.setAttribute('aria-hidden','true');
     identityHost.append(crest,link);
     name.append(identityHost);
-   } else name.append(Object.assign(element('span',countryName(entry.id)),{className:'app-world-club-name'}));
+   } else {
+    const identityHost=element('span');
+    identityHost.className='app-world-club-identity';
+    const code=entry.id==='ENG'?'gb-eng':countryTags.has(entry.id)?entry.id.toLowerCase():null;
+    if(code){
+     const flag=element('img');
+     flag.className='app-world-flag';
+     flag.alt='';
+     flag.src='/assets/flags/'+code+'.svg';
+     const frame=element('span');
+     frame.className='app-world-flag-frame';
+     frame.append(flag);
+     identityHost.append(frame);
+    }
+    const label=element('span',countryName(entry.id));
+    label.className='app-world-club-name';
+    identityHost.append(label);
+    name.append(identityHost);
+   }
    const active = element('td',formatCoefficient(entry.points,language));
    active.className = 'coefficient-active';
-   row.append(name,active);
+   row.append(name);
    for (const season of seasons) {
     const points = entry.seasonPoints[data.seasons.indexOf(season)];
     row.append(element('td',points?formatCoefficient(points,language):'—'));
    }
+   row.append(active);
    rows.append(row);
   }
   table.tBodies[0].replaceChildren(rows);

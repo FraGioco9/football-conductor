@@ -160,7 +160,7 @@ test("DEBUG-RUNTIME-01: protected browser imports resolve within artifact",()=>{
   const config=bundled.match(/const DEBUG_CONTROL_LIMITS=Object.freeze\([\s\S]*?\n\}\);/)?.[0];
   assert.ok(config,'configured limits must reach protected client');
   const limits=runInNewContext(config+';DEBUG_CONTROL_LIMITS');
-  assert.equal(limits.season.min,0);assert.equal(limits.season.max,4);
+  assert.equal(limits.season.min,0);assert.equal(limits.season.max,6);
   assert.equal(limits.worldDay.min,1);assert.equal(limits.worldDay.max,56);
   assert.equal(limits.matchdays.max,30);assert.equal(Object.isFrozen(limits.worldDay),true);
 

@@ -1,8 +1,8 @@
 const rankingTable = (scope, title) => `<section class="app-world-standings coefficient-table-view" id="coefficient-table-${scope}" data-coefficient-table="${scope}" role="tabpanel" aria-labelledby="coefficient-scope-${scope}" hidden>
   <div class="app-world-standing-scroll" tabindex="0" role="region" aria-label="${title}">
    <table class="app-world-standing-table coefficient-table" aria-label="${title}"><thead><tr>
-    <th scope="col">Rank</th><th scope="col">${scope==='clubs'?'Club':'Country'}</th><th scope="col" class="coefficient-active">Coefficient</th>
-    ${'<th scope="col">—</th>'.repeat(5)}
+    <th scope="col">Rank</th><th scope="col">${scope==='clubs'?'Club':'Country'}</th>
+    ${'<th scope="col">—</th>'.repeat(5)}<th scope="col" class="coefficient-active">Coefficient</th>
    </tr></thead><tbody></tbody></table>
   </div>
  </section>`;
