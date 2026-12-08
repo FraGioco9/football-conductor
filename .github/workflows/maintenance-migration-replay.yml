@@ -1,0 +1,41 @@
+name: Maintenance migration replay
+on:
+  push:
+    branches: [maintenance/804-migration-replay]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay isolated SQLite schemas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import sqlite3, pathlib, hashlib, json
+          files = sorted(pathlib.Path('backend/migrations').glob('*.sql'))
+          baseline = [p for p in files if not p.name.startswith('0071_')]
+          historical = sorted(baseline, key=lambda p: {51:52,52:51,64:52.5}.get(int(p.name[:4]),int(p.name[:4])))
+          def replay(label, paths):
+              db = sqlite3.connect(':memory:')
+              db.execute('PRAGMA foreign_keys=ON')
+              for p in paths:
+                  try:
+                      db.executescript(p.read_text(encoding='utf-8'))
+                      db.commit()
+                  except Exception:
+                      print(label, 'FAILED', p.name, flush=True)
+                      raise
+              assert db.execute('PRAGMA quick_check').fetchall()==[('ok',)]
+              assert not db.execute('PRAGMA foreign_key_check').fetchall()
+              schema = db.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name").fetchall()
+              print(label, len(paths), len(schema), hashlib.sha256(json.dumps(schema).encode()).hexdigest())
+              db.close()
+              return schema
+          a=replay('numeric',baseline)
+          b=replay('historical',historical)
+          differences=[k for k in sorted(set((r[0],r[1]) for r in a+b)) if next((r for r in a if r[:2]==k),None)!=next((r for r in b if r[:2]==k),None)]
+          print('DDL differences:', differences)
+          replay('numeric-with-pending',files)
+          PY
