@@ -53,7 +53,10 @@
 .club-coefficient-table th,.club-coefficient-table td{padding:4px;text-align:center;white-space:nowrap}
 .club-coefficient-table th{color:var(--muted);font-size:.85rem;font-weight:400}
 .club-coefficient-table td{font-size:.9rem}
-.club-coefficient-table tr>:last-child{font-weight:750}
+.club-coefficient-table tr>:last-child{background:#26473e;color:#e6ffed;font-weight:800}
+.club-coefficient-table thead tr>:last-child{background:#305c4c;color:#effff4}
+html[data-theme="light"] .club-coefficient-table tr>:last-child{background:#D4EBDD;color:#174936}
+html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background:#B7DCC7;color:#173F30}
 .club-overview-layout h2{margin-top:0}
 .club-colors{display:flex;flex-wrap:wrap;column-gap:16px;row-gap:8px}
 /* A fixed, shared footprint keeps both color swatches at their final coordinates
