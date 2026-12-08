@@ -271,11 +271,11 @@ function choosePrimarySuitabilityTarget(spec,seed,index){
 // attribute ranges stay locked, as they are in the legacy generator.
 // Dispersion targets for outfield generation. A profile keeps its own relative
 // variation, while the cohort target falls as its generated suitability rises.
-const markedDispersionTargets=[[45,11],[60,10.3],[75,9.5],[85,8.8],[90,8.5]];
+const markedDispersionTargets=[[45,11.2],[60,10.5],[75,9.7],[85,9],[90,8.7]];
 const baselineOutfieldDispersion=[[75,11.2],[85,10.7],[90,10.4]];
 // Compare the keeper's eight scored attributes with the eight essential and
 // supporting attributes of movement players, excluding auxiliary skills.
-const markedGoalkeeperDispersion=[[45,7.5],[60,6.7],[75,5.9],[85,5.5],[90,5.3]];
+const markedGoalkeeperDispersion=[[45,7.7],[60,6.9],[75,6.1],[85,5.7],[90,5.5]];
 const baselineGoalkeeperDispersion=[[45,11.3],[60,11.6],[75,11.9],[85,11.1],[90,10.5]];
 function interpolateDispersion(curve,suitability){
  const upper=curve.findIndex(([level])=>level>=suitability);
@@ -396,11 +396,11 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
   throw Error('Unattainable primary suitability '+target+' for '+role+
    ' with the requested manual attribute constraints');
  if(role==='GK'&&goalkeeperSuitability==='70-30'){
-  // Auxiliary skills follow a quarter of the keeper-level adjustment.
+  // Auxiliary skills follow 30% of the keeper-level adjustment.
   // They contribute zero to goalkeeper suitability.
   for(const key of roleAdditional.GK.split(' ')){
    if(!Object.prototype.hasOwnProperty.call(overrides??{},key))
-    best.attributes[key]=clamp(original[key]+Math.round(best.delta*.25));
+    best.attributes[key]=clamp(original[key]+Math.round(best.delta*.30));
   }
  }
  Object.assign(attributes,best.attributes);
