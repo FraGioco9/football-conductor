@@ -396,7 +396,7 @@
      const data=debug?await provider.read({signal:lifetimeSignal})
       :await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
      if(!isActive()||coefficientRequest!==request)return;
-     coefficientData=debug&&data?{season:data.season,rows:data.clubs.filter(row=>row.id===clubKey)}:data;
+     coefficientData=debug&&data?{season:data.season,seasons:data.seasons,rows:data.clubs.filter(row=>row.id===clubKey)}:data;
     }catch{
      if(!isActive()||coefficientRequest!==request)return;
      coefficientFailed=true;

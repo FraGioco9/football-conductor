@@ -45,21 +45,22 @@ export function paintClubCoefficient(node, data, failed = false) {
  const t = coefficientCopy();
  node.querySelector('h2').textContent = t.coefficient;
  const status = node.querySelector('[data-coefficient-status]');
- const values = node.querySelector('dl');
+ const wrapper = node.querySelector('[data-club-coefficient-table]');
  const row = data?.rows[0];
- status.textContent = failed ? t.error : data ? t.season+' '+data.season : data===null ? t.empty : '';
- values.hidden = data === undefined || failed || data === null;
- if (values.hidden) return;
- node.querySelector('[data-coefficient-label]').textContent = t.coefficient;
- node.querySelector('[data-coefficient-rank-label]').textContent = t.rank;
- node.querySelector('[data-coefficient-value]').textContent = row ? formatCoefficient(row.points, coefficientLanguage()) : '—';
- const rank = node.querySelector('[data-coefficient-rank]');
- rank.replaceChildren();
- if (row) {
-  const link = element('a', row.rank);
-  link.className = 'app-link';
-  const href = '/competitions?view=coefficients&scope=clubs';
-  link.href = window.fcAppHref?.(href) ?? href;
-  rank.append(link);
- } else rank.textContent = t.unranked;
+ status.textContent = failed ? t.error : data===null ? t.empty : '';
+ status.hidden = !status.textContent;
+ wrapper.hidden = !data || failed;
+ if (wrapper.hidden) return;
+ const head = element('tr');
+ const values = element('tr');
+ const language = coefficientLanguage();
+ for (let season = data.season - 4; season <= data.season; season++) {
+  const title = element('th', season > 0 ? t.season+' '+season : '—');
+  title.scope = 'col';
+  const points = row?.seasonPoints[data.seasons.indexOf(season)];
+  head.append(title);
+  values.append(element('td', points ? formatCoefficient(points, language) : '—'));
+ }
+ wrapper.querySelector('thead').replaceChildren(head);
+ wrapper.querySelector('tbody').replaceChildren(values);
 }
