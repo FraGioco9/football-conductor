@@ -65,7 +65,7 @@ export function mountSupport(win){
   if(busy||!active||doc.hidden)return;
   const ticket=++epoch;controller=new AbortController();const signal=controller.signal;
   const timer=win.setTimeout(()=>controller?.abort(),12000);
-  controls(true);message('loading');
+  controls(true);message('');
   try{const notice=await fn(signal,()=>ticket===epoch&&active&&!signal.aborted);if(ticket===epoch)message(notice||'')}
   catch(error){
    if(ticket!==epoch)return;
@@ -137,18 +137,18 @@ export function mountSupport(win){
   const blocked=['PENDING','UNKNOWN'].includes(data.reply.state);
   if(blocked){right.append(el('p','support-omission',tr().sendBlocked));return}
   if(data.reply.state==='REJECTED'){right.append(el('p','support-omission',tr().rejected));return}
-  if(!data.reply.canReply)return
+  const replyAllowed=data.reply.canReply===true;
   const composer=el('section','support-composer'),label=el('label','',tr().reply);
   const text=el('textarea');text.id='support-reply-body';text.rows=5;text.maxLength=131072;text.autocomplete='off';text.spellcheck=true;
   label.htmlFor=text.id;
   const send=button('sendReply',()=>{
-   if(busy||!text.value.trim()||new TextEncoder().encode(text.value).length>131072)return;
+   if(!replyAllowed||busy||!text.value.trim()||new TextEncoder().encode(text.value).length>131072)return;
    if(!win.confirm(tr().sendConfirm+' '+c.correspondent+'?'))return;
    const body=text.value;
    void submitReply({op:'reply',id:c.id,version:c.version,requestId:win.crypto.randomUUID(),recipient:c.correspondent,body});
   },true);
   send.dataset.supportSend='';
-  const update=()=>{const disabled=!text.value.trim()||new TextEncoder().encode(text.value).length>131072;send.dataset.disabled=String(disabled);send.disabled=busy||disabled};
+  const update=()=>{const disabled=!replyAllowed||!text.value.trim()||new TextEncoder().encode(text.value).length>131072;send.dataset.disabled=String(disabled);send.disabled=busy||disabled};
   text.addEventListener('input',update);update();
   composer.append(el('p','support-row-meta',tr().to+': '+c.correspondent),label,text,send);right.append(composer);
  }
