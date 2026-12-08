@@ -1,0 +1,40 @@
+name: Brand inventory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/brand-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Generate inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/brand-inventory"
+          node --input-type=module <<'NODE'
+          import {inventory,identifierInventory,nonCodeIdentifierInventory} from './tools/brand-namespace-audit.mjs';
+          import {writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const root=process.cwd();
+          const reports={broad:inventory(root),code:identifierInventory(root),noncode:nonCodeIdentifierInventory(root)};
+          for(const [name,report] of Object.entries(reports)) {
+            writeFileSync(join(process.env.RUNNER_TEMP,'brand-inventory',name+'.json'),JSON.stringify(report,null,2));
+          }
+          console.log(JSON.stringify({head:reports.broad.head,trackedPaths:reports.broad.trackedPaths,rules:reports.broad.groups.length,codeIdentifiers:reports.code.identifiers.length,noncodeIdentifiers:reports.noncode.identifiers.length}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brand-inventory
+          path: ${{ runner.temp }}/brand-inventory/
+          retention-days: 7
+          if-no-files-found: error
