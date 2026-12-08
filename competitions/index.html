@@ -394,7 +394,11 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
         </section>
         <section id="app-divisions" class="app-view app-world-view" aria-labelledby="divisions-title">
           <h1 class="app-page-title" id="divisions-title" data-app-i18n="navCompetitions">Competitions</h1>
-          <section id="domestic" class="nav01-competition-section" aria-labelledby="domestic-heading"><h2 id="domestic-heading" data-nav01-section="1">Domestic</h2>
+<script data-coefficient-first-paint>(()=>{const view=new URLSearchParams(location.search).get('view');document.documentElement.dataset.coefficientView=['club-coefficients','country-coefficients'].includes(view)?view:'competitions'})();</script>
+ <script src="/assets/competition-tabs.js" defer></script>
+ <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
+ <nav class="app-competition-tabs" id="coefficient-views" aria-label="Competitions"><a class="app-competition-tab is-active" data-coefficient-view="competitions" href="/competitions" aria-current="page">Competitions</a><a class="app-competition-tab" data-coefficient-view="club-coefficients" href="/competitions?view=club-coefficients">Club Coefficients</a><a class="app-competition-tab" data-coefficient-view="country-coefficients" href="/competitions?view=country-coefficients">Country Coefficients</a></nav>
+ <div id="competition-catalogue">          <section id="domestic" class="nav01-competition-section" aria-labelledby="domestic-heading"><h2 id="domestic-heading" data-nav01-section="1">Domestic</h2>
           <div class="app-world-countries">
             <section class="app-world-country" aria-labelledby="world-country-it">
               <h2 id="world-country-it"><span class="app-world-flag-frame" aria-hidden="true"><svg class="app-world-flag" aria-hidden="true" focusable="false" width="25" height="20" viewBox="0 0 5 4" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fc-competition-flag-it"><rect width="5" height="4" rx="0.625" ry="0.625"/></clipPath></defs><g clip-path="url(#fc-competition-flag-it)"><svg x="0" y="0" width="5" height="4" viewBox="0 0 640 480" preserveAspectRatio="none">
@@ -1479,7 +1483,25 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
 </svg></span></template><span>int-2</span></div><span class="app-division-card-copy"><strong>Federation Cup</strong><small>24 clubs · 8 countries</small><small class="fc-reward-card-pool"><span data-reward-amount="160000">160M $CC</span></small></span></a>
             </div>
           </section>
-</section>
+</section></div>
+ <section class="app-panel" id="coefficient-rankings" aria-labelledby="coefficient-ranking-title">
+  <h2 id="coefficient-ranking-title">Club Coefficients</h2>
+  <div class="app-competition-season"><span id="coefficient-snapshot-label">Snapshot</span>
+   <div class="language-control" id="coefficient-snapshot">
+    <button type="button" class="language-trigger" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="coefficient-snapshot-menu" aria-labelledby="coefficient-snapshot-label coefficient-snapshot-value">
+     <span id="coefficient-snapshot-value">Live</span><svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="language-menu" id="coefficient-snapshot-menu" role="listbox" aria-labelledby="coefficient-snapshot-label" hidden>
+     <button type="button" id="coefficient-live" class="language-option" role="option" aria-selected="true" data-menu-value="live">Live</button>
+     <button type="button" id="coefficient-official" class="language-option" role="option" aria-selected="false" data-menu-value="official">Official</button>
+    </div>
+   </div>
+  </div>
+  <p data-ranking-status role="status"></p>
+  <div class="app-world-standings-scroll">
+   <table class="app-world-standing-table" aria-labelledby="coefficient-ranking-title"><thead></thead><tbody></tbody></table>
+  </div>
+ </section>
         </section>
       </main>
       <footer class="app-footer"><span>FOOTBALL CONDUCTOR</span><span data-app-i18n="offline">Work in progress</span></footer>

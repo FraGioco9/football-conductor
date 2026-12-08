@@ -374,6 +374,31 @@
   // on an actual locale change. Navigating views must not rewrite header
   // text, crest src/attributes, or flag markup, even during API completion.
   let headerLanguage=null;
+  let coefficientMode,coefficientData,coefficientFailed=false,coefficientRequest;
+  const coefficientModule=()=>import('/assets/sporting-coefficients.mjs');
+  const paintCoefficient=()=>{
+   const slot=host.querySelector('[data-club-coefficient]');
+   if(!slot)return;
+   const mode=new URLSearchParams(location.search).get('snapshot')==='official'?'official':'live';
+   void coefficientModule().then(async ui=>{
+    if(!isActive()||!slot.isConnected)return;
+    if(coefficientMode===mode){
+     ui.paintClubCoefficient(slot,coefficientData,coefficientFailed);
+     return;
+    }
+    coefficientMode=mode;coefficientData=undefined;coefficientFailed=false;
+    const request={};coefficientRequest=request;
+    ui.paintClubCoefficient(slot);
+    try{const data=await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientData=data;
+    }catch{
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientFailed=true;
+    }
+    ui.paintClubCoefficient(host.querySelector('[data-club-coefficient]'),coefficientData,coefficientFailed);
+   }).catch(()=>{});
+  };
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();
@@ -518,6 +543,7 @@
    for(const link of host.querySelectorAll('a[href]'))if(window.fcAppHref)link.href=window.fcAppHref(link.getAttribute('href'));
    bindDivisionLinks(host);
    bindDescription(host);
+   paintCoefficient();
    if(active){
     const replacement=activeTranslate?host.querySelector('[data-translate-club]')
      :activeHistoryToggle?host.querySelector('[data-club-history-toggle="'+activeHistoryToggle+'"]')
@@ -817,7 +843,12 @@
      if(!isActive())return;
      if(rosterWorld?.generation!==world?.generation||rosterWorld?.revision!==world?.revision){
       const previous=rosterWorld;rosterWorld=world;
-      if(previous)invalidateRoster(true);
+      if(previous){
+       invalidateRoster(true);
+       coefficientMode=undefined;
+       coefficientRequest=null;
+       paintCoefficient();
+      }
      }
      updateRosterPresentation();
     }));

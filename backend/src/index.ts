@@ -1,3 +1,4 @@
+import {readSportingCoefficients} from './coefficient-read.ts';
 import {projectCcPlayers,projectCcDetail,projectCcRosterContracts,CC_DETAIL_HEADERS} from './cc-read-projection.mjs';
 import {readMatchDirectory} from './public-match-directory.ts';
 import {readPublicMatchContextV1} from './public-match-context.ts';
@@ -217,6 +218,25 @@ export default {
         if(error instanceof ApiError&&(error.code==='player_not_found'||error.code==='stale_world'))
           return json(error.status,{error:{code:error.code}});
         return json(503,{error:{code:'players_unavailable'}});
+      }
+    }
+    if(url.pathname==='/api/competitions/coefficients'){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      const params=url.searchParams;
+      const mode=params.get('mode')??'live',scope=params.get('scope')??'clubs',club=params.get('club');
+      if(!['live','official'].includes(mode)||!['clubs','countries'].includes(scope)
+        || [...params.keys()].some(key=>!['mode','scope','club'].includes(key)||params.getAll(key).length!==1)
+        || (club!==null&&(scope!=='clubs'||!/^(IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(club))))
+        return json(422,{error:{code:'invalid_public_request'}});
+      try{
+        const result=await readSportingCoefficients(requireDatabase(env.DB),{mode:mode==='official'?'official':'live'});
+        if(!result)return json(200,{data:null});
+        const rows=scope==='countries'?result.countries:result.clubs;
+        return json(200,{data:{mode:result.mode,season:result.season,day:result.day,
+          rows:club===null?rows:rows.filter(row=>row.id===club)}});
+      }catch(error){
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:error.code}});
+        return json(503,{error:{code:'sporting_data_unavailable'}});
       }
     }
     if(url.pathname==='/api/players'){

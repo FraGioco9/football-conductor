@@ -2432,3 +2432,14 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 /* #955: theme-specific competition artwork is reserved and inline at first paint. */
 html{--fc-logo-light-display:none;--fc-logo-dark-display:block}
 html[data-theme="light"]{--fc-logo-light-display:block;--fc-logo-dark-display:none}
+
+/* Sporting coefficient views share the competition navigation and standing table. */
+html[data-coefficient-view="competitions"] #coefficient-rankings,
+html:not([data-coefficient-view]) #coefficient-rankings,
+html[data-coefficient-view="club-coefficients"] #competition-catalogue,
+html[data-coefficient-view="country-coefficients"] #competition-catalogue{display:none}
+#coefficient-rankings .app-world-standings-scroll{overflow:auto}
+#coefficient-rankings .app-world-standing-table{min-width:320px}
+#coefficient-rankings .app-world-standing-table tr>*{height:40px}
+#coefficient-rankings .app-world-standing-table tr>:nth-child(3):not(:last-child){width:24%;max-width:none}
+[data-club-coefficient] [data-coefficient-status]{color:var(--muted)}

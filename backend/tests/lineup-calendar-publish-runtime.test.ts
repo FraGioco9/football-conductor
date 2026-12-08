@@ -1,3 +1,4 @@
+import worker from '../src/index.ts';
 import {readSportingCoefficients} from '../src/coefficient-read.ts';
 import {describe,it,expect,beforeAll,beforeEach} from 'vitest';
 import {env} from 'cloudflare:workers';
@@ -81,6 +82,19 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
   expect(live?.clubs).toHaveLength(256);
   expect(live?.countries).toHaveLength(8);
   expect(await readSportingCoefficients(db,{mode:'official'})).toBeNull();
+  const coefficientRequest=(query:string,method='GET')=>worker.fetch(
+   new Request('https://example.invalid/api/competitions/coefficients'+query,{method}),{DB:db},
+  );
+  expect(await (await coefficientRequest('?scope=countries')).json()).toEqual({
+   data:{mode:'live',season:1,day:3,rows:live?.countries},
+  });
+  const firstClub=live!.clubs[0];
+  expect(await (await coefficientRequest('?club='+firstClub.id)).json()).toEqual({
+   data:{mode:'live',season:1,day:3,rows:[firstClub]},
+  });
+  expect(await (await coefficientRequest('?mode=official')).json()).toEqual({data:null});
+  expect((await coefficientRequest('?mode=live&mode=official')).status).toBe(422);
+  expect((await coefficientRequest('','POST')).status).toBe(405);
   const evidence=await loadSeasonSportingEvidence(db,world);
   const replay=await replayLineupSeasonV1(db,world,evidence,world.day);
   expect(replay.resultCount).toBe(0);

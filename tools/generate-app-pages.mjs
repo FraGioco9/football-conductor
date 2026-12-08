@@ -1,3 +1,4 @@
+import {renderCoefficientViews} from './render-coefficient-views.mjs';
 import {PUBLIC_CURRENCY} from '../assets/cc-amount-format.mjs';
 import {augmentRewardsShell,stripRewardsAssets} from './render-rewards-shell.mjs';
 import {loadSeasonOnePreview} from './load-season-one-preview.mjs';
@@ -131,7 +132,7 @@ const worldPageReplacements = (division = null, neutral = false) => {
     "@@FC_CALENDAR_BODY@@": calendarFallback,
     "@@FC_LINE_107@@": '        <section id="app-settings" class="app-view app-settings-view" aria-labelledby="settings-title" hidden>',
     "@@FC_WORLD_LINK@@": worldNav("/competitions", true),
-    "@@FC_WORLD_SECTION@@": worldSection(division ? detailContent(division,neutral) : indexContent(), true,division)
+    "@@FC_WORLD_SECTION@@": worldSection(division ? detailContent(division,neutral) : renderCoefficientViews(indexContent()), true,division)
   };
 };
 // Full generated routes keep the approved Compact SVG in the initial response.

@@ -526,6 +526,7 @@
     (profileReady?'<p class="club-description" data-original-description="'+escape(c.description)+'" data-translated-description="'+escape(translationAvailable?c.descriptions[lang]:c.description)+'">'+escape(c.description)+'</p>'+
      (translationAvailable?'<button type="button" class="club-translate-button" data-translate-club aria-pressed="false">'+escape(t.translateLabel)+'</button>':''):
      profileUnavailable?'<p role="status">'+escape(t.error)+'</p>':pendingValue(90))+'</dd></div></dl></section>'+
+    '<section class="app-panel" data-club-coefficient aria-labelledby="club-coefficient-title"><h2 id="club-coefficient-title">Coefficient</h2><p data-coefficient-status role="status"></p><dl class="club-facts" hidden><div><dt data-coefficient-label></dt><dd data-coefficient-value></dd></div><div><dt data-coefficient-rank-label></dt><dd data-coefficient-rank></dd></div></dl></section>'+
     '</div><aside class="app-panel club-kits" aria-labelledby="club-kits-title"><h2 id="club-kits-title">'+escape(t.kitsLabel)+'</h2><p>'+escape(t.kitsPending)+'</p></aside>'+
     '<section class="app-panel club-competition" aria-labelledby="club-competition-title"><h2 id="club-competition-title">'+escape(t.competition)+'</h2>'+
     effectiveCompetitionCard+'</section></div>';
