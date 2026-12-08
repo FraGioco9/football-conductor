@@ -76,3 +76,48 @@ describe('COEF seasonal evidence', () => {
   assert.equal(evidence.countries[0].units.denominator, 24n);
  });
 });
+
+describe('COEF history', () => {
+ it('retains the residual score through inactivity and rejects a gap in published seasons', async () => {
+  const { readSportingCoefficients } = await import('../src/coefficient-read.ts');
+  const { canonicalHash } = await import('../src/catalogue-snapshot.ts');
+  const countries = ['BR', 'DE', 'ENG', 'ES', 'FR', 'IT', 'NL', 'PT'];
+  const snapshot = async (season: number, day: number, inactive: boolean) => {
+   const clubs = countries.flatMap(countryId => Array.from({ length: 32 }, (_, i) => ({
+    countryId, clubId: `${countryId}-${countryId === 'IT' && i === 0 && inactive ? 33 : i + 1}`,
+    domesticUnits: countryId === 'IT' && i === 0 && !inactive ? 3000 : 0, internationalUnits: 0,
+   })));
+   const facts = { season, throughDay: day, clubs, countries: countries.map(countryId => ({
+    countryId, units: { numerator: '0', denominator: '6' },
+   })) };
+   return { season_number: season, day, facts_hash: await canonicalHash(facts),
+    facts_json: JSON.stringify(facts), outcome_hash: 'a'.repeat(64), receipt_hash: 'a'.repeat(64),
+    publication_hash: 'b'.repeat(64), archive_hash: 'b'.repeat(64) };
+  };
+  const world = { schema_version: 1, generation: '99c8ae1c-0656-4a64-9c7d-dec0a4b43fcf',
+   revision: 90, season_number: 3, day: 10, phase: 'active' };
+  const live = await snapshot(3, 10, false);
+  const inactive = await snapshot(2, 56, true);
+  const original = await snapshot(1, 56, false);
+  let rows = [inactive, original];
+  const db = { prepare(sql: string) {
+   return {
+    first: async () => sql.includes('world_state') ? world : null,
+    bind: (...args: unknown[]) => ({
+     first: async () => args[2] === 3 ? live : inactive,
+     all: async () => ({ results: rows.filter(row => row.season_number <= Number(args[3])) }),
+    }),
+   };
+  } } as unknown as Parameters<typeof readSportingCoefficients>[0];
+  const liveRanking = await readSportingCoefficients(db, { mode: 'live' });
+  assert.deepEqual(liveRanking?.seasons, [3, 2, 1]);
+  const points = liveRanking?.clubs.find(club => club.id === 'IT-1')?.points;
+  assert.ok(points);
+  assert.equal(BigInt(points.numerator) * 3n, BigInt(points.denominator) * 200n);
+  const official = await readSportingCoefficients(db, { mode: 'official' });
+  assert.equal(official?.season, 2);
+  assert.ok(!official?.clubs.some(club => club.id === 'IT-1'));
+  rows = [original];
+  await assert.rejects(readSportingCoefficients(db, { mode: 'live' }), /coefficient_evidence_invalid/);
+ });
+});

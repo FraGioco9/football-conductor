@@ -39,3 +39,9 @@ Generation-scoped club and country seasonal facts and versioned live/official sn
 
 - The first live snapshot is committed with international calendar publication, at the end of the verified empty prefix. Each subsequent sporting advance writes a snapshot with its day receipt and world revision.
 - Closing re-derives day 56 from the independently verified archive replay. It requires the existing snapshot to match exactly, or seeds the missing final snapshot for an active season already at day 56 at rollout. The official publication is committed in the close batch. Existing closed seasons are outside this compatibility path.
+
+## Internal reads
+
+- Live reads use the exact current active-day snapshot and up to four preceding official seasons. Official reads use an already closed season and up to four of its predecessors. The anchor season's roster determines which clubs appear in that ranking.
+- Missing membership in a covered season contributes zero for a club, preserving the residual coefficient after reactivation. Missing published history before rollout shortens the normalized window. A gap within the selected published window is rejected.
+- The read verifies stored facts against their digest, matches the day receipt and (for official reads) the archive, and rechecks the world generation and revision before returning. Results expose exact point fractions as decimal strings for JSON consumers. Season 0 and unavailable snapshots have no ranking.

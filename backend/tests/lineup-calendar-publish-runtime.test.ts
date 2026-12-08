@@ -1,3 +1,4 @@
+import {readSportingCoefficients} from '../src/coefficient-read.ts';
 import {describe,it,expect,beforeAll,beforeEach} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
@@ -75,6 +76,11 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
   expect(await db.prepare(
    'SELECT day, world_revision FROM sporting_coefficient_snapshots WHERE generation=?'
   ).bind(world.generation).first()).toEqual({day:3,world_revision:world.revision});
+  const live=await readSportingCoefficients(db,{mode:'live'});
+  expect(live).toMatchObject({mode:'live',season:1,day:3,seasons:[1],world});
+  expect(live?.clubs).toHaveLength(256);
+  expect(live?.countries).toHaveLength(8);
+  expect(await readSportingCoefficients(db,{mode:'official'})).toBeNull();
   const evidence=await loadSeasonSportingEvidence(db,world);
   const replay=await replayLineupSeasonV1(db,world,evidence,world.day);
   expect(replay.resultCount).toBe(0);
