@@ -1,0 +1,72 @@
+name: Context nationality real audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/context-nationality-real-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node tools/build-players-runtime.mjs --check
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {selectContextNationality,PLAYABLE_NATIONALITIES} from './backend/src/player-context-nationality.mjs';
+          import {COUNTRIES} from './backend/src/players-generator-core.mjs';
+          const source=readFileSync('tools/players-generation-trial.mjs','utf8');
+          const pairs=[...source.match(/const relatedPairs=\[([\s\S]*?)\];/)[1].matchAll(/'([A-Z]{3})-([A-Z]{3})'/g)];
+          const links=new Set(pairs.flatMap(([,a,b])=>[a+':'+b,b+':'+a]));
+          const compatible=(a,b)=>links.has(a+':'+b);
+          let state=456789;
+          const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+          for(const clubCountry of PLAYABLE_NATIONALITIES){
+            const args={clubCountry,countries:COUNTRIES,compatible};
+            const counts={own:0,dual:0,foreignPlayable:0,foreignOther:0};
+            for(let i=0;i<100000;i++){
+              const r=selectContextNationality({...args,rng});
+              counts.own+=r.primary===clubCountry;
+              counts.dual+=r.secondary!==null;
+              counts.foreignPlayable+=r.primary!==clubCountry&&PLAYABLE_NATIONALITIES.includes(r.primary);
+              counts.foreignOther+=!PLAYABLE_NATIONALITIES.includes(r.primary);
+              if(r.secondary)assert(compatible(r.primary,r.secondary));
+            }
+            assert(Math.abs(counts.own/100000-.7)<.008);
+            for(const [category,draw] of [['own',.1],['mandatory',.75],['playable',.85],['other',.95]]){
+              for(let i=0;i<1000;i++){
+                let first=true;
+                const r=selectContextNationality({...args,rng:()=>{if(first){first=false;return draw}return rng()}});
+                if(category==='own')assert.equal(r.primary,clubCountry);
+                if(category==='mandatory'){assert.equal(r.secondary,clubCountry);assert(compatible(r.primary,clubCountry))}
+                if(category==='playable')assert(r.primary!==clubCountry&&PLAYABLE_NATIONALITIES.includes(r.primary));
+                if(category==='other')assert(!PLAYABLE_NATIONALITIES.includes(r.primary));
+              }
+            }
+            for(const primary of COUNTRIES.map(c=>c.code)){
+              assert.deepEqual(selectContextNationality({...args,rng,primary,secondary:'none'}),{primary,secondary:null});
+              const secondary=primary===clubCountry?'USA':clubCountry;
+              assert.deepEqual(selectContextNationality({...args,rng,primary,secondary}),{primary,secondary});
+            }
+            console.log(clubCountry,JSON.stringify(counts));
+          }
+          JS
+          git show ae0307bbf875b4fe005916ddf69226d520dd4513:backend/src/players-generator-core.mjs > /tmp/legacy-core.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {generateTrialWithCatalog as before} from '/tmp/legacy-core.mjs';
+          import {generateTrialWithCatalog as after,COUNTRIES} from './backend/src/players-generator-core.mjs';
+          const pools={given:new Map(COUNTRIES.map(c=>[c.code,{total:1,cumulative:[1],values:['Test']} ])),surnames:new Map(COUNTRIES.map(c=>[c.code,['Name']])),surnameSource:'fixture'};
+          for(const seed of ['legacy-a','legacy-b','legacy-c']){
+            const options={seed,count:100};
+            assert.deepEqual(after(options,pools),before(options,pools));
+          }
+          console.log('Legacy replay PASS');
+          JS
