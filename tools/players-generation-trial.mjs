@@ -788,7 +788,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   sampleGivenName(nationalNamePools,secondary,nameRng):primaryFirst;
  const last=origins.last==='secondary'?
   sampleSurname(nationalNamePools,secondary,nameRng,byCountry.get(secondary).demoLast):primaryLast;
- const birthplace=options.birthplaceEnabled===true?selectBirthplace({primary:country,secondary,country:options.birthplaceCountry,regionId:options.birthplaceRegion,cityId:options.birthplaceCity,catalog:BIRTHPLACE_CATALOG,countryWeights:options.birthplaceCountryWeights,rng:seededRandom('birthplace:'+trialSeed+':'+index),club}):undefined;
+ const birthplace=options.birthplaceEnabled===true?selectBirthplace({primary:country,secondary,country:options.birthplaceCountry,regionId:options.birthplaceRegion,cityId:options.birthplaceCity,catalog:BIRTHPLACE_CATALOG,rng:seededRandom('birthplace:'+trialSeed+':'+index),club}):undefined;
  const candidate={
   preview_id:`trial-${String(index+1).padStart(4,'0')}`,
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
