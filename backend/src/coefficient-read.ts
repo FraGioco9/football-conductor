@@ -79,12 +79,17 @@ function rankSnapshots(first: SeasonCoefficientEvidence, window: SeasonCoefficie
   }])));
   const countrySeasons = window.map(snapshot => new Map(snapshot.countries.map(country => [country.countryId, country.units])));
   const zero = { numerator: 0n, denominator: 1n };
+  const exactPoints = (score: Fraction) => ({
+    numerator: score.numerator.toString(),
+    denominator: (score.denominator * BigInt(POINT_SCALE)).toString(),
+  });
   const ranking = (entries: { id: string; seasons: Fraction[] }[]) => entries.sort(compareRanked).map((entry, index) => {
     const score = weightedUnits(entry.seasons);
     return {
       id: entry.id,
       rank: index + 1,
-      points: { numerator: score.numerator.toString(), denominator: (score.denominator * BigInt(POINT_SCALE)).toString() },
+      points: exactPoints(score),
+      seasonPoints: entry.seasons.map(exactPoints),
     };
   });
 

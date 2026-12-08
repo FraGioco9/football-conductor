@@ -10,7 +10,11 @@ export const coefficientLanguage = () => document.documentElement.lang.split('-'
 export const coefficientCopy = () => {
  const [competitions,clubs,countries,snapshot,live,official,season,rank,club,country,coefficient,empty,unranked,error] =
   words[coefficientLanguage()] ?? words.en;
- return {competitions,clubs,countries,snapshot,live,official,season,rank,club,country,coefficient,empty,unranked,error};
+ const language=coefficientLanguage();
+ const coefficients={en:'Coefficients',it:'Coefficienti',de:'Koeffizienten',es:'Coeficientes',fr:'Coefficients'};
+ const clubLists={en:'Clubs',it:'Club',de:'Vereine',es:'Clubes',fr:'Clubs'};
+ return {competitions,coefficients:coefficients[language]??coefficients.en,clubList:clubLists[language]??clubLists.en,
+  clubs,countries,snapshot,live,official,season,rank,club,country,coefficient,empty,unranked,error};
 };
 
 export function formatCoefficient(points, language) {
@@ -39,7 +43,7 @@ export async function fetchCoefficients({mode = 'live', scope = 'clubs', club, s
 export function paintClubCoefficient(node, data, failed = false) {
  if (!node) return;
  const t = coefficientCopy();
- node.querySelector('h2').textContent = t.coefficient;
+ node.querySelector('h3').textContent = t.coefficient;
  const status = node.querySelector('[data-coefficient-status]');
  const values = node.querySelector('dl');
  const row = data?.rows[0];
@@ -54,7 +58,7 @@ export function paintClubCoefficient(node, data, failed = false) {
  if (row) {
   const link = element('a', row.rank);
   link.className = 'app-link';
-  const href = '/competitions?view=club-coefficients&snapshot='+data.mode;
+  const href = '/competitions?view=coefficients&scope=clubs';
   link.href = window.fcAppHref?.(href) ?? href;
   rank.append(link);
  } else rank.textContent = t.unranked;

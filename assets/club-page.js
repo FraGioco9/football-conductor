@@ -379,7 +379,7 @@
   const paintCoefficient=()=>{
    const slot=host.querySelector('[data-club-coefficient]');
    if(!slot)return;
-   const mode=new URLSearchParams(location.search).get('snapshot')==='official'?'official':'live';
+   const mode='live';
    void coefficientModule().then(async ui=>{
     if(!isActive()||!slot.isConnected)return;
     if(coefficientMode===mode){
@@ -570,6 +570,8 @@
    for(const link of replacement.querySelectorAll('a'))if(window.fcAppHref)link.href=window.fcAppHref(link.getAttribute('href'));
    bindDivisionLinks(replacement);
    reuseCrests(panel,replacement);
+   const coefficient=panel.querySelector('[data-club-coefficient]');
+   if(coefficient)replacement.querySelector('[data-club-coefficient]')?.replaceWith(coefficient);
    panel.replaceWith(replacement);
    if(focused){
     const target=[...replacement.querySelectorAll('a')].find(link=>link.getAttribute('href')===href);

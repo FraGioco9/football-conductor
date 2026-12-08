@@ -232,7 +232,7 @@ export default {
         const result=await readSportingCoefficients(requireDatabase(env.DB),{mode:mode==='official'?'official':'live'});
         if(!result)return json(200,{data:null});
         const rows=scope==='countries'?result.countries:result.clubs;
-        return json(200,{data:{mode:result.mode,season:result.season,day:result.day,
+        return json(200,{data:{mode:result.mode,season:result.season,day:result.day,seasons:result.seasons,
           rows:club===null?rows:rows.filter(row=>row.id===club)}});
       }catch(error){
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:error.code}});

@@ -114,6 +114,11 @@ describe('COEF history', () => {
   const points = liveRanking?.clubs.find(club => club.id === 'IT-1')?.points;
   assert.ok(points);
   assert.equal(BigInt(points.numerator) * 3n, BigInt(points.denominator) * 200n);
+  assert.deepEqual(liveRanking?.clubs.find(club => club.id === 'IT-1')?.seasonPoints, [
+   { numerator: '3000', denominator: '30' },
+   { numerator: '0', denominator: '30' },
+   { numerator: '3000', denominator: '30' },
+  ]);
   const official = await readSportingCoefficients(db, { mode: 'official' });
   assert.equal(official?.season, 2);
   assert.ok(!official?.clubs.some(club => club.id === 'IT-1'));

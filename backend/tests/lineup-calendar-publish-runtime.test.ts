@@ -86,11 +86,11 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
    new Request('https://example.invalid/api/competitions/coefficients'+query,{method}),{DB:db},
   );
   expect(await (await coefficientRequest('?scope=countries')).json()).toEqual({
-   data:{mode:'live',season:1,day:3,rows:live?.countries},
+   data:{mode:'live',season:1,day:3,seasons:[1],rows:live?.countries},
   });
   const firstClub=live!.clubs[0];
   expect(await (await coefficientRequest('?club='+firstClub.id)).json()).toEqual({
-   data:{mode:'live',season:1,day:3,rows:[firstClub]},
+   data:{mode:'live',season:1,day:3,seasons:[1],rows:[firstClub]},
   });
   expect(await (await coefficientRequest('?mode=official')).json()).toEqual({data:null});
   expect((await coefficientRequest('?mode=live&mode=official')).status).toBe(422);

@@ -4,99 +4,111 @@ const navigation = document.getElementById('coefficient-views');
 const panel = document.getElementById('coefficient-rankings');
 if (navigation && panel) {
  const tabs = [...navigation.querySelectorAll('[data-coefficient-view]')];
- const control = panel.querySelector('#coefficient-snapshot');
- const trigger = control.querySelector('button');
- const menu = control.querySelector('[role=listbox]');
- const options = [...menu.querySelectorAll('[role=option]')];
+ const subviews = panel.querySelector('.coefficient-subviews');
+ const scopeLinks = [...subviews.querySelectorAll('[data-coefficient-scope]')];
  const status = panel.querySelector('[data-ranking-status]');
- const table = panel.querySelector('table');
+ const tableViews = [...panel.querySelectorAll('[data-coefficient-table]')];
  const catalogue = document.getElementById('competition-catalogue');
- const countryTags = {IT:'IT', ES:'ES', DE:'DE', FR:'FR', PT:'PT', NL:'NL', BR:'BR'};
+ const countryTags = new Set(['IT','ES','DE','FR','PT','NL','BR']);
  const england = {en:'England',it:'Inghilterra',de:'England',es:'Inglaterra',fr:'Angleterre'};
  let pending, current, data, failed, identity;
+
+ function viewUrl(view, scope) {
+  const params = new URLSearchParams(location.search);
+  for (const key of ['view','scope','snapshot']) params.delete(key);
+  if (view === 'coefficients') {
+   params.set('view',view);
+   params.set('scope',scope);
+  }
+  return '/competitions'+(params.size?'?'+params:'');
+ }
 
  function paint() {
   const language = coefficientLanguage();
   const t = coefficientCopy();
-  const isClub = current.view === 'club-coefficients';
-  const displayNames = new Intl.DisplayNames(language, {type:'region'});
-  const countryName = id => id === 'ENG' ? england[language] ?? england.en :
-   countryTags[id] ? displayNames.of(countryTags[id]) : id;
-  const titles = [t.competitions,t.clubs,t.countries];
-  navigation.setAttribute('aria-label', t.competitions);
-  for (const [index,tab] of tabs.entries()) {
-   const selected = tab.dataset.coefficientView === current.view;
-   tab.textContent = titles[index];
-   tab.classList.toggle('is-active', selected);
-   if (selected) tab.setAttribute('aria-current','page');
-   else tab.removeAttribute('aria-current');
-   const href = viewUrl(tab.dataset.coefficientView,current.mode);
-   tab.href = window.fcAppHref?.(href) ?? href;
+  navigation.setAttribute('aria-label',t.competitions);
+  panel.setAttribute('aria-label',t.coefficients);
+  subviews.setAttribute('aria-label',t.coefficients);
+  const setLink = (link, label, active, href) => {
+   link.textContent = label;
+   if (active) link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+   link.href = window.fcAppHref?.(href) ?? href;
+  };
+  for (const tab of tabs) {
+   const view = tab.dataset.coefficientView;
+   setLink(tab,t[view],current.view===view,viewUrl(view,current.scope));
   }
+  for (const link of scopeLinks) {
+   const scope = link.dataset.coefficientScope;
+   setLink(link,scope==='clubs'?t.clubList:t.country,current.scope===scope,viewUrl('coefficients',scope));
+  }
+
   panel.hidden = current.view === 'competitions';
   catalogue.hidden = !panel.hidden;
   if (panel.hidden) return;
-  panel.querySelector('h2').textContent = isClub ? t.clubs : t.countries;
-  panel.querySelector('#coefficient-snapshot-label').textContent = t.snapshot;
-  trigger.value = current.mode;
-  trigger.querySelector('span').textContent = t[current.mode];
-  for (const option of options) {
-   option.textContent = t[option.dataset.menuValue];
-   option.setAttribute('aria-selected', String(option.dataset.menuValue === current.mode));
-  }
+  for (const view of tableViews) view.hidden = view.dataset.coefficientTable!==current.scope;
+  const isClub = current.scope==='clubs';
+  const wrapper = tableViews.find(view=>!view.hidden);
+  const table = wrapper.querySelector('table');
+  for (const node of [wrapper,wrapper.firstElementChild,table]) node.setAttribute('aria-label',t[current.scope]);
+  const displayNames = new Intl.DisplayNames(language,{type:'region'});
+  const countryName = id=>id==='ENG'?(england[language]??england.en):countryTags.has(id)?displayNames.of(id):id;
+
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
-  status.textContent = failed ? t.error : data ? t.season+' '+data.season+' · '+t[data.mode] : data===null ? t.empty : '';
-  const row = element('tr');
-  for (const title of (isClub ? [t.rank,t.club,t.country,t.coefficient] : [t.rank,t.country,t.coefficient])) {
-   const header = element('th',title);
-   header.scope = 'col';
-   row.append(header);
+  status.textContent = failed ? t.error : data===null ? t.empty : '';
+  status.hidden = !status.textContent;
+  const seasons = data ? Array.from({length:Math.min(data.season,5)},(_,index)=>data.season-index) : [];
+  const head = element('tr');
+  const header = (label, className) => {
+   const th = element('th',label);
+   th.scope = 'col';
+   if(className) th.className = className;
+   head.append(th);
+  };
+  header(t.rank);
+  header(isClub?t.club:t.country);
+  header(t.coefficient,'coefficient-active');
+  for (const season of seasons) {
+   const live = season===data.season&&data.mode==='live';
+   header(t.season+' '+season+(live?' · '+t.live:''),live?'coefficient-live-season':null);
   }
-  table.tHead.replaceChildren(row);
+  table.tHead.replaceChildren(head);
   const rows = document.createDocumentFragment();
   for (const entry of data?.rows ?? []) {
    const row = element('tr');
-   row.append(element('td', entry.rank));
+   row.append(element('td',entry.rank));
    const name = element('th');
    name.scope = 'row';
    if (isClub) {
-    const [country, id] = entry.id.split('-');
-    const club = identity?.get(entry.id);
-    const link = element('a', club?.primaryName ?? entry.id);
+    const [country,id] = entry.id.split('-');
+    const link = element('a',identity?.get(entry.id)?.primaryName??entry.id);
     link.className = 'app-link';
-    const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'})
-     +(current.mode==='official'?'?snapshot=official':'');
+    const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'});
     link.href = window.fcAppHref?.(href) ?? href;
     name.append(link);
-    row.append(name, element('td', countryName(country)));
-   } else {
-    name.textContent = countryName(entry.id);
-    row.append(name);
+   } else name.textContent = countryName(entry.id);
+   const active = element('td',formatCoefficient(entry.points,language));
+   active.className = 'coefficient-active';
+   row.append(name,active);
+   for (const season of seasons) {
+    const points = entry.seasonPoints[data.seasons.indexOf(season)];
+    row.append(element('td',points?formatCoefficient(points,language):'—'));
    }
-   row.append(element('td', formatCoefficient(entry.points,language)));
    rows.append(row);
   }
   table.tBodies[0].replaceChildren(rows);
  }
 
- function viewUrl(view, mode) {
-  const params = new URLSearchParams(location.search);
-  params.delete('view');
-  params.delete('snapshot');
-  if (view!=='competitions') {
-   params.set('view',view);
-   if (mode==='official') params.set('snapshot',mode);
-  }
-  return '/competitions'+(params.size?'?'+params:'');
- }
-
  async function sync(force = false) {
   const params = new URLSearchParams(location.search);
-  const view = tabs.some(tab=>tab.dataset.coefficientView===params.get('view')) ? params.get('view') : 'competitions';
-  const mode = params.get('snapshot')==='official' ? 'official' : 'live';
-  if (!force && current?.view===view && current.mode===mode) return;
-  current = {view,mode};
+  const requested = params.get('view');
+  const view = ['coefficients','club-coefficients','country-coefficients'].includes(requested)?'coefficients':'competitions';
+  const scope = params.get('scope')==='countries'||requested==='country-coefficients'?'countries':'clubs';
+  if (!force&&current?.view===view&&current.scope===scope) return;
+  current = {view,scope};
   document.documentElement.dataset.coefficientView = view;
+  document.documentElement.dataset.coefficientScope = scope;
   pending?.abort();
   data = undefined;
   failed = false;
@@ -104,10 +116,9 @@ if (navigation && panel) {
   if (view==='competitions') return;
   const request = new AbortController();
   pending = request;
-  const scope = view==='club-coefficients' ? 'clubs' : 'countries';
   try {
    const [result,clubs] = await Promise.all([
-    fetchCoefficients({mode,scope,signal:request.signal}),
+    fetchCoefficients({scope,signal:request.signal}),
     scope==='clubs'&&!identity ? fetch('/clubs/_shared/identity.json',{signal:request.signal,cache:'force-cache'})
      .then(response=>{if(!response.ok)throw new Error('Club catalogue unavailable');return response.json();}) : null,
    ]);
@@ -121,18 +132,14 @@ if (navigation && panel) {
   paint();
  }
 
- function select(view,mode) {
-  const href=viewUrl(view,mode);
-  if (location.pathname+location.search!==href) history.pushState(null,'',href);
-  void sync();
- }
- navigation.addEventListener('click',event=>{
-  const link=event.target.closest('[data-coefficient-view]');
+ for (const group of [navigation,subviews]) group.addEventListener('click',event=>{
+  const link=event.target.closest('[data-coefficient-view],[data-coefficient-scope]');
   if (!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
   event.preventDefault();
-  select(link.dataset.coefficientView,current.mode);
+  const href=viewUrl(link.dataset.coefficientView??'coefficients',link.dataset.coefficientScope??current.scope);
+  if (location.pathname+location.search!==href) history.pushState(null,'',href);
+  void sync();
  });
- window.fcBindCompetitionMenu(trigger,menu,options,mode=>select(current.view,mode),control);
  window.addEventListener('popstate',()=>void sync());
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  void sync();

@@ -1,32 +1,26 @@
-const views = [
- ['competitions','Competitions'],
- ['club-coefficients','Club Coefficients'],
- ['country-coefficients','Country Coefficients'],
-];
+const rankingTable = (scope, title) => `<section class="coefficient-table-view" data-coefficient-table="${scope}" aria-label="${title}">
+  <div class="app-players-table-scroll" tabindex="0" role="region" aria-label="${title}">
+   <table class="app-players-table coefficient-table" aria-label="${title}"><thead><tr>
+    <th scope="col">Rank</th><th scope="col">${scope==='clubs'?'Club':'Country'}</th><th scope="col" class="coefficient-active">Coefficient</th>
+   </tr></thead><tbody></tbody></table>
+  </div>
+ </section>`;
 
 export function renderCoefficientViews(catalogue) {
- const tabs=views.map(([key,label],i)=>'<a class="app-competition-tab'+(!i?' is-active':'')+'" data-coefficient-view="'+key+'" href="/competitions'+(i?'?view='+key:'')+'"'+(!i?' aria-current="page"':'')+'>'+label+'</a>').join('');
- return `<script data-coefficient-first-paint>(()=>{const view=new URLSearchParams(location.search).get('view');document.documentElement.dataset.coefficientView=['club-coefficients','country-coefficients'].includes(view)?view:'competitions'})();</script>
- <script src="/assets/competition-tabs.js" defer></script>
+ return `<script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>
  <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
- <nav class="app-competition-tabs" id="coefficient-views" aria-label="Competitions">${tabs}</nav>
+ <nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
+  <a class="app-competition-tab" data-coefficient-view="competitions" href="/competitions" aria-current="page">Competitions</a>
+  <a class="app-competition-tab" data-coefficient-view="coefficients" href="/competitions?view=coefficients">Coefficients</a>
+ </nav>
  <div id="competition-catalogue">${catalogue}</div>
- <section class="app-panel" id="coefficient-rankings" aria-labelledby="coefficient-ranking-title">
-  <h2 id="coefficient-ranking-title">Club Coefficients</h2>
-  <div class="app-competition-season"><span id="coefficient-snapshot-label">Snapshot</span>
-   <div class="language-control" id="coefficient-snapshot">
-    <button type="button" class="language-trigger" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="coefficient-snapshot-menu" aria-labelledby="coefficient-snapshot-label coefficient-snapshot-value">
-     <span id="coefficient-snapshot-value">Live</span><svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <div class="language-menu" id="coefficient-snapshot-menu" role="listbox" aria-labelledby="coefficient-snapshot-label" hidden>
-     <button type="button" id="coefficient-live" class="language-option" role="option" aria-selected="true" data-menu-value="live">Live</button>
-     <button type="button" id="coefficient-official" class="language-option" role="option" aria-selected="false" data-menu-value="official">Official</button>
-    </div>
-   </div>
-  </div>
-  <p data-ranking-status role="status"></p>
-  <div class="app-world-standings-scroll">
-   <table class="app-world-standing-table" aria-labelledby="coefficient-ranking-title"><thead></thead><tbody></tbody></table>
-  </div>
+ <section id="coefficient-rankings" aria-label="Coefficients">
+  <nav class="coefficient-subviews" aria-label="Coefficients">
+   <a class="app-competition-tab app-players-group" data-coefficient-scope="clubs" href="/competitions?view=coefficients&amp;scope=clubs" aria-current="page">Clubs</a>
+   <a class="app-competition-tab app-players-group" data-coefficient-scope="countries" href="/competitions?view=coefficients&amp;scope=countries">Country</a>
+  </nav>
+  <p data-ranking-status role="status" hidden></p>
+  ${rankingTable('clubs','Club Coefficients')}
+  ${rankingTable('countries','Country Coefficients')}
  </section>`;
 }
