@@ -10,6 +10,7 @@ export const ADMIN_ROUTE_METHODS=Object.freeze({
   "/api/admin/economy/ledger": "GET",
   "/api/admin/reset/options": "GET",
   "/api/admin/reset/preview": "POST",
+  "/api/admin/players/reset": "POST",
   "/api/admin/economy/summary": "GET",
   "/api/admin/economy/reconciliation": "GET",
   "/api/admin/session": "GET",
@@ -690,6 +691,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "path": "/api/admin/world",
     "example": "/api/admin/world",
     "method": "GET",
+    "access": "admin",
+    "query": "none"
+  },
+  {
+    "path": "/api/admin/players/reset",
+    "example": "/api/admin/players/reset",
+    "method": "POST",
     "access": "admin",
     "query": "none"
   },
