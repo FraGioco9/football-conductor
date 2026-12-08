@@ -6,7 +6,13 @@ export async function resetPlayers(db:Database,access:readonly Statement[]){
  if(!access.length)throw new ApiError(403,'permission_denied');
  // D1 batch is atomic: protected history or an unexpected FK rolls back all deletes.
  // Do not reset the numeric ID sequence or touch sporting/financial state.
- const tables=['player_signed_contracts','player_agent_mandates','generated_players'] as const;
+ const tables=[
+  'progression_daily_reconciliation_evidence','progression_daily_manifest',
+  'player_training_applied_sessions','player_attribute_progression_history',
+  'player_progression_event_receipts','player_progression_baselines',
+  'player_attribute_xp_state','player_progression_state','player_career_milestones',
+  'player_signed_contracts','player_agent_mandates','generated_players'
+ ] as const;
  try{
   await db.batch([...access,...tables.map(table=>db.prepare('DELETE FROM '+table))]);
  }catch(error){
