@@ -1,256 +1,456 @@
 {
   "code": "SRB",
-  "rank": 44,
   "cities": [
     {
       "id": 792680,
-      "city": "Belgrade",
-      "population": 1273651
+      "city": "Beograd",
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 1273651,
+      "club_exception": false
     },
     {
       "id": 787657,
       "city": "Niš",
-      "population": 250000
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 250000,
+      "club_exception": false
     },
     {
       "id": 3194360,
       "city": "Novi Sad",
-      "population": 215400
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 215400,
+      "club_exception": false
     },
     {
       "id": 787607,
-      "city": "Novi Beograd",
-      "population": 209763
+      "city": "Нови Београд",
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 209763,
+      "club_exception": false
     },
     {
       "id": 783920,
       "city": "Zemun",
-      "population": 155591
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 155591,
+      "club_exception": false
     },
     {
       "id": 789128,
       "city": "Kragujevac",
-      "population": 147473
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 147473,
+      "club_exception": false
     },
     {
       "id": 792078,
       "city": "Čačak",
-      "population": 117072
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 117072,
+      "club_exception": false
     },
     {
       "id": 3189595,
       "city": "Subotica",
-      "population": 100000
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 100000,
+      "club_exception": false
     },
     {
       "id": 788709,
       "city": "Leskovac",
-      "population": 94758
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 94758,
+      "club_exception": false
     },
     {
       "id": 787595,
       "city": "Novi Pazar",
-      "population": 85996
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 85996,
+      "club_exception": false
     },
     {
       "id": 789107,
       "city": "Kraljevo",
-      "population": 82846
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 82846,
+      "club_exception": false
     },
     {
       "id": 783814,
       "city": "Zrenjanin",
-      "population": 79773
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 79773,
+      "club_exception": false
     },
     {
       "id": 787237,
       "city": "Pančevo",
-      "population": 76654
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 76654,
+      "club_exception": false
     },
     {
       "id": 788975,
       "city": "Kruševac",
-      "population": 75256
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 75256,
+      "club_exception": false
     },
     {
       "id": 3188434,
       "city": "Užice",
-      "population": 63577
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 63577,
+      "club_exception": false
     },
     {
       "id": 785756,
       "city": "Smederevo",
-      "population": 62000
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 62000,
+      "club_exception": false
     },
     {
       "id": 3188402,
       "city": "Valjevo",
-      "population": 61035
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 61035,
+      "club_exception": false
     },
     {
       "id": 784227,
       "city": "Vranje",
-      "population": 56199
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 56199,
+      "club_exception": false
     },
     {
       "id": 3191376,
       "city": "Šabac",
-      "population": 55114
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 55114,
+      "club_exception": false
     },
     {
       "id": 784024,
       "city": "Zaječar",
-      "population": 49800
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 49800,
+      "club_exception": false
     },
     {
       "id": 784873,
       "city": "Trstenik",
-      "population": 49043
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 49043,
+      "club_exception": false
     },
     {
       "id": 3190342,
       "city": "Sombor",
-      "population": 48454
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 48454,
+      "club_exception": false
     },
     {
       "id": 789518,
       "city": "Kikinda",
-      "population": 41935
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 41935,
+      "club_exception": false
     },
     {
       "id": 786827,
       "city": "Požarevac",
-      "population": 41736
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 41736,
+      "club_exception": false
     },
     {
       "id": 787050,
       "city": "Pirot",
-      "population": 40678
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 40678,
+      "club_exception": false
     },
     {
       "id": 792456,
       "city": "Bor",
-      "population": 39387
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 39387,
+      "club_exception": false
     },
     {
       "id": 3190103,
       "city": "Sremska Mitrovica",
-      "population": 39084
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 39084,
+      "club_exception": false
     },
     {
       "id": 784136,
       "city": "Vršac",
-      "population": 36300
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 36300,
+      "club_exception": false
     },
     {
       "id": 789923,
       "city": "Jagodina",
-      "population": 35589
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 35589,
+      "club_exception": false
     },
     {
       "id": 3191429,
       "city": "Ruma",
-      "population": 32229
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 32229,
+      "club_exception": false
     },
     {
       "id": 3204674,
       "city": "Bačka Palanka",
-      "population": 29449
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 29449,
+      "club_exception": false
     },
     {
       "id": 786690,
       "city": "Prokuplje",
-      "population": 27673
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 27673,
+      "club_exception": false
     },
     {
       "id": 785753,
       "city": "Smederevska Palanka",
-      "population": 27000
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 27000,
+      "club_exception": false
     },
     {
       "id": 3187297,
       "city": "Vrbas",
-      "population": 25907
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 25907,
+      "club_exception": false
     },
     {
       "id": 792814,
       "city": "Bečej",
-      "population": 25774
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 25774,
+      "club_exception": false
     },
     {
       "id": 6619277,
       "city": "Knjazevac",
-      "population": 25000
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 25000,
+      "club_exception": false
     },
     {
       "id": 790015,
       "city": "Inđija",
-      "population": 24450
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 24450,
+      "club_exception": false
     },
     {
       "id": 793111,
       "city": "Aranđelovac",
-      "population": 24309
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 24309,
+      "club_exception": false
     },
     {
       "id": 790367,
       "city": "Gornji Milanovac",
-      "population": 23982
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 23982,
+      "club_exception": false
     },
     {
       "id": 788771,
       "city": "Lazarevac",
-      "population": 23551
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 23551,
+      "club_exception": false
     },
     {
       "id": 785615,
       "city": "Sremčica",
-      "population": 23000
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 23000,
+      "club_exception": false
     },
     {
       "id": 791678,
       "city": "Ćuprija",
-      "population": 20585
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 20585,
+      "club_exception": false
     },
     {
       "id": 785965,
       "city": "Senta",
-      "population": 20302
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 20302,
+      "club_exception": false
     },
     {
       "id": 3196153,
       "city": "Loznica",
-      "population": 19515
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 19515,
+      "club_exception": false
     },
     {
       "id": 3204793,
       "city": "Apatin",
-      "population": 18320
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 18320,
+      "club_exception": false
     },
     {
       "id": 3200802,
       "city": "Futog",
-      "population": 18018
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 18018,
+      "club_exception": false
     },
     {
       "id": 787718,
       "city": "Negotin",
-      "population": 17612
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 17612,
+      "club_exception": false
     },
     {
       "id": 787516,
       "city": "Obrenovac",
-      "population": 16821
+      "region_id": "SRB-SE",
+      "region": "Central Serbia",
+      "country": "SRB",
+      "population": 16821,
+      "club_exception": false
     },
     {
       "id": 785559,
       "city": "Stara Pazova",
-      "population": 16217
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 16217,
+      "club_exception": false
     },
     {
       "id": 3204672,
       "city": "Bačka Topola",
-      "population": 16154
+      "region_id": "SRB-VO",
+      "region": "Vojvodina",
+      "country": "SRB",
+      "population": 16154,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 44
 }

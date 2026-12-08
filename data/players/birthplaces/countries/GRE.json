@@ -1,256 +1,456 @@
 {
   "code": "GRE",
-  "rank": 41,
   "cities": [
     {
       "id": 264371,
-      "city": "Athens",
-      "population": 664046
+      "city": "Αθήνα",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 664046,
+      "club_exception": false
     },
     {
       "id": 734077,
-      "city": "Thessaloníki",
-      "population": 317778
+      "city": "Θεσσαλονίκη",
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 317778,
+      "club_exception": false
     },
     {
       "id": 255683,
-      "city": "Pátra",
-      "population": 168034
+      "city": "Πάτρα",
+      "region_id": "GRE-ESYE23",
+      "region": "West Greece",
+      "country": "GRE",
+      "population": 168034,
+      "club_exception": false
     },
     {
       "id": 255274,
-      "city": "Piraeus",
-      "population": 163688
+      "city": "Πειραιάς",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 163688,
+      "club_exception": false
     },
     {
       "id": 258576,
-      "city": "Lárisa",
-      "population": 146926
+      "city": "Λάρισα",
+      "region_id": "GRE-ESYE14",
+      "region": "Thessaly",
+      "country": "GRE",
+      "population": 146926,
+      "club_exception": false
     },
     {
       "id": 255524,
-      "city": "Peristéri",
-      "population": 139981
+      "city": "Περιστέρι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 139981,
+      "club_exception": false
     },
     {
       "id": 261745,
-      "city": "Irákleion",
-      "population": 137154
+      "city": "Ηράκλειο",
+      "region_id": "GRE-ESYE43",
+      "region": "Crete",
+      "country": "GRE",
+      "population": 137154,
+      "club_exception": false
     },
     {
       "id": 261414,
-      "city": "Kallithéa",
-      "population": 100641
+      "city": "Καλλιθέα",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 100641,
+      "club_exception": false
     },
     {
       "id": 265488,
-      "city": "Acharnés",
-      "population": 99346
+      "city": "Αχαρνές",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 99346,
+      "club_exception": false
     },
     {
       "id": 736083,
       "city": "Kalamariá",
-      "population": 91518
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 91518,
+      "club_exception": false
     },
     {
       "id": 256429,
-      "city": "Níkaia",
-      "population": 89380
+      "city": "Νίκαια",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 89380,
+      "club_exception": false
     },
     {
       "id": 262036,
-      "city": "Glyfáda",
-      "population": 87305
+      "city": "Γλυφάδα",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 87305,
+      "club_exception": false
     },
     {
       "id": 251833,
-      "city": "Volos",
-      "population": 86048
+      "city": "Βόλος",
+      "region_id": "GRE-ESYE14",
+      "region": "Thessaly",
+      "country": "GRE",
+      "population": 86048,
+      "club_exception": false
     },
     {
       "id": 256601,
-      "city": "Ílion",
-      "population": 84793
+      "city": "Ίλιον",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 84793,
+      "club_exception": false
     },
     {
       "id": 8310138,
       "city": "Ilioúpoli",
-      "population": 78153
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 78153,
+      "club_exception": false
     },
     {
       "id": 260204,
-      "city": "Keratsíni",
-      "population": 77077
+      "city": "Κερατσίνι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 77077,
+      "club_exception": false
     },
     {
       "id": 736291,
       "city": "Évosmos",
-      "population": 74686
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 74686,
+      "club_exception": false
     },
     {
       "id": 260172,
-      "city": "Khalándrion",
-      "population": 74192
+      "city": "Χαλάνδρι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 74192,
+      "club_exception": false
     },
     {
       "id": 256575,
-      "city": "Néa Smýrni",
-      "population": 73076
+      "city": "Νέα Σμύρνη",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 73076,
+      "club_exception": false
     },
     {
       "id": 265243,
-      "city": "Maroúsi",
-      "population": 72333
+      "city": "Μαρούσι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 72333,
+      "club_exception": false
     },
     {
       "id": 263986,
-      "city": "Agios Dimitrios",
-      "population": 71294
+      "city": "Άγιος Δημήτριος",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 71294,
+      "club_exception": false
     },
     {
       "id": 8358544,
-      "city": "Zográfos",
-      "population": 71026
+      "city": "Ζωγράφος",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 71026,
+      "club_exception": false
     },
     {
       "id": 265533,
-      "city": "Aigáleo",
-      "population": 69946
+      "city": "Αιγάλεω",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 69946,
+      "club_exception": false
     },
     {
       "id": 256614,
-      "city": "Néa Ionía",
-      "population": 67134
+      "city": "Νέα Ιωνία",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 67134,
+      "club_exception": false
     },
     {
       "id": 261779,
-      "city": "Ioánnina",
-      "population": 65574
+      "city": "Ιωάννινα",
+      "region_id": "GRE-ESYE21",
+      "region": "Epirus",
+      "country": "GRE",
+      "population": 65574,
+      "club_exception": false
     },
     {
       "id": 256075,
-      "city": "Palaió Fáliro",
-      "population": 64021
+      "city": "Παλαιό Φάληρο",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 64021,
+      "club_exception": false
     },
     {
       "id": 8310183,
-      "city": "Korydallós",
-      "population": 63445
+      "city": "Κορυδαλλός",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 63445,
+      "club_exception": false
     },
     {
       "id": 252664,
-      "city": "Tríkala",
-      "population": 61653
+      "city": "Τρίκαλα",
+      "region_id": "GRE-ESYE14",
+      "region": "Thessaly",
+      "country": "GRE",
+      "population": 61653,
+      "club_exception": false
     },
     {
       "id": 251948,
-      "city": "Výronas",
-      "population": 61308
+      "city": "Βύρωνας",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 61308,
+      "club_exception": false
     },
     {
       "id": 264194,
-      "city": "Agía Paraskeví",
-      "population": 59704
+      "city": "Αγία Παρασκευή",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 59704,
+      "club_exception": false
     },
     {
       "id": 262135,
-      "city": "Galátsi",
-      "population": 59345
+      "city": "Γαλάτσι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 59345,
+      "club_exception": false
     },
     {
       "id": 260133,
-      "city": "Chalkída",
-      "population": 59125
+      "city": "Χαλκίδα",
+      "region_id": "GRE-ESYE24",
+      "region": "Central Greece",
+      "country": "GRE",
+      "population": 59125,
+      "club_exception": false
     },
     {
       "id": 255377,
-      "city": "Petroúpolis",
-      "population": 58979
+      "city": "Πετρούπολη",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 58979,
+      "club_exception": false
     },
     {
       "id": 734330,
-      "city": "Sérres",
-      "population": 58287
+      "city": "Σέρρες",
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 58287,
+      "club_exception": false
     },
     {
       "id": 400666,
-      "city": "Rhodes",
-      "population": 56128
+      "city": "Ρόδος",
+      "region_id": "GRE-ESYE42",
+      "region": "South Aegean",
+      "country": "GRE",
+      "population": 56128,
+      "club_exception": false
     },
     {
       "id": 261604,
-      "city": "Kalamata",
-      "population": 54100
+      "city": "Καλαμάτα",
+      "region_id": "GRE-ESYE25",
+      "region": "Peloponnese",
+      "country": "GRE",
+      "population": 54100,
+      "club_exception": false
     },
     {
       "id": 735861,
-      "city": "Kavála",
-      "population": 54027
+      "city": "Καβάλα",
+      "region_id": "GRE-ESYE11",
+      "region": "East Macedonia and Thrace",
+      "country": "GRE",
+      "population": 54027,
+      "club_exception": false
     },
     {
       "id": 260114,
-      "city": "Chaniá",
-      "population": 53910
+      "city": "Χανιά",
+      "region_id": "GRE-ESYE43",
+      "region": "Crete",
+      "country": "GRE",
+      "population": 53910,
+      "club_exception": false
     },
     {
       "id": 735914,
       "city": "Kateríni",
-      "population": 53293
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 53293,
+      "club_exception": false
     },
     {
       "id": 736928,
-      "city": "Alexandroupoli",
-      "population": 52979
+      "city": "Αλεξανδρούπολη",
+      "region_id": "GRE-ESYE11",
+      "region": "East Macedonia and Thrace",
+      "country": "GRE",
+      "population": 52979,
+      "club_exception": false
     },
     {
       "id": 258620,
-      "city": "Lamía",
-      "population": 52006
+      "city": "Λαμία",
+      "region_id": "GRE-ESYE24",
+      "region": "Central Greece",
+      "country": "GRE",
+      "population": 52006,
+      "club_exception": false
     },
     {
       "id": 261743,
-      "city": "Irákleio",
-      "population": 49642
+      "city": "Ηράκλειο",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 49642,
+      "club_exception": false
     },
     {
       "id": 733840,
-      "city": "Xánthi",
-      "population": 48221
+      "city": "Ξάνθη",
+      "region_id": "GRE-ESYE11",
+      "region": "East Macedonia and Thrace",
+      "country": "GRE",
+      "population": 48221,
+      "club_exception": false
     },
     {
       "id": 262426,
-      "city": "Fylí",
-      "population": 48157
+      "city": "Φυλή",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 48157,
+      "club_exception": false
     },
     {
       "id": 259824,
-      "city": "Kifisiá",
-      "population": 47332
+      "city": "Κηφισιά",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 47332,
+      "club_exception": false
     },
     {
       "id": 265560,
-      "city": "Agrínio",
-      "population": 46899
+      "city": "Αγρίνιο",
+      "region_id": "GRE-ESYE23",
+      "region": "West Greece",
+      "country": "GRE",
+      "population": 46899,
+      "club_exception": false
     },
     {
       "id": 734150,
       "city": "Stavroúpoli",
-      "population": 46008
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 46008,
+      "club_exception": false
     },
     {
       "id": 260183,
-      "city": "Chaïdári",
-      "population": 45642
+      "city": "Χαϊδάρι",
+      "region_id": "GRE-ESYE31",
+      "region": "Attica",
+      "country": "GRE",
+      "population": 45642,
+      "club_exception": false
     },
     {
       "id": 735640,
-      "city": "Komotiní",
-      "population": 45631
+      "city": "Κομοτηνή",
+      "region_id": "GRE-ESYE11",
+      "region": "East Macedonia and Thrace",
+      "country": "GRE",
+      "population": 45631,
+      "club_exception": false
     },
     {
       "id": 734301,
       "city": "Sykiés",
-      "population": 44955
+      "region_id": "GRE-ESYE12",
+      "region": "Central Macedonia",
+      "country": "GRE",
+      "population": 44955,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 41
 }

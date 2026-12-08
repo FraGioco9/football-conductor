@@ -1,1006 +1,1806 @@
 {
   "code": "DEN",
-  "rank": 21,
   "cities": [
     {
       "id": 2618425,
       "city": "Copenhagen",
-      "population": 1153615
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 1153615,
+      "club_exception": false
     },
     {
       "id": 2624652,
-      "city": "Århus",
-      "population": 285273
+      "city": "Aarhus",
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 285273,
+      "club_exception": false
     },
     {
       "id": 2615876,
       "city": "Odense",
-      "population": 180863
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 180863,
+      "club_exception": false
     },
     {
       "id": 2624886,
       "city": "Aalborg",
-      "population": 142937
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 142937,
+      "club_exception": false
     },
     {
       "id": 2621942,
       "city": "Frederiksberg",
-      "population": 95029
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 95029,
+      "club_exception": false
     },
     {
       "id": 2622447,
       "city": "Esbjerg",
-      "population": 71698
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 71698,
+      "club_exception": false
     },
     {
       "id": 2615006,
       "city": "Randers",
-      "population": 62802
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 62802,
+      "club_exception": false
     },
     {
       "id": 2618528,
       "city": "Kolding",
-      "population": 61638
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 61638,
+      "club_exception": false
     },
     {
       "id": 2619771,
       "city": "Horsens",
-      "population": 61074
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 61074,
+      "club_exception": false
     },
     {
       "id": 2610613,
       "city": "Vejle",
-      "population": 60231
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 60231,
+      "club_exception": false
     },
     {
       "id": 2619528,
       "city": "Hvidovre",
-      "population": 53527
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 53527,
+      "club_exception": false
     },
     {
       "id": 2618741,
       "city": "Klinteby Frihed",
-      "population": 53443
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 53443,
+      "club_exception": false
     },
     {
       "id": 2624427,
       "city": "Avedøre",
-      "population": 53443
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 53443,
+      "club_exception": false
     },
     {
       "id": 2614481,
       "city": "Roskilde",
-      "population": 51916
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 51916,
+      "club_exception": false
     },
     {
       "id": 2620425,
       "city": "Herning",
-      "population": 50565
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 50565,
+      "club_exception": false
     },
     {
       "id": 2614030,
       "city": "Silkeborg",
-      "population": 49747
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 49747,
+      "club_exception": false
     },
     {
       "id": 2619856,
       "city": "Hørsholm",
-      "population": 47680
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 47680,
+      "club_exception": false
     },
     {
       "id": 2621215,
       "city": "Greve",
-      "population": 47671
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 47671,
+      "club_exception": false
     },
     {
       "id": 2620583,
       "city": "Hedensted",
-      "population": 47099
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 47099,
+      "club_exception": false
     },
     {
       "id": 2616038,
       "city": "Næstved",
-      "population": 44331
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 44331,
+      "club_exception": false
     },
     {
       "id": 2610319,
       "city": "Viborg",
-      "population": 41239
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 41239,
+      "club_exception": false
     },
     {
       "id": 2621951,
       "city": "Fredericia",
-      "population": 40886
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 40886,
+      "club_exception": false
     },
     {
       "id": 2614600,
       "city": "Rødovre",
-      "population": 40652
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 40652,
+      "club_exception": false
     },
     {
       "id": 2623188,
       "city": "Charlottenlund",
-      "population": 40000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 40000,
+      "club_exception": false
     },
     {
       "id": 2624341,
       "city": "Ballerup",
-      "population": 40000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 40000,
+      "club_exception": false
     },
     {
       "id": 2618415,
       "city": "Køge",
-      "population": 38304
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 38304,
+      "club_exception": false
     },
     {
       "id": 2620320,
       "city": "Hillerød",
-      "population": 35357
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 35357,
+      "club_exception": false
     },
     {
       "id": 2611828,
       "city": "Taastrup",
-      "population": 35238
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 35238,
+      "club_exception": false
     },
     {
       "id": 2620473,
       "city": "Helsingør",
-      "population": 35048
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 35048,
+      "club_exception": false
     },
     {
       "id": 2620046,
       "city": "Holstebro",
-      "population": 32072
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 32072,
+      "club_exception": false
     },
     {
       "id": 2613460,
       "city": "Slagelse",
-      "population": 31896
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 31896,
+      "club_exception": false
     },
     {
       "id": 2610310,
       "city": "Viby",
-      "population": 31756
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 31756,
+      "club_exception": false
     },
     {
       "id": 2624906,
       "city": "Albertslund",
-      "population": 30000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 30000,
+      "club_exception": false
     },
     {
       "id": 2620147,
       "city": "Holbæk",
-      "population": 29608
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 29608,
+      "club_exception": false
     },
     {
       "id": 2613102,
       "city": "Sønderborg",
-      "population": 27766
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 27766,
+      "club_exception": false
     },
     {
       "id": 2612045,
       "city": "Svendborg",
-      "population": 27300
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 27300,
+      "club_exception": false
     },
     {
       "id": 2624843,
       "city": "Allerød",
-      "population": 25867
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 25867,
+      "club_exception": false
     },
     {
       "id": 2620214,
       "city": "Hjørring",
-      "population": 25644
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 25644,
+      "club_exception": false
     },
     {
       "id": 2616235,
       "city": "Nørresundby",
-      "population": 24831
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 24831,
+      "club_exception": false
     },
     {
       "id": 2621356,
       "city": "Glostrup",
-      "population": 23128
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 23128,
+      "club_exception": false
     },
     {
       "id": 2614764,
       "city": "Ringsted",
-      "population": 23086
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 23086,
+      "club_exception": false
     },
     {
       "id": 2621927,
       "city": "Frederikshavn",
-      "population": 22672
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 22672,
+      "club_exception": false
     },
     {
       "id": 2620964,
       "city": "Haderslev",
-      "population": 22011
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 22011,
+      "club_exception": false
     },
     {
       "id": 2624112,
       "city": "Birkerød",
-      "population": 21242
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 21242,
+      "club_exception": false
     },
     {
       "id": 2622306,
       "city": "Farum",
-      "population": 20312
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 20312,
+      "club_exception": false
     },
     {
       "id": 2613731,
       "city": "Skive",
-      "population": 20190
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 20190,
+      "club_exception": false
     },
     {
       "id": 2623340,
-      "city": "Brøndbyvester",
-      "population": 20000
+      "city": "Brøndby",
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 20000,
+      "club_exception": false
     },
     {
       "id": 2612629,
       "city": "Stenløse",
-      "population": 19998
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 19998,
+      "club_exception": false
     },
     {
       "id": 2615961,
       "city": "Nykøbing Falster",
-      "population": 19976
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 19976,
+      "club_exception": false
     },
     {
       "id": 2619377,
       "city": "Ishøj",
-      "population": 19453
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 19453,
+      "club_exception": false
     },
     {
       "id": 2619097,
       "city": "Karlebo",
-      "population": 19163
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 19163,
+      "club_exception": false
     },
     {
       "id": 2620516,
       "city": "Hellerup",
-      "population": 18781
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 18781,
+      "club_exception": false
     },
     {
       "id": 2620587,
       "city": "Hedehusene",
-      "population": 17953
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 17953,
+      "club_exception": false
     },
     {
       "id": 2610020,
       "city": "Vordingborg",
-      "population": 17868
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 17868,
+      "club_exception": false
     },
     {
       "id": 2616015,
       "city": "Nyborg",
-      "population": 17525
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 17525,
+      "club_exception": false
     },
     {
       "id": 2621912,
       "city": "Frederikssund",
-      "population": 16850
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 16850,
+      "club_exception": false
     },
     {
       "id": 2617658,
       "city": "Lillerød",
-      "population": 16741
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 16741,
+      "club_exception": false
     },
     {
       "id": 2610789,
       "city": "Vallensbæk",
-      "population": 16515
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 16515,
+      "club_exception": false
     },
     {
       "id": 2611497,
       "city": "Tønder",
-      "population": 16401
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 16401,
+      "club_exception": false
     },
     {
       "id": 2625070,
       "city": "Aabenraa",
-      "population": 16401
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 16401,
+      "club_exception": false
     },
     {
       "id": 2616933,
       "city": "Middelfart",
-      "population": 16277
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 16277,
+      "club_exception": false
     },
     {
       "id": 2619154,
       "city": "Kalundborg",
-      "population": 16211
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 16211,
+      "club_exception": false
     },
     {
       "id": 2611720,
       "city": "Tilst",
-      "population": 15617
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 15617,
+      "club_exception": false
     },
     {
       "id": 2610155,
       "city": "Virum",
-      "population": 15200
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 15200,
+      "club_exception": false
     },
     {
       "id": 13696931,
       "city": "Gammel Virum",
-      "population": 15000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 15000,
+      "club_exception": false
     },
     {
       "id": 2613588,
       "city": "Skovlunde",
-      "population": 14757
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 14757,
+      "club_exception": false
     },
     {
       "id": 2619426,
       "city": "Ikast",
-      "population": 14692
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 14692,
+      "club_exception": false
     },
     {
       "id": 2618361,
       "city": "Korsør",
-      "population": 14290
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 14290,
+      "club_exception": false
     },
     {
       "id": 2621230,
       "city": "Grenaa",
-      "population": 14176
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 14176,
+      "club_exception": false
     },
     {
       "id": 2610726,
       "city": "Varde",
-      "population": 14039
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 14039,
+      "club_exception": false
     },
     {
       "id": 2614553,
       "city": "Rønne",
-      "population": 13807
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 13807,
+      "club_exception": false
     },
     {
       "id": 2613887,
       "city": "Skanderborg",
-      "population": 13543
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 13543,
+      "club_exception": false
     },
     {
       "id": 2611755,
       "city": "Thisted",
-      "population": 13461
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 13461,
+      "club_exception": false
     },
     {
       "id": 2617626,
       "city": "Værløse",
-      "population": 13197
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 13197,
+      "club_exception": false
     },
     {
       "id": 2621910,
       "city": "Frederiksværk",
-      "population": 12718
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 12718,
+      "club_exception": false
     },
     {
       "id": 2623337,
       "city": "Brønderslev",
-      "population": 12549
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 12549,
+      "club_exception": false
     },
     {
       "id": 2615886,
       "city": "Odder",
-      "population": 12454
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 12454,
+      "club_exception": false
     },
     {
       "id": 2622937,
       "city": "Dragør",
-      "population": 12401
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 12401,
+      "club_exception": false
     },
     {
       "id": 2617423,
       "city": "Løsning",
-      "population": 12220
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 12220,
+      "club_exception": false
     },
     {
       "id": 2620712,
       "city": "Haslev",
-      "population": 12119
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 12119,
+      "club_exception": false
     },
     {
       "id": 2620167,
       "city": "Hobro",
-      "population": 12071
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 12071,
+      "club_exception": false
     },
     {
       "id": 2616599,
       "city": "Nakskov",
-      "population": 11969
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 11969,
+      "club_exception": false
     },
     {
       "id": 2623341,
       "city": "Brøndby Strand",
-      "population": 11915
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 11915,
+      "club_exception": false
     },
     {
       "id": 2611307,
       "city": "Tranekær",
-      "population": 11841
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 11841,
+      "club_exception": false
     },
     {
       "id": 2622418,
       "city": "Espergærde",
-      "population": 11524
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 11524,
+      "club_exception": false
     },
     {
       "id": 2621435,
       "city": "Gjellerup",
-      "population": 11406
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 11406,
+      "club_exception": false
     },
     {
       "id": 2612204,
       "city": "Struer",
-      "population": 11317
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 11317,
+      "club_exception": false
     },
     {
       "id": 2622061,
       "city": "Fløng",
-      "population": 11108
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 11108,
+      "club_exception": false
     },
     {
       "id": 2619216,
       "city": "Jyllinge",
-      "population": 10920
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 10920,
+      "club_exception": false
     },
     {
       "id": 2618468,
       "city": "Kongens Lyngby",
-      "population": 10600
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 10600,
+      "club_exception": false
     },
     {
       "id": 2617175,
       "city": "Lystrup",
-      "population": 10116
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 10116,
+      "club_exception": false
     },
     {
       "id": 2617176,
       "city": "Lystrup",
-      "population": 10116
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 10116,
+      "club_exception": false
     },
     {
       "id": 2611862,
       "city": "Tårnby",
-      "population": 10000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 2613674,
       "city": "Skødstrup",
-      "population": 10000
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 2616768,
       "city": "Mørkhøj",
-      "population": 10000
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 2614776,
       "city": "Ringkøbing",
-      "population": 9894
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 9894,
+      "club_exception": false
     },
     {
       "id": 2624853,
       "city": "Alholm",
-      "population": 9848
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 9848,
+      "club_exception": false
     },
     {
       "id": 2621193,
       "city": "Grindsted",
-      "population": 9750
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 9750,
+      "club_exception": false
     },
     {
       "id": 2613345,
       "city": "Smørumnedre",
-      "population": 9507
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 9507,
+      "club_exception": false
     },
     {
       "id": 2624212,
       "city": "Beder",
-      "population": 9430
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 9430,
+      "club_exception": false
     },
     {
       "id": 2612500,
       "city": "Støvring",
-      "population": 9089
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 9089,
+      "club_exception": false
     },
     {
       "id": 2615964,
       "city": "Nykøbing Mors",
-      "population": 9033
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 9033,
+      "club_exception": false
     },
     {
       "id": 2614172,
       "city": "Sæby",
-      "population": 9012
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 9012,
+      "club_exception": false
     },
     {
       "id": 2619669,
       "city": "Humlebæk",
-      "population": 8965
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8965,
+      "club_exception": false
     },
     {
       "id": 2621956,
       "city": "Fredensborg",
-      "population": 8941
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8941,
+      "club_exception": false
     },
     {
       "id": 2617443,
       "city": "Løkken",
-      "population": 8828
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 8828,
+      "club_exception": false
     },
     {
       "id": 2617112,
       "city": "Måløv",
-      "population": 8663
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8663,
+      "club_exception": false
     },
     {
       "id": 2620287,
       "city": "Hinnerup",
-      "population": 8628
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8628,
+      "club_exception": false
     },
     {
       "id": 2617463,
       "city": "Løgten",
-      "population": 8623
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8623,
+      "club_exception": false
     },
     {
       "id": 2620476,
       "city": "Helsinge",
-      "population": 8616
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8616,
+      "club_exception": false
     },
     {
       "id": 2619650,
       "city": "Hundested",
-      "population": 8609
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8609,
+      "club_exception": false
     },
     {
       "id": 2611189,
       "city": "Trørød",
-      "population": 8576
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 8576,
+      "club_exception": false
     },
     {
       "id": 2619860,
       "city": "Hørning",
-      "population": 8572
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8572,
+      "club_exception": false
     },
     {
       "id": 2610634,
       "city": "Vejen",
-      "population": 8525
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 8525,
+      "club_exception": false
     },
     {
       "id": 2624602,
       "city": "Aars",
-      "population": 8474
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 8474,
+      "club_exception": false
     },
     {
       "id": 2614813,
       "city": "Ribe",
-      "population": 8403
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 8403,
+      "club_exception": false
     },
     {
       "id": 2619859,
       "city": "Hørning",
-      "population": 8395
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8395,
+      "club_exception": false
     },
     {
       "id": 2620956,
       "city": "Hadsten",
-      "population": 8254
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8254,
+      "club_exception": false
     },
     {
       "id": 2620288,
       "city": "Hinnerup",
-      "population": 8164
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 8164,
+      "club_exception": false
     },
     {
       "id": 2612021,
       "city": "Svenstrup",
-      "population": 8002
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 8002,
+      "club_exception": false
     },
     {
       "id": 2612022,
       "city": "Svenstrup",
-      "population": 8002
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 8002,
+      "club_exception": false
     },
     {
       "id": 2612862,
       "city": "Sorø",
-      "population": 7999
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 7999,
+      "club_exception": false
     },
     {
       "id": 2616450,
       "city": "Nivå",
-      "population": 7997
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 7997,
+      "club_exception": false
     },
     {
       "id": 2610075,
       "city": "Vojens",
-      "population": 7475
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 7475,
+      "club_exception": false
     },
     {
       "id": 2624144,
       "city": "Billund",
-      "population": 7446
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 7446,
+      "club_exception": false
     },
     {
       "id": 2620704,
       "city": "Hasselager",
-      "population": 7437
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7437,
+      "club_exception": false
     },
     {
       "id": 2622793,
       "city": "Ebeltoft",
-      "population": 7437
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7437,
+      "club_exception": false
     },
     {
       "id": 2624019,
       "city": "Bjerringbro",
-      "population": 7407
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7407,
+      "club_exception": false
     },
     {
       "id": 2620835,
       "city": "Hammel",
-      "population": 7373
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7373,
+      "club_exception": false
     },
     {
       "id": 2617812,
       "city": "Lemvig",
-      "population": 7330
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7330,
+      "club_exception": false
     },
     {
       "id": 2611316,
       "city": "Tranbjerg",
-      "population": 7307
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7307,
+      "club_exception": false
     },
     {
       "id": 2623554,
       "city": "Brande",
-      "population": 7289
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7289,
+      "club_exception": false
     },
     {
       "id": 2613939,
       "city": "Skagen",
-      "population": 7250
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 7250,
+      "club_exception": false
     },
     {
       "id": 2614387,
       "city": "Ry",
-      "population": 7151
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7151,
+      "club_exception": false
     },
     {
       "id": 2613715,
       "city": "Skjern",
-      "population": 7145
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 7145,
+      "club_exception": false
     },
     {
       "id": 2623570,
       "city": "Bramming",
-      "population": 7111
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 7111,
+      "club_exception": false
     },
     {
       "id": 2613451,
       "city": "Slangerup",
-      "population": 6953
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 6953,
+      "club_exception": false
     },
     {
       "id": 2622383,
       "city": "Faaborg",
-      "population": 6822
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 6822,
+      "club_exception": false
     },
     {
       "id": 2621471,
       "city": "Gilleleje",
-      "population": 6598
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 6598,
+      "club_exception": false
     },
     {
       "id": 2611999,
       "city": "Svinninge",
-      "population": 6588
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 6588,
+      "club_exception": false
     },
     {
       "id": 2614790,
       "city": "Ringe",
-      "population": 6474
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 6474,
+      "club_exception": false
     },
     {
       "id": 2619787,
       "city": "Hornslet",
-      "population": 6446
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 6446,
+      "club_exception": false
     },
     {
       "id": 2613694,
       "city": "Skælskør",
-      "population": 6334
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 6334,
+      "club_exception": false
     },
     {
       "id": 2625037,
       "city": "Åbybro",
-      "population": 6318
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 6318,
+      "club_exception": false
     },
     {
       "id": 2617114,
       "city": "Malling",
-      "population": 6194
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 6194,
+      "club_exception": false
     },
     {
       "id": 2614611,
       "city": "Rødekro",
-      "population": 6182
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 6182,
+      "club_exception": false
     },
     {
       "id": 2624502,
       "city": "Assens",
-      "population": 6050
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 6050,
+      "club_exception": false
     },
     {
       "id": 2624193,
       "city": "Bellinge",
-      "population": 5881
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5881,
+      "club_exception": false
     },
     {
       "id": 2620528,
       "city": "Hellebæk",
-      "population": 5790
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 5790,
+      "club_exception": false
     },
     {
       "id": 2624784,
       "city": "Ålsgårde",
-      "population": 5765
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 5765,
+      "club_exception": false
     },
     {
       "id": 2618944,
       "city": "Kerteminde",
-      "population": 5748
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5748,
+      "club_exception": false
     },
     {
       "id": 2618787,
       "city": "Klarup",
-      "population": 5745
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 5745,
+      "club_exception": false
     },
     {
       "id": 2617072,
       "city": "Maribo",
-      "population": 5722
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5722,
+      "club_exception": false
     },
     {
       "id": 2616483,
       "city": "Nibe",
-      "population": 5703
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 5703,
+      "club_exception": false
     },
     {
       "id": 2611132,
       "city": "Tune",
-      "population": 5681
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5681,
+      "club_exception": false
     },
     {
       "id": 2616176,
       "city": "Nordborg",
-      "population": 5661
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5661,
+      "club_exception": false
     },
     {
       "id": 2612710,
       "city": "Stavnsholt",
-      "population": 5658
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 5658,
+      "club_exception": false
     },
     {
       "id": 2616540,
       "city": "Neder Holluf",
-      "population": 5612
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5612,
+      "club_exception": false
     },
     {
       "id": 2616672,
       "city": "Munkebo",
-      "population": 5538
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5538,
+      "club_exception": false
     },
     {
       "id": 2615730,
       "city": "Ølstykke",
-      "population": 5348
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 5348,
+      "club_exception": false
     },
     {
       "id": 2612224,
       "city": "Strib",
-      "population": 5285
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5285,
+      "club_exception": false
     },
     {
       "id": 2620279,
       "city": "Hirtshals",
-      "population": 5265
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 5265,
+      "club_exception": false
     },
     {
       "id": 2615351,
       "city": "Otterup",
-      "population": 5264
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5264,
+      "club_exception": false
     },
     {
       "id": 2610311,
       "city": "Viby",
-      "population": 5227
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5227,
+      "club_exception": false
     },
     {
       "id": 2621448,
       "city": "Give",
-      "population": 5215
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 5215,
+      "club_exception": false
     },
     {
       "id": 2617034,
       "city": "Mårslet",
-      "population": 5176
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 5176,
+      "club_exception": false
     },
     {
       "id": 2620952,
       "city": "Hadsund",
-      "population": 5066
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 5066,
+      "club_exception": false
     },
     {
       "id": 2623627,
       "city": "Borup",
-      "population": 5063
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5063,
+      "club_exception": false
     },
     {
       "id": 2623628,
       "city": "Borup",
-      "population": 5063
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5063,
+      "club_exception": false
     },
     {
       "id": 2618489,
       "city": "Kolt",
-      "population": 5061
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 5061,
+      "club_exception": false
     },
     {
       "id": 2615962,
       "city": "Nykøbing Sjælland",
-      "population": 5002
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 5002,
+      "club_exception": false
     },
     {
       "id": 2610760,
       "city": "Vamdrup",
-      "population": 4943
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4943,
+      "club_exception": false
     },
     {
       "id": 2621710,
       "city": "Galten",
-      "population": 4895
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 4895,
+      "club_exception": false
     },
     {
       "id": 2613254,
       "city": "Solbjerg",
-      "population": 4832
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 4832,
+      "club_exception": false
     },
     {
       "id": 2610095,
       "city": "Vodskov",
-      "population": 4822
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 4822,
+      "club_exception": false
     },
     {
       "id": 2620664,
       "city": "Havdrup",
-      "population": 4599
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4599,
+      "club_exception": false
     },
     {
       "id": 2623321,
       "city": "Brørup",
-      "population": 4596
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4596,
+      "club_exception": false
     },
     {
       "id": 2614328,
       "city": "Sakskøbing",
-      "population": 4580
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4580,
+      "club_exception": false
     },
     {
       "id": 2614432,
       "city": "Rudkøbing",
-      "population": 4521
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4521,
+      "club_exception": false
     },
     {
       "id": 2618814,
       "city": "Kjellerup",
-      "population": 4514
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 4514,
+      "club_exception": false
     },
     {
       "id": 2620275,
       "city": "Hjallerup",
-      "population": 4498
+      "region_id": "DEN-19",
+      "region": "North Denmark",
+      "country": "DEN",
+      "population": 4498,
+      "club_exception": false
     },
     {
       "id": 2617936,
       "city": "Langeskov",
-      "population": 4458
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4458,
+      "club_exception": false
     },
     {
       "id": 2624595,
       "city": "Årslev",
-      "population": 4427
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4427,
+      "club_exception": false
     },
     {
       "id": 2617220,
       "city": "Lynge",
-      "population": 4425
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 4425,
+      "club_exception": false
     },
     {
       "id": 2619967,
       "city": "Højby",
-      "population": 4406
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4406,
+      "club_exception": false
     },
     {
       "id": 2619882,
       "city": "Høng",
-      "population": 4355
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4355,
+      "club_exception": false
     },
     {
       "id": 2611982,
       "city": "Svogerslev",
-      "population": 4316
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4316,
+      "club_exception": false
     },
     {
       "id": 2610307,
       "city": "Videbæk",
-      "population": 4299
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 4299,
+      "club_exception": false
     },
     {
       "id": 2618872,
       "city": "Kirke Hvalsø",
-      "population": 4294
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4294,
+      "club_exception": false
     },
     {
       "id": 2621258,
       "city": "Gråsten",
-      "population": 4291
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4291,
+      "club_exception": false
     },
     {
       "id": 2615242,
       "city": "Padborg",
-      "population": 4263
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4263,
+      "club_exception": false
     },
     {
       "id": 2619220,
       "city": "Jyderup",
-      "population": 4207
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4207,
+      "club_exception": false
     },
     {
       "id": 2619221,
       "city": "Jyderup",
-      "population": 4207
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4207,
+      "club_exception": false
     },
     {
       "id": 2622372,
       "city": "Faxe",
-      "population": 4204
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4204,
+      "club_exception": false
     },
     {
       "id": 2622226,
       "city": "Fensmark",
-      "population": 4203
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4203,
+      "club_exception": false
     },
     {
       "id": 2619287,
       "city": "Jægerspris",
-      "population": 4131
+      "region_id": "DEN-17",
+      "region": "Capital Region",
+      "country": "DEN",
+      "population": 4131,
+      "club_exception": false
     },
     {
       "id": 2611865,
       "city": "Tarm",
-      "population": 4113
+      "region_id": "DEN-18",
+      "region": "Central Jutland",
+      "country": "DEN",
+      "population": 4113,
+      "club_exception": false
     },
     {
       "id": 2623857,
       "city": "Bogense",
-      "population": 4059
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4059,
+      "club_exception": false
     },
     {
       "id": 2619340,
       "city": "Jelling",
-      "population": 4038
+      "region_id": "DEN-21",
+      "region": "South Denmark",
+      "country": "DEN",
+      "population": 4038,
+      "club_exception": false
     },
     {
       "id": 2611509,
       "city": "Tølløse",
-      "population": 4028
+      "region_id": "DEN-20",
+      "region": "Zealand",
+      "country": "DEN",
+      "population": 4028,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 21
 }

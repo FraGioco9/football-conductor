@@ -1,1506 +1,2706 @@
 {
   "code": "FRA",
-  "rank": 3,
   "cities": [
     {
       "id": 2988507,
       "city": "Paris",
-      "population": 2138551
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 2138551,
+      "club_exception": false
     },
     {
       "id": 2995469,
       "city": "Marseille",
-      "population": 877215
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 877215,
+      "club_exception": false
     },
     {
       "id": 2996944,
       "city": "Lyon",
-      "population": 520774
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 520774,
+      "club_exception": false
     },
     {
       "id": 2972315,
       "city": "Toulouse",
-      "population": 511684
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 511684,
+      "club_exception": false
     },
     {
       "id": 2990440,
       "city": "Nice",
-      "population": 342669
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 342669,
+      "club_exception": false
     },
     {
       "id": 2990969,
       "city": "Nantes",
-      "population": 325070
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 325070,
+      "club_exception": false
     },
     {
       "id": 12278193,
       "city": "Marne La Vallée",
-      "population": 318325
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 318325,
+      "club_exception": false
     },
     {
       "id": 2973783,
       "city": "Strasbourg",
-      "population": 274845
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 274845,
+      "club_exception": false
     },
     {
       "id": 3031582,
       "city": "Bordeaux",
-      "population": 265328
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 265328,
+      "club_exception": false
     },
     {
       "id": 2992166,
       "city": "Montpellier",
-      "population": 248252
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 248252,
+      "club_exception": false
     },
     {
       "id": 2998324,
       "city": "Lille",
-      "population": 238695
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 238695,
+      "club_exception": false
     },
     {
       "id": 2970479,
       "city": "Paris 15 Vaugirard",
-      "population": 229713
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 229713,
+      "club_exception": false
     },
     {
       "id": 2983990,
       "city": "Rennes",
-      "population": 227830
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 227830,
+      "club_exception": false
     },
     {
       "id": 2984114,
       "city": "Reims",
-      "population": 196565
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 196565,
+      "club_exception": false
     },
     {
       "id": 3003796,
       "city": "Le Havre",
-      "population": 185972
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 185972,
+      "club_exception": false
     },
     {
       "id": 2994540,
       "city": "Paris 20 Ménilmontant",
-      "population": 185140
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 185140,
+      "club_exception": false
     },
     {
       "id": 3029374,
       "city": "Paris 18 Buttes-Montmartre",
-      "population": 183127
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 183127,
+      "club_exception": false
     },
     {
       "id": 3015772,
       "city": "Paris 13 Gobelins",
-      "population": 181271
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 181271,
+      "club_exception": false
     },
     {
       "id": 3029372,
       "city": "Paris 19 Buttes-Chaumont",
-      "population": 178691
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 178691,
+      "club_exception": false
     },
     {
       "id": 2980291,
       "city": "Saint-Étienne",
-      "population": 176280
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 176280,
+      "club_exception": false
     },
     {
       "id": 2972328,
       "city": "Toulon",
-      "population": 168701
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 168701,
+      "club_exception": false
     },
     {
       "id": 3037656,
       "city": "Angers",
-      "population": 168279
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 168279,
+      "club_exception": false
     },
     {
       "id": 3021372,
       "city": "Dijon",
-      "population": 159941
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 159941,
+      "club_exception": false
     },
     {
       "id": 2988394,
       "city": "Paris 16 Passy",
-      "population": 159386
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 159386,
+      "club_exception": false
     },
     {
       "id": 3034610,
-      "city": "Paris 17 Batignolles-Monceau",
-      "population": 159212
+      "city": "Paris 17",
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 159212,
+      "club_exception": false
     },
     {
       "id": 3014728,
       "city": "Grenoble",
-      "population": 158552
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 158552,
+      "club_exception": false
     },
     {
       "id": 2990363,
       "city": "Nîmes",
-      "population": 148236
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 148236,
+      "club_exception": false
     },
     {
       "id": 3024635,
       "city": "Clermont-Ferrand",
-      "population": 147865
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 147865,
+      "club_exception": false
     },
     {
       "id": 3038354,
       "city": "Aix-en-Provence",
-      "population": 146821
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 146821,
+      "club_exception": false
     },
     {
       "id": 8533870,
       "city": "Saint-Quentin-en-Yvelines",
-      "population": 146598
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 146598,
+      "club_exception": false
     },
     {
       "id": 3030300,
       "city": "Brest",
-      "population": 144899
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 144899,
+      "club_exception": false
     },
     {
       "id": 3003603,
       "city": "Le Mans",
-      "population": 144515
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 144515,
+      "club_exception": false
     },
     {
       "id": 3037854,
       "city": "Amiens",
-      "population": 143086
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 143086,
+      "club_exception": false
     },
     {
       "id": 2972191,
       "city": "Tours",
-      "population": 141621
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 141621,
+      "club_exception": false
     },
     {
       "id": 2998286,
       "city": "Limoges",
-      "population": 141176
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 141176,
+      "club_exception": false
     },
     {
       "id": 2986082,
       "city": "Paris 11 Popincourt",
-      "population": 138170
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 138170,
+      "club_exception": false
     },
     {
       "id": 2983854,
       "city": "Paris 12 Reuilly",
-      "population": 138024
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 138024,
+      "club_exception": false
     },
     {
       "id": 2989781,
       "city": "Paris 14 Observatoire",
-      "population": 136455
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 136455,
+      "club_exception": false
     },
     {
       "id": 2968254,
       "city": "Villeurbanne",
-      "population": 131445
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 131445,
+      "club_exception": false
     },
     {
       "id": 3033123,
       "city": "Besançon",
-      "population": 128426
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 128426,
+      "club_exception": false
     },
     {
       "id": 2994160,
       "city": "Metz",
-      "population": 123914
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 123914,
+      "club_exception": false
     },
     {
       "id": 2989317,
       "city": "Orléans",
-      "population": 116344
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 116344,
+      "club_exception": false
     },
     {
       "id": 2982652,
       "city": "Rouen",
-      "population": 116331
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 116331,
+      "club_exception": false
     },
     {
       "id": 2991214,
       "city": "Mulhouse",
-      "population": 111430
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 111430,
+      "club_exception": false
     },
     {
       "id": 2992090,
       "city": "Montreuil",
-      "population": 111240
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 111240,
+      "club_exception": false
     },
     {
       "id": 2987914,
       "city": "Perpignan",
-      "population": 110706
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 110706,
+      "club_exception": false
     },
     {
       "id": 3029241,
       "city": "Caen",
-      "population": 110624
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 110624,
+      "club_exception": false
     },
     {
       "id": 3031137,
       "city": "Boulogne-Billancourt",
-      "population": 108782
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 108782,
+      "club_exception": false
     },
     {
       "id": 2990999,
       "city": "Nancy",
-      "population": 105058
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 105058,
+      "club_exception": false
     },
     {
       "id": 3037044,
       "city": "Argenteuil",
-      "population": 101475
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 101475,
+      "club_exception": false
     },
     {
       "id": 2982681,
       "city": "Roubaix",
-      "population": 99507
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 99507,
+      "club_exception": false
     },
     {
       "id": 2972284,
       "city": "Tourcoing",
-      "population": 99160
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 99160,
+      "club_exception": false
     },
     {
       "id": 2980916,
       "city": "Saint-Denis",
-      "population": 96128
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 96128,
+      "club_exception": false
     },
     {
       "id": 3035681,
       "city": "Avignon",
-      "population": 89769
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 89769,
+      "club_exception": false
     },
     {
       "id": 7284894,
-      "city": "Marseille 13",
-      "population": 89316
+      "city": "Marseille 13eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 89316,
+      "club_exception": false
     },
     {
       "id": 3036572,
       "city": "Asnières-sur-Seine",
-      "population": 86742
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 86742,
+      "club_exception": false
     },
     {
       "id": 2990970,
       "city": "Nanterre",
-      "population": 86719
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 86719,
+      "club_exception": false
     },
     {
       "id": 3020686,
-      "city": "Dunkirk",
-      "population": 86263
+      "city": "Dunkerque",
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 86263,
+      "club_exception": false
     },
     {
       "id": 2986495,
       "city": "Poitiers",
-      "population": 85960
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 85960,
+      "club_exception": false
     },
     {
       "id": 2969679,
       "city": "Versailles",
-      "population": 85416
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 85416,
+      "club_exception": false
     },
     {
       "id": 3023141,
       "city": "Courbevoie",
-      "population": 85158
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 85158,
+      "club_exception": false
     },
     {
       "id": 3022530,
       "city": "Créteil",
-      "population": 84833
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 84833,
+      "club_exception": false
     },
     {
       "id": 3020216,
       "city": "Paris 10 Entrepôt",
-      "population": 83873
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 83873,
+      "club_exception": false
     },
     {
       "id": 2988358,
       "city": "Pau",
-      "population": 82697
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 82697,
+      "club_exception": false
     },
     {
       "id": 3024266,
       "city": "Colombes",
-      "population": 82300
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 82300,
+      "club_exception": false
     },
     {
       "id": 2967849,
       "city": "Vitry-sur-Seine",
-      "population": 81001
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 81001,
+      "club_exception": false
     },
     {
       "id": 3036145,
       "city": "Aulnay-sous-Bois",
-      "population": 80615
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 80615,
+      "club_exception": false
     },
     {
       "id": 7284889,
-      "city": "Marseille 08",
-      "population": 78837
+      "city": "Marseille 8eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 78837,
+      "club_exception": false
     },
     {
       "id": 7284896,
-      "city": "Marseille 15",
-      "population": 77770
+      "city": "Marseille 15eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 77770,
+      "club_exception": false
     },
     {
       "id": 7284891,
-      "city": "Marseille 09",
-      "population": 76868
+      "city": "Marseille 9eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 76868,
+      "club_exception": false
     },
     {
       "id": 3006787,
       "city": "La Rochelle",
-      "population": 76810
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 76810,
+      "club_exception": false
     },
     {
       "id": 3027105,
       "city": "Champigny-sur-Marne",
-      "population": 76726
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 76726,
+      "club_exception": false
     },
     {
       "id": 2982235,
       "city": "Rueil-Malmaison",
-      "population": 76616
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 76616,
+      "club_exception": false
     },
     {
       "id": 3037456,
       "city": "Antibes",
-      "population": 76393
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 76393,
+      "club_exception": false
     },
     {
       "id": 12808675,
       "city": "Gare",
-      "population": 75580
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 75580,
+      "club_exception": false
     },
     {
       "id": 2978179,
       "city": "Saint-Maur-des-Fossés",
-      "population": 75402
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 75402,
+      "club_exception": false
     },
     {
       "id": 3028808,
       "city": "Cannes",
-      "population": 74545
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 74545,
+      "club_exception": false
     },
     {
       "id": 3029162,
       "city": "Calais",
-      "population": 74433
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 74433,
+      "club_exception": false
     },
     {
       "id": 3032833,
       "city": "Béziers",
-      "population": 74081
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 74081,
+      "club_exception": false
     },
     {
       "id": 3036386,
       "city": "Aubervilliers",
-      "population": 70914
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 70914,
+      "club_exception": false
     },
     {
       "id": 2994393,
       "city": "Mérignac",
-      "population": 69791
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 69791,
+      "club_exception": false
     },
     {
       "id": 3031005,
       "city": "Bourges",
-      "population": 67987
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 67987,
+      "club_exception": false
     },
     {
       "id": 2977921,
       "city": "Saint-Nazaire",
-      "population": 67054
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 67054,
+      "club_exception": false
     },
     {
       "id": 3024297,
       "city": "Colmar",
-      "population": 65405
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 65405,
+      "club_exception": false
     },
     {
       "id": 12808676,
       "city": "Maison Blanche",
-      "population": 64302
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 64302,
+      "club_exception": false
     },
     {
       "id": 2971053,
       "city": "Valence",
-      "population": 63864
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 63864,
+      "club_exception": false
     },
     {
       "id": 2984701,
       "city": "Quimper",
-      "population": 63849
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 63849,
+      "club_exception": false
     },
     {
       "id": 3020839,
       "city": "Drancy",
-      "population": 62488
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 62488,
+      "club_exception": false
     },
     {
       "id": 2990189,
       "city": "Noisy-le-Grand",
-      "population": 62420
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 62420,
+      "club_exception": false
     },
     {
       "id": 6543862,
       "city": "Villeneuve-d'Ascq",
-      "population": 62400
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 62400,
+      "club_exception": false
     },
     {
       "id": 3006414,
       "city": "La Seyne-sur-Mer",
-      "population": 62330
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 62330,
+      "club_exception": false
     },
     {
       "id": 2998975,
       "city": "Levallois-Perret",
-      "population": 62178
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 62178,
+      "club_exception": false
     },
     {
       "id": 7284895,
-      "city": "Marseille 14",
-      "population": 61920
+      "city": "Marseille 14eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 61920,
+      "club_exception": false
     },
     {
       "id": 3027422,
       "city": "Chambéry",
-      "population": 61640
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 61640,
+      "club_exception": false
     },
     {
       "id": 3012649,
       "city": "Issy-les-Moulineaux",
-      "population": 61447
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 61447,
+      "club_exception": false
     },
     {
       "id": 2990611,
       "city": "Neuilly-sur-Seine",
-      "population": 61300
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 61300,
+      "club_exception": false
     },
     {
       "id": 2971549,
       "city": "Troyes",
-      "population": 60785
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 60785,
+      "club_exception": false
     },
     {
       "id": 3012142,
       "city": "Juan-les-Pins",
-      "population": 60000
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 60000,
+      "club_exception": false
     },
     {
       "id": 3037423,
       "city": "Antony",
-      "population": 59845
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 59845,
+      "club_exception": false
     },
     {
       "id": 3006767,
       "city": "La Roche-sur-Yon",
-      "population": 59410
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 59410,
+      "club_exception": false
     },
     {
       "id": 7284893,
-      "city": "Marseille 12",
-      "population": 58734
+      "city": "Marseille 12eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 58734,
+      "club_exception": false
     },
     {
       "id": 2997577,
       "city": "Lorient",
-      "population": 58112
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 58112,
+      "club_exception": false
     },
     {
       "id": 2976043,
       "city": "Sarcelles",
-      "population": 57979
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 57979,
+      "club_exception": false
     },
     {
       "id": 2987805,
       "city": "Pessac",
-      "population": 57944
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 57944,
+      "club_exception": false
     },
     {
       "id": 3012621,
       "city": "Ivry-sur-Seine",
-      "population": 57897
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 57897,
+      "club_exception": false
     },
     {
       "id": 3019265,
       "city": "Évreux",
-      "population": 57795
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 57795,
+      "club_exception": false
     },
     {
       "id": 2970072,
       "city": "Vénissieux",
-      "population": 57584
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 57584,
+      "club_exception": false
     },
     {
       "id": 3027883,
       "city": "Cergy",
-      "population": 57576
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 57576,
+      "club_exception": false
     },
     {
       "id": 3024597,
       "city": "Clichy",
-      "population": 57467
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 57467,
+      "club_exception": false
     },
     {
       "id": 2989487,
       "city": "Paris 09 Opéra",
-      "population": 57271
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 57271,
+      "club_exception": false
     },
     {
       "id": 7284892,
-      "city": "Marseille 11",
-      "population": 56792
+      "city": "Marseille 11eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 56792,
+      "club_exception": false
     },
     {
       "id": 2977295,
       "city": "Saint-Quentin",
-      "population": 55407
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 55407,
+      "club_exception": false
     },
     {
       "id": 2988623,
       "city": "Paris 05 Panthéon",
-      "population": 55252
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 55252,
+      "club_exception": false
     },
     {
       "id": 2990355,
       "city": "Niort",
-      "population": 54660
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 54660,
+      "club_exception": false
     },
     {
       "id": 3033791,
       "city": "Belfort",
-      "population": 54562
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 54562,
+      "club_exception": false
     },
     {
       "id": 3038334,
       "city": "Ajaccio",
-      "population": 54364
+      "region_id": "FRA-94",
+      "region": "Corsica",
+      "country": "FRA",
+      "population": 54364,
+      "club_exception": false
     },
     {
       "id": 2970777,
       "city": "Vannes",
-      "population": 54020
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 54020,
+      "club_exception": false
     },
     {
       "id": 2975921,
       "city": "Sartrouville",
-      "population": 53980
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 53980,
+      "club_exception": false
     },
     {
       "id": 2996568,
       "city": "Maisons-Alfort",
-      "population": 53964
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 53964,
+      "club_exception": false
     },
     {
       "id": 2994798,
       "city": "Meaux",
-      "population": 53811
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 53811,
+      "club_exception": false
     },
     {
       "id": 3032213,
       "city": "Blois",
-      "population": 53660
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 53660,
+      "club_exception": false
     },
     {
       "id": 3029974,
       "city": "Brive-la-Gaillarde",
-      "population": 53466
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 53466,
+      "club_exception": false
     },
     {
       "id": 3036938,
       "city": "Arles",
-      "population": 53431
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 53431,
+      "club_exception": false
     },
     {
       "id": 3034006,
       "city": "Beauvais",
-      "population": 53393
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 53393,
+      "club_exception": false
     },
     {
       "id": 3026204,
       "city": "Châteauroux",
-      "population": 53301
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 53301,
+      "club_exception": false
     },
     {
       "id": 3025053,
       "city": "Cholet",
-      "population": 53160
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 53160,
+      "club_exception": false
     },
     {
       "id": 3017253,
       "city": "Fréjus",
-      "population": 53098
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 53098,
+      "club_exception": false
     },
     {
       "id": 2988621,
       "city": "Pantin",
-      "population": 52922
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 52922,
+      "club_exception": false
     },
     {
       "id": 2981280,
       "city": "Saint-Brieuc",
-      "population": 52774
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 52774,
+      "club_exception": false
     },
     {
       "id": 2993002,
       "city": "Montauban",
-      "population": 52434
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 52434,
+      "club_exception": false
     },
     {
       "id": 3026613,
       "city": "Charleville-Mézières",
-      "population": 52415
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 52415,
+      "club_exception": false
     },
     {
       "id": 3038261,
       "city": "Albi",
-      "population": 52409
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 52409,
+      "club_exception": false
     },
     {
       "id": 2973385,
       "city": "Tarbes",
-      "population": 52106
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 52106,
+      "club_exception": false
     },
     {
       "id": 3017910,
       "city": "Fontenay-sous-Bois",
-      "population": 52075
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 52075,
+      "club_exception": false
     },
     {
       "id": 3019256,
       "city": "Évry",
-      "population": 51900
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 51900,
+      "club_exception": false
     },
     {
       "id": 3024783,
       "city": "Clamart",
-      "population": 51400
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 51400,
+      "club_exception": false
     },
     {
       "id": 7284890,
-      "city": "Marseille 10",
-      "population": 51299
+      "city": "Marseille 10eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 51299,
+      "club_exception": false
     },
     {
       "id": 3027487,
       "city": "Châlons-en-Champagne",
-      "population": 51257
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 51257,
+      "club_exception": false
     },
     {
       "id": 2990919,
       "city": "Narbonne",
-      "population": 50776
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 50776,
+      "club_exception": false
     },
     {
       "id": 2978640,
       "city": "Saint-Malo",
-      "population": 50676
+      "region_id": "FRA-53",
+      "region": "Brittany",
+      "country": "FRA",
+      "population": 50676,
+      "club_exception": false
     },
     {
       "id": 3005866,
       "city": "Laval",
-      "population": 50489
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 50489,
+      "club_exception": false
     },
     {
       "id": 3012937,
       "city": "Hyères",
-      "population": 50487
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 50487,
+      "club_exception": false
     },
     {
       "id": 3028641,
       "city": "Carcassonne",
-      "population": 49600
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 49600,
+      "club_exception": false
     },
     {
       "id": 3037598,
       "city": "Angoulême",
-      "population": 49468
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 49468,
+      "club_exception": false
     },
     {
       "id": 3037543,
       "city": "Annecy",
-      "population": 49232
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 49232,
+      "club_exception": false
     },
     {
       "id": 3031815,
       "city": "Bondy",
-      "population": 48268
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 48268,
+      "club_exception": false
     },
     {
       "id": 3005269,
       "city": "Le Blanc-Mesnil",
-      "population": 48077
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 48077,
+      "club_exception": false
     },
     {
       "id": 2968705,
       "city": "Villejuif",
-      "population": 48048
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 48048,
+      "club_exception": false
     },
     {
       "id": 2988760,
       "city": "Paris 07 Palais-Bourbon",
-      "population": 48015
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 48015,
+      "club_exception": false
     },
     {
       "id": 3014856,
       "city": "Grasse",
-      "population": 47581
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 47581,
+      "club_exception": false
     },
     {
       "id": 2974681,
       "city": "Sevran",
-      "population": 47334
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 47334,
+      "club_exception": false
     },
     {
       "id": 3028263,
       "city": "Castres",
-      "population": 47275
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 47275,
+      "club_exception": false
     },
     {
       "id": 3027484,
       "city": "Chalon-sur-Saône",
-      "population": 47251
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 47251,
+      "club_exception": false
     },
     {
       "id": 7284885,
-      "city": "Marseille 04",
-      "population": 47193
+      "city": "Marseille 4eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 47193,
+      "club_exception": false
     },
     {
       "id": 3036784,
       "city": "Arras",
-      "population": 47052
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 47052,
+      "club_exception": false
     },
     {
       "id": 3031133,
       "city": "Boulogne-sur-Mer",
-      "population": 47013
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 47013,
+      "club_exception": false
     },
     {
       "id": 3025622,
       "city": "Chelles",
-      "population": 46947
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 46947,
+      "club_exception": false
     },
     {
       "id": 3029227,
       "city": "Cagnes-sur-Mer",
-      "population": 46923
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 46923,
+      "club_exception": false
     },
     {
       "id": 2979590,
       "city": "Saint-Herblain",
-      "population": 46898
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 46898,
+      "club_exception": false
     },
     {
       "id": 3021000,
       "city": "Douai",
-      "population": 46531
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 46531,
+      "club_exception": false
     },
     {
       "id": 3020020,
       "city": "Épinay-sur-Seine",
-      "population": 46145
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 46145,
+      "club_exception": false
     },
     {
       "id": 2968054,
       "city": "Vincennes",
-      "population": 45923
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 45923,
+      "club_exception": false
     },
     {
       "id": 2995387,
       "city": "Martigues",
-      "population": 45749
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 45749,
+      "club_exception": false
     },
     {
       "id": 7284884,
-      "city": "Marseille 03",
-      "population": 45414
+      "city": "Marseille 3eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 45414,
+      "club_exception": false
     },
     {
       "id": 3031009,
       "city": "Bourg-en-Bresse",
-      "population": 45340
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 45340,
+      "club_exception": false
     },
     {
       "id": 3032179,
       "city": "Bobigny",
-      "population": 44962
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 44962,
+      "club_exception": false
     },
     {
       "id": 2992292,
       "city": "Montluçon",
-      "population": 44960
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 44960,
+      "club_exception": false
     },
     {
       "id": 3036433,
       "city": "Aubagne",
-      "population": 44844
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 44844,
+      "club_exception": false
     },
     {
       "id": 2971041,
       "city": "Valenciennes",
-      "population": 44821
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 44821,
+      "club_exception": false
     },
     {
       "id": 2973675,
       "city": "Suresnes",
-      "population": 44697
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 44697,
+      "club_exception": false
     },
     {
       "id": 2994144,
       "city": "Meudon",
-      "population": 44652
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 44652,
+      "club_exception": false
     },
     {
       "id": 7284886,
-      "city": "Marseille 05",
-      "population": 44583
+      "city": "Marseille 5eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 44583,
+      "club_exception": false
     },
     {
       "id": 3034475,
       "city": "Bayonne",
-      "population": 44396
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 44396,
+      "club_exception": false
     },
     {
       "id": 3012647,
       "city": "Istres",
-      "population": 44373
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 44373,
+      "club_exception": false
     },
     {
       "id": 2972811,
       "city": "Thionville",
-      "population": 44311
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 44311,
+      "club_exception": false
     },
     {
       "id": 2996148,
       "city": "Mantes-la-Jolie",
-      "population": 44263
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 44263,
+      "club_exception": false
     },
     {
       "id": 3024066,
       "city": "Compiègne",
-      "population": 44243
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 44243,
+      "club_exception": false
     },
     {
       "id": 2990474,
       "city": "Nevers",
-      "population": 43988
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 43988,
+      "club_exception": false
     },
     {
       "id": 3026467,
       "city": "Chartres",
-      "population": 43838
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 43838,
+      "club_exception": false
     },
     {
       "id": 7284887,
-      "city": "Marseille 06",
-      "population": 43360
+      "city": "Marseille 6eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 43360,
+      "club_exception": false
     },
     {
       "id": 3004871,
       "city": "Le Cannet",
-      "population": 43353
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 43353,
+      "club_exception": false
     },
     {
       "id": 2967421,
       "city": "Wattrelos",
-      "population": 42826
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 42826,
+      "club_exception": false
     },
     {
       "id": 3029096,
       "city": "Caluire-et-Cuire",
-      "population": 42763
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 42763,
+      "club_exception": false
     },
     {
       "id": 3016702,
       "city": "Gap",
-      "population": 42715
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 42715,
+      "club_exception": false
     },
     {
       "id": 2973495,
       "city": "Talence",
-      "population": 42579
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 42579,
+      "club_exception": false
     },
     {
       "id": 3038224,
       "city": "Alès",
-      "population": 42410
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 42410,
+      "club_exception": false
     },
     {
       "id": 3016321,
       "city": "Gennevilliers",
-      "population": 42294
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 42294,
+      "club_exception": false
     },
     {
       "id": 2977356,
       "city": "Saint-Priest",
-      "population": 41641
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 41641,
+      "club_exception": false
     },
     {
       "id": 2982757,
       "city": "Rosny-sous-Bois",
-      "population": 41627
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 41627,
+      "club_exception": false
     },
     {
       "id": 3035843,
       "city": "Auxerre",
-      "population": 41516
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 41516,
+      "club_exception": false
     },
     {
       "id": 2976341,
       "city": "Salon-de-Provence",
-      "population": 41397
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 41397,
+      "club_exception": false
     },
     {
       "id": 2979783,
       "city": "Saint-Germain-en-Laye",
-      "population": 41142
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 41142,
+      "club_exception": false
     },
     {
       "id": 3034640,
       "city": "Bastia",
-      "population": 41001
+      "region_id": "FRA-94",
+      "region": "Corsica",
+      "country": "FRA",
+      "population": 41001,
+      "club_exception": false
     },
     {
       "id": 7284882,
-      "city": "Marseille 01",
-      "population": 40919
+      "city": "Marseille 1er",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 40919,
+      "club_exception": false
     },
     {
       "id": 2974733,
       "city": "Sète",
-      "population": 40736
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 40736,
+      "club_exception": false
     },
     {
       "id": 3037612,
       "city": "Anglet",
-      "population": 40658
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 40658,
+      "club_exception": false
     },
     {
       "id": 2985034,
       "city": "Puteaux",
-      "population": 40646
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 40646,
+      "club_exception": false
     },
     {
       "id": 3023763,
       "city": "Corbeil-Essonnes",
-      "population": 40527
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 40527,
+      "club_exception": false
     },
     {
       "id": 2997000,
       "city": "Paris 06 Luxembourg",
-      "population": 40389
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 40389,
+      "club_exception": false
     },
     {
       "id": 3016621,
       "city": "Garges-lès-Gonesse",
-      "population": 39847
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 39847,
+      "club_exception": false
     },
     {
       "id": 2983362,
       "city": "Roanne",
-      "population": 39840
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 39840,
+      "club_exception": false
     },
     {
       "id": 2975525,
       "city": "Savigny-sur-Orge",
-      "population": 39698
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 39698,
+      "club_exception": false
     },
     {
       "id": 2998056,
       "city": "Livry-Gargan",
-      "population": 39518
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 39518,
+      "club_exception": false
     },
     {
       "id": 3020035,
       "city": "Épinal",
-      "population": 39518
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 39518,
+      "club_exception": false
     },
     {
       "id": 2977824,
       "city": "Saint-Ouen",
-      "population": 39353
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 39353,
+      "club_exception": false
     },
     {
       "id": 2983770,
       "city": "Rezé",
-      "population": 39248
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 39248,
+      "club_exception": false
     },
     {
       "id": 2992415,
       "city": "Montigny-le-Bretonneux",
-      "population": 39063
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 39063,
+      "club_exception": false
     },
     {
       "id": 2990187,
       "city": "Noisy-le-Sec",
-      "population": 38955
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38955,
+      "club_exception": false
     },
     {
       "id": 2994651,
       "city": "Melun",
-      "population": 38953
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38953,
+      "club_exception": false
     },
     {
       "id": 3035409,
       "city": "Bagneux",
-      "population": 38900
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38900,
+      "club_exception": false
     },
     {
       "id": 2995206,
       "city": "Massy",
-      "population": 38768
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38768,
+      "club_exception": false
     },
     {
       "id": 3014078,
       "city": "Haguenau",
-      "population": 38721
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 38721,
+      "club_exception": false
     },
     {
       "id": 2992017,
       "city": "Montrouge",
-      "population": 38708
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38708,
+      "club_exception": false
     },
     {
       "id": 2995908,
       "city": "Marcq-en-Barœul",
-      "population": 38629
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 38629,
+      "club_exception": false
     },
     {
       "id": 2967870,
       "city": "Vitrolles",
-      "population": 38591
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 38591,
+      "club_exception": false
     },
     {
       "id": 3020850,
       "city": "Draguignan",
-      "population": 38573
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 38573,
+      "club_exception": false
     },
     {
       "id": 3003093,
       "city": "Lens",
-      "population": 38265
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 38265,
+      "club_exception": false
     },
     {
       "id": 3016830,
       "city": "Gagny",
-      "population": 38134
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 38134,
+      "club_exception": false
     },
     {
       "id": 2981206,
       "city": "Saint-Chamond",
-      "population": 38014
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 38014,
+      "club_exception": false
     },
     {
       "id": 3029931,
       "city": "Bron",
-      "population": 37825
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 37825,
+      "club_exception": false
     },
     {
       "id": 2970456,
       "city": "Vaulx-en-Velin",
-      "population": 37489
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 37489,
+      "club_exception": false
     },
     {
       "id": 3012219,
       "city": "Joué-lès-Tours",
-      "population": 37466
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 37466,
+      "club_exception": false
     },
     {
       "id": 3038213,
       "city": "Alfortville",
-      "population": 37290
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 37290,
+      "club_exception": false
     },
     {
       "id": 3009824,
       "city": "La Courneuve",
-      "population": 37287
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 37287,
+      "club_exception": false
     },
     {
       "id": 3026141,
       "city": "Châtellerault",
-      "population": 37210
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 37210,
+      "club_exception": false
     },
     {
       "id": 2968482,
       "city": "Villepinte",
-      "population": 37114
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 37114,
+      "club_exception": false
     },
     {
       "id": 3029030,
       "city": "Cambrai",
-      "population": 36492
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 36492,
+      "club_exception": false
     },
     {
       "id": 2986501,
       "city": "Poissy",
-      "population": 36431
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 36431,
+      "club_exception": false
     },
     {
       "id": 3023924,
       "city": "Conflans-Sainte-Honorine",
-      "population": 36358
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 36358,
+      "club_exception": false
     },
     {
       "id": 2992771,
       "city": "Mont-de-Marsan",
-      "population": 36205
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 36205,
+      "club_exception": false
     },
     {
       "id": 2986930,
       "city": "Plaisir",
-      "population": 36121
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 36121,
+      "club_exception": false
     },
     {
       "id": 7284888,
-      "city": "Marseille 07",
-      "population": 35981
+      "city": "Marseille 7eme",
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 35981,
+      "club_exception": false
     },
     {
       "id": 2995750,
       "city": "Marignane",
-      "population": 35873
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 35873,
+      "club_exception": false
     },
     {
       "id": 3021411,
       "city": "Dieppe",
-      "population": 35707
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 35707,
+      "club_exception": false
     },
     {
       "id": 2992703,
       "city": "Montélimar",
-      "population": 35637
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 35637,
+      "club_exception": false
     },
     {
       "id": 2971874,
       "city": "Tremblay-en-France",
-      "population": 35591
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 35591,
+      "club_exception": false
     },
     {
       "id": 3025055,
       "city": "Choisy-le-Roi",
-      "population": 35590
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 35590,
+      "club_exception": false
     },
     {
       "id": 2978317,
       "city": "Saint-Martin-d'Hères",
-      "population": 35528
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 35528,
+      "club_exception": false
     },
     {
       "id": 2996882,
       "city": "Mâcon",
-      "population": 35484
+      "region_id": "FRA-27",
+      "region": "Bourgogne-Franche-Comté",
+      "country": "FRA",
+      "population": 35484,
+      "club_exception": false
     },
     {
       "id": 3020270,
       "city": "Paris 08 Élysée",
-      "population": 35317
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 35317,
+      "club_exception": false
     },
     {
       "id": 2983011,
       "city": "Romans-sur-Isère",
-      "population": 35002
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 35002,
+      "club_exception": false
     },
     {
       "id": 2977246,
       "city": "Saint-Raphaël",
-      "population": 34918
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 34918,
+      "club_exception": false
     },
     {
       "id": 3024195,
       "city": "Pontault-Combault",
-      "population": 34798
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 34798,
+      "club_exception": false
     },
     {
       "id": 2974427,
       "city": "Six-Fours-les-Plages",
-      "population": 34779
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 34779,
+      "club_exception": false
     },
     {
       "id": 2987967,
       "city": "Périgueux",
-      "population": 34770
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 34770,
+      "club_exception": false
     },
     {
       "id": 3036016,
       "city": "Aurillac",
-      "population": 34724
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 34724,
+      "club_exception": false
     },
     {
       "id": 2990612,
       "city": "Neuilly-sur-Marne",
-      "population": 34465
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 34465,
+      "club_exception": false
     },
     {
       "id": 2998431,
       "city": "Liévin",
-      "population": 34370
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 34370,
+      "club_exception": false
     },
     {
       "id": 3038634,
       "city": "Agen",
-      "population": 34367
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 34367,
+      "club_exception": false
     },
     {
       "id": 3017341,
       "city": "Franconville",
-      "population": 34284
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 34284,
+      "club_exception": false
     },
     {
       "id": 2980558,
       "city": "Sainte-Geneviève-des-Bois",
-      "population": 33689
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 33689,
+      "club_exception": false
     },
     {
       "id": 2995150,
       "city": "Maubeuge",
-      "population": 33684
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 33684,
+      "club_exception": false
     },
     {
       "id": 3035403,
       "city": "Bagnolet",
-      "population": 33504
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 33504,
+      "club_exception": false
     },
     {
       "id": 2975758,
       "city": "Saumur",
-      "population": 33229
+      "region_id": "FRA-52",
+      "region": "Pays de la Loire",
+      "country": "FRA",
+      "population": 33229,
+      "club_exception": false
     },
     {
       "id": 3032797,
       "city": "Biarritz",
-      "population": 33188
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 33188,
+      "club_exception": false
     },
     {
       "id": 3010025,
       "city": "La Ciotat",
-      "population": 33113
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 33113,
+      "club_exception": false
     },
     {
       "id": 3020495,
       "city": "Échirolles",
-      "population": 33088
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 33088,
+      "club_exception": false
     },
     {
       "id": 2968748,
       "city": "Villefranche-sur-Saône",
-      "population": 32994
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 32994,
+      "club_exception": false
     },
     {
       "id": 3026108,
       "city": "Châtenay-Malabry",
-      "population": 32715
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32715,
+      "club_exception": false
     },
     {
       "id": 2973841,
       "city": "Stains",
-      "population": 32601
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32601,
+      "club_exception": false
     },
     {
       "id": 3026083,
       "city": "Châtillon",
-      "population": 32383
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32383,
+      "club_exception": false
     },
     {
       "id": 2969284,
       "city": "Vienne",
-      "population": 32293
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 32293,
+      "club_exception": false
     },
     {
       "id": 2975446,
       "city": "Schiltigheim",
-      "population": 32289
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 32289,
+      "club_exception": false
     },
     {
       "id": 2973189,
       "city": "Paris 03 Temple",
-      "population": 32179
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32179,
+      "club_exception": false
     },
     {
       "id": 3000192,
       "city": "Les Mureaux",
-      "population": 32134
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32134,
+      "club_exception": false
     },
     {
       "id": 3002965,
       "city": "Le Perreux-sur-Marne",
-      "population": 32015
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 32015,
+      "club_exception": false
     },
     {
       "id": 3014143,
       "city": "Guyancourt",
-      "population": 31989
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31989,
+      "club_exception": false
     },
     {
       "id": 2988758,
       "city": "Palaiseau",
-      "population": 31987
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31987,
+      "club_exception": false
     },
     {
       "id": 2980816,
       "city": "Saint-Dizier",
-      "population": 31918
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 31918,
+      "club_exception": false
     },
     {
       "id": 3022610,
       "city": "Creil",
-      "population": 31863
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 31863,
+      "club_exception": false
     },
     {
       "id": 2970797,
       "city": "Vandœuvre-lès-Nancy",
-      "population": 31785
+      "region_id": "FRA-44",
+      "region": "Grand Est",
+      "country": "FRA",
+      "population": 31785,
+      "club_exception": false
     },
     {
       "id": 2972742,
       "city": "Thonon-les-Bains",
-      "population": 31684
+      "region_id": "FRA-84",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "FRA",
+      "population": 31684,
+      "club_exception": false
     },
     {
       "id": 3033002,
       "city": "Béthune",
-      "population": 31568
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 31568,
+      "club_exception": false
     },
     {
       "id": 3024223,
       "city": "Colomiers",
-      "population": 31363
+      "region_id": "FRA-76",
+      "region": "Occitanie",
+      "country": "FRA",
+      "population": 31363,
+      "club_exception": false
     },
     {
       "id": 2990265,
       "city": "Nogent-sur-Marne",
-      "population": 31236
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31236,
+      "club_exception": false
     },
     {
       "id": 3036460,
       "city": "Athis-Mons",
-      "population": 31225
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31225,
+      "club_exception": false
     },
     {
       "id": 2967917,
       "city": "Viry-Châtillon",
-      "population": 31131
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31131,
+      "club_exception": false
     },
     {
       "id": 3013097,
       "city": "Houilles",
-      "population": 31121
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 31121,
+      "club_exception": false
     },
     {
       "id": 2974389,
       "city": "Soissons",
-      "population": 31100
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 31100,
+      "club_exception": false
     },
     {
       "id": 3020810,
       "city": "Dreux",
-      "population": 31058
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 31058,
+      "club_exception": false
     },
     {
       "id": 3026637,
       "city": "Charenton-le-Pont",
-      "population": 30910
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30910,
+      "club_exception": false
     },
     {
       "id": 2968529,
       "city": "Villeneuve-Saint-Georges",
-      "population": 30881
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30881,
+      "club_exception": false
     },
     {
       "id": 3020310,
       "city": "Élancourt",
-      "population": 30831
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30831,
+      "club_exception": false
     },
     {
       "id": 3038230,
       "city": "Alençon",
-      "population": 30786
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 30786,
+      "club_exception": false
     },
     {
       "id": 2974153,
       "city": "Sotteville-lès-Rouen",
-      "population": 30619
+      "region_id": "FRA-28",
+      "region": "Normandy",
+      "country": "FRA",
+      "population": 30619,
+      "club_exception": false
     },
     {
       "id": 2989460,
       "city": "Orange",
-      "population": 30530
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 30530,
+      "club_exception": false
     },
     {
       "id": 2968620,
       "city": "Villenave-d'Ornon",
-      "population": 30347
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 30347,
+      "club_exception": false
     },
     {
       "id": 2986140,
       "city": "Pontoise",
-      "population": 30290
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30290,
+      "club_exception": false
     },
     {
       "id": 2968142,
       "city": "Villiers-sur-Marne",
-      "population": 30252
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30252,
+      "club_exception": false
     },
     {
       "id": 3026033,
       "city": "Chatou",
-      "population": 30091
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30091,
+      "club_exception": false
     },
     {
       "id": 3015490,
       "city": "Goussainville",
-      "population": 30047
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 30047,
+      "club_exception": false
     },
     {
       "id": 2997803,
       "city": "Lomme",
-      "population": 29892
+      "region_id": "FRA-32",
+      "region": "Hauts-de-France",
+      "country": "FRA",
+      "population": 29892,
+      "club_exception": false
     },
     {
       "id": 2969257,
       "city": "Vierzon",
-      "population": 29876
+      "region_id": "FRA-24",
+      "region": "Centre-Val de Loire",
+      "country": "FRA",
+      "population": 29876,
+      "club_exception": false
     },
     {
       "id": 2978072,
       "city": "Saint-Médard-en-Jalles",
-      "population": 29742
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 29742,
+      "club_exception": false
     },
     {
       "id": 2972893,
       "city": "Thiais",
-      "population": 29724
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 29724,
+      "club_exception": false
     },
     {
       "id": 3028542,
       "city": "Carpentras",
-      "population": 29709
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 29709,
+      "club_exception": false
     },
     {
       "id": 2998632,
       "city": "L'Haÿ-les-Roses",
-      "population": 29703
+      "region_id": "FRA-11",
+      "region": "Île-de-France",
+      "country": "FRA",
+      "population": 29703,
+      "club_exception": false
     },
     {
       "id": 2994497,
       "city": "Menton",
-      "population": 29649
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 29649,
+      "club_exception": false
     },
     {
       "id": 2978891,
       "city": "Saint-Laurent-du-Var",
-      "population": 29516
+      "region_id": "FRA-93",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "FRA",
+      "population": 29516,
+      "club_exception": false
     },
     {
       "id": 2980340,
       "city": "Saintes",
-      "population": 29512
+      "region_id": "FRA-75",
+      "region": "New Aquitaine",
+      "country": "FRA",
+      "population": 29512,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 3
 }

@@ -1,1506 +1,2706 @@
 {
   "code": "MAR",
-  "rank": 7,
   "cities": [
     {
       "id": 2553604,
-      "city": "Casablanca",
-      "population": 3665954
+      "city": "الدار البيضاء",
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 3665954,
+      "club_exception": false
     },
     {
       "id": 2538475,
       "city": "Rabat",
-      "population": 1655753
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 1655753,
+      "club_exception": false
     },
     {
       "id": 2548885,
       "city": "Fes",
-      "population": 1191905
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 1191905,
+      "club_exception": false
     },
     {
       "id": 2530335,
       "city": "Tangier",
-      "population": 1035141
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 1035141,
+      "club_exception": false
     },
     {
       "id": 2542997,
       "city": "Marrakesh",
-      "population": 995871
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 995871,
+      "club_exception": false
     },
     {
       "id": 2537763,
       "city": "Salé",
-      "population": 972299
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 972299,
+      "club_exception": false
     },
     {
       "id": 2561668,
-      "city": "Agadir",
-      "population": 698310
+      "city": "أكادير",
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 698310,
+      "club_exception": false
     },
     {
       "id": 2542715,
       "city": "Meknes",
-      "population": 568295
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 568295,
+      "club_exception": false
     },
     {
       "id": 2540483,
       "city": "Oujda",
-      "population": 539711
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 539711,
+      "club_exception": false
     },
     {
       "id": 2544571,
       "city": "Kenitra",
-      "population": 470949
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 470949,
+      "club_exception": false
     },
     {
       "id": 2528910,
       "city": "Tétouan",
-      "population": 415810
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 415810,
+      "club_exception": false
     },
     {
       "id": 2558545,
       "city": "Al Hoceïma",
-      "population": 395644
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 395644,
+      "club_exception": false
     },
     {
       "id": 2529013,
       "city": "Temara",
-      "population": 342345
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 342345,
+      "club_exception": false
     },
     {
       "id": 2537881,
       "city": "Safi",
-      "population": 336883
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 336883,
+      "club_exception": false
     },
     {
       "id": 2542051,
-      "city": "Mohammedia",
-      "population": 227799
+      "city": "الهراويين",
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 227799,
+      "club_exception": false
     },
     {
       "id": 2544248,
       "city": "Khouribga",
-      "population": 214241
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 214241,
+      "club_exception": false
     },
     {
       "id": 2550078,
       "city": "El Jadida",
-      "population": 212863
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 212863,
+      "club_exception": false
     },
     {
       "id": 2555745,
       "city": "Beni Mellal",
-      "population": 210397
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 210397,
+      "club_exception": false
     },
     {
       "id": 10920963,
       "city": "Salé Al Jadida",
-      "population": 200000
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 200000,
+      "club_exception": false
     },
     {
       "id": 10374934,
       "city": "Ait Melloul",
-      "population": 187652
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 187652,
+      "club_exception": false
     },
     {
       "id": 2541479,
       "city": "Nador",
-      "population": 176600
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 176600,
+      "club_exception": false
     },
     {
       "id": 2552615,
       "city": "Dar Bouazza",
-      "population": 165295
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 165295,
+      "club_exception": false
     },
     {
       "id": 2529317,
       "city": "Taza",
-      "population": 162110
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 162110,
+      "club_exception": false
     },
     {
       "id": 2537406,
       "city": "Settat",
-      "population": 155333
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 155333,
+      "club_exception": false
     },
     {
       "id": 2556272,
       "city": "Berrechid",
-      "population": 149201
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 149201,
+      "club_exception": false
     },
     {
       "id": 2558470,
       "city": "Khemisset",
-      "population": 143640
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 143640,
+      "club_exception": false
     },
     {
       "id": 2545957,
       "city": "Inezgane",
-      "population": 142320
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 142320,
+      "club_exception": false
     },
     {
       "id": 2544001,
       "city": "Ksar El Kebir",
-      "population": 138262
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 138262,
+      "club_exception": false
     },
     {
       "id": 2543549,
       "city": "Larache",
-      "population": 136505
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 136505,
+      "club_exception": false
     },
     {
       "id": 2548526,
-      "city": "Guelmim",
-      "population": 129200
+      "city": "كلميم",
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 129200,
+      "club_exception": false
     },
     {
       "id": 2544333,
       "city": "Khenifra",
-      "population": 128318
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 128318,
+      "club_exception": false
     },
     {
       "id": 2555467,
       "city": "Berkane",
-      "population": 119284
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 119284,
+      "club_exception": false
     },
     {
       "id": 2530048,
       "city": "Taourirt",
-      "population": 112908
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 112908,
+      "club_exception": false
     },
     {
       "id": 2554006,
       "city": "Bouskoura",
-      "population": 112501
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 112501,
+      "club_exception": false
     },
     {
       "id": 2548830,
       "city": "Al Fqih Ben Çalah",
-      "population": 111402
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 111402,
+      "club_exception": false
     },
     {
       "id": 2540689,
-      "city": "Oued Zem",
-      "population": 104029
+      "city": "وادي زم",
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 104029,
+      "club_exception": false
     },
     {
       "id": 2549979,
       "city": "El Kelaa des Srarhna",
-      "population": 103982
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 103982,
+      "club_exception": false
     },
     {
       "id": 2532945,
       "city": "Sidi Slimane",
-      "population": 101541
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 101541,
+      "club_exception": false
     },
     {
       "id": 7280528,
       "city": "Errachidia",
-      "population": 100870
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 100870,
+      "club_exception": false
     },
     {
       "id": 2548489,
       "city": "Guercif",
-      "population": 99238
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 99238,
+      "club_exception": false
     },
     {
       "id": 2539134,
       "city": "Oulad Teïma",
-      "population": 97608
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 97608,
+      "club_exception": false
     },
     {
       "id": 2556018,
       "city": "Ben Guerir",
-      "population": 96777
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 96777,
+      "club_exception": false
     },
     {
       "id": 12718669,
       "city": "Ouislane",
-      "population": 95995
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 95995,
+      "club_exception": false
     },
     {
       "id": 2528659,
       "city": "Tiflet",
-      "population": 94684
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 94684,
+      "club_exception": false
     },
     {
       "id": 10375044,
       "city": "Lqoliaa",
-      "population": 90890
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 90890,
+      "club_exception": false
     },
     {
       "id": 2529649,
       "city": "Taroudant",
-      "population": 87520
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 87520,
+      "club_exception": false
     },
     {
       "id": 2537545,
       "city": "Sefrou",
-      "population": 87234
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 87234,
+      "club_exception": false
     },
     {
       "id": 2549263,
-      "city": "Essaouira",
-      "population": 85137
+      "city": "الصويرة",
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 85137,
+      "club_exception": false
     },
     {
       "id": 2548818,
       "city": "Fnidek",
-      "population": 84558
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 84558,
+      "club_exception": false
     },
     {
       "id": 2533191,
       "city": "Sidi Kacem",
-      "population": 82632
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 82632,
+      "club_exception": false
     },
     {
       "id": 2527089,
       "city": "Tiznit",
-      "population": 81569
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 81569,
+      "club_exception": false
     },
     {
       "id": 2530241,
       "city": "Tan-Tan",
-      "population": 79942
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 79942,
+      "club_exception": false
     },
     {
       "id": 2540850,
       "city": "Ouarzazate",
-      "population": 77603
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 77603,
+      "club_exception": false
     },
     {
       "id": 12718688,
       "city": "Souk El Arbaa",
-      "population": 75635
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 75635,
+      "club_exception": false
     },
     {
       "id": 2526488,
       "city": "Youssoufia",
-      "population": 73848
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 73848,
+      "club_exception": false
     },
     {
       "id": 2546917,
       "city": "Ifrane",
-      "population": 73782
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 73782,
+      "club_exception": false
     },
     {
       "id": 12718676,
       "city": "Lahraouyine",
-      "population": 70783
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 70783,
+      "club_exception": false
     },
     {
       "id": 2542987,
       "city": "Martil",
-      "population": 70274
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 70274,
+      "club_exception": false
     },
     {
       "id": 2560841,
       "city": "Aïn Harrouda",
-      "population": 68161
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 68161,
+      "club_exception": false
     },
     {
       "id": 2532412,
       "city": "Souq Sebt Oulad Nemma",
-      "population": 65601
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 65601,
+      "club_exception": false
     },
     {
       "id": 2562055,
       "city": "Skhirate",
-      "population": 65272
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 65272,
+      "club_exception": false
     },
     {
       "id": 2540810,
       "city": "Ouezzane",
-      "population": 65088
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 65088,
+      "club_exception": false
     },
     {
       "id": 2555519,
       "city": "Benslimane",
-      "population": 62352
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 62352,
+      "club_exception": false
     },
     {
       "id": 2555882,
       "city": "Beni Enzar",
-      "population": 61786
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 61786,
+      "club_exception": false
     },
     {
       "id": 2542898,
       "city": "Mdiq",
-      "population": 61398
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 61398,
+      "club_exception": false
     },
     {
       "id": 2536074,
       "city": "Sidi Bennour",
-      "population": 60948
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 60948,
+      "club_exception": false
     },
     {
       "id": 2542227,
       "city": "Midelt",
-      "population": 60390
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 60390,
+      "club_exception": false
     },
     {
       "id": 2556464,
       "city": "Azrou",
-      "population": 59348
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 59348,
+      "club_exception": false
     },
     {
       "id": 2527645,
       "city": "Tirhanimîne",
-      "population": 55827
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 55827,
+      "club_exception": false
     },
     {
       "id": 10375207,
       "city": "My Drarga",
-      "population": 55631
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 55631,
+      "club_exception": false
     },
     {
       "id": 2560939,
       "city": "Ain El Aouda",
-      "population": 54397
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 54397,
+      "club_exception": false
     },
     {
       "id": 2555567,
       "city": "Ben Jerrar",
-      "population": 53026
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 53026,
+      "club_exception": false
     },
     {
       "id": 2552292,
       "city": "Ad Darwa",
-      "population": 52108
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 52108,
+      "club_exception": false
     },
     {
       "id": 2542013,
       "city": "Al Aaroui",
-      "population": 51976
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 51976,
+      "club_exception": false
     },
     {
       "id": 2544720,
       "city": "Kasba Tadla",
-      "population": 51697
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 51697,
+      "club_exception": false
     },
     {
       "id": 12718663,
       "city": "Bejaâd",
-      "population": 51206
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 51206,
+      "club_exception": false
     },
     {
       "id": 10797349,
       "city": "Sidi Taibi",
-      "population": 51050
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 51050,
+      "club_exception": false
     },
     {
       "id": 2545017,
       "city": "Jerada",
-      "population": 47507
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 47507,
+      "club_exception": false
     },
     {
       "id": 2553455,
       "city": "Chefchaouen",
-      "population": 46721
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 46721,
+      "club_exception": false
     },
     {
       "id": 2545069,
       "city": "Mrirt",
-      "population": 46660
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 46660,
+      "club_exception": false
     },
     {
       "id": 2527915,
       "city": "Tinghir",
-      "population": 45911
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 45911,
+      "club_exception": false
     },
     {
       "id": 2550806,
       "city": "El Aïoun",
-      "population": 45679
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 45679,
+      "club_exception": false
     },
     {
       "id": 2556657,
       "city": "Azemmour",
-      "population": 44683
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 44683,
+      "club_exception": false
     },
     {
       "id": 2532394,
       "city": "Souq Larb’a al Gharb",
-      "population": 44059
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 44059,
+      "club_exception": false
     },
     {
       "id": 2526452,
       "city": "Zagora",
-      "population": 43752
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 43752,
+      "club_exception": false
     },
     {
       "id": 2559217,
       "city": "Ait Ourir",
-      "population": 42705
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 42705,
+      "club_exception": false
     },
     {
       "id": 2556570,
       "city": "Azilal",
-      "population": 42062
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 42062,
+      "club_exception": false
     },
     {
       "id": 2461874,
       "city": "Smara",
-      "population": 42056
+      "region_id": "MAR-11",
+      "region": "Laayoune-Sakia El Hamra",
+      "country": "MAR",
+      "population": 42056,
+      "club_exception": false
     },
     {
       "id": 2532822,
       "city": "Sidi Yahia El Gharb",
-      "population": 41472
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 41472,
+      "club_exception": false
     },
     {
       "id": 10374981,
       "city": "Tine Biougra",
-      "population": 41421
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 41421,
+      "club_exception": false
     },
     {
       "id": 2530155,
       "city": "Taounate",
-      "population": 41075
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 41075,
+      "club_exception": false
     },
     {
       "id": 2553751,
       "city": "Bouznika",
-      "population": 40663
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 40663,
+      "club_exception": false
     },
     {
       "id": 12718675,
       "city": "Had Soualem",
-      "population": 40146
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 40146,
+      "club_exception": false
     },
     {
       "id": 2550898,
       "city": "Imzouren",
-      "population": 40000
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 40000,
+      "club_exception": false
     },
     {
       "id": 2526435,
       "city": "Zaïo",
-      "population": 39099
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 39099,
+      "club_exception": false
     },
     {
       "id": 2557500,
       "city": "Aourir",
-      "population": 38617
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 38617,
+      "club_exception": false
     },
     {
       "id": 2550252,
       "city": "El Hajeb",
-      "population": 38527
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 38527,
+      "club_exception": false
     },
     {
       "id": 2537538,
       "city": "Zeghanghane",
-      "population": 37154
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 37154,
+      "club_exception": false
     },
     {
       "id": 2556076,
       "city": "Ben Ahmed",
-      "population": 36149
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 36149,
+      "club_exception": false
     },
     {
       "id": 2527271,
       "city": "Tit Mellil",
-      "population": 35797
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 35797,
+      "club_exception": false
     },
     {
       "id": 2542866,
       "city": "Mechraa Bel Ksiri",
-      "population": 34393
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 34393,
+      "club_exception": false
     },
     {
       "id": 2557055,
       "city": "Asilah",
-      "population": 34011
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 34011,
+      "club_exception": false
     },
     {
       "id": 2532171,
       "city": "Tabount",
-      "population": 33929
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 33929,
+      "club_exception": false
     },
     {
       "id": 12718681,
       "city": "Laâttaouia",
-      "population": 33103
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 33103,
+      "club_exception": false
     },
     {
       "id": 12718684,
       "city": "Sidi Slimane Echcharaa",
-      "population": 32979
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 32979,
+      "club_exception": false
     },
     {
       "id": 2552317,
       "city": "Demnate",
-      "population": 32217
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 32217,
+      "club_exception": false
     },
     {
       "id": 2549356,
       "city": "Arfoud",
-      "population": 31971
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 31971,
+      "club_exception": false
     },
     {
       "id": 2555157,
       "city": "Bouarfa",
-      "population": 31499
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 31499,
+      "club_exception": false
     },
     {
       "id": 2532421,
       "city": "Souk et Tnine Jorf el Mellah",
-      "population": 31318
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 31318,
+      "club_exception": false
     },
     {
       "id": 2542768,
       "city": "Mehdya",
-      "population": 31269
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 31269,
+      "club_exception": false
     },
     {
       "id": 2560774,
       "city": "Aïn Taoujdat",
-      "population": 30889
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 30889,
+      "club_exception": false
     },
     {
       "id": 8299790,
       "city": "Tamesna",
-      "population": 30705
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 30705,
+      "club_exception": false
     },
     {
       "id": 10375138,
       "city": "Oadar Temsia",
-      "population": 30526
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 30526,
+      "club_exception": false
     },
     {
       "id": 2553303,
       "city": "Chichaoua",
-      "population": 30432
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 30432,
+      "club_exception": false
     },
     {
       "id": 2531480,
       "city": "Tahla",
-      "population": 30279
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 30279,
+      "club_exception": false
     },
     {
       "id": 11025266,
       "city": "Sabaa Aiyoun",
-      "population": 28693
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 28693,
+      "club_exception": false
     },
     {
       "id": 2538059,
       "city": "Rich",
-      "population": 28382
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 28382,
+      "club_exception": false
     },
     {
       "id": 2542147,
       "city": "Missour",
-      "population": 27937
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 27937,
+      "club_exception": false
     },
     {
       "id": 2526359,
       "city": "Zawyat ech Cheïkh",
-      "population": 27723
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 27723,
+      "club_exception": false
     },
     {
       "id": 2535530,
       "city": "Bouknadel",
-      "population": 27577
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 27577,
+      "club_exception": false
     },
     {
       "id": 12718687,
       "city": "Aïn Attig",
-      "population": 27384
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 27384,
+      "club_exception": false
     },
     {
       "id": 8504943,
       "city": "Tamansourt",
-      "population": 27383
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 27383,
+      "club_exception": false
     },
     {
       "id": 2553382,
       "city": "Echemmaia Est",
-      "population": 26538
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 26538,
+      "club_exception": false
     },
     {
       "id": 2540180,
       "city": "Oulad Barhil",
-      "population": 26521
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 26521,
+      "club_exception": false
     },
     {
       "id": 2555342,
       "city": "Bir Jdid",
-      "population": 26355
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 26355,
+      "club_exception": false
     },
     {
       "id": 2540207,
       "city": "Oulad Ayad",
-      "population": 26008
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 26008,
+      "club_exception": false
     },
     {
       "id": 2541210,
       "city": "Zawyat an Nwaçer",
-      "population": 25991
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 25991,
+      "club_exception": false
     },
     {
       "id": 2537368,
       "city": "Gueznaia",
-      "population": 25771
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 25771,
+      "club_exception": false
     },
     {
       "id": 2542826,
       "city": "Mediouna",
-      "population": 24506
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 24506,
+      "club_exception": false
     },
     {
       "id": 12718664,
       "city": "Moulay Ali Cherif",
-      "population": 24251
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 24251,
+      "club_exception": false
     },
     {
       "id": 2534515,
       "city": "Sidi Ifni",
-      "population": 23606
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 23606,
+      "club_exception": false
     },
     {
       "id": 2537469,
       "city": "Selouane",
-      "population": 23553
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 23553,
+      "club_exception": false
     },
     {
       "id": 2571932,
       "city": "Azla",
-      "population": 22985
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 22985,
+      "club_exception": false
     },
     {
       "id": 2550419,
       "city": "El Gara",
-      "population": 22773
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 22773,
+      "club_exception": false
     },
     {
       "id": 2546128,
       "city": "Imi-n-Tanout",
-      "population": 22753
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 22753,
+      "club_exception": false
     },
     {
       "id": 2533182,
       "city": "Sidi Rahal",
-      "population": 22525
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 22525,
+      "club_exception": false
     },
     {
       "id": 2538401,
       "city": "Ras el Ma",
-      "population": 22345
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 22345,
+      "club_exception": false
     },
     {
       "id": 2526239,
       "city": "Setti Fatma",
-      "population": 22283
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 22283,
+      "club_exception": false
     },
     {
       "id": 2549750,
       "city": "El Ksiba",
-      "population": 21840
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 21840,
+      "club_exception": false
     },
     {
       "id": 2558428,
       "city": "El Mansouria",
-      "population": 21679
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 21679,
+      "club_exception": false
     },
     {
       "id": 2561124,
       "city": "Ahfir",
-      "population": 21435
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 21435,
+      "club_exception": false
     },
     {
       "id": 2550547,
       "city": "Al Brouj",
-      "population": 21004
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 21004,
+      "club_exception": false
     },
     {
       "id": 2546028,
       "city": "Imouzzer Kandar",
-      "population": 20884
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 20884,
+      "club_exception": false
     },
     {
       "id": 2551147,
       "city": "Douar Toulal",
-      "population": 20831
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 20831,
+      "club_exception": false
     },
     {
       "id": 2544821,
       "city": "Karia Ba Mohamed",
-      "population": 20487
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 20487,
+      "club_exception": false
     },
     {
       "id": 2538027,
       "city": "Reçani",
-      "population": 20469
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 20469,
+      "club_exception": false
     },
     {
       "id": 2529362,
       "city": "Tata",
-      "population": 20322
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 20322,
+      "club_exception": false
     },
     {
       "id": 2537610,
       "city": "Sebt Gzoula",
-      "population": 20248
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 20248,
+      "club_exception": false
     },
     {
       "id": 10958491,
       "city": "Bni Bouayach",
-      "population": 19951
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 19951,
+      "club_exception": false
     },
     {
       "id": 2558436,
       "city": "Beni Yakhlef",
-      "population": 19622
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 19622,
+      "club_exception": false
     },
     {
       "id": 2538898,
-      "city": "Oulmes",
-      "population": 19014
+      "city": "ولماس",
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 19014,
+      "club_exception": false
     },
     {
       "id": 2557533,
       "city": "Aoulouz",
-      "population": 19010
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 19010,
+      "club_exception": false
     },
     {
       "id": 2557019,
       "city": "Asni",
-      "population": 18674
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 18674,
+      "club_exception": false
     },
     {
       "id": 2549981,
       "city": "Kelaat Mgouna",
-      "population": 18515
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 18515,
+      "club_exception": false
     },
     {
       "id": 12718680,
       "city": "Méchouar-Kasba",
-      "population": 18410
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 18410,
+      "club_exception": false
     },
     {
       "id": 2596460,
       "city": "Ribat Al Khayr",
-      "population": 18278
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 18278,
+      "club_exception": false
     },
     {
       "id": 2561358,
       "city": "Agouraï",
-      "population": 18182
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 18182,
+      "club_exception": false
     },
     {
       "id": 2530704,
       "city": "Tamallalt",
-      "population": 18060
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 18060,
+      "club_exception": false
     },
     {
       "id": 2548623,
-      "city": "Goulmima",
-      "population": 17929
+      "city": "كلميمة",
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 17929,
+      "club_exception": false
     },
     {
       "id": 2538573,
       "city": "Outat Oulad Al Haj",
-      "population": 17895
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 17895,
+      "club_exception": false
     },
     {
       "id": 2560922,
       "city": "Aïn Beni Mathar",
-      "population": 17787
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 17787,
+      "club_exception": false
     },
     {
       "id": 6546693,
       "city": "Boujniba",
-      "population": 17504
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 17504,
+      "club_exception": false
     },
     {
       "id": 12718686,
       "city": "Mers El Kheir",
-      "population": 17352
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 17352,
+      "club_exception": false
     },
     {
       "id": 2536392,
       "city": "Sidi Allal El Bahraoui",
-      "population": 17325
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 17325,
+      "club_exception": false
     },
     {
       "id": 2543667,
       "city": "Lalla Mimouna",
-      "population": 17217
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 17217,
+      "club_exception": false
     },
     {
       "id": 2554281,
       "city": "Boumia",
-      "population": 17091
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 17091,
+      "club_exception": false
     },
     {
       "id": 2550162,
       "city": "El Harhoura",
-      "population": 16773
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 16773,
+      "club_exception": false
     },
     {
       "id": 2542230,
       "city": "Midar",
-      "population": 16402
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 16402,
+      "club_exception": false
     },
     {
       "id": 2550985,
       "city": "Driouch",
-      "population": 16096
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 16096,
+      "club_exception": false
     },
     {
       "id": 2556996,
       "city": "Assa",
-      "population": 15910
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 15910,
+      "club_exception": false
     },
     {
       "id": 2558052,
       "city": "Amizmiz",
-      "population": 15685
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 15685,
+      "club_exception": false
     },
     {
       "id": 2558844,
       "city": "Ait Yazza",
-      "population": 15570
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 15570,
+      "club_exception": false
     },
     {
       "id": 2555504,
       "city": "Ben Taieb",
-      "population": 15568
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 15568,
+      "club_exception": false
     },
     {
       "id": 2554594,
       "city": "Bou Izakarn",
-      "population": 15536
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 15536,
+      "club_exception": false
     },
     {
       "id": 2539139,
       "city": "Oulad Tayeb",
-      "population": 15491
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 15491,
+      "club_exception": false
     },
     {
       "id": 2561290,
       "city": "Aguelmous",
-      "population": 15480
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 15480,
+      "club_exception": false
     },
     {
       "id": 2533481,
       "city": "Sidi Lmokhtar",
-      "population": 14803
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 14803,
+      "club_exception": false
     },
     {
       "id": 2529872,
       "city": "Targuist",
-      "population": 14621
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 14621,
+      "club_exception": false
     },
     {
       "id": 2549888,
       "city": "Zemamra",
-      "population": 14500
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 14500,
+      "club_exception": false
     },
     {
       "id": 2548343,
       "city": "Oulad Frej",
-      "population": 14492
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 14492,
+      "club_exception": false
     },
     {
       "id": 2561737,
       "city": "Afourer",
-      "population": 14397
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 14397,
+      "club_exception": false
     },
     {
       "id": 12718683,
       "city": "Bouizazarene Ihaddadene",
-      "population": 14326
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 14326,
+      "club_exception": false
     },
     {
       "id": 2555395,
       "city": "Bhalil",
-      "population": 14192
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 14192,
+      "club_exception": false
     },
     {
       "id": 2554943,
       "city": "Bou Fekrane",
-      "population": 14131
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 14131,
+      "club_exception": false
     },
     {
       "id": 2532707,
       "city": "Sidi Zouine",
-      "population": 14017
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 14017,
+      "club_exception": false
     },
     {
       "id": 2526459,
       "city": "Zag",
-      "population": 13936
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 13936,
+      "club_exception": false
     },
     {
       "id": 2535619,
       "city": "Sidi Bou Lanouar",
-      "population": 13929
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 13929,
+      "club_exception": false
     },
     {
       "id": 2549623,
       "city": "El Menzel",
-      "population": 13803
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 13803,
+      "club_exception": false
     },
     {
       "id": 10904142,
       "city": "Loudaya",
-      "population": 13775
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 13775,
+      "club_exception": false
     },
     {
       "id": 2541906,
       "city": "Moulay Abdallah",
-      "population": 13601
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 13601,
+      "club_exception": false
     },
     {
       "id": 2554322,
       "city": "Boumalne Dades",
-      "population": 13461
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 13461,
+      "club_exception": false
     },
     {
       "id": 12718690,
       "city": "El Guerdane",
-      "population": 13445
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 13445,
+      "club_exception": false
     },
     {
       "id": 2544968,
       "city": "Jorf",
-      "population": 13433
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 13433,
+      "club_exception": false
     },
     {
       "id": 2557134,
       "city": "Ar Rommani",
-      "population": 13428
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 13428,
+      "club_exception": false
     },
     {
       "id": 2526389,
       "city": "Zaouïa Aït Ishak",
-      "population": 13299
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 13299,
+      "club_exception": false
     },
     {
       "id": 2531432,
       "city": "Tahannout",
-      "population": 13215
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 13215,
+      "club_exception": false
     },
     {
       "id": 2543394,
       "city": "Ifrane",
-      "population": 13000
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 13000,
+      "club_exception": false
     },
     {
       "id": 2541805,
       "city": "Moulay Driss Zerhoun",
-      "population": 12683
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 12683,
+      "club_exception": false
     },
     {
       "id": 2552545,
       "city": "Dar Ould Zidouh",
-      "population": 12547
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 12547,
+      "club_exception": false
     },
     {
       "id": 2548851,
-      "city": "Figuig",
-      "population": 12516
+      "city": "مركز فكيك",
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 12516,
+      "club_exception": false
     },
     {
       "id": 2555009,
       "city": "Boudenib",
-      "population": 12419
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 12419,
+      "club_exception": false
     },
     {
       "id": 2532420,
       "city": "Jem’at Oulad ’Abbou",
-      "population": 12338
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 12338,
+      "club_exception": false
     },
     {
       "id": 2545051,
       "city": "Jamaat Shaim",
-      "population": 12285
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 12285,
+      "club_exception": false
     },
     {
       "id": 2527366,
       "city": "Tissa",
-      "population": 12224
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 12224,
+      "club_exception": false
     },
     {
       "id": 2555885,
       "city": "Bni Drar",
-      "population": 11939
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 11939,
+      "club_exception": false
     },
     {
       "id": 2539829,
       "city": "Oulad Embarek",
-      "population": 11840
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 11840,
+      "club_exception": false
     },
     {
       "id": 2561539,
       "city": "Agdz",
-      "population": 11663
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 11663,
+      "club_exception": false
     },
     {
       "id": 12718662,
       "city": "Hattane",
-      "population": 11594
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 11594,
+      "club_exception": false
     },
     {
       "id": 2530843,
       "city": "Tamanar",
-      "population": 11557
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 11557,
+      "club_exception": false
     },
     {
       "id": 2529411,
       "city": "Tassila",
-      "population": 11419
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 11419,
+      "club_exception": false
     },
     {
       "id": 2540716,
       "city": "Oued Amlil",
-      "population": 11362
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 11362,
+      "club_exception": false
     },
     {
       "id": 2537611,
       "city": "Sebt Bni Garfett",
-      "population": 11311
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 11311,
+      "club_exception": false
     },
     {
       "id": 2544334,
       "city": "Khenichet-sur Ouerrha",
-      "population": 11241
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 11241,
+      "club_exception": false
     },
     {
       "id": 2558414,
       "city": "Almis du Guigou",
-      "population": 11060
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 11060,
+      "club_exception": false
     },
     {
       "id": 2560905,
       "city": "Aïn Cheggag",
-      "population": 11055
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 11055,
+      "club_exception": false
     },
     {
       "id": 12718668,
       "city": "Zoualet",
-      "population": 10985
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 10985,
+      "club_exception": false
     },
     {
       "id": 2532821,
       "city": "Sidi Yahya Zaer",
-      "population": 10926
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 10926,
+      "club_exception": false
     },
     {
       "id": 2533178,
       "city": "Sidi Rahhal",
-      "population": 10817
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 10817,
+      "club_exception": false
     },
     {
       "id": 2564788,
       "city": "Aklim",
-      "population": 10586
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 10586,
+      "club_exception": false
     },
     {
       "id": 2539114,
       "city": "Oulad Yaïch",
-      "population": 10560
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 10560,
+      "club_exception": false
     },
     {
       "id": 2540698,
-      "city": "Oued Laou",
-      "population": 10553
+      "city": "وادي لو",
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 10553,
+      "club_exception": false
     },
     {
       "id": 12718661,
       "city": "Ouaouizeght",
-      "population": 10318
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 10318,
+      "club_exception": false
     },
     {
       "id": 12718678,
       "city": "El Ouatia",
-      "population": 10149
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 10149,
+      "club_exception": false
     },
     {
       "id": 2535534,
       "city": "Sidi Bou Othmane",
-      "population": 10025
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 10025,
+      "club_exception": false
     },
     {
       "id": 2565267,
       "city": "Mhamid",
-      "population": 10000
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 10955770,
       "city": "Cap Negro II",
-      "population": 10000
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 2530641,
-      "city": "Tameslouht",
-      "population": 9929
+      "city": "تامصلوحت",
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 9929,
+      "club_exception": false
     },
     {
       "id": 2530923,
       "city": "Talsint",
-      "population": 9914
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 9914,
+      "club_exception": false
     },
     {
       "id": 2548769,
-      "city": "Foum Zguid",
-      "population": 9812
+      "city": "فم زكيد",
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 9812,
+      "club_exception": false
     },
     {
       "id": 2527925,
       "city": "Tinajdad",
-      "population": 9764
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 9764,
+      "club_exception": false
     },
     {
       "id": 2558424,
       "city": "Al M’aziz",
-      "population": 9719
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 9719,
+      "club_exception": false
     },
     {
       "id": 2527641,
       "city": "Tirhassaline",
-      "population": 9620
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 9620,
+      "club_exception": false
     },
     {
       "id": 2537802,
       "city": "Saidia",
-      "population": 9587
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 9587,
+      "club_exception": false
     },
     {
       "id": 12718674,
       "city": "Oulad M'Rah",
-      "population": 9496
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 9496,
+      "club_exception": false
     },
     {
       "id": 12718660,
       "city": "Ighram Laalam",
-      "population": 9467
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 9467,
+      "club_exception": false
     },
     {
       "id": 12718673,
       "city": "Sidi Ali Ben Hamdouche",
-      "population": 9463
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 9463,
+      "club_exception": false
     },
     {
       "id": 2528981,
       "city": "Tendrara",
-      "population": 9289
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 9289,
+      "club_exception": false
     },
     {
       "id": 2555610,
       "city": "Bni Tajjit",
-      "population": 9269
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 9269,
+      "club_exception": false
     },
     {
       "id": 2550016,
       "city": "Al Qbab",
-      "population": 9112
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 9112,
+      "club_exception": false
     },
     {
       "id": 2532434,
       "city": "Souq Al Had Bradya",
-      "population": 9080
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 9080,
+      "club_exception": false
     },
     {
       "id": 2526710,
       "city": "Tounfit",
-      "population": 8920
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 8920,
+      "club_exception": false
     },
     {
       "id": 12718685,
       "city": "Zirara",
-      "population": 8735
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 8735,
+      "club_exception": false
     },
     {
       "id": 11024543,
       "city": "Bouderbala",
-      "population": 8634
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 8634,
+      "club_exception": false
     },
     {
       "id": 2548320,
       "city": "Had Kourt",
-      "population": 8564
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 8564,
+      "club_exception": false
     },
     {
       "id": 2550749,
       "city": "Laouamra",
-      "population": 8509
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 8509,
+      "club_exception": false
     },
     {
       "id": 2541068,
       "city": "Oualidia",
-      "population": 8484
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 8484,
+      "club_exception": false
     },
     {
       "id": 2538392,
       "city": "Ras Kebdana",
-      "population": 8277
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 8277,
+      "club_exception": false
     },
     {
       "id": 2541833,
       "city": "Moulay Bousselham",
-      "population": 8050
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 8050,
+      "club_exception": false
     },
     {
       "id": 2542616,
       "city": "Melqa el Ouidane",
-      "population": 8009
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 8009,
+      "club_exception": false
     },
     {
       "id": 2529245,
       "city": "Taznakht",
-      "population": 7950
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 7950,
+      "club_exception": false
     },
     {
       "id": 10965229,
       "city": "Souq Khmis Aït Yadine",
-      "population": 7908
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 7908,
+      "club_exception": false
     },
     {
       "id": 2526104,
       "city": "Zayda",
-      "population": 7831
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 7831,
+      "club_exception": false
     },
     {
       "id": 12718659,
       "city": "Kahf Nssar",
-      "population": 7821
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 7821,
+      "club_exception": false
     },
     {
       "id": 10640347,
       "city": "Sidi Ahmed",
-      "population": 7781
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 7781,
+      "club_exception": false
     },
     {
       "id": 2560940,
       "city": "Ain Aicha",
-      "population": 7759
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 7759,
+      "club_exception": false
     },
     {
       "id": 2554389,
       "city": "Boulemane",
-      "population": 7757
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 7757,
+      "club_exception": false
     },
     {
       "id": 2531171,
       "city": "Talat-n-Ya’qoub",
-      "population": 7702
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 7702,
+      "club_exception": false
     },
     {
       "id": 2558667,
       "city": "Akka",
-      "population": 7501
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 7501,
+      "club_exception": false
     },
     {
       "id": 2557310,
       "city": "Aghbala",
-      "population": 7365
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 7365,
+      "club_exception": false
     },
     {
       "id": 2531014,
       "city": "Taliouine",
-      "population": 7345
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 7345,
+      "club_exception": false
     },
     {
       "id": 2529777,
       "city": "Tarhjicht",
-      "population": 7316
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 7316,
+      "club_exception": false
     },
     {
       "id": 2551836,
       "city": "Douar el Caïd el Gueddari",
-      "population": 7254
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 7254,
+      "club_exception": false
     },
     {
       "id": 2548196,
       "city": "Haj Kaddour",
-      "population": 7106
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 7106,
+      "club_exception": false
     },
     {
       "id": 2552975,
       "city": "Ben Qarrich",
-      "population": 7021
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 7021,
+      "club_exception": false
     },
     {
       "id": 2548676,
       "city": "Ghafsaï",
-      "population": 6946
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 6946,
+      "club_exception": false
     },
     {
       "id": 12718689,
       "city": "Fam El Hisn",
-      "population": 6937
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 6937,
+      "club_exception": false
     },
     {
       "id": 2531877,
       "city": "Tafraout",
-      "population": 6928
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 6928,
+      "club_exception": false
     },
     {
       "id": 2544367,
       "city": "Khemis Sahel",
-      "population": 6816
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 6816,
+      "club_exception": false
     },
     {
       "id": 8556357,
       "city": "Sidi Bouzid",
-      "population": 6741
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 6741,
+      "club_exception": false
     },
     {
       "id": 9645313,
       "city": "Gueltat Zemmour",
-      "population": 6740
+      "region_id": "MAR-11",
+      "region": "Laayoune-Sakia El Hamra",
+      "country": "MAR",
+      "population": 6740,
+      "club_exception": false
     },
     {
       "id": 2536047,
       "city": "Sidi Bibi",
-      "population": 6728
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 6728,
+      "club_exception": false
     },
     {
       "id": 11471726,
       "city": "Oulad El Rhadabne",
-      "population": 6717
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 6717,
+      "club_exception": false
     },
     {
       "id": 2532405,
       "city": "Souq at Tlata des Loulad",
-      "population": 6614
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 6614,
+      "club_exception": false
     },
     {
       "id": 2556377,
       "city": "Bab Taza",
-      "population": 6448
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 6448,
+      "club_exception": false
     },
     {
       "id": 2545346,
       "city": "Itzer",
-      "population": 6438
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 6438,
+      "club_exception": false
     },
     {
       "id": 2532440,
       "city": "Foum Jam’a",
-      "population": 6359
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 6359,
+      "club_exception": false
     },
     {
       "id": 11025160,
       "city": "Lemhaya",
-      "population": 6354
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 6354,
+      "club_exception": false
     },
     {
       "id": 11131249,
       "city": "Souk El Arba Des Aït Baha",
-      "population": 6189
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 6189,
+      "club_exception": false
     },
     {
       "id": 2548601,
       "city": "Gourrama",
-      "population": 6129
+      "region_id": "MAR-08",
+      "region": "Drâa-Tafilalet",
+      "country": "MAR",
+      "population": 6129,
+      "club_exception": false
     },
     {
       "id": 10933159,
       "city": "Had Oulad Zbair",
-      "population": 6099
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 6099,
+      "club_exception": false
     },
     {
       "id": 2532918,
       "city": "Sidi Smai’il",
-      "population": 6076
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 6076,
+      "club_exception": false
     },
     {
       "id": 2540953,
       "city": "Aït Ouaoumana",
-      "population": 6001
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 6001,
+      "club_exception": false
     },
     {
       "id": 2544815,
       "city": "Kariat Arkmane",
-      "population": 5882
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 5882,
+      "club_exception": false
     },
     {
       "id": 2532646,
       "city": "Skhour Rehamna",
-      "population": 5835
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 5835,
+      "club_exception": false
     },
     {
       "id": 2463161,
-      "city": "Aousserd",
-      "population": 5832
+      "city": "أوسرد",
+      "region_id": "MAR-12",
+      "region": "Dakhla-Oued Ed-Dahab",
+      "country": "MAR",
+      "population": 5832,
+      "club_exception": false
     },
     {
       "id": 2558766,
       "city": "Ajdir",
-      "population": 5802
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 5802,
+      "club_exception": false
     },
     {
       "id": 2541843,
       "city": "Moulay Bou ’azza",
-      "population": 5753
+      "region_id": "MAR-05",
+      "region": "Beni Mellal-Khenifra",
+      "country": "MAR",
+      "population": 5753,
+      "club_exception": false
     },
     {
       "id": 2550681,
       "city": "Arbaa Laaounate",
-      "population": 5661
+      "region_id": "MAR-06",
+      "region": "Casablanca-Settat",
+      "country": "MAR",
+      "population": 5661,
+      "club_exception": false
     },
     {
       "id": 2531453,
       "city": "Dhar Souk",
-      "population": 5658
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 5658,
+      "club_exception": false
     },
     {
       "id": 2529923,
       "city": "Tarfaya",
-      "population": 5615
+      "region_id": "MAR-11",
+      "region": "Laayoune-Sakia El Hamra",
+      "country": "MAR",
+      "population": 5615,
+      "club_exception": false
     },
     {
       "id": 2554130,
       "city": "Boureït",
-      "population": 5434
+      "region_id": "MAR-01",
+      "region": "Tanger-Tetouan-Al Hoceima",
+      "country": "MAR",
+      "population": 5434,
+      "club_exception": false
     },
     {
       "id": 2560813,
       "city": "Aïn Leuh",
-      "population": 5426
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 5426,
+      "club_exception": false
     },
     {
       "id": 2549150,
       "city": "Tlet El Hanchane",
-      "population": 5421
+      "region_id": "MAR-07",
+      "region": "Marrakesh-Safi",
+      "country": "MAR",
+      "population": 5421,
+      "club_exception": false
     },
     {
       "id": 2552407,
       "city": "Debdou",
-      "population": 5416
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 5416,
+      "club_exception": false
     },
     {
       "id": 10984425,
       "city": "Ain Karma",
-      "population": 5372
+      "region_id": "MAR-03",
+      "region": "Fes-Meknes",
+      "country": "MAR",
+      "population": 5372,
+      "club_exception": false
     },
     {
       "id": 2536383,
       "city": "Sidi Allal Tazi",
-      "population": 5317
+      "region_id": "MAR-04",
+      "region": "Rabat-Salé-Kénitra",
+      "country": "MAR",
+      "population": 5317,
+      "club_exception": false
     },
     {
       "id": 2568012,
       "city": "Taghazout",
-      "population": 5233
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 5233,
+      "club_exception": false
     },
     {
       "id": 2527055,
       "city": "Tiztoutine",
-      "population": 5224
+      "region_id": "MAR-02",
+      "region": "Oriental",
+      "country": "MAR",
+      "population": 5224,
+      "club_exception": false
     },
     {
       "id": 10869575,
       "city": "Bellaa",
-      "population": 5186
+      "region_id": "MAR-09",
+      "region": "Souss-Massa",
+      "country": "MAR",
+      "population": 5186,
+      "club_exception": false
     },
     {
       "id": 12718677,
       "city": "Lakhsas",
-      "population": 5163
+      "region_id": "MAR-10",
+      "region": "Guelmim-Oued Noun",
+      "country": "MAR",
+      "population": 5163,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 7
 }

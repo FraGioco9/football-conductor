@@ -1,1506 +1,2706 @@
 {
   "code": "COL",
-  "rank": 11,
   "cities": [
     {
       "id": 3688689,
       "city": "Bogotá",
-      "population": 7674366
+      "region_id": "COL-34",
+      "region": "Bogota D.C.",
+      "country": "COL",
+      "population": 7674366,
+      "club_exception": false
     },
     {
       "id": 3687925,
       "city": "Cali",
-      "population": 2392877
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 2392877,
+      "club_exception": false
     },
     {
       "id": 3674962,
       "city": "Medellín",
-      "population": 1999979
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 1999979,
+      "club_exception": false
     },
     {
       "id": 3689147,
       "city": "Barranquilla",
-      "population": 1206319
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 1206319,
+      "club_exception": false
     },
     {
       "id": 3687238,
-      "city": "Cartagena",
-      "population": 914552
+      "city": "Cartagena de Indias",
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 914552,
+      "club_exception": false
     },
     {
       "id": 3685533,
       "city": "Cúcuta",
-      "population": 777106
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 777106,
+      "club_exception": false
     },
     {
       "id": 3667905,
       "city": "Soacha",
-      "population": 655025
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 655025,
+      "club_exception": false
     },
     {
       "id": 3688465,
       "city": "Bucaramanga",
-      "population": 581130
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 581130,
+      "club_exception": false
     },
     {
       "id": 3680656,
       "city": "Ibagué",
-      "population": 529635
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 529635,
+      "club_exception": false
     },
     {
       "id": 3668605,
       "city": "Santa Marta",
-      "population": 499192
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 499192,
+      "club_exception": false
     },
     {
       "id": 3674453,
       "city": "Montería",
-      "population": 490935
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 490935,
+      "club_exception": false
     },
     {
       "id": 3666304,
       "city": "Valledupar",
-      "population": 490075
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 490075,
+      "club_exception": false
     },
     {
       "id": 3672486,
       "city": "Pereira",
-      "population": 467269
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 467269,
+      "club_exception": false
     },
     {
       "id": 3675443,
       "city": "Manizales",
-      "population": 434403
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 434403,
+      "club_exception": false
     },
     {
       "id": 3688452,
       "city": "Buenaventura",
-      "population": 432385
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 432385,
+      "club_exception": false
     },
     {
       "id": 3688928,
       "city": "Bello",
-      "population": 392939
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 392939,
+      "club_exception": false
     },
     {
       "id": 3672778,
       "city": "Pasto",
-      "population": 392930
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 392930,
+      "club_exception": false
     },
     {
       "id": 3673899,
       "city": "Neiva",
-      "population": 357392
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 357392,
+      "club_exception": false
     },
     {
       "id": 3667849,
       "city": "Soledad",
-      "population": 342556
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 342556,
+      "club_exception": false
     },
     {
       "id": 3665900,
       "city": "Villavicencio",
-      "population": 321717
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 321717,
+      "club_exception": false
     },
     {
       "id": 3671916,
       "city": "Popayán",
-      "population": 318059
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 318059,
+      "club_exception": false
     },
     {
       "id": 3673164,
       "city": "Palmira",
-      "population": 312519
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 312519,
+      "club_exception": false
     },
     {
       "id": 3689560,
       "city": "Armenia",
-      "population": 304314
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 304314,
+      "club_exception": false
     },
     {
       "id": 3680450,
       "city": "Itagüí",
-      "population": 281853
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 281853,
+      "club_exception": false
     },
     {
       "id": 3667983,
       "city": "Sincelejo",
-      "population": 277773
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 277773,
+      "club_exception": false
     },
     {
       "id": 3682385,
       "city": "Floridablanca",
-      "population": 267591
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 267591,
+      "club_exception": false
     },
     {
       "id": 3688451,
       "city": "Buenaventura",
-      "population": 240387
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 240387,
+      "club_exception": false
     },
     {
       "id": 3666645,
       "city": "Tuluá",
-      "population": 221684
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 221684,
+      "club_exception": false
     },
     {
       "id": 3685095,
-      "city": "Dosquebradas",
-      "population": 206693
+      "city": "Dos Quebradas",
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 206693,
+      "club_exception": false
     },
     {
       "id": 3689169,
       "city": "Barrancabermeja",
-      "population": 191403
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 191403,
+      "club_exception": false
     },
     {
       "id": 3670745,
       "city": "Riohacha",
-      "population": 188014
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 188014,
+      "club_exception": false
     },
     {
       "id": 3666608,
       "city": "Tunja",
-      "population": 172548
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 172548,
+      "club_exception": false
     },
     {
       "id": 3665688,
       "city": "Yopal",
-      "population": 168433
+      "region_id": "COL-32",
+      "region": "Casanare Department",
+      "country": "COL",
+      "population": 168433,
+      "club_exception": false
     },
     {
       "id": 3682426,
       "city": "Florencia",
-      "population": 168346
+      "region_id": "COL-08",
+      "region": "Caquetá",
+      "country": "COL",
+      "population": 168346,
+      "club_exception": false
     },
     {
       "id": 3675657,
       "city": "Maicao",
-      "population": 166603
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 166603,
+      "club_exception": false
     },
     {
       "id": 3672328,
       "city": "Piedecuesta",
-      "population": 163362
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 163362,
+      "club_exception": false
     },
     {
       "id": 3682631,
       "city": "Envigado",
-      "population": 163007
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 163007,
+      "club_exception": false
     },
     {
       "id": 3682516,
       "city": "Facatativá",
-      "population": 141762
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 141762,
+      "club_exception": false
     },
     {
       "id": 3672110,
       "city": "Pitalito",
-      "population": 135711
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 135711,
+      "club_exception": false
     },
     {
       "id": 3675707,
       "city": "Madrid",
-      "population": 135000
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 135000,
+      "club_exception": false
     },
     {
       "id": 3687230,
       "city": "Cartago",
-      "population": 134972
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 134972,
+      "club_exception": false
     },
     {
       "id": 3665542,
       "city": "Zipaquirá",
-      "population": 130432
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 130432,
+      "club_exception": false
     },
     {
       "id": 3671116,
       "city": "Quibdó",
-      "population": 129237
+      "region_id": "COL-11",
+      "region": "Chocó",
+      "country": "COL",
+      "population": 129237,
+      "club_exception": false
     },
     {
       "id": 3675595,
       "city": "Malambo",
-      "population": 129148
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 129148,
+      "club_exception": false
     },
     {
       "id": 3670730,
       "city": "Rionegro",
-      "population": 128153
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 128153,
+      "club_exception": false
     },
     {
       "id": 3674292,
       "city": "Mosquera",
-      "population": 128012
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 128012,
+      "club_exception": false
     },
     {
       "id": 3686675,
       "city": "Chía",
-      "population": 124309
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 124309,
+      "club_exception": false
     },
     {
       "id": 3675692,
       "city": "Magangué",
-      "population": 123982
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 123982,
+      "club_exception": false
     },
     {
       "id": 3682281,
       "city": "Funza",
-      "population": 116890
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 116890,
+      "club_exception": false
     },
     {
       "id": 3688256,
       "city": "Guadalajara de Buga",
-      "population": 114316
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 114316,
+      "club_exception": false
     },
     {
       "id": 3667873,
       "city": "Sogamoso",
-      "population": 111336
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 111336,
+      "club_exception": false
     },
     {
       "id": 3682018,
       "city": "Girón",
-      "population": 108466
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 108466,
+      "club_exception": false
     },
     {
       "id": 3682028,
-      "city": "Girardot City",
-      "population": 107324
+      "city": "Girardot",
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 107324,
+      "club_exception": false
     },
     {
       "id": 3670502,
       "city": "Sabanalarga",
-      "population": 102334
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 102334,
+      "club_exception": false
     },
     {
       "id": 3673662,
       "city": "Ocaña",
-      "population": 101158
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 101158,
+      "club_exception": false
     },
     {
       "id": 3668572,
       "city": "Santander de Quilichao",
-      "population": 99354
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 99354,
+      "club_exception": false
     },
     {
       "id": 3690465,
       "city": "Aguachica",
-      "population": 97525
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 97525,
+      "club_exception": false
     },
     {
       "id": 3686922,
       "city": "Cereté",
-      "population": 94935
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 94935,
+      "club_exception": false
     },
     {
       "id": 3685084,
       "city": "Duitama",
-      "population": 92040
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 92040,
+      "club_exception": false
     },
     {
       "id": 3674470,
       "city": "Montelíbano",
-      "population": 90450
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 90450,
+      "club_exception": false
     },
     {
       "id": 3682274,
       "city": "Fusagasugá",
-      "population": 88820
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 88820,
+      "club_exception": false
     },
     {
       "id": 3686279,
       "city": "Ciénaga",
-      "population": 88311
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 88311,
+      "club_exception": false
     },
     {
       "id": 3666640,
       "city": "Tumaco",
-      "population": 86713
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 86713,
+      "club_exception": false
     },
     {
       "id": 3689798,
       "city": "Apartadó",
-      "population": 86438
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 86438,
+      "club_exception": false
     },
     {
       "id": 3686636,
       "city": "Chigorodó",
-      "population": 86239
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 86239,
+      "club_exception": false
     },
     {
       "id": 3689718,
       "city": "Arauca",
-      "population": 85585
+      "region_id": "COL-03",
+      "region": "Arauca Department",
+      "country": "COL",
+      "population": 85585,
+      "club_exception": false
     },
     {
       "id": 3687952,
       "city": "Caldas",
-      "population": 82234
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 82234,
+      "club_exception": false
     },
     {
       "id": 3679277,
       "city": "La Dorada",
-      "population": 81950
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 81950,
+      "club_exception": false
     },
     {
       "id": 3687964,
       "city": "Calarcá",
-      "population": 79569
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 79569,
+      "club_exception": false
     },
     {
       "id": 3680539,
       "city": "Ipiales",
-      "population": 77729
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 77729,
+      "club_exception": false
     },
     {
       "id": 3665657,
       "city": "Yumbo",
-      "population": 71436
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 71436,
+      "club_exception": false
     },
     {
       "id": 3672068,
       "city": "Planeta Rica",
-      "population": 69708
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 69708,
+      "club_exception": false
     },
     {
       "id": 3681957,
       "city": "Granada",
-      "population": 68876
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 68876,
+      "club_exception": false
     },
     {
       "id": 3686561,
       "city": "Chinchiná",
-      "population": 68512
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 68512,
+      "club_exception": false
     },
     {
       "id": 3689235,
       "city": "Baranoa",
-      "population": 68383
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 68383,
+      "club_exception": false
     },
     {
       "id": 3665913,
       "city": "Villa del Rosario",
-      "population": 64951
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 64951,
+      "club_exception": false
     },
     {
       "id": 3669346,
       "city": "San Marcos",
-      "population": 60735
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 60735,
+      "club_exception": false
     },
     {
       "id": 3670419,
       "city": "Sahagún",
-      "population": 59188
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 59188,
+      "club_exception": false
     },
     {
       "id": 3682292,
       "city": "Fundación",
-      "population": 59175
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 59175,
+      "club_exception": false
     },
     {
       "id": 3675975,
       "city": "Los Patios",
-      "population": 58661
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 58661,
+      "club_exception": false
     },
     {
       "id": 3670218,
       "city": "San Andrés",
-      "population": 58257
+      "region_id": "COL-25",
+      "region": "San Andres y Providencia",
+      "country": "COL",
+      "population": 58257,
+      "club_exception": false
     },
     {
       "id": 3687025,
       "city": "Caucasia",
-      "population": 58034
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 58034,
+      "club_exception": false
     },
     {
       "id": 3668454,
       "city": "Santa Rosa de Cabal",
-      "population": 57928
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 57928,
+      "club_exception": false
     },
     {
       "id": 3829343,
       "city": "Orito",
-      "population": 57774
+      "region_id": "COL-22",
+      "region": "Putumayo Department",
+      "country": "COL",
+      "population": 57774,
+      "club_exception": false
     },
     {
       "id": 3675263,
       "city": "Marinilla",
-      "population": 57403
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 57403,
+      "club_exception": false
     },
     {
       "id": 3674654,
       "city": "Mocoa",
-      "population": 56398
+      "region_id": "COL-22",
+      "region": "Putumayo Department",
+      "country": "COL",
+      "population": 56398,
+      "club_exception": false
     },
     {
       "id": 3682573,
       "city": "Espinal",
-      "population": 56213
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 56213,
+      "club_exception": false
     },
     {
       "id": 3666577,
       "city": "Turbaco",
-      "population": 56171
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 56171,
+      "club_exception": false
     },
     {
       "id": 3689381,
       "city": "Ayapel",
-      "population": 56082
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 56082,
+      "club_exception": false
     },
     {
       "id": 3684917,
       "city": "El Banco",
-      "population": 54522
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 54522,
+      "club_exception": false
     },
     {
       "id": 3688006,
       "city": "Cajicá",
-      "population": 54111
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 54111,
+      "club_exception": false
     },
     {
       "id": 3689205,
       "city": "Barbosa",
-      "population": 53943
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 53943,
+      "club_exception": false
     },
     {
       "id": 3673045,
       "city": "Pamplona",
-      "population": 53587
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 53587,
+      "club_exception": false
     },
     {
       "id": 3828545,
       "city": "San José del Guaviare",
-      "population": 52815
+      "region_id": "COL-14",
+      "region": "Guaviare Department",
+      "country": "COL",
+      "population": 52815,
+      "club_exception": false
     },
     {
       "id": 3792383,
       "city": "Agustín Codazzi",
-      "population": 51478
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 51478,
+      "club_exception": false
     },
     {
       "id": 3684945,
       "city": "El Bagre",
-      "population": 51150
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 51150,
+      "club_exception": false
     },
     {
       "id": 3671540,
       "city": "Puerto Berrío",
-      "population": 51079
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 51079,
+      "club_exception": false
     },
     {
       "id": 3686255,
       "city": "Cimitarra",
-      "population": 50892
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 50892,
+      "club_exception": false
     },
     {
       "id": 3686540,
       "city": "Chinú",
-      "population": 50743
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 50743,
+      "club_exception": false
     },
     {
       "id": 3666570,
       "city": "Turbo",
-      "population": 50508
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 50508,
+      "club_exception": false
     },
     {
       "id": 3689570,
       "city": "Arjona",
-      "population": 50405
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 50405,
+      "club_exception": false
     },
     {
       "id": 3687318,
       "city": "Carmen de Viboral",
-      "population": 49642
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 49642,
+      "club_exception": false
     },
     {
       "id": 3679065,
       "city": "La Estrella",
-      "population": 49386
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 49386,
+      "club_exception": false
     },
     {
       "id": 3685949,
       "city": "Copacabana",
-      "population": 49169
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 49169,
+      "club_exception": false
     },
     {
       "id": 3670293,
       "city": "Samaniego",
-      "population": 49085
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 49085,
+      "club_exception": false
     },
     {
       "id": 3792392,
       "city": "Plato",
-      "population": 48606
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 48606,
+      "club_exception": false
     },
     {
       "id": 3676623,
       "city": "Leticia",
-      "population": 48144
+      "region_id": "COL-01",
+      "region": "Amazonas Department",
+      "country": "COL",
+      "population": 48144,
+      "club_exception": false
     },
     {
       "id": 3684666,
       "city": "El Carmen de Bolívar",
-      "population": 47957
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 47957,
+      "club_exception": false
     },
     {
       "id": 3682393,
       "city": "Florida",
-      "population": 47173
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 47173,
+      "club_exception": false
     },
     {
       "id": 3671315,
       "city": "Puerto Tejada",
-      "population": 46215
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 46215,
+      "club_exception": false
     },
     {
       "id": 3669808,
       "city": "San Gil",
-      "population": 46152
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 46152,
+      "club_exception": false
     },
     {
       "id": 3686513,
       "city": "Chiquinquirá",
-      "population": 45294
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 45294,
+      "club_exception": false
     },
     {
       "id": 3680387,
       "city": "Jamundí",
-      "population": 44833
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 44833,
+      "club_exception": false
     },
     {
       "id": 3671772,
       "city": "Pradera",
-      "population": 44630
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 44630,
+      "club_exception": false
     },
     {
       "id": 8633918,
       "city": "Piendamo",
-      "population": 44000
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 44000,
+      "club_exception": false
     },
     {
       "id": 3668132,
       "city": "Sevilla",
-      "population": 43738
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 43738,
+      "club_exception": false
     },
     {
       "id": 3674702,
       "city": "Miranda",
-      "population": 43333
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 43333,
+      "club_exception": false
     },
     {
       "id": 3674463,
       "city": "Montenegro",
-      "population": 41996
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 41996,
+      "club_exception": false
     },
     {
       "id": 3689759,
       "city": "Aracataca",
-      "population": 41872
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 41872,
+      "club_exception": false
     },
     {
       "id": 3681702,
       "city": "Guaduas",
-      "population": 41838
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 41838,
+      "club_exception": false
     },
     {
       "id": 3676928,
       "city": "La Unión",
-      "population": 41013
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 41013,
+      "club_exception": false
     },
     {
       "id": 3690577,
       "city": "Acacías",
-      "population": 40627
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 40627,
+      "club_exception": false
     },
     {
       "id": 3676397,
       "city": "Lorica",
-      "population": 40605
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 40605,
+      "club_exception": false
     },
     {
       "id": 3688566,
       "city": "Bosconia",
-      "population": 40562
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 40562,
+      "club_exception": false
     },
     {
       "id": 3669469,
       "city": "San Juan del Cesar",
-      "population": 40069
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 40069,
+      "club_exception": false
     },
     {
       "id": 3666582,
       "city": "Túquerres",
-      "population": 40038
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 40038,
+      "club_exception": false
     },
     {
       "id": 3668175,
       "city": "Segovia",
-      "population": 39938
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 39938,
+      "club_exception": false
     },
     {
       "id": 3685823,
       "city": "Corozal",
-      "population": 39800
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 39800,
+      "club_exception": false
     },
     {
       "id": 3676604,
       "city": "Líbano",
-      "population": 39459
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 39459,
+      "club_exception": false
     },
     {
       "id": 3684615,
       "city": "El Cerrito",
-      "population": 38390
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 38390,
+      "club_exception": false
     },
     {
       "id": 3689162,
       "city": "Barrancas",
-      "population": 38232
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 38232,
+      "club_exception": false
     },
     {
       "id": 3668451,
       "city": "Santa Rosa de Osos",
-      "population": 37864
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 37864,
+      "club_exception": false
     },
     {
       "id": 3672761,
       "city": "Patía",
-      "population": 37781
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 37781,
+      "club_exception": false
     },
     {
       "id": 3781636,
       "city": "Bosconia",
-      "population": 37676
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 37676,
+      "club_exception": false
     },
     {
       "id": 3672664,
       "city": "Payandé",
-      "population": 37496
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 37496,
+      "club_exception": false
     },
     {
       "id": 3669188,
       "city": "San Pablo",
-      "population": 37160
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 37160,
+      "club_exception": false
     },
     {
       "id": 3673398,
       "city": "Belalcázar",
-      "population": 36977
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 36977,
+      "club_exception": false
     },
     {
       "id": 3679554,
       "city": "La Ceja",
-      "population": 36584
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 36584,
+      "club_exception": false
     },
     {
       "id": 3682047,
       "city": "Gigante",
-      "population": 36055
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 36055,
+      "club_exception": false
     },
     {
       "id": 3671098,
       "city": "Quimbaya",
-      "population": 35350
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 35350,
+      "club_exception": false
     },
     {
       "id": 3665973,
       "city": "Villamaría",
-      "population": 35302
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 35302,
+      "club_exception": false
     },
     {
       "id": 3670513,
       "city": "Sabanagrande",
-      "population": 35044
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 35044,
+      "club_exception": false
     },
     {
       "id": 3685335,
       "city": "Curumaní",
-      "population": 34838
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 34838,
+      "club_exception": false
     },
     {
       "id": 3672653,
       "city": "Paz de Ariporo",
-      "population": 34446
+      "region_id": "COL-32",
+      "region": "Casanare Department",
+      "country": "COL",
+      "population": 34446,
+      "club_exception": false
     },
     {
       "id": 3670199,
       "city": "San Antero",
-      "population": 34196
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 34196,
+      "club_exception": false
     },
     {
       "id": 3669454,
       "city": "San Juan Nepomuceno",
-      "population": 34110
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 34110,
+      "club_exception": false
     },
     {
       "id": 3671091,
       "city": "Quinchía",
-      "population": 34069
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 34069,
+      "club_exception": false
     },
     {
       "id": 3685871,
       "city": "Corinto",
-      "population": 33846
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 33846,
+      "club_exception": false
     },
     {
       "id": 3671348,
       "city": "Puerto Rico",
-      "population": 33765
+      "region_id": "COL-08",
+      "region": "Caquetá",
+      "country": "COL",
+      "population": 33765,
+      "club_exception": false
     },
     {
       "id": 3671615,
       "city": "Puebloviejo",
-      "population": 33720
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 33720,
+      "club_exception": false
     },
     {
       "id": 3667820,
       "city": "Sonsón",
-      "population": 33598
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 33598,
+      "club_exception": false
     },
     {
       "id": 3667918,
       "city": "Sitionuevo",
-      "population": 33440
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 33440,
+      "club_exception": false
     },
     {
       "id": 3675252,
       "city": "San Sebastián de Mariquita",
-      "population": 33340
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 33340,
+      "club_exception": false
     },
     {
       "id": 3689833,
       "city": "Anserma",
-      "population": 33146
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 33146,
+      "club_exception": false
     },
     {
       "id": 3672093,
       "city": "Pivijay",
-      "population": 33047
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 33047,
+      "club_exception": false
     },
     {
       "id": 3669218,
       "city": "San Onofre",
-      "population": 32957
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 32957,
+      "club_exception": false
     },
     {
       "id": 3688071,
       "city": "Caicedonia",
-      "population": 32417
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 32417,
+      "club_exception": false
     },
     {
       "id": 3682374,
       "city": "Fonseca",
-      "population": 32220
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 32220,
+      "club_exception": false
     },
     {
       "id": 3665951,
       "city": "Villanueva",
-      "population": 31727
+      "region_id": "COL-32",
+      "region": "Casanare Department",
+      "country": "COL",
+      "population": 31727,
+      "club_exception": false
     },
     {
       "id": 3671287,
       "city": "Puerto Wilches",
-      "population": 31698
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 31698,
+      "club_exception": false
     },
     {
       "id": 3674597,
       "city": "Mompós",
-      "population": 30861
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 30861,
+      "club_exception": false
     },
     {
       "id": 3667991,
       "city": "San Luis de Sincé",
-      "population": 30768
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 30768,
+      "club_exception": false
     },
     {
       "id": 3669087,
       "city": "San Pedro de Urabá",
-      "population": 30527
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 30527,
+      "club_exception": false
     },
     {
       "id": 3681563,
       "city": "Guamo",
-      "population": 30516
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 30516,
+      "club_exception": false
     },
     {
       "id": 3686585,
       "city": "Chimichagua",
-      "population": 30289
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 30289,
+      "club_exception": false
     },
     {
       "id": 3667887,
       "city": "Socorro",
-      "population": 29997
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 29997,
+      "club_exception": false
     },
     {
       "id": 3674676,
       "city": "Mitú",
-      "population": 29850
+      "region_id": "COL-30",
+      "region": "Vaupés",
+      "country": "COL",
+      "population": 29850,
+      "club_exception": false
     },
     {
       "id": 3671549,
       "city": "Puerto Asís",
-      "population": 29782
+      "region_id": "COL-22",
+      "region": "Putumayo Department",
+      "country": "COL",
+      "population": 29782,
+      "club_exception": false
     },
     {
       "id": 3770718,
       "city": "Morales",
-      "population": 29737
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 29737,
+      "club_exception": false
     },
     {
       "id": 3671208,
       "city": "Purificación",
-      "population": 29539
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 29539,
+      "club_exception": false
     },
     {
       "id": 3682108,
       "city": "Garzón",
-      "population": 29451
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 29451,
+      "club_exception": false
     },
     {
       "id": 3682458,
       "city": "Flandes",
-      "population": 29296
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 29296,
+      "club_exception": false
     },
     {
       "id": 3667478,
       "city": "Tame",
-      "population": 29099
+      "region_id": "COL-03",
+      "region": "Arauca Department",
+      "country": "COL",
+      "population": 29099,
+      "club_exception": false
     },
     {
       "id": 3665559,
       "city": "Zarzal",
-      "population": 28761
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 28761,
+      "club_exception": false
     },
     {
       "id": 3668332,
       "city": "Santo Tomás",
-      "population": 28693
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 28693,
+      "club_exception": false
     },
     {
       "id": 3684579,
       "city": "El Charco",
-      "population": 28673
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 28673,
+      "club_exception": false
     },
     {
       "id": 3684452,
       "city": "El Copey",
-      "population": 28550
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 28550,
+      "club_exception": false
     },
     {
       "id": 3680840,
       "city": "Honda",
-      "population": 28158
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 28158,
+      "club_exception": false
     },
     {
       "id": 3670520,
       "city": "Sabana de Torres",
-      "population": 27845
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 27845,
+      "club_exception": false
     },
     {
       "id": 3675826,
       "city": "Luruaco",
-      "population": 27647
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 27647,
+      "club_exception": false
     },
     {
       "id": 3670644,
       "city": "Roldanillo",
-      "population": 27561
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 27561,
+      "club_exception": false
     },
     {
       "id": 3666939,
       "city": "Santiago de Tolú",
-      "population": 27390
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 27390,
+      "club_exception": false
     },
     {
       "id": 3671531,
       "city": "Puerto Boyacá",
-      "population": 27310
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 27310,
+      "club_exception": false
     },
     {
       "id": 3686233,
       "city": "Circasia",
-      "population": 27135
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 27135,
+      "club_exception": false
     },
     {
       "id": 3673220,
       "city": "Palmar de Varela",
-      "population": 27098
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 27098,
+      "club_exception": false
     },
     {
       "id": 3677010,
       "city": "La Tebaida",
-      "population": 27098
+      "region_id": "COL-23",
+      "region": "Quindío Department",
+      "country": "COL",
+      "population": 27098,
+      "club_exception": false
     },
     {
       "id": 3686479,
       "city": "Chiriguaná",
-      "population": 27006
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 27006,
+      "club_exception": false
     },
     {
       "id": 3690250,
       "city": "Albania",
-      "population": 26940
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 26940,
+      "club_exception": false
     },
     {
       "id": 3678405,
       "city": "La Mesa",
-      "population": 26699
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 26699,
+      "club_exception": false
     },
     {
       "id": 3667697,
       "city": "Supía",
-      "population": 26571
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 26571,
+      "club_exception": false
     },
     {
       "id": 3689589,
       "city": "Ariguaní",
-      "population": 26246
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 26246,
+      "club_exception": false
     },
     {
       "id": 3667158,
       "city": "Tierralta",
-      "population": 26242
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 26242,
+      "club_exception": false
     },
     {
       "id": 3671497,
       "city": "Puerto Colombia",
-      "population": 26227
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 26227,
+      "club_exception": false
     },
     {
       "id": 3675668,
       "city": "Mahates",
-      "population": 26075
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 26075,
+      "club_exception": false
     },
     {
       "id": 3682682,
       "city": "El Zulia",
-      "population": 26019
+      "region_id": "COL-21",
+      "region": "Norte de Santander Department",
+      "country": "COL",
+      "population": 26019,
+      "club_exception": false
     },
     {
       "id": 3674885,
       "city": "Melgar",
-      "population": 25980
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 25980,
+      "club_exception": false
     },
     {
       "id": 3676720,
       "city": "La Virginia",
-      "population": 25900
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 25900,
+      "club_exception": false
     },
     {
       "id": 3689952,
       "city": "Anaime",
-      "population": 25715
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 25715,
+      "club_exception": false
     },
     {
       "id": 3670874,
       "city": "Repelón",
-      "population": 25467
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 25467,
+      "club_exception": false
     },
     {
       "id": 3681596,
       "city": "Guamal",
-      "population": 25312
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 25312,
+      "club_exception": false
     },
     {
       "id": 3680944,
       "city": "Hatonuevo",
-      "population": 24792
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 24792,
+      "club_exception": false
     },
     {
       "id": 3792389,
       "city": "Isnos",
-      "population": 24593
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 24593,
+      "club_exception": false
     },
     {
       "id": 3665566,
       "city": "Zaragoza",
-      "population": 24067
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 24067,
+      "club_exception": false
     },
     {
       "id": 3673976,
       "city": "Nechí",
-      "population": 24066
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 24066,
+      "club_exception": false
     },
     {
       "id": 3685435,
       "city": "Cumaribo",
-      "population": 23990
+      "region_id": "COL-31",
+      "region": "Vichada Department",
+      "country": "COL",
+      "population": 23990,
+      "club_exception": false
     },
     {
       "id": 3687644,
       "city": "Candelaria",
-      "population": 23989
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 23989,
+      "club_exception": false
     },
     {
       "id": 3680434,
       "city": "Ituango",
-      "population": 23784
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 23784,
+      "club_exception": false
     },
     {
       "id": 3669736,
       "city": "San Jacinto",
-      "population": 23576
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 23576,
+      "club_exception": false
     },
     {
       "id": 3669997,
       "city": "San Carlos",
-      "population": 23532
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 23532,
+      "club_exception": false
     },
     {
       "id": 3671936,
       "city": "Ponedera",
-      "population": 23420
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 23420,
+      "club_exception": false
     },
     {
       "id": 3675287,
       "city": "María la Baja",
-      "population": 23401
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 23401,
+      "club_exception": false
     },
     {
       "id": 3792376,
       "city": "Ciudad Bolívar",
-      "population": 23361
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 23361,
+      "club_exception": false
     },
     {
       "id": 3672197,
       "city": "Pinillos",
-      "population": 23349
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 23349,
+      "club_exception": false
     },
     {
       "id": 3689816,
       "city": "Santa Fe de Antioquia",
-      "population": 23216
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 23216,
+      "club_exception": false
     },
     {
       "id": 3667728,
       "city": "Sucre",
-      "population": 23210
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 23210,
+      "club_exception": false
     },
     {
       "id": 3668087,
       "city": "Sibaté",
-      "population": 23208
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 23208,
+      "club_exception": false
     },
     {
       "id": 3670692,
       "city": "Rivera",
-      "population": 22877
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 22877,
+      "club_exception": false
     },
     {
       "id": 3687758,
       "city": "Campo de la Cruz",
-      "population": 22810
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 22810,
+      "club_exception": false
     },
     {
       "id": 3685295,
       "city": "Dabeiba",
-      "population": 22717
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 22717,
+      "club_exception": false
     },
     {
       "id": 3687806,
       "city": "Campoalegre",
-      "population": 22568
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 22568,
+      "club_exception": false
     },
     {
       "id": 3674010,
       "city": "Natagaima",
-      "population": 22455
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 22455,
+      "club_exception": false
     },
     {
       "id": 3665741,
       "city": "Yarumal",
-      "population": 22368
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 22368,
+      "club_exception": false
     },
     {
       "id": 3669332,
       "city": "San Martín",
-      "population": 22281
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 22281,
+      "club_exception": false
     },
     {
       "id": 3667355,
       "city": "Tauramena",
-      "population": 21709
+      "region_id": "COL-32",
+      "region": "Casanare Department",
+      "country": "COL",
+      "population": 21709,
+      "club_exception": false
     },
     {
       "id": 3667070,
       "city": "Timbiquí",
-      "population": 21618
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 21618,
+      "club_exception": false
     },
     {
       "id": 3672077,
       "city": "Planadas",
-      "population": 21557
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 21557,
+      "club_exception": false
     },
     {
       "id": 3688989,
       "city": "Belén de Umbría",
-      "population": 21450
+      "region_id": "COL-24",
+      "region": "Risaralda Department",
+      "country": "COL",
+      "population": 21450,
+      "club_exception": false
     },
     {
       "id": 3678674,
       "city": "La Jagua de Ibirico",
-      "population": 21386
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 21386,
+      "club_exception": false
     },
     {
       "id": 3670280,
       "city": "Sampués",
-      "population": 21204
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 21204,
+      "club_exception": false
     },
     {
       "id": 3671519,
       "city": "Puerto Carreño",
-      "population": 20936
+      "region_id": "COL-31",
+      "region": "Vichada Department",
+      "country": "COL",
+      "population": 20936,
+      "club_exception": false
     },
     {
       "id": 3674572,
       "city": "Moniquirá",
-      "population": 20848
+      "region_id": "COL-36",
+      "region": "Boyacá",
+      "country": "COL",
+      "population": 20848,
+      "club_exception": false
     },
     {
       "id": 3676923,
       "city": "La Unión",
-      "population": 20769
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 20769,
+      "club_exception": false
     },
     {
       "id": 3690431,
       "city": "Aguadas",
-      "population": 20712
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 20712,
+      "club_exception": false
     },
     {
       "id": 3670849,
       "city": "Retiro",
-      "population": 20700
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 20700,
+      "club_exception": false
     },
     {
       "id": 3665895,
       "city": "Villeta",
-      "population": 20689
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 20689,
+      "club_exception": false
     },
     {
       "id": 3792375,
       "city": "Carepa",
-      "population": 20627
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 20627,
+      "club_exception": false
     },
     {
       "id": 3668028,
       "city": "Silvania",
-      "population": 20581
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 20581,
+      "club_exception": false
     },
     {
       "id": 3673902,
       "city": "Neira",
-      "population": 20495
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 20495,
+      "club_exception": false
     },
     {
       "id": 3666519,
       "city": "Villa de San Diego de Ubaté",
-      "population": 20485
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 20485,
+      "club_exception": false
     },
     {
       "id": 3689026,
       "city": "Becerril",
-      "population": 20477
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 20477,
+      "club_exception": false
     },
     {
       "id": 3685733,
       "city": "Cota",
-      "population": 20462
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 20462,
+      "club_exception": false
     },
     {
       "id": 3670587,
       "city": "Rovira",
-      "population": 20452
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 20452,
+      "club_exception": false
     },
     {
       "id": 3792385,
       "city": "San Martín",
-      "population": 20452
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 20452,
+      "club_exception": false
     },
     {
       "id": 3689206,
       "city": "Barbosa",
-      "population": 20372
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 20372,
+      "club_exception": false
     },
     {
       "id": 3682232,
       "city": "Galeras",
-      "population": 20239
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 20239,
+      "club_exception": false
     },
     {
       "id": 3682313,
       "city": "Frontino",
-      "population": 20156
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 20156,
+      "club_exception": false
     },
     {
       "id": 3671437,
       "city": "Puerto Leguízamo",
-      "population": 20045
+      "region_id": "COL-22",
+      "region": "Putumayo Department",
+      "country": "COL",
+      "population": 20045,
+      "club_exception": false
     },
     {
       "id": 3666936,
       "city": "Tolú Viejo",
-      "population": 20033
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 20033,
+      "club_exception": false
     },
     {
       "id": 3669461,
       "city": "San Juan de Urabá",
-      "population": 19992
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 19992,
+      "club_exception": false
     },
     {
       "id": 3686793,
       "city": "Chaparral",
-      "population": 19982
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 19982,
+      "club_exception": false
     },
     {
       "id": 3688266,
       "city": "Buesaco",
-      "population": 19951
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 19951,
+      "club_exception": false
     },
     {
       "id": 3675605,
       "city": "Málaga",
-      "population": 19884
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 19884,
+      "club_exception": false
     },
     {
       "id": 3682238,
       "city": "Galapa",
-      "population": 19732
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 19732,
+      "club_exception": false
     },
     {
       "id": 3667773,
       "city": "Suárez",
-      "population": 19690
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 19690,
+      "club_exception": false
     },
     {
       "id": 3681797,
       "city": "Guacarí",
-      "population": 19637
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 19637,
+      "club_exception": false
     },
     {
       "id": 3671950,
       "city": "Polonuevo",
-      "population": 19454
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 19454,
+      "club_exception": false
     },
     {
       "id": 3666232,
       "city": "Vélez",
-      "population": 19376
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 19376,
+      "club_exception": false
     },
     {
       "id": 3683233,
       "city": "El Retén",
-      "population": 19345
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 19345,
+      "club_exception": false
     },
     {
       "id": 3673404,
       "city": "Padua",
-      "population": 19311
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 19311,
+      "club_exception": false
     },
     {
       "id": 3678097,
       "city": "La Plata",
-      "population": 19275
+      "region_id": "COL-16",
+      "region": "Huila Department",
+      "country": "COL",
+      "population": 19275,
+      "club_exception": false
     },
     {
       "id": 3675512,
       "city": "Manatí",
-      "population": 19233
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 19233,
+      "club_exception": false
     },
     {
       "id": 3670764,
       "city": "Rioblanco",
-      "population": 19090
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 19090,
+      "club_exception": false
     },
     {
       "id": 3670719,
       "city": "Riosucio",
-      "population": 18950
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 18950,
+      "club_exception": false
     },
     {
       "id": 3689292,
       "city": "Balboa",
-      "population": 18910
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 18910,
+      "club_exception": false
     },
     {
       "id": 3666395,
       "city": "Urrao",
-      "population": 18846
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 18846,
+      "club_exception": false
     },
     {
       "id": 3680176,
       "city": "Juan de Acosta",
-      "population": 18828
+      "region_id": "COL-04",
+      "region": "Atlántico",
+      "country": "COL",
+      "population": 18828,
+      "club_exception": false
     },
     {
       "id": 3780602,
       "city": "Fredonia",
-      "population": 18790
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 18790,
+      "club_exception": false
     },
     {
       "id": 3770955,
       "city": "Villa Rica",
-      "population": 18761
+      "region_id": "COL-09",
+      "region": "Cauca Department",
+      "country": "COL",
+      "population": 18761,
+      "club_exception": false
     },
     {
       "id": 3665934,
       "city": "Villanueva",
-      "population": 18699
+      "region_id": "COL-17",
+      "region": "La Guajira Department",
+      "country": "COL",
+      "population": 18699,
+      "club_exception": false
     },
     {
       "id": 3674412,
       "city": "Morales",
-      "population": 18678
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 18678,
+      "club_exception": false
     },
     {
       "id": 3672086,
       "city": "Pizarro",
-      "population": 18561
+      "region_id": "COL-11",
+      "region": "Chocó",
+      "country": "COL",
+      "population": 18561,
+      "club_exception": false
     },
     {
       "id": 3669947,
       "city": "San Diego",
-      "population": 18531
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 18531,
+      "club_exception": false
     },
     {
       "id": 3689458,
       "city": "Astrea",
-      "population": 18434
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 18434,
+      "club_exception": false
     },
     {
       "id": 3668472,
       "city": "Santa Rosa",
-      "population": 18375
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 18375,
+      "club_exception": false
     },
     {
       "id": 3686445,
       "city": "Chivolo",
-      "population": 18208
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 18208,
+      "club_exception": false
     },
     {
       "id": 3670038,
       "city": "San Benito Abad",
-      "population": 18181
+      "region_id": "COL-27",
+      "region": "Sucre Department",
+      "country": "COL",
+      "population": 18181,
+      "club_exception": false
     },
     {
       "id": 3689905,
       "city": "Andalucía",
-      "population": 18132
+      "region_id": "COL-29",
+      "region": "Valle del Cauca Department",
+      "country": "COL",
+      "population": 18132,
+      "club_exception": false
     },
     {
       "id": 3670370,
       "city": "Salamina",
-      "population": 18076
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 18076,
+      "club_exception": false
     },
     {
       "id": 3668302,
       "city": "San Vicente",
-      "population": 18051
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 18051,
+      "club_exception": false
     },
     {
       "id": 3792380,
       "city": "Tiquisio",
-      "population": 17939
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 17939,
+      "club_exception": false
     },
     {
       "id": 3684276,
       "city": "El Doncello",
-      "population": 17775
+      "region_id": "COL-08",
+      "region": "Caquetá",
+      "country": "COL",
+      "population": 17775,
+      "club_exception": false
     },
     {
       "id": 3668323,
       "city": "Santuario",
-      "population": 17722
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 17722,
+      "club_exception": false
     },
     {
       "id": 3682330,
       "city": "Fresno",
-      "population": 17668
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 17668,
+      "club_exception": false
     },
     {
       "id": 3684689,
       "city": "El Carmen de Chucurí",
-      "population": 17638
+      "region_id": "COL-26",
+      "region": "Santander Department",
+      "country": "COL",
+      "population": 17638,
+      "club_exception": false
     },
     {
       "id": 3686272,
       "city": "Ciénaga de Oro",
-      "population": 17623
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 17623,
+      "club_exception": false
     },
     {
       "id": 3670855,
       "city": "Restrepo",
-      "population": 17610
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 17610,
+      "club_exception": false
     },
     {
       "id": 3690592,
       "city": "Abejorral",
-      "population": 17599
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 17599,
+      "club_exception": false
     },
     {
       "id": 3665691,
       "city": "Yondó",
-      "population": 17597
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 17597,
+      "club_exception": false
     },
     {
       "id": 3673756,
       "city": "Nueva Granada",
-      "population": 17470
+      "region_id": "COL-38",
+      "region": "Magdalena Department",
+      "country": "COL",
+      "population": 17470,
+      "club_exception": false
     },
     {
       "id": 3671308,
       "city": "Puerto Triunfo",
-      "population": 17231
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 17231,
+      "club_exception": false
     },
     {
       "id": 3676626,
       "city": "Lérida",
-      "population": 17197
+      "region_id": "COL-28",
+      "region": "Tolima Department",
+      "country": "COL",
+      "population": 17197,
+      "club_exception": false
     },
     {
       "id": 3667579,
       "city": "Tadó",
-      "population": 17000
+      "region_id": "COL-11",
+      "region": "Chocó",
+      "country": "COL",
+      "population": 17000,
+      "club_exception": false
     },
     {
       "id": 3673379,
       "city": "Pailitas",
-      "population": 16800
+      "region_id": "COL-10",
+      "region": "Cesar Department",
+      "country": "COL",
+      "population": 16800,
+      "club_exception": false
     },
     {
       "id": 3673424,
       "city": "Pacho",
-      "population": 16698
+      "region_id": "COL-33",
+      "region": "Cundinamarca",
+      "country": "COL",
+      "population": 16698,
+      "club_exception": false
     },
     {
       "id": 3671418,
       "city": "Puerto López",
-      "population": 16678
+      "region_id": "COL-19",
+      "region": "Meta Department",
+      "country": "COL",
+      "population": 16678,
+      "club_exception": false
     },
     {
       "id": 3669440,
       "city": "San Lorenzo",
-      "population": 16653
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 16653,
+      "club_exception": false
     },
     {
       "id": 3675409,
       "city": "Manzanares",
-      "population": 16532
+      "region_id": "COL-37",
+      "region": "Caldas Department",
+      "country": "COL",
+      "population": 16532,
+      "club_exception": false
     },
     {
       "id": 3669929,
       "city": "San Estanislao",
-      "population": 16518
+      "region_id": "COL-35",
+      "region": "Bolívar",
+      "country": "COL",
+      "population": 16518,
+      "club_exception": false
     },
     {
       "id": 3671228,
       "city": "Pupiales",
-      "population": 16431
+      "region_id": "COL-20",
+      "region": "Nariño",
+      "country": "COL",
+      "population": 16431,
+      "club_exception": false
     },
     {
       "id": 3689899,
       "city": "Andes",
-      "population": 16419
+      "region_id": "COL-02",
+      "region": "Antioquia",
+      "country": "COL",
+      "population": 16419,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 11
 }

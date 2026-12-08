@@ -1,1006 +1,1806 @@
 {
   "code": "IRN",
-  "rank": 23,
   "cities": [
     {
       "id": 112931,
       "city": "Tehran",
-      "population": 7153309
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 7153309,
+      "club_exception": false
     },
     {
       "id": 124665,
-      "city": "Mashhad",
-      "population": 2307177
+      "city": "مشهد",
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 2307177,
+      "club_exception": false
     },
     {
       "id": 418863,
       "city": "Isfahan",
-      "population": 1547164
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 1547164,
+      "club_exception": false
     },
     {
       "id": 128747,
       "city": "Karaj",
-      "population": 1448075
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 1448075,
+      "club_exception": false
     },
     {
       "id": 113646,
       "city": "Tabriz",
-      "population": 1424641
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 1424641,
+      "club_exception": false
     },
     {
       "id": 115019,
       "city": "Shiraz",
-      "population": 1249942
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 1249942,
+      "club_exception": false
     },
     {
       "id": 119208,
       "city": "Qom",
-      "population": 900000
+      "region_id": "IRN-39",
+      "region": "Qom Province",
+      "country": "IRN",
+      "population": 900000,
+      "club_exception": false
     },
     {
       "id": 144448,
       "city": "Ahvaz",
-      "population": 841145
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 841145,
+      "club_exception": false
     },
     {
       "id": 128226,
-      "city": "Kermanshah",
-      "population": 621100
+      "city": "کرمانشاه",
+      "region_id": "IRN-13",
+      "region": "Kermanshah Province",
+      "country": "IRN",
+      "population": 621100,
+      "club_exception": false
     },
     {
       "id": 118743,
       "city": "Rasht",
-      "population": 594590
+      "region_id": "IRN-08",
+      "region": "Gilan Province",
+      "country": "IRN",
+      "population": 594590,
+      "club_exception": false
     },
     {
       "id": 128234,
       "city": "Kerman",
-      "population": 577514
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 577514,
+      "club_exception": false
     },
     {
       "id": 121801,
       "city": "Orūmīyeh",
-      "population": 577307
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 577307,
+      "club_exception": false
     },
     {
       "id": 1159301,
       "city": "Zahedan",
-      "population": 551980
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 551980,
+      "club_exception": false
     },
     {
       "id": 132144,
-      "city": "Hamadān",
-      "population": 528256
+      "city": "همدان",
+      "region_id": "IRN-09",
+      "region": "Hamadan Province",
+      "country": "IRN",
+      "population": 528256,
+      "club_exception": false
     },
     {
       "id": 143127,
-      "city": "Arāk",
-      "population": 503647
+      "city": "اراک",
+      "region_id": "IRN-34",
+      "region": "Markazi",
+      "country": "IRN",
+      "population": 503647,
+      "club_exception": false
     },
     {
       "id": 111822,
       "city": "Yazd",
-      "population": 477905
+      "region_id": "IRN-40",
+      "region": "Yazd Province",
+      "country": "IRN",
+      "population": 477905,
+      "club_exception": false
     },
     {
       "id": 449504,
-      "city": "Eslamshahr",
-      "population": 450000
+      "city": "اسلامشهر",
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 450000,
+      "club_exception": false
     },
     {
       "id": 143083,
-      "city": "Ardabīl",
-      "population": 410753
+      "city": "اردبیل",
+      "region_id": "IRN-32",
+      "region": "Ardabil Province",
+      "country": "IRN",
+      "population": 410753,
+      "club_exception": false
     },
     {
       "id": 111453,
-      "city": "Zanjan",
-      "population": 357471
+      "city": "زنجان",
+      "region_id": "IRN-36",
+      "region": "Zanjan",
+      "country": "IRN",
+      "population": 357471,
+      "club_exception": false
     },
     {
       "id": 141681,
-      "city": "Bandar Abbas",
-      "population": 352173
+      "city": "بندر عباس",
+      "region_id": "IRN-11",
+      "region": "Hormozgan",
+      "country": "IRN",
+      "population": 352173,
+      "club_exception": false
     },
     {
       "id": 117574,
       "city": "Sanandaj",
-      "population": 349176
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 349176,
+      "club_exception": false
     },
     {
       "id": 119505,
       "city": "Qazvin",
-      "population": 333635
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 333635,
+      "club_exception": false
     },
     {
       "id": 127319,
       "city": "Khorramshahr",
-      "population": 330606
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 330606,
+      "club_exception": false
     },
     {
       "id": 127349,
       "city": "Khorramabad",
-      "population": 329825
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 329825,
+      "club_exception": false
     },
     {
       "id": 143860,
       "city": "Shahrīār",
-      "population": 309607
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 309607,
+      "club_exception": false
     },
     {
       "id": 120292,
       "city": "Qods",
-      "population": 309605
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 309605,
+      "club_exception": false
     },
     {
       "id": 128476,
       "city": "Kashan",
-      "population": 304487
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 304487,
+      "club_exception": false
     },
     {
       "id": 6861211,
       "city": "Kāshān",
-      "population": 304487
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 304487,
+      "club_exception": false
     },
     {
       "id": 418710,
       "city": "Khomeynī Shahr",
-      "population": 277334
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 277334,
+      "club_exception": false
     },
     {
       "id": 136256,
       "city": "Dezful",
-      "population": 264709
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 264709,
+      "club_exception": false
     },
     {
       "id": 124877,
       "city": "Marāgheh",
-      "population": 262604
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 262604,
+      "club_exception": false
     },
     {
       "id": 124878,
       "city": "Marāgheh",
-      "population": 262604
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 262604,
+      "club_exception": false
     },
     {
       "id": 116996,
       "city": "Sari",
-      "population": 255396
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 255396,
+      "club_exception": false
     },
     {
       "id": 140044,
       "city": "Borūjerd",
-      "population": 251958
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 251958,
+      "club_exception": false
     },
     {
       "id": 32767,
       "city": "Qarchak",
-      "population": 251834
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 251834,
+      "club_exception": false
     },
     {
       "id": 132892,
       "city": "Gorgān",
-      "population": 244937
+      "region_id": "IRN-37",
+      "region": "Golestan",
+      "country": "IRN",
+      "population": 244937,
+      "club_exception": false
     },
     {
       "id": 118063,
       "city": "Sabzevar",
-      "population": 243700
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 243700,
+      "club_exception": false
     },
     {
       "id": 32900,
       "city": "Golestān",
-      "population": 240000
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 240000,
+      "club_exception": false
     },
     {
       "id": 143534,
       "city": "Āmol",
-      "population": 237528
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 237528,
+      "club_exception": false
     },
     {
       "id": 9478811,
       "city": "Pākdasht",
-      "population": 236319
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 236319,
+      "club_exception": false
     },
     {
       "id": 418606,
       "city": "Najafābād",
-      "population": 235281
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 235281,
+      "club_exception": false
     },
     {
       "id": 145459,
       "city": "Abadan",
-      "population": 231476
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 231476,
+      "club_exception": false
     },
     {
       "id": 112214,
       "city": "Varāmīn",
-      "population": 225628
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 225628,
+      "club_exception": false
     },
     {
       "id": 122285,
       "city": "Neyshābūr",
-      "population": 220929
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 220929,
+      "club_exception": false
     },
     {
       "id": 116667,
       "city": "Sāveh",
-      "population": 220762
+      "region_id": "IRN-34",
+      "region": "Markazi",
+      "country": "IRN",
+      "population": 220762,
+      "club_exception": false
     },
     {
       "id": 122438,
-      "city": "Naz̧arābād",
-      "population": 213388
+      "city": "نظر آباد",
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 213388,
+      "club_exception": false
     },
     {
       "id": 120695,
       "city": "Qā’em Shahr",
-      "population": 204953
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 204953,
+      "club_exception": false
     },
     {
       "id": 142363,
       "city": "Bābol",
-      "population": 202796
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 202796,
+      "club_exception": false
     },
     {
       "id": 13405749,
       "city": "Nasimshahr",
-      "population": 200393
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 200393,
+      "club_exception": false
     },
     {
       "id": 114259,
       "city": "Sirjan",
-      "population": 199704
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 199704,
+      "club_exception": false
     },
     {
       "id": 126972,
       "city": "Khūy",
-      "population": 198845
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 198845,
+      "club_exception": false
     },
     {
       "id": 140463,
       "city": "Bīrjand",
-      "population": 196982
+      "region_id": "IRN-41",
+      "region": "South Khorasan Province",
+      "country": "IRN",
+      "population": 196982,
+      "club_exception": false
     },
     {
       "id": 139889,
       "city": "Būkān",
-      "population": 193501
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 193501,
+      "club_exception": false
     },
     {
       "id": 140380,
       "city": "Bojnūrd",
-      "population": 192041
+      "region_id": "IRN-43",
+      "region": "North Khorasan",
+      "country": "IRN",
+      "population": 192041,
+      "club_exception": false
     },
     {
       "id": 6657205,
       "city": "Fardīs",
-      "population": 181174
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 181174,
+      "club_exception": false
     },
     {
       "id": 417472,
-      "city": "Shāhīn Shahr",
-      "population": 173329
+      "city": "شاهین شهر",
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 173329,
+      "club_exception": false
     },
     {
       "id": 125185,
       "city": "Malāyer",
-      "population": 170237
+      "region_id": "IRN-09",
+      "region": "Hamadan Province",
+      "country": "IRN",
+      "population": 170237,
+      "club_exception": false
     },
     {
       "id": 121110,
       "city": "Piranshahr",
-      "population": 168393
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 168393,
+      "club_exception": false
     },
     {
       "id": 125446,
       "city": "Mahābād",
-      "population": 168393
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 168393,
+      "club_exception": false
     },
     {
       "id": 139817,
       "city": "Bushehr",
-      "population": 165377
+      "region_id": "IRN-22",
+      "region": "Bushehr",
+      "country": "IRN",
+      "population": 165377,
+      "club_exception": false
     },
     {
       "id": 117392,
       "city": "Saqqez",
-      "population": 165258
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 165258,
+      "club_exception": false
     },
     {
       "id": 135423,
       "city": "Shahrud",
-      "population": 165000
+      "region_id": "IRN-25",
+      "region": "Semnan",
+      "country": "IRN",
+      "population": 165000,
+      "club_exception": false
     },
     {
       "id": 141663,
       "city": "Bandar-e Māhshahr",
-      "population": 162797
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 162797,
+      "club_exception": false
     },
     {
       "id": 132938,
       "city": "Gonbad-e Kāvūs",
-      "population": 151910
+      "region_id": "IRN-37",
+      "region": "Golestan",
+      "country": "IRN",
+      "population": 151910,
+      "club_exception": false
     },
     {
       "id": 124721,
       "city": "Marvdasht",
-      "population": 148858
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 148858,
+      "club_exception": false
     },
     {
       "id": 118994,
       "city": "Rafsanjān",
-      "population": 147680
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 147680,
+      "club_exception": false
     },
     {
       "id": 41548,
       "city": "Kamālshahr",
-      "population": 141669
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 141669,
+      "club_exception": false
     },
     {
       "id": 130531,
       "city": "Jahrom",
-      "population": 141634
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 141634,
+      "club_exception": false
     },
     {
       "id": 130802,
       "city": "Īlām",
-      "population": 140940
+      "region_id": "IRN-10",
+      "region": "Ilam Province",
+      "country": "IRN",
+      "population": 140940,
+      "club_exception": false
     },
     {
       "id": 112646,
       "city": "Torbat-e Ḩeydarīyeh",
-      "population": 140019
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 140019,
+      "club_exception": false
     },
     {
       "id": 124778,
       "city": "Marīvān",
-      "population": 136654
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 136654,
+      "club_exception": false
     },
     {
       "id": 143420,
-      "city": "Andīmeshk",
-      "population": 135116
+      "city": "اندیمشک",
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 135116,
+      "club_exception": false
     },
     {
       "id": 418533,
       "city": "Shahreẕā",
-      "population": 134952
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 134952,
+      "club_exception": false
     },
     {
       "id": 124085,
       "city": "Mīāndoāb",
-      "population": 134425
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 134425,
+      "club_exception": false
     },
     {
       "id": 128447,
       "city": "Kāshmar",
-      "population": 131517
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 131517,
+      "club_exception": false
     },
     {
       "id": 1160939,
       "city": "Iranshahr",
-      "population": 131232
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 131232,
+      "club_exception": false
     },
     {
       "id": 6925362,
       "city": "Jīroft",
-      "population": 130429
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 130429,
+      "club_exception": false
     },
     {
       "id": 115770,
       "city": "Shahr-e Kord",
-      "population": 129153
+      "region_id": "IRN-03",
+      "region": "Chaharmahal and Bakhtiari",
+      "country": "IRN",
+      "population": 129153,
+      "club_exception": false
     },
     {
       "id": 116402,
       "city": "Semnan",
-      "population": 124826
+      "region_id": "IRN-25",
+      "region": "Semnan",
+      "country": "IRN",
+      "population": 124826,
+      "club_exception": false
     },
     {
       "id": 124862,
       "city": "Marand",
-      "population": 124191
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 124191,
+      "club_exception": false
     },
     {
       "id": 140951,
       "city": "Behbahān",
-      "population": 122604
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 122604,
+      "club_exception": false
     },
     {
       "id": 6653052,
       "city": "Shahr-e Ṣadrā",
-      "population": 122226
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 122226,
+      "club_exception": false
     },
     {
       "id": 1113217,
       "city": "Zābol",
-      "population": 121989
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 121989,
+      "club_exception": false
     },
     {
       "id": 135878,
       "city": "Dorūd",
-      "population": 121638
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 121638,
+      "club_exception": false
     },
     {
       "id": 400771,
       "city": "Moḩammad Shahr",
-      "population": 119418
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 119418,
+      "club_exception": false
     },
     {
       "id": 130697,
       "city": "Īẕeh",
-      "population": 119399
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 119399,
+      "club_exception": false
     },
     {
       "id": 141679,
       "city": "Bandar-e Anzalī",
-      "population": 118564
+      "region_id": "IRN-08",
+      "region": "Gilan Province",
+      "country": "IRN",
+      "population": 118564,
+      "club_exception": false
     },
     {
       "id": 32909,
-      "city": "Shahre Jadide Andisheh",
-      "population": 116062
+      "city": "شهر جدید اندیشه",
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 116062,
+      "club_exception": false
     },
     {
       "id": 6681051,
       "city": "Pardīs",
-      "population": 114249
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 114249,
+      "club_exception": false
     },
     {
       "id": 128321,
       "city": "Kāzerūn",
-      "population": 112360
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 112360,
+      "club_exception": false
     },
     {
       "id": 119115,
       "city": "Qūchān",
-      "population": 111752
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 111752,
+      "club_exception": false
     },
     {
       "id": 140097,
       "city": "Borāzjān",
-      "population": 110567
+      "region_id": "IRN-22",
+      "region": "Bushehr",
+      "country": "IRN",
+      "population": 110567,
+      "club_exception": false
     },
     {
       "id": 141584,
       "city": "Bāneh",
-      "population": 110218
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 110218,
+      "club_exception": false
     },
     {
       "id": 139223,
       "city": "Chālūs",
-      "population": 107490
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 107490,
+      "club_exception": false
     },
     {
       "id": 418943,
       "city": "Bahārestān",
-      "population": 106433
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 106433,
+      "club_exception": false
     },
     {
       "id": 124082,
       "city": "Mīāneh",
-      "population": 106291
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 106291,
+      "club_exception": false
     },
     {
       "id": 118367,
       "city": "Robāţ Karīm",
-      "population": 105393
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 105393,
+      "club_exception": false
     },
     {
       "id": 121380,
       "city": "Pārsābād",
-      "population": 102996
+      "region_id": "IRN-32",
+      "region": "Ardabil Province",
+      "country": "IRN",
+      "population": 102996,
+      "club_exception": false
     },
     {
       "id": 114584,
       "city": "Shūshtar",
-      "population": 101878
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 101878,
+      "club_exception": false
     },
     {
       "id": 126015,
       "city": "Lāhījān",
-      "population": 101073
+      "region_id": "IRN-08",
+      "region": "Gilan Province",
+      "country": "IRN",
+      "population": 101073,
+      "club_exception": false
     },
     {
       "id": 144616,
       "city": "Ahar",
-      "population": 100641
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 100641,
+      "club_exception": false
     },
     {
       "id": 124620,
       "city": "Masjed Soleymān",
-      "population": 100497
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 100497,
+      "club_exception": false
     },
     {
       "id": 1159362,
       "city": "Torbat-e Jām",
-      "population": 100449
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 100449,
+      "club_exception": false
     },
     {
       "id": 6663569,
       "city": "Shahrak-e Pardīsān",
-      "population": 100000
+      "region_id": "IRN-39",
+      "region": "Qom Province",
+      "country": "IRN",
+      "population": 100000,
+      "club_exception": false
     },
     {
       "id": 141736,
       "city": "Bam",
-      "population": 99268
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 99268,
+      "club_exception": false
     },
     {
       "id": 134721,
       "city": "Fasā",
-      "population": 98061
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 98061,
+      "club_exception": false
     },
     {
       "id": 123941,
       "city": "Mīnāb",
-      "population": 97986
+      "region_id": "IRN-11",
+      "region": "Hormozgan",
+      "country": "IRN",
+      "population": 97986,
+      "club_exception": false
     },
     {
       "id": 6659672,
       "city": "Parand",
-      "population": 97464
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 97464,
+      "club_exception": false
     },
     {
       "id": 66093,
       "city": "Yasuj",
-      "population": 96786
+      "region_id": "IRN-05",
+      "region": "Kohgiluyeh and Boyer-Ahmad",
+      "country": "IRN",
+      "population": 96786,
+      "club_exception": false
     },
     {
       "id": 136014,
       "city": "Dogonbadan",
-      "population": 96728
+      "region_id": "IRN-05",
+      "region": "Kohgiluyeh and Boyer-Ahmad",
+      "country": "IRN",
+      "population": 96728,
+      "club_exception": false
     },
     {
       "id": 140918,
       "city": "Behshahr",
-      "population": 94702
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 94702,
+      "club_exception": false
     },
     {
       "id": 124210,
       "city": "Meshgīn Shahr",
-      "population": 90987
+      "region_id": "IRN-32",
+      "region": "Ardabil Province",
+      "country": "IRN",
+      "population": 90987,
+      "club_exception": false
     },
     {
       "id": 135175,
       "city": "Eslāmābād-e Gharb",
-      "population": 90559
+      "region_id": "IRN-13",
+      "region": "Kermanshah Province",
+      "country": "IRN",
+      "population": 90559,
+      "club_exception": false
     },
     {
       "id": 6659981,
       "city": "Moḩammadīyeh",
-      "population": 90513
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 90513,
+      "club_exception": false
     },
     {
       "id": 10570,
       "city": "Alvand",
-      "population": 90000
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 90000,
+      "club_exception": false
     },
     {
       "id": 143921,
       "city": "Alīgūdarz",
-      "population": 89268
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 89268,
+      "club_exception": false
     },
     {
       "id": 126409,
       "city": "Kūhdasht",
-      "population": 89091
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 89091,
+      "club_exception": false
     },
     {
       "id": 418838,
       "city": "Fūlād Shahr",
-      "population": 88426
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 88426,
+      "club_exception": false
     },
     {
       "id": 119161,
       "city": "Qorveh",
-      "population": 87953
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 87953,
+      "club_exception": false
     },
     {
       "id": 113514,
       "city": "Tajrīsh",
-      "population": 86000
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 86000,
+      "club_exception": false
     },
     {
       "id": 140889,
       "city": "Bonāb",
-      "population": 85274
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 85274,
+      "club_exception": false
     },
     {
       "id": 8535197,
       "city": "Mehestan",
-      "population": 85200
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 85200,
+      "club_exception": false
     },
     {
       "id": 13562246,
       "city": "Bāghestān",
-      "population": 83934
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 83934,
+      "club_exception": false
     },
     {
       "id": 114930,
       "city": "Shīrvān",
-      "population": 82790
+      "region_id": "IRN-43",
+      "region": "North Khorasan",
+      "country": "IRN",
+      "population": 82790,
+      "club_exception": false
     },
     {
       "id": 13631338,
       "city": "Sahand",
-      "population": 82494
+      "region_id": "IRN-33",
+      "region": "East Azerbaijan",
+      "country": "IRN",
+      "population": 82494,
+      "club_exception": false
     },
     {
       "id": 117656,
       "city": "Salmās",
-      "population": 81606
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 81606,
+      "club_exception": false
     },
     {
       "id": 122698,
       "city": "Naqadeh",
-      "population": 81598
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 81598,
+      "club_exception": false
     },
     {
       "id": 125897,
       "city": "Langarūd",
-      "population": 79445
+      "region_id": "IRN-08",
+      "region": "Gilan Province",
+      "country": "IRN",
+      "population": 79445,
+      "club_exception": false
     },
     {
       "id": 139879,
       "city": "Būmahen",
-      "population": 79034
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 79034,
+      "club_exception": false
     },
     {
       "id": 8521444,
       "city": "Bandar-e Emam Khomeyni",
-      "population": 78353
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 78353,
+      "club_exception": false
     },
     {
       "id": 127403,
       "city": "Khomeyn",
-      "population": 77425
+      "region_id": "IRN-34",
+      "region": "Markazi",
+      "country": "IRN",
+      "population": 77425,
+      "club_exception": false
     },
     {
       "id": 114593,
       "city": "Shūsh",
-      "population": 77148
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 77148,
+      "club_exception": false
     },
     {
       "id": 122915,
       "city": "Nahāvand",
-      "population": 76250
+      "region_id": "IRN-09",
+      "region": "Hamadan Province",
+      "country": "IRN",
+      "population": 76250,
+      "club_exception": false
     },
     {
       "id": 118826,
       "city": "Rāmhormoz",
-      "population": 74285
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 74285,
+      "club_exception": false
     },
     {
       "id": 113491,
       "city": "Tākestān",
-      "population": 71499
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 71499,
+      "club_exception": false
     },
     {
       "id": 137956,
       "city": "Dārāb",
-      "population": 70232
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 70232,
+      "club_exception": false
     },
     {
       "id": 145034,
       "city": "Abhar",
-      "population": 69889
+      "region_id": "IRN-36",
+      "region": "Zanjan",
+      "country": "IRN",
+      "population": 69889,
+      "club_exception": false
     },
     {
       "id": 1160571,
       "city": "Khāsh",
-      "population": 69603
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 69603,
+      "club_exception": false
     },
     {
       "id": 418625,
       "city": "Mobārakeh",
-      "population": 69449
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 69449,
+      "club_exception": false
     },
     {
       "id": 138025,
       "city": "Dāmghān",
-      "population": 67694
+      "region_id": "IRN-25",
+      "region": "Semnan",
+      "country": "IRN",
+      "population": 67694,
+      "club_exception": false
     },
     {
       "id": 121861,
       "city": "Omīdīyeh",
-      "population": 67427
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 67427,
+      "club_exception": false
     },
     {
       "id": 24851,
       "city": "Nūrābād",
-      "population": 65547
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 65547,
+      "club_exception": false
     },
     {
       "id": 134518,
       "city": "Fīrūzābād",
-      "population": 65417
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 65417,
+      "club_exception": false
     },
     {
       "id": 143122,
       "city": "Ārān Bīdgol",
-      "population": 65404
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 65404,
+      "club_exception": false
     },
     {
       "id": 400809,
       "city": "Bāqershahr",
-      "population": 65388
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 65388,
+      "club_exception": false
     },
     {
       "id": 124838,
       "city": "Māhdāsht",
-      "population": 62910
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 62910,
+      "club_exception": false
     },
     {
       "id": 125877,
       "city": "Lār",
-      "population": 62045
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 62045,
+      "club_exception": false
     },
     {
       "id": 123205,
       "city": "Meshkīn Dasht",
-      "population": 62005
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 62005,
+      "club_exception": false
     },
     {
       "id": 122397,
-      "city": "Nekā",
-      "population": 60991
+      "city": "نكا",
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 60991,
+      "club_exception": false
     },
     {
       "id": 128847,
       "city": "Bandar-e Kangān",
-      "population": 60187
+      "region_id": "IRN-22",
+      "region": "Bushehr",
+      "country": "IRN",
+      "population": 60187,
+      "club_exception": false
     },
     {
       "id": 144795,
       "city": "Ābyek",
-      "population": 60107
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 60107,
+      "club_exception": false
     },
     {
       "id": 1159713,
       "city": "Sarāvān",
-      "population": 60014
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 60014,
+      "club_exception": false
     },
     {
       "id": 135298,
       "city": "Esfarāyen",
-      "population": 59490
+      "region_id": "IRN-43",
+      "region": "North Khorasan",
+      "country": "IRN",
+      "population": 59490,
+      "club_exception": false
     },
     {
       "id": 48918,
       "city": "Ābādeh",
-      "population": 59116
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 59116,
+      "club_exception": false
     },
     {
       "id": 145449,
       "city": "Abadeh",
-      "population": 59116
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 59116,
+      "club_exception": false
     },
     {
       "id": 111421,
       "city": "Zarand",
-      "population": 58983
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 58983,
+      "club_exception": false
     },
     {
       "id": 133037,
       "city": "Golpāyegān",
-      "population": 58936
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 58936,
+      "club_exception": false
     },
     {
       "id": 143073,
       "city": "Ardakān",
-      "population": 58834
+      "region_id": "IRN-40",
+      "region": "Yazd Province",
+      "country": "IRN",
+      "population": 58834,
+      "club_exception": false
     },
     {
       "id": 32843,
       "city": "Ṣāleḥīeh",
-      "population": 58683
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 58683,
+      "club_exception": false
     },
     {
       "id": 131962,
       "city": "Harsīn",
-      "population": 57647
+      "region_id": "IRN-13",
+      "region": "Kermanshah Province",
+      "country": "IRN",
+      "population": 57647,
+      "club_exception": false
     },
     {
       "id": 128905,
       "city": "Kāmyārān",
-      "population": 57077
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 57077,
+      "club_exception": false
     },
     {
       "id": 140046,
       "city": "Borūjen",
-      "population": 57071
+      "region_id": "IRN-03",
+      "region": "Chaharmahal and Bakhtiari",
+      "country": "IRN",
+      "population": 57071,
+      "club_exception": false
     },
     {
       "id": 121925,
       "city": "Nūrābād",
-      "population": 57058
+      "region_id": "IRN-07",
+      "region": "Fars",
+      "country": "IRN",
+      "population": 57058,
+      "club_exception": false
     },
     {
       "id": 136987,
       "city": "Dehdasht",
-      "population": 57036
+      "region_id": "IRN-05",
+      "region": "Kohgiluyeh and Boyer-Ahmad",
+      "country": "IRN",
+      "population": 57036,
+      "club_exception": false
     },
     {
       "id": 125188,
       "city": "Malārd",
-      "population": 56745
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 56745,
+      "club_exception": false
     },
     {
       "id": 126082,
       "city": "Kūt-e ‘Abdollāh",
-      "population": 56252
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 56252,
+      "club_exception": false
     },
     {
       "id": 418418,
       "city": "Zarrīn Shahr",
-      "population": 55817
+      "region_id": "IRN-28",
+      "region": "Isfahan",
+      "country": "IRN",
+      "population": 55817,
+      "club_exception": false
     },
     {
       "id": 142872,
       "city": "Asadābād",
-      "population": 55703
+      "region_id": "IRN-09",
+      "region": "Hamadan Province",
+      "country": "IRN",
+      "population": 55703,
+      "club_exception": false
     },
     {
       "id": 131691,
       "city": "Hashtgerd",
-      "population": 55640
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 55640,
+      "club_exception": false
     },
     {
       "id": 144794,
       "city": "Ābyek",
-      "population": 55128
+      "region_id": "IRN-34",
+      "region": "Markazi",
+      "country": "IRN",
+      "population": 55128,
+      "club_exception": false
     },
     {
       "id": 114106,
-      "city": "Eqbāliyeh",
-      "population": 55066
+      "city": "اقبالیه",
+      "region_id": "IRN-38",
+      "region": "Qazvin Province",
+      "country": "IRN",
+      "population": 55066,
+      "club_exception": false
     },
     {
       "id": 25883,
       "city": "Javānrūd",
-      "population": 54354
+      "region_id": "IRN-13",
+      "region": "Kermanshah Province",
+      "country": "IRN",
+      "population": 54354,
+      "club_exception": false
     },
     {
       "id": 6672633,
       "city": "Şabbāshahr",
-      "population": 53971
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 53971,
+      "club_exception": false
     },
     {
       "id": 141653,
       "city": "Bandar-e Torkaman",
-      "population": 53970
+      "region_id": "IRN-37",
+      "region": "Golestan",
+      "country": "IRN",
+      "population": 53970,
+      "club_exception": false
     },
     {
       "id": 138742,
       "city": "Chenārān",
-      "population": 53879
+      "region_id": "IRN-42",
+      "region": "Razavi Khorasan",
+      "country": "IRN",
+      "population": 53879,
+      "club_exception": false
     },
     {
       "id": 120972,
       "city": "Pīshvā",
-      "population": 53856
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 53856,
+      "club_exception": false
     },
     {
       "id": 144038,
       "city": "'Alī Ābād-e Katūl",
-      "population": 52838
+      "region_id": "IRN-37",
+      "region": "Golestan",
+      "country": "IRN",
+      "population": 52838,
+      "club_exception": false
     },
     {
       "id": 134217,
       "city": "Bandar-e Genāveh",
-      "population": 52750
+      "region_id": "IRN-22",
+      "region": "Bushehr",
+      "country": "IRN",
+      "population": 52750,
+      "club_exception": false
     },
     {
       "id": 6961608,
       "city": "Kahnūj",
-      "population": 52624
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 52624,
+      "club_exception": false
     },
     {
       "id": 124193,
       "city": "Meybod",
-      "population": 51874
+      "region_id": "IRN-40",
+      "region": "Yazd Province",
+      "country": "IRN",
+      "population": 51874,
+      "club_exception": false
     },
     {
       "id": 115781,
       "city": "Shahr-e Bābak",
-      "population": 51620
+      "region_id": "IRN-29",
+      "region": "Kerman",
+      "country": "IRN",
+      "population": 51620,
+      "club_exception": false
     },
     {
       "id": 113508,
       "city": "Takāb",
-      "population": 51541
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 51541,
+      "club_exception": false
     },
     {
       "id": 137268,
       "city": "Sūsangerd",
-      "population": 51431
+      "region_id": "IRN-15",
+      "region": "Khuzestan",
+      "country": "IRN",
+      "population": 51431,
+      "club_exception": false
     },
     {
       "id": 128831,
       "city": "Kangāvar",
-      "population": 51352
+      "region_id": "IRN-13",
+      "region": "Kermanshah Province",
+      "country": "IRN",
+      "population": 51352,
+      "club_exception": false
     },
     {
       "id": 128008,
       "city": "Khalkhāl",
-      "population": 51024
+      "region_id": "IRN-32",
+      "region": "Ardabil Province",
+      "country": "IRN",
+      "population": 51024,
+      "club_exception": false
     },
     {
       "id": 121795,
       "city": "Oshnavīyeh",
-      "population": 50661
+      "region_id": "IRN-01",
+      "region": "West Azerbaijan",
+      "country": "IRN",
+      "population": 50661,
+      "club_exception": false
     },
     {
       "id": 41210,
       "city": "Khorramdarreh",
-      "population": 50528
+      "region_id": "IRN-36",
+      "region": "Zanjan",
+      "country": "IRN",
+      "population": 50528,
+      "club_exception": false
     },
     {
       "id": 112422,
       "city": "Tūyserkān",
-      "population": 50455
+      "region_id": "IRN-09",
+      "region": "Hamadan Province",
+      "country": "IRN",
+      "population": 50455,
+      "club_exception": false
     },
     {
       "id": 140521,
       "city": "Bījār",
-      "population": 50014
+      "region_id": "IRN-16",
+      "region": "Kurdistan Province",
+      "country": "IRN",
+      "population": 50014,
+      "club_exception": false
     },
     {
       "id": 113659,
       "city": "Tabas",
-      "population": 49993
+      "region_id": "IRN-40",
+      "region": "Yazd Province",
+      "country": "IRN",
+      "population": 49993,
+      "club_exception": false
     },
     {
       "id": 139706,
       "city": "Chahār Dangeh",
-      "population": 49950
+      "region_id": "IRN-26",
+      "region": "Tehran",
+      "country": "IRN",
+      "population": 49950,
+      "club_exception": false
     },
     {
       "id": 32723,
       "city": "Īstgāh-e Rāh Āhan-e Garmsār",
-      "population": 49491
+      "region_id": "IRN-25",
+      "region": "Semnan",
+      "country": "IRN",
+      "population": 49491,
+      "club_exception": false
     },
     {
       "id": 41672,
       "city": "Chahārbāgh",
-      "population": 48828
+      "region_id": "IRN-44",
+      "region": "Alborz Province",
+      "country": "IRN",
+      "population": 48828,
+      "club_exception": false
     },
     {
       "id": 133964,
       "city": "Garmsār",
-      "population": 48672
+      "region_id": "IRN-25",
+      "region": "Semnan",
+      "country": "IRN",
+      "population": 48672,
+      "club_exception": false
     },
     {
       "id": 142358,
       "city": "Bābolsar",
-      "population": 48051
+      "region_id": "IRN-35",
+      "region": "Māzandarān",
+      "country": "IRN",
+      "population": 48051,
+      "club_exception": false
     },
     {
       "id": 110831,
       "city": "Āzādshahr",
-      "population": 47590
+      "region_id": "IRN-37",
+      "region": "Golestan",
+      "country": "IRN",
+      "population": 47590,
+      "club_exception": false
     },
     {
       "id": 118191,
       "city": "Rūdsar",
-      "population": 47502
+      "region_id": "IRN-08",
+      "region": "Gilan Province",
+      "country": "IRN",
+      "population": 47502,
+      "club_exception": false
     },
     {
       "id": 142497,
       "city": "Aznā",
-      "population": 47489
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 47489,
+      "club_exception": false
     },
     {
       "id": 142496,
       "city": "Aznā",
-      "population": 47482
+      "region_id": "IRN-23",
+      "region": "Lorestan Province",
+      "country": "IRN",
+      "population": 47482,
+      "club_exception": false
     },
     {
       "id": 1161724,
       "city": "Chabahar",
-      "population": 47287
+      "region_id": "IRN-04",
+      "region": "Sistan and Baluchestan",
+      "country": "IRN",
+      "population": 47287,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 23
 }

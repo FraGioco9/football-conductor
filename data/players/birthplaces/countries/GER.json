@@ -1,1506 +1,2715 @@
 {
   "code": "GER",
-  "rank": 13,
   "cities": [
     {
       "id": 2950159,
       "city": "Berlin",
-      "population": 3426354
+      "region_id": "GER-16",
+      "region": "State of Berlin",
+      "country": "GER",
+      "population": 3426354,
+      "club_exception": false
     },
     {
       "id": 2911298,
       "city": "Hamburg",
-      "population": 1973896
+      "region_id": "GER-04",
+      "region": "Hamburg",
+      "country": "GER",
+      "population": 1973896,
+      "club_exception": false
     },
     {
       "id": 2867714,
-      "city": "Munich",
-      "population": 1505005
+      "city": "München",
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 1505005,
+      "club_exception": false
     },
     {
       "id": 2886242,
       "city": "Köln",
-      "population": 1024621
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 1024621,
+      "club_exception": false
     },
     {
       "id": 2925533,
       "city": "Frankfurt am Main",
-      "population": 650000
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 650000,
+      "club_exception": false
     },
     {
       "id": 2934246,
       "city": "Düsseldorf",
-      "population": 618685
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 618685,
+      "club_exception": false
     },
     {
       "id": 2825297,
       "city": "Stuttgart",
-      "population": 612663
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 612663,
+      "club_exception": false
     },
     {
       "id": 2928810,
       "city": "Essen",
-      "population": 593085
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 593085,
+      "club_exception": false
     },
     {
       "id": 2935517,
       "city": "Dortmund",
-      "population": 588462
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 588462,
+      "club_exception": false
     },
     {
       "id": 2935022,
       "city": "Dresden",
-      "population": 564904
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 564904,
+      "club_exception": false
     },
     {
       "id": 2944388,
       "city": "Bremen",
-      "population": 546501
+      "region_id": "GER-03",
+      "region": "Bremen",
+      "country": "GER",
+      "population": 546501,
+      "club_exception": false
     },
     {
       "id": 2861650,
-      "city": "Nuremberg",
-      "population": 515543
+      "city": "Nürnberg",
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 515543,
+      "club_exception": false
     },
     {
       "id": 2910831,
       "city": "Hannover",
-      "population": 515140
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 515140,
+      "club_exception": false
     },
     {
       "id": 2879139,
       "city": "Leipzig",
-      "population": 504971
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 504971,
+      "club_exception": false
     },
     {
       "id": 2934691,
       "city": "Duisburg",
-      "population": 504358
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 504358,
+      "club_exception": false
     },
     {
       "id": 2947416,
       "city": "Bochum",
-      "population": 385729
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 385729,
+      "club_exception": false
     },
     {
       "id": 2805753,
       "city": "Wuppertal",
-      "population": 360797
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 360797,
+      "club_exception": false
     },
     {
       "id": 2949186,
       "city": "Bielefeld",
-      "population": 331906
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 331906,
+      "club_exception": false
     },
     {
       "id": 2946447,
       "city": "Bonn",
-      "population": 330579
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 330579,
+      "club_exception": false
     },
     {
       "id": 2867543,
       "city": "Münster",
-      "population": 308258
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 308258,
+      "club_exception": false
     },
     {
       "id": 2873891,
       "city": "Mannheim",
-      "population": 307960
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 307960,
+      "club_exception": false
     },
     {
       "id": 2954172,
       "city": "Augsburg",
-      "population": 301105
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 301105,
+      "club_exception": false
     },
     {
       "id": 2809346,
       "city": "Wiesbaden",
-      "population": 288850
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 288850,
+      "club_exception": false
     },
     {
       "id": 2892794,
       "city": "Karlsruhe",
-      "population": 283799
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 283799,
+      "club_exception": false
     },
     {
       "id": 2921466,
       "city": "Gelsenkirchen",
-      "population": 270028
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 270028,
+      "club_exception": false
     },
     {
       "id": 3247449,
       "city": "Aachen",
-      "population": 265208
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 265208,
+      "club_exception": false
     },
     {
       "id": 2869894,
       "city": "Mönchengladbach",
-      "population": 261742
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 261742,
+      "club_exception": false
     },
     {
       "id": 2891122,
       "city": "Kiel",
-      "population": 252668
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 252668,
+      "club_exception": false
     },
     {
       "id": 2940132,
       "city": "Chemnitz",
-      "population": 247220
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 247220,
+      "club_exception": false
     },
     {
       "id": 2945024,
       "city": "Braunschweig",
-      "population": 244715
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 244715,
+      "club_exception": false
     },
     {
       "id": 2874545,
       "city": "Magdeburg",
-      "population": 244329
+      "region_id": "GER-14",
+      "region": "Saxony-Anhalt",
+      "country": "GER",
+      "population": 244329,
+      "club_exception": false
     },
     {
       "id": 2884509,
       "city": "Krefeld",
-      "population": 237984
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 237984,
+      "club_exception": false
     },
     {
       "id": 2911522,
       "city": "Halle (Saale)",
-      "population": 237865
+      "region_id": "GER-14",
+      "region": "Saxony-Anhalt",
+      "country": "GER",
+      "population": 237865,
+      "club_exception": false
     },
     {
       "id": 2925177,
-      "city": "Freiburg",
-      "population": 237460
+      "city": "Freiburg im Breisgau",
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 237460,
+      "club_exception": false
     },
     {
       "id": 2874225,
       "city": "Mainz",
-      "population": 222889
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 222889,
+      "club_exception": false
     },
     {
       "id": 2860410,
       "city": "Oberhausen",
-      "population": 219176
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 219176,
+      "club_exception": false
     },
     {
       "id": 2929670,
       "city": "Erfurt",
-      "population": 218793
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 218793,
+      "club_exception": false
     },
     {
       "id": 2875601,
       "city": "Lübeck",
-      "population": 212207
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 212207,
+      "club_exception": false
     },
     {
       "id": 2912621,
       "city": "Hagen",
-      "population": 198972
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 198972,
+      "club_exception": false
     },
     {
       "id": 2844588,
       "city": "Rostock",
-      "population": 198293
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 198293,
+      "club_exception": false
     },
     {
       "id": 2892518,
       "city": "Kassel",
-      "population": 197230
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 197230,
+      "club_exception": false
     },
     {
       "id": 2852458,
       "city": "Potsdam",
-      "population": 184754
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 184754,
+      "club_exception": false
     },
     {
       "id": 2842647,
       "city": "Saarbrücken",
-      "population": 182971
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 182971,
+      "club_exception": false
     },
     {
       "id": 2911240,
       "city": "Hamm",
-      "population": 178967
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 178967,
+      "club_exception": false
     },
     {
       "id": 2867838,
-      "city": "Mülheim",
-      "population": 173050
+      "city": "Mülheim (Ruhr)",
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 173050,
+      "club_exception": false
     },
     {
       "id": 2905891,
       "city": "Herne",
-      "population": 172108
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 172108,
+      "club_exception": false
     },
     {
       "id": 2938913,
       "city": "Darmstadt",
-      "population": 167029
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 167029,
+      "club_exception": false
     },
     {
       "id": 2856883,
       "city": "Osnabrück",
-      "population": 166462
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 166462,
+      "club_exception": false
     },
     {
       "id": 2831580,
       "city": "Solingen",
-      "population": 164359
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 164359,
+      "club_exception": false
     },
     {
       "id": 2875376,
       "city": "Ludwigshafen am Rhein",
-      "population": 163196
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 163196,
+      "club_exception": false
     },
     {
       "id": 2878234,
       "city": "Leverkusen",
-      "population": 162738
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 162738,
+      "club_exception": false
     },
     {
       "id": 2857458,
       "city": "Oldenburg",
-      "population": 159218
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 159218,
+      "club_exception": false
     },
     {
       "id": 2864118,
       "city": "Neuss",
-      "population": 152457
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 152457,
+      "club_exception": false
     },
     {
       "id": 2849483,
       "city": "Regensburg",
-      "population": 151389
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 151389,
+      "club_exception": false
     },
     {
       "id": 2907911,
       "city": "Heidelberg",
-      "population": 143345
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 143345,
+      "club_exception": false
     },
     {
       "id": 2855745,
       "city": "Paderborn",
-      "population": 142161
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 142161,
+      "club_exception": false
     },
     {
       "id": 2805615,
       "city": "Würzburg",
-      "population": 133731
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 133731,
+      "club_exception": false
     },
     {
       "id": 2923544,
       "city": "Fürth",
-      "population": 132036
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 132036,
+      "club_exception": false
     },
     {
       "id": 2806654,
       "city": "Wolfsburg",
-      "population": 123064
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 123064,
+      "club_exception": false
     },
     {
       "id": 2849647,
       "city": "Recklinghausen",
-      "population": 122438
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 122438,
+      "club_exception": false
     },
     {
       "id": 2918632,
       "city": "Göttingen",
-      "population": 122149
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 122149,
+      "club_exception": false
     },
     {
       "id": 2907669,
       "city": "Heilbronn",
-      "population": 120733
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 120733,
+      "club_exception": false
     },
     {
       "id": 2895992,
       "city": "Ingolstadt",
-      "population": 120658
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 120658,
+      "club_exception": false
     },
     {
       "id": 2820256,
       "city": "Ulm",
-      "population": 120451
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 120451,
+      "club_exception": false
     },
     {
       "id": 2945756,
       "city": "Bottrop",
-      "population": 119909
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 119909,
+      "club_exception": false
     },
     {
       "id": 2853969,
       "city": "Pforzheim",
-      "population": 119313
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 119313,
+      "club_exception": false
     },
     {
       "id": 2857807,
-      "city": "Offenbach",
-      "population": 119192
+      "city": "Offenbach am Main",
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 119192,
+      "club_exception": false
     },
     {
       "id": 2944368,
       "city": "Bremerhaven",
-      "population": 118610
+      "region_id": "GER-03",
+      "region": "Bremen",
+      "country": "GER",
+      "population": 118610,
+      "club_exception": false
     },
     {
       "id": 2848273,
       "city": "Remscheid",
-      "population": 117118
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 117118,
+      "club_exception": false
     },
     {
       "id": 2847736,
       "city": "Reutlingen",
-      "population": 112627
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 112627,
+      "club_exception": false
     },
     {
       "id": 2886946,
       "city": "Koblenz",
-      "population": 107319
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 107319,
+      "club_exception": false
     },
     {
       "id": 2832495,
       "city": "Siegen",
-      "population": 107242
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 107242,
+      "club_exception": false
     },
     {
       "id": 2950349,
       "city": "Bergisch Gladbach",
-      "population": 106184
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 106184,
+      "club_exception": false
     },
     {
       "id": 2842150,
       "city": "Salzgitter",
-      "population": 104970
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 104970,
+      "club_exception": false
     },
     {
       "id": 2895044,
       "city": "Jena",
-      "population": 104712
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 104712,
+      "club_exception": false
     },
     {
       "id": 2921232,
       "city": "Gera",
-      "population": 104659
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 104659,
+      "club_exception": false
     },
     {
       "id": 2870221,
       "city": "Moers",
-      "population": 103487
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 103487,
+      "club_exception": false
     },
     {
       "id": 2904789,
       "city": "Hildesheim",
-      "population": 103052
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 103052,
+      "club_exception": false
     },
     {
       "id": 2929567,
       "city": "Erlangen",
-      "population": 102675
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 102675,
+      "club_exception": false
     },
     {
       "id": 2821164,
       "city": "Trier",
-      "population": 100129
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 100129,
+      "club_exception": false
     },
     {
       "id": 2803560,
       "city": "Zwickau",
-      "population": 98796
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 98796,
+      "club_exception": false
     },
     {
       "id": 2894003,
       "city": "Kaiserslautern",
-      "population": 98732
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 98732,
+      "club_exception": false
     },
     {
       "id": 2834282,
       "city": "Schwerin",
-      "population": 96641
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 96641,
+      "club_exception": false
     },
     {
       "id": 2913366,
       "city": "Gütersloh",
-      "population": 96180
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 96180,
+      "club_exception": false
     },
     {
       "id": 2934486,
       "city": "Düren",
-      "population": 93440
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 93440,
+      "club_exception": false
     },
     {
       "id": 2928751,
       "city": "Esslingen",
-      "population": 92390
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 92390,
+      "club_exception": false
     },
     {
       "id": 2820860,
       "city": "Tübingen",
-      "population": 92322
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 92322,
+      "club_exception": false
     },
     {
       "id": 2895669,
       "city": "Iserlohn",
-      "population": 91811
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 91811,
+      "club_exception": false
     },
     {
       "id": 2807363,
       "city": "Witten",
-      "population": 91808
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 91808,
+      "club_exception": false
     },
     {
       "id": 2850174,
       "city": "Ratingen",
-      "population": 91606
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 91606,
+      "club_exception": false
     },
     {
       "id": 2873263,
       "city": "Marl",
-      "population": 91398
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 91398,
+      "club_exception": false
     },
     {
       "id": 2875107,
       "city": "Lünen",
-      "population": 91009
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 91009,
+      "club_exception": false
     },
     {
       "id": 2920512,
       "city": "Gießen",
-      "population": 89179
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 89179,
+      "club_exception": false
     },
     {
       "id": 2911007,
       "city": "Hanau am Main",
-      "population": 88648
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 88648,
+      "club_exception": false
     },
     {
       "id": 2817724,
       "city": "Velbert",
-      "population": 87669
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 87669,
+      "club_exception": false
     },
     {
       "id": 2875392,
       "city": "Ludwigsburg",
-      "population": 87603
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 87603,
+      "club_exception": false
     },
     {
       "id": 2926271,
       "city": "Flensburg",
-      "population": 85838
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 85838,
+      "club_exception": false
     },
     {
       "id": 2939811,
       "city": "Cottbus",
-      "population": 84754
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 84754,
+      "club_exception": false
     },
     {
       "id": 2808720,
       "city": "Wilhelmshaven",
-      "population": 84393
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 84393,
+      "club_exception": false
     },
     {
       "id": 2871039,
       "city": "Minden",
-      "population": 82879
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 82879,
+      "club_exception": false
     },
     {
       "id": 2862026,
       "city": "Norderstedt",
-      "population": 82844
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 82844,
+      "club_exception": false
     },
     {
       "id": 2817220,
       "city": "Villingen-Schwenningen",
-      "population": 81770
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 81770,
+      "club_exception": false
     },
     {
       "id": 2885679,
       "city": "Konstanz",
-      "population": 81275
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 81275,
+      "club_exception": false
     },
     {
       "id": 2806142,
       "city": "Worms",
-      "population": 81099
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 81099,
+      "club_exception": false
     },
     {
       "id": 2864475,
       "city": "Neumünster",
-      "population": 80196
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 80196,
+      "club_exception": false
     },
     {
       "id": 2935530,
       "city": "Dorsten",
-      "population": 79981
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 79981,
+      "club_exception": false
     },
     {
       "id": 2875457,
       "city": "Lüdenscheid",
-      "population": 79386
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 79386,
+      "club_exception": false
     },
     {
       "id": 2873759,
       "city": "Marburg an der Lahn",
-      "population": 78895
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 78895,
+      "club_exception": false
     },
     {
       "id": 2940231,
       "city": "Castrop-Rauxel",
-      "population": 77924
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 77924,
+      "club_exception": false
     },
     {
       "id": 2847645,
       "city": "Rheine",
-      "population": 76491
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 76491,
+      "club_exception": false
     },
     {
       "id": 2817311,
       "city": "Viersen",
-      "population": 76153
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 76153,
+      "club_exception": false
     },
     {
       "id": 2938323,
       "city": "Delmenhorst",
-      "population": 75893
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 75893,
+      "club_exception": false
     },
     {
       "id": 2920236,
       "city": "Gladbeck",
-      "population": 75499
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 75499,
+      "club_exception": false
     },
     {
       "id": 2955471,
       "city": "Arnsberg",
-      "population": 74879
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 74879,
+      "club_exception": false
     },
     {
       "id": 2821029,
       "city": "Troisdorf",
-      "population": 74749
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 74749,
+      "club_exception": false
     },
     {
       "id": 2813635,
       "city": "Wattenscheid",
-      "population": 73965
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 73965,
+      "club_exception": false
     },
     {
       "id": 2947421,
       "city": "Bocholt",
-      "population": 73943
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 73943,
+      "club_exception": false
     },
     {
       "id": 2937936,
       "city": "Detmold",
-      "population": 73680
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 73680,
+      "club_exception": false
     },
     {
       "id": 2951825,
       "city": "Bayreuth",
-      "population": 72940
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 72940,
+      "club_exception": false
     },
     {
       "id": 2881485,
       "city": "Landshut",
-      "population": 71863
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 71863,
+      "club_exception": false
     },
     {
       "id": 2875115,
       "city": "Lüneburg",
-      "population": 71260
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 71260,
+      "club_exception": false
     },
     {
       "id": 2940213,
       "city": "Celle",
-      "population": 71010
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 71010,
+      "club_exception": false
     },
     {
       "id": 2952984,
       "city": "Bamberg",
-      "population": 70047
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 70047,
+      "club_exception": false
     },
     {
       "id": 2955272,
       "city": "Aschaffenburg",
-      "population": 68551
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 68551,
+      "club_exception": false
     },
     {
       "id": 2866135,
       "city": "Neubrandenburg",
-      "population": 68082
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 68082,
+      "club_exception": false
     },
     {
       "id": 2937959,
       "city": "Dessau",
-      "population": 67747
+      "region_id": "GER-14",
+      "region": "Saxony-Anhalt",
+      "country": "GER",
+      "population": 67747,
+      "club_exception": false
     },
     {
       "id": 2876865,
       "city": "Lippstadt",
-      "population": 67219
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 67219,
+      "club_exception": false
     },
     {
       "id": 2959927,
       "city": "Aalen",
-      "population": 67085
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 67085,
+      "club_exception": false
     },
     {
       "id": 2936871,
       "city": "Dinslaken",
-      "population": 66993
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 66993,
+      "club_exception": false
     },
     {
       "id": 2863840,
       "city": "Neuwied",
-      "population": 66805
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 66805,
+      "club_exception": false
     },
     {
       "id": 2820087,
       "city": "Unna",
-      "population": 66734
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 66734,
+      "club_exception": false
     },
     {
       "id": 2853292,
       "city": "Plauen",
-      "population": 66412
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 66412,
+      "club_exception": false
     },
     {
       "id": 2905560,
       "city": "Herten",
-      "population": 65306
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 65306,
+      "club_exception": false
     },
     {
       "id": 2906121,
       "city": "Herford",
-      "population": 64879
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 64879,
+      "club_exception": false
     },
     {
       "id": 2917540,
       "city": "Grevenbroich",
-      "population": 64779
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 64779,
+      "club_exception": false
     },
     {
       "id": 2812482,
       "city": "Weimar",
-      "population": 64727
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 64727,
+      "club_exception": false
     },
     {
       "id": 2891524,
       "city": "Kerpen",
-      "population": 64226
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 64226,
+      "club_exception": false
     },
     {
       "id": 2923822,
       "city": "Fulda",
-      "population": 63760
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 63760,
+      "club_exception": false
     },
     {
       "id": 2935825,
       "city": "Dormagen",
-      "population": 63582
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 63582,
+      "club_exception": false
     },
     {
       "id": 2950438,
       "city": "Bergheim",
-      "population": 63558
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 63558,
+      "club_exception": false
     },
     {
       "id": 2922586,
       "city": "Garbsen",
-      "population": 63355
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 63355,
+      "club_exception": false
     },
     {
       "id": 2810678,
       "city": "Wesel",
-      "population": 61685
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 61685,
+      "club_exception": false
     },
     {
       "id": 2891621,
-      "city": "Kempten (Allgäu)",
-      "population": 61399
+      "city": "Kempten",
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 61399,
+      "club_exception": false
     },
     {
       "id": 2831948,
       "city": "Sindelfingen",
-      "population": 61311
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 61311,
+      "club_exception": false
     },
     {
       "id": 2835482,
       "city": "Schwäbisch Gmünd",
-      "population": 61216
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 61216,
+      "club_exception": false
     },
     {
       "id": 2844988,
       "city": "Rosenheim",
-      "population": 60167
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 60167,
+      "club_exception": false
     },
     {
       "id": 2945358,
       "city": "Brandenburg an der Havel",
-      "population": 59826
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 59826,
+      "club_exception": false
     },
     {
       "id": 2842884,
       "city": "Rüsselsheim am Main",
-      "population": 59730
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 59730,
+      "club_exception": false
     },
     {
       "id": 2857798,
       "city": "Offenburg",
-      "population": 59238
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 59238,
+      "club_exception": false
     },
     {
       "id": 2881085,
       "city": "Langenfeld",
-      "population": 59112
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 59112,
+      "club_exception": false
     },
     {
       "id": 2826287,
       "city": "Stralsund",
-      "population": 58976
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 58976,
+      "club_exception": false
     },
     {
       "id": 2911271,
       "city": "Hameln",
-      "population": 58666
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 58666,
+      "club_exception": false
     },
     {
       "id": 2924585,
       "city": "Friedrichshafen",
-      "population": 58403
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 58403,
+      "club_exception": false
     },
     {
       "id": 2919054,
       "city": "Göppingen",
-      "population": 58040
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 58040,
+      "club_exception": false
     },
     {
       "id": 2918987,
       "city": "Görlitz",
-      "population": 57751
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 57751,
+      "club_exception": false
     },
     {
       "id": 2826595,
       "city": "Stolberg",
-      "population": 57684
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 57684,
+      "club_exception": false
     },
     {
       "id": 2925535,
       "city": "Frankfurt (Oder)",
-      "population": 57107
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 57107,
+      "club_exception": false
     },
     {
       "id": 2953504,
       "city": "Baden-Baden",
-      "population": 56881
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 56881,
+      "club_exception": false
     },
     {
       "id": 2909230,
       "city": "Hattingen",
-      "population": 56866
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 56866,
+      "club_exception": false
     },
     {
       "id": 2904795,
       "city": "Hilden",
-      "population": 56565
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 56565,
+      "club_exception": false
     },
     {
       "id": 2841648,
       "city": "Sankt Augustin",
-      "population": 56094
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 56094,
+      "club_exception": false
     },
     {
       "id": 2928963,
       "city": "Eschweiler",
-      "population": 55778
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 55778,
+      "club_exception": false
     },
     {
       "id": 2959223,
       "city": "Ahlen",
-      "population": 55280
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 55280,
+      "club_exception": false
     },
     {
       "id": 2953358,
       "city": "Bad Salzuflen",
-      "population": 54899
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 54899,
+      "club_exception": false
     },
     {
       "id": 2928396,
       "city": "Euskirchen",
-      "population": 54889
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 54889,
+      "club_exception": false
     },
     {
       "id": 2872504,
       "city": "Meerbusch",
-      "population": 54826
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 54826,
+      "club_exception": false
     },
     {
       "id": 2806914,
       "city": "Wolfenbüttel",
-      "population": 54740
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 54740,
+      "club_exception": false
     },
     {
       "id": 2897216,
       "city": "Hürth",
-      "population": 54678
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 54678,
+      "club_exception": false
     },
     {
       "id": 2834498,
       "city": "Schweinfurt",
-      "population": 54012
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 54012,
+      "club_exception": false
     },
     {
       "id": 2864054,
       "city": "Neustadt an der Weinstraße",
-      "population": 53984
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 53984,
+      "club_exception": false
     },
     {
       "id": 2851746,
       "city": "Pulheim",
-      "population": 53762
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 53762,
+      "club_exception": false
     },
     {
       "id": 2913761,
       "city": "Gummersbach",
-      "population": 53131
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 53131,
+      "club_exception": false
     },
     {
       "id": 2815330,
       "city": "Waiblingen",
-      "population": 52945
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 52945,
+      "club_exception": false
     },
     {
       "id": 2861934,
       "city": "Nordhorn",
-      "population": 52803
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 52803,
+      "club_exception": false
     },
     {
       "id": 2917788,
-      "city": "Universitäts- und Hansestadt Greifswald",
-      "population": 52731
+      "city": "Greifswald",
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 52731,
+      "club_exception": false
     },
     {
       "id": 2939658,
       "city": "Cuxhaven",
-      "population": 52677
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 52677,
+      "club_exception": false
     },
     {
       "id": 2809889,
       "city": "Wetzlar",
-      "population": 52656
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 52656,
+      "club_exception": false
     },
     {
       "id": 2871983,
       "city": "Menden",
-      "population": 52452
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 52452,
+      "club_exception": false
     },
     {
       "id": 2950344,
       "city": "Bergkamen",
-      "population": 52329
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 52329,
+      "club_exception": false
     },
     {
       "id": 2925259,
       "city": "Frechen",
-      "population": 52309
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 52309,
+      "club_exception": false
     },
     {
       "id": 2953436,
       "city": "Bad Homburg vor der Höhe",
-      "population": 51859
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 51859,
+      "club_exception": false
     },
     {
       "id": 2808559,
       "city": "Willich",
-      "population": 51843
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 51843,
+      "club_exception": false
     },
     {
       "id": 2930596,
       "city": "Emden",
-      "population": 51526
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 51526,
+      "club_exception": false
     },
     {
       "id": 2863941,
       "city": "Neu-Ulm",
-      "population": 51389
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 51389,
+      "club_exception": false
     },
     {
       "id": 2877088,
       "city": "Lingen",
-      "population": 51310
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 51310,
+      "club_exception": false
     },
     {
       "id": 2929671,
       "city": "Erftstadt",
-      "population": 51207
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 51207,
+      "club_exception": false
     },
     {
       "id": 2866110,
       "city": "Neubrück",
-      "population": 51109
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 51109,
+      "club_exception": false
     },
     {
       "id": 2881885,
       "city": "Lahr",
-      "population": 50775
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 50775,
+      "club_exception": false
     },
     {
       "id": 2896817,
       "city": "Ibbenbueren",
-      "population": 50577
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 50577,
+      "club_exception": false
     },
     {
       "id": 2855328,
       "city": "Passau",
-      "population": 50560
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 50560,
+      "club_exception": false
     },
     {
       "id": 2917138,
       "city": "Gronau",
-      "population": 50547
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 50547,
+      "club_exception": false
     },
     {
       "id": 2881062,
       "city": "Langenhagen",
-      "population": 50439
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 50439,
+      "club_exception": false
     },
     {
       "id": 2834265,
       "city": "Schwerte",
-      "population": 50399
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 50399,
+      "club_exception": false
     },
     {
       "id": 2830582,
       "city": "Speyer",
-      "population": 50343
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 50343,
+      "club_exception": false
     },
     {
       "id": 2907851,
       "city": "Heidenheim an der Brenz",
-      "population": 50067
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 50067,
+      "club_exception": false
     },
     {
       "id": 2855047,
       "city": "Peine",
-      "population": 49953
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 49953,
+      "club_exception": false
     },
     {
       "id": 2864435,
       "city": "Neunkirchen",
-      "population": 49843
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 49843,
+      "club_exception": false
     },
     {
       "id": 2953386,
       "city": "Bad Oeynhausen",
-      "population": 49513
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 49513,
+      "club_exception": false
     },
     {
       "id": 2878695,
       "city": "Leonberg",
-      "population": 49480
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 49480,
+      "club_exception": false
     },
     {
       "id": 2902768,
       "city": "Hof",
-      "population": 49239
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 49239,
+      "club_exception": false
     },
     {
       "id": 2887835,
       "city": "Kleve",
-      "population": 49072
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 49072,
+      "club_exception": false
     },
     {
       "id": 2849802,
       "city": "Ravensburg",
-      "population": 48825
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 48825,
+      "club_exception": false
     },
     {
       "id": 2930821,
       "city": "Elmshorn",
-      "population": 48703
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 48703,
+      "club_exception": false
     },
     {
       "id": 2946111,
       "city": "Bornheim",
-      "population": 48523
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 48523,
+      "club_exception": false
     },
     {
       "id": 2831708,
       "city": "Soest",
-      "population": 48037
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 48037,
+      "club_exception": false
     },
     {
       "id": 2906376,
       "city": "Hennef (Sieg)",
-      "population": 48002
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 48002,
+      "club_exception": false
     },
     {
       "id": 2850257,
       "city": "Rastatt",
-      "population": 47906
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 47906,
+      "club_exception": false
     },
     {
       "id": 2929600,
       "city": "Erkrath",
-      "population": 47815
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 47815,
+      "club_exception": false
     },
     {
       "id": 2943560,
       "city": "Bruchsal",
-      "population": 47784
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 47784,
+      "club_exception": false
     },
     {
       "id": 2831924,
       "city": "Singen",
-      "population": 47621
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 47621,
+      "club_exception": false
     },
     {
       "id": 2934662,
       "city": "Dülmen",
-      "population": 47495
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 47495,
+      "club_exception": false
     },
     {
       "id": 2925550,
       "city": "Frankenthal",
-      "population": 47438
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 47438,
+      "club_exception": false
     },
     {
       "id": 2905455,
       "city": "Herzogenrath",
-      "population": 47381
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 47381,
+      "club_exception": false
     },
     {
       "id": 2875881,
       "city": "Lörrach",
-      "population": 47002
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 47002,
+      "club_exception": false
     },
     {
       "id": 2958595,
       "city": "Albstadt",
-      "population": 46950
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 46950,
+      "club_exception": false
     },
     {
       "id": 2858738,
       "city": "Oberursel",
-      "population": 46736
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 46736,
+      "club_exception": false
     },
     {
       "id": 2918752,
       "city": "Gotha",
-      "population": 46615
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 46615,
+      "club_exception": false
     },
     {
       "id": 2872079,
       "city": "Melle",
-      "population": 46436
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 46436,
+      "club_exception": false
     },
     {
       "id": 2941694,
       "city": "Bünde",
-      "population": 46365
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 46365,
+      "club_exception": false
     },
     {
       "id": 2958141,
       "city": "Alsdorf",
-      "population": 46340
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 46340,
+      "club_exception": false
     },
     {
       "id": 2947444,
       "city": "Böblingen",
-      "population": 46282
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 46282,
+      "club_exception": false
     },
     {
       "id": 2847690,
       "city": "Rheda-Wiedenbrück",
-      "population": 46123
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 46123,
+      "club_exception": false
     },
     {
       "id": 2893438,
       "city": "Kamen",
-      "population": 45927
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 45927,
+      "club_exception": false
     },
     {
       "id": 2829901,
       "city": "Hansestadt Stade",
-      "population": 45634
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 45634,
+      "club_exception": false
     },
     {
       "id": 2807465,
       "city": "Wismar",
-      "population": 45255
+      "region_id": "GER-12",
+      "region": "Mecklenburg-Vorpommern",
+      "country": "GER",
+      "population": 45255,
+      "club_exception": false
     },
     {
       "id": 2956656,
       "city": "Amberg",
-      "population": 44737
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 44737,
+      "club_exception": false
     },
     {
       "id": 2864058,
       "city": "Neustadt am Rübenberge",
-      "population": 44668
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 44668,
+      "club_exception": false
     },
     {
       "id": 2929622,
       "city": "Erkelenz",
-      "population": 44650
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 44650,
+      "club_exception": false
     },
     {
       "id": 2899449,
       "city": "Homburg",
-      "population": 44607
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 44607,
+      "club_exception": false
     },
     {
       "id": 2826099,
       "city": "Straubing",
-      "population": 44580
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 44580,
+      "club_exception": false
     },
     {
       "id": 2871992,
       "city": "Memmingen",
-      "population": 44192
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 44192,
+      "club_exception": false
     },
     {
       "id": 2943320,
       "city": "Brühl",
-      "population": 44137
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 44137,
+      "club_exception": false
     },
     {
       "id": 2927268,
       "city": "Fellbach",
-      "population": 43935
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 43935,
+      "club_exception": false
     },
     {
       "id": 2879367,
       "city": "Lehrte",
-      "population": 43920
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 43920,
+      "club_exception": false
     },
     {
       "id": 2861982,
       "city": "Nordhausen",
-      "population": 43912
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 43912,
+      "club_exception": false
     },
     {
       "id": 2925192,
       "city": "Freiberg",
-      "population": 43670
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 43670,
+      "club_exception": false
     },
     {
       "id": 2853574,
       "city": "Pirmasens",
-      "population": 43582
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 43582,
+      "club_exception": false
     },
     {
       "id": 2918840,
       "city": "Goslar",
-      "population": 43560
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 43560,
+      "club_exception": false
     },
     {
       "id": 2949012,
       "city": "Bietigheim-Bissingen",
-      "population": 43556
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 43556,
+      "club_exception": false
     },
     {
       "id": 3336891,
       "city": "Filderstadt",
-      "population": 43550
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 43550,
+      "club_exception": false
     },
     {
       "id": 2824948,
       "city": "Suhl",
-      "population": 43509
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 43509,
+      "club_exception": false
     },
     {
       "id": 2812174,
       "city": "Weinheim",
-      "population": 43325
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 43325,
+      "club_exception": false
     },
     {
       "id": 3336893,
       "city": "Rodgau",
-      "population": 43315
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 43315,
+      "club_exception": false
     },
     {
       "id": 2953416,
       "city": "Bad Kreuznach",
-      "population": 43213
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 43213,
+      "club_exception": false
     },
     {
       "id": 2869791,
       "city": "Monheim am Rhein",
-      "population": 43038
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 43038,
+      "club_exception": false
     },
     {
       "id": 2920478,
       "city": "Gifhorn",
-      "population": 43000
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 43000,
+      "club_exception": false
     },
     {
       "id": 2843729,
       "city": "Rottenburg",
-      "population": 42721
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 42721,
+      "club_exception": false
     },
     {
       "id": 2925034,
       "city": "Freising",
-      "population": 42570
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 42570,
+      "club_exception": false
     },
     {
       "id": 2813040,
       "city": "Weiden",
-      "population": 42550
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 42550,
+      "club_exception": false
     },
     {
       "id": 2892080,
       "city": "Kaufbeuren",
-      "population": 42505
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 42505,
+      "club_exception": false
     },
     {
       "id": 2866333,
       "city": "Nettetal",
-      "population": 42417
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 42417,
+      "club_exception": false
     },
     {
       "id": 2894375,
       "city": "Kaarst",
-      "population": 42112
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 42112,
+      "club_exception": false
     },
     {
       "id": 2933882,
       "city": "Eberswalde",
-      "population": 41980
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 41980,
+      "club_exception": false
     },
     {
       "id": 2951881,
       "city": "Bautzen",
-      "population": 41972
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 41972,
+      "club_exception": false
     },
     {
       "id": 2878943,
       "city": "Lemgo",
-      "population": 41943
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 41943,
+      "club_exception": false
     },
     {
       "id": 2939951,
       "city": "Coburg",
-      "population": 41901
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 41901,
+      "club_exception": false
     },
     {
       "id": 2882087,
       "city": "Laatzen",
-      "population": 41838
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 41838,
+      "club_exception": false
     },
     {
       "id": 2935220,
       "city": "Dreieich",
-      "population": 41692
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 41692,
+      "club_exception": false
     },
     {
       "id": 2836320,
       "city": "Schorndorf",
-      "population": 41647
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 41647,
+      "club_exception": false
     },
     {
       "id": 2881646,
       "city": "Landau in der Pfalz",
-      "population": 41612
+      "region_id": "GER-08",
+      "region": "Rheinland-Pfalz",
+      "country": "GER",
+      "population": 41612,
+      "club_exception": false
     },
     {
       "id": 2907201,
       "city": "Heinsberg",
-      "population": 41505
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 41505,
+      "club_exception": false
     },
     {
       "id": 2833564,
       "city": "Seevetal",
-      "population": 41266
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 41266,
+      "club_exception": false
     },
     {
       "id": 2805761,
       "city": "Wunstorf",
-      "population": 41211
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 41211,
+      "club_exception": false
     },
     {
       "id": 2879185,
       "city": "Leinfelden-Echterdingen",
-      "population": 41185
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 41185,
+      "club_exception": false
     },
     {
       "id": 2885734,
       "city": "Königswinter",
-      "population": 41164
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 41164,
+      "club_exception": false
     },
     {
       "id": 2950978,
       "city": "Bensheim",
-      "population": 41124
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 41124,
+      "club_exception": false
     },
     {
       "id": 2816630,
       "city": "Völklingen",
-      "population": 40952
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 40952,
+      "club_exception": false
     },
     {
       "id": 2921039,
       "city": "Germering",
-      "population": 40916
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 40916,
+      "club_exception": false
     },
     {
       "id": 2946228,
       "city": "Borken",
-      "population": 40876
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 40876,
+      "club_exception": false
     },
     {
       "id": 2942323,
       "city": "Buchholz in der Nordheide",
-      "population": 40849
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 40849,
+      "club_exception": false
     },
     {
       "id": 2857129,
       "city": "Oranienburg",
-      "population": 40793
+      "region_id": "GER-11",
+      "region": "Brandenburg",
+      "country": "GER",
+      "population": 40793,
+      "club_exception": false
     },
     {
       "id": 2931574,
       "city": "Eisenach",
-      "population": 40747
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 40747,
+      "club_exception": false
     },
     {
       "id": 2853658,
       "city": "Pinneberg",
-      "population": 40577
+      "region_id": "GER-10",
+      "region": "Schleswig-Holstein",
+      "country": "GER",
+      "population": 40577,
+      "club_exception": false
     },
     {
       "id": 2853572,
       "city": "Pirna",
-      "population": 40322
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 40322,
+      "club_exception": false
     },
     {
       "id": 2954006,
       "city": "Aurich",
-      "population": 40319
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 40319,
+      "club_exception": false
     },
     {
       "id": 2861632,
       "city": "Nürtingen",
-      "population": 40210
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 40210,
+      "club_exception": false
     },
     {
       "id": 2890473,
       "city": "Kirchheim unter Teck",
-      "population": 40206
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 40206,
+      "club_exception": false
     },
     {
       "id": 2898111,
       "city": "Hückelhoven",
-      "population": 39828
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 39828,
+      "club_exception": false
     },
     {
       "id": 2939623,
       "city": "Dachau",
-      "population": 39740
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 39740,
+      "club_exception": false
     },
     {
       "id": 2911665,
       "city": "Halberstadt",
-      "population": 39729
+      "region_id": "GER-14",
+      "region": "Saxony-Anhalt",
+      "country": "GER",
+      "population": 39729,
+      "club_exception": false
     },
     {
       "id": 2891951,
       "city": "Kehl",
-      "population": 39584
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 39584,
+      "club_exception": false
     },
     {
       "id": 2864549,
       "city": "Neumarkt in der Oberpfalz",
-      "population": 39557
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 39557,
+      "club_exception": false
     },
     {
       "id": 2871535,
       "city": "Mettmann",
-      "population": 39550
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 39550,
+      "club_exception": false
     },
     {
       "id": 2876187,
       "city": "Löhne",
-      "population": 39521
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 39521,
+      "club_exception": false
     },
     {
       "id": 2893264,
       "city": "Kamp-Lintfort",
-      "population": 39490
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 39490,
+      "club_exception": false
     },
     {
       "id": 2925017,
       "city": "Freital",
-      "population": 39281
+      "region_id": "GER-13",
+      "region": "Saxony",
+      "country": "GER",
+      "population": 39281,
+      "club_exception": false
     },
     {
       "id": 2832521,
       "city": "Siegburg",
-      "population": 39135
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 39135,
+      "club_exception": false
     },
     {
       "id": 2874230,
       "city": "Maintal",
-      "population": 38987
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 38987,
+      "club_exception": false
     },
     {
       "id": 2896514,
       "city": "Ilmenau",
-      "population": 38834
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 38834,
+      "club_exception": false
     },
     {
       "id": 2953568,
       "city": "Backnang",
-      "population": 38818
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 38818,
+      "club_exception": false
     },
     {
       "id": 2881279,
       "city": "Langen",
-      "population": 38785
+      "region_id": "GER-05",
+      "region": "Hesse",
+      "country": "GER",
+      "population": 38785,
+      "club_exception": false
     },
     {
       "id": 2814127,
       "city": "Warendorf",
-      "population": 38707
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 38707,
+      "club_exception": false
     },
     {
       "id": 2841590,
       "city": "Sankt Ingbert",
-      "population": 38697
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 38697,
+      "club_exception": false
     },
     {
       "id": 2928615,
       "city": "Ettlingen",
-      "population": 38578
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 38578,
+      "club_exception": false
     },
     {
       "id": 2957773,
       "city": "Altenburg",
-      "population": 38568
+      "region_id": "GER-15",
+      "region": "Thuringia",
+      "country": "GER",
+      "population": 38568,
+      "club_exception": false
     },
     {
       "id": 2835537,
       "city": "Schwabach",
-      "population": 38554
+      "region_id": "GER-02",
+      "region": "Bavaria",
+      "country": "GER",
+      "population": 38554,
+      "club_exception": false
     },
     {
       "id": 2842632,
       "city": "Saarlouis",
-      "population": 38333
+      "region_id": "GER-09",
+      "region": "Saarland",
+      "country": "GER",
+      "population": 38333,
+      "club_exception": false
     },
     {
       "id": 2940451,
       "city": "Buxtehude",
-      "population": 38192
+      "region_id": "GER-06",
+      "region": "Lower Saxony",
+      "country": "GER",
+      "population": 38192,
+      "club_exception": false
     },
     {
       "id": 2959279,
       "city": "Ahaus",
-      "population": 38165
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 38165,
+      "club_exception": false
     },
     {
       "id": 2911395,
       "city": "Haltern am See",
-      "population": 38142
+      "region_id": "GER-07",
+      "region": "North Rhine-Westphalia",
+      "country": "GER",
+      "population": 38142,
+      "club_exception": false
+    },
+    {
+      "id": 2902584,
+      "city": "Hoffenheim",
+      "region_id": "GER-01",
+      "region": "Baden-Wurttemberg",
+      "country": "GER",
+      "population": 3330,
+      "club_exception": true
     }
-  ]
+  ],
+  "rank": 13
 }

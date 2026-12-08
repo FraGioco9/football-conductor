@@ -1,1506 +1,2715 @@
 {
   "code": "NED",
-  "rank": 9,
   "cities": [
     {
       "id": 2747891,
       "city": "Rotterdam",
-      "population": 868135
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 868135,
+      "club_exception": false
     },
     {
       "id": 2759794,
       "city": "Amsterdam",
-      "population": 741636
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 741636,
+      "club_exception": false
+    },
+    {
+      "id": 2747373,
+      "city": "Den Haag",
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 474292,
+      "club_exception": true
     },
     {
       "id": 2745912,
       "city": "Utrecht",
-      "population": 376435
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 376435,
+      "club_exception": false
     },
     {
       "id": 2755251,
       "city": "Groningen",
-      "population": 244807
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 244807,
+      "club_exception": false
     },
     {
       "id": 2756253,
       "city": "Eindhoven",
-      "population": 235691
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 235691,
+      "club_exception": false
     },
     {
       "id": 2746301,
       "city": "Tilburg",
-      "population": 221947
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 221947,
+      "club_exception": false
     },
     {
       "id": 2758401,
       "city": "Breda",
-      "population": 184126
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 184126,
+      "club_exception": false
     },
     {
       "id": 2750053,
       "city": "Nijmegen",
-      "population": 177359
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 177359,
+      "club_exception": false
     },
     {
       "id": 2759879,
-      "city": "Almere Stad",
-      "population": 176432
+      "city": "Almere",
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 176432,
+      "club_exception": false
     },
     {
       "id": 2755003,
       "city": "Haarlem",
-      "population": 162543
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 162543,
+      "club_exception": false
     },
     {
       "id": 2759661,
       "city": "Arnhem",
-      "population": 162424
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 162424,
+      "club_exception": false
     },
     {
       "id": 2747351,
       "city": "'s-Hertogenbosch",
-      "population": 160783
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 160783,
+      "club_exception": false
     },
     {
       "id": 2756071,
       "city": "Enschede",
-      "population": 153655
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 153655,
+      "club_exception": false
     },
     {
       "id": 2744114,
       "city": "Zaanstad",
-      "population": 140085
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 140085,
+      "club_exception": false
     },
     {
       "id": 2759821,
       "city": "Amersfoort",
-      "population": 139914
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 139914,
+      "club_exception": false
     },
     {
       "id": 2759706,
       "city": "Apeldoorn",
-      "population": 136670
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 136670,
+      "club_exception": false
     },
     {
       "id": 2753801,
       "city": "Hoofddorp",
-      "population": 132734
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 132734,
+      "club_exception": false
     },
     {
       "id": 2743477,
       "city": "Zwolle",
-      "population": 129840
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 129840,
+      "club_exception": false
     },
     {
       "id": 2751792,
       "city": "Leeuwarden",
-      "population": 124481
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 124481,
+      "club_exception": false
     },
     {
       "id": 2751283,
       "city": "Maastricht",
-      "population": 122378
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 122378,
+      "club_exception": false
     },
     {
       "id": 2751773,
       "city": "Leiden",
-      "population": 119713
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 119713,
+      "club_exception": false
     },
     {
       "id": 2756669,
       "city": "Dordrecht",
-      "population": 119260
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 119260,
+      "club_exception": false
     },
     {
       "id": 2743856,
       "city": "Zoetermeer",
-      "population": 115845
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 115845,
+      "club_exception": false
     },
     {
       "id": 2745641,
       "city": "Venlo",
-      "population": 101988
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 101988,
+      "club_exception": false
     },
     {
       "id": 2756987,
       "city": "Deventer",
-      "population": 97331
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 97331,
+      "club_exception": false
     },
     {
       "id": 2757345,
       "city": "Delft",
-      "population": 95060
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 95060,
+      "club_exception": false
     },
     {
       "id": 2759899,
       "city": "Alkmaar",
-      "population": 94853
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 94853,
+      "club_exception": false
     },
     {
       "id": 2754652,
       "city": "Heerlen",
-      "population": 93084
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 93084,
+      "club_exception": false
     },
     {
       "id": 2754064,
       "city": "Hilversum",
-      "population": 83640
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 83640,
+      "club_exception": false
     },
     {
       "id": 2754394,
       "city": "Hengelo",
-      "population": 82311
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 82311,
+      "club_exception": false
     },
     {
       "id": 2748413,
       "city": "Purmerend",
-      "population": 80117
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 80117,
+      "club_exception": false
     },
     {
       "id": 2751738,
       "city": "Lelystad",
-      "population": 79811
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 79811,
+      "club_exception": false
     },
     {
       "id": 2759798,
       "city": "Amstelveen",
-      "population": 79639
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 79639,
+      "club_exception": false
     },
     {
       "id": 2747930,
       "city": "Roosendaal",
-      "population": 77725
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 77725,
+      "club_exception": false
     },
     {
       "id": 2749234,
       "city": "Oss",
-      "population": 76430
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 76430,
+      "club_exception": false
     },
     {
       "id": 2747596,
       "city": "Schiedam",
-      "population": 75438
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 75438,
+      "club_exception": false
     },
     {
       "id": 2746932,
       "city": "Spijkenisse",
-      "population": 74988
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 74988,
+      "club_exception": false
     },
     {
       "id": 2754447,
       "city": "Helmond",
-      "population": 74740
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 74740,
+      "club_exception": false
     },
     {
       "id": 2745467,
       "city": "Vlaardingen",
-      "population": 73798
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 73798,
+      "club_exception": false
     },
     {
       "id": 2759887,
       "city": "Almelo",
-      "population": 72725
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 72725,
+      "club_exception": false
     },
     {
       "id": 2755420,
       "city": "Gouda",
-      "population": 71952
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 71952,
+      "club_exception": false
     },
     {
       "id": 2744118,
       "city": "Zaandam",
-      "population": 71708
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 71708,
+      "club_exception": false
     },
     {
       "id": 2759875,
       "city": "Alphen aan den Rijn",
-      "population": 70251
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 70251,
+      "club_exception": false
     },
     {
       "id": 2753638,
       "city": "Hoorn",
-      "population": 68852
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 68852,
+      "club_exception": false
     },
     {
       "id": 2759633,
       "city": "Assen",
-      "population": 68836
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 68836,
+      "club_exception": false
     },
     {
       "id": 2756429,
       "city": "Ede",
-      "population": 67670
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 67670,
+      "club_exception": false
     },
     {
       "id": 2759145,
       "city": "Bergen op Zoom",
-      "population": 66256
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 66256,
+      "club_exception": false
     },
     {
       "id": 2758012,
       "city": "Capelle aan den IJssel",
-      "population": 65255
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 65255,
+      "club_exception": false
     },
     {
       "id": 2750325,
       "city": "Nieuwegein",
-      "population": 61489
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 61489,
+      "club_exception": false
     },
     {
       "id": 2745774,
       "city": "Veenendaal",
-      "population": 61271
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 61271,
+      "club_exception": false
     },
     {
       "id": 2743977,
       "city": "Zeist",
-      "population": 60949
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 60949,
+      "club_exception": false
     },
     {
       "id": 2757220,
       "city": "Den Helder",
-      "population": 59569
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 59569,
+      "club_exception": false
     },
     {
       "id": 2754861,
       "city": "Hardenberg",
-      "population": 57909
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 57909,
+      "club_exception": false
     },
     {
       "id": 2756136,
       "city": "Emmen",
-      "population": 57010
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 57010,
+      "club_exception": false
     },
     {
       "id": 2749450,
       "city": "Oosterhout",
-      "population": 53107
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 53107,
+      "club_exception": false
     },
     {
       "id": 2756767,
       "city": "Doetinchem",
-      "population": 49906
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 49906,
+      "club_exception": false
     },
     {
       "id": 2752923,
       "city": "Kerkrade",
-      "population": 49777
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 49777,
+      "club_exception": false
     },
     {
       "id": 2753106,
       "city": "Kampen",
-      "population": 48980
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 48980,
+      "club_exception": false
     },
     {
       "id": 2744911,
       "city": "Weert",
-      "population": 48662
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 48662,
+      "club_exception": false
     },
     {
       "id": 2744248,
       "city": "Woerden",
-      "population": 48431
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 48431,
+      "club_exception": false
     },
     {
       "id": 2747203,
       "city": "Sittard",
-      "population": 48400
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 48400,
+      "club_exception": false
     },
     {
       "id": 2754659,
       "city": "Heerhugowaard",
-      "population": 47580
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 47580,
+      "club_exception": false
     },
     {
       "id": 2748076,
       "city": "Rijswijk",
-      "population": 47299
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 47299,
+      "club_exception": false
     },
     {
       "id": 2750896,
       "city": "Middelburg",
-      "population": 46485
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 46485,
+      "club_exception": false
     },
     {
       "id": 2756139,
       "city": "Emmeloord",
-      "population": 46409
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 46409,
+      "club_exception": false
     },
     {
       "id": 2743493,
       "city": "Zwijndrecht",
-      "population": 45696
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 45696,
+      "club_exception": false
     },
     {
       "id": 2745123,
       "city": "Waalwijk",
-      "population": 45610
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 45610,
+      "club_exception": false
     },
     {
       "id": 2745392,
       "city": "Vlissingen",
-      "population": 45273
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 45273,
+      "club_exception": false
     },
     {
       "id": 2748172,
       "city": "Ridderkerk",
-      "population": 45189
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 45189,
+      "club_exception": false
     },
     {
       "id": 2756644,
       "city": "Drachten",
-      "population": 45186
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 45186,
+      "club_exception": false
     },
     {
       "id": 2747034,
       "city": "Soest",
-      "population": 45021
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 45021,
+      "club_exception": false
     },
     {
       "id": 2748000,
       "city": "Roermond",
-      "population": 44975
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 44975,
+      "club_exception": false
     },
     {
       "id": 2755996,
       "city": "Etten-Leur",
-      "population": 43869
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 43869,
+      "club_exception": false
     },
     {
       "id": 2754669,
       "city": "Heerenveen",
-      "population": 43094
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 43094,
+      "club_exception": false
     },
     {
       "id": 2753468,
       "city": "Huizen",
-      "population": 41273
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 41273,
+      "club_exception": false
     },
     {
       "id": 2746331,
       "city": "Tiel",
-      "population": 40702
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 40702,
+      "club_exception": false
     },
     {
       "id": 2754848,
       "city": "Harderwijk",
-      "population": 40516
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 40516,
+      "club_exception": false
     },
     {
       "id": 2751316,
       "city": "Maarssen",
-      "population": 39675
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 39675,
+      "club_exception": false
     },
     {
       "id": 2754697,
       "city": "Heemskerk",
-      "population": 39191
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 39191,
+      "club_exception": false
     },
     {
       "id": 2745634,
       "city": "Venray",
-      "population": 39047
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 39047,
+      "club_exception": false
     },
     {
       "id": 2753719,
       "city": "Hoogeveen",
-      "population": 38754
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 38754,
+      "club_exception": false
     },
     {
       "id": 2759426,
       "city": "Barendrecht",
-      "population": 38672
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 38672,
+      "club_exception": false
     },
     {
       "id": 2750065,
       "city": "Nijkerk",
-      "population": 38335
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 38335,
+      "club_exception": false
     },
     {
       "id": 2745321,
       "city": "Voorburg",
-      "population": 38000
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 38000,
+      "club_exception": false
     },
     {
       "id": 2758998,
       "city": "Beverwijk",
-      "population": 37585
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 37585,
+      "club_exception": false
     },
     {
       "id": 2755476,
       "city": "Goes",
-      "population": 36931
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 36931,
+      "club_exception": false
     },
     {
       "id": 2743608,
       "city": "Zutphen",
-      "population": 36188
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 36188,
+      "club_exception": false
     },
     {
       "id": 2745088,
       "city": "Wageningen",
-      "population": 35433
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 35433,
+      "club_exception": false
     },
     {
       "id": 2759407,
       "city": "Barneveld",
-      "population": 35095
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 35095,
+      "club_exception": false
     },
     {
       "id": 2753666,
       "city": "Hoogvliet",
-      "population": 34950
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 34950,
+      "club_exception": false
     },
     {
       "id": 2755434,
       "city": "Gorinchem",
-      "population": 34736
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 34736,
+      "club_exception": false
     },
     {
       "id": 2746005,
       "city": "Uden",
-      "population": 34601
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 34601,
+      "club_exception": false
     },
     {
       "id": 2753355,
       "city": "IJsselstein",
-      "population": 33886
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 33886,
+      "club_exception": false
     },
     {
       "id": 2756059,
       "city": "Epe",
-      "population": 33385
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 33385,
+      "club_exception": false
     },
     {
       "id": 2747063,
       "city": "Sneek",
-      "population": 32811
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 32811,
+      "club_exception": false
     },
     {
       "id": 2755616,
       "city": "Geleen",
-      "population": 32790
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 32790,
+      "club_exception": false
     },
     {
       "id": 2751285,
       "city": "Maassluis",
-      "population": 32780
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 32780,
+      "club_exception": false
     },
     {
       "id": 2744514,
       "city": "Wijchen",
-      "population": 32693
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 32693,
+      "club_exception": false
     },
     {
       "id": 2753376,
       "city": "IJmuiden",
-      "population": 31925
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 31925,
+      "club_exception": false
     },
     {
       "id": 2750121,
       "city": "Nieuw-Vennep",
-      "population": 31790
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 31790,
+      "club_exception": false
     },
     {
       "id": 2748729,
       "city": "Papendrecht",
-      "population": 31621
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 31621,
+      "club_exception": false
     },
     {
       "id": 2749644,
       "city": "Oldenzaal",
-      "population": 31410
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 31410,
+      "club_exception": false
     },
     {
       "id": 2758064,
       "city": "Bussum",
-      "population": 31334
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 31334,
+      "club_exception": false
     },
     {
       "id": 2745860,
       "city": "Valkenswaard",
-      "population": 31071
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 31071,
+      "club_exception": false
     },
     {
       "id": 2750947,
       "city": "Meppel",
-      "population": 30697
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 30697,
+      "club_exception": false
     },
     {
       "id": 6941548,
       "city": "Ypenburg",
-      "population": 30000
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 30000,
+      "club_exception": false
     },
     {
       "id": 2759154,
       "city": "Bergen",
-      "population": 29715
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 29715,
+      "club_exception": false
     },
     {
       "id": 2744332,
       "city": "Winterswijk",
-      "population": 29623
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 29623,
+      "club_exception": false
     },
     {
       "id": 2758460,
       "city": "Boxtel",
-      "population": 29511
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 29511,
+      "club_exception": false
     },
     {
       "id": 2758174,
       "city": "Brunssum",
-      "population": 29254
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 29254,
+      "club_exception": false
     },
     {
       "id": 2751687,
       "city": "Leusden",
-      "population": 29215
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 29215,
+      "club_exception": false
     },
     {
       "id": 2759040,
       "city": "Best",
-      "population": 29074
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 29074,
+      "club_exception": false
     },
     {
       "id": 2752264,
       "city": "Krimpen aan den IJssel",
-      "population": 29017
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 29017,
+      "club_exception": false
     },
     {
       "id": 2757340,
       "city": "Delfzijl",
-      "population": 28649
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 28649,
+      "club_exception": false
     },
     {
       "id": 2745973,
       "city": "Uithoorn",
-      "population": 28434
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 28434,
+      "club_exception": false
     },
     {
       "id": 2745783,
       "city": "Veendam",
-      "population": 28155
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 28155,
+      "club_exception": false
     },
     {
       "id": 2756559,
       "city": "Dronten",
-      "population": 28073
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 28073,
+      "club_exception": false
     },
     {
       "id": 2746420,
       "city": "Terneuzen",
-      "population": 27930
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 27930,
+      "club_exception": false
     },
     {
       "id": 2755619,
       "city": "Geldrop",
-      "population": 27900
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 27900,
+      "club_exception": false
     },
     {
       "id": 2748083,
       "city": "Rijssen",
-      "population": 27740
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 27740,
+      "club_exception": false
     },
     {
       "id": 2757872,
       "city": "Culemborg",
-      "population": 26826
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 26826,
+      "club_exception": false
     },
     {
       "id": 2757850,
       "city": "Dalfsen",
-      "population": 26575
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 26575,
+      "club_exception": false
     },
     {
       "id": 2744102,
       "city": "Zaltbommel",
-      "population": 26383
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 26383,
+      "club_exception": false
     },
     {
       "id": 2743949,
       "city": "Zevenaar",
-      "population": 26063
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 26063,
+      "club_exception": false
     },
     {
       "id": 2749680,
       "city": "Oisterwijk",
-      "population": 25980
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 25980,
+      "club_exception": false
     },
     {
       "id": 2751771,
       "city": "Leiderdorp",
-      "population": 25966
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 25966,
+      "club_exception": false
     },
     {
       "id": 2755633,
       "city": "Geldermalsen",
-      "population": 25734
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 25734,
+      "club_exception": false
     },
     {
       "id": 2754692,
       "city": "Heemstede",
-      "population": 25562
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 25562,
+      "club_exception": false
     },
     {
       "id": 2759016,
       "city": "Beuningen",
-      "population": 25557
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 25557,
+      "club_exception": false
     },
     {
       "id": 2756507,
       "city": "Duiven",
-      "population": 25469
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 25469,
+      "club_exception": false
     },
     {
       "id": 2756723,
       "city": "Dongen",
-      "population": 25464
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 25464,
+      "club_exception": false
     },
     {
       "id": 2759631,
       "city": "Assendelft",
-      "population": 25460
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 25460,
+      "club_exception": false
     },
     {
       "id": 2744991,
       "city": "Wassenaar",
-      "population": 25353
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 25353,
+      "club_exception": false
     },
     {
       "id": 2745726,
       "city": "Veghel",
-      "population": 25352
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 25352,
+      "club_exception": false
     },
     {
       "id": 2744549,
       "city": "Wierden",
-      "population": 25342
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 25342,
+      "club_exception": false
     },
     {
       "id": 2745096,
       "city": "Waddinxveen",
-      "population": 25338
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 25338,
+      "club_exception": false
     },
     {
       "id": 2745154,
       "city": "Vught",
-      "population": 25043
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 25043,
+      "club_exception": false
     },
     {
       "id": 2750039,
       "city": "Nijverdal",
-      "population": 25000
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 25000,
+      "club_exception": false
     },
     {
       "id": 2753996,
       "city": "Hoensbroek",
-      "population": 25000
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 25000,
+      "club_exception": false
     },
     {
       "id": 2759544,
       "city": "Baarn",
-      "population": 24584
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 24584,
+      "club_exception": false
     },
     {
       "id": 2749812,
       "city": "Noordwijk-Binnen",
-      "population": 24363
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 24363,
+      "club_exception": false
     },
     {
       "id": 2756888,
       "city": "Diemen",
-      "population": 24361
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 24361,
+      "club_exception": false
     },
     {
       "id": 2754516,
       "city": "Heiloo",
-      "population": 24144
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 24144,
+      "club_exception": false
     },
     {
       "id": 2755030,
       "city": "Haaksbergen",
-      "population": 24137
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 24137,
+      "club_exception": false
     },
     {
       "id": 2758598,
       "city": "Borne",
-      "population": 23877
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 23877,
+      "club_exception": false
     },
     {
       "id": 2747169,
       "city": "Sliedrecht",
-      "population": 23854
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 23854,
+      "club_exception": false
     },
     {
       "id": 2757991,
       "city": "Castricum",
-      "population": 23790
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 23790,
+      "club_exception": false
     },
     {
       "id": 2746804,
       "city": "Steenbergen",
-      "population": 23582
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 23582,
+      "club_exception": false
     },
     {
       "id": 2749182,
       "city": "Oud-Beijerland",
-      "population": 23569
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 23569,
+      "club_exception": false
     },
     {
       "id": 2758927,
       "city": "Bilthoven",
-      "population": 23248
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 23248,
+      "club_exception": false
     },
     {
       "id": 2747584,
       "city": "Schijndel",
-      "population": 23239
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 23239,
+      "club_exception": false
     },
     {
       "id": 2749780,
       "city": "Nuenen",
-      "population": 23223
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 23223,
+      "club_exception": false
     },
     {
       "id": 2748392,
       "city": "Putten",
-      "population": 23168
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 23168,
+      "club_exception": false
     },
     {
       "id": 2747599,
       "city": "Scheveningen",
-      "population": 23000
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 23000,
+      "club_exception": false
     },
     {
       "id": 2751456,
       "city": "Loon op Zand",
-      "population": 23000
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 23000,
+      "club_exception": false
     },
     {
       "id": 2755464,
       "city": "Goirle",
-      "population": 22646
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 22646,
+      "club_exception": false
     },
     {
       "id": 2745301,
       "city": "Voorschoten",
-      "population": 22468
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 22468,
+      "club_exception": false
     },
     {
       "id": 2751424,
       "city": "Losser",
-      "population": 22431
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 22431,
+      "club_exception": false
     },
     {
       "id": 2751547,
       "city": "Lisse",
-      "population": 22321
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 22321,
+      "club_exception": false
     },
     {
       "id": 2758587,
       "city": "Borssele",
-      "population": 22285
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 22285,
+      "club_exception": false
     },
     {
       "id": 2745932,
       "city": "Urk",
-      "population": 22173
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 22173,
+      "club_exception": false
     },
     {
       "id": 2757295,
       "city": "De Meern",
-      "population": 22116
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 22116,
+      "club_exception": false
     },
     {
       "id": 2745340,
       "city": "Volendam",
-      "population": 22000
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 22000,
+      "club_exception": false
     },
     {
       "id": 2754454,
       "city": "Hellevoetsluis",
-      "population": 21927
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 21927,
+      "club_exception": false
     },
     {
       "id": 2756232,
       "city": "Elburg",
-      "population": 21844
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 21844,
+      "club_exception": false
     },
     {
       "id": 2753706,
       "city": "Hoogezand",
-      "population": 21480
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 21480,
+      "club_exception": false
     },
     {
       "id": 2758177,
       "city": "Brummen",
-      "population": 21344
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 21344,
+      "club_exception": false
     },
     {
       "id": 2749723,
       "city": "Oegstgeest",
-      "population": 21149
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 21149,
+      "club_exception": false
     },
     {
       "id": 2754408,
       "city": "Hendrik-Ido-Ambacht",
-      "population": 21027
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 21027,
+      "club_exception": false
     },
     {
       "id": 2755669,
       "city": "Geertruidenberg",
-      "population": 20941
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 20941,
+      "club_exception": false
     },
     {
       "id": 2751808,
       "city": "Leerdam",
-      "population": 20758
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 20758,
+      "club_exception": false
     },
     {
       "id": 2756161,
       "city": "Elst",
-      "population": 20488
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 20488,
+      "club_exception": false
     },
     {
       "id": 2746133,
       "city": "Tubbergen",
-      "population": 20334
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 20334,
+      "club_exception": false
     },
     {
       "id": 2746504,
       "city": "Tegelen",
-      "population": 20190
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 20190,
+      "club_exception": false
     },
     {
       "id": 6929992,
       "city": "Berkel en Rodenrijs",
-      "population": 20189
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 20189,
+      "club_exception": false
     },
     {
       "id": 2747720,
       "city": "Schagen",
-      "population": 20105
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 20105,
+      "club_exception": false
     },
     {
       "id": 2748371,
       "city": "Raalte",
-      "population": 20015
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 20015,
+      "club_exception": false
     },
     {
       "id": 2753010,
-      "city": "Katwijk aan Zee",
-      "population": 20010
+      "city": "Katwijk Aan Zee",
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 20010,
+      "club_exception": false
     },
     {
       "id": 2746860,
       "city": "Stadskanaal",
-      "population": 20000
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 20000,
+      "club_exception": false
     },
     {
       "id": 2757890,
       "city": "Cranendonck",
-      "population": 19966
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 19966,
+      "club_exception": false
     },
     {
       "id": 2745580,
       "city": "Vianen",
-      "population": 19931
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 19931,
+      "club_exception": false
     },
     {
       "id": 2753504,
       "city": "Huissen",
-      "population": 19725
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 19725,
+      "club_exception": false
     },
     {
       "id": 2751834,
       "city": "Leek",
-      "population": 19651
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 19651,
+      "club_exception": false
     },
     {
       "id": 2751651,
       "city": "Lichtenvoorde",
-      "population": 19590
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 19590,
+      "club_exception": false
     },
     {
       "id": 2744324,
       "city": "Wisch",
-      "population": 19496
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 19496,
+      "club_exception": false
     },
     {
       "id": 2749756,
       "city": "Nunspeet",
-      "population": 19496
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 19496,
+      "club_exception": false
     },
     {
       "id": 2758765,
       "city": "Bodegraven",
-      "population": 19395
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 19395,
+      "club_exception": false
     },
     {
       "id": 2747364,
       "city": "'s-Gravenzande",
-      "population": 19190
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 19190,
+      "club_exception": false
     },
     {
       "id": 2760123,
       "city": "Aalten",
-      "population": 19141
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 19141,
+      "club_exception": false
     },
     {
       "id": 2743997,
       "city": "Zeewolde",
-      "population": 19022
+      "region_id": "NED-16",
+      "region": "Flevoland",
+      "country": "NED",
+      "population": 19022,
+      "club_exception": false
     },
     {
       "id": 2749800,
       "city": "Nootdorp",
-      "population": 19020
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 19020,
+      "club_exception": false
     },
     {
       "id": 2759178,
       "city": "Benthuizen",
-      "population": 18959
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 18959,
+      "club_exception": false
     },
     {
       "id": 2755272,
       "city": "Groesbeek",
-      "population": 18741
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 18741,
+      "club_exception": false
     },
     {
       "id": 2756077,
       "city": "Enkhuizen",
-      "population": 18738
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 18738,
+      "club_exception": false
     },
     {
       "id": 2748591,
       "city": "Pijnacker",
-      "population": 18695
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 18695,
+      "club_exception": false
     },
     {
       "id": 2756619,
       "city": "Driebergen-Rijsenburg",
-      "population": 18553
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 18553,
+      "club_exception": false
     },
     {
       "id": 2750521,
       "city": "Naarden",
-      "population": 18520
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 18520,
+      "club_exception": false
     },
     {
       "id": 2744344,
       "city": "Winschoten",
-      "population": 18506
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 18506,
+      "club_exception": false
     },
     {
       "id": 2754073,
       "city": "Hillegom",
-      "population": 18419
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 18419,
+      "club_exception": false
     },
     {
       "id": 2759915,
       "city": "Alblasserdam",
-      "population": 18348
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 18348,
+      "club_exception": false
     },
     {
       "id": 2756543,
       "city": "Drunen",
-      "population": 18320
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 18320,
+      "club_exception": false
     },
     {
       "id": 2748178,
       "city": "Rhoon",
-      "population": 18250
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 18250,
+      "club_exception": false
     },
     {
       "id": 2756342,
       "city": "Eersel",
-      "population": 18185
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 18185,
+      "club_exception": false
     },
     {
       "id": 2759132,
       "city": "Bergeijk",
-      "population": 18181
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 18181,
+      "club_exception": false
     },
     {
       "id": 2748185,
       "city": "Rhenen",
-      "population": 18061
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 18061,
+      "club_exception": false
     },
     {
       "id": 2756896,
       "city": "Didam",
-      "population": 17812
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 17812,
+      "club_exception": false
     },
     {
       "id": 2744904,
       "city": "Weesp",
-      "population": 17802
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 17802,
+      "club_exception": false
     },
     {
       "id": 2750523,
       "city": "Naaldwijk",
-      "population": 17753
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 17753,
+      "club_exception": false
     },
     {
       "id": 2743595,
       "city": "Zwaag",
-      "population": 17671
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 17671,
+      "club_exception": false
     },
     {
       "id": 2745677,
       "city": "Velp",
-      "population": 17669
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 17669,
+      "club_exception": false
     },
     {
       "id": 2750884,
       "city": "Middelharnis",
-      "population": 17554
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 17554,
+      "club_exception": false
     },
     {
       "id": 2744483,
       "city": "Wijk bij Duurstede",
-      "population": 17465
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 17465,
+      "club_exception": false
     },
     {
       "id": 2755496,
       "city": "Glanerbrug",
-      "population": 17260
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 17260,
+      "club_exception": false
     },
     {
       "id": 2752240,
       "city": "Krommenie",
-      "population": 17240
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 17240,
+      "club_exception": false
     },
     {
       "id": 2746766,
       "city": "Steenwijk",
-      "population": 17138
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 17138,
+      "club_exception": false
     },
     {
       "id": 2747227,
       "city": "Sint-Oedenrode",
-      "population": 16931
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 16931,
+      "club_exception": false
     },
     {
       "id": 2755584,
       "city": "Gennep",
-      "population": 16642
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 16642,
+      "club_exception": false
     },
     {
       "id": 2759113,
       "city": "Bergschenhoek",
-      "population": 16579
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 16579,
+      "club_exception": false
     },
     {
       "id": 2756295,
       "city": "Eibergen",
-      "population": 16493
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 16493,
+      "club_exception": false
     },
     {
       "id": 2744042,
       "city": "Zandvoort",
-      "population": 16325
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 16325,
+      "club_exception": false
     },
     {
       "id": 2748130,
       "city": "Rijen",
-      "population": 16230
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 16230,
+      "club_exception": false
     },
     {
       "id": 2754817,
       "city": "Harlingen",
-      "population": 16119
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 16119,
+      "club_exception": false
     },
     {
       "id": 2755605,
       "city": "Gemert",
-      "population": 15995
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 15995,
+      "club_exception": false
     },
     {
       "id": 2758831,
       "city": "Blerick",
-      "population": 15820
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 15820,
+      "club_exception": false
     },
     {
       "id": 2746839,
       "city": "Staphorst",
-      "population": 15765
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 15765,
+      "club_exception": false
     },
     {
       "id": 2759524,
       "city": "Badhoevedorp",
-      "population": 15625
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 15625,
+      "club_exception": false
     },
     {
       "id": 2747751,
       "city": "Sassenheim",
-      "population": 15510
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 15510,
+      "club_exception": false
     },
     {
       "id": 7118109,
       "city": "Velserbroek",
-      "population": 15420
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 15420,
+      "club_exception": false
     },
     {
       "id": 2753184,
       "city": "Julianadorp",
-      "population": 15380
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 15380,
+      "club_exception": false
     },
     {
       "id": 2745674,
       "city": "Velsen-Noord",
-      "population": 15340
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 15340,
+      "club_exception": false
     },
     {
       "id": 2750815,
       "city": "Mijdrecht",
-      "population": 15230
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 15230,
+      "club_exception": false
     },
     {
       "id": 2758547,
       "city": "Boskoop",
-      "population": 15222
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 15222,
+      "club_exception": false
     },
     {
       "id": 2759197,
       "city": "Bennekom",
-      "population": 15160
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 15160,
+      "club_exception": false
     },
     {
       "id": 2756865,
       "city": "Dieren",
-      "population": 14842
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 14842,
+      "club_exception": false
     },
     {
       "id": 2757937,
       "city": "Coevorden",
-      "population": 14600
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 14600,
+      "club_exception": false
     },
     {
       "id": 2758333,
       "city": "Breukelen",
-      "population": 14498
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 14498,
+      "club_exception": false
     },
     {
       "id": 2751436,
       "city": "Lopik",
-      "population": 14013
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 14013,
+      "club_exception": false
     },
     {
       "id": 2748917,
       "city": "Oudorp",
-      "population": 13995
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 13995,
+      "club_exception": false
     },
     {
       "id": 2744580,
       "city": "Wezep",
-      "population": 13885
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 13885,
+      "club_exception": false
     },
     {
       "id": 2760134,
       "city": "Aalsmeer",
-      "population": 13730
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 13730,
+      "club_exception": false
     },
     {
       "id": 2746060,
       "city": "Twello",
-      "population": 13500
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 13500,
+      "club_exception": false
     },
     {
       "id": 2745978,
       "city": "Uitgeest",
-      "population": 13489
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 13489,
+      "club_exception": false
     },
     {
       "id": 2749053,
       "city": "Oudenbosch",
-      "population": 13380
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 13380,
+      "club_exception": false
     },
     {
       "id": 2753591,
       "city": "Horst",
-      "population": 13365
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 13365,
+      "club_exception": false
     },
     {
       "id": 2744174,
       "city": "Wormer",
-      "population": 13175
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 13175,
+      "club_exception": false
     },
     {
       "id": 2744194,
       "city": "Wolvega",
-      "population": 13090
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 13090,
+      "club_exception": false
     },
     {
       "id": 2753197,
       "city": "Joure",
-      "population": 13090
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 13090,
+      "club_exception": false
     },
     {
       "id": 2757698,
       "city": "Dedemsvaart",
-      "population": 13090
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 13090,
+      "club_exception": false
     },
     {
       "id": 2755358,
       "city": "Grave",
-      "population": 12999
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 12999,
+      "club_exception": false
     },
     {
       "id": 2755845,
       "city": "Franeker",
-      "population": 12996
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 12996,
+      "club_exception": false
     },
     {
       "id": 2758868,
       "city": "Blaricum",
-      "population": 12940
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 12940,
+      "club_exception": false
     },
     {
       "id": 2748280,
       "city": "Reeuwijk",
-      "population": 12817
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 12817,
+      "club_exception": false
     },
     {
       "id": 2754635,
       "city": "Heesch",
-      "population": 12810
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 12810,
+      "club_exception": false
     },
     {
       "id": 2745892,
       "city": "Vaassen",
-      "population": 12719
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 12719,
+      "club_exception": false
     },
     {
       "id": 2753358,
       "city": "IJsselmuiden",
-      "population": 12670
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 12670,
+      "club_exception": false
     },
     {
       "id": 2756759,
       "city": "Dokkum",
-      "population": 12669
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 12669,
+      "club_exception": false
     },
     {
       "id": 2751385,
       "city": "Lunteren",
-      "population": 12510
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 12510,
+      "club_exception": false
     },
     {
       "id": 2747870,
       "city": "Rozenburg",
-      "population": 12420
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 12420,
+      "club_exception": false
     },
     {
       "id": 2758462,
       "city": "Boxmeer",
-      "population": 12407
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 12407,
+      "club_exception": false
     },
     {
       "id": 2759687,
       "city": "Appingedam",
-      "population": 12364
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 12364,
+      "club_exception": false
     },
     {
       "id": 2751537,
       "city": "Lochem",
-      "population": 12360
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 12360,
+      "club_exception": false
     },
     {
       "id": 2747506,
       "city": "Schoonhoven",
-      "population": 12352
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 12352,
+      "club_exception": false
     },
     {
       "id": 2745182,
       "city": "Vriezenveen",
-      "population": 12310
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 12310,
+      "club_exception": false
     },
     {
       "id": 2759231,
       "city": "Bemmel",
-      "population": 12020
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 12020,
+      "club_exception": false
     },
     {
       "id": 2752798,
       "city": "Klazienaveen",
-      "population": 11919
+      "region_id": "NED-01",
+      "region": "Drenthe",
+      "country": "NED",
+      "population": 11919,
+      "club_exception": false
     },
     {
       "id": 2754768,
       "city": "Hattem",
-      "population": 11876
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 11876,
+      "club_exception": false
     },
     {
       "id": 2749811,
       "city": "Noordwijkerhout",
-      "population": 11875
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 11875,
+      "club_exception": false
     },
     {
       "id": 2757336,
       "city": "De Lier",
-      "population": 11823
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 11823,
+      "club_exception": false
     },
     {
       "id": 2749613,
       "city": "Ommen",
-      "population": 11820
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 11820,
+      "club_exception": false
     },
     {
       "id": 2751272,
       "city": "Made",
-      "population": 11795
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 11795,
+      "club_exception": false
     },
     {
       "id": 2756283,
       "city": "Eijsden",
-      "population": 11795
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 11795,
+      "club_exception": false
     },
     {
       "id": 2755485,
       "city": "Goedereede",
-      "population": 11597
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 11597,
+      "club_exception": false
     },
     {
       "id": 2750630,
       "city": "Monster",
-      "population": 11580
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 11580,
+      "club_exception": false
     },
     {
       "id": 2751874,
       "city": "Laren",
-      "population": 11547
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 11547,
+      "club_exception": false
     },
     {
       "id": 2756772,
       "city": "Doesburg",
-      "population": 11480
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 11480,
+      "club_exception": false
     },
     {
       "id": 2755449,
       "city": "Goor",
-      "population": 11460
+      "region_id": "NED-15",
+      "region": "Overijssel",
+      "country": "NED",
+      "population": 11460,
+      "club_exception": false
     },
     {
       "id": 2753688,
       "city": "Hoogkerk",
-      "population": 11405
+      "region_id": "NED-04",
+      "region": "Groningen",
+      "country": "NED",
+      "population": 11405,
+      "club_exception": false
     },
     {
       "id": 2752476,
       "city": "Koog aan de Zaan",
-      "population": 11306
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 11306,
+      "club_exception": false
     },
     {
       "id": 2744163,
       "city": "Woudenberg",
-      "population": 11305
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 11305,
+      "club_exception": false
     },
     {
       "id": 2746748,
       "city": "Stein",
-      "population": 11290
+      "region_id": "NED-05",
+      "region": "Limburg",
+      "country": "NED",
+      "population": 11290,
+      "club_exception": false
     },
     {
       "id": 2758001,
       "city": "Carnisse",
-      "population": 11225
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 11225,
+      "club_exception": false
     },
     {
       "id": 2744827,
       "city": "Werkendam",
-      "population": 11204
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 11204,
+      "club_exception": false
     },
     {
       "id": 2749503,
       "city": "Oosterbeek",
-      "population": 11138
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 11138,
+      "club_exception": false
     },
     {
       "id": 2748448,
       "city": "Prinsenbeek",
-      "population": 10720
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 10720,
+      "club_exception": false
     },
     {
       "id": 2747021,
       "city": "Someren",
-      "population": 10690
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 10690,
+      "club_exception": false
     },
     {
       "id": 2753686,
       "city": "Hoogland",
-      "population": 10587
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 10587,
+      "club_exception": false
     },
     {
       "id": 2758838,
       "city": "Bleiswijk",
-      "population": 10549
+      "region_id": "NED-11",
+      "region": "South Holland",
+      "country": "NED",
+      "population": 10549,
+      "club_exception": false
     },
     {
       "id": 2749525,
       "city": "Oosteinde",
-      "population": 10495
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 10495,
+      "club_exception": false
     },
     {
       "id": 2743913,
       "city": "Zierikzee",
-      "population": 10483
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 10483,
+      "club_exception": false
     },
     {
       "id": 2745953,
       "city": "Ulft",
-      "population": 10440
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 10440,
+      "club_exception": false
     },
     {
       "id": 2751980,
       "city": "Landsmeer",
-      "population": 10438
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 10438,
+      "club_exception": false
     },
     {
       "id": 2749683,
       "city": "Oirschot",
-      "population": 10393
+      "region_id": "NED-06",
+      "region": "North Brabant",
+      "country": "NED",
+      "population": 10393,
+      "club_exception": false
     },
     {
       "id": 2758626,
       "city": "Borculo",
-      "population": 10373
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 10373,
+      "club_exception": false
     },
     {
       "id": 2749341,
       "city": "Oost-Souburg",
-      "population": 10370
+      "region_id": "NED-10",
+      "region": "Zeeland",
+      "country": "NED",
+      "population": 10370,
+      "club_exception": false
     },
     {
       "id": 2756686,
       "city": "Doorn",
-      "population": 10330
+      "region_id": "NED-09",
+      "region": "Utrecht",
+      "country": "NED",
+      "population": 10330,
+      "club_exception": false
     },
     {
       "id": 2756039,
       "city": "Ermelo",
-      "population": 10255
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 10255,
+      "club_exception": false
     },
     {
       "id": 2759103,
       "city": "Burgum",
-      "population": 10190
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 10190,
+      "club_exception": false
     },
     {
       "id": 2758498,
       "city": "Bovenkarspel",
-      "population": 10122
+      "region_id": "NED-07",
+      "region": "North Holland",
+      "country": "NED",
+      "population": 10122,
+      "club_exception": false
     },
     {
       "id": 2756351,
       "city": "Eerbeek",
-      "population": 10103
+      "region_id": "NED-03",
+      "region": "Gelderland",
+      "country": "NED",
+      "population": 10103,
+      "club_exception": false
     },
     {
       "id": 2751729,
       "city": "Lemmer",
-      "population": 10050
+      "region_id": "NED-02",
+      "region": "Friesland",
+      "country": "NED",
+      "population": 10050,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 9
 }

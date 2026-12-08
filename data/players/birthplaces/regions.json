@@ -1,0 +1,5052 @@
+[
+  {
+    "id": "ALG-01",
+    "name": "Algiers",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-03",
+    "name": "Batna",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-04",
+    "name": "Constantine",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-06",
+    "name": "Medea",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-07",
+    "name": "Mostaganem",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-09",
+    "name": "Oran",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-10",
+    "name": "Saida",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-12",
+    "name": "Sétif",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-13",
+    "name": "Tiaret",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-14",
+    "name": "Tizi Ouzou",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-15",
+    "name": "Tlemcen",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-18",
+    "name": "Béjaïa",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-19",
+    "name": "Biskra",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-20",
+    "name": "Blida",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-21",
+    "name": "Bouira",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-22",
+    "name": "Djelfa",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-23",
+    "name": "Guelma",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-24",
+    "name": "Jijel",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-25",
+    "name": "Laghouat",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-26",
+    "name": "Mascara",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-27",
+    "name": "M'Sila",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-29",
+    "name": "Oum el Bouaghi",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-30",
+    "name": "Sidi Bel Abbès",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-31",
+    "name": "Skikda",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-33",
+    "name": "Tébessa",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-34",
+    "name": "Adrar",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-35",
+    "name": "Aïn Defla",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-36",
+    "name": "Aïn Témouchent",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-37",
+    "name": "Annaba",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-38",
+    "name": "Béchar",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-39",
+    "name": "Bordj Bou Arréridj",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-40",
+    "name": "Boumerdes",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-41",
+    "name": "Chlef",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-42",
+    "name": "El Bayadh",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-43",
+    "name": "El Oued",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-44",
+    "name": "El Tarf",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-45",
+    "name": "Ghardaia",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-47",
+    "name": "Khenchela",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-48",
+    "name": "Mila",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-49",
+    "name": "Naama",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-50",
+    "name": "Ouargla",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-51",
+    "name": "Relizane",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-52",
+    "name": "Souk Ahras",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-53",
+    "name": "Tamanrasset",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-54",
+    "name": "Tindouf",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-55",
+    "name": "Tipaza",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-56",
+    "name": "Tissemsilt",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-EM",
+    "name": "El Menia",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-IS",
+    "name": "In Salah",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-MG",
+    "name": "El Mghair",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-OD",
+    "name": "Ouled Djellal",
+    "country": "ALG"
+  },
+  {
+    "id": "ALG-TG",
+    "name": "Touggourt",
+    "country": "ALG"
+  },
+  {
+    "id": "ARG-01",
+    "name": "Buenos Aires",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-02",
+    "name": "Catamarca",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-03",
+    "name": "Chaco",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-04",
+    "name": "Chubut",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-05",
+    "name": "Cordoba",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-06",
+    "name": "Corrientes",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-07",
+    "name": "Buenos Aires F.D.",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-08",
+    "name": "Entre Rios",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-09",
+    "name": "Formosa",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-10",
+    "name": "Jujuy",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-11",
+    "name": "La Pampa",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-12",
+    "name": "La Rioja",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-13",
+    "name": "Mendoza",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-14",
+    "name": "Misiones",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-15",
+    "name": "Neuquen",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-16",
+    "name": "Rio Negro",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-17",
+    "name": "Salta",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-18",
+    "name": "San Juan",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-19",
+    "name": "San Luis",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-20",
+    "name": "Santa Cruz",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-21",
+    "name": "Santa Fe",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-22",
+    "name": "Santiago del Estero",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-23",
+    "name": "Tierra del Fuego",
+    "country": "ARG"
+  },
+  {
+    "id": "ARG-24",
+    "name": "Tucuman",
+    "country": "ARG"
+  },
+  {
+    "id": "AUS-01",
+    "name": "Australian Capital Territory",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-02",
+    "name": "New South Wales",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-03",
+    "name": "Northern Territory",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-04",
+    "name": "Queensland",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-05",
+    "name": "South Australia",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-06",
+    "name": "Tasmania",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-07",
+    "name": "Victoria",
+    "country": "AUS"
+  },
+  {
+    "id": "AUS-08",
+    "name": "Western Australia",
+    "country": "AUS"
+  },
+  {
+    "id": "AUT-01",
+    "name": "Burgenland",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-02",
+    "name": "Carinthia",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-03",
+    "name": "Lower Austria",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-04",
+    "name": "Upper Austria",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-05",
+    "name": "Salzburg",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-06",
+    "name": "Styria",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-07",
+    "name": "Tyrol",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-08",
+    "name": "Vorarlberg",
+    "country": "AUT"
+  },
+  {
+    "id": "AUT-09",
+    "name": "Vienna",
+    "country": "AUT"
+  },
+  {
+    "id": "BEL-BRU",
+    "name": "Brussels Capital",
+    "country": "BEL"
+  },
+  {
+    "id": "BEL-VLG",
+    "name": "Flanders",
+    "country": "BEL"
+  },
+  {
+    "id": "BEL-WAL",
+    "name": "Wallonia",
+    "country": "BEL"
+  },
+  {
+    "id": "BRA-01",
+    "name": "Acre",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-02",
+    "name": "Alagoas",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-03",
+    "name": "Amapá",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-04",
+    "name": "Amazonas",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-05",
+    "name": "Bahia",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-06",
+    "name": "Ceará",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-07",
+    "name": "Federal District",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-08",
+    "name": "Espírito Santo",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-11",
+    "name": "Mato Grosso do Sul",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-13",
+    "name": "Maranhão",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-14",
+    "name": "Mato Grosso",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-15",
+    "name": "Minas Gerais",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-16",
+    "name": "Pará",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-17",
+    "name": "Paraíba",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-18",
+    "name": "Paraná",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-20",
+    "name": "Piauí",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-21",
+    "name": "Rio de Janeiro",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-22",
+    "name": "Rio Grande do Norte",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-23",
+    "name": "Rio Grande do Sul",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-24",
+    "name": "Rondônia",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-25",
+    "name": "Roraima",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-26",
+    "name": "Santa Catarina",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-27",
+    "name": "São Paulo",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-28",
+    "name": "Sergipe",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-29",
+    "name": "Goiás",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-30",
+    "name": "Pernambuco",
+    "country": "BRA"
+  },
+  {
+    "id": "BRA-31",
+    "name": "Tocantins",
+    "country": "BRA"
+  },
+  {
+    "id": "CAN-01",
+    "name": "Alberta",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-02",
+    "name": "British Columbia",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-03",
+    "name": "Manitoba",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-04",
+    "name": "New Brunswick",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-05",
+    "name": "Newfoundland and Labrador",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-07",
+    "name": "Nova Scotia",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-08",
+    "name": "Ontario",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-09",
+    "name": "Prince Edward Island",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-10",
+    "name": "Quebec",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-11",
+    "name": "Saskatchewan",
+    "country": "CAN"
+  },
+  {
+    "id": "CAN-12",
+    "name": "Yukon",
+    "country": "CAN"
+  },
+  {
+    "id": "CHI-01",
+    "name": "Valparaiso",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-03",
+    "name": "Antofagasta",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-04",
+    "name": "Araucania",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-05",
+    "name": "Atacama",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-06",
+    "name": "Biobio",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-07",
+    "name": "Coquimbo Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-08",
+    "name": "O'Higgins Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-10",
+    "name": "Region of Magallanes",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-11",
+    "name": "Maule Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-12",
+    "name": "Santiago Metropolitan",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-14",
+    "name": "Los Lagos Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-15",
+    "name": "Tarapacá",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-16",
+    "name": "Arica y Parinacota Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-17",
+    "name": "Los Ríos Region",
+    "country": "CHI"
+  },
+  {
+    "id": "CHI-18",
+    "name": "Ñuble",
+    "country": "CHI"
+  },
+  {
+    "id": "CIV-76",
+    "name": "Bas-Sassandra District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-77",
+    "name": "Denguélé District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-78",
+    "name": "Montagnes",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-81",
+    "name": "Lacs District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-82",
+    "name": "Lagunes District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-87",
+    "name": "Savanes District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-90",
+    "name": "Vallée du Bandama District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-92",
+    "name": "Zanzan District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-93",
+    "name": "Abidjan Autonomous District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-94",
+    "name": "Comoé District",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-95",
+    "name": "Goh-Djiboua",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-96",
+    "name": "Sassandra-Marahoue",
+    "country": "CIV"
+  },
+  {
+    "id": "CIV-97",
+    "name": "Woroba",
+    "country": "CIV"
+  },
+  {
+    "id": "CMR-04",
+    "name": "East",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-05",
+    "name": "Littoral",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-07",
+    "name": "North-West",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-08",
+    "name": "West",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-09",
+    "name": "South-West",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-10",
+    "name": "Adamaoua",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-11",
+    "name": "Centre",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-12",
+    "name": "Far North",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-13",
+    "name": "North",
+    "country": "CMR"
+  },
+  {
+    "id": "CMR-14",
+    "name": "South",
+    "country": "CMR"
+  },
+  {
+    "id": "COD-02",
+    "name": "Équateur",
+    "country": "COD"
+  },
+  {
+    "id": "COD-04",
+    "name": "East Kasai",
+    "country": "COD"
+  },
+  {
+    "id": "COD-06",
+    "name": "Kinshasa",
+    "country": "COD"
+  },
+  {
+    "id": "COD-08",
+    "name": "Bas-Congo",
+    "country": "COD"
+  },
+  {
+    "id": "COD-10",
+    "name": "Maniema",
+    "country": "COD"
+  },
+  {
+    "id": "COD-11",
+    "name": "North Kivu",
+    "country": "COD"
+  },
+  {
+    "id": "COD-12",
+    "name": "South Kivu",
+    "country": "COD"
+  },
+  {
+    "id": "COD-13",
+    "name": "Bas-Uele",
+    "country": "COD"
+  },
+  {
+    "id": "COD-14",
+    "name": "Haut-Katanga",
+    "country": "COD"
+  },
+  {
+    "id": "COD-15",
+    "name": "Haut-Lomami",
+    "country": "COD"
+  },
+  {
+    "id": "COD-16",
+    "name": "Haut-Uele",
+    "country": "COD"
+  },
+  {
+    "id": "COD-17",
+    "name": "Ituri",
+    "country": "COD"
+  },
+  {
+    "id": "COD-18",
+    "name": "Kasai",
+    "country": "COD"
+  },
+  {
+    "id": "COD-20",
+    "name": "Kwilu",
+    "country": "COD"
+  },
+  {
+    "id": "COD-21",
+    "name": "Lomami",
+    "country": "COD"
+  },
+  {
+    "id": "COD-22",
+    "name": "Lualaba",
+    "country": "COD"
+  },
+  {
+    "id": "COD-23",
+    "name": "Kasai-Central",
+    "country": "COD"
+  },
+  {
+    "id": "COD-24",
+    "name": "Mai-Ndombe",
+    "country": "COD"
+  },
+  {
+    "id": "COD-25",
+    "name": "Mongala",
+    "country": "COD"
+  },
+  {
+    "id": "COD-26",
+    "name": "Nord-Ubangi",
+    "country": "COD"
+  },
+  {
+    "id": "COD-27",
+    "name": "Sankuru",
+    "country": "COD"
+  },
+  {
+    "id": "COD-28",
+    "name": "Sud-Ubangi",
+    "country": "COD"
+  },
+  {
+    "id": "COD-29",
+    "name": "Tanganyika",
+    "country": "COD"
+  },
+  {
+    "id": "COD-30",
+    "name": "Tshopo",
+    "country": "COD"
+  },
+  {
+    "id": "COD-31",
+    "name": "Tshuapa",
+    "country": "COD"
+  },
+  {
+    "id": "COL-01",
+    "name": "Amazonas Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-02",
+    "name": "Antioquia",
+    "country": "COL"
+  },
+  {
+    "id": "COL-03",
+    "name": "Arauca Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-04",
+    "name": "Atlántico",
+    "country": "COL"
+  },
+  {
+    "id": "COL-08",
+    "name": "Caquetá",
+    "country": "COL"
+  },
+  {
+    "id": "COL-09",
+    "name": "Cauca Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-10",
+    "name": "Cesar Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-11",
+    "name": "Chocó",
+    "country": "COL"
+  },
+  {
+    "id": "COL-12",
+    "name": "Córdoba",
+    "country": "COL"
+  },
+  {
+    "id": "COL-14",
+    "name": "Guaviare Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-16",
+    "name": "Huila Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-17",
+    "name": "La Guajira Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-19",
+    "name": "Meta Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-20",
+    "name": "Nariño",
+    "country": "COL"
+  },
+  {
+    "id": "COL-21",
+    "name": "Norte de Santander Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-22",
+    "name": "Putumayo Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-23",
+    "name": "Quindío Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-24",
+    "name": "Risaralda Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-25",
+    "name": "San Andres y Providencia",
+    "country": "COL"
+  },
+  {
+    "id": "COL-26",
+    "name": "Santander Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-27",
+    "name": "Sucre Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-28",
+    "name": "Tolima Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-29",
+    "name": "Valle del Cauca Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-30",
+    "name": "Vaupés",
+    "country": "COL"
+  },
+  {
+    "id": "COL-31",
+    "name": "Vichada Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-32",
+    "name": "Casanare Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-33",
+    "name": "Cundinamarca",
+    "country": "COL"
+  },
+  {
+    "id": "COL-34",
+    "name": "Bogota D.C.",
+    "country": "COL"
+  },
+  {
+    "id": "COL-35",
+    "name": "Bolívar",
+    "country": "COL"
+  },
+  {
+    "id": "COL-36",
+    "name": "Boyacá",
+    "country": "COL"
+  },
+  {
+    "id": "COL-37",
+    "name": "Caldas Department",
+    "country": "COL"
+  },
+  {
+    "id": "COL-38",
+    "name": "Magdalena Department",
+    "country": "COL"
+  },
+  {
+    "id": "CRO-01",
+    "name": "Bjelovar-Bilogora",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-02",
+    "name": "Brod-Posavina",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-03",
+    "name": "Dubrovnik-Neretva",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-04",
+    "name": "Istria",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-05",
+    "name": "Karlovac",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-06",
+    "name": "Koprivnica-Križevci",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-07",
+    "name": "Krapina-Zagorje",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-08",
+    "name": "Lika-Senj",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-09",
+    "name": "Međimurje",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-10",
+    "name": "County of Osijek-Baranja",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-11",
+    "name": "Požega-Slavonia",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-12",
+    "name": "Primorje-Gorski Kotar",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-13",
+    "name": "Šibenik-Knin",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-14",
+    "name": "Sisak-Moslavina",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-15",
+    "name": "Split-Dalmatia",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-16",
+    "name": "Varaždin",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-17",
+    "name": "Virovitica-Podravina",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-18",
+    "name": "Vukovar-Srijem",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-19",
+    "name": "Zadar",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-20",
+    "name": "Zagreb County",
+    "country": "CRO"
+  },
+  {
+    "id": "CRO-21",
+    "name": "Zagreb",
+    "country": "CRO"
+  },
+  {
+    "id": "DEN-17",
+    "name": "Capital Region",
+    "country": "DEN"
+  },
+  {
+    "id": "DEN-18",
+    "name": "Central Jutland",
+    "country": "DEN"
+  },
+  {
+    "id": "DEN-19",
+    "name": "North Denmark",
+    "country": "DEN"
+  },
+  {
+    "id": "DEN-20",
+    "name": "Zealand",
+    "country": "DEN"
+  },
+  {
+    "id": "DEN-21",
+    "name": "South Denmark",
+    "country": "DEN"
+  },
+  {
+    "id": "ECU-01",
+    "name": "Galápagos",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-02",
+    "name": "Azuay",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-03",
+    "name": "Bolívar",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-04",
+    "name": "Canar",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-05",
+    "name": "Carchi",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-06",
+    "name": "Chimborazo Province",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-07",
+    "name": "Cotopaxi",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-08",
+    "name": "El Oro",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-09",
+    "name": "Esmeraldas",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-10",
+    "name": "Guayas",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-11",
+    "name": "Imbabura",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-12",
+    "name": "Loja",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-13",
+    "name": "Los Ríos",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-14",
+    "name": "Manabí",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-15",
+    "name": "Morona-Santiago Province",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-17",
+    "name": "Pastaza Province",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-18",
+    "name": "Pichincha",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-19",
+    "name": "Tungurahua Province",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-20",
+    "name": "Zamora Chinchipe",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-22",
+    "name": "Sucumbíos",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-23",
+    "name": "Napo",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-24",
+    "name": "Orellana Province",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-25",
+    "name": "Santa Elena",
+    "country": "ECU"
+  },
+  {
+    "id": "ECU-26",
+    "name": "Santo Domingo de los Tsáchilas",
+    "country": "ECU"
+  },
+  {
+    "id": "EGY-01",
+    "name": "Dakahlia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-02",
+    "name": "Red Sea",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-03",
+    "name": "Beheira",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-04",
+    "name": "Faiyum",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-05",
+    "name": "Gharbia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-06",
+    "name": "Alexandria",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-07",
+    "name": "Ismailia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-08",
+    "name": "Giza",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-09",
+    "name": "Monufia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-10",
+    "name": "Minya",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-11",
+    "name": "Cairo",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-12",
+    "name": "Qalyubia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-13",
+    "name": "New Valley",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-14",
+    "name": "Sharqia",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-15",
+    "name": "Suez",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-16",
+    "name": "Aswan",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-17",
+    "name": "Asyut",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-18",
+    "name": "Beni Suweif",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-19",
+    "name": "Port Said",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-20",
+    "name": "Damietta",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-21",
+    "name": "Kafr el-Sheikh",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-22",
+    "name": "Matruh",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-23",
+    "name": "Qena",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-24",
+    "name": "Sohag",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-26",
+    "name": "South Sinai",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-27",
+    "name": "North Sinai",
+    "country": "EGY"
+  },
+  {
+    "id": "EGY-28",
+    "name": "Luxor",
+    "country": "EGY"
+  },
+  {
+    "id": "ENG-EE",
+    "name": "East of England",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-EM",
+    "name": "East Midlands",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-LON",
+    "name": "London",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-NE",
+    "name": "North East",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-NW",
+    "name": "North West",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-SE",
+    "name": "South East",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-SW",
+    "name": "South West",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-WM",
+    "name": "West Midlands",
+    "country": "ENG"
+  },
+  {
+    "id": "ENG-YH",
+    "name": "Yorkshire and the Humber",
+    "country": "ENG"
+  },
+  {
+    "id": "ESP-07",
+    "name": "Balearic Islands",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-27",
+    "name": "La Rioja",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-29",
+    "name": "Madrid",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-31",
+    "name": "Murcia",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-32",
+    "name": "Navarre",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-34",
+    "name": "Asturias",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-39",
+    "name": "Cantabria",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-51",
+    "name": "Andalusia",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-52",
+    "name": "Aragon",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-53",
+    "name": "Canary Islands",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-54",
+    "name": "Castille-La Mancha",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-55",
+    "name": "Castille and León",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-56",
+    "name": "Catalonia",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-57",
+    "name": "Extremadura",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-58",
+    "name": "Galicia",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-59",
+    "name": "Basque Country",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-60",
+    "name": "Valencia",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-CE",
+    "name": "Ceuta",
+    "country": "ESP"
+  },
+  {
+    "id": "ESP-ML",
+    "name": "Melilla",
+    "country": "ESP"
+  },
+  {
+    "id": "FRA-11",
+    "name": "Île-de-France",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-24",
+    "name": "Centre-Val de Loire",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-27",
+    "name": "Bourgogne-Franche-Comté",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-28",
+    "name": "Normandy",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-32",
+    "name": "Hauts-de-France",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-44",
+    "name": "Grand Est",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-52",
+    "name": "Pays de la Loire",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-53",
+    "name": "Brittany",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-75",
+    "name": "New Aquitaine",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-76",
+    "name": "Occitanie",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-84",
+    "name": "Auvergne-Rhône-Alpes",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-93",
+    "name": "Provence-Alpes-Côte d'Azur",
+    "country": "FRA"
+  },
+  {
+    "id": "FRA-94",
+    "name": "Corsica",
+    "country": "FRA"
+  },
+  {
+    "id": "GER-01",
+    "name": "Baden-Wurttemberg",
+    "country": "GER"
+  },
+  {
+    "id": "GER-02",
+    "name": "Bavaria",
+    "country": "GER"
+  },
+  {
+    "id": "GER-03",
+    "name": "Bremen",
+    "country": "GER"
+  },
+  {
+    "id": "GER-04",
+    "name": "Hamburg",
+    "country": "GER"
+  },
+  {
+    "id": "GER-05",
+    "name": "Hesse",
+    "country": "GER"
+  },
+  {
+    "id": "GER-06",
+    "name": "Lower Saxony",
+    "country": "GER"
+  },
+  {
+    "id": "GER-07",
+    "name": "North Rhine-Westphalia",
+    "country": "GER"
+  },
+  {
+    "id": "GER-08",
+    "name": "Rheinland-Pfalz",
+    "country": "GER"
+  },
+  {
+    "id": "GER-09",
+    "name": "Saarland",
+    "country": "GER"
+  },
+  {
+    "id": "GER-10",
+    "name": "Schleswig-Holstein",
+    "country": "GER"
+  },
+  {
+    "id": "GER-11",
+    "name": "Brandenburg",
+    "country": "GER"
+  },
+  {
+    "id": "GER-12",
+    "name": "Mecklenburg-Vorpommern",
+    "country": "GER"
+  },
+  {
+    "id": "GER-13",
+    "name": "Saxony",
+    "country": "GER"
+  },
+  {
+    "id": "GER-14",
+    "name": "Saxony-Anhalt",
+    "country": "GER"
+  },
+  {
+    "id": "GER-15",
+    "name": "Thuringia",
+    "country": "GER"
+  },
+  {
+    "id": "GER-16",
+    "name": "State of Berlin",
+    "country": "GER"
+  },
+  {
+    "id": "GRE-ESYE11",
+    "name": "East Macedonia and Thrace",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE12",
+    "name": "Central Macedonia",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE14",
+    "name": "Thessaly",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE21",
+    "name": "Epirus",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE23",
+    "name": "West Greece",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE24",
+    "name": "Central Greece",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE25",
+    "name": "Peloponnese",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE31",
+    "name": "Attica",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE42",
+    "name": "South Aegean",
+    "country": "GRE"
+  },
+  {
+    "id": "GRE-ESYE43",
+    "name": "Crete",
+    "country": "GRE"
+  },
+  {
+    "id": "HUN-01",
+    "name": "Bács-Kiskun",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-02",
+    "name": "Baranya",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-03",
+    "name": "Bekes County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-04",
+    "name": "Borsod-Abaúj-Zemplén",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-05",
+    "name": "Budapest",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-06",
+    "name": "Csongrád",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-08",
+    "name": "Fejér",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-09",
+    "name": "Győr-Moson-Sopron",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-10",
+    "name": "Hajdú-Bihar",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-11",
+    "name": "Heves County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-12",
+    "name": "Komárom-Esztergom",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-14",
+    "name": "Nógrád",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-16",
+    "name": "Pest County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-17",
+    "name": "Somogy County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-18",
+    "name": "Szabolcs-Szatmár-Bereg",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-20",
+    "name": "Jász-Nagykun-Szolnok",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-21",
+    "name": "Tolna County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-22",
+    "name": "Vas County",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-23",
+    "name": "Veszprém",
+    "country": "HUN"
+  },
+  {
+    "id": "HUN-24",
+    "name": "Zala County",
+    "country": "HUN"
+  },
+  {
+    "id": "IRN-01",
+    "name": "West Azerbaijan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-03",
+    "name": "Chaharmahal and Bakhtiari",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-04",
+    "name": "Sistan and Baluchestan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-05",
+    "name": "Kohgiluyeh and Boyer-Ahmad",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-07",
+    "name": "Fars",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-08",
+    "name": "Gilan Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-09",
+    "name": "Hamadan Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-10",
+    "name": "Ilam Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-11",
+    "name": "Hormozgan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-13",
+    "name": "Kermanshah Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-15",
+    "name": "Khuzestan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-16",
+    "name": "Kurdistan Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-22",
+    "name": "Bushehr",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-23",
+    "name": "Lorestan Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-25",
+    "name": "Semnan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-26",
+    "name": "Tehran",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-28",
+    "name": "Isfahan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-29",
+    "name": "Kerman",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-32",
+    "name": "Ardabil Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-33",
+    "name": "East Azerbaijan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-34",
+    "name": "Markazi",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-35",
+    "name": "Māzandarān",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-36",
+    "name": "Zanjan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-37",
+    "name": "Golestan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-38",
+    "name": "Qazvin Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-39",
+    "name": "Qom Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-40",
+    "name": "Yazd Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-41",
+    "name": "South Khorasan Province",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-42",
+    "name": "Razavi Khorasan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-43",
+    "name": "North Khorasan",
+    "country": "IRN"
+  },
+  {
+    "id": "IRN-44",
+    "name": "Alborz Province",
+    "country": "IRN"
+  },
+  {
+    "id": "ITA-01",
+    "name": "Abruzzo",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-02",
+    "name": "Basilicate",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-03",
+    "name": "Calabria",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-04",
+    "name": "Campania",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-05",
+    "name": "Emilia-Romagna",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-06",
+    "name": "Friuli Venezia Giulia",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-07",
+    "name": "Lazio",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-08",
+    "name": "Liguria",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-09",
+    "name": "Lombardy",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-10",
+    "name": "The Marches",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-11",
+    "name": "Molise",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-12",
+    "name": "Piedmont",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-13",
+    "name": "Apulia",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-14",
+    "name": "Sardinia",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-15",
+    "name": "Sicily",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-16",
+    "name": "Tuscany",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-17",
+    "name": "Trentino-Alto Adige",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-18",
+    "name": "Umbria",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-19",
+    "name": "Aosta Valley",
+    "country": "ITA"
+  },
+  {
+    "id": "ITA-20",
+    "name": "Veneto",
+    "country": "ITA"
+  },
+  {
+    "id": "JPN-01",
+    "name": "Aichi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-02",
+    "name": "Akita",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-03",
+    "name": "Aomori",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-04",
+    "name": "Chiba",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-05",
+    "name": "Ehime",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-06",
+    "name": "Fukui",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-07",
+    "name": "Fukuoka",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-08",
+    "name": "Fukushima",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-09",
+    "name": "Gifu",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-10",
+    "name": "Gunma",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-11",
+    "name": "Hiroshima",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-12",
+    "name": "Hokkaido",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-13",
+    "name": "Hyōgo",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-14",
+    "name": "Ibaraki",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-15",
+    "name": "Ishikawa",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-16",
+    "name": "Iwate",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-17",
+    "name": "Kagawa",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-18",
+    "name": "Kagoshima",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-19",
+    "name": "Kanagawa",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-20",
+    "name": "Kochi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-21",
+    "name": "Kumamoto",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-22",
+    "name": "Kyoto",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-23",
+    "name": "Mie",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-24",
+    "name": "Miyagi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-25",
+    "name": "Miyazaki",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-26",
+    "name": "Nagano",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-27",
+    "name": "Nagasaki",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-28",
+    "name": "Nara",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-29",
+    "name": "Niigata",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-30",
+    "name": "Oita",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-31",
+    "name": "Okayama",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-32",
+    "name": "Osaka",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-33",
+    "name": "Saga",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-34",
+    "name": "Saitama",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-35",
+    "name": "Shiga",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-36",
+    "name": "Shimane",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-37",
+    "name": "Shizuoka",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-38",
+    "name": "Tochigi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-39",
+    "name": "Tokushima",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-40",
+    "name": "Tokyo",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-41",
+    "name": "Tottori",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-42",
+    "name": "Toyama",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-43",
+    "name": "Wakayama",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-44",
+    "name": "Yamagata",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-45",
+    "name": "Yamaguchi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-46",
+    "name": "Yamanashi",
+    "country": "JPN"
+  },
+  {
+    "id": "JPN-47",
+    "name": "Okinawa",
+    "country": "JPN"
+  },
+  {
+    "id": "KOR-01",
+    "name": "Jeju-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-03",
+    "name": "Jeollabuk-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-05",
+    "name": "North Chungcheong",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-06",
+    "name": "Gangwon-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-10",
+    "name": "Busan",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-11",
+    "name": "Seoul",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-12",
+    "name": "Incheon",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-13",
+    "name": "Gyeonggi-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-14",
+    "name": "Gyeongsangbuk-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-15",
+    "name": "Daegu",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-16",
+    "name": "Jeollanam-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-17",
+    "name": "Chungcheongnam-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-18",
+    "name": "Gwangju",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-19",
+    "name": "Daejeon",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-20",
+    "name": "Gyeongsangnam-do",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-21",
+    "name": "Ulsan",
+    "country": "KOR"
+  },
+  {
+    "id": "KOR-22",
+    "name": "Sejong-si",
+    "country": "KOR"
+  },
+  {
+    "id": "MAR-01",
+    "name": "Tanger-Tetouan-Al Hoceima",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-02",
+    "name": "Oriental",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-03",
+    "name": "Fes-Meknes",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-04",
+    "name": "Rabat-Salé-Kénitra",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-05",
+    "name": "Beni Mellal-Khenifra",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-06",
+    "name": "Casablanca-Settat",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-07",
+    "name": "Marrakesh-Safi",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-08",
+    "name": "Drâa-Tafilalet",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-09",
+    "name": "Souss-Massa",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-10",
+    "name": "Guelmim-Oued Noun",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-11",
+    "name": "Laayoune-Sakia El Hamra",
+    "country": "MAR"
+  },
+  {
+    "id": "MAR-12",
+    "name": "Dakhla-Oued Ed-Dahab",
+    "country": "MAR"
+  },
+  {
+    "id": "MCO-00",
+    "name": "Municipality of Monaco",
+    "country": "MCO"
+  },
+  {
+    "id": "MEX-01",
+    "name": "Aguascalientes",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-02",
+    "name": "Baja California",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-03",
+    "name": "Baja California Sur",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-04",
+    "name": "Campeche",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-05",
+    "name": "Chiapas",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-06",
+    "name": "Chihuahua",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-07",
+    "name": "Coahuila",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-08",
+    "name": "Colima",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-09",
+    "name": "Mexico City",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-10",
+    "name": "Durango",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-11",
+    "name": "Guanajuato",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-12",
+    "name": "Guerrero",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-13",
+    "name": "Hidalgo",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-14",
+    "name": "Jalisco",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-15",
+    "name": "México",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-16",
+    "name": "Michoacán",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-17",
+    "name": "Morelos",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-18",
+    "name": "Nayarit",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-19",
+    "name": "Nuevo León",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-20",
+    "name": "Oaxaca",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-21",
+    "name": "Puebla",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-22",
+    "name": "Querétaro",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-23",
+    "name": "Quintana Roo",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-24",
+    "name": "San Luis Potosí",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-25",
+    "name": "Sinaloa",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-26",
+    "name": "Sonora",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-27",
+    "name": "Tabasco",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-28",
+    "name": "Tamaulipas",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-29",
+    "name": "Tlaxcala",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-30",
+    "name": "Veracruz",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-31",
+    "name": "Yucatán",
+    "country": "MEX"
+  },
+  {
+    "id": "MEX-32",
+    "name": "Zacatecas",
+    "country": "MEX"
+  },
+  {
+    "id": "MLI-01",
+    "name": "Bamako",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-03",
+    "name": "Kayes",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-04",
+    "name": "Mopti",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-05",
+    "name": "Ségou",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-06",
+    "name": "Sikasso",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-07",
+    "name": "Koulikoro",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-08",
+    "name": "Tombouctou",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-09",
+    "name": "Gao",
+    "country": "MLI"
+  },
+  {
+    "id": "MLI-10",
+    "name": "Kidal",
+    "country": "MLI"
+  },
+  {
+    "id": "NED-01",
+    "name": "Drenthe",
+    "country": "NED"
+  },
+  {
+    "id": "NED-02",
+    "name": "Friesland",
+    "country": "NED"
+  },
+  {
+    "id": "NED-03",
+    "name": "Gelderland",
+    "country": "NED"
+  },
+  {
+    "id": "NED-04",
+    "name": "Groningen",
+    "country": "NED"
+  },
+  {
+    "id": "NED-05",
+    "name": "Limburg",
+    "country": "NED"
+  },
+  {
+    "id": "NED-06",
+    "name": "North Brabant",
+    "country": "NED"
+  },
+  {
+    "id": "NED-07",
+    "name": "North Holland",
+    "country": "NED"
+  },
+  {
+    "id": "NED-09",
+    "name": "Utrecht",
+    "country": "NED"
+  },
+  {
+    "id": "NED-10",
+    "name": "Zeeland",
+    "country": "NED"
+  },
+  {
+    "id": "NED-11",
+    "name": "South Holland",
+    "country": "NED"
+  },
+  {
+    "id": "NED-15",
+    "name": "Overijssel",
+    "country": "NED"
+  },
+  {
+    "id": "NED-16",
+    "name": "Flevoland",
+    "country": "NED"
+  },
+  {
+    "id": "NGA-05",
+    "name": "Lagos",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-11",
+    "name": "FCT",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-16",
+    "name": "Ogun State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-21",
+    "name": "Akwa Ibom State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-22",
+    "name": "Cross River State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-23",
+    "name": "Kaduna State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-24",
+    "name": "Katsina State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-25",
+    "name": "Anambra",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-26",
+    "name": "Benue State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-27",
+    "name": "Borno State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-28",
+    "name": "Imo State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-29",
+    "name": "Kano State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-30",
+    "name": "Kwara State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-31",
+    "name": "Niger State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-32",
+    "name": "Oyo State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-35",
+    "name": "Adamawa",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-36",
+    "name": "Delta",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-37",
+    "name": "Edo State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-39",
+    "name": "Jigawa State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-40",
+    "name": "Kebbi",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-41",
+    "name": "Kogi State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-42",
+    "name": "Osun State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-43",
+    "name": "Taraba State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-44",
+    "name": "Yobe State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-45",
+    "name": "Abia State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-46",
+    "name": "Bauchi",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-47",
+    "name": "Enugu State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-48",
+    "name": "Ondo State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-49",
+    "name": "Plateau State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-50",
+    "name": "Rivers State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-51",
+    "name": "Sokoto",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-52",
+    "name": "Bayelsa State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-53",
+    "name": "Ebonyi State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-54",
+    "name": "Ekiti State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-55",
+    "name": "Gombe State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-56",
+    "name": "Nasarawa State",
+    "country": "NGA"
+  },
+  {
+    "id": "NGA-57",
+    "name": "Zamfara State",
+    "country": "NGA"
+  },
+  {
+    "id": "NOR-01",
+    "name": "Akershus",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-04",
+    "name": "Buskerud",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-05",
+    "name": "Finnmark",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-08",
+    "name": "Møre og Romsdal",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-09",
+    "name": "Nordland",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-12",
+    "name": "Oslo",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-13",
+    "name": "Østfold",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-14",
+    "name": "Rogaland",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-17",
+    "name": "Telemark",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-18",
+    "name": "Troms",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-20",
+    "name": "Vestfold",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-21",
+    "name": "Trøndelag",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-34",
+    "name": "Innlandet",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-42",
+    "name": "Agder",
+    "country": "NOR"
+  },
+  {
+    "id": "NOR-46",
+    "name": "Vestland",
+    "country": "NOR"
+  },
+  {
+    "id": "PAN-01",
+    "name": "Bocas del Toro Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-02",
+    "name": "Chiriquí Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-03",
+    "name": "Coclé",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-04",
+    "name": "Colón",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-06",
+    "name": "Herrera Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-07",
+    "name": "Los Santos Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-08",
+    "name": "Panamá",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-10",
+    "name": "Veraguas Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-11",
+    "name": "Embera",
+    "country": "PAN"
+  },
+  {
+    "id": "PAN-13",
+    "name": "Panamá Oeste Province",
+    "country": "PAN"
+  },
+  {
+    "id": "PAR-01",
+    "name": "Alto Paraná Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-02",
+    "name": "Amambay Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-04",
+    "name": "Caaguazú Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-05",
+    "name": "Caazapá",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-06",
+    "name": "Central Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-07",
+    "name": "Concepción",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-08",
+    "name": "Cordillera Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-10",
+    "name": "Guairá",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-11",
+    "name": "Itapúa",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-12",
+    "name": "Misiones Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-13",
+    "name": "Ñeembucú Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-15",
+    "name": "Paraguarí",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-16",
+    "name": "Presidente Hayes",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-17",
+    "name": "San Pedro Department",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-19",
+    "name": "Canindeyú",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-22",
+    "name": "Asuncion",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-23",
+    "name": "Alto Paraguay",
+    "country": "PAR"
+  },
+  {
+    "id": "PAR-24",
+    "name": "Boquerón Department",
+    "country": "PAR"
+  },
+  {
+    "id": "POL-72",
+    "name": "Lower Silesia",
+    "country": "POL"
+  },
+  {
+    "id": "POL-73",
+    "name": "Kujawsko-Pomorskie",
+    "country": "POL"
+  },
+  {
+    "id": "POL-74",
+    "name": "Łódź Voivodeship",
+    "country": "POL"
+  },
+  {
+    "id": "POL-75",
+    "name": "Lublin",
+    "country": "POL"
+  },
+  {
+    "id": "POL-76",
+    "name": "Lubusz",
+    "country": "POL"
+  },
+  {
+    "id": "POL-77",
+    "name": "Lesser Poland",
+    "country": "POL"
+  },
+  {
+    "id": "POL-78",
+    "name": "Mazovia",
+    "country": "POL"
+  },
+  {
+    "id": "POL-79",
+    "name": "Opole Voivodeship",
+    "country": "POL"
+  },
+  {
+    "id": "POL-80",
+    "name": "Subcarpathia",
+    "country": "POL"
+  },
+  {
+    "id": "POL-81",
+    "name": "Podlasie",
+    "country": "POL"
+  },
+  {
+    "id": "POL-82",
+    "name": "Pomerania",
+    "country": "POL"
+  },
+  {
+    "id": "POL-83",
+    "name": "Silesia",
+    "country": "POL"
+  },
+  {
+    "id": "POL-84",
+    "name": "Świętokrzyskie",
+    "country": "POL"
+  },
+  {
+    "id": "POL-85",
+    "name": "Warmia-Masuria",
+    "country": "POL"
+  },
+  {
+    "id": "POL-86",
+    "name": "Greater Poland",
+    "country": "POL"
+  },
+  {
+    "id": "POL-87",
+    "name": "West Pomerania",
+    "country": "POL"
+  },
+  {
+    "id": "POR-02",
+    "name": "Aveiro",
+    "country": "POR"
+  },
+  {
+    "id": "POR-03",
+    "name": "Beja",
+    "country": "POR"
+  },
+  {
+    "id": "POR-04",
+    "name": "Braga",
+    "country": "POR"
+  },
+  {
+    "id": "POR-05",
+    "name": "Bragança",
+    "country": "POR"
+  },
+  {
+    "id": "POR-06",
+    "name": "Castelo Branco",
+    "country": "POR"
+  },
+  {
+    "id": "POR-07",
+    "name": "Coimbra",
+    "country": "POR"
+  },
+  {
+    "id": "POR-08",
+    "name": "Évora",
+    "country": "POR"
+  },
+  {
+    "id": "POR-09",
+    "name": "Faro",
+    "country": "POR"
+  },
+  {
+    "id": "POR-10",
+    "name": "Madeira",
+    "country": "POR"
+  },
+  {
+    "id": "POR-11",
+    "name": "Guarda",
+    "country": "POR"
+  },
+  {
+    "id": "POR-13",
+    "name": "Leiria",
+    "country": "POR"
+  },
+  {
+    "id": "POR-14",
+    "name": "Lisbon",
+    "country": "POR"
+  },
+  {
+    "id": "POR-16",
+    "name": "Portalegre",
+    "country": "POR"
+  },
+  {
+    "id": "POR-17",
+    "name": "Porto",
+    "country": "POR"
+  },
+  {
+    "id": "POR-18",
+    "name": "Santarém",
+    "country": "POR"
+  },
+  {
+    "id": "POR-19",
+    "name": "Setúbal",
+    "country": "POR"
+  },
+  {
+    "id": "POR-20",
+    "name": "Viana do Castelo",
+    "country": "POR"
+  },
+  {
+    "id": "POR-21",
+    "name": "Vila Real",
+    "country": "POR"
+  },
+  {
+    "id": "POR-22",
+    "name": "Viseu",
+    "country": "POR"
+  },
+  {
+    "id": "POR-23",
+    "name": "Azores",
+    "country": "POR"
+  },
+  {
+    "id": "RSA-02",
+    "name": "KwaZulu-Natal",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-03",
+    "name": "Free State",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-05",
+    "name": "Eastern Cape",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-06",
+    "name": "Gauteng",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-07",
+    "name": "Mpumalanga",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-08",
+    "name": "Northern Cape",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-09",
+    "name": "Limpopo",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-10",
+    "name": "North West",
+    "country": "RSA"
+  },
+  {
+    "id": "RSA-11",
+    "name": "Western Cape",
+    "country": "RSA"
+  },
+  {
+    "id": "RUS-04",
+    "name": "Altai Krai",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-05",
+    "name": "Amur Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-06",
+    "name": "Arkhangelskaya",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-07",
+    "name": "Astrakhan Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-08",
+    "name": "Bashkortostan Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-09",
+    "name": "Belgorod Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-10",
+    "name": "Bryansk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-11",
+    "name": "Buryatiya Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-12",
+    "name": "Chechnya",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-13",
+    "name": "Chelyabinsk",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-16",
+    "name": "Chuvash Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-17",
+    "name": "Dagestan",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-20",
+    "name": "Irkutsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-21",
+    "name": "Ivanovo Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-22",
+    "name": "Kabardino-Balkariya Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-23",
+    "name": "Kaliningrad Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-25",
+    "name": "Kaluga Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-28",
+    "name": "Karelia",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-29",
+    "name": "Kuzbass",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-30",
+    "name": "Khabarovsk",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-31",
+    "name": "Khakasiya Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-32",
+    "name": "Khanty-Mansia",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-33",
+    "name": "Kirov Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-34",
+    "name": "Komi",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-37",
+    "name": "Kostroma Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-38",
+    "name": "Krasnodar Krai",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-40",
+    "name": "Kurgan Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-41",
+    "name": "Kursk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-43",
+    "name": "Lipetsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-45",
+    "name": "Mariy-El Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-46",
+    "name": "Mordoviya Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-47",
+    "name": "Moscow Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-48",
+    "name": "Moscow",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-49",
+    "name": "Murmansk",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-51",
+    "name": "Nizhny Novgorod Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-52",
+    "name": "Novgorod Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-53",
+    "name": "Novosibirsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-54",
+    "name": "Omsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-55",
+    "name": "Orenburg Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-56",
+    "name": "Oryol oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-57",
+    "name": "Penza Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-59",
+    "name": "Primorye",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-60",
+    "name": "Pskov Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-61",
+    "name": "Rostov",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-62",
+    "name": "Ryazan Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-63",
+    "name": "Sakha",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-64",
+    "name": "Sakhalin Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-65",
+    "name": "Samara Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-66",
+    "name": "St. Petersburg",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-67",
+    "name": "Saratov Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-68",
+    "name": "North Ossetia–Alania",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-69",
+    "name": "Smolensk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-70",
+    "name": "Stavropol Kray",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-71",
+    "name": "Sverdlovsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-72",
+    "name": "Tambov Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-73",
+    "name": "Tatarstan Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-75",
+    "name": "Tomsk Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-76",
+    "name": "Tula Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-77",
+    "name": "Tver Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-78",
+    "name": "Tyumen Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-80",
+    "name": "Udmurtiya Republic",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-81",
+    "name": "Ulyanovsk",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-83",
+    "name": "Vladimir Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-84",
+    "name": "Volgograd Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-85",
+    "name": "Vologda Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-86",
+    "name": "Voronezh Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-88",
+    "name": "Yaroslavl Oblast",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-90",
+    "name": "Perm Krai",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-91",
+    "name": "Krasnoyarsk Krai",
+    "country": "RUS"
+  },
+  {
+    "id": "RUS-93",
+    "name": "Zabaykalskiy (Transbaikal) Kray",
+    "country": "RUS"
+  },
+  {
+    "id": "SCO-SCT",
+    "name": "Scotland",
+    "country": "SCO"
+  },
+  {
+    "id": "SEN-01",
+    "name": "Dakar",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-03",
+    "name": "Diourbel Region",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-05",
+    "name": "Tambacounda",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-07",
+    "name": "Thies",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-09",
+    "name": "Fatick",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-10",
+    "name": "Kaolack",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-11",
+    "name": "Kolda",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-12",
+    "name": "Ziguinchor",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-13",
+    "name": "Louga",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-14",
+    "name": "Saint-Louis",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-15",
+    "name": "Matam",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-16",
+    "name": "Kaffrine",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-17",
+    "name": "Kedougou",
+    "country": "SEN"
+  },
+  {
+    "id": "SEN-18",
+    "name": "Sédhiou",
+    "country": "SEN"
+  },
+  {
+    "id": "SRB-SE",
+    "name": "Central Serbia",
+    "country": "SRB"
+  },
+  {
+    "id": "SRB-VO",
+    "name": "Vojvodina",
+    "country": "SRB"
+  },
+  {
+    "id": "SUI-AG",
+    "name": "Aargau",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-AI",
+    "name": "Appenzell Innerrhoden",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-AR",
+    "name": "Appenzell Ausserrhoden",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-BE",
+    "name": "Bern",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-BL",
+    "name": "Basel-Landschaft",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-BS",
+    "name": "Basel-City",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-FR",
+    "name": "Fribourg",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-GE",
+    "name": "Geneva",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-GL",
+    "name": "Glarus",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-GR",
+    "name": "Grisons",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-JU",
+    "name": "Jura",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-LU",
+    "name": "Lucerne",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-NE",
+    "name": "Neuchâtel",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-NW",
+    "name": "Nidwalden",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-OW",
+    "name": "Obwalden",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-SG",
+    "name": "Saint Gallen",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-SH",
+    "name": "Schaffhausen",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-SO",
+    "name": "Solothurn",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-SZ",
+    "name": "Schwyz",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-TG",
+    "name": "Thurgau",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-TI",
+    "name": "Ticino",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-UR",
+    "name": "Uri",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-VD",
+    "name": "Vaud",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-VS",
+    "name": "Valais",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-ZG",
+    "name": "Zug",
+    "country": "SUI"
+  },
+  {
+    "id": "SUI-ZH",
+    "name": "Zurich",
+    "country": "SUI"
+  },
+  {
+    "id": "SVK-01",
+    "name": "Banská Bystrica Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-02",
+    "name": "Bratislava Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-03",
+    "name": "Košice Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-04",
+    "name": "Nitra Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-05",
+    "name": "Prešov Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-06",
+    "name": "Trenčín Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-07",
+    "name": "Trnava Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SVK-08",
+    "name": "Žilina Region",
+    "country": "SVK"
+  },
+  {
+    "id": "SWE-02",
+    "name": "Blekinge",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-03",
+    "name": "Gävleborg",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-05",
+    "name": "Gotland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-06",
+    "name": "Halland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-07",
+    "name": "Jämtland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-08",
+    "name": "Jönköping",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-09",
+    "name": "Kalmar",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-10",
+    "name": "Dalarna",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-12",
+    "name": "Kronoberg",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-14",
+    "name": "Norrbotten",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-15",
+    "name": "Örebro",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-16",
+    "name": "Östergötland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-18",
+    "name": "Södermanland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-21",
+    "name": "Uppsala",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-22",
+    "name": "Värmland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-23",
+    "name": "Västerbotten",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-24",
+    "name": "Västernorrland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-25",
+    "name": "Västmanland",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-26",
+    "name": "Stockholm",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-27",
+    "name": "Skåne",
+    "country": "SWE"
+  },
+  {
+    "id": "SWE-28",
+    "name": "Västra Götaland",
+    "country": "SWE"
+  },
+  {
+    "id": "TUR-02",
+    "name": "Adıyaman Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-03",
+    "name": "Afyonkarahisar Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-04",
+    "name": "Ağrı",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-07",
+    "name": "Antalya",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-09",
+    "name": "Aydın",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-10",
+    "name": "Balıkesir",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-12",
+    "name": "Bingöl",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-14",
+    "name": "Bolu",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-16",
+    "name": "Bursa Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-17",
+    "name": "Canakkale",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-19",
+    "name": "Çorum",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-20",
+    "name": "Denizli",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-21",
+    "name": "Diyarbakır Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-22",
+    "name": "Edirne",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-23",
+    "name": "Elazığ",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-24",
+    "name": "Erzincan",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-25",
+    "name": "Erzurum",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-26",
+    "name": "Eskişehir",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-28",
+    "name": "Giresun",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-31",
+    "name": "Hatay",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-32",
+    "name": "Mersin",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-33",
+    "name": "Isparta",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-34",
+    "name": "Istanbul",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-35",
+    "name": "İzmir Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-37",
+    "name": "Kastamonu",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-38",
+    "name": "Kayseri",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-40",
+    "name": "Kırşehir",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-41",
+    "name": "Kocaeli",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-43",
+    "name": "Kütahya",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-44",
+    "name": "Malatya",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-45",
+    "name": "Manisa",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-46",
+    "name": "Kahramanmaraş",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-52",
+    "name": "Ordu",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-53",
+    "name": "Rize Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-54",
+    "name": "Sakarya",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-55",
+    "name": "Samsun",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-58",
+    "name": "Sivas",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-59",
+    "name": "Tekirdağ",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-60",
+    "name": "Tokat Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-61",
+    "name": "Trabzon",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-63",
+    "name": "Şanlıurfa",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-64",
+    "name": "Uşak",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-65",
+    "name": "Van",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-68",
+    "name": "Ankara",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-71",
+    "name": "Konya",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-72",
+    "name": "Mardin",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-75",
+    "name": "Aksaray",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-76",
+    "name": "Batman",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-78",
+    "name": "Karaman",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-79",
+    "name": "Kırıkkale",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-80",
+    "name": "Şırnak",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-81",
+    "name": "Adana",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-83",
+    "name": "Gaziantep",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-89",
+    "name": "Karabük Province",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-91",
+    "name": "Osmaniye",
+    "country": "TUR"
+  },
+  {
+    "id": "TUR-93",
+    "name": "Düzce",
+    "country": "TUR"
+  },
+  {
+    "id": "UKR-01",
+    "name": "Cherkasy",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-02",
+    "name": "Chernihiv Oblast",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-03",
+    "name": "Chernivtsi",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-04",
+    "name": "Dnipropetrovsk",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-05",
+    "name": "Donetsk",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-06",
+    "name": "Ivano-Frankivsk",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-07",
+    "name": "Kharkiv",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-08",
+    "name": "Kherson",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-09",
+    "name": "Khmelnytskyi",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-10",
+    "name": "Kirovohrad",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-11",
+    "name": "Crimea",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-12",
+    "name": "Kyiv City",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-13",
+    "name": "Kyiv Oblast",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-14",
+    "name": "Luhansk",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-15",
+    "name": "Lviv",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-16",
+    "name": "Mykolaiv",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-17",
+    "name": "Odesa",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-18",
+    "name": "Poltava",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-19",
+    "name": "Rivne Oblast",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-20",
+    "name": "Sevastopol City",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-21",
+    "name": "Sumy",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-22",
+    "name": "Ternopil",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-23",
+    "name": "Vinnytsia",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-24",
+    "name": "Volyn",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-25",
+    "name": "Zakarpattia",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-26",
+    "name": "Zaporizhzhia",
+    "country": "UKR"
+  },
+  {
+    "id": "UKR-27",
+    "name": "Zhytomyr Oblast",
+    "country": "UKR"
+  },
+  {
+    "id": "URU-01",
+    "name": "Artigas",
+    "country": "URU"
+  },
+  {
+    "id": "URU-02",
+    "name": "Canelones",
+    "country": "URU"
+  },
+  {
+    "id": "URU-03",
+    "name": "Cerro Largo",
+    "country": "URU"
+  },
+  {
+    "id": "URU-04",
+    "name": "Colonia",
+    "country": "URU"
+  },
+  {
+    "id": "URU-05",
+    "name": "Durazno Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-06",
+    "name": "Flores Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-07",
+    "name": "Florida",
+    "country": "URU"
+  },
+  {
+    "id": "URU-08",
+    "name": "Lavalleja",
+    "country": "URU"
+  },
+  {
+    "id": "URU-09",
+    "name": "Maldonado",
+    "country": "URU"
+  },
+  {
+    "id": "URU-10",
+    "name": "Montevideo Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-11",
+    "name": "Paysandú Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-12",
+    "name": "Río Negro Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-13",
+    "name": "Rivera Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-14",
+    "name": "Rocha Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-15",
+    "name": "Salto Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-16",
+    "name": "San José Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-17",
+    "name": "Soriano",
+    "country": "URU"
+  },
+  {
+    "id": "URU-18",
+    "name": "Tacuarembó Department",
+    "country": "URU"
+  },
+  {
+    "id": "URU-19",
+    "name": "Treinta y Tres Department",
+    "country": "URU"
+  },
+  {
+    "id": "USA-AK",
+    "name": "Alaska",
+    "country": "USA"
+  },
+  {
+    "id": "USA-AL",
+    "name": "Alabama",
+    "country": "USA"
+  },
+  {
+    "id": "USA-AR",
+    "name": "Arkansas",
+    "country": "USA"
+  },
+  {
+    "id": "USA-AZ",
+    "name": "Arizona",
+    "country": "USA"
+  },
+  {
+    "id": "USA-CA",
+    "name": "California",
+    "country": "USA"
+  },
+  {
+    "id": "USA-CO",
+    "name": "Colorado",
+    "country": "USA"
+  },
+  {
+    "id": "USA-CT",
+    "name": "Connecticut",
+    "country": "USA"
+  },
+  {
+    "id": "USA-DC",
+    "name": "District of Columbia",
+    "country": "USA"
+  },
+  {
+    "id": "USA-FL",
+    "name": "Florida",
+    "country": "USA"
+  },
+  {
+    "id": "USA-GA",
+    "name": "Georgia",
+    "country": "USA"
+  },
+  {
+    "id": "USA-HI",
+    "name": "Hawaii",
+    "country": "USA"
+  },
+  {
+    "id": "USA-IA",
+    "name": "Iowa",
+    "country": "USA"
+  },
+  {
+    "id": "USA-ID",
+    "name": "Idaho",
+    "country": "USA"
+  },
+  {
+    "id": "USA-IL",
+    "name": "Illinois",
+    "country": "USA"
+  },
+  {
+    "id": "USA-IN",
+    "name": "Indiana",
+    "country": "USA"
+  },
+  {
+    "id": "USA-KS",
+    "name": "Kansas",
+    "country": "USA"
+  },
+  {
+    "id": "USA-KY",
+    "name": "Kentucky",
+    "country": "USA"
+  },
+  {
+    "id": "USA-LA",
+    "name": "Louisiana",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MA",
+    "name": "Massachusetts",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MD",
+    "name": "Maryland",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MI",
+    "name": "Michigan",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MN",
+    "name": "Minnesota",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MO",
+    "name": "Missouri",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MS",
+    "name": "Mississippi",
+    "country": "USA"
+  },
+  {
+    "id": "USA-MT",
+    "name": "Montana",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NC",
+    "name": "North Carolina",
+    "country": "USA"
+  },
+  {
+    "id": "USA-ND",
+    "name": "North Dakota",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NE",
+    "name": "Nebraska",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NH",
+    "name": "New Hampshire",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NJ",
+    "name": "New Jersey",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NM",
+    "name": "New Mexico",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NV",
+    "name": "Nevada",
+    "country": "USA"
+  },
+  {
+    "id": "USA-NY",
+    "name": "New York",
+    "country": "USA"
+  },
+  {
+    "id": "USA-OH",
+    "name": "Ohio",
+    "country": "USA"
+  },
+  {
+    "id": "USA-OK",
+    "name": "Oklahoma",
+    "country": "USA"
+  },
+  {
+    "id": "USA-OR",
+    "name": "Oregon",
+    "country": "USA"
+  },
+  {
+    "id": "USA-PA",
+    "name": "Pennsylvania",
+    "country": "USA"
+  },
+  {
+    "id": "USA-RI",
+    "name": "Rhode Island",
+    "country": "USA"
+  },
+  {
+    "id": "USA-SC",
+    "name": "South Carolina",
+    "country": "USA"
+  },
+  {
+    "id": "USA-SD",
+    "name": "South Dakota",
+    "country": "USA"
+  },
+  {
+    "id": "USA-TN",
+    "name": "Tennessee",
+    "country": "USA"
+  },
+  {
+    "id": "USA-TX",
+    "name": "Texas",
+    "country": "USA"
+  },
+  {
+    "id": "USA-UT",
+    "name": "Utah",
+    "country": "USA"
+  },
+  {
+    "id": "USA-VA",
+    "name": "Virginia",
+    "country": "USA"
+  },
+  {
+    "id": "USA-WA",
+    "name": "Washington",
+    "country": "USA"
+  },
+  {
+    "id": "USA-WI",
+    "name": "Wisconsin",
+    "country": "USA"
+  },
+  {
+    "id": "VEN-02",
+    "name": "Anzoátegui",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-03",
+    "name": "Apure",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-04",
+    "name": "Aragua",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-05",
+    "name": "Barinas",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-06",
+    "name": "Bolívar",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-07",
+    "name": "Carabobo",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-11",
+    "name": "Falcón",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-12",
+    "name": "Guárico",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-13",
+    "name": "Lara",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-14",
+    "name": "Mérida",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-15",
+    "name": "Miranda",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-16",
+    "name": "Monagas",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-17",
+    "name": "Nueva Esparta",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-18",
+    "name": "Portuguesa",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-19",
+    "name": "Sucre",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-20",
+    "name": "Táchira",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-21",
+    "name": "Trujillo",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-22",
+    "name": "Yaracuy",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-23",
+    "name": "Zulia",
+    "country": "VEN"
+  },
+  {
+    "id": "VEN-25",
+    "name": "Distrito Federal",
+    "country": "VEN"
+  },
+  {
+    "id": "WAL-WLS",
+    "name": "Wales",
+    "country": "WAL"
+  }
+]

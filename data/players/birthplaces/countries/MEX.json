@@ -1,1506 +1,2706 @@
 {
   "code": "MEX",
-  "rank": 10,
   "cities": [
     {
       "id": 3530597,
-      "city": "Mexico City",
-      "population": 12294193
+      "city": "Ciudad de México",
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 12294193,
+      "club_exception": false
     },
     {
       "id": 3981609,
       "city": "Tijuana",
-      "population": 1922523
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 1922523,
+      "club_exception": false
     },
     {
       "id": 3526683,
       "city": "Iztapalapa",
-      "population": 1835486
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 1835486,
+      "club_exception": false
     },
     {
       "id": 3521081,
       "city": "Puebla",
-      "population": 1692181
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 1692181,
+      "club_exception": false
     },
     {
       "id": 3529612,
       "city": "Ecatepec de Morelos",
-      "population": 1645352
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 1645352,
+      "club_exception": false
     },
     {
       "id": 3991164,
       "city": "Santiago de Querétaro",
-      "population": 1594212
+      "region_id": "MEX-22",
+      "region": "Querétaro",
+      "country": "MEX",
+      "population": 1594212,
+      "club_exception": false
     },
     {
       "id": 3998655,
       "city": "León de los Aldama",
-      "population": 1579803
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 1579803,
+      "club_exception": false
     },
     {
       "id": 4013708,
       "city": "Ciudad Juárez",
-      "population": 1512450
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 1512450,
+      "club_exception": false
     },
     {
       "id": 3979770,
       "city": "Zapopan",
-      "population": 1476491
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 1476491,
+      "club_exception": false
     },
     {
       "id": 4005539,
       "city": "Guadalajara",
-      "population": 1385629
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 1385629,
+      "club_exception": false
     },
     {
       "id": 3523349,
       "city": "Mérida",
-      "population": 1201000
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 1201000,
+      "club_exception": false
     },
     {
       "id": 3514674,
       "city": "Gustavo Adolfo Madero",
-      "population": 1185772
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 1185772,
+      "club_exception": false
     },
     {
       "id": 3995465,
       "city": "Monterrey",
-      "population": 1135512
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 1135512,
+      "club_exception": false
     },
     {
       "id": 3530589,
       "city": "Ciudad Nezahualcoyotl",
-      "population": 1077208
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 1077208,
+      "club_exception": false
     },
     {
       "id": 3996069,
       "city": "Mexicali",
-      "population": 1032686
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 1032686,
+      "club_exception": false
     },
     {
       "id": 4014338,
       "city": "Chihuahua",
-      "population": 925762
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 925762,
+      "club_exception": false
     },
     {
       "id": 3531673,
       "city": "Cancún",
-      "population": 888797
+      "region_id": "MEX-23",
+      "region": "Quintana Roo",
+      "country": "MEX",
+      "population": 888797,
+      "club_exception": false
     },
     {
       "id": 3522790,
       "city": "Naucalpan de Juárez",
-      "population": 834434
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 834434,
+      "club_exception": false
     },
     {
       "id": 4004898,
       "city": "Hermosillo",
-      "population": 812229
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 812229,
+      "club_exception": false
     },
     {
       "id": 4012176,
       "city": "Culiacán",
-      "population": 808416
+      "region_id": "MEX-25",
+      "region": "Sinaloa",
+      "country": "MEX",
+      "population": 808416,
+      "club_exception": false
     },
     {
       "id": 3995402,
       "city": "Morelia",
-      "population": 743275
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 743275,
+      "club_exception": false
     },
     {
       "id": 3981254,
       "city": "Torreón",
-      "population": 735340
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 735340,
+      "club_exception": false
     },
     {
       "id": 3985606,
       "city": "San Luis Potosí",
-      "population": 722772
+      "region_id": "MEX-24",
+      "region": "San Luis Potosí",
+      "country": "MEX",
+      "population": 722772,
+      "club_exception": false
     },
     {
       "id": 4019233,
       "city": "Aguascalientes",
-      "population": 722250
+      "region_id": "MEX-01",
+      "region": "Aguascalientes",
+      "country": "MEX",
+      "population": 722250,
+      "club_exception": false
     },
     {
       "id": 3988086,
       "city": "Saltillo",
-      "population": 709671
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 709671,
+      "club_exception": false
     },
     {
       "id": 4005492,
       "city": "Guadalupe",
-      "population": 673616
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 673616,
+      "club_exception": false
     },
     {
       "id": 3533462,
-      "city": "Acapulco de Juárez",
-      "population": 658609
+      "city": "Acapulco",
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 658609,
+      "club_exception": false
     },
     {
       "id": 3515431,
       "city": "Tlalnepantla",
-      "population": 653410
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 653410,
+      "club_exception": false
     },
     {
       "id": 3981461,
       "city": "Tlaquepaque",
-      "population": 650123
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 650123,
+      "club_exception": false
     },
     {
       "id": 3530139,
       "city": "Coyoacán",
-      "population": 614447
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 614447,
+      "club_exception": false
     },
     {
       "id": 3515001,
       "city": "Tuxtla",
-      "population": 604147
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 604147,
+      "club_exception": false
     },
     {
       "id": 3520339,
       "city": "Reynosa",
-      "population": 589466
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 589466,
+      "club_exception": false
     },
     {
       "id": 3515428,
       "city": "Tlalpan",
-      "population": 574577
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 574577,
+      "club_exception": false
     },
     {
       "id": 3515807,
       "city": "Cuautitlán Izcalli",
-      "population": 555163
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 555163,
+      "club_exception": false
     },
     {
       "id": 3827409,
       "city": "Cuauhtémoc",
-      "population": 531831
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 531831,
+      "club_exception": false
     },
     {
       "id": 4011743,
       "city": "Victoria de Durango",
-      "population": 518709
+      "region_id": "MEX-10",
+      "region": "Durango",
+      "country": "MEX",
+      "population": 518709,
+      "club_exception": false
     },
     {
       "id": 3523466,
       "city": "Heroica Matamoros",
-      "population": 510739
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 510739,
+      "club_exception": false
     },
     {
       "id": 3515302,
       "city": "Toluca",
-      "population": 489333
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 489333,
+      "club_exception": false
     },
     {
       "id": 3532624,
       "city": "Ciudad López Mateos",
-      "population": 489160
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 489160,
+      "club_exception": false
     },
     {
       "id": 4018390,
       "city": "Ciudad Apodaca",
-      "population": 467157
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 467157,
+      "club_exception": false
     },
     {
       "id": 4005867,
       "city": "Ciudad General Escobedo",
-      "population": 454967
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 454967,
+      "club_exception": false
     },
     {
       "id": 4006702,
       "city": "Ensenada",
-      "population": 443807
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 443807,
+      "club_exception": false
     },
     {
       "id": 3514450,
       "city": "Xochimilco",
-      "population": 442178
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 442178,
+      "club_exception": false
     },
     {
       "id": 3514783,
       "city": "Veracruz",
-      "population": 428323
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 428323,
+      "club_exception": false
     },
     {
       "id": 3526617,
       "city": "Xalapa de Enríquez",
-      "population": 424755
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 424755,
+      "club_exception": false
     },
     {
       "id": 3522551,
       "city": "Nuevo Laredo",
-      "population": 416055
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 416055,
+      "club_exception": false
     },
     {
       "id": 3532497,
       "city": "Azcapotzalco",
-      "population": 414711
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 414711,
+      "club_exception": false
     },
     {
       "id": 3985241,
       "city": "San Nicolás de los Garza",
-      "population": 412199
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 412199,
+      "club_exception": false
     },
     {
       "id": 3981369,
       "city": "Tonalá",
-      "population": 408759
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 408759,
+      "club_exception": false
     },
     {
       "id": 3827598,
       "city": "Ojo de Agua",
-      "population": 386290
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 386290,
+      "club_exception": false
     },
     {
       "id": 3514519,
       "city": "Xico",
-      "population": 384327
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 384327,
+      "club_exception": false
     },
     {
       "id": 3526700,
       "city": "Iztacalco",
-      "population": 384326
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 384326,
+      "club_exception": false
     },
     {
       "id": 3996322,
       "city": "Mazatlán",
-      "population": 381583
+      "region_id": "MEX-25",
+      "region": "Sinaloa",
+      "country": "MEX",
+      "population": 381583,
+      "club_exception": false
     },
     {
       "id": 4004330,
       "city": "Irapuato",
-      "population": 380941
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 380941,
+      "club_exception": false
     },
     {
       "id": 3827408,
       "city": "Miguel Hidalgo",
-      "population": 372889
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 372889,
+      "club_exception": false
     },
     {
       "id": 3827406,
       "city": "Benito Juarez",
-      "population": 355017
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 355017,
+      "club_exception": false
     },
     {
       "id": 3516266,
       "city": "Tapachula de Córdova y Ordóñez",
-      "population": 353706
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 353706,
+      "club_exception": false
     },
     {
       "id": 3514670,
       "city": "Villahermosa",
-      "population": 353577
+      "region_id": "MEX-27",
+      "region": "Tabasco",
+      "country": "MEX",
+      "population": 353577,
+      "club_exception": false
     },
     {
       "id": 4014875,
       "city": "Celaya",
-      "population": 340387
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 340387,
+      "club_exception": false
     },
     {
       "id": 3529947,
       "city": "Cuernavaca",
-      "population": 338650
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 338650,
+      "club_exception": false
     },
     {
       "id": 3981941,
       "city": "Tepic",
-      "population": 332863
+      "region_id": "MEX-18",
+      "region": "Nayarit",
+      "country": "MEX",
+      "population": 332863,
+      "club_exception": false
     },
     {
       "id": 3530580,
       "city": "Ciudad Victoria",
-      "population": 332100
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 332100,
+      "club_exception": false
     },
     {
       "id": 3982912,
       "city": "Soledad de Graciano Sánchez",
-      "population": 332072
+      "region_id": "MEX-24",
+      "region": "San Luis Potosí",
+      "country": "MEX",
+      "population": 332072,
+      "club_exception": false
     },
     {
       "id": 4013704,
       "city": "Ciudad Obregón",
-      "population": 329404
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 329404,
+      "club_exception": false
     },
     {
       "id": 3526682,
       "city": "Ixtapaluca",
-      "population": 322271
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 322271,
+      "club_exception": false
     },
     {
       "id": 3530517,
       "city": "Coatzacoalcos",
-      "population": 310698
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 310698,
+      "club_exception": false
     },
     {
       "id": 3516355,
       "city": "Tampico",
-      "population": 309003
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 309003,
+      "club_exception": false
     },
     {
       "id": 4003757,
       "city": "Ciudad Benito Juárez",
-      "population": 308285
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 308285,
+      "club_exception": false
     },
     {
       "id": 3515463,
       "city": "Tláhuac",
-      "population": 305076
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 305076,
+      "club_exception": false
     },
     {
       "id": 3984583,
       "city": "Santa Catarina",
-      "population": 304052
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 304052,
+      "club_exception": false
     },
     {
       "id": 3980760,
       "city": "Uruapan",
-      "population": 299523
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 299523,
+      "club_exception": false
     },
     {
       "id": 3530757,
       "city": "Cholula",
-      "population": 292881
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 292881,
+      "club_exception": false
     },
     {
       "id": 3522732,
       "city": "Villa Nicolás Romero",
-      "population": 281799
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 281799,
+      "club_exception": false
     },
     {
       "id": 3513966,
       "city": "Zumpango",
-      "population": 280455
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 280455,
+      "club_exception": false
     },
     {
       "id": 3530569,
-      "city": "San Francisco Coacalco",
-      "population": 277959
+      "city": "Coacalco",
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 277959,
+      "club_exception": false
     },
     {
       "id": 4004886,
       "city": "Nogales",
-      "population": 264782
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 264782,
+      "club_exception": false
     },
     {
       "id": 4005775,
       "city": "Gómez Palacio",
-      "population": 257352
+      "region_id": "MEX-10",
+      "region": "Durango",
+      "country": "MEX",
+      "population": 257352,
+      "club_exception": false
     },
     {
       "id": 3997479,
       "city": "Los Mochis",
-      "population": 256613
+      "region_id": "MEX-25",
+      "region": "Sinaloa",
+      "country": "MEX",
+      "population": 256613,
+      "club_exception": false
     },
     {
       "id": 3522210,
       "city": "Pachuca de Soto",
-      "population": 256584
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 256584,
+      "club_exception": false
     },
     {
       "id": 3522507,
       "city": "Oaxaca",
-      "population": 255029
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 255029,
+      "club_exception": false
     },
     {
       "id": 4000900,
       "city": "La Paz",
-      "population": 250141
+      "region_id": "MEX-03",
+      "region": "Baja California Sur",
+      "country": "MEX",
+      "population": 250141,
+      "club_exception": false
     },
     {
       "id": 3516109,
       "city": "Tehuacán",
-      "population": 248716
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 248716,
+      "club_exception": false
     },
     {
       "id": 3523760,
       "city": "Magdalena Contreras",
-      "population": 238431
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 238431,
+      "club_exception": false
     },
     {
       "id": 3991328,
       "city": "Puerto Vallarta",
-      "population": 224166
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 224166,
+      "club_exception": false
     },
     {
       "id": 3531732,
       "city": "Campeche",
-      "population": 220389
+      "region_id": "MEX-04",
+      "region": "Campeche",
+      "country": "MEX",
+      "population": 220389,
+      "club_exception": false
     },
     {
       "id": 3827606,
       "city": "Buenavista",
-      "population": 216776
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 216776,
+      "club_exception": false
     },
     {
       "id": 4013728,
       "city": "Ciudad Acuña",
-      "population": 216099
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 216099,
+      "club_exception": false
     },
     {
       "id": 3519537,
       "city": "San Cristóbal de las Casas",
-      "population": 215874
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 215874,
+      "club_exception": false
     },
     {
       "id": 3526485,
       "city": "Jiutepec",
-      "population": 215357
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 215357,
+      "club_exception": false
     },
     {
       "id": 3995523,
       "city": "Monclova",
-      "population": 215271
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 215271,
+      "club_exception": false
     },
     {
       "id": 3530240,
       "city": "Córdoba",
-      "population": 204721
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 204721,
+      "club_exception": false
     },
     {
       "id": 3985710,
       "city": "Cabo San Lucas",
-      "population": 202694
+      "region_id": "MEX-03",
+      "region": "Baja California Sur",
+      "country": "MEX",
+      "population": 202694,
+      "club_exception": false
     },
     {
       "id": 3530594,
       "city": "Ciudad Madero",
-      "population": 197216
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 197216,
+      "club_exception": false
     },
     {
       "id": 4026082,
       "city": "Ciudad Lázaro Cárdenas",
-      "population": 196003
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 196003,
+      "club_exception": false
     },
     {
       "id": 3530599,
       "city": "Ciudad del Carmen",
-      "population": 191238
+      "region_id": "MEX-04",
+      "region": "Campeche",
+      "country": "MEX",
+      "population": 191238,
+      "club_exception": false
     },
     {
       "id": 3530870,
       "city": "Chilpancingo",
-      "population": 187251
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 187251,
+      "club_exception": false
     },
     {
       "id": 3979802,
       "city": "Zamora de Hidalgo",
-      "population": 186102
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 186102,
+      "club_exception": false
     },
     {
       "id": 3521168,
-      "city": "Poza Rica de Hidalgo",
-      "population": 185242
+      "city": "Poza Rica",
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 185242,
+      "club_exception": false
     },
     {
       "id": 3529986,
       "city": "Cuautitlán",
-      "population": 178847
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 178847,
+      "club_exception": false
     },
     {
       "id": 3985604,
       "city": "San Luis Río Colorado",
-      "population": 176685
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 176685,
+      "club_exception": false
     },
     {
       "id": 3985344,
       "city": "San Miguel de Allende",
-      "population": 174615
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 174615,
+      "club_exception": false
     },
     {
       "id": 3530937,
-      "city": "Chicoloapan de Juárez",
-      "population": 172919
+      "city": "San Vicente Chicoloapan",
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 172919,
+      "club_exception": false
     },
     {
       "id": 4005509,
       "city": "Guadalupe",
-      "population": 170029
+      "region_id": "MEX-32",
+      "region": "Zacatecas",
+      "country": "MEX",
+      "population": 170029,
+      "club_exception": false
     },
     {
       "id": 3531023,
       "city": "Chetumal",
-      "population": 169028
+      "region_id": "MEX-23",
+      "region": "Quintana Roo",
+      "country": "MEX",
+      "population": 169028,
+      "club_exception": false
     },
     {
       "id": 3531200,
       "city": "Chalco de Díaz Covarrubias",
-      "population": 168720
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 168720,
+      "club_exception": false
     },
     {
       "id": 4012406,
       "city": "Cuauhtémoc",
-      "population": 168482
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 168482,
+      "club_exception": false
     },
     {
       "id": 3530367,
       "city": "Comitán",
-      "population": 166178
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 166178,
+      "club_exception": false
     },
     {
       "id": 3988214,
       "city": "Salamanca",
-      "population": 160682
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 160682,
+      "club_exception": false
     },
     {
       "id": 3530049,
       "city": "Delegación Cuajimalpa de Morelos",
-      "population": 160491
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 160491,
+      "club_exception": false
     },
     {
       "id": 3996663,
       "city": "Manzanillo",
-      "population": 159853
+      "region_id": "MEX-08",
+      "region": "Colima",
+      "country": "MEX",
+      "population": 159853,
+      "club_exception": false
     },
     {
       "id": 3518723,
       "city": "Tuxtepec",
-      "population": 159452
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 159452,
+      "club_exception": false
     },
     {
       "id": 3529982,
       "city": "Cuautla",
-      "population": 157336
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 157336,
+      "club_exception": false
     },
     {
       "id": 3518135,
       "city": "San Pablo de las Salinas",
-      "population": 156191
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 156191,
+      "club_exception": false
     },
     {
       "id": 3518407,
       "city": "San Martin Texmelucan de Labastida",
-      "population": 155738
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 155738,
+      "club_exception": false
     },
     {
       "id": 3992619,
       "city": "Piedras Negras",
-      "population": 150178
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 150178,
+      "club_exception": false
     },
     {
       "id": 3521342,
       "city": "Playa del Carmen",
-      "population": 149923
+      "region_id": "MEX-23",
+      "region": "Quintana Roo",
+      "country": "MEX",
+      "population": 149923,
+      "club_exception": false
     },
     {
       "id": 4013720,
       "city": "Ciudad Delicias",
-      "population": 148045
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 148045,
+      "club_exception": false
     },
     {
       "id": 4013516,
       "city": "Colima",
-      "population": 146965
+      "region_id": "MEX-08",
+      "region": "Colima",
+      "country": "MEX",
+      "population": 146965,
+      "club_exception": false
     },
     {
       "id": 4006163,
       "city": "Fresnillo",
-      "population": 143281
+      "region_id": "MEX-32",
+      "region": "Zacatecas",
+      "country": "MEX",
+      "population": 143281,
+      "club_exception": false
     },
     {
       "id": 3518692,
       "city": "San Juan del Río",
-      "population": 138878
+      "region_id": "MEX-22",
+      "region": "Querétaro",
+      "country": "MEX",
+      "population": 138878,
+      "club_exception": false
     },
     {
       "id": 3986172,
       "city": "San José del Cabo",
-      "population": 136285
+      "region_id": "MEX-03",
+      "region": "Baja California Sur",
+      "country": "MEX",
+      "population": 136285,
+      "club_exception": false
     },
     {
       "id": 4005937,
       "city": "San Pedro Garza García",
-      "population": 132128
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 132128,
+      "club_exception": false
     },
     {
       "id": 3979844,
       "city": "Zacatecas",
-      "population": 129011
+      "region_id": "MEX-32",
+      "region": "Zacatecas",
+      "country": "MEX",
+      "population": 129011,
+      "club_exception": false
     },
     {
       "id": 3827414,
       "city": "Huixquilucan",
-      "population": 124846
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 124846,
+      "club_exception": false
     },
     {
       "id": 3483849,
       "city": "Ciudad Valles",
-      "population": 124644
+      "region_id": "MEX-24",
+      "region": "San Luis Potosí",
+      "country": "MEX",
+      "population": 124644,
+      "club_exception": false
     },
     {
       "id": 3522307,
       "city": "Orizaba",
-      "population": 123182
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 123182,
+      "club_exception": false
     },
     {
       "id": 3523149,
       "city": "Miramar",
-      "population": 118614
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 118614,
+      "club_exception": false
     },
     {
       "id": 3526798,
       "city": "Iguala de la Independencia",
-      "population": 118468
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 118468,
+      "club_exception": false
     },
     {
       "id": 3980194,
       "city": "Ciudad de Villa de Álvarez",
-      "population": 117600
+      "region_id": "MEX-08",
+      "region": "Colima",
+      "country": "MEX",
+      "population": 117600,
+      "club_exception": false
     },
     {
       "id": 4005143,
       "city": "Heroica Guaymas",
-      "population": 117253
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 117253,
+      "club_exception": false
     },
     {
       "id": 3995019,
       "city": "Navojoa",
-      "population": 113836
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 113836,
+      "club_exception": false
     },
     {
       "id": 3523183,
       "city": "Minatitlán",
-      "population": 112046
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 112046,
+      "club_exception": false
     },
     {
       "id": 4013714,
       "city": "Ciudad Guzmán",
-      "population": 111975
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 111975,
+      "club_exception": false
     },
     {
       "id": 3514321,
-      "city": "Yautepec",
-      "population": 105780
+      "city": "Yautepec de Zaragoza",
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 105780,
+      "club_exception": false
     },
     {
       "id": 3515715,
       "city": "Texcoco de Mora",
-      "population": 105165
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 105165,
+      "club_exception": false
     },
     {
       "id": 4004867,
       "city": "Hidalgo del Parral",
-      "population": 104836
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 104836,
+      "club_exception": false
     },
     {
       "id": 3515696,
       "city": "Teziutlan",
-      "population": 103583
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 103583,
+      "club_exception": false
     },
     {
       "id": 3817746,
       "city": "Tepexpan",
-      "population": 102667
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 102667,
+      "club_exception": false
     },
     {
       "id": 3515062,
       "city": "Tulancingo",
-      "population": 102406
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 102406,
+      "club_exception": false
     },
     {
       "id": 4018400,
       "city": "Apatzingán",
-      "population": 102362
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 102362,
+      "club_exception": false
     },
     {
       "id": 3988392,
       "city": "Rosarito",
-      "population": 100660
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 100660,
+      "club_exception": false
     },
     {
       "id": 4002224,
       "city": "Lagos de Moreno",
-      "population": 98206
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 98206,
+      "club_exception": false
     },
     {
       "id": 3516035,
       "city": "Temixco",
-      "population": 97788
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 97788,
+      "club_exception": false
     },
     {
       "id": 3520271,
       "city": "Ciudad Río Bravo",
-      "population": 95647
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 95647,
+      "club_exception": false
     },
     {
       "id": 3532881,
       "city": "Amozoc de Mota",
-      "population": 95322
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 95322,
+      "club_exception": false
     },
     {
       "id": 3980190,
       "city": "García",
-      "population": 93641
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 93641,
+      "club_exception": false
     },
     {
       "id": 3981984,
       "city": "Tepatitlán de Morelos",
-      "population": 91959
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 91959,
+      "club_exception": false
     },
     {
       "id": 3531576,
       "city": "Cárdenas",
-      "population": 91558
+      "region_id": "MEX-27",
+      "region": "Tabasco",
+      "country": "MEX",
+      "population": 91558,
+      "club_exception": false
     },
     {
       "id": 3526357,
       "city": "Heroica Ciudad de Juchitán de Zaragoza",
-      "population": 88280
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 88280,
+      "club_exception": false
     },
     {
       "id": 8858085,
       "city": "Hacienda Santa Fe",
-      "population": 86935
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 86935,
+      "club_exception": false
     },
     {
       "id": 3532592,
       "city": "Atlixco",
-      "population": 86690
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 86690,
+      "club_exception": false
     },
     {
       "id": 3521912,
       "city": "Paraiso",
-      "population": 86632
+      "region_id": "MEX-27",
+      "region": "Tabasco",
+      "country": "MEX",
+      "population": 86632,
+      "club_exception": false
     },
     {
       "id": 3982213,
       "city": "Tecomán",
-      "population": 85689
+      "region_id": "MEX-08",
+      "region": "Colima",
+      "country": "MEX",
+      "population": 85689,
+      "club_exception": false
     },
     {
       "id": 3523908,
       "city": "Los Reyes Acaquilpan",
-      "population": 85359
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 85359,
+      "club_exception": false
     },
     {
       "id": 3528756,
       "city": "Ciudad Mante",
-      "population": 84787
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 84787,
+      "club_exception": false
     },
     {
       "id": 3515011,
       "city": "Túxpam de Rodríguez Cano",
-      "population": 84750
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 84750,
+      "club_exception": false
     },
     {
       "id": 3815415,
       "city": "Tlaxcala",
-      "population": 84670
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 84670,
+      "club_exception": false
     },
     {
       "id": 3520064,
       "city": "Salina Cruz",
-      "population": 84438
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 84438,
+      "club_exception": false
     },
     {
       "id": 4004885,
       "city": "Heróica Zitácuaro",
-      "population": 84307
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 84307,
+      "club_exception": false
     },
     {
       "id": 3994489,
       "city": "Ocotlán",
-      "population": 83769
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 83769,
+      "club_exception": false
     },
     {
       "id": 4000821,
       "city": "La Piedad de Cabadas",
-      "population": 83323
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 83323,
+      "club_exception": false
     },
     {
       "id": 3515887,
       "city": "Tepeji del Río de Ocampo",
-      "population": 80612
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 80612,
+      "club_exception": false
     },
     {
       "id": 4013706,
       "city": "Lerdo",
-      "population": 79669
+      "region_id": "MEX-10",
+      "region": "Durango",
+      "country": "MEX",
+      "population": 79669,
+      "club_exception": false
     },
     {
       "id": 3996387,
       "city": "Matehuala",
-      "population": 77328
+      "region_id": "MEX-24",
+      "region": "San Luis Potosí",
+      "country": "MEX",
+      "population": 77328,
+      "club_exception": false
     },
     {
       "id": 4019260,
       "city": "Agua Prieta",
-      "population": 77254
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 77254,
+      "club_exception": false
     },
     {
       "id": 3526323,
       "city": "Kanasín",
-      "population": 77240
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 77240,
+      "club_exception": false
     },
     {
       "id": 3530103,
       "city": "Cozumel",
-      "population": 77236
+      "region_id": "MEX-23",
+      "region": "Quintana Roo",
+      "country": "MEX",
+      "population": 77236,
+      "club_exception": false
     },
     {
       "id": 3983058,
       "city": "Silao de la Victoria",
-      "population": 74242
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 74242,
+      "club_exception": false
     },
     {
       "id": 8858086,
       "city": "Fuentes del Valle",
-      "population": 74087
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 74087,
+      "club_exception": false
     },
     {
       "id": 4005297,
       "city": "Guamúchil",
-      "population": 72500
+      "region_id": "MEX-25",
+      "region": "Sinaloa",
+      "country": "MEX",
+      "population": 72500,
+      "club_exception": false
     },
     {
       "id": 4005270,
       "city": "Guanajuato",
-      "population": 72237
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 72237,
+      "club_exception": false
     },
     {
       "id": 3980187,
-      "city": "El Pueblito",
-      "population": 71254
+      "city": "Corregidora",
+      "region_id": "MEX-22",
+      "region": "Querétaro",
+      "country": "MEX",
+      "population": 71254,
+      "club_exception": false
     },
     {
       "id": 4005219,
       "city": "Guasave",
-      "population": 71196
+      "region_id": "MEX-25",
+      "region": "Sinaloa",
+      "country": "MEX",
+      "population": 71196,
+      "club_exception": false
     },
     {
       "id": 3986984,
       "city": "San Francisco del Rincón",
-      "population": 71139
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 71139,
+      "club_exception": false
     },
     {
       "id": 3517270,
       "city": "Santa María Chimalhuacán",
-      "population": 70519
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 70519,
+      "club_exception": false
     },
     {
       "id": 3524348,
       "city": "Linares",
-      "population": 70378
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 70378,
+      "club_exception": false
     },
     {
       "id": 3980180,
       "city": "Frontera",
-      "population": 69462
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 69462,
+      "club_exception": false
     },
     {
       "id": 3531862,
       "city": "Cadereyta Jiménez",
-      "population": 68111
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 68111,
+      "club_exception": false
     },
     {
       "id": 3980605,
       "city": "Valle de Santiago",
-      "population": 68058
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 68058,
+      "club_exception": false
     },
     {
       "id": 3531865,
       "city": "Cadereyta",
-      "population": 67994
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 67994,
+      "club_exception": false
     },
     {
       "id": 3518387,
       "city": "San Mateo Atenco",
-      "population": 67890
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 67890,
+      "club_exception": false
     },
     {
       "id": 3516843,
       "city": "Santo Domingo Tehuantepec",
-      "population": 67739
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 67739,
+      "club_exception": false
     },
     {
       "id": 3523011,
       "city": "Montemorelos",
-      "population": 67428
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 67428,
+      "club_exception": false
     },
     {
       "id": 3979673,
       "city": "Ixtapa-Zihuatanejo",
-      "population": 67408
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 67408,
+      "club_exception": false
     },
     {
       "id": 4023117,
       "city": "Dolores Hidalgo",
-      "population": 67101
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 67101,
+      "club_exception": false
     },
     {
       "id": 3517517,
       "city": "Santa Cruz Xoxocotlán",
-      "population": 67086
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 67086,
+      "club_exception": false
     },
     {
       "id": 3991043,
       "city": "Ramos Arizpe",
-      "population": 66554
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 66554,
+      "club_exception": false
     },
     {
       "id": 3515044,
       "city": "Tultepec",
-      "population": 65338
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 65338,
+      "club_exception": false
     },
     {
       "id": 3982266,
       "city": "Tecate",
-      "population": 64764
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 64764,
+      "club_exception": false
     },
     {
       "id": 3988258,
       "city": "Sahuayo de Morelos",
-      "population": 64431
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 64431,
+      "club_exception": false
     },
     {
       "id": 3991347,
       "city": "Puerto Peñasco",
-      "population": 62689
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 62689,
+      "club_exception": false
     },
     {
       "id": 3519907,
       "city": "San Andrés Tuxtla",
-      "population": 61769
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 61769,
+      "club_exception": false
     },
     {
       "id": 4012721,
       "city": "Cortazar",
-      "population": 61658
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 61658,
+      "club_exception": false
     },
     {
       "id": 8858087,
       "city": "San Salvador Tizatlalli",
-      "population": 61367
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 61367,
+      "club_exception": false
     },
     {
       "id": 4013712,
       "city": "Ciudad Hidalgo",
-      "population": 60542
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 60542,
+      "club_exception": false
     },
     {
       "id": 3523513,
       "city": "Martínez de la Torre",
-      "population": 60074
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 60074,
+      "club_exception": false
     },
     {
       "id": 3815453,
       "city": "Villa Vicente Guerrero",
-      "population": 60001
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 60001,
+      "club_exception": false
     },
     {
       "id": 4004887,
       "city": "Heroica Caborca",
-      "population": 59922
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 59922,
+      "club_exception": false
     },
     {
       "id": 3533005,
       "city": "Altamira",
-      "population": 59536
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 59536,
+      "club_exception": false
     },
     {
       "id": 4019827,
       "city": "Acámbaro",
-      "population": 57972
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 57972,
+      "club_exception": false
     },
     {
       "id": 3526992,
       "city": "Huauchinango",
-      "population": 56206
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 56206,
+      "club_exception": false
     },
     {
       "id": 3994616,
       "city": "Nuevo Casas Grandes",
-      "population": 55553
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 55553,
+      "club_exception": false
     },
     {
       "id": 3993179,
       "city": "Pátzcuaro",
-      "population": 55298
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 55298,
+      "club_exception": false
     },
     {
       "id": 3988333,
       "city": "Sabinas",
-      "population": 54905
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 54905,
+      "club_exception": false
     },
     {
       "id": 3515358,
       "city": "San Bernardino Tlaxcalancingo",
-      "population": 54517
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 54517,
+      "club_exception": false
     },
     {
       "id": 3518221,
       "city": "San Miguel Zinacantepec",
-      "population": 54220
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 54220,
+      "club_exception": false
     },
     {
       "id": 4004198,
       "city": "Jacona de Plancarte",
-      "population": 53860
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 53860,
+      "club_exception": false
     },
     {
       "id": 8858088,
       "city": "Jardines de la Silla",
-      "population": 53742
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 53742,
+      "club_exception": false
     },
     {
       "id": 3827596,
       "city": "Santiago Teyahualco",
-      "population": 53684
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 53684,
+      "club_exception": false
     },
     {
       "id": 3530531,
       "city": "Coatepec",
-      "population": 53621
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 53621,
+      "club_exception": false
     },
     {
       "id": 3521922,
       "city": "Papantla de Olarte",
-      "population": 53546
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 53546,
+      "club_exception": false
     },
     {
       "id": 3520235,
       "city": "Rioverde",
-      "population": 53128
+      "region_id": "MEX-24",
+      "region": "San Luis Potosí",
+      "country": "MEX",
+      "population": 53128,
+      "club_exception": false
     },
     {
       "id": 3527023,
       "city": "Ciudad de Huajuapan de León",
-      "population": 53043
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 53043,
+      "club_exception": false
     },
     {
       "id": 3996426,
       "city": "Matamoros",
-      "population": 52233
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 52233,
+      "club_exception": false
     },
     {
       "id": 4018348,
       "city": "Arandas",
-      "population": 52175
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 52175,
+      "club_exception": false
     },
     {
       "id": 3815324,
       "city": "Huamantla",
-      "population": 51996
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 51996,
+      "club_exception": false
     },
     {
       "id": 3980777,
       "city": "Uriangato",
-      "population": 51382
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 51382,
+      "club_exception": false
     },
     {
       "id": 3515942,
       "city": "Teoloyucan",
-      "population": 51255
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 51255,
+      "club_exception": false
     },
     {
       "id": 3533426,
       "city": "Acayucan",
-      "population": 50934
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 50934,
+      "club_exception": false
     },
     {
       "id": 3516225,
       "city": "Taxco de Alarcón",
-      "population": 50399
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 50399,
+      "club_exception": false
     },
     {
       "id": 3979846,
       "city": "Zacapu",
-      "population": 50112
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 50112,
+      "club_exception": false
     },
     {
       "id": 3521476,
       "city": "Pijijiapan",
-      "population": 50079
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 50079,
+      "club_exception": false
     },
     {
       "id": 3985621,
       "city": "San Luis de la Paz",
-      "population": 49914
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 49914,
+      "club_exception": false
     },
     {
       "id": 3532792,
       "city": "Apizaco",
-      "population": 49506
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 49506,
+      "club_exception": false
     },
     {
       "id": 3527879,
       "city": "Emiliano Zapata",
-      "population": 49193
+      "region_id": "MEX-17",
+      "region": "Morelos",
+      "country": "MEX",
+      "population": 49193,
+      "club_exception": false
     },
     {
       "id": 3514876,
       "city": "Valladolid",
-      "population": 48973
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 48973,
+      "club_exception": false
     },
     {
       "id": 3514868,
       "city": "Valle Hermoso",
-      "population": 48918
+      "region_id": "MEX-28",
+      "region": "Tamaulipas",
+      "country": "MEX",
+      "population": 48918,
+      "club_exception": false
     },
     {
       "id": 3985035,
       "city": "San Pedro",
-      "population": 48746
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 48746,
+      "club_exception": false
     },
     {
       "id": 3985865,
       "city": "San Juan de los Lagos",
-      "population": 48684
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 48684,
+      "club_exception": false
     },
     {
       "id": 11121204,
       "city": "Colonia del Sol",
-      "population": 48032
+      "region_id": "MEX-03",
+      "region": "Baja California Sur",
+      "country": "MEX",
+      "population": 48032,
+      "club_exception": false
     },
     {
       "id": 3517742,
       "city": "Santa Ana Chiautempan",
-      "population": 48030
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 48030,
+      "club_exception": false
     },
     {
       "id": 3801276,
       "city": "Tierra Blanca",
-      "population": 47824
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 47824,
+      "club_exception": false
     },
     {
       "id": 3515384,
       "city": "Tlapa de Comonfort",
-      "population": 46975
+      "region_id": "MEX-12",
+      "region": "Guerrero",
+      "country": "MEX",
+      "population": 46975,
+      "club_exception": false
     },
     {
       "id": 3515504,
       "city": "Tizimín",
-      "population": 46971
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 46971,
+      "club_exception": false
     },
     {
       "id": 4017957,
       "city": "Autlán de Navarro",
-      "population": 45382
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 45382,
+      "club_exception": false
     },
     {
       "id": 3531013,
       "city": "Chiapa de Corzo",
-      "population": 45077
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 45077,
+      "club_exception": false
     },
     {
       "id": 8858089,
       "city": "San Buenaventura",
-      "population": 44761
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 44761,
+      "club_exception": false
     },
     {
       "id": 3991226,
       "city": "Purísima de Bustos",
-      "population": 43512
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 43512,
+      "club_exception": false
     },
     {
       "id": 3515505,
       "city": "Tizayuca",
-      "population": 43250
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 43250,
+      "club_exception": false
     },
     {
       "id": 3995343,
       "city": "Moroleón",
-      "population": 43200
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 43200,
+      "club_exception": false
     },
     {
       "id": 4004024,
       "city": "Jerez de García Salinas",
-      "population": 43064
+      "region_id": "MEX-32",
+      "region": "Zacatecas",
+      "country": "MEX",
+      "population": 43064,
+      "club_exception": false
     },
     {
       "id": 4003995,
       "city": "Jesús María",
-      "population": 43012
+      "region_id": "MEX-01",
+      "region": "Aguascalientes",
+      "country": "MEX",
+      "population": 43012,
+      "club_exception": false
     },
     {
       "id": 3522164,
       "city": "Palenque",
-      "population": 42947
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 42947,
+      "club_exception": false
     },
     {
       "id": 3526657,
       "city": "Izúcar de Matamoros",
-      "population": 42936
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 42936,
+      "club_exception": false
     },
     {
       "id": 3524903,
       "city": "Las Choapas",
-      "population": 42693
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 42693,
+      "club_exception": false
     },
     {
       "id": 4006806,
       "city": "Empalme",
-      "population": 42516
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 42516,
+      "club_exception": false
     },
     {
       "id": 3530617,
       "city": "Cintalapa de Figueroa",
-      "population": 42467
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 42467,
+      "club_exception": false
     },
     {
       "id": 4003662,
       "city": "Juventino Rosas",
-      "population": 42264
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 42264,
+      "club_exception": false
     },
     {
       "id": 3815392,
       "city": "Zacatelco",
-      "population": 42150
+      "region_id": "MEX-29",
+      "region": "Tlaxcala",
+      "country": "MEX",
+      "population": 42150,
+      "club_exception": false
     },
     {
       "id": 3522484,
       "city": "Ocosingo",
-      "population": 41878
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 41878,
+      "club_exception": false
     },
     {
       "id": 3530385,
       "city": "Comalcalco",
-      "population": 41458
+      "region_id": "MEX-27",
+      "region": "Tabasco",
+      "country": "MEX",
+      "population": 41458,
+      "club_exception": false
     },
     {
       "id": 3985129,
       "city": "San Pedro",
-      "population": 41165
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 41165,
+      "club_exception": false
     },
     {
       "id": 4013723,
       "city": "Ciudad Constitución",
-      "population": 40935
+      "region_id": "MEX-03",
+      "region": "Baja California Sur",
+      "country": "MEX",
+      "population": 40935,
+      "club_exception": false
     },
     {
       "id": 3824996,
       "city": "Loma Bonita",
-      "population": 40934
+      "region_id": "MEX-20",
+      "region": "Oaxaca",
+      "country": "MEX",
+      "population": 40934,
+      "club_exception": false
     },
     {
       "id": 3521941,
       "city": "Pánuco",
-      "population": 40754
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 40754,
+      "club_exception": false
     },
     {
       "id": 3520274,
       "city": "Río Blanco",
-      "population": 40611
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 40611,
+      "club_exception": false
     },
     {
       "id": 4013724,
       "city": "Santa Rosalía de Camargo",
-      "population": 40221
+      "region_id": "MEX-06",
+      "region": "Chihuahua",
+      "country": "MEX",
+      "population": 40221,
+      "club_exception": false
     },
     {
       "id": 3976999,
       "city": "Cihuatlán",
-      "population": 40139
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 40139,
+      "club_exception": false
     },
     {
       "id": 3992986,
       "city": "Pénjamo",
-      "population": 40070
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 40070,
+      "club_exception": false
     },
     {
       "id": 3526952,
       "city": "Huejutla de Reyes",
-      "population": 40015
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 40015,
+      "club_exception": false
     },
     {
       "id": 3818742,
       "city": "San Andrés Cholula",
-      "population": 39964
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 39964,
+      "club_exception": false
     },
     {
       "id": 3514510,
       "city": "Xicotepec de Juárez",
-      "population": 39803
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 39803,
+      "club_exception": false
     },
     {
       "id": 3514929,
       "city": "Umán",
-      "population": 39611
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 39611,
+      "club_exception": false
     },
     {
       "id": 3986165,
       "city": "San José del Castillo",
-      "population": 39246
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 39246,
+      "club_exception": false
     },
     {
       "id": 3997211,
       "city": "Los Reyes de Salgado",
-      "population": 39209
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 39209,
+      "club_exception": false
     },
     {
       "id": 3522444,
       "city": "Ocozocoautla de Espinosa",
-      "population": 39180
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 39180,
+      "club_exception": false
     },
     {
       "id": 4011668,
       "city": "Esperanza",
-      "population": 38969
+      "region_id": "MEX-26",
+      "region": "Sonora",
+      "country": "MEX",
+      "population": 38969,
+      "club_exception": false
     },
     {
       "id": 3827586,
       "city": "Melchor Ocampo",
-      "population": 38599
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 38599,
+      "club_exception": false
     },
     {
       "id": 3994667,
       "city": "Nueva Rosita",
-      "population": 38158
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 38158,
+      "club_exception": false
     },
     {
       "id": 3515827,
       "city": "Tepotzotlán",
-      "population": 38119
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 38119,
+      "club_exception": false
     },
     {
       "id": 4026075,
       "city": "Las Guacamayas",
-      "population": 37980
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 37980,
+      "club_exception": false
     },
     {
       "id": 3521628,
       "city": "Perote",
-      "population": 37516
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 37516,
+      "club_exception": false
     },
     {
       "id": 3993457,
       "city": "Paracho de Verduzco",
-      "population": 37464
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 37464,
+      "club_exception": false
     },
     {
       "id": 3521108,
       "city": "Progreso",
-      "population": 37369
+      "region_id": "MEX-31",
+      "region": "Yucatán",
+      "country": "MEX",
+      "population": 37369,
+      "club_exception": false
     },
     {
       "id": 3514677,
       "city": "Villaflores",
-      "population": 37237
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 37237,
+      "club_exception": false
     },
     {
       "id": 3988050,
       "city": "Salvatierra",
-      "population": 37203
+      "region_id": "MEX-11",
+      "region": "Guanajuato",
+      "country": "MEX",
+      "population": 37203,
+      "club_exception": false
     },
     {
       "id": 8858090,
       "city": "Santa Teresa",
-      "population": 36845
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 36845,
+      "club_exception": false
     },
     {
       "id": 3983671,
       "city": "Santiago",
-      "population": 36840
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 36840,
+      "club_exception": false
     },
     {
       "id": 8858091,
       "city": "San Jerónimo Cuatro Vientos",
-      "population": 36778
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 36778,
+      "club_exception": false
     },
     {
       "id": 4018582,
       "city": "Ameca",
-      "population": 36156
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 36156,
+      "club_exception": false
     },
     {
       "id": 3533269,
       "city": "Agua Dulce",
-      "population": 36079
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 36079,
+      "club_exception": false
     },
     {
       "id": 4004159,
       "city": "Xalisco",
-      "population": 35702
+      "region_id": "MEX-18",
+      "region": "Nayarit",
+      "country": "MEX",
+      "population": 35702,
+      "club_exception": false
     },
     {
       "id": 3530123,
       "city": "Coyotepec",
-      "population": 35677
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 35677,
+      "club_exception": false
     },
     {
       "id": 3530592,
       "city": "Ciudad Mendoza",
-      "population": 35641
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 35641,
+      "club_exception": false
     },
     {
       "id": 3982616,
       "city": "Tala",
-      "population": 35396
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 35396,
+      "club_exception": false
     },
     {
       "id": 8858092,
       "city": "San Martín Azcatepec",
-      "population": 35390
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 35390,
+      "club_exception": false
     },
     {
       "id": 3515386,
       "city": "Tlapacoyan",
-      "population": 35338
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 35338,
+      "club_exception": false
     },
     {
       "id": 3816721,
       "city": "Tonalá",
-      "population": 35322
+      "region_id": "MEX-05",
+      "region": "Chiapas",
+      "country": "MEX",
+      "population": 35322,
+      "club_exception": false
     },
     {
       "id": 4003526,
       "city": "La Barca",
-      "population": 35219
+      "region_id": "MEX-14",
+      "region": "Jalisco",
+      "country": "MEX",
+      "population": 35219,
+      "club_exception": false
     },
     {
       "id": 3518138,
       "city": "San Pablo Autopan",
-      "population": 35141
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 35141,
+      "club_exception": false
     },
     {
       "id": 3996271,
       "city": "Ciudad Melchor Múzquiz",
-      "population": 35060
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 35060,
+      "club_exception": false
     },
     {
       "id": 3526708,
       "city": "Ixmiquilpan",
-      "population": 34814
+      "region_id": "MEX-13",
+      "region": "Hidalgo",
+      "country": "MEX",
+      "population": 34814,
+      "club_exception": false
     },
     {
       "id": 8858093,
       "city": "Fraccionamiento Real Palmas",
-      "population": 34636
+      "region_id": "MEX-19",
+      "region": "Nuevo León",
+      "country": "MEX",
+      "population": 34636,
+      "club_exception": false
     },
     {
       "id": 3515259,
       "city": "San Miguel Topilejo",
-      "population": 34603
+      "region_id": "MEX-09",
+      "region": "Mexico City",
+      "country": "MEX",
+      "population": 34603,
+      "club_exception": false
     },
     {
       "id": 3996626,
       "city": "Maravatío de Ocampo",
-      "population": 34381
+      "region_id": "MEX-16",
+      "region": "Michoacán",
+      "country": "MEX",
+      "population": 34381,
+      "club_exception": false
     },
     {
       "id": 8858094,
       "city": "Pórticos de San Antonio",
-      "population": 34234
+      "region_id": "MEX-02",
+      "region": "Baja California",
+      "country": "MEX",
+      "population": 34234,
+      "club_exception": false
     },
     {
       "id": 3530513,
       "city": "Coatzintla",
-      "population": 34036
+      "region_id": "MEX-30",
+      "region": "Veracruz",
+      "country": "MEX",
+      "population": 34036,
+      "club_exception": false
     },
     {
       "id": 3993335,
       "city": "Parras de la Fuente",
-      "population": 33817
+      "region_id": "MEX-07",
+      "region": "Coahuila",
+      "country": "MEX",
+      "population": 33817,
+      "club_exception": false
     },
     {
       "id": 8858095,
       "city": "San Isidro",
-      "population": 33737
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 33737,
+      "club_exception": false
     },
     {
       "id": 3514148,
       "city": "Zacatlán",
-      "population": 33736
+      "region_id": "MEX-21",
+      "region": "Puebla",
+      "country": "MEX",
+      "population": 33736,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 10
 }

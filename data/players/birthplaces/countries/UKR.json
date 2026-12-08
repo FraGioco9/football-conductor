@@ -1,506 +1,906 @@
 {
   "code": "UKR",
-  "rank": 36,
   "cities": [
     {
       "id": 703448,
       "city": "Kyiv",
-      "population": 2952301
+      "region_id": "UKR-12",
+      "region": "Kyiv City",
+      "country": "UKR",
+      "population": 2952301,
+      "club_exception": false
     },
     {
       "id": 706483,
-      "city": "Kharkiv",
-      "population": 1421125
+      "city": "Харків",
+      "region_id": "UKR-07",
+      "region": "Kharkiv",
+      "country": "UKR",
+      "population": 1421125,
+      "club_exception": false
     },
     {
       "id": 702550,
-      "city": "Lviv",
-      "population": 986000
+      "city": "Львів",
+      "region_id": "UKR-15",
+      "region": "Lviv",
+      "country": "UKR",
+      "population": 986000,
+      "club_exception": false
     },
     {
       "id": 709930,
-      "city": "Dnipro",
-      "population": 975000
+      "city": "Дніпро",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 975000,
+      "club_exception": false
     },
     {
       "id": 698740,
-      "city": "Odesa",
-      "population": 907000
+      "city": "Одеса",
+      "region_id": "UKR-17",
+      "region": "Odesa",
+      "country": "UKR",
+      "population": 907000,
+      "club_exception": false
     },
     {
       "id": 709717,
-      "city": "Donetsk",
-      "population": 901645
+      "city": "Донецьк",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 901645,
+      "club_exception": false
     },
     {
       "id": 687700,
-      "city": "Zaporizhzhya",
-      "population": 710052
+      "city": "Запоріжжя",
+      "region_id": "UKR-26",
+      "region": "Zaporizhzhia",
+      "country": "UKR",
+      "population": 710052,
+      "club_exception": false
     },
     {
       "id": 703845,
-      "city": "Kryvyy Rih",
-      "population": 603904
+      "city": "Кривий Ріг",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 603904,
+      "club_exception": false
     },
     {
       "id": 694423,
       "city": "Sevastopol",
-      "population": 547820
+      "region_id": "UKR-20",
+      "region": "Sevastopol City",
+      "country": "UKR",
+      "population": 547820,
+      "club_exception": false
     },
     {
       "id": 700569,
-      "city": "Mykolayiv",
-      "population": 470011
+      "city": "Миколаїв",
+      "region_id": "UKR-16",
+      "region": "Mykolaiv",
+      "country": "UKR",
+      "population": 470011,
+      "club_exception": false
     },
     {
       "id": 689558,
-      "city": "Vinnytsya",
-      "population": 430091
+      "city": "Вінниця",
+      "region_id": "UKR-23",
+      "region": "Vinnytsia",
+      "country": "UKR",
+      "population": 430091,
+      "club_exception": false
     },
     {
       "id": 702658,
-      "city": "Luhansk",
-      "population": 397677
+      "city": "Луганськ",
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 397677,
+      "club_exception": false
     },
     {
       "id": 702320,
-      "city": "Makiyivka",
-      "population": 338968
+      "city": "Макіївка",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 338968,
+      "club_exception": false
     },
     {
       "id": 693805,
       "city": "Simferopol",
-      "population": 336460
+      "region_id": "UKR-11",
+      "region": "Crimea",
+      "country": "UKR",
+      "population": 336460,
+      "club_exception": false
     },
     {
       "id": 710735,
       "city": "Chernihiv",
-      "population": 282747
+      "region_id": "UKR-02",
+      "region": "Chernihiv Oblast",
+      "country": "UKR",
+      "population": 282747,
+      "club_exception": false
     },
     {
       "id": 696643,
-      "city": "Poltava",
-      "population": 279593
+      "city": "Полтава",
+      "region_id": "UKR-18",
+      "region": "Poltava",
+      "country": "UKR",
+      "population": 279593,
+      "club_exception": false
     },
     {
       "id": 706369,
-      "city": "Khmelnytskyi",
-      "population": 274452
+      "city": "Хмельницький",
+      "region_id": "UKR-09",
+      "region": "Khmelnytskyi",
+      "country": "UKR",
+      "population": 274452,
+      "club_exception": false
     },
     {
       "id": 710791,
-      "city": "Cherkasy",
-      "population": 269836
+      "city": "Черкаси",
+      "region_id": "UKR-01",
+      "region": "Cherkasy",
+      "country": "UKR",
+      "population": 269836,
+      "club_exception": false
     },
     {
       "id": 710719,
-      "city": "Chernivtsi",
-      "population": 264298
+      "city": "Чернівці",
+      "region_id": "UKR-03",
+      "region": "Chernivtsi",
+      "country": "UKR",
+      "population": 264298,
+      "club_exception": false
     },
     {
       "id": 686967,
       "city": "Zhytomyr",
-      "population": 261624
+      "region_id": "UKR-27",
+      "region": "Zhytomyr Oblast",
+      "country": "UKR",
+      "population": 261624,
+      "club_exception": false
     },
     {
       "id": 692194,
       "city": "Sumy",
-      "population": 256474
+      "region_id": "UKR-21",
+      "region": "Sumy",
+      "country": "UKR",
+      "population": 256474,
+      "club_exception": false
     },
     {
       "id": 695594,
       "city": "Rivne",
-      "population": 243873
+      "region_id": "UKR-19",
+      "region": "Rivne Oblast",
+      "country": "UKR",
+      "population": 243873,
+      "club_exception": false
     },
     {
       "id": 707753,
       "city": "Horlivka",
-      "population": 239828
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 239828,
+      "club_exception": false
     },
     {
       "id": 707471,
-      "city": "Ivano-Frankivsk",
-      "population": 238196
+      "city": "Івано-Франківськ",
+      "region_id": "UKR-06",
+      "region": "Ivano-Frankivsk",
+      "country": "UKR",
+      "population": 238196,
+      "club_exception": false
     },
     {
       "id": 701822,
-      "city": "Mariupol",
-      "population": 230000
+      "city": "Маріуполь",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 230000,
+      "club_exception": false
     },
     {
       "id": 709932,
-      "city": "Kamyanske",
-      "population": 226845
+      "city": "Кам'янське",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 226845,
+      "club_exception": false
     },
     {
       "id": 691650,
-      "city": "Ternopil",
-      "population": 225238
+      "city": "Тернопіль",
+      "region_id": "UKR-22",
+      "region": "Ternopil",
+      "country": "UKR",
+      "population": 225238,
+      "club_exception": false
     },
     {
       "id": 704147,
-      "city": "Kremenchuk",
-      "population": 224997
+      "city": "Кременчук",
+      "region_id": "UKR-18",
+      "region": "Poltava",
+      "country": "UKR",
+      "population": 224997,
+      "club_exception": false
     },
     {
       "id": 705812,
-      "city": "Kropyvnytskyi",
-      "population": 219676
+      "city": "Кропивницький",
+      "region_id": "UKR-10",
+      "region": "Kirovohrad",
+      "country": "UKR",
+      "population": 219676,
+      "club_exception": false
     },
     {
       "id": 702569,
       "city": "Lutsk",
-      "population": 215986
+      "region_id": "UKR-24",
+      "region": "Volyn",
+      "country": "UKR",
+      "population": 215986,
+      "club_exception": false
     },
     {
       "id": 712165,
       "city": "Bila Tserkva",
-      "population": 207273
+      "region_id": "UKR-13",
+      "region": "Kyiv Oblast",
+      "country": "UKR",
+      "population": 207273,
+      "club_exception": false
     },
     {
       "id": 690548,
       "city": "Uzhhorod",
-      "population": 160000
+      "region_id": "UKR-25",
+      "region": "Zakarpattia",
+      "country": "UKR",
+      "population": 160000,
+      "club_exception": false
     },
     {
       "id": 706524,
-      "city": "Kerch",
-      "population": 148932
+      "city": "Керч",
+      "region_id": "UKR-11",
+      "region": "Crimea",
+      "country": "UKR",
+      "population": 148932,
+      "club_exception": false
     },
     {
       "id": 701404,
-      "city": "Melitopol",
-      "population": 148851
+      "city": "Мелітополь",
+      "region_id": "UKR-26",
+      "region": "Zaporizhzhia",
+      "country": "UKR",
+      "population": 148851,
+      "club_exception": false
     },
     {
       "id": 9983718,
       "city": "Cheremushky",
-      "population": 120000
+      "region_id": "UKR-17",
+      "region": "Odesa",
+      "country": "UKR",
+      "population": 120000,
+      "club_exception": false
     },
     {
       "id": 711390,
-      "city": "Brovary",
-      "population": 109806
+      "city": "Бровари",
+      "region_id": "UKR-13",
+      "region": "Kyiv Oblast",
+      "country": "UKR",
+      "population": 109806,
+      "club_exception": false
     },
     {
       "id": 706950,
-      "city": "Kamyanets-Podilskyi",
-      "population": 109000
+      "city": "Кам’янець-Подільський",
+      "region_id": "UKR-09",
+      "region": "Khmelnytskyi",
+      "country": "UKR",
+      "population": 109000,
+      "club_exception": false
     },
     {
       "id": 688105,
       "city": "Yevpatoriya",
-      "population": 107040
+      "region_id": "UKR-11",
+      "region": "Crimea",
+      "country": "UKR",
+      "population": 107040,
+      "club_exception": false
     },
     {
       "id": 712451,
-      "city": "Berdyansk",
-      "population": 106311
+      "city": "Бердянськ",
+      "region_id": "UKR-26",
+      "region": "Zaporizhzhia",
+      "country": "UKR",
+      "population": 106311,
+      "club_exception": false
     },
     {
       "id": 713716,
       "city": "Alchevsk",
-      "population": 106062
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 106062,
+      "club_exception": false
     },
     {
       "id": 700051,
-      "city": "Nikopol",
-      "population": 105160
+      "city": "Нікополь",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 105160,
+      "club_exception": false
     },
     {
       "id": 697889,
-      "city": "Pavlohrad",
-      "population": 101430
+      "city": "Павлоград",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 101430,
+      "club_exception": false
     },
     {
       "id": 691999,
       "city": "Siverskodonetsk",
-      "population": 99067
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 99067,
+      "club_exception": false
     },
     {
       "id": 702972,
-      "city": "Lysychansk",
-      "population": 93340
+      "city": "Лисичанськ",
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 93340,
+      "club_exception": false
     },
     {
       "id": 700646,
-      "city": "Mukachevo",
-      "population": 85569
+      "city": "Мукачево",
+      "region_id": "UKR-25",
+      "region": "Zakarpattia",
+      "country": "UKR",
+      "population": 85569,
+      "club_exception": false
     },
     {
       "id": 705135,
       "city": "Konotop",
-      "population": 84787
+      "region_id": "UKR-21",
+      "region": "Sumy",
+      "country": "UKR",
+      "population": 84787,
+      "club_exception": false
     },
     {
       "id": 690688,
-      "city": "Uman",
-      "population": 81525
+      "city": "Умань",
+      "region_id": "UKR-01",
+      "region": "Cherkasy",
+      "country": "UKR",
+      "population": 81525,
+      "club_exception": false
     },
     {
       "id": 713174,
-      "city": "Bakhmut",
-      "population": 80500
+      "city": "Бахмут",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 80500,
+      "club_exception": false
     },
     {
       "id": 704202,
       "city": "Khrustalnyi",
-      "population": 79533
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 79533,
+      "club_exception": false
     },
     {
       "id": 688533,
       "city": "Yalta",
-      "population": 77003
+      "region_id": "UKR-11",
+      "region": "Crimea",
+      "country": "UKR",
+      "population": 77003,
+      "club_exception": false
     },
     {
       "id": 688148,
       "city": "Yenakiyeve",
-      "population": 76673
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 76673,
+      "club_exception": false
     },
     {
       "id": 698625,
-      "city": "Oleksandriya",
-      "population": 76097
+      "city": "Олександрія",
+      "region_id": "UKR-10",
+      "region": "Kirovohrad",
+      "country": "UKR",
+      "population": 76097,
+      "club_exception": false
     },
     {
       "id": 709611,
-      "city": "Drohobych",
-      "population": 73682
+      "city": "Дрогобич",
+      "region_id": "UKR-15",
+      "region": "Lviv",
+      "country": "UKR",
+      "population": 73682,
+      "club_exception": false
     },
     {
       "id": 693942,
       "city": "Shostka",
-      "population": 73197
+      "region_id": "UKR-21",
+      "region": "Sumy",
+      "country": "UKR",
+      "population": 73197,
+      "club_exception": false
     },
     {
       "id": 712441,
-      "city": "Berdychiv",
-      "population": 73046
+      "city": "Бердичів",
+      "region_id": "UKR-27",
+      "region": "Zhytomyr Oblast",
+      "country": "UKR",
+      "population": 73046,
+      "club_exception": false
     },
     {
       "id": 694382,
-      "city": "Shakhtarsk",
-      "population": 71700
+      "city": "Шахтарськ",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 71700,
+      "club_exception": false
     },
     {
       "id": 699445,
-      "city": "Samar",
-      "population": 70550
+      "city": "Самар",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 70550,
+      "club_exception": false
     },
     {
       "id": 707308,
-      "city": "Izmayil",
-      "population": 69932
+      "city": "Ізмаїл",
+      "region_id": "UKR-17",
+      "region": "Odesa",
+      "country": "UKR",
+      "population": 69932,
+      "club_exception": false
     },
     {
       "id": 709161,
-      "city": "Feodosiya",
-      "population": 68562
+      "city": "Феодосія",
+      "region_id": "UKR-11",
+      "region": "Crimea",
+      "country": "UKR",
+      "population": 68562,
+      "club_exception": false
     },
     {
       "id": 704617,
       "city": "Kovel",
-      "population": 67575
+      "region_id": "UKR-24",
+      "region": "Volyn",
+      "country": "UKR",
+      "population": 67575,
+      "club_exception": false
     },
     {
       "id": 705104,
       "city": "Kostyantynivka",
-      "population": 67350
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 67350,
+      "club_exception": false
     },
     {
       "id": 699942,
-      "city": "Nizhyn",
-      "population": 66983
+      "city": "Ніжин",
+      "region_id": "UKR-02",
+      "region": "Chernihiv Oblast",
+      "country": "UKR",
+      "population": 66983,
+      "club_exception": false
     },
     {
       "id": 693457,
-      "city": "Smila",
-      "population": 66475
+      "city": "Сміла",
+      "region_id": "UKR-01",
+      "region": "Cherkasy",
+      "country": "UKR",
+      "population": 66475,
+      "club_exception": false
     },
     {
       "id": 706448,
-      "city": "Kherson",
-      "population": 66000
+      "city": "Херсон",
+      "region_id": "UKR-08",
+      "region": "Kherson",
+      "country": "UKR",
+      "population": 66000,
+      "club_exception": false
     },
     {
       "id": 707565,
-      "city": "Irpin",
-      "population": 65167
+      "city": "Ірпінь",
+      "region_id": "UKR-13",
+      "region": "Kyiv Oblast",
+      "country": "UKR",
+      "population": 65167,
+      "club_exception": false
     },
     {
       "id": 707099,
-      "city": "Kalush",
-      "population": 65088
+      "city": "Калуш",
+      "region_id": "UKR-06",
+      "region": "Ivano-Frankivsk",
+      "country": "UKR",
+      "population": 65088,
+      "club_exception": false
     },
     {
       "id": 710554,
-      "city": "Sheptytskyi",
-      "population": 64297
+      "city": "Червоноград",
+      "region_id": "UKR-15",
+      "region": "Lviv",
+      "country": "UKR",
+      "population": 64297,
+      "club_exception": false
     },
     {
       "id": 711660,
-      "city": "Boryspil",
-      "population": 64117
+      "city": "Бориспіль",
+      "region_id": "UKR-13",
+      "region": "Kyiv Oblast",
+      "country": "UKR",
+      "population": 64117,
+      "club_exception": false
     },
     {
       "id": 692105,
       "city": "Dovzhansk",
-      "population": 62691
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 62691,
+      "club_exception": false
     },
     {
       "id": 697593,
-      "city": "Pervomaysk",
-      "population": 62426
+      "city": "Первомайськ",
+      "region_id": "UKR-16",
+      "region": "Mykolaiv",
+      "country": "UKR",
+      "population": 62426,
+      "club_exception": false
     },
     {
       "id": 707601,
       "city": "Inhulets",
-      "population": 62173
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 62173,
+      "club_exception": false
     },
     {
       "id": 704901,
-      "city": "Korosten",
-      "population": 61496
+      "city": "Коростень",
+      "region_id": "UKR-27",
+      "region": "Zhytomyr Oblast",
+      "country": "UKR",
+      "population": 61496,
+      "club_exception": false
     },
     {
       "id": 692372,
-      "city": "Stryi",
-      "population": 61404
+      "city": "Стрий",
+      "region_id": "UKR-15",
+      "region": "Lviv",
+      "country": "UKR",
+      "population": 61404,
+      "club_exception": false
     },
     {
       "id": 705392,
-      "city": "Kolomyia",
-      "population": 60821
+      "city": "Коломия",
+      "region_id": "UKR-06",
+      "region": "Ivano-Frankivsk",
+      "country": "UKR",
+      "population": 60821,
+      "club_exception": false
     },
     {
       "id": 704422,
       "city": "Pokrovsk",
-      "population": 60127
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 60127,
+      "club_exception": false
     },
     {
       "id": 707688,
-      "city": "Chornomors’k",
-      "population": 57983
+      "city": "Чорноморськ",
+      "region_id": "UKR-17",
+      "region": "Odesa",
+      "country": "UKR",
+      "population": 57983,
+      "club_exception": false
     },
     {
       "id": 706466,
       "city": "Khartsyzk",
-      "population": 56182
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 56182,
+      "club_exception": false
     },
     {
       "id": 699553,
-      "city": "Zvyahel",
-      "population": 55925
+      "city": "Звягель",
+      "region_id": "UKR-27",
+      "region": "Zhytomyr Oblast",
+      "country": "UKR",
+      "population": 55925,
+      "club_exception": false
     },
     {
       "id": 693381,
-      "city": "Snizhne",
-      "population": 55587
+      "city": "Сніжне",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 55587,
+      "club_exception": false
     },
     {
       "id": 695274,
-      "city": "Rubizhne",
-      "population": 55247
+      "city": "Рубіжне",
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 55247,
+      "club_exception": false
     },
     {
       "id": 702760,
-      "city": "Lozova",
-      "population": 54026
+      "city": "Лозова",
+      "region_id": "UKR-07",
+      "region": "Kharkiv",
+      "country": "UKR",
+      "population": 54026,
+      "club_exception": false
     },
     {
       "id": 691374,
-      "city": "Chystyakove",
-      "population": 53462
+      "city": "Часткове",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 53462,
+      "club_exception": false
     },
     {
       "id": 13607655,
       "city": "Khanzhonkivskyi",
-      "population": 53040
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 53040,
+      "club_exception": false
     },
     {
       "id": 709276,
-      "city": "Enerhodar",
-      "population": 52887
+      "city": "Енергодар",
+      "region_id": "UKR-26",
+      "region": "Zaporizhzhia",
+      "country": "UKR",
+      "population": 52887,
+      "club_exception": false
     },
     {
       "id": 696108,
       "city": "Pryluky",
-      "population": 52553
+      "region_id": "UKR-02",
+      "region": "Chernihiv Oblast",
+      "country": "UKR",
+      "population": 52553,
+      "club_exception": false
     },
     {
       "id": 713259,
       "city": "Antratsyt",
-      "population": 52150
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 52150,
+      "club_exception": false
     },
     {
       "id": 6559559,
-      "city": "Horishni Plavni",
-      "population": 49854
+      "city": "Горішні Плавні",
+      "region_id": "UKR-18",
+      "region": "Poltava",
+      "country": "UKR",
+      "population": 49854,
+      "club_exception": false
     },
     {
       "id": 699035,
       "city": "Novovolynsk",
-      "population": 49772
+      "region_id": "UKR-24",
+      "region": "Volyn",
+      "country": "UKR",
+      "population": 49772,
+      "club_exception": false
     },
     {
       "id": 704403,
       "city": "Sorokyne",
-      "population": 49352
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 49352,
+      "club_exception": false
     },
     {
       "id": 712160,
-      "city": "Bilhorod-Dnistrovskyi",
-      "population": 47727
+      "city": "Білгород-Дністровський",
+      "region_id": "UKR-17",
+      "region": "Odesa",
+      "country": "UKR",
+      "population": 47727,
+      "club_exception": false
     },
     {
       "id": 713749,
-      "city": "Okhtyrka",
-      "population": 47216
+      "city": "Охтирка",
+      "region_id": "UKR-21",
+      "region": "Sumy",
+      "country": "UKR",
+      "population": 47216,
+      "club_exception": false
     },
     {
       "id": 710035,
-      "city": "Myrnohrad",
-      "population": 46098
+      "city": "Мирноград",
+      "region_id": "UKR-05",
+      "region": "Donetsk",
+      "country": "UKR",
+      "population": 46098,
+      "club_exception": false
     },
     {
       "id": 707292,
       "city": "Izyum",
-      "population": 45884
+      "region_id": "UKR-07",
+      "region": "Kharkiv",
+      "country": "UKR",
+      "population": 45884,
+      "club_exception": false
     },
     {
       "id": 695379,
-      "city": "Rovenky",
-      "population": 45514
+      "city": "Ровеньки",
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 45514,
+      "club_exception": false
     },
     {
       "id": 701855,
-      "city": "Marhanets",
-      "population": 44980
+      "city": "Марганець",
+      "region_id": "UKR-04",
+      "region": "Dnipropetrovsk",
+      "country": "UKR",
+      "population": 44980,
+      "club_exception": false
     },
     {
       "id": 711369,
-      "city": "Bryanka",
-      "population": 44760
+      "city": "Брянка",
+      "region_id": "UKR-14",
+      "region": "Luhansk",
+      "country": "UKR",
+      "population": 44760,
+      "club_exception": false
     },
     {
       "id": 702723,
-      "city": "Lubny",
-      "population": 44595
+      "city": "Лубни",
+      "region_id": "UKR-18",
+      "region": "Poltava",
+      "country": "UKR",
+      "population": 44595,
+      "club_exception": false
     },
     {
       "id": 699839,
-      "city": "Nova Kakhovka",
-      "population": 44427
+      "city": "Нова Каховка",
+      "region_id": "UKR-08",
+      "region": "Kherson",
+      "country": "UKR",
+      "population": 44427,
+      "club_exception": false
     },
     {
       "id": 709248,
-      "city": "Fastiv",
-      "population": 44014
+      "city": "Фастів",
+      "region_id": "UKR-13",
+      "region": "Kyiv Oblast",
+      "country": "UKR",
+      "population": 44014,
+      "club_exception": false
     },
     {
       "id": 692087,
-      "city": "Svitlovodsk",
-      "population": 43130
+      "city": "Світловодськ",
+      "region_id": "UKR-10",
+      "region": "Kirovohrad",
+      "country": "UKR",
+      "population": 43130,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 36
 }

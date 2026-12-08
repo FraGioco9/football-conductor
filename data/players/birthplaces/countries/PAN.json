@@ -1,256 +1,456 @@
 {
   "code": "PAN",
-  "rank": 46,
   "cities": [
     {
       "id": 3703443,
-      "city": "Panama City",
-      "population": 408168
+      "city": "Panamá",
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 408168,
+      "club_exception": false
     },
     {
       "id": 3701329,
       "city": "San Miguelito",
-      "population": 321501
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 321501,
+      "club_exception": false
     },
     {
       "id": 3708306,
       "city": "Juan Díaz",
-      "population": 100636
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 100636,
+      "club_exception": false
     },
     {
       "id": 3711668,
       "city": "David",
-      "population": 82907
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 82907,
+      "club_exception": false
     },
     {
       "id": 3712076,
       "city": "Colón",
-      "population": 78000
+      "region_id": "PAN-04",
+      "region": "Colón",
+      "country": "PAN",
+      "population": 78000,
+      "club_exception": false
     },
     {
       "id": 3714637,
       "city": "Arraiján",
-      "population": 76815
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 76815,
+      "club_exception": false
     },
     {
       "id": 3707961,
       "city": "La Chorrera",
-      "population": 61232
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 61232,
+      "club_exception": false
     },
     {
       "id": 3700563,
       "city": "Tocumen",
-      "population": 50844
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 50844,
+      "club_exception": false
     },
     {
       "id": 3701117,
       "city": "Santiago de Veraguas",
-      "population": 45355
+      "region_id": "PAN-10",
+      "region": "Veraguas Province",
+      "country": "PAN",
+      "population": 45355,
+      "club_exception": false
     },
     {
       "id": 3712455,
       "city": "Chilibre",
-      "population": 33536
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 33536,
+      "club_exception": false
     },
     {
       "id": 3712884,
       "city": "Cativá",
-      "population": 29607
+      "region_id": "PAN-04",
+      "region": "Colón",
+      "country": "PAN",
+      "population": 29607,
+      "club_exception": false
     },
     {
       "id": 3714734,
       "city": "Ancón",
-      "population": 20706
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 20706,
+      "club_exception": false
     },
     {
       "id": 3714932,
       "city": "Alcalde Díaz",
-      "population": 20285
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 20285,
+      "club_exception": false
     },
     {
       "id": 3712560,
       "city": "Changuinola",
-      "population": 17997
+      "region_id": "PAN-01",
+      "region": "Bocas del Toro Province",
+      "country": "PAN",
+      "population": 17997,
+      "club_exception": false
     },
     {
       "id": 3707899,
       "city": "La Concepción",
-      "population": 17698
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 17698,
+      "club_exception": false
     },
     {
       "id": 3703229,
       "city": "Pedregal",
-      "population": 17427
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 17427,
+      "club_exception": false
     },
     {
       "id": 3700164,
       "city": "Veracruz",
-      "population": 17144
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 17144,
+      "club_exception": false
     },
     {
       "id": 3711699,
       "city": "Curundú",
-      "population": 16361
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 16361,
+      "club_exception": false
     },
     {
       "id": 3703068,
       "city": "Penonomé",
-      "population": 16250
+      "region_id": "PAN-03",
+      "region": "Coclé",
+      "country": "PAN",
+      "population": 16250,
+      "club_exception": false
     },
     {
       "id": 3701682,
       "city": "Sabanitas",
-      "population": 15577
+      "region_id": "PAN-04",
+      "region": "Colón",
+      "country": "PAN",
+      "population": 15577,
+      "club_exception": false
     },
     {
       "id": 3703833,
       "city": "Nuevo Arraiján",
-      "population": 14920
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 14920,
+      "club_exception": false
     },
     {
       "id": 3712505,
       "city": "Chepo",
-      "population": 12912
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 12912,
+      "club_exception": false
     },
     {
       "id": 3702412,
       "city": "Puerto Escondido",
-      "population": 12371
+      "region_id": "PAN-04",
+      "region": "Colón",
+      "country": "PAN",
+      "population": 12371,
+      "club_exception": false
     },
     {
       "id": 3702631,
       "city": "Pocrí",
-      "population": 12304
+      "region_id": "PAN-03",
+      "region": "Coclé",
+      "country": "PAN",
+      "population": 12304,
+      "club_exception": false
     },
     {
       "id": 3711056,
       "city": "El Coco",
-      "population": 11935
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 11935,
+      "club_exception": false
     },
     {
       "id": 10179345,
       "city": "San Juan Bautista",
-      "population": 11798
+      "region_id": "PAN-06",
+      "region": "Herrera Province",
+      "country": "PAN",
+      "population": 11798,
+      "club_exception": false
     },
     {
       "id": 3702431,
       "city": "Puerto Armuelles",
-      "population": 11743
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 11743,
+      "club_exception": false
     },
     {
       "id": 3706410,
       "city": "Las Lomas",
-      "population": 11726
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 11726,
+      "club_exception": false
     },
     {
       "id": 3710920,
       "city": "El Empalme",
-      "population": 11035
+      "region_id": "PAN-01",
+      "region": "Bocas del Toro Province",
+      "country": "PAN",
+      "population": 11035,
+      "club_exception": false
     },
     {
       "id": 3704187,
       "city": "Monagrillo",
-      "population": 10821
+      "region_id": "PAN-06",
+      "region": "Herrera Province",
+      "country": "PAN",
+      "population": 10821,
+      "club_exception": false
     },
     {
       "id": 3700017,
       "city": "Volcán",
-      "population": 10286
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 10286,
+      "club_exception": false
     },
     {
       "id": 3705779,
       "city": "Llano Bonito",
-      "population": 9716
+      "region_id": "PAN-06",
+      "region": "Herrera Province",
+      "country": "PAN",
+      "population": 9716,
+      "club_exception": false
     },
     {
       "id": 8581466,
       "city": "Unión Chocó",
-      "population": 9497
+      "region_id": "PAN-11",
+      "region": "Embera",
+      "country": "PAN",
+      "population": 9497,
+      "club_exception": false
     },
     {
       "id": 3712384,
       "city": "Chitré",
-      "population": 8969
+      "region_id": "PAN-06",
+      "region": "Herrera Province",
+      "country": "PAN",
+      "population": 8969,
+      "club_exception": false
     },
     {
       "id": 3706208,
       "city": "Las Tablas",
-      "population": 8939
+      "region_id": "PAN-07",
+      "region": "Los Santos Province",
+      "country": "PAN",
+      "population": 8939,
+      "club_exception": false
     },
     {
       "id": 3702384,
       "city": "Puerto Pilón",
-      "population": 8754
+      "region_id": "PAN-04",
+      "region": "Colón",
+      "country": "PAN",
+      "population": 8754,
+      "club_exception": false
     },
     {
       "id": 3714896,
       "city": "Almirante",
-      "population": 8744
+      "region_id": "PAN-01",
+      "region": "Bocas del Toro Province",
+      "country": "PAN",
+      "population": 8744,
+      "club_exception": false
     },
     {
       "id": 3700038,
       "city": "Vista Alegre",
-      "population": 8673
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 8673,
+      "club_exception": false
     },
     {
       "id": 3715042,
       "city": "Aguadulce",
-      "population": 8501
+      "region_id": "PAN-03",
+      "region": "Coclé",
+      "country": "PAN",
+      "population": 8501,
+      "club_exception": false
     },
     {
       "id": 3713065,
       "city": "Canto del Llano",
-      "population": 7854
+      "region_id": "PAN-10",
+      "region": "Veraguas Province",
+      "country": "PAN",
+      "population": 7854,
+      "club_exception": false
     },
     {
       "id": 3700888,
       "city": "Soná",
-      "population": 7669
+      "region_id": "PAN-10",
+      "region": "Veraguas Province",
+      "country": "PAN",
+      "population": 7669,
+      "club_exception": false
     },
     {
       "id": 3708171,
       "city": "La Arena",
-      "population": 7175
+      "region_id": "PAN-06",
+      "region": "Herrera Province",
+      "country": "PAN",
+      "population": 7175,
+      "club_exception": false
     },
     {
       "id": 3703647,
       "city": "Pacora",
-      "population": 6856
+      "region_id": "PAN-08",
+      "region": "Panamá",
+      "country": "PAN",
+      "population": 6856,
+      "club_exception": false
     },
     {
       "id": 3714710,
       "city": "Antón",
-      "population": 6851
+      "region_id": "PAN-03",
+      "region": "Coclé",
+      "country": "PAN",
+      "population": 6851,
+      "club_exception": false
     },
     {
       "id": 3708954,
       "city": "Guadalupe",
-      "population": 6561
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 6561,
+      "club_exception": false
     },
     {
       "id": 3713860,
       "city": "Boquete",
-      "population": 6123
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 6123,
+      "club_exception": false
     },
     {
       "id": 3701313,
       "city": "San Pablo Viejo Abajo",
-      "population": 5992
+      "region_id": "PAN-02",
+      "region": "Chiriquí Province",
+      "country": "PAN",
+      "population": 5992,
+      "club_exception": false
     },
     {
       "id": 3704964,
       "city": "Los Santos",
-      "population": 5970
+      "region_id": "PAN-07",
+      "region": "Los Santos Province",
+      "country": "PAN",
+      "population": 5970,
+      "club_exception": false
     },
     {
       "id": 3707150,
       "city": "La Mitra",
-      "population": 5699
+      "region_id": "PAN-13",
+      "region": "Panamá Oeste Province",
+      "country": "PAN",
+      "population": 5699,
+      "club_exception": false
     },
     {
       "id": 3701861,
       "city": "Río Hato",
-      "population": 5615
+      "region_id": "PAN-03",
+      "region": "Coclé",
+      "country": "PAN",
+      "population": 5615,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 46
 }

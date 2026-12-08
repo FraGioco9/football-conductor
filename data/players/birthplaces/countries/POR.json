@@ -1,1506 +1,2724 @@
 {
   "code": "POR",
-  "rank": 5,
   "cities": [
     {
       "id": 2267057,
-      "city": "Lisbon",
-      "population": 517802
+      "city": "Lisboa",
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 517802,
+      "club_exception": false
     },
     {
       "id": 2735943,
       "city": "Porto",
-      "population": 252687
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 252687,
+      "club_exception": false
     },
     {
       "id": 2742032,
       "city": "Braga",
-      "population": 193324
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 193324,
+      "club_exception": false
     },
     {
       "id": 2271772,
       "city": "Amadora",
-      "population": 178858
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 178858,
+      "club_exception": false
     },
     {
       "id": 2740637,
       "city": "Coimbra",
-      "population": 140796
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 140796,
+      "club_exception": false
     },
     {
       "id": 2267095,
       "city": "Leiria",
-      "population": 128640
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 128640,
+      "club_exception": false
     },
     {
       "id": 2262963,
       "city": "Setúbal",
-      "population": 118166
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 118166,
+      "club_exception": false
     },
     {
       "id": 2267827,
       "city": "Funchal",
-      "population": 105795
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 105795,
+      "club_exception": false
     },
     {
       "id": 2732265,
       "city": "Viseu",
-      "population": 103502
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 103502,
+      "club_exception": false
     },
     {
       "id": 2264268,
       "city": "Queluz",
-      "population": 103399
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 103399,
+      "club_exception": false
     },
     {
       "id": 2270503,
       "city": "Cacém",
-      "population": 93982
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 93982,
+      "club_exception": false
     },
     {
       "id": 2742611,
       "city": "Aveiro",
-      "population": 80880
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 80880,
+      "club_exception": false
     },
     {
       "id": 2732544,
       "city": "Vila Nova de Gaia",
-      "population": 70811
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 70811,
+      "club_exception": false
     },
     {
       "id": 2268339,
       "city": "Faro",
-      "population": 70347
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 70347,
+      "club_exception": false
     },
     {
       "id": 2271977,
       "city": "Algueirão",
-      "population": 66250
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 66250,
+      "club_exception": false
     },
     {
       "id": 2266977,
       "city": "Loures",
-      "population": 66231
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 66231,
+      "club_exception": false
     },
     {
       "id": 2739693,
       "city": "Felgueiras",
-      "population": 58065
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 58065,
+      "club_exception": false
     },
     {
       "id": 2263827,
       "city": "Rio de Mouro",
-      "population": 54695
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 54695,
+      "club_exception": false
     },
     {
       "id": 2265467,
       "city": "Odivelas",
-      "population": 54624
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 54624,
+      "club_exception": false
     },
     {
       "id": 2268406,
       "city": "Évora",
-      "population": 53591
+      "region_id": "POR-08",
+      "region": "Évora",
+      "country": "POR",
+      "population": 53591,
+      "club_exception": false
     },
     {
       "id": 2271680,
       "city": "Amora",
-      "population": 52577
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 52577,
+      "club_exception": false
     },
     {
       "id": 2269041,
       "city": "Corroios",
-      "population": 52520
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 52520,
+      "club_exception": false
     },
     {
       "id": 2271071,
       "city": "Barreiro",
-      "population": 51280
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 51280,
+      "club_exception": false
     },
     {
       "id": 2266249,
       "city": "Monsanto",
-      "population": 50000
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 50000,
+      "club_exception": false
     },
     {
       "id": 2735083,
       "city": "Rio Tinto",
-      "population": 49966
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 49966,
+      "club_exception": false
     },
     {
       "id": 2263352,
       "city": "São Domingos de Rana",
-      "population": 46718
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 46718,
+      "club_exception": false
     },
     {
       "id": 2739590,
       "city": "Figueira da Foz",
-      "population": 46600
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 46600,
+      "club_exception": false
     },
     {
       "id": 2266940,
       "city": "Lumiar",
-      "population": 46334
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 46334,
+      "club_exception": false
     },
     {
       "id": 2736680,
       "city": "Paranhos",
-      "population": 45883
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 45883,
+      "club_exception": false
     },
     {
       "id": 2736041,
       "city": "Ponte de Lima",
-      "population": 44667
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 44667,
+      "club_exception": false
     },
     {
       "id": 2265428,
       "city": "Olival",
-      "population": 42961
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 42961,
+      "club_exception": false
     },
     {
       "id": 2734585,
       "city": "Santo António dos Olivais",
-      "population": 41150
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 41150,
+      "club_exception": false
     },
     {
       "id": 2262957,
       "city": "Sesimbra",
-      "population": 41134
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 41134,
+      "club_exception": false
     },
     {
       "id": 2738752,
       "city": "Guimarães",
-      "population": 40604
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 40604,
+      "club_exception": false
     },
     {
       "id": 2738785,
       "city": "Guarda",
-      "population": 40126
+      "region_id": "POR-11",
+      "region": "Guarda",
+      "country": "POR",
+      "population": 40126,
+      "club_exception": false
     },
     {
       "id": 2739997,
       "city": "Ermesinde",
-      "population": 39420
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 39420,
+      "club_exception": false
     },
     {
       "id": 2734576,
       "city": "Santo Ovídio",
-      "population": 38544
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 38544,
+      "club_exception": false
     },
     {
       "id": 2264456,
       "city": "Portimão",
-      "population": 38487
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 38487,
+      "club_exception": false
     },
     {
       "id": 2268728,
       "city": "Damaia",
-      "population": 37607
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 37607,
+      "club_exception": false
     },
     {
       "id": 2270962,
       "city": "Benfica",
-      "population": 36985
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 36985,
+      "club_exception": false
     },
     {
       "id": 2269594,
       "city": "Cascais",
-      "population": 36436
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 36436,
+      "club_exception": false
     },
     {
       "id": 2738014,
       "city": "Maia",
-      "population": 36426
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 36426,
+      "club_exception": false
     },
     {
       "id": 2732773,
       "city": "Viana do Castelo",
-      "population": 36148
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 36148,
+      "club_exception": false
     },
     {
       "id": 2266629,
       "city": "Marvila",
-      "population": 35463
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 35463,
+      "club_exception": false
     },
     {
       "id": 2742027,
       "city": "Bragança",
-      "population": 35341
+      "region_id": "POR-05",
+      "region": "Bragança",
+      "country": "POR",
+      "population": 35341,
+      "club_exception": false
     },
     {
       "id": 2265464,
       "city": "Oeiras",
-      "population": 35000
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 35000,
+      "club_exception": false
     },
     {
       "id": 2270985,
       "city": "Beja",
-      "population": 34760
+      "region_id": "POR-03",
+      "region": "Beja",
+      "country": "POR",
+      "population": 34760,
+      "club_exception": false
     },
     {
       "id": 2739848,
       "city": "Esposende",
-      "population": 34625
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 34625,
+      "club_exception": false
     },
     {
       "id": 2743373,
       "city": "Afurada de Baixo",
-      "population": 34332
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 34332,
+      "club_exception": false
     },
     {
       "id": 2271961,
       "city": "Almada",
-      "population": 34008
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 34008,
+      "club_exception": false
     },
     {
       "id": 2265432,
       "city": "Olivais",
-      "population": 33788
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 33788,
+      "club_exception": false
     },
     {
       "id": 2267226,
       "city": "Lagos",
-      "population": 33494
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 33494,
+      "club_exception": false
     },
     {
       "id": 2269514,
       "city": "Castelo Branco",
-      "population": 33479
+      "region_id": "POR-06",
+      "region": "Castelo Branco",
+      "country": "POR",
+      "population": 33479,
+      "club_exception": false
     },
     {
       "id": 2272215,
       "city": "Alcabideche",
-      "population": 33315
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 33315,
+      "club_exception": false
     },
     {
       "id": 2742493,
       "city": "Bairro Novo",
-      "population": 32876
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 32876,
+      "club_exception": false
     },
     {
       "id": 2739868,
       "city": "Espinho",
-      "population": 32786
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 32786,
+      "club_exception": false
     },
     {
       "id": 2270380,
       "city": "Câmara de Lobos",
-      "population": 32209
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 32209,
+      "club_exception": false
     },
     {
       "id": 6930162,
       "city": "Alvalade",
-      "population": 31813
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 31813,
+      "club_exception": false
     },
     {
       "id": 2271473,
       "city": "Arrentela",
-      "population": 30156
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 30156,
+      "club_exception": false
     },
     {
       "id": 2265788,
       "city": "Montijo",
-      "population": 30011
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 30011,
+      "club_exception": false
     },
     {
       "id": 2269282,
       "city": "Charneca de Caparica",
-      "population": 29763
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 29763,
+      "club_exception": false
     },
     {
       "id": 2741667,
       "city": "Campanhã",
-      "population": 29666
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 29666,
+      "club_exception": false
     },
     {
       "id": 2263480,
       "city": "Santarém",
-      "population": 29385
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 29385,
+      "club_exception": false
     },
     {
       "id": 2265447,
       "city": "Olhão",
-      "population": 29239
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 29239,
+      "club_exception": false
     },
     {
       "id": 2743131,
       "city": "Aldoar",
-      "population": 29085
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 29085,
+      "club_exception": false
     },
     {
       "id": 2735787,
       "city": "Póvoa de Varzim",
-      "population": 29044
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 29044,
+      "club_exception": false
     },
     {
       "id": 2734140,
       "city": "Senhora da Hora",
-      "population": 28930
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 28930,
+      "club_exception": false
     },
     {
       "id": 2266703,
       "city": "Marinha Grande",
-      "population": 28916
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 28916,
+      "club_exception": false
     },
     {
       "id": 2264359,
       "city": "Póvoa de Santa Iria",
-      "population": 28901
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 28901,
+      "club_exception": false
     },
     {
       "id": 2734106,
       "city": "Sequeira",
-      "population": 28502
+      "region_id": "POR-11",
+      "region": "Guarda",
+      "country": "POR",
+      "population": 28502,
+      "club_exception": false
     },
     {
       "id": 2266621,
       "city": "Massamá",
-      "population": 28112
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 28112,
+      "club_exception": false
     },
     {
       "id": 2737824,
       "city": "Matosinhos",
-      "population": 28070
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 28070,
+      "club_exception": false
     },
     {
       "id": 2738925,
       "city": "Gondomar",
-      "population": 27691
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 27691,
+      "club_exception": false
     },
     {
       "id": 2743304,
       "city": "Águas Santas",
-      "population": 27686
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 27686,
+      "club_exception": false
     },
     {
       "id": 2732649,
       "city": "Vila do Conde",
-      "population": 27642
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 27642,
+      "club_exception": false
     },
     {
       "id": 2270437,
       "city": "Caldas da Rainha",
-      "population": 27378
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 27378,
+      "club_exception": false
     },
     {
       "id": 2272005,
       "city": "Alfornelos",
-      "population": 27093
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 27093,
+      "club_exception": false
     },
     {
       "id": 2263284,
       "city": "São Martinho",
-      "population": 26482
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 26482,
+      "club_exception": false
     },
     {
       "id": 2741551,
       "city": "Canidelo",
-      "population": 26431
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 26431,
+      "club_exception": false
     },
     {
       "id": 2262912,
       "city": "Sintra",
-      "population": 26193
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 26193,
+      "club_exception": false
     },
     {
       "id": 2265326,
       "city": "Paço de Arcos",
-      "population": 25974
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 25974,
+      "club_exception": false
     },
     {
       "id": 2263432,
       "city": "Santo António",
-      "population": 25940
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 25940,
+      "club_exception": false
     },
     {
       "id": 2734434,
       "city": "São Mamede de Infesta",
-      "population": 25940
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 25940,
+      "club_exception": false
     },
     {
       "id": 6559488,
       "city": "Quinta Do Conde",
-      "population": 25606
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 25606,
+      "club_exception": false
     },
     {
       "id": 2262581,
       "city": "Torres Vedras",
-      "population": 24443
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 24443,
+      "club_exception": false
     },
     {
       "id": 2264299,
       "city": "Quarteira",
-      "population": 24420
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 24420,
+      "club_exception": false
     },
     {
       "id": 2737039,
       "city": "Oliveira do Douro",
-      "population": 24407
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 24407,
+      "club_exception": false
     },
     {
       "id": 2739756,
       "city": "Fânzeres",
-      "population": 23916
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 23916,
+      "club_exception": false
     },
     {
       "id": 2268436,
       "city": "Estoril",
-      "population": 23700
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 23700,
+      "club_exception": false
     },
     {
       "id": 2270157,
       "city": "Carnaxide",
-      "population": 23698
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 23698,
+      "club_exception": false
     },
     {
       "id": 2264428,
       "city": "Porto de Mós",
-      "population": 23648
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 23648,
+      "club_exception": false
     },
     {
       "id": 2264718,
       "city": "Pinhal Novo",
-      "population": 23510
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 23510,
+      "club_exception": false
     },
     {
       "id": 2265927,
       "city": "Monte Estoril",
-      "population": 23375
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 23375,
+      "club_exception": false
     },
     {
       "id": 2270258,
       "city": "Caniço",
-      "population": 23368
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 23368,
+      "club_exception": false
     },
     {
       "id": 2262968,
       "city": "Sete Rios",
-      "population": 23261
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 23261,
+      "club_exception": false
     },
     {
       "id": 2264526,
       "city": "Pontinha",
-      "population": 23249
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 23249,
+      "club_exception": false
     },
     {
       "id": 2742804,
       "city": "Arcos de Valdevez",
-      "population": 22847
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 22847,
+      "club_exception": false
     },
     {
       "id": 2265726,
       "city": "Moscavide e Portela",
-      "population": 22488
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 22488,
+      "club_exception": false
     },
     {
       "id": 11886964,
       "city": "Parque das Nações",
-      "population": 22382
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 22382,
+      "club_exception": false
     },
     {
       "id": 2264508,
       "city": "Portalegre",
-      "population": 22368
+      "region_id": "POR-16",
+      "region": "Portalegre",
+      "country": "POR",
+      "population": 22368,
+      "club_exception": false
     },
     {
       "id": 2733263,
       "city": "Valadares",
-      "population": 22322
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 22322,
+      "club_exception": false
     },
     {
       "id": 2738214,
       "city": "Lordelo do Ouro",
-      "population": 22270
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 22270,
+      "club_exception": false
     },
     {
       "id": 2734484,
       "city": "São João da Madeira",
-      "population": 22079
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 22079,
+      "club_exception": false
     },
     {
       "id": 2267112,
       "city": "Lavradio",
-      "population": 21877
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 21877,
+      "club_exception": false
     },
     {
       "id": 2742051,
       "city": "Bougado",
-      "population": 21680
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 21680,
+      "club_exception": false
     },
     {
       "id": 2271337,
       "city": "Azambuja",
-      "population": 21422
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 21422,
+      "club_exception": false
     },
     {
       "id": 2732978,
       "city": "Valongo",
-      "population": 21328
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 21328,
+      "club_exception": false
     },
     {
       "id": 2732513,
       "city": "Vilar",
-      "population": 21227
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 21227,
+      "club_exception": false
     },
     {
       "id": 2270229,
       "city": "Caparica",
-      "population": 21167
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 21167,
+      "club_exception": false
     },
     {
       "id": 2271547,
       "city": "Areeiro",
-      "population": 21160
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 21160,
+      "club_exception": false
     },
     {
       "id": 2742700,
       "city": "Arouca",
-      "population": 21146
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 21146,
+      "club_exception": false
     },
     {
       "id": 2270981,
       "city": "Belas",
-      "population": 21019
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 21019,
+      "club_exception": false
     },
     {
       "id": 2267141,
       "city": "Laranjeiro",
-      "population": 20988
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 20988,
+      "club_exception": false
     },
     {
       "id": 2267067,
       "city": "Linda-a-Velha",
-      "population": 20895
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 20895,
+      "club_exception": false
     },
     {
       "id": 2268373,
       "city": "Falagueira",
-      "population": 20788
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 20788,
+      "club_exception": false
     },
     {
       "id": 2733352,
       "city": "Trofa",
-      "population": 20692
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 20692,
+      "club_exception": false
     },
     {
       "id": 2742504,
       "city": "Baião",
-      "population": 20522
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 20522,
+      "club_exception": false
     },
     {
       "id": 2267131,
       "city": "Laranjeiro",
-      "population": 20473
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 20473,
+      "club_exception": false
     },
     {
       "id": 2270184,
       "city": "Carcavelos",
-      "population": 20366
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 20366,
+      "club_exception": false
     },
     {
       "id": 2270377,
       "city": "Camarate",
-      "population": 20177
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 20177,
+      "club_exception": false
     },
     {
       "id": 6941014,
       "city": "Ponta Delgada",
-      "population": 20056
+      "region_id": "POR-23",
+      "region": "Azores",
+      "country": "POR",
+      "population": 20056,
+      "club_exception": false
     },
     {
       "id": 2268575,
       "city": "Entroncamento",
-      "population": 19887
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 19887,
+      "club_exception": false
     },
     {
       "id": 2736657,
       "city": "Paredes",
-      "population": 19834
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 19834,
+      "club_exception": false
     },
     {
       "id": 2737523,
       "city": "Monção",
-      "population": 19738
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 19738,
+      "club_exception": false
     },
     {
       "id": 2264736,
       "city": "Piedade",
-      "population": 19472
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 19472,
+      "club_exception": false
     },
     {
       "id": 2740174,
       "city": "Custoias",
-      "population": 19406
+      "region_id": "POR-11",
+      "region": "Guarda",
+      "country": "POR",
+      "population": 19406,
+      "club_exception": false
     },
     {
       "id": 2271985,
       "city": "Algés",
-      "population": 19327
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 19327,
+      "club_exception": false
     },
     {
       "id": 2262644,
       "city": "Tomar",
-      "population": 19168
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 19168,
+      "club_exception": false
     },
     {
       "id": 2742416,
       "city": "Barcelos",
-      "population": 19085
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 19085,
+      "club_exception": false
     },
     {
       "id": 2734306,
       "city": "São Tiago de Custoias",
-      "population": 19000
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 19000,
+      "club_exception": false
     },
     {
       "id": 2736521,
       "city": "Pedroso",
-      "population": 18963
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 18963,
+      "club_exception": false
     },
     {
       "id": 2732475,
       "city": "Vilar de Andorinho",
-      "population": 18944
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 18944,
+      "club_exception": false
     },
     {
       "id": 2263326,
       "city": "São João da Talha",
-      "population": 18925
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 18925,
+      "club_exception": false
     },
     {
       "id": 11808241,
       "city": "Azeitão",
-      "population": 18877
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 18877,
+      "club_exception": false
     },
     {
       "id": 2263523,
       "city": "Santa Iria da Azóia",
-      "population": 18573
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 18573,
+      "club_exception": false
     },
     {
       "id": 2736930,
       "city": "Ovar",
-      "population": 18452
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 18452,
+      "club_exception": false
     },
     {
       "id": 2261639,
       "city": "Vila Franca de Xira",
-      "population": 18355
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 18355,
+      "club_exception": false
     },
     {
       "id": 2270148,
       "city": "Carnide",
-      "population": 18028
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 18028,
+      "club_exception": false
     },
     {
       "id": 2738348,
       "city": "Leça da Palmeira",
-      "population": 17996
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 17996,
+      "club_exception": false
     },
     {
       "id": 2266988,
       "city": "Loulé",
-      "population": 17930
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 17930,
+      "club_exception": false
     },
     {
       "id": 2266319,
       "city": "Moita",
-      "population": 17795
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 17795,
+      "club_exception": false
     },
     {
       "id": 2263667,
       "city": "Sacavém",
-      "population": 17718
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 17718,
+      "club_exception": false
     },
     {
       "id": 2740313,
       "city": "Covilhã",
-      "population": 17610
+      "region_id": "POR-06",
+      "region": "Castelo Branco",
+      "country": "POR",
+      "population": 17610,
+      "club_exception": false
     },
     {
       "id": 2264087,
       "city": "Ramada",
-      "population": 17535
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 17535,
+      "club_exception": false
     },
     {
       "id": 2740761,
       "city": "Chaves",
-      "population": 17535
+      "region_id": "POR-21",
+      "region": "Vila Real",
+      "country": "POR",
+      "population": 17535,
+      "club_exception": false
     },
     {
       "id": 2264575,
       "city": "Pombal",
-      "population": 17355
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 17355,
+      "club_exception": false
     },
     {
       "id": 2264269,
       "city": "Quelfes",
-      "population": 17253
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 17253,
+      "club_exception": false
     },
     {
       "id": 2738707,
       "city": "Ílhavo",
-      "population": 17236
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 17236,
+      "club_exception": false
     },
     {
       "id": 2265169,
       "city": "Parede",
-      "population": 17212
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 17212,
+      "club_exception": false
     },
     {
       "id": 2734379,
       "city": "São Paulo de Frades",
-      "population": 17154
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 17154,
+      "club_exception": false
     },
     {
       "id": 2740057,
       "city": "Eiras",
-      "population": 17154
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 17154,
+      "club_exception": false
     },
     {
       "id": 2740593,
       "city": "Condeixa-a-Nova",
-      "population": 17078
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 17078,
+      "club_exception": false
     },
     {
       "id": 2734363,
       "city": "São Pedro da Cova",
-      "population": 17011
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 17011,
+      "club_exception": false
     },
     {
       "id": 2732438,
       "city": "Vila Real",
-      "population": 17001
+      "region_id": "POR-21",
+      "region": "Vila Real",
+      "country": "POR",
+      "population": 17001,
+      "club_exception": false
     },
     {
       "id": 2265223,
       "city": "Palmela",
-      "population": 16934
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 16934,
+      "club_exception": false
     },
     {
       "id": 2739788,
       "city": "Fafe",
-      "population": 16868
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 16868,
+      "club_exception": false
     },
     {
       "id": 2741865,
       "city": "Cabeceiras de Basto",
-      "population": 16710
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 16710,
+      "club_exception": false
     },
     {
       "id": 2270978,
       "city": "Belém",
-      "population": 16546
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 16546,
+      "club_exception": false
     },
     {
       "id": 2739723,
       "city": "Feira",
-      "population": 16376
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 16376,
+      "club_exception": false
     },
     {
       "id": 2738347,
       "city": "Leça do Bailio",
-      "population": 16103
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 16103,
+      "club_exception": false
     },
     {
       "id": 2261697,
       "city": "Vialonga",
-      "population": 16088
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 16088,
+      "club_exception": false
     },
     {
       "id": 2270629,
       "city": "Buraca",
-      "population": 16081
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 16081,
+      "club_exception": false
     },
     {
       "id": 2272222,
       "city": "Albufeira",
-      "population": 15851
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 15851,
+      "club_exception": false
     },
     {
       "id": 2742506,
       "city": "Baguim do Monte",
-      "population": 15850
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 15850,
+      "club_exception": false
     },
     {
       "id": 2272147,
       "city": "Alcobaça",
-      "population": 15800
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 15800,
+      "club_exception": false
     },
     {
       "id": 2732785,
       "city": "Vermoim",
-      "population": 15764
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 15764,
+      "club_exception": false
     },
     {
       "id": 2264923,
       "city": "Peniche",
-      "population": 15662
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 15662,
+      "club_exception": false
     },
     {
       "id": 2270339,
       "city": "Campo Grande",
-      "population": 15514
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 15514,
+      "club_exception": false
     },
     {
       "id": 2734410,
       "city": "São Martinho do Bispo",
-      "population": 15315
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 15315,
+      "club_exception": false
     },
     {
       "id": 2735175,
       "city": "Ribeira de Frades",
-      "population": 15315
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 15315,
+      "club_exception": false
     },
     {
       "id": 2743095,
       "city": "Alfena",
-      "population": 15211
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 15211,
+      "club_exception": false
     },
     {
       "id": 2262744,
       "city": "Tavira",
-      "population": 15133
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 15133,
+      "club_exception": false
     },
     {
       "id": 2262582,
       "city": "Torres Novas",
-      "population": 15002
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 15002,
+      "club_exception": false
     },
     {
       "id": 2264357,
       "city": "Póvoa de Santo Adrião",
-      "population": 14897
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 14897,
+      "club_exception": false
     },
     {
       "id": 2739152,
       "city": "Gafanha",
-      "population": 14840
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 14840,
+      "club_exception": false
     },
     {
       "id": 2270338,
       "city": "Campolide",
-      "population": 14787
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 14787,
+      "club_exception": false
     },
     {
       "id": 2732444,
       "city": "Vilar do Paraíso",
-      "population": 14727
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14727,
+      "club_exception": false
     },
     {
       "id": 2742768,
       "city": "Areosa",
-      "population": 14500
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14500,
+      "club_exception": false
     },
     {
       "id": 2733249,
       "city": "Valbom",
-      "population": 14443
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14443,
+      "club_exception": false
     },
     {
       "id": 3372965,
       "city": "Lagoa",
-      "population": 14442
+      "region_id": "POR-23",
+      "region": "Azores",
+      "country": "POR",
+      "population": 14442,
+      "club_exception": false
     },
     {
       "id": 2742796,
       "city": "Arcozelo",
-      "population": 14352
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14352,
+      "club_exception": false
     },
     {
       "id": 2741566,
       "city": "Canelas",
-      "population": 14247
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14247,
+      "club_exception": false
     },
     {
       "id": 2268916,
       "city": "Costa de Caparica",
-      "population": 14231
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 14231,
+      "club_exception": false
     },
     {
       "id": 2270475,
       "city": "Cadaval",
-      "population": 14228
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 14228,
+      "club_exception": false
     },
     {
       "id": 6697257,
-      "city": "Valenza",
-      "population": 14172
+      "city": "Valença",
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 14172,
+      "club_exception": false
     },
     {
       "id": 2263586,
       "city": "Samora Correia",
-      "population": 14154
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 14154,
+      "club_exception": false
     },
     {
       "id": 2734570,
       "city": "Santo Tirso",
-      "population": 14021
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14021,
+      "club_exception": false
     },
     {
       "id": 2740568,
       "city": "Contumil",
-      "population": 14000
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14000,
+      "club_exception": false
     },
     {
       "id": 2742545,
       "city": "Azevedo",
-      "population": 14000
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 14000,
+      "club_exception": false
     },
     {
       "id": 7116497,
-      "city": "Costa da Caparica",
-      "population": 13968
+      "city": "Costa de Caparica",
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 13968,
+      "club_exception": false
     },
     {
       "id": 6930167,
       "city": "Graça",
-      "population": 13956
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 13956,
+      "club_exception": false
     },
     {
       "id": 2264403,
       "city": "Porto Salvo",
-      "population": 13867
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 13867,
+      "club_exception": false
     },
     {
       "id": 2272447,
       "city": "Abrantes",
-      "population": 13646
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 13646,
+      "club_exception": false
     },
     {
       "id": 2739920,
       "city": "Esgueira",
-      "population": 13431
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 13431,
+      "club_exception": false
     },
     {
       "id": 2271970,
       "city": "Alhos Vedros",
-      "population": 13384
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 13384,
+      "club_exception": false
     },
     {
       "id": 2265434,
       "city": "Olhos de Água",
-      "population": 13221
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 13221,
+      "club_exception": false
     },
     {
       "id": 2737398,
       "city": "Moreira",
-      "population": 12890
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 12890,
+      "club_exception": false
     },
     {
       "id": 2265888,
       "city": "Montemor-o-Novo",
-      "population": 12854
+      "region_id": "POR-08",
+      "region": "Évora",
+      "country": "POR",
+      "population": 12854,
+      "club_exception": false
     },
     {
       "id": 2262917,
       "city": "Sines",
-      "population": 12791
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 12791,
+      "club_exception": false
     },
     {
       "id": 11886963,
       "city": "Baixa",
-      "population": 12765
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 12765,
+      "club_exception": false
     },
     {
       "id": 2271001,
       "city": "Beato António",
-      "population": 12737
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 12737,
+      "club_exception": false
     },
     {
       "id": 2265388,
       "city": "Ourém",
-      "population": 12729
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 12729,
+      "club_exception": false
     },
     {
       "id": 2266895,
       "city": "Machico",
-      "population": 12567
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 12567,
+      "club_exception": false
     },
     {
       "id": 2736520,
       "city": "Pedrouços",
-      "population": 12553
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 12553,
+      "club_exception": false
     },
     {
       "id": 2736391,
       "city": "Perafita",
-      "population": 12538
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 12538,
+      "club_exception": false
     },
     {
       "id": 2737639,
       "city": "Mirandela",
-      "population": 12504
+      "region_id": "POR-05",
+      "region": "Bragança",
+      "country": "POR",
+      "population": 12504,
+      "club_exception": false
     },
     {
       "id": 2742557,
       "city": "Azenha",
-      "population": 12260
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 12260,
+      "club_exception": false
     },
     {
       "id": 2266865,
       "city": "Mafra",
-      "population": 12259
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 12259,
+      "club_exception": false
     },
     {
       "id": 2272091,
       "city": "Aldeia de Paio Pires",
-      "population": 12179
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 12179,
+      "club_exception": false
     },
     {
       "id": 2733720,
       "city": "Tábua",
-      "population": 12071
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 12071,
+      "club_exception": false
     },
     {
       "id": 2263823,
       "city": "Rio Maior",
-      "population": 12064
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 12064,
+      "club_exception": false
     },
     {
       "id": 3373348,
       "city": "Angra do Heroísmo",
-      "population": 12045
+      "region_id": "POR-23",
+      "region": "Azores",
+      "country": "POR",
+      "population": 12045,
+      "club_exception": false
     },
     {
       "id": 2271140,
       "city": "Barcarena",
-      "population": 11968
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 11968,
+      "club_exception": false
     },
     {
       "id": 2738744,
       "city": "Gueifães",
-      "population": 11964
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11964,
+      "club_exception": false
     },
     {
       "id": 2743067,
       "city": "Alijó",
-      "population": 11942
+      "region_id": "POR-21",
+      "region": "Vila Real",
+      "country": "POR",
+      "population": 11942,
+      "club_exception": false
     },
     {
       "id": 2743292,
       "city": "Águeda",
-      "population": 11941
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 11941,
+      "club_exception": false
     },
     {
       "id": 2740984,
       "city": "Castelo Viegas",
-      "population": 11858
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 11858,
+      "club_exception": false
     },
     {
       "id": 2268326,
       "city": "Fátima",
-      "population": 11798
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 11798,
+      "club_exception": false
     },
     {
       "id": 2737046,
       "city": "Oliveira de Azemeis",
-      "population": 11771
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 11771,
+      "club_exception": false
     },
     {
       "id": 2263496,
       "city": "Santa Maria Maior",
-      "population": 11768
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 11768,
+      "club_exception": false
     },
     {
       "id": 2734164,
       "city": "Semelhe",
-      "population": 11700
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 11700,
+      "club_exception": false
     },
     {
       "id": 2735418,
       "city": "Real",
-      "population": 11700
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 11700,
+      "club_exception": false
     },
     {
       "id": 2734523,
       "city": "São Félix da Marinha",
-      "population": 11685
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11685,
+      "club_exception": false
     },
     {
       "id": 2734747,
       "city": "Santa Comba Dão",
-      "population": 11597
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 11597,
+      "club_exception": false
     },
     {
       "id": 2742757,
       "city": "Arganil",
-      "population": 11596
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 11596,
+      "club_exception": false
     },
     {
       "id": 2742565,
       "city": "Avintes",
-      "population": 11577
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11577,
+      "club_exception": false
     },
     {
       "id": 2261598,
       "city": "Vila Real de Santo António",
-      "population": 11560
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 11560,
+      "club_exception": false
     },
     {
       "id": 2271926,
       "city": "Almeirim",
-      "population": 11557
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 11557,
+      "club_exception": false
     },
     {
       "id": 2735377,
       "city": "Rebordosa",
-      "population": 11491
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11491,
+      "club_exception": false
     },
     {
       "id": 2738154,
       "city": "Lousã",
-      "population": 11445
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 11445,
+      "club_exception": false
     },
     {
       "id": 2739915,
       "city": "Esmoriz",
-      "population": 11393
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 11393,
+      "club_exception": false
     },
     {
       "id": 2741724,
       "city": "Calendário",
-      "population": 11357
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 11357,
+      "club_exception": false
     },
     {
       "id": 2737399,
       "city": "Moreira",
-      "population": 11336
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11336,
+      "club_exception": false
     },
     {
       "id": 2271947,
       "city": "Almancil",
-      "population": 11291
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 11291,
+      "club_exception": false
     },
     {
       "id": 2261740,
       "city": "Vendas Novas",
-      "population": 11248
+      "region_id": "POR-08",
+      "region": "Évora",
+      "country": "POR",
+      "population": 11248,
+      "club_exception": false
     },
     {
       "id": 2263438,
       "city": "Santo André",
-      "population": 11213
+      "region_id": "POR-16",
+      "region": "Portalegre",
+      "country": "POR",
+      "population": 11213,
+      "club_exception": false
     },
     {
       "id": 2265485,
       "city": "Óbidos",
-      "population": 11187
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 11187,
+      "club_exception": false
     },
     {
       "id": 2263377,
       "city": "São Brás de Alportel",
-      "population": 11153
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 11153,
+      "club_exception": false
     },
     {
       "id": 2262865,
       "city": "Sobreda",
-      "population": 11146
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 11146,
+      "club_exception": false
     },
     {
       "id": 2263426,
       "city": "Santo António da Charneca",
-      "population": 11143
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 11143,
+      "club_exception": false
     },
     {
       "id": 2740221,
       "city": "Cucujães",
-      "population": 11087
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 11087,
+      "club_exception": false
     },
     {
       "id": 2264538,
       "city": "Ponte de Sôr",
-      "population": 11062
+      "region_id": "POR-16",
+      "region": "Portalegre",
+      "country": "POR",
+      "population": 11062,
+      "club_exception": false
     },
     {
       "id": 2734123,
       "city": "Senhora do Porto",
-      "population": 11000
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 11000,
+      "club_exception": false
     },
     {
       "id": 2270290,
       "city": "Caneças",
-      "population": 10978
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10978,
+      "club_exception": false
     },
     {
       "id": 2742868,
       "city": "Anta",
-      "population": 10951
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10951,
+      "club_exception": false
     },
     {
       "id": 2738459,
       "city": "Lamego",
-      "population": 10928
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 10928,
+      "club_exception": false
     },
     {
       "id": 2262926,
       "city": "Silves",
-      "population": 10917
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 10917,
+      "club_exception": false
     },
     {
       "id": 2738803,
       "city": "Grijó",
-      "population": 10907
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10907,
+      "club_exception": false
     },
     {
       "id": 2262373,
       "city": "Vale da Amoreira",
-      "population": 10828
+      "region_id": "POR-16",
+      "region": "Portalegre",
+      "country": "POR",
+      "population": 10828,
+      "club_exception": false
     },
     {
       "id": 2267538,
       "city": "Grândola",
-      "population": 10737
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 10737,
+      "club_exception": false
     },
     {
       "id": 2262465,
       "city": "Unhos",
-      "population": 10712
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10712,
+      "club_exception": false
     },
     {
       "id": 2738737,
       "city": "Gulpilhares",
-      "population": 10660
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10660,
+      "club_exception": false
     },
     {
       "id": 2737914,
       "city": "Margaride",
-      "population": 10652
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10652,
+      "club_exception": false
     },
     {
       "id": 2263439,
       "city": "Santo André",
-      "population": 10601
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 10601,
+      "club_exception": false
     },
     {
       "id": 2738039,
       "city": "Madalena",
-      "population": 10551
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10551,
+      "club_exception": false
     },
     {
       "id": 2269280,
       "city": "Charneca",
-      "population": 10509
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10509,
+      "club_exception": false
     },
     {
       "id": 2270023,
       "city": "Cartaxo",
-      "population": 10502
+      "region_id": "POR-18",
+      "region": "Santarém",
+      "country": "POR",
+      "population": 10502,
+      "club_exception": false
     },
     {
       "id": 2742578,
       "city": "Aver-o-Mar",
-      "population": 10501
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10501,
+      "club_exception": false
     },
     {
       "id": 2263327,
       "city": "São João das Lampas",
-      "population": 10484
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10484,
+      "club_exception": false
     },
     {
       "id": 2270084,
       "city": "Carregado",
-      "population": 10474
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10474,
+      "club_exception": false
     },
     {
       "id": 2737737,
       "city": "Melres",
-      "population": 10328
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10328,
+      "club_exception": false
     },
     {
       "id": 2741738,
       "city": "Caldas de Vizela",
-      "population": 10239
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 10239,
+      "club_exception": false
     },
     {
       "id": 2734170,
       "city": "Selho",
-      "population": 10223
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 10223,
+      "club_exception": false
     },
     {
       "id": 2737581,
       "city": "Moimenta da Beira",
-      "population": 10212
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 10212,
+      "club_exception": false
     },
     {
       "id": 2269946,
       "city": "Carvoeiro",
-      "population": 10141
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 10141,
+      "club_exception": false
     },
     {
       "id": 2735565,
       "city": "Sardão",
-      "population": 10092
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10092,
+      "club_exception": false
     },
     {
       "id": 2742833,
       "city": "Aradas",
-      "population": 10087
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 10087,
+      "club_exception": false
     },
     {
       "id": 2738224,
       "city": "Lordelo",
-      "population": 10035
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 10035,
+      "club_exception": false
     },
     {
       "id": 2261760,
       "city": "Venda do Pinheiro",
-      "population": 10000
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 10000,
+      "club_exception": false
     },
     {
       "id": 2737810,
       "city": "Meadela",
-      "population": 9981
+      "region_id": "POR-20",
+      "region": "Viana do Castelo",
+      "country": "POR",
+      "population": 9981,
+      "club_exception": false
     },
     {
       "id": 2268615,
       "city": "Elvas",
-      "population": 9904
+      "region_id": "POR-16",
+      "region": "Portalegre",
+      "country": "POR",
+      "population": 9904,
+      "club_exception": false
     },
     {
       "id": 2266914,
       "city": "Maceira",
-      "population": 9831
+      "region_id": "POR-13",
+      "region": "Leiria",
+      "country": "POR",
+      "population": 9831,
+      "club_exception": false
     },
     {
       "id": 2742951,
       "city": "Ameal",
-      "population": 9763
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9763,
+      "club_exception": false
     },
     {
       "id": 2739187,
       "city": "Fundão",
-      "population": 9725
+      "region_id": "POR-06",
+      "region": "Castelo Branco",
+      "country": "POR",
+      "population": 9725,
+      "club_exception": false
     },
     {
       "id": 2272144,
       "city": "Alcochete",
-      "population": 9705
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 9705,
+      "club_exception": false
     },
     {
       "id": 2739290,
       "city": "Francos",
-      "population": 9689
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9689,
+      "club_exception": false
     },
     {
       "id": 6930127,
       "city": "Bairro Alto",
-      "population": 9658
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 9658,
+      "club_exception": false
     },
     {
       "id": 2266777,
       "city": "Malveira",
-      "population": 9647
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 9647,
+      "club_exception": false
     },
     {
       "id": 2734759,
       "city": "Santa Clara",
-      "population": 9637
+      "region_id": "POR-07",
+      "region": "Coimbra",
+      "country": "POR",
+      "population": 9637,
+      "club_exception": false
     },
     {
       "id": 2738360,
       "city": "Lavra",
-      "population": 9633
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9633,
+      "club_exception": false
     },
     {
       "id": 2272036,
       "city": "Alenquer",
-      "population": 9626
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 9626,
+      "club_exception": false
     },
     {
       "id": 2738159,
       "city": "Lourosa",
-      "population": 9619
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 9619,
+      "club_exception": false
     },
     {
       "id": 2738038,
       "city": "Madalena",
-      "population": 9618
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9618,
+      "club_exception": false
     },
     {
       "id": 2734473,
       "city": "São João de Ver",
-      "population": 9568
+      "region_id": "POR-02",
+      "region": "Aveiro",
+      "country": "POR",
+      "population": 9568,
+      "club_exception": false
     },
     {
       "id": 2735116,
       "city": "Rio de Loba",
-      "population": 9529
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 9529,
+      "club_exception": false
     },
     {
       "id": 2732547,
       "city": "Vila Nova de Famalicão",
-      "population": 9496
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 9496,
+      "club_exception": false
     },
     {
       "id": 2268358,
       "city": "Famões",
-      "population": 9435
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 9435,
+      "club_exception": false
     },
     {
       "id": 2263228,
       "city": "São Roque",
-      "population": 9385
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 9385,
+      "club_exception": false
     },
     {
       "id": 2265686,
       "city": "Moura",
-      "population": 9360
+      "region_id": "POR-03",
+      "region": "Beja",
+      "country": "POR",
+      "population": 9360,
+      "club_exception": false
     },
     {
       "id": 2268411,
       "city": "Estremoz",
-      "population": 9350
+      "region_id": "POR-08",
+      "region": "Évora",
+      "country": "POR",
+      "population": 9350,
+      "club_exception": false
     },
     {
       "id": 2268418,
       "city": "Estreito de Câmara de Lobos",
-      "population": 9348
+      "region_id": "POR-10",
+      "region": "Madeira",
+      "country": "POR",
+      "population": 9348,
+      "club_exception": false
     },
     {
       "id": 2743428,
       "city": "Abraveses",
-      "population": 9319
+      "region_id": "POR-22",
+      "region": "Viseu",
+      "country": "POR",
+      "population": 9319,
+      "club_exception": false
     },
     {
       "id": 2267792,
       "city": "Fuzeta",
-      "population": 9267
+      "region_id": "POR-09",
+      "region": "Faro",
+      "country": "POR",
+      "population": 9267,
+      "club_exception": false
     },
     {
       "id": 2733262,
       "city": "Valadares",
-      "population": 9255
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9255,
+      "club_exception": false
     },
     {
       "id": 2738766,
       "city": "Guifões",
-      "population": 9231
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9231,
+      "club_exception": false
     },
     {
       "id": 2272212,
       "city": "Alcácer do Sal",
-      "population": 9198
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 9198,
+      "club_exception": false
     },
     {
       "id": 2266961,
       "city": "Lourinhã",
-      "population": 9196
+      "region_id": "POR-14",
+      "region": "Lisbon",
+      "country": "POR",
+      "population": 9196,
+      "club_exception": false
     },
     {
       "id": 2738928,
       "city": "Gondizalves",
-      "population": 9148
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 9148,
+      "club_exception": false
     },
     {
       "id": 2264169,
       "city": "Quinta do Anjo",
-      "population": 9124
+      "region_id": "POR-19",
+      "region": "Setúbal",
+      "country": "POR",
+      "population": 9124,
+      "club_exception": false
     },
     {
       "id": 2732286,
       "city": "Vinhais",
-      "population": 9066
+      "region_id": "POR-05",
+      "region": "Bragança",
+      "country": "POR",
+      "population": 9066,
+      "club_exception": false
+    },
+    {
+      "id": 2736469,
+      "city": "Penafiel",
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 8065,
+      "club_exception": true
+    },
+    {
+      "id": 2733708,
+      "city": "Tagilde",
+      "region_id": "POR-04",
+      "region": "Braga",
+      "country": "POR",
+      "population": 1861,
+      "club_exception": true
     }
-  ]
+  ],
+  "rank": 5
 }

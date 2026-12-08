@@ -1,1506 +1,2706 @@
 {
   "code": "NOR",
-  "rank": 19,
   "cities": [
     {
       "id": 3143244,
       "city": "Oslo",
-      "population": 1082575
+      "region_id": "NOR-12",
+      "region": "Oslo",
+      "country": "NOR",
+      "population": 1082575,
+      "club_exception": false
     },
     {
       "id": 3161732,
       "city": "Bergen",
-      "population": 294029
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 294029,
+      "club_exception": false
     },
     {
       "id": 3133880,
       "city": "Trondheim",
-      "population": 216518
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 216518,
+      "club_exception": false
     },
     {
       "id": 3137115,
       "city": "Stavanger",
-      "population": 151669
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 151669,
+      "club_exception": false
     },
     {
       "id": 3149318,
       "city": "Kristiansand",
-      "population": 117237
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 117237,
+      "club_exception": false
     },
     {
       "id": 3159016,
       "city": "Drammen",
-      "population": 106013
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 106013,
+      "club_exception": false
     },
     {
       "id": 3147465,
       "city": "Lillestrøm",
-      "population": 89684
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 89684,
+      "club_exception": false
     },
     {
       "id": 3140321,
       "city": "Sandnes",
-      "population": 85386
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 85386,
+      "club_exception": false
     },
     {
       "id": 3156529,
       "city": "Fredrikstad",
-      "population": 83761
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 83761,
+      "club_exception": false
     },
     {
       "id": 3140390,
       "city": "Sandefjord",
-      "population": 64345
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 64345,
+      "club_exception": false
     },
     {
       "id": 3162657,
       "city": "Asker",
-      "population": 61906
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 61906,
+      "club_exception": false
     },
     {
       "id": 3140084,
       "city": "Sarpsborg",
-      "population": 59038
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 59038,
+      "club_exception": false
     },
     {
       "id": 3134331,
       "city": "Tønsberg",
-      "population": 55387
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 55387,
+      "club_exception": false
     },
     {
       "id": 3163392,
       "city": "Ålesund",
-      "population": 52626
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 52626,
+      "club_exception": false
     },
     {
       "id": 3139075,
       "city": "Skien",
-      "population": 50595
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 50595,
+      "club_exception": false
     },
     {
       "id": 3145375,
       "city": "Moss",
-      "population": 49668
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 49668,
+      "club_exception": false
     },
     {
       "id": 3133895,
       "city": "Tromsø",
-      "population": 41915
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 41915,
+      "club_exception": false
     },
     {
       "id": 3153623,
       "city": "Haugesund",
-      "population": 40321
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 40321,
+      "club_exception": false
     },
     {
       "id": 3162778,
       "city": "Åsane",
-      "population": 40146
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 40146,
+      "club_exception": false
     },
     {
       "id": 3144631,
       "city": "Nesttun",
-      "population": 35638
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 35638,
+      "club_exception": false
     },
     {
       "id": 3142657,
       "city": "Porsgrunn",
-      "population": 34377
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 34377,
+      "club_exception": false
     },
     {
       "id": 3160881,
       "city": "Bodø",
-      "population": 34073
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 34073,
+      "club_exception": false
     },
     {
       "id": 3162955,
       "city": "Arendal",
-      "population": 30916
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 30916,
+      "club_exception": false
     },
     {
       "id": 3137942,
       "city": "Sola",
-      "population": 29541
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 29541,
+      "club_exception": false
     },
     {
       "id": 3154084,
       "city": "Hamar",
-      "population": 29479
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 29479,
+      "club_exception": false
     },
     {
       "id": 3147474,
       "city": "Lillehammer",
-      "population": 29011
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 29011,
+      "club_exception": false
     },
     {
       "id": 3151770,
       "city": "Horten",
-      "population": 27178
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 27178,
+      "club_exception": false
     },
     {
       "id": 3155041,
       "city": "Grimstad",
-      "population": 24017
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 24017,
+      "club_exception": false
     },
     {
       "id": 3149312,
       "city": "Kristiansund",
-      "population": 24013
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 24013,
+      "club_exception": false
     },
     {
       "id": 3148129,
       "city": "Larvik",
-      "population": 23113
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 23113,
+      "club_exception": false
     },
     {
       "id": 3145580,
       "city": "Molde",
-      "population": 22410
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 22410,
+      "club_exception": false
     },
     {
       "id": 3154209,
       "city": "Halden",
-      "population": 21970
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 21970,
+      "club_exception": false
     },
     {
       "id": 3153823,
       "city": "Harstad",
-      "population": 20953
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 20953,
+      "club_exception": false
     },
     {
       "id": 3147698,
       "city": "Levanger",
-      "population": 20171
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 20171,
+      "club_exception": false
     },
     {
       "id": 3134628,
       "city": "Time",
-      "population": 19781
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 19781,
+      "club_exception": false
     },
     {
       "id": 3145614,
       "city": "Mo i Rana",
-      "population": 18866
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 18866,
+      "club_exception": false
     },
     {
       "id": 3133904,
       "city": "Tromsdalen",
-      "population": 18291
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 18291,
+      "club_exception": false
     },
     {
       "id": 3149563,
       "city": "Kongsberg",
-      "population": 17667
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 17667,
+      "club_exception": false
     },
     {
       "id": 3155573,
       "city": "Gjøvik",
-      "population": 17596
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 17596,
+      "club_exception": false
     },
     {
       "id": 3136765,
       "city": "Stjørdalshalsen",
-      "population": 15693
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 15693,
+      "club_exception": false
     },
     {
       "id": 847633,
       "city": "Alta",
-      "population": 15094
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 15094,
+      "club_exception": false
     },
     {
       "id": 3144987,
       "city": "Narvik",
-      "population": 14141
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 14141,
+      "club_exception": false
     },
     {
       "id": 3147822,
       "city": "Leirvik",
-      "population": 14126
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 14126,
+      "club_exception": false
     },
     {
       "id": 3151917,
       "city": "Hønefoss",
-      "population": 13678
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 13678,
+      "club_exception": false
     },
     {
       "id": 3135833,
       "city": "Strand",
-      "population": 13474
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 13474,
+      "club_exception": false
     },
     {
       "id": 3136947,
       "city": "Steinkjer",
-      "population": 13060
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 13060,
+      "club_exception": false
     },
     {
       "id": 6951004,
       "city": "Stjørdal",
-      "population": 13032
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 13032,
+      "club_exception": false
     },
     {
       "id": 3132208,
       "city": "Vennesla",
-      "population": 12816
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 12816,
+      "club_exception": false
     },
     {
       "id": 3139081,
       "city": "Ski",
-      "population": 12513
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 12513,
+      "club_exception": false
     },
     {
       "id": 3158300,
       "city": "Elverum",
-      "population": 12490
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 12490,
+      "club_exception": false
     },
     {
       "id": 3162651,
       "city": "Askim",
-      "population": 12482
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 12482,
+      "club_exception": false
     },
     {
       "id": 3159822,
       "city": "Bryne",
-      "population": 12465
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 12465,
+      "club_exception": false
     },
     {
       "id": 3150851,
       "city": "Jessheim",
-      "population": 12365
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 12365,
+      "club_exception": false
     },
     {
       "id": 3144075,
       "city": "Notodden",
-      "population": 12359
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 12359,
+      "club_exception": false
     },
     {
       "id": 3149533,
       "city": "Kongsvinger",
-      "population": 12338
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 12338,
+      "club_exception": false
     },
     {
       "id": 3147743,
       "city": "Lenvik",
-      "population": 11679
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 11679,
+      "club_exception": false
     },
     {
       "id": 3136725,
       "city": "Stokke",
-      "population": 11657
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 11657,
+      "club_exception": false
     },
     {
       "id": 3149512,
       "city": "Kopervik",
-      "population": 11561
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 11561,
+      "club_exception": false
     },
     {
       "id": 779683,
       "city": "Hammerfest",
-      "population": 11448
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 11448,
+      "club_exception": false
     },
     {
       "id": 3158792,
       "city": "Egersund",
-      "population": 11433
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 11433,
+      "club_exception": false
     },
     {
       "id": 3135642,
       "city": "Strømmen",
-      "population": 11410
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 11410,
+      "club_exception": false
     },
     {
       "id": 3158960,
       "city": "Drøbak",
-      "population": 11363
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 11363,
+      "club_exception": false
     },
     {
       "id": 3146463,
       "city": "Mandal",
-      "population": 11053
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 11053,
+      "club_exception": false
     },
     {
       "id": 3159894,
       "city": "Brumunddal",
-      "population": 11019
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 11019,
+      "club_exception": false
     },
     {
       "id": 3336585,
       "city": "Nesoddtangen",
-      "population": 10911
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 10911,
+      "club_exception": false
     },
     {
       "id": 3131449,
       "city": "Volda",
-      "population": 10809
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 10809,
+      "club_exception": false
     },
     {
       "id": 3137405,
       "city": "Sortland",
-      "population": 10468
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 10468,
+      "club_exception": false
     },
     {
       "id": 3156804,
       "city": "Førde",
-      "population": 10339
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 10339,
+      "club_exception": false
     },
     {
       "id": 7626354,
       "city": "Kleppe",
-      "population": 10092
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 10092,
+      "club_exception": false
     },
     {
       "id": 3145386,
       "city": "Mosjøen",
-      "population": 9636
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 9636,
+      "club_exception": false
     },
     {
       "id": 3153890,
       "city": "Haram",
-      "population": 9357
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 9357,
+      "club_exception": false
     },
     {
       "id": 3157090,
       "city": "Flekkefjord",
-      "population": 9048
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 9048,
+      "club_exception": false
     },
     {
       "id": 3156980,
       "city": "Florø",
-      "population": 9024
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 9024,
+      "club_exception": false
     },
     {
       "id": 3137971,
       "city": "Søgne",
-      "population": 9000
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 9000,
+      "club_exception": false
     },
     {
       "id": 3142539,
       "city": "Råholt",
-      "population": 8593
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 8593,
+      "club_exception": false
     },
     {
       "id": 3145023,
       "city": "Namsos",
-      "population": 8413
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 8413,
+      "club_exception": false
     },
     {
       "id": 3132176,
       "city": "Verdal",
-      "population": 8308
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 8308,
+      "club_exception": false
     },
     {
       "id": 3143423,
       "city": "Orkanger",
-      "population": 8204
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 8204,
+      "club_exception": false
     },
     {
       "id": 3147467,
       "city": "Lillesand",
-      "population": 7966
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 7966,
+      "club_exception": false
     },
     {
       "id": 3162797,
       "city": "Ås",
-      "population": 7961
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 7961,
+      "club_exception": false
     },
     {
       "id": 3140621,
       "city": "Sæveland",
-      "population": 7873
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 7873,
+      "club_exception": false
     },
     {
       "id": 3142228,
       "city": "Raufoss",
-      "population": 7839
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 7839,
+      "club_exception": false
     },
     {
       "id": 9403880,
       "city": "Orstad",
-      "population": 7358
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 7358,
+      "club_exception": false
     },
     {
       "id": 3150915,
       "city": "Jar",
-      "population": 7271
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 7271,
+      "club_exception": false
     },
     {
       "id": 3145080,
       "city": "Nærbø",
-      "population": 7269
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 7269,
+      "club_exception": false
     },
     {
       "id": 3150742,
       "city": "Jørpeland",
-      "population": 7230
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 7230,
+      "club_exception": false
     },
     {
       "id": 3135601,
       "city": "Stryn",
-      "population": 7207
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 7207,
+      "club_exception": false
     },
     {
       "id": 3162668,
       "city": "Ask",
-      "population": 6890
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 6890,
+      "club_exception": false
     },
     {
       "id": 3162924,
       "city": "Indre Arna",
-      "population": 6536
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 6536,
+      "club_exception": false
     },
     {
       "id": 3157686,
       "city": "Fetsund",
-      "population": 6441
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 6441,
+      "club_exception": false
     },
     {
       "id": 3146470,
       "city": "Malvik",
-      "population": 6419
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 6419,
+      "club_exception": false
     },
     {
       "id": 3146125,
       "city": "Melhus",
-      "population": 6393
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 6393,
+      "club_exception": false
     },
     {
       "id": 3134865,
       "city": "Tananger",
-      "population": 6377
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 6377,
+      "club_exception": false
     },
     {
       "id": 3336588,
       "city": "Ørsta",
-      "population": 6337
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 6337,
+      "club_exception": false
     },
     {
       "id": 3152132,
       "city": "Holmestrand",
-      "population": 6135
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 6135,
+      "club_exception": false
     },
     {
       "id": 3133681,
       "city": "Tvedestrand",
-      "population": 6115
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 6115,
+      "club_exception": false
     },
     {
       "id": 3148776,
       "city": "Kvinesdal",
-      "population": 6024
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 6024,
+      "club_exception": false
     },
     {
       "id": 3157781,
       "city": "Fauske",
-      "population": 5953
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 5953,
+      "club_exception": false
     },
     {
       "id": 3149813,
       "city": "Kløfta",
-      "population": 5942
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 5942,
+      "club_exception": false
     },
     {
       "id": 3137091,
       "city": "Stavern",
-      "population": 5902
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 5902,
+      "club_exception": false
     },
     {
       "id": 3137390,
       "city": "Sørumsand",
-      "population": 5878
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 5878,
+      "club_exception": false
     },
     {
       "id": 3149720,
       "city": "Knarvik",
-      "population": 5875
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 5875,
+      "club_exception": false
     },
     {
       "id": 3133349,
       "city": "Ulsteinvik",
-      "population": 5788
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 5788,
+      "club_exception": false
     },
     {
       "id": 3140301,
       "city": "Sandnessjøen",
-      "population": 5778
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 5778,
+      "club_exception": false
     },
     {
       "id": 3141332,
       "city": "Røros",
-      "population": 5572
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 5572,
+      "club_exception": false
     },
     {
       "id": 3131329,
       "city": "Voss",
-      "population": 5571
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 5571,
+      "club_exception": false
     },
     {
       "id": 3145094,
       "city": "Mysen",
-      "population": 5516
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 5516,
+      "club_exception": false
     },
     {
       "id": 3151942,
       "city": "Hommelvik",
-      "population": 5418
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 5418,
+      "club_exception": false
     },
     {
       "id": 3132058,
       "city": "Vestby",
-      "population": 5330
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 5330,
+      "club_exception": false
     },
     {
       "id": 3134070,
       "city": "Tranby",
-      "population": 5322
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 5322,
+      "club_exception": false
     },
     {
       "id": 8558570,
       "city": "Luster",
-      "population": 5302
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 5302,
+      "club_exception": false
     },
     {
       "id": 3162321,
       "city": "Austevoll",
-      "population": 5297
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 5297,
+      "club_exception": false
     },
     {
       "id": 3149412,
       "city": "Kragerø",
-      "population": 5158
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 5158,
+      "club_exception": false
     },
     {
       "id": 3159954,
       "city": "Brønnøysund",
-      "population": 5045
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 5045,
+      "club_exception": false
     },
     {
       "id": 3163443,
       "city": "Åkrehamn",
-      "population": 5018
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 5018,
+      "club_exception": false
     },
     {
       "id": 3157679,
       "city": "Fevik",
-      "population": 4989
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 4989,
+      "club_exception": false
     },
     {
       "id": 3134521,
       "city": "Tjøme",
-      "population": 4928
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 4928,
+      "club_exception": false
     },
     {
       "id": 3143830,
       "city": "Odda",
-      "population": 4876
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 4876,
+      "club_exception": false
     },
     {
       "id": 3150911,
       "city": "Jaren",
-      "population": 4848
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 4848,
+      "club_exception": false
     },
     {
       "id": 3135020,
       "city": "Svolvær",
-      "population": 4720
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 4720,
+      "club_exception": false
     },
     {
       "id": 3141156,
       "city": "Rotnes",
-      "population": 4705
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 4705,
+      "club_exception": false
     },
     {
       "id": 777073,
       "city": "Vadsø",
-      "population": 4654
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 4654,
+      "club_exception": false
     },
     {
       "id": 3141747,
       "city": "Risør",
-      "population": 4609
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 4609,
+      "club_exception": false
     },
     {
       "id": 3145689,
       "city": "Moelv",
-      "population": 4547
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 4547,
+      "club_exception": false
     },
     {
       "id": 13561697,
       "city": "Greverud",
-      "population": 4500
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 4500,
+      "club_exception": false
     },
     {
       "id": 3144110,
       "city": "Norheimsund",
-      "population": 4399
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 4399,
+      "club_exception": false
     },
     {
       "id": 3143513,
       "city": "Oppdal",
-      "population": 4310
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 4310,
+      "club_exception": false
     },
     {
       "id": 3150842,
       "city": "Jevnaker",
-      "population": 4308
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 4308,
+      "club_exception": false
     },
     {
       "id": 3146270,
       "city": "Maura",
-      "population": 4224
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 4224,
+      "club_exception": false
     },
     {
       "id": 3140056,
       "city": "Sauda",
-      "population": 4174
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 4174,
+      "club_exception": false
     },
     {
       "id": 3135377,
       "city": "Sunndalsøra",
-      "population": 4054
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 4054,
+      "club_exception": false
     },
     {
       "id": 8558573,
       "city": "Skarbøvik",
-      "population": 4000
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 4000,
+      "club_exception": false
     },
     {
       "id": 7288345,
       "city": "Sogndal",
-      "population": 3995
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3995,
+      "club_exception": false
     },
     {
       "id": 3135124,
       "city": "Svelvik",
-      "population": 3926
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 3926,
+      "club_exception": false
     },
     {
       "id": 3157549,
       "city": "Finnsnes",
-      "population": 3907
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 3907,
+      "club_exception": false
     },
     {
       "id": 3163506,
       "city": "Ågotnes",
-      "population": 3821
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3821,
+      "club_exception": false
     },
     {
       "id": 3142520,
       "city": "Rakkestad",
-      "population": 3779
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 3779,
+      "club_exception": false
     },
     {
       "id": 9404010,
       "city": "Nordstranda",
-      "population": 3700
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 3700,
+      "club_exception": false
     },
     {
       "id": 3146684,
       "city": "Lyngdal",
-      "population": 3671
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 3671,
+      "club_exception": false
     },
     {
       "id": 3153861,
       "city": "Hareid",
-      "population": 3626
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 3626,
+      "club_exception": false
     },
     {
       "id": 3141682,
       "city": "Rjukan",
-      "population": 3568
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 3568,
+      "club_exception": false
     },
     {
       "id": 7626400,
       "city": "Leknes",
-      "population": 3556
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 3556,
+      "club_exception": false
     },
     {
       "id": 779303,
       "city": "Kirkenes",
-      "population": 3529
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 3529,
+      "club_exception": false
     },
     {
       "id": 3138423,
       "city": "Skui",
-      "population": 3487
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3487,
+      "club_exception": false
     },
     {
       "id": 3146631,
       "city": "Lysaker",
-      "population": 3439
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3439,
+      "club_exception": false
     },
     {
       "id": 3140573,
       "city": "Sagvåg",
-      "population": 3419
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3419,
+      "club_exception": false
     },
     {
       "id": 3162412,
       "city": "Aure",
-      "population": 3384
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 3384,
+      "club_exception": false
     },
     {
       "id": 3157799,
       "city": "Farsund",
-      "population": 3377
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 3377,
+      "club_exception": false
     },
     {
       "id": 3134656,
       "city": "Tertnes",
-      "population": 3376
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3376,
+      "club_exception": false
     },
     {
       "id": 3136690,
       "city": "Stokmarknes",
-      "population": 3367
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 3367,
+      "club_exception": false
     },
     {
       "id": 3146487,
       "city": "Måløy",
-      "population": 3343
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3343,
+      "club_exception": false
     },
     {
       "id": 3138429,
       "city": "Skudeneshavn",
-      "population": 3334
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 3334,
+      "club_exception": false
     },
     {
       "id": 3132644,
       "city": "Varhaug",
-      "population": 3314
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 3314,
+      "club_exception": false
     },
     {
       "id": 3157162,
       "city": "Flateby",
-      "population": 3298
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3298,
+      "club_exception": false
     },
     {
       "id": 3162906,
       "city": "Årnes",
-      "population": 3289
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3289,
+      "club_exception": false
     },
     {
       "id": 3131684,
       "city": "Vikersund",
-      "population": 3232
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 3232,
+      "club_exception": false
     },
     {
       "id": 3134776,
       "city": "Tau",
-      "population": 3212
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 3212,
+      "club_exception": false
     },
     {
       "id": 3137245,
       "city": "Spydeberg",
-      "population": 3166
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 3166,
+      "club_exception": false
     },
     {
       "id": 3158616,
       "city": "Eidsvåg",
-      "population": 3120
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 3120,
+      "club_exception": false
     },
     {
       "id": 3134429,
       "city": "Tofte",
-      "population": 3109
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3109,
+      "club_exception": false
     },
     {
       "id": 3140636,
       "city": "Sætre",
-      "population": 3009
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 3009,
+      "club_exception": false
     },
     {
       "id": 3144369,
       "city": "Nordfjordeid",
-      "population": 2974
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2974,
+      "club_exception": false
     },
     {
       "id": 3135813,
       "city": "Stranda",
-      "population": 2969
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2969,
+      "club_exception": false
     },
     {
       "id": 3161532,
       "city": "Birkeland",
-      "population": 2962
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 2962,
+      "club_exception": false
     },
     {
       "id": 3162682,
       "city": "Åsgårdstrand",
-      "population": 2959
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 2959,
+      "club_exception": false
     },
     {
       "id": 3160082,
       "city": "Svortland",
-      "population": 2932
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2932,
+      "club_exception": false
     },
     {
       "id": 3159143,
       "city": "Dokka",
-      "population": 2924
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2924,
+      "club_exception": false
     },
     {
       "id": 7288344,
       "city": "Vik",
-      "population": 2899
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2899,
+      "club_exception": false
     },
     {
       "id": 3147104,
       "city": "Løding",
-      "population": 2835
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2835,
+      "club_exception": false
     },
     {
       "id": 3133498,
       "city": "Tynset",
-      "population": 2779
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2779,
+      "club_exception": false
     },
     {
       "id": 3141107,
       "city": "Røyken",
-      "population": 2775
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 2775,
+      "club_exception": false
     },
     {
       "id": 3205608,
       "city": "Vormedal",
-      "population": 2774
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 2774,
+      "club_exception": false
     },
     {
       "id": 3155567,
       "city": "Justvik",
-      "population": 2770
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 2770,
+      "club_exception": false
     },
     {
       "id": 3146897,
       "city": "Løten",
-      "population": 2754
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2754,
+      "club_exception": false
     },
     {
       "id": 3336591,
       "city": "Vedavågen",
-      "population": 2728
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 2728,
+      "club_exception": false
     },
     {
       "id": 3133402,
       "city": "Ulefoss",
-      "population": 2697
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 2697,
+      "club_exception": false
     },
     {
       "id": 3163146,
       "city": "Andenes",
-      "population": 2694
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2694,
+      "club_exception": false
     },
     {
       "id": 3131538,
       "city": "Vinstra",
-      "population": 2678
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2678,
+      "club_exception": false
     },
     {
       "id": 3162475,
       "city": "Auli",
-      "population": 2638
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 2638,
+      "club_exception": false
     },
     {
       "id": 3131246,
       "city": "Ytre Arna",
-      "population": 2626
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2626,
+      "club_exception": false
     },
     {
       "id": 3141310,
       "city": "Rørvik",
-      "population": 2615
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 2615,
+      "club_exception": false
     },
     {
       "id": 3154539,
       "city": "Gullhaug",
-      "population": 2604
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 2604,
+      "club_exception": false
     },
     {
       "id": 3141548,
       "city": "Rognan",
-      "population": 2584
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2584,
+      "club_exception": false
     },
     {
       "id": 3140825,
       "city": "Rygge",
-      "population": 2567
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 2567,
+      "club_exception": false
     },
     {
       "id": 3139244,
       "city": "Skarnes",
-      "population": 2557
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2557,
+      "club_exception": false
     },
     {
       "id": 3138747,
       "city": "Skodje",
-      "population": 2544
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2544,
+      "club_exception": false
     },
     {
       "id": 780643,
       "city": "Bjørnevatn",
-      "population": 2536
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 2536,
+      "club_exception": false
     },
     {
       "id": 3155422,
       "city": "Gol",
-      "population": 2530
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 2530,
+      "club_exception": false
     },
     {
       "id": 3160911,
       "city": "Bø",
-      "population": 2522
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 2522,
+      "club_exception": false
     },
     {
       "id": 3155913,
       "city": "Geilo",
-      "population": 2500
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 2500,
+      "club_exception": false
     },
     {
       "id": 7280466,
       "city": "Frosta",
-      "population": 2495
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 2495,
+      "club_exception": false
     },
     {
       "id": 779554,
       "city": "Honningsvåg",
-      "population": 2484
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 2484,
+      "club_exception": false
     },
     {
       "id": 3148602,
       "city": "Kyrksæterøra",
-      "population": 2471
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 2471,
+      "club_exception": false
     },
     {
       "id": 3139765,
       "city": "Setermoen",
-      "population": 2464
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 2464,
+      "club_exception": false
     },
     {
       "id": 777682,
       "city": "Skjervøy",
-      "population": 2460
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 2460,
+      "club_exception": false
     },
     {
       "id": 3140431,
       "city": "Sandane",
-      "population": 2447
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2447,
+      "club_exception": false
     },
     {
       "id": 3163269,
       "city": "Alvdal",
-      "population": 2445
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2445,
+      "club_exception": false
     },
     {
       "id": 3132428,
       "city": "Vatne",
-      "population": 2439
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2439,
+      "club_exception": false
     },
     {
       "id": 3133819,
       "city": "Innbygda",
-      "population": 2433
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2433,
+      "club_exception": false
     },
     {
       "id": 3137169,
       "city": "Stange",
-      "population": 2416
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2416,
+      "club_exception": false
     },
     {
       "id": 3336590,
       "city": "Ryggebyen",
-      "population": 2416
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 2416,
+      "club_exception": false
     },
     {
       "id": 3163155,
       "city": "Åndalsnes",
-      "population": 2403
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2403,
+      "club_exception": false
     },
     {
       "id": 7626371,
       "city": "Elnesvågen",
-      "population": 2362
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2362,
+      "club_exception": false
     },
     {
       "id": 8504433,
       "city": "Billingstad",
-      "population": 2349
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 2349,
+      "club_exception": false
     },
     {
       "id": 3161346,
       "city": "Bjørkelangen",
-      "population": 2346
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 2346,
+      "club_exception": false
     },
     {
       "id": 3150639,
       "city": "Kabelvåg",
-      "population": 2291
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2291,
+      "club_exception": false
     },
     {
       "id": 779082,
       "city": "Lakselv",
-      "population": 2283
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 2283,
+      "club_exception": false
     },
     {
       "id": 3143120,
       "city": "Otta",
-      "population": 2283
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2283,
+      "club_exception": false
     },
     {
       "id": 3163410,
       "city": "Ål",
-      "population": 2278
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 2278,
+      "club_exception": false
     },
     {
       "id": 3151272,
       "city": "Hylkje",
-      "population": 2277
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2277,
+      "club_exception": false
     },
     {
       "id": 3146160,
       "city": "Melbu",
-      "population": 2257
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2257,
+      "club_exception": false
     },
     {
       "id": 3141982,
       "city": "Rena",
-      "population": 2216
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2216,
+      "club_exception": false
     },
     {
       "id": 3147026,
       "city": "Fossbergom",
-      "population": 2211
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2211,
+      "club_exception": false
     },
     {
       "id": 3134349,
       "city": "Tomter",
-      "population": 2209
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 2209,
+      "club_exception": false
     },
     {
       "id": 3144534,
       "city": "Nodeland",
-      "population": 2208
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 2208,
+      "club_exception": false
     },
     {
       "id": 11748571,
       "city": "Lyefjell",
-      "population": 2200
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 2200,
+      "club_exception": false
     },
     {
       "id": 3162385,
       "city": "Aursmoen",
-      "population": 2173
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 2173,
+      "club_exception": false
     },
     {
       "id": 780717,
       "city": "Båtsfjord",
-      "population": 2166
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 2166,
+      "club_exception": false
     },
     {
       "id": 3153694,
       "city": "Hauge i Dalane",
-      "population": 2148
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 2148,
+      "club_exception": false
     },
     {
       "id": 3160310,
       "city": "Brattvåg",
-      "population": 2146
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2146,
+      "club_exception": false
     },
     {
       "id": 3152884,
       "city": "Hermansverk",
-      "population": 2144
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2144,
+      "club_exception": false
     },
     {
       "id": 3147498,
       "city": "Liknes",
-      "population": 2141
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 2141,
+      "club_exception": false
     },
     {
       "id": 3157977,
       "city": "Evjen",
-      "population": 2127
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2127,
+      "club_exception": false
     },
     {
       "id": 3153517,
       "city": "Hauknes",
-      "population": 2110
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2110,
+      "club_exception": false
     },
     {
       "id": 3131824,
       "city": "Vigrestad",
-      "population": 2090
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 2090,
+      "club_exception": false
     },
     {
       "id": 3345453,
       "city": "Vestnes",
-      "population": 2088
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 2088,
+      "club_exception": false
     },
     {
       "id": 3144733,
       "city": "Nesbyen",
-      "population": 2086
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 2086,
+      "club_exception": false
     },
     {
       "id": 3232860,
       "city": "Myre",
-      "population": 2086
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 2086,
+      "club_exception": false
     },
     {
       "id": 3146049,
       "city": "Melsomvik",
-      "population": 2067
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 2067,
+      "club_exception": false
     },
     {
       "id": 3151719,
       "city": "Hov",
-      "population": 2054
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 2054,
+      "club_exception": false
     },
     {
       "id": 3151574,
       "city": "Høyanger",
-      "population": 2051
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 2051,
+      "club_exception": false
     },
     {
       "id": 3132720,
       "city": "Vanse",
-      "population": 2016
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 2016,
+      "club_exception": false
     },
     {
       "id": 779330,
       "city": "Kautokeino",
-      "population": 2000
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 2000,
+      "club_exception": false
     },
     {
       "id": 3145148,
       "city": "Myre",
-      "population": 1995
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1995,
+      "club_exception": false
     },
     {
       "id": 3157889,
       "city": "Fagerstrand",
-      "population": 1990
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 1990,
+      "club_exception": false
     },
     {
       "id": 3147102,
       "city": "Lødingen",
-      "population": 1976
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1976,
+      "club_exception": false
     },
     {
       "id": 3137304,
       "city": "Spetalen",
-      "population": 1969
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1969,
+      "club_exception": false
     },
     {
       "id": 3157897,
       "city": "Fagernes",
-      "population": 1951
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1951,
+      "club_exception": false
     },
     {
       "id": 3138701,
       "city": "Skogn",
-      "population": 1935
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1935,
+      "club_exception": false
     },
     {
       "id": 3145617,
       "city": "Moi",
-      "population": 1926
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 1926,
+      "club_exception": false
     },
     {
       "id": 3153158,
       "city": "Hell",
-      "population": 1921
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1921,
+      "club_exception": false
     },
     {
       "id": 3152989,
       "city": "Hemsedal",
-      "population": 1876
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 1876,
+      "club_exception": false
     },
     {
       "id": 777019,
       "city": "Vardø",
-      "population": 1875
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 1875,
+      "club_exception": false
     },
     {
       "id": 3138955,
       "city": "Skjeberg",
-      "population": 1862
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 1862,
+      "club_exception": false
     },
     {
       "id": 779350,
       "city": "Kárášjohka",
-      "population": 1844
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 1844,
+      "club_exception": false
     },
     {
       "id": 3160100,
       "city": "Brekstad",
-      "population": 1835
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1835,
+      "club_exception": false
     },
     {
       "id": 3139826,
       "city": "Selvik",
-      "population": 1829
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 1829,
+      "club_exception": false
     },
     {
       "id": 3139819,
       "city": "Sem",
-      "population": 1827
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 1827,
+      "club_exception": false
     },
     {
       "id": 3150437,
       "city": "Karlshus",
-      "population": 1801
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 1801,
+      "club_exception": false
     },
     {
       "id": 3158046,
       "city": "Espeland",
-      "population": 1793
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1793,
+      "club_exception": false
     },
     {
       "id": 3157436,
       "city": "Fitjar",
-      "population": 1751
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1751,
+      "club_exception": false
     },
     {
       "id": 847634,
       "city": "Rypefjord",
-      "population": 1731
+      "region_id": "NOR-05",
+      "region": "Finnmark",
+      "country": "NOR",
+      "population": 1731,
+      "club_exception": false
     },
     {
       "id": 3143427,
       "city": "Ørje",
-      "population": 1722
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 1722,
+      "club_exception": false
     },
     {
       "id": 3138624,
       "city": "Skoppum",
-      "population": 1713
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 1713,
+      "club_exception": false
     },
     {
       "id": 3139148,
       "city": "Skaun",
-      "population": 1682
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1682,
+      "club_exception": false
     },
     {
       "id": 3135728,
       "city": "Straumen",
-      "population": 1670
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1670,
+      "club_exception": false
     },
     {
       "id": 3155152,
       "city": "Gravdal",
-      "population": 1662
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1662,
+      "club_exception": false
     },
     {
       "id": 3149727,
       "city": "Knappskog",
-      "population": 1640
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1640,
+      "club_exception": false
     },
     {
       "id": 3142754,
       "city": "Øystese",
-      "population": 1634
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1634,
+      "club_exception": false
     },
     {
       "id": 3143368,
       "city": "Ørnes",
-      "population": 1624
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1624,
+      "club_exception": false
     },
     {
       "id": 3156521,
       "city": "Frekhaug",
-      "population": 1610
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1610,
+      "club_exception": false
     },
     {
       "id": 3136618,
       "city": "Storebø",
-      "population": 1588
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1588,
+      "club_exception": false
     },
     {
       "id": 3154704,
       "city": "Grua",
-      "population": 1587
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 1587,
+      "club_exception": false
     },
     {
       "id": 7626337,
       "city": "Vang",
-      "population": 1587
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1587,
+      "club_exception": false
     },
     {
       "id": 3139557,
       "city": "Sjøholt",
-      "population": 1586
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 1586,
+      "club_exception": false
     },
     {
       "id": 3135137,
       "city": "Sveio",
-      "population": 1529
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1529,
+      "club_exception": false
     },
     {
       "id": 3160630,
       "city": "Borkenes",
-      "population": 1508
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 1508,
+      "club_exception": false
     },
     {
       "id": 3133053,
       "city": "Vågåmo",
-      "population": 1487
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1487,
+      "club_exception": false
     },
     {
       "id": 3131848,
       "city": "Vigeland",
-      "population": 1471
+      "region_id": "NOR-42",
+      "region": "Agder",
+      "country": "NOR",
+      "population": 1471,
+      "club_exception": false
     },
     {
       "id": 3149577,
       "city": "Kolvereid",
-      "population": 1467
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1467,
+      "club_exception": false
     },
     {
       "id": 777381,
       "city": "Storslett",
-      "population": 1455
+      "region_id": "NOR-18",
+      "region": "Troms",
+      "country": "NOR",
+      "population": 1455,
+      "club_exception": false
     },
     {
       "id": 3146811,
       "city": "Lunde",
-      "population": 1422
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 1422,
+      "club_exception": false
     },
     {
       "id": 3158578,
       "city": "Eike",
-      "population": 1408
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 1408,
+      "club_exception": false
     },
     {
       "id": 3140398,
       "city": "Sande",
-      "population": 1389
+      "region_id": "NOR-20",
+      "region": "Vestfold",
+      "country": "NOR",
+      "population": 1389,
+      "club_exception": false
     },
     {
       "id": 3147441,
       "city": "Lindås",
-      "population": 1383
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1383,
+      "club_exception": false
     },
     {
       "id": 3162970,
       "city": "Årdalstangen",
-      "population": 1375
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1375,
+      "club_exception": false
     },
     {
       "id": 3148138,
       "city": "Larkollen",
-      "population": 1373
+      "region_id": "NOR-13",
+      "region": "Østfold",
+      "country": "NOR",
+      "population": 1373,
+      "club_exception": false
     },
     {
       "id": 3163079,
       "city": "Åneby",
-      "population": 1373
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 1373,
+      "club_exception": false
     },
     {
       "id": 3138532,
       "city": "Skotterud",
-      "population": 1360
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1360,
+      "club_exception": false
     },
     {
       "id": 3152995,
       "city": "Hemnesberget",
-      "population": 1335
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1335,
+      "club_exception": false
     },
     {
       "id": 3158015,
       "city": "Etne",
-      "population": 1283
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1283,
+      "club_exception": false
     },
     {
       "id": 3152862,
       "city": "Herre",
-      "population": 1281
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 1281,
+      "club_exception": false
     },
     {
       "id": 3146508,
       "city": "Malm",
-      "population": 1268
+      "region_id": "NOR-21",
+      "region": "Trøndelag",
+      "country": "NOR",
+      "population": 1268,
+      "club_exception": false
     },
     {
       "id": 3141032,
       "city": "Rubbestadneset",
-      "population": 1264
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1264,
+      "club_exception": false
     },
     {
       "id": 7626363,
       "city": "Gaupne",
-      "population": 1257
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1257,
+      "club_exception": false
     },
     {
       "id": 3147763,
       "city": "Lena",
-      "population": 1245
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1245,
+      "club_exception": false
     },
     {
       "id": 7626356,
       "city": "Sand",
-      "population": 1245
+      "region_id": "NOR-14",
+      "region": "Rogaland",
+      "country": "NOR",
+      "population": 1245,
+      "club_exception": false
     },
     {
       "id": 3150261,
       "city": "Kirkenær",
-      "population": 1231
+      "region_id": "NOR-34",
+      "region": "Innlandet",
+      "country": "NOR",
+      "population": 1231,
+      "club_exception": false
     },
     {
       "id": 3142626,
       "city": "Prestestranda",
-      "population": 1215
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 1215,
+      "club_exception": false
     },
     {
       "id": 3144661,
       "city": "Nesna",
-      "population": 1211
+      "region_id": "NOR-09",
+      "region": "Nordland",
+      "country": "NOR",
+      "population": 1211,
+      "club_exception": false
     },
     {
       "id": 3135132,
       "city": "Svelgen",
-      "population": 1207
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1207,
+      "club_exception": false
     },
     {
       "id": 3138713,
       "city": "Skoger",
-      "population": 1206
+      "region_id": "NOR-04",
+      "region": "Buskerud",
+      "country": "NOR",
+      "population": 1206,
+      "club_exception": false
     },
     {
       "id": 3145589,
       "city": "Fyresdal",
-      "population": 1198
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 1198,
+      "club_exception": false
     },
     {
       "id": 3159438,
       "city": "Dale",
-      "population": 1193
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1193,
+      "club_exception": false
     },
     {
       "id": 3159433,
       "city": "Dale",
-      "population": 1186
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1186,
+      "club_exception": false
     },
     {
       "id": 3139894,
       "city": "Seljord",
-      "population": 1185
+      "region_id": "NOR-17",
+      "region": "Telemark",
+      "country": "NOR",
+      "population": 1185,
+      "club_exception": false
     },
     {
       "id": 3147854,
       "city": "Leirsund",
-      "population": 1177
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 1177,
+      "club_exception": false
     },
     {
       "id": 3156470,
       "city": "Frogner",
-      "population": 1174
+      "region_id": "NOR-01",
+      "region": "Akershus",
+      "country": "NOR",
+      "population": 1174,
+      "club_exception": false
     },
     {
       "id": 3134993,
       "city": "Syfteland",
-      "population": 1170
+      "region_id": "NOR-46",
+      "region": "Vestland",
+      "country": "NOR",
+      "population": 1170,
+      "club_exception": false
     },
     {
       "id": 3134357,
       "city": "Tomra",
-      "population": 1167
+      "region_id": "NOR-08",
+      "region": "Møre og Romsdal",
+      "country": "NOR",
+      "population": 1167,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 19
 }

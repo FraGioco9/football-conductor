@@ -1,1006 +1,1806 @@
 {
   "code": "NGA",
-  "rank": 30,
   "cities": [
     {
       "id": 2332459,
       "city": "Lagos",
-      "population": 15388000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 15388000,
+      "club_exception": false
     },
     {
       "id": 2335204,
       "city": "Kano",
-      "population": 4910000
+      "region_id": "NGA-29",
+      "region": "Kano State",
+      "country": "NGA",
+      "population": 4910000,
+      "club_exception": false
     },
     {
       "id": 2339354,
       "city": "Ibadan",
-      "population": 3649000
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 3649000,
+      "club_exception": false
     },
     {
       "id": 2352778,
       "city": "Abuja",
-      "population": 2690000
+      "region_id": "NGA-11",
+      "region": "FCT",
+      "country": "NGA",
+      "population": 2690000,
+      "club_exception": false
     },
     {
       "id": 2324774,
       "city": "Port Harcourt",
-      "population": 2120000
+      "region_id": "NGA-50",
+      "region": "Rivers State",
+      "country": "NGA",
+      "population": 2120000,
+      "club_exception": false
     },
     {
       "id": 2335727,
       "city": "Kaduna",
-      "population": 1850000
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 1850000,
+      "club_exception": false
     },
     {
       "id": 2347283,
       "city": "Benin City",
-      "population": 1782000
+      "region_id": "NGA-37",
+      "region": "Edo State",
+      "country": "NGA",
+      "population": 1782000,
+      "club_exception": false
     },
     {
       "id": 2326016,
       "city": "Onitsha",
-      "population": 1553000
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 1553000,
+      "club_exception": false
     },
     {
       "id": 2353151,
       "city": "Aba",
-      "population": 1160000
+      "region_id": "NGA-45",
+      "region": "Abia State",
+      "country": "NGA",
+      "population": 1160000,
+      "club_exception": false
     },
     {
       "id": 2331447,
       "city": "Maiduguri",
-      "population": 1110000
+      "region_id": "NGA-27",
+      "region": "Borno State",
+      "country": "NGA",
+      "population": 1110000,
+      "club_exception": false
     },
     {
       "id": 2337639,
       "city": "Ilorin",
-      "population": 1080000
+      "region_id": "NGA-30",
+      "region": "Kwara State",
+      "country": "NGA",
+      "population": 1080000,
+      "club_exception": false
     },
     {
       "id": 2322911,
       "city": "Sokoto",
-      "population": 1040000
+      "region_id": "NGA-51",
+      "region": "Sokoto",
+      "country": "NGA",
+      "population": 1040000,
+      "club_exception": false
     },
     {
       "id": 2335953,
       "city": "Jos",
-      "population": 1040000
+      "region_id": "NGA-49",
+      "region": "Plateau State",
+      "country": "NGA",
+      "population": 1040000,
+      "club_exception": false
     },
     {
       "id": 2317765,
       "city": "Zaria",
-      "population": 980000
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 980000,
+      "club_exception": false
     },
     {
       "id": 2343279,
       "city": "Enugu",
-      "population": 950000
+      "region_id": "NGA-47",
+      "region": "Enugu State",
+      "country": "NGA",
+      "population": 950000,
+      "club_exception": false
     },
     {
       "id": 2319133,
       "city": "Warri",
-      "population": 910000
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 910000,
+      "club_exception": false
     },
     {
       "id": 2325200,
       "city": "Oyo",
-      "population": 736072
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 736072,
+      "club_exception": false
     },
     {
       "id": 2352947,
       "city": "Abeokuta",
-      "population": 735000
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 735000,
+      "club_exception": false
     },
     {
       "id": 2350841,
       "city": "Akure",
-      "population": 730000
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 730000,
+      "club_exception": false
     },
     {
       "id": 2347470,
       "city": "Bauchi",
-      "population": 693700
+      "region_id": "NGA-46",
+      "region": "Bauchi",
+      "country": "NGA",
+      "population": 693700,
+      "club_exception": false
     },
     {
       "id": 2351943,
       "city": "Agege",
-      "population": 683600
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 683600,
+      "club_exception": false
     },
     {
       "id": 2334802,
       "city": "Katsina",
-      "population": 670000
+      "region_id": "NGA-24",
+      "region": "Katsina State",
+      "country": "NGA",
+      "population": 670000,
+      "club_exception": false
     },
     {
       "id": 2325590,
       "city": "Osogbo",
-      "population": 645000
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 645000,
+      "club_exception": false
     },
     {
       "id": 2338900,
       "city": "Ile-Ife",
-      "population": 560000
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 560000,
+      "club_exception": false
     },
     {
       "id": 2340451,
       "city": "Gombe",
-      "population": 560000
+      "region_id": "NGA-55",
+      "region": "Gombe State",
+      "country": "NGA",
+      "population": 560000,
+      "club_exception": false
     },
     {
       "id": 2566636,
       "city": "Ajegunle",
-      "population": 550000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 550000,
+      "club_exception": false
     },
     {
       "id": 10276592,
       "city": "Ogbia",
-      "population": 549774
+      "region_id": "NGA-52",
+      "region": "Bayelsa State",
+      "country": "NGA",
+      "population": 549774,
+      "club_exception": false
     },
     {
       "id": 2325330,
       "city": "Owerri",
-      "population": 545000
+      "region_id": "NGA-28",
+      "region": "Imo State",
+      "country": "NGA",
+      "population": 545000,
+      "club_exception": false
     },
     {
       "id": 2346229,
       "city": "Calabar",
-      "population": 540000
+      "region_id": "NGA-22",
+      "region": "Cross River State",
+      "country": "NGA",
+      "population": 540000,
+      "club_exception": false
     },
     {
       "id": 2344082,
       "city": "Ebute Ikorodu",
-      "population": 535619
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 535619,
+      "club_exception": false
     },
     {
       "id": 2327220,
       "city": "Okene",
-      "population": 479178
+      "region_id": "NGA-41",
+      "region": "Kogi State",
+      "country": "NGA",
+      "population": 479178,
+      "club_exception": false
     },
     {
       "id": 2338325,
       "city": "Ikare",
-      "population": 465000
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 465000,
+      "club_exception": false
     },
     {
       "id": 2318044,
       "city": "Yola",
-      "population": 460000
+      "region_id": "NGA-35",
+      "region": "Adamawa",
+      "country": "NGA",
+      "population": 460000,
+      "club_exception": false
     },
     {
       "id": 2319480,
       "city": "Uyo",
-      "population": 436606
+      "region_id": "NGA-21",
+      "region": "Akwa Ibom State",
+      "country": "NGA",
+      "population": 436606,
+      "club_exception": false
     },
     {
       "id": 2352379,
       "city": "Ado-Ekiti",
-      "population": 435000
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 435000,
+      "club_exception": false
     },
     {
       "id": 2327735,
       "city": "Ogbomoso",
-      "population": 433030
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 433030,
+      "club_exception": false
     },
     {
       "id": 2330100,
       "city": "Minna",
-      "population": 425000
+      "region_id": "NGA-31",
+      "region": "Niger State",
+      "country": "NGA",
+      "population": 425000,
+      "club_exception": false
     },
     {
       "id": 7732748,
       "city": "Lekki",
-      "population": 401272
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 401272,
+      "club_exception": false
     },
     {
       "id": 2347209,
       "city": "Bida",
-      "population": 400000
+      "region_id": "NGA-31",
+      "region": "Niger State",
+      "country": "NGA",
+      "population": 400000,
+      "club_exception": false
     },
     {
       "id": 2331140,
       "city": "Makurdi",
-      "population": 390000
+      "region_id": "NGA-26",
+      "region": "Benue State",
+      "country": "NGA",
+      "population": 390000,
+      "club_exception": false
     },
     {
       "id": 2326171,
       "city": "Ondo",
-      "population": 375000
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 375000,
+      "club_exception": false
     },
     {
       "id": 2320576,
       "city": "Umuahia",
-      "population": 370000
+      "region_id": "NGA-45",
+      "region": "Abia State",
+      "country": "NGA",
+      "population": 370000,
+      "club_exception": false
     },
     {
       "id": 2337181,
       "city": "Iseyin",
-      "population": 365300
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 365300,
+      "club_exception": false
     },
     {
       "id": 2318123,
       "city": "Yenagoa",
-      "population": 365000
+      "region_id": "NGA-52",
+      "region": "Bayelsa State",
+      "country": "NGA",
+      "population": 365000,
+      "club_exception": false
     },
     {
       "id": 2341374,
       "city": "Gboko",
-      "population": 365000
+      "region_id": "NGA-26",
+      "region": "Benue State",
+      "country": "NGA",
+      "population": 365000,
+      "club_exception": false
     },
     {
       "id": 2338400,
       "city": "Ijebu Ode",
-      "population": 360000
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 360000,
+      "club_exception": false
     },
     {
       "id": 2566633,
       "city": "Obalende",
-      "population": 342000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 342000,
+      "club_exception": false
     },
     {
       "id": 2337704,
       "city": "Ilesa",
-      "population": 325000
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 325000,
+      "club_exception": false
     },
     {
       "id": 2338313,
       "city": "Ikeja",
-      "population": 313196
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 313196,
+      "club_exception": false
     },
     {
       "id": 2566696,
       "city": "Akowonjo",
-      "population": 308900
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 308900,
+      "club_exception": false
     },
     {
       "id": 2566676,
       "city": "Alimosho",
-      "population": 308290
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 308290,
+      "club_exception": false
     },
     {
       "id": 2323675,
       "city": "Sapele",
-      "population": 305000
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 305000,
+      "club_exception": false
     },
     {
       "id": 2343983,
       "city": "Efon-Alaaye",
-      "population": 279319
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 279319,
+      "club_exception": false
     },
     {
       "id": 2325314,
       "city": "Owo",
-      "population": 276574
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 276574,
+      "club_exception": false
     },
     {
       "id": 2338106,
       "city": "Ikot Ekpene",
-      "population": 254806
+      "region_id": "NGA-21",
+      "region": "Akwa Ibom State",
+      "country": "NGA",
+      "population": 254806,
+      "club_exception": false
     },
     {
       "id": 2325457,
       "city": "Ota",
-      "population": 251546
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 251546,
+      "club_exception": false
     },
     {
       "id": 2336905,
       "city": "Iwo",
-      "population": 250443
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 250443,
+      "club_exception": false
     },
     {
       "id": 2336056,
       "city": "Jimeta",
-      "population": 248148
+      "region_id": "NGA-35",
+      "region": "Adamawa",
+      "country": "NGA",
+      "population": 248148,
+      "club_exception": false
     },
     {
       "id": 2349019,
       "city": "Atani",
-      "population": 230000
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 230000,
+      "club_exception": false
     },
     {
       "id": 2350434,
       "city": "Aliayabiagba",
-      "population": 228000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 228000,
+      "club_exception": false
     },
     {
       "id": 2339937,
       "city": "Gusau",
-      "population": 226857
+      "region_id": "NGA-57",
+      "region": "Zamfara State",
+      "country": "NGA",
+      "population": 226857,
+      "club_exception": false
     },
     {
       "id": 2329821,
       "city": "Mubi",
-      "population": 225705
+      "region_id": "NGA-35",
+      "region": "Adamawa",
+      "country": "NGA",
+      "population": 225705,
+      "club_exception": false
     },
     {
       "id": 2338273,
       "city": "Ikire",
-      "population": 222160
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 222160,
+      "club_exception": false
     },
     {
       "id": 2323411,
       "city": "Shagamu",
-      "population": 214558
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 214558,
+      "club_exception": false
     },
     {
       "id": 2320831,
       "city": "Ugep",
-      "population": 200276
+      "region_id": "NGA-22",
+      "region": "Cross River State",
+      "country": "NGA",
+      "population": 200276,
+      "club_exception": false
     },
     {
       "id": 12129605,
       "city": "Chakwama",
-      "population": 200000
+      "region_id": "NGA-39",
+      "region": "Jigawa State",
+      "country": "NGA",
+      "population": 200000,
+      "club_exception": false
     },
     {
       "id": 2329660,
       "city": "Mushin",
-      "population": 199000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 199000,
+      "club_exception": false
     },
     {
       "id": 2328765,
       "city": "Nnewi",
-      "population": 193987
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 193987,
+      "club_exception": false
     },
     {
       "id": 2322733,
       "city": "Surulere",
-      "population": 191920
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 191920,
+      "club_exception": false
     },
     {
       "id": 2337207,
       "city": "Ise-Ekiti",
-      "population": 190063
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 190063,
+      "club_exception": false
     },
     {
       "id": 2337765,
       "city": "Ila Orangun",
-      "population": 179192
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 179192,
+      "club_exception": false
     },
     {
       "id": 2323390,
       "city": "Saki",
-      "population": 178677
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 178677,
+      "club_exception": false
     },
     {
       "id": 2325592,
       "city": "Oshodi",
-      "population": 170870
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 170870,
+      "club_exception": false
     },
     {
       "id": 2348773,
       "city": "Awka",
-      "population": 167738
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 167738,
+      "club_exception": false
     },
     {
       "id": 2338385,
       "city": "Ijero-Ekiti",
-      "population": 167632
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 167632,
+      "club_exception": false
     },
     {
       "id": 2337490,
       "city": "Inisa",
-      "population": 164161
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 164161,
+      "club_exception": false
     },
     {
       "id": 2322794,
       "city": "Suleja",
-      "population": 162135
+      "region_id": "NGA-31",
+      "region": "Niger State",
+      "country": "NGA",
+      "population": 162135,
+      "club_exception": false
     },
     {
       "id": 2344053,
       "city": "Ede",
-      "population": 159866
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 159866,
+      "club_exception": false
     },
     {
       "id": 2334327,
       "city": "Kisi",
-      "population": 155510
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 155510,
+      "club_exception": false
     },
     {
       "id": 2323090,
       "city": "Shomolu",
-      "population": 154390
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 154390,
+      "club_exception": false
     },
     {
       "id": 2337313,
       "city": "Irewe",
-      "population": 139494
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 139494,
+      "club_exception": false
     },
     {
       "id": 2341355,
       "city": "Gbongan",
-      "population": 139485
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 139485,
+      "club_exception": false
     },
     {
       "id": 2343784,
       "city": "Ejigbo",
-      "population": 138357
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 138357,
+      "club_exception": false
     },
     {
       "id": 2342490,
       "city": "Funtua",
-      "population": 136811
+      "region_id": "NGA-24",
+      "region": "Katsina State",
+      "country": "NGA",
+      "population": 136811,
+      "club_exception": false
     },
     {
       "id": 2338711,
       "city": "Igboho",
-      "population": 136764
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 136764,
+      "club_exception": false
     },
     {
       "id": 2346615,
       "city": "Buguma",
-      "population": 135404
+      "region_id": "NGA-50",
+      "region": "Rivers State",
+      "country": "NGA",
+      "population": 135404,
+      "club_exception": false
     },
     {
       "id": 2338269,
       "city": "Ikirun",
-      "population": 134240
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 134240,
+      "club_exception": false
     },
     {
       "id": 2353099,
       "city": "Abakaliki",
-      "population": 134102
+      "region_id": "NGA-53",
+      "region": "Ebonyi State",
+      "country": "NGA",
+      "population": 134102,
+      "club_exception": false
     },
     {
       "id": 2326899,
       "city": "Okrika",
-      "population": 133271
+      "region_id": "NGA-50",
+      "region": "Rivers State",
+      "country": "NGA",
+      "population": 133271,
+      "club_exception": false
     },
     {
       "id": 2350249,
       "city": "Amaigbo",
-      "population": 127300
+      "region_id": "NGA-45",
+      "region": "Abia State",
+      "country": "NGA",
+      "population": 127300,
+      "club_exception": false
     },
     {
       "id": 2332515,
       "city": "Lafia",
-      "population": 127236
+      "region_id": "NGA-56",
+      "region": "Nasarawa State",
+      "country": "NGA",
+      "population": 127236,
+      "club_exception": false
     },
     {
       "id": 2341656,
       "city": "Gashua",
-      "population": 125817
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 125817,
+      "club_exception": false
     },
     {
       "id": 2330028,
       "city": "Modakeke",
-      "population": 119529
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 119529,
+      "club_exception": false
     },
     {
       "id": 2347954,
       "city": "Bama",
-      "population": 118121
+      "region_id": "NGA-27",
+      "region": "Borno State",
+      "country": "NGA",
+      "population": 118121,
+      "club_exception": false
     },
     {
       "id": 2337659,
       "city": "Ilobu",
-      "population": 118089
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 118089,
+      "club_exception": false
     },
     {
       "id": 2336589,
       "city": "Jalingo",
-      "population": 117757
+      "region_id": "NGA-43",
+      "region": "Taraba State",
+      "country": "NGA",
+      "population": 117757,
+      "club_exception": false
     },
     {
       "id": 2327143,
       "city": "Okigwe",
-      "population": 115499
+      "region_id": "NGA-28",
+      "region": "Imo State",
+      "country": "NGA",
+      "population": 115499,
+      "club_exception": false
     },
     {
       "id": 2327879,
       "city": "Offa",
-      "population": 113830
+      "region_id": "NGA-30",
+      "region": "Kwara State",
+      "country": "NGA",
+      "population": 113830,
+      "club_exception": false
     },
     {
       "id": 2343093,
       "city": "Esuk Oron",
-      "population": 112033
+      "region_id": "NGA-21",
+      "region": "Akwa Ibom State",
+      "country": "NGA",
+      "population": 112033,
+      "club_exception": false
     },
     {
       "id": 2328684,
       "city": "Nsukka",
-      "population": 111017
+      "region_id": "NGA-47",
+      "region": "Enugu State",
+      "country": "NGA",
+      "population": 111017,
+      "club_exception": false
     },
     {
       "id": 2328952,
       "city": "Nguru",
-      "population": 111014
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 111014,
+      "club_exception": false
     },
     {
       "id": 2339631,
       "city": "Hadejia",
-      "population": 110753
+      "region_id": "NGA-39",
+      "region": "Jigawa State",
+      "country": "NGA",
+      "population": 110753,
+      "club_exception": false
     },
     {
       "id": 2338403,
       "city": "Ijebu-Igbo",
-      "population": 109261
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 109261,
+      "club_exception": false
     },
     {
       "id": 2319668,
       "city": "Uromi",
-      "population": 108608
+      "region_id": "NGA-37",
+      "region": "Edo State",
+      "country": "NGA",
+      "population": 108608,
+      "club_exception": false
     },
     {
       "id": 2347059,
       "city": "Birnin Kebbi",
-      "population": 108164
+      "region_id": "NGA-40",
+      "region": "Kebbi",
+      "country": "NGA",
+      "population": 108164,
+      "club_exception": false
     },
     {
       "id": 2324857,
       "city": "Pindiga",
-      "population": 106322
+      "region_id": "NGA-55",
+      "region": "Gombe State",
+      "country": "NGA",
+      "population": 106322,
+      "club_exception": false
     },
     {
       "id": 2348595,
       "city": "Azare",
-      "population": 105687
+      "region_id": "NGA-46",
+      "region": "Bauchi",
+      "country": "NGA",
+      "population": 105687,
+      "club_exception": false
     },
     {
       "id": 2328811,
       "city": "Nkpor",
-      "population": 103733
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 103733,
+      "club_exception": false
     },
     {
       "id": 2338287,
       "city": "Ikere-Ekiti",
-      "population": 103054
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 103054,
+      "club_exception": false
     },
     {
       "id": 2332504,
       "city": "Lafiagi",
-      "population": 102779
+      "region_id": "NGA-30",
+      "region": "Kwara State",
+      "country": "NGA",
+      "population": 102779,
+      "club_exception": false
     },
     {
       "id": 2350523,
       "city": "Alasia",
-      "population": 100000
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 100000,
+      "club_exception": false
     },
     {
       "id": 2334008,
       "city": "Kontagora",
-      "population": 98754
+      "region_id": "NGA-31",
+      "region": "Niger State",
+      "country": "NGA",
+      "population": 98754,
+      "club_exception": false
     },
     {
       "id": 2333604,
       "city": "Kuje",
-      "population": 97367
+      "region_id": "NGA-11",
+      "region": "FCT",
+      "country": "NGA",
+      "population": 97367,
+      "club_exception": false
     },
     {
       "id": 2346995,
       "city": "Biu",
-      "population": 95005
+      "region_id": "NGA-27",
+      "region": "Borno State",
+      "country": "NGA",
+      "population": 95005,
+      "club_exception": false
     },
     {
       "id": 2326302,
       "city": "Olupona",
-      "population": 95002
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 95002,
+      "club_exception": false
     },
     {
       "id": 2332079,
       "city": "Lere",
-      "population": 93290
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 93290,
+      "club_exception": false
     },
     {
       "id": 2318921,
       "city": "Wukari",
-      "population": 92933
+      "region_id": "NGA-43",
+      "region": "Taraba State",
+      "country": "NGA",
+      "population": 92933,
+      "club_exception": false
     },
     {
       "id": 2338669,
       "city": "Igbo-Ora",
-      "population": 92719
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 92719,
+      "club_exception": false
     },
     {
       "id": 2343299,
       "city": "Emure-Ekiti",
-      "population": 90645
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 90645,
+      "club_exception": false
     },
     {
       "id": 2337148,
       "city": "Isieke",
-      "population": 89990
+      "region_id": "NGA-53",
+      "region": "Ebonyi State",
+      "country": "NGA",
+      "population": 89990,
+      "club_exception": false
     },
     {
       "id": 2338876,
       "city": "Ifo",
-      "population": 88272
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 88272,
+      "club_exception": false
     },
     {
       "id": 2338630,
       "city": "Igede-Ekiti",
-      "population": 87282
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 87282,
+      "club_exception": false
     },
     {
       "id": 2343985,
       "city": "Effium",
-      "population": 86945
+      "region_id": "NGA-53",
+      "region": "Ebonyi State",
+      "country": "NGA",
+      "population": 86945,
+      "club_exception": false
     },
     {
       "id": 2339150,
       "city": "Idanre",
-      "population": 86468
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 86468,
+      "club_exception": false
     },
     {
       "id": 2324767,
       "city": "Potiskum",
-      "population": 86002
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 86002,
+      "club_exception": false
     },
     {
       "id": 2334652,
       "city": "Keffi",
-      "population": 85911
+      "region_id": "NGA-56",
+      "region": "Nasarawa State",
+      "country": "NGA",
+      "population": 85911,
+      "club_exception": false
     },
     {
       "id": 2343252,
       "city": "Epe",
-      "population": 84711
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 84711,
+      "club_exception": false
     },
     {
       "id": 2342192,
       "city": "Gamboru",
-      "population": 84672
+      "region_id": "NGA-27",
+      "region": "Borno State",
+      "country": "NGA",
+      "population": 84672,
+      "club_exception": false
     },
     {
       "id": 2327827,
       "city": "Ogaminana",
-      "population": 84373
+      "region_id": "NGA-41",
+      "region": "Kogi State",
+      "country": "NGA",
+      "population": 84373,
+      "club_exception": false
     },
     {
       "id": 2338497,
       "city": "Ihiala",
-      "population": 83265
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 83265,
+      "club_exception": false
     },
     {
       "id": 2337352,
       "city": "Ipoti",
-      "population": 82113
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 82113,
+      "club_exception": false
     },
     {
       "id": 2332357,
       "city": "Lalupon",
-      "population": 81130
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 81130,
+      "club_exception": false
     },
     {
       "id": 2320829,
       "city": "Ughelli",
-      "population": 79986
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 79986,
+      "club_exception": false
     },
     {
       "id": 2347303,
       "city": "Bende",
-      "population": 79618
+      "region_id": "NGA-45",
+      "region": "Abia State",
+      "country": "NGA",
+      "population": 79618,
+      "club_exception": false
     },
     {
       "id": 2327223,
       "city": "Oke Mesi",
-      "population": 79563
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 79563,
+      "club_exception": false
     },
     {
       "id": 2335713,
       "city": "Kafanchan",
-      "population": 79522
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 79522,
+      "club_exception": false
     },
     {
       "id": 2338242,
       "city": "Ikom",
-      "population": 79103
+      "region_id": "NGA-22",
+      "region": "Cross River State",
+      "country": "NGA",
+      "population": 79103,
+      "club_exception": false
     },
     {
       "id": 2351740,
       "city": "Agulu",
-      "population": 79021
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 79021,
+      "club_exception": false
     },
     {
       "id": 2345096,
       "city": "Daura",
-      "population": 78277
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 78277,
+      "club_exception": false
     },
     {
       "id": 2328617,
       "city": "Numan",
-      "population": 77617
+      "region_id": "NGA-35",
+      "region": "Adamawa",
+      "country": "NGA",
+      "population": 77617,
+      "club_exception": false
     },
     {
       "id": 2335614,
       "city": "Kagoro",
-      "population": 77008
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 77008,
+      "club_exception": false
     },
     {
       "id": 2328090,
       "city": "Ode",
-      "population": 75463
+      "region_id": "NGA-48",
+      "region": "Ondo State",
+      "country": "NGA",
+      "population": 75463,
+      "club_exception": false
     },
     {
       "id": 2338640,
       "city": "Igbo-Ukwu",
-      "population": 75224
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 75224,
+      "club_exception": false
     },
     {
       "id": 2349529,
       "city": "Aramoko-Ekiti",
-      "population": 74491
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 74491,
+      "club_exception": false
     },
     {
       "id": 2338810,
       "city": "Igbara-Odo",
-      "population": 74121
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 74121,
+      "club_exception": false
     },
     {
       "id": 2325161,
       "city": "Ozubulu",
-      "population": 73812
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 73812,
+      "club_exception": false
     },
     {
       "id": 2350886,
       "city": "Aku",
-      "population": 73742
+      "region_id": "NGA-47",
+      "region": "Enugu State",
+      "country": "NGA",
+      "population": 73742,
+      "club_exception": false
     },
     {
       "id": 2325249,
       "city": "Oyan",
-      "population": 73622
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 73622,
+      "club_exception": false
     },
     {
       "id": 2336237,
       "city": "Jega",
-      "population": 73495
+      "region_id": "NGA-40",
+      "region": "Kebbi",
+      "country": "NGA",
+      "population": 73495,
+      "club_exception": false
     },
     {
       "id": 2349276,
       "city": "Asaba",
-      "population": 73374
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 73374,
+      "club_exception": false
     },
     {
       "id": 2327494,
       "city": "Ohafia-Ifigh",
-      "population": 73355
+      "region_id": "NGA-45",
+      "region": "Abia State",
+      "country": "NGA",
+      "population": 73355,
+      "club_exception": false
     },
     {
       "id": 2352250,
       "city": "Afikpo",
-      "population": 71866
+      "region_id": "NGA-53",
+      "region": "Ebonyi State",
+      "country": "NGA",
+      "population": 71866,
+      "club_exception": false
     },
     {
       "id": 2349558,
       "city": "Apomu",
-      "population": 71656
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 71656,
+      "club_exception": false
     },
     {
       "id": 2342628,
       "city": "Fiditi",
-      "population": 71461
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 71461,
+      "club_exception": false
     },
     {
       "id": 2325733,
       "city": "Orita-Eruwa",
-      "population": 71027
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 71027,
+      "club_exception": false
     },
     {
       "id": 2343822,
       "city": "Eha Amufu",
-      "population": 70779
+      "region_id": "NGA-47",
+      "region": "Enugu State",
+      "country": "NGA",
+      "population": 70779,
+      "club_exception": false
     },
     {
       "id": 2331005,
       "city": "Malumfashi",
-      "population": 70709
+      "region_id": "NGA-24",
+      "region": "Katsina State",
+      "country": "NGA",
+      "population": 70709,
+      "club_exception": false
     },
     {
       "id": 2334756,
       "city": "Kaura Namoda",
-      "population": 69725
+      "region_id": "NGA-57",
+      "region": "Zamfara State",
+      "country": "NGA",
+      "population": 69725,
+      "club_exception": false
     },
     {
       "id": 2343270,
       "city": "Enugu-Ukwu",
-      "population": 68785
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 68785,
+      "club_exception": false
     },
     {
       "id": 2339156,
       "city": "Idah",
-      "population": 68703
+      "region_id": "NGA-41",
+      "region": "Kogi State",
+      "country": "NGA",
+      "population": 68703,
+      "club_exception": false
     },
     {
       "id": 2328185,
       "city": "Obonoma",
-      "population": 68584
+      "region_id": "NGA-50",
+      "region": "Rivers State",
+      "country": "NGA",
+      "population": 68584,
+      "club_exception": false
     },
     {
       "id": 2351979,
       "city": "Agbor",
-      "population": 67610
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 67610,
+      "club_exception": false
     },
     {
       "id": 2342883,
       "city": "Ezza-Ohu",
-      "population": 67414
+      "region_id": "NGA-53",
+      "region": "Ebonyi State",
+      "country": "NGA",
+      "population": 67414,
+      "club_exception": false
     },
     {
       "id": 2320920,
       "city": "Uga",
-      "population": 64179
+      "region_id": "NGA-25",
+      "region": "Anambra",
+      "country": "NGA",
+      "population": 64179,
+      "club_exception": false
     },
     {
       "id": 2328790,
       "city": "Nkwerre",
-      "population": 62973
+      "region_id": "NGA-28",
+      "region": "Imo State",
+      "country": "NGA",
+      "population": 62973,
+      "club_exception": false
     },
     {
       "id": 2348892,
       "city": "Auchi",
-      "population": 62907
+      "region_id": "NGA-37",
+      "region": "Edo State",
+      "country": "NGA",
+      "population": 62907,
+      "club_exception": false
     },
     {
       "id": 2331939,
       "city": "Lokoja",
-      "population": 60579
+      "region_id": "NGA-41",
+      "region": "Kogi State",
+      "country": "NGA",
+      "population": 60579,
+      "club_exception": false
     },
     {
       "id": 2343641,
       "city": "Ekpoma",
-      "population": 59618
+      "region_id": "NGA-37",
+      "region": "Edo State",
+      "country": "NGA",
+      "population": 59618,
+      "club_exception": false
     },
     {
       "id": 2338401,
       "city": "Ijebu-Jesa",
-      "population": 51730
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 51730,
+      "club_exception": false
     },
     {
       "id": 2335843,
       "city": "Kabba",
-      "population": 49869
+      "region_id": "NGA-41",
+      "region": "Kogi State",
+      "country": "NGA",
+      "population": 49869,
+      "club_exception": false
     },
     {
       "id": 2337759,
       "city": "Ilaro",
-      "population": 46999
+      "region_id": "NGA-16",
+      "region": "Ogun State",
+      "country": "NGA",
+      "population": 46999,
+      "club_exception": false
     },
     {
       "id": 2345521,
       "city": "Damaturu",
-      "population": 46000
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 46000,
+      "club_exception": false
     },
     {
       "id": 2349431,
       "city": "Argungu",
-      "population": 45584
+      "region_id": "NGA-40",
+      "region": "Kebbi",
+      "country": "NGA",
+      "population": 45584,
+      "club_exception": false
     },
     {
       "id": 2340091,
       "city": "Gumel",
-      "population": 42742
+      "region_id": "NGA-39",
+      "region": "Jigawa State",
+      "country": "NGA",
+      "population": 42742,
+      "club_exception": false
     },
     {
       "id": 2341294,
       "city": "Geidam",
-      "population": 41367
+      "region_id": "NGA-44",
+      "region": "Yobe State",
+      "country": "NGA",
+      "population": 41367,
+      "club_exception": false
     },
     {
       "id": 2322529,
       "city": "Talata Mafara",
-      "population": 39045
+      "region_id": "NGA-57",
+      "region": "Zamfara State",
+      "country": "NGA",
+      "population": 39045,
+      "club_exception": false
     },
     {
       "id": 2340086,
       "city": "Gummi",
-      "population": 38744
+      "region_id": "NGA-57",
+      "region": "Zamfara State",
+      "country": "NGA",
+      "population": 38744,
+      "club_exception": false
     },
     {
       "id": 2325506,
       "city": "Otan Ayegbaju",
-      "population": 37783
+      "region_id": "NGA-42",
+      "region": "Osun State",
+      "country": "NGA",
+      "population": 37783,
+      "club_exception": false
     },
     {
       "id": 2327650,
       "city": "Ogoja",
-      "population": 37466
+      "region_id": "NGA-22",
+      "region": "Cross River State",
+      "country": "NGA",
+      "population": 37466,
+      "club_exception": false
     },
     {
       "id": 2334801,
       "city": "Katsina-Ala",
-      "population": 36722
+      "region_id": "NGA-26",
+      "region": "Benue State",
+      "country": "NGA",
+      "population": 36722,
+      "club_exception": false
     },
     {
       "id": 2338855,
       "city": "Igangan",
-      "population": 36447
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 36447,
+      "club_exception": false
     },
     {
       "id": 2336985,
       "city": "Itu",
-      "population": 36358
+      "region_id": "NGA-21",
+      "region": "Akwa Ibom State",
+      "country": "NGA",
+      "population": 36358,
+      "club_exception": false
     },
     {
       "id": 2333451,
       "city": "Kumo",
-      "population": 35712
+      "region_id": "NGA-55",
+      "region": "Gombe State",
+      "country": "NGA",
+      "population": 35712,
+      "club_exception": false
     },
     {
       "id": 2327233,
       "city": "Oke Ila",
-      "population": 35000
+      "region_id": "NGA-54",
+      "region": "Ekiti State",
+      "country": "NGA",
+      "population": 35000,
+      "club_exception": false
     },
     {
       "id": 2343144,
       "city": "Eruwa",
-      "population": 34802
+      "region_id": "NGA-32",
+      "region": "Oyo State",
+      "country": "NGA",
+      "population": 34802,
+      "club_exception": false
     },
     {
       "id": 2325060,
       "city": "Pankshin",
-      "population": 31516
+      "region_id": "NGA-49",
+      "region": "Plateau State",
+      "country": "NGA",
+      "population": 31516,
+      "club_exception": false
     },
     {
       "id": 2329451,
       "city": "Nasarawa",
-      "population": 30949
+      "region_id": "NGA-56",
+      "region": "Nasarawa State",
+      "country": "NGA",
+      "population": 30949,
+      "club_exception": false
     },
     {
       "id": 2335798,
       "city": "Kachia",
-      "population": 30893
+      "region_id": "NGA-23",
+      "region": "Kaduna State",
+      "country": "NGA",
+      "population": 30893,
+      "club_exception": false
     },
     {
       "id": 2344854,
       "city": "Dikwa",
-      "population": 29026
+      "region_id": "NGA-27",
+      "region": "Borno State",
+      "country": "NGA",
+      "population": 29026,
+      "club_exception": false
     },
     {
       "id": 2329920,
       "city": "Moriki",
-      "population": 28735
+      "region_id": "NGA-57",
+      "region": "Zamfara State",
+      "country": "NGA",
+      "population": 28735,
+      "club_exception": false
     },
     {
       "id": 2324960,
       "city": "Patigi",
-      "population": 28285
+      "region_id": "NGA-30",
+      "region": "Kwara State",
+      "country": "NGA",
+      "population": 28285,
+      "club_exception": false
     },
     {
       "id": 2319257,
       "city": "Wamba",
-      "population": 27137
+      "region_id": "NGA-56",
+      "region": "Nasarawa State",
+      "country": "NGA",
+      "population": 27137,
+      "club_exception": false
     },
     {
       "id": 2347592,
       "city": "Baro",
-      "population": 26821
+      "region_id": "NGA-31",
+      "region": "Niger State",
+      "country": "NGA",
+      "population": 26821,
+      "club_exception": false
     },
     {
       "id": 2326811,
       "city": "Okuta",
-      "population": 26589
+      "region_id": "NGA-30",
+      "region": "Kwara State",
+      "country": "NGA",
+      "population": 26589,
+      "club_exception": false
     },
     {
       "id": 2347057,
       "city": "Birnin Kudu",
-      "population": 26565
+      "region_id": "NGA-39",
+      "region": "Jigawa State",
+      "country": "NGA",
+      "population": 26565,
+      "club_exception": false
     },
     {
       "id": 2348395,
       "city": "Badagry",
-      "population": 26383
+      "region_id": "NGA-05",
+      "region": "Lagos",
+      "country": "NGA",
+      "population": 26383,
+      "club_exception": false
     },
     {
       "id": 2327513,
       "city": "Ogwashi-Uku",
-      "population": 26137
+      "region_id": "NGA-36",
+      "region": "Delta",
+      "country": "NGA",
+      "population": 26137,
+      "club_exception": false
     },
     {
       "id": 2343720,
       "city": "Eket",
-      "population": 25569
+      "region_id": "NGA-21",
+      "region": "Akwa Ibom State",
+      "country": "NGA",
+      "population": 25569,
+      "club_exception": false
     },
     {
       "id": 2335333,
       "city": "Kamba",
-      "population": 25568
+      "region_id": "NGA-40",
+      "region": "Kebbi",
+      "country": "NGA",
+      "population": 25568,
+      "club_exception": false
     },
     {
       "id": 2345094,
       "city": "Daura",
-      "population": 25289
+      "region_id": "NGA-24",
+      "region": "Katsina State",
+      "country": "NGA",
+      "population": 25289,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 30
 }

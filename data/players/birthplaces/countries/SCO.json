@@ -1,256 +1,456 @@
 {
   "code": "SCO",
-  "rank": 43,
   "cities": [
     {
       "id": 2648579,
-      "city": "Glasgow",
-      "population": 626410
+      "city": "Glaschu",
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 626410,
+      "club_exception": false
     },
     {
       "id": 2650225,
-      "city": "Edinburgh",
-      "population": 514990
+      "city": "Dùn Èideann",
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 514990,
+      "club_exception": false
     },
     {
       "id": 2657832,
       "city": "Aberdeen",
-      "population": 198590
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 198590,
+      "club_exception": false
     },
     {
       "id": 2650752,
-      "city": "Dundee",
-      "population": 148210
+      "city": "Dùn Dè",
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 148210,
+      "club_exception": false
     },
     {
       "id": 2640677,
       "city": "Paisley",
-      "population": 77270
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 77270,
+      "club_exception": false
     },
     {
       "id": 2650405,
       "city": "East Kilbride",
-      "population": 75310
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 75310,
+      "club_exception": false
     },
     {
       "id": 2644204,
       "city": "Livingston",
-      "population": 56840
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 56840,
+      "club_exception": false
     },
     {
       "id": 2650732,
       "city": "Dunfermline",
-      "population": 54990
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 54990,
+      "club_exception": false
     },
     {
       "id": 2642814,
       "city": "Meikle Earnock",
-      "population": 54480
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 54480,
+      "club_exception": false
     },
     {
       "id": 2647570,
       "city": "Hamilton",
-      "population": 54480
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 54480,
+      "club_exception": false
     },
     {
       "id": 2651715,
       "city": "Cumbernauld",
-      "population": 50530
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 50530,
+      "club_exception": false
     },
     {
       "id": 2645298,
       "city": "Kirkcaldy",
-      "population": 50370
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 50370,
+      "club_exception": false
     },
     {
       "id": 2646088,
-      "city": "Inverness",
-      "population": 47790
+      "city": "Inbhir Nis",
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 47790,
+      "club_exception": false
     },
     {
       "id": 2640358,
       "city": "Perth",
-      "population": 47350
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 47350,
+      "club_exception": false
     },
     {
       "id": 2645605,
       "city": "Kilmarnock",
-      "population": 46970
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 46970,
+      "club_exception": false
     },
     {
       "id": 2650798,
-      "city": "Dumfries",
-      "population": 46500
+      "city": "Dùn Phrìs",
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 46500,
+      "club_exception": false
     },
     {
       "id": 2656708,
       "city": "Ayr",
-      "population": 46260
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 46260,
+      "club_exception": false
     },
     {
       "id": 2652696,
       "city": "Coatbridge",
-      "population": 43950
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 43950,
+      "club_exception": false
     },
     {
       "id": 2647948,
       "city": "Greenock",
-      "population": 41280
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 41280,
+      "club_exception": false
     },
     {
       "id": 2648438,
       "city": "Glenrothes",
-      "population": 38360
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 38360,
+      "club_exception": false
     },
     {
       "id": 2636910,
       "city": "Stirling",
-      "population": 37910
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 37910,
+      "club_exception": false
     },
     {
       "id": 2657613,
       "city": "Airdrie",
-      "population": 36390
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 36390,
+      "club_exception": false
     },
     {
       "id": 2649723,
       "city": "Falkirk",
-      "population": 35310
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 35310,
+      "club_exception": false
     },
     {
       "id": 2646032,
       "city": "Irvine",
-      "population": 34130
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 34130,
+      "club_exception": false
     },
     {
       "id": 2642135,
       "city": "Motherwell",
-      "population": 32840
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 32840,
+      "club_exception": false
     },
     {
       "id": 2638926,
       "city": "Rutherglen",
-      "population": 30950
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 30950,
+      "club_exception": false
     },
     {
       "id": 2653935,
       "city": "Cambuslang",
-      "population": 30790
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 30790,
+      "club_exception": false
     },
     {
       "id": 2633765,
       "city": "Wishaw",
-      "population": 30050
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 30050,
+      "club_exception": false
     },
     {
       "id": 2656086,
       "city": "Bearsden",
-      "population": 28470
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 28470,
+      "club_exception": false
     },
     {
       "id": 2641544,
       "city": "Newton Mearns",
-      "population": 28210
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 28210,
+      "club_exception": false
     },
     {
       "id": 2652730,
       "city": "Clydebank",
-      "population": 25620
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 25620,
+      "club_exception": false
     },
     {
       "id": 2650122,
       "city": "Elgin",
-      "population": 25040
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 25040,
+      "club_exception": false
     },
     {
       "id": 11592272,
       "city": "Vale of Leven",
-      "population": 24640
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 24640,
+      "club_exception": false
     },
     {
       "id": 2639495,
       "city": "Renfrew",
-      "population": 24270
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 24270,
+      "club_exception": false
     },
     {
       "id": 2655582,
       "city": "Bishopbriggs",
-      "population": 23680
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 23680,
+      "club_exception": false
     },
     {
       "id": 2657215,
       "city": "Arbroath",
-      "population": 23640
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 23640,
+      "club_exception": false
     },
     {
       "id": 2641942,
       "city": "Musselburgh",
-      "population": 23620
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 23620,
+      "club_exception": false
     },
     {
       "id": 2656169,
       "city": "Bathgate",
-      "population": 23600
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 23600,
+      "club_exception": false
     },
     {
       "id": 2657471,
       "city": "Alloa",
-      "population": 20390
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 20390,
+      "club_exception": false
     },
     {
       "id": 2650802,
       "city": "Dumbarton",
-      "population": 19950
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 19950,
+      "club_exception": false
     },
     {
       "id": 2655952,
       "city": "Bellshill",
-      "population": 19700
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 19700,
+      "club_exception": false
     },
     {
       "id": 2645261,
       "city": "Kirkintilloch",
-      "population": 19630
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 19630,
+      "club_exception": false
     },
     {
       "id": 2640351,
       "city": "Peterhead",
-      "population": 19060
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 19060,
+      "club_exception": false
     },
     {
       "id": 2638864,
       "city": "Saint Andrews",
-      "population": 18410
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 18410,
+      "club_exception": false
     },
     {
       "id": 2655210,
       "city": "Bonnyrigg",
-      "population": 18320
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 18320,
+      "club_exception": false
     },
     {
       "id": 2651558,
       "city": "Dalserf",
-      "population": 17985
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 17985,
+      "club_exception": false
     },
     {
       "id": 2656258,
       "city": "Barrhead",
-      "population": 17890
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 17890,
+      "club_exception": false
     },
     {
       "id": 11592111,
       "city": "Blantyre",
-      "population": 17090
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 17090,
+      "club_exception": false
     },
     {
       "id": 2646979,
       "city": "High Blantyre",
-      "population": 16739
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 16739,
+      "club_exception": false
     },
     {
       "id": 2640465,
       "city": "Penicuik",
-      "population": 16150
+      "region_id": "SCO-SCT",
+      "region": "Scotland",
+      "country": "SCO",
+      "population": 16150,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 43
 }

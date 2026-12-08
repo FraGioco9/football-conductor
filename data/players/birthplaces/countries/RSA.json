@@ -1,256 +1,456 @@
 {
   "code": "RSA",
-  "rank": 48,
   "cities": [
     {
       "id": 993800,
       "city": "Johannesburg",
-      "population": 9418183
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 9418183,
+      "club_exception": false
     },
     {
       "id": 3369157,
       "city": "Cape Town",
-      "population": 4772846
+      "region_id": "RSA-11",
+      "region": "Western Cape",
+      "country": "RSA",
+      "population": 4772846,
+      "club_exception": false
     },
     {
       "id": 1007311,
       "city": "Durban",
-      "population": 3338026
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 3338026,
+      "club_exception": false
     },
     {
       "id": 964137,
       "city": "Pretoria",
-      "population": 2112693
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 2112693,
+      "club_exception": false
     },
     {
       "id": 953781,
       "city": "Soweto",
-      "population": 1695047
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 1695047,
+      "club_exception": false
     },
     {
       "id": 964420,
       "city": "Gqeberha",
-      "population": 1050078
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 1050078,
+      "club_exception": false
     },
     {
       "id": 954013,
       "city": "Soshanguve",
-      "population": 872309
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 872309,
+      "club_exception": false
     },
     {
       "id": 965301,
       "city": "Pietermaritzburg",
-      "population": 839327
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 839327,
+      "club_exception": false
     },
     {
       "id": 1004866,
       "city": "Evaton",
-      "population": 725468
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 725468,
+      "club_exception": false
     },
     {
       "id": 1020098,
       "city": "Benoni",
-      "population": 605344
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 605344,
+      "club_exception": false
     },
     {
       "id": 1018725,
       "city": "Bloemfontein",
-      "population": 556637
+      "region_id": "RSA-03",
+      "region": "Free State",
+      "country": "RSA",
+      "population": 556637,
+      "club_exception": false
     },
     {
       "id": 949880,
       "city": "Thembisa",
-      "population": 511655
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 511655,
+      "club_exception": false
     },
     {
       "id": 1006984,
       "city": "East London",
-      "population": 478676
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 478676,
+      "club_exception": false
     },
     {
       "id": 944385,
       "city": "Vereeniging",
-      "population": 474681
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 474681,
+      "club_exception": false
     },
     {
       "id": 1017780,
       "city": "Boksburg",
-      "population": 445168
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 445168,
+      "club_exception": false
     },
     {
       "id": 940909,
       "city": "Welkom",
-      "population": 431944
+      "region_id": "RSA-03",
+      "region": "Free State",
+      "country": "RSA",
+      "population": 431944,
+      "club_exception": false
     },
     {
       "id": 971421,
       "city": "Newcastle",
-      "population": 404838
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 404838,
+      "club_exception": false
     },
     {
       "id": 986822,
       "city": "Krugersdorp",
-      "population": 378821
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 378821,
+      "club_exception": false
     },
     {
       "id": 958724,
       "city": "Rustenburg",
-      "population": 373695
+      "region_id": "RSA-10",
+      "region": "North West",
+      "country": "RSA",
+      "population": 373695,
+      "club_exception": false
     },
     {
       "id": 939270,
       "city": "Emalahleni",
-      "population": 373403
+      "region_id": "RSA-07",
+      "region": "Mpumalanga",
+      "country": "RSA",
+      "population": 373403,
+      "club_exception": false
     },
     {
       "id": 963241,
       "city": "Randburg",
-      "population": 337053
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 337053,
+      "club_exception": false
     },
     {
       "id": 936374,
       "city": "Roodepoort",
-      "population": 326416
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 326416,
+      "club_exception": false
     },
     {
       "id": 1016670,
       "city": "Botshabelo",
-      "population": 309714
+      "region_id": "RSA-03",
+      "region": "Free State",
+      "country": "RSA",
+      "population": 309714,
+      "club_exception": false
     },
     {
       "id": 1016181,
       "city": "Brakpan",
-      "population": 305692
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 305692,
+      "club_exception": false
     },
     {
       "id": 946877,
       "city": "Kariega",
-      "population": 291052
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 291052,
+      "club_exception": false
     },
     {
       "id": 965289,
       "city": "Polokwane",
-      "population": 272461
+      "region_id": "RSA-09",
+      "region": "Limpopo",
+      "country": "RSA",
+      "population": 272461,
+      "club_exception": false
     },
     {
       "id": 1002108,
       "city": "Germiston",
-      "population": 255863
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 255863,
+      "club_exception": false
     },
     {
       "id": 962367,
       "city": "Richards Bay",
-      "population": 252968
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 252968,
+      "club_exception": false
     },
     {
       "id": 944986,
       "city": "Vanderbijlpark",
-      "population": 246754
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 246754,
+      "club_exception": false
     },
     {
       "id": 3363094,
       "city": "Paarl",
-      "population": 236910
+      "region_id": "RSA-11",
+      "region": "Western Cape",
+      "country": "RSA",
+      "population": 236910,
+      "club_exception": false
     },
     {
       "id": 1105777,
       "city": "Centurion",
-      "population": 236580
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 236580,
+      "club_exception": false
     },
     {
       "id": 989921,
       "city": "Klerksdorp",
-      "population": 227039
+      "region_id": "RSA-10",
+      "region": "North West",
+      "country": "RSA",
+      "population": 227039,
+      "club_exception": false
     },
     {
       "id": 6951112,
       "city": "Somerset West",
-      "population": 225289
+      "region_id": "RSA-11",
+      "region": "Western Cape",
+      "country": "RSA",
+      "population": 225289,
+      "club_exception": false
     },
     {
       "id": 977432,
       "city": "Mdantsane",
-      "population": 205504
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 205504,
+      "club_exception": false
     },
     {
       "id": 976361,
       "city": "Middelburg",
-      "population": 196263
+      "region_id": "RSA-07",
+      "region": "Mpumalanga",
+      "country": "RSA",
+      "population": 196263,
+      "club_exception": false
     },
     {
       "id": 1002145,
       "city": "George",
-      "population": 188580
+      "region_id": "RSA-11",
+      "region": "Western Cape",
+      "country": "RSA",
+      "population": 188580,
+      "club_exception": false
     },
     {
       "id": 1014073,
       "city": "Carletonville",
-      "population": 182304
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 182304,
+      "club_exception": false
     },
     {
       "id": 964349,
       "city": "Potchefstroom",
-      "population": 178285
+      "region_id": "RSA-10",
+      "region": "North West",
+      "country": "RSA",
+      "population": 178285,
+      "club_exception": false
     },
     {
       "id": 946058,
       "city": "Mthatha",
-      "population": 164848
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 164848,
+      "club_exception": false
     },
     {
       "id": 952734,
       "city": "KwaDukuza",
-      "population": 161177
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 161177,
+      "club_exception": false
     },
     {
       "id": 940316,
       "city": "Westonaria",
-      "population": 156831
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 156831,
+      "club_exception": false
     },
     {
       "id": 11204106,
       "city": "Etwatwa",
-      "population": 151866
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 151866,
+      "club_exception": false
     },
     {
       "id": 942470,
       "city": "Vryheid",
-      "population": 150012
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 150012,
+      "club_exception": false
     },
     {
       "id": 965154,
       "city": "Pinetown",
-      "population": 144026
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 144026,
+      "club_exception": false
     },
     {
       "id": 984998,
       "city": "Ladysmith",
-      "population": 143446
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 143446,
+      "club_exception": false
     },
     {
       "id": 1005646,
       "city": "eMbalenhle",
-      "population": 142443
+      "region_id": "RSA-07",
+      "region": "Mpumalanga",
+      "country": "RSA",
+      "population": 142443,
+      "club_exception": false
     },
     {
       "id": 990930,
       "city": "Kimberley",
-      "population": 142089
+      "region_id": "RSA-08",
+      "region": "Northern Cape",
+      "country": "RSA",
+      "population": 142089,
+      "club_exception": false
     },
     {
       "id": 970566,
       "city": "Nigel",
-      "population": 140644
+      "region_id": "RSA-06",
+      "region": "Gauteng",
+      "country": "RSA",
+      "population": 140644,
+      "club_exception": false
     },
     {
       "id": 11205248,
       "city": "Motherwell",
-      "population": 140351
+      "region_id": "RSA-05",
+      "region": "Eastern Cape",
+      "country": "RSA",
+      "population": 140351,
+      "club_exception": false
     },
     {
       "id": 973111,
       "city": "Mpumalanga",
-      "population": 140121
+      "region_id": "RSA-02",
+      "region": "KwaZulu-Natal",
+      "country": "RSA",
+      "population": 140121,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 48
 }

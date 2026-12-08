@@ -1,506 +1,906 @@
 {
   "code": "PAR",
-  "rank": 33,
   "cities": [
     {
       "id": 3439389,
       "city": "Asunción",
-      "population": 1482200
+      "region_id": "PAR-22",
+      "region": "Asuncion",
+      "country": "PAR",
+      "population": 1482200,
+      "club_exception": false
     },
     {
       "id": 3439101,
       "city": "Ciudad del Este",
-      "population": 301815
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 301815,
+      "club_exception": false
     },
     {
       "id": 3437056,
       "city": "San Lorenzo",
-      "population": 227876
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 227876,
+      "club_exception": false
     },
     {
       "id": 3439214,
       "city": "Capiatá",
-      "population": 198553
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 198553,
+      "club_exception": false
     },
     {
       "id": 3437863,
       "city": "Lambaré",
-      "population": 126377
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 126377,
+      "club_exception": false
     },
     {
       "id": 3438115,
       "city": "Fernando de la Mora",
-      "population": 120167
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 120167,
+      "club_exception": false
     },
     {
       "id": 3437842,
       "city": "Limpio",
-      "population": 96143
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 96143,
+      "club_exception": false
     },
     {
       "id": 3437665,
       "city": "Nemby",
-      "population": 94641
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 94641,
+      "club_exception": false
     },
     {
       "id": 3437547,
       "city": "Pedro Juan Caballero",
-      "population": 75109
+      "region_id": "PAR-02",
+      "region": "Amambay Department",
+      "country": "PAR",
+      "population": 75109,
+      "club_exception": false
     },
     {
       "id": 3438735,
       "city": "Encarnación",
-      "population": 74983
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 74983,
+      "club_exception": false
     },
     {
       "id": 3438995,
       "city": "Mariano Roque Alonso",
-      "population": 72008
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 72008,
+      "club_exception": false
     },
     {
       "id": 3437918,
       "city": "Itauguá",
-      "population": 64997
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 64997,
+      "club_exception": false
     },
     {
       "id": 3436728,
       "city": "Villa Elisa",
-      "population": 64099
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 64099,
+      "club_exception": false
     },
     {
       "id": 3436725,
       "city": "Villa Hayes",
-      "population": 57217
+      "region_id": "PAR-16",
+      "region": "Presidente Hayes",
+      "country": "PAR",
+      "population": 57217,
+      "club_exception": false
     },
     {
       "id": 3439320,
       "city": "Caacupé",
-      "population": 56864
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 56864,
+      "club_exception": false
     },
     {
       "id": 3437127,
       "city": "San Antonio",
-      "population": 55754
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 55754,
+      "club_exception": false
     },
     {
       "id": 3439317,
       "city": "Caaguazú",
-      "population": 54808
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 54808,
+      "club_exception": false
     },
     {
       "id": 3437444,
       "city": "Presidente Franco",
-      "population": 54292
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 54292,
+      "club_exception": false
     },
     {
       "id": 3438819,
       "city": "Coronel Oviedo",
-      "population": 51286
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 51286,
+      "club_exception": false
     },
     {
       "id": 3438834,
       "city": "Concepción",
-      "population": 48123
+      "region_id": "PAR-07",
+      "region": "Concepción",
+      "country": "PAR",
+      "population": 48123,
+      "club_exception": false
     },
     {
       "id": 3436714,
       "city": "Villarrica",
-      "population": 41157
+      "region_id": "PAR-10",
+      "region": "Guairá",
+      "country": "PAR",
+      "population": 41157,
+      "club_exception": false
     },
     {
       "id": 3437905,
       "city": "Doctor Juan Eulogio Estigarribia",
-      "population": 38894
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 38894,
+      "club_exception": false
     },
     {
       "id": 3436710,
       "city": "Villeta",
-      "population": 36985
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 36985,
+      "club_exception": false
     },
     {
       "id": 3437526,
       "city": "Pilar",
-      "population": 32810
+      "region_id": "PAR-13",
+      "region": "Ñeembucú Department",
+      "country": "PAR",
+      "population": 32810,
+      "club_exception": false
     },
     {
       "id": 3436622,
       "city": "Yby Yaú",
-      "population": 31290
+      "region_id": "PAR-07",
+      "region": "Concepción",
+      "country": "PAR",
+      "population": 31290,
+      "club_exception": false
     },
     {
       "id": 3439297,
       "city": "Caazapá",
-      "population": 23996
+      "region_id": "PAR-05",
+      "region": "Caazapá",
+      "country": "PAR",
+      "population": 23996,
+      "club_exception": false
     },
     {
       "id": 3867291,
       "city": "Filadelfia",
-      "population": 19927
+      "region_id": "PAR-24",
+      "region": "Boquerón Department",
+      "country": "PAR",
+      "population": 19927,
+      "club_exception": false
     },
     {
       "id": 3437954,
       "city": "Itá",
-      "population": 18459
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 18459,
+      "club_exception": false
     },
     {
       "id": 3437063,
       "city": "San Juan Bautista",
-      "population": 16593
+      "region_id": "PAR-12",
+      "region": "Misiones Department",
+      "country": "PAR",
+      "population": 16593,
+      "club_exception": false
     },
     {
       "id": 3437824,
       "city": "Loma Plata",
-      "population": 16460
+      "region_id": "PAR-24",
+      "region": "Boquerón Department",
+      "country": "PAR",
+      "population": 16460,
+      "club_exception": false
     },
     {
       "id": 11205611,
       "city": "Nueva Esperanza",
-      "population": 12717
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 12717,
+      "club_exception": false
     },
     {
       "id": 3439378,
       "city": "Ayolas",
-      "population": 12061
+      "region_id": "PAR-12",
+      "region": "Misiones Department",
+      "country": "PAR",
+      "population": 12061,
+      "club_exception": false
     },
     {
       "id": 3436968,
       "city": "Santa Rita",
-      "population": 11823
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 11823,
+      "club_exception": false
     },
     {
       "id": 3437021,
       "city": "San Pedro de Ycuamandyyú",
-      "population": 11548
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 11548,
+      "club_exception": false
     },
     {
       "id": 3439403,
       "city": "Areguá",
-      "population": 11222
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 11222,
+      "club_exception": false
     },
     {
       "id": 3437088,
       "city": "San Isidro de Curuguaty",
-      "population": 11095
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 11095,
+      "club_exception": false
     },
     {
       "id": 3480780,
       "city": "Horqueta",
-      "population": 10531
+      "region_id": "PAR-07",
+      "region": "Concepción",
+      "country": "PAR",
+      "population": 10531,
+      "club_exception": false
     },
     {
       "id": 3437846,
       "city": "Lima",
-      "population": 10367
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 10367,
+      "club_exception": false
     },
     {
       "id": 3437495,
       "city": "Piribebuy",
-      "population": 10337
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 10337,
+      "club_exception": false
     },
     {
       "id": 3437600,
       "city": "Paraguarí",
-      "population": 10079
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 10079,
+      "club_exception": false
     },
     {
       "id": 3436812,
       "city": "Tobatí",
-      "population": 9952
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 9952,
+      "club_exception": false
     },
     {
       "id": 3436585,
       "city": "Ypacarai",
-      "population": 9655
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 9655,
+      "club_exception": false
     },
     {
       "id": 3439189,
       "city": "Capitán Bado",
-      "population": 9114
+      "region_id": "PAR-02",
+      "region": "Amambay Department",
+      "country": "PAR",
+      "population": 9114,
+      "club_exception": false
     },
     {
       "id": 3438043,
       "city": "Guarambaré",
-      "population": 9065
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 9065,
+      "club_exception": false
     },
     {
       "id": 3438123,
       "city": "Eusebio Ayala",
-      "population": 8253
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 8253,
+      "club_exception": false
     },
     {
       "id": 3437059,
       "city": "San Juan Nepomuceno",
-      "population": 7893
+      "region_id": "PAR-05",
+      "region": "Caazapá",
+      "country": "PAR",
+      "population": 7893,
+      "club_exception": false
     },
     {
       "id": 3439348,
       "city": "Benjamín Aceval",
-      "population": 7751
+      "region_id": "PAR-16",
+      "region": "Presidente Hayes",
+      "country": "PAR",
+      "population": 7751,
+      "club_exception": false
     },
     {
       "id": 3438754,
       "city": "Doctor Juan León Mallorquín",
-      "population": 7481
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 7481,
+      "club_exception": false
     },
     {
       "id": 3437148,
       "city": "Salto del Guairá",
-      "population": 7385
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 7385,
+      "club_exception": false
     },
     {
       "id": 3436959,
       "city": "Santa Rosa",
-      "population": 7257
+      "region_id": "PAR-12",
+      "region": "Misiones Department",
+      "country": "PAR",
+      "population": 7257,
+      "club_exception": false
     },
     {
       "id": 3436674,
       "city": "Yaguarón",
-      "population": 7181
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 7181,
+      "club_exception": false
     },
     {
       "id": 3437197,
       "city": "Repatriación",
-      "population": 7085
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 7085,
+      "club_exception": false
     },
     {
       "id": 3437637,
       "city": "Obligado",
-      "population": 6350
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 6350,
+      "club_exception": false
     },
     {
       "id": 3438738,
       "city": "Emboscada",
-      "population": 5911
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 5911,
+      "club_exception": false
     },
     {
       "id": 3439167,
       "city": "Carapeguá",
-      "population": 5784
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 5784,
+      "club_exception": false
     },
     {
       "id": 3437022,
       "city": "San Pedro del Paraná",
-      "population": 5722
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 5722,
+      "club_exception": false
     },
     {
       "id": 3439353,
       "city": "Bella Vista",
-      "population": 5653
+      "region_id": "PAR-02",
+      "region": "Amambay Department",
+      "country": "PAR",
+      "population": 5653,
+      "club_exception": false
     },
     {
       "id": 3438981,
       "city": "Colonia Menno",
-      "population": 5615
+      "region_id": "PAR-24",
+      "region": "Boquerón Department",
+      "country": "PAR",
+      "population": 5615,
+      "club_exception": false
     },
     {
       "id": 3437696,
       "city": "Nanawa",
-      "population": 5587
+      "region_id": "PAR-16",
+      "region": "Presidente Hayes",
+      "country": "PAR",
+      "population": 5587,
+      "club_exception": false
     },
     {
       "id": 3439402,
       "city": "Tomás Romero Pereira",
-      "population": 5533
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 5533,
+      "club_exception": false
     },
     {
       "id": 11549702,
       "city": "Puerto Vallemí",
-      "population": 5332
+      "region_id": "PAR-07",
+      "region": "Concepción",
+      "country": "PAR",
+      "population": 5332,
+      "club_exception": false
     },
     {
       "id": 3437997,
       "city": "Hohenau",
-      "population": 5306
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 5306,
+      "club_exception": false
     },
     {
       "id": 3437215,
       "city": "Quiindy",
-      "population": 5137
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 5137,
+      "club_exception": false
     },
     {
       "id": 3437342,
       "city": "Puerto Rosario",
-      "population": 5123
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 5123,
+      "club_exception": false
     },
     {
       "id": 3437074,
       "city": "San José de los Arroyos",
-      "population": 5117
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 5117,
+      "club_exception": false
     },
     {
       "id": 3437136,
       "city": "San Alberto",
-      "population": 4989
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 4989,
+      "club_exception": false
     },
     {
       "id": 3438753,
       "city": "Doctor Juan Manuel Frutos",
-      "population": 4797
+      "region_id": "PAR-04",
+      "region": "Caaguazú Department",
+      "country": "PAR",
+      "population": 4797,
+      "club_exception": false
     },
     {
       "id": 3436547,
       "city": "Yuty",
-      "population": 4774
+      "region_id": "PAR-05",
+      "region": "Caazapá",
+      "country": "PAR",
+      "population": 4774,
+      "club_exception": false
     },
     {
       "id": 3439386,
       "city": "Atyrá",
-      "population": 4768
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 4768,
+      "club_exception": false
     },
     {
       "id": 3439439,
       "city": "Altos",
-      "population": 4763
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 4763,
+      "club_exception": false
     },
     {
       "id": 3437370,
       "city": "Puerto Mayor Otaño",
-      "population": 4701
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 4701,
+      "club_exception": false
     },
     {
       "id": 3437120,
       "city": "San Bernardino",
-      "population": 4651
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 4651,
+      "club_exception": false
     },
     {
       "id": 3436642,
       "city": "Ybycuí",
-      "population": 4629
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 4629,
+      "club_exception": false
     },
     {
       "id": 3437909,
       "city": "Iturbe",
-      "population": 4475
+      "region_id": "PAR-10",
+      "region": "Guairá",
+      "country": "PAR",
+      "population": 4475,
+      "club_exception": false
     },
     {
       "id": 3439065,
       "city": "Carmelo Peralta",
-      "population": 4402
+      "region_id": "PAR-23",
+      "region": "Alto Paraguay",
+      "country": "PAR",
+      "population": 4402,
+      "club_exception": false
     },
     {
       "id": 3437853,
       "city": "La Paloma del Espíritu Santo",
-      "population": 4383
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 4383,
+      "club_exception": false
     },
     {
       "id": 3439156,
       "city": "Carmen del Paraná",
-      "population": 4196
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 4196,
+      "club_exception": false
     },
     {
       "id": 3438080,
       "city": "General Artigas",
-      "population": 4073
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 4073,
+      "club_exception": false
     },
     {
       "id": 3439062,
       "city": "Katueté",
-      "population": 4070
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 4070,
+      "club_exception": false
     },
     {
       "id": 3437499,
       "city": "Pirayú",
-      "population": 4000
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 4000,
+      "club_exception": false
     },
     {
       "id": 3438106,
       "city": "Fram",
-      "population": 3916
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 3916,
+      "club_exception": false
     },
     {
       "id": 3437935,
       "city": "Itacurubí del Rosario",
-      "population": 3887
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 3887,
+      "club_exception": false
     },
     {
       "id": 3437936,
       "city": "Itacurubí de la Cordillera",
-      "population": 3576
+      "region_id": "PAR-08",
+      "region": "Cordillera Department",
+      "country": "PAR",
+      "population": 3576,
+      "club_exception": false
     },
     {
       "id": 3439208,
       "city": "Capiibary",
-      "population": 3537
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 3537,
+      "club_exception": false
     },
     {
       "id": 3438872,
       "city": "Yguazú",
-      "population": 3363
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 3363,
+      "club_exception": false
     },
     {
       "id": 3439482,
       "city": "Acahay",
-      "population": 3205
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 3205,
+      "club_exception": false
     },
     {
       "id": 3437920,
       "city": "Itakyry",
-      "population": 3038
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 3038,
+      "club_exception": false
     },
     {
       "id": 3439483,
       "city": "Abaí",
-      "population": 3024
+      "region_id": "PAR-05",
+      "region": "Caazapá",
+      "country": "PAR",
+      "population": 3024,
+      "club_exception": false
     },
     {
       "id": 3438070,
       "city": "General Elizardo Aquino",
-      "population": 2983
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 2983,
+      "club_exception": false
     },
     {
       "id": 3437652,
       "city": "Nueva Italia",
-      "population": 2841
+      "region_id": "PAR-06",
+      "region": "Central Department",
+      "country": "PAR",
+      "population": 2841,
+      "club_exception": false
     },
     {
       "id": 3436776,
       "city": "Trinidad",
-      "population": 2837
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 2837,
+      "club_exception": false
     },
     {
       "id": 3867411,
       "city": "Colonia Neuland",
-      "population": 2816
+      "region_id": "PAR-24",
+      "region": "Boquerón Department",
+      "country": "PAR",
+      "population": 2816,
+      "club_exception": false
     },
     {
       "id": 3436616,
       "city": "Villa Ygatimí",
-      "population": 2809
+      "region_id": "PAR-19",
+      "region": "Canindeyú",
+      "country": "PAR",
+      "population": 2809,
+      "club_exception": false
     },
     {
       "id": 3437815,
       "city": "Los Cedrales",
-      "population": 2754
+      "region_id": "PAR-01",
+      "region": "Alto Paraná Department",
+      "country": "PAR",
+      "population": 2754,
+      "club_exception": false
     },
     {
       "id": 3439423,
       "city": "Antequera",
-      "population": 2701
+      "region_id": "PAR-17",
+      "region": "San Pedro Department",
+      "country": "PAR",
+      "population": 2701,
+      "club_exception": false
     },
     {
       "id": 3437868,
       "city": "La Colmena",
-      "population": 2551
+      "region_id": "PAR-15",
+      "region": "Paraguarí",
+      "country": "PAR",
+      "population": 2551,
+      "club_exception": false
     },
     {
       "id": 3437421,
       "city": "Puerto Bahía Negra",
-      "population": 2537
+      "region_id": "PAR-24",
+      "region": "Boquerón Department",
+      "country": "PAR",
+      "population": 2537,
+      "club_exception": false
     },
     {
       "id": 3437898,
       "city": "Jesús",
-      "population": 2530
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 2530,
+      "club_exception": false
     },
     {
       "id": 3439184,
       "city": "Capitán Miranda",
-      "population": 2498
+      "region_id": "PAR-11",
+      "region": "Itapúa",
+      "country": "PAR",
+      "population": 2498,
+      "club_exception": false
     },
     {
       "id": 3438102,
       "city": "Fuerte Olimpo",
-      "population": 2475
+      "region_id": "PAR-23",
+      "region": "Alto Paraguay",
+      "country": "PAR",
+      "population": 2475,
+      "club_exception": false
     }
-  ]
+  ],
+  "rank": 33
 }
