@@ -161,3 +161,27 @@ describe('Unified Admin HTTP contract — replacement for the legacy login',()=>
   expect((await db.prepare('SELECT COUNT(*) n FROM admin_sessions').first<{n:number}>())!.n).toBe(0);
  });
 });
+
+it('retention preserves valid sessions and throttles, bounds deletes and is idempotent',async()=>{
+ const {pruneExpiredAuth}=await import('../src/auth-retention.ts');
+ const t=2000000000;
+ for(const [table,account,idle] of [['admin_sessions','operator-legacy',1800],['player_sessions','operator-player',604800]] as const){
+  for(const [key,last,expiry] of [['idle',t-idle,t+1],['expired',t-1,t],['valid',t-idle+1,t+1]] as const){
+   await db.prepare(`INSERT INTO ${table}(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)`)
+    .bind(key,account,1,'csrf',t-idle-1,last,expiry).run();
+  }
+ }
+ for(const table of ['auth_throttles','player_auth_throttles']){
+  await db.batch(Array.from({length:65},(_,i)=>db.prepare(`INSERT INTO ${table}(throttle_key,window_start,attempts,expires_at) VALUES(?,?,?,?)`).bind('expired-'+i,t-900,1,t)));
+  await db.prepare(`INSERT INTO ${table}(throttle_key,window_start,attempts,expires_at) VALUES(?,?,?,?)`).bind('valid',t-1,1,t+1).run();
+ }
+ expect(await pruneExpiredAuth(db,t)).toEqual({adminSessions:2,playerSessions:2,adminThrottles:64,playerThrottles:64});
+ expect(await pruneExpiredAuth(db,t)).toEqual({adminSessions:0,playerSessions:0,adminThrottles:1,playerThrottles:1});
+ expect(await pruneExpiredAuth(db,t)).toEqual({adminSessions:0,playerSessions:0,adminThrottles:0,playerThrottles:0});
+ for(const table of ['admin_sessions','player_sessions']){
+  expect((await db.prepare(`SELECT token_digest FROM ${table}`).all()).results).toEqual([{token_digest:'valid'}]);
+ }
+ for(const table of ['auth_throttles','player_auth_throttles']){
+  expect((await db.prepare(`SELECT throttle_key FROM ${table}`).all()).results).toEqual([{throttle_key:'valid'}]);
+ }
+});
