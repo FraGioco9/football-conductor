@@ -1,39 +1,32 @@
-/* #1021: existing Admin panel and control tokens, desktop-first. */
+/* #1021 Support workspace: layout only; controls inherit the shared app system. */
 .app-admin-view [data-support-workspace][hidden],.app-admin-view .admin-directory[hidden]{display:none!important}
-.support-workspace{display:grid;min-width:0;gap:12px}
+.support-workspace{display:grid;min-width:0;gap:16px}
 .support-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .support-bar h2{margin:0 auto 0 0;font-size:var(--fc-text-panel-heading)}
-.support-feedback{min-height:1.5em;margin:0;color:var(--text);overflow-wrap:anywhere}
-.support-grid{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:var(--app-page-section-gap);align-items:start;min-width:0}
-.support-list,.support-detail{display:grid;gap:12px;min-width:0;max-height:70vh;overflow:auto;align-content:start}
-.support-filters{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
-.support-filters input{grid-column:1/-1}
-.support-workspace :is(input,select){min-width:0;box-sizing:border-box;min-height:var(--fc-control-height-regular);border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;padding:8px}
+.support-feedback{margin:0;color:var(--text);overflow-wrap:anywhere}
+.support-feedback:empty{display:none}
+.support-grid{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:var(--fc-space-4,var(--app-page-section-gap));align-items:start;min-width:0}
+.support-list,.support-detail{display:grid;gap:10px;min-width:0;max-height:70vh;overflow:auto;align-content:start}
+.support-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.support-filters>input{grid-column:1/-1;min-width:0}
+.support-dropdown{width:100%;min-width:0}
+.support-dropdown .language-trigger{width:100%;min-width:0;min-height:var(--fc-control-height-regular)}
+.support-dropdown .language-menu{width:100%;min-width:0}
 .support-rows{display:grid;gap:6px;min-width:0}
-.support-row{width:100%;display:grid;gap:4px;text-align:start;padding:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;border-radius:8px;cursor:pointer;min-width:0}
-.support-row[aria-pressed=true]{border-color:currentColor;box-shadow:inset 3px 0 currentColor}
+.support-row{display:grid;width:100%;min-width:0;gap:4px;padding:12px;border:1px solid var(--border);border-radius:var(--fc-radius-panel);background:var(--surface);color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.support-row[aria-pressed=true]{border-color:var(--focus);box-shadow:inset 3px 0 var(--focus)}
 .support-row[data-unread=false] strong{font-weight:500}
-.support-row :is(.support-subject,.support-correspondent,.support-row-meta){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.support-row :is(.support-subject,.support-correspondent,.support-row-meta){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .support-detail :is(h3,p){margin:0;overflow-wrap:anywhere}
-.support-message{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:8px;min-width:0}
+.support-detail>h3{font-size:var(--fc-text-panel-heading);line-height:1.3;letter-spacing:-.01em}
+.support-message{display:grid;min-width:0;gap:8px;padding:14px 0 0;border:0;border-top:1px solid var(--line,var(--border))}
 .support-message h4{margin:0;overflow-wrap:anywhere}
 .support-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;unicode-bidi:plaintext}
 .support-row-meta,.support-omission{font-size:var(--fc-text-control);color:var(--muted,var(--text))}
-.support-workspace :focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.support-workspace button:disabled{opacity:.55;cursor:default}
-@media(max-width:850px){.support-grid{grid-template-columns:1fr}.support-list,.support-detail{max-height:none}}
-
-.support-composer{display:grid;gap:8px;min-width:0;border-top:1px solid var(--border);padding-top:12px}
-.support-composer textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:110px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;padding:10px}
+.support-composer{display:grid;min-width:0;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
+.support-composer textarea{width:100%;min-width:0;box-sizing:border-box;resize:vertical;min-height:110px}
 .support-composer button{justify-self:end}
-
-/* Compact site-native presentation: the conversation panel is the surface;
-   messages sit inside it without nested cards or duplicated subject headings. */
-.support-workspace{gap:16px}
-.support-grid{gap:var(--fc-space-4,var(--app-page-section-gap))}
-.support-list,.support-detail{gap:10px}
-.support-detail>h3{font-size:var(--fc-text-panel-heading);line-height:1.3;letter-spacing:-.01em}
-.support-message{gap:8px;padding:14px 0 0;border:0;border-top:1px solid var(--line,var(--border));border-radius:0}
-.support-message .support-row-meta{margin:0}
+.support-workspace button:disabled{opacity:.55;cursor:default}
+.support-workspace :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-admin-view .admin-directory-card[data-admin-panel="support"]{min-height:110px;gap:10px}
-.support-feedback:empty{display:none}
+@media(max-width:850px){.support-grid{grid-template-columns:1fr}.support-list,.support-detail{max-height:none}}
