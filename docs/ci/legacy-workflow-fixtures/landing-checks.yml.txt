@@ -67,8 +67,8 @@ jobs:
         run: |
           node tools/ci-public-inventory.mjs > "$RUNNER_TEMP/fc-public-inventory.json"
           node -e 'const p=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); if(p.authority!=="shadow-only"||p.base!==process.env.PR_BASE_SHA||p.head!==process.env.PR_HEAD_SHA)process.exit(1); console.log(JSON.stringify({status:p.status,area:p.area,required:Array.isArray(p.required)?p.required.length:p.required,candidate:p.candidate.length,pendingReview:p.pendingReview.length,reason:p.reason}))' "$RUNNER_TEMP/fc-public-inventory.json"
-          mkdir -p "$RUNNER_TEMP/fa-ci-artifacts"
-          cp "$RUNNER_TEMP/fc-public-inventory.json" "$RUNNER_TEMP/fa-ci-artifacts/public-site-inventory.json"
+          mkdir -p "$RUNNER_TEMP/fc-ci-artifacts"
+          cp "$RUNNER_TEMP/fc-public-inventory.json" "$RUNNER_TEMP/fc-ci-artifacts/public-site-inventory.json"
       - name: Determine whether historical public proof changed
         if: ${{ github.event_name == 'pull_request' }}
         id: historical
@@ -88,13 +88,13 @@ jobs:
       - name: Replay historical Player and crest dependencies
         if: steps.historical.outputs.run == 'true'
         run: |
-          mkdir -p "$RUNNER_TEMP/fa-ci-artifacts"
+          mkdir -p "$RUNNER_TEMP/fc-ci-artifacts"
           for case in crest-834 crest-pt4; do
-            node tools/ci-public-history.mjs "$case" > "$RUNNER_TEMP/fa-ci-artifacts/history-$case.json"
+            node tools/ci-public-history.mjs "$case" > "$RUNNER_TEMP/fc-ci-artifacts/history-$case.json"
           done
-          (cd fc-historical-player && node "$GITHUB_WORKSPACE/tools/ci-public-history.mjs" player-838) > "$RUNNER_TEMP/fa-ci-artifacts/history-player-838.json"
+          (cd fc-historical-player && node "$GITHUB_WORKSPACE/tools/ci-public-history.mjs" player-838) > "$RUNNER_TEMP/fc-ci-artifacts/history-player-838.json"
           for case in player-838 crest-834 crest-pt4; do
-            node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); const i=r.inventory; console.log(JSON.stringify({case:r.case,base:r.base,head:r.head,mode:r.mode,veto:r.veto,required:i.required.length,candidate:i.candidate.length,pending:i.pendingReview.length,closed:i.reviewedClosedInputs.map(x=>x.test)}))' "$RUNNER_TEMP/fa-ci-artifacts/history-$case.json"
+            node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); const i=r.inventory; console.log(JSON.stringify({case:r.case,base:r.base,head:r.head,mode:r.mode,veto:r.veto,required:i.required.length,candidate:i.candidate.length,pending:i.pendingReview.length,closed:i.reviewedClosedInputs.map(x=>x.test)}))' "$RUNNER_TEMP/fc-ci-artifacts/history-$case.json"
           done
       - name: Checkout trusted public policy
         if: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.body, '<!-- admin-world-final-verification -->') }}
@@ -125,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -250,6 +250,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
