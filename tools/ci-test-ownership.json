@@ -41,6 +41,7 @@
     "backend/tests/private-progression-runtime.test.ts": "backend-runtime",
     "backend/tests/auth-boundaries-runtime.test.ts": "backend-runtime",
     "backend/tests/auth-runtime.test.ts": "backend-runtime",
+    "backend/tests/auth-retention.test.ts": "backend-contract",
     "backend/tests/auth-throttle-policy.test.ts": "backend-contract",
     "backend/tests/calendar-rules-compat.test.ts": "backend-contract",
     "backend/tests/coefficients.test.ts": "backend-contract",
