@@ -224,16 +224,17 @@ export default {
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
       const params=url.searchParams;
       const mode=params.get('mode')??'live',scope=params.get('scope')??'clubs',club=params.get('club');
-      if(!['live','official'].includes(mode)||!['clubs','countries'].includes(scope)
+      if(!['live','official'].includes(mode)||!['clubs','countries','all'].includes(scope)
         || [...params.keys()].some(key=>!['mode','scope','club'].includes(key)||params.getAll(key).length!==1)
         || (club!==null&&(scope!=='clubs'||!/^(IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(club))))
         return json(422,{error:{code:'invalid_public_request'}});
       try{
         const result=await readSportingCoefficients(requireDatabase(env.DB),{mode:mode==='official'?'official':'live'});
         if(!result)return json(200,{data:null});
+        const snapshot={mode:result.mode,season:result.season,day:result.day,seasons:result.seasons};
+        if(scope==='all')return json(200,{data:{...snapshot,clubs:result.clubs,countries:result.countries}});
         const rows=scope==='countries'?result.countries:result.clubs;
-        return json(200,{data:{mode:result.mode,season:result.season,day:result.day,seasons:result.seasons,
-          rows:club===null?rows:rows.filter(row=>row.id===club)}});
+        return json(200,{data:{...snapshot,rows:club===null?rows:rows.filter(row=>row.id===club)}});
       }catch(error){
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:error.code}});
         return json(503,{error:{code:'sporting_data_unavailable'}});

@@ -11,7 +11,8 @@ if (navigation && panel) {
  const catalogue = document.getElementById('competition-catalogue');
  const countryTags = new Set(['IT','ES','DE','FR','PT','NL','BR']);
  const england = {en:'England',it:'Inghilterra',de:'England',es:'Inglaterra',fr:'Angleterre'};
- let pending, current, data, failed, identity;
+ let pending, current, data, failed, identity, requestedKey;
+ let publicRevision=0;
 
  function viewUrl(view, scope) {
   const params = new URLSearchParams(location.search);
@@ -51,18 +52,20 @@ if (navigation && panel) {
   panel.hidden = current.view === 'competitions';
   catalogue.hidden = !panel.hidden;
   if (panel.hidden) return;
-  const empty = data!==undefined && !data?.rows.length;
+  const entries = data?.[current.scope] ?? [];
+  const empty = data!==undefined && !entries.length;
   for (const view of tableViews) view.hidden = view.dataset.coefficientTable!==current.scope;
   const isClub = current.scope==='clubs';
   const wrapper = tableViews.find(view=>!view.hidden);
-  wrapper.hidden = empty || failed;
+  wrapper.hidden = !entries.length || failed;
   const table = wrapper.querySelector('table');
   for (const node of [wrapper.firstElementChild,table]) node.setAttribute('aria-label',t[current.scope]);
   const displayNames = new Intl.DisplayNames(language,{type:'region'});
   const countryName = id=>id==='ENG'?(england[language]??england.en):countryTags.has(id)?displayNames.of(id):id;
 
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
-  status.textContent = failed ? t.error : empty ? t.empty : '';
+  const notice = data?.coverage==='domestic-only' ? t.debugDomestic : '';
+  status.textContent = failed ? t.error : empty ? (notice ? t.debugCountryUnavailable : t.empty) : notice;
   status.hidden = !status.textContent;
   const seasons = data ? Array.from({length:Math.min(data.season,5)},(_,index)=>data.season-index) : [];
   const head = element('tr');
@@ -81,7 +84,7 @@ if (navigation && panel) {
   }
   table.tHead.replaceChildren(head);
   const rows = document.createDocumentFragment();
-  for (const entry of data?.rows ?? []) {
+  for (const entry of entries) {
    const row = element('tr');
    row.append(element('td',entry.rank));
    const name = element('th');
@@ -106,26 +109,33 @@ if (navigation && panel) {
   table.tBodies[0].replaceChildren(rows);
  }
 
- async function sync(force = false) {
+ const debugMode = () => window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+
+ async function sync() {
   const params = new URLSearchParams(location.search);
   const requested = params.get('view');
   const view = ['coefficients','club-coefficients','country-coefficients'].includes(requested)?'coefficients':'competitions';
   const scope = params.get('scope')==='countries'||requested==='country-coefficients'?'countries':'clubs';
-  if (!force&&current?.view===view&&current.scope===scope) return;
   current = {view,scope};
   document.documentElement.dataset.coefficientView = view;
   document.documentElement.dataset.coefficientScope = scope;
+  if (view==='competitions') {paint();return;}
+  const debug = debugMode();
+  const provider = window.fcDevCoefficientRankings;
+  const key = debug ? 'dev:'+(provider?.key()??'pending') : 'public:'+publicRevision;
+  if (requestedKey===key) {paint();return;}
+  requestedKey = key;
   pending?.abort();
   data = undefined;
   failed = false;
   paint();
-  if (view==='competitions') return;
+  if (debug&&!provider) return;
   const request = new AbortController();
   pending = request;
   try {
    const [result,clubs] = await Promise.all([
-    fetchCoefficients({scope,signal:request.signal}),
-    scope==='clubs'&&!identity ? fetch('/clubs/_shared/identity.json',{signal:request.signal,cache:'force-cache'})
+    debug ? provider.read({signal:request.signal}) : fetchCoefficients({scope:'all',signal:request.signal}),
+    !identity ? fetch('/clubs/_shared/identity.json',{signal:request.signal,cache:'force-cache'})
      .then(response=>{if(!response.ok)throw new Error('Club catalogue unavailable');return response.json();}) : null,
    ]);
    if (request.signal.aborted) return;
@@ -163,7 +173,9 @@ if (navigation && panel) {
   scopeLinks[next].click();
   scopeLinks[next].focus();
  });
- window.addEventListener('popstate',()=>void sync());
+ for(const event of ['popstate','fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready']){
+  window.addEventListener(event,()=>void sync());
+ }
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  void sync();
  void import('./world-clock-adapter.js').then(()=>{
@@ -172,7 +184,10 @@ if (navigation && panel) {
   state?.subscribe(({world})=>{
    const changed=previous&&world&&(previous.generation!==world.generation||previous.revision!==world.revision);
    previous=world;
-   if(changed&&current.view!=='competitions')void sync(true);
+   if(changed){
+    publicRevision++;
+    if(!debugMode())void sync();
+   }
   });
  }).catch(()=>{});
 }

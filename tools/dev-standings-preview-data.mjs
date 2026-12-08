@@ -392,3 +392,34 @@ export function createPreviewClubFixtures(division,clubId,progress,season,day){
  }).sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id,'en'));
  return {...base,rows,coverage:'partial',unavailable:['int-1','int-2']};
 }
+
+/** Partial coefficient preview using the existing fictional domestic fixtures. */
+export function createPreviewCoefficientRankings(manifest, {season, day, matchdays}) {
+ if(season===0||matchdays===0)return null;
+ if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV coefficient catalogue');
+ const seasons=Array.from({length:Math.min(5,season)},(_,index)=>season-index);
+ const weights=[6,5,4,3,2].slice(0,seasons.length);
+ const weightSum=weights.reduce((sum,weight)=>sum+weight,0);
+ const perSeason=seasons.map(number=>{
+  const played=previewSeasonMatchdays(number,{season,matchdays});
+  return new Map(manifest.divisions.flatMap(division=>
+   createPreviewStandings(division,played,number).rows.map(({club},index)=>[
+    club.countryId+'-'+club.clubId,(division.tier===1?3000:1500)-100*index,
+   ])
+  ));
+ });
+ const exact=(numerator,denominator)=>({numerator:String(numerator),denominator:String(denominator)});
+ const clubs=[...perSeason[0].keys()].map(id=>{
+  const units=perSeason.map(scores=>scores.get(id)??0);
+  return {id,units,total:units.reduce((sum,score,index)=>sum+score*weights[index],0)};
+ });
+ clubs.sort((a,b)=>{
+  if(a.total!==b.total)return b.total-a.total;
+  for(const [index,units] of a.units.entries())if(units!==b.units[index])return b.units[index]-units;
+  return a.id<b.id?-1:a.id>b.id?1:0;
+ });
+ return {mode:'live',season,day,seasons,coverage:'domestic-only',countries:[],
+  clubs:clubs.map(({id,units,total},index)=>({
+   id,rank:index+1,points:exact(total,30*weightSum),seasonPoints:units.map(score=>exact(score,30)),
+  }))};
+}

@@ -142,7 +142,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  })();
  const adminPath=auditQuery?'/api/admin/audit':matchesAdminQuery?'/api/admin/matches':economyQuery?raw.split('?')[0]:licenseAccountQuery?'/api/admin/club-licenses/accounts':contractsPath;
  const profileRead=/^\/api\/profiles\/[A-Za-z0-9_]{3,24}$/.test(raw);
- const coefficientsRead=/^\/api\/competitions\/coefficients(?:\?mode=(?:live|official)&scope=(?:clubs|countries)(?:&club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))?)?$/.test(raw);
+ const coefficientsRead=/^\/api\/competitions\/coefficients(?:\?mode=(?:live|official)&scope=(?:all|countries|clubs(?:&club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))?))?$/.test(raw);
  const publicRead=coefficientsRead||profileRead||raw==='/api/world/history'||playersRead||matchesRead||clubRoster||clubHistory||clubFixturesRead||/^\/api\/competitions\/(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])\/seasons\/[1-9][0-9]{0,8}$/.test(raw)||/^\/api\/calendar\/seasons\/[1-9][0-9]{0,8}\/days\/(?:[1-9]|[1-4][0-9]|5[0-6])$/.test(raw);
  // #581: exact anonymous World History archive GET (no query, suffix or cookie).
  const anonymousRead=publicRead||raw==='/api/world'||raw==='/api/world/history';

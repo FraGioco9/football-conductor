@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {createPreviewStandings,createPreviewPostseason} from "../tools/dev-standings-preview-data.mjs";
+import {createPreviewStandings,createPreviewPostseason,createPreviewCoefficientRankings} from "../tools/dev-standings-preview-data.mjs";
 import {it1Demo} from "./fixtures/it-1-demo.mjs";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -904,4 +904,18 @@ test('NAV-PERSIST-01 Competition page ignores obsolete manifest and dependency c
  releaseDependency();await second.ready;
  assert.equal(events.length,count);assert.equal(JSON.stringify(readStates),after);assert.deepEqual(loads,['world-calendar-model.js']);
  assert.equal(window.fcCompetitionContext,undefined);assert.equal(window.fcStandingsMobile,undefined);
+});
+
+test('DEV coefficient preview follows current domestic progress and retains completed seasonal values',()=>{
+ assert.equal(createPreviewCoefficientRankings(manifest,{season:0,day:1,matchdays:0}),null);
+ assert.equal(createPreviewCoefficientRankings(manifest,{season:1,day:12,matchdays:0}),null);
+ const first=createPreviewCoefficientRankings(manifest,{season:2,day:13,matchdays:1});
+ const later=createPreviewCoefficientRankings(manifest,{season:2,day:16,matchdays:4});
+ assert.deepEqual(later.seasons,[2,1]);
+ assert.equal(later.coverage,'domestic-only');
+ assert.deepEqual(later.countries,[]);
+ assert.equal(later.clubs.length,256);
+ const earlier=new Map(first.clubs.map(row=>[row.id,row.seasonPoints]));
+ assert.ok(later.clubs.some(row=>row.seasonPoints[0].numerator!==earlier.get(row.id)[0].numerator));
+ for(const row of later.clubs)assert.deepEqual(row.seasonPoints[1],earlier.get(row.id)[1]);
 });

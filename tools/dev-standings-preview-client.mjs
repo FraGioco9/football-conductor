@@ -1,6 +1,6 @@
 // DEV-only browser enhancement injected in memory by the loopback server.
 // This file must never be copied into a public artifact or loaded by public HTML.
-import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory } from "./dev-standings-preview-data.mjs";
+import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
 import { createDevWorldClock, nationalProgress, DAY_KEY } from "./dev-world-clock.mjs";
@@ -471,6 +471,28 @@ if(historyPath){
   if(event.key?.startsWith('football-conductor:'))void refreshWorldHistory();
  });
  void refreshWorldHistory();
+}
+
+if(/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
+ let manifest;
+ const selected=()=>{
+  const {season,day}=devWorldClock.read();
+  return {season,day,matchdays:season===0?0:matchdaysForWorldDay(day)};
+ };
+ window.fcDevCoefficientRankings={
+  key:()=>{const {season,day}=selected();return season+':'+day;},
+  async read({signal}={}){
+   const progress=selected();
+   if(progress.season===0||progress.matchdays===0)return null;
+   manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
+    .then(response=>{if(!response.ok)throw Error('DEV coefficient manifest unavailable');return response.json();})
+    .catch(error=>{manifest=null;throw error;});
+   const catalogue=await manifest;
+   signal?.throwIfAborted();
+   return createPreviewCoefficientRankings(catalogue,progress);
+  },
+ };
+ window.dispatchEvent(new Event('fc:dev-coefficients-ready'));
 }
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;

@@ -13,8 +13,16 @@ export const coefficientCopy = () => {
  const language=coefficientLanguage();
  const coefficients={en:'Coefficients',it:'Coefficienti',de:'Koeffizienten',es:'Coeficientes',fr:'Coefficients'};
  const clubLists={en:'Clubs',it:'Club',de:'Vereine',es:'Clubes',fr:'Clubs'};
+ const debugLabels={
+  en:['Debug · Domestic results only','Country rankings require international results.'],
+  it:['Debug · Solo risultati nazionali','La classifica per nazioni richiede risultati internazionali.'],
+  de:['Debug · Nur nationale Ergebnisse','Die Länderwertung erfordert internationale Ergebnisse.'],
+  es:['Depuración · Solo resultados nacionales','La clasificación por países requiere resultados internacionales.'],
+  fr:['Débogage · Résultats nationaux uniquement','Le classement des pays requiert des résultats internationaux.'],
+ };
+ const [debugDomestic,debugCountryUnavailable]=debugLabels[language]??debugLabels.en;
  return {competitions,coefficients:coefficients[language]??coefficients.en,clubList:clubLists[language]??clubLists.en,
-  clubs,countries,snapshot,live,official,season,rank,club,country,coefficient,empty,unranked,error};
+  clubs,countries,snapshot,live,official,season,rank,club,country,coefficient,empty,unranked,error,debugDomestic,debugCountryUnavailable};
 };
 
 export function formatCoefficient(points, language) {

@@ -88,6 +88,9 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
   expect(await (await coefficientRequest('?scope=countries')).json()).toEqual({
    data:{mode:'live',season:1,day:3,seasons:[1],rows:live?.countries},
   });
+  expect(await (await coefficientRequest('?scope=all')).json()).toEqual({
+   data:{mode:'live',season:1,day:3,seasons:[1],clubs:live?.clubs,countries:live?.countries},
+  });
   const firstClub=live!.clubs[0];
   expect(await (await coefficientRequest('?club='+firstClub.id)).json()).toEqual({
    data:{mode:'live',season:1,day:3,seasons:[1],rows:[firstClub]},
