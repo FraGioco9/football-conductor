@@ -59,7 +59,7 @@ function validResponse(response,limit){
 // environment handshake as API proxying. No credential or operator mutation.
 export async function readSharedPublicWorld(target,{send=sendSharedHttps,timeoutMs=2500}={}){
  try{
-  const url=targetOrigin(target),marker={'x-fa-expected-pool':'dev-preview'};
+  const url=targetOrigin(target),marker={'x-fc-expected-pool':'dev-preview'};
   const handshake=validResponse(await send(new URL('/api/dev/environment',url),{headers:marker,limit:1024,timeoutMs}),1024);
   if(handshake.status!==200)return null;
   const env=JSON.parse(handshake.body.toString('utf8'));
@@ -73,7 +73,7 @@ export async function readSharedPublicWorld(target,{send=sendSharedHttps,timeout
  * It sends no cookies, CSRF tokens, credentials or writes. */
 export async function verifySharedPreviewReadiness(target,{send=sendSharedHttps,timeoutMs=5000}={}){
  try{
-  const url=targetOrigin(target),headers={'x-fa-expected-pool':'dev-preview'};
+  const url=targetOrigin(target),headers={'x-fc-expected-pool':'dev-preview'};
   const probe=async(path,limit)=>{
    const reply=validResponse(await send(new URL(path,url),{method:'GET',headers,limit,timeoutMs}),limit);
    if(reply.status!==200)return null;
@@ -105,7 +105,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
  if((req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==origin)return forbidden(res);
  try{session=publicRead?'':localCookie(req.headers.cookie)}catch{return forbidden(res)}
  try{
-  const marker={'x-fa-expected-pool':'dev-preview'};
+  const marker={'x-fc-expected-pool':'dev-preview'};
   const handshake=validResponse(await send(new URL('/api/dev/environment',url),{headers:{...marker},limit:1024}),1024);
   if(handshake.status!==200)throw Error('handshake rejected');
   const context=JSON.parse(handshake.body.toString('utf8'));
@@ -146,7 +146,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
 export async function readSharedPublicMatch(target,matchId,{send=sendSharedHttps,timeoutMs=2500}={}){
  if(!isPublicMatchId(matchId))return null;
  try{
-  const url=targetOrigin(target),marker={'x-fa-expected-pool':'dev-preview'};
+  const url=targetOrigin(target),marker={'x-fc-expected-pool':'dev-preview'};
   const handshake=validResponse(await send(new URL('/api/dev/environment',url),
    {headers:marker,limit:1024,timeoutMs}),1024);
   if(handshake.status!==200)return null;

@@ -10,8 +10,8 @@ const run=async(r,send,options={})=>{const res=response();await proxyAdminApi(r,
 test('opt-in bridge handshakes without credentials then narrows cookie/headers and rewrites exact origin',async()=>{
  const seen=[];const send=async(url,options)=>{seen.push({url,options});return seen.length===1?context():{status:200,headers:{'set-cookie':[`__Host-fc_player=${token}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`]},body:Buffer.from('{"authenticated":true}')}};
  const r=await run(req({headers:{cookie:`other=secret; fc_player_local=${token}`,'x-forwarded-for':'evil','cf-connecting-ip':'evil',authorization:'secret'}}),send);
- assert.equal(r.status,200);assert.equal(seen.length,2);assert.equal(seen[0].url.href,origin+'/api/dev/environment');assert.deepEqual(seen[0].options.headers,{'x-fa-expected-pool':'dev-preview'});
- assert.deepEqual(seen[1].options.headers,{'x-fa-expected-pool':'dev-preview',origin,cookie:`__Host-fc_player=${token}`});
+ assert.equal(r.status,200);assert.equal(seen.length,2);assert.equal(seen[0].url.href,origin+'/api/dev/environment');assert.deepEqual(seen[0].options.headers,{'x-fc-expected-pool':'dev-preview'});
+ assert.deepEqual(seen[1].options.headers,{'x-fc-expected-pool':'dev-preview',origin,cookie:`__Host-fc_player=${token}`});
  assert.deepEqual(r.headers['set-cookie'],[`fc_player_local=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`]);
 });
 test('shared DEV proxy forwards the extended timeout only for an authorized V2 sporting advance',async()=>{
@@ -64,7 +64,7 @@ test('public world, seasons, fixtures/results and calendar reads never forward c
    n++;if(n===1)return context();
    assert.equal(url.pathname+url.search,path,'shared bridge forwards the exact public URL');
    assert.equal(options.method,'GET');
-   assert.deepEqual(options.headers,{'x-fa-expected-pool':'dev-preview'});
+   assert.deepEqual(options.headers,{'x-fc-expected-pool':'dev-preview'});
    return {status:200,headers:{'set-cookie':['evil=1']},body:Buffer.from('{"world":{}}')};
   });
   assert.equal(res.status,200);assert.equal(res.headers['set-cookie'],undefined);
@@ -156,7 +156,7 @@ test('shared preview forwards safe Players offset query without credentials or c
  assert.deepEqual(JSON.parse(result.body),{count:1,page:2,players:[]});
  assert.equal(result.headers['set-cookie'],undefined);
  assert.equal(seen[1].url,origin+'/api/players?offset=50');
- assert.deepEqual(seen[1].options.headers,{'x-fa-expected-pool':'dev-preview'});
+ assert.deepEqual(seen[1].options.headers,{'x-fc-expected-pool':'dev-preview'});
  let attempts=0;
  const invalid=await run(req({path:'/api/players?page=1'}),async()=>{attempts++;return context()});
  assert.equal(invalid.status,403);assert.equal(attempts,0);
@@ -176,7 +176,7 @@ test('shared DEV forwards authenticated Contracts GET through verified pool and 
  assert.equal(get.status,200);assert.equal(post.status,405);
  assert.equal(seen.length,2,'legacy POST must not reach upstream or pool lookup');
  assert.equal(seen[1].url,origin+'/api/admin/contracts?page=1');
- assert.deepEqual(seen[1].options.headers,{'x-fa-expected-pool':'dev-preview',origin,cookie:'__Host-fc_player='+token});
+ assert.deepEqual(seen[1].options.headers,{'x-fc-expected-pool':'dev-preview',origin,cookie:'__Host-fc_player='+token});
  const blocked=await run(req({path:'/api/admin/contracts?page=1&unexpected=1'}),async()=>{throw Error('must not forward')});
  assert.equal(blocked.status,403);
 });
@@ -225,7 +225,7 @@ test('#675 shared DEV bridge preserves the protected Season 0 confirmation bound
   assert.deepEqual(JSON.parse(res.body.toString()),{world:{seasonNumber:0,day:0,phase:'unstarted'}});
   const handshake=seen.at(-2),forwarded=seen.at(-1);
   assert.equal(handshake.path,'/api/dev/environment');
-  assert.deepEqual(handshake.options.headers,{'x-fa-expected-pool':'dev-preview'});
+  assert.deepEqual(handshake.options.headers,{'x-fc-expected-pool':'dev-preview'});
   assert.equal(forwarded.path,path);assert.equal(forwarded.options.method,'POST');
   assert.equal(forwarded.options.body.toString(),body);
   assert.equal(forwarded.options.headers.origin,origin);
@@ -417,7 +417,7 @@ test('canonical proxy never accepts a retired upstream cookie alias or multiple 
 test('target rejection after handshake never drops the legacy pool marker or retries the command',async()=>{
  let n=0;
  const res=await run(req({path:'/api/account/logout',method:'POST',headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'content-type':'application/json','x-csrf-token':'fixture'},body:'{}'}),async(url,options)=>{
-  n++;assert.equal(options.headers['x-fa-expected-pool'],'dev-preview');
+  n++;assert.equal(options.headers['x-fc-expected-pool'],'dev-preview');
   if(n===1){assert.equal(options.headers.cookie,undefined);return context()}
   assert.equal(url.pathname,'/api/account/logout');
   return {status:503,headers:{},body:Buffer.from('{"error":{"code":"environment_unavailable"}}')};
