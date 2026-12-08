@@ -18,7 +18,7 @@ export async function seedUnifiedOperator(db:Database,operatorId:string,email:st
  await db.prepare('INSERT INTO player_admin_operator_links(player_account_id,legacy_admin_account_id,linked_at) VALUES(?,?,?)').bind(playerId,operatorId,now-100).run();
  await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)').bind(digest,playerId,1,csrfDigest,now-100,now-10,now+3600).run();
  await db.batch(['admin.access','admin.world.read','admin.world.write'].map(permission=>db.prepare('INSERT INTO account_permissions(account_id,permission,granted_at) VALUES(?,?,?)').bind(playerId,permission,now-100)));
- return {session,csrf,cookie:'fa_player_local='+token,playerId};
+ return {session,csrf,cookie:'fc_player_local='+token,playerId};
 }
 
 /** Disposable test-only reauthentication: issue a new credential for the same

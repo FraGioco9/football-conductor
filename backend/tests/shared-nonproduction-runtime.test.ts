@@ -27,7 +27,7 @@ it('two frontend sign-ins share identity and world while logout affects only one
  const dev=await call('/api/account/login',payload,{'X-FA-Expected-Pool':'dev-preview'});
  const preview=await call('/api/account/login',payload);
  expect(dev.status).toBe(200);expect(preview.status).toBe(200);
- expect(dev.headers.get('set-cookie')).toContain('__Host-fa_player=');expect(dev.headers.get('set-cookie')).toContain('Secure; HttpOnly; SameSite=Strict; Path=/');
+ expect(dev.headers.get('set-cookie')).toContain('__Host-fc_player=');expect(dev.headers.get('set-cookie')).toContain('Secure; HttpOnly; SameSite=Strict; Path=/');
  const devCookie=cookie(dev),previewCookie=cookie(preview);expect(devCookie).not.toBe(previewCookie);
  const devData=await dev.json() as any,previewData=await preview.json() as any;
  expect(devData.actor).toEqual(previewData.actor);
@@ -49,7 +49,7 @@ it('local Worker with shared dev-preview D1 signs into the same existing account
  const login=await localCall('/api/account/login',{email:'shared@example.invalid',password});
  expect(login.status).toBe(200);
  const localCookie=cookie(login);
- expect(localCookie).toMatch(/^fa_player_local=/);
+ expect(localCookie).toMatch(/^fc_player_local=/);
  const session=await localCall('/api/account/session',undefined,{Cookie:localCookie});
  expect(session.status).toBe(200);
  expect((await session.json() as any).authenticated).toBe(true);
@@ -84,8 +84,8 @@ it('Dev commands immediately update the Preview world and revoked Admin writes c
  const {seedUnifiedAdminHttp}=await import('./fixtures/unified-admin-http.ts');
  const now=Math.floor(Date.now()/1000),a=await seedUnifiedOperator(db,'shared-admin','shared-admin@example.invalid',now,'b'.repeat(64));
  const b=await seedUnifiedAdminHttp(db,'shared-admin','shared-admin@example.invalid',now,'c'.repeat(64));
- const devHeaders={Cookie:a.cookie.replace('fa_player_local=','__Host-fa_player='),'X-CSRF-Token':a.csrf,'X-FA-Expected-Pool':'dev-preview','Idempotency-Key':'shared-prepare-command-0001'};
- const previewHeaders={Cookie:b.cookie.replace('fa_player_local=','__Host-fa_player=')};
+ const devHeaders={Cookie:a.cookie.replace('fc_player_local=','__Host-fc_player='),'X-CSRF-Token':a.csrf,'X-FA-Expected-Pool':'dev-preview','Idempotency-Key':'shared-prepare-command-0001'};
+ const previewHeaders={Cookie:b.cookie.replace('fc_player_local=','__Host-fc_player=')};
  const initial=(await (await call('/api/admin/world',undefined,devHeaders)).json() as any).world;
  const prepared=await call('/api/admin/seasons/prepare',{expectedGeneration:initial.generation,expectedRevision:initial.revision},devHeaders);expect(prepared.status).toBe(200);
  const world=(await prepared.json() as any).world;
@@ -98,23 +98,19 @@ it('Dev commands immediately update the Preview world and revoked Admin writes c
  expect((await (await call('/api/admin/world',undefined,previewHeaders)).json() as any).world).toEqual(world);
 });
 
-it('Preview canonical aliases preserve secure cookie flags and unified Admin CSRF digest binding',async()=>{
+it('Preview canonical sessions reject retired cookies and old digests',async()=>{
  const {seedUnifiedOperator}=await import('./fixtures/unified-operator.ts');
  const {hashText}=await import('../src/auth.ts'),{digestOpaqueToken}=await import('../src/session-tokens.ts');
  const now=Math.floor(Date.now()/1000),token='d'.repeat(64);
  const a=await seedUnifiedOperator(db,'bridge-admin','bridge-admin@example.invalid',now,token);
- const legacy='__Host-fa_player='+token,canonical='__Host-fc_player='+token;
- const headers={'X-FC-Expected-Pool':'dev-preview','X-FA-Expected-Pool':'dev-preview'};
- const read=await call('/api/admin/session',undefined,{...headers,Cookie:canonical});
- expect(read.status).toBe(200);expect((await read.json() as any).csrfToken).toBe(a.csrf);
- expect((await call('/api/admin/session',undefined,{...headers,Cookie:legacy+'; '+canonical})).status).toBe(401);
- const next=await hashText('fc-player-csrf-v2:'+token);
- await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(next),await digestOpaqueToken(token)).run();
- const recovered=await call('/api/admin/session',undefined,{...headers,Cookie:canonical});
- expect(recovered.status).toBe(200);expect((await recovered.json() as any).csrfToken).toBe(next);
- expect((await call('/api/admin/seasons/prepare',{}, {...headers,Cookie:canonical,'X-CSRF-Token':a.csrf})).status).toBe(403);
- const logout=await call('/api/account/logout',{}, {...headers,Cookie:canonical,'X-CSRF-Token':next});
+ const canonical='__Host-fc_player='+token,headers={'X-FC-Expected-Pool':'dev-preview','X-FA-Expected-Pool':'dev-preview'};
+ expect((await call('/api/admin/session',undefined,{...headers,Cookie:canonical})).status).toBe(200);
+ expect((await call('/api/admin/session',undefined,{...headers,Cookie:'__Host-fa_player='+token})).status).toBe(401);
+ const old=await hashText('fa-player-csrf-v1:'+token);
+ await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(old),await digestOpaqueToken(token)).run();
+ expect((await call('/api/admin/session',undefined,{...headers,Cookie:canonical})).status).toBe(401);
+ await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(a.csrf),await digestOpaqueToken(token)).run();
+ const logout=await call('/api/account/logout',{}, {...headers,Cookie:canonical,'X-CSRF-Token':a.csrf});
  expect(logout.status).toBe(200);
  expect(logout.headers.get('set-cookie')).toBe('__Host-fc_player=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
- expect((await call('/api/admin/session',undefined,{...headers,Cookie:legacy})).status).toBe(401);
 });
