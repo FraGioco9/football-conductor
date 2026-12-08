@@ -61,6 +61,10 @@ export function paintClubCoefficient(node, data, failed = false) {
   head.append(title);
   values.append(element('td', points ? formatCoefficient(points, language) : '—'));
  }
+ const total = element('th', t.coefficient);
+ total.scope = 'col';
+ head.append(total);
+ values.append(element('td', row?.points ? formatCoefficient(row.points, language) : '—'));
  wrapper.querySelector('thead').replaceChildren(head);
  wrapper.querySelector('tbody').replaceChildren(values);
 }
