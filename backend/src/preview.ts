@@ -1,3 +1,4 @@
+import {pruneExpiredAuth} from './auth-retention.ts';
 /** Hosted Preview only. Static files arrive exclusively from a guarded artifact. */
 import api,{type Env} from './index.ts';
 import {assertEnvironmentPool} from './environment-pool.ts';
@@ -115,7 +116,10 @@ export default {
      env.PLAYER_ORIGIN!==appOrigin)
    throw new Error('preview_retention_unavailable');
   await assertEnvironmentPool(env);
-  const removed=await pruneExpiredPlayerPreviews(requireDatabase(env.DB),Math.floor(Date.now()/1000));
+  const db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
+  const removed=await pruneExpiredPlayerPreviews(db,now);
   console.info('preview_retention_cleanup',{removed});
+  const authRemoved=await pruneExpiredAuth(db,now);
+  console.info('auth_retention_cleanup',authRemoved);
  }
 };
