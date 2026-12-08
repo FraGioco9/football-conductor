@@ -1,0 +1,47 @@
+name: Promote audited birthplace catalog
+on:
+  push:
+    branches: ['feat/968-player-birthplace']
+    paths: ['.github/workflows/birthplace-catalog-promote.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and promote exact artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/${{ github.repository }}/actions/artifacts/16181793968/zip > "$RUNNER_TEMP/catalog.zip"
+          echo "366129ff583af120ae4086b5540b84bff26a3adee8bb0c6037e9826396470d33  $RUNNER_TEMP/catalog.zip" | sha256sum -c -
+          mkdir -p data/players/birthplaces
+          unzip -q "$RUNNER_TEMP/catalog.zip" -d data/players/birthplaces
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='data/players/birthplaces/';
+          const m=JSON.parse(fs.readFileSync(root+'manifest.json'));
+          if(m.coverage.length!==50||m.total_cities!==9158) throw Error('Unexpected coverage');
+          const ids=new Set();
+          let total=0;
+          for(const c of m.coverage){
+            const bytes=fs.readFileSync(root+'countries/'+c.code+'.json');
+            if(createHash('sha256').update(bytes).digest('hex')!==c.sha256) throw Error('Checksum mismatch '+c.code);
+            const p=JSON.parse(bytes);
+            if(p.code!==c.code||p.rank!==c.rank||p.cities.length!==c.count||c.count>c.quota) throw Error('Invalid catalog '+c.code);
+            for(const city of p.cities){
+              if(ids.has(city.id)||!Number.isSafeInteger(city.id)||city.id<=0||!city.city||!Number.isSafeInteger(city.population)||city.population<=0) throw Error('Invalid city '+city.id);
+              ids.add(city.id); total++;
+            }
+          }
+          if(total!==9158) throw Error('Unexpected total');
+          JS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players/birthplaces
+          git commit -m "Pin audited GeoNames birthplace catalog"
+          git push origin HEAD:feat/968-player-birthplace
