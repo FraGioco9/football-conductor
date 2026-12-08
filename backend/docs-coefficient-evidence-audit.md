@@ -28,3 +28,9 @@ Generation-scoped club and country seasonal facts and versioned live/official sn
 - International match points use the leg's `homeGoals` and `awayGoals`, which the replay validates as regulation plus extra time. The deciding leg's `winnerClubId` provides advancement evidence, including shootouts and aggregate ties. Qualification and direct quarterfinal compensation use the complete international league table.
 - The projection emits the active roster and country participant means. Historical window assembly still needs to supply inactive-season zeros. Lifecycle wiring, migration source, reset integration and restore certification remain pending.
 - At the reviewed HEAD the main backend migration directory ends at `0066_club_training_save_receipts.sql`. This PR has no migration. Recheck the target branch and other pending schema changes before allocating a migration number.
+
+## Persistence contract
+
+- Migration `0071_sporting_coefficients.sql` stores a versioned immutable snapshot per verified day. An official publication references the day 56 snapshot and the verified archive hash. Official publication is accepted only at the closed world revision.
+- Country fractions are serialized as decimal strings and included in the canonical facts hash. The snapshot retains the exact day receipt hash. Reset deletes publications before their snapshots and snapshots before sporting receipts using the existing reset permit.
+- Storage statement builders are available for the daily and close batches. Runtime publication wiring, historical window reads and restore certification remain pending. The migration contains no backfill for seasons that predate publication.
