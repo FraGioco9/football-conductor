@@ -66,7 +66,7 @@ if (navigation && panel) {
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
   status.textContent = failed ? t.error : empty ? t.empty : '';
   status.hidden = !status.textContent;
-  const seasons = Array.from({length:5},(_,index)=>Math.max(0,(data?.season??0)-index));
+  const seasons = Array.from({length:5},(_,index)=>Math.max(0,(data?.season??0)-4+index));
   const head = element('tr');
   const header = (label, className) => {
    const th = element('th',label);
@@ -78,8 +78,7 @@ if (navigation && panel) {
   header(isClub?t.club:t.country);
   header(t.coefficient,'coefficient-active');
   for (const season of seasons) {
-   const live = season>0&&season===data?.season&&data.mode==='live';
-   header(season>0?t.season+' '+season+(live?' · '+t.live:''):'—',live?'coefficient-live-season':null);
+   header(season>0?t.season+' '+season:'—');
   }
   table.tHead.replaceChildren(head);
   const rows = document.createDocumentFragment();
@@ -94,7 +93,14 @@ if (navigation && panel) {
     link.className = 'app-world-club-name app-world-standing-club-link';
     const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'});
     link.href = window.fcAppHref?.(href) ?? href;
-    name.append(link);
+    const identityHost=element('span');
+    identityHost.className='app-world-club-identity';
+    const crest=element('span');
+    crest.className='app-world-club-crest-placeholder';
+    crest.dataset.clubCrest=entry.id;
+    crest.setAttribute('aria-hidden','true');
+    identityHost.append(crest,link);
+    name.append(identityHost);
    } else name.append(Object.assign(element('span',countryName(entry.id)),{className:'app-world-club-name'}));
    const active = element('td',formatCoefficient(entry.points,language));
    active.className = 'coefficient-active';
@@ -138,7 +144,11 @@ if (navigation && panel) {
      .then(response=>{if(!response.ok)throw new Error('Club catalogue unavailable');return response.json();}) : null,
    ]);
    if (request.signal.aborted) return;
-   if (clubs) identity = new Map(clubs.clubs.map(club=>[club.countryId+'-'+club.clubId,club]));
+   if (clubs) {
+    identity = new Map(clubs.clubs.map(club=>[club.countryId+'-'+club.clubId,club]));
+    window.fcClubCrests ??= clubs.clubCrests;
+    void import('./club-crests.js').catch(()=>{});
+   }
    data = result;
   } catch {
    if (request.signal.aborted) return;

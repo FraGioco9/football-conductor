@@ -47,7 +47,7 @@ export function paintClubCoefficient(node, data, failed = false) {
  const status = node.querySelector('[data-coefficient-status]');
  const values = node.querySelector('dl');
  const row = data?.rows[0];
- status.textContent = failed ? t.error : data ? t.season+' '+data.season+' · '+t[data.mode] : data===null ? t.empty : '';
+ status.textContent = failed ? t.error : data ? t.season+' '+data.season : data===null ? t.empty : '';
  values.hidden = data === undefined || failed || data === null;
  if (values.hidden) return;
  node.querySelector('[data-coefficient-label]').textContent = t.coefficient;

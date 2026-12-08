@@ -1,3 +1,4 @@
+import {DEBUG_MAX_SEASON} from "./dev-world-clock.mjs";
 // Deterministic fictional league fixtures for isolated local DEV preview only.
 // This module is NOT on the publication-guard allowlist. Never use as sports data.
 import "../assets/competition-model.js";
@@ -49,7 +50,7 @@ function randomSource(key) {
 }
 
 export function createPreviewStandings(division, matchdays = 15, season = 1) {
-  if (!Number.isInteger(season) || season < 1 || season > 4) throw Error("Invalid DEV season");
+  if (!Number.isInteger(season) || season < 1 || season > DEBUG_MAX_SEASON) throw Error("Invalid DEV season");
   assertDivision(division);
   const definition=previewDefinition(division),phase=definition.rules.phases.find(p=>p.type==='roundRobin');
   const {rounds,matchesPerRound,matches}=definition.metrics.phases[phase.id];
@@ -145,7 +146,7 @@ export function readPreviewProgress(storage) {
       return Number.isInteger(value)&&value>=min&&value<=max?value:fallback;
     }catch{return fallback}
   };
-  const season=read("football-conductor:standings-dev-season",0,4,1);
+  const season=read("football-conductor:standings-dev-season",0,DEBUG_MAX_SEASON,1);
   return {season,matchdays:season===0?0:read("football-conductor:standings-dev-matchdays",0,DEBUG_MAX_MATCHDAY,0)};
 }
 // A completed or not-yet-reached season has no upcoming matchday shortcut.
@@ -156,8 +157,8 @@ export function previewCurrentMatchday(season,progress) {
 }
 
 export function previewSeasonProgress(season,progress) {
-  if(!Number.isInteger(season)||season<1||season>4||
-    !Number.isInteger(progress?.season)||progress.season<0||progress.season>4||
+  if(!Number.isInteger(season)||season<1||season>DEBUG_MAX_SEASON||
+    !Number.isInteger(progress?.season)||progress.season<0||progress.season>DEBUG_MAX_SEASON||
     !Number.isInteger(progress.matchdays)||progress.matchdays<0||progress.matchdays>DEBUG_MAX_MATCHDAY)
     throw Error("Invalid DEV progress");
   return season<progress.season?DEBUG_MAX_MATCHDAY:season===progress.season?progress.matchdays:0;
@@ -232,7 +233,7 @@ export function createPreviewPostseason(division,matchday,season=1) {
  */
 export function createPreviewWorldHistory(manifest,progress){
  if(!competitionModel.validManifest(manifest)||!Array.isArray(manifest.divisions)||
-    !Number.isInteger(progress?.season)||progress.season<0||progress.season>4||
+    !Number.isInteger(progress?.season)||progress.season<0||progress.season>DEBUG_MAX_SEASON||
     !Number.isInteger(progress?.matchdays)||progress.matchdays<0||progress.matchdays>DEBUG_MAX_MATCHDAY)
   throw Error('Invalid DEV World History input');
  const countries=['IT','ENG','ES','DE','FR','PT','NL','BR'];
@@ -307,7 +308,7 @@ export function readPreviewClubProgress(storage){
 export function createPreviewClubHistory(division,clubId,progress){
  assertDivision(division);
  if(!Number.isInteger(clubId)||!division.clubs.some(c=>c.clubId===clubId)||
-   !Number.isInteger(progress?.season)||progress.season<0||progress.season>4||
+   !Number.isInteger(progress?.season)||progress.season<0||progress.season>DEBUG_MAX_SEASON||
    !Number.isInteger(progress?.matchdays)||progress.matchdays<0||progress.matchdays>DEBUG_MAX_MATCHDAY)
   throw Error('Invalid DEV club History progress');
  const clubKey=division.countryId+'-'+clubId;
@@ -393,7 +394,90 @@ export function createPreviewClubFixtures(division,clubId,progress,season,day){
  return {...base,rows,coverage:'partial',unavailable:['int-1','int-2']};
 }
 
-/** Partial coefficient preview using the existing fictional domestic fixtures. */
+/**
+ * Fictional international fixtures for Debug only. The canonical cup rules
+ * supply the calendar, league cutoffs and knockout links. The draw and scores
+ * are deterministic test data independent of the authoritative cup draws.
+ */
+export function createPreviewInternationalCup(definition, entrants, season, throughDay) {
+ const days=new Map(globalThis.fcWorldCalendarModel.createSeason(season).days.flatMap(day=>
+  day.events.filter(event=>event.competitionIds.includes(definition.id)).map(event=>[event.marker,day.day])));
+ const random=randomSource('DEV-COEF:'+definition.id+':'+season);
+ const ordered=entrants.map(id=>({id,key:random()})).sort((a,b)=>a.key-b.key).map(({id})=>id);
+ const ranks=new Map(ordered.map(id=>[id,{pts:0,gf:0,ga:0,w:0,awayGoals:0,awayWins:0,opponents:[],matchUnits:0,bonus:0}]));
+ const fixtures=[];
+ const multiplier=definition.id==='int-1'?30:15;
+ const [league,...knockouts]=definition.rules.phases;
+ const play=(day,home,away,phase)=>{
+  const score=randomSource('DEV-COEF-MATCH:'+definition.id+':'+season+':'+day+':'+home+':'+away);
+  const fixture={day,home,away,phase,homeGoals:Math.floor(score()*4),awayGoals:Math.floor(score()*4)};
+  fixtures.push(fixture);
+  return fixture;
+ };
+ const credit=({home,away,homeGoals,awayGoals})=>{
+  ranks.get(home).matchUnits+=homeGoals>awayGoals?2:homeGoals===awayGoals?1:0;
+  ranks.get(away).matchUnits+=awayGoals>homeGoals?2:homeGoals===awayGoals?1:0;
+ };
+ for(const [round,marker] of league.calendarEvents.entries()){
+  const day=days.get(marker);
+  if(day>throughDay)break;
+  // Three odd offsets give three home and three away games against six
+  // distinct opponents. Alternate parity splits each offset into two rounds.
+  const offset=2*Math.floor(round/2)+1;
+  for(let i=round%2;i<ordered.length;i+=2){
+   const fixture=play(day,ordered[i],ordered[(i+offset)%ordered.length],'league');
+   credit(fixture);
+   const {home,away,homeGoals,awayGoals}=fixture,h=ranks.get(home),a=ranks.get(away);
+   h.gf+=homeGoals;h.ga+=awayGoals;h.opponents.push(away);
+   a.gf+=awayGoals;a.ga+=homeGoals;a.opponents.push(home);a.awayGoals+=awayGoals;
+   if(homeGoals>awayGoals){h.pts+=3;h.w++;}
+   else if(awayGoals>homeGoals){a.pts+=3;a.w++;a.awayWins++;}
+   else{h.pts++;a.pts++;}
+  }
+ }
+ if(days.get(league.calendarEvents.at(-1))<=throughDay){
+  const values=id=>{
+   const r=ranks.get(id),opponents=r.opponents.map(opponent=>ranks.get(opponent));
+   return [r.pts,r.gf-r.ga,r.gf,r.w,r.awayGoals,r.awayWins,
+    opponents.reduce((sum,o)=>sum+o.pts,0),opponents.reduce((sum,o)=>sum+o.gf-o.ga,0),
+    opponents.reduce((sum,o)=>sum+o.gf,0)];
+  };
+  const table=[...ordered].sort((a,b)=>{
+   const av=values(a),bv=values(b);
+   for(const [i,value] of av.entries())if(value!==bv[i])return bv[i]-value;
+   return a<b?-1:a>b?1:0;
+  });
+  for(const [index,id] of table.slice(0,12).entries())ranks.get(id).bonus=index<4?6:1;
+  const winners=new Map();
+  const bonuses={playoffs:1,quarterfinals:2,semifinals:4,final:8};
+  for(const phase of knockouts){
+   for(const tie of phase.ties){
+    const clubs=tie.participants.map(source=>source.tieId?winners.get(source.tieId):table[source.rank-1]);
+    if(clubs.some(id=>!id))continue;
+    clubs.sort((a,b)=>table.indexOf(a)-table.indexOf(b));
+    let balance=0;
+    for(const [leg, marker] of phase.calendarEvents.entries()){
+     const day=days.get(marker);
+     if(day>throughDay)break;
+     const [home,away]=tie.legs===2&&leg===0?[clubs[1],clubs[0]]:clubs;
+     const fixture=play(day,home,away,phase.id);
+     balance+=(fixture.homeGoals-fixture.awayGoals)*(home===clubs[0]?1:-1);
+     if(leg===tie.legs-1){
+      const shootout=randomSource('DEV-COEF-SHOOTOUT:'+definition.id+':'+season+':'+tie.id);
+      const winner=balance===0?clubs[Math.floor(shootout()*2)]:clubs[balance>0?0:1];
+      if(balance===0)fixture.shootoutWinner=winner;
+      winners.set(tie.id,winner);
+      ranks.get(winner).bonus+=bonuses[phase.id];
+     }
+     credit(fixture);
+    }
+   }
+  }
+ }
+ return {fixtures,units:new Map([...ranks].map(([id,fact])=>[id,(fact.matchUnits+fact.bonus)*multiplier]))};
+}
+
+/** Coefficient preview for the existing domestic and fictional international results. */
 export function createPreviewCoefficientRankings(manifest, {season, day, matchdays}) {
  if(season===0||matchdays===0)return null;
  if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV coefficient catalogue');
@@ -402,24 +486,48 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
  const weightSum=weights.reduce((sum,weight)=>sum+weight,0);
  const perSeason=seasons.map(number=>{
   const played=previewSeasonMatchdays(number,{season,matchdays});
-  return new Map(manifest.divisions.flatMap(division=>
-   createPreviewStandings(division,played,number).rows.map(({club},index)=>[
-    club.countryId+'-'+club.clubId,(division.tier===1?3000:1500)-100*index,
-   ])
-  ));
+  const clubs=new Map(),countries=new Map(),entrants=[[],[]];
+  for(const division of manifest.divisions){
+   const {countryId,tier,clubs:members}=division;
+   const standings=createPreviewStandings(division,played,number);
+   for(const [index,{club}] of standings.rows.entries()){
+    clubs.set(countryId+'-'+club.clubId,(tier===1?3000:1500)-100*index);
+   }
+   if(tier===1){
+    const qualified=number===1?members:createPreviewStandings(division,rounds,number-1).rows.map(row=>row.club);
+    for(const [i,group] of entrants.entries())group.push(...qualified.slice(i*3,i*3+3).map(club=>countryId+'-'+club.clubId));
+    countries.set(countryId,0);
+   }
+  }
+  let hasInternational=false;
+  for(const [i,id] of ['int-1','int-2'].entries()){
+   const definition=manifest.competitions.find(competition=>competition.id===id);
+   if(!definition||entrants[i].length!==24)throw Error('Incomplete DEV international competition');
+   const cup=createPreviewInternationalCup(definition,entrants[i],number,number===season?day:56);
+   hasInternational ||= cup.fixtures.length>0;
+   for(const [clubId,units] of cup.units){
+    const countryId=clubId.split('-')[0];
+    clubs.set(clubId,clubs.get(clubId)+units);
+    countries.set(countryId,countries.get(countryId)+units);
+   }
+  }
+  return {clubs,countries,hasInternational};
  });
  const exact=(numerator,denominator)=>({numerator:String(numerator),denominator:String(denominator)});
- const clubs=[...perSeason[0].keys()].map(id=>{
-  const units=perSeason.map(scores=>scores.get(id)??0);
-  return {id,units,total:units.reduce((sum,score,index)=>sum+score*weights[index],0)};
- });
- clubs.sort((a,b)=>{
-  if(a.total!==b.total)return b.total-a.total;
-  for(const [index,units] of a.units.entries())if(units!==b.units[index])return b.units[index]-units;
-  return a.id<b.id?-1:a.id>b.id?1:0;
- });
- return {mode:'live',season,day,seasons,coverage:'domestic-only',countries:[],
-  clubs:clubs.map(({id,units,total},index)=>({
-   id,rank:index+1,points:exact(total,30*weightSum),seasonPoints:units.map(score=>exact(score,30)),
-  }))};
+ const rank=(kind,divisor)=>{
+  const entries=[...perSeason[0][kind].keys()].map(id=>{
+   const units=perSeason.map(facts=>facts[kind].get(id)??0);
+   return {id,units,total:units.reduce((sum,score,index)=>sum+score*weights[index],0)};
+  });
+  entries.sort((a,b)=>{
+   if(a.total!==b.total)return b.total-a.total;
+   for(const [index,units] of a.units.entries())if(units!==b.units[index])return b.units[index]-units;
+   return a.id<b.id?-1:a.id>b.id?1:0;
+  });
+  return entries.map(({id,units,total},index)=>({
+   id,rank:index+1,points:exact(total,30*weightSum*divisor),seasonPoints:units.map(score=>exact(score,30*divisor)),
+  }));
+ };
+ return {mode:'live',season,day,seasons,clubs:rank('clubs',1),
+  countries:perSeason.some(facts=>facts.hasInternational)?rank('countries',6):[]};
 }

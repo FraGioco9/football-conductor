@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {createPreviewStandings,createPreviewPostseason,createPreviewCoefficientRankings} from "../tools/dev-standings-preview-data.mjs";
+import {createPreviewStandings,createPreviewPostseason,createPreviewCoefficientRankings,createPreviewInternationalCup} from "../tools/dev-standings-preview-data.mjs";
 import {it1Demo} from "./fixtures/it-1-demo.mjs";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -912,10 +912,28 @@ test('DEV coefficient preview follows current domestic progress and retains comp
  const first=createPreviewCoefficientRankings(manifest,{season:2,day:13,matchdays:1});
  const later=createPreviewCoefficientRankings(manifest,{season:2,day:16,matchdays:4});
  assert.deepEqual(later.seasons,[2,1]);
- assert.equal(later.coverage,'domestic-only');
- assert.deepEqual(later.countries,[]);
+ assert.equal(later.countries.length,8);
  assert.equal(later.clubs.length,256);
  const earlier=new Map(first.clubs.map(row=>[row.id,row.seasonPoints]));
  assert.ok(later.clubs.some(row=>row.seasonPoints[0].numerator!==earlier.get(row.id)[0].numerator));
  for(const row of later.clubs)assert.deepEqual(row.seasonPoints[1],earlier.get(row.id)[1]);
+});
+
+test('DEV season 6 coefficients use both international cups without changing completed fixtures',()=>{
+ const end=createPreviewCoefficientRankings(manifest,{season:6,day:56,matchdays:33});
+ const early=createPreviewCoefficientRankings(manifest,{season:6,day:13,matchdays:1});
+ assert.deepEqual(end.seasons,[6,5,4,3,2]);
+ assert.equal(end.clubs.length,256);
+ assert.equal(end.countries.length,8);
+ assert.ok(end.countries.every(row=>Number(row.seasonPoints[0].numerator)>0));
+ assert.ok(early.countries.every(row=>row.seasonPoints[0].numerator==='0'));
+ const entrants=manifest.divisions.filter(d=>d.tier===1)
+  .flatMap(d=>d.clubs.slice(0,3).map(c=>c.countryId+'-'+c.clubId));
+ for(const definition of manifest.competitions.filter(c=>c.category==='international')){
+  const final=createPreviewInternationalCup(definition,entrants,6,56);
+  assert.equal(final.fixtures.length,93);
+  assert.equal(final.fixtures.filter(fixture=>fixture.phase==='final').length,1);
+  const mid=createPreviewInternationalCup(definition,entrants,6,45);
+  assert.deepEqual(mid.fixtures,final.fixtures.filter(fixture=>fixture.day<=45));
+ }
 });

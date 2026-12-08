@@ -3,7 +3,7 @@
 import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
-import { createDevWorldClock, nationalProgress, DAY_KEY } from "./dev-world-clock.mjs";
+import { createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON } from "./dev-world-clock.mjs";
 
 const debugEnabled=()=>window.fcDebugEnabled===true;
 const FLAG = "football-conductor:standings-dev-preview";
@@ -31,7 +31,7 @@ const renderKey=()=>[selectedSeason(),debugSeason,matchdays].join(":");
 let routeSeasonOverride=null;
 function availablePreviewSeasons(){
  const seasons=(document.documentElement.dataset.fcDevSeasons||"1").split(",")
-  .map(Number).filter(season=>Number.isInteger(season)&&season>=1&&season<=4);
+  .map(Number).filter(season=>Number.isInteger(season)&&season>=1&&season<=DEBUG_MAX_SEASON);
  return seasons.length?seasons:[1];
 }
 function selectedSeason(){
@@ -108,7 +108,7 @@ async function setDebugProgress(key,value){
  return false;
 }
 async function setSeason(value){
- if(!Number.isInteger(value)||value<0||value>4)return false;
+ if(!Number.isInteger(value)||value<0||value>DEBUG_MAX_SEASON)return false;
  if(value===debugSeason)return true;
  return setDebugProgress(SEASON_KEY,value);
 }
@@ -483,7 +483,7 @@ if(/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
   key:()=>{const {season,day}=selected();return season+':'+day;},
   async read({signal}={}){
    const progress=selected();
-   if(progress.season===0||progress.matchdays===0)return null;
+   if(progress.season===0)return null;
    manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
     .then(response=>{if(!response.ok)throw Error('DEV coefficient manifest unavailable');return response.json();})
     .catch(error=>{manifest=null;throw error;});
