@@ -113,7 +113,7 @@
    ageMin:integerValue(p.get('ageMin'),0,120),ageMax:integerValue(p.get('ageMax'),0,120),
    heightMin:integerValue(p.get('heightMin'),100,250),heightMax:integerValue(p.get('heightMax'),100,250),
    valueMin:valueBound('valueMin'),valueMax:valueBound('valueMax'),
-   foot:['left','right'].includes(p.get('foot'))?p.get('foot'):''
+   foot:['left','right','both'].includes(p.get('foot'))?p.get('foot'):''
   };
   for(const [lo,hi] of [['ageMin','ageMax'],['heightMin','heightMax'],['valueMin','valueMax']]){
    if(filters[lo]&&filters[hi]&&Number(filters[lo])>Number(filters[hi])){filters[lo]='';filters[hi]='';}
@@ -349,7 +349,7 @@
     if(label)label.textContent=labels[labelKeys.indexOf(key)]||'';
     if(field.tagName==='SELECT'){
      field.options[0].textContent=t.all;
-     if(key==='foot'){field.options[1].textContent=main.left;field.options[2].textContent=main.right;}
+     if(key==='foot'){field.options[1].textContent=main.left;field.options[2].textContent=main.right;field.options[3].textContent=main.both;}
     }else if(field.type==='number')field.placeholder='';
     else if(key==='name')field.placeholder=t.searchName;
    }
