@@ -53,7 +53,7 @@
  }
  function makeOptions(raw){
   if(!raw||typeof raw!=='object')throw Error('options');
-  const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30'};
+  const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
   // Empty/Auto means use the stable generator defaults (100 players and its seed).
   const count=range(raw.count,1,1000,'count');
   if(count!==undefined){if(typeof count!=='number')throw Error('count');opts.count=count;}

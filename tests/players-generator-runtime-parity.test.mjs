@@ -131,3 +131,32 @@ test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
  const {goalkeeperSuitability,...withoutPolicy}=field;
  assert.deepEqual(generateTrialWithCatalog(field,pools),generateTrialWithCatalog(withoutPolicy,pools));
 });
+
+test('The Admin draws attainable position relationships and anchors suitability to the appropriate role',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={count:160,seed:'c01-relationship-regression',primarySuitability:75,
+  secondaryPositionPolicy:'c01',attributeDispersion:'marked',positionRelationship:'c01'};
+ const sample=generateTrialWithCatalog(opts,pools);
+ assert.deepEqual(sample,generateTrial(opts));
+ const outcomes=new Set();
+ for(const player of sample.candidates){
+  const fit=role=>calculatePositionSuitability(player.attributes,role);
+  const primary=player.primary_position,reference=player.trial_suitability_reference??primary;
+  assert.ok(Math.abs(fit(reference)-75)<=.500001);
+  if(!player.secondary_positions.length)continue;
+  const mode=player.trial_position_relationship;
+  outcomes.add(mode);
+  const best=Math.max(...player.secondary_positions.map(fit)), gap=best-fit(primary);
+  if(mode==='secondary'){
+   assert.ok(player.secondary_positions.includes(reference));
+   assert.ok(gap>=1-1e-8&&Math.abs(best-fit(reference))<1e-8);
+  }else{
+   assert.equal(reference,primary);
+   assert.ok(mode==='primary'?gap<=-2+1e-8:gap>-2&&gap<1);
+  }
+  assert.ok(!Object.keys(player).includes('trial_position_relationship'));
+ }
+ assert.deepEqual(outcomes,new Set(['primary','equivalent','secondary']));
+ const mirror=generateTrialWithCatalog({...opts,count:12,primaryPosition:'RB',secondaryPositions:['LB']},pools);
+ assert.ok(mirror.candidates.every(player=>player.trial_position_relationship==='equivalent'&&player.trial_suitability_reference==='RB'));
+});

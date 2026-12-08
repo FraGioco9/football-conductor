@@ -16,7 +16,7 @@ import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} fr
 
 const nationalityCodes=new Set(COUNTRIES.map((c:{code:string})=>c.code));
 const roles=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
-const fields=new Set('count seed firstName lastName primaryNationality secondaryNationality age height preferredFoot primaryPosition allowedPositions secondaryCount secondaryPositions allowedSecondaries secondaryPositionPolicy attributeDispersion goalkeeperSuitability developmentAptitude primarySuitability attributes'.split(' '));
+const fields=new Set('count seed firstName lastName primaryNationality secondaryNationality age height preferredFoot primaryPosition allowedPositions secondaryCount secondaryPositions allowedSecondaries secondaryPositionPolicy attributeDispersion goalkeeperSuitability positionRelationship developmentAptitude primarySuitability attributes'.split(' '));
 const pattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DAY=86400;
 type Data=Record<string,unknown>;
@@ -38,6 +38,7 @@ function normalizeOptions(value:unknown){
   else if(k==='primaryNationality'){if(typeof v!=='string'||!nationalityCodes.has(v))throw invalid();}
   else if(k==='secondaryNationality'){if(v!=='none'&&v!=='automatic'&&!(typeof v==='string'&&nationalityCodes.has(v))&&!(Array.isArray(v)&&v.length>0&&v.length<=50&&new Set(v).size===v.length&&v.every(code=>nationalityCodes.has(code))))throw invalid();}
   else if(k==='preferredFoot'){if(v!=='left'&&v!=='right'&&!(v==='both'&&src.secondaryPositionPolicy==='c01'))throw invalid();}
+  else if(k==='positionRelationship'){if(v!=='c01')throw invalid();}
   else if(k==='goalkeeperSuitability'){if(v!=='70-30')throw invalid();}
   else if(k==='attributeDispersion'){if(v!=='marked')throw invalid();}
   else if(k==='secondaryPositionPolicy'){if(v!=='c01')throw invalid();}
