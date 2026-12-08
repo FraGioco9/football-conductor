@@ -379,9 +379,11 @@
   const paintCoefficient=()=>{
    const slot=host.querySelector('[data-club-coefficient]');
    if(!slot)return;
-   const mode='live';
    void coefficientModule().then(async ui=>{
     if(!isActive()||!slot.isConnected)return;
+    const debug=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+    const provider=window.fcDevCoefficientRankings;
+    const mode=debug?'dev:'+(provider?.key()??'pending'):'live';
     if(coefficientMode===mode){
      ui.paintClubCoefficient(slot,coefficientData,coefficientFailed);
      return;
@@ -389,9 +391,12 @@
     coefficientMode=mode;coefficientData=undefined;coefficientFailed=false;
     const request={};coefficientRequest=request;
     ui.paintClubCoefficient(slot);
-    try{const data=await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
+    if(debug&&!provider)return;
+    try{
+     const data=debug?await provider.read({signal:lifetimeSignal})
+      :await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
      if(!isActive()||coefficientRequest!==request)return;
-     coefficientData=data;
+     coefficientData=debug&&data?{season:data.season,rows:data.clubs.filter(row=>row.id===clubKey)}:data;
     }catch{
      if(!isActive()||coefficientRequest!==request)return;
      coefficientFailed=true;
@@ -399,6 +404,8 @@
     ui.paintClubCoefficient(host.querySelector('[data-club-coefficient]'),coefficientData,coefficientFailed);
    }).catch(()=>{});
   };
+  for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready'])
+   window.addEventListener(event,paintCoefficient,{signal:lifetimeSignal});
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();

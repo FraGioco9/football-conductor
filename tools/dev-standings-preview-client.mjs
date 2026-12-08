@@ -473,7 +473,7 @@ if(historyPath){
  void refreshWorldHistory();
 }
 
-if(/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
+if(clubPath||/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
  let manifest;
  const selected=()=>{
   const {season,day}=devWorldClock.read();
