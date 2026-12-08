@@ -1,0 +1,58 @@
+name: Birthplace probability audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/birthplace-probability-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {BIRTHPLACE_CATALOG as catalog,resolveClubGeography} from './backend/src/player-birthplace-catalog.mjs';
+          import {selectBirthplace} from './backend/src/player-birthplace-selection.mjs';
+          const it=resolveClubGeography('IT',1),mc=resolveClubGeography('FR',6);
+          let state=98765;
+          const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+          for(const [primary,secondary,club,expected] of [
+            ['ITA',null,null,{ITA:95,other:5}],
+            ['ITA','GER',null,{ITA:70,GER:25,other:5}],
+            ['GER',null,it,{GER:80,ITA:15,other:5}],
+            ['ITA','GER',it,{ITA:70,GER:25,other:5}],
+            ['GER','ITA',it,{GER:70,ITA:25,other:5}],
+            ['GER','FRA',it,{GER:60,FRA:20,ITA:15,other:5}],
+            ['FRA',null,mc,{FRA:80,MCO:15,other:5}]
+          ]){
+            const counts={};
+            for(let i=0;i<100000;i++){
+              const r=selectBirthplace({primary,secondary,club,catalog,rng});
+              const key=Object.hasOwn(expected,r.country)?r.country:'other';
+              counts[key]=(counts[key]||0)+1;
+              if(r.country==='MCO')assert.equal(club?.country,'MCO');
+              if(r.country==='MCO')assert.equal(r.id,mc.id);
+            }
+            for(const [k,p] of Object.entries(expected))assert(Math.abs((counts[k]||0)/1000-p)<.8);
+            console.log(primary,secondary,club?.country,JSON.stringify(counts));
+          }
+          const eligible=catalog.filter(b=>!['ITA','GER','FRA','MCO'].includes(b.code));
+          for(let i=0;i<eligible.length;i++){
+            const draws=[.99,(i+.5)/eligible.length,.5];
+            const r=selectBirthplace({primary:'GER',secondary:'FRA',club:it,catalog,rng:()=>draws.shift()??.5});
+            assert.equal(r.country,eligible[i].code);
+          }
+          console.log('Uniform alternative countries PASS',eligible.length);
+          const bank=catalog.find(b=>b.code==='ITA');
+          const local=bank.cities.find(c=>c.id===it.id),remote=bank.cities.find(c=>c.region_id!==it.region_id);
+          const reduced=[{...bank,cities:[local,remote]}];
+          let same=0;
+          for(let i=0;i<100000;i++)same+=selectBirthplace({primary:'ITA',club:it,country:'ITA',catalog:reduced,rng}).id===it.id;
+          assert(Math.abs(same/100000-20/55)<.008);
+          console.log('Empty bucket normalization PASS',same);
+          JS
