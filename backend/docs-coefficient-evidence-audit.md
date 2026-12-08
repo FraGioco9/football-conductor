@@ -21,3 +21,10 @@ Restore inventory and actual restore integration remain unverified. Inspect exac
 ## Proposed persistence direction (not a schema approval or implementation)
 
 Generation-scoped club and country seasonal facts and versioned live/official snapshots. Preserve full-precision ordering, immutable closed facts, source provenance and atomic guarded writes. Validate reset/restore, idempotency, inactive seasons and reactivation. No frontend or economic consumers.
+
+## Replay projection
+
+- The season projection consumes verified lineup replay. Domestic memberships come from the approved snapshot, tier and country from the division registry, and placement from the canonical standings. After the last league fixture it requires full league coverage.
+- International match points use the leg's `homeGoals` and `awayGoals`, which the replay validates as regulation plus extra time. The deciding leg's `winnerClubId` provides advancement evidence, including shootouts and aggregate ties. Qualification and direct quarterfinal compensation use the complete international league table.
+- The projection emits the active roster and country participant means. Historical window assembly still needs to supply inactive-season zeros. Lifecycle wiring, migration source, reset integration and restore certification remain pending.
+- At the reviewed HEAD the main backend migration directory ends at `0066_club_training_save_receipts.sql`. This PR has no migration. Recheck the target branch and other pending schema changes before allocating a migration number.
