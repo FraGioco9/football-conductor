@@ -99,3 +99,35 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
  const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
  assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
 });
+
+test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const dispersion=({attributes:a})=>{
+  const values=[a.gk_reflexes,a.gk_handling,a.gk_positioning,a.gk_aerial,a.agility,a.positioning,a.decisions,a.composure];
+  const center=values.reduce((sum,value)=>sum+value,0)/values.length;
+  return Math.sqrt(values.reduce((sum,value)=>sum+(value-center)**2,0)/values.length);
+ };
+ const opts={count:20,seed:'c01-keeper-70-30',primaryPosition:'GK',
+  secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30'};
+ for(const target of [45,60,75,85,90]){
+  const options={...opts,primarySuitability:target,attributes:{passing:36}};
+  const worker=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(worker,generateTrial(options));
+  const uncompressed=generateTrialWithCatalog({...options,attributeDispersion:undefined},pools);
+  assert.ok(worker.candidates.reduce((sum,player)=>sum+dispersion(player),0)<
+   uncompressed.candidates.reduce((sum,player)=>sum+dispersion(player),0));
+  for(const player of worker.candidates){
+   const attrs=player.attributes;
+   assert.equal(attrs.passing,36);
+   const essential=(attrs.gk_reflexes+attrs.gk_handling+attrs.gk_positioning+attrs.gk_aerial)/4;
+   const support=(attrs.agility+attrs.positioning+attrs.decisions+attrs.composure)/4;
+   const score=calculatePositionSuitability(attrs,'GK','70-30');
+   assert.ok(Math.abs(score-(.70*essential+.30*support))<1e-9);
+   assert.ok(Math.abs(score-target)<=.500001);
+   assert.equal(score,calculatePositionSuitability({...attrs,passing:99,technique:99,vision:99,stamina:99},'GK','70-30'));
+  }
+ }
+ const field={...opts,primaryPosition:'CM',primarySuitability:75};
+ const {goalkeeperSuitability,...withoutPolicy}=field;
+ assert.deepEqual(generateTrialWithCatalog(field,pools),generateTrialWithCatalog(withoutPolicy,pools));
+});

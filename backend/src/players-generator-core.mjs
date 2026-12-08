@@ -245,9 +245,10 @@ export function getPositionAttributeProfile(position){
  const additional=roleAdditional[position].split(' ');
  return {essential,support,additional};
 }
-export function calculatePositionSuitability(attributes,position){
+export function calculatePositionSuitability(attributes,position,goalkeeperSuitability){
  const {essential,support,additional}=getPositionAttributeProfile(position);
  const average=keys=>keys.reduce((sum,key)=>sum+attributes[key],0)/keys.length;
+ if(position==='GK'&&goalkeeperSuitability==='70-30')return .70*average(essential)+.30*average(support);
  return .65*average(essential)+.25*average(support)+.10*average(additional);
 }
 const PRIMARY_SUITABILITY_MAX=90; // approved hard cap on generated primary fit, NOT on skills
@@ -272,6 +273,10 @@ function choosePrimarySuitabilityTarget(spec,seed,index){
 // variation, while the cohort target falls as its generated suitability rises.
 const markedDispersionTargets=[[45,10.5],[60,9.8],[75,9],[85,8.3],[90,8]];
 const baselineOutfieldDispersion=[[75,11.2],[85,10.7],[90,10.4]];
+// Compare the keeper's eight scored attributes with the eight essential and
+// supporting attributes of movement players, excluding auxiliary skills.
+const markedGoalkeeperDispersion=[[45,7],[60,6.2],[75,5.4],[85,5],[90,4.8]];
+const baselineGoalkeeperDispersion=[[45,11.3],[60,11.6],[75,11.9],[85,11.1],[90,10.5]];
 function interpolateDispersion(curve,suitability){
  const upper=curve.findIndex(([level])=>level>=suitability);
  if(upper<0)return curve.at(-1)[1];
@@ -304,13 +309,14 @@ function roundedGroup(values,total){
  }
  return result;
 }
-function applyMarkedAttributeDispersion(attributes,role,suitability,overrides){
- // Keeper calibration is separate. Explicit attribute overrides are fixed.
- if(role==='GK')return;
+function applyMarkedAttributeDispersion(attributes,role,suitability,overrides,goalkeeperSuitability){
+ const keeper=role==='GK';
+ if(keeper&&goalkeeperSuitability!=='70-30')return;
  const fieldSkills=ATTRIBUTES.filter(key=>!keeperAttributes.includes(key));
  const shaped=Object.values(getPositionAttributeProfile(role));
  const other=fieldSkills.filter(key=>!shaped.flat().includes(key));
- const groups=[...shaped,other].map(keys=>keys.filter(key=>
+ const selected=keeper?shaped.slice(0,2):[...shaped,other];
+ const groups=selected.map(keys=>keys.filter(key=>
   !Object.prototype.hasOwnProperty.call(overrides??{},key)));
  const automatic=groups.flat();
  if(automatic.length<2)return;
@@ -318,8 +324,10 @@ function applyMarkedAttributeDispersion(attributes,role,suitability,overrides){
  const centersByAttribute=groups.flatMap((keys,i)=>keys.map(()=>centers[i]));
  const variance=attributeVariance(automatic.map(key=>attributes[key]));
  const centerVariance=attributeVariance(centersByAttribute);
- const ratio=Math.min(1,interpolateDispersion(markedDispersionTargets,suitability)/
-  interpolateDispersion(baselineOutfieldDispersion,suitability));
+ const targetCurve=keeper?markedGoalkeeperDispersion:markedDispersionTargets;
+ const baselineCurve=keeper?baselineGoalkeeperDispersion:baselineOutfieldDispersion;
+ const ratio=Math.min(1,interpolateDispersion(targetCurve,suitability)/
+  interpolateDispersion(baselineCurve,suitability));
  const goal=variance*ratio**2;
  const within=variance-centerVariance;
  const withinScale=goal<=centerVariance?0:within>0?Math.sqrt((goal-centerVariance)/within):1;
@@ -328,29 +336,36 @@ function applyMarkedAttributeDispersion(attributes,role,suitability,overrides){
  const values=groups.map((keys,i)=>keys.map(key=>
   center+betweenScale*(centers[i]-center)+withinScale*(attributes[key]-centers[i])));
  // Center the continuous profile on the current primary score. The equal-size
- // role groups contribute 65/25/10 integer units per attribute respectively.
- const weights=[65,25,10];
+ // role groups use integer weight units per attribute for exact rounding.
+ const weights=keeper?[70,30]:[65,25,10];
  const sum=(xs)=>xs.reduce((a,b)=>a+b,0);
- const oldTotals=groups.slice(0,3).map(keys=>sum(keys.map(key=>attributes[key])));
+ const oldTotals=groups.slice(0,weights.length).map(keys=>sum(keys.map(key=>attributes[key])));
  const score=oldTotals.reduce((acc,total,i)=>acc+weights[i]*total,0);
  const freeWeight=weights.reduce((acc,w,i)=>acc+w*groups[i].length,0);
  const correction=freeWeight?(score-weights.reduce((acc,w,i)=>acc+w*sum(values[i]),0))/freeWeight:0;
  for(const xs of values){
   for(let i=0;i<xs.length;i++)xs[i]=Math.max(1,Math.min(99,xs[i]+correction));
  }
- const roundedTargets=values.slice(0,3).map(xs=>Math.round(sum(xs)));
+ const roundedTargets=values.slice(0,weights.length).map(xs=>Math.round(sum(xs)));
  // Search nearby group totals before rounding individual skills. Keeping the
  // weighted score exact also preserves the existing suitability tolerance.
- const min=groups.slice(0,3).map(keys=>keys.length);
+ const min=groups.slice(0,weights.length).map(keys=>keys.length);
  const max=min.map(count=>99*count);
  let best=oldTotals;
  const loss=totals=>totals.reduce((acc,total,i)=>acc+(total-roundedTargets[i])**2,0);
  let bestLoss=loss(best);
  for(let a=Math.max(min[0],roundedTargets[0]-10);a<=Math.min(max[0],roundedTargets[0]+10);a++){
-  for(let b=Math.max(min[1],roundedTargets[1]-10);b<=Math.min(max[1],roundedTargets[1]+10);b++){
-   const c=(score-65*a-25*b)/10;
-   if(!Number.isInteger(c)||c<min[2]||c>max[2])continue;
-   const trial=[a,b,c], trialLoss=loss(trial);
+  const firstB=keeper?(score-weights[0]*a)/weights[1]:Math.max(min[1],roundedTargets[1]-10);
+  const lastB=keeper?firstB:Math.min(max[1],roundedTargets[1]+10);
+  if(!Number.isInteger(firstB)||firstB<min[1]||firstB>max[1])continue;
+  for(let b=firstB;b<=lastB;b++){
+   const trial=[a,b];
+   if(!keeper){
+    const c=(score-weights[0]*a-weights[1]*b)/weights[2];
+    if(!Number.isInteger(c)||c<min[2]||c>max[2])continue;
+    trial.push(c);
+   }
+   const trialLoss=loss(trial);
    if(trialLoss<bestLoss){best=trial;bestLoss=trialLoss;}
   }
  }
@@ -359,7 +374,7 @@ function applyMarkedAttributeDispersion(attributes,role,suitability,overrides){
   for(const [i,key] of keys.entries())attributes[key]=rounded[i];
  }
 }
-function conditionAttributesToPrimarySuitability(attributes,role,target,overrides){
+function conditionAttributesToPrimarySuitability(attributes,role,target,overrides,goalkeeperSuitability){
  const original={...attributes};
  const free=ATTRIBUTES.filter(a=>
   !Object.prototype.hasOwnProperty.call(overrides??{},a)&&
@@ -370,7 +385,7 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
  for(let delta=-99;delta<=99;delta++){
   const trial={...original};
   for(const a of free)trial[a]=clamp(original[a]+delta);
-  const result=calculatePositionSuitability(trial,role);
+  const result=calculatePositionSuitability(trial,role,goalkeeperSuitability);
   const error=Math.abs(result-target);
   if(!best||error<best.error-1e-9||
    (Math.abs(error-best.error)<=1e-9&&Math.abs(delta)<Math.abs(best.delta)))
@@ -380,6 +395,14 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
  if(!best||best.error>.500001)
   throw Error('Unattainable primary suitability '+target+' for '+role+
    ' with the requested manual attribute constraints');
+ if(role==='GK'&&goalkeeperSuitability==='70-30'){
+  // These skills still exist. Follow only a small fraction of the keeper-level
+  // adjustment, since they do not contribute to the target suitability.
+  for(const key of roleAdditional.GK.split(' ')){
+   if(!Object.prototype.hasOwnProperty.call(overrides??{},key))
+    best.attributes[key]=clamp(original[key]+Math.round(best.delta*.10));
+  }
+ }
  Object.assign(attributes,best.attributes);
  return best.result;
 }
@@ -668,9 +691,10 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
   options.experimentalCoherenceMix,options.experimentalRoleOffsets??coherenceOffsets,roleMix);
  const actualPrimarySuitability=useSuitabilityTarget?
   conditionAttributesToPrimarySuitability(attributes,position,
-   primarySuitabilityTarget,options.attributes):null;
+   primarySuitabilityTarget,options.attributes,options.goalkeeperSuitability):null;
  if(options.attributeDispersion==='marked')applyMarkedAttributeDispersion(attributes,position,
-  primarySuitabilityTarget??calculatePositionSuitability(attributes,position),options.attributes);
+  primarySuitabilityTarget??calculatePositionSuitability(attributes,position,options.goalkeeperSuitability),
+  options.attributes,options.goalkeeperSuitability);
  const secondary=secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
@@ -699,6 +723,7 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  return candidate;
 }
 export function generateTrialWithCatalog(options={},nationalNamePools){
+ if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');
  if(options.attributeDispersion!==undefined&&options.attributeDispersion!=='marked')throw Error('Invalid attribute dispersion policy');
  if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
  const count=options.count??100,seed=options.seed??'fa-players-01';
