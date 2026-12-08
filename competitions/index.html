@@ -1487,19 +1487,21 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           </section>
 </section></div>
  <section id="coefficient-rankings" aria-label="Coefficients">
-  <nav class="coefficient-subviews" aria-label="Coefficients">
-   <a class="app-competition-tab app-players-group" data-coefficient-scope="clubs" href="/competitions?view=coefficients&amp;scope=clubs" aria-current="page">Clubs</a>
-   <a class="app-competition-tab app-players-group" data-coefficient-scope="countries" href="/competitions?view=coefficients&amp;scope=countries">Country</a>
-  </nav>
-  <p data-ranking-status role="status" hidden></p>
-  <section class="coefficient-table-view" data-coefficient-table="clubs" aria-label="Club Coefficients">
+  <div class="app-players-toolbar">
+   <nav class="app-players-groups coefficient-subviews" role="tablist" aria-label="Coefficients" data-can-scroll-right="false">
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-clubs" role="tab" data-coefficient-scope="clubs" aria-controls="coefficient-table-clubs" aria-selected="true">Clubs</button>
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-countries" role="tab" data-coefficient-scope="countries" aria-controls="coefficient-table-countries" aria-selected="false" tabindex="-1">Country</button>
+   </nav>
+  </div>
+  <p class="app-competition-status fc-dev-stats-preseason" data-ranking-status role="status" hidden></p>
+  <section class="coefficient-table-view" id="coefficient-table-clubs" data-coefficient-table="clubs" role="tabpanel" aria-labelledby="coefficient-scope-clubs" hidden>
   <div class="app-players-table-scroll" tabindex="0" role="region" aria-label="Club Coefficients">
    <table class="app-players-table coefficient-table" aria-label="Club Coefficients"><thead><tr>
     <th scope="col">Rank</th><th scope="col">Club</th><th scope="col" class="coefficient-active">Coefficient</th>
    </tr></thead><tbody></tbody></table>
   </div>
  </section>
-  <section class="coefficient-table-view" data-coefficient-table="countries" aria-label="Country Coefficients">
+  <section class="coefficient-table-view" id="coefficient-table-countries" data-coefficient-table="countries" role="tabpanel" aria-labelledby="coefficient-scope-countries" hidden>
   <div class="app-players-table-scroll" tabindex="0" role="region" aria-label="Country Coefficients">
    <table class="app-players-table coefficient-table" aria-label="Country Coefficients"><thead><tr>
     <th scope="col">Rank</th><th scope="col">Country</th><th scope="col" class="coefficient-active">Coefficient</th>

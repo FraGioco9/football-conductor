@@ -1,4 +1,4 @@
-const rankingTable = (scope, title) => `<section class="coefficient-table-view" data-coefficient-table="${scope}" aria-label="${title}">
+const rankingTable = (scope, title) => `<section class="coefficient-table-view" id="coefficient-table-${scope}" data-coefficient-table="${scope}" role="tabpanel" aria-labelledby="coefficient-scope-${scope}" hidden>
   <div class="app-players-table-scroll" tabindex="0" role="region" aria-label="${title}">
    <table class="app-players-table coefficient-table" aria-label="${title}"><thead><tr>
     <th scope="col">Rank</th><th scope="col">${scope==='clubs'?'Club':'Country'}</th><th scope="col" class="coefficient-active">Coefficient</th>
@@ -15,11 +15,13 @@ export function renderCoefficientViews(catalogue) {
  </nav>
  <div id="competition-catalogue">${catalogue}</div>
  <section id="coefficient-rankings" aria-label="Coefficients">
-  <nav class="coefficient-subviews" aria-label="Coefficients">
-   <a class="app-competition-tab app-players-group" data-coefficient-scope="clubs" href="/competitions?view=coefficients&amp;scope=clubs" aria-current="page">Clubs</a>
-   <a class="app-competition-tab app-players-group" data-coefficient-scope="countries" href="/competitions?view=coefficients&amp;scope=countries">Country</a>
-  </nav>
-  <p data-ranking-status role="status" hidden></p>
+  <div class="app-players-toolbar">
+   <nav class="app-players-groups coefficient-subviews" role="tablist" aria-label="Coefficients" data-can-scroll-right="false">
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-clubs" role="tab" data-coefficient-scope="clubs" aria-controls="coefficient-table-clubs" aria-selected="true">Clubs</button>
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-countries" role="tab" data-coefficient-scope="countries" aria-controls="coefficient-table-countries" aria-selected="false" tabindex="-1">Country</button>
+   </nav>
+  </div>
+  <p class="app-competition-status fc-dev-stats-preseason" data-ranking-status role="status" hidden></p>
   ${rankingTable('clubs','Club Coefficients')}
   ${rankingTable('countries','Country Coefficients')}
  </section>`;

@@ -41,22 +41,28 @@ if (navigation && panel) {
   }
   for (const link of scopeLinks) {
    const scope = link.dataset.coefficientScope;
-   setLink(link,scope==='clubs'?t.clubList:t.country,current.scope===scope,viewUrl('coefficients',scope));
+   const selected = current.scope===scope;
+   link.textContent = scope==='clubs'?t.clubList:t.country;
+   link.classList.toggle('is-active',selected);
+   link.setAttribute('aria-selected',String(selected));
+   link.tabIndex = selected?0:-1;
   }
 
   panel.hidden = current.view === 'competitions';
   catalogue.hidden = !panel.hidden;
   if (panel.hidden) return;
+  const empty = data!==undefined && !data?.rows.length;
   for (const view of tableViews) view.hidden = view.dataset.coefficientTable!==current.scope;
   const isClub = current.scope==='clubs';
   const wrapper = tableViews.find(view=>!view.hidden);
+  wrapper.hidden = empty || failed;
   const table = wrapper.querySelector('table');
-  for (const node of [wrapper,wrapper.firstElementChild,table]) node.setAttribute('aria-label',t[current.scope]);
+  for (const node of [wrapper.firstElementChild,table]) node.setAttribute('aria-label',t[current.scope]);
   const displayNames = new Intl.DisplayNames(language,{type:'region'});
   const countryName = id=>id==='ENG'?(england[language]??england.en):countryTags.has(id)?displayNames.of(id):id;
 
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
-  status.textContent = failed ? t.error : data===null ? t.empty : '';
+  status.textContent = failed ? t.error : empty ? t.empty : '';
   status.hidden = !status.textContent;
   const seasons = data ? Array.from({length:Math.min(data.season,5)},(_,index)=>data.season-index) : [];
   const head = element('tr');
@@ -132,13 +138,30 @@ if (navigation && panel) {
   paint();
  }
 
- for (const group of [navigation,subviews]) group.addEventListener('click',event=>{
-  const link=event.target.closest('[data-coefficient-view],[data-coefficient-scope]');
-  if (!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
-  event.preventDefault();
-  const href=viewUrl(link.dataset.coefficientView??'coefficients',link.dataset.coefficientScope??current.scope);
+ function select(view, scope) {
+  const href=viewUrl(view,scope);
   if (location.pathname+location.search!==href) history.pushState(null,'',href);
   void sync();
+ }
+ navigation.addEventListener('click',event=>{
+  const link=event.target.closest('[data-coefficient-view]');
+  if (!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+  event.preventDefault();
+  select(link.dataset.coefficientView,current.scope);
+ });
+ subviews.addEventListener('click',event=>{
+  const button=event.target.closest('[data-coefficient-scope]');
+  if (button) select('coefficients',button.dataset.coefficientScope);
+ });
+ subviews.addEventListener('keydown',event=>{
+  const key=event.key;
+  const index=scopeLinks.indexOf(event.target);
+  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(key))return;
+  event.preventDefault();
+  const next=key==='Home'?0:key==='End'?scopeLinks.length-1:
+   (index+(key==='ArrowRight'?1:-1)+scopeLinks.length)%scopeLinks.length;
+  scopeLinks[next].click();
+  scopeLinks[next].focus();
  });
  window.addEventListener('popstate',()=>void sync());
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
