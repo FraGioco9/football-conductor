@@ -14,7 +14,7 @@ export async function resetPlayers(db:Database,access:readonly Statement[]){
   'player_signed_contracts','player_agent_mandates','generated_players'
  ] as const;
  try{
-  await db.batch([...access,...tables.map(table=>db.prepare('DELETE FROM '+table))]);
+  await db.batch([...access,db.prepare('INSERT INTO player_reset_permit(id) VALUES(1)'),...tables.map(table=>db.prepare('DELETE FROM '+table)),db.prepare('DELETE FROM player_reset_permit WHERE id=1')]);
  }catch(error){
   if(error instanceof ApiError)throw error;
   throw new ApiError(409,'player_reset_blocked');
