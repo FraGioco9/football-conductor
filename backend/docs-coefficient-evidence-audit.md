@@ -34,3 +34,8 @@ Generation-scoped club and country seasonal facts and versioned live/official sn
 - Migration `0071_sporting_coefficients.sql` stores a versioned immutable snapshot per verified day. An official publication references the day 56 snapshot and the verified archive hash. Official publication is accepted only at the closed world revision.
 - Country fractions are serialized as decimal strings and included in the canonical facts hash. The snapshot retains the exact day receipt hash. Reset deletes publications before their snapshots and snapshots before sporting receipts using the existing reset permit.
 - Storage statement builders are available for the daily and close batches. Runtime publication wiring, historical window reads and restore certification remain pending. The migration contains no backfill for seasons that predate publication.
+
+## Lifecycle publication
+
+- The first live snapshot is committed with international calendar publication, at the end of the verified empty prefix. Each subsequent sporting advance writes a snapshot with its day receipt and world revision.
+- Closing re-derives day 56 from the independently verified archive replay. It requires the existing snapshot to match exactly, or seeds the missing final snapshot for an active season already at day 56 at rollout. The official publication is committed in the close batch. Existing closed seasons are outside this compatibility path.

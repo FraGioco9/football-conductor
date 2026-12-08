@@ -1,8 +1,7 @@
 import divisions from '../../data/divisions.json' with { type: 'json' };
 import { domesticUnits, internationalUnits, countryUnits, type Fraction } from './domain/qualification/coefficients.ts';
 import { rankLeagueTable } from './league-standings.ts';
-import type { LineupSeasonReplayV1 } from './lineup-season-replay.ts';
-import type { FinalizedSportingMatch } from './knockout-progression.ts';
+import type { FinalizedSportingMatch, Progression } from './knockout-progression.ts';
 
 type CupStage = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -32,11 +31,11 @@ function coefficientMatchPoints(score: Pick<FinalizedSportingMatch, 'homeGoals' 
   return score.homeGoals > score.awayGoals ? [2, 0] : [0, 2];
 }
 
-/** Projects the active roster from a verified official replay. */
+/** Projects the active roster from verified official sporting progression. */
 export async function deriveSeasonCoefficientEvidence(
-  replay: LineupSeasonReplayV1,
+  progression: Progression,
 ): Promise<SeasonCoefficientEvidence> {
-  const { snapshot, schedule, lastDay, results, ties } = replay.progression;
+  const { snapshot, schedule, lastDay, results, ties } = progression;
   const clubs = new Map<string, ClubSeasonCoefficient>();
   const countryParticipants = new Map<string, number[]>();
 

@@ -62,15 +62,13 @@ describe('COEF seasonal evidence', () => {
   results.set(firstLeg.id, { homeGoals: 1, awayGoals: 0 });
   // The away club wins the shootout after losing the leg 1–0 in extra time.
   results.set(lastLeg.id, { homeGoals: 1, awayGoals: 0, winnerClubId: awayClubId });
-  const replay = {
-   progression: {
+  const progression = {
     snapshot: { bindings }, lastDay: 3, schedule: { season: 1, seed: 'a seed for the table', fixtures }, results,
     ties: new Map([['playoff', {
      competitionId: 'int-1', phaseId: 'playoffs', fixtures: [{ fixture: firstLeg }, { fixture: lastLeg }],
     }]]),
-   },
   } as unknown as Parameters<typeof deriveSeasonCoefficientEvidence>[0];
-  const evidence = await deriveSeasonCoefficientEvidence(replay);
+  const evidence = await deriveSeasonCoefficientEvidence(progression);
   assert.equal(evidence.clubs.length, 32);
   assert.equal(evidence.clubs.find(club => club.clubId === homeClubId)?.internationalUnits, 9 * 30);
   assert.equal(evidence.clubs.find(club => club.clubId === awayClubId)?.internationalUnits, 10 * 30);
