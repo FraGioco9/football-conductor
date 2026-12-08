@@ -38,15 +38,13 @@ function localCookie(value){
  if(cookies.length>1||cookies.length===1&&!/^fc_player_local=[a-f0-9]{64}$/.test(cookies[0]))throw Error('invalid cookie');
  return cookies.length?'__Host-fc_player='+cookies[0].split('=')[1]:'';
 }
-function responseCookie(values,session){
+function responseCookie(values){
  if(values===undefined)return undefined;
  if(!Array.isArray(values)||values.length!==1)throw Error('unexpected cookie');
  const parts=values[0].split(';').map(v=>v.trim());
  if(parts.length!==6||!/^__Host-fc_player=(?:[a-f0-9]{64})?$/.test(parts[0]))throw Error('invalid cookie');
  // Reader-first bridge must not silently switch aliases or introduce a canonical
  // cookie to a legacy/no-cookie client. A later rollout owns that protocol.
- const expected='__Host-fc_player=';
- if(!parts[0].startsWith(expected))throw Error('unexpected cookie alias');
  const attrs=parts.slice(1);
  if(new Set(attrs).size!==5||!['Secure','HttpOnly','SameSite=Strict','Path=/'].every(v=>attrs.includes(v)))throw Error('unsafe cookie');
  const age=attrs.find(v=>/^Max-Age=(?:0|2592000)$/.test(v));
@@ -125,7 +123,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   const out={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
   if(!publicRead){
-   const cookie=responseCookie(result.headers['set-cookie'],session);if(cookie)out['set-cookie']=cookie;
+   const cookie=responseCookie(result.headers['set-cookie']);if(cookie)out['set-cookie']=cookie;
    for(const key of ['retry-after','allow'])if(typeof result.headers[key]==='string')out[key]=result.headers[key];
    if(isTrainingTransportPath(path)&&typeof result.headers['x-csrf-token']==='string')out['X-CSRF-Token']=result.headers['x-csrf-token'];
   }

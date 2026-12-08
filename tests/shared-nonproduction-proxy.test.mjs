@@ -398,16 +398,16 @@ test('shared bridge preserves canonical cookie name and rejects ambiguous aliase
  });
  assert.equal(canonical.status,200);
  assert.deepEqual(canonical.headers['set-cookie'],['fc_player_local=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0']);
- for(const cookie of ['fc_player_local=bad','fc_player_local='+token+'; fc_player_local='+token,'fc_player_local='+token+'; fc_player_local='+token]){
+ for(const cookie of ['fc_player_local=bad','fc_player_local='+token+'; fc_player_local='+token]){
   let calls=0;const blocked=await run(req({headers:{cookie}}),async()=>{calls++;return context()});
   assert.equal(blocked.status,403);assert.equal(calls,0);
  }
 });
 
-test('reader-first bridge never accepts a switched upstream cookie alias or multiple Set-Cookie values',async()=>{
+test('canonical proxy never accepts a retired upstream cookie alias or multiple Set-Cookie values',async()=>{
  const fa='__Host-fa_player=',fc='__Host-fc_player=',flags='; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';
  for(const [cookie,values] of [
-  [undefined,[fa+flags]],['fc_player_local='+token,[fa+flags]],['fc_player_local='+token,[fa+flags]],
+  [undefined,[fa+flags]],['fc_player_local='+token,[fa+flags]],
   ['fc_player_local='+token,[fa+flags,fc+flags]],['fc_player_local='+token,[fc+flags,fc+flags]]
  ]){
   let n=0;const res=await run(req({headers:cookie===undefined?{}:{cookie}}),async()=>++n===1?context():{status:200,headers:{'set-cookie':values},body:Buffer.from('{}')});
@@ -423,4 +423,13 @@ test('target rejection after handshake never drops the legacy pool marker or ret
   return {status:503,headers:{},body:Buffer.from('{"error":{"code":"environment_unavailable"}}')};
  });
  assert.equal(res.status,503);assert.equal(n,2);assert.equal(res.headers['set-cookie'],undefined);
+});
+
+test('canonical proxy ignores retired incoming cookie alongside canonical cookie',async()=>{
+ let n=0;const res=await run(req({headers:{cookie:'fa_player_local='+token+'; fc_player_local='+token}}),async(url,options)=>{
+  if(++n===1)return context();
+  assert.equal(options.headers.cookie,'__Host-fc_player='+token);
+  return {status:200,headers:{},body:Buffer.from('{}')};
+ });
+ assert.equal(res.status,200);assert.equal(n,2);
 });
