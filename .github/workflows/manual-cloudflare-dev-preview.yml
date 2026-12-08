@@ -136,7 +136,7 @@ jobs:
           assert.ok(token,'Missing existing Preview API credential');
           const root='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
           const get=async path=>{const x=await fetch(root+path,{headers:{Authorization:'Bearer '+token}});if(!x.ok)throw Error('Cloudflare metadata unavailable: HTTP '+x.status);const j=await x.json();if(j.success!==true)throw Error('Cloudflare metadata unavailable');return j.result};
-          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9';
+          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='3e69664f-401c-4aa6-a96b-0048fc6d6424';
           const app=await get('/workers/'+appId),s=await get('/workers/'+supportId);
           assert.equal(app.name,'preview');assert.equal(s.name,'football-conductor-support-preview');
           assert.equal(app.subdomain?.enabled,false);assert.equal(app.subdomain?.previews_enabled,false);assert.equal(s.subdomain?.enabled,false);assert.equal(s.subdomain?.previews_enabled,false);
@@ -166,7 +166,7 @@ jobs:
           const r=await fetch(url,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
           assert.ok(r.ok,'Staged metadata unavailable');
           const j=await r.json();assert.equal(j.success,true);
-          const v=j.result;assert.notEqual(v.id,'3ab1f31d-dd8d-43b5-9581-f82bb6bf9bf9');
+          const v=j.result;assert.notEqual(v.id,'3e69664f-401c-4aa6-a96b-0048fc6d6424');
           const binding=name=>v.bindings.find(b=>b.name===name);
           assert.equal(binding('PREVIEW_SOURCE_SHA')?.text,process.env.EXPECTED_SHA);
           assert.equal(binding('SUPPORT_ENABLED')?.text,'true');
