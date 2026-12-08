@@ -1,0 +1,1506 @@
+{
+  "code": "NOR",
+  "rank": 19,
+  "cities": [
+    {
+      "id": 3143244,
+      "city": "Oslo",
+      "population": 1082575
+    },
+    {
+      "id": 3161732,
+      "city": "Bergen",
+      "population": 294029
+    },
+    {
+      "id": 3133880,
+      "city": "Trondheim",
+      "population": 216518
+    },
+    {
+      "id": 3137115,
+      "city": "Stavanger",
+      "population": 151669
+    },
+    {
+      "id": 3149318,
+      "city": "Kristiansand",
+      "population": 117237
+    },
+    {
+      "id": 3159016,
+      "city": "Drammen",
+      "population": 106013
+    },
+    {
+      "id": 3147465,
+      "city": "Lillestrøm",
+      "population": 89684
+    },
+    {
+      "id": 3140321,
+      "city": "Sandnes",
+      "population": 85386
+    },
+    {
+      "id": 3156529,
+      "city": "Fredrikstad",
+      "population": 83761
+    },
+    {
+      "id": 3140390,
+      "city": "Sandefjord",
+      "population": 64345
+    },
+    {
+      "id": 3162657,
+      "city": "Asker",
+      "population": 61906
+    },
+    {
+      "id": 3140084,
+      "city": "Sarpsborg",
+      "population": 59038
+    },
+    {
+      "id": 3134331,
+      "city": "Tønsberg",
+      "population": 55387
+    },
+    {
+      "id": 3163392,
+      "city": "Ålesund",
+      "population": 52626
+    },
+    {
+      "id": 3139075,
+      "city": "Skien",
+      "population": 50595
+    },
+    {
+      "id": 3145375,
+      "city": "Moss",
+      "population": 49668
+    },
+    {
+      "id": 3133895,
+      "city": "Tromsø",
+      "population": 41915
+    },
+    {
+      "id": 3153623,
+      "city": "Haugesund",
+      "population": 40321
+    },
+    {
+      "id": 3162778,
+      "city": "Åsane",
+      "population": 40146
+    },
+    {
+      "id": 3144631,
+      "city": "Nesttun",
+      "population": 35638
+    },
+    {
+      "id": 3142657,
+      "city": "Porsgrunn",
+      "population": 34377
+    },
+    {
+      "id": 3160881,
+      "city": "Bodø",
+      "population": 34073
+    },
+    {
+      "id": 3162955,
+      "city": "Arendal",
+      "population": 30916
+    },
+    {
+      "id": 3137942,
+      "city": "Sola",
+      "population": 29541
+    },
+    {
+      "id": 3154084,
+      "city": "Hamar",
+      "population": 29479
+    },
+    {
+      "id": 3147474,
+      "city": "Lillehammer",
+      "population": 29011
+    },
+    {
+      "id": 3151770,
+      "city": "Horten",
+      "population": 27178
+    },
+    {
+      "id": 3155041,
+      "city": "Grimstad",
+      "population": 24017
+    },
+    {
+      "id": 3149312,
+      "city": "Kristiansund",
+      "population": 24013
+    },
+    {
+      "id": 3148129,
+      "city": "Larvik",
+      "population": 23113
+    },
+    {
+      "id": 3145580,
+      "city": "Molde",
+      "population": 22410
+    },
+    {
+      "id": 3154209,
+      "city": "Halden",
+      "population": 21970
+    },
+    {
+      "id": 3153823,
+      "city": "Harstad",
+      "population": 20953
+    },
+    {
+      "id": 3147698,
+      "city": "Levanger",
+      "population": 20171
+    },
+    {
+      "id": 3134628,
+      "city": "Time",
+      "population": 19781
+    },
+    {
+      "id": 3145614,
+      "city": "Mo i Rana",
+      "population": 18866
+    },
+    {
+      "id": 3133904,
+      "city": "Tromsdalen",
+      "population": 18291
+    },
+    {
+      "id": 3149563,
+      "city": "Kongsberg",
+      "population": 17667
+    },
+    {
+      "id": 3155573,
+      "city": "Gjøvik",
+      "population": 17596
+    },
+    {
+      "id": 3136765,
+      "city": "Stjørdalshalsen",
+      "population": 15693
+    },
+    {
+      "id": 847633,
+      "city": "Alta",
+      "population": 15094
+    },
+    {
+      "id": 3144987,
+      "city": "Narvik",
+      "population": 14141
+    },
+    {
+      "id": 3147822,
+      "city": "Leirvik",
+      "population": 14126
+    },
+    {
+      "id": 3151917,
+      "city": "Hønefoss",
+      "population": 13678
+    },
+    {
+      "id": 3135833,
+      "city": "Strand",
+      "population": 13474
+    },
+    {
+      "id": 3136947,
+      "city": "Steinkjer",
+      "population": 13060
+    },
+    {
+      "id": 6951004,
+      "city": "Stjørdal",
+      "population": 13032
+    },
+    {
+      "id": 3132208,
+      "city": "Vennesla",
+      "population": 12816
+    },
+    {
+      "id": 3139081,
+      "city": "Ski",
+      "population": 12513
+    },
+    {
+      "id": 3158300,
+      "city": "Elverum",
+      "population": 12490
+    },
+    {
+      "id": 3162651,
+      "city": "Askim",
+      "population": 12482
+    },
+    {
+      "id": 3159822,
+      "city": "Bryne",
+      "population": 12465
+    },
+    {
+      "id": 3150851,
+      "city": "Jessheim",
+      "population": 12365
+    },
+    {
+      "id": 3144075,
+      "city": "Notodden",
+      "population": 12359
+    },
+    {
+      "id": 3149533,
+      "city": "Kongsvinger",
+      "population": 12338
+    },
+    {
+      "id": 3147743,
+      "city": "Lenvik",
+      "population": 11679
+    },
+    {
+      "id": 3136725,
+      "city": "Stokke",
+      "population": 11657
+    },
+    {
+      "id": 3149512,
+      "city": "Kopervik",
+      "population": 11561
+    },
+    {
+      "id": 779683,
+      "city": "Hammerfest",
+      "population": 11448
+    },
+    {
+      "id": 3158792,
+      "city": "Egersund",
+      "population": 11433
+    },
+    {
+      "id": 3135642,
+      "city": "Strømmen",
+      "population": 11410
+    },
+    {
+      "id": 3158960,
+      "city": "Drøbak",
+      "population": 11363
+    },
+    {
+      "id": 3146463,
+      "city": "Mandal",
+      "population": 11053
+    },
+    {
+      "id": 3159894,
+      "city": "Brumunddal",
+      "population": 11019
+    },
+    {
+      "id": 3336585,
+      "city": "Nesoddtangen",
+      "population": 10911
+    },
+    {
+      "id": 3131449,
+      "city": "Volda",
+      "population": 10809
+    },
+    {
+      "id": 3137405,
+      "city": "Sortland",
+      "population": 10468
+    },
+    {
+      "id": 3156804,
+      "city": "Førde",
+      "population": 10339
+    },
+    {
+      "id": 7626354,
+      "city": "Kleppe",
+      "population": 10092
+    },
+    {
+      "id": 3145386,
+      "city": "Mosjøen",
+      "population": 9636
+    },
+    {
+      "id": 3153890,
+      "city": "Haram",
+      "population": 9357
+    },
+    {
+      "id": 3157090,
+      "city": "Flekkefjord",
+      "population": 9048
+    },
+    {
+      "id": 3156980,
+      "city": "Florø",
+      "population": 9024
+    },
+    {
+      "id": 3137971,
+      "city": "Søgne",
+      "population": 9000
+    },
+    {
+      "id": 3142539,
+      "city": "Råholt",
+      "population": 8593
+    },
+    {
+      "id": 3145023,
+      "city": "Namsos",
+      "population": 8413
+    },
+    {
+      "id": 3132176,
+      "city": "Verdal",
+      "population": 8308
+    },
+    {
+      "id": 3143423,
+      "city": "Orkanger",
+      "population": 8204
+    },
+    {
+      "id": 3147467,
+      "city": "Lillesand",
+      "population": 7966
+    },
+    {
+      "id": 3162797,
+      "city": "Ås",
+      "population": 7961
+    },
+    {
+      "id": 3140621,
+      "city": "Sæveland",
+      "population": 7873
+    },
+    {
+      "id": 3142228,
+      "city": "Raufoss",
+      "population": 7839
+    },
+    {
+      "id": 9403880,
+      "city": "Orstad",
+      "population": 7358
+    },
+    {
+      "id": 3150915,
+      "city": "Jar",
+      "population": 7271
+    },
+    {
+      "id": 3145080,
+      "city": "Nærbø",
+      "population": 7269
+    },
+    {
+      "id": 3150742,
+      "city": "Jørpeland",
+      "population": 7230
+    },
+    {
+      "id": 3135601,
+      "city": "Stryn",
+      "population": 7207
+    },
+    {
+      "id": 3162668,
+      "city": "Ask",
+      "population": 6890
+    },
+    {
+      "id": 3162924,
+      "city": "Indre Arna",
+      "population": 6536
+    },
+    {
+      "id": 3157686,
+      "city": "Fetsund",
+      "population": 6441
+    },
+    {
+      "id": 3146470,
+      "city": "Malvik",
+      "population": 6419
+    },
+    {
+      "id": 3146125,
+      "city": "Melhus",
+      "population": 6393
+    },
+    {
+      "id": 3134865,
+      "city": "Tananger",
+      "population": 6377
+    },
+    {
+      "id": 3336588,
+      "city": "Ørsta",
+      "population": 6337
+    },
+    {
+      "id": 3152132,
+      "city": "Holmestrand",
+      "population": 6135
+    },
+    {
+      "id": 3133681,
+      "city": "Tvedestrand",
+      "population": 6115
+    },
+    {
+      "id": 3148776,
+      "city": "Kvinesdal",
+      "population": 6024
+    },
+    {
+      "id": 3157781,
+      "city": "Fauske",
+      "population": 5953
+    },
+    {
+      "id": 3149813,
+      "city": "Kløfta",
+      "population": 5942
+    },
+    {
+      "id": 3137091,
+      "city": "Stavern",
+      "population": 5902
+    },
+    {
+      "id": 3137390,
+      "city": "Sørumsand",
+      "population": 5878
+    },
+    {
+      "id": 3149720,
+      "city": "Knarvik",
+      "population": 5875
+    },
+    {
+      "id": 3133349,
+      "city": "Ulsteinvik",
+      "population": 5788
+    },
+    {
+      "id": 3140301,
+      "city": "Sandnessjøen",
+      "population": 5778
+    },
+    {
+      "id": 3141332,
+      "city": "Røros",
+      "population": 5572
+    },
+    {
+      "id": 3131329,
+      "city": "Voss",
+      "population": 5571
+    },
+    {
+      "id": 3145094,
+      "city": "Mysen",
+      "population": 5516
+    },
+    {
+      "id": 3151942,
+      "city": "Hommelvik",
+      "population": 5418
+    },
+    {
+      "id": 3132058,
+      "city": "Vestby",
+      "population": 5330
+    },
+    {
+      "id": 3134070,
+      "city": "Tranby",
+      "population": 5322
+    },
+    {
+      "id": 8558570,
+      "city": "Luster",
+      "population": 5302
+    },
+    {
+      "id": 3162321,
+      "city": "Austevoll",
+      "population": 5297
+    },
+    {
+      "id": 3149412,
+      "city": "Kragerø",
+      "population": 5158
+    },
+    {
+      "id": 3159954,
+      "city": "Brønnøysund",
+      "population": 5045
+    },
+    {
+      "id": 3163443,
+      "city": "Åkrehamn",
+      "population": 5018
+    },
+    {
+      "id": 3157679,
+      "city": "Fevik",
+      "population": 4989
+    },
+    {
+      "id": 3134521,
+      "city": "Tjøme",
+      "population": 4928
+    },
+    {
+      "id": 3143830,
+      "city": "Odda",
+      "population": 4876
+    },
+    {
+      "id": 3150911,
+      "city": "Jaren",
+      "population": 4848
+    },
+    {
+      "id": 3135020,
+      "city": "Svolvær",
+      "population": 4720
+    },
+    {
+      "id": 3141156,
+      "city": "Rotnes",
+      "population": 4705
+    },
+    {
+      "id": 777073,
+      "city": "Vadsø",
+      "population": 4654
+    },
+    {
+      "id": 3141747,
+      "city": "Risør",
+      "population": 4609
+    },
+    {
+      "id": 3145689,
+      "city": "Moelv",
+      "population": 4547
+    },
+    {
+      "id": 13561697,
+      "city": "Greverud",
+      "population": 4500
+    },
+    {
+      "id": 3144110,
+      "city": "Norheimsund",
+      "population": 4399
+    },
+    {
+      "id": 3143513,
+      "city": "Oppdal",
+      "population": 4310
+    },
+    {
+      "id": 3150842,
+      "city": "Jevnaker",
+      "population": 4308
+    },
+    {
+      "id": 3146270,
+      "city": "Maura",
+      "population": 4224
+    },
+    {
+      "id": 3140056,
+      "city": "Sauda",
+      "population": 4174
+    },
+    {
+      "id": 3135377,
+      "city": "Sunndalsøra",
+      "population": 4054
+    },
+    {
+      "id": 8558573,
+      "city": "Skarbøvik",
+      "population": 4000
+    },
+    {
+      "id": 7288345,
+      "city": "Sogndal",
+      "population": 3995
+    },
+    {
+      "id": 3135124,
+      "city": "Svelvik",
+      "population": 3926
+    },
+    {
+      "id": 3157549,
+      "city": "Finnsnes",
+      "population": 3907
+    },
+    {
+      "id": 3163506,
+      "city": "Ågotnes",
+      "population": 3821
+    },
+    {
+      "id": 3142520,
+      "city": "Rakkestad",
+      "population": 3779
+    },
+    {
+      "id": 9404010,
+      "city": "Nordstranda",
+      "population": 3700
+    },
+    {
+      "id": 3146684,
+      "city": "Lyngdal",
+      "population": 3671
+    },
+    {
+      "id": 3153861,
+      "city": "Hareid",
+      "population": 3626
+    },
+    {
+      "id": 3141682,
+      "city": "Rjukan",
+      "population": 3568
+    },
+    {
+      "id": 7626400,
+      "city": "Leknes",
+      "population": 3556
+    },
+    {
+      "id": 779303,
+      "city": "Kirkenes",
+      "population": 3529
+    },
+    {
+      "id": 3138423,
+      "city": "Skui",
+      "population": 3487
+    },
+    {
+      "id": 3146631,
+      "city": "Lysaker",
+      "population": 3439
+    },
+    {
+      "id": 3140573,
+      "city": "Sagvåg",
+      "population": 3419
+    },
+    {
+      "id": 3162412,
+      "city": "Aure",
+      "population": 3384
+    },
+    {
+      "id": 3157799,
+      "city": "Farsund",
+      "population": 3377
+    },
+    {
+      "id": 3134656,
+      "city": "Tertnes",
+      "population": 3376
+    },
+    {
+      "id": 3136690,
+      "city": "Stokmarknes",
+      "population": 3367
+    },
+    {
+      "id": 3146487,
+      "city": "Måløy",
+      "population": 3343
+    },
+    {
+      "id": 3138429,
+      "city": "Skudeneshavn",
+      "population": 3334
+    },
+    {
+      "id": 3132644,
+      "city": "Varhaug",
+      "population": 3314
+    },
+    {
+      "id": 3157162,
+      "city": "Flateby",
+      "population": 3298
+    },
+    {
+      "id": 3162906,
+      "city": "Årnes",
+      "population": 3289
+    },
+    {
+      "id": 3131684,
+      "city": "Vikersund",
+      "population": 3232
+    },
+    {
+      "id": 3134776,
+      "city": "Tau",
+      "population": 3212
+    },
+    {
+      "id": 3137245,
+      "city": "Spydeberg",
+      "population": 3166
+    },
+    {
+      "id": 3158616,
+      "city": "Eidsvåg",
+      "population": 3120
+    },
+    {
+      "id": 3134429,
+      "city": "Tofte",
+      "population": 3109
+    },
+    {
+      "id": 3140636,
+      "city": "Sætre",
+      "population": 3009
+    },
+    {
+      "id": 3144369,
+      "city": "Nordfjordeid",
+      "population": 2974
+    },
+    {
+      "id": 3135813,
+      "city": "Stranda",
+      "population": 2969
+    },
+    {
+      "id": 3161532,
+      "city": "Birkeland",
+      "population": 2962
+    },
+    {
+      "id": 3162682,
+      "city": "Åsgårdstrand",
+      "population": 2959
+    },
+    {
+      "id": 3160082,
+      "city": "Svortland",
+      "population": 2932
+    },
+    {
+      "id": 3159143,
+      "city": "Dokka",
+      "population": 2924
+    },
+    {
+      "id": 7288344,
+      "city": "Vik",
+      "population": 2899
+    },
+    {
+      "id": 3147104,
+      "city": "Løding",
+      "population": 2835
+    },
+    {
+      "id": 3133498,
+      "city": "Tynset",
+      "population": 2779
+    },
+    {
+      "id": 3141107,
+      "city": "Røyken",
+      "population": 2775
+    },
+    {
+      "id": 3205608,
+      "city": "Vormedal",
+      "population": 2774
+    },
+    {
+      "id": 3155567,
+      "city": "Justvik",
+      "population": 2770
+    },
+    {
+      "id": 3146897,
+      "city": "Løten",
+      "population": 2754
+    },
+    {
+      "id": 3336591,
+      "city": "Vedavågen",
+      "population": 2728
+    },
+    {
+      "id": 3133402,
+      "city": "Ulefoss",
+      "population": 2697
+    },
+    {
+      "id": 3163146,
+      "city": "Andenes",
+      "population": 2694
+    },
+    {
+      "id": 3131538,
+      "city": "Vinstra",
+      "population": 2678
+    },
+    {
+      "id": 3162475,
+      "city": "Auli",
+      "population": 2638
+    },
+    {
+      "id": 3131246,
+      "city": "Ytre Arna",
+      "population": 2626
+    },
+    {
+      "id": 3141310,
+      "city": "Rørvik",
+      "population": 2615
+    },
+    {
+      "id": 3154539,
+      "city": "Gullhaug",
+      "population": 2604
+    },
+    {
+      "id": 3141548,
+      "city": "Rognan",
+      "population": 2584
+    },
+    {
+      "id": 3140825,
+      "city": "Rygge",
+      "population": 2567
+    },
+    {
+      "id": 3139244,
+      "city": "Skarnes",
+      "population": 2557
+    },
+    {
+      "id": 3138747,
+      "city": "Skodje",
+      "population": 2544
+    },
+    {
+      "id": 780643,
+      "city": "Bjørnevatn",
+      "population": 2536
+    },
+    {
+      "id": 3155422,
+      "city": "Gol",
+      "population": 2530
+    },
+    {
+      "id": 3160911,
+      "city": "Bø",
+      "population": 2522
+    },
+    {
+      "id": 3155913,
+      "city": "Geilo",
+      "population": 2500
+    },
+    {
+      "id": 7280466,
+      "city": "Frosta",
+      "population": 2495
+    },
+    {
+      "id": 779554,
+      "city": "Honningsvåg",
+      "population": 2484
+    },
+    {
+      "id": 3148602,
+      "city": "Kyrksæterøra",
+      "population": 2471
+    },
+    {
+      "id": 3139765,
+      "city": "Setermoen",
+      "population": 2464
+    },
+    {
+      "id": 777682,
+      "city": "Skjervøy",
+      "population": 2460
+    },
+    {
+      "id": 3140431,
+      "city": "Sandane",
+      "population": 2447
+    },
+    {
+      "id": 3163269,
+      "city": "Alvdal",
+      "population": 2445
+    },
+    {
+      "id": 3132428,
+      "city": "Vatne",
+      "population": 2439
+    },
+    {
+      "id": 3133819,
+      "city": "Innbygda",
+      "population": 2433
+    },
+    {
+      "id": 3137169,
+      "city": "Stange",
+      "population": 2416
+    },
+    {
+      "id": 3336590,
+      "city": "Ryggebyen",
+      "population": 2416
+    },
+    {
+      "id": 3163155,
+      "city": "Åndalsnes",
+      "population": 2403
+    },
+    {
+      "id": 7626371,
+      "city": "Elnesvågen",
+      "population": 2362
+    },
+    {
+      "id": 8504433,
+      "city": "Billingstad",
+      "population": 2349
+    },
+    {
+      "id": 3161346,
+      "city": "Bjørkelangen",
+      "population": 2346
+    },
+    {
+      "id": 3150639,
+      "city": "Kabelvåg",
+      "population": 2291
+    },
+    {
+      "id": 779082,
+      "city": "Lakselv",
+      "population": 2283
+    },
+    {
+      "id": 3143120,
+      "city": "Otta",
+      "population": 2283
+    },
+    {
+      "id": 3163410,
+      "city": "Ål",
+      "population": 2278
+    },
+    {
+      "id": 3151272,
+      "city": "Hylkje",
+      "population": 2277
+    },
+    {
+      "id": 3146160,
+      "city": "Melbu",
+      "population": 2257
+    },
+    {
+      "id": 3141982,
+      "city": "Rena",
+      "population": 2216
+    },
+    {
+      "id": 3147026,
+      "city": "Fossbergom",
+      "population": 2211
+    },
+    {
+      "id": 3134349,
+      "city": "Tomter",
+      "population": 2209
+    },
+    {
+      "id": 3144534,
+      "city": "Nodeland",
+      "population": 2208
+    },
+    {
+      "id": 11748571,
+      "city": "Lyefjell",
+      "population": 2200
+    },
+    {
+      "id": 3162385,
+      "city": "Aursmoen",
+      "population": 2173
+    },
+    {
+      "id": 780717,
+      "city": "Båtsfjord",
+      "population": 2166
+    },
+    {
+      "id": 3153694,
+      "city": "Hauge i Dalane",
+      "population": 2148
+    },
+    {
+      "id": 3160310,
+      "city": "Brattvåg",
+      "population": 2146
+    },
+    {
+      "id": 3152884,
+      "city": "Hermansverk",
+      "population": 2144
+    },
+    {
+      "id": 3147498,
+      "city": "Liknes",
+      "population": 2141
+    },
+    {
+      "id": 3157977,
+      "city": "Evjen",
+      "population": 2127
+    },
+    {
+      "id": 3153517,
+      "city": "Hauknes",
+      "population": 2110
+    },
+    {
+      "id": 3131824,
+      "city": "Vigrestad",
+      "population": 2090
+    },
+    {
+      "id": 3345453,
+      "city": "Vestnes",
+      "population": 2088
+    },
+    {
+      "id": 3144733,
+      "city": "Nesbyen",
+      "population": 2086
+    },
+    {
+      "id": 3232860,
+      "city": "Myre",
+      "population": 2086
+    },
+    {
+      "id": 3146049,
+      "city": "Melsomvik",
+      "population": 2067
+    },
+    {
+      "id": 3151719,
+      "city": "Hov",
+      "population": 2054
+    },
+    {
+      "id": 3151574,
+      "city": "Høyanger",
+      "population": 2051
+    },
+    {
+      "id": 3132720,
+      "city": "Vanse",
+      "population": 2016
+    },
+    {
+      "id": 779330,
+      "city": "Kautokeino",
+      "population": 2000
+    },
+    {
+      "id": 3145148,
+      "city": "Myre",
+      "population": 1995
+    },
+    {
+      "id": 3157889,
+      "city": "Fagerstrand",
+      "population": 1990
+    },
+    {
+      "id": 3147102,
+      "city": "Lødingen",
+      "population": 1976
+    },
+    {
+      "id": 3137304,
+      "city": "Spetalen",
+      "population": 1969
+    },
+    {
+      "id": 3157897,
+      "city": "Fagernes",
+      "population": 1951
+    },
+    {
+      "id": 3138701,
+      "city": "Skogn",
+      "population": 1935
+    },
+    {
+      "id": 3145617,
+      "city": "Moi",
+      "population": 1926
+    },
+    {
+      "id": 3153158,
+      "city": "Hell",
+      "population": 1921
+    },
+    {
+      "id": 3152989,
+      "city": "Hemsedal",
+      "population": 1876
+    },
+    {
+      "id": 777019,
+      "city": "Vardø",
+      "population": 1875
+    },
+    {
+      "id": 3138955,
+      "city": "Skjeberg",
+      "population": 1862
+    },
+    {
+      "id": 779350,
+      "city": "Kárášjohka",
+      "population": 1844
+    },
+    {
+      "id": 3160100,
+      "city": "Brekstad",
+      "population": 1835
+    },
+    {
+      "id": 3139826,
+      "city": "Selvik",
+      "population": 1829
+    },
+    {
+      "id": 3139819,
+      "city": "Sem",
+      "population": 1827
+    },
+    {
+      "id": 3150437,
+      "city": "Karlshus",
+      "population": 1801
+    },
+    {
+      "id": 3158046,
+      "city": "Espeland",
+      "population": 1793
+    },
+    {
+      "id": 3157436,
+      "city": "Fitjar",
+      "population": 1751
+    },
+    {
+      "id": 847634,
+      "city": "Rypefjord",
+      "population": 1731
+    },
+    {
+      "id": 3143427,
+      "city": "Ørje",
+      "population": 1722
+    },
+    {
+      "id": 3138624,
+      "city": "Skoppum",
+      "population": 1713
+    },
+    {
+      "id": 3139148,
+      "city": "Skaun",
+      "population": 1682
+    },
+    {
+      "id": 3135728,
+      "city": "Straumen",
+      "population": 1670
+    },
+    {
+      "id": 3155152,
+      "city": "Gravdal",
+      "population": 1662
+    },
+    {
+      "id": 3149727,
+      "city": "Knappskog",
+      "population": 1640
+    },
+    {
+      "id": 3142754,
+      "city": "Øystese",
+      "population": 1634
+    },
+    {
+      "id": 3143368,
+      "city": "Ørnes",
+      "population": 1624
+    },
+    {
+      "id": 3156521,
+      "city": "Frekhaug",
+      "population": 1610
+    },
+    {
+      "id": 3136618,
+      "city": "Storebø",
+      "population": 1588
+    },
+    {
+      "id": 3154704,
+      "city": "Grua",
+      "population": 1587
+    },
+    {
+      "id": 7626337,
+      "city": "Vang",
+      "population": 1587
+    },
+    {
+      "id": 3139557,
+      "city": "Sjøholt",
+      "population": 1586
+    },
+    {
+      "id": 3135137,
+      "city": "Sveio",
+      "population": 1529
+    },
+    {
+      "id": 3160630,
+      "city": "Borkenes",
+      "population": 1508
+    },
+    {
+      "id": 3133053,
+      "city": "Vågåmo",
+      "population": 1487
+    },
+    {
+      "id": 3131848,
+      "city": "Vigeland",
+      "population": 1471
+    },
+    {
+      "id": 3149577,
+      "city": "Kolvereid",
+      "population": 1467
+    },
+    {
+      "id": 777381,
+      "city": "Storslett",
+      "population": 1455
+    },
+    {
+      "id": 3146811,
+      "city": "Lunde",
+      "population": 1422
+    },
+    {
+      "id": 3158578,
+      "city": "Eike",
+      "population": 1408
+    },
+    {
+      "id": 3140398,
+      "city": "Sande",
+      "population": 1389
+    },
+    {
+      "id": 3147441,
+      "city": "Lindås",
+      "population": 1383
+    },
+    {
+      "id": 3162970,
+      "city": "Årdalstangen",
+      "population": 1375
+    },
+    {
+      "id": 3148138,
+      "city": "Larkollen",
+      "population": 1373
+    },
+    {
+      "id": 3163079,
+      "city": "Åneby",
+      "population": 1373
+    },
+    {
+      "id": 3138532,
+      "city": "Skotterud",
+      "population": 1360
+    },
+    {
+      "id": 3152995,
+      "city": "Hemnesberget",
+      "population": 1335
+    },
+    {
+      "id": 3158015,
+      "city": "Etne",
+      "population": 1283
+    },
+    {
+      "id": 3152862,
+      "city": "Herre",
+      "population": 1281
+    },
+    {
+      "id": 3146508,
+      "city": "Malm",
+      "population": 1268
+    },
+    {
+      "id": 3141032,
+      "city": "Rubbestadneset",
+      "population": 1264
+    },
+    {
+      "id": 7626363,
+      "city": "Gaupne",
+      "population": 1257
+    },
+    {
+      "id": 3147763,
+      "city": "Lena",
+      "population": 1245
+    },
+    {
+      "id": 7626356,
+      "city": "Sand",
+      "population": 1245
+    },
+    {
+      "id": 3150261,
+      "city": "Kirkenær",
+      "population": 1231
+    },
+    {
+      "id": 3142626,
+      "city": "Prestestranda",
+      "population": 1215
+    },
+    {
+      "id": 3144661,
+      "city": "Nesna",
+      "population": 1211
+    },
+    {
+      "id": 3135132,
+      "city": "Svelgen",
+      "population": 1207
+    },
+    {
+      "id": 3138713,
+      "city": "Skoger",
+      "population": 1206
+    },
+    {
+      "id": 3145589,
+      "city": "Fyresdal",
+      "population": 1198
+    },
+    {
+      "id": 3159438,
+      "city": "Dale",
+      "population": 1193
+    },
+    {
+      "id": 3159433,
+      "city": "Dale",
+      "population": 1186
+    },
+    {
+      "id": 3139894,
+      "city": "Seljord",
+      "population": 1185
+    },
+    {
+      "id": 3147854,
+      "city": "Leirsund",
+      "population": 1177
+    },
+    {
+      "id": 3156470,
+      "city": "Frogner",
+      "population": 1174
+    },
+    {
+      "id": 3134993,
+      "city": "Syfteland",
+      "population": 1170
+    },
+    {
+      "id": 3134357,
+      "city": "Tomra",
+      "population": 1167
+    }
+  ]
+}

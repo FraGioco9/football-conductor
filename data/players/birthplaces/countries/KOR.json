@@ -1,0 +1,506 @@
+{
+  "code": "KOR",
+  "rank": 32,
+  "cities": [
+    {
+      "id": 1835848,
+      "city": "Seoul",
+      "population": 10349312
+    },
+    {
+      "id": 1838524,
+      "city": "Busan",
+      "population": 3285147
+    },
+    {
+      "id": 1843564,
+      "city": "Incheon",
+      "population": 3015482
+    },
+    {
+      "id": 1835329,
+      "city": "Daegu",
+      "population": 2365523
+    },
+    {
+      "id": 1835235,
+      "city": "Daejeon",
+      "population": 1441203
+    },
+    {
+      "id": 1841811,
+      "city": "Gwangju",
+      "population": 1401235
+    },
+    {
+      "id": 1835553,
+      "city": "Suwon",
+      "population": 1234582
+    },
+    {
+      "id": 1833747,
+      "city": "Ulsan",
+      "population": 1098421
+    },
+    {
+      "id": 1842485,
+      "city": "Goyang-si",
+      "population": 1061752
+    },
+    {
+      "id": 1846326,
+      "city": "Changwon",
+      "population": 1025702
+    },
+    {
+      "id": 1897000,
+      "city": "Seongnam-si",
+      "population": 914832
+    },
+    {
+      "id": 1845604,
+      "city": "Cheongju-si",
+      "population": 852147
+    },
+    {
+      "id": 1838716,
+      "city": "Bucheon-si",
+      "population": 850731
+    },
+    {
+      "id": 1845759,
+      "city": "Cheonan",
+      "population": 658831
+    },
+    {
+      "id": 1843847,
+      "city": "Hwaseong-si",
+      "population": 640890
+    },
+    {
+      "id": 1845457,
+      "city": "Jeonju",
+      "population": 638421
+    },
+    {
+      "id": 1846918,
+      "city": "Ansan-si",
+      "population": 623256
+    },
+    {
+      "id": 1846898,
+      "city": "Anyang-si",
+      "population": 595644
+    },
+    {
+      "id": 1842943,
+      "city": "Kimhae",
+      "population": 531966
+    },
+    {
+      "id": 1839071,
+      "city": "Pohang",
+      "population": 492041
+    },
+    {
+      "id": 1846266,
+      "city": "Jeju City",
+      "population": 488844
+    },
+    {
+      "id": 1833788,
+      "city": "Uijeongbu-si",
+      "population": 479141
+    },
+    {
+      "id": 1840898,
+      "city": "Paju",
+      "population": 465617
+    },
+    {
+      "id": 1841246,
+      "city": "Masan",
+      "population": 434371
+    },
+    {
+      "id": 1842225,
+      "city": "Gumi",
+      "population": 404691
+    },
+    {
+      "id": 11523293,
+      "city": "Sejong",
+      "population": 394630
+    },
+    {
+      "id": 1838343,
+      "city": "Pyeongtaek",
+      "population": 364694
+    },
+    {
+      "id": 1832828,
+      "city": "Yangsan",
+      "population": 358074
+    },
+    {
+      "id": 1948005,
+      "city": "Gwangmyeong",
+      "population": 357545
+    },
+    {
+      "id": 1833105,
+      "city": "Wŏnju",
+      "population": 332849
+    },
+    {
+      "id": 1846052,
+      "city": "Chinju",
+      "population": 307242
+    },
+    {
+      "id": 1843491,
+      "city": "Iksan",
+      "population": 307000
+    },
+    {
+      "id": 1842030,
+      "city": "Gunpo",
+      "population": 286485
+    },
+    {
+      "id": 1845136,
+      "city": "Chuncheon",
+      "population": 284855
+    },
+    {
+      "id": 1835648,
+      "city": "Suncheon",
+      "population": 276375
+    },
+    {
+      "id": 1884138,
+      "city": "Yeosu",
+      "population": 268823
+    },
+    {
+      "id": 1841066,
+      "city": "Mokpo",
+      "population": 268402
+    },
+    {
+      "id": 1841598,
+      "city": "Gyeongsan-si",
+      "population": 266951
+    },
+    {
+      "id": 1842025,
+      "city": "Gunsan",
+      "population": 264656
+    },
+    {
+      "id": 1897007,
+      "city": "Hanam",
+      "population": 254415
+    },
+    {
+      "id": 1841603,
+      "city": "Gyeongju",
+      "population": 245365
+    },
+    {
+      "id": 1839652,
+      "city": "Osan",
+      "population": 238788
+    },
+    {
+      "id": 11101805,
+      "city": "Geoje",
+      "population": 232921
+    },
+    {
+      "id": 1845033,
+      "city": "Chungju",
+      "population": 209483
+    },
+    {
+      "id": 1843137,
+      "city": "Gangneung",
+      "population": 208161
+    },
+    {
+      "id": 1842936,
+      "city": "Gimpo-si",
+      "population": 203391
+    },
+    {
+      "id": 1843702,
+      "city": "Icheon-si",
+      "population": 196230
+    },
+    {
+      "id": 1841988,
+      "city": "Guri-si",
+      "population": 195236
+    },
+    {
+      "id": 1832847,
+      "city": "Yangju",
+      "population": 179923
+    },
+    {
+      "id": 6621166,
+      "city": "Seogwipo",
+      "population": 178552
+    },
+    {
+      "id": 1842966,
+      "city": "Gijang",
+      "population": 176388
+    },
+    {
+      "id": 1884178,
+      "city": "Gwangyang",
+      "population": 154266
+    },
+    {
+      "id": 1846986,
+      "city": "Andong",
+      "population": 153348
+    },
+    {
+      "id": 1842944,
+      "city": "Gimcheon",
+      "population": 150000
+    },
+    {
+      "id": 11695689,
+      "city": "Jeongeup",
+      "population": 139876
+    },
+    {
+      "id": 1832743,
+      "city": "Yeoju",
+      "population": 111897
+    },
+    {
+      "id": 1897118,
+      "city": "Hwado",
+      "population": 106358
+    },
+    {
+      "id": 1837706,
+      "city": "Sangju",
+      "population": 101267
+    },
+    {
+      "id": 1892823,
+      "city": "Donghae City",
+      "population": 101128
+    },
+    {
+      "id": 1839726,
+      "city": "Asan",
+      "population": 97749
+    },
+    {
+      "id": 1912209,
+      "city": "Wabu",
+      "population": 96775
+    },
+    {
+      "id": 1835447,
+      "city": "Boryeong",
+      "population": 94191
+    },
+    {
+      "id": 1840982,
+      "city": "Muan",
+      "population": 92009
+    },
+    {
+      "id": 1897122,
+      "city": "Namyangju",
+      "population": 90798
+    },
+    {
+      "id": 1841775,
+      "city": "Kwangyang",
+      "population": 89281
+    },
+    {
+      "id": 1844174,
+      "city": "Hongseong",
+      "population": 89174
+    },
+    {
+      "id": 1832384,
+      "city": "Yeongju",
+      "population": 84625
+    },
+    {
+      "id": 1833466,
+      "city": "Wanju",
+      "population": 84009
+    },
+    {
+      "id": 1832830,
+      "city": "Yangp'yŏng",
+      "population": 83367
+    },
+    {
+      "id": 1912205,
+      "city": "Ungsang",
+      "population": 83360
+    },
+    {
+      "id": 1882056,
+      "city": "Sinhyeon",
+      "population": 82560
+    },
+    {
+      "id": 1841810,
+      "city": "Gwangju",
+      "population": 81780
+    },
+    {
+      "id": 1840379,
+      "city": "Nangen",
+      "population": 81257
+    },
+    {
+      "id": 1836553,
+      "city": "Sokcho",
+      "population": 81164
+    },
+    {
+      "id": 1925936,
+      "city": "Naesŏ",
+      "population": 80987
+    },
+    {
+      "id": 1840886,
+      "city": "Mungyeong",
+      "population": 77304
+    },
+    {
+      "id": 1844191,
+      "city": "Hongch’ŏn",
+      "population": 75251
+    },
+    {
+      "id": 6903078,
+      "city": "Changnyeong",
+      "population": 74668
+    },
+    {
+      "id": 1835895,
+      "city": "Seosan",
+      "population": 74208
+    },
+    {
+      "id": 1842859,
+      "city": "Koch'ang",
+      "population": 72996
+    },
+    {
+      "id": 1842616,
+      "city": "Gongju",
+      "population": 72435
+    },
+    {
+      "id": 1842754,
+      "city": "Kyosai",
+      "population": 72124
+    },
+    {
+      "id": 1845020,
+      "city": "Tongyeong",
+      "population": 70641
+    },
+    {
+      "id": 1846912,
+      "city": "Anseong",
+      "population": 69255
+    },
+    {
+      "id": 1925943,
+      "city": "Hwawŏn",
+      "population": 64718
+    },
+    {
+      "id": 6573901,
+      "city": "Uiwang",
+      "population": 63040
+    },
+    {
+      "id": 1896953,
+      "city": "Pubal",
+      "population": 63026
+    },
+    {
+      "id": 1840179,
+      "city": "Kosong",
+      "population": 62446
+    },
+    {
+      "id": 1846095,
+      "city": "Chinch'ŏn",
+      "population": 60964
+    },
+    {
+      "id": 1843841,
+      "city": "Hwasun",
+      "population": 59914
+    },
+    {
+      "id": 1838508,
+      "city": "Buyeo",
+      "population": 59823
+    },
+    {
+      "id": 1839873,
+      "city": "Okcheon",
+      "population": 56634
+    },
+    {
+      "id": 1832617,
+      "city": "Eisen",
+      "population": 56006
+    },
+    {
+      "id": 1843082,
+      "city": "Gapyeong",
+      "population": 55415
+    },
+    {
+      "id": 1833332,
+      "city": "Tallang-dong",
+      "population": 54954
+    },
+    {
+      "id": 1832798,
+      "city": "Yecheon",
+      "population": 54873
+    },
+    {
+      "id": 6395804,
+      "city": "Sinan",
+      "population": 53150
+    },
+    {
+      "id": 1841149,
+      "city": "Miryang",
+      "population": 53103
+    },
+    {
+      "id": 1832501,
+      "city": "Yeonggwang",
+      "population": 51688
+    },
+    {
+      "id": 11762608,
+      "city": "Yeongam",
+      "population": 51573
+    }
+  ]
+}

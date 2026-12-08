@@ -1,0 +1,506 @@
+{
+  "code": "RUS",
+  "rank": 35,
+  "cities": [
+    {
+      "id": 524901,
+      "city": "Moscow",
+      "population": 10381222
+    },
+    {
+      "id": 498817,
+      "city": "Saint Petersburg",
+      "population": 5351935
+    },
+    {
+      "id": 1496747,
+      "city": "Novosibirsk",
+      "population": 1612833
+    },
+    {
+      "id": 1486209,
+      "city": "Yekaterinburg",
+      "population": 1495066
+    },
+    {
+      "id": 520555,
+      "city": "Nizhniy Novgorod",
+      "population": 1259013
+    },
+    {
+      "id": 551487,
+      "city": "Kazan",
+      "population": 1243500
+    },
+    {
+      "id": 1508291,
+      "city": "Chelyabinsk",
+      "population": 1202371
+    },
+    {
+      "id": 1496153,
+      "city": "Omsk",
+      "population": 1172070
+    },
+    {
+      "id": 499099,
+      "city": "Samara",
+      "population": 1163399
+    },
+    {
+      "id": 501175,
+      "city": "Rostov-on-Don",
+      "population": 1130305
+    },
+    {
+      "id": 479561,
+      "city": "Ufa",
+      "population": 1120547
+    },
+    {
+      "id": 1502026,
+      "city": "Krasnoyarsk",
+      "population": 1090811
+    },
+    {
+      "id": 472045,
+      "city": "Voronezh",
+      "population": 1047549
+    },
+    {
+      "id": 472757,
+      "city": "Volgograd",
+      "population": 1013533
+    },
+    {
+      "id": 511196,
+      "city": "Perm",
+      "population": 982419
+    },
+    {
+      "id": 542420,
+      "city": "Krasnodar",
+      "population": 899541
+    },
+    {
+      "id": 498677,
+      "city": "Saratov",
+      "population": 844858
+    },
+    {
+      "id": 1488754,
+      "city": "Tyumen",
+      "population": 768358
+    },
+    {
+      "id": 482283,
+      "city": "Tolyatti",
+      "population": 702879
+    },
+    {
+      "id": 554840,
+      "city": "Izhevsk",
+      "population": 648213
+    },
+    {
+      "id": 1510853,
+      "city": "Barnaul",
+      "population": 632372
+    },
+    {
+      "id": 479123,
+      "city": "Ulyanovsk",
+      "population": 626540
+    },
+    {
+      "id": 2023469,
+      "city": "Irkutsk",
+      "population": 623869
+    },
+    {
+      "id": 2022890,
+      "city": "Khabarovsk",
+      "population": 618150
+    },
+    {
+      "id": 468902,
+      "city": "Yaroslavl",
+      "population": 608722
+    },
+    {
+      "id": 2013348,
+      "city": "Vladivostok",
+      "population": 604901
+    },
+    {
+      "id": 532096,
+      "city": "Makhachkala",
+      "population": 596356
+    },
+    {
+      "id": 1489425,
+      "city": "Tomsk",
+      "population": 574002
+    },
+    {
+      "id": 515003,
+      "city": "Orenburg",
+      "population": 564773
+    },
+    {
+      "id": 1503901,
+      "city": "Kemerovo",
+      "population": 558973
+    },
+    {
+      "id": 1496990,
+      "city": "Novokuznetsk",
+      "population": 539616
+    },
+    {
+      "id": 500096,
+      "city": "Ryazan’",
+      "population": 538962
+    },
+    {
+      "id": 580497,
+      "city": "Astrakhan",
+      "population": 533925
+    },
+    {
+      "id": 511565,
+      "city": "Penza",
+      "population": 523553
+    },
+    {
+      "id": 523750,
+      "city": "Naberezhnyye Chelny",
+      "population": 509870
+    },
+    {
+      "id": 535121,
+      "city": "Lipetsk",
+      "population": 509735
+    },
+    {
+      "id": 548408,
+      "city": "Kirov",
+      "population": 507155
+    },
+    {
+      "id": 569696,
+      "city": "Cheboksary",
+      "population": 492331
+    },
+    {
+      "id": 480562,
+      "city": "Tula",
+      "population": 482873
+    },
+    {
+      "id": 554234,
+      "city": "Kaliningrad",
+      "population": 475056
+    },
+    {
+      "id": 538560,
+      "city": "Kursk",
+      "population": 448733
+    },
+    {
+      "id": 487846,
+      "city": "Stavropol",
+      "population": 433931
+    },
+    {
+      "id": 571476,
+      "city": "Bryansk",
+      "population": 427236
+    },
+    {
+      "id": 480060,
+      "city": "Tver",
+      "population": 420065
+    },
+    {
+      "id": 532288,
+      "city": "Magnitogorsk",
+      "population": 413351
+    },
+    {
+      "id": 555312,
+      "city": "Ivanovo",
+      "population": 406113
+    },
+    {
+      "id": 520494,
+      "city": "Nizhny Tagil",
+      "population": 381116
+    },
+    {
+      "id": 2014407,
+      "city": "Ulan-Ude",
+      "population": 360278
+    },
+    {
+      "id": 473247,
+      "city": "Vladimir",
+      "population": 357024
+    },
+    {
+      "id": 581049,
+      "city": "Arkhangel’sk",
+      "population": 349742
+    },
+    {
+      "id": 2025339,
+      "city": "Chita",
+      "population": 349005
+    },
+    {
+      "id": 578072,
+      "city": "Belgorod",
+      "population": 345289
+    },
+    {
+      "id": 553915,
+      "city": "Kaluga",
+      "population": 340851
+    },
+    {
+      "id": 491687,
+      "city": "Smolensk",
+      "population": 330025
+    },
+    {
+      "id": 491422,
+      "city": "Sochi",
+      "population": 327608
+    },
+    {
+      "id": 472231,
+      "city": "Volzhsky",
+      "population": 323293
+    },
+    {
+      "id": 498698,
+      "city": "Saransk",
+      "population": 318841
+    },
+    {
+      "id": 569223,
+      "city": "Cherepovets",
+      "population": 315738
+    },
+    {
+      "id": 472459,
+      "city": "Vologda",
+      "population": 312420
+    },
+    {
+      "id": 1501321,
+      "city": "Kurgan",
+      "population": 309285
+    },
+    {
+      "id": 473249,
+      "city": "Vladikavkaz",
+      "population": 306258
+    },
+    {
+      "id": 515012,
+      "city": "Orël",
+      "population": 303696
+    },
+    {
+      "id": 1490624,
+      "city": "Surgut",
+      "population": 300367
+    },
+    {
+      "id": 558418,
+      "city": "Grozny",
+      "population": 297137
+    },
+    {
+      "id": 524305,
+      "city": "Murmansk",
+      "population": 295374
+    },
+    {
+      "id": 484646,
+      "city": "Tambov",
+      "population": 293661
+    },
+    {
+      "id": 509820,
+      "city": "Petrozavodsk",
+      "population": 279190
+    },
+    {
+      "id": 484907,
+      "city": "Taganrog",
+      "population": 279056
+    },
+    {
+      "id": 543878,
+      "city": "Kostroma",
+      "population": 277280
+    },
+    {
+      "id": 2021851,
+      "city": "Komsomolsk-on-Amur",
+      "population": 275908
+    },
+    {
+      "id": 466806,
+      "city": "Yoshkar-Ola",
+      "population": 268272
+    },
+    {
+      "id": 487495,
+      "city": "Sterlitamak",
+      "population": 267231
+    },
+    {
+      "id": 2051523,
+      "city": "Bratsk",
+      "population": 256600
+    },
+    {
+      "id": 514734,
+      "city": "Orsk",
+      "population": 246836
+    },
+    {
+      "id": 485239,
+      "city": "Syktyvkar",
+      "population": 245083
+    },
+    {
+      "id": 1497543,
+      "city": "Nizhnevartovsk",
+      "population": 244937
+    },
+    {
+      "id": 2027667,
+      "city": "Angarsk",
+      "population": 243158
+    },
+    {
+      "id": 518255,
+      "city": "Novorossiysk",
+      "population": 241856
+    },
+    {
+      "id": 550280,
+      "city": "Khimki",
+      "population": 239967
+    },
+    {
+      "id": 523523,
+      "city": "Nalchik",
+      "population": 239300
+    },
+    {
+      "id": 2013159,
+      "city": "Yakutsk",
+      "population": 235600
+    },
+    {
+      "id": 521118,
+      "city": "Nizhnekamsk",
+      "population": 234297
+    },
+    {
+      "id": 563708,
+      "city": "Dzerzhinsk",
+      "population": 233126
+    },
+    {
+      "id": 487928,
+      "city": "Staryy Oskol",
+      "population": 226977
+    },
+    {
+      "id": 2026609,
+      "city": "Blagoveshchensk",
+      "population": 225091
+    },
+    {
+      "id": 519336,
+      "city": "Velikiy Novgorod",
+      "population": 222868
+    },
+    {
+      "id": 496015,
+      "city": "Shakhty",
+      "population": 221312
+    },
+    {
+      "id": 1494114,
+      "city": "Prokop’yevsk",
+      "population": 219000
+    },
+    {
+      "id": 500004,
+      "city": "Rybinsk",
+      "population": 216724
+    },
+    {
+      "id": 463829,
+      "city": "Zelenograd",
+      "population": 215727
+    },
+    {
+      "id": 1510018,
+      "city": "Biysk",
+      "population": 215430
+    },
+    {
+      "id": 504341,
+      "city": "Pskov",
+      "population": 210501
+    },
+    {
+      "id": 579492,
+      "city": "Balakovo",
+      "population": 199572
+    },
+    {
+      "id": 580922,
+      "city": "Armavir",
+      "population": 199548
+    },
+    {
+      "id": 2119441,
+      "city": "Yuzhno-Sakhalinsk",
+      "population": 198973
+    },
+    {
+      "id": 563464,
+      "city": "Engels",
+      "population": 196011
+    },
+    {
+      "id": 496285,
+      "city": "Severodvinsk",
+      "population": 194292
+    },
+    {
+      "id": 462444,
+      "city": "Zlatoust",
+      "population": 191366
+    },
+    {
+      "id": 484972,
+      "city": "Syzran",
+      "population": 189338
+    },
+    {
+      "id": 1512236,
+      "city": "Abakan",
+      "population": 184168
+    }
+  ]
+}

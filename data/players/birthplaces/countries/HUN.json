@@ -1,0 +1,506 @@
+{
+  "code": "HUN",
+  "rank": 38,
+  "cities": [
+    {
+      "id": 3054643,
+      "city": "Budapest",
+      "population": 1741041
+    },
+    {
+      "id": 721472,
+      "city": "Debrecen",
+      "population": 202402
+    },
+    {
+      "id": 715429,
+      "city": "Szeged",
+      "population": 160766
+    },
+    {
+      "id": 717582,
+      "city": "Miskolc",
+      "population": 154521
+    },
+    {
+      "id": 3046526,
+      "city": "Pécs",
+      "population": 145347
+    },
+    {
+      "id": 3052009,
+      "city": "Győr",
+      "population": 129301
+    },
+    {
+      "id": 716935,
+      "city": "Nyíregyháza",
+      "population": 117689
+    },
+    {
+      "id": 3050434,
+      "city": "Kecskemét",
+      "population": 109847
+    },
+    {
+      "id": 3044774,
+      "city": "Székesfehérvár",
+      "population": 101600
+    },
+    {
+      "id": 3044310,
+      "city": "Szombathely",
+      "population": 78025
+    },
+    {
+      "id": 715126,
+      "city": "Szolnok",
+      "population": 71285
+    },
+    {
+      "id": 3044082,
+      "city": "Tatabánya",
+      "population": 65849
+    },
+    {
+      "id": 3050616,
+      "city": "Kaposvár",
+      "population": 64280
+    },
+    {
+      "id": 3053281,
+      "city": "Érd",
+      "population": 62408
+    },
+    {
+      "id": 3045190,
+      "city": "Sopron",
+      "population": 62246
+    },
+    {
+      "id": 3042638,
+      "city": "Zalaegerszeg",
+      "population": 61898
+    },
+    {
+      "id": 722437,
+      "city": "Békéscsaba",
+      "population": 59732
+    },
+    {
+      "id": 3042929,
+      "city": "Veszprém",
+      "population": 56927
+    },
+    {
+      "id": 721239,
+      "city": "Eger",
+      "population": 53876
+    },
+    {
+      "id": 3053438,
+      "city": "Dunaújváros",
+      "population": 50084
+    },
+    {
+      "id": 3047679,
+      "city": "Nagykanizsa",
+      "population": 47349
+    },
+    {
+      "id": 719965,
+      "city": "Hódmezővásárhely",
+      "population": 44009
+    },
+    {
+      "id": 3054543,
+      "city": "Cegléd",
+      "population": 39287
+    },
+    {
+      "id": 3055685,
+      "city": "Baja",
+      "population": 37714
+    },
+    {
+      "id": 3045643,
+      "city": "Salgótarján",
+      "population": 34627
+    },
+    {
+      "id": 3044760,
+      "city": "Szekszárd",
+      "population": 34174
+    },
+    {
+      "id": 3043293,
+      "city": "Vác",
+      "population": 33475
+    },
+    {
+      "id": 3046686,
+      "city": "Pápa",
+      "population": 32990
+    },
+    {
+      "id": 3052040,
+      "city": "Gyöngyös",
+      "population": 32938
+    },
+    {
+      "id": 719311,
+      "city": "Kazincbarcika",
+      "population": 32396
+    },
+    {
+      "id": 3052236,
+      "city": "Gödöllő",
+      "population": 32374
+    },
+    {
+      "id": 720334,
+      "city": "Gyula",
+      "population": 32269
+    },
+    {
+      "id": 720292,
+      "city": "Hajdúböszörmény",
+      "population": 31957
+    },
+    {
+      "id": 3049885,
+      "city": "Kiskunfélegyháza",
+      "population": 31720
+    },
+    {
+      "id": 3056357,
+      "city": "Ajka",
+      "population": 31407
+    },
+    {
+      "id": 716736,
+      "city": "Orosháza",
+      "population": 31373
+    },
+    {
+      "id": 3047896,
+      "city": "Mosonmagyaróvár",
+      "population": 30359
+    },
+    {
+      "id": 3053476,
+      "city": "Dunakeszi",
+      "population": 30246
+    },
+    {
+      "id": 716671,
+      "city": "Ózd",
+      "population": 30056
+    },
+    {
+      "id": 3049880,
+      "city": "Kiskunhalas",
+      "population": 29354
+    },
+    {
+      "id": 3053163,
+      "city": "Esztergom",
+      "population": 28785
+    },
+    {
+      "id": 715337,
+      "city": "Szentes",
+      "population": 27898
+    },
+    {
+      "id": 3050907,
+      "city": "Jászberény",
+      "population": 27439
+    },
+    {
+      "id": 3049512,
+      "city": "Komló",
+      "population": 26924
+    },
+    {
+      "id": 717902,
+      "city": "Makó",
+      "population": 25135
+    },
+    {
+      "id": 3054646,
+      "city": "Budaörs",
+      "population": 25089
+    },
+    {
+      "id": 3044475,
+      "city": "Szigetszentmiklós",
+      "population": 24874
+    },
+    {
+      "id": 720276,
+      "city": "Hajdúszoboszló",
+      "population": 23781
+    },
+    {
+      "id": 3044681,
+      "city": "Szentendre",
+      "population": 23606
+    },
+    {
+      "id": 3047651,
+      "city": "Nagykőrös",
+      "population": 23517
+    },
+    {
+      "id": 3044083,
+      "city": "Tata",
+      "population": 23217
+    },
+    {
+      "id": 3045332,
+      "city": "Siófok",
+      "population": 23028
+    },
+    {
+      "id": 714581,
+      "city": "Törökszentmiklós",
+      "population": 22770
+    },
+    {
+      "id": 719404,
+      "city": "Karcag",
+      "population": 22370
+    },
+    {
+      "id": 3052101,
+      "city": "Gyál",
+      "population": 21937
+    },
+    {
+      "id": 3047942,
+      "city": "Monor",
+      "population": 21720
+    },
+    {
+      "id": 3043095,
+      "city": "Várpalota",
+      "population": 21299
+    },
+    {
+      "id": 722439,
+      "city": "Békés",
+      "population": 21198
+    },
+    {
+      "id": 3053590,
+      "city": "Dombóvár",
+      "population": 20748
+    },
+    {
+      "id": 3046768,
+      "city": "Paks",
+      "population": 20638
+    },
+    {
+      "id": 3046888,
+      "city": "Oroszlány",
+      "population": 20271
+    },
+    {
+      "id": 3051621,
+      "city": "Hatvan",
+      "population": 20228
+    },
+    {
+      "id": 3050212,
+      "city": "Keszthely",
+      "population": 19652
+    },
+    {
+      "id": 3043019,
+      "city": "Vecsés",
+      "population": 19327
+    },
+    {
+      "id": 717635,
+      "city": "Mezőtúr",
+      "population": 19168
+    },
+    {
+      "id": 3049519,
+      "city": "Komárom",
+      "population": 18805
+    },
+    {
+      "id": 717771,
+      "city": "Mátészalka",
+      "population": 18718
+    },
+    {
+      "id": 3047967,
+      "city": "Mohács",
+      "population": 18711
+    },
+    {
+      "id": 721592,
+      "city": "Csongrád",
+      "population": 18580
+    },
+    {
+      "id": 3050719,
+      "city": "Kalocsa",
+      "population": 18242
+    },
+    {
+      "id": 718739,
+      "city": "Kisvárda",
+      "population": 18190
+    },
+    {
+      "id": 715466,
+      "city": "Szarvas",
+      "population": 18170
+    },
+    {
+      "id": 3042968,
+      "city": "Veresegyház",
+      "population": 18122
+    },
+    {
+      "id": 715839,
+      "city": "Sátoraljaújhely",
+      "population": 18052
+    },
+    {
+      "id": 720284,
+      "city": "Hajdúnánás",
+      "population": 18032
+    },
+    {
+      "id": 722636,
+      "city": "Balmazújváros",
+      "population": 18012
+    },
+    {
+      "id": 717652,
+      "city": "Mezőkövesd",
+      "population": 17701
+    },
+    {
+      "id": 3044141,
+      "city": "Tapolca",
+      "population": 17598
+    },
+    {
+      "id": 3044821,
+      "city": "Százhalombatta",
+      "population": 17566
+    },
+    {
+      "id": 714697,
+      "city": "Tiszaújváros",
+      "population": 17295
+    },
+    {
+      "id": 3053485,
+      "city": "Dunaharaszti",
+      "population": 16973
+    },
+    {
+      "id": 3052542,
+      "city": "Fót",
+      "population": 16770
+    },
+    {
+      "id": 3053836,
+      "city": "Dabas",
+      "population": 16590
+    },
+    {
+      "id": 723030,
+      "city": "Abony",
+      "population": 16342
+    },
+    {
+      "id": 716301,
+      "city": "Püspökladány",
+      "population": 15990
+    },
+    {
+      "id": 3052241,
+      "city": "Göd",
+      "population": 15874
+    },
+    {
+      "id": 3045487,
+      "city": "Sárvár",
+      "population": 15343
+    },
+    {
+      "id": 720364,
+      "city": "Gyomaendrőd",
+      "population": 15194
+    },
+    {
+      "id": 3049896,
+      "city": "Kiskőrös",
+      "population": 15091
+    },
+    {
+      "id": 3046230,
+      "city": "Pomáz",
+      "population": 14917
+    },
+    {
+      "id": 3047927,
+      "city": "Mór",
+      "population": 14690
+    },
+    {
+      "id": 722324,
+      "city": "Berettyóújfalu",
+      "population": 14614
+    },
+    {
+      "id": 3054648,
+      "city": "Budakeszi",
+      "population": 14330
+    },
+    {
+      "id": 3046340,
+      "city": "Pilisvörösvár",
+      "population": 14274
+    },
+    {
+      "id": 3055287,
+      "city": "Bátonyterenye",
+      "population": 14214
+    },
+    {
+      "id": 3054809,
+      "city": "Bonyhád",
+      "population": 14184
+    },
+    {
+      "id": 3052045,
+      "city": "Gyömrő",
+      "population": 14155
+    },
+    {
+      "id": 3055601,
+      "city": "Balassagyarmat",
+      "population": 13931
+    },
+    {
+      "id": 714692,
+      "city": "Tiszavasvári",
+      "population": 13631
+    },
+    {
+      "id": 714464,
+      "city": "Újfehértó",
+      "population": 13542
+    }
+  ]
+}
