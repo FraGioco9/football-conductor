@@ -396,7 +396,7 @@
    ?'/assets/clubs/'+crestMatch[1]+'/'+crestMatch[2]+'/crest.svg':null;
   const crest=()=>'<span class="app-world-club-crest-placeholder club-crest fc-crest-loading" data-club-crest="'+escape(crestId)+'"'+(crestSource?' data-club-crest-pending="true"':'')+' role="img" aria-label="'+escape(t.crest+' — '+c.primaryName)+'">'+(crestSource?'<img class="app-club-crest-image" src="'+escape(crestSource)+'" alt="" decoding="sync">':'')+'</span>';
   const summary=division&&snapshot?.source==='dev'&&snapshot.divisionId===division.id&&snapshot.clubId===c.clubId&&
-   Number.isInteger(snapshot.season)&&snapshot.season>=1&&snapshot.season<=4&&
+   Number.isInteger(snapshot.season)&&snapshot.season>=1&&snapshot.season<=6&&
    (snapshot.position===null||Number.isInteger(snapshot.position)&&snapshot.position>=1&&snapshot.position<=16)&&
    Number.isInteger(snapshot.points)&&snapshot.points>=0&&snapshot.points<=90?snapshot:null;
   const params=new URLSearchParams(search);
@@ -442,11 +442,11 @@
    '<span class="club-competition-tier">'+escape(tier)+'</span></div></div>'+
    (compact?'':'<div class="club-competition-summary"><dl class="club-competition-metrics"><div><dt>'+escape(t.statusLabel)+'</dt><dd data-club-position>'+status+'</dd></div></dl>'+
    '<div class="club-competition-next"><span class="club-competition-label">'+escape(t.nextMatchLabel)+'</span><div class="club-competition-next-content">'+nextInfo+'</div></div></div>')+'</div>';
-  const competitionCard=division?'<div class="club-competition-list">'+competitionRow({
+  const competitionCard=()=>division?'<div class="club-competition-list">'+competitionRow({
    id:division.id,badge:competitionLogoMarkup(division.id,true),
    name:divisionValue,tier:division.tier===1?t.tier1Label:t.tier2Label,
    status:rank,nextInfo:nextContent
-  })+'</div>':
+  })+(summary?.international??[]).map(memberCard).join('')+'</div>':
    '<p class="club-competition-empty">'+escape(t.noActiveCompetitions)+'</p>';
 
   // S0-23: verified inaugural entrants have identity but no sporting summary.
@@ -485,7 +485,7 @@
    '<p class="club-competition-empty" role="status">'+escape(t.competitionUnpublished)+'</p>':publicMemberships?
    (publicMemberships.length?'<div class="club-competition-list">'+publicMemberships.map(memberCard).join('')+'</div>':'<p class="club-competition-empty">'+escape(t.noActiveCompetitions)+'</p>'):
    publicPending?'<div class="club-competition-list club-fp-competition" aria-busy="true"><div class="club-competition-layout club-competition-entry"><div class="club-competition-identity"><span class="club-competition-logo club-fp-competition-logo" aria-hidden="true"></span><div class="club-competition-copy"><strong class="club-competition-name"><span class="club-fp-bar club-fp-competition-name" aria-hidden="true"></span></strong><span class="club-competition-tier"><span class="club-fp-bar club-fp-competition-tier" aria-hidden="true"></span></span></div></div><div class="club-competition-summary"><dl class="club-competition-metrics"><div><dt>'+escape(t.statusLabel)+'</dt><dd><span class="club-fp-bar club-fp-competition-position" aria-hidden="true"></span></dd></div></dl><div class="club-competition-next"><span class="club-competition-label">'+escape(t.nextMatchLabel)+'</span><div class="club-competition-next-content"><span class="club-fp-bar club-fp-competition-fixture" aria-hidden="true"></span><span class="club-fp-bar club-fp-competition-round" aria-hidden="true"></span></div></div></div></div></div>':
-   competitionCard;
+   competitionCard();
   // Navigation carries existing temporal context only into Fixtures/Stats. No clock is created here.
   const temporal=new URLSearchParams();
   for(const key of ['season','matchday'])if(params.has(key)&&(key!=='season'||explicit))temporal.set(key,params.get(key));

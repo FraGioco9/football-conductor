@@ -408,7 +408,7 @@ html[data-competition-view="rewards"] #competition-tab-rewards{color:var(--text)
 /* STANDINGS-SUBVIEWS: same compact second-level navigation as Club Roster. */
 #competition-panel-standings>.app-standings-subviews{display:flex;align-items:center;gap:4px;min-width:0;height:42px;min-height:42px;overflow-x:auto;overflow-y:hidden;margin:0;padding:0;border:0;scrollbar-width:none;overscroll-behavior-x:contain}
 #competition-panel-standings>.app-standings-subviews::-webkit-scrollbar{display:none}
-#competition-panel-standings>.app-standings-subviews .app-competition-tab{box-sizing:border-box;flex:0 0 92px;width:92px;min-width:92px;max-width:92px;height:32px;min-height:32px;padding:5px;border-radius:6px;font-size:11px;line-height:1.2}
+#competition-panel-standings>.app-standings-subviews .app-competition-tab{box-sizing:border-box;flex:0 0 92px;width:106px;min-width:106px;max-width:106px;height:32px;min-height:32px;padding:5px;border-radius:6px;font-size:11px;line-height:1.2}
 #competition-panel-standings>.app-standings-subviews .app-competition-tab[aria-pressed="true"]{color:var(--text);background:#21483d}
 html[data-theme="light"] #competition-panel-standings>.app-standings-subviews .app-competition-tab[aria-pressed="true"]{background:#D9EEE1;color:#174C37}
 #competition-panel-standings>.app-standings-subviews .app-competition-tab[hidden]{display:none!important}
@@ -2452,10 +2452,13 @@ html[data-theme="light"][data-coefficient-scope="countries"] [data-coefficient-s
 .coefficient-table.app-world-standing-table tbody tr>*{height:42px}
 .coefficient-table .app-world-club-crest-placeholder{width:30px;height:30px;flex-basis:30px}
 
-.coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:92px;min-width:92px;max-width:92px}
+.coefficient-table.app-world-standing-table tr>*:nth-child(n+3){width:106px;min-width:106px;max-width:106px}
 .coefficient-table.app-world-standing-table tr>.coefficient-active{width:110px;min-width:110px;max-width:110px}
 .coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron,
 .coefficient-table th[aria-sort="descending"] .app-players-sort-chevron{visibility:visible;opacity:1}
 .coefficient-table th[aria-sort="ascending"] .app-players-sort-chevron{transform:translateY(-50%) rotate(180deg)}
 .club-overview-layout>.club-coefficient{grid-column:1/-1;padding:12px 18px}
 .club-coefficient [data-coefficient-status]{color:var(--muted)}
+
+.coefficient-table.app-world-standing-table{min-width:880px}
+.coefficient-table .app-players-sort-chevron{left:100%;width:14px;height:14px}

@@ -305,7 +305,7 @@ export function readPreviewClubProgress(storage){
  * results come from the same deterministic league and postseason readers as
  * other DEV pages, never from the public/official history endpoints.
  */
-export function createPreviewClubHistory(division,clubId,progress){
+export function createPreviewClubHistory(division,clubId,progress,{manifest,day}={}){
  assertDivision(division);
  if(!Number.isInteger(clubId)||!division.clubs.some(c=>c.clubId===clubId)||
    !Number.isInteger(progress?.season)||progress.season<0||progress.season>DEBUG_MAX_SEASON||
@@ -354,7 +354,7 @@ export function createPreviewClubHistory(division,clubId,progress){
    season,position:leagueDays===0?null:rank+1,points:leagueRow.pts,cupStatus:null,nextMatch:null,
    stats:Object.freeze(totals)});
   seasons.push(Object.freeze({season,ongoing:season===progress.season&&phaseProgress<DEBUG_MAX_MATCHDAY,
-   memberships:Object.freeze([membership])}));
+   memberships:Object.freeze([membership,...(manifest?previewClubCups(manifest,clubKey,season,season===progress.season?day:56):[])])}));
  }
  return Object.freeze({schemaVersion:1,source:'dev',clubKey,
   provenance:Object.freeze({kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}),
@@ -577,4 +577,29 @@ export function createPreviewCoefficientRankings(manifest, {season, day, matchda
  };
  return {mode:'live',season,day,seasons,clubs:rank('clubs',1),
   countries:rank('countries',6)};
+}
+
+export function previewClubCups(manifest,clubKey,season,day){
+ return ['int-1','int-2'].flatMap((competitionId,index)=>{
+  if(!previewCupEntrants(manifest,season,index).some(c=>c.countryId+'-'+c.clubId===clubKey))return [];
+  const cup=createPreviewCupSeasonData(manifest,competitionId,season,day);
+  const position=cup.statistics.standings.findIndex(r=>r.club.countryId+'-'+r.club.clubId===clubKey);
+  const row=cup.statistics.standings[position];
+  const games=cup.fixtures.filter(f=>[f.homeId,f.awayId].includes(clubKey)).sort((a,b)=>a.day-b.day);
+  const stats={played:0,won:0,drawn:0,lost:0,goalsFor:0,goalsAgainst:0,goalDifference:0,cleanSheets:0};
+  const played=games.filter(f=>f.homeGoals!==null);
+  for(const f of played){
+   const [gf,ga]=f.homeId===clubKey?[f.homeGoals,f.awayGoals]:[f.awayGoals,f.homeGoals];
+   stats.played++;stats.goalsFor+=gf;stats.goalsAgainst+=ga;stats.goalDifference+=gf-ga;
+   if(gf>ga)stats.won++;else if(gf<ga)stats.lost++;else stats.drawn++;
+   if(ga===0)stats.cleanSheets++;
+  }
+  const nextMatch=games.find(f=>f.homeGoals===null)??null;
+  const phase=nextMatch?.phaseId??played.at(-1)?.phaseId;
+  const final=cup.results.find(t=>t.id==='final');
+  const cupStatus=played.at(-1)?.phaseId==='final'&&final?.winnerId?
+   (final.winnerId===clubKey?'winner':'runnerUp'):phase&&phase!=='league'?phase:'groupStage';
+  return [{competitionId,category:'international',name:manifest.competitions.find(c=>c.id===competitionId).name,
+   season,position:row.played?position+1:null,points:row.pts,cupStatus,nextMatch,stats}];
+ });
 }
