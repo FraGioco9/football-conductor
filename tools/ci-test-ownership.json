@@ -417,6 +417,7 @@
     "tests/player-tables-parity-532.test.mjs": "site-node",
     "tests/player-transport-734-browser.mjs": "support",
     "tests/players-ambidextrous-filter.test.mjs": "site-node",
+    "tests/players-birthplace-catalog.test.mjs": "site-node",
     "tests/players-directory.test.mjs": "site-node",
     "tests/players-generator-runtime-parity.test.mjs": "site-node",
     "tests/players-mobile-574.test.mjs": "site-node",
