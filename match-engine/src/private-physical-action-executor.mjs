@@ -14,7 +14,7 @@ import {createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActio
 import {chooseIntentSoloCarryTouch} from './intent-driven-solo-carry.mjs';
 import {chooseNativeFixedCarryImpulse}
  from './native-fixed-carry-impulse.mjs';
-import {calculateRealReceivingCushion,calculateOrientedReceivingCushion,calculateLowCrossSpinCushion,CURRENT_LAB_DYNAMICS_VERSION}
+import {calculateRealReceivingCushion,calculateOrientedReceivingCushion,calculateLowCrossSpinCushion,inspectGroundReceivingOrientation,CURRENT_LAB_DYNAMICS_VERSION}
  from './physical-receiving-cushion-m25.mjs';
 import {calculateCurrentLabShotCalibration,LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {choosePhysicalReceiverSecondTouch}
@@ -509,7 +509,7 @@ export function createPrivatePhysicalActionExecutor({
    refineNativeGroundPassTarget(selectedChoice,{players:playerFrame.players.filter(p=>activePlayerIds.includes(p.id)),
     ball:input.ballPosition,velocity:input.ballVelocity,spin:ballBody.angvel(),limits:PLAYER_KINEMATIC_LIMITS,
     deceleration:groundLeadDecelerationMps2,ballMassKg:ballBody.mass(),ballRadiusM,ballInertiaKgM2:ballBody.principalInertia().x,attackPolarity}):selectedChoice;
-  let orientedCandidate=null,orientedDelivery=null;
+  let orientedCandidate=null,orientedDelivery=null,groundReceivingOrientation=null,groundReceivingOrientationRejected=false;
   if(pendingDelivery&&!nativePendingDeliveryValid(pendingDelivery,nextTick,{shoeStarts:contact.started,shoeActive:contact.active,conflict:suppressPhysicalBodyContact||suppressOriginalAction}))pendingDelivery=null;
   if(sharedDynamics&&pendingDelivery&&nextTick>pendingDelivery.tick){
    const d=pendingDelivery,pos=ballBody.translation(),v=ballBody.linvel();
@@ -524,7 +524,14 @@ export function createPrivatePhysicalActionExecutor({
      const p=playerFrame.players.find(x=>x.id===d.recipientId);
      const opponents=playerFrame.players.filter(x=>x.team!==p.team&&
       (activePlayerIds===null||activePlayerIds.includes(x.id)));
-     orientedCandidate=calculateOrientedReceivingCushion({
+     // Authenticate the actual body facing at the native shoe START.
+     // A rear contact still belongs to the solver, never to an assisted trap.
+     const groundPass=d.kind==='pass'&&!d.lofted;
+     if(groundPass){
+      groundReceivingOrientation=inspectGroundReceivingOrientation(p,pos);
+      groundReceivingOrientationRejected=groundReceivingOrientation?.allowed!==true;
+     }
+     if(!groundReceivingOrientationRejected)orientedCandidate=calculateOrientedReceivingCushion({
       ballVelocity:v,playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
       ballRadiusM,ballMassKg:ballBody.mass(),
       realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),
@@ -653,12 +660,14 @@ export function createPrivatePhysicalActionExecutor({
   const currentAudit=Object.freeze({
    ...gates,actionSelected:chosen!==null,
    ...(brakeEvidence?{carryBrakeContactEvidence:brakeEvidence}:{}),
+   ...(groundReceivingOrientation||groundReceivingOrientationRejected?{groundReceivingOrientation,groundReceivingOrientationRejected}:{}),
    noActionReason:chosen?null:suppressPhysicalBodyContact?
     'small-sided-native-body-ball-contact-no-extra-shoe-impulse':
     suppressOriginalAction?
     'b06b-referee-physical-dead-ball-original-action-suppressed':
     !isolatedNativeShoeSourceValid?'solo-ambiguous-real-foot-contact':
-    !pairedSourceValid&&contact.started.length?'native-paired-foot-contact-not-exclusive':orientedCandidate?
+    !pairedSourceValid&&contact.started.length?'native-paired-foot-contact-not-exclusive':groundReceivingOrientationRejected?
+    'native-ground-reception-rear-orientation':orientedCandidate?
     'current-lab-oriented-first-touch-preempts-uniform-action':researchCandidate?
     'experimental-receiving-cushion-preempts-uniform-action':
     deferOriginal?'m27-native-decision-defers-original-clearance':
@@ -796,6 +805,7 @@ export function createPrivatePhysicalActionExecutor({
      {originalCrossTick:d.tick,originalCrossActorId:d.actorId}),
     spinCushion,realPreAngularVelocity:preSpin,realPostAngularVelocity:Object.freeze({...ballBody.angvel()}),
     nativeExclusiveShoeStart:true,originalRapierBallBody:true,
+    ...(groundReceivingOrientation?{groundReceivingOrientation}:{}),
     actualPhysicsImpulseApplied:true,realPreBallVelocity:before,
     realPostBallVelocity:Object.freeze({...ballBody.linvel()}),
     officialMatchAction:false,officialPossession:false,
