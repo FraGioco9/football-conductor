@@ -87,12 +87,15 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - name: Browser storage and proxy contracts
-        run: node --test tests/inbox-page.test.mjs tests/shared-nonproduction-proxy.test.mjs tests/dev-admin-api-proxy.test.mjs tests/dev-shared-d1.test.mjs tests/player-detail.test.mjs tests/admin-players-preview.test.mjs
+        run: node --test tests/inbox-page.test.mjs tests/shared-nonproduction-proxy.test.mjs tests/dev-admin-api-proxy.test.mjs tests/dev-shared-d1.test.mjs tests/player-detail.test.mjs tests/admin-players-preview.test.mjs tests/players-directory.test.mjs tests/app-home.test.mjs
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix backend run typecheck
       - name: Authentication and CSRF runtime
         working-directory: backend
         run: npm test -- tests/auth-runtime.test.ts tests/auth-boundaries-runtime.test.ts tests/player-auth-runtime.test.ts tests/http-contract-runtime.test.ts tests/shared-nonproduction-runtime.test.ts tests/shared-nonproduction-pool-runtime.test.ts tests/training-persistence-runtime.test.ts tests/public-player-detail-runtime.test.ts tests/public-players-directory-runtime.test.ts tests/players-generation-runtime.test.ts
+      - name: Origin policy contracts
+        working-directory: backend
+        run: node --experimental-strip-types --test tests/origin-policy.test.ts
       - name: CSRF policy contracts
         working-directory: backend
         run: node --experimental-strip-types --test tests/csrf-policy.test.ts

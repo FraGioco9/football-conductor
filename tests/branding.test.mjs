@@ -334,7 +334,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/admin-page.test.mjs","negative retired admin session and runtime identifiers",[["~:admin:matches:last-request:v1",1],["~Admin",1],["~:admin-access",1]]],
   ["tests/admin-permissions-cache.test.mjs","negative legacy storage and cache globals",[["~:admin:permissions:v1",2],["~AdminPermissionsCache",1]]],
   ["tests/admin-world-lifecycle-browser.mjs","Phase 4 cookie contracts and negative DEV state",[["~_admin",1],["~DevPreviewMode",1],["~DevCurrentSeason",1]]],
-  ["tests/dev-admin-api-proxy.test.mjs","retired Admin cookie fixture and negative denomination headers",[["X-~U-CC-Denomination",1],["~_admin_local",3],["x-~-cc-denomination",4]]],
+  ["tests/dev-admin-api-proxy.test.mjs","retired Admin cookie fixture and negative denomination headers",[["X-~U-CC-Denomination",1],["x-~-cc-denomination",4]]],
   ["tests/shared-nonproduction-proxy.test.mjs","negative retired cookie and denomination headers", [["X-~U-CC-Denomination",1],["~_player",1],["~_player_local",1],["x-~-cc-denomination",4]]],
   ["tests/a05-08-dev-world-integration.test.mjs","negative retired world-clock event and global",[["~DevWorldClockSnapshot",1],["~:world-clock-snapshot",1]]],
   ["tests/canonical-world-state.test.mjs","negative retired source and invalidation events",[["~:source-change",1],["~:world-invalidated",1]]],

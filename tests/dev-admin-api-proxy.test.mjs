@@ -32,15 +32,15 @@ test('rejects external destinations, unsafe paths, non-loopback clients and unap
 test('forwards bounded same-origin API requests, Origin and cookies, without redirects or forwarded source trust',async()=>{
  const upstream=createServer(async(req,res)=>{
   let body='';for await(const chunk of req)body+=chunk;
-  assert.equal(req.headers.origin,'http://app.localhost:2000');assert.equal(req.headers.cookie,'fa_admin_local=synthetic');
+  assert.equal(req.headers.origin,'http://app.localhost:2000');assert.equal(req.headers.cookie,'fc_player_local=synthetic');
   assert.equal(req.headers['x-forwarded-for'],undefined);
   assert.deepEqual(JSON.parse(body),{email:'synthetic@example.invalid',password:'test-only-password'});
-  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fa_admin_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});res.end('{"ok":true}');
+  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});res.end('{"ok":true}');
  });upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const bridge=createServer((req,res)=>proxyAdminApi(req,res,{target:'http://127.0.0.1:'+upstream.address().port}));bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  try{
   const result=await new Promise((resolve,reject)=>{
-   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/login',method:'POST',headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000','Content-Type':'application/json',Cookie:'fa_admin_local=synthetic','X-Forwarded-For':'evil'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body,cookie:res.headers['set-cookie']}))});r.on('error',reject);r.end(JSON.stringify({email:'synthetic@example.invalid',password:'test-only-password'}));
+   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/login',method:'POST',headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000','Content-Type':'application/json',Cookie:'fc_player_local=synthetic','X-Forwarded-For':'evil'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body,cookie:res.headers['set-cookie']}))});r.on('error',reject);r.end(JSON.stringify({email:'synthetic@example.invalid',password:'test-only-password'}));
   });assert.equal(result.status,200);assert.equal(result.body,'{"ok":true}');assert.match(result.cookie[0],/HttpOnly/);
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))])}
 });

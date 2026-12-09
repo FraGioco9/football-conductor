@@ -1325,7 +1325,7 @@ test('Contracts salary link displays the localized public CC amount',()=>{
  assert.equal(cells[1].link.href,'/players/42?view=contract');
 });
 
-test('Players Back accepts older entries and writes only the current return key',()=>{
+test('Players Back ignores older entries and writes only the current return key',()=>{
  const js=read('assets/players-directory.js');
  const readReturn=js.slice(js.indexOf('  const savedReturn='),js.indexOf('  const cols='));
  const click=js.slice(js.indexOf("  body.addEventListener('click',event=>{\n   const link="),js.indexOf("  loadMore.addEventListener('click'"));
@@ -1335,14 +1335,14 @@ test('Players Back accepts older entries and writes only the current return key'
  const history={state:{other:1,faPlayersReturn:legacy},replaceState(next){this.state=next}};
  const context={history,location,historyReturn:true,navigationType:'navigate',state:{page:1}};
  const restore=()=>runInNewContext(readReturn+'\npendingReturn',{...context});
- assert.equal(restore(),legacy);
+ assert.equal(restore(),null);
  const previous=history.state;
  const link={getAttribute:()=>'/players/42'};
  runInNewContext(click,{...context,current:true,loadedThrough:2,document:{querySelector:()=>({scrollTop:300})},
   body:{contains:node=>node===link,addEventListener:(_,fn)=>fn({target:{closest:()=>link}})}});
  assert.deepEqual({...history.state.fcPlayersReturn},hint);
  assert.equal(history.state.other,1);
- assert.equal(Object.hasOwn(history.state,'faPlayersReturn'),false);
+ assert.equal(history.state.faPlayersReturn,legacy);
  assert.equal(previous.faPlayersReturn,legacy);
  history.state.faPlayersReturn=legacy;
  assert.equal(restore(),history.state.fcPlayersReturn);
