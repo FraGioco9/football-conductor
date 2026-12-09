@@ -1,0 +1,250 @@
+import {it} from 'node:test';
+import assert from 'node:assert/strict';
+import {XP_UNITS_PER_XP} from '../src/domain/progression/attribute-xp.ts';
+import {createV28Ruleset,v28PersonalAnnualXP,v28AgeFactor,v28SeasonBudgets,v28SportingReferenceFactors,v28ThresholdXP,V28_VERSION} from '../src/domain/progression/numerical-v28.ts';
+
+it('keeps the approved global convex thresholds and explicit 30% variation',()=>{
+ const r=createV28Ruleset();
+ assert.equal(r.version,V28_VERSION);
+ assert.equal(r.variationBps,3000);
+ assert.equal((r.referenceThresholds).length,98);
+ assert.equal(r.referenceThresholds[0],500*XP_UNITS_PER_XP);
+ assert.equal(r.referenceThresholds[97],10000*XP_UNITS_PER_XP);
+ for(let i=2;i<98;i++)assert.ok((r.referenceThresholds[i]-r.referenceThresholds[i-1])>=(r.referenceThresholds[i-1]-r.referenceThresholds[i-2]));
+ assert.throws(()=>v28ThresholdXP(99));
+});
+it('interpolates the personal budget and applies age only once',()=>{
+ assert.ok(Math.abs((v28PersonalAnnualXP(65,47))-(9340.11))<0.5*10**-8);
+ assert.equal(v28PersonalAnnualXP(85,99),136041);
+ assert.equal(v28PersonalAnnualXP(99,99),136041);
+ assert.ok(Math.abs((v28PersonalAnnualXP(70,47))-((7983+9021)/2*1.1275))<0.5*10**-8);
+ assert.equal(v28AgeFactor(16),1.12);
+ assert.ok((v28AgeFactor(32))>(0));
+ assert.equal(v28AgeFactor(35),0);
+ assert.equal(v28AgeFactor(40),0);
+ for(let age=16;age<=40;age++){
+  const b=v28SeasonBudgets(85,99,age);
+  assert.equal(b.natural+b.training+b.sporting,b.total);
+  assert.equal(Number.isSafeInteger(b.total),true);
+  if(age>16)assert.ok((b.total)<=(v28SeasonBudgets(85,99,age-1).total));
+ }
+ assert.deepEqual(v28SeasonBudgets(65,47,35),{total:0,natural:0,training:0,sporting:0});
+ assert.throws(()=>v28PersonalAnnualXP(65,47.5));
+});
+it('preserves the neutral sporting split and separates bench attendance from play',()=>{
+ const neutral=v28SportingReferenceFactors(65,65,6,88);
+ assert.deepEqual([neutral.attendance,neutral.appearance,neutral.minutes],[.1,.2,.7]);
+ const bench=v28SportingReferenceFactors(85,45,4,0);
+ assert.deepEqual([bench.attendance,bench.appearance,bench.minutes],[.1,0,0]);
+ const weak=v28SportingReferenceFactors(85,45,4,88);
+ assert.equal(weak.attendance,.1);
+ assert.ok((weak.appearance+weak.minutes)<(.9));
+ const short=v28SportingReferenceFactors(65,65,6,10);
+ assert.ok((short.minutes)<(neutral.minutes));
+ assert.ok((v28SportingReferenceFactors(65,65,6,120).minutes)>(neutral.minutes));
+ assert.throws(()=>v28SportingReferenceFactors(65,65,6,-1));
+});
+
+import {PROGRESSION_ATTRIBUTES,initializeProgression,applyAttributeXP} from '../src/domain/progression/attribute-xp.ts';
+import {planV28DailyAllocations,prepareV28JointDailyDevelopment} from '../src/domain/progression/daily-allocation-v28.ts';
+import {TRAINING_PROGRAMS,GENERAL_TRAINING,provisionalDrillWeights} from '../src/domain/progression/training-catalog.ts';
+import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
+import {V28_ROLE_WEIGHTS,V28_SECONDARY_SHARE_BPS} from '../src/domain/progression/numerical-v28.ts';
+import {createPrivateProgressionContext,requirePrivateProgressionContext,progressionDigest} from '../src/domain/progression/private-progression-context.ts';
+import type {StoredProgression} from '../src/domain/progression/private-progression-repository.ts';
+import type {NaturalPlayer} from '../src/domain/progression/natural-development.ts';
+import type {FrozenTrainingInput} from '../src/domain/progression/training-daily.ts';
+
+const roles='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
+const attrs=(n=65)=>Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,n]));
+const player=(role='ST',attributes=attrs(),age=16):NaturalPlayer=>({playerId:1,age,careerStatus:'active',primaryPosition:role,secondaryPositions:[],attributes,developmentAptitude:47});
+const general=(role='ST'):FrozenTrainingInput=>({kind:'eligible',program:GENERAL_TRAINING,individual:{mode:'Position',position:role}});
+const noTraining={kind:'ineligible'} as const;
+const sum=(values:Readonly<Record<string,number>>)=>Object.values(values).reduce((a,b)=>a+b,0);
+function reconciles(a:SaturationAllocation){
+ assert.equal(sum(a.allocated)+a.discardedUnits,a.grossUnits);
+ assert.equal(a.recoveredUnits+a.discardedUnits,a.initiallySaturatedUnits);
+ assert.equal(Object.values(a.allocated).every(n=>Number.isSafeInteger(n)&&n>=0),true);
+}
+
+it('allocates Natural uniformly across all 20 attributes, including outfield GK skills',()=>{
+ for(const role of roles){
+  const p=planV28DailyAllocations(player(role),65,1,noTraining);
+  const values=Object.values(p.naturalAllocation.allocated);
+  assert.equal((values).length,20);
+  assert.ok((Math.max(...values)-Math.min(...values))<=(1));
+  assert.ok((p.naturalAllocation.allocated.gk_reflexes)>(0));
+  assert.equal((p.components).length,1);
+  reconciles(p.naturalAllocation);
+ }
+ const capped=planV28DailyAllocations(player('ST',{...attrs(),shooting:99}),65,1,noTraining).naturalAllocation;
+ assert.equal(capped.allocated.shooting,0);
+ assert.equal(capped.recoveredUnits,Math.floor(capped.initiallySaturatedUnits/2));
+ reconciles(capped);
+ const all=planV28DailyAllocations(player('ST',attrs(99)),65,1,noTraining).naturalAllocation;
+ assert.equal(sum(all.allocated),0);assert.equal(all.discardedUnits,all.grossUnits);
+ reconciles(all);
+});
+
+it('conserves the 56 Natural and 45 nominal Training shares without catch-up',()=>{
+ const budgets=v28SeasonBudgets(65,47,16);
+ let natural=0,training=0,sessions=0;
+ for(let day=1;day<=56;day++){
+  const p=planV28DailyAllocations(player(),65,day,general());
+  natural+=p.naturalAllocation.grossUnits;training+=p.nominalTrainingUnits;
+  if(p.groupAllocation&&p.individualAllocation){
+   sessions++;
+   assert.equal(p.groupAllocation.grossUnits,Math.floor(p.nominalTrainingUnits/2));
+   assert.equal(p.individualAllocation.grossUnits,p.nominalTrainingUnits-Math.floor(p.nominalTrainingUnits/2));
+   assert.equal(p.effectiveTrainingUnits,p.nominalTrainingUnits);
+  }else assert.equal(p.nominalTrainingUnits,0);
+ }
+ assert.deepEqual([natural,training,sessions],[budgets.natural,budgets.training,45]);
+ const missed=planV28DailyAllocations(player(),65,8,noTraining);
+ assert.equal(missed.nominalTrainingUnits,0);
+ assert.deepEqual(missed.naturalAllocation,planV28DailyAllocations(player(),65,8,general()).naturalAllocation);
+ assert.equal(planV28DailyAllocations(player('ST',attrs(),35),65,8,general()).effectiveTrainingUnits,0);
+ assert.throws(()=>planV28DailyAllocations(player(),65,57,general()));
+});
+
+it('keeps all 23 programs and 14 positions reconciled, with bounded normalization only for in-role drills',()=>{
+ for(const role of roles)for(const program of TRAINING_PROGRAMS){
+  const p=planV28DailyAllocations(player(role),65,8,{kind:'eligible',program,individual:{mode:'Position',position:role}});
+  const group=p.groupAllocation!,individual=p.individualAllocation!;
+  const nominal=Math.floor(p.nominalTrainingUnits/2);
+  reconciles(group);reconciles(individual);
+  assert.ok((group.grossUnits)>=(Math.round(nominal*.65)));
+  assert.ok((group.grossUnits)<=(Math.round(nominal*1.5)));
+  assert.equal(individual.grossUnits,p.nominalTrainingUnits-nominal);
+  if(program!==GENERAL_TRAINING){
+   const weights=provisionalDrillWeights(program,'isolated-test-only');
+   for(const a of PROGRESSION_ATTRIBUTES)if(!Object.hasOwn(weights,a))assert.equal(group.allocated[a],0);
+  }
+ }
+ const ref=planV28DailyAllocations(player(),65,8,general());
+ const nominal=Math.floor(ref.nominalTrainingUnits/2);
+ const mix=createNaturalAllocationRules(V28_ROLE_WEIGHTS,V28_SECONDARY_SHARE_BPS);
+ assert.deepEqual(ref.groupAllocation,allocateNaturalExperience(nominal,attrs(),'ST',[],mix));
+ const outside=planV28DailyAllocations(player(),65,8,{kind:'eligible',program:'Goalkeeping',individual:{mode:'Position',position:'ST'}});
+ assert.deepEqual(outside.groupAllocation,allocateSpecificExperience(nominal,attrs(),provisionalDrillWeights('Goalkeeping','isolated-test-only')));
+ const inRole=planV28DailyAllocations(player(),65,8,{kind:'eligible',program:'Finishing',individual:{mode:'Position',position:'ST'}});
+ assert.notEqual(inRole.groupAllocation!.grossUnits,nominal);
+ const secondary={...player(),secondaryPositions:['RW']};
+ const trained=planV28DailyAllocations(secondary,65,8,{kind:'eligible',program:GENERAL_TRAINING,individual:{mode:'Position',position:'RW'}});
+ assert.deepEqual(trained.individualAllocation,allocatePositionExperience(trained.nominalTrainingUnits-Math.floor(trained.nominalTrainingUnits/2),secondary.attributes,'RW',V28_ROLE_WEIGHTS));
+ assert.throws(()=>planV28DailyAllocations(player(),65,8,{kind:'eligible',program:GENERAL_TRAINING,individual:{mode:'Position',position:'GK'}}));
+});
+
+it('concentrates Focus with no recovery and falls back on a completed target',()=>{
+ const input={kind:'eligible',program:GENERAL_TRAINING,individual:{mode:'Focus',attribute:'shooting'}} as const;
+ const p=planV28DailyAllocations(player(),65,8,input);
+ assert.equal(p.individualAllocation!.allocated.shooting,p.individualAllocation!.grossUnits);
+ assert.equal(p.individualAllocation!.recoveredUnits,0);
+ const outside=planV28DailyAllocations(player(),65,8,{...input,individual:{mode:'Focus',attribute:'gk_reflexes'}});
+ assert.equal(outside.individualAllocation!.grossUnits,outside.nominalTrainingUnits-Math.floor(outside.nominalTrainingUnits/2));
+ const completed=player('ST',{...attrs(),shooting:99});
+ const fallback=planV28DailyAllocations(completed,65,8,input);
+ assert.deepEqual(fallback.individual,{mode:'Position',position:'ST'});
+ assert.deepEqual(fallback.individualAllocation,planV28DailyAllocations(completed,65,8,general()).individualAllocation);
+ assert.equal(fallback.individualAllocation!.allocated.shooting,0);
+});
+
+it('applies all V28 daily sources once on the same immutable snapshot, with deterministic replay',async()=>{
+ const p=player(),generation='00000000-0000-4000-8000-000000000001';
+ const rules=createV28Ruleset();
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(17),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const context=await createPrivateProgressionContext(rules,'v28-fixture-key',key);
+ const draw=requirePrivateProgressionContext(context).draw;
+ const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
+ const stored:StoredProgression={state,drawKeyVersion:'v28-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,p.attributes[a]])]),generation,revision:0,season:0,day:0}};
+ const before=JSON.stringify({p,stored});
+ const input={kind:'eligible',program:'Finishing',individual:{mode:'Focus',attribute:'shooting'}} as const;
+ const boundary={generation,season:1,day:8};
+ const result=await prepareV28JointDailyDevelopment(p,65,stored,boundary,context,input);
+ const totals=Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,result.components.reduce((s,c)=>s+c.allocated[a],0)]));
+ const expected=await applyAttributeXP(p.attributes,state,totals,rules,draw);
+ assert.deepEqual(result.attributes,expected.attributes);assert.deepEqual(result.state,expected.state);
+ assert.deepEqual(await prepareV28JointDailyDevelopment(p,65,stored,boundary,context,input),result);
+ assert.equal(JSON.stringify({p,stored}),before);
+});
+
+import {planV28SportingExperience,prepareV28SportingExperience,type V28MatchExposure} from '../src/domain/progression/sporting-v28.ts';
+
+const played=(position='ST',minutes=88,opponent=65,rating=6):V28MatchExposure=>({kind:'played',position,minutes,opponentStartingXISuitability:opponent,rating:{kind:'rated',value:rating}});
+
+it('V28 Sporting distinguishes nonselection, bench and a full neutral appearance',()=>{
+ const p={...player(),secondaryPositions:['RW']};
+ const reference=v28SeasonBudgets(65,47,16).sporting/25;
+ const no=planV28SportingExperience(p,65,{kind:'not-selected'});
+ assert.equal(no.grossUnits,0);assert.equal(sum(no.allocated),0);
+ const bench=planV28SportingExperience(p,65,{kind:'bench'});
+ assert.equal(bench.grossUnits,Math.round(reference*.1));
+ assert.equal(bench.appearance,null);assert.equal(bench.time,null);
+ const full=planV28SportingExperience(p,65,played());
+ assert.deepEqual(full.attendance,bench.attendance);
+ assert.equal(full.appearance!.grossUnits,Math.round(reference*.2));
+ assert.equal(full.time!.grossUnits,Math.round(reference*.7));
+ assert.ok(Math.abs(full.grossUnits-reference)<=1.5);
+ assert.equal(sum(full.allocated)+full.discardedUnits,full.grossUnits);
+ assert.ok(Math.abs(full.grossUnits*25-v28SeasonBudgets(65,47,16).sporting)<=38);
+ assert.ok(full.grossUnits*43>v28SeasonBudgets(65,47,16).sporting);
+ const short=planV28SportingExperience(p,65,played('ST',1));
+ assert.deepEqual(short.appearance,full.appearance);
+ assert.ok(short.time!.grossUnits<full.time!.grossUnits);
+ assert.ok(planV28SportingExperience(p,65,played('ST',120)).grossUnits>full.grossUnits);
+});
+it('V28 Sporting uses only one supplied played position, even outside natural roles',()=>{
+ const p={...player(),secondaryPositions:['RW']};
+ const baseline=planV28SportingExperience(p,65,played());
+ for(const role of roles){
+  const result=planV28SportingExperience(p,65,played(role));
+  assert.equal(result.grossUnits,baseline.grossUnits);
+  assert.deepEqual(result.attendance,baseline.attendance);
+  assert.deepEqual(result.appearance,allocatePositionExperience(result.appearance!.grossUnits,p.attributes,role,V28_ROLE_WEIGHTS));
+  assert.deepEqual(result.time,allocatePositionExperience(result.time!.grossUnits,p.attributes,role,V28_ROLE_WEIGHTS));
+ }
+ assert.notDeepEqual(planV28SportingExperience(p,65,played('GK')).allocated,baseline.allocated);
+ assert.throws(()=>planV28SportingExperience(p,65,played('unknown')));
+ assert.throws(()=>planV28SportingExperience(p,65,played('ST',0)));
+ assert.throws(()=>planV28SportingExperience(p,65,played('ST',-1)));
+ assert.throws(()=>planV28SportingExperience(p,65,played('ST',NaN)));
+});
+it('V28 Sporting modifies only appearance and time; explicit unrated is neutral',()=>{
+ const p=player(),base=planV28SportingExperience(p,65,played());
+ const weak=planV28SportingExperience(p,65,played('ST',88,45,4));
+ const strong=planV28SportingExperience(p,65,played('ST',88,85,8));
+ assert.deepEqual(weak.attendance,base.attendance);assert.deepEqual(strong.attendance,base.attendance);
+ assert.ok(weak.grossUnits<base.grossUnits);assert.ok(strong.grossUnits>base.grossUnits);
+ assert.deepEqual(planV28SportingExperience(p,65,{kind:'played',position:'ST',minutes:88,opponentStartingXISuitability:65,rating:{kind:'unrated'}}),base);
+ assert.throws(()=>planV28SportingExperience(p,65,played('ST',88,65,0)));
+ assert.throws(()=>planV28SportingExperience(p,65,played('ST',88,100,6)));
+ assert.equal(planV28SportingExperience(player('ST',attrs(),35),65,played()).grossUnits,0);
+});
+it('V28 Sporting reconciles saturation per component without crossing redistribution',()=>{
+ const p=player('ST',{...attrs(),shooting:99});
+ const result=planV28SportingExperience(p,65,played('CM'));
+ for(const component of [result.attendance,result.appearance!,result.time!]){
+  reconciles(component);assert.equal(component.allocated.shooting,0);
+ }
+ assert.equal(sum(result.allocated)+result.discardedUnits,result.grossUnits);
+ const all=planV28SportingExperience(player('ST',attrs(99)),65,played());
+ assert.equal(sum(all.allocated),0);assert.equal(all.discardedUnits,all.grossUnits);
+});
+it('V28 Sporting applies the summed allocation once and is deterministic on the same input',async()=>{
+ const p=player(),generation='00000000-0000-4000-8000-000000000001';
+ const rules=createV28Ruleset();
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(17),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const context=await createPrivateProgressionContext(rules,'v28-fixture-key',key);
+ const draw=requirePrivateProgressionContext(context).draw;
+ const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
+ const stored:StoredProgression={state,drawKeyVersion:'v28-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,p.attributes[a]])]),generation,revision:0,season:0,day:0}};
+ const before=JSON.stringify({p,stored});
+ const input=played('CM',88);
+ const result=await prepareV28SportingExperience(p,65,stored,context,input);
+ const expected=await applyAttributeXP(p.attributes,state,result.allocated,rules,draw);
+ assert.deepEqual(result.attributes,expected.attributes);assert.deepEqual(result.state,expected.state);
+ assert.deepEqual(result.changes,expected.changes.map(c=>({...c,sources:['Sporting Experience']})));
+ assert.deepEqual(await prepareV28SportingExperience(p,65,stored,context,input),result);
+ assert.equal(JSON.stringify({p,stored}),before);
+ await assert.rejects(prepareV28SportingExperience({...p,playerId:2},65,stored,context,input));
+});
