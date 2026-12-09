@@ -525,3 +525,24 @@ test('Rewards directory augmentation preserves Support Inbox and remains idempot
  }
  assert.throws(()=>augmentRewardsShell('admin/index.html','<div data-admin-panel="support"></div>',[],String),/anchor missing or ambiguous/);
 });
+
+
+test('Support confidential review validates exact projection scope and explicit 500-row boundary',async()=>{
+ const {validateSupportExportPage,SUPPORT_EXPORT_BYTES}=await import('../assets/admin-support.mjs');
+ assert.equal(SUPPORT_EXPORT_BYTES,8*1024*1024);
+ const conversation={id:'a'.repeat(8)+'-aaaa-aaaa-aaaa-'+'a'.repeat(12),version:7,correspondent:'synthetic@example.invalid',subject:'Synthetic',status:'OPEN'};
+ const {correspondent,subject,status}=conversation;
+ const item={direction:'INBOUND',state:'RECEIVED',subject:'Synthetic',body:'<script>literal synthetic text</script>',eventAt:1000,omittedAttachmentCount:0};
+ const page={ok:true,reviewRequired:true,conversationId:conversation.id,version:7,conversation:{correspondent,subject,status},offset:0,items:[item,item,item],nextOffset:3,scopeLimitReached:false};
+ assert.equal(validateSupportExportPage(page,conversation,0),true);
+ assert.equal(validateSupportExportPage({...page,version:8},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,nextOffset:6},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,conversation:{...page.conversation,correspondent:'other@example.invalid'}},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,items:[{...item,state:'UNKNOWN'}]},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,items:[{...item,body:'x'.repeat(131073)}]},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,offset:498,items:[item,item],nextOffset:null},conversation,498),true);
+ assert.equal(validateSupportExportPage({...page,offset:498,items:[item,item],nextOffset:null,scopeLimitReached:true},conversation,498),true);
+ assert.equal(validateSupportExportPage({...page,offset:498,nextOffset:null,scopeLimitReached:true},conversation,498),false);
+ assert.equal(validateSupportExportPage({...page,offset:3,items:[],nextOffset:null},conversation,3),false);
+ assert.equal(validateSupportExportPage({...page,scopeLimitReached:true,nextOffset:null},conversation,0),false);
+});
