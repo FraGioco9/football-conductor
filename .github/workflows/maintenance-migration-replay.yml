@@ -47,5 +47,11 @@ jobs:
               print('LIVE_COMPARE',kind,len(rows),expected['count'],digest,expected['sha256'], 'MATCH' if match else 'DIFFERENT',flush=True)
               matches.append(match)
           replay('numeric-with-pending',files)
+          per_object = json.loads(pathlib.Path('backend/maintenance/804-live-object-hashes.json').read_text())
+          for kind in ('table','trigger'):
+              expected = per_object[kind]
+              actual = {r[1]:hashlib.sha256(r[3].encode()).hexdigest() for r in filtered if r[0]==kind}
+              assert len(expected)==live[kind]['count']
+              print('OBJECT_DIFF',kind,json.dumps({'missing':sorted(expected.keys()-actual.keys()),'extra':sorted(actual.keys()-expected.keys()),'changed':sorted(k for k in expected.keys() & actual.keys() if expected[k]!=actual[k])}),flush=True)
           assert all(matches), 'Live DDL fingerprints differ; investigate before certification'
           PY
