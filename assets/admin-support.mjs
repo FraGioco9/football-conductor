@@ -51,7 +51,7 @@ export function mountSupport(win){
  const form=el('form','support-filters'),search=el('input');search.type='search';search.maxLength=128;search.autocomplete='off';search.spellcheck=false;search.setAttribute('aria-label',tr().search);search.placeholder=tr().search;
  const filter=el('select');filter.setAttribute('aria-label',tr().active);
  const filterLabel=value=>value==='REVIEW'?maintenanceLabels(doc.documentElement.lang)[0]:tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value];
- for(const value of ['ACTIVE','ALL','REVIEW',...statuses]){const opt=el('option','',tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value]);opt.value=value;filter.append(opt)}
+ for(const value of ['ACTIVE','ALL','REVIEW',...statuses]){const opt=el('option','',filterLabel(value));opt.value=value;filter.append(opt)}
  const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,filter,apply);mountSelect(filter);
  const list=el('div','support-rows');list.dataset.supportRows='';
  const pager=el('div','support-bar'),prev=button('previous',()=>void previous()),next=button('next',()=>void nextPage());pager.append(prev,next);
