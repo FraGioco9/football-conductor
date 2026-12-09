@@ -31,6 +31,7 @@ for(const c of manifest.coverage){
   assert(!ids.has(city.id));ids.set(city.id,city);
   assert.equal(city.country,c.code);assert(Number.isSafeInteger(city.population)&&city.population>0);
   assert.equal(city.city,city.city.normalize('NFC'));
+  assert([...city.city].every(c=>!(/\p{L}/u.test(c))||/\p{Script=Latin}/u.test(c)),city.id+' non-Latin city');
   const r=regionMap.get(city.region_id);assert(r);assert.equal(r.country,c.code);assert.equal(r.name,city.region);
   used.add(r.id);
   if(city.club_exception)exceptions++;else quota++;
