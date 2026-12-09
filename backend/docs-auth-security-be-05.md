@@ -6,7 +6,7 @@
 
 `backend/src/http-player.ts` provides verified Player sessions, registration, verification, login and recovery. `http-admin.ts` authorizes Admin requests only with the **current verified Player session plus explicitly enabled linked audit operator and D1 permission grants**; self-registration does not grant Admin. Argon2id, rate-limit reservation, CSRF, trusted origin/source, cookie and operation idempotency checks remain server-owned. Local loopback and HTTPS Preview/Production use distinct security and cookie configurations. [API routes](docs-http-contracts-be-02.md), [local DEV](../docs/architecture/dev-env-01-startup.md), [nonproduction pool](docs-shared-nonproduction.md).
 
-Merged [PR #329](https://github.com/FraGioco9/football-architect/pull/329) and the closed technical acceptance #170 establish implementation; they do **not** certify Production release, live email deliverability, DNS, remote D1, secrets, or operator cutover. The old BE-05 Draft/HOLD wording below is a dated implementation gate, **not** an assertion that code remains unmerged. All remote provisioning still needs separate owner approval.
+Merged [PR #329](https://github.com/FraGioco9/football-conductor/pull/329) and the closed technical acceptance #170 establish implementation; they do **not** certify Production release, live email deliverability, DNS, remote D1, secrets, or operator cutover. The old BE-05 Draft/HOLD wording below is a dated implementation gate, **not** an assertion that code remains unmerged. All remote provisioning still needs separate owner approval.
 
 ## Historical implementation audit (retained)
 
