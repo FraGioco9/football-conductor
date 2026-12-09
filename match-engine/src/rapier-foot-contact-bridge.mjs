@@ -475,6 +475,21 @@ export function nativePassShoeRecoveryTarget(desired,previous,ball){
  // a ball impulse or force separation. Existing 7m/s clamp remains final.
  return Object.freeze({...desired,x:desired.x-radial*nx,y:desired.y-radial*ny});
 }
+// F1-B18: a receiving boot must release its original contact before
+// adopting the running stride. Retreat in the observed ball-centre frame,
+// retain the actual boot orientation during this escape, and respect the
+// existing whole-shoe and lateral speed bounds. This is only a target;
+// Rapier still determines whether the contact ends or the ball escapes.
+export function nativeGroundReceivingShoeWithdrawal(previous,ball){
+ const from=footProxyTransform(previous);
+ if(![ball?.position?.x,ball?.position?.y].every(Number.isFinite))return previous;
+ const dx=from.x-ball.position.x,dy=from.y-ball.position.y,d=Math.hypot(dx,dy);
+ if(d<=1e-8)return previous;
+ const ux=dx/d,uy=dy/d;
+ const lateral=Math.abs(-ux*Math.sin(previous.facingRad)+uy*Math.cos(previous.facingRad));
+ const travel=Math.min(.08,(1.6/60)/Math.max(lateral,1e-9),7/60-1e-6);
+ return Object.freeze({...previous,x:previous.x+ux*travel,y:previous.y+uy*travel});
+}
 export function nativeFirstTimeRecoveryTarget(pose,foot,release,age){
  if(!release||release.foot!==foot||!Number.isSafeInteger(age)||age<1||age>6)return pose;
  const offset=[0,0.10,0.20,0.20,0.10,0,0][age]*release.direction;
@@ -673,7 +688,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
   onsetBallDeltaVelocityMps:null
  });
  const live=()=>{if(disposed)throw new Error('Rapier contact bridge disposed');};
- function prepare(playerFrame,nextTick,preStepBall=null,previousStrike=null,previousPass=null){
+ function prepare(playerFrame,nextTick,preStepBall=null,previousStrike=null,previousPass=null,previousReception=null){
   live();
   if(nextTick!==tick+1)throw new RangeError('Nonconsecutive physical shoe tick');
   // Validate ALL actors, headings and physical displacement before mutation.
@@ -699,6 +714,12 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
    previousPass.actualPhysicsImpulseApplied===true&&
    hasExclusiveNativeShoeStart(current,previousPass.playerId)?previousPass.playerId:null;
   const passFoot=passActor===null?null:current.nativePairedFeet[passActor].started[0];
+  const receivingActor=nativeCarryStride&&previousReception?.tick===tick&&
+   previousReception.deliveryKind==='pass'&&['motion','cushion'].includes(previousReception.groundControlMode)&&
+   previousReception.groundReceivingQuality?.quality>0&&previousReception.actualPhysicsImpulseApplied===true&&
+   previousReception.originalRapierBallBody===true&&previousReception.nativeExclusiveShoeStart===true&&
+   hasExclusiveNativeShoeStart(current,previousReception.actorId)?previousReception.actorId:null;
+  const receivingFoot=receivingActor===null?null:current.nativePairedFeet[receivingActor].started[0];
   releasePreviousNativePose=shotRelease&&nextTick<=shotRelease.strikeTick+6?
    vector(releaseBody().translation()):null;
   const actor=dribbleAttackerId===null?null:
@@ -880,6 +901,9 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
     // Preserve the existing first-time release profile's 6 m/s lateral
     // intent, but retain the 7 m/s total native shoe continuity limit.
     const carryApproach=(target,previous,foot)=>{
+     if(p.id===receivingActor&&foot===receivingFoot&&movement?.kind==='carry-ball'&&
+        pair.active.has(foot)&&preStepBall.position.z<=ballCollider.radius()+.12)
+      return nativeGroundReceivingShoeWithdrawal(previous,preStepBall);
      const brakeBodyStep=cycle?.brakeRequested===true?{x:p.vx/60,y:p.vy/60}:null;
      if(soleTrial?.selectedFoot===foot){
       const c=Math.cos(p.facingRad),s=Math.sin(p.facingRad),q=soleTrial.target;

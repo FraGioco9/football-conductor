@@ -7,6 +7,8 @@ import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {FOOT_CONTACT_FORWARD_OFFSET_M,FOOT_CONTACT_HALF_LENGTH_M,FOOT_CONTACT_HALF_WIDTH_M,FOOT_CONTACT_HALF_HEIGHT_M,FOOT_CONTACT_ROUNDING_M} from '../src/player-foot-contact.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver} from '../src/isolated-dribble-touches.mjs';
+import {nativeGroundReceivingShoeWithdrawal} from '../src/rapier-foot-contact-bridge.mjs';
+import {footProxyTransform} from '../src/player-foot-contact.mjs';
 import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation,calculateGroundReceivingQuality,calculateOrientedReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS} from '../src/physical-receiving-cushion-m25.mjs';
 
 test('Ground reception orientation uses actual facing, mirrored geometry and rejects rear contact',()=>{
@@ -703,6 +705,22 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
 // Discovery gate: never force Carry or an uninterrupted outcome. A
 // reception receipt, an observed provisional control, a movement decision
 // and a later physical CARRY are deliberately four distinct observations.
+test('F1-B18 original receiving shoe withdraws in mirrored geometry without reorienting or exceeding native caps',()=>{
+ for(const sign of [1,-1])for(const offset of [0,.08,-.08]){
+  const p={x:sign*5,y:2,facingRad:sign===1?0:Math.PI};
+  const before=footProxyTransform(p);
+  const ball={position:{x:before.x+sign*.16,y:before.y+offset,z:.11}};
+  const next=nativeGroundReceivingShoeWithdrawal(p,ball);
+  const after=footProxyTransform(next),dx=after.x-before.x,dy=after.y-before.y;
+  assert.equal(next.facingRad,p.facingRad);
+  assert.equal(after.z,before.z);
+  assert.ok(Math.hypot(dx,dy)<=7/60);
+  assert.ok(Math.abs(-dx*Math.sin(p.facingRad)+dy*Math.cos(p.facingRad))<=1.6/60+1e-9);
+  assert.ok(Math.hypot(after.x-ball.position.x,after.y-ball.position.y)>
+   Math.hypot(before.x-ball.position.x,before.y-ball.position.y));
+  assert.ok(sign*dx<0);
+ }
+});
 test('F1-B17 native graded receiving to Carry continuity across collective and full-field sessions',
  {timeout:240000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
@@ -831,8 +849,14 @@ test('F1-B17 native graded receiving to Carry continuity across collective and f
  assert.equal(totals.cases,12);
  assert.ok(totals.receptions>0,'native graded reception must be observed');
  assert.ok(totals.handoffs>0,'provisional handoff must be physically witnessed');
- assert.ok(totals.continuousCarry>=4,'retain the four certified uninterrupted physical Carry sequences');
+ assert.ok(totals.continuousCarry>=4,'retain at least the four certified uninterrupted physical Carry sequences');
  for(const row of rows)for(const ep of row.episodes){
+  if(row.side==='away'&&['duel-3v3','full-field-native'].includes(row.id)&&
+     ep.end==='control-lost'&&ep.endTick===ep.receptionTick+1){
+   const e=ep.endEvidence;
+   assert.ok(!(e.active.includes(ep.actor)&&!e.action&&e.horizontalSpeedMps>5),
+    'F1-B18 same receiving boot must not immediately accelerate the ball beyond the control ceiling: '+JSON.stringify({id:row.id,mode:row.mode,ep}));
+  }
   if(ep.end==='control-lost'||ep.end==='competing-contact'||ep.end.startsWith('other-action:'))
    assert.ok(ep.endEvidence,'each interrupted handoff needs original physical evidence');
  }
