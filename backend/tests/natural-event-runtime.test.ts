@@ -22,14 +22,14 @@ async function context(fill=19){
  return createPrivateProgressionContext(core,'isolated-f2-key',key);
 }
 beforeAll(async()=>{await applyD1Migrations(db,bindings.TEST_MIGRATIONS);});
-async function fixture(value=60,options:{entry?:number;init?:boolean}={}){
+async function fixture(value=60,options:{entry?:number;init?:boolean;calibrated?:boolean}={}){
  const w=await readWorld(db),batch=crypto.randomUUID();
  const payload={first_name:'Test',last_name:'Player',nationality:'ITA',primary_position:'ST',secondary_positions:['RW'],height_cm:180,preferred_foot:'right' as const,age:18,initial_age:18,development_aptitude:60,retirement_age:38,career_status:'active',attributes:Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,value]))};
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
  VALUES(?,?,0,'isolated-f2-fixture','{}','[]',1,'fixture','committed',1,3,2)`).bind(batch,w.generation).run();
  await db.prepare('INSERT INTO generated_players(batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,2)').bind(batch,w.generation,options.entry??0,JSON.stringify(payload)).run();
  const id=(await db.prepare('SELECT id FROM generated_players WHERE batch_id=?').bind(batch).first<{id:number}>())!.id;
- const ctx=await context();
+ const ctx=options.calibrated?await calibratedContext():await context();
  const initial=options.init===false?null:await initializePrivateProgression(db,id,w,ctx,Date.now());
  // Disposable fixture only, no calendar/season API or official event admission.
  await db.prepare("UPDATE world_state SET season_number=1,day=8,phase='active',revision=revision+1 WHERE id=1").run();
@@ -149,4 +149,22 @@ it('recovers matching winner that commits between preflight reads',async()=>{
  expect(await commitIsolatedNaturalEvent(racing,f.id,f.boundary,f.ctx,rules)).toEqual(winner);
  expect(fired).toBe(true);
  expect(await counts(f.id)).toEqual([1,1,winner!.changeCount]);
+});
+
+import {createNumericalProgressionRuleset} from '../src/domain/progression/numerical-rules.ts';
+import {prepareCalibratedDailyEvent} from '../src/domain/progression/daily-allocation.ts';
+async function calibratedContext(){
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(19),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return createPrivateProgressionContext(createNumericalProgressionRuleset(),'isolated-f2-key',key);
+}
+it('explicit calibrated ruleset uses the existing atomic daily writer and verified baseline',async()=>{
+ const f=await fixture(60,{calibrated:true});
+ const p={playerId:f.id,age:f.payload.age,careerStatus:f.payload.career_status,primaryPosition:f.payload.primary_position,secondaryPositions:f.payload.secondary_positions,attributes:f.payload.attributes,developmentAptitude:f.payload.development_aptitude};
+ const expected=await prepareCalibratedDailyEvent(p,f.payload.attributes,f.initial!,f.boundary,f.ctx,{kind:'ineligible'});
+ const receipt=await commitIsolatedNaturalEvent(db,f.id,f.boundary,f.ctx,rules);
+ expect(JSON.parse(await raw(f.id)).attributes).toEqual(expected.attributes);
+ expect((await readPrivateProgression(db,f.id,f.boundary,f.ctx))!.state).toEqual(expected.state);
+ expect(receipt.changeCount).toBe(expected.changes.length);
+ expect(await counts(f.id)).toEqual([1,1,expected.changes.length]);
+ expect(await commitIsolatedNaturalEvent(db,f.id,f.boundary,f.ctx,rules)).toEqual(receipt);
 });

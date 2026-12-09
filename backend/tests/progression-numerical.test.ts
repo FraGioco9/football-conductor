@@ -248,3 +248,26 @@ it('Sporting applies the summed allocation once and is deterministic on the same
  assert.equal(JSON.stringify({p,stored}),before);
  await assert.rejects(prepareSportingExperience({...p,playerId:2},65,stored,context,input));
 });
+
+import {prepareCalibratedDailyEvent,calibratedDailyRulesHash} from '../src/domain/progression/daily-allocation.ts';
+
+it('derives daily budget from authenticated introduction attributes rather than current suitability',async()=>{
+ const p=player(),generation='00000000-0000-4000-8000-000000000001';
+ const rules=createNumericalProgressionRuleset();
+ const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(17),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const context=await createPrivateProgressionContext(rules,'progression-fixture-key',key);
+ const draw=requirePrivateProgressionContext(context).draw;
+ const baseline=attrs(45);
+ const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
+ const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,baseline[a]])]),generation,revision:0,season:0,day:0}};
+ const boundary={generation,season:1,day:8};
+ const result=await prepareCalibratedDailyEvent(p,baseline,stored,boundary,context,general());
+ const reference=planDailyProgressionAllocations(p,45,8,general());
+ assert.deepEqual(result.naturalAllocation,reference.naturalAllocation);
+ assert.deepEqual(result.groupAllocation,reference.groupAllocation);
+ assert.notEqual(result.naturalAllocation.grossUnits,planDailyProgressionAllocations(p,65,8,general()).naturalAllocation.grossUnits);
+ await assert.rejects(prepareCalibratedDailyEvent(p,p.attributes,stored,boundary,context,general()),/unverified introduction baseline/);
+ await assert.rejects(prepareCalibratedDailyEvent({...p,playerId:2},baseline,stored,boundary,context,general()),/baseline identity mismatch/);
+ assert.equal(await calibratedDailyRulesHash(context,'legacy-fixture'),await calibratedDailyRulesHash(context,'legacy-fixture'));
+ assert.notEqual(await calibratedDailyRulesHash(context,'legacy-fixture'),await calibratedDailyRulesHash(context,'other-fixture'));
+});

@@ -1,13 +1,13 @@
 // #1043 opt-in daily allocation and XP application on trusted fixtures.
 // No official admission, persistence, world update, migration or activation.
-import {getPositionAttributeProfile} from '../../players-generator-core.mjs';
+import {getPositionAttributeProfile,calculatePositionSuitability} from '../../players-generator-core.mjs';
 import {PROGRESSION_ATTRIBUTES} from './attribute-xp.ts';
 import {allocateNaturalExperience,allocatePositionExperience,allocateSpecificExperience,createNaturalAllocationRules,validateProgressionAttributes,type SaturationAllocation} from './position-allocation.ts';
 import {GENERAL_TRAINING,isTrainingProgram,provisionalDrillWeights} from './training-catalog.ts';
 import type {IndividualTraining} from './training-configuration.ts';
 import {isTrainingDay,type FrozenTrainingInput} from './training-daily.ts';
-import {applyDailyProgressionAllocations,dailyProgressionEventId,type DailyBoundary,type DailySource,type NaturalPlayer} from './natural-development.ts';
-import {requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
+import {affectedWorldUpdates,verifiedIntroductionBaseline,applyDailyProgressionAllocations,dailyProgressionEventId,type DailyBoundary,type DailySource,type NaturalPlayer} from './natural-development.ts';
+import {progressionDigest,requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
 import type {StoredProgression} from './private-progression-repository.ts';
 import {createNumericalProgressionRuleset,seasonProgressionBudgets,PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS} from './numerical-rules.ts';
 
@@ -115,4 +115,27 @@ export async function prepareCalibratedJointDailyDevelopment(player:NaturalPlaye
  const nextIndividual=plan.individual?.mode==='Focus'&&next.attributes[plan.individual.attribute]===99?
   {mode:'Position' as const,position:player.primaryPosition}:plan.individual;
  return {...plan,...next,eventId,playerId:player.playerId,nextIndividual};
+}
+
+/** Daily event adapter: derive the budget from the authenticated introduction
+ * vector, never the player's current attributes. The canonical primary natural
+ * role is stable; the caller must supply the trusted canonical player snapshot.
+ * This only prepares the candidate; the existing repository owns atomic writes. */
+export async function prepareCalibratedDailyEvent(player:NaturalPlayer,baselineAttributes:Attributes,stored:StoredProgression,boundary:DailyBoundary,context:ProgressionContext,input:FrozenTrainingInput){
+ check(player.playerId===stored.state.identity.playerId,'progression baseline identity mismatch');
+ const baseline=await verifiedIntroductionBaseline(stored,baselineAttributes);
+ const initialSuitability=Math.max(1,Math.min(99,calculatePositionSuitability(baseline.attributes,player.primaryPosition,'70-30')));
+ const plan=await prepareCalibratedJointDailyDevelopment(player,initialSuitability,stored,boundary,context,input);
+ return {...plan,worldUpdates:plan.changes.length?affectedWorldUpdates(player,plan.attributes):null};
+}
+
+/** The calibrated model is versioned independently of legacy fixture
+ * coefficients. Preserve the existing request binding as well, so legacy
+ * receipt arguments cannot be changed during retry. */
+export async function calibratedDailyRulesHash(context:ProgressionContext,legacyRequestHash:string){
+ const bound=requirePrivateProgressionContext(context);
+ check(bound.rules.version===rules.version&&bound.rules.variationBps===rules.variationBps&&
+  bound.rules.referenceThresholds.length===rules.referenceThresholds.length&&
+  bound.rules.referenceThresholds.every((t,i)=>t===rules.referenceThresholds[i]),'ruleset mismatch');
+ return progressionDigest(['player-progression-daily-v1',bound.rulesetHash,legacyRequestHash]);
 }
