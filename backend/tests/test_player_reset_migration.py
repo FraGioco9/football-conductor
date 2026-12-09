@@ -27,26 +27,33 @@ class PlayerResetMigrationTest(unittest.TestCase):
             db.execute('DELETE FROM player_signed_contracts')
         accounts=db.execute('SELECT * FROM player_accounts').fetchall()
         before=db.execute('SELECT * FROM world_state').fetchall()
-        db.execute("CREATE TABLE reset_test_parent(id INTEGER PRIMARY KEY)")
-        db.execute("CREATE TABLE reset_test_child(id INTEGER REFERENCES reset_test_parent(id) ON DELETE RESTRICT)")
-        db.execute("INSERT INTO reset_test_parent VALUES(1)")
-        db.execute("INSERT INTO reset_test_child VALUES(1)")
-        db.commit()
-        with self.assertRaises(sqlite3.IntegrityError):
+        tables=('progression_daily_reconciliation_evidence','progression_daily_manifest',
+                'player_training_applied_sessions','player_attribute_progression_history',
+                'player_progression_event_receipts','player_progression_baselines',
+                'player_attribute_xp_state','player_progression_state','player_career_milestones',
+                'player_signed_contracts','player_agent_mandates','generated_players')
+        def snapshot():
+            return {table:db.execute('SELECT * FROM '+table).fetchall() for table in tables}
+        def reset():
             with db:
                 db.execute('INSERT INTO player_reset_permit VALUES(1)')
-                db.execute('DELETE FROM reset_test_parent')
+                for table in tables:
+                    db.execute('DELETE FROM '+table)
+                db.execute('DELETE FROM player_reset_permit')
+        # A protected external reference fails at the final player deletion,
+        # after contracts and mandates have already been deleted in the batch.
+        db.execute("CREATE TABLE reset_test_protected(player_id INTEGER REFERENCES generated_players(id) ON DELETE RESTRICT)")
+        db.execute("INSERT INTO reset_test_protected VALUES(194)")
+        db.commit()
+        original=snapshot()
+        with self.assertRaises(sqlite3.IntegrityError):
+            reset()
+        self.assertEqual(snapshot(),original)
         self.assertEqual(db.execute('SELECT * FROM player_reset_permit').fetchall(),[])
-        self.assertEqual(db.execute('SELECT * FROM reset_test_parent').fetchall(),[(1,)])
+        self.assertEqual(db.execute('SELECT * FROM reset_test_protected').fetchall(),[(194,)])
         with db:
-            db.execute('INSERT INTO player_reset_permit VALUES(1)')
-            for table in ('progression_daily_reconciliation_evidence','progression_daily_manifest',
-                          'player_training_applied_sessions','player_attribute_progression_history',
-                          'player_progression_event_receipts','player_progression_baselines',
-                          'player_attribute_xp_state','player_progression_state','player_career_milestones',
-                          'player_signed_contracts','player_agent_mandates','generated_players'):
-                db.execute('DELETE FROM '+table)
-            db.execute('DELETE FROM player_reset_permit')
+            db.execute('DELETE FROM reset_test_protected')
+        reset()
         self.assertEqual(db.execute('SELECT * FROM world_state').fetchall(),before)
         self.assertEqual(db.execute('SELECT * FROM player_reset_permit').fetchall(),[])
         self.assertEqual(db.execute('SELECT COUNT(*) FROM generated_players').fetchone()[0],0)
