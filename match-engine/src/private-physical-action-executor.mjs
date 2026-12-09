@@ -214,7 +214,7 @@ export function createPrivatePhysicalActionExecutor({
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
  physicalBodyGuardEnabled=false,intentDrivenSoloCarry=false,keeperSingleShotSide=null,blockShotSide=null,
  nativeFixedCarryResearch=false,nativeFixedSprintLongStride=false,latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
- groundLeadDecelerationMps2=null
+ groundLeadDecelerationMps2=null,groundControlMode='legacy'
 }={}){
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
@@ -328,6 +328,9 @@ export function createPrivatePhysicalActionExecutor({
  // Internal staged integration gate. The core will supply its actual grass
  // resistance once native receiving movement is wired; no archived path.
  if(groundLeadDecelerationMps2!==null&&(!Number.isFinite(groundLeadDecelerationMps2)||groundLeadDecelerationMps2<=0||!sharedDynamics||interceptionPassSide!==null||(!nativeActionPolicy&&isolatedPassSide===null)))throw new TypeError('Current native ground lead context required');
+ if(!['legacy','motion','cushion'].includes(groundControlMode)||
+    groundControlMode!=='legacy'&&groundLeadDecelerationMps2===null)
+  throw new TypeError('Graded ground control requires current native ground lead context');
  let pendingDelivery=null,latestCushion=null,interceptionPhase='ready',blockShotTaken=false,sequenceDeliveryApplied=false;
  let firstReceiverChoice=null,firstReceiverTap=null;
  const ensureOpen=()=>{if(closed)throw new Error('Physical action executor disposed');};
@@ -531,13 +534,29 @@ export function createPrivatePhysicalActionExecutor({
       groundReceivingOrientation=inspectGroundReceivingOrientation(p,pos);
       groundReceivingOrientationRejected=groundReceivingOrientation?.allowed!==true;
      }
-     if(!groundReceivingOrientationRejected)orientedCandidate=calculateOrientedReceivingCushion({
-      ballVelocity:v,playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
-      ballRadiusM,ballMassKg:ballBody.mass(),
-      realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),
-      ballPosition:pos,receiverPosition:p,shoePosition:contact.nativePairedFeet?.[p.id]?.exclusiveFootPosition??footProxyTransform(p),
-      attackingSide:p.team,deliveryKind:d.kind,opponents
-     });
+     if(!groundReceivingOrientationRejected){
+      const measured={
+       ballVelocity:v,playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
+       ballRadiusM,ballMassKg:ballBody.mass(),
+       realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),
+       ballPosition:pos,receiverPosition:p,shoePosition:contact.nativePairedFeet?.[p.id]?.exclusiveFootPosition??footProxyTransform(p),
+       attackingSide:p.team,deliveryKind:d.kind,opponents
+      };
+      if(groundPass&&groundControlMode!=='legacy'){
+       const movementDirection=groundControlMode==='motion'&&Math.hypot(p.vx,p.vy)>0.2?
+        {x:p.vx,y:p.vy}:null;
+       const relativeSpeedMps=groundControlMode==='cushion'?0:1.10;
+       const requested={direction:movementDirection,relativeSpeedMps};
+       let candidate=calculateOrientedReceivingCushion({...measured,groundControlIntent:requested});
+       // If the continuation bearing goes through a body/shoe or blocked
+       // lane, use the same safe selector, never the ungraded legacy path.
+       const usedSafeFallback=!candidate&&movementDirection!==null;
+       if(usedSafeFallback)candidate=calculateOrientedReceivingCushion({...measured,
+        groundControlIntent:{direction:null,relativeSpeedMps}});
+       if(candidate)orientedCandidate=Object.freeze({...candidate,groundControlMode,
+        usedSafeFallback});
+      }else orientedCandidate=calculateOrientedReceivingCushion(measured);
+     }
      if(orientedCandidate)orientedDelivery=d;
     }
    }else{

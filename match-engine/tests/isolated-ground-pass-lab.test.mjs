@@ -6,6 +6,7 @@ import {createControlledActionLab,createNativeFullFieldSession} from '../src/act
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {FOOT_CONTACT_FORWARD_OFFSET_M,FOOT_CONTACT_HALF_LENGTH_M,FOOT_CONTACT_HALF_WIDTH_M,FOOT_CONTACT_HALF_HEIGHT_M,FOOT_CONTACT_ROUNDING_M} from '../src/player-foot-contact.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
+import {createNativeBallControlObserver} from '../src/isolated-dribble-touches.mjs';
 import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation,calculateGroundReceivingQuality,calculateOrientedReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS} from '../src/physical-receiving-cushion-m25.mjs';
 
 test('Ground reception orientation uses actual facing, mirrored geometry and rejects rear contact',()=>{
@@ -73,6 +74,64 @@ test('F1-B15 shared oriented cushion respects intent, motion, separation and imp
  }
 });
 
+test('F1-B16 graded native reception enters ordinary control lifecycle only with matched delivery and reachable live ball',()=>{
+ const passer={id:'home-10',team:'home',x:0,y:0,vx:0,vy:0};
+ const receiver={id:'home-9',team:'home',x:5,y:0,vx:1,vy:0};
+ const players=[passer,receiver],ids=players.map(p=>p.id);
+ const run=({receiptPatch={},velocity={x:1.5,y:0,z:0},competing=false,expired=false}={})=>{
+  const observer=createNativeBallControlObserver(ids,ids);
+  observer.observe({tick:1,players,ball:{position:{x:.4,y:0,z:.11},velocity:{x:4,y:0,z:0}},
+   starts:[passer.id],active:[passer.id],action:{tick:1,playerId:passer.id,team:'home',action:'pass',
+    recipientId:receiver.id,appliedByRapier:true,actualPhysicsImpulseApplied:true}});
+  const receipt={tick:expired?1:2,actorId:receiver.id,team:'home',originalPassTick:1,originalPassActorId:passer.id,
+   nativeExclusiveShoeStart:true,originalRapierBallBody:true,actualPhysicsImpulseApplied:true,
+   officialPossession:false,deliveryKind:'pass',groundControlMode:'motion',groundReceivingQuality:{quality:.9},
+   realPostBallVelocity:velocity,...receiptPatch};
+  const sample=observer.observe({tick:2,players,ball:{position:{x:5.35,y:0,z:.11},velocity},
+   starts:[receiver.id],active:[receiver.id],bodyActive:competing?[passer.id]:[],action:null,reception:receipt});
+  const lost=observer.observe({tick:3,players,ball:{position:{x:8,y:0,z:.11},velocity},
+   starts:[],active:[],action:null,reception:receipt});
+  return {sample,lost};
+ };
+ const {sample,lost}=run();
+ assert.equal(sample.kind,'controlled');
+ assert.equal(sample.playerId,receiver.id);
+ assert.equal(sample.sourceTick,2);
+ assert.equal(sample.officialPossession,false);
+ assert.equal(lost.kind,'loose');
+ for(const options of [{receiptPatch:{originalPassTick:0}},{receiptPatch:{originalPassActorId:'other'}},
+  {receiptPatch:{nativeExclusiveShoeStart:false}},{receiptPatch:{actualPhysicsImpulseApplied:false}},
+  {receiptPatch:{groundReceivingQuality:{quality:0}}},{receiptPatch:{realPostBallVelocity:{x:0,y:0,z:0}}},
+  {velocity:{x:4,y:0,z:0}},{competing:true},{expired:true}])
+  assert.equal(run(options).sample.kind,'loose',JSON.stringify(options));
+});
+test('F1-B16 opt-in moving ground pass applies graded shared cushion on real shoe START',{timeout:90000},async()=>{
+ const R=await initializeRapier(rapier);
+ for(const side of ['home','away']){
+  const lab=createControlledActionLab(R,'pass-pair',{shotSide:side,variantIndex:0,movingGroundReceiver:true,groundControlMode:'motion'});
+  try{
+   let pass=null,receipt=null;
+   for(let i=1;i<=180;i++){
+    const f=lab.step();
+    if(f.action?.action==='pass'&&f.action.actualPhysicsImpulseApplied)pass=f.action;
+    if(f.latestOrientedReception?.tick===i){receipt=f.latestOrientedReception;break;}
+   }
+   assert.ok(pass&&receipt,side);
+   assert.equal(receipt.actorId,side+'-9');
+   assert.equal(receipt.originalPassTick,pass.tick);
+   assert.equal(receipt.nativeExclusiveShoeStart,true);
+   assert.equal(receipt.originalRapierBallBody,true);
+   assert.equal(receipt.actualPhysicsImpulseApplied,true);
+   assert.equal(receipt.officialPossession,false);
+   assert.equal(receipt.groundControlMode,'motion');
+   assert.ok(receipt.groundReceivingQuality.quality>0&&receipt.groundReceivingQuality.quality<=1);
+   // Observe the canonical occurrence, not a synthetic event.
+   const actions=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action');
+   assert.equal(actions.filter(r=>r.type==='RECEPTION'&&r.actorId===receipt.actorId&&r.occurrenceTick===receipt.tick).length,1);
+   assert.equal(actions.filter(r=>r.type==='CARRY'&&r.occurrenceTick===receipt.tick).length,0);
+  }finally{lab.dispose();}
+ }
+});
 test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground impulse and bounded first-touch reception',
  {timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];

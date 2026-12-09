@@ -49,7 +49,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
     new Set(activeIds).size!==activeIds.length||new Set(outfieldIds).size!==outfieldIds.length||
     !outfieldIds.every(id=>activeIds.includes(id)))throw new TypeError('Active physical participants required');
  let witness=null,delivery=null,getUpUntil={},shoulderByPlayer={},lastInterventions={},lastBlock=null,blockCount=0,latest=Object.freeze({tick:0,...observeDuelBallControl(),delivery:null,getUpUntil:Object.freeze({}),shoulderByPlayer:Object.freeze({}),lastInterventions:Object.freeze({}),lastBlock:null,blockCount:0,keeperHold:null,keeperDistribution:null});
- function observe({tick,players,ball,starts,active,bodyStarts=[],bodyActive=[],action,physicalChallengeReleased=false,shoulderPlans=[],torsoPairs=[],bodies=[],beforeBallVelocity=null,afterSolverVelocity=null,keeperStates=[],attackPolarity=1,headStarts=[],headActive=[],aerialControlStarts=[],aerialControlActive=[],otherSurfaceContact=false,exclusiveShoeStart=true,nativeCarryContactEvents=[],nativePairedFeet=null}){
+ function observe({tick,players,ball,starts,active,bodyStarts=[],bodyActive=[],action,reception=null,physicalChallengeReleased=false,shoulderPlans=[],torsoPairs=[],bodies=[],beforeBallVelocity=null,afterSolverVelocity=null,keeperStates=[],attackPolarity=1,headStarts=[],headActive=[],aerialControlStarts=[],aerialControlActive=[],otherSurfaceContact=false,exclusiveShoeStart=true,nativeCarryContactEvents=[],nativePairedFeet=null}){
   validateAttackPolarity(attackPolarity);
   if(attackPolarity!==1&&activeIds.length!==22)throw new TypeError('Reversed control observation requires full-field native participants');
   if(tick!==latest.tick+1)throw new TypeError('Consecutive native control ticks required');
@@ -82,6 +82,35 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
      Number.isFinite(phase.calibratedTargetSpeedMps)&&phase.controlledTargetSpeedMps<=phase.calibratedTargetSpeedMps&&
      phase.controlledTargetSpeedMps>0&&phase.calibratedTargetSpeedMps>5?phase.calibratedTargetSpeedMps:null;
     witness={playerId:action.playerId,tick,...(sprintTargetMps!==null?{sprintTargetMps}:{})};
+   }
+  }
+  // An actual graded first touch may seed the existing provisional Carry
+  // lifecycle, but only when the original delivery, exclusive contact and
+  // current ball motion all agree. It is not a new Carry event or impulse.
+  if(!witness&&!real&&action?.tick!==tick&&!latest.keeperHold&&
+     mask.includes('carry')&&mask.includes('reception')&&
+     !otherSurfaceContact&&!bodyStarts.length&&!bodyActive.length&&
+     !headStarts.length&&!headActive.length&&!aerialControlStarts.length&&!aerialControlActive.length&&
+     exclusiveShoeStart&&starts.length===1&&active.length===1&&starts[0]===active[0]&&
+     reception?.tick===tick&&reception.actorId===starts[0]&&
+     reception.nativeExclusiveShoeStart===true&&reception.originalRapierBallBody===true&&
+     reception.actualPhysicsImpulseApplied===true&&reception.officialPossession===false&&
+     reception.deliveryKind==='pass'&&reception.groundReceivingQuality?.quality>0&&
+     ['motion','cushion'].includes(reception.groundControlMode)&&
+     latest.delivery?.kind==='pass'&&!latest.delivery.lofted&&
+     latest.delivery.tick===reception.originalPassTick&&
+     latest.delivery.playerId===reception.originalPassActorId&&
+     latest.delivery.recipientId===reception.actorId&&latest.delivery.team===reception.team){
+   const actor=participants.find(p=>p.id===reception.actorId&&p.team===reception.team);
+   const b=ball?.position,v=ball?.velocity,post=reception.realPostBallVelocity;
+   if(actor&&[actor.x,actor.y,actor.vx,actor.vy,b?.x,b?.y,b?.z,v?.x,v?.y,v?.z,
+      post?.x,post?.y,post?.z].every(Number.isFinite)&&
+      Math.hypot(v.x-post.x,v.y-post.y,v.z-post.z)<=1e-6&&
+      Math.hypot(v.x-actor.vx,v.y-actor.vy)<=2.5&&
+      Math.hypot(b.x-actor.x+(v.x-actor.vx)*.20,b.y-actor.y+(v.y-actor.vy)*.20)<=1.15){
+    // observeNativeBallControl below still applies its actual ball height,
+    // speed and gap gates. Subsequent touches use the ordinary Carry path.
+    witness={playerId:actor.id,tick};
    }
   }
   // A confirmed uninterrupted native shoe episode can establish the same
