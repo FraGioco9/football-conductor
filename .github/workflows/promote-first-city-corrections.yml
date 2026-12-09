@@ -1,0 +1,72 @@
+name: Promote first reviewed city corrections
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/promote-first-city-corrections.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/968-player-birthplace
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify pinned replacement evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/FraGioco9/football-conductor/actions/artifacts/16291006008/zip > /tmp/staged.zip
+          echo "80b649fad80bf59c3c54da36230ba8853ca895c7f990d8e27964ecb748b98fbb  /tmp/staged.zip" | sha256sum -c
+          unzip -q /tmp/staged.zip -d /tmp/staged
+          python3 tools/review-birthplace-first-corrections.py /tmp/staged/staged.json data/players/birthplaces/city-corrections.json
+      - name: Rebuild and certify unchanged club geography and quota counts
+        run: |
+          set -euo pipefail
+          root=data/players/birthplaces
+          out="$(mktemp -d)/catalog"
+          node tools/assemble-player-birthplaces-v2.mjs "$root/evidence/schema1" "$root/evidence/reviewed" "$out"
+          OUT="$out" node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='data/players/birthplaces',out=process.env.OUT;
+          const read=p=>JSON.parse(readFileSync(p,'utf8'));
+          const manifest=read(root+'/manifest.json'),patch=read(root+'/city-corrections.json');
+          assert.deepEqual(read(root+'/regions.json'),read(out+'/regions.json'));
+          assert.deepEqual(read(root+'/clubs.json'),read(out+'/clubs.json'));
+          let removed=0,added=0;
+          for(const row of manifest.coverage){
+            const path='/countries/'+row.code+'.json';
+            const a=read(root+path),b=read(out+path);
+            assert.equal(a.cities.length,b.cities.length);
+            const old=new Map(a.cities.map(c=>[c.id,c])),now=new Map(b.cities.map(c=>[c.id,c]));
+            const r=patch.countries.find(c=>c.country===row.code);
+            assert.deepEqual([...old.keys()].filter(id=>!now.has(id)).sort((a,b)=>a-b),(r?.excluded??[]).map(c=>c.id).sort((a,b)=>a-b));
+            assert.deepEqual([...now.keys()].filter(id=>!old.has(id)).sort((a,b)=>a-b),(r?.added??[]).map(c=>c.id).sort((a,b)=>a-b));
+            for(const [id,c] of old)if(now.has(id))assert.deepEqual(c,now.get(id));
+            removed+=r?.excluded.length??0;added+=r?.added.length??0;
+            copyFileSync(out+path,root+path);
+            row.sha256=createHash('sha256').update(readFileSync(root+path)).digest('hex');
+          }
+          assert.equal(removed,60);assert.equal(added,60);
+          manifest.city_correction_sha256=createHash('sha256').update(readFileSync(root+'/city-corrections.json')).digest('hex');
+          manifest.city_correction_source_run=48312130704;
+          writeFileSync(root+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
+          console.log('60 exclusions and 60 replacements; retained records, quotas, regions and clubs unchanged');
+          JS
+          node tools/build-admin-birthplace-catalog.mjs
+          node tools/check-player-birthplace-catalog.mjs
+          node --test tests/players-birthplace-catalog.test.mjs
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players/birthplaces/city-corrections.json data/players/birthplaces/countries data/players/birthplaces/manifest.json assets/admin-birthplace-catalog.js
+          git commit -m "Replace first 60 reviewed duplicate and subdivision city records"
+          git push origin HEAD:feat/968-player-birthplace
