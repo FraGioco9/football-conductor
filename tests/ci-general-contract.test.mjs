@@ -229,7 +229,7 @@ test('Support Preview staging preserves read-only Inbox while every operational 
  const block=source.split('  support_stage:')[1]?.split('\n  package:')[0];
  assert.ok(block,'owner-only staging job');
  for(const expected of [
-  "prior='3e69664f-401c-4aa6-a96b-0048fc6d6424'",
+  "prior='a09deed3-6fb6-454d-91e5-3bb4b28d746a'",
   "SUPPORT_ADMIN_ACTOR_ID:'plain_text'",
   "binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db'",
   "binding('SUPPORT_ENABLED').text,'true'",

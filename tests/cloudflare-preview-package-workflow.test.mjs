@@ -232,6 +232,7 @@ test('SI-06C staging identity guard rejects foreign repositories, non-owner and 
 
 
 test('BR-10A P1 stages restricted notification binding only after verified destination readback',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
  const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
  assert.ok(stage);
  const verify=stage.indexOf('Approved destination not verified'),config=stage.indexOf('stage.send_email=['),upload=stage.indexOf('versions upload');
