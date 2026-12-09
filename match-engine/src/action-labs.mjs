@@ -46,7 +46,7 @@ import {ACTION_LAB_SCENARIOS,SHOT_LAB_STARTS,CROSS_LAB_STARTS,SAVE_LAB_STARTS,DE
 // policy. Existing B05/B06 independently observe the original ball.
 // A dead ball or half-time closes the live gate until physical restart
 // support is authenticated; this adapter never fabricates a restart.
-export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false}={}){
+export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy'}={}){
  if(!RAPIER||typeof RAPIER.World!=='function'||!Number.isSafeInteger(researchHalfTicks)||
     researchHalfTicks<120||researchHalfTicks>B06_HALF_TICKS||typeof nativeOpeningRequired!=='boolean')
   throw new TypeError('Native full-field session requires Rapier and bounded physical half');
@@ -81,7 +81,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
-  diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticNativeHalfTicks:researchHalfTicks,
+  diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticNativeHalfTicks:researchHalfTicks,
   diagnosticNativeOpeningRequired:nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead
  });
  try{
@@ -474,7 +474,7 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy'
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
@@ -676,7 +676,7 @@ export function createControlledActionLab(RAPIER,id,{
  const engine=createEngine(RAPIER,initial,{
   diagnosticPlayerFootContactsEnabled:true,
   diagnosticAutonomousFixtureActionEnabled:!refereeMode,
-  diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticMovingGroundReceiver:movingGroundReceiver,
+  diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticMovingGroundReceiver:movingGroundReceiver,
   diagnosticIsolatedShotProfile:shotProfile,diagnosticFirstTimeShot:firstTimeShot,
    ...(firstTimeShot?{diagnosticInitialRollFraction:1}:{}),
   ...(smallSided?{

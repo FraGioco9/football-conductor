@@ -120,6 +120,7 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticAutonomousFixtureActionEnabled = false,
   diagnosticLatestLabDynamics = false,
   diagnosticGroundLeadEnabled = false,
+  diagnosticGroundControlMode = 'legacy',
   diagnosticMovingGroundReceiver = false,
   diagnosticIsolatedShotProfile = 'power',
   diagnosticFirstTimeShot = false,
@@ -184,6 +185,9 @@ export function createEngine(RAPIER, input = {}, {
     throw new TypeError('Current LAB dynamics require original native action authority');
   if(typeof diagnosticGroundLeadEnabled!=='boolean'||(diagnosticGroundLeadEnabled&&(!diagnosticLatestLabDynamics||!diagnosticPlayerFootContactsEnabled||(!diagnosticCollectiveActions||diagnosticSmallSidedSituation===null)&&diagnosticSmallSidedSituation!=='pass-pair')))
     throw new TypeError('Ground lead requires current native pass or collective session');
+  if(!['legacy','motion','cushion'].includes(diagnosticGroundControlMode)||
+     diagnosticGroundControlMode!=='legacy'&&!diagnosticGroundLeadEnabled)
+    throw new TypeError('Graded ground control requires current native ground lead');
   if(typeof diagnosticMovingGroundReceiver!=='boolean'||diagnosticMovingGroundReceiver&&(!diagnosticGroundLeadEnabled||diagnosticSmallSidedSituation!=='pass-pair'||diagnosticDuelTackleProfile!=='mixed'||diagnosticCollectiveActions))throw new TypeError('Moving ground receiver requires original native pass pair');
   if(typeof diagnosticPlayerFootContactsEnabled!=='boolean')
     throw new TypeError('Boolean opt-in required for private shoe physics');
@@ -668,7 +672,7 @@ export function createEngine(RAPIER, input = {}, {
     diagnosticPlayerFootContactsEnabled,diagnosticPlayerBodyCollidersEnabled,
     diagnosticSharedContactEventsEnabled,
     diagnosticResearchBodyEncounter,diagnosticUnstagedBodyFeedbackEnabled,
-    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticGroundLeadEnabled,diagnosticMovingGroundReceiver,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
+    diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticLatestLabDynamics,diagnosticGroundLeadEnabled,diagnosticGroundControlMode,diagnosticMovingGroundReceiver,diagnosticIsolatedShotProfile,diagnosticFirstTimeShot,
     diagnosticResearchShotAttacker,diagnosticResearchShotBlockedLane,
     diagnosticResearchShotWideCross,diagnosticResearchGoalkeeperSaveSide,
     diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind,
@@ -836,6 +840,7 @@ export function createEngine(RAPIER, input = {}, {
       }:{}),
       nativeActionPolicy:diagnosticCollectiveActions,
       groundLeadDecelerationMps2:diagnosticGroundLeadEnabled?diagnosticGrassRollDecelerationMps2:null,
+      groundControlMode:diagnosticGroundControlMode,
       ...(!diagnosticCollectiveActions&&smallSided?.variantIndex>0&&!smallSided.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?{
        smallSidedDecisionContext:Object.freeze({
         situationId:smallSided.id,
@@ -1110,7 +1115,9 @@ export function createEngine(RAPIER, input = {}, {
       ...(nativeAerialEnabled?{headStarts:physical.headBallStarts,headActive:physical.headBallContacts,aerialControlStarts:physical.aerialControlStarts,aerialControlActive:physical.aerialControlContacts}:{}),
       otherSurfaceContact:physical.lowerLegBallContacts.length>0||handContacts.length>0||hands.some(k=>k.distribution?.tick===tick||k.boundedRelease?.tick===tick),exclusiveShoeStart:hasExclusiveNativeShoeStart(shoe,shoe.started[0]),
       nativeCarryContactEvents:carryContactObserver?.snapshot()??[],nativePairedFeet:shoe.nativePairedFeet,
-      action:actionExecutor?.actionSnapshot()??null,shoulderPlans:Object.values(playerFrame.nativeShoulders??{}),torsoPairs:physical.nativeOpposingTorsoPairs,bodies:physical.bodies,beforeBallVelocity:preStepBall.velocity,afterSolverVelocity:collectiveSolverVelocity,keeperStates:hands,attackPolarity:nativeAttackPolarity});
+      action:actionExecutor?.actionSnapshot()??null,
+      ...(diagnosticGroundControlMode!=='legacy'?{reception:actionExecutor?.latestReceptionSnapshot()??null}:{}),
+      shoulderPlans:Object.values(playerFrame.nativeShoulders??{}),torsoPairs:physical.nativeOpposingTorsoPairs,bodies:physical.bodies,beforeBallVelocity:preStepBall.velocity,afterSolverVelocity:collectiveSolverVelocity,keeperStates:hands,attackPolarity:nativeAttackPolarity});
     }
     if(duelTransition){
      const shoe=shoeBridge.snapshot(),physical=smallBodyGuard.snapshot();
