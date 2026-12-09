@@ -2,13 +2,13 @@
 import argparse, concurrent.futures, hashlib, io, json, pathlib, re, unicodedata, urllib.request, zipfile
 
 ROOT=pathlib.Path("data/players/birthplaces")
-ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN COL:CO".split())
+ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN COL:CO DEN:DK ARG:AR KOR:KR".split())
 ELIGIBLE={"PPL","PPLA","PPLA2","PPLA3","PPLA4","PPLA5","PPLC"}
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def normalize(s):return unicodedata.normalize("NFC",s.strip())
 def key(s):return "".join(c for c in unicodedata.normalize("NFKD",s.casefold()) if c.isalnum() and not unicodedata.combining(c))
 def latin(s):return all(not unicodedata.category(c).startswith("L") or "LATIN" in unicodedata.name(c,"") for c in s)
-def fetch(code,rule,bank,regions,english,protected,pinned):
+def fetch(code,rule,bank,regions,english,protected,pinned,banned_ids):
     current=bank["cities"]
     ids={c["id"] for c in current}
     excluded=[]
@@ -35,7 +35,7 @@ def fetch(code,rule,bank,regions,english,protected,pinned):
                 if len(f)<19 or f[6]!="P" or f[7] not in ELIGIBLE or f[8]!=iso or (code=="ENG" and f[10]!="ENG"):continue
                 try:ident,pop=int(f[0]),int(f[14])
                 except ValueError:continue
-                if ident in ids or pop<=0:continue
+                if ident in ids or ident in banned_ids or pop<=0:continue
                 name=normalize(f[1]);ascii_name=normalize(f[2])
                 if not name:continue
                 rid=english.get("GB.ENG."+f[11]) if code=="ENG" else code+"-"+f[10]
@@ -65,8 +65,10 @@ def main():
     protected={c["geonames_id"] for c in read(ROOT/"clubs.json")}
     regions={r["id"]:r["name"] for r in read(ROOT/"regions.json")}
     english={d["admin2"]:d["region_id"] for d in read(ROOT/"english-regions.json")["districts"]}
+    patch=ROOT/"city-corrections.json"
+    banned_ids={c["id"] for r in read(patch)["countries"] for c in r["excluded"]} if patch.exists() else set()
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        futures=[pool.submit(fetch,c,r,read(ROOT/"countries"/(c+".json")),regions,english,protected,manifest["source_sha256"].get(ISO[c])) for c,r in rules.items()]
+        futures=[pool.submit(fetch,c,r,read(ROOT/"countries"/(c+".json")),regions,english,protected,manifest["source_sha256"].get(ISO[c]),banned_ids) for c,r in rules.items()]
         results=[f.result() for f in futures]
     report={"schema_version":1,"status":"staging-only; candidates require review","excluded":sum(r["needed"] for r in results),"suggested":sum(len(r["suggested"]) for r in results),"shortfall":sum(r["shortfall"] for r in results),"countries":results}
     out=pathlib.Path(a.output);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
