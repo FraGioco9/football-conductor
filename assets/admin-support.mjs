@@ -23,27 +23,17 @@ export function mountSupport(win){
  const el=(tag,cls='',text='')=>{const n=doc.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n};
  const tr=()=>labels(doc.documentElement.lang);
  const button=(key,fn,primary=false)=>{const b=el('button','app-link '+(primary?'app-link-primary':'app-link-secondary'),tr()[key]);b.type='button';b.dataset.supportCopy=key;b.addEventListener('click',fn);return b};
- // Use the site's shared dropdown presentation with a native select as the value model.
- const dropdown=select=>{
-  const wrap=el('div','language-control support-dropdown'),trigger=el('button','language-trigger'),value=el('span'),menu=el('div','language-menu');
-  trigger.type='button';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
-  trigger.setAttribute('aria-label',select.getAttribute('aria-label'));menu.setAttribute('role','listbox');menu.hidden=true;
-  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','language-chevron');svg.setAttribute('width','16');svg.setAttribute('height','16');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-  const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m6 9 6 6 6-6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');svg.append(path);trigger.append(value,svg);
-  select.hidden=true;select.tabIndex=-1;
-  const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
-  const paint=()=>{value.textContent=select.options[select.selectedIndex]?.textContent||'';trigger.setAttribute('aria-label',select.getAttribute('aria-label'));trigger.disabled=select.disabled;menu.replaceChildren();for(const opt of select.options){const b=el('button','language-option',opt.textContent);b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(opt.value===select.value));b.addEventListener('click',()=>{if(select.disabled)return;select.value=opt.value;close();paint();trigger.focus()});menu.append(b)}};
-  trigger.addEventListener('click',()=>{if(select.disabled)return;if(!menu.hidden){close();return}paint();menu.hidden=false;trigger.setAttribute('aria-expanded','true');(menu.querySelector('[aria-selected="true"]')||menu.firstElementChild)?.focus()});
-  wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))close()});
-  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();trigger.focus()}else if(!menu.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const items=[...menu.children],i=items.indexOf(doc.activeElement);items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()}});
-  wrap.append(select,trigger,menu);paint();wrap.supportPaint=()=>{close();paint()};return wrap;
- };
- const card=el('section','app-panel admin-directory-card');card.dataset.adminPanel='support';card.hidden=true;
- const heading=el('h2','',tr().title);
- heading.dataset.supportCopy='title';
- const openButton=button('title',()=>void open(),true);openButton.dataset.supportOpen='';
- card.append(heading,openButton);directory.append(card);
- const workspace=el('section','support-workspace');workspace.dataset.supportWorkspace='';workspace.hidden=true;
+ // Reuse the canonical Admin listbox, including its keyboard and menu behavior.
+ const mountDropdown=win.fcAdminDropdowns?.(win,'admin-support');
+ const card=directory.querySelector('[data-admin-panel="support"]'),openButton=card?.querySelector('[data-support-open]');
+ if(!mountDropdown||!openButton)return;
+ let dropdownIndex=0;
+ const dropdownSync=new Map();
+ function mountSelect(select){dropdownSync.set(select,mountDropdown(select,false,dropdownIndex++))}
+ function syncSelects(){for(const sync of dropdownSync.values())sync()}
+ function disposeDetailSelects(){for(const [select,sync] of dropdownSync)if(right.contains(select)){sync.dispose();dropdownSync.delete(select)}}
+ openButton.addEventListener('click',()=>void open());
+ const workspace=el('section','admin-licenses support-workspace');workspace.dataset.supportWorkspace='';workspace.hidden=true;
  const bar=el('div','support-bar'),title=el('h2','',tr().title);title.dataset.supportCopy='title';
  const back=button('back',close),refresh=button('refresh',()=>void loadList(null,true));refresh.dataset.supportRefresh='';
  bar.append(title,back,refresh);
@@ -52,19 +42,19 @@ export function mountSupport(win){
  const form=el('form','support-filters'),search=el('input');search.type='search';search.maxLength=128;search.autocomplete='off';search.spellcheck=false;search.setAttribute('aria-label',tr().search);search.placeholder=tr().search;
  const filter=el('select');filter.setAttribute('aria-label',tr().active);
  for(const value of ['ACTIVE','ALL',...statuses]){const opt=el('option','',tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value]);opt.value=value;filter.append(opt)}
- const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,dropdown(filter),apply);
+ const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,filter,apply);mountSelect(filter);
  const list=el('div','support-rows');list.dataset.supportRows='';
  const pager=el('div','support-bar'),prev=button('previous',()=>void previous()),next=button('next',()=>void nextPage());pager.append(prev,next);
  left.append(form,list,pager);right.dataset.supportDetail='';
  grid.append(left,right);workspace.append(bar,feedback,grid);host.append(workspace);
  let active=false,canManage=false,epoch=0,controller=null,busy=false,actor=null;
  let selected=null,cursor=null,nextCursor=null,history=[],criteria={filter:'ACTIVE',search:''},current=null;
- function clearDetail(){current=null;right.replaceChildren(el('p','',tr().select))}
- function clearContent(){list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';filter.parentElement.supportPaint();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
- function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;card.hidden=true;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
- function close(){invalidate();if(host.dataset.adminAccess==='granted'&&!doc.hidden)void probe()}
+ function clearDetail(){disposeDetailSelects();current=null;right.replaceChildren(el('p','',tr().select))}
+ function clearContent(){list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';syncSelects();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
+ function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
+ function close(){invalidate();openButton.focus()}
  function message(key){feedback.textContent=key?tr()[key]:''}
- function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value);workspace.querySelectorAll('.support-dropdown').forEach(n=>n.supportPaint())}
+ function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value);syncSelects()}
  async function request(payload,signal){
   const session=await win.fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
   if(!session.ok)throw {status:session.status};
@@ -86,20 +76,13 @@ export function mountSupport(win){
    if(ticket!==epoch)return;
    // Clear all previous private data on failure. Never retry a write.
    clearContent();
-   if(error?.status===401||error?.status===403){card.hidden=true;canManage=false;actor=null}
+   if(error?.status===401||error?.status===403){canManage=false;actor=null}
    message(error?.status===401||error?.status===403?'denied':error?.status===409?'changed':mutation?'unknown':'unavailable');
   }finally{win.clearTimeout(timer);if(ticket===epoch){controller=null;controls(false)}}
  }
- async function probe(){
-  if(active||doc.hidden||host.dataset.adminAccess!=='granted')return;
-  const ticket=++epoch;controller?.abort();const pending=new AbortController();controller=pending;
-  const timer=win.setTimeout(()=>pending.abort(),8000);
-  try{const data=await request({op:'access'},pending.signal);if(ticket===epoch&&!pending.signal.aborted&&data?.available===true&&typeof data.canManage==='boolean'){canManage=data.canManage;card.hidden=false}}
-  catch{if(ticket===epoch){card.hidden=true;actor=null}}
-  finally{win.clearTimeout(timer);if(ticket===epoch)controller=null}
- }
  async function open(){
-  if(card.hidden||active)return;active=true;directory.hidden=true;workspace.hidden=false;clearContent();
+  if(host.dataset.adminAccess!=='granted'||active||doc.hidden)return;
+  active=true;directory.hidden=true;workspace.hidden=false;clearContent();
   back.focus();await loadList(null,true);
  }
  function date(seconds){return new Date(seconds*1000).toLocaleString(doc.documentElement.lang,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
@@ -118,7 +101,7 @@ export function mountSupport(win){
   if(!valid())return;cursor=target;nextCursor=data.nextCursor;renderList(data.items);
  }
  async function loadList(target,reset=false){
-  return run(async(signal,valid)=>{if(reset){history=[];cursor=null;criteria={filter:filter.value,search:search.value};selected=null;clearDetail()}await fetchList(target,signal,valid)});
+  return run(async(signal,valid)=>{if(reset){history=[];cursor=null;criteria={filter:filter.value,search:search.value};selected=null;clearDetail();canManage=false;const access=await request({op:'access'},signal);if(!valid())return;if(access?.available!==true||typeof access.canManage!=='boolean')throw Error('access');canManage=access.canManage}await fetchList(target,signal,valid)});
  }
  async function nextPage(){if(nextCursor&&!busy){const target=nextCursor;history.push(cursor);selected=null;clearDetail();await loadList(target)}}
  async function previous(){if(history.length&&!busy){const target=history.pop();selected=null;clearDetail();await loadList(target)}}
@@ -130,7 +113,7 @@ export function mountSupport(win){
   renderDetail(data);
  }
  function renderDetail(data){
-  const c=data.conversation;right.replaceChildren();
+  const c=data.conversation;disposeDetailSelects();right.replaceChildren();
   right.append(el('h3','support-subject',c.subject||tr().noSubject),el('p','support-correspondent',c.correspondent),el('p','support-row-meta',tr()[c.status]+' · '+date(c.latest_at)));
   const actions=el('div','support-bar');
   actions.append(button(c.unread?'markRead':'markUnread',()=>{
@@ -140,7 +123,7 @@ export function mountSupport(win){
    const select=el('select');select.setAttribute('aria-label',tr().change);
    for(const status of statuses){const opt=el('option','',tr()[status]);opt.value=status;select.append(opt)}select.value=c.status;
    const change=button('change',()=>{const status=select.value;if(status===c.status)return;if(status==='RESOLVED'&&!win.confirm(tr().resolveConfirm))return;if(c.status==='RESOLVED'&&!win.confirm(tr().reopenConfirm))return;void mutate({op:'status',id:c.id,version:c.version,status,reopenConfirmed:c.status==='RESOLVED'})});
-   actions.append(dropdown(select),change);
+   actions.append(select,change);mountSelect(select);
   }
   right.append(actions);
   if(data.nextBefore!==null)right.append(button('older',()=>void showDetail(c.id,data.nextBefore)));
@@ -180,13 +163,12 @@ export function mountSupport(win){
   if(!valid())return;await fetchList(cursor,signal,valid);if(valid())await fetchDetail(payload.id,null,signal,valid);
  },true)}
  form.addEventListener('submit',event=>{event.preventDefault();void loadList(null,true)});
- win.addEventListener('fc:admin-access',event=>{if(event.detail===true){if(!active)void probe()}else invalidate()});
+ win.addEventListener('fc:admin-access',event=>{if(event.detail!==true)invalidate()});
  win.addEventListener('fc:inbox-session-invalidated',invalidate);
  win.addEventListener('pagehide',invalidate);
- win.addEventListener('pageshow',event=>{if(event.persisted&&host.dataset.adminAccess==='granted')void probe()});
- doc.addEventListener('visibilitychange',()=>{if(doc.hidden)invalidate();else if(host.dataset.adminAccess==='granted')void probe()});
- new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=tr()[opt.value==='ACTIVE'?'active':opt.value==='ALL'?'all':opt.value];filter.parentElement.supportPaint();if(host.dataset.adminAccess==='granted')void probe()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ doc.addEventListener('visibilitychange',()=>{if(doc.hidden)invalidate()});
+ new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=tr()[opt.value==='ACTIVE'?'active':opt.value==='ALL'?'all':opt.value];syncSelects()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  clearContent();
- if(host.dataset.adminAccess==='granted')void probe();
+ card.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);
 }
 if(typeof window!=='undefined'&&window.document)mountSupport(window);
