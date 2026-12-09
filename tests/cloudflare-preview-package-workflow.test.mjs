@@ -231,7 +231,7 @@ test('SI-06C staging identity guard rejects foreign repositories, non-owner and 
 });
 
 
-test('BR-10A P3 stages restricted notification binding only after verified destination readback',()=>{
+test('BR-10A native-only staging preserves restricted notifications and rejects retired bindings',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
  const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
  assert.ok(stage);
@@ -242,10 +242,20 @@ test('BR-10A P3 stages restricted notification binding only after verified desti
  assert.ok(stage.includes("::add-mask::"));
  assert.ok(stage.includes("Unexpected destination restriction"));
  assert.ok(stage.includes("Cannot verify unchanged deployment"));
- assert.ok(stage.includes("e9f7f604-cd6a-4520-b653-a8300f3b6344"));
+ assert.ok(stage.includes("27b019dc-ca94-43ef-b48a-8351979fa9a0"));
  assert.ok(stage.includes("Active sender restriction drift"));
  assert.ok(stage.includes("Active destination restriction drift"));
- assert.ok(stage.includes("BR10A_P3_STAGED_VERSION"));
- assert.ok(stage.includes("GMAIL_REFRESH_TOKEN:'secret_text'"));
+ assert.ok(stage.includes("BR10A_NATIVE_STAGED_VERSION"));
+ assert.ok(stage.includes("assert.equal(a.bindings.length,14)"));
+ assert.ok(stage.includes("assert.equal(v.bindings.length,14)"));
+ assert.ok(stage.includes("Retired Gmail binding present in active version"));
+ assert.ok(stage.includes("Retired Gmail binding present in staged version"));
+ assert.ok(stage.includes("Cannot verify unchanged Support deployment"));
+ assert.doesNotMatch(stage,/GMAIL_(?:CLIENT_ID|CLIENT_SECRET|REFRESH_TOKEN):'secret_text'/);
+ const inventories=[...stage.matchAll(/const expected=\{(ASSETS:'assets',DB:'d1',EMAIL:'send_email',[^\n]+)\};/g)].map(m=>Object.fromEntries([...m[1].matchAll(/([A-Z_]+):'([^']+)'/g)].map(x=>[x[1],x[2]])));
+ const expected={ASSETS:'assets',DB:'d1',EMAIL:'send_email',PLAYER_EMAIL_DELIVERY_ENABLED:'plain_text',PLAYER_EMAIL_FROM:'plain_text',PLAYER_EMAIL_PREVIEW_RECIPIENTS:'plain_text',PLAYER_MODE:'plain_text',PLAYER_ORIGIN:'plain_text',PLAYER_TRUSTED_SOURCE:'plain_text',PREVIEW_SOURCE_SHA:'plain_text',SUPPORT_ADMIN_ACTOR_ID:'plain_text',SUPPORT_ENABLED:'plain_text',SUPPORT_INTERNAL_TOKEN:'secret_text',SUPPORT_SERVICE:'service'};
+ assert.deepEqual(inventories,[expected,expected]);
+ assert.ok(stage.includes("assert.deepEqual(Object.fromEntries(a.bindings.map(b=>[b.name,b.type])),expected)"));
+ assert.ok(stage.includes("assert.deepEqual(Object.fromEntries(v.bindings.map(b=>[b.name,b.type])),expected)"));
  assert.doesNotMatch(stage,/versions deploy|d1 execute|secret put|--remote/);
 });

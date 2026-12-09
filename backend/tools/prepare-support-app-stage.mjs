@@ -1,10 +1,10 @@
-// SI-06C temporary owner-approved application package gate. No API calls.
+// Historical helper: immutable package verification only. The owner-only workflow prepares the actual staging configuration. No API calls.
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {verifyPreviewPackage} from './prepare-preview.mts';
 const [directory,sourceSha,sourceTree,mode]=process.argv.slice(2);
-assert.ok(process.argv.length===5||process.argv.length===6&&mode==='--verify-only','Invalid arguments');
+assert.ok(process.argv.length===6&&mode==='--verify-only','Only --verify-only is supported; use the owner-only workflow for staging');
 assert.match(sourceSha,/^[a-f0-9]{40}$/);
 assert.match(sourceTree,/^[a-f0-9]{40}$/);
 const root=resolve(directory),m=await verifyPreviewPackage(root);
@@ -22,8 +22,4 @@ assert.equal(config.name,'preview');
 assert.equal(config.workers_dev,false);
 assert.equal(config.preview_urls,false);
 assert.equal(config.no_bundle,true);
-// Never attach Support D1 directly to Admin. Keep existing dashboard vars
-// and inherited encrypted secrets; the pre-deployment readback verifies them.
-const stage={...config,keep_vars:true,vars:{...config.vars,SUPPORT_ENABLED:'false'},services:[{binding:'SUPPORT_SERVICE',service:'football-conductor-support-preview'}]};
-if(mode!=='--verify-only')await writeFile(join(root,'wrangler-support-stage.json'),JSON.stringify(stage,null,2)+'\n',{flag:'wx'});
-console.log(JSON.stringify({sourceSha,sourceTree,files:m.files.length,mode:mode??'stage-config',target:'preview',supportEnabled:false,publicationAuthorized:false}));
+console.log(JSON.stringify({sourceSha,sourceTree,files:m.files.length,mode:'verify-only',target:'preview',publicationAuthorized:false}));
