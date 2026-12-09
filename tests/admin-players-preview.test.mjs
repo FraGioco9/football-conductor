@@ -109,7 +109,7 @@ test('Preview Back restores only normalized generator options through transient 
  assert.match(preview,/history\.back\(\)/);
  assert.doesNotMatch(preview,/history\.replaceState\(\{[^}]*candidates/);
  assert.match(preview,/location\.reload\(\)/);
- assert.match(generator,/win\.history\.state\?\.fcAdminGeneratorOptions\?\?win\.history\.state\?\.faAdminGeneratorOptions/);
+ assert.match(generator,/win\.history\.state\?\.fcAdminGeneratorOptions;/);
  assert.match(generator,/win\.history\.replaceState\(null/);
  assert.match(generator,/if\(key==='attributes'/);
  assert.doesNotMatch(generator,/nextSeed/);
@@ -229,13 +229,13 @@ test('#915 S0-54 preview action failures use localized retry feedback',()=>{
  assert.ok(!source.includes("tr().error+': '+e.message"));
 });
 
-test('Generator history handoff prefers FC options and consumes legacy entries without storing candidate data',()=>{
+test('Generator history handoff restores FC options only, rejecting legacy entries',()=>{
  const generator=read('assets/admin-players.js');
  const expression=generator.match(/const restored=([^;]+);/)?.[1];
  assert.ok(expression);
  const restore=new Function('win','return '+expression);
  const legacy={seed:'old'},canonical={seed:'new'};
- assert.equal(restore({history:{state:{faAdminGeneratorOptions:legacy}}}),legacy);
+ assert.equal(restore({history:{state:{faAdminGeneratorOptions:legacy}}}),undefined);
  assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical,faAdminGeneratorOptions:legacy}}}),canonical);
  assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical}}}),canonical);
  assert.equal(restore({history:{state:null}}),undefined);
