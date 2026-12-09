@@ -1,0 +1,19 @@
+name: Stage third birthplace city corrections
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/stage-third-city-corrections.yml]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/stage-birthplace-city-corrections.py --rules city-exclusion-third-review.json --output /tmp/third/staged.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-third-city-corrections
+          path: /tmp/third/staged.json
+          if-no-files-found: error
