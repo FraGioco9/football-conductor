@@ -44,6 +44,8 @@ if(existsSync(correctionPath)){
  const patch=read(canonical,'city-corrections.json');
  const protectedIds=new Set(mapping.map(r=>r.geonames_id));
  const seen=new Set([...banks.values()].flat().map(c=>c.id));
+ const excludedIds=new Set(patch.countries.flatMap(b=>b.excluded.map(c=>c.id)));
+ assert.equal(excludedIds.size,patch.countries.reduce((n,b)=>n+b.excluded.length,0),'Duplicate exclusions');
  for(const b of patch.countries){
   const before=banks.get(b.country);
   assert(before&&before.length===b.original_count,b.country);
@@ -55,13 +57,18 @@ if(existsSync(correctionPath)){
   }
   const after=before.filter(c=>!remove.has(c.id));
   for(const c of b.added){
-   assert(!seen.has(c.id)&&c.country===b.country&&regions.get(c.region_id)?.country===b.country&&c.population>0&&c.club_exception===false,'Invalid replacement '+c.id);
+   assert(!excludedIds.has(c.id)&&!seen.has(c.id)&&c.country===b.country&&regions.get(c.region_id)?.country===b.country&&c.population>0&&c.club_exception===false,'Invalid replacement '+c.id);
    after.push({id:c.id,city:c.city,region_id:c.region_id,region:regions.get(c.region_id).name,country:c.country,population:c.population,club_exception:false});
    seen.add(c.id);
   }
   assert.equal(after.length,b.original_count-b.shortfall);
   assert(b.shortfall===0||manifest.coverage.find(c=>c.code===b.country).count<manifest.coverage.find(c=>c.code===b.country).quota);
   banks.set(b.country,after);
+ }
+ for(const r of patch.population_overrides??[]){
+  const city=[...banks.values()].flat().find(c=>c.id===r.id);
+  assert(city&&city.population===r.previous_population&&Number.isSafeInteger(r.population)&&r.population>0&&r.source,'Invalid reviewed population override '+r.id);
+  city.population=r.population;
  }
 }
 assert.equal(mapping.length,320);
