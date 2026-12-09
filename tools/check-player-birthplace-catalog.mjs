@@ -8,6 +8,17 @@ const manifest=read('manifest.json'),regions=read('regions.json'),clubs=read('cl
 assert.equal(manifest.schema_version,2);
 const regionMap=new Map(regions.map(r=>[r.id,r]));
 assert.equal(regionMap.size,manifest.total_regions);
+const review=read('region-name-review.json');
+const reviewed=new Map(review.regions.map(r=>[r.id,r.name]));
+assert.equal(reviewed.size,regionMap.size);
+for(const r of regions){
+ assert.equal(r.name,reviewed.get(r.id),r.id);
+ assert.equal(r.name,r.name.normalize('NFC'));
+ assert([...r.name].every(c=>!(/\p{L}/u.test(c))||/\p{Script=Latin}/u.test(c)),r.id);
+}
+assert.equal(regionMap.get('ITA-15').name,'Sicilia');
+assert.equal(regionMap.get('GER-02').name,'Bayern');
+assert.equal(regionMap.get('JPN-40').name,'Tōkyō');
 const ids=new Map(),used=new Set();
 let exceptions=0;
 assert.equal(readdirSync(new URL('countries/',root)).filter(p=>p.endsWith('.json')).length,manifest.geographic_countries);
