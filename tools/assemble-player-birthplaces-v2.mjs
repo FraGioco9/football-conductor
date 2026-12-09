@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,mkdirSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {resolve,join,relative,isAbsolute} from 'node:path';
 import {createHash} from 'node:crypto';
 const [baseArg,evidenceArg,outArg]=process.argv.slice(2);
@@ -39,6 +39,31 @@ for(const [id,r] of geo){
  if(!banks.has(r.country))banks.set(r.country,[]);
  banks.get(r.country).push({id,city,region_id:region.id,region:region.name,country:r.country,population,club_exception:!original.has(id)});
 }
+const correctionPath=join(canonical,'city-corrections.json');
+if(existsSync(correctionPath)){
+ const patch=read(canonical,'city-corrections.json');
+ const protectedIds=new Set(mapping.map(r=>r.geonames_id));
+ const seen=new Set([...banks.values()].flat().map(c=>c.id));
+ for(const b of patch.countries){
+  const before=banks.get(b.country);
+  assert(before&&before.length===b.original_count,b.country);
+  const remove=new Set(b.excluded.map(c=>c.id));
+  assert.equal(remove.size,b.excluded.length);
+  for(const id of remove){
+   assert(!protectedIds.has(id)&&before.some(c=>c.id===id&&!c.club_exception),'Invalid removal '+id);
+   seen.delete(id);
+  }
+  const after=before.filter(c=>!remove.has(c.id));
+  for(const c of b.added){
+   assert(!seen.has(c.id)&&c.country===b.country&&regions.get(c.region_id)?.country===b.country&&c.population>0&&c.club_exception===false,'Invalid replacement '+c.id);
+   after.push({id:c.id,city:c.city,region_id:c.region_id,region:regions.get(c.region_id).name,country:c.country,population:c.population,club_exception:false});
+   seen.add(c.id);
+  }
+  assert.equal(after.length,b.original_count-b.shortfall);
+  assert(b.shortfall===0||manifest.coverage.find(c=>c.code===b.country).count<manifest.coverage.find(c=>c.code===b.country).quota);
+  banks.set(b.country,after);
+ }
+}
 assert.equal(mapping.length,320);
 for(const r of mapping)assert(geo.has(r.geonames_id)&&r.review_status==='reviewed-city-region');
 mkdirSync(out,{recursive:false});mkdirSync(join(out,'countries'));
@@ -54,5 +79,5 @@ for(const [code,cities] of [...banks].sort(([a],[b])=>a.localeCompare(b,'en'))){
  coverage.push({code,rank,quota:prior?.quota??0,count:cities.length,quota_count:cities.filter(c=>!c.club_exception).length,sha256:createHash('sha256').update(json(bank)).digest('hex')});
 }
 write('regions.json',localizedRegions);write('clubs.json',mapping);
-write('manifest.json',{...manifest,schema_version:2,coverage,total_cities:geo.size,total_regions:regions.size,geographic_countries:banks.size,nationality_countries:manifest.coverage.length,club_exceptions:geo.size-original.size});
+write('manifest.json',{...manifest,schema_version:2,coverage,total_cities:[...banks.values()].reduce((n,c)=>n+c.length,0),total_regions:regions.size,geographic_countries:banks.size,nationality_countries:manifest.coverage.length,club_exceptions:[...banks.values()].flat().filter(c=>c.club_exception).length});
 console.log('Schema 2 staging assembly complete',geo.size,regions.size,banks.size);
