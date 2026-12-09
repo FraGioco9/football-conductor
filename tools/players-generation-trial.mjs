@@ -1174,7 +1174,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     const bytes=Buffer.from(encoded,'base64url');
     if(bytes.toString('base64url')!==encoded)throw Error('Noncanonical encoded generation options');
     const opts=JSON.parse(bytes.toString('utf8'));
-    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','secondaryPositionPolicy','attributeDispersion','goalkeeperSuitability','positionRelationship','developmentAptitude','primarySuitability','attributes'];
+    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','secondaryPositionPolicy','attributeDispersion','goalkeeperSuitability','positionRelationship','developmentAptitude','primarySuitability','attributes','club','birthplaceCountry','birthplaceRegion','birthplaceCity'];
     if(!opts||Array.isArray(opts)||typeof opts!=='object'||Object.keys(opts).some(k=>!allowed.includes(k)))throw Error('Unsupported generation option');
     trialOptions=opts;
    }else{
@@ -1187,7 +1187,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
      (()=>{throw Error('Invalid --primary-suitability: use 75, 65:80 or auto')})();
     trialOptions={count:Number(n),seed:get('--seed')??'fa-official-trial-01',primarySuitability};
    }
-   const trial=generateTrial(trialOptions);
+   const trial=generateTrial({...trialOptions,birthplaceEnabled:true});
    const output=get('--out');if(output){writeFileSync(resolve(output),JSON.stringify(trial,null,2)+'\n',{flag:'w'});}
    console.log(JSON.stringify({summary:summarize(trial),sample:trial.candidates.slice(0,3),output:output?resolve(output):null},null,2));
   }
