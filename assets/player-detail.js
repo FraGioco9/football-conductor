@@ -156,8 +156,8 @@
  function countryNode(code,header=false){
   const wrapper=document.createElement('span');wrapper.className='app-player-detail-country';
   if(!code){wrapper.textContent='—';return wrapper;}
-  const countries=window.fcPlayersNationality||{},flag=countries.flags?.[code];
-  const name=typeof countries.name==='function'?countries.name(code):code;
+  const countries=window.fcPlayersNationality||{},flag=code==='MCO'?'mc':countries.flags?.[code];
+  const name=code==='MCO'?new Intl.DisplayNames([document.documentElement.lang||'en'],{type:'region'}).of('MC'):typeof countries.name==='function'?countries.name(code):code;
   if(flag){
    // Full nationality name is visible: no hover tooltip, keyboard focus or duplicate screen-reader text on the flag.
    const img=document.createElement('img');img.className='app-player-detail-flag';
@@ -188,7 +188,7 @@
    if(!place||typeof place.city!=='string'||!place.city||typeof place.country!=='string')return '—';
    const node=countryNode(place.country);
    const name=node.lastChild;
-   if(name?.nodeType===3)name.textContent=place.city+', '+(place.country==='MCO'?'Monaco':name.textContent);
+   if(name?.nodeType===3)name.textContent=place.city+', '+name.textContent;
    return node;
   }
   if(key==='height_cm')return Number.isSafeInteger(player.height_cm)?player.height_cm+' cm':'—';
