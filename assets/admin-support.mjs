@@ -10,6 +10,15 @@ const words={
 };
 const replyWords={"en":["Reply","Send reply","To","Send this reply to","Received","Accepted by provider (delivery not confirmed)","Send pending or unconfirmed. Further replies blocked.","Reply not accepted.","Reply unavailable: verified recipient, permission and enabled transport required."],"it":["Risposta","Invia risposta","A","Inviare questa risposta a","Ricevuta","Accettata dal provider (consegna non confermata)","Invio in sospeso o incerto. Ulteriori risposte bloccate.","Risposta non accettata.","Risposta non disponibile: occorrono destinatario verificato, autorizzazione e invio abilitato."],"de":["Antwort","Antwort senden","An","Diese Antwort senden an","Empfangen","Vom Anbieter angenommen (Zustellung nicht bestätigt)","Versand ausstehend oder unbestätigt. Weitere Antworten gesperrt.","Antwort nicht angenommen.","Antwort nicht verfügbar: bestätigter Empfänger, Berechtigung und aktivierter Versand erforderlich."],"es":["Respuesta","Enviar respuesta","Para","Enviar esta respuesta a","Recibido","Aceptado por el proveedor (entrega no confirmada)","Envío pendiente o incierto. Más respuestas bloqueadas.","Respuesta no aceptada.","Respuesta no disponible: se requiere destinatario verificado, permiso y envío habilitado."],"fr":["Réponse","Envoyer la réponse","À","Envoyer cette réponse à","Reçu","Accepté par le fournisseur (livraison non confirmée)","Envoi en attente ou incertain. Autres réponses bloquées.","Réponse non acceptée.","Réponse indisponible : destinataire vérifié, autorisation et envoi activé requis."]};
 const replyKeys=["reply","sendReply","to","sendConfirm","received","accepted","sendBlocked","rejected","replyBlocked"];
+const maintenanceKeys=['reviewDue','purgeableCases','blockedExpiredCases','holdsDue','quarantineDue','tombstonesDue','expiredRecipients','expiredConfirmations','uncertainReplies'];
+const maintenanceWords={
+ en:['Review due','Ready to purge','Purge blocked','Hold review due','Quarantine due','Tombstones due','Expired recipients','Expired confirmations','Uncertain replies'],
+ it:['Da riesaminare','Da eliminare','Eliminazione bloccata','Vincoli da riesaminare','Quarantena scaduta','Ricevute scadute','Destinatari scaduti','Conferme scadute','Risposte incerte'],
+ de:['Zu prüfen','Zur Löschung bereit','Löschung gesperrt','Aufbewahrung prüfen','Quarantäne abgelaufen','Belege abgelaufen','Empfänger abgelaufen','Bestätigungen abgelaufen','Unklare Antworten'],
+ es:['Por revisar','Por eliminar','Eliminación bloqueada','Retenciones por revisar','Cuarentena vencida','Recibos vencidos','Destinatarios vencidos','Confirmaciones vencidas','Respuestas inciertas'],
+ fr:['À réexaminer','À supprimer','Suppression bloquée','Conservation à revoir','Quarantaine expirée','Reçus expirés','Destinataires expirés','Confirmations expirées','Réponses incertaines']
+};
+const maintenanceLabels=lang=>maintenanceWords[lang]??maintenanceWords.en;
 const labels=lang=>({...Object.fromEntries(keys.map((k,i)=>[k,(words[lang]??words.en)[i]])),...Object.fromEntries(replyKeys.map((k,i)=>[k,(replyWords[lang]??replyWords.en)[i]]))});
 const id=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const integer=v=>Number.isSafeInteger(v)&&v>=0;
@@ -41,16 +50,18 @@ export function mountSupport(win){
  const grid=el('div','support-grid'),left=el('section','app-panel support-list'),right=el('section','app-panel support-detail');
  const form=el('form','support-filters'),search=el('input');search.type='search';search.maxLength=128;search.autocomplete='off';search.spellcheck=false;search.setAttribute('aria-label',tr().search);search.placeholder=tr().search;
  const filter=el('select');filter.setAttribute('aria-label',tr().active);
- for(const value of ['ACTIVE','ALL',...statuses]){const opt=el('option','',tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value]);opt.value=value;filter.append(opt)}
+ const filterLabel=value=>value==='REVIEW'?maintenanceLabels(doc.documentElement.lang)[0]:tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value];
+ for(const value of ['ACTIVE','ALL','REVIEW',...statuses]){const opt=el('option','',tr()[value==='ACTIVE'?'active':value==='ALL'?'all':value]);opt.value=value;filter.append(opt)}
  const apply=button('apply',()=>{},true);apply.type='submit';form.append(search,filter,apply);mountSelect(filter);
  const list=el('div','support-rows');list.dataset.supportRows='';
  const pager=el('div','support-bar'),prev=button('previous',()=>void previous()),next=button('next',()=>void nextPage());pager.append(prev,next);
- left.append(form,list,pager);right.dataset.supportDetail='';
+ const maintenance=el('p','support-row-meta');maintenance.dataset.supportMaintenance='';maintenance.hidden=true;
+ left.append(form,maintenance,list,pager);right.dataset.supportDetail='';
  grid.append(left,right);workspace.append(bar,feedback,grid);host.append(workspace);
  let active=false,canManage=false,epoch=0,controller=null,busy=false,actor=null;
  let selected=null,cursor=null,nextCursor=null,history=[],criteria={filter:'ACTIVE',search:''},current=null;
  function clearDetail(){disposeDetailSelects();current=null;right.replaceChildren(el('p','',tr().select))}
- function clearContent(){list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';syncSelects();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
+ function clearContent(){maintenance.textContent='';maintenance.hidden=true;list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';syncSelects();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
  function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
  function close(){invalidate();openButton.focus()}
  function message(key){feedback.textContent=key?tr()[key]:''}
@@ -98,7 +109,12 @@ export function mountSupport(win){
  async function fetchList(target,signal,valid){
   const data=await request({op:'list',...criteria,cursor:target},signal);
   if(!Array.isArray(data?.items)||data.items.length>25||!data.items.every(summary)||!validCursor(data.nextCursor))throw Error('invalid_list');
-  if(!valid())return;cursor=target;nextCursor=data.nextCursor;renderList(data.items);
+  if(data.maintenance!==undefined&&(!data.maintenance||!maintenanceKeys.every(k=>integer(data.maintenance[k]))))throw Error('invalid_maintenance');
+  if(!valid())return;
+  // Counts are operational metadata, not a history of successful cron runs.
+  maintenance.hidden=data.maintenance===undefined;
+  maintenance.textContent=data.maintenance===undefined?'':maintenanceKeys.map((key,i)=>maintenanceLabels(doc.documentElement.lang)[i]+': '+data.maintenance[key]).join(' · ');
+  cursor=target;nextCursor=data.nextCursor;renderList(data.items);
  }
  async function loadList(target,reset=false){
   return run(async(signal,valid)=>{if(reset){history=[];cursor=null;criteria={filter:filter.value,search:search.value};selected=null;clearDetail();canManage=false;const access=await request({op:'access'},signal);if(!valid())return;if(access?.available!==true||typeof access.canManage!=='boolean')throw Error('access');canManage=access.canManage}await fetchList(target,signal,valid)});
@@ -167,7 +183,7 @@ export function mountSupport(win){
  win.addEventListener('fc:inbox-session-invalidated',invalidate);
  win.addEventListener('pagehide',invalidate);
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)invalidate()});
- new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=tr()[opt.value==='ACTIVE'?'active':opt.value==='ALL'?'all':opt.value];syncSelects()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(()=>{invalidate();for(const n of [card,workspace])n.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);search.placeholder=tr().search;search.setAttribute('aria-label',tr().search);filter.setAttribute('aria-label',tr().active);for(const opt of filter.options)opt.textContent=filterLabel(opt.value);syncSelects()}).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  clearContent();
  card.querySelectorAll('[data-support-copy]').forEach(x=>x.textContent=tr()[x.dataset.supportCopy]);
 }
