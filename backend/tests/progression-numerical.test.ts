@@ -50,9 +50,9 @@ import {planDailyProgressionAllocations,prepareCalibratedJointDailyDevelopment} 
 import {TRAINING_PROGRAMS,GENERAL_TRAINING,provisionalDrillWeights} from '../src/domain/progression/training-catalog.ts';
 import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
 import {PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS} from '../src/domain/progression/numerical-rules.ts';
-import {createPrivateProgressionContext,requirePrivateProgressionContext,progressionDigest} from '../src/domain/progression/private-progression-context.ts';
+import {createPrivateProgressionContext,requirePrivateProgressionContext} from '../src/domain/progression/private-progression-context.ts';
 import type {StoredProgression} from '../src/domain/progression/private-progression-repository.ts';
-import type {NaturalPlayer} from '../src/domain/progression/natural-development.ts';
+import {introductionAttributeHash,type NaturalPlayer} from '../src/domain/progression/natural-development.ts';
 import type {FrozenTrainingInput} from '../src/domain/progression/training-daily.ts';
 
 const roles='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
@@ -156,7 +156,7 @@ it('applies all daily sources once on the same immutable snapshot, with determin
  const context=await createPrivateProgressionContext(rules,'progression-fixture-key',key);
  const draw=requirePrivateProgressionContext(context).draw;
  const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
- const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,p.attributes[a]])]),generation,revision:0,season:0,day:0}};
+ const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await introductionAttributeHash(p.attributes),generation,revision:0,season:0,day:0}};
  const before=JSON.stringify({p,stored});
  const input={kind:'eligible',program:'Finishing',individual:{mode:'Focus',attribute:'shooting'}} as const;
  const boundary={generation,season:1,day:8};
@@ -237,7 +237,7 @@ it('Sporting applies the summed allocation once and is deterministic on the same
  const context=await createPrivateProgressionContext(rules,'progression-fixture-key',key);
  const draw=requirePrivateProgressionContext(context).draw;
  const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
- const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,p.attributes[a]])]),generation,revision:0,season:0,day:0}};
+ const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await introductionAttributeHash(p.attributes),generation,revision:0,season:0,day:0}};
  const before=JSON.stringify({p,stored});
  const input=played('CM',88);
  const result=await prepareSportingExperience(p,65,stored,context,input);
@@ -259,7 +259,7 @@ it('derives daily budget from authenticated introduction attributes rather than 
  const draw=requirePrivateProgressionContext(context).draw;
  const baseline=attrs(45);
  const state=await initializeProgression(p.attributes,{originGeneration:generation,playerId:p.playerId},rules,draw);
- const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,baseline[a]])]),generation,revision:0,season:0,day:0}};
+ const stored:StoredProgression={state,drawKeyVersion:'progression-fixture-key',timingQuantilePpb:500000000,initializedAtMs:1800000000000,baseline:{attributeHash:await introductionAttributeHash(baseline),generation,revision:0,season:0,day:0}};
  const boundary={generation,season:1,day:8};
  const result=await prepareCalibratedDailyEvent(p,baseline,stored,boundary,context,general());
  const reference=planDailyProgressionAllocations(p,45,8,general());

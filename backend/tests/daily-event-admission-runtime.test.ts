@@ -8,15 +8,16 @@ import {readPublicPlayer,readPublicPlayers} from '../src/public-players-read.ts'
 import {readPublicClubRoster,readPublicClubRosterContracts} from '../src/public-club-roster-read.ts';
 import {marketValueIndexVersion} from '../src/player-market-value-index.ts';
 import {createPrivateProgressionContext} from '../src/domain/progression/private-progression-context.ts';
-import {initializePrivateProgression} from '../src/domain/progression/private-progression-repository.ts';
+import {initializePrivateProgression,readPrivateProgression} from '../src/domain/progression/private-progression-repository.ts';
+import {prepareCalibratedDailyEvent} from '../src/domain/progression/daily-allocation.ts';
 import {readDailyAdmissionPage} from '../src/domain/progression/daily-event-admission.ts';
 import {prepareDestinationTrainingInput,reconcileClubTrainingConfiguration} from '../src/domain/progression/training-configuration-repository.ts';
 import {prepareIsolatedDestinationUnit,appendIsolatedDestinationMember,appendIsolatedDestinationPage,commitIsolatedDestinationMember,inspectIsolatedDestinationMember,readAttributeProgressionHistory} from '../src/domain/progression/natural-event-repository.ts';
 import {openIsolatedDailyManifest,sealIsolatedDailyManifest,beginIsolatedDailyProcessing,beginIsolatedDailyReconciliation,reconcileIsolatedDailyPage,completeIsolatedDailyEvent,isolatedDailyCompletionGuard} from '../src/domain/progression/daily-event-manifest-repository.ts';
-test('native destination-day admission, durable freeze and isolated atomic processing',async()=>{
+test.each([false,true])('native destination-day admission, durable freeze and isolated atomic processing (calibrated=%s)',async(calibrated)=>{
  const bindings=env as any,db=bindings.DB as Database;
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
- const {world,club,inactive,payload,core,context,rules,training}=await setupDailyProgressionFixture(db);
+ const {world,club,inactive,payload,core,context,rules,training}=await setupDailyProgressionFixture(db,calibrated);
  // F5: compare actual persisted economic terms, not just public display values.
  const economics=async()=>Promise.all(['player_signed_contracts','player_agent_mandates','economic_transactions','payroll_claims'].map(async table=>(await db.prepare('SELECT * FROM '+table+' ORDER BY 1').all()).results));
  const economicBefore=await economics();
@@ -36,7 +37,11 @@ test('native destination-day admission, durable freeze and isolated atomic proce
  const plan=await prepareIsolatedDestinationUnit(db,1,world,context,rules,training);
  expect(plan.trainingCandidateHash).toBe(cutoff.candidateHash);
  expect(plan).toEqual(await prepareIsolatedDestinationUnit(db,1,world,context,rules,training));
- expect(plan.changeCount).toBeGreaterThan(0);
+ const player={playerId:1,age:payload.age,careerStatus:payload.career_status,primaryPosition:payload.primary_position,secondaryPositions:payload.secondary_positions,attributes:payload.attributes,developmentAptitude:payload.development_aptitude};
+ const initial=await readPrivateProgression(db,1,world,context);
+ const expected=calibrated?await prepareCalibratedDailyEvent(player,payload.attributes,initial!,a.boundary.target,context,cutoff.input):null;
+ if(expected)expect(plan.changeCount).toBe(expected.changes.length);
+ else expect(plan.changeCount).toBeGreaterThan(0);
  await expect(prepareIsolatedDestinationUnit(db,2,world,context,rules,training)).rejects.toThrow(/not initialized/);
  await expect(prepareIsolatedDestinationUnit(db,4,world,context,rules,training)).rejects.toThrow(/not initialized/);
  await expect(prepareIsolatedDestinationUnit(db,5,world,context,rules,training)).rejects.toThrow(/not initialized/);
@@ -102,6 +107,11 @@ test('native destination-day admission, durable freeze and isolated atomic proce
  expect(await inspectIsolatedDestinationMember(db,1,world,context)).toEqual({playerId:1,status:'missing'});
  const committed=await commitIsolatedDestinationMember(db,1,world,context,rules,training);
  expect(committed.day).toBe(8);expect(committed.changeCount).toBe(plan.changeCount);
+ if(expected){
+  expect((await readPrivateProgression(db,1,world,context))!.state).toEqual(expected.state);
+  const actual=JSON.parse((await db.prepare('SELECT payload_json FROM generated_players WHERE id=1').first<{payload_json:string}>())!.payload_json);
+  expect(actual.attributes).toEqual(expected.attributes);
+ }
  expect(await commitIsolatedDestinationMember(db,1,world,context,rules,training)).toEqual(committed);
  await expect(commitIsolatedDestinationMember(db,1,world,context,rules,{...training,baseDailyUnits:1})).rejects.toThrow(/conflicting/);
  for(const playerId of [2,3,6])await commitIsolatedDestinationMember(db,playerId,world,context,rules,training);

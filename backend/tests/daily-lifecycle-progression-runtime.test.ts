@@ -13,10 +13,10 @@ import {readPublicPlayer} from '../src/public-players-read.ts';
 import {readPublicClubRoster} from '../src/public-club-roster-read.ts';
 import {refreshMarketValueIndexBatch,marketValueIndexVersion} from '../src/player-market-value-index.ts';
 
-test('F5: Day 56 Natural, exact completed population and canonical S1-to-S2 lifecycle trigger preserve private progression and genuine history',async()=>{
+test.each([false,true])('F5: Day 56 Natural, exact completed population and canonical S1-to-S2 lifecycle trigger preserve private progression and genuine history (calibrated=%s)',async(calibrated)=>{
  const bindings=env as any,db=bindings.DB as Database;
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
- const {world,club,inactive,context,rules,training}=await setupDailyProgressionFixture(db);
+ const {world,club,inactive,context,rules,training}=await setupDailyProgressionFixture(db,calibrated);
  // This deliberately positions a disposable fixture at Day 55. It does NOT
  // certify all preceding days, official fixtures, settlement or prepare-next
  // authority. The actual merged 0046 lifecycle trigger runs below on native D1.
