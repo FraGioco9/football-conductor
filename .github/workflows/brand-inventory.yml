@@ -61,6 +61,17 @@ jobs:
           name: deterministic-references
           path: ${{ runner.temp }}/deterministic-references.txt
           retention-days: 7
+      - name: Inventory remaining display-name and repository references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -inE 'football[ _-]?architect|architect credits' -- docs backend/docs-*.md match-engine/README.md match-engine/research tools backend/src assets tests backend/tests > "$RUNNER_TEMP/literal-brand-references.txt" || test "$?" -eq 1
+          cat "$RUNNER_TEMP/literal-brand-references.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: literal-brand-references
+          path: ${{ runner.temp }}/literal-brand-references.txt
+          retention-days: 7
       - name: Generate inventory
         shell: bash
         run: |
@@ -96,6 +107,21 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/branding.test.mjs
+  independent-seeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/admin-settings.test.mjs
+      - run: node tools/players-generation-audit.mjs --self-test
+      - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+      - run: node --test match-engine/tests/core.test.mjs
   auth-cutover:
     runs-on: ubuntu-latest
     timeout-minutes: 25

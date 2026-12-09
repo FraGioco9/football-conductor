@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PLAYERS-01 isolated in-memory generation trial; NO database, API or production writes.
-// Run: node tools/players-generation-trial.mjs --count 1000 --seed fa-trial-01
+// Run: node tools/players-generation-trial.mjs --count 1000 --seed fc-trial-01
 // Validation: node tools/players-generation-trial.mjs --self-test
 // Optional local-only JSON export: --out ./players-trial.json
 // Target-first primary suitability (maximum 90): --primary-suitability 75 or 65:80 or auto.

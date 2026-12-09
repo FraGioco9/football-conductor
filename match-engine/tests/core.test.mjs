@@ -52,7 +52,7 @@ test('LAB-02 launch moves in XY while Z follows an airborne trajectory', () => {
 });
 
 test('LAB-03 same engine build/scenario/ticks produces identical canonical snapshots', () => {
-  const input={preset:'launch',seed:'fa-replay-01',x:-12,y:3,z:1,vx:14,vy:2,vz:8};
+  const input={preset:'launch',seed:'fc-replay-01',x:-12,y:3,z:1,vx:14,vy:2,vz:8};
   const a=createEngine(RAPIER,input), b=createEngine(RAPIER,input);
   try{
     for(let i=0;i<900;i++){
