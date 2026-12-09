@@ -15,6 +15,7 @@
     "tests/shared-nonproduction-proxy.test.mjs",
     "tests/admin-world-isolation.test.mjs",
     "tests/admin-permissions-cache.test.mjs",
+    "tests/admin-page.test.mjs",
     "tests/account-ui.test.mjs",
     "tests/canonical-world-state.test.mjs",
     "tests/world-catalog.test.mjs",
