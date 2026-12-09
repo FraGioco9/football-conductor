@@ -63,7 +63,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "a29f0b9e204671733c985c404551d998ce5d5994a0c39772ff209fed870d3960"
+      "sha256": "76bea15ced62e58667a061daf337e0b479153bd353e2cd3f1d6dc98f1e40c235"
     },
     {
       "code": "ARG",
@@ -71,7 +71,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "eb917768c33e585b7a49fbb83f4b8bd614778ef50941ab9ac18d647b0d109f2f"
+      "sha256": "9b0942cc66e66db0094ee516d5f7058ab10a62774793292c1bb48c03f5a0e78a"
     },
     {
       "code": "AUS",
@@ -151,7 +151,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "48e717e6eb047e6fc976cbfad8a51216704c3cfe99af271c9cad73d2dba87565"
+      "sha256": "4633c81460a3ef83164c3673570b2996774f3f73ca1e476b5ed6fdd021544880"
     },
     {
       "code": "CRO",
@@ -167,7 +167,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "e3bf80371540a1866093c32aec4e3836949d22368b20432a1a7edba207444ce5"
+      "sha256": "756c96be03bb8acdf39cbbcb1d8c73852aef8b189226babc6a697d4ca93f539f"
     },
     {
       "code": "ECU",
@@ -239,7 +239,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "69e481684d5a1d855c9f75dda2a2873798430ba9880f81f3130d436e10c44cdc"
+      "sha256": "2b0918d403c6c9fe258b9ee0775d9f62861b17662a91ef820f7c0c3be41c2271"
     },
     {
       "code": "ITA",
@@ -263,7 +263,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "1dbebd96179d020e477eca9c6afcdb9468ef3518a73c8a0928ce3cffb81fa697"
+      "sha256": "d3c191e841bd331029fcbc91934ac12abb24afe828bc2faa57eecffb34ae9638"
     },
     {
       "code": "MAR",
@@ -287,7 +287,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "3a6e032639568535fcaa32ebeaade00035a6528efde801597a04edbaaa5ac258"
+      "sha256": "8833ae63de37bc78324cf993f584b54145d6d1f16b13decffa1c1d17a93eade4"
     },
     {
       "code": "MLI",
@@ -476,8 +476,8 @@
   "assembly_run": 48185747621,
   "region_name_policy": "local endonyms in Latin script; retain diacritics",
   "region_name_review_sha256": "6f3b132376465b28369b42cc73f904f8c62ff71b0b4e3da0a3f0cf571d823f69",
-  "city_correction_sha256": "3e2fc3e4dfa08c6e5cb20ebccffa61891a8d15e5a6595a5d3ea2ffa729da33d0",
+  "city_correction_sha256": "85c58a20cc47aae9c8f23c9fbb1973c882090731acdfbad44018466df3e14266",
   "city_correction_source_run": 48312130704,
-  "city_name_review_sha256": "2a8f61ed44af8497e11f6029b845659689a46a0209ba70e75a79c278bc8564c7",
+  "city_name_review_sha256": "01f2a53649c613d7911e86a99b39805bc03d73d19409ea49e2a2f75aaa285270",
   "city_name_policy": "Local Latin-script names, preserving appropriate diacritics"
 }

@@ -812,15 +812,6 @@
       "club_exception": false
     },
     {
-      "id": 2617175,
-      "city": "Lystrup",
-      "region_id": "DEN-18",
-      "region": "Midtjylland",
-      "country": "DEN",
-      "population": 10116,
-      "club_exception": false
-    },
-    {
       "id": 2617176,
       "city": "Lystrup",
       "region_id": "DEN-18",
@@ -965,15 +956,6 @@
       "club_exception": false
     },
     {
-      "id": 2620287,
-      "city": "Hinnerup",
-      "region_id": "DEN-18",
-      "region": "Midtjylland",
-      "country": "DEN",
-      "population": 8628,
-      "club_exception": false
-    },
-    {
       "id": 2617463,
       "city": "Løgten",
       "region_id": "DEN-18",
@@ -1046,15 +1028,6 @@
       "club_exception": false
     },
     {
-      "id": 2619859,
-      "city": "Hørning",
-      "region_id": "DEN-18",
-      "region": "Midtjylland",
-      "country": "DEN",
-      "population": 8395,
-      "club_exception": false
-    },
-    {
       "id": 2620956,
       "city": "Hadsten",
       "region_id": "DEN-18",
@@ -1074,15 +1047,6 @@
     },
     {
       "id": 2612021,
-      "city": "Svenstrup",
-      "region_id": "DEN-19",
-      "region": "Nordjylland",
-      "country": "DEN",
-      "population": 8002,
-      "club_exception": false
-    },
-    {
-      "id": 2612022,
       "city": "Svenstrup",
       "region_id": "DEN-19",
       "region": "Nordjylland",
@@ -1505,15 +1469,6 @@
       "club_exception": false
     },
     {
-      "id": 2623627,
-      "city": "Borup",
-      "region_id": "DEN-20",
-      "region": "Sjælland",
-      "country": "DEN",
-      "population": 5063,
-      "club_exception": false
-    },
-    {
       "id": 2623628,
       "city": "Borup",
       "region_id": "DEN-20",
@@ -1721,15 +1676,6 @@
       "club_exception": false
     },
     {
-      "id": 2619220,
-      "city": "Jyderup",
-      "region_id": "DEN-20",
-      "region": "Sjælland",
-      "country": "DEN",
-      "population": 4207,
-      "club_exception": false
-    },
-    {
       "id": 2619221,
       "city": "Jyderup",
       "region_id": "DEN-20",
@@ -1799,6 +1745,60 @@
       "region": "Sjælland",
       "country": "DEN",
       "population": 4028,
+      "club_exception": false
+    },
+    {
+      "id": 2615089,
+      "city": "Præstø",
+      "region_id": "DEN-20",
+      "region": "Sjælland",
+      "country": "DEN",
+      "population": 4028,
+      "club_exception": false
+    },
+    {
+      "id": 2620750,
+      "city": "Harlev",
+      "region_id": "DEN-18",
+      "region": "Midtjylland",
+      "country": "DEN",
+      "population": 3990,
+      "club_exception": false
+    },
+    {
+      "id": 2624499,
+      "city": "Assentoft",
+      "region_id": "DEN-18",
+      "region": "Midtjylland",
+      "country": "DEN",
+      "population": 3985,
+      "club_exception": false
+    },
+    {
+      "id": 2617467,
+      "city": "Løgstør",
+      "region_id": "DEN-19",
+      "region": "Nordjylland",
+      "country": "DEN",
+      "population": 3929,
+      "club_exception": false
+    },
+    {
+      "id": 2623516,
+      "city": "Brædstrup",
+      "region_id": "DEN-18",
+      "region": "Midtjylland",
+      "country": "DEN",
+      "population": 3917,
+      "club_exception": false
+    },
+    {
+      "id": 2612689,
+      "city": "Stege",
+      "region_id": "DEN-20",
+      "region": "Sjælland",
+      "country": "DEN",
+      "population": 3811,
       "club_exception": false
     }
   ],

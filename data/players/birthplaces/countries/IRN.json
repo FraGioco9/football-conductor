@@ -272,15 +272,6 @@
       "club_exception": false
     },
     {
-      "id": 124878,
-      "city": "Marāgheh",
-      "region_id": "IRN-42",
-      "region": "Khorāsān-e Razavi",
-      "country": "IRN",
-      "population": 262604,
-      "club_exception": false
-    },
-    {
       "id": 116996,
       "city": "Sari",
       "region_id": "IRN-35",
@@ -1370,15 +1361,6 @@
       "club_exception": false
     },
     {
-      "id": 48918,
-      "city": "Ābādeh",
-      "region_id": "IRN-07",
-      "region": "Fārs",
-      "country": "IRN",
-      "population": 59116,
-      "club_exception": false
-    },
-    {
       "id": 145449,
       "city": "Abadeh",
       "region_id": "IRN-07",
@@ -1766,15 +1748,6 @@
       "club_exception": false
     },
     {
-      "id": 142496,
-      "city": "Aznā",
-      "region_id": "IRN-23",
-      "region": "Lorestān",
-      "country": "IRN",
-      "population": 47482,
-      "club_exception": false
-    },
-    {
       "id": 1161724,
       "city": "Chabahar",
       "region_id": "IRN-04",
@@ -1799,6 +1772,33 @@
       "region": "Āzarbāyjān-e Gharbi",
       "country": "IRN",
       "population": 46581,
+      "club_exception": false
+    },
+    {
+      "id": 1159716,
+      "city": "Sarakhs",
+      "region_id": "IRN-42",
+      "region": "Khorāsān-e Razavi",
+      "country": "IRN",
+      "population": 46499,
+      "club_exception": false
+    },
+    {
+      "id": 117111,
+      "city": "Sardasht",
+      "region_id": "IRN-01",
+      "region": "Āzarbāyjān-e Gharbi",
+      "country": "IRN",
+      "population": 46412,
+      "club_exception": false
+    },
+    {
+      "id": 136702,
+      "city": "Dehlorān",
+      "region_id": "IRN-10",
+      "region": "Ilām",
+      "country": "IRN",
+      "population": 46002,
       "club_exception": false
     }
   ],

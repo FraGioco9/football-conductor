@@ -1253,15 +1253,6 @@
       "club_exception": false
     },
     {
-      "id": 3428068,
-      "city": "San Vicente",
-      "region_id": "ARG-14",
-      "region": "Misiones",
-      "country": "ARG",
-      "population": 38247,
-      "club_exception": false
-    },
-    {
       "id": 3855090,
       "city": "General Güemes",
       "region_id": "ARG-17",
@@ -2697,6 +2688,15 @@
       "city": "Carmen de Areco",
       "region_id": "ARG-01",
       "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 15900,
+      "club_exception": false
+    },
+    {
+      "id": 3856235,
+      "city": "Embalse",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 15900,
       "club_exception": false

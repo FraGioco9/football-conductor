@@ -2144,15 +2144,6 @@
       "club_exception": false
     },
     {
-      "id": 3985129,
-      "city": "San Pedro",
-      "region_id": "MEX-07",
-      "region": "Coahuila",
-      "country": "MEX",
-      "population": 41165,
-      "club_exception": false
-    },
-    {
       "id": 4013723,
       "city": "Ciudad Constitución",
       "region_id": "MEX-03",
@@ -2699,6 +2690,15 @@
       "region": "San Luis Potosí",
       "country": "MEX",
       "population": 32006,
+      "club_exception": false
+    },
+    {
+      "id": 3532899,
+      "city": "Amecameca",
+      "region_id": "MEX-15",
+      "region": "México",
+      "country": "MEX",
+      "population": 31687,
       "club_exception": false
     }
   ],

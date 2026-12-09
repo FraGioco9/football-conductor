@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "reviewed-first-three-batches",
+  "status": "reviewed-first-four-batches",
   "staging_run": 48312130704,
   "staging_artifact": 16291006008,
   "staging_sha256": "6afd147f8dd8dbc375a4864840034ea1376266dd45276c16d7fb10941dd5a30c",
@@ -3450,6 +3450,455 @@
       "source_url": "https://download.geonames.org/export/dump/IR.zip",
       "source_sha256": "87e7641c0e5790fa3982f6bbc32886b8512af78c986caf2192b8de7bb770a52e",
       "matches_original": true
+    },
+    {
+      "country": "DEN",
+      "original_count": 200,
+      "excluded": [
+        {
+          "id": 2617175,
+          "city": "Lystrup",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 10116,
+          "club_exception": false
+        },
+        {
+          "id": 2620287,
+          "city": "Hinnerup",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 8628,
+          "club_exception": false
+        },
+        {
+          "id": 2619859,
+          "city": "Hørning",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 8395,
+          "club_exception": false
+        },
+        {
+          "id": 2612022,
+          "city": "Svenstrup",
+          "region_id": "DEN-19",
+          "region": "Nordjylland",
+          "country": "DEN",
+          "population": 8002,
+          "club_exception": false
+        },
+        {
+          "id": 2623627,
+          "city": "Borup",
+          "region_id": "DEN-20",
+          "region": "Sjælland",
+          "country": "DEN",
+          "population": 5063,
+          "club_exception": false
+        },
+        {
+          "id": 2619220,
+          "city": "Jyderup",
+          "region_id": "DEN-20",
+          "region": "Sjælland",
+          "country": "DEN",
+          "population": 4207,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 2615089,
+          "city": "Præstø",
+          "ascii_name": "Praesto",
+          "region_id": "DEN-20",
+          "region": "Sjælland",
+          "country": "DEN",
+          "population": 4028,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "20",
+            "390",
+            "",
+            ""
+          ],
+          "lat": 55.12374,
+          "lon": 12.04477,
+          "flags": []
+        },
+        {
+          "id": 2620750,
+          "city": "Harlev",
+          "ascii_name": "Harlev",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 3990,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "18",
+            "751",
+            "",
+            ""
+          ],
+          "lat": 56.14105,
+          "lon": 9.99601,
+          "flags": []
+        },
+        {
+          "id": 2624499,
+          "city": "Assentoft",
+          "ascii_name": "Assentoft",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 3985,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "18",
+            "730",
+            "",
+            ""
+          ],
+          "lat": 56.4421,
+          "lon": 10.1517,
+          "flags": []
+        },
+        {
+          "id": 2617467,
+          "city": "Løgstør",
+          "ascii_name": "Logstor",
+          "region_id": "DEN-19",
+          "region": "Nordjylland",
+          "country": "DEN",
+          "population": 3929,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "19",
+            "820",
+            "",
+            ""
+          ],
+          "lat": 56.96245,
+          "lon": 9.2583,
+          "flags": []
+        },
+        {
+          "id": 2623516,
+          "city": "Brædstrup",
+          "ascii_name": "Braedstrup",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "country": "DEN",
+          "population": 3917,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "18",
+            "615",
+            "",
+            ""
+          ],
+          "lat": 55.97153,
+          "lon": 9.61129,
+          "flags": []
+        },
+        {
+          "id": 2612689,
+          "city": "Stege",
+          "ascii_name": "Stege",
+          "region_id": "DEN-20",
+          "region": "Sjælland",
+          "country": "DEN",
+          "population": 3811,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "20",
+            "390",
+            "",
+            ""
+          ],
+          "lat": 54.98704,
+          "lon": 12.28461,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/DK.zip",
+      "source_sha256": "3dc5c02bf48f64499ac06548f549c7c93e272674ade1644e74a76c8af41bacd9",
+      "matches_original": false
+    },
+    {
+      "country": "IRN",
+      "original_count": 200,
+      "excluded": [
+        {
+          "id": 124878,
+          "city": "Marāgheh",
+          "region_id": "IRN-42",
+          "region": "Khorāsān-e Razavi",
+          "country": "IRN",
+          "population": 262604,
+          "club_exception": false
+        },
+        {
+          "id": 48918,
+          "city": "Ābādeh",
+          "region_id": "IRN-07",
+          "region": "Fārs",
+          "country": "IRN",
+          "population": 59116,
+          "club_exception": false
+        },
+        {
+          "id": 142496,
+          "city": "Aznā",
+          "region_id": "IRN-23",
+          "region": "Lorestān",
+          "country": "IRN",
+          "population": 47482,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 1159716,
+          "city": "Sarakhs",
+          "ascii_name": "Sarakhs",
+          "region_id": "IRN-42",
+          "region": "Khorāsān-e Razavi",
+          "country": "IRN",
+          "population": 46499,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "42",
+            "",
+            "",
+            ""
+          ],
+          "lat": 36.5449,
+          "lon": 61.1577,
+          "flags": []
+        },
+        {
+          "id": 117111,
+          "city": "Sardasht",
+          "ascii_name": "Sardasht",
+          "region_id": "IRN-01",
+          "region": "Āzarbāyjān-e Gharbi",
+          "country": "IRN",
+          "population": 46412,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "01",
+            "",
+            "",
+            ""
+          ],
+          "lat": 36.1552,
+          "lon": 45.4788,
+          "flags": []
+        },
+        {
+          "id": 136702,
+          "city": "Dehlorān",
+          "ascii_name": "Dehloran",
+          "region_id": "IRN-10",
+          "region": "Ilām",
+          "country": "IRN",
+          "population": 46002,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "10",
+            "",
+            "",
+            ""
+          ],
+          "lat": 32.6941,
+          "lon": 47.2679,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/IR.zip",
+      "source_sha256": "87e7641c0e5790fa3982f6bbc32886b8512af78c986caf2192b8de7bb770a52e",
+      "matches_original": true
+    },
+    {
+      "country": "ARG",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3428068,
+          "city": "San Vicente",
+          "region_id": "ARG-14",
+          "region": "Misiones",
+          "country": "ARG",
+          "population": 38247,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3856235,
+          "city": "Embalse",
+          "ascii_name": "Embalse",
+          "region_id": "ARG-05",
+          "region": "Córdoba",
+          "country": "ARG",
+          "population": 15900,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "05",
+            "14007",
+            "",
+            ""
+          ],
+          "lat": -32.20681,
+          "lon": -64.40064,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/AR.zip",
+      "source_sha256": "f8d01c812b31d15a481a1d47c739f9fb75f148bd5d62ceb969f39ab47d071056",
+      "matches_original": true
+    },
+    {
+      "country": "COL",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3781636,
+          "city": "Bosconia",
+          "region_id": "COL-33",
+          "region": "Cundinamarca",
+          "country": "COL",
+          "population": 37676,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3674603,
+          "city": "Momil",
+          "ascii_name": "Momil",
+          "region_id": "COL-12",
+          "region": "Córdoba",
+          "country": "COL",
+          "population": 16264,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "12",
+            "23464",
+            "",
+            ""
+          ],
+          "lat": 9.23767,
+          "lon": -75.67489,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/CO.zip",
+      "source_sha256": "d3329fcafc4e4789bd3c75342f427f81a8e62dc884360213b2ce08ff1a30aff3",
+      "matches_original": true
+    },
+    {
+      "country": "MEX",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3985129,
+          "city": "San Pedro",
+          "region_id": "MEX-07",
+          "region": "Coahuila",
+          "country": "MEX",
+          "population": 41165,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3532899,
+          "city": "Amecameca",
+          "ascii_name": "Amecameca",
+          "region_id": "MEX-15",
+          "region": "México",
+          "country": "MEX",
+          "population": 31687,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "15",
+            "009",
+            "",
+            ""
+          ],
+          "lat": 19.12384,
+          "lon": -98.76649,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/MX.zip",
+      "source_sha256": "db26e8e4d3a112c5ffa566387f292704452f1758c90c5703679b678e00b079e2",
+      "matches_original": false
+    },
+    {
+      "country": "KOR",
+      "original_count": 100,
+      "excluded": [
+        {
+          "id": 1833332,
+          "city": "Tallang-dong",
+          "region_id": "KOR-01",
+          "region": "Jeju-do",
+          "country": "KOR",
+          "population": 54954,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 1835515,
+          "city": "Taebaek",
+          "ascii_name": "T'aebaek",
+          "region_id": "KOR-06",
+          "region": "Gangwon-do",
+          "country": "KOR",
+          "population": 48962,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "06",
+            "32050",
+            "3205051",
+            ""
+          ],
+          "lat": 37.1759,
+          "lon": 128.9889,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/KR.zip",
+      "source_sha256": "acc76f0ba667f8c382b9b823cd032974b14cf13f6bd624afdab678f6833fd48f",
+      "matches_original": true
     }
   ],
   "england_rejected_candidate_names": [
@@ -3486,5 +3935,15 @@
     "run": 48317258183,
     "artifact": 16293865089,
     "sha256": "0d1bf29c4e10e3968756486d727333516b9d7ecc14f3c53850bcaa26266b05b1"
+  },
+  "fourth_batch_evidence": {
+    "run": 48322375574,
+    "artifact": 16293724662,
+    "sha256": "3440bc17d0e4339877c539078e07e8ff7f5469a6d3a6e5dc52d23b3dd1410201",
+    "rejected": [
+      125206,
+      8858096
+    ],
+    "review_run": 48321905263
   }
 }

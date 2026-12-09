@@ -1190,15 +1190,6 @@
       "club_exception": false
     },
     {
-      "id": 3781636,
-      "city": "Bosconia",
-      "region_id": "COL-33",
-      "region": "Cundinamarca",
-      "country": "COL",
-      "population": 37676,
-      "club_exception": false
-    },
-    {
       "id": 3672664,
       "city": "Payandé",
       "region_id": "COL-28",
@@ -2699,6 +2690,15 @@
       "region": "Norte de Santander",
       "country": "COL",
       "population": 16275,
+      "club_exception": false
+    },
+    {
+      "id": 3674603,
+      "city": "Momil",
+      "region_id": "COL-12",
+      "region": "Córdoba",
+      "country": "COL",
+      "population": 16264,
       "club_exception": false
     }
   ],

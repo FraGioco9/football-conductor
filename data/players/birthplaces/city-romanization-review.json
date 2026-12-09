@@ -1868,6 +1868,12 @@
       "country": "EGY",
       "previous": "شرم الشيخ",
       "city": "Sharm ash Shaykh"
+    },
+    {
+      "id": 12326384,
+      "country": "ALG",
+      "previous": "District of Taher",
+      "city": "Taher"
     }
   ]
 }
