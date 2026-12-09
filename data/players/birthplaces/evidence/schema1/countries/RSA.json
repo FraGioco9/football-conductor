@@ -1,0 +1,256 @@
+{
+  "code": "RSA",
+  "rank": 48,
+  "cities": [
+    {
+      "id": 993800,
+      "city": "Johannesburg",
+      "population": 9418183
+    },
+    {
+      "id": 3369157,
+      "city": "Cape Town",
+      "population": 4772846
+    },
+    {
+      "id": 1007311,
+      "city": "Durban",
+      "population": 3338026
+    },
+    {
+      "id": 964137,
+      "city": "Pretoria",
+      "population": 2112693
+    },
+    {
+      "id": 953781,
+      "city": "Soweto",
+      "population": 1695047
+    },
+    {
+      "id": 964420,
+      "city": "Gqeberha",
+      "population": 1050078
+    },
+    {
+      "id": 954013,
+      "city": "Soshanguve",
+      "population": 872309
+    },
+    {
+      "id": 965301,
+      "city": "Pietermaritzburg",
+      "population": 839327
+    },
+    {
+      "id": 1004866,
+      "city": "Evaton",
+      "population": 725468
+    },
+    {
+      "id": 1020098,
+      "city": "Benoni",
+      "population": 605344
+    },
+    {
+      "id": 1018725,
+      "city": "Bloemfontein",
+      "population": 556637
+    },
+    {
+      "id": 949880,
+      "city": "Thembisa",
+      "population": 511655
+    },
+    {
+      "id": 1006984,
+      "city": "East London",
+      "population": 478676
+    },
+    {
+      "id": 944385,
+      "city": "Vereeniging",
+      "population": 474681
+    },
+    {
+      "id": 1017780,
+      "city": "Boksburg",
+      "population": 445168
+    },
+    {
+      "id": 940909,
+      "city": "Welkom",
+      "population": 431944
+    },
+    {
+      "id": 971421,
+      "city": "Newcastle",
+      "population": 404838
+    },
+    {
+      "id": 986822,
+      "city": "Krugersdorp",
+      "population": 378821
+    },
+    {
+      "id": 958724,
+      "city": "Rustenburg",
+      "population": 373695
+    },
+    {
+      "id": 939270,
+      "city": "Emalahleni",
+      "population": 373403
+    },
+    {
+      "id": 963241,
+      "city": "Randburg",
+      "population": 337053
+    },
+    {
+      "id": 936374,
+      "city": "Roodepoort",
+      "population": 326416
+    },
+    {
+      "id": 1016670,
+      "city": "Botshabelo",
+      "population": 309714
+    },
+    {
+      "id": 1016181,
+      "city": "Brakpan",
+      "population": 305692
+    },
+    {
+      "id": 946877,
+      "city": "Kariega",
+      "population": 291052
+    },
+    {
+      "id": 965289,
+      "city": "Polokwane",
+      "population": 272461
+    },
+    {
+      "id": 1002108,
+      "city": "Germiston",
+      "population": 255863
+    },
+    {
+      "id": 962367,
+      "city": "Richards Bay",
+      "population": 252968
+    },
+    {
+      "id": 944986,
+      "city": "Vanderbijlpark",
+      "population": 246754
+    },
+    {
+      "id": 3363094,
+      "city": "Paarl",
+      "population": 236910
+    },
+    {
+      "id": 1105777,
+      "city": "Centurion",
+      "population": 236580
+    },
+    {
+      "id": 989921,
+      "city": "Klerksdorp",
+      "population": 227039
+    },
+    {
+      "id": 6951112,
+      "city": "Somerset West",
+      "population": 225289
+    },
+    {
+      "id": 977432,
+      "city": "Mdantsane",
+      "population": 205504
+    },
+    {
+      "id": 976361,
+      "city": "Middelburg",
+      "population": 196263
+    },
+    {
+      "id": 1002145,
+      "city": "George",
+      "population": 188580
+    },
+    {
+      "id": 1014073,
+      "city": "Carletonville",
+      "population": 182304
+    },
+    {
+      "id": 964349,
+      "city": "Potchefstroom",
+      "population": 178285
+    },
+    {
+      "id": 946058,
+      "city": "Mthatha",
+      "population": 164848
+    },
+    {
+      "id": 952734,
+      "city": "KwaDukuza",
+      "population": 161177
+    },
+    {
+      "id": 940316,
+      "city": "Westonaria",
+      "population": 156831
+    },
+    {
+      "id": 11204106,
+      "city": "Etwatwa",
+      "population": 151866
+    },
+    {
+      "id": 942470,
+      "city": "Vryheid",
+      "population": 150012
+    },
+    {
+      "id": 965154,
+      "city": "Pinetown",
+      "population": 144026
+    },
+    {
+      "id": 984998,
+      "city": "Ladysmith",
+      "population": 143446
+    },
+    {
+      "id": 1005646,
+      "city": "eMbalenhle",
+      "population": 142443
+    },
+    {
+      "id": 990930,
+      "city": "Kimberley",
+      "population": 142089
+    },
+    {
+      "id": 970566,
+      "city": "Nigel",
+      "population": 140644
+    },
+    {
+      "id": 11205248,
+      "city": "Motherwell",
+      "population": 140351
+    },
+    {
+      "id": 973111,
+      "city": "Mpumalanga",
+      "population": 140121
+    }
+  ]
+}

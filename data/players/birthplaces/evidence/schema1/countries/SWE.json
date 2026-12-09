@@ -1,0 +1,506 @@
+{
+  "code": "SWE",
+  "rank": 34,
+  "cities": [
+    {
+      "id": 2673730,
+      "city": "Stockholm",
+      "population": 1515017
+    },
+    {
+      "id": 2711537,
+      "city": "Gothenburg",
+      "population": 608462
+    },
+    {
+      "id": 2692969,
+      "city": "Malmö",
+      "population": 362133
+    },
+    {
+      "id": 2666199,
+      "city": "Uppsala",
+      "population": 177074
+    },
+    {
+      "id": 2694762,
+      "city": "Linköping",
+      "population": 166673
+    },
+    {
+      "id": 2686657,
+      "city": "Örebro",
+      "population": 155989
+    },
+    {
+      "id": 2675408,
+      "city": "Sollentuna",
+      "population": 139606
+    },
+    {
+      "id": 602150,
+      "city": "Umeå",
+      "population": 130224
+    },
+    {
+      "id": 2664454,
+      "city": "Västerås",
+      "population": 127799
+    },
+    {
+      "id": 2702979,
+      "city": "Jönköping",
+      "population": 112766
+    },
+    {
+      "id": 2706767,
+      "city": "Helsingborg",
+      "population": 104250
+    },
+    {
+      "id": 2688368,
+      "city": "Norrköping",
+      "population": 93765
+    },
+    {
+      "id": 2704620,
+      "city": "Huddinge",
+      "population": 90182
+    },
+    {
+      "id": 2693678,
+      "city": "Lund",
+      "population": 87244
+    },
+    {
+      "id": 604490,
+      "city": "Luleå",
+      "population": 77832
+    },
+    {
+      "id": 2707953,
+      "city": "Haninge",
+      "population": 74968
+    },
+    {
+      "id": 2712414,
+      "city": "Gävle",
+      "population": 74884
+    },
+    {
+      "id": 2720501,
+      "city": "Borås",
+      "population": 71700
+    },
+    {
+      "id": 2663536,
+      "city": "Växjö",
+      "population": 71282
+    },
+    {
+      "id": 2676176,
+      "city": "Södertälje",
+      "population": 70777
+    },
+    {
+      "id": 2708365,
+      "city": "Halmstad",
+      "population": 70480
+    },
+    {
+      "id": 2715953,
+      "city": "Eskilstuna",
+      "population": 67359
+    },
+    {
+      "id": 2675397,
+      "city": "Solna",
+      "population": 66909
+    },
+    {
+      "id": 2701713,
+      "city": "Karlskrona",
+      "population": 66675
+    },
+    {
+      "id": 2701680,
+      "city": "Karlstad",
+      "population": 61492
+    },
+    {
+      "id": 2691459,
+      "city": "Mölndal",
+      "population": 59430
+    },
+    {
+      "id": 2669772,
+      "city": "Täby",
+      "population": 58123
+    },
+    {
+      "id": 2670781,
+      "city": "Sundsvall",
+      "population": 57606
+    },
+    {
+      "id": 2685750,
+      "city": "Östersund",
+      "population": 49806
+    },
+    {
+      "id": 2667303,
+      "city": "Trollhättan",
+      "population": 48573
+    },
+    {
+      "id": 2696334,
+      "city": "Lidingö",
+      "population": 42466
+    },
+    {
+      "id": 2720383,
+      "city": "Borlänge",
+      "population": 41955
+    },
+    {
+      "id": 2667094,
+      "city": "Tumba",
+      "population": 40832
+    },
+    {
+      "id": 2699310,
+      "city": "Kristianstad",
+      "population": 39762
+    },
+    {
+      "id": 2687700,
+      "city": "Nyköping",
+      "population": 38780
+    },
+    {
+      "id": 2702261,
+      "city": "Kalmar",
+      "population": 38408
+    },
+    {
+      "id": 2715459,
+      "city": "Falun",
+      "population": 37291
+    },
+    {
+      "id": 2677234,
+      "city": "Skövde",
+      "population": 36842
+    },
+    {
+      "id": 2666238,
+      "city": "Upplands Väsby",
+      "population": 36534
+    },
+    {
+      "id": 602913,
+      "city": "Skellefteå",
+      "population": 35516
+    },
+    {
+      "id": 2666670,
+      "city": "Uddevalla",
+      "population": 34781
+    },
+    {
+      "id": 2670879,
+      "city": "Sundbyberg",
+      "population": 34529
+    },
+    {
+      "id": 2664996,
+      "city": "Varberg",
+      "population": 34248
+    },
+    {
+      "id": 2727234,
+      "city": "Åkersberga",
+      "population": 32659
+    },
+    {
+      "id": 2686469,
+      "city": "Örnsköldsvik",
+      "population": 32493
+    },
+    {
+      "id": 2718000,
+      "city": "Danderyd",
+      "population": 32425
+    },
+    {
+      "id": 2697720,
+      "city": "Landskrona",
+      "population": 32229
+    },
+    {
+      "id": 2665452,
+      "city": "Vallentuna",
+      "population": 31937
+    },
+    {
+      "id": 2690960,
+      "city": "Motala",
+      "population": 30944
+    },
+    {
+      "id": 2667402,
+      "city": "Trelleborg",
+      "population": 29316
+    },
+    {
+      "id": 2684395,
+      "city": "Partille",
+      "population": 28648
+    },
+    {
+      "id": 2701715,
+      "city": "Karlskoga",
+      "population": 27490
+    },
+    {
+      "id": 2692475,
+      "city": "Märsta",
+      "population": 27034
+    },
+    {
+      "id": 2696503,
+      "city": "Lerum",
+      "population": 26913
+    },
+    {
+      "id": 2726756,
+      "city": "Alingsås",
+      "population": 26329
+    },
+    {
+      "id": 2690580,
+      "city": "Nacka",
+      "population": 25170
+    },
+    {
+      "id": 2707684,
+      "city": "Härnösand",
+      "population": 25012
+    },
+    {
+      "id": 2680075,
+      "city": "Sandviken",
+      "population": 24724
+    },
+    {
+      "id": 2698739,
+      "city": "Kungälv",
+      "population": 24101
+    },
+    {
+      "id": 2715573,
+      "city": "Falkenberg",
+      "population": 24099
+    },
+    {
+      "id": 2703396,
+      "city": "Jakobsberg",
+      "population": 24046
+    },
+    {
+      "id": 2662689,
+      "city": "Visby",
+      "population": 23402
+    },
+    {
+      "id": 2701223,
+      "city": "Katrineholm",
+      "population": 23283
+    },
+    {
+      "id": 2725901,
+      "city": "Ängelholm",
+      "population": 23240
+    },
+    {
+      "id": 2665171,
+      "city": "Vänersborg",
+      "population": 23119
+    },
+    {
+      "id": 2667569,
+      "city": "Trångsund",
+      "population": 23110
+    },
+    {
+      "id": 2721946,
+      "city": "Björlanda",
+      "population": 23088
+    },
+    {
+      "id": 603570,
+      "city": "Piteå",
+      "population": 23067
+    },
+    {
+      "id": 2696329,
+      "city": "Lidköping",
+      "population": 22988
+    },
+    {
+      "id": 2716166,
+      "city": "Enköping",
+      "population": 22553
+    },
+    {
+      "id": 2704136,
+      "city": "Huskvarna",
+      "population": 21500
+    },
+    {
+      "id": 2664203,
+      "city": "Västervik",
+      "population": 21178
+    },
+    {
+      "id": 2709628,
+      "city": "Gustavsberg",
+      "population": 20774
+    },
+    {
+      "id": 2701727,
+      "city": "Karlshamn",
+      "population": 20112
+    },
+    {
+      "id": 2695019,
+      "city": "Limhamn",
+      "population": 20000
+    },
+    {
+      "id": 2688250,
+      "city": "Norrtälje",
+      "population": 19365
+    },
+    {
+      "id": 2682484,
+      "city": "Rinkeby",
+      "population": 19349
+    },
+    {
+      "id": 2707399,
+      "city": "Hässleholm",
+      "population": 19309
+    },
+    {
+      "id": 2664855,
+      "city": "Värnamo",
+      "population": 19061
+    },
+    {
+      "id": 2662149,
+      "city": "Ystad",
+      "population": 18806
+    },
+    {
+      "id": 2698729,
+      "city": "Kungsbacka",
+      "population": 18698
+    },
+    {
+      "id": 2715946,
+      "city": "Eslöv",
+      "population": 18592
+    },
+    {
+      "id": 2699282,
+      "city": "Kristinehamn",
+      "population": 18557
+    },
+    {
+      "id": 2699791,
+      "city": "Köping",
+      "population": 18355
+    },
+    {
+      "id": 2686162,
+      "city": "Oskarshamn",
+      "population": 18287
+    },
+    {
+      "id": 2690170,
+      "city": "Nässjö",
+      "population": 17719
+    },
+    {
+      "id": 2691440,
+      "city": "Mölnlycke",
+      "population": 17579
+    },
+    {
+      "id": 2715568,
+      "city": "Falköping",
+      "population": 17170
+    },
+    {
+      "id": 605155,
+      "city": "Kiruna",
+      "population": 17037
+    },
+    {
+      "id": 606531,
+      "city": "Boden",
+      "population": 16830
+    },
+    {
+      "id": 2698767,
+      "city": "Kumla",
+      "population": 16663
+    },
+    {
+      "id": 2692613,
+      "city": "Mariestad",
+      "population": 16122
+    },
+    {
+      "id": 2704613,
+      "city": "Hudiksvall",
+      "population": 16081
+    },
+    {
+      "id": 2667109,
+      "city": "Tullinge",
+      "population": 16000
+    },
+    {
+      "id": 2664050,
+      "city": "Västra Frölunda",
+      "population": 15924
+    },
+    {
+      "id": 2694560,
+      "city": "Ljungby",
+      "population": 15785
+    },
+    {
+      "id": 2674649,
+      "city": "Staffanstorp",
+      "population": 15373
+    },
+    {
+      "id": 2693759,
+      "city": "Ludvika",
+      "population": 15245
+    },
+    {
+      "id": 2700839,
+      "city": "Kinna",
+      "population": 15019
+    },
+    {
+      "id": 2705402,
+      "city": "Höllviken",
+      "population": 14889
+    }
+  ]
+}

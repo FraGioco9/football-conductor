@@ -1,0 +1,506 @@
+{
+  "code": "UKR",
+  "rank": 36,
+  "cities": [
+    {
+      "id": 703448,
+      "city": "Kyiv",
+      "population": 2952301
+    },
+    {
+      "id": 706483,
+      "city": "Kharkiv",
+      "population": 1421125
+    },
+    {
+      "id": 702550,
+      "city": "Lviv",
+      "population": 986000
+    },
+    {
+      "id": 709930,
+      "city": "Dnipro",
+      "population": 975000
+    },
+    {
+      "id": 698740,
+      "city": "Odesa",
+      "population": 907000
+    },
+    {
+      "id": 709717,
+      "city": "Donetsk",
+      "population": 901645
+    },
+    {
+      "id": 687700,
+      "city": "Zaporizhzhya",
+      "population": 710052
+    },
+    {
+      "id": 703845,
+      "city": "Kryvyy Rih",
+      "population": 603904
+    },
+    {
+      "id": 694423,
+      "city": "Sevastopol",
+      "population": 547820
+    },
+    {
+      "id": 700569,
+      "city": "Mykolayiv",
+      "population": 470011
+    },
+    {
+      "id": 689558,
+      "city": "Vinnytsya",
+      "population": 430091
+    },
+    {
+      "id": 702658,
+      "city": "Luhansk",
+      "population": 397677
+    },
+    {
+      "id": 702320,
+      "city": "Makiyivka",
+      "population": 338968
+    },
+    {
+      "id": 693805,
+      "city": "Simferopol",
+      "population": 336460
+    },
+    {
+      "id": 710735,
+      "city": "Chernihiv",
+      "population": 282747
+    },
+    {
+      "id": 696643,
+      "city": "Poltava",
+      "population": 279593
+    },
+    {
+      "id": 706369,
+      "city": "Khmelnytskyi",
+      "population": 274452
+    },
+    {
+      "id": 710791,
+      "city": "Cherkasy",
+      "population": 269836
+    },
+    {
+      "id": 710719,
+      "city": "Chernivtsi",
+      "population": 264298
+    },
+    {
+      "id": 686967,
+      "city": "Zhytomyr",
+      "population": 261624
+    },
+    {
+      "id": 692194,
+      "city": "Sumy",
+      "population": 256474
+    },
+    {
+      "id": 695594,
+      "city": "Rivne",
+      "population": 243873
+    },
+    {
+      "id": 707753,
+      "city": "Horlivka",
+      "population": 239828
+    },
+    {
+      "id": 707471,
+      "city": "Ivano-Frankivsk",
+      "population": 238196
+    },
+    {
+      "id": 701822,
+      "city": "Mariupol",
+      "population": 230000
+    },
+    {
+      "id": 709932,
+      "city": "Kamyanske",
+      "population": 226845
+    },
+    {
+      "id": 691650,
+      "city": "Ternopil",
+      "population": 225238
+    },
+    {
+      "id": 704147,
+      "city": "Kremenchuk",
+      "population": 224997
+    },
+    {
+      "id": 705812,
+      "city": "Kropyvnytskyi",
+      "population": 219676
+    },
+    {
+      "id": 702569,
+      "city": "Lutsk",
+      "population": 215986
+    },
+    {
+      "id": 712165,
+      "city": "Bila Tserkva",
+      "population": 207273
+    },
+    {
+      "id": 690548,
+      "city": "Uzhhorod",
+      "population": 160000
+    },
+    {
+      "id": 706524,
+      "city": "Kerch",
+      "population": 148932
+    },
+    {
+      "id": 701404,
+      "city": "Melitopol",
+      "population": 148851
+    },
+    {
+      "id": 9983718,
+      "city": "Cheremushky",
+      "population": 120000
+    },
+    {
+      "id": 711390,
+      "city": "Brovary",
+      "population": 109806
+    },
+    {
+      "id": 706950,
+      "city": "Kamyanets-Podilskyi",
+      "population": 109000
+    },
+    {
+      "id": 688105,
+      "city": "Yevpatoriya",
+      "population": 107040
+    },
+    {
+      "id": 712451,
+      "city": "Berdyansk",
+      "population": 106311
+    },
+    {
+      "id": 713716,
+      "city": "Alchevsk",
+      "population": 106062
+    },
+    {
+      "id": 700051,
+      "city": "Nikopol",
+      "population": 105160
+    },
+    {
+      "id": 697889,
+      "city": "Pavlohrad",
+      "population": 101430
+    },
+    {
+      "id": 691999,
+      "city": "Siverskodonetsk",
+      "population": 99067
+    },
+    {
+      "id": 702972,
+      "city": "Lysychansk",
+      "population": 93340
+    },
+    {
+      "id": 700646,
+      "city": "Mukachevo",
+      "population": 85569
+    },
+    {
+      "id": 705135,
+      "city": "Konotop",
+      "population": 84787
+    },
+    {
+      "id": 690688,
+      "city": "Uman",
+      "population": 81525
+    },
+    {
+      "id": 713174,
+      "city": "Bakhmut",
+      "population": 80500
+    },
+    {
+      "id": 704202,
+      "city": "Khrustalnyi",
+      "population": 79533
+    },
+    {
+      "id": 688533,
+      "city": "Yalta",
+      "population": 77003
+    },
+    {
+      "id": 688148,
+      "city": "Yenakiyeve",
+      "population": 76673
+    },
+    {
+      "id": 698625,
+      "city": "Oleksandriya",
+      "population": 76097
+    },
+    {
+      "id": 709611,
+      "city": "Drohobych",
+      "population": 73682
+    },
+    {
+      "id": 693942,
+      "city": "Shostka",
+      "population": 73197
+    },
+    {
+      "id": 712441,
+      "city": "Berdychiv",
+      "population": 73046
+    },
+    {
+      "id": 694382,
+      "city": "Shakhtarsk",
+      "population": 71700
+    },
+    {
+      "id": 699445,
+      "city": "Samar",
+      "population": 70550
+    },
+    {
+      "id": 707308,
+      "city": "Izmayil",
+      "population": 69932
+    },
+    {
+      "id": 709161,
+      "city": "Feodosiya",
+      "population": 68562
+    },
+    {
+      "id": 704617,
+      "city": "Kovel",
+      "population": 67575
+    },
+    {
+      "id": 705104,
+      "city": "Kostyantynivka",
+      "population": 67350
+    },
+    {
+      "id": 699942,
+      "city": "Nizhyn",
+      "population": 66983
+    },
+    {
+      "id": 693457,
+      "city": "Smila",
+      "population": 66475
+    },
+    {
+      "id": 706448,
+      "city": "Kherson",
+      "population": 66000
+    },
+    {
+      "id": 707565,
+      "city": "Irpin",
+      "population": 65167
+    },
+    {
+      "id": 707099,
+      "city": "Kalush",
+      "population": 65088
+    },
+    {
+      "id": 710554,
+      "city": "Sheptytskyi",
+      "population": 64297
+    },
+    {
+      "id": 711660,
+      "city": "Boryspil",
+      "population": 64117
+    },
+    {
+      "id": 692105,
+      "city": "Dovzhansk",
+      "population": 62691
+    },
+    {
+      "id": 697593,
+      "city": "Pervomaysk",
+      "population": 62426
+    },
+    {
+      "id": 707601,
+      "city": "Inhulets",
+      "population": 62173
+    },
+    {
+      "id": 704901,
+      "city": "Korosten",
+      "population": 61496
+    },
+    {
+      "id": 692372,
+      "city": "Stryi",
+      "population": 61404
+    },
+    {
+      "id": 705392,
+      "city": "Kolomyia",
+      "population": 60821
+    },
+    {
+      "id": 704422,
+      "city": "Pokrovsk",
+      "population": 60127
+    },
+    {
+      "id": 707688,
+      "city": "Chornomors’k",
+      "population": 57983
+    },
+    {
+      "id": 706466,
+      "city": "Khartsyzk",
+      "population": 56182
+    },
+    {
+      "id": 699553,
+      "city": "Zvyahel",
+      "population": 55925
+    },
+    {
+      "id": 693381,
+      "city": "Snizhne",
+      "population": 55587
+    },
+    {
+      "id": 695274,
+      "city": "Rubizhne",
+      "population": 55247
+    },
+    {
+      "id": 702760,
+      "city": "Lozova",
+      "population": 54026
+    },
+    {
+      "id": 691374,
+      "city": "Chystyakove",
+      "population": 53462
+    },
+    {
+      "id": 13607655,
+      "city": "Khanzhonkivskyi",
+      "population": 53040
+    },
+    {
+      "id": 709276,
+      "city": "Enerhodar",
+      "population": 52887
+    },
+    {
+      "id": 696108,
+      "city": "Pryluky",
+      "population": 52553
+    },
+    {
+      "id": 713259,
+      "city": "Antratsyt",
+      "population": 52150
+    },
+    {
+      "id": 6559559,
+      "city": "Horishni Plavni",
+      "population": 49854
+    },
+    {
+      "id": 699035,
+      "city": "Novovolynsk",
+      "population": 49772
+    },
+    {
+      "id": 704403,
+      "city": "Sorokyne",
+      "population": 49352
+    },
+    {
+      "id": 712160,
+      "city": "Bilhorod-Dnistrovskyi",
+      "population": 47727
+    },
+    {
+      "id": 713749,
+      "city": "Okhtyrka",
+      "population": 47216
+    },
+    {
+      "id": 710035,
+      "city": "Myrnohrad",
+      "population": 46098
+    },
+    {
+      "id": 707292,
+      "city": "Izyum",
+      "population": 45884
+    },
+    {
+      "id": 695379,
+      "city": "Rovenky",
+      "population": 45514
+    },
+    {
+      "id": 701855,
+      "city": "Marhanets",
+      "population": 44980
+    },
+    {
+      "id": 711369,
+      "city": "Bryanka",
+      "population": 44760
+    },
+    {
+      "id": 702723,
+      "city": "Lubny",
+      "population": 44595
+    },
+    {
+      "id": 699839,
+      "city": "Nova Kakhovka",
+      "population": 44427
+    },
+    {
+      "id": 709248,
+      "city": "Fastiv",
+      "population": 44014
+    },
+    {
+      "id": 692087,
+      "city": "Svitlovodsk",
+      "population": 43130
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "code": "SCO",
+  "rank": 43,
+  "cities": [
+    {
+      "id": 2648579,
+      "city": "Glasgow",
+      "population": 626410
+    },
+    {
+      "id": 2650225,
+      "city": "Edinburgh",
+      "population": 514990
+    },
+    {
+      "id": 2657832,
+      "city": "Aberdeen",
+      "population": 198590
+    },
+    {
+      "id": 2650752,
+      "city": "Dundee",
+      "population": 148210
+    },
+    {
+      "id": 2640677,
+      "city": "Paisley",
+      "population": 77270
+    },
+    {
+      "id": 2650405,
+      "city": "East Kilbride",
+      "population": 75310
+    },
+    {
+      "id": 2644204,
+      "city": "Livingston",
+      "population": 56840
+    },
+    {
+      "id": 2650732,
+      "city": "Dunfermline",
+      "population": 54990
+    },
+    {
+      "id": 2642814,
+      "city": "Meikle Earnock",
+      "population": 54480
+    },
+    {
+      "id": 2647570,
+      "city": "Hamilton",
+      "population": 54480
+    },
+    {
+      "id": 2651715,
+      "city": "Cumbernauld",
+      "population": 50530
+    },
+    {
+      "id": 2645298,
+      "city": "Kirkcaldy",
+      "population": 50370
+    },
+    {
+      "id": 2646088,
+      "city": "Inverness",
+      "population": 47790
+    },
+    {
+      "id": 2640358,
+      "city": "Perth",
+      "population": 47350
+    },
+    {
+      "id": 2645605,
+      "city": "Kilmarnock",
+      "population": 46970
+    },
+    {
+      "id": 2650798,
+      "city": "Dumfries",
+      "population": 46500
+    },
+    {
+      "id": 2656708,
+      "city": "Ayr",
+      "population": 46260
+    },
+    {
+      "id": 2652696,
+      "city": "Coatbridge",
+      "population": 43950
+    },
+    {
+      "id": 2647948,
+      "city": "Greenock",
+      "population": 41280
+    },
+    {
+      "id": 2648438,
+      "city": "Glenrothes",
+      "population": 38360
+    },
+    {
+      "id": 2636910,
+      "city": "Stirling",
+      "population": 37910
+    },
+    {
+      "id": 2657613,
+      "city": "Airdrie",
+      "population": 36390
+    },
+    {
+      "id": 2649723,
+      "city": "Falkirk",
+      "population": 35310
+    },
+    {
+      "id": 2646032,
+      "city": "Irvine",
+      "population": 34130
+    },
+    {
+      "id": 2642135,
+      "city": "Motherwell",
+      "population": 32840
+    },
+    {
+      "id": 2638926,
+      "city": "Rutherglen",
+      "population": 30950
+    },
+    {
+      "id": 2653935,
+      "city": "Cambuslang",
+      "population": 30790
+    },
+    {
+      "id": 2633765,
+      "city": "Wishaw",
+      "population": 30050
+    },
+    {
+      "id": 2656086,
+      "city": "Bearsden",
+      "population": 28470
+    },
+    {
+      "id": 2641544,
+      "city": "Newton Mearns",
+      "population": 28210
+    },
+    {
+      "id": 2652730,
+      "city": "Clydebank",
+      "population": 25620
+    },
+    {
+      "id": 2650122,
+      "city": "Elgin",
+      "population": 25040
+    },
+    {
+      "id": 11592272,
+      "city": "Vale of Leven",
+      "population": 24640
+    },
+    {
+      "id": 2639495,
+      "city": "Renfrew",
+      "population": 24270
+    },
+    {
+      "id": 2655582,
+      "city": "Bishopbriggs",
+      "population": 23680
+    },
+    {
+      "id": 2657215,
+      "city": "Arbroath",
+      "population": 23640
+    },
+    {
+      "id": 2641942,
+      "city": "Musselburgh",
+      "population": 23620
+    },
+    {
+      "id": 2656169,
+      "city": "Bathgate",
+      "population": 23600
+    },
+    {
+      "id": 2657471,
+      "city": "Alloa",
+      "population": 20390
+    },
+    {
+      "id": 2650802,
+      "city": "Dumbarton",
+      "population": 19950
+    },
+    {
+      "id": 2655952,
+      "city": "Bellshill",
+      "population": 19700
+    },
+    {
+      "id": 2645261,
+      "city": "Kirkintilloch",
+      "population": 19630
+    },
+    {
+      "id": 2640351,
+      "city": "Peterhead",
+      "population": 19060
+    },
+    {
+      "id": 2638864,
+      "city": "Saint Andrews",
+      "population": 18410
+    },
+    {
+      "id": 2655210,
+      "city": "Bonnyrigg",
+      "population": 18320
+    },
+    {
+      "id": 2651558,
+      "city": "Dalserf",
+      "population": 17985
+    },
+    {
+      "id": 2656258,
+      "city": "Barrhead",
+      "population": 17890
+    },
+    {
+      "id": 11592111,
+      "city": "Blantyre",
+      "population": 17090
+    },
+    {
+      "id": 2646979,
+      "city": "High Blantyre",
+      "population": 16739
+    },
+    {
+      "id": 2640465,
+      "city": "Penicuik",
+      "population": 16150
+    }
+  ]
+}

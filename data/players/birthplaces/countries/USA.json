@@ -1,0 +1,2706 @@
+{
+  "code": "USA",
+  "cities": [
+    {
+      "id": 5128581,
+      "city": "New York",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 8804190,
+      "club_exception": false
+    },
+    {
+      "id": 5368361,
+      "city": "Los Angeles",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 3820914,
+      "club_exception": false
+    },
+    {
+      "id": 5110302,
+      "city": "Brooklyn",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 2736074,
+      "club_exception": false
+    },
+    {
+      "id": 4887398,
+      "city": "Chicago",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 2664452,
+      "club_exception": false
+    },
+    {
+      "id": 5133273,
+      "city": "Queens",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 2316841,
+      "club_exception": false
+    },
+    {
+      "id": 4699066,
+      "city": "Houston",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 2314157,
+      "club_exception": false
+    },
+    {
+      "id": 5308655,
+      "city": "Phoenix",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 1650070,
+      "club_exception": false
+    },
+    {
+      "id": 4560349,
+      "city": "Philadelphia",
+      "region_id": "USA-PA",
+      "region": "Pennsylvania",
+      "country": "USA",
+      "population": 1573916,
+      "club_exception": false
+    },
+    {
+      "id": 4726206,
+      "city": "San Antonio",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 1526656,
+      "club_exception": false
+    },
+    {
+      "id": 5125771,
+      "city": "Manhattan",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 1487536,
+      "club_exception": false
+    },
+    {
+      "id": 5391811,
+      "city": "San Diego",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 1404452,
+      "club_exception": false
+    },
+    {
+      "id": 5110266,
+      "city": "The Bronx",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 1385108,
+      "club_exception": false
+    },
+    {
+      "id": 4684888,
+      "city": "Dallas",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 1326087,
+      "club_exception": false
+    },
+    {
+      "id": 4160021,
+      "city": "Jacksonville",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 1009833,
+      "club_exception": false
+    },
+    {
+      "id": 4691930,
+      "city": "Fort Worth",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 1008106,
+      "club_exception": false
+    },
+    {
+      "id": 5392171,
+      "city": "San Jose",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 997368,
+      "club_exception": false
+    },
+    {
+      "id": 4671654,
+      "city": "Austin",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 974447,
+      "club_exception": false
+    },
+    {
+      "id": 4509177,
+      "city": "Columbus",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 913175,
+      "club_exception": false
+    },
+    {
+      "id": 4460243,
+      "city": "Charlotte",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 911311,
+      "club_exception": false
+    },
+    {
+      "id": 4259418,
+      "city": "Indianapolis",
+      "region_id": "USA-IN",
+      "region": "Indiana",
+      "country": "USA",
+      "population": 887642,
+      "club_exception": false
+    },
+    {
+      "id": 5391959,
+      "city": "San Francisco",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 827526,
+      "club_exception": false
+    },
+    {
+      "id": 5809844,
+      "city": "Seattle",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 780995,
+      "club_exception": false
+    },
+    {
+      "id": 5419384,
+      "city": "Denver",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 729019,
+      "club_exception": false
+    },
+    {
+      "id": 4140963,
+      "city": "Washington D.C.",
+      "region_id": "USA-DC",
+      "region": "District of Columbia",
+      "country": "USA",
+      "population": 689545,
+      "club_exception": false
+    },
+    {
+      "id": 4644585,
+      "city": "Nashville",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 689447,
+      "club_exception": false
+    },
+    {
+      "id": 4544349,
+      "city": "Oklahoma City",
+      "region_id": "USA-OK",
+      "region": "Oklahoma",
+      "country": "USA",
+      "population": 681054,
+      "club_exception": false
+    },
+    {
+      "id": 5520993,
+      "city": "El Paso",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 678815,
+      "club_exception": false
+    },
+    {
+      "id": 4930956,
+      "city": "Boston",
+      "region_id": "USA-MA",
+      "region": "Massachusetts",
+      "country": "USA",
+      "population": 653833,
+      "club_exception": false
+    },
+    {
+      "id": 5746545,
+      "city": "Portland",
+      "region_id": "USA-OR",
+      "region": "Oregon",
+      "country": "USA",
+      "population": 652503,
+      "club_exception": false
+    },
+    {
+      "id": 4990729,
+      "city": "Detroit",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 645705,
+      "club_exception": false
+    },
+    {
+      "id": 5506956,
+      "city": "Las Vegas",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 641903,
+      "club_exception": false
+    },
+    {
+      "id": 4641239,
+      "city": "Memphis",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 633104,
+      "club_exception": false
+    },
+    {
+      "id": 4299276,
+      "city": "Louisville",
+      "region_id": "USA-KY",
+      "region": "Kentucky",
+      "country": "USA",
+      "population": 624444,
+      "club_exception": false
+    },
+    {
+      "id": 4347778,
+      "city": "Baltimore",
+      "region_id": "USA-MD",
+      "region": "Maryland",
+      "country": "USA",
+      "population": 585708,
+      "club_exception": false
+    },
+    {
+      "id": 5454711,
+      "city": "Albuquerque",
+      "region_id": "USA-NM",
+      "region": "New Mexico",
+      "country": "USA",
+      "population": 564559,
+      "club_exception": false
+    },
+    {
+      "id": 5263045,
+      "city": "Milwaukee",
+      "region_id": "USA-WI",
+      "region": "Wisconsin",
+      "country": "USA",
+      "population": 563531,
+      "club_exception": false
+    },
+    {
+      "id": 5318313,
+      "city": "Tucson",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 542629,
+      "club_exception": false
+    },
+    {
+      "id": 5350937,
+      "city": "Fresno",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 542107,
+      "club_exception": false
+    },
+    {
+      "id": 5389489,
+      "city": "Sacramento",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 524943,
+      "club_exception": false
+    },
+    {
+      "id": 4180439,
+      "city": "Atlanta",
+      "region_id": "USA-GA",
+      "region": "Georgia",
+      "country": "USA",
+      "population": 510823,
+      "club_exception": false
+    },
+    {
+      "id": 4164138,
+      "city": "Miami",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 487014,
+      "club_exception": false
+    },
+    {
+      "id": 5074472,
+      "city": "Omaha",
+      "region_id": "USA-NE",
+      "region": "Nebraska",
+      "country": "USA",
+      "population": 486051,
+      "club_exception": false
+    },
+    {
+      "id": 4487042,
+      "city": "Raleigh",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 482295,
+      "club_exception": false
+    },
+    {
+      "id": 4393217,
+      "city": "Kansas City",
+      "region_id": "USA-MO",
+      "region": "Missouri",
+      "country": "USA",
+      "population": 475378,
+      "club_exception": false
+    },
+    {
+      "id": 5367929,
+      "city": "Long Beach",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 474140,
+      "club_exception": false
+    },
+    {
+      "id": 5304391,
+      "city": "Mesa",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 471825,
+      "club_exception": false
+    },
+    {
+      "id": 5139568,
+      "city": "Staten Island",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 468730,
+      "club_exception": false
+    },
+    {
+      "id": 5417598,
+      "city": "Colorado Springs",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 456568,
+      "club_exception": false
+    },
+    {
+      "id": 4791259,
+      "city": "Virginia Beach",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 454808,
+      "club_exception": false
+    },
+    {
+      "id": 5378538,
+      "city": "Oakland",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 419267,
+      "club_exception": false
+    },
+    {
+      "id": 4174757,
+      "city": "Tampa",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 414547,
+      "club_exception": false
+    },
+    {
+      "id": 4553433,
+      "city": "Tulsa",
+      "region_id": "USA-OK",
+      "region": "Oklahoma",
+      "country": "USA",
+      "population": 413066,
+      "club_exception": false
+    },
+    {
+      "id": 5037649,
+      "city": "Minneapolis",
+      "region_id": "USA-MN",
+      "region": "Minnesota",
+      "country": "USA",
+      "population": 410939,
+      "club_exception": false
+    },
+    {
+      "id": 4281730,
+      "city": "Wichita",
+      "region_id": "USA-KS",
+      "region": "Kansas",
+      "country": "USA",
+      "population": 396119,
+      "club_exception": false
+    },
+    {
+      "id": 4671240,
+      "city": "Arlington",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 388125,
+      "club_exception": false
+    },
+    {
+      "id": 5325738,
+      "city": "Bakersfield",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 373640,
+      "club_exception": false
+    },
+    {
+      "id": 5150529,
+      "city": "Cleveland",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 365379,
+      "club_exception": false
+    },
+    {
+      "id": 4335045,
+      "city": "New Orleans",
+      "region_id": "USA-LA",
+      "region": "Louisiana",
+      "country": "USA",
+      "population": 362701,
+      "club_exception": false
+    },
+    {
+      "id": 5412347,
+      "city": "Aurora",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 359407,
+      "club_exception": false
+    },
+    {
+      "id": 5856195,
+      "city": "Honolulu",
+      "region_id": "USA-HI",
+      "region": "Hawaii",
+      "country": "USA",
+      "population": 350964,
+      "club_exception": false
+    },
+    {
+      "id": 5323810,
+      "city": "Anaheim",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 350742,
+      "club_exception": false
+    },
+    {
+      "id": 4167147,
+      "city": "Orlando",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 334854,
+      "club_exception": false
+    },
+    {
+      "id": 4297983,
+      "city": "Lexington",
+      "region_id": "USA-KY",
+      "region": "Kentucky",
+      "country": "USA",
+      "population": 320347,
+      "club_exception": false
+    },
+    {
+      "id": 5387877,
+      "city": "Riverside",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 317261,
+      "club_exception": false
+    },
+    {
+      "id": 4683416,
+      "city": "Corpus Christi",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 316239,
+      "club_exception": false
+    },
+    {
+      "id": 4297999,
+      "city": "Lexington-Fayette",
+      "region_id": "USA-KY",
+      "region": "Kentucky",
+      "country": "USA",
+      "population": 314488,
+      "club_exception": false
+    },
+    {
+      "id": 4508722,
+      "city": "Cincinnati",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 311097,
+      "club_exception": false
+    },
+    {
+      "id": 5392900,
+      "city": "Santa Ana",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 310227,
+      "club_exception": false
+    },
+    {
+      "id": 5399020,
+      "city": "Stockton",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 305658,
+      "club_exception": false
+    },
+    {
+      "id": 5206379,
+      "city": "Pittsburgh",
+      "region_id": "USA-PA",
+      "region": "Pennsylvania",
+      "country": "USA",
+      "population": 304391,
+      "club_exception": false
+    },
+    {
+      "id": 5045360,
+      "city": "Saint Paul",
+      "region_id": "USA-MN",
+      "region": "Minnesota",
+      "country": "USA",
+      "population": 303176,
+      "club_exception": false
+    },
+    {
+      "id": 5072006,
+      "city": "Lincoln",
+      "region_id": "USA-NE",
+      "region": "Nebraska",
+      "country": "USA",
+      "population": 294757,
+      "club_exception": false
+    },
+    {
+      "id": 5879400,
+      "city": "Anchorage",
+      "region_id": "USA-AK",
+      "region": "Alaska",
+      "country": "USA",
+      "population": 289600,
+      "club_exception": false
+    },
+    {
+      "id": 4300488,
+      "city": "Meads",
+      "region_id": "USA-KY",
+      "region": "Kentucky",
+      "country": "USA",
+      "population": 288649,
+      "club_exception": false
+    },
+    {
+      "id": 5505411,
+      "city": "Henderson",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 285667,
+      "club_exception": false
+    },
+    {
+      "id": 4469146,
+      "city": "Greensboro",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 285342,
+      "club_exception": false
+    },
+    {
+      "id": 4719457,
+      "city": "Plano",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 283558,
+      "club_exception": false
+    },
+    {
+      "id": 5101798,
+      "city": "Newark",
+      "region_id": "USA-NJ",
+      "region": "New Jersey",
+      "country": "USA",
+      "population": 281944,
+      "club_exception": false
+    },
+    {
+      "id": 5261457,
+      "city": "Madison",
+      "region_id": "USA-WI",
+      "region": "Wisconsin",
+      "country": "USA",
+      "population": 280305,
+      "club_exception": false
+    },
+    {
+      "id": 4407066,
+      "city": "St Louis",
+      "region_id": "USA-MO",
+      "region": "Missouri",
+      "country": "USA",
+      "population": 279695,
+      "club_exception": false
+    },
+    {
+      "id": 5336899,
+      "city": "Chula Vista",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 265757,
+      "club_exception": false
+    },
+    {
+      "id": 5174035,
+      "city": "Toledo",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 265638,
+      "club_exception": false
+    },
+    {
+      "id": 5099836,
+      "city": "Jersey City",
+      "region_id": "USA-NJ",
+      "region": "New Jersey",
+      "country": "USA",
+      "population": 264290,
+      "club_exception": false
+    },
+    {
+      "id": 5511077,
+      "city": "Reno",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 264165,
+      "club_exception": false
+    },
+    {
+      "id": 5289282,
+      "city": "Chandler",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 260828,
+      "club_exception": false
+    },
+    {
+      "id": 4920423,
+      "city": "Fort Wayne",
+      "region_id": "USA-IN",
+      "region": "Indiana",
+      "country": "USA",
+      "population": 260326,
+      "club_exception": false
+    },
+    {
+      "id": 5110629,
+      "city": "Buffalo",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 258071,
+      "club_exception": false
+    },
+    {
+      "id": 4464368,
+      "city": "Durham",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 257636,
+      "club_exception": false
+    },
+    {
+      "id": 4171563,
+      "city": "St. Petersburg",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 257083,
+      "club_exception": false
+    },
+    {
+      "id": 5359777,
+      "city": "Irvine",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 256927,
+      "club_exception": false
+    },
+    {
+      "id": 4705349,
+      "city": "Laredo",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 256153,
+      "club_exception": false
+    },
+    {
+      "id": 5525577,
+      "city": "Lubbock",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 249042,
+      "club_exception": false
+    },
+    {
+      "id": 5295903,
+      "city": "Gilbert",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 247542,
+      "club_exception": false
+    },
+    {
+      "id": 4499612,
+      "city": "Winston-Salem",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 241218,
+      "club_exception": false
+    },
+    {
+      "id": 5295985,
+      "city": "Glendale",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 240126,
+      "club_exception": false
+    },
+    {
+      "id": 4776222,
+      "city": "Norfolk",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 238005,
+      "club_exception": false
+    },
+    {
+      "id": 4158476,
+      "city": "Hialeah",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 237069,
+      "club_exception": false
+    },
+    {
+      "id": 4693003,
+      "city": "Garland",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 236897,
+      "club_exception": false
+    },
+    {
+      "id": 5313457,
+      "city": "Scottsdale",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 236839,
+      "club_exception": false
+    },
+    {
+      "id": 4700168,
+      "city": "Irving",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 236607,
+      "club_exception": false
+    },
+    {
+      "id": 5586437,
+      "city": "Boise",
+      "region_id": "USA-ID",
+      "region": "Idaho",
+      "country": "USA",
+      "population": 235684,
+      "club_exception": false
+    },
+    {
+      "id": 4752186,
+      "city": "Chesapeake",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 235429,
+      "club_exception": false
+    },
+    {
+      "id": 5509403,
+      "city": "North Las Vegas",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 234807,
+      "club_exception": false
+    },
+    {
+      "id": 5350734,
+      "city": "Fremont",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 232206,
+      "club_exception": false
+    },
+    {
+      "id": 5811696,
+      "city": "Spokane",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 229447,
+      "club_exception": false
+    },
+    {
+      "id": 4315588,
+      "city": "Baton Rouge",
+      "region_id": "USA-LA",
+      "region": "Louisiana",
+      "country": "USA",
+      "population": 227470,
+      "club_exception": false
+    },
+    {
+      "id": 4781708,
+      "city": "Richmond",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 226610,
+      "club_exception": false
+    },
+    {
+      "id": 5509952,
+      "city": "Paradise",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 223167,
+      "club_exception": false
+    },
+    {
+      "id": 5812944,
+      "city": "Tacoma",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 222906,
+      "club_exception": false
+    },
+    {
+      "id": 5391710,
+      "city": "San Bernardino",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 216108,
+      "club_exception": false
+    },
+    {
+      "id": 5780993,
+      "city": "Salt Lake City",
+      "region_id": "USA-UT",
+      "region": "Utah",
+      "country": "USA",
+      "population": 215548,
+      "club_exception": false
+    },
+    {
+      "id": 4068590,
+      "city": "Huntsville",
+      "region_id": "USA-AL",
+      "region": "Alabama",
+      "country": "USA",
+      "population": 215006,
+      "club_exception": false
+    },
+    {
+      "id": 4853828,
+      "city": "Des Moines",
+      "region_id": "USA-IA",
+      "region": "Iowa",
+      "country": "USA",
+      "population": 214133,
+      "club_exception": false
+    },
+    {
+      "id": 5349755,
+      "city": "Fontana",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 212704,
+      "club_exception": false
+    },
+    {
+      "id": 5373900,
+      "city": "Modesto",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 211266,
+      "club_exception": false
+    },
+    {
+      "id": 5134086,
+      "city": "Rochester",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 209802,
+      "club_exception": false
+    },
+    {
+      "id": 4744709,
+      "city": "Arlington",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 207627,
+      "club_exception": false
+    },
+    {
+      "id": 5380184,
+      "city": "Oxnard",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 207254,
+      "club_exception": false
+    },
+    {
+      "id": 4188985,
+      "city": "Columbus",
+      "region_id": "USA-GA",
+      "region": "Georgia",
+      "country": "USA",
+      "population": 206922,
+      "club_exception": false
+    },
+    {
+      "id": 4956184,
+      "city": "Worcester",
+      "region_id": "USA-MA",
+      "region": "Massachusetts",
+      "country": "USA",
+      "population": 206518,
+      "club_exception": false
+    },
+    {
+      "id": 5374732,
+      "city": "Moreno Valley",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 204198,
+      "club_exception": false
+    },
+    {
+      "id": 4119403,
+      "city": "Little Rock",
+      "region_id": "USA-AR",
+      "region": "Arkansas",
+      "country": "USA",
+      "population": 202591,
+      "club_exception": false
+    },
+    {
+      "id": 4466033,
+      "city": "Fayetteville",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 201963,
+      "club_exception": false
+    },
+    {
+      "id": 5358705,
+      "city": "Huntington Beach",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 201899,
+      "club_exception": false
+    },
+    {
+      "id": 4174715,
+      "city": "Tallahassee",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 201731,
+      "club_exception": false
+    },
+    {
+      "id": 5145215,
+      "city": "Yonkers",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 201116,
+      "club_exception": false
+    },
+    {
+      "id": 5352423,
+      "city": "Glendale",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 201020,
+      "club_exception": false
+    },
+    {
+      "id": 4684724,
+      "city": "Cypress",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 200839,
+      "club_exception": false
+    },
+    {
+      "id": 4883817,
+      "city": "Aurora",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 200661,
+      "club_exception": false
+    },
+    {
+      "id": 5516233,
+      "city": "Amarillo",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 198645,
+      "club_exception": false
+    },
+    {
+      "id": 5145476,
+      "city": "Akron",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 197542,
+      "club_exception": false
+    },
+    {
+      "id": 5814616,
+      "city": "Vancouver",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 196442,
+      "club_exception": false
+    },
+    {
+      "id": 4049979,
+      "city": "Birmingham",
+      "region_id": "USA-AL",
+      "region": "Alabama",
+      "country": "USA",
+      "population": 196357,
+      "club_exception": false
+    },
+    {
+      "id": 4076784,
+      "city": "Montgomery",
+      "region_id": "USA-AL",
+      "region": "Alabama",
+      "country": "USA",
+      "population": 195287,
+      "club_exception": false
+    },
+    {
+      "id": 4994358,
+      "city": "Grand Rapids",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 195097,
+      "club_exception": false
+    },
+    {
+      "id": 5308480,
+      "city": "Peoria",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 190985,
+      "club_exception": false
+    },
+    {
+      "id": 5224151,
+      "city": "Providence",
+      "region_id": "USA-RI",
+      "region": "Rhode Island",
+      "country": "USA",
+      "population": 190934,
+      "club_exception": false
+    },
+    {
+      "id": 4634946,
+      "city": "Knoxville",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 190740,
+      "club_exception": false
+    },
+    {
+      "id": 5513343,
+      "city": "Sunrise Manor",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 189372,
+      "club_exception": false
+    },
+    {
+      "id": 4694482,
+      "city": "Grand Prairie",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 187809,
+      "club_exception": false
+    },
+    {
+      "id": 4341513,
+      "city": "Shreveport",
+      "region_id": "USA-LA",
+      "region": "Louisiana",
+      "country": "USA",
+      "population": 187593,
+      "club_exception": false
+    },
+    {
+      "id": 4676740,
+      "city": "Brownsville",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 186738,
+      "club_exception": false
+    },
+    {
+      "id": 4276873,
+      "city": "Overland Park",
+      "region_id": "USA-KS",
+      "region": "Kansas",
+      "country": "USA",
+      "population": 186515,
+      "club_exception": false
+    },
+    {
+      "id": 4776024,
+      "city": "Newport News",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 186247,
+      "club_exception": false
+    },
+    {
+      "id": 4076598,
+      "city": "Mobile",
+      "region_id": "USA-AL",
+      "region": "Alabama",
+      "country": "USA",
+      "population": 183289,
+      "club_exception": false
+    },
+    {
+      "id": 4155966,
+      "city": "Fort Lauderdale",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 183146,
+      "club_exception": false
+    },
+    {
+      "id": 5393049,
+      "city": "Santa Clarita",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 182371,
+      "club_exception": false
+    },
+    {
+      "id": 4612862,
+      "city": "Chattanooga",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 181099,
+      "club_exception": false
+    },
+    {
+      "id": 5512909,
+      "city": "Spring Valley",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 178395,
+      "club_exception": false
+    },
+    {
+      "id": 5393287,
+      "city": "Santa Rosa",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 178127,
+      "club_exception": false
+    },
+    {
+      "id": 5725846,
+      "city": "Eugene",
+      "region_id": "USA-OR",
+      "region": "Oregon",
+      "country": "USA",
+      "population": 176654,
+      "club_exception": false
+    },
+    {
+      "id": 5317058,
+      "city": "Tempe",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 175826,
+      "club_exception": false
+    },
+    {
+      "id": 5378771,
+      "city": "Oceanside",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 175691,
+      "club_exception": false
+    },
+    {
+      "id": 5750162,
+      "city": "Salem",
+      "region_id": "USA-OR",
+      "region": "Oregon",
+      "country": "USA",
+      "population": 175535,
+      "club_exception": false
+    },
+    {
+      "id": 5351515,
+      "city": "Garden Grove",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 175393,
+      "club_exception": false
+    },
+    {
+      "id": 5385955,
+      "city": "Rancho Cucamonga",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 175236,
+      "club_exception": false
+    },
+    {
+      "id": 4149962,
+      "city": "Cape Coral",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 175229,
+      "club_exception": false
+    },
+    {
+      "id": 5231851,
+      "city": "Sioux Falls",
+      "region_id": "USA-SD",
+      "region": "South Dakota",
+      "country": "USA",
+      "population": 171544,
+      "club_exception": false
+    },
+    {
+      "id": 5379439,
+      "city": "Ontario",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 171214,
+      "club_exception": false
+    },
+    {
+      "id": 5577147,
+      "city": "Fort Collins",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 170924,
+      "club_exception": false
+    },
+    {
+      "id": 4409896,
+      "city": "Springfield",
+      "region_id": "USA-MO",
+      "region": "Missouri",
+      "country": "USA",
+      "population": 170188,
+      "club_exception": false
+    },
+    {
+      "id": 5346111,
+      "city": "Elk Grove",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 166913,
+      "club_exception": false
+    },
+    {
+      "id": 4613868,
+      "city": "Clarksville",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 166722,
+      "club_exception": false
+    },
+    {
+      "id": 4168139,
+      "city": "Pembroke Pines",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 166611,
+      "club_exception": false
+    },
+    {
+      "id": 4644312,
+      "city": "Murfreesboro",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 165430,
+      "club_exception": false
+    },
+    {
+      "id": 4169171,
+      "city": "Port Saint Lucie",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 164603,
+      "club_exception": false
+    },
+    {
+      "id": 5339631,
+      "city": "Corona",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 164226,
+      "club_exception": false
+    },
+    {
+      "id": 4710178,
+      "city": "McKinney",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 162898,
+      "club_exception": false
+    },
+    {
+      "id": 5364940,
+      "city": "Lancaster",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 161103,
+      "club_exception": false
+    },
+    {
+      "id": 4459467,
+      "city": "Cary",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 159769,
+      "club_exception": false
+    },
+    {
+      "id": 4744091,
+      "city": "Alexandria",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 159467,
+      "club_exception": false
+    },
+    {
+      "id": 5317071,
+      "city": "Tempe Junction",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 158368,
+      "club_exception": false
+    },
+    {
+      "id": 5380698,
+      "city": "Palmdale",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 158351,
+      "club_exception": false
+    },
+    {
+      "id": 5355933,
+      "city": "Hayward",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 158289,
+      "club_exception": false
+    },
+    {
+      "id": 5391295,
+      "city": "Salinas",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 157380,
+      "club_exception": false
+    },
+    {
+      "id": 5400075,
+      "city": "Sunnyvale",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 155805,
+      "club_exception": false
+    },
+    {
+      "id": 4692559,
+      "city": "Frisco",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 154407,
+      "club_exception": false
+    },
+    {
+      "id": 4951788,
+      "city": "Springfield",
+      "region_id": "USA-MA",
+      "region": "Massachusetts",
+      "country": "USA",
+      "population": 154341,
+      "club_exception": false
+    },
+    {
+      "id": 4619947,
+      "city": "East Chattanooga",
+      "region_id": "USA-TN",
+      "region": "Tennessee",
+      "country": "USA",
+      "population": 154024,
+      "club_exception": false
+    },
+    {
+      "id": 4717782,
+      "city": "Pasadena",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 153784,
+      "club_exception": false
+    },
+    {
+      "id": 4431410,
+      "city": "Jackson",
+      "region_id": "USA-MS",
+      "region": "Mississippi",
+      "country": "USA",
+      "population": 153701,
+      "club_exception": false
+    },
+    {
+      "id": 5384170,
+      "city": "Pomona",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 153266,
+      "club_exception": false
+    },
+    {
+      "id": 4273837,
+      "city": "Kansas City",
+      "region_id": "USA-KS",
+      "region": "Kansas",
+      "country": "USA",
+      "population": 152933,
+      "club_exception": false
+    },
+    {
+      "id": 5427946,
+      "city": "Lakewood",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 152597,
+      "club_exception": false
+    },
+    {
+      "id": 5346827,
+      "city": "Escondido",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 151038,
+      "club_exception": false
+    },
+    {
+      "id": 4158928,
+      "city": "Hollywood",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 149728,
+      "club_exception": false
+    },
+    {
+      "id": 5405288,
+      "city": "Valencia",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 148456,
+      "club_exception": false
+    },
+    {
+      "id": 4907959,
+      "city": "Rockford",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 148278,
+      "club_exception": false
+    },
+    {
+      "id": 4756955,
+      "city": "East Hampton",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 147993,
+      "club_exception": false
+    },
+    {
+      "id": 4898015,
+      "city": "Joliet",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 147861,
+      "club_exception": false
+    },
+    {
+      "id": 4221552,
+      "city": "Savannah",
+      "region_id": "USA-GA",
+      "region": "Georgia",
+      "country": "USA",
+      "population": 147780,
+      "club_exception": false
+    },
+    {
+      "id": 5102466,
+      "city": "Paterson",
+      "region_id": "USA-NJ",
+      "region": "New Jersey",
+      "country": "USA",
+      "population": 147754,
+      "club_exception": false
+    },
+    {
+      "id": 5282804,
+      "city": "Bridgeport",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 147629,
+      "club_exception": false
+    },
+    {
+      "id": 4903279,
+      "city": "Naperville",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 147100,
+      "club_exception": false
+    },
+    {
+      "id": 4156404,
+      "city": "Gainesville",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 145214,
+      "club_exception": false
+    },
+    {
+      "id": 4710826,
+      "city": "Mesquite",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 144788,
+      "club_exception": false
+    },
+    {
+      "id": 5140405,
+      "city": "Syracuse",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 144142,
+      "club_exception": false
+    },
+    {
+      "id": 5403022,
+      "city": "Torrance",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 143592,
+      "club_exception": false
+    },
+    {
+      "id": 5316428,
+      "city": "Surprise",
+      "region_id": "USA-AZ",
+      "region": "Arizona",
+      "country": "USA",
+      "population": 143148,
+      "club_exception": false
+    },
+    {
+      "id": 4575352,
+      "city": "Columbia",
+      "region_id": "USA-SC",
+      "region": "South Carolina",
+      "country": "USA",
+      "population": 142416,
+      "club_exception": false
+    },
+    {
+      "id": 5381396,
+      "city": "Pasadena",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 142250,
+      "club_exception": false
+    },
+    {
+      "id": 5379513,
+      "city": "Orange",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 140992,
+      "club_exception": false
+    },
+    {
+      "id": 5351247,
+      "city": "Fullerton",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 140847,
+      "club_exception": false
+    },
+    {
+      "id": 4703223,
+      "city": "Killeen",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 140806,
+      "club_exception": false
+    },
+    {
+      "id": 4709796,
+      "city": "McAllen",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 140269,
+      "club_exception": false
+    },
+    {
+      "id": 5786882,
+      "city": "Bellevue",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 139820,
+      "club_exception": false
+    },
+    {
+      "id": 4333177,
+      "city": "Metairie",
+      "region_id": "USA-LA",
+      "region": "Louisiana",
+      "country": "USA",
+      "population": 138481,
+      "club_exception": false
+    },
+    {
+      "id": 4762894,
+      "city": "Hampton",
+      "region_id": "USA-VA",
+      "region": "Virginia",
+      "country": "USA",
+      "population": 137148,
+      "club_exception": false
+    },
+    {
+      "id": 4164601,
+      "city": "Miramar",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 137132,
+      "club_exception": false
+    },
+    {
+      "id": 5784607,
+      "city": "West Valley City",
+      "region_id": "USA-UT",
+      "region": "Utah",
+      "country": "USA",
+      "population": 136208,
+      "club_exception": false
+    },
+    {
+      "id": 4509884,
+      "city": "Dayton",
+      "region_id": "USA-OH",
+      "region": "Ohio",
+      "country": "USA",
+      "population": 135512,
+      "club_exception": false
+    },
+    {
+      "id": 4276614,
+      "city": "Olathe",
+      "region_id": "USA-KS",
+      "region": "Kansas",
+      "country": "USA",
+      "population": 134305,
+      "club_exception": false
+    },
+    {
+      "id": 5014051,
+      "city": "Warren",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 134056,
+      "club_exception": false
+    },
+    {
+      "id": 5441492,
+      "city": "Thornton",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 133451,
+      "club_exception": false
+    },
+    {
+      "id": 4679195,
+      "city": "Carrollton",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 133168,
+      "club_exception": false
+    },
+    {
+      "id": 4574324,
+      "city": "Charleston",
+      "region_id": "USA-SC",
+      "region": "South Carolina",
+      "country": "USA",
+      "population": 132609,
+      "club_exception": false
+    },
+    {
+      "id": 5526337,
+      "city": "Midland",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 132524,
+      "club_exception": false
+    },
+    {
+      "id": 4739526,
+      "city": "Waco",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 132356,
+      "club_exception": false
+    },
+    {
+      "id": 5011148,
+      "city": "Sterling Heights",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 132052,
+      "club_exception": false
+    },
+    {
+      "id": 4685907,
+      "city": "Denton",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 131044,
+      "club_exception": false
+    },
+    {
+      "id": 4850751,
+      "city": "Cedar Rapids",
+      "region_id": "USA-IA",
+      "region": "Iowa",
+      "country": "USA",
+      "population": 130405,
+      "club_exception": false
+    },
+    {
+      "id": 4839366,
+      "city": "New Haven",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 130322,
+      "club_exception": false
+    },
+    {
+      "id": 5388881,
+      "city": "Roseville",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 130269,
+      "club_exception": false
+    },
+    {
+      "id": 5406567,
+      "city": "Visalia",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 130104,
+      "club_exception": false
+    },
+    {
+      "id": 4151909,
+      "city": "Coral Springs",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 129485,
+      "club_exception": false
+    },
+    {
+      "id": 5402405,
+      "city": "Thousand Oaks",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 129339,
+      "club_exception": false
+    },
+    {
+      "id": 4381982,
+      "city": "Columbia",
+      "region_id": "USA-MO",
+      "region": "Missouri",
+      "country": "USA",
+      "population": 129330,
+      "club_exception": false
+    },
+    {
+      "id": 5097598,
+      "city": "Elizabeth",
+      "region_id": "USA-NJ",
+      "region": "New Jersey",
+      "country": "USA",
+      "population": 129007,
+      "club_exception": false
+    },
+    {
+      "id": 4843564,
+      "city": "Stamford",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 128874,
+      "club_exception": false
+    },
+    {
+      "id": 5339111,
+      "city": "Concord",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 128667,
+      "club_exception": false
+    },
+    {
+      "id": 4543762,
+      "city": "Norman",
+      "region_id": "USA-OK",
+      "region": "Oklahoma",
+      "country": "USA",
+      "population": 128026,
+      "club_exception": false
+    },
+    {
+      "id": 4180386,
+      "city": "Athens",
+      "region_id": "USA-GA",
+      "region": "Georgia",
+      "country": "USA",
+      "population": 127315,
+      "club_exception": false
+    },
+    {
+      "id": 5799625,
+      "city": "Kent",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 126952,
+      "club_exception": false
+    },
+    {
+      "id": 5396003,
+      "city": "Simi Valley",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 126788,
+      "club_exception": false
+    },
+    {
+      "id": 5344994,
+      "city": "East Los Angeles",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 126496,
+      "club_exception": false
+    },
+    {
+      "id": 5393015,
+      "city": "Santa Clara",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 126215,
+      "club_exception": false
+    },
+    {
+      "id": 4280539,
+      "city": "Topeka",
+      "region_id": "USA-KS",
+      "region": "Kansas",
+      "country": "USA",
+      "population": 125963,
+      "club_exception": false
+    },
+    {
+      "id": 4669635,
+      "city": "Abilene",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 125182,
+      "club_exception": false
+    },
+    {
+      "id": 5107129,
+      "city": "Amherst",
+      "region_id": "USA-NY",
+      "region": "New York",
+      "country": "USA",
+      "population": 122366,
+      "club_exception": false
+    },
+    {
+      "id": 5406222,
+      "city": "Victorville",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 122225,
+      "club_exception": false
+    },
+    {
+      "id": 5405380,
+      "city": "Vallejo",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 121692,
+      "club_exception": false
+    },
+    {
+      "id": 4330145,
+      "city": "Lafayette",
+      "region_id": "USA-LA",
+      "region": "Louisiana",
+      "country": "USA",
+      "population": 121374,
+      "club_exception": false
+    },
+    {
+      "id": 5336269,
+      "city": "Chico",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 121345,
+      "club_exception": false
+    },
+    {
+      "id": 4839745,
+      "city": "North Stamford",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 121230,
+      "club_exception": false
+    },
+    {
+      "id": 4835797,
+      "city": "Hartford",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 121054,
+      "club_exception": false
+    },
+    {
+      "id": 5327684,
+      "city": "Berkeley",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 120972,
+      "club_exception": false
+    },
+    {
+      "id": 4177887,
+      "city": "West Palm Beach",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 120932,
+      "club_exception": false
+    },
+    {
+      "id": 5178127,
+      "city": "Allentown",
+      "region_id": "USA-PA",
+      "region": "Pennsylvania",
+      "country": "USA",
+      "population": 120207,
+      "club_exception": false
+    },
+    {
+      "id": 4257227,
+      "city": "Evansville",
+      "region_id": "USA-IN",
+      "region": "Indiana",
+      "country": "USA",
+      "population": 119943,
+      "club_exception": false
+    },
+    {
+      "id": 4167499,
+      "city": "Palm Bay",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 119760,
+      "club_exception": false
+    },
+    {
+      "id": 5059163,
+      "city": "Fargo",
+      "region_id": "USA-ND",
+      "region": "North Dakota",
+      "country": "USA",
+      "population": 118523,
+      "club_exception": false
+    },
+    {
+      "id": 4151316,
+      "city": "Clearwater",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 117292,
+      "club_exception": false
+    },
+    {
+      "id": 4391812,
+      "city": "Independence",
+      "region_id": "USA-MO",
+      "region": "Missouri",
+      "country": "USA",
+      "population": 117255,
+      "club_exception": false
+    },
+    {
+      "id": 5640350,
+      "city": "Billings",
+      "region_id": "USA-MT",
+      "region": "Montana",
+      "country": "USA",
+      "population": 117116,
+      "club_exception": false
+    },
+    {
+      "id": 4984247,
+      "city": "Ann Arbor",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 117070,
+      "club_exception": false
+    },
+    {
+      "id": 5345743,
+      "city": "El Monte",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 116732,
+      "club_exception": false
+    },
+    {
+      "id": 5443910,
+      "city": "Westminster",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 116317,
+      "club_exception": false
+    },
+    {
+      "id": 4724129,
+      "city": "Round Rock",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 115997,
+      "club_exception": false
+    },
+    {
+      "id": 4499379,
+      "city": "Wilmington",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 115933,
+      "club_exception": false
+    },
+    {
+      "id": 5412199,
+      "city": "Arvada",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 115368,
+      "club_exception": false
+    },
+    {
+      "id": 4672989,
+      "city": "Beaumont",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 115282,
+      "club_exception": false
+    },
+    {
+      "id": 5780026,
+      "city": "Provo",
+      "region_id": "USA-UT",
+      "region": "Utah",
+      "country": "USA",
+      "population": 115162,
+      "club_exception": false
+    },
+    {
+      "id": 4905687,
+      "city": "Peoria",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 115070,
+      "club_exception": false
+    },
+    {
+      "id": 5334223,
+      "city": "Carlsbad",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 114746,
+      "club_exception": false
+    },
+    {
+      "id": 5527554,
+      "city": "Odessa",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 114428,
+      "club_exception": false
+    },
+    {
+      "id": 4250542,
+      "city": "Springfield",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 114394,
+      "club_exception": false
+    },
+    {
+      "id": 5343858,
+      "city": "Downey",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 114219,
+      "club_exception": false
+    },
+    {
+      "id": 5339840,
+      "city": "Costa Mesa",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 113204,
+      "club_exception": false
+    },
+    {
+      "id": 4164167,
+      "city": "Miami Gardens",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 113187,
+      "club_exception": false
+    },
+    {
+      "id": 4903976,
+      "city": "North Peoria",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 113004,
+      "club_exception": false
+    },
+    {
+      "id": 5347335,
+      "city": "Fairfield",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 112970,
+      "club_exception": false
+    },
+    {
+      "id": 4998830,
+      "city": "Lansing",
+      "region_id": "USA-MI",
+      "region": "Michigan",
+      "country": "USA",
+      "population": 112644,
+      "club_exception": false
+    },
+    {
+      "id": 5043473,
+      "city": "Rochester",
+      "region_id": "USA-MN",
+      "region": "Minnesota",
+      "country": "USA",
+      "population": 112225,
+      "club_exception": false
+    },
+    {
+      "id": 4890864,
+      "city": "Elgin",
+      "region_id": "USA-IL",
+      "region": "Illinois",
+      "country": "USA",
+      "population": 112111,
+      "club_exception": false
+    },
+    {
+      "id": 5784549,
+      "city": "West Jordan",
+      "region_id": "USA-UT",
+      "region": "Utah",
+      "country": "USA",
+      "population": 111946,
+      "club_exception": false
+    },
+    {
+      "id": 5359488,
+      "city": "Inglewood",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 111666,
+      "club_exception": false
+    },
+    {
+      "id": 4094455,
+      "city": "Tuscaloosa",
+      "region_id": "USA-AL",
+      "region": "Alabama",
+      "country": "USA",
+      "population": 111338,
+      "club_exception": false
+    },
+    {
+      "id": 4722625,
+      "city": "Richardson",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 110815,
+      "club_exception": false
+    },
+    {
+      "id": 4942618,
+      "city": "Lowell",
+      "region_id": "USA-MA",
+      "region": "Massachusetts",
+      "country": "USA",
+      "population": 110699,
+      "club_exception": false
+    },
+    {
+      "id": 5729485,
+      "city": "Gresham",
+      "region_id": "USA-OR",
+      "region": "Oregon",
+      "country": "USA",
+      "population": 110553,
+      "club_exception": false
+    },
+    {
+      "id": 5324200,
+      "city": "Antioch",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 110542,
+      "club_exception": false
+    },
+    {
+      "id": 4931972,
+      "city": "Cambridge",
+      "region_id": "USA-MA",
+      "region": "Massachusetts",
+      "country": "USA",
+      "population": 110402,
+      "club_exception": false
+    },
+    {
+      "id": 4471025,
+      "city": "High Point",
+      "region_id": "USA-NC",
+      "region": "North Carolina",
+      "country": "USA",
+      "population": 110268,
+      "club_exception": false
+    },
+    {
+      "id": 5089178,
+      "city": "Manchester",
+      "region_id": "USA-NH",
+      "region": "New Hampshire",
+      "country": "USA",
+      "population": 110229,
+      "club_exception": false
+    },
+    {
+      "id": 5401395,
+      "city": "Temecula",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 110003,
+      "club_exception": false
+    },
+    {
+      "id": 5375911,
+      "city": "Murrieta",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 109830,
+      "club_exception": false
+    },
+    {
+      "id": 5416541,
+      "city": "Centennial",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 109741,
+      "club_exception": false
+    },
+    {
+      "id": 5387428,
+      "city": "Richmond",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 109708,
+      "club_exception": false
+    },
+    {
+      "id": 5435464,
+      "city": "Pueblo",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 109412,
+      "club_exception": false
+    },
+    {
+      "id": 4718097,
+      "city": "Pearland",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 108821,
+      "club_exception": false
+    },
+    {
+      "id": 4845193,
+      "city": "Waterbury",
+      "region_id": "USA-CT",
+      "region": "Connecticut",
+      "country": "USA",
+      "population": 108802,
+      "club_exception": false
+    },
+    {
+      "id": 5577592,
+      "city": "Greeley",
+      "region_id": "USA-CO",
+      "region": "Colorado",
+      "country": "USA",
+      "population": 108795,
+      "club_exception": false
+    },
+    {
+      "id": 5407933,
+      "city": "West Covina",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 108484,
+      "club_exception": false
+    },
+    {
+      "id": 5503766,
+      "city": "Enterprise",
+      "region_id": "USA-NV",
+      "region": "Nevada",
+      "country": "USA",
+      "population": 108481,
+      "club_exception": false
+    },
+    {
+      "id": 4589387,
+      "city": "North Charleston",
+      "region_id": "USA-SC",
+      "region": "South Carolina",
+      "country": "USA",
+      "population": 108304,
+      "club_exception": false
+    },
+    {
+      "id": 5793933,
+      "city": "Everett",
+      "region_id": "USA-WA",
+      "region": "Washington",
+      "country": "USA",
+      "population": 108010,
+      "club_exception": false
+    },
+    {
+      "id": 4682464,
+      "city": "College Station",
+      "region_id": "USA-TX",
+      "region": "Texas",
+      "country": "USA",
+      "population": 107889,
+      "club_exception": false
+    },
+    {
+      "id": 4169014,
+      "city": "Pompano Beach",
+      "region_id": "USA-FL",
+      "region": "Florida",
+      "country": "USA",
+      "population": 107762,
+      "club_exception": false
+    },
+    {
+      "id": 12541728,
+      "city": "South Fulton",
+      "region_id": "USA-GA",
+      "region": "Georgia",
+      "country": "USA",
+      "population": 107436,
+      "club_exception": false
+    },
+    {
+      "id": 5377995,
+      "city": "Norwalk",
+      "region_id": "USA-CA",
+      "region": "California",
+      "country": "USA",
+      "population": 107140,
+      "club_exception": false
+    }
+  ],
+  "rank": 16
+}

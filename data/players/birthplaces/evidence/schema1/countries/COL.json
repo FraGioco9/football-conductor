@@ -1,0 +1,1506 @@
+{
+  "code": "COL",
+  "rank": 11,
+  "cities": [
+    {
+      "id": 3688689,
+      "city": "Bogotá",
+      "population": 7674366
+    },
+    {
+      "id": 3687925,
+      "city": "Cali",
+      "population": 2392877
+    },
+    {
+      "id": 3674962,
+      "city": "Medellín",
+      "population": 1999979
+    },
+    {
+      "id": 3689147,
+      "city": "Barranquilla",
+      "population": 1206319
+    },
+    {
+      "id": 3687238,
+      "city": "Cartagena",
+      "population": 914552
+    },
+    {
+      "id": 3685533,
+      "city": "Cúcuta",
+      "population": 777106
+    },
+    {
+      "id": 3667905,
+      "city": "Soacha",
+      "population": 655025
+    },
+    {
+      "id": 3688465,
+      "city": "Bucaramanga",
+      "population": 581130
+    },
+    {
+      "id": 3680656,
+      "city": "Ibagué",
+      "population": 529635
+    },
+    {
+      "id": 3668605,
+      "city": "Santa Marta",
+      "population": 499192
+    },
+    {
+      "id": 3674453,
+      "city": "Montería",
+      "population": 490935
+    },
+    {
+      "id": 3666304,
+      "city": "Valledupar",
+      "population": 490075
+    },
+    {
+      "id": 3672486,
+      "city": "Pereira",
+      "population": 467269
+    },
+    {
+      "id": 3675443,
+      "city": "Manizales",
+      "population": 434403
+    },
+    {
+      "id": 3688452,
+      "city": "Buenaventura",
+      "population": 432385
+    },
+    {
+      "id": 3688928,
+      "city": "Bello",
+      "population": 392939
+    },
+    {
+      "id": 3672778,
+      "city": "Pasto",
+      "population": 392930
+    },
+    {
+      "id": 3673899,
+      "city": "Neiva",
+      "population": 357392
+    },
+    {
+      "id": 3667849,
+      "city": "Soledad",
+      "population": 342556
+    },
+    {
+      "id": 3665900,
+      "city": "Villavicencio",
+      "population": 321717
+    },
+    {
+      "id": 3671916,
+      "city": "Popayán",
+      "population": 318059
+    },
+    {
+      "id": 3673164,
+      "city": "Palmira",
+      "population": 312519
+    },
+    {
+      "id": 3689560,
+      "city": "Armenia",
+      "population": 304314
+    },
+    {
+      "id": 3680450,
+      "city": "Itagüí",
+      "population": 281853
+    },
+    {
+      "id": 3667983,
+      "city": "Sincelejo",
+      "population": 277773
+    },
+    {
+      "id": 3682385,
+      "city": "Floridablanca",
+      "population": 267591
+    },
+    {
+      "id": 3688451,
+      "city": "Buenaventura",
+      "population": 240387
+    },
+    {
+      "id": 3666645,
+      "city": "Tuluá",
+      "population": 221684
+    },
+    {
+      "id": 3685095,
+      "city": "Dosquebradas",
+      "population": 206693
+    },
+    {
+      "id": 3689169,
+      "city": "Barrancabermeja",
+      "population": 191403
+    },
+    {
+      "id": 3670745,
+      "city": "Riohacha",
+      "population": 188014
+    },
+    {
+      "id": 3666608,
+      "city": "Tunja",
+      "population": 172548
+    },
+    {
+      "id": 3665688,
+      "city": "Yopal",
+      "population": 168433
+    },
+    {
+      "id": 3682426,
+      "city": "Florencia",
+      "population": 168346
+    },
+    {
+      "id": 3675657,
+      "city": "Maicao",
+      "population": 166603
+    },
+    {
+      "id": 3672328,
+      "city": "Piedecuesta",
+      "population": 163362
+    },
+    {
+      "id": 3682631,
+      "city": "Envigado",
+      "population": 163007
+    },
+    {
+      "id": 3682516,
+      "city": "Facatativá",
+      "population": 141762
+    },
+    {
+      "id": 3672110,
+      "city": "Pitalito",
+      "population": 135711
+    },
+    {
+      "id": 3675707,
+      "city": "Madrid",
+      "population": 135000
+    },
+    {
+      "id": 3687230,
+      "city": "Cartago",
+      "population": 134972
+    },
+    {
+      "id": 3665542,
+      "city": "Zipaquirá",
+      "population": 130432
+    },
+    {
+      "id": 3671116,
+      "city": "Quibdó",
+      "population": 129237
+    },
+    {
+      "id": 3675595,
+      "city": "Malambo",
+      "population": 129148
+    },
+    {
+      "id": 3670730,
+      "city": "Rionegro",
+      "population": 128153
+    },
+    {
+      "id": 3674292,
+      "city": "Mosquera",
+      "population": 128012
+    },
+    {
+      "id": 3686675,
+      "city": "Chía",
+      "population": 124309
+    },
+    {
+      "id": 3675692,
+      "city": "Magangué",
+      "population": 123982
+    },
+    {
+      "id": 3682281,
+      "city": "Funza",
+      "population": 116890
+    },
+    {
+      "id": 3688256,
+      "city": "Guadalajara de Buga",
+      "population": 114316
+    },
+    {
+      "id": 3667873,
+      "city": "Sogamoso",
+      "population": 111336
+    },
+    {
+      "id": 3682018,
+      "city": "Girón",
+      "population": 108466
+    },
+    {
+      "id": 3682028,
+      "city": "Girardot City",
+      "population": 107324
+    },
+    {
+      "id": 3670502,
+      "city": "Sabanalarga",
+      "population": 102334
+    },
+    {
+      "id": 3673662,
+      "city": "Ocaña",
+      "population": 101158
+    },
+    {
+      "id": 3668572,
+      "city": "Santander de Quilichao",
+      "population": 99354
+    },
+    {
+      "id": 3690465,
+      "city": "Aguachica",
+      "population": 97525
+    },
+    {
+      "id": 3686922,
+      "city": "Cereté",
+      "population": 94935
+    },
+    {
+      "id": 3685084,
+      "city": "Duitama",
+      "population": 92040
+    },
+    {
+      "id": 3674470,
+      "city": "Montelíbano",
+      "population": 90450
+    },
+    {
+      "id": 3682274,
+      "city": "Fusagasugá",
+      "population": 88820
+    },
+    {
+      "id": 3686279,
+      "city": "Ciénaga",
+      "population": 88311
+    },
+    {
+      "id": 3666640,
+      "city": "Tumaco",
+      "population": 86713
+    },
+    {
+      "id": 3689798,
+      "city": "Apartadó",
+      "population": 86438
+    },
+    {
+      "id": 3686636,
+      "city": "Chigorodó",
+      "population": 86239
+    },
+    {
+      "id": 3689718,
+      "city": "Arauca",
+      "population": 85585
+    },
+    {
+      "id": 3687952,
+      "city": "Caldas",
+      "population": 82234
+    },
+    {
+      "id": 3679277,
+      "city": "La Dorada",
+      "population": 81950
+    },
+    {
+      "id": 3687964,
+      "city": "Calarcá",
+      "population": 79569
+    },
+    {
+      "id": 3680539,
+      "city": "Ipiales",
+      "population": 77729
+    },
+    {
+      "id": 3665657,
+      "city": "Yumbo",
+      "population": 71436
+    },
+    {
+      "id": 3672068,
+      "city": "Planeta Rica",
+      "population": 69708
+    },
+    {
+      "id": 3681957,
+      "city": "Granada",
+      "population": 68876
+    },
+    {
+      "id": 3686561,
+      "city": "Chinchiná",
+      "population": 68512
+    },
+    {
+      "id": 3689235,
+      "city": "Baranoa",
+      "population": 68383
+    },
+    {
+      "id": 3665913,
+      "city": "Villa del Rosario",
+      "population": 64951
+    },
+    {
+      "id": 3669346,
+      "city": "San Marcos",
+      "population": 60735
+    },
+    {
+      "id": 3670419,
+      "city": "Sahagún",
+      "population": 59188
+    },
+    {
+      "id": 3682292,
+      "city": "Fundación",
+      "population": 59175
+    },
+    {
+      "id": 3675975,
+      "city": "Los Patios",
+      "population": 58661
+    },
+    {
+      "id": 3670218,
+      "city": "San Andrés",
+      "population": 58257
+    },
+    {
+      "id": 3687025,
+      "city": "Caucasia",
+      "population": 58034
+    },
+    {
+      "id": 3668454,
+      "city": "Santa Rosa de Cabal",
+      "population": 57928
+    },
+    {
+      "id": 3829343,
+      "city": "Orito",
+      "population": 57774
+    },
+    {
+      "id": 3675263,
+      "city": "Marinilla",
+      "population": 57403
+    },
+    {
+      "id": 3674654,
+      "city": "Mocoa",
+      "population": 56398
+    },
+    {
+      "id": 3682573,
+      "city": "Espinal",
+      "population": 56213
+    },
+    {
+      "id": 3666577,
+      "city": "Turbaco",
+      "population": 56171
+    },
+    {
+      "id": 3689381,
+      "city": "Ayapel",
+      "population": 56082
+    },
+    {
+      "id": 3684917,
+      "city": "El Banco",
+      "population": 54522
+    },
+    {
+      "id": 3688006,
+      "city": "Cajicá",
+      "population": 54111
+    },
+    {
+      "id": 3689205,
+      "city": "Barbosa",
+      "population": 53943
+    },
+    {
+      "id": 3673045,
+      "city": "Pamplona",
+      "population": 53587
+    },
+    {
+      "id": 3828545,
+      "city": "San José del Guaviare",
+      "population": 52815
+    },
+    {
+      "id": 3792383,
+      "city": "Agustín Codazzi",
+      "population": 51478
+    },
+    {
+      "id": 3684945,
+      "city": "El Bagre",
+      "population": 51150
+    },
+    {
+      "id": 3671540,
+      "city": "Puerto Berrío",
+      "population": 51079
+    },
+    {
+      "id": 3686255,
+      "city": "Cimitarra",
+      "population": 50892
+    },
+    {
+      "id": 3686540,
+      "city": "Chinú",
+      "population": 50743
+    },
+    {
+      "id": 3666570,
+      "city": "Turbo",
+      "population": 50508
+    },
+    {
+      "id": 3689570,
+      "city": "Arjona",
+      "population": 50405
+    },
+    {
+      "id": 3687318,
+      "city": "Carmen de Viboral",
+      "population": 49642
+    },
+    {
+      "id": 3679065,
+      "city": "La Estrella",
+      "population": 49386
+    },
+    {
+      "id": 3685949,
+      "city": "Copacabana",
+      "population": 49169
+    },
+    {
+      "id": 3670293,
+      "city": "Samaniego",
+      "population": 49085
+    },
+    {
+      "id": 3792392,
+      "city": "Plato",
+      "population": 48606
+    },
+    {
+      "id": 3676623,
+      "city": "Leticia",
+      "population": 48144
+    },
+    {
+      "id": 3684666,
+      "city": "El Carmen de Bolívar",
+      "population": 47957
+    },
+    {
+      "id": 3682393,
+      "city": "Florida",
+      "population": 47173
+    },
+    {
+      "id": 3671315,
+      "city": "Puerto Tejada",
+      "population": 46215
+    },
+    {
+      "id": 3669808,
+      "city": "San Gil",
+      "population": 46152
+    },
+    {
+      "id": 3686513,
+      "city": "Chiquinquirá",
+      "population": 45294
+    },
+    {
+      "id": 3680387,
+      "city": "Jamundí",
+      "population": 44833
+    },
+    {
+      "id": 3671772,
+      "city": "Pradera",
+      "population": 44630
+    },
+    {
+      "id": 8633918,
+      "city": "Piendamo",
+      "population": 44000
+    },
+    {
+      "id": 3668132,
+      "city": "Sevilla",
+      "population": 43738
+    },
+    {
+      "id": 3674702,
+      "city": "Miranda",
+      "population": 43333
+    },
+    {
+      "id": 3674463,
+      "city": "Montenegro",
+      "population": 41996
+    },
+    {
+      "id": 3689759,
+      "city": "Aracataca",
+      "population": 41872
+    },
+    {
+      "id": 3681702,
+      "city": "Guaduas",
+      "population": 41838
+    },
+    {
+      "id": 3676928,
+      "city": "La Unión",
+      "population": 41013
+    },
+    {
+      "id": 3690577,
+      "city": "Acacías",
+      "population": 40627
+    },
+    {
+      "id": 3676397,
+      "city": "Lorica",
+      "population": 40605
+    },
+    {
+      "id": 3688566,
+      "city": "Bosconia",
+      "population": 40562
+    },
+    {
+      "id": 3669469,
+      "city": "San Juan del Cesar",
+      "population": 40069
+    },
+    {
+      "id": 3666582,
+      "city": "Túquerres",
+      "population": 40038
+    },
+    {
+      "id": 3668175,
+      "city": "Segovia",
+      "population": 39938
+    },
+    {
+      "id": 3685823,
+      "city": "Corozal",
+      "population": 39800
+    },
+    {
+      "id": 3676604,
+      "city": "Líbano",
+      "population": 39459
+    },
+    {
+      "id": 3684615,
+      "city": "El Cerrito",
+      "population": 38390
+    },
+    {
+      "id": 3689162,
+      "city": "Barrancas",
+      "population": 38232
+    },
+    {
+      "id": 3668451,
+      "city": "Santa Rosa de Osos",
+      "population": 37864
+    },
+    {
+      "id": 3672761,
+      "city": "Patía",
+      "population": 37781
+    },
+    {
+      "id": 3781636,
+      "city": "Bosconia",
+      "population": 37676
+    },
+    {
+      "id": 3672664,
+      "city": "Payandé",
+      "population": 37496
+    },
+    {
+      "id": 3669188,
+      "city": "San Pablo",
+      "population": 37160
+    },
+    {
+      "id": 3673398,
+      "city": "Belalcázar",
+      "population": 36977
+    },
+    {
+      "id": 3679554,
+      "city": "La Ceja",
+      "population": 36584
+    },
+    {
+      "id": 3682047,
+      "city": "Gigante",
+      "population": 36055
+    },
+    {
+      "id": 3671098,
+      "city": "Quimbaya",
+      "population": 35350
+    },
+    {
+      "id": 3665973,
+      "city": "Villamaría",
+      "population": 35302
+    },
+    {
+      "id": 3670513,
+      "city": "Sabanagrande",
+      "population": 35044
+    },
+    {
+      "id": 3685335,
+      "city": "Curumaní",
+      "population": 34838
+    },
+    {
+      "id": 3672653,
+      "city": "Paz de Ariporo",
+      "population": 34446
+    },
+    {
+      "id": 3670199,
+      "city": "San Antero",
+      "population": 34196
+    },
+    {
+      "id": 3669454,
+      "city": "San Juan Nepomuceno",
+      "population": 34110
+    },
+    {
+      "id": 3671091,
+      "city": "Quinchía",
+      "population": 34069
+    },
+    {
+      "id": 3685871,
+      "city": "Corinto",
+      "population": 33846
+    },
+    {
+      "id": 3671348,
+      "city": "Puerto Rico",
+      "population": 33765
+    },
+    {
+      "id": 3671615,
+      "city": "Puebloviejo",
+      "population": 33720
+    },
+    {
+      "id": 3667820,
+      "city": "Sonsón",
+      "population": 33598
+    },
+    {
+      "id": 3667918,
+      "city": "Sitionuevo",
+      "population": 33440
+    },
+    {
+      "id": 3675252,
+      "city": "San Sebastián de Mariquita",
+      "population": 33340
+    },
+    {
+      "id": 3689833,
+      "city": "Anserma",
+      "population": 33146
+    },
+    {
+      "id": 3672093,
+      "city": "Pivijay",
+      "population": 33047
+    },
+    {
+      "id": 3669218,
+      "city": "San Onofre",
+      "population": 32957
+    },
+    {
+      "id": 3688071,
+      "city": "Caicedonia",
+      "population": 32417
+    },
+    {
+      "id": 3682374,
+      "city": "Fonseca",
+      "population": 32220
+    },
+    {
+      "id": 3665951,
+      "city": "Villanueva",
+      "population": 31727
+    },
+    {
+      "id": 3671287,
+      "city": "Puerto Wilches",
+      "population": 31698
+    },
+    {
+      "id": 3674597,
+      "city": "Mompós",
+      "population": 30861
+    },
+    {
+      "id": 3667991,
+      "city": "San Luis de Sincé",
+      "population": 30768
+    },
+    {
+      "id": 3669087,
+      "city": "San Pedro de Urabá",
+      "population": 30527
+    },
+    {
+      "id": 3681563,
+      "city": "Guamo",
+      "population": 30516
+    },
+    {
+      "id": 3686585,
+      "city": "Chimichagua",
+      "population": 30289
+    },
+    {
+      "id": 3667887,
+      "city": "Socorro",
+      "population": 29997
+    },
+    {
+      "id": 3674676,
+      "city": "Mitú",
+      "population": 29850
+    },
+    {
+      "id": 3671549,
+      "city": "Puerto Asís",
+      "population": 29782
+    },
+    {
+      "id": 3770718,
+      "city": "Morales",
+      "population": 29737
+    },
+    {
+      "id": 3671208,
+      "city": "Purificación",
+      "population": 29539
+    },
+    {
+      "id": 3682108,
+      "city": "Garzón",
+      "population": 29451
+    },
+    {
+      "id": 3682458,
+      "city": "Flandes",
+      "population": 29296
+    },
+    {
+      "id": 3667478,
+      "city": "Tame",
+      "population": 29099
+    },
+    {
+      "id": 3665559,
+      "city": "Zarzal",
+      "population": 28761
+    },
+    {
+      "id": 3668332,
+      "city": "Santo Tomás",
+      "population": 28693
+    },
+    {
+      "id": 3684579,
+      "city": "El Charco",
+      "population": 28673
+    },
+    {
+      "id": 3684452,
+      "city": "El Copey",
+      "population": 28550
+    },
+    {
+      "id": 3680840,
+      "city": "Honda",
+      "population": 28158
+    },
+    {
+      "id": 3670520,
+      "city": "Sabana de Torres",
+      "population": 27845
+    },
+    {
+      "id": 3675826,
+      "city": "Luruaco",
+      "population": 27647
+    },
+    {
+      "id": 3670644,
+      "city": "Roldanillo",
+      "population": 27561
+    },
+    {
+      "id": 3666939,
+      "city": "Santiago de Tolú",
+      "population": 27390
+    },
+    {
+      "id": 3671531,
+      "city": "Puerto Boyacá",
+      "population": 27310
+    },
+    {
+      "id": 3686233,
+      "city": "Circasia",
+      "population": 27135
+    },
+    {
+      "id": 3673220,
+      "city": "Palmar de Varela",
+      "population": 27098
+    },
+    {
+      "id": 3677010,
+      "city": "La Tebaida",
+      "population": 27098
+    },
+    {
+      "id": 3686479,
+      "city": "Chiriguaná",
+      "population": 27006
+    },
+    {
+      "id": 3690250,
+      "city": "Albania",
+      "population": 26940
+    },
+    {
+      "id": 3678405,
+      "city": "La Mesa",
+      "population": 26699
+    },
+    {
+      "id": 3667697,
+      "city": "Supía",
+      "population": 26571
+    },
+    {
+      "id": 3689589,
+      "city": "Ariguaní",
+      "population": 26246
+    },
+    {
+      "id": 3667158,
+      "city": "Tierralta",
+      "population": 26242
+    },
+    {
+      "id": 3671497,
+      "city": "Puerto Colombia",
+      "population": 26227
+    },
+    {
+      "id": 3675668,
+      "city": "Mahates",
+      "population": 26075
+    },
+    {
+      "id": 3682682,
+      "city": "El Zulia",
+      "population": 26019
+    },
+    {
+      "id": 3674885,
+      "city": "Melgar",
+      "population": 25980
+    },
+    {
+      "id": 3676720,
+      "city": "La Virginia",
+      "population": 25900
+    },
+    {
+      "id": 3689952,
+      "city": "Anaime",
+      "population": 25715
+    },
+    {
+      "id": 3670874,
+      "city": "Repelón",
+      "population": 25467
+    },
+    {
+      "id": 3681596,
+      "city": "Guamal",
+      "population": 25312
+    },
+    {
+      "id": 3680944,
+      "city": "Hatonuevo",
+      "population": 24792
+    },
+    {
+      "id": 3792389,
+      "city": "Isnos",
+      "population": 24593
+    },
+    {
+      "id": 3665566,
+      "city": "Zaragoza",
+      "population": 24067
+    },
+    {
+      "id": 3673976,
+      "city": "Nechí",
+      "population": 24066
+    },
+    {
+      "id": 3685435,
+      "city": "Cumaribo",
+      "population": 23990
+    },
+    {
+      "id": 3687644,
+      "city": "Candelaria",
+      "population": 23989
+    },
+    {
+      "id": 3680434,
+      "city": "Ituango",
+      "population": 23784
+    },
+    {
+      "id": 3669736,
+      "city": "San Jacinto",
+      "population": 23576
+    },
+    {
+      "id": 3669997,
+      "city": "San Carlos",
+      "population": 23532
+    },
+    {
+      "id": 3671936,
+      "city": "Ponedera",
+      "population": 23420
+    },
+    {
+      "id": 3675287,
+      "city": "María la Baja",
+      "population": 23401
+    },
+    {
+      "id": 3792376,
+      "city": "Ciudad Bolívar",
+      "population": 23361
+    },
+    {
+      "id": 3672197,
+      "city": "Pinillos",
+      "population": 23349
+    },
+    {
+      "id": 3689816,
+      "city": "Santa Fe de Antioquia",
+      "population": 23216
+    },
+    {
+      "id": 3667728,
+      "city": "Sucre",
+      "population": 23210
+    },
+    {
+      "id": 3668087,
+      "city": "Sibaté",
+      "population": 23208
+    },
+    {
+      "id": 3670692,
+      "city": "Rivera",
+      "population": 22877
+    },
+    {
+      "id": 3687758,
+      "city": "Campo de la Cruz",
+      "population": 22810
+    },
+    {
+      "id": 3685295,
+      "city": "Dabeiba",
+      "population": 22717
+    },
+    {
+      "id": 3687806,
+      "city": "Campoalegre",
+      "population": 22568
+    },
+    {
+      "id": 3674010,
+      "city": "Natagaima",
+      "population": 22455
+    },
+    {
+      "id": 3665741,
+      "city": "Yarumal",
+      "population": 22368
+    },
+    {
+      "id": 3669332,
+      "city": "San Martín",
+      "population": 22281
+    },
+    {
+      "id": 3667355,
+      "city": "Tauramena",
+      "population": 21709
+    },
+    {
+      "id": 3667070,
+      "city": "Timbiquí",
+      "population": 21618
+    },
+    {
+      "id": 3672077,
+      "city": "Planadas",
+      "population": 21557
+    },
+    {
+      "id": 3688989,
+      "city": "Belén de Umbría",
+      "population": 21450
+    },
+    {
+      "id": 3678674,
+      "city": "La Jagua de Ibirico",
+      "population": 21386
+    },
+    {
+      "id": 3670280,
+      "city": "Sampués",
+      "population": 21204
+    },
+    {
+      "id": 3671519,
+      "city": "Puerto Carreño",
+      "population": 20936
+    },
+    {
+      "id": 3674572,
+      "city": "Moniquirá",
+      "population": 20848
+    },
+    {
+      "id": 3676923,
+      "city": "La Unión",
+      "population": 20769
+    },
+    {
+      "id": 3690431,
+      "city": "Aguadas",
+      "population": 20712
+    },
+    {
+      "id": 3670849,
+      "city": "Retiro",
+      "population": 20700
+    },
+    {
+      "id": 3665895,
+      "city": "Villeta",
+      "population": 20689
+    },
+    {
+      "id": 3792375,
+      "city": "Carepa",
+      "population": 20627
+    },
+    {
+      "id": 3668028,
+      "city": "Silvania",
+      "population": 20581
+    },
+    {
+      "id": 3673902,
+      "city": "Neira",
+      "population": 20495
+    },
+    {
+      "id": 3666519,
+      "city": "Villa de San Diego de Ubaté",
+      "population": 20485
+    },
+    {
+      "id": 3689026,
+      "city": "Becerril",
+      "population": 20477
+    },
+    {
+      "id": 3685733,
+      "city": "Cota",
+      "population": 20462
+    },
+    {
+      "id": 3670587,
+      "city": "Rovira",
+      "population": 20452
+    },
+    {
+      "id": 3792385,
+      "city": "San Martín",
+      "population": 20452
+    },
+    {
+      "id": 3689206,
+      "city": "Barbosa",
+      "population": 20372
+    },
+    {
+      "id": 3682232,
+      "city": "Galeras",
+      "population": 20239
+    },
+    {
+      "id": 3682313,
+      "city": "Frontino",
+      "population": 20156
+    },
+    {
+      "id": 3671437,
+      "city": "Puerto Leguízamo",
+      "population": 20045
+    },
+    {
+      "id": 3666936,
+      "city": "Tolú Viejo",
+      "population": 20033
+    },
+    {
+      "id": 3669461,
+      "city": "San Juan de Urabá",
+      "population": 19992
+    },
+    {
+      "id": 3686793,
+      "city": "Chaparral",
+      "population": 19982
+    },
+    {
+      "id": 3688266,
+      "city": "Buesaco",
+      "population": 19951
+    },
+    {
+      "id": 3675605,
+      "city": "Málaga",
+      "population": 19884
+    },
+    {
+      "id": 3682238,
+      "city": "Galapa",
+      "population": 19732
+    },
+    {
+      "id": 3667773,
+      "city": "Suárez",
+      "population": 19690
+    },
+    {
+      "id": 3681797,
+      "city": "Guacarí",
+      "population": 19637
+    },
+    {
+      "id": 3671950,
+      "city": "Polonuevo",
+      "population": 19454
+    },
+    {
+      "id": 3666232,
+      "city": "Vélez",
+      "population": 19376
+    },
+    {
+      "id": 3683233,
+      "city": "El Retén",
+      "population": 19345
+    },
+    {
+      "id": 3673404,
+      "city": "Padua",
+      "population": 19311
+    },
+    {
+      "id": 3678097,
+      "city": "La Plata",
+      "population": 19275
+    },
+    {
+      "id": 3675512,
+      "city": "Manatí",
+      "population": 19233
+    },
+    {
+      "id": 3670764,
+      "city": "Rioblanco",
+      "population": 19090
+    },
+    {
+      "id": 3670719,
+      "city": "Riosucio",
+      "population": 18950
+    },
+    {
+      "id": 3689292,
+      "city": "Balboa",
+      "population": 18910
+    },
+    {
+      "id": 3666395,
+      "city": "Urrao",
+      "population": 18846
+    },
+    {
+      "id": 3680176,
+      "city": "Juan de Acosta",
+      "population": 18828
+    },
+    {
+      "id": 3780602,
+      "city": "Fredonia",
+      "population": 18790
+    },
+    {
+      "id": 3770955,
+      "city": "Villa Rica",
+      "population": 18761
+    },
+    {
+      "id": 3665934,
+      "city": "Villanueva",
+      "population": 18699
+    },
+    {
+      "id": 3674412,
+      "city": "Morales",
+      "population": 18678
+    },
+    {
+      "id": 3672086,
+      "city": "Pizarro",
+      "population": 18561
+    },
+    {
+      "id": 3669947,
+      "city": "San Diego",
+      "population": 18531
+    },
+    {
+      "id": 3689458,
+      "city": "Astrea",
+      "population": 18434
+    },
+    {
+      "id": 3668472,
+      "city": "Santa Rosa",
+      "population": 18375
+    },
+    {
+      "id": 3686445,
+      "city": "Chivolo",
+      "population": 18208
+    },
+    {
+      "id": 3670038,
+      "city": "San Benito Abad",
+      "population": 18181
+    },
+    {
+      "id": 3689905,
+      "city": "Andalucía",
+      "population": 18132
+    },
+    {
+      "id": 3670370,
+      "city": "Salamina",
+      "population": 18076
+    },
+    {
+      "id": 3668302,
+      "city": "San Vicente",
+      "population": 18051
+    },
+    {
+      "id": 3792380,
+      "city": "Tiquisio",
+      "population": 17939
+    },
+    {
+      "id": 3684276,
+      "city": "El Doncello",
+      "population": 17775
+    },
+    {
+      "id": 3668323,
+      "city": "Santuario",
+      "population": 17722
+    },
+    {
+      "id": 3682330,
+      "city": "Fresno",
+      "population": 17668
+    },
+    {
+      "id": 3684689,
+      "city": "El Carmen de Chucurí",
+      "population": 17638
+    },
+    {
+      "id": 3686272,
+      "city": "Ciénaga de Oro",
+      "population": 17623
+    },
+    {
+      "id": 3670855,
+      "city": "Restrepo",
+      "population": 17610
+    },
+    {
+      "id": 3690592,
+      "city": "Abejorral",
+      "population": 17599
+    },
+    {
+      "id": 3665691,
+      "city": "Yondó",
+      "population": 17597
+    },
+    {
+      "id": 3673756,
+      "city": "Nueva Granada",
+      "population": 17470
+    },
+    {
+      "id": 3671308,
+      "city": "Puerto Triunfo",
+      "population": 17231
+    },
+    {
+      "id": 3676626,
+      "city": "Lérida",
+      "population": 17197
+    },
+    {
+      "id": 3667579,
+      "city": "Tadó",
+      "population": 17000
+    },
+    {
+      "id": 3673379,
+      "city": "Pailitas",
+      "population": 16800
+    },
+    {
+      "id": 3673424,
+      "city": "Pacho",
+      "population": 16698
+    },
+    {
+      "id": 3671418,
+      "city": "Puerto López",
+      "population": 16678
+    },
+    {
+      "id": 3669440,
+      "city": "San Lorenzo",
+      "population": 16653
+    },
+    {
+      "id": 3675409,
+      "city": "Manzanares",
+      "population": 16532
+    },
+    {
+      "id": 3669929,
+      "city": "San Estanislao",
+      "population": 16518
+    },
+    {
+      "id": 3671228,
+      "city": "Pupiales",
+      "population": 16431
+    },
+    {
+      "id": 3689899,
+      "city": "Andes",
+      "population": 16419
+    }
+  ]
+}

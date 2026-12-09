@@ -1,0 +1,906 @@
+{
+  "code": "COD",
+  "cities": [
+    {
+      "id": 2314302,
+      "city": "Kinshasa",
+      "region_id": "COD-06",
+      "region": "Kinshasa",
+      "country": "COD",
+      "population": 16000000,
+      "club_exception": false
+    },
+    {
+      "id": 922704,
+      "city": "Lubumbashi",
+      "region_id": "COD-14",
+      "region": "Haut-Katanga",
+      "country": "COD",
+      "population": 2221925,
+      "club_exception": false
+    },
+    {
+      "id": 209228,
+      "city": "Mbuji-Mayi",
+      "region_id": "COD-04",
+      "region": "Kasaï-Oriental",
+      "country": "COD",
+      "population": 2101332,
+      "club_exception": false
+    },
+    {
+      "id": 212730,
+      "city": "Kisangani",
+      "region_id": "COD-30",
+      "region": "Tshopo",
+      "country": "COD",
+      "population": 1602144,
+      "club_exception": false
+    },
+    {
+      "id": 214481,
+      "city": "Kananga",
+      "region_id": "COD-23",
+      "region": "Kasaï-Central",
+      "country": "COD",
+      "population": 1271704,
+      "club_exception": false
+    },
+    {
+      "id": 217831,
+      "city": "Bukavu",
+      "region_id": "COD-12",
+      "region": "Sud-Kivu",
+      "country": "COD",
+      "population": 816811,
+      "club_exception": false
+    },
+    {
+      "id": 922773,
+      "city": "Kolwezi",
+      "region_id": "COD-22",
+      "region": "Lualaba",
+      "country": "COD",
+      "population": 790248,
+      "club_exception": false
+    },
+    {
+      "id": 922741,
+      "city": "Likasi",
+      "region_id": "COD-14",
+      "region": "Haut-Katanga",
+      "country": "COD",
+      "population": 635768,
+      "club_exception": false
+    },
+    {
+      "id": 204953,
+      "city": "Tshikapa",
+      "region_id": "COD-18",
+      "region": "Kasaï",
+      "country": "COD",
+      "population": 634529,
+      "club_exception": false
+    },
+    {
+      "id": 2314705,
+      "city": "Kikwit",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 509367,
+      "club_exception": false
+    },
+    {
+      "id": 2593460,
+      "city": "Masina",
+      "region_id": "COD-06",
+      "region": "Kinshasa",
+      "country": "COD",
+      "population": 485167,
+      "club_exception": false
+    },
+    {
+      "id": 2312895,
+      "city": "Mbandaka",
+      "region_id": "COD-02",
+      "region": "Équateur",
+      "country": "COD",
+      "population": 455011,
+      "club_exception": false
+    },
+    {
+      "id": 2313002,
+      "city": "Matadi",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 425662,
+      "club_exception": false
+    },
+    {
+      "id": 204405,
+      "city": "Uvira",
+      "region_id": "COD-12",
+      "region": "Sud-Kivu",
+      "country": "COD",
+      "population": 407092,
+      "club_exception": false
+    },
+    {
+      "id": 217695,
+      "city": "Bunia",
+      "region_id": "COD-17",
+      "region": "Ituri",
+      "country": "COD",
+      "population": 399282,
+      "club_exception": false
+    },
+    {
+      "id": 2316702,
+      "city": "Boma",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 297009,
+      "club_exception": false
+    },
+    {
+      "id": 8461573,
+      "city": "Mwene",
+      "region_id": "COD-22",
+      "region": "Lualaba",
+      "country": "COD",
+      "population": 295683,
+      "club_exception": false
+    },
+    {
+      "id": 217562,
+      "city": "Butembo",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 286242,
+      "club_exception": false
+    },
+    {
+      "id": 215771,
+      "city": "Isiro",
+      "region_id": "COD-16",
+      "region": "Haut-Uélé",
+      "country": "COD",
+      "population": 255409,
+      "club_exception": false
+    },
+    {
+      "id": 212902,
+      "city": "Kindu",
+      "region_id": "COD-10",
+      "region": "Maniema",
+      "country": "COD",
+      "population": 234651,
+      "club_exception": false
+    },
+    {
+      "id": 215527,
+      "city": "Kabinda",
+      "region_id": "COD-21",
+      "region": "Lomami",
+      "country": "COD",
+      "population": 219396,
+      "club_exception": false
+    },
+    {
+      "id": 216449,
+      "city": "Gandajika",
+      "region_id": "COD-21",
+      "region": "Lomami",
+      "country": "COD",
+      "population": 208051,
+      "club_exception": false
+    },
+    {
+      "id": 2317397,
+      "city": "Bandundu Province",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 202904,
+      "club_exception": false
+    },
+    {
+      "id": 214614,
+      "city": "Kamina",
+      "region_id": "COD-15",
+      "region": "Haut-Lomami",
+      "country": "COD",
+      "population": 200184,
+      "club_exception": false
+    },
+    {
+      "id": 2315728,
+      "city": "Gemena",
+      "region_id": "COD-28",
+      "region": "Sud-Ubangi",
+      "country": "COD",
+      "population": 197159,
+      "club_exception": false
+    },
+    {
+      "id": 207570,
+      "city": "Mwene-Ditu",
+      "region_id": "COD-21",
+      "region": "Lomami",
+      "country": "COD",
+      "population": 189177,
+      "club_exception": false
+    },
+    {
+      "id": 922806,
+      "city": "Kipushi",
+      "region_id": "COD-14",
+      "region": "Haut-Katanga",
+      "country": "COD",
+      "population": 169635,
+      "club_exception": false
+    },
+    {
+      "id": 214974,
+      "city": "Kalemie",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 160961,
+      "club_exception": false
+    },
+    {
+      "id": 217745,
+      "city": "Bumba",
+      "region_id": "COD-25",
+      "region": "Mongala",
+      "country": "COD",
+      "population": 154586,
+      "club_exception": false
+    },
+    {
+      "id": 2312888,
+      "city": "Mbanza-Ngungu",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 142773,
+      "club_exception": false
+    },
+    {
+      "id": 219057,
+      "city": "Beni",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 140731,
+      "club_exception": false
+    },
+    {
+      "id": 2312393,
+      "city": "Moanda",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 128804,
+      "club_exception": false
+    },
+    {
+      "id": 211734,
+      "city": "Lisala",
+      "region_id": "COD-25",
+      "region": "Mongala",
+      "country": "COD",
+      "population": 117464,
+      "club_exception": false
+    },
+    {
+      "id": 215976,
+      "city": "Ilebo",
+      "region_id": "COD-18",
+      "region": "Kasaï",
+      "country": "COD",
+      "population": 117245,
+      "club_exception": false
+    },
+    {
+      "id": 922083,
+      "city": "Tshilenge",
+      "region_id": "COD-22",
+      "region": "Lualaba",
+      "country": "COD",
+      "population": 116073,
+      "club_exception": false
+    },
+    {
+      "id": 2315419,
+      "city": "Inkisi",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 115317,
+      "club_exception": false
+    },
+    {
+      "id": 217834,
+      "city": "Bukama",
+      "region_id": "COD-15",
+      "region": "Haut-Lomami",
+      "country": "COD",
+      "population": 105530,
+      "club_exception": false
+    },
+    {
+      "id": 220075,
+      "city": "Bakwa",
+      "region_id": "COD-16",
+      "region": "Haut-Uélé",
+      "country": "COD",
+      "population": 100575,
+      "club_exception": false
+    },
+    {
+      "id": 923058,
+      "city": "Kambove",
+      "region_id": "COD-14",
+      "region": "Haut-Katanga",
+      "country": "COD",
+      "population": 99884,
+      "club_exception": false
+    },
+    {
+      "id": 218855,
+      "city": "Binga",
+      "region_id": "COD-25",
+      "region": "Mongala",
+      "country": "COD",
+      "population": 96790,
+      "club_exception": false
+    },
+    {
+      "id": 211647,
+      "city": "Lodja",
+      "region_id": "COD-27",
+      "region": "Sankuru",
+      "country": "COD",
+      "population": 91409,
+      "club_exception": false
+    },
+    {
+      "id": 213666,
+      "city": "Katwa",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 89352,
+      "club_exception": false
+    },
+    {
+      "id": 208182,
+      "city": "Mulongo",
+      "region_id": "COD-15",
+      "region": "Haut-Lomami",
+      "country": "COD",
+      "population": 89340,
+      "club_exception": false
+    },
+    {
+      "id": 2315579,
+      "city": "Idiofa",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 87882,
+      "club_exception": false
+    },
+    {
+      "id": 212360,
+      "city": "Kongolo",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 86932,
+      "club_exception": false
+    },
+    {
+      "id": 206047,
+      "city": "Rutshuru",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 82680,
+      "club_exception": false
+    },
+    {
+      "id": 209598,
+      "city": "Manono",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 82465,
+      "club_exception": false
+    },
+    {
+      "id": 220121,
+      "city": "Babamba",
+      "region_id": "COD-30",
+      "region": "Tshopo",
+      "country": "COD",
+      "population": 81740,
+      "club_exception": false
+    },
+    {
+      "id": 213940,
+      "city": "Kasongo",
+      "region_id": "COD-10",
+      "region": "Maniema",
+      "country": "COD",
+      "population": 81629,
+      "club_exception": false
+    },
+    {
+      "id": 2316259,
+      "city": "Bulungu",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 81393,
+      "club_exception": false
+    },
+    {
+      "id": 207596,
+      "city": "Mweka",
+      "region_id": "COD-18",
+      "region": "Kasaï",
+      "country": "COD",
+      "population": 81267,
+      "club_exception": false
+    },
+    {
+      "id": 215668,
+      "city": "Kabalo",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 81191,
+      "club_exception": false
+    },
+    {
+      "id": 209000,
+      "city": "Baudhuinville",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 81181,
+      "club_exception": false
+    },
+    {
+      "id": 217570,
+      "city": "Buta",
+      "region_id": "COD-13",
+      "region": "Bas-Uélé",
+      "country": "COD",
+      "population": 80751,
+      "club_exception": false
+    },
+    {
+      "id": 214390,
+      "city": "Kanyama",
+      "region_id": "COD-15",
+      "region": "Haut-Lomami",
+      "country": "COD",
+      "population": 80043,
+      "club_exception": false
+    },
+    {
+      "id": 209161,
+      "city": "Miabi",
+      "region_id": "COD-04",
+      "region": "Kasaï-Oriental",
+      "country": "COD",
+      "population": 79929,
+      "club_exception": false
+    },
+    {
+      "id": 2316770,
+      "city": "Bolenge",
+      "region_id": "COD-02",
+      "region": "Équateur",
+      "country": "COD",
+      "population": 79648,
+      "club_exception": false
+    },
+    {
+      "id": 2314523,
+      "city": "Kimpese",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 79539,
+      "club_exception": false
+    },
+    {
+      "id": 216281,
+      "city": "Goma",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 78200,
+      "club_exception": false
+    },
+    {
+      "id": 219414,
+      "city": "Basoko",
+      "region_id": "COD-30",
+      "region": "Tshopo",
+      "country": "COD",
+      "population": 76371,
+      "club_exception": false
+    },
+    {
+      "id": 8329635,
+      "city": "Hyosha",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 74502,
+      "club_exception": false
+    },
+    {
+      "id": 216404,
+      "city": "Gbadolite",
+      "region_id": "COD-26",
+      "region": "Nord-Ubangi",
+      "country": "COD",
+      "population": 73835,
+      "club_exception": false
+    },
+    {
+      "id": 214925,
+      "city": "Kalima",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 72327,
+      "club_exception": false
+    },
+    {
+      "id": 2315417,
+      "city": "Inongo",
+      "region_id": "COD-24",
+      "region": "Maï-Ndombe",
+      "country": "COD",
+      "population": 68852,
+      "club_exception": false
+    },
+    {
+      "id": 9946557,
+      "city": "Kituku",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 66378,
+      "club_exception": false
+    },
+    {
+      "id": 2311127,
+      "city": "Tshela",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 64210,
+      "club_exception": false
+    },
+    {
+      "id": 2313084,
+      "city": "Mangai",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 63713,
+      "club_exception": false
+    },
+    {
+      "id": 2314935,
+      "city": "Kenge",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 63317,
+      "club_exception": false
+    },
+    {
+      "id": 206847,
+      "city": "Nyunzu",
+      "region_id": "COD-29",
+      "region": "Tanganyika",
+      "country": "COD",
+      "population": 62565,
+      "club_exception": false
+    },
+    {
+      "id": 2311968,
+      "city": "Nioki",
+      "region_id": "COD-24",
+      "region": "Maï-Ndombe",
+      "country": "COD",
+      "population": 62153,
+      "club_exception": false
+    },
+    {
+      "id": 203717,
+      "city": "Yangambi",
+      "region_id": "COD-30",
+      "region": "Tshopo",
+      "country": "COD",
+      "population": 62082,
+      "club_exception": false
+    },
+    {
+      "id": 220448,
+      "city": "Aketi",
+      "region_id": "COD-13",
+      "region": "Bas-Uélé",
+      "country": "COD",
+      "population": 61437,
+      "club_exception": false
+    },
+    {
+      "id": 2312249,
+      "city": "Mushie",
+      "region_id": "COD-24",
+      "region": "Maï-Ndombe",
+      "country": "COD",
+      "population": 61336,
+      "club_exception": false
+    },
+    {
+      "id": 2313874,
+      "city": "Kutu",
+      "region_id": "COD-24",
+      "region": "Maï-Ndombe",
+      "country": "COD",
+      "population": 56061,
+      "club_exception": false
+    },
+    {
+      "id": 2316091,
+      "city": "Dibaya-Lubwe",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 55672,
+      "club_exception": false
+    },
+    {
+      "id": 11905965,
+      "city": "Mangina",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 55439,
+      "club_exception": false
+    },
+    {
+      "id": 210399,
+      "city": "Luputa",
+      "region_id": "COD-21",
+      "region": "Lomami",
+      "country": "COD",
+      "population": 54676,
+      "club_exception": false
+    },
+    {
+      "id": 212760,
+      "city": "Kirumba",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 52041,
+      "club_exception": false
+    },
+    {
+      "id": 213576,
+      "city": "Kayna",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 51103,
+      "club_exception": false
+    },
+    {
+      "id": 218680,
+      "city": "Boende",
+      "region_id": "COD-31",
+      "region": "Tshuapa",
+      "country": "COD",
+      "population": 50794,
+      "club_exception": false
+    },
+    {
+      "id": 923186,
+      "city": "Fungurume",
+      "region_id": "COD-22",
+      "region": "Lualaba",
+      "country": "COD",
+      "population": 50100,
+      "club_exception": false
+    },
+    {
+      "id": 210379,
+      "city": "Lusambo",
+      "region_id": "COD-27",
+      "region": "Sankuru",
+      "country": "COD",
+      "population": 49376,
+      "club_exception": false
+    },
+    {
+      "id": 2310763,
+      "city": "Zongo",
+      "region_id": "COD-28",
+      "region": "Sud-Ubangi",
+      "country": "COD",
+      "population": 48658,
+      "club_exception": false
+    },
+    {
+      "id": 217637,
+      "city": "Businga",
+      "region_id": "COD-26",
+      "region": "Nord-Ubangi",
+      "country": "COD",
+      "population": 48339,
+      "club_exception": false
+    },
+    {
+      "id": 204283,
+      "city": "Watsa",
+      "region_id": "COD-16",
+      "region": "Haut-Uélé",
+      "country": "COD",
+      "population": 47278,
+      "club_exception": false
+    },
+    {
+      "id": 2316748,
+      "city": "Bolobo",
+      "region_id": "COD-24",
+      "region": "Maï-Ndombe",
+      "country": "COD",
+      "population": 47032,
+      "club_exception": false
+    },
+    {
+      "id": 210674,
+      "city": "Lukula",
+      "region_id": "COD-27",
+      "region": "Sankuru",
+      "country": "COD",
+      "population": 46534,
+      "club_exception": false
+    },
+    {
+      "id": 212795,
+      "city": "Kipamba",
+      "region_id": "COD-15",
+      "region": "Haut-Lomami",
+      "country": "COD",
+      "population": 46430,
+      "club_exception": false
+    },
+    {
+      "id": 2313011,
+      "city": "Masi-Manimba",
+      "region_id": "COD-20",
+      "region": "Kwilu",
+      "country": "COD",
+      "population": 45775,
+      "club_exception": false
+    },
+    {
+      "id": 220223,
+      "city": "Aru",
+      "region_id": "COD-17",
+      "region": "Ituri",
+      "country": "COD",
+      "population": 45516,
+      "club_exception": false
+    },
+    {
+      "id": 210939,
+      "city": "Luebo",
+      "region_id": "COD-18",
+      "region": "Kasaï",
+      "country": "COD",
+      "population": 45443,
+      "club_exception": false
+    },
+    {
+      "id": 2315057,
+      "city": "Kasangulu",
+      "region_id": "COD-08",
+      "region": "Kongo-Central",
+      "country": "COD",
+      "population": 45400,
+      "club_exception": false
+    },
+    {
+      "id": 208725,
+      "city": "Mangbwalu",
+      "region_id": "COD-17",
+      "region": "Ituri",
+      "country": "COD",
+      "population": 45318,
+      "club_exception": false
+    },
+    {
+      "id": 214297,
+      "city": "Kanyobagonga",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 44146,
+      "club_exception": false
+    },
+    {
+      "id": 215558,
+      "city": "Kabeya-Kamwanga",
+      "region_id": "COD-04",
+      "region": "Kasaï-Oriental",
+      "country": "COD",
+      "population": 44093,
+      "club_exception": false
+    },
+    {
+      "id": 922597,
+      "city": "Malemba",
+      "region_id": "COD-22",
+      "region": "Lualaba",
+      "country": "COD",
+      "population": 44027,
+      "club_exception": false
+    },
+    {
+      "id": 213851,
+      "city": "Katanda",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 42105,
+      "club_exception": false
+    },
+    {
+      "id": 211069,
+      "city": "Lubero",
+      "region_id": "COD-11",
+      "region": "Nord-Kivu",
+      "country": "COD",
+      "population": 41722,
+      "club_exception": false
+    },
+    {
+      "id": 217100,
+      "city": "Djugu",
+      "region_id": "COD-17",
+      "region": "Ituri",
+      "country": "COD",
+      "population": 41409,
+      "club_exception": false
+    },
+    {
+      "id": 2317285,
+      "city": "Basankusu",
+      "region_id": "COD-02",
+      "region": "Équateur",
+      "country": "COD",
+      "population": 41141,
+      "club_exception": false
+    }
+  ],
+  "rank": 40
+}

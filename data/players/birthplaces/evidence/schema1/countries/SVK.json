@@ -1,0 +1,256 @@
+{
+  "code": "SVK",
+  "rank": 45,
+  "cities": [
+    {
+      "id": 3060972,
+      "city": "Bratislava",
+      "population": 423737
+    },
+    {
+      "id": 724443,
+      "city": "Košice",
+      "population": 225044
+    },
+    {
+      "id": 3058213,
+      "city": "Petržalka",
+      "population": 112380
+    },
+    {
+      "id": 3058531,
+      "city": "Nitra",
+      "population": 86329
+    },
+    {
+      "id": 723819,
+      "city": "Prešov",
+      "population": 82927
+    },
+    {
+      "id": 3056508,
+      "city": "Žilina",
+      "population": 81219
+    },
+    {
+      "id": 3061186,
+      "city": "Banská Bystrica",
+      "population": 74590
+    },
+    {
+      "id": 3057124,
+      "city": "Trnava",
+      "population": 62806
+    },
+    {
+      "id": 3057140,
+      "city": "Trenčín",
+      "population": 58278
+    },
+    {
+      "id": 3058780,
+      "city": "Martin",
+      "population": 51139
+    },
+    {
+      "id": 723846,
+      "city": "Poprad",
+      "population": 49091
+    },
+    {
+      "id": 3058000,
+      "city": "Prievidza",
+      "population": 43645
+    },
+    {
+      "id": 3056459,
+      "city": "Zvolen",
+      "population": 39844
+    },
+    {
+      "id": 3058060,
+      "city": "Považská Bystrica",
+      "population": 37483
+    },
+    {
+      "id": 3058472,
+      "city": "Nové Zámky",
+      "population": 36781
+    },
+    {
+      "id": 724144,
+      "city": "Michalovce",
+      "population": 35874
+    },
+    {
+      "id": 3059564,
+      "city": "Karlova Ves",
+      "population": 35644
+    },
+    {
+      "id": 3060322,
+      "city": "Dúbravka",
+      "population": 35518
+    },
+    {
+      "id": 723526,
+      "city": "Spišská Nová Ves",
+      "population": 34855
+    },
+    {
+      "id": 3059435,
+      "city": "Komárno",
+      "population": 32287
+    },
+    {
+      "id": 3059436,
+      "city": "Komárno",
+      "population": 32287
+    },
+    {
+      "id": 3059101,
+      "city": "Levice",
+      "population": 30556
+    },
+    {
+      "id": 724627,
+      "city": "Humenné",
+      "population": 30450
+    },
+    {
+      "id": 725168,
+      "city": "Bardejov",
+      "population": 30267
+    },
+    {
+      "id": 3059050,
+      "city": "Liptovský Mikuláš",
+      "population": 30162
+    },
+    {
+      "id": 3058202,
+      "city": "Piešťany",
+      "population": 26862
+    },
+    {
+      "id": 3057789,
+      "city": "Ružomberok",
+      "population": 26671
+    },
+    {
+      "id": 3058986,
+      "city": "Lučenec",
+      "population": 25191
+    },
+    {
+      "id": 3058210,
+      "city": "Pezinok",
+      "population": 24443
+    },
+    {
+      "id": 3057174,
+      "city": "Topoľčany",
+      "population": 24086
+    },
+    {
+      "id": 3058117,
+      "city": "Podunajské Biskupice",
+      "population": 23464
+    },
+    {
+      "id": 723358,
+      "city": "Trebišov",
+      "population": 22851
+    },
+    {
+      "id": 3060308,
+      "city": "Dunajská Streda",
+      "population": 22730
+    },
+    {
+      "id": 3060835,
+      "city": "Čadca",
+      "population": 22655
+    },
+    {
+      "id": 723559,
+      "city": "Snina",
+      "population": 22221
+    },
+    {
+      "id": 3060346,
+      "city": "Dubnica nad Váhom",
+      "population": 21914
+    },
+    {
+      "id": 723736,
+      "city": "Rimavská Sobota",
+      "population": 21434
+    },
+    {
+      "id": 3058268,
+      "city": "Partizánske",
+      "population": 20739
+    },
+    {
+      "id": 3056708,
+      "city": "Vrakuňa",
+      "population": 20711
+    },
+    {
+      "id": 723195,
+      "city": "Vranov nad Topľou",
+      "population": 20595
+    },
+    {
+      "id": 3057769,
+      "city": "Šaľa",
+      "population": 20239
+    },
+    {
+      "id": 3057692,
+      "city": "Senec",
+      "population": 20115
+    },
+    {
+      "id": 3060095,
+      "city": "Hlohovec",
+      "population": 19883
+    },
+    {
+      "id": 3060950,
+      "city": "Brezno",
+      "population": 19866
+    },
+    {
+      "id": 3057691,
+      "city": "Senica",
+      "population": 19355
+    },
+    {
+      "id": 3058477,
+      "city": "Nové Mesto nad Váhom",
+      "population": 19325
+    },
+    {
+      "id": 3058897,
+      "city": "Malacky",
+      "population": 18804
+    },
+    {
+      "id": 3060405,
+      "city": "Dolný Kubín",
+      "population": 17660
+    },
+    {
+      "id": 3077170,
+      "city": "Devínska Nová Ves",
+      "population": 17153
+    },
+    {
+      "id": 723713,
+      "city": "Rožňava",
+      "population": 17122
+    }
+  ]
+}
