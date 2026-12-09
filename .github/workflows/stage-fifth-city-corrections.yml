@@ -1,0 +1,17 @@
+name: Stage final Ivorian correction
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/stage-fifth-city-corrections.yml]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/stage-birthplace-city-corrections.py --rules city-exclusion-fifth-review.json --output /tmp/fifth/staged.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-fifth-city-corrections
+          path: /tmp/fifth/staged.json
