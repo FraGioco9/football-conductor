@@ -54,7 +54,7 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
      view==='matches'?{playerId:id,providerId:'authoritative-world',world,status:'available',filters:{seasons:[1],competitions:['IT-1']},total:1,nextCursor:null,
       items:[{matchId:'42',season:1,day:20,competitionId:'IT-1',side:'home',venue:'home',clubId:'IT-1',opponentId:'IT-2',result:{homeGoals:1,awayGoals:0},performance:{minutes:90,rating:7.2}}]}:
      {player:{id,display_name:'QA Player '+id,nationality:'ITA',primary_position:'ST',secondary_positions:[],age:23,clubKey:null,portraitApproved:false},contract:{status:'free_agent'},representation:null};
-    return route.fulfill({status:200,contentType:'application/json',headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},body:JSON.stringify(value)});
+    return route.fulfill({status:200,contentType:'application/json',headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},body:JSON.stringify(value)});
    }
    const preview=path==='/api/matches';
    const players=path==='/api/players'&&stage==='persistent-pilot'&&url.searchParams.has('offset');

@@ -31,7 +31,7 @@ async function statsCase(browser,engine){
  try{
   await context.route('**/api/world',route=>route.fulfill({json:{world}}));
   await context.route('**/api/account/permissions',route=>route.fulfill({status:401,json:{}}));
-  await context.route('**/api/players/7',route=>route.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:player(7)}}));
+  await context.route('**/api/players/7',route=>route.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:player(7)}}));
   await context.route('**/api/players/7/stats',route=>route.fulfill({
    json:{playerId:7,status:'empty',seasons:[]}
   }));
@@ -94,7 +94,7 @@ async function directoryCase(browser,engine){
    });
   await context.route('**/api/world',route=>route.fulfill({json:{world}}));
   await context.route('**/api/account/permissions',route=>route.fulfill({status:401,json:{}}));
-  await context.route('**/api/players/1',route=>route.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:player(1)}}));
+  await context.route('**/api/players/1',route=>route.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:player(1)}}));
   await context.route('**/api/players?*',route=>{
    const url=new URL(route.request().url()),offset=Number(url.searchParams.get('offset'));
    assert.ok([0,50,100].includes(offset),'bounded 50-player offsets');
