@@ -700,6 +700,115 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
 });
 
 
+// Discovery gate: never force Carry or an uninterrupted outcome. A
+// reception receipt, an observed provisional control, a movement decision
+// and a later physical CARRY are deliberately four distinct observations.
+test('F1-B17 native graded receiving to Carry continuity across collective and full-field sessions',
+ {timeout:240000},async()=>{
+ const R=await initializeRapier(rapier),rows=[];
+ const cases=[{id:'duel-3v3',variantIndex:1,full:false},
+  {id:'overload-2v1',variantIndex:0,full:false},
+  {id:'full-field-native',variantIndex:5,full:true}];
+ for(const side of ['home','away'])for(const {id,variantIndex,full} of cases)
+ for(const mode of ['motion','cushion']){
+  const lab=full?
+   createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true,groundControlMode:mode}):
+   createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,
+    collectiveApproaches:true,groundLeadEnabled:true,groundControlMode:mode});
+  try{
+   const deliveries=new Map(),episodes=[],carryEvidence=new Map();
+   let ticks=0;
+   for(let i=1;i<=600;i++){
+    const f=lab.step();ticks=i;
+    const tick=full?f.tick:f.physicsTick,control=full?f.control:f.collectiveControl;
+    const receipt=full?f.reception:f.latestOrientedReception;
+    const decisions=(full?f.decisions:f.smallSidedMovementDecisions)??[];
+    const players=full?f.players:f.observedMovementPlayers;
+    const records=lab.canonicalActionJournalLatest().filter(r=>r.kind==='action');
+    const a=f.action;
+    assert.equal(tick,i);
+    assert.equal(full?f.officialPossession:f.officialMatchPossession,false);
+    assert.equal(control.officialPossession,false);
+    if(a?.action==='pass'&&a.actualPhysicsImpulseApplied===true&&
+       a.passTarget?.deliveryProfile!=='lofted')
+     deliveries.set(tick,{actor:a.playerId,recipient:a.recipientId,lead:!!a.passTarget?.leadTarget});
+    if(a?.action==='carry'&&a.appliedByRapier===true&&a.actualPhysicsImpulseApplied===true&&a.tick===tick)
+     carryEvidence.set(a.playerId+'|'+tick,'executor');
+    for(const ev of f.nativeCarryContactEvents??[]){
+     if(ev.kind==='carry'&&ev.source==='native-solver-contact'&&ev.additionalImpulseApplied===false&&
+        ev.tick===tick&&(ev.solverImpulseEstimateNs>0||ev.manifoldNormalImpulseSumNs>0))
+      carryEvidence.set(ev.id+'|'+ev.contactStartTick,'solver');
+    }
+    for(const ep of episodes){
+     if(ep.end||tick<=ep.receptionTick)continue;
+     const actor=players.find(p=>p.id===ep.actor);
+     assert.ok(actor,'canonical receiver remains in the physical frame');
+     ep.maxGapM=Math.max(ep.maxGapM,Math.hypot(f.ball.position.x-actor.x,f.ball.position.y-actor.y));
+     if(decisions.some(d=>d.id===ep.actor&&d.kind==='carry-ball'))ep.carryMovementTicks++;
+     const carried=records.find(r=>r.type==='CARRY'&&r.actorId===ep.actor&&r.occurrenceTick>ep.receptionTick);
+     const competing=(f.starts??[]).some(id=>id!==ep.actor);
+     if(competing||control.kind!=='controlled'||control.playerId!==ep.actor){
+      ep.end=competing?'competing-contact':'control-lost';ep.endTick=tick;
+     }else if(carried){
+      const witness=carryEvidence.get(ep.actor+'|'+carried.occurrenceTick);
+      assert.ok(witness,'CARRY must have a distinct later physical impulse or solver episode');
+      ep.carry={tick:carried.occurrenceTick,recognitionTick:tick,source:witness};
+      ep.end='continuous-carry';ep.endTick=tick;
+     }else if(a?.tick===tick&&a.playerId===ep.actor&&a.action!=='carry'){
+      ep.end='other-action:'+a.action;ep.endTick=tick;
+     }else if(tick-ep.receptionTick>=120){
+      ep.end='observation-limit';ep.endTick=tick;
+     }
+    }
+    if(receipt?.tick===tick&&receipt.groundControlMode===mode){
+     const pass=deliveries.get(receipt.originalPassTick);
+     assert.ok(pass&&pass.actor===receipt.originalPassActorId&&pass.recipient===receipt.actorId,
+      'graded receipt must link the actual prior ground pass');
+     assert.ok(receipt.originalPassTick<tick);
+     assert.equal(receipt.nativeExclusiveShoeStart,true);
+     assert.equal(receipt.originalRapierBallBody,true);
+     assert.equal(receipt.actualPhysicsImpulseApplied,true);
+     assert.equal(receipt.officialPossession,false);
+     assert.equal(records.filter(r=>r.type==='RECEPTION'&&r.actorId===receipt.actorId&&r.occurrenceTick===tick).length,1);
+     assert.equal(records.filter(r=>r.type==='CARRY'&&r.occurrenceTick===tick).length,0);
+     const actor=players.find(p=>p.id===receipt.actorId);
+     assert.ok(actor);
+     const gap=Math.hypot(f.ball.position.x-actor.x,f.ball.position.y-actor.y);
+     const handed=control.kind==='controlled'&&control.playerId===receipt.actorId&&control.sourceTick===tick;
+     const ep={actor:receipt.actorId,passTick:receipt.originalPassTick,lead:pass.lead,
+      receptionTick:tick,quality:receipt.groundReceivingQuality.quality,
+      usedSafeFallback:receipt.usedSafeFallback,relativeExitMps:Math.hypot(f.ball.velocity.x-actor.vx,f.ball.velocity.y-actor.vy),
+      gapM:gap,maxGapM:gap,handed,carryMovementTicks:0,carry:null,
+      end:handed?null:'no-handoff',endTick:handed?null:tick};
+     assert.ok(ep.quality>0&&ep.quality<=1);
+     if(handed)assert.ok(ep.relativeExitMps<=2.5+1e-6);
+     episodes.push(ep);
+    }
+    if(full?f.phase!=='first-half':!!f.refereeEvidence?.lastEvent)break;
+   }
+   for(const ep of episodes)if(!ep.end){ep.end='session-ended';ep.endTick=ticks;}
+   const journal=lab.canonicalActionJournalSnapshot();
+   assert.equal(journal.officialMatchAuthority,false);
+   for(const ep of episodes.filter(e=>e.carry)){
+    assert.equal(journal.actions.filter(a=>a.type==='CARRY'&&a.actorId===ep.actor&&a.occurrenceTick===ep.carry.tick).length,1);
+    assert.ok(ep.carry.tick>ep.receptionTick&&ep.receptionTick>ep.passTick);
+    assert.ok(ep.carryMovementTicks>0);
+   }
+   const row={id,side,variantIndex,full,mode,ticks,groundPasses:deliveries.size,episodes};
+   rows.push(row);
+   console.log('F1_B17_NATIVE_HANDOFF_CASE '+JSON.stringify(row));
+  }finally{lab.dispose();}
+ }
+ const totals={cases:rows.length,receptions:rows.reduce((n,r)=>n+r.episodes.length,0),
+  handoffs:rows.reduce((n,r)=>n+r.episodes.filter(e=>e.handed).length,0),
+  continuousCarry:rows.reduce((n,r)=>n+r.episodes.filter(e=>e.carry).length,0)};
+ console.log('F1_B17_NATIVE_HANDOFF_TOTALS '+JSON.stringify(totals));
+ assert.equal(totals.cases,12);
+ assert.ok(totals.receptions>0,'native graded reception must be observed');
+ assert.ok(totals.handoffs>0,'provisional handoff must be physically witnessed');
+ assert.ok(totals.continuousCarry>0,'at least one uninterrupted reception to distinct physical CARRY is required; inspect case logs if absent');
+});
+
 test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on distinct native shoe START',
  {timeout:90000},async()=>{
  const R=await initializeRapier(rapier),side='away',id='overload-2v1',variantIndex=0;
