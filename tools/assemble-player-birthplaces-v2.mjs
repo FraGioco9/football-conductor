@@ -11,7 +11,17 @@ assert(rel.startsWith('..')||isAbsolute(rel),'Output must be outside canonical c
 const read=(dir,p)=>JSON.parse(readFileSync(join(dir,p),'utf8'));
 const manifest=read(base,'manifest.json');assert.equal(manifest.schema_version,1);
 const regional=read(evidence,'regional-index.json');
-const regions=new Map(regional.regions.map(r=>[r.id,r]));
+const review=read(canonical,'region-name-review.json');
+const reviewed=new Map(review.regions.map(r=>[r.id,r]));
+assert.equal(reviewed.size,regional.regions.length);
+const localizedRegions=regional.regions.map(r=>{
+ const entry=reviewed.get(r.id);
+ assert(entry&&entry.source_name===r.name,'Missing or stale region review '+r.id);
+ assert(entry.name===entry.name.normalize('NFC')&&entry.name.trim()===entry.name&&entry.name.length);
+ assert([...entry.name].every(c=>!(/\p{L}/u.test(c))||/\p{Script=Latin}/u.test(c)),'Non-Latin regional name '+r.id);
+ return {...r,name:entry.name};
+});
+const regions=new Map(localizedRegions.map(r=>[r.id,r]));
 const geo=new Map(regional.cities.map(r=>[r.id,r]));
 const names=new Map(read(evidence,'city-name-index.json').names.map(r=>[r.id,r.city]));
 const mapping=read(canonical,'club-geography-review.json').mappings;
@@ -43,6 +53,6 @@ for(const [code,cities] of [...banks].sort(([a],[b])=>a.localeCompare(b,'en'))){
  write('countries/'+code+'.json',bank);
  coverage.push({code,rank,quota:prior?.quota??0,count:cities.length,quota_count:cities.filter(c=>!c.club_exception).length,sha256:createHash('sha256').update(json(bank)).digest('hex')});
 }
-write('regions.json',regional.regions);write('clubs.json',mapping);
+write('regions.json',localizedRegions);write('clubs.json',mapping);
 write('manifest.json',{...manifest,schema_version:2,coverage,total_cities:geo.size,total_regions:regions.size,geographic_countries:banks.size,nationality_countries:manifest.coverage.length,club_exceptions:geo.size-original.size});
 console.log('Schema 2 staging assembly complete',geo.size,regions.size,banks.size);
