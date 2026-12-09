@@ -71,6 +71,18 @@
    if(lo>hi)throw Error('primarySuitability');
    opts.primarySuitability=lo===hi?lo:[lo,hi];
   }
+  if(raw.club&&raw.club!=='none'){
+   const match=/^(BR|DE|ENG|ES|FR|IT|NL|PT)-(\d+)$/.exec(raw.club);
+   if(!match||Number(match[2])<1||Number(match[2])>40)throw Error('club');
+   opts.club={countryId:match[1],clubId:Number(match[2])};
+  }
+  const country=raw.birthplaceCountry||'auto',region=raw.birthplaceRegion||'auto',city=raw.birthplaceCity||'auto';
+  if(country!=='auto'){
+   if(!countries.includes(country)&&country!=='MCO')throw Error('birthplaceCountry');
+   opts.birthplaceCountry=country;
+   if(region!=='auto'){if(!region.startsWith(country+'-'))throw Error('birthplaceRegion');opts.birthplaceRegion=region;}
+   if(city!=='auto'){if(!/^\d+$/.test(city)||!Number.isSafeInteger(Number(city))||Number(city)<1)throw Error('birthplaceCity');opts.birthplaceCity=Number(city);}
+  }else if(region!=='auto'||city!=='auto')throw Error('birthplaceCountry');
   const primary=raw.primaryNationality||'';
   if(primary){if(!countries.includes(primary))throw Error('primaryNationality');opts.primaryNationality=primary;}
   const mode=raw.secondaryMode||'automatic';
