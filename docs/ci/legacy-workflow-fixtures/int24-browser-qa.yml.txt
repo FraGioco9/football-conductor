@@ -288,7 +288,7 @@ jobs:
         with:
           name: int24-browser-${{ matrix.lane }}-screenshots
           path: |
-            ${{ runner.temp }}/fc-ci-artifacts/
+            ${{ runner.temp }}/fa-ci-artifacts/
             int24-browser-artifacts/
             /tmp/int24-preview.log
           if-no-files-found: warn

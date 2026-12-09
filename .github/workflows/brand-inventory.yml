@@ -1,7 +1,5 @@
 name: Brand inventory
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [audit/1017-brand-inventory]
   workflow_dispatch:

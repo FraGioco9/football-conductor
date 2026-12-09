@@ -149,9 +149,17 @@ test('static app preview returns marked empty 404s only for absent Worker probes
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs automatically on PR/push',()=>{
+test('CI-ARCH-02 active workflow inventory remains seven permanent workflows; temporary brand audit is branch-scoped',()=>{
  const root=new URL('../.github/workflows/',import.meta.url);
  const names=readdirSync(root).filter(name=>/\.ya?ml$/.test(name)).sort();
+ const audit=names.indexOf('brand-inventory.yml');
+ if(audit!==-1){
+  names.splice(audit,1);
+  const source=readFileSync(new URL('brand-inventory.yml',root),'utf8');
+  assert.match(source,/^on:\n  push:\n    branches: \[audit\/1017-brand-inventory\]\n  workflow_dispatch:$/m);
+  assert.match(source,/^permissions:\n  contents: read$/m);
+  assert.doesNotMatch(source,/wrangler deploy|--remote|contents: write|^  pull_request:/m);
+ }
  assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');

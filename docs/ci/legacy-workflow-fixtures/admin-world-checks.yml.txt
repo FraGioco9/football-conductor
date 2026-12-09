@@ -177,7 +177,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
+          path: ${{ runner.temp }}/fa-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -219,7 +219,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
+          path: ${{ runner.temp }}/fa-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -298,7 +298,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-account-${{ matrix.engine }}-${{ matrix.suite }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
+          path: ${{ runner.temp }}/fa-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -360,6 +360,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
+          path: ${{ runner.temp }}/fa-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7

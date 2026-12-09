@@ -404,7 +404,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // preliminary path-based routing, not authorization to rewrite historical data.
  const reviewedToolRecords=[
   ["tools/benchmark-standings-first-paint.mjs","Phase 3 performance log protocol",[["~U_PERF",1],["~U_PERF_SUMMARY",1]]],
-  ["tools/brand-namespace-audit.mjs","audit patterns intentionally match retired contracts",[["~U-MAIN-PROTECTION",1],["X-~U-ARC",1],["__~L_dev__",2],["~L-nav01-expanded",1],["~L-preview-source-",1],["~L:roster-contracts:v",1],["~L_player",1]]],
+  ["tools/brand-namespace-audit.mjs","audit patterns intentionally match retired contracts",[["~U-MAIN-PROTECTION",1],["X-~U-ARC",1],["__~L_dev__",2],["~L-preview-source-",1],["~L:roster-contracts:v",1],["~L_player",1]]],
   ["tools/ci-opt-01-node-runner.mjs","negative CI environment overrides",[["~U_ADMIN_API_POOL",2],["~U_ADMIN_API_TARGET",2],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",2],["~U_DEV_LAN",2],["~U_DEV_LAN_HOST",2],["~U_DEV_OPERATOR_SOURCE",2]]],
   ["tools/ci-run.mjs","Phase 3 CI artifact path",[["~L-ci-artifacts",1]]],
   ["tools/dev-admin-api-proxy.mjs","currency header transport #891/#894",[["X-~U-CC-Denomination",1],["x-~L-cc-denomination",1]]],
