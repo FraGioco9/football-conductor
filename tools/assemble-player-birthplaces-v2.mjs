@@ -71,6 +71,22 @@ if(existsSync(correctionPath)){
   city.population=r.population;
  }
 }
+const romanizationPath=join(canonical,'city-romanization-review.json');
+if(existsSync(romanizationPath)){
+ const romanization=read(canonical,'city-romanization-review.json');
+ const entries=new Map(romanization.entries.map(r=>[r.id,r]));
+ assert.equal(entries.size,romanization.entries.length);
+ for(const city of [...banks.values()].flat()){
+  const entry=entries.get(city.id);
+  if(entry){
+   assert(entry.country===city.country&&entry.previous===city.city&&entry.city.trim()===entry.city&&entry.city.length&&entry.city===entry.city.normalize('NFC'),'Invalid city romanization '+city.id);
+   city.city=entry.city;
+   entries.delete(city.id);
+  }
+  assert([...city.city].every(c=>!(/\p{L}/u.test(c))||/\p{Script=Latin}/u.test(c)),'Non-Latin city '+city.id);
+ }
+ assert.equal(entries.size,0,'Unused city romanization entry');
+}
 assert.equal(mapping.length,320);
 for(const r of mapping)assert(geo.has(r.geonames_id)&&r.review_status==='reviewed-city-region');
 mkdirSync(out,{recursive:false});mkdirSync(join(out,'countries'));
