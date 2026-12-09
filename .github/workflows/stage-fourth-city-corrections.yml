@@ -1,0 +1,19 @@
+name: Stage fourth birthplace city corrections
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/stage-fourth-city-corrections.yml]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/stage-birthplace-city-corrections.py --rules city-exclusion-fourth-review.json --output /tmp/fourth/staged.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-fourth-city-corrections
+          path: /tmp/fourth/staged.json
+          if-no-files-found: error
