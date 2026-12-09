@@ -13,7 +13,12 @@ import {createNumericalProgressionRuleset,seasonProgressionBudgets,PROGRESSION_R
 
 const check=(condition:unknown,message:string)=>{if(!condition)throw Error(message);};
 const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
-const uniform=Object.freeze(Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,1])));
+// Natural is uniform only within the approved role-type support. Recovery
+// uses this same support, so saturation cannot leak into excluded attributes.
+const outfieldNatural=Object.freeze(Object.fromEntries(PROGRESSION_ATTRIBUTES.filter(a=>!a.startsWith('gk_')).map(a=>[a,1])));
+const keeperProfile=getPositionAttributeProfile('GK');
+const goalkeeperNatural=Object.freeze(Object.fromEntries([...new Set([...keeperProfile.essential,...keeperProfile.support,...keeperProfile.additional])].map(a=>[a,1])));
+check(Object.keys(outfieldNatural).length===16&&Object.keys(goalkeeperNatural).length===12,'invalid Natural support');
 const roleRules=createNaturalAllocationRules(PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS);
 const rules=createNumericalProgressionRuleset();
 type Attributes=NaturalPlayer['attributes'];
@@ -65,8 +70,8 @@ export function planDailyProgressionAllocations(player:NaturalPlayer,initialSuit
  check(Array.isArray(secondary)&&secondary.length<=5&&!secondary.includes(primary)&&new Set(secondary).size===secondary.length,'invalid natural positions');
  for(const role of secondary)getPositionAttributeProfile(role);
  check(input.kind==='eligible'||input.kind==='ineligible','missing training eligibility');
- const budgets=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age);
- const naturalAllocation=allocateSpecificExperience(share(budgets.natural,day,56),attrs,uniform);
+ const budgets=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age,primary);
+ const naturalAllocation=allocateSpecificExperience(share(budgets.natural,day,56),attrs,primary==='GK'?goalkeeperNatural:outfieldNatural);
  const components:Component[]=[{source:'Natural Development',allocated:naturalAllocation.allocated}];
  let groupAllocation:SaturationAllocation|null=null,individualAllocation:SaturationAllocation|null=null;
  let individual:IndividualTraining|null=null;

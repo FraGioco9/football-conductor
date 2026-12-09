@@ -31,7 +31,7 @@ export function planSportingExperience(player:NaturalPlayer,initialSuitability:n
  check(player.careerStatus==='active'&&Number.isSafeInteger(player.playerId)&&player.playerId>0,'ineligible Sporting player');
  validateProgressionAttributes(player.attributes);
  const attrs=player.attributes;
- const reference=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age).sporting/25;
+ const reference=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age,player.primaryPosition).sporting/25;
  const attendance=allocateNaturalExperience(input.kind==='not-selected'?0:units(reference*.1),attrs,player.primaryPosition,player.secondaryPositions,roleRules);
  let appearance:SaturationAllocation|null=null,time:SaturationAllocation|null=null;
  if(input.kind==='played'){

@@ -1,10 +1,14 @@
 // #1043: numerical progression rules, opt-in and private.
 // No event admission, persistence, ruleset migration or production activation.
+import {getPositionAttributeProfile} from '../../players-generator-core.mjs';
 import {createProgressionRuleset,XP_UNITS_PER_XP} from './attribute-xp.ts';
 
 export const PROGRESSION_RULESET_VERSION='player-progression-v1';
 export const NOMINAL_SEASON_XP=10_000;
 export const THRESHOLD_VARIATION_BPS=3000;
+// Owner-approved compensation for narrower Natural support. Applied to all
+// three nominal XP sources once, according to the primary natural role.
+export const PROGRESSION_BUDGET_FACTORS=Object.freeze({outfield:.94,goalkeeper:.90});
 export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:65,other:30,outfieldKeeper:3});
 export const PROGRESSION_SECONDARY_SHARE_BPS=Object.freeze([0,1500,2500,3200,3600,3800]);
 const suitabilityKnots=[1,25,45,55,65,75,85] as const;
@@ -29,12 +33,14 @@ function interpolate(xs:readonly number[],ys:readonly number[],x:number){
 }
 // Initial suitability is an immutable career input, not the current match score.
 // Aptitude is included in this budget exactly once.
-export function personalAnnualXP(initialSuitability:number,aptitude:number){
+export function personalAnnualXP(initialSuitability:number,aptitude:number,primaryPosition:string){
+ getPositionAttributeProfile(primaryPosition);
  range(initialSuitability,1,99,'initial suitability');
  range(aptitude,1,99,'aptitude');
  if(!Number.isInteger(aptitude))throw Error('invalid aptitude');
  return interpolate(suitabilityKnots,budgets.map(row=>interpolate(aptitudeKnots,row,aptitude)),initialSuitability)
-  *interpolate([45,65,85],[1.17,1.17,1],initialSuitability);
+  *interpolate([45,65,85],[1.17,1.17,1],initialSuitability)
+  *(primaryPosition==='GK'?PROGRESSION_BUDGET_FACTORS.goalkeeper:PROGRESSION_BUDGET_FACTORS.outfield);
 }
 export function progressionAgeFactor(age:number){
  range(age,16,40,'age');
@@ -46,7 +52,8 @@ export function referenceThresholdXP(attribute:number){
  range(attribute,1,98,'attribute threshold');
  if(!Number.isInteger(attribute))throw Error('invalid attribute threshold');
  const x=(attribute-1)/97;
- return 500+260*x+1000*x**5+8240*x**18;
+ // One common curve for every attribute: no role penalty or suitability cap.
+ return 1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64;
 }
 export function createNumericalProgressionRuleset(){
  // Retain the existing backend fixed-point denomination; do not reinterpret
@@ -60,8 +67,8 @@ export function createNumericalProgressionRuleset(){
  }
  return createProgressionRuleset(PROGRESSION_RULESET_VERSION,thresholds,THRESHOLD_VARIATION_BPS);
 }
-export function seasonProgressionBudgets(initialSuitability:number,aptitude:number,age:number){
- const total=Math.round(personalAnnualXP(initialSuitability,aptitude)*progressionAgeFactor(age)*XP_UNITS_PER_XP);
+export function seasonProgressionBudgets(initialSuitability:number,aptitude:number,age:number,primaryPosition:string){
+ const total=Math.round(personalAnnualXP(initialSuitability,aptitude,primaryPosition)*progressionAgeFactor(age)*XP_UNITS_PER_XP);
  const natural=Math.round(total*.4),training=Math.round(total*.3);
  return Object.freeze({total,natural,training,sporting:total-natural-training});
 }

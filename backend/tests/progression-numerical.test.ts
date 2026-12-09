@@ -8,28 +8,40 @@ it('keeps the approved global convex thresholds and explicit 30% variation',()=>
  assert.equal(r.version,PROGRESSION_RULESET_VERSION);
  assert.equal(r.variationBps,3000);
  assert.equal((r.referenceThresholds).length,98);
- assert.equal(r.referenceThresholds[0],500*XP_UNITS_PER_XP);
- assert.equal(r.referenceThresholds[97],10000*XP_UNITS_PER_XP);
- for(let i=2;i<98;i++)assert.ok((r.referenceThresholds[i]-r.referenceThresholds[i-1])>=(r.referenceThresholds[i-1]-r.referenceThresholds[i-2]));
+ assert.equal(r.referenceThresholds[0],610*XP_UNITS_PER_XP);
+ assert.equal(r.referenceThresholds[97],92200*XP_UNITS_PER_XP);
+ for(let i=1;i<98;i++){
+  assert.ok(r.referenceThresholds[i]>r.referenceThresholds[i-1]);
+  if(i>=2)assert.ok(r.referenceThresholds[i]-r.referenceThresholds[i-1]>=r.referenceThresholds[i-1]-r.referenceThresholds[i-2]);
+  const x=i/97;
+  assert.ok(Math.abs(r.referenceThresholds[i]/XP_UNITS_PER_XP-(1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64))<.0001);
+ }
+ assert.equal(Math.round(referenceThresholdXP(85)),2241);
+ assert.equal(Math.round(referenceThresholdXP(97)),51640);
  assert.throws(()=>referenceThresholdXP(99));
 });
 it('interpolates the personal budget and applies age only once',()=>{
- assert.ok(Math.abs((personalAnnualXP(65,47))-(9340.11))<0.5*10**-8);
- assert.equal(personalAnnualXP(85,99),136041);
- assert.equal(personalAnnualXP(99,99),136041);
- assert.ok(Math.abs((personalAnnualXP(70,47))-((7983+9021)/2*1.1275))<0.5*10**-8);
+ for(const [role,factor] of [['ST',.94],['GK',.90]] as const){
+  assert.ok(Math.abs(personalAnnualXP(65,47,role)-9340.11*factor)<1e-8);
+  assert.ok(Math.abs(personalAnnualXP(85,99,role)-136041*factor)<1e-8);
+  assert.equal(personalAnnualXP(99,99,role),personalAnnualXP(85,99,role));
+  assert.ok(Math.abs(personalAnnualXP(70,47,role)-(7983+9021)/2*1.1275*factor)<1e-8);
+ }
+ assert.throws(()=>personalAnnualXP(65,47,'unknown'));
  assert.equal(progressionAgeFactor(16),1.12);
  assert.ok((progressionAgeFactor(32))>(0));
  assert.equal(progressionAgeFactor(35),0);
  assert.equal(progressionAgeFactor(40),0);
- for(let age=16;age<=40;age++){
-  const b=seasonProgressionBudgets(85,99,age);
+ for(const role of ['ST','GK'])for(let age=16;age<=40;age++){
+  const b=seasonProgressionBudgets(85,99,age,role);
   assert.equal(b.natural+b.training+b.sporting,b.total);
+  assert.equal(b.natural,Math.round(b.total*.4));
+  assert.equal(b.training,Math.round(b.total*.3));
   assert.equal(Number.isSafeInteger(b.total),true);
-  if(age>16)assert.ok((b.total)<=(seasonProgressionBudgets(85,99,age-1).total));
+  if(age>16)assert.ok(b.total<=seasonProgressionBudgets(85,99,age-1,role).total);
  }
- assert.deepEqual(seasonProgressionBudgets(65,47,35),{total:0,natural:0,training:0,sporting:0});
- assert.throws(()=>personalAnnualXP(65,47.5));
+ for(const role of ['ST','GK'])assert.deepEqual(seasonProgressionBudgets(65,47,35,role),{total:0,natural:0,training:0,sporting:0});
+ assert.throws(()=>personalAnnualXP(65,47.5,'ST'));
 });
 it('preserves the neutral sporting split and separates bench attendance from play',()=>{
  const neutral=sportingReferenceFactors(65,65,6,88);
@@ -67,27 +79,39 @@ function reconciles(a:SaturationAllocation){
  assert.equal(Object.values(a.allocated).every(n=>Number.isSafeInteger(n)&&n>=0),true);
 }
 
-it('allocates Natural uniformly across all 20 attributes, including outfield GK skills',()=>{
+const keeperNatural='gk_reflexes gk_handling gk_positioning gk_aerial agility positioning decisions composure passing technique vision stamina'.split(' ');
+const naturalSupport=(role:string)=>role==='GK'?keeperNatural:PROGRESSION_ATTRIBUTES.filter(a=>!a.startsWith('gk_'));
+
+it('allocates Natural uniformly over the approved 16 outfield or 12 goalkeeper attributes, including recovery',()=>{
  for(const role of roles){
+  const support=naturalSupport(role);
+  const excluded=PROGRESSION_ATTRIBUTES.filter(a=>!support.includes(a));
   const p=planDailyProgressionAllocations(player(role),65,1,noTraining);
-  const values=Object.values(p.naturalAllocation.allocated);
-  assert.equal((values).length,20);
-  assert.ok((Math.max(...values)-Math.min(...values))<=(1));
-  assert.ok((p.naturalAllocation.allocated.gk_reflexes)>(0));
-  assert.equal((p.components).length,1);
-  reconciles(p.naturalAllocation);
+  const a=p.naturalAllocation,values=support.map(k=>a.allocated[k]);
+  assert.equal(Object.keys(a.allocated).length,20);
+  assert.equal(values.length,role==='GK'?12:16);
+  assert.ok(values.every(n=>n>0));
+  assert.ok(Math.max(...values)-Math.min(...values)<=1);
+  assert.ok(excluded.every(k=>a.allocated[k]===0));
+  assert.equal(p.components.length,1);
+  reconciles(a);
+  const saturated=planDailyProgressionAllocations(player(role,{...attrs(),[support[0]]:99}),65,1,noTraining).naturalAllocation;
+  assert.equal(saturated.allocated[support[0]],0);
+  assert.equal(saturated.recoveredUnits,Math.floor(saturated.initiallySaturatedUnits/2));
+  assert.ok(excluded.every(k=>saturated.allocated[k]===0));
+  reconciles(saturated);
+  const excludedSaturated=planDailyProgressionAllocations(player(role,{...attrs(),...Object.fromEntries(excluded.map(k=>[k,99]))}),65,1,noTraining).naturalAllocation;
+  assert.deepEqual(excludedSaturated,a);
+  const all=planDailyProgressionAllocations(player(role,{...attrs(),...Object.fromEntries(support.map(k=>[k,99]))}),65,1,noTraining).naturalAllocation;
+  assert.equal(sum(all.allocated),0);
+  assert.equal(all.recoveredUnits,0);
+  assert.equal(all.discardedUnits,all.grossUnits);
+  reconciles(all);
  }
- const capped=planDailyProgressionAllocations(player('ST',{...attrs(),shooting:99}),65,1,noTraining).naturalAllocation;
- assert.equal(capped.allocated.shooting,0);
- assert.equal(capped.recoveredUnits,Math.floor(capped.initiallySaturatedUnits/2));
- reconciles(capped);
- const all=planDailyProgressionAllocations(player('ST',attrs(99)),65,1,noTraining).naturalAllocation;
- assert.equal(sum(all.allocated),0);assert.equal(all.discardedUnits,all.grossUnits);
- reconciles(all);
 });
 
 it('conserves the 56 Natural and 45 nominal Training shares without catch-up',()=>{
- const budgets=seasonProgressionBudgets(65,47,16);
+ const budgets=seasonProgressionBudgets(65,47,16,'ST');
  let natural=0,training=0,sessions=0;
  for(let day=1;day<=56;day++){
   const p=planDailyProgressionAllocations(player(),65,day,general());
@@ -142,6 +166,11 @@ it('concentrates Focus with no recovery and falls back on a completed target',()
  assert.equal(p.individualAllocation!.recoveredUnits,0);
  const outside=planDailyProgressionAllocations(player(),65,8,{...input,individual:{mode:'Focus',attribute:'gk_reflexes'}});
  assert.equal(outside.individualAllocation!.grossUnits,outside.nominalTrainingUnits-Math.floor(outside.nominalTrainingUnits/2));
+ assert.ok(outside.individualAllocation!.allocated.gk_reflexes>0);
+ assert.equal(outside.naturalAllocation.allocated.gk_reflexes,0);
+ const keeper=planDailyProgressionAllocations(player('GK'),65,8,{kind:'eligible',program:GENERAL_TRAINING,individual:{mode:'Focus',attribute:'shooting'}});
+ assert.ok(keeper.individualAllocation!.allocated.shooting>0);
+ assert.equal(keeper.naturalAllocation.allocated.shooting,0);
  const completed=player('ST',{...attrs(),shooting:99});
  const fallback=planDailyProgressionAllocations(completed,65,8,input);
  assert.deepEqual(fallback.individual,{mode:'Position',position:'ST'});
@@ -174,7 +203,7 @@ const played=(position='ST',minutes=88,opponent=65,rating=6):MatchExposure=>({ki
 
 it('Sporting distinguishes nonselection, bench and a full neutral appearance',()=>{
  const p={...player(),secondaryPositions:['RW']};
- const reference=seasonProgressionBudgets(65,47,16).sporting/25;
+ const reference=seasonProgressionBudgets(65,47,16,'ST').sporting/25;
  const no=planSportingExperience(p,65,{kind:'not-selected'});
  assert.equal(no.grossUnits,0);assert.equal(sum(no.allocated),0);
  const bench=planSportingExperience(p,65,{kind:'bench'});
@@ -186,8 +215,8 @@ it('Sporting distinguishes nonselection, bench and a full neutral appearance',()
  assert.equal(full.time!.grossUnits,Math.round(reference*.7));
  assert.ok(Math.abs(full.grossUnits-reference)<=1.5);
  assert.equal(sum(full.allocated)+full.discardedUnits,full.grossUnits);
- assert.ok(Math.abs(full.grossUnits*25-seasonProgressionBudgets(65,47,16).sporting)<=38);
- assert.ok(full.grossUnits*43>seasonProgressionBudgets(65,47,16).sporting);
+ assert.ok(Math.abs(full.grossUnits*25-seasonProgressionBudgets(65,47,16,'ST').sporting)<=38);
+ assert.ok(full.grossUnits*43>seasonProgressionBudgets(65,47,16,'ST').sporting);
  const short=planSportingExperience(p,65,played('ST',1));
  assert.deepEqual(short.appearance,full.appearance);
  assert.ok(short.time!.grossUnits<full.time!.grossUnits);
