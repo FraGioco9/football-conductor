@@ -42,4 +42,24 @@ assert.equal(ids.size,manifest.total_cities);assert.equal(used.size,regions.leng
 assert.equal(clubs.length,320);
 assert.equal(new Set(clubs.map(c=>c.countryId+'-'+c.clubId)).size,320);
 for(const c of clubs)assert(ids.has(c.geonames_id));
+const corrections=read('city-corrections.json');
+for(const b of corrections.countries)for(const c of b.excluded)assert(!ids.has(c.id),'Excluded city reappeared '+c.id);
+for(const id of [125206,8858096,2978771,2987271,3004630])assert(!ids.has(id),'Rejected replacement reappeared '+id);
+for(const [country,regionId,parent] of [['ENG','ENG-LON',2643743],['BRA','BRA-07',3469058]]){
+ const entries=[...ids.values()].filter(c=>c.country===country&&c.region_id===regionId);
+ assert.deepEqual(entries.map(c=>c.id),[parent]);
+}
+for(const c of ids.values())assert(!(c.country==='FRA'&&/^(Paris|Marseille|Lyon)\s+\d/i.test(c.city)),c.city);
+assert.equal(ids.get(3469058).population,2817381);
+assert.equal(ids.get(12326384).city,'Taher');
+const normalizeName=s=>s.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'');
+const nameGroups=new Map();
+for(const c of ids.values()){
+ const k=c.country+':'+normalizeName(c.city);
+ if(!nameGroups.has(k))nameGroups.set(k,[]);
+ nameGroups.get(k).push(c.id);
+}
+const actualGroups=[...nameGroups.values()].filter(g=>g.length>1).map(g=>g.sort((a,b)=>a-b).join(',')).sort();
+const reviewedGroups=read('city-homonym-review.json').groups.map(g=>g.members.map(c=>c.id).sort((a,b)=>a-b).join(',')).sort();
+assert.deepEqual(actualGroups,reviewedGroups,'Unreviewed homonym group');
 console.log('Pinned birthplace catalog integrity PASS',ids.size,used.size,clubs.length);
