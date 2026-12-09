@@ -1,0 +1,23 @@
+name: Global birthplace city audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/birthplace-city-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit every canonical city offline
+        run: python3 tools/audit-player-birthplace-cities.py --output /tmp/city-audit/offline.json
+      - name: Cross-check all city IDs against current GeoNames country dumps
+        run: python3 tools/audit-player-birthplace-cities.py --source --output /tmp/city-audit/source.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: birthplace-city-audit
+          path: /tmp/city-audit/*.json
+          if-no-files-found: error
