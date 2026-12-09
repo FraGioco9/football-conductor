@@ -47,6 +47,18 @@ const unitXY=(x,y)=>{
  const n=Math.hypot(x,y);
  return n>1e-6?{x:x/n,y:y/n}:null;
 };
+// Current ground delivery: a first touch requires the incoming ball to be
+// outside the receiver's rear 120-degree sector. Side-on control remains
+// possible; no heading, contact or impulse is invented by this predicate.
+export const GROUND_RECEIVING_REAR_ANGLE_RAD=2*Math.PI/3;
+export function inspectGroundReceivingOrientation(receiver,ball){
+ if(!receiver||!ball||![receiver.x,receiver.y,receiver.facingRad,ball.x,ball.y].every(finite))return null;
+ const direction=unitXY(ball.x-receiver.x,ball.y-receiver.y);
+ if(!direction)return null;
+ const frontDot=Math.max(-1,Math.min(1,Math.cos(receiver.facingRad)*direction.x+Math.sin(receiver.facingRad)*direction.y));
+ return Object.freeze({frontDot,angleRad:Math.acos(frontDot),maximumAngleRad:GROUND_RECEIVING_REAR_ANGLE_RAD,
+  allowed:frontDot>=-0.5,readOnly:true});
+}
 export const CURRENT_LAB_DYNAMICS_VERSION='lab-current-oriented-delivery-v1';
 export function calculateOrientedReceivingCushion({
  ballVelocity,playerVelocity,ballCentreZ,ballRadiusM,realBallPlayerGapM,ballMassKg,

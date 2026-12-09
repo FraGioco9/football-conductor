@@ -5,7 +5,20 @@ import {initializeRapier} from '../src/core.mjs';
 import {createControlledActionLab,createNativeFullFieldSession} from '../src/action-labs.mjs';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
-import {CURRENT_LAB_DYNAMICS_VERSION} from '../src/physical-receiving-cushion-m25.mjs';
+import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation} from '../src/physical-receiving-cushion-m25.mjs';
+
+test('Ground reception orientation uses actual facing, mirrored geometry and rejects rear contact',()=>{
+ for(const sign of [1,-1]){
+  const p={x:0,y:0,facingRad:sign===1?0:Math.PI};
+  assert.equal(inspectGroundReceivingOrientation(p,{x:sign,y:0}).allowed,true);
+  assert.equal(inspectGroundReceivingOrientation(p,{x:0,y:sign}).allowed,true);
+  assert.equal(inspectGroundReceivingOrientation(p,{x:-sign,y:0}).allowed,false);
+  assert.equal(inspectGroundReceivingOrientation(p,{x:-sign,y:0.1}).allowed,false);
+  assert.equal(inspectGroundReceivingOrientation({...p,facingRad:p.facingRad+Math.PI},{x:-sign,y:0}).allowed,true);
+ }
+ assert.equal(inspectGroundReceivingOrientation({x:0,y:0},{x:1,y:0}),null);
+ assert.equal(inspectGroundReceivingOrientation({x:0,y:0,facingRad:0},{x:0,y:0}),null);
+});
 
 test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground impulse and bounded first-touch reception',
  {timeout:120000},async()=>{
@@ -275,14 +288,25 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    assert.deepEqual([...row.contact.shoeStarts].sort(),['left','right']);
    assert.equal(row.contact.rejection.noActionReason,'native-paired-foot-contact-not-exclusive');
    assert.equal(row.receptionCount,0,'ambiguous double shoe contact cannot execute a reception');
-  }else assert.equal(row.receptionCount,1,JSON.stringify(row));
+  }else{
+   const measured=inspectGroundReceivingOrientation(row.contact.receiver,row.contact.ballPosition);
+   assert.ok(measured,JSON.stringify(row));
+   const evidence=row.contact.rejection.groundReceivingOrientation;
+   assert.ok(evidence,JSON.stringify(row));
+   assert.ok(Math.abs(evidence.frontDot-measured.frontDot)<1e-6,JSON.stringify(row));
+   assert.equal(row.contact.rejection.groundReceivingOrientationRejected,!measured.allowed);
+   assert.equal(row.receptionCount,measured.allowed?1:0,JSON.stringify(row));
+   if(!measured.allowed)assert.equal(row.contactMode,'passive-contact');
+  }
  }
+ assert.ok(rows.some(r=>r.contact.rejection?.groundReceivingOrientationRejected===true),'native rear contact must reject active reception');
+ assert.ok(rows.some(r=>r.receptionCount===1),'native eligible orientation must still support active reception');
  for(const row of rows.filter(r=>r.variantIndex<3)){
   assert.equal(row.lead,true,JSON.stringify(row));
   assert.ok(row.approaches>0,JSON.stringify(row));
   assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
   assert.equal(row.replayed,true);
-  if(row.variantIndex<2)assert.equal(row.receptionCount,1,JSON.stringify(row));
+  if(row.variantIndex<2)assert.equal(row.receptionCount,row.contact.rejection.groundReceivingOrientation?.allowed?1:0,JSON.stringify(row));
  }
  for(const variantIndex of [0,1,2]){
   const home=rows.find(r=>r.side==='home'&&r.variantIndex===variantIndex);
