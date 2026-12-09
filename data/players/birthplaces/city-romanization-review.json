@@ -1,0 +1,1873 @@
+{
+  "schema_version": 1,
+  "status": "editorial-romanization-review",
+  "policy": "All non-Latin city names use a local Latin-script form, with diacritics where appropriate. Ukrainian official transliteration, Greek ELOT-oriented forms, Japanese Hepburn-style forms, Korean Revised Romanization, Russian conventional romanization, Serbian Latin and established Latin-script Maghreb usage. Not a claim of independent official verification of every locality.",
+  "references": [
+    "https://mfa.gov.ua/en/correctua",
+    "https://www.rada.gov.ua/print/253727.html",
+    "https://www.geonames.org/691374",
+    "https://passport.gov.gr/passports/GrElotConverter/GrElotConverterEn.html"
+  ],
+  "entries": [
+    {
+      "id": 1850147,
+      "country": "JPN",
+      "previous": "東京都",
+      "city": "Tōkyō"
+    },
+    {
+      "id": 1853909,
+      "country": "JPN",
+      "previous": "大阪市",
+      "city": "Ōsaka"
+    },
+    {
+      "id": 1856057,
+      "country": "JPN",
+      "previous": "名古屋市",
+      "city": "Nagoya"
+    },
+    {
+      "id": 2128295,
+      "country": "JPN",
+      "previous": "札幌市",
+      "city": "Sapporo"
+    },
+    {
+      "id": 1863967,
+      "country": "JPN",
+      "previous": "福岡市",
+      "city": "Fukuoka"
+    },
+    {
+      "id": 1859171,
+      "country": "JPN",
+      "previous": "神戸市",
+      "city": "Kōbe"
+    },
+    {
+      "id": 1857910,
+      "country": "JPN",
+      "previous": "京都市",
+      "city": "Kyōto"
+    },
+    {
+      "id": 2111149,
+      "country": "JPN",
+      "previous": "仙台",
+      "city": "Sendai"
+    },
+    {
+      "id": 2113015,
+      "country": "JPN",
+      "previous": "千葉市",
+      "city": "Chiba"
+    },
+    {
+      "id": 1851717,
+      "country": "JPN",
+      "previous": "静岡市",
+      "city": "Shizuoka"
+    },
+    {
+      "id": 1854487,
+      "country": "JPN",
+      "previous": "大分市",
+      "city": "Ōita"
+    },
+    {
+      "id": 1862540,
+      "country": "JPN",
+      "previous": "枚方市",
+      "city": "Hirakata"
+    },
+    {
+      "id": 1856717,
+      "country": "JPN",
+      "previous": "宮崎",
+      "city": "Miyazaki"
+    },
+    {
+      "id": 1849846,
+      "country": "JPN",
+      "previous": "豊橋市",
+      "city": "Toyohashi"
+    },
+    {
+      "id": 1853574,
+      "country": "JPN",
+      "previous": "大津市",
+      "city": "Ōtsu"
+    },
+    {
+      "id": 2130629,
+      "country": "JPN",
+      "previous": "旭川",
+      "city": "Asahikawa"
+    },
+    {
+      "id": 1857843,
+      "country": "JPN",
+      "previous": "前橋市",
+      "city": "Maebashi"
+    },
+    {
+      "id": 2130658,
+      "country": "JPN",
+      "previous": "青森市",
+      "city": "Aomori"
+    },
+    {
+      "id": 1862033,
+      "country": "JPN",
+      "previous": "茨木市",
+      "city": "Ibaraki"
+    },
+    {
+      "id": 1849796,
+      "country": "JPN",
+      "previous": "津市",
+      "city": "Tsu"
+    },
+    {
+      "id": 1863985,
+      "country": "JPN",
+      "previous": "福井市",
+      "city": "Fukui"
+    },
+    {
+      "id": 2110556,
+      "country": "JPN",
+      "previous": "山形",
+      "city": "Yamagata"
+    },
+    {
+      "id": 2110681,
+      "country": "JPN",
+      "previous": "つくば市",
+      "city": "Tsukuba"
+    },
+    {
+      "id": 2130203,
+      "country": "JPN",
+      "previous": "八戸",
+      "city": "Hachinohe"
+    },
+    {
+      "id": 6697563,
+      "country": "JPN",
+      "previous": "寝屋川市",
+      "city": "Neyagawa"
+    },
+    {
+      "id": 1853303,
+      "country": "JPN",
+      "previous": "佐賀",
+      "city": "Saga"
+    },
+    {
+      "id": 1859884,
+      "country": "JPN",
+      "previous": "春日部市",
+      "city": "Kasukabe"
+    },
+    {
+      "id": 1861436,
+      "country": "JPN",
+      "previous": "伊勢崎市",
+      "city": "Isesaki"
+    },
+    {
+      "id": 1850692,
+      "country": "JPN",
+      "previous": "西東京市",
+      "city": "Nishitōkyō"
+    },
+    {
+      "id": 1856184,
+      "country": "JPN",
+      "previous": "流山",
+      "city": "Nagareyama"
+    },
+    {
+      "id": 6825489,
+      "country": "JPN",
+      "previous": "上越市",
+      "city": "Jōetsu"
+    },
+    {
+      "id": 1865294,
+      "country": "JPN",
+      "previous": "安城市",
+      "city": "Anjō"
+    },
+    {
+      "id": 2127733,
+      "country": "JPN",
+      "previous": "苫小牧",
+      "city": "Tomakomai"
+    },
+    {
+      "id": 2112708,
+      "country": "JPN",
+      "previous": "日立",
+      "city": "Hitachi"
+    },
+    {
+      "id": 2130057,
+      "country": "JPN",
+      "previous": "弘前市",
+      "city": "Hirosaki"
+    },
+    {
+      "id": 1861171,
+      "country": "JPN",
+      "previous": "磐田",
+      "city": "Iwata"
+    },
+    {
+      "id": 2128815,
+      "country": "JPN",
+      "previous": "帯広",
+      "city": "Obihiro"
+    },
+    {
+      "id": 1856775,
+      "country": "JPN",
+      "previous": "都城",
+      "city": "Miyakonojō"
+    },
+    {
+      "id": 6822096,
+      "country": "JPN",
+      "previous": "ひたちなか市",
+      "city": "Hitachinaka"
+    },
+    {
+      "id": 7279570,
+      "country": "JPN",
+      "previous": "東村山市",
+      "city": "Higashimurayama"
+    },
+    {
+      "id": 6822163,
+      "country": "JPN",
+      "previous": "入間市",
+      "city": "Iruma"
+    },
+    {
+      "id": 1857046,
+      "country": "JPN",
+      "previous": "箕面市",
+      "city": "Minō"
+    },
+    {
+      "id": 1859951,
+      "country": "JPN",
+      "previous": "橿原市",
+      "city": "Kashihara"
+    },
+    {
+      "id": 7303138,
+      "country": "JPN",
+      "previous": "霧島",
+      "city": "Kirishima"
+    },
+    {
+      "id": 1861749,
+      "country": "JPN",
+      "previous": "生駒",
+      "city": "Ikoma"
+    },
+    {
+      "id": 1864416,
+      "country": "JPN",
+      "previous": "大東",
+      "city": "Daitō"
+    },
+    {
+      "id": 1858794,
+      "country": "JPN",
+      "previous": "鴻巣",
+      "city": "Kōnosu"
+    },
+    {
+      "id": 1861795,
+      "country": "JPN",
+      "previous": "池田市",
+      "city": "Ikeda"
+    },
+    {
+      "id": 1864572,
+      "country": "JPN",
+      "previous": "筑紫野市",
+      "city": "Chikushino"
+    },
+    {
+      "id": 6822146,
+      "country": "JPN",
+      "previous": "大野城市",
+      "city": "Ōnojō"
+    },
+    {
+      "id": 1835848,
+      "country": "KOR",
+      "previous": "서울특별시",
+      "city": "Seoul"
+    },
+    {
+      "id": 1838524,
+      "country": "KOR",
+      "previous": "부산광역시",
+      "city": "Busan"
+    },
+    {
+      "id": 1843564,
+      "country": "KOR",
+      "previous": "인천광역시",
+      "city": "Incheon"
+    },
+    {
+      "id": 1835329,
+      "country": "KOR",
+      "previous": "대구광역시",
+      "city": "Daegu"
+    },
+    {
+      "id": 1835235,
+      "country": "KOR",
+      "previous": "대전광역시",
+      "city": "Daejeon"
+    },
+    {
+      "id": 1841811,
+      "country": "KOR",
+      "previous": "광주광역시",
+      "city": "Gwangju"
+    },
+    {
+      "id": 1835553,
+      "country": "KOR",
+      "previous": "수원시",
+      "city": "Suwon"
+    },
+    {
+      "id": 1833747,
+      "country": "KOR",
+      "previous": "울산광역시",
+      "city": "Ulsan"
+    },
+    {
+      "id": 1842485,
+      "country": "KOR",
+      "previous": "고양시",
+      "city": "Goyang"
+    },
+    {
+      "id": 1897000,
+      "country": "KOR",
+      "previous": "성남시",
+      "city": "Seongnam"
+    },
+    {
+      "id": 1845604,
+      "country": "KOR",
+      "previous": "청주시",
+      "city": "Cheongju"
+    },
+    {
+      "id": 1838716,
+      "country": "KOR",
+      "previous": "부천시",
+      "city": "Bucheon"
+    },
+    {
+      "id": 1843847,
+      "country": "KOR",
+      "previous": "화성시",
+      "city": "Hwaseong"
+    },
+    {
+      "id": 1846918,
+      "country": "KOR",
+      "previous": "안산시",
+      "city": "Ansan"
+    },
+    {
+      "id": 1846898,
+      "country": "KOR",
+      "previous": "안양시",
+      "city": "Anyang"
+    },
+    {
+      "id": 1846266,
+      "country": "KOR",
+      "previous": "제주시",
+      "city": "Jeju"
+    },
+    {
+      "id": 1833788,
+      "country": "KOR",
+      "previous": "의정부시",
+      "city": "Uijeongbu"
+    },
+    {
+      "id": 1838343,
+      "country": "KOR",
+      "previous": "평택시",
+      "city": "Pyeongtaek"
+    },
+    {
+      "id": 1948005,
+      "country": "KOR",
+      "previous": "광명시",
+      "city": "Gwangmyeong"
+    },
+    {
+      "id": 1841598,
+      "country": "KOR",
+      "previous": "경산시",
+      "city": "Gyeongsan"
+    },
+    {
+      "id": 1842936,
+      "country": "KOR",
+      "previous": "김포시",
+      "city": "Gimpo"
+    },
+    {
+      "id": 1843702,
+      "country": "KOR",
+      "previous": "이천시",
+      "city": "Icheon"
+    },
+    {
+      "id": 1841988,
+      "country": "KOR",
+      "previous": "구리시",
+      "city": "Guri"
+    },
+    {
+      "id": 1832847,
+      "country": "KOR",
+      "previous": "양주",
+      "city": "Yangju"
+    },
+    {
+      "id": 1842944,
+      "country": "KOR",
+      "previous": "김천",
+      "city": "Gimcheon"
+    },
+    {
+      "id": 1835447,
+      "country": "KOR",
+      "previous": "보령시",
+      "city": "Boryeong"
+    },
+    {
+      "id": 1897122,
+      "country": "KOR",
+      "previous": "남양주시",
+      "city": "Namyangju"
+    },
+    {
+      "id": 1833466,
+      "country": "KOR",
+      "previous": "완주",
+      "city": "Wanju"
+    },
+    {
+      "id": 1840886,
+      "country": "KOR",
+      "previous": "문경",
+      "city": "Mungyeong"
+    },
+    {
+      "id": 1844191,
+      "country": "KOR",
+      "previous": "홍천군",
+      "city": "Hongcheon"
+    },
+    {
+      "id": 6903078,
+      "country": "KOR",
+      "previous": "창녕",
+      "city": "Changnyeong"
+    },
+    {
+      "id": 1842859,
+      "country": "KOR",
+      "previous": "고창",
+      "city": "Gochang"
+    },
+    {
+      "id": 264371,
+      "country": "GRE",
+      "previous": "Αθήνα",
+      "city": "Athína"
+    },
+    {
+      "id": 734077,
+      "country": "GRE",
+      "previous": "Θεσσαλονίκη",
+      "city": "Thessaloníki"
+    },
+    {
+      "id": 255683,
+      "country": "GRE",
+      "previous": "Πάτρα",
+      "city": "Pátra"
+    },
+    {
+      "id": 255274,
+      "country": "GRE",
+      "previous": "Πειραιάς",
+      "city": "Peiraiás"
+    },
+    {
+      "id": 258576,
+      "country": "GRE",
+      "previous": "Λάρισα",
+      "city": "Lárisa"
+    },
+    {
+      "id": 255524,
+      "country": "GRE",
+      "previous": "Περιστέρι",
+      "city": "Peristéri"
+    },
+    {
+      "id": 261745,
+      "country": "GRE",
+      "previous": "Ηράκλειο",
+      "city": "Irákleio"
+    },
+    {
+      "id": 261414,
+      "country": "GRE",
+      "previous": "Καλλιθέα",
+      "city": "Kallithéa"
+    },
+    {
+      "id": 265488,
+      "country": "GRE",
+      "previous": "Αχαρνές",
+      "city": "Acharnés"
+    },
+    {
+      "id": 256429,
+      "country": "GRE",
+      "previous": "Νίκαια",
+      "city": "Níkaia"
+    },
+    {
+      "id": 262036,
+      "country": "GRE",
+      "previous": "Γλυφάδα",
+      "city": "Glyfáda"
+    },
+    {
+      "id": 251833,
+      "country": "GRE",
+      "previous": "Βόλος",
+      "city": "Vólos"
+    },
+    {
+      "id": 256601,
+      "country": "GRE",
+      "previous": "Ίλιον",
+      "city": "Ílion"
+    },
+    {
+      "id": 260204,
+      "country": "GRE",
+      "previous": "Κερατσίνι",
+      "city": "Keratsíni"
+    },
+    {
+      "id": 260172,
+      "country": "GRE",
+      "previous": "Χαλάνδρι",
+      "city": "Chalándri"
+    },
+    {
+      "id": 256575,
+      "country": "GRE",
+      "previous": "Νέα Σμύρνη",
+      "city": "Néa Smýrni"
+    },
+    {
+      "id": 265243,
+      "country": "GRE",
+      "previous": "Μαρούσι",
+      "city": "Maroúsi"
+    },
+    {
+      "id": 263986,
+      "country": "GRE",
+      "previous": "Άγιος Δημήτριος",
+      "city": "Ágios Dimítrios"
+    },
+    {
+      "id": 8358544,
+      "country": "GRE",
+      "previous": "Ζωγράφος",
+      "city": "Zográfos"
+    },
+    {
+      "id": 265533,
+      "country": "GRE",
+      "previous": "Αιγάλεω",
+      "city": "Aigáleo"
+    },
+    {
+      "id": 256614,
+      "country": "GRE",
+      "previous": "Νέα Ιωνία",
+      "city": "Néa Ionía"
+    },
+    {
+      "id": 261779,
+      "country": "GRE",
+      "previous": "Ιωάννινα",
+      "city": "Ioánnina"
+    },
+    {
+      "id": 256075,
+      "country": "GRE",
+      "previous": "Παλαιό Φάληρο",
+      "city": "Palaió Fáliro"
+    },
+    {
+      "id": 8310183,
+      "country": "GRE",
+      "previous": "Κορυδαλλός",
+      "city": "Korydallós"
+    },
+    {
+      "id": 252664,
+      "country": "GRE",
+      "previous": "Τρίκαλα",
+      "city": "Tríkala"
+    },
+    {
+      "id": 251948,
+      "country": "GRE",
+      "previous": "Βύρωνας",
+      "city": "Výronas"
+    },
+    {
+      "id": 264194,
+      "country": "GRE",
+      "previous": "Αγία Παρασκευή",
+      "city": "Agía Paraskeví"
+    },
+    {
+      "id": 262135,
+      "country": "GRE",
+      "previous": "Γαλάτσι",
+      "city": "Galátsi"
+    },
+    {
+      "id": 260133,
+      "country": "GRE",
+      "previous": "Χαλκίδα",
+      "city": "Chalkída"
+    },
+    {
+      "id": 255377,
+      "country": "GRE",
+      "previous": "Πετρούπολη",
+      "city": "Petroúpoli"
+    },
+    {
+      "id": 734330,
+      "country": "GRE",
+      "previous": "Σέρρες",
+      "city": "Sérres"
+    },
+    {
+      "id": 400666,
+      "country": "GRE",
+      "previous": "Ρόδος",
+      "city": "Ródos"
+    },
+    {
+      "id": 261604,
+      "country": "GRE",
+      "previous": "Καλαμάτα",
+      "city": "Kalamáta"
+    },
+    {
+      "id": 735861,
+      "country": "GRE",
+      "previous": "Καβάλα",
+      "city": "Kavála"
+    },
+    {
+      "id": 260114,
+      "country": "GRE",
+      "previous": "Χανιά",
+      "city": "Chaniá"
+    },
+    {
+      "id": 736928,
+      "country": "GRE",
+      "previous": "Αλεξανδρούπολη",
+      "city": "Alexandroúpoli"
+    },
+    {
+      "id": 258620,
+      "country": "GRE",
+      "previous": "Λαμία",
+      "city": "Lamía"
+    },
+    {
+      "id": 261743,
+      "country": "GRE",
+      "previous": "Ηράκλειο",
+      "city": "Irákleio"
+    },
+    {
+      "id": 733840,
+      "country": "GRE",
+      "previous": "Ξάνθη",
+      "city": "Xánthi"
+    },
+    {
+      "id": 262426,
+      "country": "GRE",
+      "previous": "Φυλή",
+      "city": "Fylí"
+    },
+    {
+      "id": 259824,
+      "country": "GRE",
+      "previous": "Κηφισιά",
+      "city": "Kifisiá"
+    },
+    {
+      "id": 265560,
+      "country": "GRE",
+      "previous": "Αγρίνιο",
+      "city": "Agrínio"
+    },
+    {
+      "id": 260183,
+      "country": "GRE",
+      "previous": "Χαϊδάρι",
+      "city": "Chaidári"
+    },
+    {
+      "id": 735640,
+      "country": "GRE",
+      "previous": "Κομοτηνή",
+      "city": "Komotiní"
+    },
+    {
+      "id": 706483,
+      "country": "UKR",
+      "previous": "Харків",
+      "city": "Kharkiv"
+    },
+    {
+      "id": 702550,
+      "country": "UKR",
+      "previous": "Львів",
+      "city": "Lviv"
+    },
+    {
+      "id": 709930,
+      "country": "UKR",
+      "previous": "Дніпро",
+      "city": "Dnipro"
+    },
+    {
+      "id": 698740,
+      "country": "UKR",
+      "previous": "Одеса",
+      "city": "Odesa"
+    },
+    {
+      "id": 709717,
+      "country": "UKR",
+      "previous": "Донецьк",
+      "city": "Donetsk"
+    },
+    {
+      "id": 687700,
+      "country": "UKR",
+      "previous": "Запоріжжя",
+      "city": "Zaporizhzhia"
+    },
+    {
+      "id": 703845,
+      "country": "UKR",
+      "previous": "Кривий Ріг",
+      "city": "Kryvyi Rih"
+    },
+    {
+      "id": 700569,
+      "country": "UKR",
+      "previous": "Миколаїв",
+      "city": "Mykolaiv"
+    },
+    {
+      "id": 689558,
+      "country": "UKR",
+      "previous": "Вінниця",
+      "city": "Vinnytsia"
+    },
+    {
+      "id": 702658,
+      "country": "UKR",
+      "previous": "Луганськ",
+      "city": "Luhansk"
+    },
+    {
+      "id": 702320,
+      "country": "UKR",
+      "previous": "Макіївка",
+      "city": "Makiivka"
+    },
+    {
+      "id": 696643,
+      "country": "UKR",
+      "previous": "Полтава",
+      "city": "Poltava"
+    },
+    {
+      "id": 706369,
+      "country": "UKR",
+      "previous": "Хмельницький",
+      "city": "Khmelnytskyi"
+    },
+    {
+      "id": 710791,
+      "country": "UKR",
+      "previous": "Черкаси",
+      "city": "Cherkasy"
+    },
+    {
+      "id": 710719,
+      "country": "UKR",
+      "previous": "Чернівці",
+      "city": "Chernivtsi"
+    },
+    {
+      "id": 707471,
+      "country": "UKR",
+      "previous": "Івано-Франківськ",
+      "city": "Ivano-Frankivsk"
+    },
+    {
+      "id": 701822,
+      "country": "UKR",
+      "previous": "Маріуполь",
+      "city": "Mariupol"
+    },
+    {
+      "id": 709932,
+      "country": "UKR",
+      "previous": "Кам'янське",
+      "city": "Kamianske"
+    },
+    {
+      "id": 691650,
+      "country": "UKR",
+      "previous": "Тернопіль",
+      "city": "Ternopil"
+    },
+    {
+      "id": 704147,
+      "country": "UKR",
+      "previous": "Кременчук",
+      "city": "Kremenchuk"
+    },
+    {
+      "id": 705812,
+      "country": "UKR",
+      "previous": "Кропивницький",
+      "city": "Kropyvnytskyi"
+    },
+    {
+      "id": 706524,
+      "country": "UKR",
+      "previous": "Керч",
+      "city": "Kerch"
+    },
+    {
+      "id": 701404,
+      "country": "UKR",
+      "previous": "Мелітополь",
+      "city": "Melitopol"
+    },
+    {
+      "id": 711390,
+      "country": "UKR",
+      "previous": "Бровари",
+      "city": "Brovary"
+    },
+    {
+      "id": 706950,
+      "country": "UKR",
+      "previous": "Кам’янець-Подільський",
+      "city": "Kamianets-Podilskyi"
+    },
+    {
+      "id": 712451,
+      "country": "UKR",
+      "previous": "Бердянськ",
+      "city": "Berdiansk"
+    },
+    {
+      "id": 700051,
+      "country": "UKR",
+      "previous": "Нікополь",
+      "city": "Nikopol"
+    },
+    {
+      "id": 697889,
+      "country": "UKR",
+      "previous": "Павлоград",
+      "city": "Pavlohrad"
+    },
+    {
+      "id": 702972,
+      "country": "UKR",
+      "previous": "Лисичанськ",
+      "city": "Lysychansk"
+    },
+    {
+      "id": 700646,
+      "country": "UKR",
+      "previous": "Мукачево",
+      "city": "Mukachevo"
+    },
+    {
+      "id": 690688,
+      "country": "UKR",
+      "previous": "Умань",
+      "city": "Uman"
+    },
+    {
+      "id": 713174,
+      "country": "UKR",
+      "previous": "Бахмут",
+      "city": "Bakhmut"
+    },
+    {
+      "id": 698625,
+      "country": "UKR",
+      "previous": "Олександрія",
+      "city": "Oleksandriia"
+    },
+    {
+      "id": 709611,
+      "country": "UKR",
+      "previous": "Дрогобич",
+      "city": "Drohobych"
+    },
+    {
+      "id": 712441,
+      "country": "UKR",
+      "previous": "Бердичів",
+      "city": "Berdychiv"
+    },
+    {
+      "id": 694382,
+      "country": "UKR",
+      "previous": "Шахтарськ",
+      "city": "Shakhtarsk"
+    },
+    {
+      "id": 699445,
+      "country": "UKR",
+      "previous": "Самар",
+      "city": "Samar"
+    },
+    {
+      "id": 707308,
+      "country": "UKR",
+      "previous": "Ізмаїл",
+      "city": "Izmail"
+    },
+    {
+      "id": 709161,
+      "country": "UKR",
+      "previous": "Феодосія",
+      "city": "Feodosiia"
+    },
+    {
+      "id": 699942,
+      "country": "UKR",
+      "previous": "Ніжин",
+      "city": "Nizhyn"
+    },
+    {
+      "id": 693457,
+      "country": "UKR",
+      "previous": "Сміла",
+      "city": "Smila"
+    },
+    {
+      "id": 706448,
+      "country": "UKR",
+      "previous": "Херсон",
+      "city": "Kherson"
+    },
+    {
+      "id": 707565,
+      "country": "UKR",
+      "previous": "Ірпінь",
+      "city": "Irpin"
+    },
+    {
+      "id": 707099,
+      "country": "UKR",
+      "previous": "Калуш",
+      "city": "Kalush"
+    },
+    {
+      "id": 710554,
+      "country": "UKR",
+      "previous": "Червоноград",
+      "city": "Sheptytskyi"
+    },
+    {
+      "id": 711660,
+      "country": "UKR",
+      "previous": "Бориспіль",
+      "city": "Boryspil"
+    },
+    {
+      "id": 697593,
+      "country": "UKR",
+      "previous": "Первомайськ",
+      "city": "Pervomaisk"
+    },
+    {
+      "id": 704901,
+      "country": "UKR",
+      "previous": "Коростень",
+      "city": "Korosten"
+    },
+    {
+      "id": 692372,
+      "country": "UKR",
+      "previous": "Стрий",
+      "city": "Stryi"
+    },
+    {
+      "id": 705392,
+      "country": "UKR",
+      "previous": "Коломия",
+      "city": "Kolomyia"
+    },
+    {
+      "id": 707688,
+      "country": "UKR",
+      "previous": "Чорноморськ",
+      "city": "Chornomorsk"
+    },
+    {
+      "id": 699553,
+      "country": "UKR",
+      "previous": "Звягель",
+      "city": "Zviahel"
+    },
+    {
+      "id": 693381,
+      "country": "UKR",
+      "previous": "Сніжне",
+      "city": "Snizhne"
+    },
+    {
+      "id": 695274,
+      "country": "UKR",
+      "previous": "Рубіжне",
+      "city": "Rubizhne"
+    },
+    {
+      "id": 702760,
+      "country": "UKR",
+      "previous": "Лозова",
+      "city": "Lozova"
+    },
+    {
+      "id": 691374,
+      "country": "UKR",
+      "previous": "Часткове",
+      "city": "Chystiakove"
+    },
+    {
+      "id": 709276,
+      "country": "UKR",
+      "previous": "Енергодар",
+      "city": "Enerhodar"
+    },
+    {
+      "id": 6559559,
+      "country": "UKR",
+      "previous": "Горішні Плавні",
+      "city": "Horishni Plavni"
+    },
+    {
+      "id": 712160,
+      "country": "UKR",
+      "previous": "Білгород-Дністровський",
+      "city": "Bilhorod-Dnistrovskyi"
+    },
+    {
+      "id": 713749,
+      "country": "UKR",
+      "previous": "Охтирка",
+      "city": "Okhtyrka"
+    },
+    {
+      "id": 710035,
+      "country": "UKR",
+      "previous": "Мирноград",
+      "city": "Myrnohrad"
+    },
+    {
+      "id": 695379,
+      "country": "UKR",
+      "previous": "Ровеньки",
+      "city": "Rovenky"
+    },
+    {
+      "id": 701855,
+      "country": "UKR",
+      "previous": "Марганець",
+      "city": "Marhanets"
+    },
+    {
+      "id": 711369,
+      "country": "UKR",
+      "previous": "Брянка",
+      "city": "Brianka"
+    },
+    {
+      "id": 702723,
+      "country": "UKR",
+      "previous": "Лубни",
+      "city": "Lubny"
+    },
+    {
+      "id": 699839,
+      "country": "UKR",
+      "previous": "Нова Каховка",
+      "city": "Nova Kakhovka"
+    },
+    {
+      "id": 709248,
+      "country": "UKR",
+      "previous": "Фастів",
+      "city": "Fastiv"
+    },
+    {
+      "id": 692087,
+      "country": "UKR",
+      "previous": "Світловодськ",
+      "city": "Svitlovodsk"
+    },
+    {
+      "id": 524901,
+      "country": "RUS",
+      "previous": "Москва",
+      "city": "Moskva"
+    },
+    {
+      "id": 498817,
+      "country": "RUS",
+      "previous": "Санкт-Петербург",
+      "city": "Sankt-Peterburg"
+    },
+    {
+      "id": 1496747,
+      "country": "RUS",
+      "previous": "Новосибирск",
+      "city": "Novosibirsk"
+    },
+    {
+      "id": 1486209,
+      "country": "RUS",
+      "previous": "Екатеринбург",
+      "city": "Yekaterinburg"
+    },
+    {
+      "id": 520555,
+      "country": "RUS",
+      "previous": "Нижний Новгород",
+      "city": "Nizhniy Novgorod"
+    },
+    {
+      "id": 1508291,
+      "country": "RUS",
+      "previous": "Челябинск",
+      "city": "Chelyabinsk"
+    },
+    {
+      "id": 499099,
+      "country": "RUS",
+      "previous": "Самара",
+      "city": "Samara"
+    },
+    {
+      "id": 1502026,
+      "country": "RUS",
+      "previous": "Красноярск",
+      "city": "Krasnoyarsk"
+    },
+    {
+      "id": 472045,
+      "country": "RUS",
+      "previous": "Воронеж",
+      "city": "Voronezh"
+    },
+    {
+      "id": 472757,
+      "country": "RUS",
+      "previous": "Волгоград",
+      "city": "Volgograd"
+    },
+    {
+      "id": 498677,
+      "country": "RUS",
+      "previous": "Саратов",
+      "city": "Saratov"
+    },
+    {
+      "id": 482283,
+      "country": "RUS",
+      "previous": "Тольятти",
+      "city": "Tolyatti"
+    },
+    {
+      "id": 1510853,
+      "country": "RUS",
+      "previous": "Барнаул",
+      "city": "Barnaul"
+    },
+    {
+      "id": 479123,
+      "country": "RUS",
+      "previous": "Ульяновск",
+      "city": "Ulyanovsk"
+    },
+    {
+      "id": 468902,
+      "country": "RUS",
+      "previous": "Ярославль",
+      "city": "Yaroslavl"
+    },
+    {
+      "id": 515003,
+      "country": "RUS",
+      "previous": "Оренбург",
+      "city": "Orenburg"
+    },
+    {
+      "id": 1496990,
+      "country": "RUS",
+      "previous": "Новокузнецк",
+      "city": "Novokuznetsk"
+    },
+    {
+      "id": 523750,
+      "country": "RUS",
+      "previous": "Набережные Челны",
+      "city": "Naberezhnyye Chelny"
+    },
+    {
+      "id": 535121,
+      "country": "RUS",
+      "previous": "Липецк",
+      "city": "Lipetsk"
+    },
+    {
+      "id": 571476,
+      "country": "RUS",
+      "previous": "Брянск",
+      "city": "Bryansk"
+    },
+    {
+      "id": 480060,
+      "country": "RUS",
+      "previous": "Тверь",
+      "city": "Tver"
+    },
+    {
+      "id": 2014407,
+      "country": "RUS",
+      "previous": "Улан-Удэ",
+      "city": "Ulan-Ude"
+    },
+    {
+      "id": 473247,
+      "country": "RUS",
+      "previous": "Владимир",
+      "city": "Vladimir"
+    },
+    {
+      "id": 569223,
+      "country": "RUS",
+      "previous": "Череповец",
+      "city": "Cherepovets"
+    },
+    {
+      "id": 472459,
+      "country": "RUS",
+      "previous": "Вологда",
+      "city": "Vologda"
+    },
+    {
+      "id": 473249,
+      "country": "RUS",
+      "previous": "Владикавказ",
+      "city": "Vladikavkaz"
+    },
+    {
+      "id": 515012,
+      "country": "RUS",
+      "previous": "Орёл",
+      "city": "Oryol"
+    },
+    {
+      "id": 1490624,
+      "country": "RUS",
+      "previous": "Сургут",
+      "city": "Surgut"
+    },
+    {
+      "id": 558418,
+      "country": "RUS",
+      "previous": "Грозный",
+      "city": "Groznyy"
+    },
+    {
+      "id": 485239,
+      "country": "RUS",
+      "previous": "Сыктывкар",
+      "city": "Syktyvkar"
+    },
+    {
+      "id": 2027667,
+      "country": "RUS",
+      "previous": "Ангарск",
+      "city": "Angarsk"
+    },
+    {
+      "id": 550280,
+      "country": "RUS",
+      "previous": "Химки",
+      "city": "Khimki"
+    },
+    {
+      "id": 523523,
+      "country": "RUS",
+      "previous": "Нальчик",
+      "city": "Nalchik"
+    },
+    {
+      "id": 2013159,
+      "country": "RUS",
+      "previous": "Якутск",
+      "city": "Yakutsk"
+    },
+    {
+      "id": 563708,
+      "country": "RUS",
+      "previous": "Дзержинск",
+      "city": "Dzerzhinsk"
+    },
+    {
+      "id": 487928,
+      "country": "RUS",
+      "previous": "Старый Оскол",
+      "city": "Staryy Oskol"
+    },
+    {
+      "id": 463829,
+      "country": "RUS",
+      "previous": "Зеленоград",
+      "city": "Zelenograd"
+    },
+    {
+      "id": 563464,
+      "country": "RUS",
+      "previous": "Энгельс",
+      "city": "Engels"
+    },
+    {
+      "id": 787607,
+      "country": "SRB",
+      "previous": "Нови Београд",
+      "city": "Novi Beograd"
+    },
+    {
+      "id": 124665,
+      "country": "IRN",
+      "previous": "مشهد",
+      "city": "Mashhad"
+    },
+    {
+      "id": 128226,
+      "country": "IRN",
+      "previous": "کرمانشاه",
+      "city": "Kermānshāh"
+    },
+    {
+      "id": 132144,
+      "country": "IRN",
+      "previous": "همدان",
+      "city": "Hamadān"
+    },
+    {
+      "id": 143127,
+      "country": "IRN",
+      "previous": "اراک",
+      "city": "Arāk"
+    },
+    {
+      "id": 449504,
+      "country": "IRN",
+      "previous": "اسلامشهر",
+      "city": "Eslāmshahr"
+    },
+    {
+      "id": 143083,
+      "country": "IRN",
+      "previous": "اردبیل",
+      "city": "Ardabil"
+    },
+    {
+      "id": 111453,
+      "country": "IRN",
+      "previous": "زنجان",
+      "city": "Zanjān"
+    },
+    {
+      "id": 141681,
+      "country": "IRN",
+      "previous": "بندر عباس",
+      "city": "Bandar-e Abbās"
+    },
+    {
+      "id": 122438,
+      "country": "IRN",
+      "previous": "نظر آباد",
+      "city": "Nazarābād"
+    },
+    {
+      "id": 417472,
+      "country": "IRN",
+      "previous": "شاهین شهر",
+      "city": "Shāhin Shahr"
+    },
+    {
+      "id": 143420,
+      "country": "IRN",
+      "previous": "اندیمشک",
+      "city": "Andimeshk"
+    },
+    {
+      "id": 32909,
+      "country": "IRN",
+      "previous": "شهر جدید اندیشه",
+      "city": "Andisheh"
+    },
+    {
+      "id": 122397,
+      "country": "IRN",
+      "previous": "نكا",
+      "city": "Nekā"
+    },
+    {
+      "id": 114106,
+      "country": "IRN",
+      "previous": "اقبالیه",
+      "city": "Eqbāliyeh"
+    },
+    {
+      "id": 2507480,
+      "country": "ALG",
+      "previous": "الجزائر",
+      "city": "Alger"
+    },
+    {
+      "id": 2505854,
+      "country": "ALG",
+      "previous": "باب الزوار",
+      "city": "Bab Ezzouar"
+    },
+    {
+      "id": 2479536,
+      "country": "ALG",
+      "previous": "سكيكدة",
+      "city": "Skikda"
+    },
+    {
+      "id": 2498611,
+      "country": "ALG",
+      "previous": "الشلف",
+      "city": "Chlef"
+    },
+    {
+      "id": 2505329,
+      "country": "ALG",
+      "previous": "بجاية",
+      "city": "Béjaïa"
+    },
+    {
+      "id": 2498766,
+      "country": "ALG",
+      "previous": "اليشير",
+      "city": "El Achir"
+    },
+    {
+      "id": 2503661,
+      "country": "ALG",
+      "previous": "برج الكيفان",
+      "city": "Bordj El Kiffan"
+    },
+    {
+      "id": 2482908,
+      "country": "ALG",
+      "previous": "الرويبة",
+      "city": "Rouïba"
+    },
+    {
+      "id": 2502385,
+      "country": "ALG",
+      "previous": "بوسعادة",
+      "city": "Bou Saâda"
+    },
+    {
+      "id": 2505653,
+      "country": "ALG",
+      "previous": "براقي",
+      "city": "Baraki"
+    },
+    {
+      "id": 2505629,
+      "country": "ALG",
+      "previous": "بريكة",
+      "city": "Barika"
+    },
+    {
+      "id": 2507972,
+      "country": "ALG",
+      "previous": "عين وسارة",
+      "city": "Aïn Oussera"
+    },
+    {
+      "id": 2491911,
+      "country": "ALG",
+      "previous": "خميس مليانة",
+      "city": "Khemis Miliana"
+    },
+    {
+      "id": 2503847,
+      "country": "ALG",
+      "previous": "بئر خادم",
+      "city": "Birkhadem"
+    },
+    {
+      "id": 2507901,
+      "country": "ALG",
+      "previous": "عين تموشنت",
+      "city": "Aïn Témouchent"
+    },
+    {
+      "id": 2503878,
+      "country": "ALG",
+      "previous": "بئر العاتر",
+      "city": "Bir El Ater"
+    },
+    {
+      "id": 2502958,
+      "country": "ALG",
+      "previous": "البويرة",
+      "city": "Bouira"
+    },
+    {
+      "id": 2484933,
+      "country": "ALG",
+      "previous": "أولاد جلال",
+      "city": "Ouled Djellal"
+    },
+    {
+      "id": 2506385,
+      "country": "ALG",
+      "previous": "أرزيو",
+      "city": "Arzew"
+    },
+    {
+      "id": 2503229,
+      "country": "ALG",
+      "previous": "بودواو",
+      "city": "Boudouaou"
+    },
+    {
+      "id": 2485582,
+      "country": "ALG",
+      "previous": "وادي ارهيو",
+      "city": "Oued Rhiou"
+    },
+    {
+      "id": 2503755,
+      "country": "ALG",
+      "previous": "بوغني",
+      "city": "Boghni"
+    },
+    {
+      "id": 2503669,
+      "country": "ALG",
+      "previous": "برج البحري",
+      "city": "Bordj El Bahri"
+    },
+    {
+      "id": 2476301,
+      "country": "ALG",
+      "previous": "تندوف",
+      "city": "Tindouf"
+    },
+    {
+      "id": 2483936,
+      "country": "ALG",
+      "previous": "رأس الوادي",
+      "city": "Ras El Oued"
+    },
+    {
+      "id": 2485618,
+      "country": "ALG",
+      "previous": "وادي الفضة",
+      "city": "Oued Fodda"
+    },
+    {
+      "id": 2487444,
+      "country": "ALG",
+      "previous": "مليانة",
+      "city": "Miliana"
+    },
+    {
+      "id": 2491134,
+      "country": "ALG",
+      "previous": "الأخضرية",
+      "city": "Lakhdaria"
+    },
+    {
+      "id": 2504581,
+      "country": "ALG",
+      "previous": "بني صاف",
+      "city": "Béni Saf"
+    },
+    {
+      "id": 2497060,
+      "country": "ALG",
+      "previous": "السانية‎",
+      "city": "Es Sénia"
+    },
+    {
+      "id": 2480368,
+      "country": "ALG",
+      "previous": "سيدي خالد",
+      "city": "Sidi Khaled"
+    },
+    {
+      "id": 2500889,
+      "country": "ALG",
+      "previous": "الدار البيضاء",
+      "city": "Dar El Beïda"
+    },
+    {
+      "id": 2508119,
+      "country": "ALG",
+      "previous": "عين الترك",
+      "city": "Aïn El Turk"
+    },
+    {
+      "id": 2508010,
+      "country": "ALG",
+      "previous": "دائرة عين مران",
+      "city": "Aïn Merane"
+    },
+    {
+      "id": 2505915,
+      "country": "ALG",
+      "previous": "عزابة",
+      "city": "Azzaba"
+    },
+    {
+      "id": 2507912,
+      "country": "ALG",
+      "previous": "عين طاية",
+      "city": "Aïn Taya"
+    },
+    {
+      "id": 2483761,
+      "country": "ALG",
+      "previous": "رقان",
+      "city": "Reggane"
+    },
+    {
+      "id": 2496059,
+      "country": "ALG",
+      "previous": "قديل",
+      "city": "Gdyel"
+    },
+    {
+      "id": 2478226,
+      "country": "ALG",
+      "previous": "تمالوس",
+      "city": "Tamalous"
+    },
+    {
+      "id": 2508268,
+      "country": "ALG",
+      "previous": "عين بسام",
+      "city": "Aïn Bessem"
+    },
+    {
+      "id": 6930641,
+      "country": "ALG",
+      "previous": "عين صالح",
+      "city": "In Salah"
+    },
+    {
+      "id": 2507926,
+      "country": "ALG",
+      "previous": "عين سمارة",
+      "city": "Aïn Smara"
+    },
+    {
+      "id": 2505651,
+      "country": "ALG",
+      "previous": "برباشة",
+      "city": "Barbacha"
+    },
+    {
+      "id": 2476412,
+      "country": "ALG",
+      "previous": "الحد",
+      "city": "El Had"
+    },
+    {
+      "id": 2483649,
+      "country": "ALG",
+      "previous": "الرمشي",
+      "city": "Remchi"
+    },
+    {
+      "id": 2485572,
+      "country": "ALG",
+      "previous": "وادي سلي",
+      "city": "Oued Sly"
+    },
+    {
+      "id": 2484187,
+      "country": "ALG",
+      "previous": "الرئيس حميدو",
+      "city": "Raïs Hamidou"
+    },
+    {
+      "id": 2488500,
+      "country": "ALG",
+      "previous": "مقلع",
+      "city": "Mekla"
+    },
+    {
+      "id": 2553604,
+      "country": "MAR",
+      "previous": "الدار البيضاء",
+      "city": "Casablanca"
+    },
+    {
+      "id": 2561668,
+      "country": "MAR",
+      "previous": "أكادير",
+      "city": "Agadir"
+    },
+    {
+      "id": 2542051,
+      "country": "MAR",
+      "previous": "الهراويين",
+      "city": "Lahraouiyine"
+    },
+    {
+      "id": 2548526,
+      "country": "MAR",
+      "previous": "كلميم",
+      "city": "Guelmim"
+    },
+    {
+      "id": 2540689,
+      "country": "MAR",
+      "previous": "وادي زم",
+      "city": "Oued Zem"
+    },
+    {
+      "id": 2549263,
+      "country": "MAR",
+      "previous": "الصويرة",
+      "city": "Essaouira"
+    },
+    {
+      "id": 2538898,
+      "country": "MAR",
+      "previous": "ولماس",
+      "city": "Oulmès"
+    },
+    {
+      "id": 2548623,
+      "country": "MAR",
+      "previous": "كلميمة",
+      "city": "Goulmima"
+    },
+    {
+      "id": 2548851,
+      "country": "MAR",
+      "previous": "مركز فكيك",
+      "city": "Figuig"
+    },
+    {
+      "id": 2540698,
+      "country": "MAR",
+      "previous": "وادي لو",
+      "city": "Oued Laou"
+    },
+    {
+      "id": 2530641,
+      "country": "MAR",
+      "previous": "تامصلوحت",
+      "city": "Tameslouht"
+    },
+    {
+      "id": 2548769,
+      "country": "MAR",
+      "previous": "فم زكيد",
+      "city": "Foum Zguid"
+    },
+    {
+      "id": 2463161,
+      "country": "MAR",
+      "previous": "أوسرد",
+      "city": "Aousserd"
+    },
+    {
+      "id": 360502,
+      "country": "EGY",
+      "previous": "الأقصر",
+      "city": "Al Uqṣur"
+    },
+    {
+      "id": 349340,
+      "country": "EGY",
+      "previous": "شرم الشيخ",
+      "city": "Sharm ash Shaykh"
+    }
+  ]
+}
