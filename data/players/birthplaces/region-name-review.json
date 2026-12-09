@@ -1,0 +1,5062 @@
+{
+  "schema_version": 1,
+  "policy": "Local endonyms in Latin script, retaining diacritics; romanized local names for other scripts; one canonical name for multilingual regions; retain frozen geographical boundaries and IDs. Editorial review, not independent authority certification for every entry.",
+  "sources": [
+    "https://www.senato.it/istituzione/la-costituzione/parte-ii/titolo-v/articolo-131",
+    "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
+    "https://unece.org/trade/uncefact/unlocode-country-subdivisions-iso-3166-2",
+    "https://www.geonames.de/"
+  ],
+  "regions": [
+    {
+      "id": "ALG-01",
+      "source_name": "Algiers",
+      "name": "Al-Jazā'ir"
+    },
+    {
+      "id": "ALG-03",
+      "source_name": "Batna",
+      "name": "Batna"
+    },
+    {
+      "id": "ALG-04",
+      "source_name": "Constantine",
+      "name": "Qusanṭīna"
+    },
+    {
+      "id": "ALG-06",
+      "source_name": "Medea",
+      "name": "Al-Madiyya"
+    },
+    {
+      "id": "ALG-07",
+      "source_name": "Mostaganem",
+      "name": "Mostaganem"
+    },
+    {
+      "id": "ALG-09",
+      "source_name": "Oran",
+      "name": "Wahrān"
+    },
+    {
+      "id": "ALG-10",
+      "source_name": "Saida",
+      "name": "Saïda"
+    },
+    {
+      "id": "ALG-12",
+      "source_name": "Sétif",
+      "name": "Sétif"
+    },
+    {
+      "id": "ALG-13",
+      "source_name": "Tiaret",
+      "name": "Tiaret"
+    },
+    {
+      "id": "ALG-14",
+      "source_name": "Tizi Ouzou",
+      "name": "Tizi Ouzou"
+    },
+    {
+      "id": "ALG-15",
+      "source_name": "Tlemcen",
+      "name": "Tlemcen"
+    },
+    {
+      "id": "ALG-18",
+      "source_name": "Béjaïa",
+      "name": "Béjaïa"
+    },
+    {
+      "id": "ALG-19",
+      "source_name": "Biskra",
+      "name": "Biskra"
+    },
+    {
+      "id": "ALG-20",
+      "source_name": "Blida",
+      "name": "Blida"
+    },
+    {
+      "id": "ALG-21",
+      "source_name": "Bouira",
+      "name": "Bouira"
+    },
+    {
+      "id": "ALG-22",
+      "source_name": "Djelfa",
+      "name": "Djelfa"
+    },
+    {
+      "id": "ALG-23",
+      "source_name": "Guelma",
+      "name": "Guelma"
+    },
+    {
+      "id": "ALG-24",
+      "source_name": "Jijel",
+      "name": "Jijel"
+    },
+    {
+      "id": "ALG-25",
+      "source_name": "Laghouat",
+      "name": "Laghouat"
+    },
+    {
+      "id": "ALG-26",
+      "source_name": "Mascara",
+      "name": "Mu'askar"
+    },
+    {
+      "id": "ALG-27",
+      "source_name": "M'Sila",
+      "name": "M'Sila"
+    },
+    {
+      "id": "ALG-29",
+      "source_name": "Oum el Bouaghi",
+      "name": "Oum el Bouaghi"
+    },
+    {
+      "id": "ALG-30",
+      "source_name": "Sidi Bel Abbès",
+      "name": "Sidi Bel Abbès"
+    },
+    {
+      "id": "ALG-31",
+      "source_name": "Skikda",
+      "name": "Skikda"
+    },
+    {
+      "id": "ALG-33",
+      "source_name": "Tébessa",
+      "name": "Tébessa"
+    },
+    {
+      "id": "ALG-34",
+      "source_name": "Adrar",
+      "name": "Adrar"
+    },
+    {
+      "id": "ALG-35",
+      "source_name": "Aïn Defla",
+      "name": "Aïn Defla"
+    },
+    {
+      "id": "ALG-36",
+      "source_name": "Aïn Témouchent",
+      "name": "Aïn Témouchent"
+    },
+    {
+      "id": "ALG-37",
+      "source_name": "Annaba",
+      "name": "Annaba"
+    },
+    {
+      "id": "ALG-38",
+      "source_name": "Béchar",
+      "name": "Béchar"
+    },
+    {
+      "id": "ALG-39",
+      "source_name": "Bordj Bou Arréridj",
+      "name": "Bordj Bou Arréridj"
+    },
+    {
+      "id": "ALG-40",
+      "source_name": "Boumerdes",
+      "name": "Boumerdès"
+    },
+    {
+      "id": "ALG-41",
+      "source_name": "Chlef",
+      "name": "Chlef"
+    },
+    {
+      "id": "ALG-42",
+      "source_name": "El Bayadh",
+      "name": "El Bayadh"
+    },
+    {
+      "id": "ALG-43",
+      "source_name": "El Oued",
+      "name": "El Oued"
+    },
+    {
+      "id": "ALG-44",
+      "source_name": "El Tarf",
+      "name": "El Tarf"
+    },
+    {
+      "id": "ALG-45",
+      "source_name": "Ghardaia",
+      "name": "Ghardaïa"
+    },
+    {
+      "id": "ALG-47",
+      "source_name": "Khenchela",
+      "name": "Khenchela"
+    },
+    {
+      "id": "ALG-48",
+      "source_name": "Mila",
+      "name": "Mila"
+    },
+    {
+      "id": "ALG-49",
+      "source_name": "Naama",
+      "name": "Naâma"
+    },
+    {
+      "id": "ALG-50",
+      "source_name": "Ouargla",
+      "name": "Ouargla"
+    },
+    {
+      "id": "ALG-51",
+      "source_name": "Relizane",
+      "name": "Relizane"
+    },
+    {
+      "id": "ALG-52",
+      "source_name": "Souk Ahras",
+      "name": "Souk Ahras"
+    },
+    {
+      "id": "ALG-53",
+      "source_name": "Tamanrasset",
+      "name": "Tamanrasset"
+    },
+    {
+      "id": "ALG-54",
+      "source_name": "Tindouf",
+      "name": "Tindouf"
+    },
+    {
+      "id": "ALG-55",
+      "source_name": "Tipaza",
+      "name": "Tipaza"
+    },
+    {
+      "id": "ALG-56",
+      "source_name": "Tissemsilt",
+      "name": "Tissemsilt"
+    },
+    {
+      "id": "ALG-EM",
+      "source_name": "El Menia",
+      "name": "El Menia"
+    },
+    {
+      "id": "ALG-IS",
+      "source_name": "In Salah",
+      "name": "In Salah"
+    },
+    {
+      "id": "ALG-MG",
+      "source_name": "El Mghair",
+      "name": "El Mghair"
+    },
+    {
+      "id": "ALG-OD",
+      "source_name": "Ouled Djellal",
+      "name": "Ouled Djellal"
+    },
+    {
+      "id": "ALG-TG",
+      "source_name": "Touggourt",
+      "name": "Touggourt"
+    },
+    {
+      "id": "ARG-01",
+      "source_name": "Buenos Aires",
+      "name": "Buenos Aires"
+    },
+    {
+      "id": "ARG-02",
+      "source_name": "Catamarca",
+      "name": "Catamarca"
+    },
+    {
+      "id": "ARG-03",
+      "source_name": "Chaco",
+      "name": "Chaco"
+    },
+    {
+      "id": "ARG-04",
+      "source_name": "Chubut",
+      "name": "Chubut"
+    },
+    {
+      "id": "ARG-05",
+      "source_name": "Cordoba",
+      "name": "Córdoba"
+    },
+    {
+      "id": "ARG-06",
+      "source_name": "Corrientes",
+      "name": "Corrientes"
+    },
+    {
+      "id": "ARG-07",
+      "source_name": "Buenos Aires F.D.",
+      "name": "Ciudad Autónoma de Buenos Aires"
+    },
+    {
+      "id": "ARG-08",
+      "source_name": "Entre Rios",
+      "name": "Entre Ríos"
+    },
+    {
+      "id": "ARG-09",
+      "source_name": "Formosa",
+      "name": "Formosa"
+    },
+    {
+      "id": "ARG-10",
+      "source_name": "Jujuy",
+      "name": "Jujuy"
+    },
+    {
+      "id": "ARG-11",
+      "source_name": "La Pampa",
+      "name": "La Pampa"
+    },
+    {
+      "id": "ARG-12",
+      "source_name": "La Rioja",
+      "name": "La Rioja"
+    },
+    {
+      "id": "ARG-13",
+      "source_name": "Mendoza",
+      "name": "Mendoza"
+    },
+    {
+      "id": "ARG-14",
+      "source_name": "Misiones",
+      "name": "Misiones"
+    },
+    {
+      "id": "ARG-15",
+      "source_name": "Neuquen",
+      "name": "Neuquén"
+    },
+    {
+      "id": "ARG-16",
+      "source_name": "Rio Negro",
+      "name": "Río Negro"
+    },
+    {
+      "id": "ARG-17",
+      "source_name": "Salta",
+      "name": "Salta"
+    },
+    {
+      "id": "ARG-18",
+      "source_name": "San Juan",
+      "name": "San Juan"
+    },
+    {
+      "id": "ARG-19",
+      "source_name": "San Luis",
+      "name": "San Luis"
+    },
+    {
+      "id": "ARG-20",
+      "source_name": "Santa Cruz",
+      "name": "Santa Cruz"
+    },
+    {
+      "id": "ARG-21",
+      "source_name": "Santa Fe",
+      "name": "Santa Fe"
+    },
+    {
+      "id": "ARG-22",
+      "source_name": "Santiago del Estero",
+      "name": "Santiago del Estero"
+    },
+    {
+      "id": "ARG-23",
+      "source_name": "Tierra del Fuego",
+      "name": "Tierra del Fuego"
+    },
+    {
+      "id": "ARG-24",
+      "source_name": "Tucuman",
+      "name": "Tucumán"
+    },
+    {
+      "id": "AUS-01",
+      "source_name": "Australian Capital Territory",
+      "name": "Australian Capital Territory"
+    },
+    {
+      "id": "AUS-02",
+      "source_name": "New South Wales",
+      "name": "New South Wales"
+    },
+    {
+      "id": "AUS-03",
+      "source_name": "Northern Territory",
+      "name": "Northern Territory"
+    },
+    {
+      "id": "AUS-04",
+      "source_name": "Queensland",
+      "name": "Queensland"
+    },
+    {
+      "id": "AUS-05",
+      "source_name": "South Australia",
+      "name": "South Australia"
+    },
+    {
+      "id": "AUS-06",
+      "source_name": "Tasmania",
+      "name": "Tasmania"
+    },
+    {
+      "id": "AUS-07",
+      "source_name": "Victoria",
+      "name": "Victoria"
+    },
+    {
+      "id": "AUS-08",
+      "source_name": "Western Australia",
+      "name": "Western Australia"
+    },
+    {
+      "id": "AUT-01",
+      "source_name": "Burgenland",
+      "name": "Burgenland"
+    },
+    {
+      "id": "AUT-02",
+      "source_name": "Carinthia",
+      "name": "Kärnten"
+    },
+    {
+      "id": "AUT-03",
+      "source_name": "Lower Austria",
+      "name": "Niederösterreich"
+    },
+    {
+      "id": "AUT-04",
+      "source_name": "Upper Austria",
+      "name": "Oberösterreich"
+    },
+    {
+      "id": "AUT-05",
+      "source_name": "Salzburg",
+      "name": "Salzburg"
+    },
+    {
+      "id": "AUT-06",
+      "source_name": "Styria",
+      "name": "Steiermark"
+    },
+    {
+      "id": "AUT-07",
+      "source_name": "Tyrol",
+      "name": "Tirol"
+    },
+    {
+      "id": "AUT-08",
+      "source_name": "Vorarlberg",
+      "name": "Vorarlberg"
+    },
+    {
+      "id": "AUT-09",
+      "source_name": "Vienna",
+      "name": "Wien"
+    },
+    {
+      "id": "BEL-BRU",
+      "source_name": "Brussels Capital",
+      "name": "Bruxelles-Capitale"
+    },
+    {
+      "id": "BEL-VLG",
+      "source_name": "Flanders",
+      "name": "Vlaanderen"
+    },
+    {
+      "id": "BEL-WAL",
+      "source_name": "Wallonia",
+      "name": "Wallonie"
+    },
+    {
+      "id": "BRA-01",
+      "source_name": "Acre",
+      "name": "Acre"
+    },
+    {
+      "id": "BRA-02",
+      "source_name": "Alagoas",
+      "name": "Alagoas"
+    },
+    {
+      "id": "BRA-03",
+      "source_name": "Amapá",
+      "name": "Amapá"
+    },
+    {
+      "id": "BRA-04",
+      "source_name": "Amazonas",
+      "name": "Amazonas"
+    },
+    {
+      "id": "BRA-05",
+      "source_name": "Bahia",
+      "name": "Bahia"
+    },
+    {
+      "id": "BRA-06",
+      "source_name": "Ceará",
+      "name": "Ceará"
+    },
+    {
+      "id": "BRA-07",
+      "source_name": "Federal District",
+      "name": "Distrito Federal"
+    },
+    {
+      "id": "BRA-08",
+      "source_name": "Espírito Santo",
+      "name": "Espírito Santo"
+    },
+    {
+      "id": "BRA-11",
+      "source_name": "Mato Grosso do Sul",
+      "name": "Mato Grosso do Sul"
+    },
+    {
+      "id": "BRA-13",
+      "source_name": "Maranhão",
+      "name": "Maranhão"
+    },
+    {
+      "id": "BRA-14",
+      "source_name": "Mato Grosso",
+      "name": "Mato Grosso"
+    },
+    {
+      "id": "BRA-15",
+      "source_name": "Minas Gerais",
+      "name": "Minas Gerais"
+    },
+    {
+      "id": "BRA-16",
+      "source_name": "Pará",
+      "name": "Pará"
+    },
+    {
+      "id": "BRA-17",
+      "source_name": "Paraíba",
+      "name": "Paraíba"
+    },
+    {
+      "id": "BRA-18",
+      "source_name": "Paraná",
+      "name": "Paraná"
+    },
+    {
+      "id": "BRA-20",
+      "source_name": "Piauí",
+      "name": "Piauí"
+    },
+    {
+      "id": "BRA-21",
+      "source_name": "Rio de Janeiro",
+      "name": "Rio de Janeiro"
+    },
+    {
+      "id": "BRA-22",
+      "source_name": "Rio Grande do Norte",
+      "name": "Rio Grande do Norte"
+    },
+    {
+      "id": "BRA-23",
+      "source_name": "Rio Grande do Sul",
+      "name": "Rio Grande do Sul"
+    },
+    {
+      "id": "BRA-24",
+      "source_name": "Rondônia",
+      "name": "Rondônia"
+    },
+    {
+      "id": "BRA-25",
+      "source_name": "Roraima",
+      "name": "Roraima"
+    },
+    {
+      "id": "BRA-26",
+      "source_name": "Santa Catarina",
+      "name": "Santa Catarina"
+    },
+    {
+      "id": "BRA-27",
+      "source_name": "São Paulo",
+      "name": "São Paulo"
+    },
+    {
+      "id": "BRA-28",
+      "source_name": "Sergipe",
+      "name": "Sergipe"
+    },
+    {
+      "id": "BRA-29",
+      "source_name": "Goiás",
+      "name": "Goiás"
+    },
+    {
+      "id": "BRA-30",
+      "source_name": "Pernambuco",
+      "name": "Pernambuco"
+    },
+    {
+      "id": "BRA-31",
+      "source_name": "Tocantins",
+      "name": "Tocantins"
+    },
+    {
+      "id": "CAN-01",
+      "source_name": "Alberta",
+      "name": "Alberta"
+    },
+    {
+      "id": "CAN-02",
+      "source_name": "British Columbia",
+      "name": "British Columbia"
+    },
+    {
+      "id": "CAN-03",
+      "source_name": "Manitoba",
+      "name": "Manitoba"
+    },
+    {
+      "id": "CAN-04",
+      "source_name": "New Brunswick",
+      "name": "New Brunswick"
+    },
+    {
+      "id": "CAN-05",
+      "source_name": "Newfoundland and Labrador",
+      "name": "Newfoundland and Labrador"
+    },
+    {
+      "id": "CAN-07",
+      "source_name": "Nova Scotia",
+      "name": "Nova Scotia"
+    },
+    {
+      "id": "CAN-08",
+      "source_name": "Ontario",
+      "name": "Ontario"
+    },
+    {
+      "id": "CAN-09",
+      "source_name": "Prince Edward Island",
+      "name": "Prince Edward Island"
+    },
+    {
+      "id": "CAN-10",
+      "source_name": "Quebec",
+      "name": "Québec"
+    },
+    {
+      "id": "CAN-11",
+      "source_name": "Saskatchewan",
+      "name": "Saskatchewan"
+    },
+    {
+      "id": "CAN-12",
+      "source_name": "Yukon",
+      "name": "Yukon"
+    },
+    {
+      "id": "CHI-01",
+      "source_name": "Valparaiso",
+      "name": "Valparaíso"
+    },
+    {
+      "id": "CHI-03",
+      "source_name": "Antofagasta",
+      "name": "Antofagasta"
+    },
+    {
+      "id": "CHI-04",
+      "source_name": "Araucania",
+      "name": "La Araucanía"
+    },
+    {
+      "id": "CHI-05",
+      "source_name": "Atacama",
+      "name": "Atacama"
+    },
+    {
+      "id": "CHI-06",
+      "source_name": "Biobio",
+      "name": "Biobío"
+    },
+    {
+      "id": "CHI-07",
+      "source_name": "Coquimbo Region",
+      "name": "Coquimbo"
+    },
+    {
+      "id": "CHI-08",
+      "source_name": "O'Higgins Region",
+      "name": "Libertador General Bernardo O'Higgins"
+    },
+    {
+      "id": "CHI-10",
+      "source_name": "Region of Magallanes",
+      "name": "Magallanes y de la Antártica Chilena"
+    },
+    {
+      "id": "CHI-11",
+      "source_name": "Maule Region",
+      "name": "Maule"
+    },
+    {
+      "id": "CHI-12",
+      "source_name": "Santiago Metropolitan",
+      "name": "Región Metropolitana de Santiago"
+    },
+    {
+      "id": "CHI-14",
+      "source_name": "Los Lagos Region",
+      "name": "Los Lagos"
+    },
+    {
+      "id": "CHI-15",
+      "source_name": "Tarapacá",
+      "name": "Tarapacá"
+    },
+    {
+      "id": "CHI-16",
+      "source_name": "Arica y Parinacota Region",
+      "name": "Arica y Parinacota"
+    },
+    {
+      "id": "CHI-17",
+      "source_name": "Los Ríos Region",
+      "name": "Los Ríos"
+    },
+    {
+      "id": "CHI-18",
+      "source_name": "Ñuble",
+      "name": "Ñuble"
+    },
+    {
+      "id": "CIV-76",
+      "source_name": "Bas-Sassandra District",
+      "name": "Bas-Sassandra"
+    },
+    {
+      "id": "CIV-77",
+      "source_name": "Denguélé District",
+      "name": "Denguélé"
+    },
+    {
+      "id": "CIV-78",
+      "source_name": "Montagnes",
+      "name": "Montagnes"
+    },
+    {
+      "id": "CIV-81",
+      "source_name": "Lacs District",
+      "name": "Lacs"
+    },
+    {
+      "id": "CIV-82",
+      "source_name": "Lagunes District",
+      "name": "Lagunes"
+    },
+    {
+      "id": "CIV-87",
+      "source_name": "Savanes District",
+      "name": "Savanes"
+    },
+    {
+      "id": "CIV-90",
+      "source_name": "Vallée du Bandama District",
+      "name": "Vallée du Bandama"
+    },
+    {
+      "id": "CIV-92",
+      "source_name": "Zanzan District",
+      "name": "Zanzan"
+    },
+    {
+      "id": "CIV-93",
+      "source_name": "Abidjan Autonomous District",
+      "name": "Abidjan"
+    },
+    {
+      "id": "CIV-94",
+      "source_name": "Comoé District",
+      "name": "Comoé"
+    },
+    {
+      "id": "CIV-95",
+      "source_name": "Goh-Djiboua",
+      "name": "Goh-Djiboua"
+    },
+    {
+      "id": "CIV-96",
+      "source_name": "Sassandra-Marahoue",
+      "name": "Sassandra-Marahoué"
+    },
+    {
+      "id": "CIV-97",
+      "source_name": "Woroba",
+      "name": "Woroba"
+    },
+    {
+      "id": "CMR-04",
+      "source_name": "East",
+      "name": "Est"
+    },
+    {
+      "id": "CMR-05",
+      "source_name": "Littoral",
+      "name": "Littoral"
+    },
+    {
+      "id": "CMR-07",
+      "source_name": "North-West",
+      "name": "North-West"
+    },
+    {
+      "id": "CMR-08",
+      "source_name": "West",
+      "name": "Ouest"
+    },
+    {
+      "id": "CMR-09",
+      "source_name": "South-West",
+      "name": "South-West"
+    },
+    {
+      "id": "CMR-10",
+      "source_name": "Adamaoua",
+      "name": "Adamaoua"
+    },
+    {
+      "id": "CMR-11",
+      "source_name": "Centre",
+      "name": "Centre"
+    },
+    {
+      "id": "CMR-12",
+      "source_name": "Far North",
+      "name": "Extrême-Nord"
+    },
+    {
+      "id": "CMR-13",
+      "source_name": "North",
+      "name": "Nord"
+    },
+    {
+      "id": "CMR-14",
+      "source_name": "South",
+      "name": "Sud"
+    },
+    {
+      "id": "COD-02",
+      "source_name": "Équateur",
+      "name": "Équateur"
+    },
+    {
+      "id": "COD-04",
+      "source_name": "East Kasai",
+      "name": "Kasaï-Oriental"
+    },
+    {
+      "id": "COD-06",
+      "source_name": "Kinshasa",
+      "name": "Kinshasa"
+    },
+    {
+      "id": "COD-08",
+      "source_name": "Bas-Congo",
+      "name": "Kongo-Central"
+    },
+    {
+      "id": "COD-10",
+      "source_name": "Maniema",
+      "name": "Maniema"
+    },
+    {
+      "id": "COD-11",
+      "source_name": "North Kivu",
+      "name": "Nord-Kivu"
+    },
+    {
+      "id": "COD-12",
+      "source_name": "South Kivu",
+      "name": "Sud-Kivu"
+    },
+    {
+      "id": "COD-13",
+      "source_name": "Bas-Uele",
+      "name": "Bas-Uélé"
+    },
+    {
+      "id": "COD-14",
+      "source_name": "Haut-Katanga",
+      "name": "Haut-Katanga"
+    },
+    {
+      "id": "COD-15",
+      "source_name": "Haut-Lomami",
+      "name": "Haut-Lomami"
+    },
+    {
+      "id": "COD-16",
+      "source_name": "Haut-Uele",
+      "name": "Haut-Uélé"
+    },
+    {
+      "id": "COD-17",
+      "source_name": "Ituri",
+      "name": "Ituri"
+    },
+    {
+      "id": "COD-18",
+      "source_name": "Kasai",
+      "name": "Kasaï"
+    },
+    {
+      "id": "COD-20",
+      "source_name": "Kwilu",
+      "name": "Kwilu"
+    },
+    {
+      "id": "COD-21",
+      "source_name": "Lomami",
+      "name": "Lomami"
+    },
+    {
+      "id": "COD-22",
+      "source_name": "Lualaba",
+      "name": "Lualaba"
+    },
+    {
+      "id": "COD-23",
+      "source_name": "Kasai-Central",
+      "name": "Kasaï-Central"
+    },
+    {
+      "id": "COD-24",
+      "source_name": "Mai-Ndombe",
+      "name": "Maï-Ndombe"
+    },
+    {
+      "id": "COD-25",
+      "source_name": "Mongala",
+      "name": "Mongala"
+    },
+    {
+      "id": "COD-26",
+      "source_name": "Nord-Ubangi",
+      "name": "Nord-Ubangi"
+    },
+    {
+      "id": "COD-27",
+      "source_name": "Sankuru",
+      "name": "Sankuru"
+    },
+    {
+      "id": "COD-28",
+      "source_name": "Sud-Ubangi",
+      "name": "Sud-Ubangi"
+    },
+    {
+      "id": "COD-29",
+      "source_name": "Tanganyika",
+      "name": "Tanganyika"
+    },
+    {
+      "id": "COD-30",
+      "source_name": "Tshopo",
+      "name": "Tshopo"
+    },
+    {
+      "id": "COD-31",
+      "source_name": "Tshuapa",
+      "name": "Tshuapa"
+    },
+    {
+      "id": "COL-01",
+      "source_name": "Amazonas Department",
+      "name": "Amazonas"
+    },
+    {
+      "id": "COL-02",
+      "source_name": "Antioquia",
+      "name": "Antioquia"
+    },
+    {
+      "id": "COL-03",
+      "source_name": "Arauca Department",
+      "name": "Arauca"
+    },
+    {
+      "id": "COL-04",
+      "source_name": "Atlántico",
+      "name": "Atlántico"
+    },
+    {
+      "id": "COL-08",
+      "source_name": "Caquetá",
+      "name": "Caquetá"
+    },
+    {
+      "id": "COL-09",
+      "source_name": "Cauca Department",
+      "name": "Cauca"
+    },
+    {
+      "id": "COL-10",
+      "source_name": "Cesar Department",
+      "name": "Cesar"
+    },
+    {
+      "id": "COL-11",
+      "source_name": "Chocó",
+      "name": "Chocó"
+    },
+    {
+      "id": "COL-12",
+      "source_name": "Córdoba",
+      "name": "Córdoba"
+    },
+    {
+      "id": "COL-14",
+      "source_name": "Guaviare Department",
+      "name": "Guaviare"
+    },
+    {
+      "id": "COL-16",
+      "source_name": "Huila Department",
+      "name": "Huila"
+    },
+    {
+      "id": "COL-17",
+      "source_name": "La Guajira Department",
+      "name": "La Guajira"
+    },
+    {
+      "id": "COL-19",
+      "source_name": "Meta Department",
+      "name": "Meta"
+    },
+    {
+      "id": "COL-20",
+      "source_name": "Nariño",
+      "name": "Nariño"
+    },
+    {
+      "id": "COL-21",
+      "source_name": "Norte de Santander Department",
+      "name": "Norte de Santander"
+    },
+    {
+      "id": "COL-22",
+      "source_name": "Putumayo Department",
+      "name": "Putumayo"
+    },
+    {
+      "id": "COL-23",
+      "source_name": "Quindío Department",
+      "name": "Quindío"
+    },
+    {
+      "id": "COL-24",
+      "source_name": "Risaralda Department",
+      "name": "Risaralda"
+    },
+    {
+      "id": "COL-25",
+      "source_name": "San Andres y Providencia",
+      "name": "San Andrés, Providencia y Santa Catalina"
+    },
+    {
+      "id": "COL-26",
+      "source_name": "Santander Department",
+      "name": "Santander"
+    },
+    {
+      "id": "COL-27",
+      "source_name": "Sucre Department",
+      "name": "Sucre"
+    },
+    {
+      "id": "COL-28",
+      "source_name": "Tolima Department",
+      "name": "Tolima"
+    },
+    {
+      "id": "COL-29",
+      "source_name": "Valle del Cauca Department",
+      "name": "Valle del Cauca"
+    },
+    {
+      "id": "COL-30",
+      "source_name": "Vaupés",
+      "name": "Vaupés"
+    },
+    {
+      "id": "COL-31",
+      "source_name": "Vichada Department",
+      "name": "Vichada"
+    },
+    {
+      "id": "COL-32",
+      "source_name": "Casanare Department",
+      "name": "Casanare"
+    },
+    {
+      "id": "COL-33",
+      "source_name": "Cundinamarca",
+      "name": "Cundinamarca"
+    },
+    {
+      "id": "COL-34",
+      "source_name": "Bogota D.C.",
+      "name": "Bogotá, D.C."
+    },
+    {
+      "id": "COL-35",
+      "source_name": "Bolívar",
+      "name": "Bolívar"
+    },
+    {
+      "id": "COL-36",
+      "source_name": "Boyacá",
+      "name": "Boyacá"
+    },
+    {
+      "id": "COL-37",
+      "source_name": "Caldas Department",
+      "name": "Caldas"
+    },
+    {
+      "id": "COL-38",
+      "source_name": "Magdalena Department",
+      "name": "Magdalena"
+    },
+    {
+      "id": "CRO-01",
+      "source_name": "Bjelovar-Bilogora",
+      "name": "Bjelovarsko-bilogorska županija"
+    },
+    {
+      "id": "CRO-02",
+      "source_name": "Brod-Posavina",
+      "name": "Brodsko-posavska županija"
+    },
+    {
+      "id": "CRO-03",
+      "source_name": "Dubrovnik-Neretva",
+      "name": "Dubrovačko-neretvanska županija"
+    },
+    {
+      "id": "CRO-04",
+      "source_name": "Istria",
+      "name": "Istarska županija"
+    },
+    {
+      "id": "CRO-05",
+      "source_name": "Karlovac",
+      "name": "Karlovačka županija"
+    },
+    {
+      "id": "CRO-06",
+      "source_name": "Koprivnica-Križevci",
+      "name": "Koprivničko-križevačka županija"
+    },
+    {
+      "id": "CRO-07",
+      "source_name": "Krapina-Zagorje",
+      "name": "Krapinsko-zagorska županija"
+    },
+    {
+      "id": "CRO-08",
+      "source_name": "Lika-Senj",
+      "name": "Ličko-senjska županija"
+    },
+    {
+      "id": "CRO-09",
+      "source_name": "Međimurje",
+      "name": "Međimurska županija"
+    },
+    {
+      "id": "CRO-10",
+      "source_name": "County of Osijek-Baranja",
+      "name": "Osječko-baranjska županija"
+    },
+    {
+      "id": "CRO-11",
+      "source_name": "Požega-Slavonia",
+      "name": "Požeško-slavonska županija"
+    },
+    {
+      "id": "CRO-12",
+      "source_name": "Primorje-Gorski Kotar",
+      "name": "Primorsko-goranska županija"
+    },
+    {
+      "id": "CRO-13",
+      "source_name": "Šibenik-Knin",
+      "name": "Šibensko-kninska županija"
+    },
+    {
+      "id": "CRO-14",
+      "source_name": "Sisak-Moslavina",
+      "name": "Sisačko-moslavačka županija"
+    },
+    {
+      "id": "CRO-15",
+      "source_name": "Split-Dalmatia",
+      "name": "Splitsko-dalmatinska županija"
+    },
+    {
+      "id": "CRO-16",
+      "source_name": "Varaždin",
+      "name": "Varaždinska županija"
+    },
+    {
+      "id": "CRO-17",
+      "source_name": "Virovitica-Podravina",
+      "name": "Virovitičko-podravska županija"
+    },
+    {
+      "id": "CRO-18",
+      "source_name": "Vukovar-Srijem",
+      "name": "Vukovarsko-srijemska županija"
+    },
+    {
+      "id": "CRO-19",
+      "source_name": "Zadar",
+      "name": "Zadarska županija"
+    },
+    {
+      "id": "CRO-20",
+      "source_name": "Zagreb County",
+      "name": "Zagrebačka županija"
+    },
+    {
+      "id": "CRO-21",
+      "source_name": "Zagreb",
+      "name": "Grad Zagreb"
+    },
+    {
+      "id": "DEN-17",
+      "source_name": "Capital Region",
+      "name": "Hovedstaden"
+    },
+    {
+      "id": "DEN-18",
+      "source_name": "Central Jutland",
+      "name": "Midtjylland"
+    },
+    {
+      "id": "DEN-19",
+      "source_name": "North Denmark",
+      "name": "Nordjylland"
+    },
+    {
+      "id": "DEN-20",
+      "source_name": "Zealand",
+      "name": "Sjælland"
+    },
+    {
+      "id": "DEN-21",
+      "source_name": "South Denmark",
+      "name": "Syddanmark"
+    },
+    {
+      "id": "ECU-01",
+      "source_name": "Galápagos",
+      "name": "Galápagos"
+    },
+    {
+      "id": "ECU-02",
+      "source_name": "Azuay",
+      "name": "Azuay"
+    },
+    {
+      "id": "ECU-03",
+      "source_name": "Bolívar",
+      "name": "Bolívar"
+    },
+    {
+      "id": "ECU-04",
+      "source_name": "Canar",
+      "name": "Cañar"
+    },
+    {
+      "id": "ECU-05",
+      "source_name": "Carchi",
+      "name": "Carchi"
+    },
+    {
+      "id": "ECU-06",
+      "source_name": "Chimborazo Province",
+      "name": "Chimborazo"
+    },
+    {
+      "id": "ECU-07",
+      "source_name": "Cotopaxi",
+      "name": "Cotopaxi"
+    },
+    {
+      "id": "ECU-08",
+      "source_name": "El Oro",
+      "name": "El Oro"
+    },
+    {
+      "id": "ECU-09",
+      "source_name": "Esmeraldas",
+      "name": "Esmeraldas"
+    },
+    {
+      "id": "ECU-10",
+      "source_name": "Guayas",
+      "name": "Guayas"
+    },
+    {
+      "id": "ECU-11",
+      "source_name": "Imbabura",
+      "name": "Imbabura"
+    },
+    {
+      "id": "ECU-12",
+      "source_name": "Loja",
+      "name": "Loja"
+    },
+    {
+      "id": "ECU-13",
+      "source_name": "Los Ríos",
+      "name": "Los Ríos"
+    },
+    {
+      "id": "ECU-14",
+      "source_name": "Manabí",
+      "name": "Manabí"
+    },
+    {
+      "id": "ECU-15",
+      "source_name": "Morona-Santiago Province",
+      "name": "Morona Santiago"
+    },
+    {
+      "id": "ECU-17",
+      "source_name": "Pastaza Province",
+      "name": "Pastaza"
+    },
+    {
+      "id": "ECU-18",
+      "source_name": "Pichincha",
+      "name": "Pichincha"
+    },
+    {
+      "id": "ECU-19",
+      "source_name": "Tungurahua Province",
+      "name": "Tungurahua"
+    },
+    {
+      "id": "ECU-20",
+      "source_name": "Zamora Chinchipe",
+      "name": "Zamora Chinchipe"
+    },
+    {
+      "id": "ECU-22",
+      "source_name": "Sucumbíos",
+      "name": "Sucumbíos"
+    },
+    {
+      "id": "ECU-23",
+      "source_name": "Napo",
+      "name": "Napo"
+    },
+    {
+      "id": "ECU-24",
+      "source_name": "Orellana Province",
+      "name": "Orellana"
+    },
+    {
+      "id": "ECU-25",
+      "source_name": "Santa Elena",
+      "name": "Santa Elena"
+    },
+    {
+      "id": "ECU-26",
+      "source_name": "Santo Domingo de los Tsáchilas",
+      "name": "Santo Domingo de los Tsáchilas"
+    },
+    {
+      "id": "EGY-01",
+      "source_name": "Dakahlia",
+      "name": "Dakahlia"
+    },
+    {
+      "id": "EGY-02",
+      "source_name": "Red Sea",
+      "name": "Al-Baḥr al-Aḥmar"
+    },
+    {
+      "id": "EGY-03",
+      "source_name": "Beheira",
+      "name": "Beheira"
+    },
+    {
+      "id": "EGY-04",
+      "source_name": "Faiyum",
+      "name": "Faiyum"
+    },
+    {
+      "id": "EGY-05",
+      "source_name": "Gharbia",
+      "name": "Gharbia"
+    },
+    {
+      "id": "EGY-06",
+      "source_name": "Alexandria",
+      "name": "Al-Iskandariyya"
+    },
+    {
+      "id": "EGY-07",
+      "source_name": "Ismailia",
+      "name": "Ismailia"
+    },
+    {
+      "id": "EGY-08",
+      "source_name": "Giza",
+      "name": "Al-Jīza"
+    },
+    {
+      "id": "EGY-09",
+      "source_name": "Monufia",
+      "name": "Monufia"
+    },
+    {
+      "id": "EGY-10",
+      "source_name": "Minya",
+      "name": "Minya"
+    },
+    {
+      "id": "EGY-11",
+      "source_name": "Cairo",
+      "name": "Al-Qāhira"
+    },
+    {
+      "id": "EGY-12",
+      "source_name": "Qalyubia",
+      "name": "Qalyubia"
+    },
+    {
+      "id": "EGY-13",
+      "source_name": "New Valley",
+      "name": "Al-Wādī al-Jadīd"
+    },
+    {
+      "id": "EGY-14",
+      "source_name": "Sharqia",
+      "name": "Sharqia"
+    },
+    {
+      "id": "EGY-15",
+      "source_name": "Suez",
+      "name": "Suez"
+    },
+    {
+      "id": "EGY-16",
+      "source_name": "Aswan",
+      "name": "Aswan"
+    },
+    {
+      "id": "EGY-17",
+      "source_name": "Asyut",
+      "name": "Asyut"
+    },
+    {
+      "id": "EGY-18",
+      "source_name": "Beni Suweif",
+      "name": "Beni Suweif"
+    },
+    {
+      "id": "EGY-19",
+      "source_name": "Port Said",
+      "name": "Būr Sa'id"
+    },
+    {
+      "id": "EGY-20",
+      "source_name": "Damietta",
+      "name": "Dumyāṭ"
+    },
+    {
+      "id": "EGY-21",
+      "source_name": "Kafr el-Sheikh",
+      "name": "Kafr el-Sheikh"
+    },
+    {
+      "id": "EGY-22",
+      "source_name": "Matruh",
+      "name": "Matruh"
+    },
+    {
+      "id": "EGY-23",
+      "source_name": "Qena",
+      "name": "Qena"
+    },
+    {
+      "id": "EGY-24",
+      "source_name": "Sohag",
+      "name": "Sohag"
+    },
+    {
+      "id": "EGY-26",
+      "source_name": "South Sinai",
+      "name": "Janūb Sīnā'"
+    },
+    {
+      "id": "EGY-27",
+      "source_name": "North Sinai",
+      "name": "Shamāl Sīnā'"
+    },
+    {
+      "id": "EGY-28",
+      "source_name": "Luxor",
+      "name": "Al-Uqṣur"
+    },
+    {
+      "id": "ENG-EE",
+      "source_name": "East of England",
+      "name": "East of England"
+    },
+    {
+      "id": "ENG-EM",
+      "source_name": "East Midlands",
+      "name": "East Midlands"
+    },
+    {
+      "id": "ENG-LON",
+      "source_name": "London",
+      "name": "London"
+    },
+    {
+      "id": "ENG-NE",
+      "source_name": "North East",
+      "name": "North East"
+    },
+    {
+      "id": "ENG-NW",
+      "source_name": "North West",
+      "name": "North West"
+    },
+    {
+      "id": "ENG-SE",
+      "source_name": "South East",
+      "name": "South East"
+    },
+    {
+      "id": "ENG-SW",
+      "source_name": "South West",
+      "name": "South West"
+    },
+    {
+      "id": "ENG-WM",
+      "source_name": "West Midlands",
+      "name": "West Midlands"
+    },
+    {
+      "id": "ENG-YH",
+      "source_name": "Yorkshire and the Humber",
+      "name": "Yorkshire and the Humber"
+    },
+    {
+      "id": "ESP-07",
+      "source_name": "Balearic Islands",
+      "name": "Illes Balears"
+    },
+    {
+      "id": "ESP-27",
+      "source_name": "La Rioja",
+      "name": "La Rioja"
+    },
+    {
+      "id": "ESP-29",
+      "source_name": "Madrid",
+      "name": "Comunidad de Madrid"
+    },
+    {
+      "id": "ESP-31",
+      "source_name": "Murcia",
+      "name": "Región de Murcia"
+    },
+    {
+      "id": "ESP-32",
+      "source_name": "Navarre",
+      "name": "Navarra"
+    },
+    {
+      "id": "ESP-34",
+      "source_name": "Asturias",
+      "name": "Principado de Asturias"
+    },
+    {
+      "id": "ESP-39",
+      "source_name": "Cantabria",
+      "name": "Cantabria"
+    },
+    {
+      "id": "ESP-51",
+      "source_name": "Andalusia",
+      "name": "Andalucía"
+    },
+    {
+      "id": "ESP-52",
+      "source_name": "Aragon",
+      "name": "Aragón"
+    },
+    {
+      "id": "ESP-53",
+      "source_name": "Canary Islands",
+      "name": "Canarias"
+    },
+    {
+      "id": "ESP-54",
+      "source_name": "Castille-La Mancha",
+      "name": "Castilla-La Mancha"
+    },
+    {
+      "id": "ESP-55",
+      "source_name": "Castille and León",
+      "name": "Castilla y León"
+    },
+    {
+      "id": "ESP-56",
+      "source_name": "Catalonia",
+      "name": "Catalunya"
+    },
+    {
+      "id": "ESP-57",
+      "source_name": "Extremadura",
+      "name": "Extremadura"
+    },
+    {
+      "id": "ESP-58",
+      "source_name": "Galicia",
+      "name": "Galicia"
+    },
+    {
+      "id": "ESP-59",
+      "source_name": "Basque Country",
+      "name": "Euskadi"
+    },
+    {
+      "id": "ESP-60",
+      "source_name": "Valencia",
+      "name": "Comunitat Valenciana"
+    },
+    {
+      "id": "ESP-CE",
+      "source_name": "Ceuta",
+      "name": "Ceuta"
+    },
+    {
+      "id": "ESP-ML",
+      "source_name": "Melilla",
+      "name": "Melilla"
+    },
+    {
+      "id": "FRA-11",
+      "source_name": "Île-de-France",
+      "name": "Île-de-France"
+    },
+    {
+      "id": "FRA-24",
+      "source_name": "Centre-Val de Loire",
+      "name": "Centre-Val de Loire"
+    },
+    {
+      "id": "FRA-27",
+      "source_name": "Bourgogne-Franche-Comté",
+      "name": "Bourgogne-Franche-Comté"
+    },
+    {
+      "id": "FRA-28",
+      "source_name": "Normandy",
+      "name": "Normandie"
+    },
+    {
+      "id": "FRA-32",
+      "source_name": "Hauts-de-France",
+      "name": "Hauts-de-France"
+    },
+    {
+      "id": "FRA-44",
+      "source_name": "Grand Est",
+      "name": "Grand Est"
+    },
+    {
+      "id": "FRA-52",
+      "source_name": "Pays de la Loire",
+      "name": "Pays de la Loire"
+    },
+    {
+      "id": "FRA-53",
+      "source_name": "Brittany",
+      "name": "Bretagne"
+    },
+    {
+      "id": "FRA-75",
+      "source_name": "New Aquitaine",
+      "name": "Nouvelle-Aquitaine"
+    },
+    {
+      "id": "FRA-76",
+      "source_name": "Occitanie",
+      "name": "Occitanie"
+    },
+    {
+      "id": "FRA-84",
+      "source_name": "Auvergne-Rhône-Alpes",
+      "name": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "id": "FRA-93",
+      "source_name": "Provence-Alpes-Côte d'Azur",
+      "name": "Provence-Alpes-Côte d'Azur"
+    },
+    {
+      "id": "FRA-94",
+      "source_name": "Corsica",
+      "name": "Corse"
+    },
+    {
+      "id": "GER-01",
+      "source_name": "Baden-Wurttemberg",
+      "name": "Baden-Württemberg"
+    },
+    {
+      "id": "GER-02",
+      "source_name": "Bavaria",
+      "name": "Bayern"
+    },
+    {
+      "id": "GER-03",
+      "source_name": "Bremen",
+      "name": "Bremen"
+    },
+    {
+      "id": "GER-04",
+      "source_name": "Hamburg",
+      "name": "Hamburg"
+    },
+    {
+      "id": "GER-05",
+      "source_name": "Hesse",
+      "name": "Hessen"
+    },
+    {
+      "id": "GER-06",
+      "source_name": "Lower Saxony",
+      "name": "Niedersachsen"
+    },
+    {
+      "id": "GER-07",
+      "source_name": "North Rhine-Westphalia",
+      "name": "Nordrhein-Westfalen"
+    },
+    {
+      "id": "GER-08",
+      "source_name": "Rheinland-Pfalz",
+      "name": "Rheinland-Pfalz"
+    },
+    {
+      "id": "GER-09",
+      "source_name": "Saarland",
+      "name": "Saarland"
+    },
+    {
+      "id": "GER-10",
+      "source_name": "Schleswig-Holstein",
+      "name": "Schleswig-Holstein"
+    },
+    {
+      "id": "GER-11",
+      "source_name": "Brandenburg",
+      "name": "Brandenburg"
+    },
+    {
+      "id": "GER-12",
+      "source_name": "Mecklenburg-Vorpommern",
+      "name": "Mecklenburg-Vorpommern"
+    },
+    {
+      "id": "GER-13",
+      "source_name": "Saxony",
+      "name": "Sachsen"
+    },
+    {
+      "id": "GER-14",
+      "source_name": "Saxony-Anhalt",
+      "name": "Sachsen-Anhalt"
+    },
+    {
+      "id": "GER-15",
+      "source_name": "Thuringia",
+      "name": "Thüringen"
+    },
+    {
+      "id": "GER-16",
+      "source_name": "State of Berlin",
+      "name": "Berlin"
+    },
+    {
+      "id": "GRE-ESYE11",
+      "source_name": "East Macedonia and Thrace",
+      "name": "Anatolikí Makedonía kai Thráki"
+    },
+    {
+      "id": "GRE-ESYE12",
+      "source_name": "Central Macedonia",
+      "name": "Kentrikí Makedonía"
+    },
+    {
+      "id": "GRE-ESYE14",
+      "source_name": "Thessaly",
+      "name": "Thessalía"
+    },
+    {
+      "id": "GRE-ESYE21",
+      "source_name": "Epirus",
+      "name": "Ípeiros"
+    },
+    {
+      "id": "GRE-ESYE23",
+      "source_name": "West Greece",
+      "name": "Dytikí Elláda"
+    },
+    {
+      "id": "GRE-ESYE24",
+      "source_name": "Central Greece",
+      "name": "Stereá Elláda"
+    },
+    {
+      "id": "GRE-ESYE25",
+      "source_name": "Peloponnese",
+      "name": "Pelopónnisos"
+    },
+    {
+      "id": "GRE-ESYE31",
+      "source_name": "Attica",
+      "name": "Attikí"
+    },
+    {
+      "id": "GRE-ESYE42",
+      "source_name": "South Aegean",
+      "name": "Nótio Aigaío"
+    },
+    {
+      "id": "GRE-ESYE43",
+      "source_name": "Crete",
+      "name": "Kríti"
+    },
+    {
+      "id": "HUN-01",
+      "source_name": "Bács-Kiskun",
+      "name": "Bács-Kiskun"
+    },
+    {
+      "id": "HUN-02",
+      "source_name": "Baranya",
+      "name": "Baranya"
+    },
+    {
+      "id": "HUN-03",
+      "source_name": "Bekes County",
+      "name": "Békés"
+    },
+    {
+      "id": "HUN-04",
+      "source_name": "Borsod-Abaúj-Zemplén",
+      "name": "Borsod-Abaúj-Zemplén"
+    },
+    {
+      "id": "HUN-05",
+      "source_name": "Budapest",
+      "name": "Budapest"
+    },
+    {
+      "id": "HUN-06",
+      "source_name": "Csongrád",
+      "name": "Csongrád-Csanád"
+    },
+    {
+      "id": "HUN-08",
+      "source_name": "Fejér",
+      "name": "Fejér"
+    },
+    {
+      "id": "HUN-09",
+      "source_name": "Győr-Moson-Sopron",
+      "name": "Győr-Moson-Sopron"
+    },
+    {
+      "id": "HUN-10",
+      "source_name": "Hajdú-Bihar",
+      "name": "Hajdú-Bihar"
+    },
+    {
+      "id": "HUN-11",
+      "source_name": "Heves County",
+      "name": "Heves"
+    },
+    {
+      "id": "HUN-12",
+      "source_name": "Komárom-Esztergom",
+      "name": "Komárom-Esztergom"
+    },
+    {
+      "id": "HUN-14",
+      "source_name": "Nógrád",
+      "name": "Nógrád"
+    },
+    {
+      "id": "HUN-16",
+      "source_name": "Pest County",
+      "name": "Pest"
+    },
+    {
+      "id": "HUN-17",
+      "source_name": "Somogy County",
+      "name": "Somogy"
+    },
+    {
+      "id": "HUN-18",
+      "source_name": "Szabolcs-Szatmár-Bereg",
+      "name": "Szabolcs-Szatmár-Bereg"
+    },
+    {
+      "id": "HUN-20",
+      "source_name": "Jász-Nagykun-Szolnok",
+      "name": "Jász-Nagykun-Szolnok"
+    },
+    {
+      "id": "HUN-21",
+      "source_name": "Tolna County",
+      "name": "Tolna"
+    },
+    {
+      "id": "HUN-22",
+      "source_name": "Vas County",
+      "name": "Vas"
+    },
+    {
+      "id": "HUN-23",
+      "source_name": "Veszprém",
+      "name": "Veszprém"
+    },
+    {
+      "id": "HUN-24",
+      "source_name": "Zala County",
+      "name": "Zala"
+    },
+    {
+      "id": "IRN-01",
+      "source_name": "West Azerbaijan",
+      "name": "Āzarbāyjān-e Gharbi"
+    },
+    {
+      "id": "IRN-03",
+      "source_name": "Chaharmahal and Bakhtiari",
+      "name": "Chahārmahāl va Bakhtiyāri"
+    },
+    {
+      "id": "IRN-04",
+      "source_name": "Sistan and Baluchestan",
+      "name": "Sistān va Baluchestān"
+    },
+    {
+      "id": "IRN-05",
+      "source_name": "Kohgiluyeh and Boyer-Ahmad",
+      "name": "Kohgiluyeh va Boyer-Ahmad"
+    },
+    {
+      "id": "IRN-07",
+      "source_name": "Fars",
+      "name": "Fārs"
+    },
+    {
+      "id": "IRN-08",
+      "source_name": "Gilan Province",
+      "name": "Gilān"
+    },
+    {
+      "id": "IRN-09",
+      "source_name": "Hamadan Province",
+      "name": "Hamadān"
+    },
+    {
+      "id": "IRN-10",
+      "source_name": "Ilam Province",
+      "name": "Ilām"
+    },
+    {
+      "id": "IRN-11",
+      "source_name": "Hormozgan",
+      "name": "Hormozgān"
+    },
+    {
+      "id": "IRN-13",
+      "source_name": "Kermanshah Province",
+      "name": "Kermānshāh"
+    },
+    {
+      "id": "IRN-15",
+      "source_name": "Khuzestan",
+      "name": "Khuzestān"
+    },
+    {
+      "id": "IRN-16",
+      "source_name": "Kurdistan Province",
+      "name": "Kordestān"
+    },
+    {
+      "id": "IRN-22",
+      "source_name": "Bushehr",
+      "name": "Bushehr"
+    },
+    {
+      "id": "IRN-23",
+      "source_name": "Lorestan Province",
+      "name": "Lorestān"
+    },
+    {
+      "id": "IRN-25",
+      "source_name": "Semnan",
+      "name": "Semnān"
+    },
+    {
+      "id": "IRN-26",
+      "source_name": "Tehran",
+      "name": "Tehrān"
+    },
+    {
+      "id": "IRN-28",
+      "source_name": "Isfahan",
+      "name": "Esfahān"
+    },
+    {
+      "id": "IRN-29",
+      "source_name": "Kerman",
+      "name": "Kermān"
+    },
+    {
+      "id": "IRN-32",
+      "source_name": "Ardabil Province",
+      "name": "Ardabil"
+    },
+    {
+      "id": "IRN-33",
+      "source_name": "East Azerbaijan",
+      "name": "Āzarbāyjān-e Sharqi"
+    },
+    {
+      "id": "IRN-34",
+      "source_name": "Markazi",
+      "name": "Markazi"
+    },
+    {
+      "id": "IRN-35",
+      "source_name": "Māzandarān",
+      "name": "Māzandarān"
+    },
+    {
+      "id": "IRN-36",
+      "source_name": "Zanjan",
+      "name": "Zanjān"
+    },
+    {
+      "id": "IRN-37",
+      "source_name": "Golestan",
+      "name": "Golestān"
+    },
+    {
+      "id": "IRN-38",
+      "source_name": "Qazvin Province",
+      "name": "Qazvin"
+    },
+    {
+      "id": "IRN-39",
+      "source_name": "Qom Province",
+      "name": "Qom"
+    },
+    {
+      "id": "IRN-40",
+      "source_name": "Yazd Province",
+      "name": "Yazd"
+    },
+    {
+      "id": "IRN-41",
+      "source_name": "South Khorasan Province",
+      "name": "Khorāsān-e Jonubi"
+    },
+    {
+      "id": "IRN-42",
+      "source_name": "Razavi Khorasan",
+      "name": "Khorāsān-e Razavi"
+    },
+    {
+      "id": "IRN-43",
+      "source_name": "North Khorasan",
+      "name": "Khorāsān-e Shomāli"
+    },
+    {
+      "id": "IRN-44",
+      "source_name": "Alborz Province",
+      "name": "Alborz"
+    },
+    {
+      "id": "ITA-01",
+      "source_name": "Abruzzo",
+      "name": "Abruzzo"
+    },
+    {
+      "id": "ITA-02",
+      "source_name": "Basilicate",
+      "name": "Basilicata"
+    },
+    {
+      "id": "ITA-03",
+      "source_name": "Calabria",
+      "name": "Calabria"
+    },
+    {
+      "id": "ITA-04",
+      "source_name": "Campania",
+      "name": "Campania"
+    },
+    {
+      "id": "ITA-05",
+      "source_name": "Emilia-Romagna",
+      "name": "Emilia-Romagna"
+    },
+    {
+      "id": "ITA-06",
+      "source_name": "Friuli Venezia Giulia",
+      "name": "Friuli-Venezia Giulia"
+    },
+    {
+      "id": "ITA-07",
+      "source_name": "Lazio",
+      "name": "Lazio"
+    },
+    {
+      "id": "ITA-08",
+      "source_name": "Liguria",
+      "name": "Liguria"
+    },
+    {
+      "id": "ITA-09",
+      "source_name": "Lombardy",
+      "name": "Lombardia"
+    },
+    {
+      "id": "ITA-10",
+      "source_name": "The Marches",
+      "name": "Marche"
+    },
+    {
+      "id": "ITA-11",
+      "source_name": "Molise",
+      "name": "Molise"
+    },
+    {
+      "id": "ITA-12",
+      "source_name": "Piedmont",
+      "name": "Piemonte"
+    },
+    {
+      "id": "ITA-13",
+      "source_name": "Apulia",
+      "name": "Puglia"
+    },
+    {
+      "id": "ITA-14",
+      "source_name": "Sardinia",
+      "name": "Sardegna"
+    },
+    {
+      "id": "ITA-15",
+      "source_name": "Sicily",
+      "name": "Sicilia"
+    },
+    {
+      "id": "ITA-16",
+      "source_name": "Tuscany",
+      "name": "Toscana"
+    },
+    {
+      "id": "ITA-17",
+      "source_name": "Trentino-Alto Adige",
+      "name": "Trentino-Alto Adige"
+    },
+    {
+      "id": "ITA-18",
+      "source_name": "Umbria",
+      "name": "Umbria"
+    },
+    {
+      "id": "ITA-19",
+      "source_name": "Aosta Valley",
+      "name": "Valle d'Aosta"
+    },
+    {
+      "id": "ITA-20",
+      "source_name": "Veneto",
+      "name": "Veneto"
+    },
+    {
+      "id": "JPN-01",
+      "source_name": "Aichi",
+      "name": "Aichi"
+    },
+    {
+      "id": "JPN-02",
+      "source_name": "Akita",
+      "name": "Akita"
+    },
+    {
+      "id": "JPN-03",
+      "source_name": "Aomori",
+      "name": "Aomori"
+    },
+    {
+      "id": "JPN-04",
+      "source_name": "Chiba",
+      "name": "Chiba"
+    },
+    {
+      "id": "JPN-05",
+      "source_name": "Ehime",
+      "name": "Ehime"
+    },
+    {
+      "id": "JPN-06",
+      "source_name": "Fukui",
+      "name": "Fukui"
+    },
+    {
+      "id": "JPN-07",
+      "source_name": "Fukuoka",
+      "name": "Fukuoka"
+    },
+    {
+      "id": "JPN-08",
+      "source_name": "Fukushima",
+      "name": "Fukushima"
+    },
+    {
+      "id": "JPN-09",
+      "source_name": "Gifu",
+      "name": "Gifu"
+    },
+    {
+      "id": "JPN-10",
+      "source_name": "Gunma",
+      "name": "Gunma"
+    },
+    {
+      "id": "JPN-11",
+      "source_name": "Hiroshima",
+      "name": "Hiroshima"
+    },
+    {
+      "id": "JPN-12",
+      "source_name": "Hokkaido",
+      "name": "Hokkaidō"
+    },
+    {
+      "id": "JPN-13",
+      "source_name": "Hyōgo",
+      "name": "Hyōgo"
+    },
+    {
+      "id": "JPN-14",
+      "source_name": "Ibaraki",
+      "name": "Ibaraki"
+    },
+    {
+      "id": "JPN-15",
+      "source_name": "Ishikawa",
+      "name": "Ishikawa"
+    },
+    {
+      "id": "JPN-16",
+      "source_name": "Iwate",
+      "name": "Iwate"
+    },
+    {
+      "id": "JPN-17",
+      "source_name": "Kagawa",
+      "name": "Kagawa"
+    },
+    {
+      "id": "JPN-18",
+      "source_name": "Kagoshima",
+      "name": "Kagoshima"
+    },
+    {
+      "id": "JPN-19",
+      "source_name": "Kanagawa",
+      "name": "Kanagawa"
+    },
+    {
+      "id": "JPN-20",
+      "source_name": "Kochi",
+      "name": "Kōchi"
+    },
+    {
+      "id": "JPN-21",
+      "source_name": "Kumamoto",
+      "name": "Kumamoto"
+    },
+    {
+      "id": "JPN-22",
+      "source_name": "Kyoto",
+      "name": "Kyōto"
+    },
+    {
+      "id": "JPN-23",
+      "source_name": "Mie",
+      "name": "Mie"
+    },
+    {
+      "id": "JPN-24",
+      "source_name": "Miyagi",
+      "name": "Miyagi"
+    },
+    {
+      "id": "JPN-25",
+      "source_name": "Miyazaki",
+      "name": "Miyazaki"
+    },
+    {
+      "id": "JPN-26",
+      "source_name": "Nagano",
+      "name": "Nagano"
+    },
+    {
+      "id": "JPN-27",
+      "source_name": "Nagasaki",
+      "name": "Nagasaki"
+    },
+    {
+      "id": "JPN-28",
+      "source_name": "Nara",
+      "name": "Nara"
+    },
+    {
+      "id": "JPN-29",
+      "source_name": "Niigata",
+      "name": "Niigata"
+    },
+    {
+      "id": "JPN-30",
+      "source_name": "Oita",
+      "name": "Ōita"
+    },
+    {
+      "id": "JPN-31",
+      "source_name": "Okayama",
+      "name": "Okayama"
+    },
+    {
+      "id": "JPN-32",
+      "source_name": "Osaka",
+      "name": "Ōsaka"
+    },
+    {
+      "id": "JPN-33",
+      "source_name": "Saga",
+      "name": "Saga"
+    },
+    {
+      "id": "JPN-34",
+      "source_name": "Saitama",
+      "name": "Saitama"
+    },
+    {
+      "id": "JPN-35",
+      "source_name": "Shiga",
+      "name": "Shiga"
+    },
+    {
+      "id": "JPN-36",
+      "source_name": "Shimane",
+      "name": "Shimane"
+    },
+    {
+      "id": "JPN-37",
+      "source_name": "Shizuoka",
+      "name": "Shizuoka"
+    },
+    {
+      "id": "JPN-38",
+      "source_name": "Tochigi",
+      "name": "Tochigi"
+    },
+    {
+      "id": "JPN-39",
+      "source_name": "Tokushima",
+      "name": "Tokushima"
+    },
+    {
+      "id": "JPN-40",
+      "source_name": "Tokyo",
+      "name": "Tōkyō"
+    },
+    {
+      "id": "JPN-41",
+      "source_name": "Tottori",
+      "name": "Tottori"
+    },
+    {
+      "id": "JPN-42",
+      "source_name": "Toyama",
+      "name": "Toyama"
+    },
+    {
+      "id": "JPN-43",
+      "source_name": "Wakayama",
+      "name": "Wakayama"
+    },
+    {
+      "id": "JPN-44",
+      "source_name": "Yamagata",
+      "name": "Yamagata"
+    },
+    {
+      "id": "JPN-45",
+      "source_name": "Yamaguchi",
+      "name": "Yamaguchi"
+    },
+    {
+      "id": "JPN-46",
+      "source_name": "Yamanashi",
+      "name": "Yamanashi"
+    },
+    {
+      "id": "JPN-47",
+      "source_name": "Okinawa",
+      "name": "Okinawa"
+    },
+    {
+      "id": "KOR-01",
+      "source_name": "Jeju-do",
+      "name": "Jeju-do"
+    },
+    {
+      "id": "KOR-03",
+      "source_name": "Jeollabuk-do",
+      "name": "Jeollabuk-do"
+    },
+    {
+      "id": "KOR-05",
+      "source_name": "North Chungcheong",
+      "name": "Chungcheongbuk-do"
+    },
+    {
+      "id": "KOR-06",
+      "source_name": "Gangwon-do",
+      "name": "Gangwon-do"
+    },
+    {
+      "id": "KOR-10",
+      "source_name": "Busan",
+      "name": "Busan"
+    },
+    {
+      "id": "KOR-11",
+      "source_name": "Seoul",
+      "name": "Seoul"
+    },
+    {
+      "id": "KOR-12",
+      "source_name": "Incheon",
+      "name": "Incheon"
+    },
+    {
+      "id": "KOR-13",
+      "source_name": "Gyeonggi-do",
+      "name": "Gyeonggi-do"
+    },
+    {
+      "id": "KOR-14",
+      "source_name": "Gyeongsangbuk-do",
+      "name": "Gyeongsangbuk-do"
+    },
+    {
+      "id": "KOR-15",
+      "source_name": "Daegu",
+      "name": "Daegu"
+    },
+    {
+      "id": "KOR-16",
+      "source_name": "Jeollanam-do",
+      "name": "Jeollanam-do"
+    },
+    {
+      "id": "KOR-17",
+      "source_name": "Chungcheongnam-do",
+      "name": "Chungcheongnam-do"
+    },
+    {
+      "id": "KOR-18",
+      "source_name": "Gwangju",
+      "name": "Gwangju"
+    },
+    {
+      "id": "KOR-19",
+      "source_name": "Daejeon",
+      "name": "Daejeon"
+    },
+    {
+      "id": "KOR-20",
+      "source_name": "Gyeongsangnam-do",
+      "name": "Gyeongsangnam-do"
+    },
+    {
+      "id": "KOR-21",
+      "source_name": "Ulsan",
+      "name": "Ulsan"
+    },
+    {
+      "id": "KOR-22",
+      "source_name": "Sejong-si",
+      "name": "Sejong-si"
+    },
+    {
+      "id": "MAR-01",
+      "source_name": "Tanger-Tetouan-Al Hoceima",
+      "name": "Tanger-Tétouan-Al Hoceïma"
+    },
+    {
+      "id": "MAR-02",
+      "source_name": "Oriental",
+      "name": "L'Oriental"
+    },
+    {
+      "id": "MAR-03",
+      "source_name": "Fes-Meknes",
+      "name": "Fès-Meknès"
+    },
+    {
+      "id": "MAR-04",
+      "source_name": "Rabat-Salé-Kénitra",
+      "name": "Rabat-Salé-Kénitra"
+    },
+    {
+      "id": "MAR-05",
+      "source_name": "Beni Mellal-Khenifra",
+      "name": "Béni Mellal-Khénifra"
+    },
+    {
+      "id": "MAR-06",
+      "source_name": "Casablanca-Settat",
+      "name": "Casablanca-Settat"
+    },
+    {
+      "id": "MAR-07",
+      "source_name": "Marrakesh-Safi",
+      "name": "Marrakech-Safi"
+    },
+    {
+      "id": "MAR-08",
+      "source_name": "Drâa-Tafilalet",
+      "name": "Drâa-Tafilalet"
+    },
+    {
+      "id": "MAR-09",
+      "source_name": "Souss-Massa",
+      "name": "Souss-Massa"
+    },
+    {
+      "id": "MAR-10",
+      "source_name": "Guelmim-Oued Noun",
+      "name": "Guelmim-Oued Noun"
+    },
+    {
+      "id": "MAR-11",
+      "source_name": "Laayoune-Sakia El Hamra",
+      "name": "Laâyoune-Sakia El Hamra"
+    },
+    {
+      "id": "MAR-12",
+      "source_name": "Dakhla-Oued Ed-Dahab",
+      "name": "Dakhla-Oued Ed-Dahab"
+    },
+    {
+      "id": "MCO-00",
+      "source_name": "Municipality of Monaco",
+      "name": "Monaco"
+    },
+    {
+      "id": "MEX-01",
+      "source_name": "Aguascalientes",
+      "name": "Aguascalientes"
+    },
+    {
+      "id": "MEX-02",
+      "source_name": "Baja California",
+      "name": "Baja California"
+    },
+    {
+      "id": "MEX-03",
+      "source_name": "Baja California Sur",
+      "name": "Baja California Sur"
+    },
+    {
+      "id": "MEX-04",
+      "source_name": "Campeche",
+      "name": "Campeche"
+    },
+    {
+      "id": "MEX-05",
+      "source_name": "Chiapas",
+      "name": "Chiapas"
+    },
+    {
+      "id": "MEX-06",
+      "source_name": "Chihuahua",
+      "name": "Chihuahua"
+    },
+    {
+      "id": "MEX-07",
+      "source_name": "Coahuila",
+      "name": "Coahuila"
+    },
+    {
+      "id": "MEX-08",
+      "source_name": "Colima",
+      "name": "Colima"
+    },
+    {
+      "id": "MEX-09",
+      "source_name": "Mexico City",
+      "name": "Ciudad de México"
+    },
+    {
+      "id": "MEX-10",
+      "source_name": "Durango",
+      "name": "Durango"
+    },
+    {
+      "id": "MEX-11",
+      "source_name": "Guanajuato",
+      "name": "Guanajuato"
+    },
+    {
+      "id": "MEX-12",
+      "source_name": "Guerrero",
+      "name": "Guerrero"
+    },
+    {
+      "id": "MEX-13",
+      "source_name": "Hidalgo",
+      "name": "Hidalgo"
+    },
+    {
+      "id": "MEX-14",
+      "source_name": "Jalisco",
+      "name": "Jalisco"
+    },
+    {
+      "id": "MEX-15",
+      "source_name": "México",
+      "name": "México"
+    },
+    {
+      "id": "MEX-16",
+      "source_name": "Michoacán",
+      "name": "Michoacán"
+    },
+    {
+      "id": "MEX-17",
+      "source_name": "Morelos",
+      "name": "Morelos"
+    },
+    {
+      "id": "MEX-18",
+      "source_name": "Nayarit",
+      "name": "Nayarit"
+    },
+    {
+      "id": "MEX-19",
+      "source_name": "Nuevo León",
+      "name": "Nuevo León"
+    },
+    {
+      "id": "MEX-20",
+      "source_name": "Oaxaca",
+      "name": "Oaxaca"
+    },
+    {
+      "id": "MEX-21",
+      "source_name": "Puebla",
+      "name": "Puebla"
+    },
+    {
+      "id": "MEX-22",
+      "source_name": "Querétaro",
+      "name": "Querétaro"
+    },
+    {
+      "id": "MEX-23",
+      "source_name": "Quintana Roo",
+      "name": "Quintana Roo"
+    },
+    {
+      "id": "MEX-24",
+      "source_name": "San Luis Potosí",
+      "name": "San Luis Potosí"
+    },
+    {
+      "id": "MEX-25",
+      "source_name": "Sinaloa",
+      "name": "Sinaloa"
+    },
+    {
+      "id": "MEX-26",
+      "source_name": "Sonora",
+      "name": "Sonora"
+    },
+    {
+      "id": "MEX-27",
+      "source_name": "Tabasco",
+      "name": "Tabasco"
+    },
+    {
+      "id": "MEX-28",
+      "source_name": "Tamaulipas",
+      "name": "Tamaulipas"
+    },
+    {
+      "id": "MEX-29",
+      "source_name": "Tlaxcala",
+      "name": "Tlaxcala"
+    },
+    {
+      "id": "MEX-30",
+      "source_name": "Veracruz",
+      "name": "Veracruz"
+    },
+    {
+      "id": "MEX-31",
+      "source_name": "Yucatán",
+      "name": "Yucatán"
+    },
+    {
+      "id": "MEX-32",
+      "source_name": "Zacatecas",
+      "name": "Zacatecas"
+    },
+    {
+      "id": "MLI-01",
+      "source_name": "Bamako",
+      "name": "Bamako"
+    },
+    {
+      "id": "MLI-03",
+      "source_name": "Kayes",
+      "name": "Kayes"
+    },
+    {
+      "id": "MLI-04",
+      "source_name": "Mopti",
+      "name": "Mopti"
+    },
+    {
+      "id": "MLI-05",
+      "source_name": "Ségou",
+      "name": "Ségou"
+    },
+    {
+      "id": "MLI-06",
+      "source_name": "Sikasso",
+      "name": "Sikasso"
+    },
+    {
+      "id": "MLI-07",
+      "source_name": "Koulikoro",
+      "name": "Koulikoro"
+    },
+    {
+      "id": "MLI-08",
+      "source_name": "Tombouctou",
+      "name": "Tombouctou"
+    },
+    {
+      "id": "MLI-09",
+      "source_name": "Gao",
+      "name": "Gao"
+    },
+    {
+      "id": "MLI-10",
+      "source_name": "Kidal",
+      "name": "Kidal"
+    },
+    {
+      "id": "NED-01",
+      "source_name": "Drenthe",
+      "name": "Drenthe"
+    },
+    {
+      "id": "NED-02",
+      "source_name": "Friesland",
+      "name": "Friesland"
+    },
+    {
+      "id": "NED-03",
+      "source_name": "Gelderland",
+      "name": "Gelderland"
+    },
+    {
+      "id": "NED-04",
+      "source_name": "Groningen",
+      "name": "Groningen"
+    },
+    {
+      "id": "NED-05",
+      "source_name": "Limburg",
+      "name": "Limburg"
+    },
+    {
+      "id": "NED-06",
+      "source_name": "North Brabant",
+      "name": "Noord-Brabant"
+    },
+    {
+      "id": "NED-07",
+      "source_name": "North Holland",
+      "name": "Noord-Holland"
+    },
+    {
+      "id": "NED-09",
+      "source_name": "Utrecht",
+      "name": "Utrecht"
+    },
+    {
+      "id": "NED-10",
+      "source_name": "Zeeland",
+      "name": "Zeeland"
+    },
+    {
+      "id": "NED-11",
+      "source_name": "South Holland",
+      "name": "Zuid-Holland"
+    },
+    {
+      "id": "NED-15",
+      "source_name": "Overijssel",
+      "name": "Overijssel"
+    },
+    {
+      "id": "NED-16",
+      "source_name": "Flevoland",
+      "name": "Flevoland"
+    },
+    {
+      "id": "NGA-05",
+      "source_name": "Lagos",
+      "name": "Lagos"
+    },
+    {
+      "id": "NGA-11",
+      "source_name": "FCT",
+      "name": "Federal Capital Territory"
+    },
+    {
+      "id": "NGA-16",
+      "source_name": "Ogun State",
+      "name": "Ogun State"
+    },
+    {
+      "id": "NGA-21",
+      "source_name": "Akwa Ibom State",
+      "name": "Akwa Ibom State"
+    },
+    {
+      "id": "NGA-22",
+      "source_name": "Cross River State",
+      "name": "Cross River State"
+    },
+    {
+      "id": "NGA-23",
+      "source_name": "Kaduna State",
+      "name": "Kaduna State"
+    },
+    {
+      "id": "NGA-24",
+      "source_name": "Katsina State",
+      "name": "Katsina State"
+    },
+    {
+      "id": "NGA-25",
+      "source_name": "Anambra",
+      "name": "Anambra"
+    },
+    {
+      "id": "NGA-26",
+      "source_name": "Benue State",
+      "name": "Benue State"
+    },
+    {
+      "id": "NGA-27",
+      "source_name": "Borno State",
+      "name": "Borno State"
+    },
+    {
+      "id": "NGA-28",
+      "source_name": "Imo State",
+      "name": "Imo State"
+    },
+    {
+      "id": "NGA-29",
+      "source_name": "Kano State",
+      "name": "Kano State"
+    },
+    {
+      "id": "NGA-30",
+      "source_name": "Kwara State",
+      "name": "Kwara State"
+    },
+    {
+      "id": "NGA-31",
+      "source_name": "Niger State",
+      "name": "Niger State"
+    },
+    {
+      "id": "NGA-32",
+      "source_name": "Oyo State",
+      "name": "Oyo State"
+    },
+    {
+      "id": "NGA-35",
+      "source_name": "Adamawa",
+      "name": "Adamawa"
+    },
+    {
+      "id": "NGA-36",
+      "source_name": "Delta",
+      "name": "Delta"
+    },
+    {
+      "id": "NGA-37",
+      "source_name": "Edo State",
+      "name": "Edo State"
+    },
+    {
+      "id": "NGA-39",
+      "source_name": "Jigawa State",
+      "name": "Jigawa State"
+    },
+    {
+      "id": "NGA-40",
+      "source_name": "Kebbi",
+      "name": "Kebbi"
+    },
+    {
+      "id": "NGA-41",
+      "source_name": "Kogi State",
+      "name": "Kogi State"
+    },
+    {
+      "id": "NGA-42",
+      "source_name": "Osun State",
+      "name": "Osun State"
+    },
+    {
+      "id": "NGA-43",
+      "source_name": "Taraba State",
+      "name": "Taraba State"
+    },
+    {
+      "id": "NGA-44",
+      "source_name": "Yobe State",
+      "name": "Yobe State"
+    },
+    {
+      "id": "NGA-45",
+      "source_name": "Abia State",
+      "name": "Abia State"
+    },
+    {
+      "id": "NGA-46",
+      "source_name": "Bauchi",
+      "name": "Bauchi"
+    },
+    {
+      "id": "NGA-47",
+      "source_name": "Enugu State",
+      "name": "Enugu State"
+    },
+    {
+      "id": "NGA-48",
+      "source_name": "Ondo State",
+      "name": "Ondo State"
+    },
+    {
+      "id": "NGA-49",
+      "source_name": "Plateau State",
+      "name": "Plateau State"
+    },
+    {
+      "id": "NGA-50",
+      "source_name": "Rivers State",
+      "name": "Rivers State"
+    },
+    {
+      "id": "NGA-51",
+      "source_name": "Sokoto",
+      "name": "Sokoto"
+    },
+    {
+      "id": "NGA-52",
+      "source_name": "Bayelsa State",
+      "name": "Bayelsa State"
+    },
+    {
+      "id": "NGA-53",
+      "source_name": "Ebonyi State",
+      "name": "Ebonyi State"
+    },
+    {
+      "id": "NGA-54",
+      "source_name": "Ekiti State",
+      "name": "Ekiti State"
+    },
+    {
+      "id": "NGA-55",
+      "source_name": "Gombe State",
+      "name": "Gombe State"
+    },
+    {
+      "id": "NGA-56",
+      "source_name": "Nasarawa State",
+      "name": "Nasarawa State"
+    },
+    {
+      "id": "NGA-57",
+      "source_name": "Zamfara State",
+      "name": "Zamfara State"
+    },
+    {
+      "id": "NOR-01",
+      "source_name": "Akershus",
+      "name": "Akershus"
+    },
+    {
+      "id": "NOR-04",
+      "source_name": "Buskerud",
+      "name": "Buskerud"
+    },
+    {
+      "id": "NOR-05",
+      "source_name": "Finnmark",
+      "name": "Finnmark"
+    },
+    {
+      "id": "NOR-08",
+      "source_name": "Møre og Romsdal",
+      "name": "Møre og Romsdal"
+    },
+    {
+      "id": "NOR-09",
+      "source_name": "Nordland",
+      "name": "Nordland"
+    },
+    {
+      "id": "NOR-12",
+      "source_name": "Oslo",
+      "name": "Oslo"
+    },
+    {
+      "id": "NOR-13",
+      "source_name": "Østfold",
+      "name": "Østfold"
+    },
+    {
+      "id": "NOR-14",
+      "source_name": "Rogaland",
+      "name": "Rogaland"
+    },
+    {
+      "id": "NOR-17",
+      "source_name": "Telemark",
+      "name": "Telemark"
+    },
+    {
+      "id": "NOR-18",
+      "source_name": "Troms",
+      "name": "Troms"
+    },
+    {
+      "id": "NOR-20",
+      "source_name": "Vestfold",
+      "name": "Vestfold"
+    },
+    {
+      "id": "NOR-21",
+      "source_name": "Trøndelag",
+      "name": "Trøndelag"
+    },
+    {
+      "id": "NOR-34",
+      "source_name": "Innlandet",
+      "name": "Innlandet"
+    },
+    {
+      "id": "NOR-42",
+      "source_name": "Agder",
+      "name": "Agder"
+    },
+    {
+      "id": "NOR-46",
+      "source_name": "Vestland",
+      "name": "Vestland"
+    },
+    {
+      "id": "PAN-01",
+      "source_name": "Bocas del Toro Province",
+      "name": "Bocas del Toro"
+    },
+    {
+      "id": "PAN-02",
+      "source_name": "Chiriquí Province",
+      "name": "Chiriquí"
+    },
+    {
+      "id": "PAN-03",
+      "source_name": "Coclé",
+      "name": "Coclé"
+    },
+    {
+      "id": "PAN-04",
+      "source_name": "Colón",
+      "name": "Colón"
+    },
+    {
+      "id": "PAN-06",
+      "source_name": "Herrera Province",
+      "name": "Herrera"
+    },
+    {
+      "id": "PAN-07",
+      "source_name": "Los Santos Province",
+      "name": "Los Santos"
+    },
+    {
+      "id": "PAN-08",
+      "source_name": "Panamá",
+      "name": "Panamá"
+    },
+    {
+      "id": "PAN-10",
+      "source_name": "Veraguas Province",
+      "name": "Veraguas"
+    },
+    {
+      "id": "PAN-11",
+      "source_name": "Embera",
+      "name": "Emberá-Wounaan"
+    },
+    {
+      "id": "PAN-13",
+      "source_name": "Panamá Oeste Province",
+      "name": "Panamá Oeste"
+    },
+    {
+      "id": "PAR-01",
+      "source_name": "Alto Paraná Department",
+      "name": "Alto Paraná"
+    },
+    {
+      "id": "PAR-02",
+      "source_name": "Amambay Department",
+      "name": "Amambay"
+    },
+    {
+      "id": "PAR-04",
+      "source_name": "Caaguazú Department",
+      "name": "Caaguazú"
+    },
+    {
+      "id": "PAR-05",
+      "source_name": "Caazapá",
+      "name": "Caazapá"
+    },
+    {
+      "id": "PAR-06",
+      "source_name": "Central Department",
+      "name": "Central"
+    },
+    {
+      "id": "PAR-07",
+      "source_name": "Concepción",
+      "name": "Concepción"
+    },
+    {
+      "id": "PAR-08",
+      "source_name": "Cordillera Department",
+      "name": "Cordillera"
+    },
+    {
+      "id": "PAR-10",
+      "source_name": "Guairá",
+      "name": "Guairá"
+    },
+    {
+      "id": "PAR-11",
+      "source_name": "Itapúa",
+      "name": "Itapúa"
+    },
+    {
+      "id": "PAR-12",
+      "source_name": "Misiones Department",
+      "name": "Misiones"
+    },
+    {
+      "id": "PAR-13",
+      "source_name": "Ñeembucú Department",
+      "name": "Ñeembucú"
+    },
+    {
+      "id": "PAR-15",
+      "source_name": "Paraguarí",
+      "name": "Paraguarí"
+    },
+    {
+      "id": "PAR-16",
+      "source_name": "Presidente Hayes",
+      "name": "Presidente Hayes"
+    },
+    {
+      "id": "PAR-17",
+      "source_name": "San Pedro Department",
+      "name": "San Pedro"
+    },
+    {
+      "id": "PAR-19",
+      "source_name": "Canindeyú",
+      "name": "Canindeyú"
+    },
+    {
+      "id": "PAR-22",
+      "source_name": "Asuncion",
+      "name": "Asunción"
+    },
+    {
+      "id": "PAR-23",
+      "source_name": "Alto Paraguay",
+      "name": "Alto Paraguay"
+    },
+    {
+      "id": "PAR-24",
+      "source_name": "Boquerón Department",
+      "name": "Boquerón"
+    },
+    {
+      "id": "POL-72",
+      "source_name": "Lower Silesia",
+      "name": "Dolnośląskie"
+    },
+    {
+      "id": "POL-73",
+      "source_name": "Kujawsko-Pomorskie",
+      "name": "Kujawsko-Pomorskie"
+    },
+    {
+      "id": "POL-74",
+      "source_name": "Łódź Voivodeship",
+      "name": "Łódzkie"
+    },
+    {
+      "id": "POL-75",
+      "source_name": "Lublin",
+      "name": "Lubelskie"
+    },
+    {
+      "id": "POL-76",
+      "source_name": "Lubusz",
+      "name": "Lubuskie"
+    },
+    {
+      "id": "POL-77",
+      "source_name": "Lesser Poland",
+      "name": "Małopolskie"
+    },
+    {
+      "id": "POL-78",
+      "source_name": "Mazovia",
+      "name": "Mazowieckie"
+    },
+    {
+      "id": "POL-79",
+      "source_name": "Opole Voivodeship",
+      "name": "Opolskie"
+    },
+    {
+      "id": "POL-80",
+      "source_name": "Subcarpathia",
+      "name": "Podkarpackie"
+    },
+    {
+      "id": "POL-81",
+      "source_name": "Podlasie",
+      "name": "Podlaskie"
+    },
+    {
+      "id": "POL-82",
+      "source_name": "Pomerania",
+      "name": "Pomorskie"
+    },
+    {
+      "id": "POL-83",
+      "source_name": "Silesia",
+      "name": "Śląskie"
+    },
+    {
+      "id": "POL-84",
+      "source_name": "Świętokrzyskie",
+      "name": "Świętokrzyskie"
+    },
+    {
+      "id": "POL-85",
+      "source_name": "Warmia-Masuria",
+      "name": "Warmińsko-Mazurskie"
+    },
+    {
+      "id": "POL-86",
+      "source_name": "Greater Poland",
+      "name": "Wielkopolskie"
+    },
+    {
+      "id": "POL-87",
+      "source_name": "West Pomerania",
+      "name": "Zachodniopomorskie"
+    },
+    {
+      "id": "POR-02",
+      "source_name": "Aveiro",
+      "name": "Aveiro"
+    },
+    {
+      "id": "POR-03",
+      "source_name": "Beja",
+      "name": "Beja"
+    },
+    {
+      "id": "POR-04",
+      "source_name": "Braga",
+      "name": "Braga"
+    },
+    {
+      "id": "POR-05",
+      "source_name": "Bragança",
+      "name": "Bragança"
+    },
+    {
+      "id": "POR-06",
+      "source_name": "Castelo Branco",
+      "name": "Castelo Branco"
+    },
+    {
+      "id": "POR-07",
+      "source_name": "Coimbra",
+      "name": "Coimbra"
+    },
+    {
+      "id": "POR-08",
+      "source_name": "Évora",
+      "name": "Évora"
+    },
+    {
+      "id": "POR-09",
+      "source_name": "Faro",
+      "name": "Faro"
+    },
+    {
+      "id": "POR-10",
+      "source_name": "Madeira",
+      "name": "Madeira"
+    },
+    {
+      "id": "POR-11",
+      "source_name": "Guarda",
+      "name": "Guarda"
+    },
+    {
+      "id": "POR-13",
+      "source_name": "Leiria",
+      "name": "Leiria"
+    },
+    {
+      "id": "POR-14",
+      "source_name": "Lisbon",
+      "name": "Lisboa"
+    },
+    {
+      "id": "POR-16",
+      "source_name": "Portalegre",
+      "name": "Portalegre"
+    },
+    {
+      "id": "POR-17",
+      "source_name": "Porto",
+      "name": "Porto"
+    },
+    {
+      "id": "POR-18",
+      "source_name": "Santarém",
+      "name": "Santarém"
+    },
+    {
+      "id": "POR-19",
+      "source_name": "Setúbal",
+      "name": "Setúbal"
+    },
+    {
+      "id": "POR-20",
+      "source_name": "Viana do Castelo",
+      "name": "Viana do Castelo"
+    },
+    {
+      "id": "POR-21",
+      "source_name": "Vila Real",
+      "name": "Vila Real"
+    },
+    {
+      "id": "POR-22",
+      "source_name": "Viseu",
+      "name": "Viseu"
+    },
+    {
+      "id": "POR-23",
+      "source_name": "Azores",
+      "name": "Açores"
+    },
+    {
+      "id": "RSA-02",
+      "source_name": "KwaZulu-Natal",
+      "name": "KwaZulu-Natal"
+    },
+    {
+      "id": "RSA-03",
+      "source_name": "Free State",
+      "name": "Free State"
+    },
+    {
+      "id": "RSA-05",
+      "source_name": "Eastern Cape",
+      "name": "Eastern Cape"
+    },
+    {
+      "id": "RSA-06",
+      "source_name": "Gauteng",
+      "name": "Gauteng"
+    },
+    {
+      "id": "RSA-07",
+      "source_name": "Mpumalanga",
+      "name": "Mpumalanga"
+    },
+    {
+      "id": "RSA-08",
+      "source_name": "Northern Cape",
+      "name": "Northern Cape"
+    },
+    {
+      "id": "RSA-09",
+      "source_name": "Limpopo",
+      "name": "Limpopo"
+    },
+    {
+      "id": "RSA-10",
+      "source_name": "North West",
+      "name": "North West"
+    },
+    {
+      "id": "RSA-11",
+      "source_name": "Western Cape",
+      "name": "Western Cape"
+    },
+    {
+      "id": "RUS-04",
+      "source_name": "Altai Krai",
+      "name": "Altayskiy kray"
+    },
+    {
+      "id": "RUS-05",
+      "source_name": "Amur Oblast",
+      "name": "Amurskaya oblast"
+    },
+    {
+      "id": "RUS-06",
+      "source_name": "Arkhangelskaya",
+      "name": "Arkhangelskaya oblast"
+    },
+    {
+      "id": "RUS-07",
+      "source_name": "Astrakhan Oblast",
+      "name": "Astrakhanskaya oblast"
+    },
+    {
+      "id": "RUS-08",
+      "source_name": "Bashkortostan Republic",
+      "name": "Bashkortostan"
+    },
+    {
+      "id": "RUS-09",
+      "source_name": "Belgorod Oblast",
+      "name": "Belgorodskaya oblast"
+    },
+    {
+      "id": "RUS-10",
+      "source_name": "Bryansk Oblast",
+      "name": "Bryanskaya oblast"
+    },
+    {
+      "id": "RUS-11",
+      "source_name": "Buryatiya Republic",
+      "name": "Buryatiya"
+    },
+    {
+      "id": "RUS-12",
+      "source_name": "Chechnya",
+      "name": "Chechnya"
+    },
+    {
+      "id": "RUS-13",
+      "source_name": "Chelyabinsk",
+      "name": "Chelyabinskaya oblast"
+    },
+    {
+      "id": "RUS-16",
+      "source_name": "Chuvash Republic",
+      "name": "Chuvashiya"
+    },
+    {
+      "id": "RUS-17",
+      "source_name": "Dagestan",
+      "name": "Dagestan"
+    },
+    {
+      "id": "RUS-20",
+      "source_name": "Irkutsk Oblast",
+      "name": "Irkutskaya oblast"
+    },
+    {
+      "id": "RUS-21",
+      "source_name": "Ivanovo Oblast",
+      "name": "Ivanovskaya oblast"
+    },
+    {
+      "id": "RUS-22",
+      "source_name": "Kabardino-Balkariya Republic",
+      "name": "Kabardino-Balkariya"
+    },
+    {
+      "id": "RUS-23",
+      "source_name": "Kaliningrad Oblast",
+      "name": "Kaliningradskaya oblast"
+    },
+    {
+      "id": "RUS-25",
+      "source_name": "Kaluga Oblast",
+      "name": "Kaluzhskaya oblast"
+    },
+    {
+      "id": "RUS-28",
+      "source_name": "Karelia",
+      "name": "Kareliya"
+    },
+    {
+      "id": "RUS-29",
+      "source_name": "Kuzbass",
+      "name": "Kemerovskaya oblast — Kuzbass"
+    },
+    {
+      "id": "RUS-30",
+      "source_name": "Khabarovsk",
+      "name": "Khabarovskiy kray"
+    },
+    {
+      "id": "RUS-31",
+      "source_name": "Khakasiya Republic",
+      "name": "Khakasiya"
+    },
+    {
+      "id": "RUS-32",
+      "source_name": "Khanty-Mansia",
+      "name": "Khanty-Mansiyskiy avtonomnyy okrug — Yugra"
+    },
+    {
+      "id": "RUS-33",
+      "source_name": "Kirov Oblast",
+      "name": "Kirovskaya oblast"
+    },
+    {
+      "id": "RUS-34",
+      "source_name": "Komi",
+      "name": "Komi"
+    },
+    {
+      "id": "RUS-37",
+      "source_name": "Kostroma Oblast",
+      "name": "Kostromskaya oblast"
+    },
+    {
+      "id": "RUS-38",
+      "source_name": "Krasnodar Krai",
+      "name": "Krasnodarskiy kray"
+    },
+    {
+      "id": "RUS-40",
+      "source_name": "Kurgan Oblast",
+      "name": "Kurganskaya oblast"
+    },
+    {
+      "id": "RUS-41",
+      "source_name": "Kursk Oblast",
+      "name": "Kurskaya oblast"
+    },
+    {
+      "id": "RUS-43",
+      "source_name": "Lipetsk Oblast",
+      "name": "Lipetskaya oblast"
+    },
+    {
+      "id": "RUS-45",
+      "source_name": "Mariy-El Republic",
+      "name": "Mariy El"
+    },
+    {
+      "id": "RUS-46",
+      "source_name": "Mordoviya Republic",
+      "name": "Mordoviya"
+    },
+    {
+      "id": "RUS-47",
+      "source_name": "Moscow Oblast",
+      "name": "Moskovskaya oblast"
+    },
+    {
+      "id": "RUS-48",
+      "source_name": "Moscow",
+      "name": "Moskva"
+    },
+    {
+      "id": "RUS-49",
+      "source_name": "Murmansk",
+      "name": "Murmanskaya oblast"
+    },
+    {
+      "id": "RUS-51",
+      "source_name": "Nizhny Novgorod Oblast",
+      "name": "Nizhegorodskaya oblast"
+    },
+    {
+      "id": "RUS-52",
+      "source_name": "Novgorod Oblast",
+      "name": "Novgorodskaya oblast"
+    },
+    {
+      "id": "RUS-53",
+      "source_name": "Novosibirsk Oblast",
+      "name": "Novosibirskaya oblast"
+    },
+    {
+      "id": "RUS-54",
+      "source_name": "Omsk Oblast",
+      "name": "Omskaya oblast"
+    },
+    {
+      "id": "RUS-55",
+      "source_name": "Orenburg Oblast",
+      "name": "Orenburgskaya oblast"
+    },
+    {
+      "id": "RUS-56",
+      "source_name": "Oryol oblast",
+      "name": "Orlovskaya oblast"
+    },
+    {
+      "id": "RUS-57",
+      "source_name": "Penza Oblast",
+      "name": "Penzenskaya oblast"
+    },
+    {
+      "id": "RUS-59",
+      "source_name": "Primorye",
+      "name": "Primorskiy kray"
+    },
+    {
+      "id": "RUS-60",
+      "source_name": "Pskov Oblast",
+      "name": "Pskovskaya oblast"
+    },
+    {
+      "id": "RUS-61",
+      "source_name": "Rostov",
+      "name": "Rostovskaya oblast"
+    },
+    {
+      "id": "RUS-62",
+      "source_name": "Ryazan Oblast",
+      "name": "Ryazanskaya oblast"
+    },
+    {
+      "id": "RUS-63",
+      "source_name": "Sakha",
+      "name": "Sakha (Yakutiya)"
+    },
+    {
+      "id": "RUS-64",
+      "source_name": "Sakhalin Oblast",
+      "name": "Sakhalinskaya oblast"
+    },
+    {
+      "id": "RUS-65",
+      "source_name": "Samara Oblast",
+      "name": "Samarskaya oblast"
+    },
+    {
+      "id": "RUS-66",
+      "source_name": "St. Petersburg",
+      "name": "Sankt-Peterburg"
+    },
+    {
+      "id": "RUS-67",
+      "source_name": "Saratov Oblast",
+      "name": "Saratovskaya oblast"
+    },
+    {
+      "id": "RUS-68",
+      "source_name": "North Ossetia–Alania",
+      "name": "Severnaya Osetiya — Alaniya"
+    },
+    {
+      "id": "RUS-69",
+      "source_name": "Smolensk Oblast",
+      "name": "Smolenskaya oblast"
+    },
+    {
+      "id": "RUS-70",
+      "source_name": "Stavropol Kray",
+      "name": "Stavropolskiy kray"
+    },
+    {
+      "id": "RUS-71",
+      "source_name": "Sverdlovsk Oblast",
+      "name": "Sverdlovskaya oblast"
+    },
+    {
+      "id": "RUS-72",
+      "source_name": "Tambov Oblast",
+      "name": "Tambovskaya oblast"
+    },
+    {
+      "id": "RUS-73",
+      "source_name": "Tatarstan Republic",
+      "name": "Tatarstan"
+    },
+    {
+      "id": "RUS-75",
+      "source_name": "Tomsk Oblast",
+      "name": "Tomskaya oblast"
+    },
+    {
+      "id": "RUS-76",
+      "source_name": "Tula Oblast",
+      "name": "Tulskaya oblast"
+    },
+    {
+      "id": "RUS-77",
+      "source_name": "Tver Oblast",
+      "name": "Tverskaya oblast"
+    },
+    {
+      "id": "RUS-78",
+      "source_name": "Tyumen Oblast",
+      "name": "Tyumenskaya oblast"
+    },
+    {
+      "id": "RUS-80",
+      "source_name": "Udmurtiya Republic",
+      "name": "Udmurtiya"
+    },
+    {
+      "id": "RUS-81",
+      "source_name": "Ulyanovsk",
+      "name": "Ulyanovskaya oblast"
+    },
+    {
+      "id": "RUS-83",
+      "source_name": "Vladimir Oblast",
+      "name": "Vladimirskaya oblast"
+    },
+    {
+      "id": "RUS-84",
+      "source_name": "Volgograd Oblast",
+      "name": "Volgogradskaya oblast"
+    },
+    {
+      "id": "RUS-85",
+      "source_name": "Vologda Oblast",
+      "name": "Vologodskaya oblast"
+    },
+    {
+      "id": "RUS-86",
+      "source_name": "Voronezh Oblast",
+      "name": "Voronezhskaya oblast"
+    },
+    {
+      "id": "RUS-88",
+      "source_name": "Yaroslavl Oblast",
+      "name": "Yaroslavskaya oblast"
+    },
+    {
+      "id": "RUS-90",
+      "source_name": "Perm Krai",
+      "name": "Permskiy kray"
+    },
+    {
+      "id": "RUS-91",
+      "source_name": "Krasnoyarsk Krai",
+      "name": "Krasnoyarskiy kray"
+    },
+    {
+      "id": "RUS-93",
+      "source_name": "Zabaykalskiy (Transbaikal) Kray",
+      "name": "Zabaykalskiy kray"
+    },
+    {
+      "id": "SCO-SCT",
+      "source_name": "Scotland",
+      "name": "Scotland"
+    },
+    {
+      "id": "SEN-01",
+      "source_name": "Dakar",
+      "name": "Dakar"
+    },
+    {
+      "id": "SEN-03",
+      "source_name": "Diourbel Region",
+      "name": "Diourbel"
+    },
+    {
+      "id": "SEN-05",
+      "source_name": "Tambacounda",
+      "name": "Tambacounda"
+    },
+    {
+      "id": "SEN-07",
+      "source_name": "Thies",
+      "name": "Thiès"
+    },
+    {
+      "id": "SEN-09",
+      "source_name": "Fatick",
+      "name": "Fatick"
+    },
+    {
+      "id": "SEN-10",
+      "source_name": "Kaolack",
+      "name": "Kaolack"
+    },
+    {
+      "id": "SEN-11",
+      "source_name": "Kolda",
+      "name": "Kolda"
+    },
+    {
+      "id": "SEN-12",
+      "source_name": "Ziguinchor",
+      "name": "Ziguinchor"
+    },
+    {
+      "id": "SEN-13",
+      "source_name": "Louga",
+      "name": "Louga"
+    },
+    {
+      "id": "SEN-14",
+      "source_name": "Saint-Louis",
+      "name": "Saint-Louis"
+    },
+    {
+      "id": "SEN-15",
+      "source_name": "Matam",
+      "name": "Matam"
+    },
+    {
+      "id": "SEN-16",
+      "source_name": "Kaffrine",
+      "name": "Kaffrine"
+    },
+    {
+      "id": "SEN-17",
+      "source_name": "Kedougou",
+      "name": "Kédougou"
+    },
+    {
+      "id": "SEN-18",
+      "source_name": "Sédhiou",
+      "name": "Sédhiou"
+    },
+    {
+      "id": "SRB-SE",
+      "source_name": "Central Serbia",
+      "name": "Centralna Srbija"
+    },
+    {
+      "id": "SRB-VO",
+      "source_name": "Vojvodina",
+      "name": "Vojvodina"
+    },
+    {
+      "id": "SUI-AG",
+      "source_name": "Aargau",
+      "name": "Aargau"
+    },
+    {
+      "id": "SUI-AI",
+      "source_name": "Appenzell Innerrhoden",
+      "name": "Appenzell Innerrhoden"
+    },
+    {
+      "id": "SUI-AR",
+      "source_name": "Appenzell Ausserrhoden",
+      "name": "Appenzell Ausserrhoden"
+    },
+    {
+      "id": "SUI-BE",
+      "source_name": "Bern",
+      "name": "Bern"
+    },
+    {
+      "id": "SUI-BL",
+      "source_name": "Basel-Landschaft",
+      "name": "Basel-Landschaft"
+    },
+    {
+      "id": "SUI-BS",
+      "source_name": "Basel-City",
+      "name": "Basel-Stadt"
+    },
+    {
+      "id": "SUI-FR",
+      "source_name": "Fribourg",
+      "name": "Fribourg"
+    },
+    {
+      "id": "SUI-GE",
+      "source_name": "Geneva",
+      "name": "Genève"
+    },
+    {
+      "id": "SUI-GL",
+      "source_name": "Glarus",
+      "name": "Glarus"
+    },
+    {
+      "id": "SUI-GR",
+      "source_name": "Grisons",
+      "name": "Graubünden"
+    },
+    {
+      "id": "SUI-JU",
+      "source_name": "Jura",
+      "name": "Jura"
+    },
+    {
+      "id": "SUI-LU",
+      "source_name": "Lucerne",
+      "name": "Luzern"
+    },
+    {
+      "id": "SUI-NE",
+      "source_name": "Neuchâtel",
+      "name": "Neuchâtel"
+    },
+    {
+      "id": "SUI-NW",
+      "source_name": "Nidwalden",
+      "name": "Nidwalden"
+    },
+    {
+      "id": "SUI-OW",
+      "source_name": "Obwalden",
+      "name": "Obwalden"
+    },
+    {
+      "id": "SUI-SG",
+      "source_name": "Saint Gallen",
+      "name": "St. Gallen"
+    },
+    {
+      "id": "SUI-SH",
+      "source_name": "Schaffhausen",
+      "name": "Schaffhausen"
+    },
+    {
+      "id": "SUI-SO",
+      "source_name": "Solothurn",
+      "name": "Solothurn"
+    },
+    {
+      "id": "SUI-SZ",
+      "source_name": "Schwyz",
+      "name": "Schwyz"
+    },
+    {
+      "id": "SUI-TG",
+      "source_name": "Thurgau",
+      "name": "Thurgau"
+    },
+    {
+      "id": "SUI-TI",
+      "source_name": "Ticino",
+      "name": "Ticino"
+    },
+    {
+      "id": "SUI-UR",
+      "source_name": "Uri",
+      "name": "Uri"
+    },
+    {
+      "id": "SUI-VD",
+      "source_name": "Vaud",
+      "name": "Vaud"
+    },
+    {
+      "id": "SUI-VS",
+      "source_name": "Valais",
+      "name": "Valais"
+    },
+    {
+      "id": "SUI-ZG",
+      "source_name": "Zug",
+      "name": "Zug"
+    },
+    {
+      "id": "SUI-ZH",
+      "source_name": "Zurich",
+      "name": "Zürich"
+    },
+    {
+      "id": "SVK-01",
+      "source_name": "Banská Bystrica Region",
+      "name": "Banskobystrický kraj"
+    },
+    {
+      "id": "SVK-02",
+      "source_name": "Bratislava Region",
+      "name": "Bratislavský kraj"
+    },
+    {
+      "id": "SVK-03",
+      "source_name": "Košice Region",
+      "name": "Košický kraj"
+    },
+    {
+      "id": "SVK-04",
+      "source_name": "Nitra Region",
+      "name": "Nitriansky kraj"
+    },
+    {
+      "id": "SVK-05",
+      "source_name": "Prešov Region",
+      "name": "Prešovský kraj"
+    },
+    {
+      "id": "SVK-06",
+      "source_name": "Trenčín Region",
+      "name": "Trenčiansky kraj"
+    },
+    {
+      "id": "SVK-07",
+      "source_name": "Trnava Region",
+      "name": "Trnavský kraj"
+    },
+    {
+      "id": "SVK-08",
+      "source_name": "Žilina Region",
+      "name": "Žilinský kraj"
+    },
+    {
+      "id": "SWE-02",
+      "source_name": "Blekinge",
+      "name": "Blekinge"
+    },
+    {
+      "id": "SWE-03",
+      "source_name": "Gävleborg",
+      "name": "Gävleborg"
+    },
+    {
+      "id": "SWE-05",
+      "source_name": "Gotland",
+      "name": "Gotland"
+    },
+    {
+      "id": "SWE-06",
+      "source_name": "Halland",
+      "name": "Halland"
+    },
+    {
+      "id": "SWE-07",
+      "source_name": "Jämtland",
+      "name": "Jämtland"
+    },
+    {
+      "id": "SWE-08",
+      "source_name": "Jönköping",
+      "name": "Jönköping"
+    },
+    {
+      "id": "SWE-09",
+      "source_name": "Kalmar",
+      "name": "Kalmar"
+    },
+    {
+      "id": "SWE-10",
+      "source_name": "Dalarna",
+      "name": "Dalarna"
+    },
+    {
+      "id": "SWE-12",
+      "source_name": "Kronoberg",
+      "name": "Kronoberg"
+    },
+    {
+      "id": "SWE-14",
+      "source_name": "Norrbotten",
+      "name": "Norrbotten"
+    },
+    {
+      "id": "SWE-15",
+      "source_name": "Örebro",
+      "name": "Örebro"
+    },
+    {
+      "id": "SWE-16",
+      "source_name": "Östergötland",
+      "name": "Östergötland"
+    },
+    {
+      "id": "SWE-18",
+      "source_name": "Södermanland",
+      "name": "Södermanland"
+    },
+    {
+      "id": "SWE-21",
+      "source_name": "Uppsala",
+      "name": "Uppsala"
+    },
+    {
+      "id": "SWE-22",
+      "source_name": "Värmland",
+      "name": "Värmland"
+    },
+    {
+      "id": "SWE-23",
+      "source_name": "Västerbotten",
+      "name": "Västerbotten"
+    },
+    {
+      "id": "SWE-24",
+      "source_name": "Västernorrland",
+      "name": "Västernorrland"
+    },
+    {
+      "id": "SWE-25",
+      "source_name": "Västmanland",
+      "name": "Västmanland"
+    },
+    {
+      "id": "SWE-26",
+      "source_name": "Stockholm",
+      "name": "Stockholm"
+    },
+    {
+      "id": "SWE-27",
+      "source_name": "Skåne",
+      "name": "Skåne"
+    },
+    {
+      "id": "SWE-28",
+      "source_name": "Västra Götaland",
+      "name": "Västra Götaland"
+    },
+    {
+      "id": "TUR-02",
+      "source_name": "Adıyaman Province",
+      "name": "Adıyaman"
+    },
+    {
+      "id": "TUR-03",
+      "source_name": "Afyonkarahisar Province",
+      "name": "Afyonkarahisar"
+    },
+    {
+      "id": "TUR-04",
+      "source_name": "Ağrı",
+      "name": "Ağrı"
+    },
+    {
+      "id": "TUR-07",
+      "source_name": "Antalya",
+      "name": "Antalya"
+    },
+    {
+      "id": "TUR-09",
+      "source_name": "Aydın",
+      "name": "Aydın"
+    },
+    {
+      "id": "TUR-10",
+      "source_name": "Balıkesir",
+      "name": "Balıkesir"
+    },
+    {
+      "id": "TUR-12",
+      "source_name": "Bingöl",
+      "name": "Bingöl"
+    },
+    {
+      "id": "TUR-14",
+      "source_name": "Bolu",
+      "name": "Bolu"
+    },
+    {
+      "id": "TUR-16",
+      "source_name": "Bursa Province",
+      "name": "Bursa"
+    },
+    {
+      "id": "TUR-17",
+      "source_name": "Canakkale",
+      "name": "Çanakkale"
+    },
+    {
+      "id": "TUR-19",
+      "source_name": "Çorum",
+      "name": "Çorum"
+    },
+    {
+      "id": "TUR-20",
+      "source_name": "Denizli",
+      "name": "Denizli"
+    },
+    {
+      "id": "TUR-21",
+      "source_name": "Diyarbakır Province",
+      "name": "Diyarbakır"
+    },
+    {
+      "id": "TUR-22",
+      "source_name": "Edirne",
+      "name": "Edirne"
+    },
+    {
+      "id": "TUR-23",
+      "source_name": "Elazığ",
+      "name": "Elazığ"
+    },
+    {
+      "id": "TUR-24",
+      "source_name": "Erzincan",
+      "name": "Erzincan"
+    },
+    {
+      "id": "TUR-25",
+      "source_name": "Erzurum",
+      "name": "Erzurum"
+    },
+    {
+      "id": "TUR-26",
+      "source_name": "Eskişehir",
+      "name": "Eskişehir"
+    },
+    {
+      "id": "TUR-28",
+      "source_name": "Giresun",
+      "name": "Giresun"
+    },
+    {
+      "id": "TUR-31",
+      "source_name": "Hatay",
+      "name": "Hatay"
+    },
+    {
+      "id": "TUR-32",
+      "source_name": "Mersin",
+      "name": "Mersin"
+    },
+    {
+      "id": "TUR-33",
+      "source_name": "Isparta",
+      "name": "Isparta"
+    },
+    {
+      "id": "TUR-34",
+      "source_name": "Istanbul",
+      "name": "İstanbul"
+    },
+    {
+      "id": "TUR-35",
+      "source_name": "İzmir Province",
+      "name": "İzmir"
+    },
+    {
+      "id": "TUR-37",
+      "source_name": "Kastamonu",
+      "name": "Kastamonu"
+    },
+    {
+      "id": "TUR-38",
+      "source_name": "Kayseri",
+      "name": "Kayseri"
+    },
+    {
+      "id": "TUR-40",
+      "source_name": "Kırşehir",
+      "name": "Kırşehir"
+    },
+    {
+      "id": "TUR-41",
+      "source_name": "Kocaeli",
+      "name": "Kocaeli"
+    },
+    {
+      "id": "TUR-43",
+      "source_name": "Kütahya",
+      "name": "Kütahya"
+    },
+    {
+      "id": "TUR-44",
+      "source_name": "Malatya",
+      "name": "Malatya"
+    },
+    {
+      "id": "TUR-45",
+      "source_name": "Manisa",
+      "name": "Manisa"
+    },
+    {
+      "id": "TUR-46",
+      "source_name": "Kahramanmaraş",
+      "name": "Kahramanmaraş"
+    },
+    {
+      "id": "TUR-52",
+      "source_name": "Ordu",
+      "name": "Ordu"
+    },
+    {
+      "id": "TUR-53",
+      "source_name": "Rize Province",
+      "name": "Rize"
+    },
+    {
+      "id": "TUR-54",
+      "source_name": "Sakarya",
+      "name": "Sakarya"
+    },
+    {
+      "id": "TUR-55",
+      "source_name": "Samsun",
+      "name": "Samsun"
+    },
+    {
+      "id": "TUR-58",
+      "source_name": "Sivas",
+      "name": "Sivas"
+    },
+    {
+      "id": "TUR-59",
+      "source_name": "Tekirdağ",
+      "name": "Tekirdağ"
+    },
+    {
+      "id": "TUR-60",
+      "source_name": "Tokat Province",
+      "name": "Tokat"
+    },
+    {
+      "id": "TUR-61",
+      "source_name": "Trabzon",
+      "name": "Trabzon"
+    },
+    {
+      "id": "TUR-63",
+      "source_name": "Şanlıurfa",
+      "name": "Şanlıurfa"
+    },
+    {
+      "id": "TUR-64",
+      "source_name": "Uşak",
+      "name": "Uşak"
+    },
+    {
+      "id": "TUR-65",
+      "source_name": "Van",
+      "name": "Van"
+    },
+    {
+      "id": "TUR-68",
+      "source_name": "Ankara",
+      "name": "Ankara"
+    },
+    {
+      "id": "TUR-71",
+      "source_name": "Konya",
+      "name": "Konya"
+    },
+    {
+      "id": "TUR-72",
+      "source_name": "Mardin",
+      "name": "Mardin"
+    },
+    {
+      "id": "TUR-75",
+      "source_name": "Aksaray",
+      "name": "Aksaray"
+    },
+    {
+      "id": "TUR-76",
+      "source_name": "Batman",
+      "name": "Batman"
+    },
+    {
+      "id": "TUR-78",
+      "source_name": "Karaman",
+      "name": "Karaman"
+    },
+    {
+      "id": "TUR-79",
+      "source_name": "Kırıkkale",
+      "name": "Kırıkkale"
+    },
+    {
+      "id": "TUR-80",
+      "source_name": "Şırnak",
+      "name": "Şırnak"
+    },
+    {
+      "id": "TUR-81",
+      "source_name": "Adana",
+      "name": "Adana"
+    },
+    {
+      "id": "TUR-83",
+      "source_name": "Gaziantep",
+      "name": "Gaziantep"
+    },
+    {
+      "id": "TUR-89",
+      "source_name": "Karabük Province",
+      "name": "Karabük"
+    },
+    {
+      "id": "TUR-91",
+      "source_name": "Osmaniye",
+      "name": "Osmaniye"
+    },
+    {
+      "id": "TUR-93",
+      "source_name": "Düzce",
+      "name": "Düzce"
+    },
+    {
+      "id": "UKR-01",
+      "source_name": "Cherkasy",
+      "name": "Cherkaska oblast"
+    },
+    {
+      "id": "UKR-02",
+      "source_name": "Chernihiv Oblast",
+      "name": "Chernihivska oblast"
+    },
+    {
+      "id": "UKR-03",
+      "source_name": "Chernivtsi",
+      "name": "Chernivetska oblast"
+    },
+    {
+      "id": "UKR-04",
+      "source_name": "Dnipropetrovsk",
+      "name": "Dnipropetrovska oblast"
+    },
+    {
+      "id": "UKR-05",
+      "source_name": "Donetsk",
+      "name": "Donetska oblast"
+    },
+    {
+      "id": "UKR-06",
+      "source_name": "Ivano-Frankivsk",
+      "name": "Ivano-Frankivska oblast"
+    },
+    {
+      "id": "UKR-07",
+      "source_name": "Kharkiv",
+      "name": "Kharkivska oblast"
+    },
+    {
+      "id": "UKR-08",
+      "source_name": "Kherson",
+      "name": "Khersonska oblast"
+    },
+    {
+      "id": "UKR-09",
+      "source_name": "Khmelnytskyi",
+      "name": "Khmelnytska oblast"
+    },
+    {
+      "id": "UKR-10",
+      "source_name": "Kirovohrad",
+      "name": "Kirovohradska oblast"
+    },
+    {
+      "id": "UKR-11",
+      "source_name": "Crimea",
+      "name": "Avtonomna Respublika Krym"
+    },
+    {
+      "id": "UKR-12",
+      "source_name": "Kyiv City",
+      "name": "Kyiv"
+    },
+    {
+      "id": "UKR-13",
+      "source_name": "Kyiv Oblast",
+      "name": "Kyivska oblast"
+    },
+    {
+      "id": "UKR-14",
+      "source_name": "Luhansk",
+      "name": "Luhanska oblast"
+    },
+    {
+      "id": "UKR-15",
+      "source_name": "Lviv",
+      "name": "Lvivska oblast"
+    },
+    {
+      "id": "UKR-16",
+      "source_name": "Mykolaiv",
+      "name": "Mykolaivska oblast"
+    },
+    {
+      "id": "UKR-17",
+      "source_name": "Odesa",
+      "name": "Odeska oblast"
+    },
+    {
+      "id": "UKR-18",
+      "source_name": "Poltava",
+      "name": "Poltavska oblast"
+    },
+    {
+      "id": "UKR-19",
+      "source_name": "Rivne Oblast",
+      "name": "Rivnenska oblast"
+    },
+    {
+      "id": "UKR-20",
+      "source_name": "Sevastopol City",
+      "name": "Sevastopol"
+    },
+    {
+      "id": "UKR-21",
+      "source_name": "Sumy",
+      "name": "Sumska oblast"
+    },
+    {
+      "id": "UKR-22",
+      "source_name": "Ternopil",
+      "name": "Ternopilska oblast"
+    },
+    {
+      "id": "UKR-23",
+      "source_name": "Vinnytsia",
+      "name": "Vinnytska oblast"
+    },
+    {
+      "id": "UKR-24",
+      "source_name": "Volyn",
+      "name": "Volynska oblast"
+    },
+    {
+      "id": "UKR-25",
+      "source_name": "Zakarpattia",
+      "name": "Zakarpatska oblast"
+    },
+    {
+      "id": "UKR-26",
+      "source_name": "Zaporizhzhia",
+      "name": "Zaporizka oblast"
+    },
+    {
+      "id": "UKR-27",
+      "source_name": "Zhytomyr Oblast",
+      "name": "Zhytomyrska oblast"
+    },
+    {
+      "id": "URU-01",
+      "source_name": "Artigas",
+      "name": "Artigas"
+    },
+    {
+      "id": "URU-02",
+      "source_name": "Canelones",
+      "name": "Canelones"
+    },
+    {
+      "id": "URU-03",
+      "source_name": "Cerro Largo",
+      "name": "Cerro Largo"
+    },
+    {
+      "id": "URU-04",
+      "source_name": "Colonia",
+      "name": "Colonia"
+    },
+    {
+      "id": "URU-05",
+      "source_name": "Durazno Department",
+      "name": "Durazno"
+    },
+    {
+      "id": "URU-06",
+      "source_name": "Flores Department",
+      "name": "Flores"
+    },
+    {
+      "id": "URU-07",
+      "source_name": "Florida",
+      "name": "Florida"
+    },
+    {
+      "id": "URU-08",
+      "source_name": "Lavalleja",
+      "name": "Lavalleja"
+    },
+    {
+      "id": "URU-09",
+      "source_name": "Maldonado",
+      "name": "Maldonado"
+    },
+    {
+      "id": "URU-10",
+      "source_name": "Montevideo Department",
+      "name": "Montevideo"
+    },
+    {
+      "id": "URU-11",
+      "source_name": "Paysandú Department",
+      "name": "Paysandú"
+    },
+    {
+      "id": "URU-12",
+      "source_name": "Río Negro Department",
+      "name": "Río Negro"
+    },
+    {
+      "id": "URU-13",
+      "source_name": "Rivera Department",
+      "name": "Rivera"
+    },
+    {
+      "id": "URU-14",
+      "source_name": "Rocha Department",
+      "name": "Rocha"
+    },
+    {
+      "id": "URU-15",
+      "source_name": "Salto Department",
+      "name": "Salto"
+    },
+    {
+      "id": "URU-16",
+      "source_name": "San José Department",
+      "name": "San José"
+    },
+    {
+      "id": "URU-17",
+      "source_name": "Soriano",
+      "name": "Soriano"
+    },
+    {
+      "id": "URU-18",
+      "source_name": "Tacuarembó Department",
+      "name": "Tacuarembó"
+    },
+    {
+      "id": "URU-19",
+      "source_name": "Treinta y Tres Department",
+      "name": "Treinta y Tres"
+    },
+    {
+      "id": "USA-AK",
+      "source_name": "Alaska",
+      "name": "Alaska"
+    },
+    {
+      "id": "USA-AL",
+      "source_name": "Alabama",
+      "name": "Alabama"
+    },
+    {
+      "id": "USA-AR",
+      "source_name": "Arkansas",
+      "name": "Arkansas"
+    },
+    {
+      "id": "USA-AZ",
+      "source_name": "Arizona",
+      "name": "Arizona"
+    },
+    {
+      "id": "USA-CA",
+      "source_name": "California",
+      "name": "California"
+    },
+    {
+      "id": "USA-CO",
+      "source_name": "Colorado",
+      "name": "Colorado"
+    },
+    {
+      "id": "USA-CT",
+      "source_name": "Connecticut",
+      "name": "Connecticut"
+    },
+    {
+      "id": "USA-DC",
+      "source_name": "District of Columbia",
+      "name": "District of Columbia"
+    },
+    {
+      "id": "USA-FL",
+      "source_name": "Florida",
+      "name": "Florida"
+    },
+    {
+      "id": "USA-GA",
+      "source_name": "Georgia",
+      "name": "Georgia"
+    },
+    {
+      "id": "USA-HI",
+      "source_name": "Hawaii",
+      "name": "Hawaii"
+    },
+    {
+      "id": "USA-IA",
+      "source_name": "Iowa",
+      "name": "Iowa"
+    },
+    {
+      "id": "USA-ID",
+      "source_name": "Idaho",
+      "name": "Idaho"
+    },
+    {
+      "id": "USA-IL",
+      "source_name": "Illinois",
+      "name": "Illinois"
+    },
+    {
+      "id": "USA-IN",
+      "source_name": "Indiana",
+      "name": "Indiana"
+    },
+    {
+      "id": "USA-KS",
+      "source_name": "Kansas",
+      "name": "Kansas"
+    },
+    {
+      "id": "USA-KY",
+      "source_name": "Kentucky",
+      "name": "Kentucky"
+    },
+    {
+      "id": "USA-LA",
+      "source_name": "Louisiana",
+      "name": "Louisiana"
+    },
+    {
+      "id": "USA-MA",
+      "source_name": "Massachusetts",
+      "name": "Massachusetts"
+    },
+    {
+      "id": "USA-MD",
+      "source_name": "Maryland",
+      "name": "Maryland"
+    },
+    {
+      "id": "USA-MI",
+      "source_name": "Michigan",
+      "name": "Michigan"
+    },
+    {
+      "id": "USA-MN",
+      "source_name": "Minnesota",
+      "name": "Minnesota"
+    },
+    {
+      "id": "USA-MO",
+      "source_name": "Missouri",
+      "name": "Missouri"
+    },
+    {
+      "id": "USA-MS",
+      "source_name": "Mississippi",
+      "name": "Mississippi"
+    },
+    {
+      "id": "USA-MT",
+      "source_name": "Montana",
+      "name": "Montana"
+    },
+    {
+      "id": "USA-NC",
+      "source_name": "North Carolina",
+      "name": "North Carolina"
+    },
+    {
+      "id": "USA-ND",
+      "source_name": "North Dakota",
+      "name": "North Dakota"
+    },
+    {
+      "id": "USA-NE",
+      "source_name": "Nebraska",
+      "name": "Nebraska"
+    },
+    {
+      "id": "USA-NH",
+      "source_name": "New Hampshire",
+      "name": "New Hampshire"
+    },
+    {
+      "id": "USA-NJ",
+      "source_name": "New Jersey",
+      "name": "New Jersey"
+    },
+    {
+      "id": "USA-NM",
+      "source_name": "New Mexico",
+      "name": "New Mexico"
+    },
+    {
+      "id": "USA-NV",
+      "source_name": "Nevada",
+      "name": "Nevada"
+    },
+    {
+      "id": "USA-NY",
+      "source_name": "New York",
+      "name": "New York"
+    },
+    {
+      "id": "USA-OH",
+      "source_name": "Ohio",
+      "name": "Ohio"
+    },
+    {
+      "id": "USA-OK",
+      "source_name": "Oklahoma",
+      "name": "Oklahoma"
+    },
+    {
+      "id": "USA-OR",
+      "source_name": "Oregon",
+      "name": "Oregon"
+    },
+    {
+      "id": "USA-PA",
+      "source_name": "Pennsylvania",
+      "name": "Pennsylvania"
+    },
+    {
+      "id": "USA-RI",
+      "source_name": "Rhode Island",
+      "name": "Rhode Island"
+    },
+    {
+      "id": "USA-SC",
+      "source_name": "South Carolina",
+      "name": "South Carolina"
+    },
+    {
+      "id": "USA-SD",
+      "source_name": "South Dakota",
+      "name": "South Dakota"
+    },
+    {
+      "id": "USA-TN",
+      "source_name": "Tennessee",
+      "name": "Tennessee"
+    },
+    {
+      "id": "USA-TX",
+      "source_name": "Texas",
+      "name": "Texas"
+    },
+    {
+      "id": "USA-UT",
+      "source_name": "Utah",
+      "name": "Utah"
+    },
+    {
+      "id": "USA-VA",
+      "source_name": "Virginia",
+      "name": "Virginia"
+    },
+    {
+      "id": "USA-WA",
+      "source_name": "Washington",
+      "name": "Washington"
+    },
+    {
+      "id": "USA-WI",
+      "source_name": "Wisconsin",
+      "name": "Wisconsin"
+    },
+    {
+      "id": "VEN-02",
+      "source_name": "Anzoátegui",
+      "name": "Anzoátegui"
+    },
+    {
+      "id": "VEN-03",
+      "source_name": "Apure",
+      "name": "Apure"
+    },
+    {
+      "id": "VEN-04",
+      "source_name": "Aragua",
+      "name": "Aragua"
+    },
+    {
+      "id": "VEN-05",
+      "source_name": "Barinas",
+      "name": "Barinas"
+    },
+    {
+      "id": "VEN-06",
+      "source_name": "Bolívar",
+      "name": "Bolívar"
+    },
+    {
+      "id": "VEN-07",
+      "source_name": "Carabobo",
+      "name": "Carabobo"
+    },
+    {
+      "id": "VEN-11",
+      "source_name": "Falcón",
+      "name": "Falcón"
+    },
+    {
+      "id": "VEN-12",
+      "source_name": "Guárico",
+      "name": "Guárico"
+    },
+    {
+      "id": "VEN-13",
+      "source_name": "Lara",
+      "name": "Lara"
+    },
+    {
+      "id": "VEN-14",
+      "source_name": "Mérida",
+      "name": "Mérida"
+    },
+    {
+      "id": "VEN-15",
+      "source_name": "Miranda",
+      "name": "Miranda"
+    },
+    {
+      "id": "VEN-16",
+      "source_name": "Monagas",
+      "name": "Monagas"
+    },
+    {
+      "id": "VEN-17",
+      "source_name": "Nueva Esparta",
+      "name": "Nueva Esparta"
+    },
+    {
+      "id": "VEN-18",
+      "source_name": "Portuguesa",
+      "name": "Portuguesa"
+    },
+    {
+      "id": "VEN-19",
+      "source_name": "Sucre",
+      "name": "Sucre"
+    },
+    {
+      "id": "VEN-20",
+      "source_name": "Táchira",
+      "name": "Táchira"
+    },
+    {
+      "id": "VEN-21",
+      "source_name": "Trujillo",
+      "name": "Trujillo"
+    },
+    {
+      "id": "VEN-22",
+      "source_name": "Yaracuy",
+      "name": "Yaracuy"
+    },
+    {
+      "id": "VEN-23",
+      "source_name": "Zulia",
+      "name": "Zulia"
+    },
+    {
+      "id": "VEN-25",
+      "source_name": "Distrito Federal",
+      "name": "Distrito Federal"
+    },
+    {
+      "id": "WAL-WLS",
+      "source_name": "Wales",
+      "name": "Cymru"
+    }
+  ]
+}
