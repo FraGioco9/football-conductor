@@ -12,7 +12,7 @@
     },
     {
       "id": 124665,
-      "city": "مشهد",
+      "city": "Mashhad",
       "region_id": "IRN-42",
       "region": "Khorāsān-e Razavi",
       "country": "IRN",
@@ -75,7 +75,7 @@
     },
     {
       "id": 128226,
-      "city": "کرمانشاه",
+      "city": "Kermānshāh",
       "region_id": "IRN-13",
       "region": "Kermānshāh",
       "country": "IRN",
@@ -120,7 +120,7 @@
     },
     {
       "id": 132144,
-      "city": "همدان",
+      "city": "Hamadān",
       "region_id": "IRN-09",
       "region": "Hamadān",
       "country": "IRN",
@@ -129,7 +129,7 @@
     },
     {
       "id": 143127,
-      "city": "اراک",
+      "city": "Arāk",
       "region_id": "IRN-34",
       "region": "Markazi",
       "country": "IRN",
@@ -147,7 +147,7 @@
     },
     {
       "id": 449504,
-      "city": "اسلامشهر",
+      "city": "Eslāmshahr",
       "region_id": "IRN-26",
       "region": "Tehrān",
       "country": "IRN",
@@ -156,7 +156,7 @@
     },
     {
       "id": 143083,
-      "city": "اردبیل",
+      "city": "Ardabil",
       "region_id": "IRN-32",
       "region": "Ardabil",
       "country": "IRN",
@@ -165,7 +165,7 @@
     },
     {
       "id": 111453,
-      "city": "زنجان",
+      "city": "Zanjān",
       "region_id": "IRN-36",
       "region": "Zanjān",
       "country": "IRN",
@@ -174,7 +174,7 @@
     },
     {
       "id": 141681,
-      "city": "بندر عباس",
+      "city": "Bandar-e Abbās",
       "region_id": "IRN-11",
       "region": "Hormozgān",
       "country": "IRN",
@@ -399,7 +399,7 @@
     },
     {
       "id": 122438,
-      "city": "نظر آباد",
+      "city": "Nazarābād",
       "region_id": "IRN-44",
       "region": "Alborz",
       "country": "IRN",
@@ -489,7 +489,7 @@
     },
     {
       "id": 417472,
-      "city": "شاهین شهر",
+      "city": "Shāhin Shahr",
       "region_id": "IRN-28",
       "region": "Esfahān",
       "country": "IRN",
@@ -633,7 +633,7 @@
     },
     {
       "id": 143420,
-      "city": "اندیمشک",
+      "city": "Andimeshk",
       "region_id": "IRN-15",
       "region": "Khuzestān",
       "country": "IRN",
@@ -777,7 +777,7 @@
     },
     {
       "id": 32909,
-      "city": "شهر جدید اندیشه",
+      "city": "Andisheh",
       "region_id": "IRN-26",
       "region": "Tehrān",
       "country": "IRN",
@@ -1326,7 +1326,7 @@
     },
     {
       "id": 122397,
-      "city": "نكا",
+      "city": "Nekā",
       "region_id": "IRN-35",
       "region": "Māzandarān",
       "country": "IRN",
@@ -1515,7 +1515,7 @@
     },
     {
       "id": 114106,
-      "city": "اقبالیه",
+      "city": "Eqbāliyeh",
       "region_id": "IRN-38",
       "region": "Qazvin",
       "country": "IRN",

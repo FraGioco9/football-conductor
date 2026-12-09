@@ -3,7 +3,7 @@
   "cities": [
     {
       "id": 2553604,
-      "city": "الدار البيضاء",
+      "city": "Casablanca",
       "region_id": "MAR-06",
       "region": "Casablanca-Settat",
       "country": "MAR",
@@ -57,7 +57,7 @@
     },
     {
       "id": 2561668,
-      "city": "أكادير",
+      "city": "Agadir",
       "region_id": "MAR-09",
       "region": "Souss-Massa",
       "country": "MAR",
@@ -129,7 +129,7 @@
     },
     {
       "id": 2542051,
-      "city": "الهراويين",
+      "city": "Lahraouiyine",
       "region_id": "MAR-06",
       "region": "Casablanca-Settat",
       "country": "MAR",
@@ -264,7 +264,7 @@
     },
     {
       "id": 2548526,
-      "city": "كلميم",
+      "city": "Guelmim",
       "region_id": "MAR-10",
       "region": "Guelmim-Oued Noun",
       "country": "MAR",
@@ -318,7 +318,7 @@
     },
     {
       "id": 2540689,
-      "city": "وادي زم",
+      "city": "Oued Zem",
       "region_id": "MAR-05",
       "region": "Béni Mellal-Khénifra",
       "country": "MAR",
@@ -426,7 +426,7 @@
     },
     {
       "id": 2549263,
-      "city": "الصويرة",
+      "city": "Essaouira",
       "region_id": "MAR-07",
       "region": "Marrakech-Safi",
       "country": "MAR",
@@ -1353,7 +1353,7 @@
     },
     {
       "id": 2538898,
-      "city": "ولماس",
+      "city": "Oulmès",
       "region_id": "MAR-04",
       "region": "Rabat-Salé-Kénitra",
       "country": "MAR",
@@ -1425,7 +1425,7 @@
     },
     {
       "id": 2548623,
-      "city": "كلميمة",
+      "city": "Goulmima",
       "region_id": "MAR-08",
       "region": "Drâa-Tafilalet",
       "country": "MAR",
@@ -1794,7 +1794,7 @@
     },
     {
       "id": 2548851,
-      "city": "مركز فكيك",
+      "city": "Figuig",
       "region_id": "MAR-02",
       "region": "L'Oriental",
       "country": "MAR",
@@ -1983,7 +1983,7 @@
     },
     {
       "id": 2540698,
-      "city": "وادي لو",
+      "city": "Oued Laou",
       "region_id": "MAR-01",
       "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
@@ -2037,7 +2037,7 @@
     },
     {
       "id": 2530641,
-      "city": "تامصلوحت",
+      "city": "Tameslouht",
       "region_id": "MAR-07",
       "region": "Marrakech-Safi",
       "country": "MAR",
@@ -2055,7 +2055,7 @@
     },
     {
       "id": 2548769,
-      "city": "فم زكيد",
+      "city": "Foum Zguid",
       "region_id": "MAR-09",
       "region": "Souss-Massa",
       "country": "MAR",
@@ -2559,7 +2559,7 @@
     },
     {
       "id": 2463161,
-      "city": "أوسرد",
+      "city": "Aousserd",
       "region_id": "MAR-12",
       "region": "Dakhla-Oued Ed-Dahab",
       "country": "MAR",

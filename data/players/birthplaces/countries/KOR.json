@@ -3,7 +3,7 @@
   "cities": [
     {
       "id": 1835848,
-      "city": "서울특별시",
+      "city": "Seoul",
       "region_id": "KOR-11",
       "region": "Seoul",
       "country": "KOR",
@@ -12,7 +12,7 @@
     },
     {
       "id": 1838524,
-      "city": "부산광역시",
+      "city": "Busan",
       "region_id": "KOR-10",
       "region": "Busan",
       "country": "KOR",
@@ -21,7 +21,7 @@
     },
     {
       "id": 1843564,
-      "city": "인천광역시",
+      "city": "Incheon",
       "region_id": "KOR-12",
       "region": "Incheon",
       "country": "KOR",
@@ -30,7 +30,7 @@
     },
     {
       "id": 1835329,
-      "city": "대구광역시",
+      "city": "Daegu",
       "region_id": "KOR-15",
       "region": "Daegu",
       "country": "KOR",
@@ -39,7 +39,7 @@
     },
     {
       "id": 1835235,
-      "city": "대전광역시",
+      "city": "Daejeon",
       "region_id": "KOR-19",
       "region": "Daejeon",
       "country": "KOR",
@@ -48,7 +48,7 @@
     },
     {
       "id": 1841811,
-      "city": "광주광역시",
+      "city": "Gwangju",
       "region_id": "KOR-18",
       "region": "Gwangju",
       "country": "KOR",
@@ -57,7 +57,7 @@
     },
     {
       "id": 1835553,
-      "city": "수원시",
+      "city": "Suwon",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -66,7 +66,7 @@
     },
     {
       "id": 1833747,
-      "city": "울산광역시",
+      "city": "Ulsan",
       "region_id": "KOR-21",
       "region": "Ulsan",
       "country": "KOR",
@@ -75,7 +75,7 @@
     },
     {
       "id": 1842485,
-      "city": "고양시",
+      "city": "Goyang",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -93,7 +93,7 @@
     },
     {
       "id": 1897000,
-      "city": "성남시",
+      "city": "Seongnam",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -102,7 +102,7 @@
     },
     {
       "id": 1845604,
-      "city": "청주시",
+      "city": "Cheongju",
       "region_id": "KOR-05",
       "region": "Chungcheongbuk-do",
       "country": "KOR",
@@ -111,7 +111,7 @@
     },
     {
       "id": 1838716,
-      "city": "부천시",
+      "city": "Bucheon",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -129,7 +129,7 @@
     },
     {
       "id": 1843847,
-      "city": "화성시",
+      "city": "Hwaseong",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -147,7 +147,7 @@
     },
     {
       "id": 1846918,
-      "city": "안산시",
+      "city": "Ansan",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -156,7 +156,7 @@
     },
     {
       "id": 1846898,
-      "city": "안양시",
+      "city": "Anyang",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -183,7 +183,7 @@
     },
     {
       "id": 1846266,
-      "city": "제주시",
+      "city": "Jeju",
       "region_id": "KOR-01",
       "region": "Jeju-do",
       "country": "KOR",
@@ -192,7 +192,7 @@
     },
     {
       "id": 1833788,
-      "city": "의정부시",
+      "city": "Uijeongbu",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -237,7 +237,7 @@
     },
     {
       "id": 1838343,
-      "city": "평택시",
+      "city": "Pyeongtaek",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -255,7 +255,7 @@
     },
     {
       "id": 1948005,
-      "city": "광명시",
+      "city": "Gwangmyeong",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -336,7 +336,7 @@
     },
     {
       "id": 1841598,
-      "city": "경산시",
+      "city": "Gyeongsan",
       "region_id": "KOR-14",
       "region": "Gyeongsangbuk-do",
       "country": "KOR",
@@ -408,7 +408,7 @@
     },
     {
       "id": 1842936,
-      "city": "김포시",
+      "city": "Gimpo",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -417,7 +417,7 @@
     },
     {
       "id": 1843702,
-      "city": "이천시",
+      "city": "Icheon",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -426,7 +426,7 @@
     },
     {
       "id": 1841988,
-      "city": "구리시",
+      "city": "Guri",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -435,7 +435,7 @@
     },
     {
       "id": 1832847,
-      "city": "양주",
+      "city": "Yangju",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -480,7 +480,7 @@
     },
     {
       "id": 1842944,
-      "city": "김천",
+      "city": "Gimcheon",
       "region_id": "KOR-14",
       "region": "Gyeongsangbuk-do",
       "country": "KOR",
@@ -552,7 +552,7 @@
     },
     {
       "id": 1835447,
-      "city": "보령시",
+      "city": "Boryeong",
       "region_id": "KOR-17",
       "region": "Chungcheongnam-do",
       "country": "KOR",
@@ -570,7 +570,7 @@
     },
     {
       "id": 1897122,
-      "city": "남양주시",
+      "city": "Namyangju",
       "region_id": "KOR-13",
       "region": "Gyeonggi-do",
       "country": "KOR",
@@ -606,7 +606,7 @@
     },
     {
       "id": 1833466,
-      "city": "완주",
+      "city": "Wanju",
       "region_id": "KOR-03",
       "region": "Jeollabuk-do",
       "country": "KOR",
@@ -678,7 +678,7 @@
     },
     {
       "id": 1840886,
-      "city": "문경",
+      "city": "Mungyeong",
       "region_id": "KOR-14",
       "region": "Gyeongsangbuk-do",
       "country": "KOR",
@@ -687,7 +687,7 @@
     },
     {
       "id": 1844191,
-      "city": "홍천군",
+      "city": "Hongcheon",
       "region_id": "KOR-06",
       "region": "Gangwon-do",
       "country": "KOR",
@@ -696,7 +696,7 @@
     },
     {
       "id": 6903078,
-      "city": "창녕",
+      "city": "Changnyeong",
       "region_id": "KOR-20",
       "region": "Gyeongsangnam-do",
       "country": "KOR",
@@ -714,7 +714,7 @@
     },
     {
       "id": 1842859,
-      "city": "고창",
+      "city": "Gochang",
       "region_id": "KOR-03",
       "region": "Jeollabuk-do",
       "country": "KOR",

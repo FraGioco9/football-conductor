@@ -3,7 +3,7 @@
   "cities": [
     {
       "id": 524901,
-      "city": "Москва",
+      "city": "Moskva",
       "region_id": "RUS-48",
       "region": "Moskva",
       "country": "RUS",
@@ -12,7 +12,7 @@
     },
     {
       "id": 498817,
-      "city": "Санкт-Петербург",
+      "city": "Sankt-Peterburg",
       "region_id": "RUS-66",
       "region": "Sankt-Peterburg",
       "country": "RUS",
@@ -21,7 +21,7 @@
     },
     {
       "id": 1496747,
-      "city": "Новосибирск",
+      "city": "Novosibirsk",
       "region_id": "RUS-53",
       "region": "Novosibirskaya oblast",
       "country": "RUS",
@@ -30,7 +30,7 @@
     },
     {
       "id": 1486209,
-      "city": "Екатеринбург",
+      "city": "Yekaterinburg",
       "region_id": "RUS-71",
       "region": "Sverdlovskaya oblast",
       "country": "RUS",
@@ -39,7 +39,7 @@
     },
     {
       "id": 520555,
-      "city": "Нижний Новгород",
+      "city": "Nizhniy Novgorod",
       "region_id": "RUS-51",
       "region": "Nizhegorodskaya oblast",
       "country": "RUS",
@@ -57,7 +57,7 @@
     },
     {
       "id": 1508291,
-      "city": "Челябинск",
+      "city": "Chelyabinsk",
       "region_id": "RUS-13",
       "region": "Chelyabinskaya oblast",
       "country": "RUS",
@@ -75,7 +75,7 @@
     },
     {
       "id": 499099,
-      "city": "Самара",
+      "city": "Samara",
       "region_id": "RUS-65",
       "region": "Samarskaya oblast",
       "country": "RUS",
@@ -102,7 +102,7 @@
     },
     {
       "id": 1502026,
-      "city": "Красноярск",
+      "city": "Krasnoyarsk",
       "region_id": "RUS-91",
       "region": "Krasnoyarskiy kray",
       "country": "RUS",
@@ -111,7 +111,7 @@
     },
     {
       "id": 472045,
-      "city": "Воронеж",
+      "city": "Voronezh",
       "region_id": "RUS-86",
       "region": "Voronezhskaya oblast",
       "country": "RUS",
@@ -120,7 +120,7 @@
     },
     {
       "id": 472757,
-      "city": "Волгоград",
+      "city": "Volgograd",
       "region_id": "RUS-84",
       "region": "Volgogradskaya oblast",
       "country": "RUS",
@@ -147,7 +147,7 @@
     },
     {
       "id": 498677,
-      "city": "Саратов",
+      "city": "Saratov",
       "region_id": "RUS-67",
       "region": "Saratovskaya oblast",
       "country": "RUS",
@@ -165,7 +165,7 @@
     },
     {
       "id": 482283,
-      "city": "Тольятти",
+      "city": "Tolyatti",
       "region_id": "RUS-65",
       "region": "Samarskaya oblast",
       "country": "RUS",
@@ -183,7 +183,7 @@
     },
     {
       "id": 1510853,
-      "city": "Барнаул",
+      "city": "Barnaul",
       "region_id": "RUS-04",
       "region": "Altayskiy kray",
       "country": "RUS",
@@ -192,7 +192,7 @@
     },
     {
       "id": 479123,
-      "city": "Ульяновск",
+      "city": "Ulyanovsk",
       "region_id": "RUS-81",
       "region": "Ulyanovskaya oblast",
       "country": "RUS",
@@ -219,7 +219,7 @@
     },
     {
       "id": 468902,
-      "city": "Ярославль",
+      "city": "Yaroslavl",
       "region_id": "RUS-88",
       "region": "Yaroslavskaya oblast",
       "country": "RUS",
@@ -255,7 +255,7 @@
     },
     {
       "id": 515003,
-      "city": "Оренбург",
+      "city": "Orenburg",
       "region_id": "RUS-55",
       "region": "Orenburgskaya oblast",
       "country": "RUS",
@@ -273,7 +273,7 @@
     },
     {
       "id": 1496990,
-      "city": "Новокузнецк",
+      "city": "Novokuznetsk",
       "region_id": "RUS-29",
       "region": "Kemerovskaya oblast — Kuzbass",
       "country": "RUS",
@@ -309,7 +309,7 @@
     },
     {
       "id": 523750,
-      "city": "Набережные Челны",
+      "city": "Naberezhnyye Chelny",
       "region_id": "RUS-73",
       "region": "Tatarstan",
       "country": "RUS",
@@ -318,7 +318,7 @@
     },
     {
       "id": 535121,
-      "city": "Липецк",
+      "city": "Lipetsk",
       "region_id": "RUS-43",
       "region": "Lipetskaya oblast",
       "country": "RUS",
@@ -381,7 +381,7 @@
     },
     {
       "id": 571476,
-      "city": "Брянск",
+      "city": "Bryansk",
       "region_id": "RUS-10",
       "region": "Bryanskaya oblast",
       "country": "RUS",
@@ -390,7 +390,7 @@
     },
     {
       "id": 480060,
-      "city": "Тверь",
+      "city": "Tver",
       "region_id": "RUS-77",
       "region": "Tverskaya oblast",
       "country": "RUS",
@@ -426,7 +426,7 @@
     },
     {
       "id": 2014407,
-      "city": "Улан-Удэ",
+      "city": "Ulan-Ude",
       "region_id": "RUS-11",
       "region": "Buryatiya",
       "country": "RUS",
@@ -435,7 +435,7 @@
     },
     {
       "id": 473247,
-      "city": "Владимир",
+      "city": "Vladimir",
       "region_id": "RUS-83",
       "region": "Vladimirskaya oblast",
       "country": "RUS",
@@ -516,7 +516,7 @@
     },
     {
       "id": 569223,
-      "city": "Череповец",
+      "city": "Cherepovets",
       "region_id": "RUS-85",
       "region": "Vologodskaya oblast",
       "country": "RUS",
@@ -525,7 +525,7 @@
     },
     {
       "id": 472459,
-      "city": "Вологда",
+      "city": "Vologda",
       "region_id": "RUS-85",
       "region": "Vologodskaya oblast",
       "country": "RUS",
@@ -543,7 +543,7 @@
     },
     {
       "id": 473249,
-      "city": "Владикавказ",
+      "city": "Vladikavkaz",
       "region_id": "RUS-68",
       "region": "Severnaya Osetiya — Alaniya",
       "country": "RUS",
@@ -552,7 +552,7 @@
     },
     {
       "id": 515012,
-      "city": "Орёл",
+      "city": "Oryol",
       "region_id": "RUS-56",
       "region": "Orlovskaya oblast",
       "country": "RUS",
@@ -561,7 +561,7 @@
     },
     {
       "id": 1490624,
-      "city": "Сургут",
+      "city": "Surgut",
       "region_id": "RUS-32",
       "region": "Khanty-Mansiyskiy avtonomnyy okrug — Yugra",
       "country": "RUS",
@@ -570,7 +570,7 @@
     },
     {
       "id": 558418,
-      "city": "Грозный",
+      "city": "Groznyy",
       "region_id": "RUS-12",
       "region": "Chechenskaya Respublika",
       "country": "RUS",
@@ -669,7 +669,7 @@
     },
     {
       "id": 485239,
-      "city": "Сыктывкар",
+      "city": "Syktyvkar",
       "region_id": "RUS-34",
       "region": "Komi",
       "country": "RUS",
@@ -687,7 +687,7 @@
     },
     {
       "id": 2027667,
-      "city": "Ангарск",
+      "city": "Angarsk",
       "region_id": "RUS-20",
       "region": "Irkutskaya oblast",
       "country": "RUS",
@@ -705,7 +705,7 @@
     },
     {
       "id": 550280,
-      "city": "Химки",
+      "city": "Khimki",
       "region_id": "RUS-47",
       "region": "Moskovskaya oblast",
       "country": "RUS",
@@ -714,7 +714,7 @@
     },
     {
       "id": 523523,
-      "city": "Нальчик",
+      "city": "Nalchik",
       "region_id": "RUS-22",
       "region": "Kabardino-Balkariya",
       "country": "RUS",
@@ -723,7 +723,7 @@
     },
     {
       "id": 2013159,
-      "city": "Якутск",
+      "city": "Yakutsk",
       "region_id": "RUS-63",
       "region": "Sakha (Yakutiya)",
       "country": "RUS",
@@ -741,7 +741,7 @@
     },
     {
       "id": 563708,
-      "city": "Дзержинск",
+      "city": "Dzerzhinsk",
       "region_id": "RUS-51",
       "region": "Nizhegorodskaya oblast",
       "country": "RUS",
@@ -750,7 +750,7 @@
     },
     {
       "id": 487928,
-      "city": "Старый Оскол",
+      "city": "Staryy Oskol",
       "region_id": "RUS-09",
       "region": "Belgorodskaya oblast",
       "country": "RUS",
@@ -804,7 +804,7 @@
     },
     {
       "id": 463829,
-      "city": "Зеленоград",
+      "city": "Zelenograd",
       "region_id": "RUS-48",
       "region": "Moskva",
       "country": "RUS",
@@ -858,7 +858,7 @@
     },
     {
       "id": 563464,
-      "city": "Энгельс",
+      "city": "Engels",
       "region_id": "RUS-67",
       "region": "Saratovskaya oblast",
       "country": "RUS",

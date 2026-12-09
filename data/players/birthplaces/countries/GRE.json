@@ -3,7 +3,7 @@
   "cities": [
     {
       "id": 264371,
-      "city": "Αθήνα",
+      "city": "Athína",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -12,7 +12,7 @@
     },
     {
       "id": 734077,
-      "city": "Θεσσαλονίκη",
+      "city": "Thessaloníki",
       "region_id": "GRE-ESYE12",
       "region": "Kentrikí Makedonía",
       "country": "GRE",
@@ -21,7 +21,7 @@
     },
     {
       "id": 255683,
-      "city": "Πάτρα",
+      "city": "Pátra",
       "region_id": "GRE-ESYE23",
       "region": "Dytikí Elláda",
       "country": "GRE",
@@ -30,7 +30,7 @@
     },
     {
       "id": 255274,
-      "city": "Πειραιάς",
+      "city": "Peiraiás",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -39,7 +39,7 @@
     },
     {
       "id": 258576,
-      "city": "Λάρισα",
+      "city": "Lárisa",
       "region_id": "GRE-ESYE14",
       "region": "Thessalía",
       "country": "GRE",
@@ -48,7 +48,7 @@
     },
     {
       "id": 255524,
-      "city": "Περιστέρι",
+      "city": "Peristéri",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -57,7 +57,7 @@
     },
     {
       "id": 261745,
-      "city": "Ηράκλειο",
+      "city": "Irákleio",
       "region_id": "GRE-ESYE43",
       "region": "Kríti",
       "country": "GRE",
@@ -66,7 +66,7 @@
     },
     {
       "id": 261414,
-      "city": "Καλλιθέα",
+      "city": "Kallithéa",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -75,7 +75,7 @@
     },
     {
       "id": 265488,
-      "city": "Αχαρνές",
+      "city": "Acharnés",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -93,7 +93,7 @@
     },
     {
       "id": 256429,
-      "city": "Νίκαια",
+      "city": "Níkaia",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -102,7 +102,7 @@
     },
     {
       "id": 262036,
-      "city": "Γλυφάδα",
+      "city": "Glyfáda",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -111,7 +111,7 @@
     },
     {
       "id": 251833,
-      "city": "Βόλος",
+      "city": "Vólos",
       "region_id": "GRE-ESYE14",
       "region": "Thessalía",
       "country": "GRE",
@@ -120,7 +120,7 @@
     },
     {
       "id": 256601,
-      "city": "Ίλιον",
+      "city": "Ílion",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -138,7 +138,7 @@
     },
     {
       "id": 260204,
-      "city": "Κερατσίνι",
+      "city": "Keratsíni",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -156,7 +156,7 @@
     },
     {
       "id": 260172,
-      "city": "Χαλάνδρι",
+      "city": "Chalándri",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -165,7 +165,7 @@
     },
     {
       "id": 256575,
-      "city": "Νέα Σμύρνη",
+      "city": "Néa Smýrni",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -174,7 +174,7 @@
     },
     {
       "id": 265243,
-      "city": "Μαρούσι",
+      "city": "Maroúsi",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -183,7 +183,7 @@
     },
     {
       "id": 263986,
-      "city": "Άγιος Δημήτριος",
+      "city": "Ágios Dimítrios",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -192,7 +192,7 @@
     },
     {
       "id": 8358544,
-      "city": "Ζωγράφος",
+      "city": "Zográfos",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -201,7 +201,7 @@
     },
     {
       "id": 265533,
-      "city": "Αιγάλεω",
+      "city": "Aigáleo",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -210,7 +210,7 @@
     },
     {
       "id": 256614,
-      "city": "Νέα Ιωνία",
+      "city": "Néa Ionía",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -219,7 +219,7 @@
     },
     {
       "id": 261779,
-      "city": "Ιωάννινα",
+      "city": "Ioánnina",
       "region_id": "GRE-ESYE21",
       "region": "Ípeiros",
       "country": "GRE",
@@ -228,7 +228,7 @@
     },
     {
       "id": 256075,
-      "city": "Παλαιό Φάληρο",
+      "city": "Palaió Fáliro",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -237,7 +237,7 @@
     },
     {
       "id": 8310183,
-      "city": "Κορυδαλλός",
+      "city": "Korydallós",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -246,7 +246,7 @@
     },
     {
       "id": 252664,
-      "city": "Τρίκαλα",
+      "city": "Tríkala",
       "region_id": "GRE-ESYE14",
       "region": "Thessalía",
       "country": "GRE",
@@ -255,7 +255,7 @@
     },
     {
       "id": 251948,
-      "city": "Βύρωνας",
+      "city": "Výronas",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -264,7 +264,7 @@
     },
     {
       "id": 264194,
-      "city": "Αγία Παρασκευή",
+      "city": "Agía Paraskeví",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -273,7 +273,7 @@
     },
     {
       "id": 262135,
-      "city": "Γαλάτσι",
+      "city": "Galátsi",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -282,7 +282,7 @@
     },
     {
       "id": 260133,
-      "city": "Χαλκίδα",
+      "city": "Chalkída",
       "region_id": "GRE-ESYE24",
       "region": "Stereá Elláda",
       "country": "GRE",
@@ -291,7 +291,7 @@
     },
     {
       "id": 255377,
-      "city": "Πετρούπολη",
+      "city": "Petroúpoli",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -300,7 +300,7 @@
     },
     {
       "id": 734330,
-      "city": "Σέρρες",
+      "city": "Sérres",
       "region_id": "GRE-ESYE12",
       "region": "Kentrikí Makedonía",
       "country": "GRE",
@@ -309,7 +309,7 @@
     },
     {
       "id": 400666,
-      "city": "Ρόδος",
+      "city": "Ródos",
       "region_id": "GRE-ESYE42",
       "region": "Nótio Aigaío",
       "country": "GRE",
@@ -318,7 +318,7 @@
     },
     {
       "id": 261604,
-      "city": "Καλαμάτα",
+      "city": "Kalamáta",
       "region_id": "GRE-ESYE25",
       "region": "Pelopónnisos",
       "country": "GRE",
@@ -327,7 +327,7 @@
     },
     {
       "id": 735861,
-      "city": "Καβάλα",
+      "city": "Kavála",
       "region_id": "GRE-ESYE11",
       "region": "Anatolikí Makedonía kai Thráki",
       "country": "GRE",
@@ -336,7 +336,7 @@
     },
     {
       "id": 260114,
-      "city": "Χανιά",
+      "city": "Chaniá",
       "region_id": "GRE-ESYE43",
       "region": "Kríti",
       "country": "GRE",
@@ -354,7 +354,7 @@
     },
     {
       "id": 736928,
-      "city": "Αλεξανδρούπολη",
+      "city": "Alexandroúpoli",
       "region_id": "GRE-ESYE11",
       "region": "Anatolikí Makedonía kai Thráki",
       "country": "GRE",
@@ -363,7 +363,7 @@
     },
     {
       "id": 258620,
-      "city": "Λαμία",
+      "city": "Lamía",
       "region_id": "GRE-ESYE24",
       "region": "Stereá Elláda",
       "country": "GRE",
@@ -372,7 +372,7 @@
     },
     {
       "id": 261743,
-      "city": "Ηράκλειο",
+      "city": "Irákleio",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -381,7 +381,7 @@
     },
     {
       "id": 733840,
-      "city": "Ξάνθη",
+      "city": "Xánthi",
       "region_id": "GRE-ESYE11",
       "region": "Anatolikí Makedonía kai Thráki",
       "country": "GRE",
@@ -390,7 +390,7 @@
     },
     {
       "id": 262426,
-      "city": "Φυλή",
+      "city": "Fylí",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -399,7 +399,7 @@
     },
     {
       "id": 259824,
-      "city": "Κηφισιά",
+      "city": "Kifisiá",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -408,7 +408,7 @@
     },
     {
       "id": 265560,
-      "city": "Αγρίνιο",
+      "city": "Agrínio",
       "region_id": "GRE-ESYE23",
       "region": "Dytikí Elláda",
       "country": "GRE",
@@ -426,7 +426,7 @@
     },
     {
       "id": 260183,
-      "city": "Χαϊδάρι",
+      "city": "Chaidári",
       "region_id": "GRE-ESYE31",
       "region": "Attikí",
       "country": "GRE",
@@ -435,7 +435,7 @@
     },
     {
       "id": 735640,
-      "city": "Κομοτηνή",
+      "city": "Komotiní",
       "region_id": "GRE-ESYE11",
       "region": "Anatolikí Makedonía kai Thráki",
       "country": "GRE",

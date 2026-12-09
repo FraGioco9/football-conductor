@@ -12,7 +12,7 @@
     },
     {
       "id": 706483,
-      "city": "Харків",
+      "city": "Kharkiv",
       "region_id": "UKR-07",
       "region": "Kharkivska oblast",
       "country": "UKR",
@@ -21,7 +21,7 @@
     },
     {
       "id": 702550,
-      "city": "Львів",
+      "city": "Lviv",
       "region_id": "UKR-15",
       "region": "Lvivska oblast",
       "country": "UKR",
@@ -30,7 +30,7 @@
     },
     {
       "id": 709930,
-      "city": "Дніпро",
+      "city": "Dnipro",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -39,7 +39,7 @@
     },
     {
       "id": 698740,
-      "city": "Одеса",
+      "city": "Odesa",
       "region_id": "UKR-17",
       "region": "Odeska oblast",
       "country": "UKR",
@@ -48,7 +48,7 @@
     },
     {
       "id": 709717,
-      "city": "Донецьк",
+      "city": "Donetsk",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -57,7 +57,7 @@
     },
     {
       "id": 687700,
-      "city": "Запоріжжя",
+      "city": "Zaporizhzhia",
       "region_id": "UKR-26",
       "region": "Zaporizka oblast",
       "country": "UKR",
@@ -66,7 +66,7 @@
     },
     {
       "id": 703845,
-      "city": "Кривий Ріг",
+      "city": "Kryvyi Rih",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -84,7 +84,7 @@
     },
     {
       "id": 700569,
-      "city": "Миколаїв",
+      "city": "Mykolaiv",
       "region_id": "UKR-16",
       "region": "Mykolaivska oblast",
       "country": "UKR",
@@ -93,7 +93,7 @@
     },
     {
       "id": 689558,
-      "city": "Вінниця",
+      "city": "Vinnytsia",
       "region_id": "UKR-23",
       "region": "Vinnytska oblast",
       "country": "UKR",
@@ -102,7 +102,7 @@
     },
     {
       "id": 702658,
-      "city": "Луганськ",
+      "city": "Luhansk",
       "region_id": "UKR-14",
       "region": "Luhanska oblast",
       "country": "UKR",
@@ -111,7 +111,7 @@
     },
     {
       "id": 702320,
-      "city": "Макіївка",
+      "city": "Makiivka",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -138,7 +138,7 @@
     },
     {
       "id": 696643,
-      "city": "Полтава",
+      "city": "Poltava",
       "region_id": "UKR-18",
       "region": "Poltavska oblast",
       "country": "UKR",
@@ -147,7 +147,7 @@
     },
     {
       "id": 706369,
-      "city": "Хмельницький",
+      "city": "Khmelnytskyi",
       "region_id": "UKR-09",
       "region": "Khmelnytska oblast",
       "country": "UKR",
@@ -156,7 +156,7 @@
     },
     {
       "id": 710791,
-      "city": "Черкаси",
+      "city": "Cherkasy",
       "region_id": "UKR-01",
       "region": "Cherkaska oblast",
       "country": "UKR",
@@ -165,7 +165,7 @@
     },
     {
       "id": 710719,
-      "city": "Чернівці",
+      "city": "Chernivtsi",
       "region_id": "UKR-03",
       "region": "Chernivetska oblast",
       "country": "UKR",
@@ -210,7 +210,7 @@
     },
     {
       "id": 707471,
-      "city": "Івано-Франківськ",
+      "city": "Ivano-Frankivsk",
       "region_id": "UKR-06",
       "region": "Ivano-Frankivska oblast",
       "country": "UKR",
@@ -219,7 +219,7 @@
     },
     {
       "id": 701822,
-      "city": "Маріуполь",
+      "city": "Mariupol",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -228,7 +228,7 @@
     },
     {
       "id": 709932,
-      "city": "Кам'янське",
+      "city": "Kamianske",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -237,7 +237,7 @@
     },
     {
       "id": 691650,
-      "city": "Тернопіль",
+      "city": "Ternopil",
       "region_id": "UKR-22",
       "region": "Ternopilska oblast",
       "country": "UKR",
@@ -246,7 +246,7 @@
     },
     {
       "id": 704147,
-      "city": "Кременчук",
+      "city": "Kremenchuk",
       "region_id": "UKR-18",
       "region": "Poltavska oblast",
       "country": "UKR",
@@ -255,7 +255,7 @@
     },
     {
       "id": 705812,
-      "city": "Кропивницький",
+      "city": "Kropyvnytskyi",
       "region_id": "UKR-10",
       "region": "Kirovohradska oblast",
       "country": "UKR",
@@ -291,7 +291,7 @@
     },
     {
       "id": 706524,
-      "city": "Керч",
+      "city": "Kerch",
       "region_id": "UKR-11",
       "region": "Avtonomna Respublika Krym",
       "country": "UKR",
@@ -300,7 +300,7 @@
     },
     {
       "id": 701404,
-      "city": "Мелітополь",
+      "city": "Melitopol",
       "region_id": "UKR-26",
       "region": "Zaporizka oblast",
       "country": "UKR",
@@ -318,7 +318,7 @@
     },
     {
       "id": 711390,
-      "city": "Бровари",
+      "city": "Brovary",
       "region_id": "UKR-13",
       "region": "Kyivska oblast",
       "country": "UKR",
@@ -327,7 +327,7 @@
     },
     {
       "id": 706950,
-      "city": "Кам’янець-Подільський",
+      "city": "Kamianets-Podilskyi",
       "region_id": "UKR-09",
       "region": "Khmelnytska oblast",
       "country": "UKR",
@@ -345,7 +345,7 @@
     },
     {
       "id": 712451,
-      "city": "Бердянськ",
+      "city": "Berdiansk",
       "region_id": "UKR-26",
       "region": "Zaporizka oblast",
       "country": "UKR",
@@ -363,7 +363,7 @@
     },
     {
       "id": 700051,
-      "city": "Нікополь",
+      "city": "Nikopol",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -372,7 +372,7 @@
     },
     {
       "id": 697889,
-      "city": "Павлоград",
+      "city": "Pavlohrad",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -390,7 +390,7 @@
     },
     {
       "id": 702972,
-      "city": "Лисичанськ",
+      "city": "Lysychansk",
       "region_id": "UKR-14",
       "region": "Luhanska oblast",
       "country": "UKR",
@@ -399,7 +399,7 @@
     },
     {
       "id": 700646,
-      "city": "Мукачево",
+      "city": "Mukachevo",
       "region_id": "UKR-25",
       "region": "Zakarpatska oblast",
       "country": "UKR",
@@ -417,7 +417,7 @@
     },
     {
       "id": 690688,
-      "city": "Умань",
+      "city": "Uman",
       "region_id": "UKR-01",
       "region": "Cherkaska oblast",
       "country": "UKR",
@@ -426,7 +426,7 @@
     },
     {
       "id": 713174,
-      "city": "Бахмут",
+      "city": "Bakhmut",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -462,7 +462,7 @@
     },
     {
       "id": 698625,
-      "city": "Олександрія",
+      "city": "Oleksandriia",
       "region_id": "UKR-10",
       "region": "Kirovohradska oblast",
       "country": "UKR",
@@ -471,7 +471,7 @@
     },
     {
       "id": 709611,
-      "city": "Дрогобич",
+      "city": "Drohobych",
       "region_id": "UKR-15",
       "region": "Lvivska oblast",
       "country": "UKR",
@@ -489,7 +489,7 @@
     },
     {
       "id": 712441,
-      "city": "Бердичів",
+      "city": "Berdychiv",
       "region_id": "UKR-27",
       "region": "Zhytomyrska oblast",
       "country": "UKR",
@@ -498,7 +498,7 @@
     },
     {
       "id": 694382,
-      "city": "Шахтарськ",
+      "city": "Shakhtarsk",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -507,7 +507,7 @@
     },
     {
       "id": 699445,
-      "city": "Самар",
+      "city": "Samar",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -516,7 +516,7 @@
     },
     {
       "id": 707308,
-      "city": "Ізмаїл",
+      "city": "Izmail",
       "region_id": "UKR-17",
       "region": "Odeska oblast",
       "country": "UKR",
@@ -525,7 +525,7 @@
     },
     {
       "id": 709161,
-      "city": "Феодосія",
+      "city": "Feodosiia",
       "region_id": "UKR-11",
       "region": "Avtonomna Respublika Krym",
       "country": "UKR",
@@ -552,7 +552,7 @@
     },
     {
       "id": 699942,
-      "city": "Ніжин",
+      "city": "Nizhyn",
       "region_id": "UKR-02",
       "region": "Chernihivska oblast",
       "country": "UKR",
@@ -561,7 +561,7 @@
     },
     {
       "id": 693457,
-      "city": "Сміла",
+      "city": "Smila",
       "region_id": "UKR-01",
       "region": "Cherkaska oblast",
       "country": "UKR",
@@ -570,7 +570,7 @@
     },
     {
       "id": 706448,
-      "city": "Херсон",
+      "city": "Kherson",
       "region_id": "UKR-08",
       "region": "Khersonska oblast",
       "country": "UKR",
@@ -579,7 +579,7 @@
     },
     {
       "id": 707565,
-      "city": "Ірпінь",
+      "city": "Irpin",
       "region_id": "UKR-13",
       "region": "Kyivska oblast",
       "country": "UKR",
@@ -588,7 +588,7 @@
     },
     {
       "id": 707099,
-      "city": "Калуш",
+      "city": "Kalush",
       "region_id": "UKR-06",
       "region": "Ivano-Frankivska oblast",
       "country": "UKR",
@@ -597,7 +597,7 @@
     },
     {
       "id": 710554,
-      "city": "Червоноград",
+      "city": "Sheptytskyi",
       "region_id": "UKR-15",
       "region": "Lvivska oblast",
       "country": "UKR",
@@ -606,7 +606,7 @@
     },
     {
       "id": 711660,
-      "city": "Бориспіль",
+      "city": "Boryspil",
       "region_id": "UKR-13",
       "region": "Kyivska oblast",
       "country": "UKR",
@@ -624,7 +624,7 @@
     },
     {
       "id": 697593,
-      "city": "Первомайськ",
+      "city": "Pervomaisk",
       "region_id": "UKR-16",
       "region": "Mykolaivska oblast",
       "country": "UKR",
@@ -642,7 +642,7 @@
     },
     {
       "id": 704901,
-      "city": "Коростень",
+      "city": "Korosten",
       "region_id": "UKR-27",
       "region": "Zhytomyrska oblast",
       "country": "UKR",
@@ -651,7 +651,7 @@
     },
     {
       "id": 692372,
-      "city": "Стрий",
+      "city": "Stryi",
       "region_id": "UKR-15",
       "region": "Lvivska oblast",
       "country": "UKR",
@@ -660,7 +660,7 @@
     },
     {
       "id": 705392,
-      "city": "Коломия",
+      "city": "Kolomyia",
       "region_id": "UKR-06",
       "region": "Ivano-Frankivska oblast",
       "country": "UKR",
@@ -678,7 +678,7 @@
     },
     {
       "id": 707688,
-      "city": "Чорноморськ",
+      "city": "Chornomorsk",
       "region_id": "UKR-17",
       "region": "Odeska oblast",
       "country": "UKR",
@@ -696,7 +696,7 @@
     },
     {
       "id": 699553,
-      "city": "Звягель",
+      "city": "Zviahel",
       "region_id": "UKR-27",
       "region": "Zhytomyrska oblast",
       "country": "UKR",
@@ -705,7 +705,7 @@
     },
     {
       "id": 693381,
-      "city": "Сніжне",
+      "city": "Snizhne",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -714,7 +714,7 @@
     },
     {
       "id": 695274,
-      "city": "Рубіжне",
+      "city": "Rubizhne",
       "region_id": "UKR-14",
       "region": "Luhanska oblast",
       "country": "UKR",
@@ -723,7 +723,7 @@
     },
     {
       "id": 702760,
-      "city": "Лозова",
+      "city": "Lozova",
       "region_id": "UKR-07",
       "region": "Kharkivska oblast",
       "country": "UKR",
@@ -732,7 +732,7 @@
     },
     {
       "id": 691374,
-      "city": "Часткове",
+      "city": "Chystiakove",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -750,7 +750,7 @@
     },
     {
       "id": 709276,
-      "city": "Енергодар",
+      "city": "Enerhodar",
       "region_id": "UKR-26",
       "region": "Zaporizka oblast",
       "country": "UKR",
@@ -777,7 +777,7 @@
     },
     {
       "id": 6559559,
-      "city": "Горішні Плавні",
+      "city": "Horishni Plavni",
       "region_id": "UKR-18",
       "region": "Poltavska oblast",
       "country": "UKR",
@@ -804,7 +804,7 @@
     },
     {
       "id": 712160,
-      "city": "Білгород-Дністровський",
+      "city": "Bilhorod-Dnistrovskyi",
       "region_id": "UKR-17",
       "region": "Odeska oblast",
       "country": "UKR",
@@ -813,7 +813,7 @@
     },
     {
       "id": 713749,
-      "city": "Охтирка",
+      "city": "Okhtyrka",
       "region_id": "UKR-21",
       "region": "Sumska oblast",
       "country": "UKR",
@@ -822,7 +822,7 @@
     },
     {
       "id": 710035,
-      "city": "Мирноград",
+      "city": "Myrnohrad",
       "region_id": "UKR-05",
       "region": "Donetska oblast",
       "country": "UKR",
@@ -840,7 +840,7 @@
     },
     {
       "id": 695379,
-      "city": "Ровеньки",
+      "city": "Rovenky",
       "region_id": "UKR-14",
       "region": "Luhanska oblast",
       "country": "UKR",
@@ -849,7 +849,7 @@
     },
     {
       "id": 701855,
-      "city": "Марганець",
+      "city": "Marhanets",
       "region_id": "UKR-04",
       "region": "Dnipropetrovska oblast",
       "country": "UKR",
@@ -858,7 +858,7 @@
     },
     {
       "id": 711369,
-      "city": "Брянка",
+      "city": "Brianka",
       "region_id": "UKR-14",
       "region": "Luhanska oblast",
       "country": "UKR",
@@ -867,7 +867,7 @@
     },
     {
       "id": 702723,
-      "city": "Лубни",
+      "city": "Lubny",
       "region_id": "UKR-18",
       "region": "Poltavska oblast",
       "country": "UKR",
@@ -876,7 +876,7 @@
     },
     {
       "id": 699839,
-      "city": "Нова Каховка",
+      "city": "Nova Kakhovka",
       "region_id": "UKR-08",
       "region": "Khersonska oblast",
       "country": "UKR",
@@ -885,7 +885,7 @@
     },
     {
       "id": 709248,
-      "city": "Фастів",
+      "city": "Fastiv",
       "region_id": "UKR-13",
       "region": "Kyivska oblast",
       "country": "UKR",
@@ -894,7 +894,7 @@
     },
     {
       "id": 692087,
-      "city": "Світловодськ",
+      "city": "Svitlovodsk",
       "region_id": "UKR-10",
       "region": "Kirovohradska oblast",
       "country": "UKR",
