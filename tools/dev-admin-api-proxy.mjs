@@ -189,10 +189,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(singlePlayer){
      const canonical=response.headers['x-fc-cc-denomination'],legacy=response.headers['x-fa-cc-denomination'];
      const version='cc-denomination-v2';
-     if((canonical===undefined||canonical===version)&&(legacy===undefined||legacy===version)){
-      if(canonical===version)out['X-FC-CC-Denomination']=version;
-      if(legacy===version)out['X-FA-CC-Denomination']=version;
-     }
+     if(canonical===version&&legacy===undefined)out['X-FC-CC-Denomination']=version;
     }
     res.writeHead(response.statusCode||503,out);res.end(Buffer.concat(parts));resolve(true);
    });

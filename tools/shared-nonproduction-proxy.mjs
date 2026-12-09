@@ -130,10 +130,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   if(publicRead&&/^\/api\/players\/[1-9][0-9]*$/.test(path)){
      const canonical=result.headers['x-fc-cc-denomination'],legacy=result.headers['x-fa-cc-denomination'];
      const version='cc-denomination-v2';
-     if((canonical===undefined||canonical===version)&&(legacy===undefined||legacy===version)){
-      if(canonical===version)out['X-FC-CC-Denomination']=version;
-      if(legacy===version)out['X-FA-CC-Denomination']=version;
-     }
+     if(canonical===version&&legacy===undefined)out['X-FC-CC-Denomination']=version;
     }
   res.writeHead(result.status,out);res.end(result.body);return true;
  }catch{return fail(res)}
