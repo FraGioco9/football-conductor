@@ -191,7 +191,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "1711fe3785cfca4ca5a273d1d346499950a121a0f7a28d27c2ade6b298fc05d2"
+      "sha256": "13facf1bf5e64ab6565422bb125ba7f05b29a83bba46dea2abb78daa17e855e7"
     },
     {
       "code": "ESP",
@@ -381,9 +381,9 @@
       "code": "SEN",
       "rank": 18,
       "quota": 300,
-      "count": 158,
-      "quota_count": 158,
-      "sha256": "84716cdebed7ca76dc52b0152238b8e083abebe46ada4aa2a26df518a68e3aa9"
+      "count": 157,
+      "quota_count": 157,
+      "sha256": "0b38fd13155868a3dee7f1506795e6f4ac9a4721d0147c33d31cf477a7b79e21"
     },
     {
       "code": "SRB",
@@ -466,7 +466,7 @@
       "sha256": "fcd49995fe6d9ce479465f51f8e2afd75c97873ab8c9a78866d636c9971db27e"
     }
   ],
-  "total_cities": 9163,
+  "total_cities": 9162,
   "total_regions": 1010,
   "geographic_countries": 51,
   "nationality_countries": 50,
@@ -476,6 +476,6 @@
   "assembly_run": 48185747621,
   "region_name_policy": "local endonyms in Latin script; retain diacritics",
   "region_name_review_sha256": "6f3b132376465b28369b42cc73f904f8c62ff71b0b4e3da0a3f0cf571d823f69",
-  "city_correction_sha256": "97dc1a8e7abe3f0b0f70babe7846b8d773c6cf559a2059ee9311095a8d19873b",
+  "city_correction_sha256": "2ec0ecb524ca012e6d8a4b561767960a8f029c4497e51ab9633d570647538147",
   "city_correction_source_run": 48312130704
 }
