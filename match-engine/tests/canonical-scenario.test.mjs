@@ -53,6 +53,44 @@ test('SE-03A visible catalog and launch use the shared descriptor boundary, not 
  assert.doesNotMatch(descriptor,/\.applyImpulse\(|\.setTranslation\(|\.setLinvel\(|\.step\(|createEngine\(/);
 });
 
+// The recorder deliberately allocates unique session IDs. Only replace
+// that exact identity, including in its JSON-encoded composite keys and
+// references. Preserve the full graph, ordering, counts and numeric data.
+function normalizedJournal(journal){
+ const id=journal.sessionId;
+ assert.match(id,/^action-session-\d+$/);
+ function normalize(value){
+  if(value===id)return 'action-session-parity';
+  if(typeof value==='string'&&value.startsWith('[')){
+   let parts;
+   try{parts=JSON.parse(value);}catch{return value;}
+   if(Array.isArray(parts)){
+    const next=parts.map(normalize);
+    if(next.some((part,i)=>part!==parts[i]))return JSON.stringify(next);
+   }
+   return value;
+  }
+  if(Array.isArray(value))return value.map(normalize);
+  if(value!==null&&typeof value==='object')return Object.fromEntries(
+   Object.entries(value).map(([key,v])=>[key,normalize(v)]));
+  return value;
+ }
+ return normalize(journal);
+}
+test('SE-03A journal parity normalization preserves evidence links and detects genuine differences',()=>{
+ const make=(sessionId,tick)=>({
+  sessionId,asOfTick:tick,records:[{sessionId,recordId:JSON.stringify([sessionId,'occurrence']),occurrenceTick:tick}],
+  episodes:[{episodeId:JSON.stringify([sessionId,'episode']),actionId:JSON.stringify([sessionId,'occurrence']),
+   occurrenceId:JSON.stringify([JSON.stringify([sessionId,'episode']),JSON.stringify([sessionId,'occurrence'])])}]
+ });
+ const a=make('action-session-1',3),b=make('action-session-2',3);
+ assert.deepEqual(normalizedJournal(a),normalizedJournal(b));
+ assert.notDeepEqual(normalizedJournal(a),normalizedJournal(make('action-session-2',4)));
+ b.episodes[0].actionId=JSON.stringify(['action-session-2','wrong-occurrence']);
+ assert.notDeepEqual(normalizedJournal(a),normalizedJournal(b));
+ assert.equal(a.sessionId,'action-session-1');
+});
+
 // Independent baseline of the existing inline options, intentionally not
 // generated from the new descriptor. This is construction migration parity,
 // not cross-fixture physics equivalence.
@@ -77,19 +115,21 @@ function previousInline(R,key,side,variantIndex,carryRating){
 test('SE-03A all 50 modern entries and default 11v11 preserve exact native construction and short traces on both sides',async()=>{
  const R=await initializeRapier(rapier);
  let count=0;
+ const failures=[];
  for(const key of [...MODERN_LAB_SELECTIONS,'full-field-native']){
   for(const side of ['home','away']){
    const variantIndex=key.startsWith('movement:')?0:side==='home'?0:1;
    const locked=/^action:carry-solo:(control|moderate|sprint)$/.test(key);
    const carryRating=locked?(side==='home'?50:90):null;
    const d=describeModernScenario(key,{side,variantIndex,carryRating});
-   const old=previousInline(R,key,side,variantIndex,carryRating);
-   let current;
+   let old,current;
    try{
+    old=previousInline(R,key,side,variantIndex,carryRating);
     current=createCanonicalScenarioSession(R,d);
+    assert.notEqual(current.canonicalActionJournalSnapshot().sessionId,old.canonicalActionJournalSnapshot().sessionId,'Independent worlds must retain distinct journal identities');
     for(let tick=0;tick<=3;tick++){
      assert.deepEqual(current.snapshot(),old.snapshot(),key+' '+side+' tick '+tick);
-     assert.deepEqual(current.canonicalActionJournalSnapshot(),old.canonicalActionJournalSnapshot(),key+' journal '+tick);
+     assert.deepEqual(normalizedJournal(current.canonicalActionJournalSnapshot()),normalizedJournal(old.canonicalActionJournalSnapshot()),key+' '+side+' journal '+tick);
      if(tick<3){
       const intent=d.intent.carryMovement===null?null:carryMovementLabIntent(d.intent.carryMovement,side,tick);
       if(intent){current.step(intent);old.step(intent);}
@@ -97,8 +137,15 @@ test('SE-03A all 50 modern entries and default 11v11 preserve exact native const
      }
     }
     count++;
-   }finally{current?.dispose();old.dispose();}
+    console.log('SE_03A_PAIR '+JSON.stringify({key,side,variantIndex,ticks:4,status:'PASS'}));
+   }catch(error){
+    const failure={key,side,variantIndex,error:String(error.message).slice(0,2000)};
+    failures.push(failure);
+    console.log('SE_03A_PAIR '+JSON.stringify({...failure,status:'FAIL'}));
+   }finally{current?.dispose();old?.dispose();}
   }
  }
+ console.log('SE_03A_TOTALS '+JSON.stringify({expected:102,passed:count,failed:failures.length}));
+ assert.deepEqual(failures,[]);
  assert.equal(count,102);
 });
