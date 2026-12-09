@@ -1,0 +1,56 @@
+name: Review remaining birthplace city homonyms
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/review-city-homonyms.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover original source metadata and current audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/FraGioco9/football-conductor/actions/artifacts/16288955965/zip > /tmp/source.zip
+          echo "a4f44204a519059f41423253d7b0bc16e561ba94287f3ffafce35261194625a1  /tmp/source.zip" | sha256sum -c
+          unzip -q /tmp/source.zip -d /tmp/original
+          python3 tools/audit-player-birthplace-cities.py --output /tmp/current.json
+          python3 - <<'PY'
+          import json,math,pathlib
+          original=json.loads(pathlib.Path('/tmp/original/source.json').read_text())
+          current=json.loads(pathlib.Path('/tmp/current.json').read_text())
+          meta={r['id']:r['source'] for r in original['records'] if 'source' in r}
+          patch=json.loads(pathlib.Path('data/players/birthplaces/city-corrections.json').read_text())
+          for bank in patch['countries']:
+              for r in bank['added']:
+                  meta[r['id']]={**r,'source_name':r['city']}
+          def dist(a,b):
+              p,q,r,s=map(math.radians,[a['lat'],a['lon'],b['lat'],b['lon']])
+              v=math.sin((p-r)/2)**2+math.cos(p)*math.cos(r)*math.sin((q-s)/2)**2
+              return round(12742*math.asin(min(1,math.sqrt(v))),2)
+          report=[]
+          for group in current['duplicate_groups']:
+              members=[{**r,'source':meta[r['id']]} for r in group['members']]
+              pairs=[]
+              for i,a in enumerate(members):
+                  for b in members[i+1:]:
+                      pairs.append({'ids':[a['id'],b['id']],'km':dist(a['source'],b['source']),'same_region':a['region_id']==b['region_id'],'same_population':a['population']==b['population'],'same_admin_codes':a['source']['admin_codes']==b['source']['admin_codes']})
+              row={'country':group['country'],'name':members[0]['city'],'members':members,'pairs':pairs}
+              report.append(row)
+              print('GROUP',json.dumps({'country':row['country'],'name':row['name'],'members':[[m['id'],m['population'],m['region_id'],m['source']['admin_codes'],m['source']['feature_code'],m['source']['lat'],m['source']['lon']] for m in members],'pairs':pairs},ensure_ascii=False))
+          for r in current['records']:
+              if 'district_name' in r['flags']:
+                  print('DISTRICT',json.dumps({**r,'source':meta.get(r['id'])},ensure_ascii=False))
+          pathlib.Path('/tmp/homonyms.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print('REVIEWED_GROUPS',len(report),'PAIR_COUNT',sum(len(g['pairs']) for g in report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birthplace-homonym-evidence
+          path: /tmp/homonyms.json
