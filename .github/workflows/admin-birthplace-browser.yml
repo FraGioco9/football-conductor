@@ -73,6 +73,15 @@ jobs:
             await search('club').press('Escape');
             assert.equal(await trigger('club').getAttribute('aria-expanded'),'false');
             assert.equal(await field('club').inputValue(),'none');
-            console.log('Chromium geography dependencies, localization and keyboard search PASS');
+            await page.reload();
+            await page.evaluate(()=>history.replaceState({fcAdminGeneratorOptions:{club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:'ITA-05',birthplaceCity:0}},''));
+            await page.addScriptTag({path:'assets/admin-birthplace-catalog.js'});
+            await page.evaluate(city=>history.replaceState({fcAdminGeneratorOptions:{club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:city[2],birthplaceCity:city[0]}},''),city);
+            await page.addScriptTag({path:'assets/admin-players.js'});
+            assert.equal(await field('club').inputValue(),'IT-1');
+            assert.equal(await field('birthplaceCountry').inputValue(),'ITA');
+            assert.equal(await field('birthplaceRegion').inputValue(),city[2]);
+            assert.equal(await field('birthplaceCity').inputValue(),String(city[0]));
+            console.log('Chromium geography dependencies, localization, keyboard search and restoration PASS');
           }finally{await browser.close()}
           JS
