@@ -148,7 +148,22 @@
   const pagination=root.querySelector('[data-admin-players-page]'),previous=root.querySelector('[data-admin-players-prev]'),next=root.querySelector('[data-admin-players-next]');
   const committed=root.querySelector('[data-admin-players-commit-status]');
   const permissionCache=win.fcAdminPermissionsCache?.create(win);
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en)});
+  const geoTranslations={
+   en:{club:'Club','group.birthplace':'Place of birth',birthplaceCountry:'Country',birthplaceRegion:'Region',birthplaceCity:'City'},
+   it:{club:'Club','group.birthplace':'Luogo di nascita',birthplaceCountry:'Paese',birthplaceRegion:'Regione',birthplaceCity:'Città'},
+   de:{club:'Verein','group.birthplace':'Geburtsort',birthplaceCountry:'Land',birthplaceRegion:'Region',birthplaceCity:'Stadt'},
+   es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
+   fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
+  function geoCountryName(code){
+   const lang=doc.documentElement.lang||'en';
+   const special={ENG:['England','Inghilterra','England','Inglaterra','Angleterre'],WAL:['Wales','Galles','Wales','Gales','Pays de Galles'],SCO:['Scotland','Scozia','Schottland','Escocia','Écosse']};
+   if(special[code])return special[code][Math.max(0,['en','it','de','es','fr'].indexOf(lang))];
+   const iso=code==='MCO'?'MC':geoIso[countries.indexOf(code)];
+   return iso?new Intl.DisplayNames([lang],{type:'region'}).of(iso):code;
+  }
   // The preview returns only its approved generator *options*, never candidate
   // records, via transient same-tab history state. The full form survives the
   // dedicated-page round trip without leaking those values into a query string
@@ -175,9 +190,8 @@
   }
   if(form){
    if(geography&&geoField('club')){
-    const names=new Map([...geoField('primaryNationality').options].map(o=>[o.value,o.textContent]));
     geoOptions('club',[['none',tr().none],...geography.clubs.map(c=>[c[0]+'-'+c[1],c[2]+' ('+c[0]+')']).sort((a,b)=>a[1].localeCompare(b[1]))]);
-    geoOptions('birthplaceCountry',[['auto',tr().automatic],...geography.countries.map(b=>[b.code,names.get(b.code)||'MCO — Monaco'])]);
+    geoOptions('birthplaceCountry',[['auto',tr().automatic],...geography.countries.map(b=>[b.code,b.code+' — '+geoCountryName(b.code)])]);
     syncGeography();
     geoField('birthplaceCountry').addEventListener('change',()=>syncGeography('auto','auto'));
     geoField('birthplaceRegion').addEventListener('change',()=>syncGeography(undefined,'auto'));
@@ -416,6 +430,9 @@
    }
    const choose=form.querySelector('[data-players-option="secondaryCountry"] option[value=""]');
    if(choose)choose.textContent=text.choose;
+   if(geoField('birthplaceCountry'))for(const option of geoField('birthplaceCountry').options){
+    if(option.value!=='auto')option.textContent=option.value+' — '+geoCountryName(option.value);
+   }
    dropdowns.forEach(dropdown=>dropdown.sync());
    let nextSignature='';
    try{options=makeOptions(rawValues());nextSignature=JSON.stringify(options);validation=null}
