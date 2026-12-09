@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git grep -n -E 'adminCookiePolicy|fa-(progression|daily|training|natural|destination|isolated|joint-daily)-|FA-(POSTSEASON|STANDINGS)-DEV|fa-universal-ball-research' -- backend/src backend/tests assets tools match-engine docs > "$RUNNER_TEMP/deterministic-references.txt" || test "$?" -eq 1
+          git grep -n -E 'adminCookiePolicy|fa-(progression|daily|training|natural|destination|isolated|joint-daily)-|FA-(POSTSEASON|STANDINGS)-DEV|fa-universal-ball-research' -- . ':!.github/workflows/brand-inventory.yml' > "$RUNNER_TEMP/deterministic-references.txt" || test "$?" -eq 1
           cat "$RUNNER_TEMP/deterministic-references.txt"
       - uses: actions/upload-artifact@v4
         with:

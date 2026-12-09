@@ -494,6 +494,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Remaining code outside frontend, top-level tests and tooling: explicit path/count
  // ownership routing from the reconciled native inventory, not migration approval.
  const reviewedOtherCodeRecords=[
+  [".github/workflows/brand-inventory.yml","intentional read-only retired identifier probes",[["~L_player",1],["~L_player_local",1],["~L-universal-ball-research",1]]],
   ["docs/matches/scoreboard-pilot-v1.html","hexadecimal color validation regex",[["~M-f",1]]],
   [".github/workflows/manual-cloudflare-dev-preview.yml","Phase 3 CI artifact, environment or seed contract",[["~L-cloudflare-preview-package",2],["~L-response",5],["~L-wrangler",2]]],
   [".github/workflows/ci-diagnostics.yml","Retained CI report and deterministic seed contracts",[["~L-ci-arti~Lcts",19],["~L-official-trial-01",8]]],
@@ -533,7 +534,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/natural-development.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/opening-world-full-rehearsal.mts","retired rehearsal opt-in rejection",[["~U_RUN_OPENING_WORLD_FULL_REHEARSAL",1]]],
   ["backend/tests/origin-policy.test.ts","Phase 4 security or preview transport",[["~L_admin",1],["~L_admin_local",1]]],
-  ["backend/tests/player-auth-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",9]]],
+  ["backend/tests/player-auth-runtime.test.ts","Phase 4 security or preview transport",[["~L-player-csrf-v1:",1],["~L_player_local",9]]],
   ["backend/tests/player-club-contracts-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/player-portrait-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/players-generation-runtime.test.ts","Phase 3 operator or deterministic seed review; Phase 4 security or preview transport",[["~L-auto-",2],["~L_player_local",1]]],
@@ -543,7 +544,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/public-players-directory-runtime.test.ts","currency transport #891/#894",[["X-~U-ARC-Denomination",1],["X-~U-CC-Denomination",1]]],
   ["backend/tests/http-contract-runtime.test.ts","#1007 compatible cookie reader rejection fixtures",[["~L_player",1],["~L_player_local",1]]],
   ["backend/tests/shared-nonproduction-pool-runtime.test.ts","#1007 compatible pool marker retired-header rejection fixtures",[["X-~U-Expected-Pool",5]]],
-  ["backend/tests/shared-nonproduction-runtime.test.ts","Phase 4 security or preview transport",[["X-~U-Expected-Pool",5],["~L_player",4],["~L_player_local",3]]],
+  ["backend/tests/shared-nonproduction-runtime.test.ts","Phase 4 security or preview transport",[["~L-player-csrf-v1:",1],["X-~U-Expected-Pool",5],["~L_player",4],["~L_player_local",3]]],
   ["backend/tests/training-foundation.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/training-persistence-runtime.test.ts","Phase 4 authenticated Training persistence fixtures",[["~L_player_local",7]]],
   ["backend/tests/worker-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
