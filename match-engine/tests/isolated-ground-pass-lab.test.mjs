@@ -6,7 +6,7 @@ import {createControlledActionLab,createNativeFullFieldSession} from '../src/act
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {FOOT_CONTACT_FORWARD_OFFSET_M,FOOT_CONTACT_HALF_LENGTH_M,FOOT_CONTACT_HALF_WIDTH_M,FOOT_CONTACT_HALF_HEIGHT_M,FOOT_CONTACT_ROUNDING_M} from '../src/player-foot-contact.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
-import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation} from '../src/physical-receiving-cushion-m25.mjs';
+import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation,calculateGroundReceivingQuality,calculateOrientedReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS} from '../src/physical-receiving-cushion-m25.mjs';
 
 test('Ground reception orientation uses actual facing, mirrored geometry and rejects rear contact',()=>{
  for(const sign of [1,-1]){
@@ -19,6 +19,58 @@ test('Ground reception orientation uses actual facing, mirrored geometry and rej
  }
  assert.equal(inspectGroundReceivingOrientation({x:0,y:0},{x:1,y:0}),null);
  assert.equal(inspectGroundReceivingOrientation({x:0,y:0,facingRad:0},{x:0,y:0}),null);
+});
+
+test('F1-B15 ground receiving quality is continuous, mirrored and relative-speed limited',()=>{
+ const receiver={x:0,y:0,facingRad:0};
+ const q=(degrees,speed)=>calculateGroundReceivingQuality({receiver,
+  ball:{x:Math.cos(degrees*Math.PI/180),y:Math.sin(degrees*Math.PI/180)},relativeSpeedMps:speed});
+ assert.equal(q(0,4).quality,1);
+ assert.equal(q(45,4).quality,1);
+ assert.ok(q(60,4).quality>q(90,4).quality);
+ assert.ok(q(90,4).quality>q(119,4).quality);
+ assert.ok(q(119,4).quality>0);
+ assert.equal(q(121,4).quality,0);
+ assert.equal(q(180,4).quality,0);
+ assert.ok(Math.abs(q(44.999,4).quality-q(45.001,4).quality)<1e-6);
+ assert.ok(q(119.999,4).quality<1e-6);
+ assert.ok(q(0,8).quality>q(0,14).quality);
+ assert.equal(q(0,18).quality,0.55);
+ const mirrored=calculateGroundReceivingQuality({receiver:{x:0,y:0,facingRad:Math.PI},
+  ball:{x:-0.5,y:Math.sqrt(3)/2},relativeSpeedMps:8});
+ assert.ok(Math.abs(mirrored.quality-q(60,8).quality)<1e-10);
+ assert.equal(q(0,-1),null);
+});
+test('F1-B15 shared oriented cushion respects intent, motion, separation and impulse bounds',()=>{
+ for(const sign of [1,-1]){
+  const args={ballVelocity:{x:-sign*4,y:0,z:0},playerVelocity:{x:0,y:0.7},
+   ballCentreZ:0.11,ballRadiusM:0.11,realBallPlayerGapM:0.35,ballMassKg:0.43,
+   ballPosition:{x:sign*0.35,y:0},receiverPosition:{x:0,y:0,facingRad:sign===1?0:Math.PI},
+   shoePosition:{x:sign*0.19,y:0},attackingSide:sign===1?'home':'away',deliveryKind:'pass'};
+  const intent={direction:{x:sign,y:1},relativeSpeedMps:0.7};
+  const baseline=calculateOrientedReceivingCushion(args);
+  const c=calculateOrientedReceivingCushion({...args,groundControlIntent:intent});
+  assert.ok(baseline&&c);
+  assert.equal(baseline.groundReceivingQuality,undefined);
+  assert.equal(c.groundReceivingQuality.quality,1);
+  assert.ok(c.controlDirection.y>0&&sign*c.controlDirection.x>0);
+  assert.ok(c.bodyProjection>=0.15&&c.shoeProjection>=0.15);
+  assert.ok(c.targetVelocity.y>args.playerVelocity.y);
+  assert.ok(Math.hypot(c.impulseNs.x,c.impulseNs.y,c.impulseNs.z)<=M25_CROSS_CUSHION_MAX_IMPULSE_NS);
+  assert.equal(c.officialPossession,false);
+  assert.ok(Math.abs(c.projectedPostImpulseVelocity.y-c.targetVelocity.y)<1e-10);
+  const stop=calculateOrientedReceivingCushion({...args,groundControlIntent:{direction:null,relativeSpeedMps:0}});
+  assert.equal(stop.targetVelocity.y,args.playerVelocity.y);
+  const rear=calculateOrientedReceivingCushion({...args,receiverPosition:{...args.receiverPosition,
+   facingRad:args.receiverPosition.facingRad+Math.PI},groundControlIntent:intent});
+  assert.equal(rear,null);
+  assert.equal(calculateOrientedReceivingCushion({...args,groundControlIntent:{direction:{x:-sign,y:0},relativeSpeedMps:0.7}}),null);
+  const fast=calculateOrientedReceivingCushion({...args,ballVelocity:{x:-sign*14,y:0,z:0},groundControlIntent:intent});
+  assert.ok(fast&&fast.groundReceivingQuality.quality<c.groundReceivingQuality.quality);
+  assert.ok(Math.abs(fast.projectedPostImpulseVelocity.x-fast.targetVelocity.x)>0.1);
+  assert.throws(()=>calculateOrientedReceivingCushion({...args,groundControlIntent:{direction:{x:0,y:0},relativeSpeedMps:0.7}}),TypeError);
+  assert.throws(()=>calculateOrientedReceivingCushion({...args,deliveryKind:'cross',groundControlIntent:intent}),TypeError);
+ }
 });
 
 test('PASS-01 two teammates, 6/12/20m, faster distance-calibrated native ground impulse and bounded first-touch reception',
