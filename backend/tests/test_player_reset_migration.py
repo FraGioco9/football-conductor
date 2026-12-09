@@ -21,7 +21,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
         db.execute("INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(194,?,?,0,?,1)",(draft,generation,payload2))
         db.execute("INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(194,?,'fixture',0,1,'fixture-mandate')",(generation,))
         mandate=db.execute('SELECT id FROM player_agent_mandates WHERE player_id=194').fetchone()[0]
-        db.execute("""INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_arc,minimum_arc,reference_arc,maximum_arc,policy_version,signed_mandate_id,signing_key)
+        db.execute("""INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,signed_mandate_id,signing_key)
             VALUES(194,?,'IT-1',1,0,1,56,40,40,40,80,'contract-draft-v1',?,'fixture-contract')""",(generation,mandate))
         with self.assertRaises(sqlite3.IntegrityError):
             db.execute('DELETE FROM player_signed_contracts')
