@@ -1,3 +1,4 @@
+import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
 // Admin-only two-phase player generation: server-owned preview, explicit atomic D1 commit.
 // All data belongs to the configured Worker DB pool, never browser storage or public account tables.
 import {ApiError} from './errors.ts';
@@ -66,6 +67,7 @@ export function playerRecord(candidate:any){
  return {
   first_name:candidate.first_name,last_name:candidate.last_name,display_name:candidate.display_name,
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
+  birthplace:projectFootballerBirthplace(candidate.birthplace),
   initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
   secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude
