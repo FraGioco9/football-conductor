@@ -1,0 +1,75 @@
+name: Promote second reviewed city corrections
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/promote-second-city-corrections.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/968-player-birthplace
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Review pinned candidate evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/FraGioco9/football-conductor/actions/artifacts/16291006008/zip > /tmp/staged.zip
+          echo "80b649fad80bf59c3c54da36230ba8853ca895c7f990d8e27964ecb748b98fbb  /tmp/staged.zip" | sha256sum -c
+          unzip -q /tmp/staged.zip -d /tmp/staged
+          python3 tools/review-birthplace-second-corrections.py /tmp/staged/staged.json data/players/birthplaces/city-corrections.json
+      - name: Rebuild and certify second correction batch
+        run: |
+          set -euo pipefail
+          root=data/players/birthplaces
+          out="$(mktemp -d)/catalog"
+          node tools/assemble-player-birthplaces-v2.mjs "$root/evidence/schema1" "$root/evidence/reviewed" "$out"
+          OUT="$out" node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='data/players/birthplaces',out=process.env.OUT;
+          const read=p=>JSON.parse(readFileSync(p,'utf8'));
+          const manifest=read(root+'/manifest.json'),patch=read(root+'/city-corrections.json'),generated=read(out+'/manifest.json');
+          assert.deepEqual(read(root+'/regions.json'),read(out+'/regions.json'));
+          assert.deepEqual(read(root+'/clubs.json'),read(out+'/clubs.json'));
+          let removed=0,added=0;
+          for(const row of manifest.coverage){
+            const path='/countries/'+row.code+'.json';
+            const a=read(root+path),b=read(out+path);
+            const old=new Map(a.cities.map(c=>[c.id,c])),now=new Map(b.cities.map(c=>[c.id,c]));
+            const r=['ENG','SEN'].includes(row.code)?patch.countries.find(c=>c.country===row.code):null;
+            assert.equal(b.cities.length,a.cities.length-(r?.shortfall??0));
+            assert.deepEqual([...old.keys()].filter(id=>!now.has(id)).sort((a,b)=>a-b),(r?.excluded??[]).map(c=>c.id).sort((a,b)=>a-b));
+            assert.deepEqual([...now.keys()].filter(id=>!old.has(id)).sort((a,b)=>a-b),(r?.added??[]).map(c=>c.id).sort((a,b)=>a-b));
+            for(const [id,c] of old)if(now.has(id))assert.deepEqual(c,now.get(id));
+            removed+=r?.excluded.length??0;added+=r?.added.length??0;
+            copyFileSync(out+path,root+path);
+            row.sha256=createHash('sha256').update(readFileSync(root+path)).digest('hex');
+            row.count=b.cities.length;
+            row.quota_count=b.cities.filter(c=>!c.club_exception).length;
+          }
+          assert.equal(removed,41);assert.equal(added,40);
+          assert.equal(generated.total_cities,9162);
+          manifest.total_cities=generated.total_cities;
+          manifest.city_correction_sha256=createHash('sha256').update(readFileSync(root+'/city-corrections.json')).digest('hex');
+          writeFileSync(root+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
+          console.log('41 exclusions, 40 replacements, explicit Senegal shortfall, protected club geography');
+          JS
+          node tools/build-admin-birthplace-catalog.mjs
+          node tools/check-player-birthplace-catalog.mjs
+          node --test tests/players-birthplace-catalog.test.mjs
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players/birthplaces/city-corrections.json data/players/birthplaces/countries data/players/birthplaces/manifest.json assets/admin-birthplace-catalog.js
+          git commit -m "Remove overlapping London entries and Senegal duplicate"
+          git push origin HEAD:feat/968-player-birthplace
