@@ -286,6 +286,34 @@ describe('Restricted Support manual operations',()=>{
   expect((await post({op:'detail',id:first.conversationId})).status).toBe(404);
   expect(await sdb.prepare('SELECT restricted,status FROM support_conversations').first()).toMatchObject({restricted:1,status:'RESOLVED'});
  });
+ it('exposes export capability only with privacy management and binds review scope across pages to one session',async()=>{
+  const first=await mail('Synthetic review');
+  const detail=async()=>await (await post({op:'detail',id:first.conversationId})).json() as any;
+  expect((await detail()).privacy).toEqual({canExport:false});
+  await grant('PRIVACY');
+  expect((await detail()).privacy).toEqual({canExport:true});
+  await sdb.prepare('UPDATE support_admin_grants SET can_manage=0').run();
+  expect((await detail()).privacy).toEqual({canExport:false});
+  await sdb.prepare('UPDATE support_admin_grants SET can_manage=1').run();
+  const evidenceRef=crypto.randomUUID();
+  const a=await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0,evidenceRef});
+  const b=await prepare('EXPORT_PAGE',first.conversationId,1,{offset:3,evidenceRef});
+  expect(a.response.status).toBe(200);expect(b.response.status).toBe(200);
+  const x=await a.response.json() as any,y=await b.response.json() as any;
+  expect(x.reviewScope).toMatch(/^[a-f0-9]{64}$/);expect(y.reviewScope).toBe(x.reviewScope);
+  expect(x.confirmationId).not.toBe(y.confirmationId);
+  expect(x.remainingSeconds).toBeGreaterThan(0);expect(x.remainingSeconds).toBeLessThanOrEqual(300);
+  const {executeSupportSensitive}=await import('../src/support-sensitive.ts');
+  const {isSensitive}=await import('../src/support-sensitive-policy.ts');
+  const action=parseSupportAction({op:'sensitive_prepare',command:a.command});
+  if(!isSensitive(action))throw Error('expected sensitive');
+  const other=await executeSupportSensitive(sdb,'local',identity.playerId,now(),{sessionScope:'f'.repeat(64),authenticatedAt:now()-1},action);
+  expect(other).toHaveProperty('reviewScope');expect((other as any).reviewScope).not.toBe(x.reviewScope);
+  await sdb.prepare("DELETE FROM support_sensitive_grants WHERE capability='PRIVACY'").run();
+  expect((await detail()).privacy).toEqual({canExport:false});
+  expect((await post({op:'sensitive_execute',command:a.command,confirmationId:x.confirmationId})).status).toBe(403);
+  expect(await sdb.prepare("SELECT COUNT(*) AS n FROM support_sensitive_audit WHERE operation='EXPORT_PAGE'").first()).toEqual({n:0});
+ });
  it('exports scoped pages only after fresh privacy confirmation, omits internal identifiers, and refuses replay',async()=>{
   const first=await mail('private first text');
   await mail('private second text','<a@example.invalid>');
