@@ -1,0 +1,38 @@
+[
+  {
+    "type": "table",
+    "name": "club_license_events",
+    "tbl_name": "club_license_events",
+    "sql": "CREATE TABLE club_license_events (\n  id TEXT PRIMARY KEY NOT NULL,\n  club_key TEXT NOT NULL,\n  action TEXT NOT NULL CHECK(action IN ('assign','replace','revoke')),\n  previous_account_id TEXT,\n  account_id TEXT,\n  operator_account_id TEXT NOT NULL,\n  previous_version INTEGER NOT NULL CHECK(previous_version >= 0),\n  version INTEGER NOT NULL CHECK(version = previous_version + 1),\n  occurred_at INTEGER NOT NULL CHECK(occurred_at > 0),\n  CHECK (\n    (action = 'assign' AND previous_account_id IS NULL AND account_id IS NOT NULL)\n    OR (action = 'replace' AND previous_account_id IS NOT NULL AND account_id IS NOT NULL AND previous_account_id != account_id)\n    OR (action = 'revoke' AND previous_account_id IS NOT NULL AND account_id IS NULL)\n  )\n )"
+  },
+  {
+    "type": "table",
+    "name": "club_license_state",
+    "tbl_name": "club_license_state",
+    "sql": "CREATE TABLE club_license_state (\n  club_key TEXT PRIMARY KEY NOT NULL CHECK(length(club_key) BETWEEN 4 AND 6),\n  account_id TEXT REFERENCES player_accounts(id) ON DELETE RESTRICT,\n  version INTEGER NOT NULL CHECK(version > 0),\n  updated_at INTEGER NOT NULL CHECK(updated_at > 0),\n  updated_by TEXT NOT NULL\n )"
+  },
+  {
+    "type": "table",
+    "name": "player_generation_drafts",
+    "tbl_name": "player_generation_drafts",
+    "sql": "CREATE TABLE player_generation_drafts (\n id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=36),\n world_generation TEXT NOT NULL CHECK(length(world_generation)=36),\n season_number INTEGER NOT NULL CHECK(season_number>=0),\n account_id TEXT NOT NULL, \n options_json TEXT NOT NULL CHECK(json_valid(options_json)),\n candidates_json TEXT NOT NULL CHECK(json_valid(candidates_json)),\n count INTEGER NOT NULL CHECK(count BETWEEN 1 AND 1000),\n seed TEXT NOT NULL CHECK(length(seed) BETWEEN 1 AND 64),\n status TEXT NOT NULL DEFAULT 'preview' CHECK(status IN('preview','committed')),\n created_at INTEGER NOT NULL CHECK(created_at>0),\n expires_at INTEGER NOT NULL CHECK(expires_at>created_at),\n committed_at INTEGER,\n CHECK((status='preview' AND committed_at IS NULL) OR (status='committed' AND committed_at IS NOT NULL))\n)"
+  },
+  {
+    "type": "table",
+    "name": "player_signed_contracts",
+    "tbl_name": "player_signed_contracts",
+    "sql": "CREATE TABLE player_signed_contracts (\n id INTEGER PRIMARY KEY AUTOINCREMENT,\n player_id INTEGER NOT NULL REFERENCES generated_players(id) ON DELETE RESTRICT,\n world_generation TEXT NOT NULL CHECK(length(world_generation)=36),\n club_key TEXT NOT NULL CHECK(length(club_key) BETWEEN 4 AND 6),\n signed_at_ms INTEGER NOT NULL CHECK(typeof(signed_at_ms)='integer' AND signed_at_ms>0),\n start_tick INTEGER NOT NULL CHECK(typeof(start_tick)='integer' AND start_tick>=0),\n duration_seasons INTEGER NOT NULL CHECK(typeof(duration_seasons)='integer' AND duration_seasons BETWEEN 1 AND 3),\n scheduled_end_tick INTEGER NOT NULL CHECK(typeof(scheduled_end_tick)='integer'\n  AND scheduled_end_tick=((start_tick/56)+duration_seasons)*56 AND scheduled_end_tick>start_tick),\n \"annual_salary_cc\" INTEGER NOT NULL CHECK(typeof(\"annual_salary_cc\")='integer' AND \"annual_salary_cc\" BETWEEN 1 AND 1000000000000),\n \"minimum_cc\" INTEGER NOT NULL CHECK(typeof(\"minimum_cc\")='integer' AND \"minimum_cc\" BETWEEN 1 AND 1000000000000),\n \"reference_cc\" INTEGER NOT NULL CHECK(typeof(\"reference_cc\")='integer' AND \"reference_cc\" BETWEEN \"minimum_cc\" AND 1000000000000),\n \"maximum_cc\" INTEGER NOT NULL CHECK(typeof(\"maximum_cc\")='integer' AND \"maximum_cc\" BETWEEN \"reference_cc\" AND 1000000000000),\n policy_version TEXT NOT NULL CHECK(length(policy_version) BETWEEN 1 AND 100),\n signed_mandate_id INTEGER REFERENCES player_agent_mandates(id) ON DELETE RESTRICT,\n \"ai_demand_cc\" INTEGER,\n signing_key TEXT NOT NULL UNIQUE CHECK(length(signing_key) BETWEEN 1 AND 240),\n closed_tick INTEGER CHECK(closed_tick IS NULL OR (typeof(closed_tick)='integer'\n  AND closed_tick BETWEEN start_tick AND scheduled_end_tick)),\n close_reason TEXT CHECK(close_reason IN ('expiry','release','transfer','retirement')),\n CHECK(typeof(player_id)='integer' AND player_id>0),\n CHECK(\"annual_salary_cc\" BETWEEN \"minimum_cc\" AND \"maximum_cc\"),\n CHECK((signed_mandate_id IS NULL AND \"ai_demand_cc\" IS NOT NULL\n  AND typeof(\"ai_demand_cc\")='integer' AND \"ai_demand_cc\"=\"annual_salary_cc\")\n  OR (signed_mandate_id IS NOT NULL AND \"ai_demand_cc\" IS NULL)),\n CHECK(policy_version<>'contract-draft-v1' OR (\"minimum_cc\" IN (20,40)\n  AND \"maximum_cc\"=2*\"reference_cc\"\n  AND (\"ai_demand_cc\" IS NULL OR \"ai_demand_cc\"=(5*\"reference_cc\"+3)/4))),\n CHECK((closed_tick IS NULL)=(close_reason IS NULL)),\n CHECK(close_reason IS NULL OR close_reason<>'expiry' OR closed_tick=scheduled_end_tick)\n)"
+  },
+  {
+    "type": "trigger",
+    "name": "club_license_events_immutable_delete",
+    "tbl_name": "club_license_events",
+    "sql": "CREATE TRIGGER club_license_events_immutable_delete\n BEFORE DELETE ON club_license_events BEGIN SELECT RAISE(ABORT,'license event immutable'); END"
+  },
+  {
+    "type": "trigger",
+    "name": "club_license_events_immutable_update",
+    "tbl_name": "club_license_events",
+    "sql": "CREATE TRIGGER club_license_events_immutable_update\n BEFORE UPDATE ON club_license_events BEGIN SELECT RAISE(ABORT,'license event immutable'); END"
+  }
+]
