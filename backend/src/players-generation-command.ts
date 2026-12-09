@@ -76,7 +76,7 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
  const requested=safePlayerOptions(input);
  // Auto is a fresh cryptographically random seed per preview, not the CLI's fixed
  // reproducibility fixture. A manually provided seed remains fully deterministic.
- const options={...requested,seed:requested.seed??'fa-auto-'+crypto.randomUUID()};
+ const options={...requested,seed:requested.seed??'fc-auto-'+crypto.randomUUID()};
  const world=await readWorld(db);
  let trial:ReturnType<typeof generateTrialWithCatalog>;
  try{trial=generateTrialWithCatalog(options,catalog??(catalog=loadRuntimePlayerCatalog()));}

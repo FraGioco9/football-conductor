@@ -269,7 +269,7 @@
   try{
    const options={...draft.options};
    // Auto is always server-selected; an explicit manual seed remains reproducible.
-   if(/^fa-auto-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(options.seed||''))delete options.seed;
+   if(/^(?:fc-auto-|fa-auto-)[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(options.seed||''))delete options.seed;
    const nextDraft=await authorizedPost('/api/admin/players/preview',{options});
    if(!nextDraft||!nextDraft.draftId)throw new Error('invalid_preview');
    location.replace('/admin/players/preview?draftId='+encodeURIComponent(nextDraft.draftId));

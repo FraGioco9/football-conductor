@@ -152,7 +152,7 @@
     for(const [key,value] of Object.entries(restored)){
      // An auto seed is generated server-side for one preview only. Restoring
      // its temporary UUID would turn the next preview into a fixed-seed run.
-     if(key==='seed'&&typeof value==='string'&&/^fa-auto-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
+     if(key==='seed'&&typeof value==='string'&&/^(?:fc-auto-|fa-auto-)[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
      if(key==='attributes'&&value&&typeof value==='object'&&!Array.isArray(value)){
       for(const [attribute,v] of Object.entries(value))set('attribute.'+attribute,v);
      }else if(key==='secondaryNationality'){
@@ -411,7 +411,7 @@
     // approved draft was already persisted unchanged; its UUID makes this
     // follow-up seed distinct without requiring any extra server mutation.
     const receipt=answer.count+' '+tr().stored+' · '+answer.batchId;
-    form.querySelector('[data-players-option="seed"]').value='fa-next-'+answer.batchId;
+    form.querySelector('[data-players-option="seed"]').value='fc-next-'+answer.batchId;
     update(); // New signature invalidates the old draft and unlocks Preview.
     committed.hidden=false;
     committed.textContent=receipt;

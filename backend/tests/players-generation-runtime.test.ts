@@ -171,8 +171,8 @@ it('scheduled Preview cleanup is bounded, idempotent and rejects non-preview dep
 it('Auto seeds are fresh per preview; manually supplied seeds remain reproducible',async()=>{
  const options={count:2,primaryNationality:'ITA',primaryPosition:'ST'};
  const first=await createPreview(options),second=await createPreview(options);
- expect(first.summary.seed).toMatch(/^fa-auto-[0-9a-f-]{36}$/);
- expect(second.summary.seed).toMatch(/^fa-auto-[0-9a-f-]{36}$/);
+ expect(first.summary.seed).toMatch(/^fc-auto-[0-9a-f-]{36}$/);
+ expect(second.summary.seed).toMatch(/^fc-auto-[0-9a-f-]{36}$/);
  expect(second.summary.seed).not.toBe(first.summary.seed);
  const saved=await db.prepare('SELECT seed,options_json FROM player_generation_drafts WHERE id=?').bind(first.draftId).first<{seed:string;options_json:string}>();
  expect(saved?.seed).toBe(first.summary.seed);

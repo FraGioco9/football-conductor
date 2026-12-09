@@ -115,12 +115,12 @@ test('Preview Back restores only normalized generator options through transient 
  assert.doesNotMatch(generator,/nextSeed/);
  assert.doesNotMatch(preview,/back\.href='\/admin\/players\?nextSeed='/);
  assert.match(preview,/saved=info\.status==='committed'/);
- assert.match(preview,/if\(\/\^fa-auto-/);
+ assert.match(preview,/if\(\/\^\(\?:fc-auto-\|fa-auto-\)/);
 });
 
 test('Returning from an automatic preview does not pin the one-time auto seed',()=>{
  const generator=read('assets/admin-players.js');
- assert.match(generator,/if\(key==='seed'&&typeof value==='string'&&\/\^fa-auto-/);
+ assert.match(generator,/if\(key==='seed'&&typeof value==='string'&&\/\^\(\?:fc-auto-\|fa-auto-\)/);
  assert.match(generator,/\)continue;\s+if\(key==='attributes'/);
 });
 
@@ -151,7 +151,7 @@ test('Committed drafts remain inspectable while automatic seeds stay unpinned',(
  assert.match(backend,/const candidates(?::Data\[\])?=stored\.map\(\(player,index\)=>\(\{\.\.\.player,marketValueBaseCc:calculatePlayerMarketValueBaseCc\(player as unknown as MarketValueInput\),preview_id:'trial-'/);
  assert.match(backend,/status:draft\.status/);
  assert.match(preview,/saved=info\.status==='committed'/);
- assert.doesNotMatch(preview,/options\.seed='fa-next-'/);
+ assert.doesNotMatch(preview,/options\.seed='fc-next-'/);
  assert.match(detail,/previewCommitted=draft\.status==='committed'/);
  assert.match(detail,/p\.preview_id!==undefined/);
 });
