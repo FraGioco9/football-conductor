@@ -50,6 +50,17 @@ jobs:
           name: auth-references
           path: ${{ runner.temp }}/auth-references.txt
           retention-days: 7
+      - name: Audit deterministic and Admin cookie consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -n -E 'adminCookiePolicy|fa-(progression|daily|training|natural|destination|isolated|joint-daily)-|FA-(POSTSEASON|STANDINGS)-DEV|fa-universal-ball-research' -- backend/src backend/tests assets tools match-engine docs > "$RUNNER_TEMP/deterministic-references.txt" || test "$?" -eq 1
+          cat "$RUNNER_TEMP/deterministic-references.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deterministic-references
+          path: ${{ runner.temp }}/deterministic-references.txt
+          retention-days: 7
       - name: Generate inventory
         shell: bash
         run: |
@@ -73,6 +84,18 @@ jobs:
           path: ${{ runner.temp }}/brand-inventory/
           retention-days: 7
           if-no-files-found: error
+  namespace-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/branding.test.mjs
   auth-cutover:
     runs-on: ubuntu-latest
     timeout-minutes: 25
