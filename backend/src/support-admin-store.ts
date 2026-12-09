@@ -51,12 +51,13 @@ export async function executeSupportAction(db:Database,environment:SupportEnviro
   const before=action.before??Number.MAX_SAFE_INTEGER;
   const timeline="(SELECT id,conversation_id,sequence,received_at,subject,body,omitted_attachment_count,'INBOUND' AS direction FROM support_inbound_messages WHERE conversation_id=? AND sequence<? UNION ALL SELECT id,conversation_id,sequence,finished_at AS received_at,subject,body,0,'OUTBOUND' AS direction FROM support_reply_attempts WHERE conversation_id=? AND state='ACCEPTED' AND sequence<?)";
   // Use explicit actor parameter instead of relying on a personal read row.
+  const privacyFields=",CASE WHEN EXISTS(SELECT 1 FROM support_sensitive_grants g JOIN support_admin_grants a ON a.actor_id=g.actor_id WHERE g.actor_id=? AND g.capability='PRIVACY' AND a.can_read=1 AND a.can_manage=1) AND c.purge_started_at IS NULL THEN 1 ELSE 0 END AS export_granted";
   const replyFields=",CASE WHEN EXISTS(SELECT 1 FROM support_reply_grants g JOIN support_admin_grants a ON a.actor_id=g.actor_id WHERE g.actor_id=? AND a.can_manage=1 AND a.can_read=1) THEN 1 ELSE 0 END AS reply_granted"+
    ",(SELECT v.recipient FROM support_verified_recipients v WHERE v.conversation_id=c.id AND v.recipient=c.correspondent AND v.verified_at<=? AND v.expires_at>?) AS verified_recipient"+
    ",(SELECT state FROM support_reply_attempts a WHERE a.conversation_id=c.id ORDER BY CASE WHEN state IN ('PENDING','UNKNOWN') THEN 0 ELSE 1 END,created_at DESC,id DESC LIMIT 1) AS reply_state";
-  const rows=(await db.prepare("SELECT "+readFields+replyFields+",m.id AS message_id,m.sequence,m.received_at,m.subject AS message_subject,m.body,m.omitted_attachment_count,m.direction"+readJoin+
+  const rows=(await db.prepare("SELECT "+readFields+privacyFields+replyFields+",m.id AS message_id,m.sequence,m.received_at,m.subject AS message_subject,m.body,m.omitted_attachment_count,m.direction"+readJoin+
    " LEFT JOIN "+timeline+" m ON m.conversation_id=c.id WHERE c.id=? AND "+gate+" ORDER BY m.sequence DESC LIMIT "+(SUPPORT_DETAIL_PAGE+1))
-   .bind(actor,now,now,actor,action.id,before,action.id,before,action.id,...args).all<Summary&{reply_granted:number;verified_recipient:string|null;reply_state:string|null;message_id:string|null;sequence:number|null;received_at:number;message_subject:string;body:string;omitted_attachment_count:number;direction:'INBOUND'|'OUTBOUND'}>()).results;
+   .bind(actor,actor,now,now,actor,action.id,before,action.id,before,action.id,...args).all<Summary&{export_granted:number;reply_granted:number;verified_recipient:string|null;reply_state:string|null;message_id:string|null;sequence:number|null;received_at:number;message_subject:string;body:string;omitted_attachment_count:number;direction:'INBOUND'|'OUTBOUND'}>()).results;
   if(!rows.length)throw missing();
   const first=rows[0];
   const conversation:Summary={id:first.id,correspondent:first.correspondent,subject:first.subject,status:first.status,latest_at:first.latest_at,version:first.version,read_revision:first.read_revision,unread:first.unread};
@@ -65,7 +66,7 @@ export async function executeSupportAction(db:Database,environment:SupportEnviro
   const blocked=first.reply_state==='PENDING'||first.reply_state==='UNKNOWN';
   const canReply=!!(transport&&first.reply_granted===1&&first.verified_recipient===first.correspondent&&first.status!=='RESOLVED'&&!blocked&&transport.allows(first.correspondent));
   await authorize(db,environment,actor,false);
-  return {conversation,messages,nextBefore:rows.length>SUPPORT_DETAIL_PAGE?messages[0].sequence:null,reply:{canReply,state:first.reply_state}};
+  return {conversation,messages,nextBefore:rows.length>SUPPORT_DETAIL_PAGE?messages[0].sequence:null,reply:{canReply,state:first.reply_state},privacy:{canExport:first.export_granted===1&&!blocked}};
  }
  if(action.op==='read'){
   // Explicit personal acknowledgement of the exact conversation version,
