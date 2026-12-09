@@ -45,7 +45,11 @@ jobs:
           manifest.region_name_policy='local endonyms in Latin script; retain diacritics';
           manifest.region_name_review_sha256=createHash('sha256').update(readFileSync(root+'/region-name-review.json')).digest('hex');
           writeFileSync(root+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
-          console.log('Regional names changed:',oldRegions.filter((r,i)=>r.name!==newRegions[i].name).length,'Affected countries:',affected,'Affected cities:',changed);
+          const review=read(root+'/region-name-review.json');
+          const finalChanges=review.regions.filter(r=>r.source_name!==r.name);
+          assert.equal(review.regions.length,1010);
+          console.log('Final editorial review:',review.regions.length,'Changed names:',finalChanges.length,'Countries:',new Set(finalChanges.map(r=>r.id.split('-')[0])).size);
+          console.log('This regeneration:',oldRegions.filter((r,i)=>r.name!==newRegions[i].name).length,'Affected countries:',affected,'Affected cities:',changed);
           JS
           node tools/build-admin-birthplace-catalog.mjs
           node tools/check-player-birthplace-catalog.mjs
