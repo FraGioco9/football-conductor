@@ -81,7 +81,7 @@ test('Players attribute groups use one horizontally scrollable mobile strip and 
  const css=read('assets/app.css');
  const html=read('players/index.html');
  assert.match(css,/\.app-players-groups\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);grid-auto-rows:34px/);
- assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups\{visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups:not\(\.coefficient-subviews\)\{visibility:hidden;pointer-events:none\}/);
  assert.match(css,/\.app-players-toolbar\{display:flex;[^}]*height:44px/);
  assert.match(css,/\.app-players-toolbar\{height:44px;align-items:center;gap:8px\}/,'mobile toolbar returns to one reserved row');
  assert.match(css,/\.app-players-groups\{display:flex;align-items:center;gap:4px;[^}]*overflow-x:auto;overflow-y:hidden;scrollbar-width:none/,'mobile groups scroll as one unwrapped strip');
@@ -162,7 +162,7 @@ test('Players toolbar remains in document flow across main views and count is ou
  assert.equal((toolbar.match(/data-players-count/g)||[]).length,1);
  assert.equal((toolbar.match(/data-players-group="/g)||[]).length,4);
  assert.ok(toolbar.indexOf('</nav>')<toolbar.indexOf('data-players-count'),'count must be sibling of the view-specific group nav');
- assert.ok(css.includes('html:not([data-players-view="attributes"]) .app-players-groups{visibility:hidden;pointer-events:none}'));
+ assert.ok(css.includes('html:not([data-players-view="attributes"]) .app-players-groups:not(.coefficient-subviews){visibility:hidden;pointer-events:none}'));
  assert.doesNotMatch(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups\{display:none/);
  assert.match(code,/function changeView\(view\)\{/);assert.match(code,/state\.view=view;\s*syncUrl\(\);refresh\(\)/);
  assert.match(code,/function applyFilters\(\)/);
@@ -197,7 +197,7 @@ test('Players public shell reserves exact common flag and name widths in every v
  assert.match(css,/\.app-players-count\{[^}]*display:flex;align-items:center;justify-content:flex-end;[^}]*width:132px;height:44px/);
  assert.match(css,/\.app-players-count-placeholder\{[^}]*width:98px;height:14px/);
  assert.match(css,/\.app-players-count\{align-self:center;flex-basis:102px;min-width:102px;width:102px;margin-top:0/);
- assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups\{visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups:not\(\.coefficient-subviews\)\{visibility:hidden;pointer-events:none\}/);
 });
 test('Players receives the shared protected Debug Settings widget without publishing private scripts',()=>{
  const html=read('players/index.html');
@@ -205,7 +205,7 @@ test('Players receives the shared protected Debug Settings widget without publis
  const client=read('tools/dev-standings-preview-client.mjs');
  const artifact=read('tools/dev-preview-artifact.mjs');
  assert.doesNotMatch(html,/src="\/__f[ac]_dev__\/debug-settings\.mjs"/,'public page must not directly load private Debug');
- assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html'\]/);
+ assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html','competitions\/index\.html'\]/);
  assert.match(client,/const sharedPath=.*players/);
  assert.match(client,/createDebugWidget\(\{page:validPath\?"standings":clubPath\?"clubs":/);
  assert.match(artifact,/admin\|competitions\|clubs\|players/);
@@ -386,7 +386,7 @@ test('Players main tabs are compact and centered; existing top margins alone are
  assert.match(css,/\.app-players-toolbar\+\.app-players-table-scroll\{margin-top:0\}/);
  assert.match(css,/\.app-players-tabs \.app-competition-tab\{flex:0 0 min\(136px,calc\(\(100% - 4px\)\/2\)\);[^}]*height:40px;min-height:40px/);
  assert.match(css,/\.app-players-toolbar\{height:44px;align-items:center/,'mobile toolbar still reserves one row across view switches');
- assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups\{visibility:hidden;pointer-events:none\}/);
+ assert.match(css,/html:not\(\[data-players-view="attributes"\]\) \.app-players-groups:not\(\.coefficient-subviews\)\{visibility:hidden;pointer-events:none\}/);
  assert.ok(html.indexOf('class="app-players-toolbar"')<html.indexOf('class="app-players-table-scroll"'),'zero-gap toolbar stays directly before table');
  for(const view of ['overview','attributes'])assert.match(html,new RegExp('data-players-view="'+view+'"'),'tab remains in the static first paint');
 });
