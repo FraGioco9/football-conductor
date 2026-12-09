@@ -32,7 +32,7 @@
       "id": 2235189,
       "city": "Bafoussam",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 373268,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2228373,
       "city": "Maroua",
       "region_id": "CMR-12",
-      "region": "Far North",
+      "region": "Extrême-Nord",
       "country": "CMR",
       "population": 314122,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2229798,
       "city": "Kousséri",
       "region_id": "CMR-12",
-      "region": "Far North",
+      "region": "Extrême-Nord",
       "country": "CMR",
       "population": 139024,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2234359,
       "city": "Bertoua",
       "region_id": "CMR-04",
-      "region": "East",
+      "region": "Est",
       "country": "CMR",
       "population": 137993,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2231506,
       "city": "Foumban",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 130287,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2232283,
       "city": "Ébolowa",
       "region_id": "CMR-14",
-      "region": "South",
+      "region": "Sud",
       "country": "CMR",
       "population": 101363,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2232444,
       "city": "Dschang",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 99582,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2229761,
       "city": "Kribi",
       "region_id": "CMR-14",
-      "region": "South",
+      "region": "Sud",
       "country": "CMR",
       "population": 93482,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2230876,
       "city": "Guider",
       "region_id": "CMR-13",
-      "region": "North",
+      "region": "Nord",
       "country": "CMR",
       "population": 81608,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2222230,
       "city": "Sangmélima",
       "region_id": "CMR-14",
-      "region": "South",
+      "region": "Sud",
       "country": "CMR",
       "population": 80036,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2231504,
       "city": "Foumbot",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 74319,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2227613,
       "city": "Mbouda",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 71867,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2225991,
       "city": "Mora",
       "region_id": "CMR-12",
-      "region": "Far North",
+      "region": "Extrême-Nord",
       "country": "CMR",
       "population": 61523,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2221030,
       "city": "Yagoua",
       "region_id": "CMR-12",
-      "region": "Far North",
+      "region": "Extrême-Nord",
       "country": "CMR",
       "population": 59069,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2235196,
       "city": "Bafang",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 54505,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2226275,
       "city": "Mokolo",
       "region_id": "CMR-12",
-      "region": "Far North",
+      "region": "Extrême-Nord",
       "country": "CMR",
       "population": 51999,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2234663,
       "city": "Batouri",
       "region_id": "CMR-04",
-      "region": "East",
+      "region": "Est",
       "country": "CMR",
       "population": 49422,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2231319,
       "city": "Garoua Boulaï",
       "region_id": "CMR-04",
-      "region": "East",
+      "region": "Est",
       "country": "CMR",
       "population": 46615,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2234865,
       "city": "Bangangté",
       "region_id": "CMR-08",
-      "region": "West",
+      "region": "Ouest",
       "country": "CMR",
       "population": 43694,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2221631,
       "city": "Tchéboa",
       "region_id": "CMR-13",
-      "region": "North",
+      "region": "Nord",
       "country": "CMR",
       "population": 35199,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2231320,
       "city": "Garoua",
       "region_id": "CMR-13",
-      "region": "North",
+      "region": "Nord",
       "country": "CMR",
       "population": 34957,
       "club_exception": false

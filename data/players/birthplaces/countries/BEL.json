@@ -5,7 +5,7 @@
       "id": 2800866,
       "city": "Brussels",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 1019022,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2803138,
       "city": "Antwerpen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 529247,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2797656,
       "city": "Gent",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 265086,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2800481,
       "city": "Charleroi",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 200132,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2792413,
       "city": "Liège",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 195278,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2803201,
       "city": "Anderlecht",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 160553,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2787149,
       "city": "Schaerbeek",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 132761,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2800931,
       "city": "Brugge",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 118509,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2790471,
       "city": "Namür",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 110939,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2792482,
       "city": "Löwen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 101032,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2791018,
       "city": "Molenbeek-Saint-Jean",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 97037,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2790869,
       "city": "Mons",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 95299,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2795011,
       "city": "Ixelles",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 86671,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 2785123,
       "city": "Uccle",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 82929,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2799478,
       "city": "Deurne",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 78747,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2796491,
       "city": "Hasselt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 77651,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2803448,
       "city": "Aalst",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 77534,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2791537,
       "city": "Mechelen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 77530,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2793508,
       "city": "La Louvière",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 76668,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2794055,
       "city": "Kortrijk",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 73879,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2785341,
       "city": "Tournai",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 69554,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2789786,
       "city": "Ostend",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 69011,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2786578,
       "city": "Sint-Niklaas",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 69010,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2797670,
       "city": "Genk",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 63666,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2786824,
       "city": "Seraing",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 60737,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2783476,
       "city": "Woluwe-Saint-Lambert",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 56584,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2798139,
       "city": "Forest",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 56254,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2787889,
       "city": "Roeselare",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 56016,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2784821,
       "city": "Verviers",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 52824,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2794914,
       "city": "Jette",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 52490,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2790595,
       "city": "Mouscron",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 52069,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2787413,
       "city": "Saint-Gilles",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 50221,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2798578,
       "city": "Etterbeek",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 48344,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2801471,
       "city": "Borgerhout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 46087,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 2799645,
       "city": "Dendermonde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 45673,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2802031,
       "city": "Beveren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 45179,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2791301,
       "city": "Merksem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 44435,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 2785141,
       "city": "Turnhout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 44000,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 2802249,
       "city": "Berchem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 43511,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2798554,
       "city": "Evere",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 41667,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2792196,
       "city": "Lokeren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 41438,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2783615,
       "city": "Wilrijk",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 41403,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 2802170,
       "city": "Beringen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 40930,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2799365,
       "city": "Dilbeek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 39482,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 2796153,
       "city": "Heist-op-den-Berg",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 37873,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 2786545,
       "city": "Sint-Truiden",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 37859,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2801154,
       "city": "Braine-l'Alleud",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 37512,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2801117,
       "city": "Brasschaat",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 37040,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2797114,
       "city": "Grimbergen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 37000,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2784604,
       "city": "Vilvoorde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 36955,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2795930,
       "city": "Herstal",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 36503,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2791961,
       "city": "Maasmechelen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 36251,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2784068,
       "city": "Waregem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 35896,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2800448,
       "city": "Châtelet",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 35238,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2795100,
       "city": "Ieper",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 35089,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2790114,
       "city": "Ninove",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 34795,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2797779,
       "city": "Geel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 34697,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2796696,
       "city": "Halle",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 34479,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 2795730,
       "city": "Hoboken",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 34443,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2783941,
       "city": "Wavre",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 34305,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2802960,
       "city": "Auderghem",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 33984,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2794210,
       "city": "Knokke-Heist",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 33781,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 2786963,
       "city": "Schoten",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 33622,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2792397,
       "city": "Lier",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 33272,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 2791067,
       "city": "Mol",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 32659,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 2786743,
       "city": "Sint-Amandsberg",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 32115,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 2801922,
       "city": "Binche",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 32030,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2792179,
       "city": "Lommel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31993,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2791343,
       "city": "Menen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31916,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2789529,
       "city": "Oudenaarde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31866,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 2785470,
       "city": "Tienen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31743,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2798551,
       "city": "Evergem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31615,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2795800,
       "city": "Heusden",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 31017,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2783759,
       "city": "Wevelgem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30954,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2797638,
       "city": "Geraardsbergen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30807,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 2786559,
       "city": "Sint-Pieters-Leeuw",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30446,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2794507,
       "city": "Kessel-Lo",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30215,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2801824,
       "city": "Blauwput",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30215,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2795261,
       "city": "Houthalen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30050,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2796132,
       "city": "Helchteren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 30050,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2785389,
       "city": "Tongeren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 29816,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2799746,
       "city": "Deinze",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 29815,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 2783985,
       "city": "Waterloo",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 29778,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2801924,
       "city": "Bilzen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 29622,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2792073,
       "city": "Louvain-la-Neuve",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 29521,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2800063,
       "city": "Courcelles",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 29473,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 2803033,
       "city": "Asse",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 28985,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2783310,
       "city": "Zaventem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 28188,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2803429,
       "city": "Aarschot",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 27656,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2787387,
       "city": "Saint-Josse-ten-Noode",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 27366,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2803160,
       "city": "Ans",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 27297,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2803010,
       "city": "Ath",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 26681,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2794730,
       "city": "Kapellen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 26410,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2795009,
       "city": "Izegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 26382,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2803073,
       "city": "Arlon",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 26179,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2785778,
       "city": "Temse",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 26054,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 2796542,
       "city": "Harelbeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 25978,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2796009,
       "city": "Herentals",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 25912,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2791964,
       "city": "Maaseik",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 25201,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 2802247,
       "city": "Berchem-Sainte-Agathe",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 25162,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 2783979,
       "city": "Watermael-Boitsfort",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 25157,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2798307,
       "city": "Flémalle-Haute",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 25144,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2786420,
       "city": "Soignies",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 24869,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 2797844,
       "city": "Ganshoren",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 24859,
       "club_exception": false
@@ -941,7 +941,7 @@
       "id": 2793446,
       "city": "Lanaken",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 24771,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2790676,
       "city": "Mortsel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 24525,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2794860,
       "city": "Jumet",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 24510,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 2783175,
       "city": "Zottegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 24434,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 2787769,
       "city": "Ronse",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 24204,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2790101,
       "city": "Nivelles",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 24149,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2803204,
       "city": "Andenne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 24055,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 2791726,
       "city": "Marcinelle",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 23696,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2789471,
       "city": "Oupeye",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 23594,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2783456,
       "city": "Wondelgem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23546,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2789413,
       "city": "Overijse",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23486,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 2783089,
       "city": "Zwevegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23358,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 2798873,
       "city": "Ekeren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23300,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2795783,
       "city": "Heverlee",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23278,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2802433,
       "city": "Beersel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 23228,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2783763,
       "city": "Wetteren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22930,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2796637,
       "city": "Hamme",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22891,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 2783632,
       "city": "Willebroek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22808,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2787356,
       "city": "Saint-Nicolas",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 22586,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 2783801,
       "city": "Westerlo",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22579,
       "club_exception": false
@@ -1121,7 +1121,7 @@
       "id": 2799397,
       "city": "Diest",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22516,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 2787416,
       "city": "Saint-Ghislain",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 22500,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2791814,
       "city": "Manage",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 22196,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2791857,
       "city": "Maldegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 22092,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2798297,
       "city": "Fleurus",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 22080,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 2794190,
       "city": "Koekelberg",
       "region_id": "BEL-BRU",
-      "region": "Brussels Capital",
+      "region": "Bruxelles-Capitale",
       "country": "BEL",
       "population": 21984,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2783308,
       "city": "Zedelgem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 21968,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2794166,
       "city": "Koksijde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 21957,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 2799007,
       "city": "Edegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 21839,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2797713,
       "city": "Gembloux",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 21676,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2787989,
       "city": "Rixensart",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 21616,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 2789751,
       "city": "Oostkamp",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 21489,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2783274,
       "city": "Zemst",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 21096,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2797096,
       "city": "Grivegnée",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 21057,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 2800438,
       "city": "Chaudfontaine",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 20960,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2790135,
       "city": "Nijlen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 20792,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 2785622,
       "city": "Tervuren",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 20623,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2798023,
       "city": "Frameries",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 20598,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2787048,
       "city": "Schilde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 20373,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2794117,
       "city": "Kontich",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 20290,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 2783293,
       "city": "Zele",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 20236,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 2801150,
       "city": "Braine-le-Comte",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 20133,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 2801226,
       "city": "Boussu",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 20058,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2797532,
       "city": "Gilly",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 20043,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 2801447,
       "city": "Bornem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19997,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2802743,
       "city": "Balen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19978,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 2795113,
       "city": "Huy",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 19973,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2800220,
       "city": "Colfontaine",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 19964,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 2783188,
       "city": "Zonhoven",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19922,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2803030,
       "city": "Assebroek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19772,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 2792235,
       "city": "Lochristi",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19696,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 2794981,
       "city": "Jambes",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 19658,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 2788726,
       "city": "Poperinge",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19537,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 2786641,
       "city": "Sint-Katelijne-Waver",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19487,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2786739,
       "city": "Sint-Andries",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19336,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2785476,
       "city": "Tielt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19299,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2796012,
       "city": "Herent",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19218,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2798987,
       "city": "Eeklo",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 19116,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 2785364,
       "city": "Torhout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18933,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 2803443,
       "city": "Aalter",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18802,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 2790796,
       "city": "Montignies-sur-Sambre",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 18765,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 2795398,
       "city": "Hoogstraten",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18524,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 2791424,
       "city": "Meise",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18497,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2788499,
       "city": "Quaregnon",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 18491,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2783081,
       "city": "Zwijndrecht",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18249,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 2790697,
       "city": "Morlanwelz-Mariemont",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 18233,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2794179,
       "city": "Koersel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18076,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 2798573,
       "city": "Eupen",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 18029,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2785169,
       "city": "Tubize",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 18000,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2801858,
       "city": "Blankenberge",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 18000,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 2786700,
       "city": "Sint-Genesius-Rode",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17990,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2791194,
       "city": "Middelkerke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17789,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2794070,
       "city": "Kortenberg",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17774,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 2794663,
       "city": "Kasterlee",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17765,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2799412,
       "city": "Diepenbeek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17699,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 2792567,
       "city": "Lessines",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 17687,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 2786694,
       "city": "Sint-Gillis-Waas",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17658,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 2784189,
       "city": "Walcourt",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 17501,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2794788,
       "city": "Kalmthout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17485,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2788348,
       "city": "Ranst",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17405,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 2793144,
       "city": "Lebbeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17372,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2783820,
       "city": "Wervik",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17340,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2786229,
       "city": "Stabroek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17294,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2783197,
       "city": "Zolder",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17289,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 2800445,
       "city": "Châtelineau",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 17166,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 2796833,
       "city": "Haaltert",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17129,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 2791700,
       "city": "Mariakerke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 17062,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2784548,
       "city": "Visé",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 17054,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 2786087,
       "city": "Stekene",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16989,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 2799647,
       "city": "Denderleeuw",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16969,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 2799226,
       "city": "Dour",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 16861,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2791744,
       "city": "Marche-en-Famenne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 16856,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 2799496,
       "city": "Destelbergen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16853,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2793077,
       "city": "Lede",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16813,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 2791315,
       "city": "Merelbeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16684,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2789162,
       "city": "Péruwelz",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 16647,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 2785612,
       "city": "Tessenderlo",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16574,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 2795912,
       "city": "Herve",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 16544,
       "club_exception": false
@@ -1823,7 +1823,7 @@
       "id": 2795908,
       "city": "Herzele",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16523,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 2802435,
       "city": "Beerse",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16208,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 2790357,
       "city": "Neerpelt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16122,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 2799090,
       "city": "Duffel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16011,
       "club_exception": false
@@ -1859,7 +1859,7 @@
       "id": 2786634,
       "city": "Sint-Kruis",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 16000,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 2798301,
       "city": "Fléron",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 15994,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 2788506,
       "city": "Puurs",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15944,
       "club_exception": false
@@ -1886,7 +1886,7 @@
       "id": 2788765,
       "city": "Pont-à-Celles",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 15909,
       "club_exception": false
@@ -1895,7 +1895,7 @@
       "id": 2797652,
       "city": "Gentbrugge",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15885,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 2801494,
       "city": "Boom",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15810,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 2788088,
       "city": "Riemst",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15809,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 2789232,
       "city": "Peer",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15551,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 2799369,
       "city": "Diksmuide",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15515,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 2792360,
       "city": "Lille",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15466,
       "club_exception": false
@@ -1949,7 +1949,7 @@
       "id": 2795795,
       "city": "Heusy",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 15420,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 2791534,
       "city": "Mechelen-aan-de-Maas",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15374,
       "club_exception": false
@@ -1967,7 +1967,7 @@
       "id": 2802039,
       "city": "Bevere",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15311,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 2788521,
       "city": "Putte",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15276,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 2786344,
       "city": "Soumagne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 15237,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 2791735,
       "city": "Marchienne-au-Pont",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 15154,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 2787662,
       "city": "Rotselaar",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15007,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 2783416,
       "city": "Wuustwezel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 15000,
       "club_exception": false
@@ -2021,7 +2021,7 @@
       "id": 2795516,
       "city": "Hollogne-aux-Pierres",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14944,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 2802990,
       "city": "Aubange",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14932,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 2801103,
       "city": "Bredene",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14862,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 2800298,
       "city": "Ciney",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14830,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 2793940,
       "city": "Kruibeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14815,
       "club_exception": false
@@ -2066,7 +2066,7 @@
       "id": 2785517,
       "city": "Thuin",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14682,
       "club_exception": false
@@ -2075,7 +2075,7 @@
       "id": 2783151,
       "city": "Zulte",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14670,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 2791323,
       "city": "Merchtem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14660,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 2785654,
       "city": "Ternat",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14569,
       "club_exception": false
@@ -2102,7 +2102,7 @@
       "id": 2787521,
       "city": "Rumst",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14521,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 2802437,
       "city": "Beernem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14512,
       "club_exception": false
@@ -2120,7 +2120,7 @@
       "id": 2793429,
       "city": "Landen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14458,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 2794212,
       "city": "Knokke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14449,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 2783856,
       "city": "Wemmel",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14406,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 2802583,
       "city": "Bastogne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14395,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 2801093,
       "city": "Bree",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14363,
       "club_exception": false
@@ -2165,7 +2165,7 @@
       "id": 2800500,
       "city": "Chapelle-lez-Herlaimont",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14353,
       "club_exception": false
@@ -2174,7 +2174,7 @@
       "id": 2798949,
       "city": "Éghezée",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14352,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 2795329,
       "city": "Houdeng-Goegnies",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14312,
       "club_exception": false
@@ -2192,7 +2192,7 @@
       "id": 2797694,
       "city": "Genappe",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14266,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 2787532,
       "city": "Rumbeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14265,
       "club_exception": false
@@ -2210,7 +2210,7 @@
       "id": 2803420,
       "city": "Aartselaar",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14193,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2792856,
       "city": "Leopoldsburg",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14149,
       "club_exception": false
@@ -2228,7 +2228,7 @@
       "id": 2796583,
       "city": "Hannut",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 14129,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 2801106,
       "city": "Brecht",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 14007,
       "club_exception": false
@@ -2246,7 +2246,7 @@
       "id": 2803130,
       "city": "Anzegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13920,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 2802610,
       "city": "Basse Lasne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13861,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 2802154,
       "city": "Berlare",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13853,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 2798309,
       "city": "Flémalle-Grande",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13738,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 2784066,
       "city": "Waremme",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13737,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 2785949,
       "city": "Strombeek-Bever",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13727,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 2785293,
       "city": "Tremelo",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13721,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 2792007,
       "city": "Lummen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13689,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 2799347,
       "city": "Dison",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13642,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 2795106,
       "city": "Ichtegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13582,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 2792034,
       "city": "Lubbeek",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13574,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 2788312,
       "city": "Ravels",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13560,
       "club_exception": false
@@ -2354,7 +2354,7 @@
       "id": 2800025,
       "city": "Couvin",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13518,
       "club_exception": false
@@ -2363,7 +2363,7 @@
       "id": 2800816,
       "city": "Buggenhout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13510,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 2798636,
       "city": "Esneux",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13497,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 2803026,
       "city": "Assenede",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13495,
       "club_exception": false
@@ -2390,7 +2390,7 @@
       "id": 2795933,
       "city": "Herselt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13493,
       "club_exception": false
@@ -2399,7 +2399,7 @@
       "id": 2794999,
       "city": "Jabbeke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13488,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 2802292,
       "city": "Beloeil",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13405,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 2789403,
       "city": "Overpelt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13344,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 2803246,
       "city": "Amay",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 13307,
       "club_exception": false
@@ -2435,7 +2435,7 @@
       "id": 2783737,
       "city": "Wezembeek-Oppem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13245,
       "club_exception": false
@@ -2444,7 +2444,7 @@
       "id": 2789771,
       "city": "Oosterzele",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13151,
       "club_exception": false
@@ -2453,7 +2453,7 @@
       "id": 2799108,
       "city": "Drongen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 13016,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 2786697,
       "city": "Sint-Gillis-bij-Dendermonde",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12953,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 2796157,
       "city": "Heist",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12951,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 2786242,
       "city": "Sprimont",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12945,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 2784092,
       "city": "Wanze",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12918,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 2783586,
       "city": "Wingene",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12887,
       "club_exception": false
@@ -2507,7 +2507,7 @@
       "id": 2799357,
       "city": "Dinant",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12875,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 2794016,
       "city": "Kraainem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12815,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 2790749,
       "city": "Mont-sur-Marchienne",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12761,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 2801820,
       "city": "Blégny",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12745,
       "club_exception": false
@@ -2543,7 +2543,7 @@
       "id": 2791834,
       "city": "Malmédy",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12654,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 2793857,
       "city": "Kuurne",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12638,
       "club_exception": false
@@ -2561,7 +2561,7 @@
       "id": 2801060,
       "city": "Bressoux",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12588,
       "club_exception": false
@@ -2570,7 +2570,7 @@
       "id": 2797128,
       "city": "Grez-Doiceau",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12367,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 2789483,
       "city": "Oud-Turnhout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12354,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 2801754,
       "city": "Bocholt",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12346,
       "club_exception": false
@@ -2597,7 +2597,7 @@
       "id": 2783347,
       "city": "Zandhoven",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12306,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 2786581,
       "city": "Sint-Michiels",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12297,
       "club_exception": false
@@ -2615,7 +2615,7 @@
       "id": 2791951,
       "city": "Machelen",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12252,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 2803083,
       "city": "Arendonk",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12247,
       "club_exception": false
@@ -2633,7 +2633,7 @@
       "id": 2798700,
       "city": "Erembodegem",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12152,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 2801743,
       "city": "Boechout",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12145,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 2789654,
       "city": "Opwijk",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 12045,
       "club_exception": false
@@ -2660,7 +2660,7 @@
       "id": 2791261,
       "city": "Mettet",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 12014,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 2784804,
       "city": "Veurne",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 11983,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 2792423,
       "city": "Liedekerke",
       "region_id": "BEL-VLG",
-      "region": "Flanders",
+      "region": "Vlaanderen",
       "country": "BEL",
       "population": 11980,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 2787948,
       "city": "Rochefort",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 11978,
       "club_exception": false
@@ -2696,7 +2696,7 @@
       "id": 2789475,
       "city": "Ougrée",
       "region_id": "BEL-WAL",
-      "region": "Wallonia",
+      "region": "Wallonie",
       "country": "BEL",
       "population": 11975,
       "club_exception": false

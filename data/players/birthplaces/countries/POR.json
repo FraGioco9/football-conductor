@@ -5,7 +5,7 @@
       "id": 2267057,
       "city": "Lisboa",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 517802,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2271772,
       "city": "Amadora",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 178858,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2264268,
       "city": "Queluz",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 103399,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2270503,
       "city": "Cacém",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 93982,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2271977,
       "city": "Algueirão",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 66250,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2266977,
       "city": "Loures",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 66231,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2263827,
       "city": "Rio de Mouro",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 54695,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2265467,
       "city": "Odivelas",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 54624,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2263352,
       "city": "São Domingos de Rana",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 46718,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2266940,
       "city": "Lumiar",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 46334,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2265428,
       "city": "Olival",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 42961,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 2268728,
       "city": "Damaia",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 37607,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2270962,
       "city": "Benfica",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 36985,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2269594,
       "city": "Cascais",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 36436,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2266629,
       "city": "Marvila",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 35463,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 2265464,
       "city": "Oeiras",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 35000,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2265432,
       "city": "Olivais",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 33788,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2272215,
       "city": "Alcabideche",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 33315,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 6930162,
       "city": "Alvalade",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 31813,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2264359,
       "city": "Póvoa de Santa Iria",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 28901,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 2266621,
       "city": "Massamá",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 28112,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2272005,
       "city": "Alfornelos",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 27093,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2262912,
       "city": "Sintra",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 26193,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2265326,
       "city": "Paço de Arcos",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 25974,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2262581,
       "city": "Torres Vedras",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 24443,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2268436,
       "city": "Estoril",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 23700,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2270157,
       "city": "Carnaxide",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 23698,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2265927,
       "city": "Monte Estoril",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 23375,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2262968,
       "city": "Sete Rios",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 23261,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2264526,
       "city": "Pontinha",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 23249,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2265726,
       "city": "Moscavide e Portela",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 22488,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 11886964,
       "city": "Parque das Nações",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 22382,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2271337,
       "city": "Azambuja",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 21422,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2271547,
       "city": "Areeiro",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 21160,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 2270981,
       "city": "Belas",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 21019,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2267067,
       "city": "Linda-a-Velha",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 20895,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2268373,
       "city": "Falagueira",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 20788,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2270184,
       "city": "Carcavelos",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 20366,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2270377,
       "city": "Camarate",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 20177,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 6941014,
       "city": "Ponta Delgada",
       "region_id": "POR-23",
-      "region": "Azores",
+      "region": "Açores",
       "country": "POR",
       "population": 20056,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2271985,
       "city": "Algés",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 19327,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 2263326,
       "city": "São João da Talha",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 18925,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2263523,
       "city": "Santa Iria da Azóia",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 18573,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2261639,
       "city": "Vila Franca de Xira",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 18355,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2270148,
       "city": "Carnide",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 18028,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2263667,
       "city": "Sacavém",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 17718,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2264087,
       "city": "Ramada",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 17535,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 2265169,
       "city": "Parede",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 17212,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 2270978,
       "city": "Belém",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 16546,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2261697,
       "city": "Vialonga",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 16088,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2270629,
       "city": "Buraca",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 16081,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2270339,
       "city": "Campo Grande",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 15514,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2264357,
       "city": "Póvoa de Santo Adrião",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 14897,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2270338,
       "city": "Campolide",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 14787,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 3372965,
       "city": "Lagoa",
       "region_id": "POR-23",
-      "region": "Azores",
+      "region": "Açores",
       "country": "POR",
       "population": 14442,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2270475,
       "city": "Cadaval",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 14228,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 6930167,
       "city": "Graça",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 13956,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2264403,
       "city": "Porto Salvo",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 13867,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 11886963,
       "city": "Baixa",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 12765,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 2271001,
       "city": "Beato António",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 12737,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 2266865,
       "city": "Mafra",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 12259,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 3373348,
       "city": "Angra do Heroísmo",
       "region_id": "POR-23",
-      "region": "Azores",
+      "region": "Açores",
       "country": "POR",
       "population": 12045,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 2271140,
       "city": "Barcarena",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 11968,
       "club_exception": false
@@ -2192,7 +2192,7 @@
       "id": 2270290,
       "city": "Caneças",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10978,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 2262465,
       "city": "Unhos",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10712,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 2269280,
       "city": "Charneca",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10509,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 2263327,
       "city": "São João das Lampas",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10484,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 2270084,
       "city": "Carregado",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10474,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 2261760,
       "city": "Venda do Pinheiro",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 10000,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 6930127,
       "city": "Bairro Alto",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 9658,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 2266777,
       "city": "Malveira",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 9647,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 2272036,
       "city": "Alenquer",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 9626,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 2268358,
       "city": "Famões",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 9435,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 2266961,
       "city": "Lourinhã",
       "region_id": "POR-14",
-      "region": "Lisbon",
+      "region": "Lisboa",
       "country": "POR",
       "population": 9196,
       "club_exception": false

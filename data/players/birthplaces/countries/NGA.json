@@ -32,7 +32,7 @@
       "id": 2352778,
       "city": "Abuja",
       "region_id": "NGA-11",
-      "region": "FCT",
+      "region": "Federal Capital Territory",
       "country": "NGA",
       "population": 2690000,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2333604,
       "city": "Kuje",
       "region_id": "NGA-11",
-      "region": "FCT",
+      "region": "Federal Capital Territory",
       "country": "NGA",
       "population": 97367,
       "club_exception": false

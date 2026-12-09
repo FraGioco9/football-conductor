@@ -5,7 +5,7 @@
       "id": 1850147,
       "city": "東京都",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 9733276,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 1853909,
       "city": "大阪市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 2753862,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2128295,
       "city": "札幌市",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 1973832,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 1857910,
       "city": "京都市",
       "region_id": "JPN-22",
-      "region": "Kyoto",
+      "region": "Kyōto",
       "country": "JPN",
       "population": 1463723,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 1853195,
       "city": "Sakai",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 826161,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 8469289,
       "city": "大田区",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 748081,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 1863440,
       "city": "Hachiōji",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 579355,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 1862752,
       "city": "Higashiosaka",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 493940,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 1854487,
       "city": "大分市",
       "region_id": "JPN-30",
-      "region": "Oita",
+      "region": "Ōita",
       "country": "JPN",
       "population": 477715,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 8469284,
       "city": "葛飾区",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 453093,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 1857871,
       "city": "Machida",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 431079,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 1862540,
       "city": "枚方市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 406331,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 1849837,
       "city": "Toyonaka",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 401558,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 1851483,
       "city": "Suita",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 385567,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 1850910,
       "city": "Takatsuki",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 354468,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 8715035,
       "city": "Nakano",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 344880,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2130629,
       "city": "旭川",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 333530,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 8469285,
       "city": "北区",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 332140,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 1859146,
       "city": "Kochi",
       "region_id": "JPN-20",
-      "region": "Kochi",
+      "region": "Kōchi",
       "country": "JPN",
       "population": 332059,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 1862033,
       "city": "茨木市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 287730,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2130188,
       "city": "Hakodate",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 275730,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 1848522,
       "city": "Yao",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 273213,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 11611632,
       "city": "Fuchū",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 262790,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 13353696,
       "city": "Minato City",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 260486,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 1864518,
       "city": "Chōfu",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 242614,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 6697563,
       "city": "寝屋川市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 238549,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 1850692,
       "city": "西東京市",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 207388,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 1859383,
       "city": "Kishiwada",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 205561,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 11611930,
       "city": "Kodaira",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 198739,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 1849372,
       "city": "Uji",
       "region_id": "JPN-22",
-      "region": "Kyoto",
+      "region": "Kyōto",
       "country": "JPN",
       "population": 192925,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 1862599,
       "city": "Hino",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 190435,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 1861107,
       "city": "Izumi",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 184615,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 11611487,
       "city": "Tachikawa",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 183581,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2127733,
       "city": "苫小牧",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 174806,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 13353695,
       "city": "Chūō",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 169179,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2129376,
       "city": "Kushiro",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 167875,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 2128815,
       "city": "帯広",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 166536,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 7279570,
       "city": "東村山市",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 151815,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 1856367,
       "city": "Musashino",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 150149,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 6822129,
       "city": "Tama",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 148285,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 1856584,
       "city": "Moriguchi",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 143096,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 1857046,
       "city": "箕面市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 136868,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2130404,
       "city": "Ebetsu",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 133953,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 1854162,
       "city": "Ōme",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 133535,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 1850034,
       "city": "Tondabayashichō",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 132873,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 1860871,
       "city": "Kadoma",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 131727,
       "club_exception": false
@@ -1859,7 +1859,7 @@
       "id": 1857568,
       "city": "Matsubara",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 130855,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 1858964,
       "city": "Kokubunji",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 129242,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 11612579,
       "city": "Koganei",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 126074,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 1864750,
       "city": "Beppu",
       "region_id": "JPN-30",
-      "region": "Oita",
+      "region": "Ōita",
       "country": "JPN",
       "population": 122643,
       "club_exception": false
@@ -2021,7 +2021,7 @@
       "id": 1864416,
       "city": "大東",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 119367,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 2129537,
       "city": "Kitami",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 119135,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 11611628,
       "city": "Higashikurume",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 117020,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 2128574,
       "city": "Otaru",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 115333,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 6822132,
       "city": "Akishima",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 113949,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 6825496,
       "city": "Habikino",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 109479,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 1861795,
       "city": "池田市",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 104993,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 6825498,
       "city": "Kawachi-Nagano",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 101692,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 1861091,
       "city": "Izumisano",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 100131,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 2130452,
       "city": "Chitose",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 97950,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 1860635,
       "city": "Kameoka",
       "region_id": "JPN-22",
-      "region": "Kyoto",
+      "region": "Kyōto",
       "country": "JPN",
       "population": 97181,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 2129101,
       "city": "Muroran",
       "region_id": "JPN-12",
-      "region": "Hokkaido",
+      "region": "Hokkaidō",
       "country": "JPN",
       "population": 96197,
       "club_exception": false
@@ -2660,7 +2660,7 @@
       "id": 11612578,
       "city": "Inagi",
       "region_id": "JPN-40",
-      "region": "Tokyo",
+      "region": "Tōkyō",
       "country": "JPN",
       "population": 93151,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 1860765,
       "city": "Kaizuka",
       "region_id": "JPN-32",
-      "region": "Osaka",
+      "region": "Ōsaka",
       "country": "JPN",
       "population": 92632,
       "club_exception": false
@@ -2696,7 +2696,7 @@
       "id": 1857766,
       "city": "Maizuru",
       "region_id": "JPN-22",
-      "region": "Kyoto",
+      "region": "Kyōto",
       "country": "JPN",
       "population": 92465,
       "club_exception": false

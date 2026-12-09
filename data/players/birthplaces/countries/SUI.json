@@ -5,7 +5,7 @@
       "id": 2657896,
       "city": "Zürich",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 415367,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2660646,
       "city": "Geneva",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 201741,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2661604,
       "city": "Basel",
       "region_id": "SUI-BS",
-      "region": "Basel-City",
+      "region": "Basel-Stadt",
       "country": "SUI",
       "population": 177595,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2657970,
       "city": "Winterthur",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 111840,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2659811,
       "city": "Luzern",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 81691,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2658822,
       "city": "Sankt Gallen",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 75833,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2661169,
       "city": "Cuira",
       "region_id": "SUI-GR",
-      "region": "Grisons",
+      "region": "Graubünden",
       "country": "SUI",
       "population": 35373,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2659099,
       "city": "Rapperswil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 34776,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2658216,
       "city": "Uster",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 34715,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2660911,
       "city": "Emmen",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 30926,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2658154,
       "city": "Vernier",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 30086,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2660104,
       "city": "Kriens",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 25010,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2658010,
       "city": "Wetzikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 24764,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2657996,
       "city": "Wil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 23955,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2660305,
       "city": "Horgen",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 22662,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2659292,
       "city": "Opfikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 21554,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2661015,
       "city": "Dietikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 20893,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 2661338,
       "city": "Bülach",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 20443,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3206590,
       "city": "Riehen",
       "region_id": "SUI-BS",
-      "region": "Basel-City",
+      "region": "Basel-Stadt",
       "country": "SUI",
       "population": 20000,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2660971,
       "city": "Dübendorf",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 19882,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 2659667,
       "city": "Meyrin",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 19772,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2661265,
       "city": "Carouge",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 19344,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2660221,
       "city": "Jona",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 17655,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2659296,
       "city": "Onex",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 17302,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2660549,
       "city": "Gossau",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 17043,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2660127,
       "city": "Kloten",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 16289,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 6295520,
       "city": "Stadt Winterthur (Kreis 1)",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 16182,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2659873,
       "city": "Littau",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 16121,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 6295531,
       "city": "Seen (Kreis 3)",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 15434,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2661861,
       "city": "Adliswil",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 15230,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2659703,
       "city": "Meilen",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 14207,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2658388,
       "city": "Thalwil",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 13296,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 2658082,
       "city": "Wädenswil",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 13269,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 3209505,
       "city": "Thônex",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 13057,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 2658209,
       "city": "Uzwil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 12885,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2658724,
       "city": "Schlieren",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 12695,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 6295524,
       "city": "Wülflingen (Kreis 6)",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 12598,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2660298,
       "city": "Horw",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 12348,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2661842,
       "city": "Affoltern am Albis",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 12226,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2659219,
       "city": "Pfäffikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 11931,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2658060,
       "city": "Wallisellen",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 11705,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2660089,
       "city": "Küsnacht",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 11525,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2660953,
       "city": "Ebikon",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 11471,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 2658151,
       "city": "Versoix",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 11467,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2660338,
       "city": "Hinwil",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 11135,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2661039,
       "city": "Davos",
       "region_id": "SUI-GR",
-      "region": "Grisons",
+      "region": "Graubünden",
       "country": "SUI",
       "population": 10898,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2661766,
       "city": "Altstätten",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 10574,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 2659190,
       "city": "Plan-les-Ouates",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 10540,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 3209498,
       "city": "Chêne-Bougeries",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 10487,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2661349,
       "city": "Buchs",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 10418,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2659050,
       "city": "Richterswil",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 10189,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2658440,
       "city": "Sursee",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 9953,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2658143,
       "city": "Veyrier",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 9800,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 2660532,
       "city": "Le Grand-Saconnex",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 9781,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2661547,
       "city": "Bernex",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 9759,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 2660762,
       "city": "Flawil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 9739,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2658909,
       "city": "Rüti",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 9576,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 2660309,
       "city": "Hombrechtikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 9212,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2659332,
       "city": "Urdorf",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 9205,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2660860,
       "city": "Eschenbach",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 9175,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 2660575,
       "city": "Goldach",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 9094,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2658969,
       "city": "Rorschach",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 9000,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2660042,
       "city": "Landquart",
       "region_id": "SUI-GR",
-      "region": "Grisons",
+      "region": "Graubünden",
       "country": "SUI",
       "population": 8886,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2660942,
       "city": "Egg",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 8829,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 2657968,
       "city": "Wittenbach",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 8542,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 2660332,
       "city": "Hochdorf",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 8192,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2660155,
       "city": "Kirchberg",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 8127,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 2658042,
       "city": "Wattwil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 8089,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2661191,
       "city": "Chêne-Bourg",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 7959,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2659772,
       "city": "Männedorf",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 7951,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2657978,
       "city": "Willisau",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 7780,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2659357,
       "city": "Oberriet",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 7675,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 2659083,
       "city": "Regensdorf",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 7531,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2660913,
       "city": "Embrach",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 7088,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 2661599,
       "city": "Bassersdorf",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 7010,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 6640317,
       "city": "Langnau am Albis",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 7000,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 2660277,
       "city": "Igis",
       "region_id": "SUI-GR",
-      "region": "Grisons",
+      "region": "Graubünden",
       "country": "SUI",
       "population": 6828,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 2661001,
       "city": "Domat",
       "region_id": "SUI-GR",
-      "region": "Grisons",
+      "region": "Graubünden",
       "country": "SUI",
       "population": 6817,
       "club_exception": false
@@ -1886,7 +1886,7 @@
       "id": 2661689,
       "city": "Au",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 6673,
       "club_exception": false
@@ -1949,7 +1949,7 @@
       "id": 6691492,
       "city": "Cologny",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 6617,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 2659708,
       "city": "Meggen",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 6533,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 2660161,
       "city": "Kilchberg",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 6511,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 6620245,
       "city": "Thal",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 6433,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 2658914,
       "city": "Ruswil",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 6432,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 2660543,
       "city": "Grabs",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 6384,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 2659776,
       "city": "Malters",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 6181,
       "club_exception": false
@@ -2102,7 +2102,7 @@
       "id": 2661014,
       "city": "Dietlikon / Dietlikon (Dorf)",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 6149,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 2658793,
       "city": "Sargans",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 6134,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 2659489,
       "city": "Neuenkirch",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 5963,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2657912,
       "city": "Zollikon",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5812,
       "club_exception": false
@@ -2228,7 +2228,7 @@
       "id": 2659392,
       "city": "Oberengstringen",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5805,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 2658518,
       "city": "Stäfa",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5737,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 7779000,
       "city": "Les Avanchets",
       "region_id": "SUI-GE",
-      "region": "Geneva",
+      "region": "Genève",
       "country": "SUI",
       "population": 5730,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 2659331,
       "city": "Oberuzwil",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5616,
       "club_exception": false
@@ -2354,7 +2354,7 @@
       "id": 2661862,
       "city": "Adligenswil",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 5576,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 2658210,
       "city": "Uznach",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5561,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 2661021,
       "city": "Diepoldsau",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5401,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 2658816,
       "city": "Sankt Margrethen",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5395,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 2661350,
       "city": "Buchrain",
       "region_id": "SUI-LU",
-      "region": "Lucerne",
+      "region": "Luzern",
       "country": "SUI",
       "population": 5341,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 2658927,
       "city": "Rümlang",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5144,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 2661644,
       "city": "Bad Ragaz",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5063,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 2660515,
       "city": "Greifensee",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5032,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 2660359,
       "city": "Herrliberg",
       "region_id": "SUI-ZH",
-      "region": "Zurich",
+      "region": "Zürich",
       "country": "SUI",
       "population": 5025,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 2658061,
       "city": "Walenstadt",
       "region_id": "SUI-SG",
-      "region": "Saint Gallen",
+      "region": "St. Gallen",
       "country": "SUI",
       "population": 5000,
       "club_exception": false

@@ -41,7 +41,7 @@
       "id": 3660689,
       "city": "Ambato",
       "region_id": "ECU-19",
-      "region": "Tungurahua Province",
+      "region": "Tungurahua",
       "country": "ECU",
       "population": 387309,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3652350,
       "city": "Riobamba",
       "region_id": "ECU-06",
-      "region": "Chimborazo Province",
+      "region": "Chimborazo",
       "country": "ECU",
       "population": 264048,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3652743,
       "city": "Puerto Francisco de Orellana",
       "region_id": "ECU-24",
-      "region": "Orellana Province",
+      "region": "Orellana",
       "country": "ECU",
       "population": 48144,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3654853,
       "city": "La Troncal",
       "region_id": "ECU-04",
-      "region": "Canar",
+      "region": "Cañar",
       "country": "ECU",
       "population": 36353,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 3660434,
       "city": "Azogues",
       "region_id": "ECU-04",
-      "region": "Canar",
+      "region": "Cañar",
       "country": "ECU",
       "population": 34877,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3652584,
       "city": "Puyo",
       "region_id": "ECU-17",
-      "region": "Pastaza Province",
+      "region": "Pastaza",
       "country": "ECU",
       "population": 24881,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 3654541,
       "city": "Macas",
       "region_id": "ECU-15",
-      "region": "Morona-Santiago Province",
+      "region": "Morona Santiago",
       "country": "ECU",
       "population": 23687,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 3660152,
       "city": "Boca Suno",
       "region_id": "ECU-24",
-      "region": "Orellana Province",
+      "region": "Orellana",
       "country": "ECU",
       "population": 20313,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 3653287,
       "city": "Pelileo",
       "region_id": "ECU-19",
-      "region": "Tungurahua Province",
+      "region": "Tungurahua",
       "country": "ECU",
       "population": 16572,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 3660798,
       "city": "Alausí",
       "region_id": "ECU-06",
-      "region": "Chimborazo Province",
+      "region": "Chimborazo",
       "country": "ECU",
       "population": 14294,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3657594,
       "city": "Guano",
       "region_id": "ECU-06",
-      "region": "Chimborazo Province",
+      "region": "Chimborazo",
       "country": "ECU",
       "population": 12659,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 3659852,
       "city": "Cañar",
       "region_id": "ECU-04",
-      "region": "Canar",
+      "region": "Cañar",
       "country": "ECU",
       "population": 9900,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 3660346,
       "city": "Baños",
       "region_id": "ECU-19",
-      "region": "Tungurahua Province",
+      "region": "Tungurahua",
       "country": "ECU",
       "population": 9501,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3653159,
       "city": "Píllaro",
       "region_id": "ECU-19",
-      "region": "Tungurahua Province",
+      "region": "Tungurahua",
       "country": "ECU",
       "population": 7462,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 3650956,
       "city": "Sucúa",
       "region_id": "ECU-15",
-      "region": "Morona-Santiago Province",
+      "region": "Morona Santiago",
       "country": "ECU",
       "population": 7413,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 3653523,
       "city": "Palora",
       "region_id": "ECU-15",
-      "region": "Morona-Santiago Province",
+      "region": "Morona Santiago",
       "country": "ECU",
       "population": 6472,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 3657661,
       "city": "Gualaquiza",
       "region_id": "ECU-15",
-      "region": "Morona-Santiago Province",
+      "region": "Morona Santiago",
       "country": "ECU",
       "population": 4611,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 3653773,
       "city": "Nuevo Rocafuerte",
       "region_id": "ECU-24",
-      "region": "Orellana Province",
+      "region": "Orellana",
       "country": "ECU",
       "population": 657,
       "club_exception": false

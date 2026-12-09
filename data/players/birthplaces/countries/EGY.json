@@ -5,7 +5,7 @@
       "id": 360630,
       "city": "Cairo",
       "region_id": "EGY-11",
-      "region": "Cairo",
+      "region": "Al-Qāhira",
       "country": "EGY",
       "population": 9606916,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 361058,
       "city": "Alexandria",
       "region_id": "EGY-06",
-      "region": "Alexandria",
+      "region": "Al-Iskandariyya",
       "country": "EGY",
       "population": 5263542,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 360995,
       "city": "Giza",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 4367343,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 358619,
       "city": "Port Said",
       "region_id": "EGY-19",
-      "region": "Port Said",
+      "region": "Būr Sa'id",
       "country": "EGY",
       "population": 780515,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 360502,
       "city": "الأقصر",
       "region_id": "EGY-28",
-      "region": "Luxor",
+      "region": "Al-Uqṣur",
       "country": "EGY",
       "population": 422407,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 353219,
       "city": "6th of October City",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 368650,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 7799991,
       "city": "New Cairo",
       "region_id": "EGY-11",
-      "region": "Cairo",
+      "region": "Al-Qāhira",
       "country": "EGY",
       "population": 313139,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 358048,
       "city": "Damietta",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 305920,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 13680149,
       "city": "Az-Zuhūr",
       "region_id": "EGY-19",
-      "region": "Port Said",
+      "region": "Būr Sa'id",
       "country": "EGY",
       "population": 266381,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 355795,
       "city": "Ḩalwān",
       "region_id": "EGY-11",
-      "region": "Cairo",
+      "region": "Al-Qāhira",
       "country": "EGY",
       "population": 230000,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 361291,
       "city": "Hurghada",
       "region_id": "EGY-02",
-      "region": "Red Sea",
+      "region": "Al-Baḥr al-Aḥmar",
       "country": "EGY",
       "population": 207132,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 361546,
       "city": "Arīsh",
       "region_id": "EGY-27",
-      "region": "North Sinai",
+      "region": "Shamāl Sīnā'",
       "country": "EGY",
       "population": 199243,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 361179,
       "city": "Al Ḩawāmidīyah",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 155055,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 13680148,
       "city": "Aḍ-Ḍawāḥy",
       "region_id": "EGY-19",
-      "region": "Port Said",
+      "region": "Būr Sa'id",
       "country": "EGY",
       "population": 148624,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 353492,
       "city": "Kirdāsah",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 137588,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 12640364,
       "city": "Ash-Shaykh Zāyid",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 95854,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 359576,
       "city": "Awsīm",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 94174,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 7799998,
       "city": "El Shorouk",
       "region_id": "EGY-11",
-      "region": "Cairo",
+      "region": "Al-Qāhira",
       "country": "EGY",
       "population": 91899,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 361473,
       "city": "Al Badrashayn",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 90833,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 362865,
       "city": "Abū an Numrus",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 86601,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 360923,
       "city": "Al Khārjah",
       "region_id": "EGY-13",
-      "region": "New Valley",
+      "region": "Al-Wādī al-Jadīd",
       "country": "EGY",
       "population": 83108,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 12640357,
       "city": "Al-Khārijah",
       "region_id": "EGY-13",
-      "region": "New Valley",
+      "region": "Al-Wādī al-Jadīd",
       "country": "EGY",
       "population": 83108,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 9075170,
       "city": "Būr Fu’ād",
       "region_id": "EGY-19",
-      "region": "Port Said",
+      "region": "Būr Sa'id",
       "country": "EGY",
       "population": 81591,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 359900,
       "city": "Aş Şaff",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 61531,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 421251,
       "city": "Dumyāţ al Jadīdah",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 54508,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 358620,
       "city": "Safaga",
       "region_id": "EGY-02",
-      "region": "Red Sea",
+      "region": "Al-Baḥr al-Aḥmar",
       "country": "EGY",
       "population": 53639,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 354699,
       "city": "Kafr al Baţţīkh",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 47198,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 346201,
       "city": "Zaafarana",
       "region_id": "EGY-02",
-      "region": "Red Sea",
+      "region": "Al-Baḥr al-Aḥmar",
       "country": "EGY",
       "population": 46993,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 434129,
       "city": "Burj al ‘Arab al Jadīdah",
       "region_id": "EGY-06",
-      "region": "Alexandria",
+      "region": "Al-Iskandariyya",
       "country": "EGY",
       "population": 45865,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 361495,
       "city": "Al ‘Ayyāţ",
       "region_id": "EGY-08",
-      "region": "Giza",
+      "region": "Al-Jīza",
       "country": "EGY",
       "population": 45793,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 350207,
       "city": "Ras Gharib",
       "region_id": "EGY-02",
-      "region": "Red Sea",
+      "region": "Al-Baḥr al-Aḥmar",
       "country": "EGY",
       "population": 44852,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 350350,
       "city": "Rafaḩ",
       "region_id": "EGY-27",
-      "region": "North Sinai",
+      "region": "Shamāl Sīnā'",
       "country": "EGY",
       "population": 44215,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 356945,
       "city": "Fāraskūr",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 43400,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 9073431,
       "city": "Aţ Ţārif",
       "region_id": "EGY-13",
-      "region": "New Valley",
+      "region": "Al-Wādī al-Jadīd",
       "country": "EGY",
       "population": 38871,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 349340,
       "city": "شرم الشيخ",
       "region_id": "EGY-26",
-      "region": "South Sinai",
+      "region": "Janūb Sīnā'",
       "country": "EGY",
       "population": 38478,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 359678,
       "city": "El-Tor",
       "region_id": "EGY-26",
-      "region": "South Sinai",
+      "region": "Janūb Sīnā'",
       "country": "EGY",
       "population": 38285,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 362288,
       "city": "Abū Qīr",
       "region_id": "EGY-06",
-      "region": "Alexandria",
+      "region": "Al-Iskandariyya",
       "country": "EGY",
       "population": 37997,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 415561,
       "city": "Badr",
       "region_id": "EGY-11",
-      "region": "Cairo",
+      "region": "Al-Qāhira",
       "country": "EGY",
       "population": 32940,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 433441,
       "city": "Banī Suwayf al Jadīdah",
       "region_id": "EGY-02",
-      "region": "Red Sea",
+      "region": "Al-Baḥr al-Aḥmar",
       "country": "EGY",
       "population": 32278,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 12640363,
       "city": "Ar-Rawḍah",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 31240,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 347422,
       "city": "Ţūd",
       "region_id": "EGY-28",
-      "region": "Luxor",
+      "region": "Al-Uqṣur",
       "country": "EGY",
       "population": 30780,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 359841,
       "city": "As Sarw",
       "region_id": "EGY-20",
-      "region": "Damietta",
+      "region": "Dumyāṭ",
       "country": "EGY",
       "population": 29286,
       "club_exception": false

@@ -63,7 +63,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "2a87f5a04286c4be1c499becfe706428988cde27a86dbfce51963c8f09d8b520"
+      "sha256": "609afe28919288abbab73385cac30241a66e9de0fca59c5bc64ef472e2d9622b"
     },
     {
       "code": "ARG",
@@ -71,7 +71,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "c7c0de4ddbe0fa651a30eef124c07664b3d719fc2762aeb7062571e62e926a24"
+      "sha256": "eb917768c33e585b7a49fbb83f4b8bd614778ef50941ab9ac18d647b0d109f2f"
     },
     {
       "code": "AUS",
@@ -87,7 +87,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "5d0d93dddbf0a53534fced47aedc2021b52afa0cb1fcf1f64b7a1403a2225392"
+      "sha256": "c7511550ae3bccc0a481a6bca00b1f8f9df7ade2cafd25a5df1dfd8429bee1f3"
     },
     {
       "code": "BEL",
@@ -95,7 +95,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "549ba9bccee927bdece0b64731eac34650b104fb98f817234eba14bc04060e44"
+      "sha256": "c0f54826c6bc61b13d7c1b8d8f7b04f26511db13926f063fcb44689fa7a53e0e"
     },
     {
       "code": "BRA",
@@ -103,7 +103,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "9bb603592c255a600af2789d627a811fe3a548ed3e2e43266a5da7ad291bda5e"
+      "sha256": "b41aac4f795c8c726bcf870e72816159bf5ceaa2d90de24a8d9a10926416bb02"
     },
     {
       "code": "CAN",
@@ -111,7 +111,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "37ec6e98fb3690e75ea29af7b8771985eafb0e1ac191a6ce03678a68c8292c25"
+      "sha256": "0e68368efffce43e41f0fe91a30ee538b3bc0cb6ccf2cda6b5826d83642541a2"
     },
     {
       "code": "CHI",
@@ -119,7 +119,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "d242ab998cb9f44b397c7b77852e19cc1725722a12b2f6504d19ef06fc051abf"
+      "sha256": "d8a6eaa27e546fc937755bd29901aa4de5cbf9b7da5e99f5d245fabcea2082e3"
     },
     {
       "code": "CIV",
@@ -127,7 +127,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "d864691839a4d29466562a393c065813001660d3e27c58ead69bb75c4e654dd0"
+      "sha256": "ddf8a992c750aec1a21bcfdee61e4a4830efc2f5bc9b9eaf863c8ada590901f9"
     },
     {
       "code": "CMR",
@@ -135,7 +135,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "98b5b87a34da2e2571635f42188476a036fc1ff053a567afeb188a64aa9cd996"
+      "sha256": "14afbb7f64ebf621e13b12935107cb095425af2b2ebae72f1ff5bfdc64d7f4b7"
     },
     {
       "code": "COD",
@@ -143,7 +143,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "12bcb5c67bc293a818fde2a89b04fe6757fe2018b450b61088d8e33b7c27d4f1"
+      "sha256": "6cca598a82286b2ccac276cbb4f538f83138cfb3c78ee047c9423f24aaae724a"
     },
     {
       "code": "COL",
@@ -151,7 +151,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "a051d5e5cc5dab050bc3f1be182b38cc0d3f7fce982cbc387e80c814b28fd1ed"
+      "sha256": "42ef93597ac9c8cf82445fa121fe1cd2c24e8cd4a1e31e63411a5866821bccd5"
     },
     {
       "code": "CRO",
@@ -159,7 +159,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "bd9cff0eb413b5b1b2555c1ca7e12b56a6433cac3146f65bf0d7d40b3eac93b6"
+      "sha256": "3adc0df5df6887888abb9870a0da7bb38afb73aaac180abe77dbf2d29de503f8"
     },
     {
       "code": "DEN",
@@ -167,7 +167,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "73e283aa206f95e250f44421258c7a7ffcfb1e394c58da721ddcacf472146f92"
+      "sha256": "e3bf80371540a1866093c32aec4e3836949d22368b20432a1a7edba207444ce5"
     },
     {
       "code": "ECU",
@@ -175,7 +175,7 @@
       "quota": 200,
       "count": 127,
       "quota_count": 127,
-      "sha256": "9bb31ebe30e2c8d537bf7b38bc106eb3ad570605a2015b16fbb07b693edb76a5"
+      "sha256": "b99c29f8990d0373cd25c52e031d23bd209aac63260a852ed9bc4fdcdd6125ed"
     },
     {
       "code": "EGY",
@@ -183,7 +183,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "3e76f252dec470aacd97502374c3dc4dd816b0ae636e29f389e740ca5fb96e90"
+      "sha256": "4731b76ddb20abd441b33cd24868fa41bff99c8ce48f6e376d275ee15cb58555"
     },
     {
       "code": "ENG",
@@ -199,7 +199,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "8d308d8fb8e0d62b6605923bef29e0611f29e019b7f58c67eb1aadf66257ac70"
+      "sha256": "f5a1e87165492db5878f9447940d612a6ce9c9ba87b004b3ca6dae6ac846385f"
     },
     {
       "code": "FRA",
@@ -207,7 +207,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "225f78521565303d0002e0ada5bba4cfb832482e2d3630e92c28c6834e45a3fb"
+      "sha256": "4da2c804c7cd7c87011621900a76d068d64fbd2b0094cde024c00d801ac629b6"
     },
     {
       "code": "GER",
@@ -215,7 +215,7 @@
       "quota": 300,
       "count": 301,
       "quota_count": 300,
-      "sha256": "473339362a5bc438e25ad1b3639baaefd1d457db7600e7249967c4559e5def0a"
+      "sha256": "935795b825428e6494965f696cd7267534a6ca9f2e946cadacd16098a1ae6306"
     },
     {
       "code": "GRE",
@@ -223,7 +223,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "67dd3aa3e411a59091610cbf268f545808c295b669b56855c029a20f1bf2b682"
+      "sha256": "ef0e12c166c3cd867f6dc2fe122b46a16c3e316b7619db9238e94b9b82eb255f"
     },
     {
       "code": "HUN",
@@ -231,7 +231,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "7e66a69304d136b6b597efab2ea2f2b621282e404276abfaf681c47a9051e800"
+      "sha256": "45b1ad86d8041b0c94469327f37b086725b93a0cf385c2a9319b2c0d268914d7"
     },
     {
       "code": "IRN",
@@ -239,7 +239,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "f276ad84cf15af5d4c3c00bd80ddc4cc24dea0472f940b4565903ac943cbce4e"
+      "sha256": "d0a9645c4dca49114bd1b60aca2d30ace012fab5d137f335d65a5d4a65036c1d"
     },
     {
       "code": "ITA",
@@ -247,7 +247,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "2bdf48660638e7339a53e6b6e4aa6ddb0daafb733870a8f095a5bd8900514931"
+      "sha256": "003490fe6f335f49da9830398f5a37271825347e0a70b6f978e7ea07f2c05737"
     },
     {
       "code": "JPN",
@@ -255,7 +255,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "80b76a7ec5b20c091a851d65290bb0c815dba9fefae31ca8802fe02d6519a75c"
+      "sha256": "e73aba21a3760a8d359fbc226bc0884328ab60012661a6dbbb9ceb2d91ed96fa"
     },
     {
       "code": "KOR",
@@ -263,7 +263,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "2a7c073e2c3c4858863a28fd1d757cd68f725510441d5064f20e14bba6a809a8"
+      "sha256": "8e0567813d1c9f1995bb0a4e4ab731a3f6b28009d47ad75403f16fcce030c6fd"
     },
     {
       "code": "MAR",
@@ -271,7 +271,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "94afe1851bba33e910a4384fe172b108af7f786a50c76045c703e0ba8898a44f"
+      "sha256": "9bc49c79c9d203a65d2ea61e1df69b692d1ceb38500256fda747ff59be8e8588"
     },
     {
       "code": "MCO",
@@ -279,7 +279,7 @@
       "quota": 0,
       "count": 1,
       "quota_count": 0,
-      "sha256": "f592f6b3b1bfd4fbe3f1a72322c3ad63667b0dcfa36fb36ad2d5e840bfe0e97d"
+      "sha256": "98c495b1b226fbd4c70b29bfb865de5ab2d0ac54fe9b0642a2060d213080d5c5"
     },
     {
       "code": "MEX",
@@ -287,7 +287,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "4945f35ef40a8d9583de45d3230b92e2e89c4836628b5930dac630a649e68958"
+      "sha256": "7c353e2a001844c0fbc2ccd6e145459ade2a85fb8a81a95f1b0ce77df2d7ff6d"
     },
     {
       "code": "MLI",
@@ -303,7 +303,7 @@
       "quota": 300,
       "count": 301,
       "quota_count": 300,
-      "sha256": "13ddec6529a6f39ea8e763f4c9132f063ee219b98628c81f34885f95336672de"
+      "sha256": "6d04578e58dc9376337f04f8cdca9f2109f729422f193121b19bcfa15f12b51f"
     },
     {
       "code": "NGA",
@@ -311,7 +311,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "ee27bbe0675d9da13388e724e40cc4b750fef13eac11a49ee9f6fed18a38e028"
+      "sha256": "d71b6ead80d999a4c20336b8c0d82a64b5f8c016ac53fcd17e26917631a1413e"
     },
     {
       "code": "NOR",
@@ -327,7 +327,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "3be81d55f0043f483dccc1046edf4d33c12332bb552f1a4677b630674954ab33"
+      "sha256": "46298a5ad9a23e313145b54c86201f77405f2735e13b8717f98ba7f6fa3561a1"
     },
     {
       "code": "PAR",
@@ -335,7 +335,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "ffe5dc9d9c2d5c28c9e61b84ccba93caa6018935cf26c6df986f8392b4591ea2"
+      "sha256": "2ade54de7fb9feb4ac94ef2cb61dbfa57c84f25fcb22f3151d18d0b3fb26c24c"
     },
     {
       "code": "POL",
@@ -343,7 +343,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "b9af61013a262ea7afa53059d6e2d38c06a85a74c6650991bfb0c4dd0f80e526"
+      "sha256": "d9a29091ab2c9b9be1bc1532dec87fa1936a145ecae1d4ef60deed9a3e011a3d"
     },
     {
       "code": "POR",
@@ -351,7 +351,7 @@
       "quota": 300,
       "count": 302,
       "quota_count": 300,
-      "sha256": "c6b47123dd443bb80f2cdf08ce82a9e4d3c7a1fef3e99a97063852330277863a"
+      "sha256": "d9bbbc17600aa53a5eea0297157311ed814c38ada1a94069fadea1bdcdc13387"
     },
     {
       "code": "RSA",
@@ -367,7 +367,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "0785266f223b0813eb27e4289db9a82fedba916e929d53ee287cadbab03aacfe"
+      "sha256": "238921bcec1003bf656a4ffc588759d37da0a063405b2b89e99e9c27859743f2"
     },
     {
       "code": "SCO",
@@ -383,7 +383,7 @@
       "quota": 300,
       "count": 158,
       "quota_count": 158,
-      "sha256": "d391e442294d6812683318b58b0ba1c0795aaa89e5f4e2d6d00188c7e98b9fa3"
+      "sha256": "84716cdebed7ca76dc52b0152238b8e083abebe46ada4aa2a26df518a68e3aa9"
     },
     {
       "code": "SRB",
@@ -391,7 +391,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "6450e89450d572885b7fb13a95522fe9d72fec975cc98abd58dc2c311c4dd800"
+      "sha256": "ec09c2ea5a5e8b907ab036ef05afa4b00cc62ac9da3d5e03a4afeface14b1962"
     },
     {
       "code": "SUI",
@@ -399,7 +399,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "7c10197698992a5acc02e73c99a8a21c1f3344d0190eaef68640f75f9839bcfc"
+      "sha256": "619cf5232fef7b5fb3715da2869fda55cbf7eed504d75f4e7d8548c59acec619"
     },
     {
       "code": "SVK",
@@ -407,7 +407,7 @@
       "quota": 50,
       "count": 50,
       "quota_count": 50,
-      "sha256": "d1083b01a9d824356f1eda05103274ed5dff69d691815104d3b2ef3cb6f5068c"
+      "sha256": "d6e2d16ac2ecbd9e42d134994febd578c3add2d8f2035ab717e28441b7054af8"
     },
     {
       "code": "SWE",
@@ -423,7 +423,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "b038a397b9bf9f79b57f4f1c45b799d92d1d9d9dcb96987aca66961bca8a2a6f"
+      "sha256": "0d505add9f5e794814f2a72de8a79e9739ad4da05e52fad776cfbbf46432b117"
     },
     {
       "code": "UKR",
@@ -431,7 +431,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "f34276bfbb5ed34c509e77d26b88868374247e1742e90cb98d24217341168cd4"
+      "sha256": "c4f92e3253fa59c4aca640d6f3a2a65476ba54db613bca8479f0215bd8240d80"
     },
     {
       "code": "URU",
@@ -439,7 +439,7 @@
       "quota": 300,
       "count": 173,
       "quota_count": 173,
-      "sha256": "c4db46e0df48ff4de878574d5c38707c8ff278714ab5f5c6263d34b5f6564c0a"
+      "sha256": "2238de55b794414472516d094e56e42dd23992fd5c86c4ec42868eafd0244183"
     },
     {
       "code": "USA",
@@ -463,7 +463,7 @@
       "quota": 100,
       "count": 100,
       "quota_count": 100,
-      "sha256": "bf6b46ea52a09820d7e8e57810669f7bcda63267b6c176e54f340442e2b83d55"
+      "sha256": "fcd49995fe6d9ce479465f51f8e2afd75c97873ab8c9a78866d636c9971db27e"
     }
   ],
   "total_cities": 9163,
@@ -473,5 +473,7 @@
   "club_exceptions": 5,
   "regional_evidence_run": 48141596052,
   "name_evidence_run": 48185626996,
-  "assembly_run": 48185747621
+  "assembly_run": 48185747621,
+  "region_name_policy": "local endonyms in Latin script; retain diacritics",
+  "region_name_review_sha256": "8642f23f919ab759e981a6ea50a3cf22b02f0f4eb3cb5c93e1defd8a460c1aae"
 }

@@ -5,7 +5,7 @@
       "id": 2618425,
       "city": "Copenhagen",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 1153615,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2624652,
       "city": "Aarhus",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 285273,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2615876,
       "city": "Odense",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 180863,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2624886,
       "city": "Aalborg",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 142937,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2621942,
       "city": "Frederiksberg",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 95029,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2622447,
       "city": "Esbjerg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 71698,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2615006,
       "city": "Randers",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 62802,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2618528,
       "city": "Kolding",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 61638,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2619771,
       "city": "Horsens",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 61074,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2610613,
       "city": "Vejle",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 60231,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2619528,
       "city": "Hvidovre",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 53527,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2618741,
       "city": "Klinteby Frihed",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 53443,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2624427,
       "city": "Avedøre",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 53443,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 2614481,
       "city": "Roskilde",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 51916,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2620425,
       "city": "Herning",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 50565,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2614030,
       "city": "Silkeborg",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 49747,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2619856,
       "city": "Hørsholm",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 47680,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2621215,
       "city": "Greve",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 47671,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2620583,
       "city": "Hedensted",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 47099,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2616038,
       "city": "Næstved",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 44331,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2610319,
       "city": "Viborg",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 41239,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2621951,
       "city": "Fredericia",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 40886,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2614600,
       "city": "Rødovre",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 40652,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2623188,
       "city": "Charlottenlund",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 40000,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2624341,
       "city": "Ballerup",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 40000,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2618415,
       "city": "Køge",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 38304,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2620320,
       "city": "Hillerød",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 35357,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2611828,
       "city": "Taastrup",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 35238,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2620473,
       "city": "Helsingør",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 35048,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2620046,
       "city": "Holstebro",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 32072,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2613460,
       "city": "Slagelse",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 31896,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2610310,
       "city": "Viby",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 31756,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2624906,
       "city": "Albertslund",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 30000,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2620147,
       "city": "Holbæk",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 29608,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 2613102,
       "city": "Sønderborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 27766,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2612045,
       "city": "Svendborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 27300,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2624843,
       "city": "Allerød",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 25867,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 2620214,
       "city": "Hjørring",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 25644,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 2616235,
       "city": "Nørresundby",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 24831,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2621356,
       "city": "Glostrup",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 23128,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2614764,
       "city": "Ringsted",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 23086,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2621927,
       "city": "Frederikshavn",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 22672,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 2620964,
       "city": "Haderslev",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 22011,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2624112,
       "city": "Birkerød",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 21242,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 2622306,
       "city": "Farum",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 20312,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 2613731,
       "city": "Skive",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 20190,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2623340,
       "city": "Brøndby",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 20000,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2612629,
       "city": "Stenløse",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 19998,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2615961,
       "city": "Nykøbing Falster",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 19976,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2619377,
       "city": "Ishøj",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 19453,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2619097,
       "city": "Karlebo",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 19163,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2620516,
       "city": "Hellerup",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 18781,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2620587,
       "city": "Hedehusene",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 17953,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2610020,
       "city": "Vordingborg",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 17868,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2616015,
       "city": "Nyborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 17525,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2621912,
       "city": "Frederikssund",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 16850,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2617658,
       "city": "Lillerød",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 16741,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2610789,
       "city": "Vallensbæk",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 16515,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 2611497,
       "city": "Tønder",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 16401,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2625070,
       "city": "Aabenraa",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 16401,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2616933,
       "city": "Middelfart",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 16277,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2619154,
       "city": "Kalundborg",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 16211,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 2611720,
       "city": "Tilst",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 15617,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2610155,
       "city": "Virum",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 15200,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 13696931,
       "city": "Gammel Virum",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 15000,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 2613588,
       "city": "Skovlunde",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 14757,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 2619426,
       "city": "Ikast",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 14692,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2618361,
       "city": "Korsør",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 14290,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2621230,
       "city": "Grenaa",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 14176,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2610726,
       "city": "Varde",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 14039,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 2614553,
       "city": "Rønne",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 13807,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2613887,
       "city": "Skanderborg",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 13543,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2611755,
       "city": "Thisted",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 13461,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2617626,
       "city": "Værløse",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 13197,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2621910,
       "city": "Frederiksværk",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 12718,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 2623337,
       "city": "Brønderslev",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 12549,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2615886,
       "city": "Odder",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 12454,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2622937,
       "city": "Dragør",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 12401,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2617423,
       "city": "Løsning",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 12220,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2620712,
       "city": "Haslev",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 12119,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2620167,
       "city": "Hobro",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 12071,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2616599,
       "city": "Nakskov",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 11969,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 2623341,
       "city": "Brøndby Strand",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 11915,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2611307,
       "city": "Tranekær",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 11841,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2622418,
       "city": "Espergærde",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 11524,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2621435,
       "city": "Gjellerup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 11406,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 2612204,
       "city": "Struer",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 11317,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2622061,
       "city": "Fløng",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 11108,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2619216,
       "city": "Jyllinge",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 10920,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2618468,
       "city": "Kongens Lyngby",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 10600,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2617175,
       "city": "Lystrup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 10116,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2617176,
       "city": "Lystrup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 10116,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2611862,
       "city": "Tårnby",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 10000,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2613674,
       "city": "Skødstrup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 10000,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2616768,
       "city": "Mørkhøj",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 10000,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2614776,
       "city": "Ringkøbing",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 9894,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 2624853,
       "city": "Alholm",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 9848,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2621193,
       "city": "Grindsted",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 9750,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2613345,
       "city": "Smørumnedre",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 9507,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 2624212,
       "city": "Beder",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 9430,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 2612500,
       "city": "Støvring",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 9089,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2615964,
       "city": "Nykøbing Mors",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 9033,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2614172,
       "city": "Sæby",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 9012,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 2619669,
       "city": "Humlebæk",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8965,
       "club_exception": false
@@ -941,7 +941,7 @@
       "id": 2621956,
       "city": "Fredensborg",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8941,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2617443,
       "city": "Løkken",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 8828,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2617112,
       "city": "Måløv",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8663,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 2620287,
       "city": "Hinnerup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8628,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 2617463,
       "city": "Løgten",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8623,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2620476,
       "city": "Helsinge",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8616,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2619650,
       "city": "Hundested",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8609,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 2611189,
       "city": "Trørød",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 8576,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2619860,
       "city": "Hørning",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8572,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2610634,
       "city": "Vejen",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 8525,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2624602,
       "city": "Aars",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 8474,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 2614813,
       "city": "Ribe",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 8403,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 2619859,
       "city": "Hørning",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8395,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2620956,
       "city": "Hadsten",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8254,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2620288,
       "city": "Hinnerup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 8164,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2612021,
       "city": "Svenstrup",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 8002,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2612022,
       "city": "Svenstrup",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 8002,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 2612862,
       "city": "Sorø",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 7999,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2616450,
       "city": "Nivå",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 7997,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 2610075,
       "city": "Vojens",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 7475,
       "club_exception": false
@@ -1121,7 +1121,7 @@
       "id": 2624144,
       "city": "Billund",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 7446,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 2620704,
       "city": "Hasselager",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7437,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2622793,
       "city": "Ebeltoft",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7437,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2624019,
       "city": "Bjerringbro",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7407,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2620835,
       "city": "Hammel",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7373,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 2617812,
       "city": "Lemvig",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7330,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2611316,
       "city": "Tranbjerg",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7307,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2623554,
       "city": "Brande",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7289,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 2613939,
       "city": "Skagen",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 7250,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2614387,
       "city": "Ry",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7151,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2613715,
       "city": "Skjern",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 7145,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 2623570,
       "city": "Bramming",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 7111,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2613451,
       "city": "Slangerup",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 6953,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2622383,
       "city": "Faaborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 6822,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 2621471,
       "city": "Gilleleje",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 6598,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2611999,
       "city": "Svinninge",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 6588,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 2614790,
       "city": "Ringe",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 6474,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2619787,
       "city": "Hornslet",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 6446,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2613694,
       "city": "Skælskør",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 6334,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2625037,
       "city": "Åbybro",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 6318,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 2617114,
       "city": "Malling",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 6194,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 2614611,
       "city": "Rødekro",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 6182,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 2624502,
       "city": "Assens",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 6050,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2624193,
       "city": "Bellinge",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5881,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 2620528,
       "city": "Hellebæk",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 5790,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2624784,
       "city": "Ålsgårde",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 5765,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 2618944,
       "city": "Kerteminde",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5748,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2618787,
       "city": "Klarup",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 5745,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 2617072,
       "city": "Maribo",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5722,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2616483,
       "city": "Nibe",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 5703,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 2611132,
       "city": "Tune",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5681,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 2616176,
       "city": "Nordborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5661,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 2612710,
       "city": "Stavnsholt",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 5658,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 2616540,
       "city": "Neder Holluf",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5612,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2616672,
       "city": "Munkebo",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5538,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2615730,
       "city": "Ølstykke",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 5348,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2612224,
       "city": "Strib",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5285,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2620279,
       "city": "Hirtshals",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 5265,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 2615351,
       "city": "Otterup",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5264,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 2610311,
       "city": "Viby",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5227,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 2621448,
       "city": "Give",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 5215,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 2617034,
       "city": "Mårslet",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 5176,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 2620952,
       "city": "Hadsund",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 5066,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2623627,
       "city": "Borup",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5063,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2623628,
       "city": "Borup",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5063,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 2618489,
       "city": "Kolt",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 5061,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2615962,
       "city": "Nykøbing Sjælland",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 5002,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 2610760,
       "city": "Vamdrup",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4943,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2621710,
       "city": "Galten",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 4895,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2613254,
       "city": "Solbjerg",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 4832,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 2610095,
       "city": "Vodskov",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 4822,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2620664,
       "city": "Havdrup",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4599,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2623321,
       "city": "Brørup",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4596,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 2614328,
       "city": "Sakskøbing",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4580,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2614432,
       "city": "Rudkøbing",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4521,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 2618814,
       "city": "Kjellerup",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 4514,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 2620275,
       "city": "Hjallerup",
       "region_id": "DEN-19",
-      "region": "North Denmark",
+      "region": "Nordjylland",
       "country": "DEN",
       "population": 4498,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 2617936,
       "city": "Langeskov",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4458,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2624595,
       "city": "Årslev",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4427,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2617220,
       "city": "Lynge",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 4425,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 2619967,
       "city": "Højby",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4406,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2619882,
       "city": "Høng",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4355,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2611982,
       "city": "Svogerslev",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4316,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2610307,
       "city": "Videbæk",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 4299,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 2618872,
       "city": "Kirke Hvalsø",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4294,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 2621258,
       "city": "Gråsten",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4291,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 2615242,
       "city": "Padborg",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4263,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2619220,
       "city": "Jyderup",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4207,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 2619221,
       "city": "Jyderup",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4207,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 2622372,
       "city": "Faxe",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4204,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 2622226,
       "city": "Fensmark",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4203,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2619287,
       "city": "Jægerspris",
       "region_id": "DEN-17",
-      "region": "Capital Region",
+      "region": "Hovedstaden",
       "country": "DEN",
       "population": 4131,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 2611865,
       "city": "Tarm",
       "region_id": "DEN-18",
-      "region": "Central Jutland",
+      "region": "Midtjylland",
       "country": "DEN",
       "population": 4113,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2623857,
       "city": "Bogense",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4059,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 2619340,
       "city": "Jelling",
       "region_id": "DEN-21",
-      "region": "South Denmark",
+      "region": "Syddanmark",
       "country": "DEN",
       "population": 4038,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2611509,
       "city": "Tølløse",
       "region_id": "DEN-20",
-      "region": "Zealand",
+      "region": "Sjælland",
       "country": "DEN",
       "population": 4028,
       "club_exception": false

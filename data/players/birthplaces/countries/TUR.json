@@ -5,7 +5,7 @@
       "id": 745044,
       "city": "İstanbul",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 15701602,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 750269,
       "city": "Bursa",
       "region_id": "TUR-16",
-      "region": "Bursa Province",
+      "region": "Bursa",
       "country": "TUR",
       "population": 3101833,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 311046,
       "city": "İzmir",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 2938292,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 316541,
       "city": "Diyarbakır",
       "region_id": "TUR-21",
-      "region": "Diyarbakır Province",
+      "region": "Diyarbakır",
       "country": "TUR",
       "population": 1833684,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 747323,
       "city": "Esenyurt",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 983571,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 742394,
       "city": "Küçükçekmece",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 792030,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 751324,
       "city": "Bağcılar",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 740069,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 7627067,
       "city": "Bahçelievler",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 576799,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 738377,
       "city": "Ümraniye",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 573265,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 10346824,
       "city": "Nilüfer",
       "region_id": "TUR-16",
-      "region": "Bursa Province",
+      "region": "Bursa",
       "country": "TUR",
       "population": 536365,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 738329,
       "city": "Üsküdar",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 524452,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 747340,
       "city": "Esenler",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 520235,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 7628420,
       "city": "Sancaktepe",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 489848,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 7701384,
       "city": "Karabağlar",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 479338,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 320857,
       "city": "Bornova",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 452479,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 7628416,
       "city": "Sultangazi",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 436935,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 741763,
       "city": "Maltepe",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 427040,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 6947640,
       "city": "Beylikdüzü",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 415290,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 6947637,
       "city": "Ataşehir",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 361615,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 7628419,
       "city": "Sultanbeyli",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 358201,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 747158,
       "city": "Fatih",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 356025,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 308988,
       "city": "Karşıyaka",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 339624,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 306641,
       "city": "Konak",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 332277,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 739549,
       "city": "Şişli",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 314684,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 325330,
       "city": "Adıyaman",
       "region_id": "TUR-02",
-      "region": "Adıyaman Province",
+      "region": "Adıyaman",
       "country": "TUR",
       "population": 290883,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 737071,
       "city": "Zeytinburnu",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 280896,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 325303,
       "city": "Afyonkarahisar",
       "region_id": "TUR-03",
-      "region": "Afyonkarahisar Province",
+      "region": "Afyonkarahisar",
       "country": "TUR",
       "population": 251799,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 750662,
       "city": "Beykoz",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 246833,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 320257,
       "city": "Çiğli",
       "region_id": "TUR-35",
-      "region": "İzmir Province",
+      "region": "İzmir",
       "country": "TUR",
       "population": 214065,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 751868,
       "city": "Arnavutköy",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 198165,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 6947639,
       "city": "Başakşehir",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 193750,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 6947641,
       "city": "Büyükçekmece",
       "region_id": "TUR-34",
-      "region": "Istanbul",
+      "region": "İstanbul",
       "country": "TUR",
       "population": 163140,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 749780,
       "city": "Çanakkale",
       "region_id": "TUR-17",
-      "region": "Canakkale",
+      "region": "Çanakkale",
       "country": "TUR",
       "population": 143622,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 745169,
       "city": "İnegöl",
       "region_id": "TUR-16",
-      "region": "Bursa Province",
+      "region": "Bursa",
       "country": "TUR",
       "population": 133959,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 738743,
       "city": "Tokat",
       "region_id": "TUR-60",
-      "region": "Tokat Province",
+      "region": "Tokat",
       "country": "TUR",
       "population": 129702,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 744562,
       "city": "Karabük",
       "region_id": "TUR-89",
-      "region": "Karabük Province",
+      "region": "Karabük",
       "country": "TUR",
       "population": 125403,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 740483,
       "city": "Rize",
       "region_id": "TUR-53",
-      "region": "Rize Province",
+      "region": "Rize",
       "country": "TUR",
       "population": 119828,
       "club_exception": false

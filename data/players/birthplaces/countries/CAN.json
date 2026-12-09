@@ -14,7 +14,7 @@
       "id": 6077243,
       "city": "Montreal",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 1762949,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 6325494,
       "city": "Québec",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 531902,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 6050610,
       "city": "Laval",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 438366,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 5959974,
       "city": "Gatineau",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 300045,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 6059891,
       "city": "Longueuil",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 229330,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 6137270,
       "city": "Saguenay",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 148886,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 13546323,
       "city": "Rosemont–La Petite-Patrie",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 146501,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 13546324,
       "city": "Villeray–Saint-Michel–Parc-Extension",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 144814,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 6169141,
       "city": "Trois-Rivières",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 144472,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 6325521,
       "city": "Lévis",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 143414,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 13546319,
       "city": "Mercier–Hochelaga-Maisonneuve",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 142753,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 6146143,
       "city": "Sherbrooke",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 129447,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 6138671,
       "city": "Saint-Louis-de-Terrebonne",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 119944,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 13546322,
       "city": "Rivière-des-Prairies–Pointe-aux-Trembles",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 113868,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 6163012,
       "city": "Terrebonne",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 111575,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 13546316,
       "city": "Le Plateau-Mont-Royal",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 105813,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 13546317,
       "city": "Ville-Marie",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 104944,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 6138495,
       "city": "Saint-Jean-sur-Richelieu",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 98036,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 13546320,
       "city": "Montréal-Nord",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 86857,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 13546318,
       "city": "Le Sud-Ouest",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 86347,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 6119518,
       "city": "Repentigny",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 84965,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 13546321,
       "city": "Pierrefonds-Roxboro",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 73194,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 5909629,
       "city": "Brossard",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 69575,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 5964215,
       "city": "Granby",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 66222,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 5942845,
       "city": "Drummondville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 59489,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 6104319,
       "city": "Pierrefonds",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 59093,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 6354934,
       "city": "Aylmer",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 56542,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 6138791,
       "city": "Saint-Michel",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 56420,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 6138501,
       "city": "Saint-Jérôme",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 54948,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 6138374,
       "city": "Saint-Hyacinthe",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 50326,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 5940956,
       "city": "Dollard-Des Ormeaux",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 48930,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 5903510,
       "city": "Blainville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 46493,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 6139289,
       "city": "Salaberry-de-Valleyfield",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 42787,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 5920433,
       "city": "Châteauguay",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 42786,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 6354895,
       "city": "Rimouski",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 42240,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 6138175,
       "city": "Saint-Eustache",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 42062,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 6151350,
       "city": "Sorel-Tracy",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 41629,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 6173004,
       "city": "Val-des-Arbres",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 40974,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 5906267,
       "city": "Boucherville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 39062,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 6145489,
       "city": "Shawinigan",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 38211,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 11838437,
       "city": "Neufchâtel-Est–Lebourgneuf",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 37540,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 6050619,
       "city": "Laval-des-Rapides",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 36933,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 5987650,
       "city": "Joliette",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 34772,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 5917781,
       "city": "Cartierville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 34667,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 6067494,
       "city": "Mascouche",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 34626,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 6075061,
       "city": "Mirabel",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 34626,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 6174151,
       "city": "Victoriaville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 34426,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 5928488,
       "city": "Côte-Saint-Luc",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 31395,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 6620953,
       "city": "Saint-Georges",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 31173,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 6107325,
       "city": "Pointe-Claire",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 30161,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 5884083,
       "city": "Alma",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 29526,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 6137941,
       "city": "Sainte-Julie",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 29019,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 6144312,
       "city": "Sept-Îles",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 28534,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 6137633,
       "city": "Saint-Constant",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 27359,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 5905132,
       "city": "Boisbriand",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 26483,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 6173570,
       "city": "Vaudreuil-Dorion",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 25789,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 6943827,
       "city": "Thetford-Mines",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 25704,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 6173017,
       "city": "Val-d'Or",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 25541,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 6138121,
       "city": "Sainte-Thérèse",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 25224,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 6137540,
       "city": "Saint-Bruno-de-Montarville",
       "region_id": "CAN-10",
-      "region": "Quebec",
+      "region": "Québec",
       "country": "CAN",
       "population": 24388,
       "club_exception": false

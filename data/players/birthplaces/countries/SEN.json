@@ -23,7 +23,7 @@
       "id": 2244322,
       "city": "Touba",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 1120824,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2244802,
       "city": "Thiès",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 317763,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2248477,
       "city": "Mbour",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 284189,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2244799,
       "city": "Thiès Nones",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 252320,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2252309,
       "city": "Diourbel",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 157554,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2244386,
       "city": "Tivaouane",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 102658,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2248698,
       "city": "Mbaké",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 101451,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2244616,
       "city": "Tiébo",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 100289,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2248385,
       "city": "Keur Médoune",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 77255,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2252132,
       "city": "Dougnane",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 69556,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2247381,
       "city": "Nguékhokh",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 47964,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2251084,
       "city": "Joal",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 45903,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2595222,
       "city": "Sali",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 41811,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2248515,
       "city": "Mboro",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 40811,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 7670740,
       "city": "Bambey",
       "region_id": "SEN-03",
-      "region": "Diourbel Region",
+      "region": "Diourbel",
       "country": "SEN",
       "population": 37374,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2250645,
       "city": "Kédougou",
       "region_id": "SEN-17",
-      "region": "Kedougou",
+      "region": "Kédougou",
       "country": "SEN",
       "population": 30051,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2248409,
       "city": "Mékhé",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 27566,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2246606,
       "city": "Pout",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 23728,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2250677,
       "city": "Kayar",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 23585,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2249901,
       "city": "Khombole",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 20321,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2244786,
       "city": "Thiadiaye",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 20168,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2250668,
       "city": "Kbombole",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 15587,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2247507,
       "city": "Ngaparou",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 9525,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2246637,
       "city": "Poponguine",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 8651,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2245222,
       "city": "Somone",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 5448,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2246431,
       "city": "Salémata",
       "region_id": "SEN-17",
-      "region": "Kedougou",
+      "region": "Kédougou",
       "country": "SEN",
       "population": 4752,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 6620952,
       "city": "Warang",
       "region_id": "SEN-07",
-      "region": "Thies",
+      "region": "Thiès",
       "country": "SEN",
       "population": 3500,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2246188,
       "city": "Saraya",
       "region_id": "SEN-17",
-      "region": "Kedougou",
+      "region": "Kédougou",
       "country": "SEN",
       "population": 2726,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2247123,
       "city": "Noumofoukha",
       "region_id": "SEN-17",
-      "region": "Kedougou",
+      "region": "Kédougou",
       "country": "SEN",
       "population": 600,
       "club_exception": false

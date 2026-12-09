@@ -5,7 +5,7 @@
       "id": 3117735,
       "city": "Madrid",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 3255944,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3128760,
       "city": "Barcelona",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 1686208,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2509954,
       "city": "Valencia",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 824340,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3104324,
       "city": "Zaragoza",
       "region_id": "ESP-52",
-      "region": "Aragon",
+      "region": "Aragón",
       "country": "ESP",
       "population": 686986,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2510911,
       "city": "Sevilla",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 686741,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2514256,
       "city": "Málaga",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 592346,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2513416,
       "city": "Murcia",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 471982,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2512989,
       "city": "Palma",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 438234,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2515270,
       "city": "Las Palmas de Gran Canaria",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 383516,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2521978,
       "city": "Alicante",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 348901,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3128026,
       "city": "Bilbao",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 347342,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2519240,
       "city": "Córdoba",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 325708,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3106672,
       "city": "Valladolid",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 300618,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 3121424,
       "city": "Gijón",
       "region_id": "ESP-34",
-      "region": "Asturias",
+      "region": "Principado de Asturias",
       "country": "ESP",
       "population": 271780,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 3104499,
       "city": "Gasteiz",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 257407,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3120619,
       "city": "L'Hospitalet de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 257038,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2518559,
       "city": "Elx",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 234765,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2517117,
       "city": "Granada",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 233532,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3124964,
       "city": "Ciudad Lineal",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 228171,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3114711,
       "city": "Oviedo",
       "region_id": "ESP-34",
-      "region": "Asturias",
+      "region": "Principado de Asturias",
       "country": "ESP",
       "population": 220027,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 3108286,
       "city": "Terrassa",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 218535,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 3129028,
       "city": "Badalona",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 217741,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2520058,
       "city": "Cartagena",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 213943,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2516326,
       "city": "Jerez de la Frontera",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 212879,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3111199,
       "city": "Sabadell",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 211734,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2511174,
       "city": "Santa Cruz de Tenerife",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 211359,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 3114472,
       "city": "Iruña",
       "region_id": "ESP-32",
-      "region": "Navarre",
+      "region": "Navarra",
       "country": "ESP",
       "population": 208243,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3116025,
       "city": "Móstoles",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 207095,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2521886,
       "city": "Almería",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 196851,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 3130616,
       "city": "Alcalá de Henares",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 193751,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3121960,
       "city": "Fuenlabrada",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 190496,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3118594,
       "city": "Leganés",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 188425,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 3121437,
       "city": "Getafe",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 187525,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3110044,
       "city": "Donostia / San Sebastián",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 185357,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2519752,
       "city": "Castelló de la Plana",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 183711,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 3127461,
       "city": "Burgos",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 176418,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2522258,
       "city": "Albacete",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 173050,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 3130564,
       "city": "Alcorcón",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 172384,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2514169,
       "city": "Marbella",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 156295,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2511401,
       "city": "La Laguna",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 150661,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3111108,
       "city": "Salamanca",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 144825,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2516548,
       "city": "Huelva",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 144258,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3108288,
       "city": "Tarragona",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 141542,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3118514,
       "city": "Lleida",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 140797,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 3125239,
       "city": "Chamartín",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 140000,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 3117164,
       "city": "Mataró",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 126988,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 3118532,
       "city": "León",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 124772,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2510542,
       "city": "Telde",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 123265,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2518794,
       "city": "Dos Hermanas",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 122943,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2522013,
       "city": "Algeciras",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 121414,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 3109981,
       "city": "Santa Coloma de Gramenet",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 118821,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 3107784,
       "city": "Torrejón de Ardoz",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 118162,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2520600,
       "city": "Cádiz",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 116979,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 3130583,
       "city": "Alcobendas",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 116037,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 3114256,
       "city": "Parla",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 115611,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2516395,
       "city": "Jaén",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 113457,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 3111933,
       "city": "Reus",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 103477,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2513076,
       "city": "Orihuela",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 101321,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 3109453,
       "city": "Barakaldo",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 100435,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 3121456,
       "city": "Girona",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 100266,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 3118848,
       "city": "Las Rozas de Madrid",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 95550,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 2511388,
       "city": "San Fernando",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 95174,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2511716,
       "city": "Roquetas de Mar",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 94925,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 3121070,
       "city": "Guadalajara",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 93470,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2514891,
       "city": "Lorca",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 93079,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2510693,
       "city": "Talavera de la Reina",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 88856,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 2518207,
       "city": "Puerto de Santa María",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 88364,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 3124569,
       "city": "Cornellà de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 87173,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2510409,
       "city": "Toledo",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 86526,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2518494,
       "city": "El Ejido",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 84710,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2519513,
       "city": "Chiclana",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 83831,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2510253,
       "city": "Torrevieja",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 82599,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 3110834,
       "city": "Sant Boi de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 82428,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 3112989,
       "city": "Pozuelo de Alarcón",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 82428,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 3124408,
       "city": "Coslada",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 81860,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 3121007,
       "city": "Getxo",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 80770,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2513882,
       "city": "Mijas",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 80630,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 3110718,
       "city": "Sant Cugat del Vallès",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 79253,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 3129135,
       "city": "Avilés",
       "region_id": "ESP-34",
-      "region": "Asturias",
+      "region": "Principado de Asturias",
       "country": "ESP",
       "population": 78715,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 3114531,
       "city": "Palencia",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 78629,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2521582,
       "city": "Arona",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 78614,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2510279,
       "city": "Torrent",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 78543,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 3117533,
       "city": "Manresa",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 76250,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 3110040,
       "city": "San Sebastián de los Reyes",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 75912,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 3106868,
       "city": "Valdemoro",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 74745,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2519402,
       "city": "Ciudad Real",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 74743,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2509769,
       "city": "Vélez-Málaga",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 74190,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 2517367,
       "city": "Gandia",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 73829,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 3111294,
       "city": "Rubí",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 72987,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2511150,
       "city": "Santa Lucía",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 71863,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2517595,
       "city": "Fuengirola",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 71482,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 2521088,
       "city": "Benidorm",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 70450,
       "club_exception": false
@@ -941,7 +941,7 @@
       "id": 2522165,
       "city": "Alcalá de Guadaira",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 70155,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3113236,
       "city": "Ponferrada",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 68736,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 3107112,
       "city": "Rivas-Vaciamadrid",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 68405,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 3117667,
       "city": "Majadahonda",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 68110,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 2511306,
       "city": "Sanlúcar de Barrameda",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 68037,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2520425,
       "city": "Campiña",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 67904,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2517816,
       "city": "Estepona",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 67012,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 3125897,
       "city": "Castelldefels",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 66375,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 3105935,
       "city": "Viladecans",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 66168,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2511619,
       "city": "Sagunt",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 66070,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 3105184,
       "city": "Vilanova i la Geltrú",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 65890,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 2510281,
       "city": "Torremolinos",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 65448,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2515812,
       "city": "La Línea de la Concepción",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 64595,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2513759,
       "city": "Molina de Segura",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 64065,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2512862,
       "city": "Paterna",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 64023,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 3123329,
       "city": "el Prat de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 63418,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 3124794,
       "city": "Collado-Villalba",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 63074,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2567529,
       "city": "Grao de Murviedro",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 62368,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 3120304,
       "city": "Irun",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 61983,
       "club_exception": false
@@ -1121,7 +1121,7 @@
       "id": 3104342,
       "city": "Zamora",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 61827,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 2522098,
       "city": "Alcoy",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 61552,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2521570,
       "city": "Arrecife",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 61351,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 3121145,
       "city": "Granollers",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 60981,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2513477,
       "city": "Motril",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 60592,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 6618856,
       "city": "Santutxu",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 60000,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2521139,
       "city": "Benalmádena",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 58854,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 3109402,
       "city": "Cerdanyola del Vallès",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 58747,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 3129136,
       "city": "Ávila",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 57657,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2515045,
       "city": "Linares",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 57414,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 2511032,
       "city": "San Vicente del Raspeig",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 56715,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2518505,
       "city": "Elda",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 55168,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 3124132,
       "city": "Cuenca",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 54898,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 3129857,
       "city": "Aranjuez",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 54055,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 3120514,
       "city": "Huesca",
       "region_id": "ESP-52",
-      "region": "Aragon",
+      "region": "Aragón",
       "country": "ESP",
       "population": 53956,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2511440,
       "city": "San Bartolomé de Tirajana",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 53588,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 3127958,
       "city": "Boadilla del Monte",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 52626,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2510073,
       "city": "Utrera",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 52617,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 3116553,
       "city": "Mollet del Vallès",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 52484,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 2512177,
       "city": "Puertollano",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 51842,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 2520493,
       "city": "Calvià",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 51774,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 3109256,
       "city": "Segovia",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 51683,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 3129636,
       "city": "Arganda",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 51489,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2509509,
       "city": "Vila-real",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 50577,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 2516479,
       "city": "Eivissa",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 49727,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 3109481,
       "city": "Santurtzi",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 46978,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 3122453,
       "city": "Figueres",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 46381,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 3122826,
       "city": "Esplugues de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 46355,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 2513811,
       "city": "Mislata",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 46131,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 3121519,
       "city": "Gavà",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 45994,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 2514287,
       "city": "Mairena del Aljarafe",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 45890,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 3113082,
       "city": "Portugalete",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 45826,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2521710,
       "city": "Antequera",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 45168,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2522129,
       "city": "Alzira",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 44393,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 3116789,
       "city": "Mieres",
       "region_id": "ESP-34",
-      "region": "Asturias",
+      "region": "Principado de Asturias",
       "country": "ESP",
       "population": 44070,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 6943537,
       "city": "Llefià",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 43827,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 3124765,
       "city": "Colmenar Viejo",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 43700,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 3113415,
       "city": "Pinto",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 43501,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 2522437,
       "city": "Adeje",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 43204,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 3110642,
       "city": "Sant Feliu de Llobregat",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 42919,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 6697039,
       "city": "Basauri",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 42657,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2514216,
       "city": "Manacor",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 42631,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2514392,
       "city": "Lucena",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 42248,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 7577022,
       "city": "Tres Cantos",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 41896,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2515692,
       "city": "La Orotava",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 41833,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 2518878,
       "city": "Denia",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 41733,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2522152,
       "city": "Alcantarilla",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 41084,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2512169,
       "city": "Puerto Real",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 40183,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 3127978,
       "city": "Blanes",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 40047,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2517111,
       "city": "Granadilla de Abona",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 39993,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 3110962,
       "city": "Sama",
       "region_id": "ESP-34",
-      "region": "Asturias",
+      "region": "Principado de Asturias",
       "country": "ESP",
       "population": 39984,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2518770,
       "city": "Écija",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 39882,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 3106050,
       "city": "Vic",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 39844,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 3110627,
       "city": "San Fernando de Henares",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 39466,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 3116689,
       "city": "Miranda de Ebro",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 39264,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 3108681,
       "city": "Soria",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 39112,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 3120431,
       "city": "Igualada",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 38918,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 3112011,
       "city": "Errenteria",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 38767,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2511852,
       "city": "Rincón de la Victoria",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 38666,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2520712,
       "city": "Burjassot",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 38433,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 3105600,
       "city": "Vilafranca del Penedès",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 38425,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 3111605,
       "city": "Ripollet",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 38347,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 2513106,
       "city": "Ontinyent",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 37735,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 3118212,
       "city": "Lloret de Mar",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 37350,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 2521738,
       "city": "Andújar",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 37113,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2511730,
       "city": "Ronda",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 36827,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 2514553,
       "city": "Los Palacios y Villafranca",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 36824,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2514097,
       "city": "Marratxí",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 36725,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 3110921,
       "city": "Sant Adrià de Besòs",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 36669,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 6692471,
       "city": "Los Realejos",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 36405,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 2521519,
       "city": "Arucas",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 36259,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 3108126,
       "city": "Teruel",
       "region_id": "ESP-52",
-      "region": "Aragon",
+      "region": "Aragón",
       "country": "ESP",
       "population": 36240,
       "club_exception": false
@@ -1823,7 +1823,7 @@
       "id": 2510392,
       "city": "Tomelloso",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 36091,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 2514984,
       "city": "Llucmajor",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 36078,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 2514042,
       "city": "Maspalomas",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 36065,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 2511994,
       "city": "Realejo Alto",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 35963,
       "club_exception": false
@@ -1859,7 +1859,7 @@
       "id": 2515562,
       "city": "La Rinconada",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 35928,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 3106180,
       "city": "El Vendrell",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 35821,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 2512186,
       "city": "Puerto del Rosario",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 35667,
       "club_exception": false
@@ -1886,7 +1886,7 @@
       "id": 2510271,
       "city": "Torre-Pacheco",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 35614,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 2509463,
       "city": "Villena",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 35222,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 2513983,
       "city": "Mazarrón",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 35221,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 3107677,
       "city": "Tortosa",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 35143,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 2521986,
       "city": "Alhaurín de la Torre",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 35114,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 2509402,
       "city": "Yecla",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 35025,
       "club_exception": false
@@ -1949,7 +1949,7 @@
       "id": 2511250,
       "city": "San Pedro Alcántara",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 34922,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 2519425,
       "city": "Cieza",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 34889,
       "club_exception": false
@@ -1967,7 +1967,7 @@
       "id": 3107418,
       "city": "Tudela",
       "region_id": "ESP-32",
-      "region": "Navarre",
+      "region": "Navarra",
       "country": "ESP",
       "population": 34717,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 3129046,
       "city": "Azuqueca de Henares",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 34685,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 2510116,
       "city": "Úbeda",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 34602,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 2520709,
       "city": "Burriana",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 34544,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 2522333,
       "city": "Águilas",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 34142,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 2509588,
       "city": "Villajoyosa",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 33797,
       "club_exception": false
@@ -2021,7 +2021,7 @@
       "id": 3115093,
       "city": "Olot",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 33524,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 3116527,
       "city": "Montcada i Reixac",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 33453,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 3129877,
       "city": "Aranda de Duero",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 33187,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 3126888,
       "city": "Cambrils",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 32422,
       "club_exception": false
@@ -2066,7 +2066,7 @@
       "id": 2512196,
       "city": "Puerto de la Cruz",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 32219,
       "club_exception": false
@@ -2075,7 +2075,7 @@
       "id": 3110519,
       "city": "Sant Joan Despí",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 32030,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 3121766,
       "city": "Galapagar",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 31820,
       "club_exception": false
@@ -2102,7 +2102,7 @@
       "id": 2511102,
       "city": "Santa Pola",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 31760,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 2522077,
       "city": "Aldaia",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 31492,
       "club_exception": false
@@ -2120,7 +2120,7 @@
       "id": 2511366,
       "city": "San Javier",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 31432,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 3129356,
       "city": "Arroyomolinos",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 31396,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 2511162,
       "city": "Santa Eulària des Riu",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 31314,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 2521665,
       "city": "Arcos de la Frontera",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 31210,
       "club_exception": false
@@ -2165,7 +2165,7 @@
       "id": 3118554,
       "city": "Leioa",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 31197,
       "club_exception": false
@@ -2174,7 +2174,7 @@
       "id": 2509982,
       "city": "Valdepeñas",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 31147,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 3109804,
       "city": "Barberà del Vallès",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 31144,
       "club_exception": false
@@ -2192,7 +2192,7 @@
       "id": 2516797,
       "city": "Hellín",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 30976,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 3110880,
       "city": "San Andrés del Rabanedo",
       "region_id": "ESP-55",
-      "region": "Castille and León",
+      "region": "Castilla y León",
       "country": "ESP",
       "population": 30820,
       "club_exception": false
@@ -2210,7 +2210,7 @@
       "id": 2522131,
       "city": "Alcázar de San Juan",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 30686,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2519233,
       "city": "Coria del Río",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 30657,
       "club_exception": false
@@ -2228,7 +2228,7 @@
       "id": 3110983,
       "city": "Salt",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 30622,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 2514197,
       "city": "Manises",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 30508,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 2512232,
       "city": "Puente-Genil",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 30241,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 2519466,
       "city": "Xirivella",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 30002,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 2521486,
       "city": "Atamaría",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 30000,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 6355013,
       "city": "Puerto del Carmen",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 30000,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 2516345,
       "city": "Xàtiva",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 29386,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 2522297,
       "city": "Alaquàs",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 29341,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 2516443,
       "city": "Ingenio",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 29319,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 2516452,
       "city": "Inca",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 29308,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 2511239,
       "city": "San Roque",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 29249,
       "club_exception": false
@@ -2354,7 +2354,7 @@
       "id": 3121751,
       "city": "Galdakao",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 29226,
       "club_exception": false
@@ -2363,7 +2363,7 @@
       "id": 2510224,
       "city": "Totana",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 29211,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 3124967,
       "city": "Ciutadella",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 29160,
       "club_exception": false
@@ -2390,7 +2390,7 @@
       "id": 2514301,
       "city": "Maó",
       "region_id": "ESP-07",
-      "region": "Balearic Islands",
+      "region": "Illes Balears",
       "country": "ESP",
       "population": 29125,
       "club_exception": false
@@ -2399,7 +2399,7 @@
       "id": 2519110,
       "city": "Crevillente",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 28957,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 2522325,
       "city": "Agüimes",
       "region_id": "ESP-53",
-      "region": "Canary Islands",
+      "region": "Canarias",
       "country": "ESP",
       "population": 28924,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 2510764,
       "city": "Sueca",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 28908,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 2511700,
       "city": "Rota",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 28848,
       "club_exception": false
@@ -2435,7 +2435,7 @@
       "id": 2520118,
       "city": "Carmona",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 28620,
       "club_exception": false
@@ -2444,7 +2444,7 @@
       "id": 2520477,
       "city": "Camas",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 28620,
       "club_exception": false
@@ -2453,7 +2453,7 @@
       "id": 2513145,
       "city": "Oliva",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 28419,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 3110143,
       "city": "Sant Pere de Ribes",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 28353,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 3104584,
       "city": "Vinaròs",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 28273,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 3123773,
       "city": "Durango",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 28229,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 2516336,
       "city": "Javea",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 28016,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 3109442,
       "city": "Sant Vicenç dels Horts",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 27901,
       "club_exception": false
@@ -2507,7 +2507,7 @@
       "id": 2520447,
       "city": "El Campello",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 27893,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 3117331,
       "city": "Martorell",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 27850,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 2513509,
       "city": "Morón de la Frontera",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 27844,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 2521847,
       "city": "Almuñécar",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 27696,
       "club_exception": false
@@ -2543,7 +2543,7 @@
       "id": 3108877,
       "city": "Sitges",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 27668,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 3104703,
       "city": "Villaviciosa de Odón",
       "region_id": "ESP-29",
-      "region": "Madrid",
+      "region": "Comunidad de Madrid",
       "country": "ESP",
       "population": 27596,
       "club_exception": false
@@ -2570,7 +2570,7 @@
       "id": 3109041,
       "city": "Sestao",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 27445,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 3123709,
       "city": "Eibar",
       "region_id": "ESP-59",
-      "region": "Basque Country",
+      "region": "Euskadi",
       "country": "ESP",
       "population": 27406,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 3112866,
       "city": "Premià de Mar",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 27399,
       "club_exception": false
@@ -2597,7 +2597,7 @@
       "id": 2522012,
       "city": "Algemesí",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 27285,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 2513195,
       "city": "Novelda",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 27135,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 2519690,
       "city": "Catarroja",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 27035,
       "club_exception": false
@@ -2633,7 +2633,7 @@
       "id": 3110986,
       "city": "Salou",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 26775,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 3113526,
       "city": "Pineda",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 26659,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 3128273,
       "city": "Benicarló",
       "region_id": "ESP-60",
-      "region": "Valencia",
+      "region": "Comunitat Valenciana",
       "country": "ESP",
       "population": 26655,
       "club_exception": false
@@ -2660,7 +2660,7 @@
       "id": 2509491,
       "city": "Villarrobledo",
       "region_id": "ESP-54",
-      "region": "Castille-La Mancha",
+      "region": "Castilla-La Mancha",
       "country": "ESP",
       "population": 26642,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 2513222,
       "city": "Níjar",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 26516,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 2515096,
       "city": "Lebrija",
       "region_id": "ESP-51",
-      "region": "Andalusia",
+      "region": "Andalucía",
       "country": "ESP",
       "population": 26434,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 2520171,
       "city": "Caravaca",
       "region_id": "ESP-31",
-      "region": "Murcia",
+      "region": "Región de Murcia",
       "country": "ESP",
       "population": 26415,
       "club_exception": false
@@ -2696,7 +2696,7 @@
       "id": 3110885,
       "city": "Sant Andreu de la Barca",
       "region_id": "ESP-56",
-      "region": "Catalonia",
+      "region": "Catalunya",
       "country": "ESP",
       "population": 26401,
       "club_exception": false

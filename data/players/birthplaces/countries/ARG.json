@@ -5,7 +5,7 @@
       "id": 3435910,
       "city": "Buenos Aires",
       "region_id": "ARG-07",
-      "region": "Buenos Aires F.D.",
+      "region": "Ciudad Autónoma de Buenos Aires",
       "country": "ARG",
       "population": 2891082,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3860259,
       "city": "Córdoba",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 2106734,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 3836873,
       "city": "San Miguel de Tucumán",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 548866,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 3841956,
       "city": "Paraná",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 247139,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 3843123,
       "city": "Neuquén",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 231198,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3838874,
       "city": "Río Cuarto",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 157010,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 3435261,
       "city": "Concordia",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 145210,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 3861056,
       "city": "Cipolletti",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 95524,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 7647007,
       "city": "Bariloche",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 95394,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 3832694,
       "city": "Villa María",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 92453,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 3433658,
       "city": "Gualeguaychú",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 78676,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 3855065,
       "city": "General Roca",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 73212,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3832791,
       "city": "Villa Carlos Paz",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 69451,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 3435264,
       "city": "Concepción del Uruguay",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 67895,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 3837675,
       "city": "San Francisco",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 59062,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 3435352,
       "city": "Colón",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 58219,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 3838793,
       "city": "Río Tercero",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 53389,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3840885,
       "city": "Plottier",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 52291,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 3832260,
       "city": "Yerba Buena",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 50783,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 3832899,
       "city": "Viedma",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 48940,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 3834813,
       "city": "Tafí Viejo",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 48459,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 3862144,
       "city": "Centenario",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 48101,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 3859552,
       "city": "Cutral-Có",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 47380,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 3430415,
       "city": "Nogoyá",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 43195,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 3866163,
       "city": "Alta Gracia",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 40384,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 3853510,
       "city": "Jesús María",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 36343,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 3864331,
       "city": "Bell Ville",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 35105,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 3433663,
       "city": "Gualeguay",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 33120,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 3866496,
       "city": "Aguilares",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 32494,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 3427428,
       "city": "Villaguay",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 32027,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 3832132,
       "city": "Zapala",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 31534,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 3832647,
       "city": "Villa Regina",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 31209,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 3855666,
       "city": "Famaillá",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 30951,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 3435486,
       "city": "Chajarí",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 30655,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 3859828,
       "city": "Cruz del Eje",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 28166,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 3832756,
       "city": "Villa Dolores",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 28009,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 3866242,
       "city": "Allen",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 27707,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 3861061,
       "city": "Cinco Saltos",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 26399,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 3832662,
       "city": "Villa Nueva",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 25961,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 3832934,
       "city": "Victoria",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 25139,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 3852374,
       "city": "La Calera",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 24796,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 3432079,
       "city": "La Paz",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 24716,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 3844899,
       "city": "Marcos Juárez",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 24226,
       "club_exception": false
@@ -2066,7 +2066,7 @@
       "id": 3860801,
       "city": "Colonia Caroya",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 24197,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 3843803,
       "city": "Monteros",
       "region_id": "ARG-24",
-      "region": "Tucuman",
+      "region": "Tucumán",
       "country": "ARG",
       "population": 23771,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 3836951,
       "city": "San Martín de los Andes",
       "region_id": "ARG-15",
-      "region": "Neuquen",
+      "region": "Neuquén",
       "country": "ARG",
       "population": 23519,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 3838797,
       "city": "Río Segundo",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 22171,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 3858765,
       "city": "El Bolsón",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 21287,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 3843619,
       "city": "Morteros",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 20558,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 3859512,
       "city": "Deán Funes",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 20164,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 3852468,
       "city": "Laboulaye",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 19908,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 3865424,
       "city": "Arroyito",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 19577,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 3859384,
       "city": "Diamante",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 19545,
       "club_exception": false
@@ -2399,7 +2399,7 @@
       "id": 3859965,
       "city": "Cosquín",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 19070,
       "club_exception": false
@@ -2435,7 +2435,7 @@
       "id": 3847613,
       "city": "Las Varillas",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 18631,
       "club_exception": false
@@ -2453,7 +2453,7 @@
       "id": 3841149,
       "city": "Pilar",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 18455,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 3428359,
       "city": "Santa Elena",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 18410,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 3859904,
       "city": "Crespo",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 18296,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 3832765,
       "city": "Villa del Rosario",
       "region_id": "ARG-05",
-      "region": "Cordoba",
+      "region": "Córdoba",
       "country": "ARG",
       "population": 17496,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 3837980,
       "city": "San Antonio Oeste",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 16966,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 3433956,
       "city": "Federal",
       "region_id": "ARG-08",
-      "region": "Entre Rios",
+      "region": "Entre Ríos",
       "country": "ARG",
       "population": 16333,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 3838879,
       "city": "Río Colorado",
       "region_id": "ARG-16",
-      "region": "Rio Negro",
+      "region": "Río Negro",
       "country": "ARG",
       "population": 16132,
       "club_exception": false

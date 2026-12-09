@@ -32,7 +32,7 @@
       "id": 3711668,
       "city": "David",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 82907,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 3714637,
       "city": "Arraiján",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 76815,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3707961,
       "city": "La Chorrera",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 61232,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 3701117,
       "city": "Santiago de Veraguas",
       "region_id": "PAN-10",
-      "region": "Veraguas Province",
+      "region": "Veraguas",
       "country": "PAN",
       "population": 45355,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3712560,
       "city": "Changuinola",
       "region_id": "PAN-01",
-      "region": "Bocas del Toro Province",
+      "region": "Bocas del Toro",
       "country": "PAN",
       "population": 17997,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 3707899,
       "city": "La Concepción",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 17698,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 3703229,
       "city": "Pedregal",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 17427,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3700164,
       "city": "Veracruz",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 17144,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3703833,
       "city": "Nuevo Arraiján",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 14920,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 3711056,
       "city": "El Coco",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 11935,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 10179345,
       "city": "San Juan Bautista",
       "region_id": "PAN-06",
-      "region": "Herrera Province",
+      "region": "Herrera",
       "country": "PAN",
       "population": 11798,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3702431,
       "city": "Puerto Armuelles",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 11743,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 3706410,
       "city": "Las Lomas",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 11726,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 3710920,
       "city": "El Empalme",
       "region_id": "PAN-01",
-      "region": "Bocas del Toro Province",
+      "region": "Bocas del Toro",
       "country": "PAN",
       "population": 11035,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3704187,
       "city": "Monagrillo",
       "region_id": "PAN-06",
-      "region": "Herrera Province",
+      "region": "Herrera",
       "country": "PAN",
       "population": 10821,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 3700017,
       "city": "Volcán",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 10286,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 3705779,
       "city": "Llano Bonito",
       "region_id": "PAN-06",
-      "region": "Herrera Province",
+      "region": "Herrera",
       "country": "PAN",
       "population": 9716,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 8581466,
       "city": "Unión Chocó",
       "region_id": "PAN-11",
-      "region": "Embera",
+      "region": "Emberá-Wounaan",
       "country": "PAN",
       "population": 9497,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3712384,
       "city": "Chitré",
       "region_id": "PAN-06",
-      "region": "Herrera Province",
+      "region": "Herrera",
       "country": "PAN",
       "population": 8969,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 3706208,
       "city": "Las Tablas",
       "region_id": "PAN-07",
-      "region": "Los Santos Province",
+      "region": "Los Santos",
       "country": "PAN",
       "population": 8939,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 3714896,
       "city": "Almirante",
       "region_id": "PAN-01",
-      "region": "Bocas del Toro Province",
+      "region": "Bocas del Toro",
       "country": "PAN",
       "population": 8744,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 3700038,
       "city": "Vista Alegre",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 8673,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3713065,
       "city": "Canto del Llano",
       "region_id": "PAN-10",
-      "region": "Veraguas Province",
+      "region": "Veraguas",
       "country": "PAN",
       "population": 7854,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 3700888,
       "city": "Soná",
       "region_id": "PAN-10",
-      "region": "Veraguas Province",
+      "region": "Veraguas",
       "country": "PAN",
       "population": 7669,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3708171,
       "city": "La Arena",
       "region_id": "PAN-06",
-      "region": "Herrera Province",
+      "region": "Herrera",
       "country": "PAN",
       "population": 7175,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3708954,
       "city": "Guadalupe",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 6561,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3713860,
       "city": "Boquete",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 6123,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3701313,
       "city": "San Pablo Viejo Abajo",
       "region_id": "PAN-02",
-      "region": "Chiriquí Province",
+      "region": "Chiriquí",
       "country": "PAN",
       "population": 5992,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3704964,
       "city": "Los Santos",
       "region_id": "PAN-07",
-      "region": "Los Santos Province",
+      "region": "Los Santos",
       "country": "PAN",
       "population": 5970,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3707150,
       "city": "La Mitra",
       "region_id": "PAN-13",
-      "region": "Panamá Oeste Province",
+      "region": "Panamá Oeste",
       "country": "PAN",
       "population": 5699,
       "club_exception": false

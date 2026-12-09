@@ -5,7 +5,7 @@
       "id": 2950159,
       "city": "Berlin",
       "region_id": "GER-16",
-      "region": "State of Berlin",
+      "region": "Berlin",
       "country": "GER",
       "population": 3426354,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2867714,
       "city": "München",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 1505005,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2886242,
       "city": "Köln",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 1024621,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2925533,
       "city": "Frankfurt am Main",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 650000,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2934246,
       "city": "Düsseldorf",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 618685,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2825297,
       "city": "Stuttgart",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 612663,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2928810,
       "city": "Essen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 593085,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2935517,
       "city": "Dortmund",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 588462,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2935022,
       "city": "Dresden",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 564904,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2861650,
       "city": "Nürnberg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 515543,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2910831,
       "city": "Hannover",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 515140,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 2879139,
       "city": "Leipzig",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 504971,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2934691,
       "city": "Duisburg",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 504358,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2947416,
       "city": "Bochum",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 385729,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2805753,
       "city": "Wuppertal",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 360797,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2949186,
       "city": "Bielefeld",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 331906,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2946447,
       "city": "Bonn",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 330579,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2867543,
       "city": "Münster",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 308258,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2873891,
       "city": "Mannheim",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 307960,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2954172,
       "city": "Augsburg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 301105,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2809346,
       "city": "Wiesbaden",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 288850,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2892794,
       "city": "Karlsruhe",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 283799,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2921466,
       "city": "Gelsenkirchen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 270028,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3247449,
       "city": "Aachen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 265208,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2869894,
       "city": "Mönchengladbach",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 261742,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2940132,
       "city": "Chemnitz",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 247220,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2945024,
       "city": "Braunschweig",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 244715,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2874545,
       "city": "Magdeburg",
       "region_id": "GER-14",
-      "region": "Saxony-Anhalt",
+      "region": "Sachsen-Anhalt",
       "country": "GER",
       "population": 244329,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2884509,
       "city": "Krefeld",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 237984,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2911522,
       "city": "Halle (Saale)",
       "region_id": "GER-14",
-      "region": "Saxony-Anhalt",
+      "region": "Sachsen-Anhalt",
       "country": "GER",
       "population": 237865,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2925177,
       "city": "Freiburg im Breisgau",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 237460,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2860410,
       "city": "Oberhausen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 219176,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2929670,
       "city": "Erfurt",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 218793,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 2912621,
       "city": "Hagen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 198972,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2892518,
       "city": "Kassel",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 197230,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2911240,
       "city": "Hamm",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 178967,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 2867838,
       "city": "Mülheim (Ruhr)",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 173050,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 2905891,
       "city": "Herne",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 172108,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2938913,
       "city": "Darmstadt",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 167029,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2856883,
       "city": "Osnabrück",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 166462,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2831580,
       "city": "Solingen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 164359,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2878234,
       "city": "Leverkusen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 162738,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2857458,
       "city": "Oldenburg",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 159218,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2864118,
       "city": "Neuss",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 152457,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2849483,
       "city": "Regensburg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 151389,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2907911,
       "city": "Heidelberg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 143345,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2855745,
       "city": "Paderborn",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 142161,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2805615,
       "city": "Würzburg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 133731,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2923544,
       "city": "Fürth",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 132036,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 2806654,
       "city": "Wolfsburg",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 123064,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2849647,
       "city": "Recklinghausen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 122438,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2918632,
       "city": "Göttingen",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 122149,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2907669,
       "city": "Heilbronn",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 120733,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 2895992,
       "city": "Ingolstadt",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 120658,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2820256,
       "city": "Ulm",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 120451,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 2945756,
       "city": "Bottrop",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 119909,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 2853969,
       "city": "Pforzheim",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 119313,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 2857807,
       "city": "Offenbach am Main",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 119192,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2848273,
       "city": "Remscheid",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 117118,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2847736,
       "city": "Reutlingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 112627,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2832495,
       "city": "Siegen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 107242,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2950349,
       "city": "Bergisch Gladbach",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 106184,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2842150,
       "city": "Salzgitter",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 104970,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2895044,
       "city": "Jena",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 104712,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 2921232,
       "city": "Gera",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 104659,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2870221,
       "city": "Moers",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 103487,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2904789,
       "city": "Hildesheim",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 103052,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2929567,
       "city": "Erlangen",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 102675,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2803560,
       "city": "Zwickau",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 98796,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2913366,
       "city": "Gütersloh",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 96180,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2934486,
       "city": "Düren",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 93440,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2928751,
       "city": "Esslingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 92390,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 2820860,
       "city": "Tübingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 92322,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2895669,
       "city": "Iserlohn",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 91811,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2807363,
       "city": "Witten",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 91808,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2850174,
       "city": "Ratingen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 91606,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2873263,
       "city": "Marl",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 91398,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2875107,
       "city": "Lünen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 91009,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2920512,
       "city": "Gießen",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 89179,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2911007,
       "city": "Hanau am Main",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 88648,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2817724,
       "city": "Velbert",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 87669,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2875392,
       "city": "Ludwigsburg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 87603,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2808720,
       "city": "Wilhelmshaven",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 84393,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 2871039,
       "city": "Minden",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 82879,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2817220,
       "city": "Villingen-Schwenningen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 81770,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2885679,
       "city": "Konstanz",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 81275,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2935530,
       "city": "Dorsten",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 79981,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2875457,
       "city": "Lüdenscheid",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 79386,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 2873759,
       "city": "Marburg an der Lahn",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 78895,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 2940231,
       "city": "Castrop-Rauxel",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 77924,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2847645,
       "city": "Rheine",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 76491,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2817311,
       "city": "Viersen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 76153,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 2938323,
       "city": "Delmenhorst",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 75893,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2920236,
       "city": "Gladbeck",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 75499,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2955471,
       "city": "Arnsberg",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 74879,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2821029,
       "city": "Troisdorf",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 74749,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 2813635,
       "city": "Wattenscheid",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 73965,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 2947421,
       "city": "Bocholt",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 73943,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2937936,
       "city": "Detmold",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 73680,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2951825,
       "city": "Bayreuth",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 72940,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2881485,
       "city": "Landshut",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 71863,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2875115,
       "city": "Lüneburg",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 71260,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 2940213,
       "city": "Celle",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 71010,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2952984,
       "city": "Bamberg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 70047,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 2955272,
       "city": "Aschaffenburg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 68551,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 2937959,
       "city": "Dessau",
       "region_id": "GER-14",
-      "region": "Saxony-Anhalt",
+      "region": "Sachsen-Anhalt",
       "country": "GER",
       "population": 67747,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2876865,
       "city": "Lippstadt",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 67219,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2959927,
       "city": "Aalen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 67085,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2936871,
       "city": "Dinslaken",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 66993,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2820087,
       "city": "Unna",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 66734,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2853292,
       "city": "Plauen",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 66412,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 2905560,
       "city": "Herten",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 65306,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2906121,
       "city": "Herford",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 64879,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2917540,
       "city": "Grevenbroich",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 64779,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 2812482,
       "city": "Weimar",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 64727,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2891524,
       "city": "Kerpen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 64226,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2923822,
       "city": "Fulda",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 63760,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 2935825,
       "city": "Dormagen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 63582,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2950438,
       "city": "Bergheim",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 63558,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 2922586,
       "city": "Garbsen",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 63355,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2810678,
       "city": "Wesel",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 61685,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2891621,
       "city": "Kempten",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 61399,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2831948,
       "city": "Sindelfingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 61311,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 2835482,
       "city": "Schwäbisch Gmünd",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 61216,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 2844988,
       "city": "Rosenheim",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 60167,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2842884,
       "city": "Rüsselsheim am Main",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 59730,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 2857798,
       "city": "Offenburg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 59238,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2881085,
       "city": "Langenfeld",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 59112,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2911271,
       "city": "Hameln",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 58666,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 2924585,
       "city": "Friedrichshafen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 58403,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2919054,
       "city": "Göppingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 58040,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 2918987,
       "city": "Görlitz",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 57751,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 2826595,
       "city": "Stolberg",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 57684,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 2953504,
       "city": "Baden-Baden",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 56881,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2909230,
       "city": "Hattingen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 56866,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2904795,
       "city": "Hilden",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 56565,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2841648,
       "city": "Sankt Augustin",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 56094,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2928963,
       "city": "Eschweiler",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 55778,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 2959223,
       "city": "Ahlen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 55280,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 2953358,
       "city": "Bad Salzuflen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 54899,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 2928396,
       "city": "Euskirchen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 54889,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 2872504,
       "city": "Meerbusch",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 54826,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 2806914,
       "city": "Wolfenbüttel",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 54740,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2897216,
       "city": "Hürth",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 54678,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2834498,
       "city": "Schweinfurt",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 54012,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2851746,
       "city": "Pulheim",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 53762,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 2913761,
       "city": "Gummersbach",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 53131,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2815330,
       "city": "Waiblingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 52945,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2861934,
       "city": "Nordhorn",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 52803,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2939658,
       "city": "Cuxhaven",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 52677,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2809889,
       "city": "Wetzlar",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 52656,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 2871983,
       "city": "Menden",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 52452,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2950344,
       "city": "Bergkamen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 52329,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 2925259,
       "city": "Frechen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 52309,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 2953436,
       "city": "Bad Homburg vor der Höhe",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 51859,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 2808559,
       "city": "Willich",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 51843,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2930596,
       "city": "Emden",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 51526,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2863941,
       "city": "Neu-Ulm",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 51389,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 2877088,
       "city": "Lingen",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 51310,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2929671,
       "city": "Erftstadt",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 51207,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2866110,
       "city": "Neubrück",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 51109,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2881885,
       "city": "Lahr",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 50775,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 2896817,
       "city": "Ibbenbueren",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 50577,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 2855328,
       "city": "Passau",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 50560,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 2917138,
       "city": "Gronau",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 50547,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2881062,
       "city": "Langenhagen",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 50439,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 2834265,
       "city": "Schwerte",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 50399,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 2907851,
       "city": "Heidenheim an der Brenz",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 50067,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2855047,
       "city": "Peine",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 49953,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2953386,
       "city": "Bad Oeynhausen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 49513,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 2878695,
       "city": "Leonberg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 49480,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2902768,
       "city": "Hof",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 49239,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 2887835,
       "city": "Kleve",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 49072,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 2849802,
       "city": "Ravensburg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 48825,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 2946111,
       "city": "Bornheim",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 48523,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 2831708,
       "city": "Soest",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 48037,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 2906376,
       "city": "Hennef (Sieg)",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 48002,
       "club_exception": false
@@ -1859,7 +1859,7 @@
       "id": 2850257,
       "city": "Rastatt",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 47906,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 2929600,
       "city": "Erkrath",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 47815,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 2943560,
       "city": "Bruchsal",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 47784,
       "club_exception": false
@@ -1886,7 +1886,7 @@
       "id": 2831924,
       "city": "Singen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 47621,
       "club_exception": false
@@ -1895,7 +1895,7 @@
       "id": 2934662,
       "city": "Dülmen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 47495,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 2905455,
       "city": "Herzogenrath",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 47381,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 2875881,
       "city": "Lörrach",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 47002,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 2958595,
       "city": "Albstadt",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 46950,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 2858738,
       "city": "Oberursel",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 46736,
       "club_exception": false
@@ -1949,7 +1949,7 @@
       "id": 2918752,
       "city": "Gotha",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 46615,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 2872079,
       "city": "Melle",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 46436,
       "club_exception": false
@@ -1967,7 +1967,7 @@
       "id": 2941694,
       "city": "Bünde",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 46365,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 2958141,
       "city": "Alsdorf",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 46340,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 2947444,
       "city": "Böblingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 46282,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 2847690,
       "city": "Rheda-Wiedenbrück",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 46123,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 2893438,
       "city": "Kamen",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 45927,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 2829901,
       "city": "Hansestadt Stade",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 45634,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 2956656,
       "city": "Amberg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 44737,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 2864058,
       "city": "Neustadt am Rübenberge",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 44668,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 2929622,
       "city": "Erkelenz",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 44650,
       "club_exception": false
@@ -2066,7 +2066,7 @@
       "id": 2826099,
       "city": "Straubing",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 44580,
       "club_exception": false
@@ -2075,7 +2075,7 @@
       "id": 2871992,
       "city": "Memmingen",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 44192,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 2943320,
       "city": "Brühl",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 44137,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 2927268,
       "city": "Fellbach",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 43935,
       "club_exception": false
@@ -2102,7 +2102,7 @@
       "id": 2879367,
       "city": "Lehrte",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 43920,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 2861982,
       "city": "Nordhausen",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 43912,
       "club_exception": false
@@ -2120,7 +2120,7 @@
       "id": 2925192,
       "city": "Freiberg",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 43670,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 2918840,
       "city": "Goslar",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 43560,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 2949012,
       "city": "Bietigheim-Bissingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 43556,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 3336891,
       "city": "Filderstadt",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 43550,
       "club_exception": false
@@ -2165,7 +2165,7 @@
       "id": 2824948,
       "city": "Suhl",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 43509,
       "club_exception": false
@@ -2174,7 +2174,7 @@
       "id": 2812174,
       "city": "Weinheim",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 43325,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 3336893,
       "city": "Rodgau",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 43315,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 2869791,
       "city": "Monheim am Rhein",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 43038,
       "club_exception": false
@@ -2210,7 +2210,7 @@
       "id": 2920478,
       "city": "Gifhorn",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 43000,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2843729,
       "city": "Rottenburg",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 42721,
       "club_exception": false
@@ -2228,7 +2228,7 @@
       "id": 2925034,
       "city": "Freising",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 42570,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 2813040,
       "city": "Weiden",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 42550,
       "club_exception": false
@@ -2246,7 +2246,7 @@
       "id": 2892080,
       "city": "Kaufbeuren",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 42505,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 2866333,
       "city": "Nettetal",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 42417,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 2894375,
       "city": "Kaarst",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 42112,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 2951881,
       "city": "Bautzen",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 41972,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 2878943,
       "city": "Lemgo",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 41943,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 2939951,
       "city": "Coburg",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 41901,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 2882087,
       "city": "Laatzen",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 41838,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 2935220,
       "city": "Dreieich",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 41692,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 2836320,
       "city": "Schorndorf",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 41647,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 2907201,
       "city": "Heinsberg",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 41505,
       "club_exception": false
@@ -2354,7 +2354,7 @@
       "id": 2833564,
       "city": "Seevetal",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 41266,
       "club_exception": false
@@ -2363,7 +2363,7 @@
       "id": 2805761,
       "city": "Wunstorf",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 41211,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 2879185,
       "city": "Leinfelden-Echterdingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 41185,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 2885734,
       "city": "Königswinter",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 41164,
       "club_exception": false
@@ -2390,7 +2390,7 @@
       "id": 2950978,
       "city": "Bensheim",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 41124,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 2921039,
       "city": "Germering",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 40916,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 2946228,
       "city": "Borken",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 40876,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 2942323,
       "city": "Buchholz in der Nordheide",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 40849,
       "club_exception": false
@@ -2444,7 +2444,7 @@
       "id": 2931574,
       "city": "Eisenach",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 40747,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 2853572,
       "city": "Pirna",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 40322,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 2954006,
       "city": "Aurich",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 40319,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 2861632,
       "city": "Nürtingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 40210,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 2890473,
       "city": "Kirchheim unter Teck",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 40206,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 2898111,
       "city": "Hückelhoven",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 39828,
       "club_exception": false
@@ -2507,7 +2507,7 @@
       "id": 2939623,
       "city": "Dachau",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 39740,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 2911665,
       "city": "Halberstadt",
       "region_id": "GER-14",
-      "region": "Saxony-Anhalt",
+      "region": "Sachsen-Anhalt",
       "country": "GER",
       "population": 39729,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 2891951,
       "city": "Kehl",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 39584,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 2864549,
       "city": "Neumarkt in der Oberpfalz",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 39557,
       "club_exception": false
@@ -2543,7 +2543,7 @@
       "id": 2871535,
       "city": "Mettmann",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 39550,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 2876187,
       "city": "Löhne",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 39521,
       "club_exception": false
@@ -2561,7 +2561,7 @@
       "id": 2893264,
       "city": "Kamp-Lintfort",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 39490,
       "club_exception": false
@@ -2570,7 +2570,7 @@
       "id": 2925017,
       "city": "Freital",
       "region_id": "GER-13",
-      "region": "Saxony",
+      "region": "Sachsen",
       "country": "GER",
       "population": 39281,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 2832521,
       "city": "Siegburg",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 39135,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 2874230,
       "city": "Maintal",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 38987,
       "club_exception": false
@@ -2597,7 +2597,7 @@
       "id": 2896514,
       "city": "Ilmenau",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 38834,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 2953568,
       "city": "Backnang",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 38818,
       "club_exception": false
@@ -2615,7 +2615,7 @@
       "id": 2881279,
       "city": "Langen",
       "region_id": "GER-05",
-      "region": "Hesse",
+      "region": "Hessen",
       "country": "GER",
       "population": 38785,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 2814127,
       "city": "Warendorf",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 38707,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 2928615,
       "city": "Ettlingen",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 38578,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 2957773,
       "city": "Altenburg",
       "region_id": "GER-15",
-      "region": "Thuringia",
+      "region": "Thüringen",
       "country": "GER",
       "population": 38568,
       "club_exception": false
@@ -2660,7 +2660,7 @@
       "id": 2835537,
       "city": "Schwabach",
       "region_id": "GER-02",
-      "region": "Bavaria",
+      "region": "Bayern",
       "country": "GER",
       "population": 38554,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 2940451,
       "city": "Buxtehude",
       "region_id": "GER-06",
-      "region": "Lower Saxony",
+      "region": "Niedersachsen",
       "country": "GER",
       "population": 38192,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 2959279,
       "city": "Ahaus",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 38165,
       "club_exception": false
@@ -2696,7 +2696,7 @@
       "id": 2911395,
       "city": "Haltern am See",
       "region_id": "GER-07",
-      "region": "North Rhine-Westphalia",
+      "region": "Nordrhein-Westfalen",
       "country": "GER",
       "population": 38142,
       "club_exception": false
@@ -2705,7 +2705,7 @@
       "id": 2902584,
       "city": "Hoffenheim",
       "region_id": "GER-01",
-      "region": "Baden-Wurttemberg",
+      "region": "Baden-Württemberg",
       "country": "GER",
       "population": 3330,
       "club_exception": true

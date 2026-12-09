@@ -5,7 +5,7 @@
       "id": 3441575,
       "city": "Montevideo",
       "region_id": "URU-10",
-      "region": "Montevideo Department",
+      "region": "Montevideo",
       "country": "URU",
       "population": 1270737,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3440714,
       "city": "Salto",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 114084,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3440781,
       "city": "Rivera",
       "region_id": "URU-13",
-      "region": "Rivera Department",
+      "region": "Rivera",
       "country": "URU",
       "population": 84775,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 3441243,
       "city": "Paysandú",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 81550,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3440034,
       "city": "Tacuarembó",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 60586,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3442727,
       "city": "Durazno",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 40279,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3440639,
       "city": "San José de Mayo",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 35883,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 3440777,
       "city": "Rocha",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 26784,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 3442568,
       "city": "Fray Bentos",
       "region_id": "URU-12",
-      "region": "Río Negro Department",
+      "region": "Río Negro",
       "country": "URU",
       "population": 26297,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 3439781,
       "city": "Treinta y Tres",
       "region_id": "URU-19",
-      "region": "Treinta y Tres Department",
+      "region": "Treinta y Tres",
       "country": "URU",
       "population": 25890,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 3439748,
       "city": "Trinidad",
       "region_id": "URU-06",
-      "region": "Flores Department",
+      "region": "Flores",
       "country": "URU",
       "population": 22897,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3442778,
       "city": "Delta del Tigre",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 17973,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 3439525,
       "city": "Young",
       "region_id": "URU-12",
-      "region": "Río Negro Department",
+      "region": "Río Negro",
       "country": "URU",
       "population": 16756,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3441273,
       "city": "Paso de los Toros",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 12985,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3441988,
       "city": "Libertad",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 10166,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3443061,
       "city": "Chui",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 9675,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3443289,
       "city": "Castillos",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 7541,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3439787,
       "city": "Tranqueras",
       "region_id": "URU-13",
-      "region": "Rivera Department",
+      "region": "Rivera",
       "country": "URU",
       "population": 7235,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3440400,
       "city": "Sarandí del Yi",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 7176,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3442071,
       "city": "Lascano",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 6976,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 3442398,
       "city": "Guichón",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 5051,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 3439622,
       "city": "Vergara",
       "region_id": "URU-19",
-      "region": "Treinta y Tres Department",
+      "region": "Treinta y Tres",
       "country": "URU",
       "population": 3810,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 3441659,
       "city": "Minas de Corrales",
       "region_id": "URU-13",
-      "region": "Rivera Department",
+      "region": "Rivera",
       "country": "URU",
       "population": 3788,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 3439619,
       "city": "Vichadero",
       "region_id": "URU-13",
-      "region": "Rivera Department",
+      "region": "Rivera",
       "country": "URU",
       "population": 3698,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 3442105,
       "city": "La Paloma",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 3495,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 3440656,
       "city": "San Gregorio de Polanco",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 3415,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 3440925,
       "city": "Quebracho",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 2853,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 3442939,
       "city": "Villa Constitución",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 2846,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3439598,
       "city": "Villa del Carmen",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 2703,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 3440762,
       "city": "Rodríguez",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 2604,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 3442716,
       "city": "Ecilda Paullier",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 2585,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 3441476,
       "city": "Nuevo Berlín",
       "region_id": "URU-12",
-      "region": "Río Negro Department",
+      "region": "Río Negro",
       "country": "URU",
       "population": 2450,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 3440577,
       "city": "Santa Clara de Olimar",
       "region_id": "URU-19",
-      "region": "Treinta y Tres Department",
+      "region": "Treinta y Tres",
       "country": "URU",
       "population": 2341,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 3443644,
       "city": "Belén",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 2033,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 3480825,
       "city": "Pajas Blancas",
       "region_id": "URU-10",
-      "region": "Montevideo Department",
+      "region": "Montevideo",
       "country": "URU",
       "population": 2000,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 3440653,
       "city": "San Javier",
       "region_id": "URU-12",
-      "region": "Río Negro Department",
+      "region": "Río Negro",
       "country": "URU",
       "population": 1781,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 3440684,
       "city": "San Félix",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 1718,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3443256,
       "city": "Cebollatí",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 1609,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 3442106,
       "city": "La Paloma",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 1567,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 3439925,
       "city": "Tambores",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 1561,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 3480812,
       "city": "Puntas de Valdéz",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 1491,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 3440541,
       "city": "Santiago Vázquez",
       "region_id": "URU-10",
-      "region": "Montevideo Department",
+      "region": "Montevideo",
       "country": "URU",
       "population": 1468,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 3442528,
       "city": "General Enrique Martínez",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 1430,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 3440879,
       "city": "Rafael Perazza",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 1274,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 3439590,
       "city": "Villa Sara",
       "region_id": "URU-19",
-      "region": "Treinta y Tres Department",
+      "region": "Treinta y Tres",
       "country": "URU",
       "population": 1199,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 3440984,
       "city": "Porvenir",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 1159,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 3440959,
       "city": "Pueblo Centenario",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 1136,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 3440581,
       "city": "Santa Bernardina",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 1094,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 3441114,
       "city": "Piedras Coloradas",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 1094,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 7645440,
       "city": "Costa Azul",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 1090,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 3443588,
       "city": "Blanquillo",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 1084,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 3440985,
       "city": "Estación Porvenir",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 1055,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 3442803,
       "city": "Curtina",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 1037,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 3439652,
       "city": "Velázquez",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 1022,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 3442766,
       "city": "Dieciocho de Julio",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 977,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 3443342,
       "city": "Carlos Reyles",
       "region_id": "URU-05",
-      "region": "Durazno Department",
+      "region": "Durazno",
       "country": "URU",
       "population": 976,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 3442993,
       "city": "Colonia Lavalleja",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 956,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 3480817,
       "city": "Abayuba",
       "region_id": "URU-10",
-      "region": "Montevideo Department",
+      "region": "Montevideo",
       "country": "URU",
       "population": 924,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 3443676,
       "city": "Barra del Chuy",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 905,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 3443880,
       "city": "Algorta",
       "region_id": "URU-12",
-      "region": "Río Negro Department",
+      "region": "Río Negro",
       "country": "URU",
       "population": 779,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 3442249,
       "city": "Ituzaingó",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 771,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 3443377,
       "city": "Capurro",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 771,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 3440878,
       "city": "Raigón",
       "region_id": "URU-16",
-      "region": "San José Department",
+      "region": "San José",
       "country": "URU",
       "population": 738,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 3443112,
       "city": "Chapicuy",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 735,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 10866292,
       "city": "Gallinal",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 700,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 3443896,
       "city": "Albisu",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 544,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 3441681,
       "city": "Merinos",
       "region_id": "URU-11",
-      "region": "Paysandú Department",
+      "region": "Paysandú",
       "country": "URU",
       "population": 528,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 3442151,
       "city": "La Coronilla",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 510,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 10174965,
       "city": "Paso Bonilla",
       "region_id": "URU-18",
-      "region": "Tacuarembó Department",
+      "region": "Tacuarembó",
       "country": "URU",
       "population": 510,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 10944685,
       "city": "Colonia Itapebí",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 460,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 3442551,
       "city": "Garibaldi",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 354,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 3443610,
       "city": "Biassini",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 345,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 3439671,
       "city": "Barra de Valizas",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 330,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 3442086,
       "city": "Lapuente",
       "region_id": "URU-13",
-      "region": "Rivera Department",
+      "region": "Rivera",
       "country": "URU",
       "population": 321,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 6691980,
       "city": "Punta del Diablo",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 300,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 3443859,
       "city": "Andresito",
       "region_id": "URU-06",
-      "region": "Flores Department",
+      "region": "Flores",
       "country": "URU",
       "population": 261,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 3442094,
       "city": "La Pedrera",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 225,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 3439889,
       "city": "Termas del Arapey",
       "region_id": "URU-15",
-      "region": "Salto Department",
+      "region": "Salto",
       "country": "URU",
       "population": 184,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 3439681,
       "city": "Valentines",
       "region_id": "URU-19",
-      "region": "Treinta y Tres Department",
+      "region": "Treinta y Tres",
       "country": "URU",
       "population": 178,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 10634561,
       "city": "La Ribiera",
       "region_id": "URU-14",
-      "region": "Rocha Department",
+      "region": "Rocha",
       "country": "URU",
       "population": 30,
       "club_exception": false

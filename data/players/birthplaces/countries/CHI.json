@@ -5,7 +5,7 @@
       "id": 3871336,
       "city": "Santiago",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 4837295,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3875024,
       "city": "Puente Alto",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 568106,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 3880980,
       "city": "Maipú",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 503635,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 3868121,
       "city": "Viña del Mar",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 334248,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 3868626,
       "city": "Valparaíso",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 282448,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3872348,
       "city": "San Bernardo",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 249858,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 3874960,
       "city": "Puerto Montt",
       "region_id": "CHI-14",
-      "region": "Los Lagos Region",
+      "region": "Los Lagos",
       "country": "CHI",
       "population": 245902,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 3899361,
       "city": "Arica",
       "region_id": "CHI-16",
-      "region": "Arica y Parinacota Region",
+      "region": "Arica y Parinacota",
       "country": "CHI",
       "population": 241653,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 3876682,
       "city": "Peñalolén",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 241599,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3870011,
       "city": "Temuco",
       "region_id": "CHI-04",
-      "region": "Araucania",
+      "region": "La Araucanía",
       "country": "CHI",
       "population": 238129,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 3893894,
       "city": "Concepción",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 223574,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3873775,
       "city": "Rancagua",
       "region_id": "CHI-08",
-      "region": "O'Higgins Region",
+      "region": "Libertador General Bernardo O'Higgins",
       "country": "CHI",
       "population": 212695,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3874212,
       "city": "Quilicura",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 210410,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 7281017,
       "city": "La Pintana",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 201178,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3870294,
       "city": "Talca",
       "region_id": "CHI-11",
-      "region": "Maule Region",
+      "region": "Maule",
       "country": "CHI",
       "population": 197479,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 3893629,
       "city": "Coquimbo",
       "region_id": "CHI-07",
-      "region": "Coquimbo Region",
+      "region": "Coquimbo",
       "country": "CHI",
       "population": 161317,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 3884373,
       "city": "La Serena",
       "region_id": "CHI-07",
-      "region": "Coquimbo Region",
+      "region": "Coquimbo",
       "country": "CHI",
       "population": 154521,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3870282,
       "city": "Talcahuano",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 150499,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 3873454,
       "city": "Renca",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 147151,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 3894242,
       "city": "Colina",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 146207,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3877949,
       "city": "Osorno",
       "region_id": "CHI-14",
-      "region": "Los Lagos Region",
+      "region": "Los Lagos",
       "country": "CHI",
       "population": 135773,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3868707,
       "city": "Valdivia",
       "region_id": "CHI-17",
-      "region": "Los Ríos Region",
+      "region": "Los Ríos",
       "country": "CHI",
       "population": 133419,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 11947989,
       "city": "Villa Mercedes",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 131936,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 3874096,
       "city": "Quilpué",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 130263,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 3882428,
       "city": "Los Ángeles",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 125430,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 6693576,
       "city": "San Pedro de la Paz",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 121631,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3874787,
       "city": "Punta Arenas",
       "region_id": "CHI-10",
-      "region": "Region of Magallanes",
+      "region": "Magallanes y de la Antártica Chilena",
       "country": "CHI",
       "population": 117430,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3893532,
       "city": "Coronel",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 107759,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 7281020,
       "city": "Lo Prado",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 104316,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3892870,
       "city": "Curicó",
       "region_id": "CHI-11",
-      "region": "Maule Region",
+      "region": "Maule",
       "country": "CHI",
       "population": 102438,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 3885273,
       "city": "Lampa",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 102234,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 3868192,
       "city": "Villa Alemana",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 97320,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 3872395,
       "city": "San Antonio",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 87675,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3887781,
       "city": "Hualpén",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 86639,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 3876685,
       "city": "Peñaflor",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 85671,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3895138,
       "city": "Chiguayante",
       "region_id": "CHI-06",
-      "region": "Biobio",
+      "region": "Biobío",
       "country": "CHI",
       "population": 84718,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 3877918,
       "city": "Ovalle",
       "region_id": "CHI-07",
-      "region": "Coquimbo Region",
+      "region": "Coquimbo",
       "country": "CHI",
       "population": 77138,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 3877793,
       "city": "Padre Las Casas",
       "region_id": "CHI-04",
-      "region": "Araucania",
+      "region": "La Araucanía",
       "country": "CHI",
       "population": 72892,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3877739,
       "city": "Paine",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 72759,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3883167,
       "city": "Linares",
       "region_id": "CHI-11",
-      "region": "Maule Region",
+      "region": "Maule",
       "country": "CHI",
       "population": 69535,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3874119,
       "city": "Quillota",
       "region_id": "CHI-01",
-      "region": "Valparaiso",
+      "region": "Valparaíso",
       "country": "CHI",
       "population": 67779,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3897774,
       "city": "Buin",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 63419,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3877794,
       "city": "Padre Hurtado",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 63250,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 3880107,
       "city": "Melipilla",
       "region_id": "CHI-12",
-      "region": "Santiago Metropolitan",
+      "region": "Región Metropolitana de Santiago",
       "country": "CHI",
       "population": 63100,
       "club_exception": false

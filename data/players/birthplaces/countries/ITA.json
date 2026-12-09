@@ -14,7 +14,7 @@
       "id": 3173435,
       "city": "Milano",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 1371498,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3165524,
       "city": "Torino",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 847287,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2523920,
       "city": "Palermo",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 648260,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 3176959,
       "city": "Firenze",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 367150,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 3182351,
       "city": "Bari",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 316491,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2525068,
       "city": "Catania",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 311584,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2524170,
       "city": "Messina",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 219948,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3165185,
       "city": "Trieste",
       "region_id": "ITA-06",
-      "region": "Friuli Venezia Giulia",
+      "region": "Friuli-Venezia Giulia",
       "country": "ITA",
       "population": 204338,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 3181554,
       "city": "Brescia",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 200423,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 3165926,
       "city": "Taranto",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 198585,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 3169921,
       "city": "Prato",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 195089,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3174659,
       "city": "Livorno",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 157017,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2525473,
       "city": "Cagliari",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 149257,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3176885,
       "city": "Foggia",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 137032,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3172629,
       "city": "Monza",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 124398,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2523083,
       "city": "Siracusa",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 121605,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 3182164,
       "city": "Bergamo",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 121200,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 3170647,
       "city": "Pisa",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 109960,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3172189,
       "city": "Novara",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 101916,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 3182884,
       "city": "Arezzo",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 100734,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 3165072,
       "city": "Udine",
       "region_id": "ITA-06",
-      "region": "Friuli Venezia Giulia",
+      "region": "Friuli-Venezia Giulia",
       "country": "ITA",
       "population": 100170,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3183072,
       "city": "Andria",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 99784,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3182340,
       "city": "Barletta",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 93279,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3183299,
       "city": "Alessandria",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 92104,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 3167096,
       "city": "Sassari",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 91895,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 3183089,
       "city": "Ancona",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 89994,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 3181528,
       "city": "Brindisi",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 87141,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 3178229,
       "city": "Como",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 84808,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 3181355,
       "city": "Busto Arsizio",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 82538,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 3166598,
       "city": "Sesto San Giovanni",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 81822,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 3174530,
       "city": "Lucca",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 81748,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 3174953,
       "city": "Lecce",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 80695,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 3164699,
       "city": "Varese",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 80588,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2524245,
       "city": "Marsala",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 77915,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 3171173,
       "city": "Pesaro",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 77241,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 3178671,
       "city": "Cinisello Balsamo",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 75943,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2524653,
       "city": "Gela",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 75001,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 3182714,
       "city": "Asti",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 74348,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 2523650,
       "city": "Ragusa",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 74251,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 3170621,
       "city": "Pistoia",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 73832,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3177838,
       "city": "Cremona",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 71223,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 3183178,
       "city": "Altamura",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 70539,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2522876,
       "city": "Trapani",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 67531,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2523665,
       "city": "Quartu Sant'Elena",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 66620,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 3171366,
       "city": "Pavia",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 65734,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 3173775,
       "city": "Massa",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 64783,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2525448,
       "city": "Caltanissetta",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 62797,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 3164433,
       "city": "Viareggio",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 62169,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 3177219,
       "city": "Fano",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 60978,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 3175786,
       "city": "Grosseto",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 60922,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 3173721,
       "city": "Matera",
       "region_id": "ITA-02",
-      "region": "Basilicate",
+      "region": "Basilicata",
       "country": "ITA",
       "population": 60403,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 3172087,
       "city": "Olbia",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 60345,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 3173287,
       "city": "Molfetta",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 59557,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 3180423,
       "city": "Carrara",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 58666,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 3164376,
       "city": "Vigevano",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 57970,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3174921,
       "city": "Legnano",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 57589,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 3174092,
       "city": "Manfredonia",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 56932,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 3170027,
       "city": "Potenza",
       "region_id": "ITA-02",
-      "region": "Basilicate",
+      "region": "Basilicata",
       "country": "ITA",
       "population": 56433,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 3173180,
       "city": "Moncalieri",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 56134,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 3177700,
       "city": "Cuneo",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 55980,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 3182007,
       "city": "Bisceglie",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 55385,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2524119,
       "city": "Modica",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 54456,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 3179075,
       "city": "Cerignola",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 54056,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 3165322,
       "city": "Trani",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 53981,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 3166548,
       "city": "Siena",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 53901,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2525628,
       "city": "Bagheria",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 53149,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 3167731,
       "city": "San Severo",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 51919,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 3181995,
       "city": "Bitonto",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 51661,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2524205,
       "city": "Mazara del Vallo",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 51534,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2522713,
       "city": "Vittoria",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 50852,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 3176391,
       "city": "Gallarate",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 50439,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 3170147,
       "city": "Pordenone",
       "region_id": "ITA-06",
-      "region": "Friuli Venezia Giulia",
+      "region": "Friuli-Venezia Giulia",
       "country": "ITA",
       "population": 49878,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2525790,
       "city": "Acireale",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 49477,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 3169231,
       "city": "Rivoli",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 48629,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 3172269,
       "city": "Nichelino",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 47760,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 3166576,
       "city": "Settimo Torinese",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 47485,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 3169447,
       "city": "Rho",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 47086,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 3174945,
       "city": "Lecco",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 46580,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 3178388,
       "city": "Collegno",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 46524,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 3178131,
       "city": "Corato",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 46505,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 3171737,
       "city": "Paderno Dugnano",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 46235,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2523866,
       "city": "Paternò",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 46030,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 3164565,
       "city": "Vercelli",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 45875,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 3168550,
       "city": "San Benedetto del Tronto",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 45873,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 3178283,
       "city": "Cologno Monzese",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 45786,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 3166601,
       "city": "Sesto Fiorentino",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 45656,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2524123,
       "city": "Misterbianco",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 45542,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 3166988,
       "city": "Scandicci",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 44951,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2525755,
       "city": "Alcamo",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 44431,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 3182043,
       "city": "Biella",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 43030,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 3166711,
       "city": "Seregno",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 42760,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 3170102,
       "city": "Civitanova Marche",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 42251,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 3175860,
       "city": "Gravina in Puglia",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 42210,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 3177608,
       "city": "Desio",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 41960,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 3182749,
       "city": "Ascoli Piceno",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 41741,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 3180733,
       "city": "Capannori",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 41116,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 3174638,
       "city": "Lodi",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 40767,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2523194,
       "city": "Sciacca",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 40569,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 3179977,
       "city": "Cascina",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 40512,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 3180758,
       "city": "Cantù",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 39917,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 3168837,
       "city": "Rozzano",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 39731,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 3174051,
       "city": "Mantova",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 39260,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 3163995,
       "city": "Voghera",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 38464,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 2525450,
       "city": "Caltagirone",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 38391,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 3167113,
       "city": "Saronno",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 38099,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 3173131,
       "city": "Monopoli",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 37738,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 3173841,
       "city": "Martina Franca",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 37685,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 3174679,
       "city": "Lissone",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 37353,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 3178972,
       "city": "Cesano Maderno",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 36986,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 3175628,
       "city": "Jesi",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 36985,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 3178818,
       "city": "Chieri",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 36749,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 3175755,
       "city": "Grugliasco",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 36700,
       "club_exception": false
@@ -1895,7 +1895,7 @@
       "id": 2524393,
       "city": "Licata",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 36537,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 3173326,
       "city": "Modugno",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 36384,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 3172154,
       "city": "Nuoro",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 35948,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 3182997,
       "city": "Aosta",
       "region_id": "ITA-19",
-      "region": "Aosta Valley",
+      "region": "Valle d'Aosta",
       "country": "ITA",
       "population": 35261,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 3181931,
       "city": "Bollate",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 35235,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 2525350,
       "city": "Carini",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 35082,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 2525597,
       "city": "Barcellona Pozzo di Gotto",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 34598,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 2525769,
       "city": "Adrano",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 34446,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 3175986,
       "city": "Gorizia",
       "region_id": "ITA-06",
-      "region": "Friuli Venezia Giulia",
+      "region": "Friuli-Venezia Giulia",
       "country": "ITA",
       "population": 34428,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 3177400,
       "city": "Empoli",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 34394,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 3183284,
       "city": "Alghero",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 34261,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 3170676,
       "city": "Pioltello",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 34203,
       "club_exception": false
@@ -2075,7 +2075,7 @@
       "id": 3170674,
       "city": "Piombino",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 34041,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 3178004,
       "city": "Corsico",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 33669,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 3164617,
       "city": "Venaria Reale",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 33531,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 3176603,
       "city": "Francavilla Fontana",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 33415,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 3180208,
       "city": "Casale Monferrato",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 33213,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 3181495,
       "city": "Brugherio",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 33061,
       "club_exception": false
@@ -2165,7 +2165,7 @@
       "id": 2525405,
       "city": "Canicattì",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 32918,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 3181018,
       "city": "Campi Bisenzio",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 32871,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 3183573,
       "city": "Abbiategrasso",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 32784,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2525764,
       "city": "Agrigento",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 32514,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 3174526,
       "city": "Lucera",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 32222,
       "club_exception": false
@@ -2246,7 +2246,7 @@
       "id": 2524236,
       "city": "Mascalucia",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 32179,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 2524786,
       "city": "Favara",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 32110,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 3174719,
       "city": "Limbiate",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 32062,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 2524155,
       "city": "Milazzo",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 31771,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 2525083,
       "city": "Castelvetrano",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 31680,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 2523964,
       "city": "Oristano",
       "region_id": "ITA-14",
-      "region": "Sardinia",
+      "region": "Sardegna",
       "country": "ITA",
       "population": 31671,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 3177841,
       "city": "Crema",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 31481,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 3175773,
       "city": "Grottaglie",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 31320,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 6457398,
       "city": "Verbania",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 31070,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 3168222,
       "city": "San Giuliano Milanese",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 31050,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 3166740,
       "city": "Senigallia",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 30882,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 3173762,
       "city": "Massafra",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 30875,
       "club_exception": false
@@ -2390,7 +2390,7 @@
       "id": 3170694,
       "city": "Pinerolo",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 30866,
       "club_exception": false
@@ -2399,7 +2399,7 @@
       "id": 3174380,
       "city": "Macerata",
       "region_id": "ITA-10",
-      "region": "The Marches",
+      "region": "Marche",
       "country": "ITA",
       "population": 30842,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 2525646,
       "city": "Augusta",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 30723,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 3168931,
       "city": "Rosignano Marittimo",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 30071,
       "club_exception": false
@@ -2444,7 +2444,7 @@
       "id": 3180792,
       "city": "Canosa di Puglia",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 29847,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 8948703,
       "city": "San Paolo",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 29800,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 3172379,
       "city": "Nardò",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 29668,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 3179066,
       "city": "Cernusco sul Naviglio",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 29078,
       "club_exception": false
@@ -2507,7 +2507,7 @@
       "id": 3175500,
       "city": "Pallanza-Intra-Suna",
       "region_id": "ITA-12",
-      "region": "Piedmont",
+      "region": "Piemonte",
       "country": "ITA",
       "population": 28911,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 2523871,
       "city": "Partinico",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 28708,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 2525643,
       "city": "Avola",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 28666,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 3168414,
       "city": "San Donato Milanese",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 28351,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 3166808,
       "city": "Segrate",
       "region_id": "ITA-09",
-      "region": "Lombardy",
+      "region": "Lombardia",
       "country": "ITA",
       "population": 28296,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 3174096,
       "city": "Manduria",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 27411,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 3168234,
       "city": "San Giovanni Rotondo",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 27124,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 2524006,
       "city": "Niscemi",
       "region_id": "ITA-15",
-      "region": "Sicily",
+      "region": "Sicilia",
       "country": "ITA",
       "population": 26893,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 3165178,
       "city": "Triggiano",
       "region_id": "ITA-13",
-      "region": "Apulia",
+      "region": "Puglia",
       "country": "ITA",
       "population": 26811,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 3181125,
       "city": "Camaiore",
       "region_id": "ITA-16",
-      "region": "Tuscany",
+      "region": "Toscana",
       "country": "ITA",
       "population": 26746,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 3173153,
       "city": "Monfalcone",
       "region_id": "ITA-06",
-      "region": "Friuli Venezia Giulia",
+      "region": "Friuli-Venezia Giulia",
       "country": "ITA",
       "population": 26706,
       "club_exception": false

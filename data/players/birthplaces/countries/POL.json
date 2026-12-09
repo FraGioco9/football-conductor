@@ -5,7 +5,7 @@
       "id": 756135,
       "city": "Warszawa",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 1702139,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3094802,
       "city": "Kraków",
       "region_id": "POL-77",
-      "region": "Lesser Poland",
+      "region": "Małopolskie",
       "country": "POL",
       "population": 816614,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 3081368,
       "city": "Wrocław",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 672545,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3093133,
       "city": "Łódź",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 639890,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 3088171,
       "city": "Poznań",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 536151,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 3099434,
       "city": "Gdańsk",
       "region_id": "POL-82",
-      "region": "Pomerania",
+      "region": "Pomorskie",
       "country": "POL",
       "population": 487371,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3083829,
       "city": "Szczecin",
       "region_id": "POL-87",
-      "region": "West Pomerania",
+      "region": "Zachodniopomorskie",
       "country": "POL",
       "population": 395513,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 765876,
       "city": "Lublin",
       "region_id": "POL-75",
-      "region": "Lublin",
+      "region": "Lubelskie",
       "country": "POL",
       "population": 336339,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 776069,
       "city": "Białystok",
       "region_id": "POL-81",
-      "region": "Podlasie",
+      "region": "Podlaskie",
       "country": "POL",
       "population": 295683,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3096472,
       "city": "Katowice",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 286960,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 3099424,
       "city": "Gdynia",
       "region_id": "POL-82",
-      "region": "Pomerania",
+      "region": "Pomorskie",
       "country": "POL",
       "population": 257000,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3100946,
       "city": "Częstochowa",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 248125,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3085128,
       "city": "Sosnowiec",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 227295,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 760778,
       "city": "Radom",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 226794,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 764484,
       "city": "Mokotów",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 217683,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3099230,
       "city": "Gliwice",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 198835,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 759734,
       "city": "Rzeszów",
       "region_id": "POL-80",
-      "region": "Subcarpathia",
+      "region": "Podkarpackie",
       "country": "POL",
       "population": 198317,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3080985,
       "city": "Zabrze",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 192177,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3101950,
       "city": "Bytom",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 189186,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 6545348,
       "city": "Praga Południe",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 179836,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 3103402,
       "city": "Bielsko-Biala",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 176515,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 763166,
       "city": "Olsztyn",
       "region_id": "POL-85",
-      "region": "Warmia-Masuria",
+      "region": "Warmińsko-Mazurskie",
       "country": "POL",
       "population": 169793,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 6545326,
       "city": "Ursynów",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 149775,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3086800,
       "city": "Ruda Śląska",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 146189,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 3086586,
       "city": "Rybnik",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 142510,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 755330,
       "city": "Wola",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 140958,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 776029,
       "city": "Bielany",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 131910,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 3082914,
       "city": "Tychy",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 130000,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 776103,
       "city": "Białołeka",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 129106,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3090048,
       "city": "Opole",
       "region_id": "POL-79",
-      "region": "Opole Voivodeship",
+      "region": "Opolskie",
       "country": "POL",
       "population": 127676,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3099759,
       "city": "Elbląg",
       "region_id": "POL-85",
-      "region": "Warmia-Masuria",
+      "region": "Warmińsko-Mazurskie",
       "country": "POL",
       "population": 127558,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 3088825,
       "city": "Płock",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 127474,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3082707,
       "city": "Wałbrzych",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 127431,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 757065,
       "city": "Targówek",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 124279,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 776251,
       "city": "Bemowo",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 123932,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3080165,
       "city": "Zielona Góra",
       "region_id": "POL-76",
-      "region": "Lubusz",
+      "region": "Lubuskie",
       "country": "POL",
       "population": 118433,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 757026,
       "city": "Tarnów",
       "region_id": "POL-77",
-      "region": "Lesser Poland",
+      "region": "Małopolskie",
       "country": "POL",
       "population": 117799,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3100796,
       "city": "Dąbrowa Górnicza",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 116971,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 3098722,
       "city": "Gorzów Wielkopolski",
       "region_id": "POL-76",
-      "region": "Lubusz",
+      "region": "Lubuskie",
       "country": "POL",
       "population": 114567,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 3101619,
       "city": "Chorzów",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 113430,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3096880,
       "city": "Kalisz",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 108759,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3095049,
       "city": "Koszalin",
       "region_id": "POL-87",
-      "region": "West Pomerania",
+      "region": "Zachodniopomorskie",
       "country": "POL",
       "population": 107450,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3093692,
       "city": "Legnica",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 106033,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 758470,
       "city": "Śródmieście",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 99950,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3085450,
       "city": "Słupsk",
       "region_id": "POL-82",
-      "region": "Pomerania",
+      "region": "Pomorskie",
       "country": "POL",
       "population": 98608,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 3097333,
       "city": "Jaworzno",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 96541,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 3097391,
       "city": "Jastrzębie Zdrój",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 95813,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 6545347,
       "city": "Praga Północ",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 93192,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 763534,
       "city": "Nowy Sącz",
       "region_id": "POL-77",
-      "region": "Lesser Poland",
+      "region": "Małopolskie",
       "country": "POL",
       "population": 84376,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 763442,
       "city": "Ochota",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 82774,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 3095321,
       "city": "Konin",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 81258,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 3088972,
       "city": "Piotrków Trybunalski",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 80128,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 3092931,
       "city": "Lubin",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 77532,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 3097257,
       "city": "Jelenia Góra",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 77366,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 756092,
       "city": "Wawer",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 77205,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 759412,
       "city": "Siedlce",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 77185,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 3089033,
       "city": "Piła",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 75532,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 3086024,
       "city": "Siemianowice Śląskie",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 73121,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 3089684,
       "city": "Ostrów Wielkopolski",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 72898,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 3091232,
       "city": "Mysłowice",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 72124,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 3084840,
       "city": "Stargard",
       "region_id": "POL-87",
-      "region": "West Pomerania",
+      "region": "Zachodniopomorskie",
       "country": "POL",
       "population": 71224,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 3089578,
       "city": "Pabianice",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 70542,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 3099112,
       "city": "Gniezno",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 70269,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 757718,
       "city": "Suwałki",
       "region_id": "POL-81",
-      "region": "Podlasie",
+      "region": "Podlaskie",
       "country": "POL",
       "population": 69222,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 756867,
       "city": "Tomaszów Mazowiecki",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 67197,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 761168,
       "city": "Przemyśl",
       "region_id": "POL-80",
-      "region": "Subcarpathia",
+      "region": "Podkarpackie",
       "country": "POL",
       "population": 67013,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 758445,
       "city": "Stalowa Wola",
       "region_id": "POL-80",
-      "region": "Subcarpathia",
+      "region": "Podkarpackie",
       "country": "POL",
       "population": 66495,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 753866,
       "city": "Zamość",
       "region_id": "POL-75",
-      "region": "Lublin",
+      "region": "Lubelskie",
       "country": "POL",
       "population": 66034,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 3096372,
       "city": "Kędzierzyn-Koźle",
       "region_id": "POL-79",
-      "region": "Opole Voivodeship",
+      "region": "Opolskie",
       "country": "POL",
       "population": 65636,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 3099213,
       "city": "Głogów",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 65400,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 3093524,
       "city": "Leszno",
       "region_id": "POL-86",
-      "region": "Greater Poland",
+      "region": "Wielkopolskie",
       "country": "POL",
       "population": 63565,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3080004,
       "city": "Żory",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 63174,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 3103709,
       "city": "Bełchatów",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 62896,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 766027,
       "city": "Łomża",
       "region_id": "POL-81",
-      "region": "Podlasie",
+      "region": "Podlaskie",
       "country": "POL",
       "population": 62019,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 3083440,
       "city": "Tarnowskie Góry",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 60938,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 3084093,
       "city": "Świdnica",
       "region_id": "POL-72",
-      "region": "Lower Silesia",
+      "region": "Dolnośląskie",
       "country": "POL",
       "population": 60351,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 774558,
       "city": "Chełm",
       "region_id": "POL-75",
-      "region": "Lublin",
+      "region": "Lubelskie",
       "country": "POL",
       "population": 60231,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 3083426,
       "city": "Tczew",
       "region_id": "POL-82",
-      "region": "Pomerania",
+      "region": "Pomorskie",
       "country": "POL",
       "population": 60133,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 3089125,
       "city": "Piekary Śląskie",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 59757,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 764849,
       "city": "Mielec",
       "region_id": "POL-80",
-      "region": "Subcarpathia",
+      "region": "Podkarpackie",
       "country": "POL",
       "population": 59509,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 3087584,
       "city": "Racibórz",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 58464,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 3103719,
       "city": "Będzin",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 58236,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 3080251,
       "city": "Zgierz",
       "region_id": "POL-74",
-      "region": "Łódź Voivodeship",
+      "region": "Łódzkie",
       "country": "POL",
       "population": 58036,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 776175,
       "city": "Biała Podlaska",
       "region_id": "POL-75",
-      "region": "Lublin",
+      "region": "Lubelskie",
       "country": "POL",
       "population": 57541,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 772621,
       "city": "Ełk",
       "region_id": "POL-85",
-      "region": "Warmia-Masuria",
+      "region": "Warmińsko-Mazurskie",
       "country": "POL",
       "population": 55769,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 3083988,
       "city": "Świętochłowice",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 55600,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 761228,
       "city": "Pruszków",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 55371,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 762909,
       "city": "Ostrołęka",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 53740,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 3080526,
       "city": "Zawiercie",
       "region_id": "POL-83",
-      "region": "Silesia",
+      "region": "Śląskie",
       "country": "POL",
       "population": 53159,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 753142,
       "city": "Żoliborz",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 50934,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 766555,
       "city": "Legionowo",
       "region_id": "POL-78",
-      "region": "Mazovia",
+      "region": "Mazowieckie",
       "country": "POL",
       "population": 50786,
       "club_exception": false

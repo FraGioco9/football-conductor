@@ -59,7 +59,7 @@
       "id": 3469058,
       "city": "Brasília",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 2207718,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 3466489,
       "city": "Ceilândia",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 287023,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 12432979,
       "city": "Samambaia",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 218840,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 13512576,
       "city": "Plano Piloto",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 198697,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 11184422,
       "city": "Planaltina",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 189412,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 3462672,
       "city": "Gama",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 139467,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 12432982,
       "city": "Águas Claras",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 128486,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 3461936,
       "city": "Guará",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 125703,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 12432973,
       "city": "Santa Maria",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 116622,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 13450916,
       "city": "Recanto das Emas",
       "region_id": "BRA-07",
-      "region": "Federal District",
+      "region": "Distrito Federal",
       "country": "BRA",
       "population": 115550,
       "club_exception": false

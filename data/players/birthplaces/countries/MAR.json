@@ -23,7 +23,7 @@
       "id": 2548885,
       "city": "Fes",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 1191905,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2530335,
       "city": "Tangier",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 1035141,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2542997,
       "city": "Marrakesh",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 995871,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2542715,
       "city": "Meknes",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 568295,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2540483,
       "city": "Oujda",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 539711,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2528910,
       "city": "Tétouan",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 415810,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2558545,
       "city": "Al Hoceïma",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 395644,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 2537881,
       "city": "Safi",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 336883,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2544248,
       "city": "Khouribga",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 214241,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2555745,
       "city": "Beni Mellal",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 210397,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2541479,
       "city": "Nador",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 176600,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2529317,
       "city": "Taza",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 162110,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2544001,
       "city": "Ksar El Kebir",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 138262,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2543549,
       "city": "Larache",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 136505,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2544333,
       "city": "Khenifra",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 128318,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2555467,
       "city": "Berkane",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 119284,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2530048,
       "city": "Taourirt",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 112908,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 2548830,
       "city": "Al Fqih Ben Çalah",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 111402,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2540689,
       "city": "وادي زم",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 104029,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2549979,
       "city": "El Kelaa des Srarhna",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 103982,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2548489,
       "city": "Guercif",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 99238,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2556018,
       "city": "Ben Guerir",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 96777,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 12718669,
       "city": "Ouislane",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 95995,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2537545,
       "city": "Sefrou",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 87234,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2549263,
       "city": "الصويرة",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 85137,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2548818,
       "city": "Fnidek",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 84558,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2526488,
       "city": "Youssoufia",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 73848,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2546917,
       "city": "Ifrane",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 73782,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2542987,
       "city": "Martil",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 70274,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2532412,
       "city": "Souq Sebt Oulad Nemma",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 65601,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2540810,
       "city": "Ouezzane",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 65088,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2555882,
       "city": "Beni Enzar",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 61786,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 2542898,
       "city": "Mdiq",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 61398,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 2542227,
       "city": "Midelt",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 60390,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2556464,
       "city": "Azrou",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 59348,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2527645,
       "city": "Tirhanimîne",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 55827,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2542013,
       "city": "Al Aaroui",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 51976,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2544720,
       "city": "Kasba Tadla",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 51697,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 12718663,
       "city": "Bejaâd",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 51206,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2545017,
       "city": "Jerada",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 47507,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2553455,
       "city": "Chefchaouen",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 46721,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2545069,
       "city": "Mrirt",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 46660,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2550806,
       "city": "El Aïoun",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 45679,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2559217,
       "city": "Ait Ourir",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 42705,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 2556570,
       "city": "Azilal",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 42062,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2461874,
       "city": "Smara",
       "region_id": "MAR-11",
-      "region": "Laayoune-Sakia El Hamra",
+      "region": "Laâyoune-Sakia El Hamra",
       "country": "MAR",
       "population": 42056,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2530155,
       "city": "Taounate",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 41075,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2550898,
       "city": "Imzouren",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 40000,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2526435,
       "city": "Zaïo",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 39099,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 2550252,
       "city": "El Hajeb",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 38527,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2537538,
       "city": "Zeghanghane",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 37154,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 2557055,
       "city": "Asilah",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 34011,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 12718681,
       "city": "Laâttaouia",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 33103,
       "club_exception": false
@@ -941,7 +941,7 @@
       "id": 12718684,
       "city": "Sidi Slimane Echcharaa",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 32979,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2552317,
       "city": "Demnate",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 32217,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 2555157,
       "city": "Bouarfa",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 31499,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2560774,
       "city": "Aïn Taoujdat",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 30889,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 2553303,
       "city": "Chichaoua",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 30432,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2531480,
       "city": "Tahla",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 30279,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 11025266,
       "city": "Sabaa Aiyoun",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 28693,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2542147,
       "city": "Missour",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 27937,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2526359,
       "city": "Zawyat ech Cheïkh",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 27723,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 8504943,
       "city": "Tamansourt",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 27383,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2553382,
       "city": "Echemmaia Est",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 26538,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 2540207,
       "city": "Oulad Ayad",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 26008,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2537368,
       "city": "Gueznaia",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 25771,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2537469,
       "city": "Selouane",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 23553,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 2571932,
       "city": "Azla",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 22985,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2546128,
       "city": "Imi-n-Tanout",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 22753,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2538401,
       "city": "Ras el Ma",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 22345,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2526239,
       "city": "Setti Fatma",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 22283,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 2549750,
       "city": "El Ksiba",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 21840,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 2561124,
       "city": "Ahfir",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 21435,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2546028,
       "city": "Imouzzer Kandar",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 20884,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2551147,
       "city": "Douar Toulal",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 20831,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 2544821,
       "city": "Karia Ba Mohamed",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 20487,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2537610,
       "city": "Sebt Gzoula",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 20248,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 10958491,
       "city": "Bni Bouayach",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 19951,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 2557019,
       "city": "Asni",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 18674,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 12718680,
       "city": "Méchouar-Kasba",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 18410,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 2596460,
       "city": "Ribat Al Khayr",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 18278,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 2561358,
       "city": "Agouraï",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 18182,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 2530704,
       "city": "Tamallalt",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 18060,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2538573,
       "city": "Outat Oulad Al Haj",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 17895,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 2560922,
       "city": "Aïn Beni Mathar",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 17787,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 6546693,
       "city": "Boujniba",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 17504,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 2554281,
       "city": "Boumia",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 17091,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 2542230,
       "city": "Midar",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 16402,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2550985,
       "city": "Driouch",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 16096,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 2558052,
       "city": "Amizmiz",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 15685,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2555504,
       "city": "Ben Taieb",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 15568,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 2539139,
       "city": "Oulad Tayeb",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 15491,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2561290,
       "city": "Aguelmous",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 15480,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 2533481,
       "city": "Sidi Lmokhtar",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 14803,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 2529872,
       "city": "Targuist",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 14621,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 2561737,
       "city": "Afourer",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 14397,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 12718683,
       "city": "Bouizazarene Ihaddadene",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 14326,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2555395,
       "city": "Bhalil",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 14192,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2554943,
       "city": "Bou Fekrane",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 14131,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 2532707,
       "city": "Sidi Zouine",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 14017,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2535619,
       "city": "Sidi Bou Lanouar",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 13929,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2549623,
       "city": "El Menzel",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 13803,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 10904142,
       "city": "Loudaya",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 13775,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 2526389,
       "city": "Zaouïa Aït Ishak",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 13299,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2531432,
       "city": "Tahannout",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 13215,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 2543394,
       "city": "Ifrane",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 13000,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2541805,
       "city": "Moulay Driss Zerhoun",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 12683,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 2552545,
       "city": "Dar Ould Zidouh",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 12547,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2548851,
       "city": "مركز فكيك",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 12516,
       "club_exception": false
@@ -1823,7 +1823,7 @@
       "id": 2545051,
       "city": "Jamaat Shaim",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 12285,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 2527366,
       "city": "Tissa",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 12224,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 2555885,
       "city": "Bni Drar",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 11939,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 2539829,
       "city": "Oulad Embarek",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 11840,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 12718662,
       "city": "Hattane",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 11594,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 2530843,
       "city": "Tamanar",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 11557,
       "club_exception": false
@@ -1895,7 +1895,7 @@
       "id": 2540716,
       "city": "Oued Amlil",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 11362,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 2537611,
       "city": "Sebt Bni Garfett",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 11311,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 2558414,
       "city": "Almis du Guigou",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 11060,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 2560905,
       "city": "Aïn Cheggag",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 11055,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 12718668,
       "city": "Zoualet",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 10985,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 2533178,
       "city": "Sidi Rahhal",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 10817,
       "club_exception": false
@@ -1967,7 +1967,7 @@
       "id": 2564788,
       "city": "Aklim",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 10586,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 2539114,
       "city": "Oulad Yaïch",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 10560,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 2540698,
       "city": "وادي لو",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 10553,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 12718661,
       "city": "Ouaouizeght",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 10318,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 2535534,
       "city": "Sidi Bou Othmane",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 10025,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 10955770,
       "city": "Cap Negro II",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 10000,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 2530641,
       "city": "تامصلوحت",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 9929,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 2530923,
       "city": "Talsint",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 9914,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 2527641,
       "city": "Tirhassaline",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 9620,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 2537802,
       "city": "Saidia",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 9587,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 12718660,
       "city": "Ighram Laalam",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 9467,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 2528981,
       "city": "Tendrara",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 9289,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 2555610,
       "city": "Bni Tajjit",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 9269,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 2550016,
       "city": "Al Qbab",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 9112,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 2532434,
       "city": "Souq Al Had Bradya",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 9080,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 11024543,
       "city": "Bouderbala",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 8634,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 2550749,
       "city": "Laouamra",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 8509,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 2538392,
       "city": "Ras Kebdana",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 8277,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 2542616,
       "city": "Melqa el Ouidane",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 8009,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 12718659,
       "city": "Kahf Nssar",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 7821,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 10640347,
       "city": "Sidi Ahmed",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 7781,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 2560940,
       "city": "Ain Aicha",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 7759,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 2554389,
       "city": "Boulemane",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 7757,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 2531171,
       "city": "Talat-n-Ya’qoub",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 7702,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 2557310,
       "city": "Aghbala",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 7365,
       "club_exception": false
@@ -2363,7 +2363,7 @@
       "id": 2548196,
       "city": "Haj Kaddour",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 7106,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 2552975,
       "city": "Ben Qarrich",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 7021,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 2548676,
       "city": "Ghafsaï",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 6946,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 2544367,
       "city": "Khemis Sahel",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 6816,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 9645313,
       "city": "Gueltat Zemmour",
       "region_id": "MAR-11",
-      "region": "Laayoune-Sakia El Hamra",
+      "region": "Laâyoune-Sakia El Hamra",
       "country": "MAR",
       "population": 6740,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 2556377,
       "city": "Bab Taza",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 6448,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 2545346,
       "city": "Itzer",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 6438,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 2532440,
       "city": "Foum Jam’a",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 6359,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 11025160,
       "city": "Lemhaya",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 6354,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 10933159,
       "city": "Had Oulad Zbair",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 6099,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 2540953,
       "city": "Aït Ouaoumana",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 6001,
       "club_exception": false
@@ -2543,7 +2543,7 @@
       "id": 2544815,
       "city": "Kariat Arkmane",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 5882,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 2532646,
       "city": "Skhour Rehamna",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 5835,
       "club_exception": false
@@ -2570,7 +2570,7 @@
       "id": 2558766,
       "city": "Ajdir",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 5802,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 2541843,
       "city": "Moulay Bou ’azza",
       "region_id": "MAR-05",
-      "region": "Beni Mellal-Khenifra",
+      "region": "Béni Mellal-Khénifra",
       "country": "MAR",
       "population": 5753,
       "club_exception": false
@@ -2597,7 +2597,7 @@
       "id": 2531453,
       "city": "Dhar Souk",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 5658,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 2529923,
       "city": "Tarfaya",
       "region_id": "MAR-11",
-      "region": "Laayoune-Sakia El Hamra",
+      "region": "Laâyoune-Sakia El Hamra",
       "country": "MAR",
       "population": 5615,
       "club_exception": false
@@ -2615,7 +2615,7 @@
       "id": 2554130,
       "city": "Boureït",
       "region_id": "MAR-01",
-      "region": "Tanger-Tetouan-Al Hoceima",
+      "region": "Tanger-Tétouan-Al Hoceïma",
       "country": "MAR",
       "population": 5434,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 2560813,
       "city": "Aïn Leuh",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 5426,
       "club_exception": false
@@ -2633,7 +2633,7 @@
       "id": 2549150,
       "city": "Tlet El Hanchane",
       "region_id": "MAR-07",
-      "region": "Marrakesh-Safi",
+      "region": "Marrakech-Safi",
       "country": "MAR",
       "population": 5421,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 2552407,
       "city": "Debdou",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 5416,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 10984425,
       "city": "Ain Karma",
       "region_id": "MAR-03",
-      "region": "Fes-Meknes",
+      "region": "Fès-Meknès",
       "country": "MAR",
       "population": 5372,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 2527055,
       "city": "Tiztoutine",
       "region_id": "MAR-02",
-      "region": "Oriental",
+      "region": "L'Oriental",
       "country": "MAR",
       "population": 5224,
       "club_exception": false

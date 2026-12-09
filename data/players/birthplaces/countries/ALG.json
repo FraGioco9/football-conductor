@@ -5,7 +5,7 @@
       "id": 2507480,
       "city": "الجزائر",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 2364230,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2485926,
       "city": "Oran",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 803329,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2501152,
       "city": "Constantine",
       "region_id": "ALG-04",
-      "region": "Constantine",
+      "region": "Qusanṭīna",
       "country": "ALG",
       "population": 448028,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2505854,
       "city": "باب الزوار",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 275630,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2488835,
       "city": "Médéa",
       "region_id": "ALG-06",
-      "region": "Medea",
+      "region": "Al-Madiyya",
       "country": "ALG",
       "population": 145441,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2496049,
       "city": "Ghardaïa",
       "region_id": "ALG-45",
-      "region": "Ghardaia",
+      "region": "Ghardaïa",
       "country": "ALG",
       "population": 142913,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2482572,
       "city": "Saïda",
       "region_id": "ALG-10",
-      "region": "Saida",
+      "region": "Saïda",
       "country": "ALG",
       "population": 142497,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2503661,
       "city": "برج الكيفان",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 123246,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2482908,
       "city": "الرويبة",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 117558,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2490098,
       "city": "Mascara",
       "region_id": "ALG-26",
-      "region": "Mascara",
+      "region": "Mu'askar",
       "country": "ALG",
       "population": 108629,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2505653,
       "city": "براقي",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 105402,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2497849,
       "city": "El Khroub",
       "region_id": "ALG-04",
-      "region": "Constantine",
+      "region": "Qusanṭīna",
       "country": "ALG",
       "population": 90122,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2494610,
       "city": "Hamma Bouziane",
       "region_id": "ALG-04",
-      "region": "Constantine",
+      "region": "Qusanṭīna",
       "country": "ALG",
       "population": 83603,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2503847,
       "city": "بئر خادم",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 71722,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2503874,
       "city": "Bir el Djir",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 68032,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2489865,
       "city": "Mecheria",
       "region_id": "ALG-49",
-      "region": "Naama",
+      "region": "Naâma",
       "country": "ALG",
       "population": 65043,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 11204500,
       "city": "Ali Mendjeli",
       "region_id": "ALG-04",
-      "region": "Constantine",
+      "region": "Qusanṭīna",
       "country": "ALG",
       "population": 64120,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2487293,
       "city": "Mohammadia",
       "region_id": "ALG-26",
-      "region": "Mascara",
+      "region": "Mu'askar",
       "country": "ALG",
       "population": 62410,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2479609,
       "city": "Sig",
       "region_id": "ALG-26",
-      "region": "Mascara",
+      "region": "Mu'askar",
       "country": "ALG",
       "population": 61373,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2491323,
       "city": "Ksar el Boukhari",
       "region_id": "ALG-06",
-      "region": "Medea",
+      "region": "Al-Madiyya",
       "country": "ALG",
       "population": 59634,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2495524,
       "city": "Guerara",
       "region_id": "ALG-45",
-      "region": "Ghardaia",
+      "region": "Ghardaïa",
       "country": "ALG",
       "population": 58572,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2506385,
       "city": "أرزيو",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 58162,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2503229,
       "city": "بودواو",
       "region_id": "ALG-40",
-      "region": "Boumerdes",
+      "region": "Boumerdès",
       "country": "ALG",
       "population": 56398,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2504099,
       "city": "Berrouaghia",
       "region_id": "ALG-06",
-      "region": "Medea",
+      "region": "Al-Madiyya",
       "country": "ALG",
       "population": 55775,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2483757,
       "city": "Reghaïa",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 54962,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2494065,
       "city": "Assi Bou Nif",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 53700,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2503669,
       "city": "برج البحري",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 52816,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2497269,
       "city": "En Nedjma",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 51665,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 2507943,
       "city": "Aïn Sefra",
       "region_id": "ALG-49",
-      "region": "Naama",
+      "region": "Naâma",
       "country": "ALG",
       "population": 47415,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2491913,
       "city": "Khemis el Khechna",
       "region_id": "ALG-40",
-      "region": "Boumerdes",
+      "region": "Boumerdès",
       "country": "ALG",
       "population": 46965,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2499193,
       "city": "Douéra",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 46266,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 2503641,
       "city": "Bordj Menaïel",
       "region_id": "ALG-40",
-      "region": "Boumerdes",
+      "region": "Boumerdès",
       "country": "ALG",
       "population": 44572,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2484835,
       "city": "Ouled Moussa",
       "region_id": "ALG-40",
-      "region": "Boumerdes",
+      "region": "Boumerdès",
       "country": "ALG",
       "population": 40692,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2476700,
       "city": "Tighenif",
       "region_id": "ALG-26",
-      "region": "Mascara",
+      "region": "Mu'askar",
       "country": "ALG",
       "population": 39938,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2487620,
       "city": "Metlili Chaamba",
       "region_id": "ALG-45",
-      "region": "Ghardaia",
+      "region": "Ghardaïa",
       "country": "ALG",
       "population": 39588,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2497060,
       "city": "السانية‎",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 39064,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2500889,
       "city": "الدار البيضاء",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 37311,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2508174,
       "city": "Aïn el Bya",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 37241,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2508119,
       "city": "عين الترك",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 36326,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2480618,
       "city": "Sidi ech Chahmi",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 35512,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 2507912,
       "city": "عين طاية",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 33575,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 2496059,
       "city": "قديل",
       "region_id": "ALG-09",
-      "region": "Oran",
+      "region": "Wahrān",
       "country": "ALG",
       "population": 32774,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 2507926,
       "city": "عين سمارة",
       "region_id": "ALG-04",
-      "region": "Constantine",
+      "region": "Qusanṭīna",
       "country": "ALG",
       "population": 32057,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2508275,
       "city": "’Aïn Benian",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 31102,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2479966,
       "city": "Sidi Moussa",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 30887,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2504110,
       "city": "Berriane",
       "region_id": "ALG-45",
-      "region": "Ghardaia",
+      "region": "Ghardaïa",
       "country": "ALG",
       "population": 30170,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 2484187,
       "city": "الرئيس حميدو",
       "region_id": "ALG-01",
-      "region": "Algiers",
+      "region": "Al-Jazā'ir",
       "country": "ALG",
       "population": 30000,
       "club_exception": false

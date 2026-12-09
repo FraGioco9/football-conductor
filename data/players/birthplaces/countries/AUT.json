@@ -5,7 +5,7 @@
       "id": 2761369,
       "city": "Wien",
       "region_id": "AUT-09",
-      "region": "Vienna",
+      "region": "Wien",
       "country": "AUT",
       "population": 1691468,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2778067,
       "city": "Graz",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 303270,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2772400,
       "city": "Linz",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 214272,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2775220,
       "city": "Innsbruck",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 132493,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2774326,
       "city": "Klagenfurt am Wörthersee",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 100316,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 2762372,
       "city": "Villach",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 58882,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2761353,
       "city": "Wiener Neustadt",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 50025,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2764359,
       "city": "Steyr",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 37898,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2782067,
       "city": "Baden",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 26097,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2766429,
       "city": "St. Pölten",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 24594,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2771335,
       "city": "Mödling",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 20662,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2761524,
       "city": "Wels",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 18110,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2764279,
       "city": "Stockerau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 16539,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2773913,
       "city": "Klosterneuburg",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 16391,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2763810,
       "city": "Telfs",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 15916,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2782555,
       "city": "Amstetten",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 15630,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2765388,
       "city": "Schwechat",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 15373,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2773549,
       "city": "Krems an der Donau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 15103,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2769110,
       "city": "Perchtoldsdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 14904,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2765390,
       "city": "Schwaz",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 14581,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2760854,
       "city": "Wörgl",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 14398,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2764958,
       "city": "Hall in Tirol",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 13985,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2773698,
       "city": "Korneuburg",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 13790,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2778436,
       "city": "Gmunden",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 13142,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2767471,
       "city": "Ried im Innkreis",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 12965,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2764786,
       "city": "Spittal an der Drau",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 12729,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2763266,
       "city": "Tulln",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 12421,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2778877,
       "city": "Gänserndorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 12348,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 2764175,
       "city": "Strasshof an der Nordbahn",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 12324,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2763423,
       "city": "Traun",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 11929,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2781321,
       "city": "Brunn am Gebirge",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 11864,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2772505,
       "city": "Lienz",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 11813,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 2773887,
       "city": "Knittelfeld",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 11718,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2770711,
       "city": "Neunkirchen",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 11549,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 2775307,
       "city": "Imst",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 11076,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2773300,
       "city": "Kufstein",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 10519,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2766359,
       "city": "Sankt Veit an der Glan",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 10477,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2768232,
       "city": "Purkersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9931,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2766636,
       "city": "Sankt Johann in Tirol",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 9908,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2761531,
       "city": "Weiz",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 9803,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2771962,
       "city": "Marchtrenk",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 9774,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2773215,
       "city": "Laakirchen",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 9726,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2761354,
       "city": "Wiener Neudorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9647,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2780048,
       "city": "Enns",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 9621,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2772753,
       "city": "Leibnitz",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 9620,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2766971,
       "city": "Rum",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 9571,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 2762327,
       "city": "Voitsberg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 9517,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2778690,
       "city": "Gerasdorf bei Wien",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9442,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2777250,
       "city": "Guntramsdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9441,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2762375,
       "city": "Viktring",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 9407,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 2781017,
       "city": "Deutsch-Wagram",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9389,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2766365,
       "city": "Sankt Valentin",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9291,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 2601384,
       "city": "Neu-Guntramsdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 9071,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2781371,
       "city": "Bruck an der Mur",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 8918,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2771940,
       "city": "Maria Enzersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 8910,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 3233832,
       "city": "Attnang-Puchheim",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 8908,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2781837,
       "city": "Berndorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 8815,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2777038,
       "city": "Haid",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 8542,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2781023,
       "city": "Deutschlandsberg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 8452,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 3218464,
       "city": "Finkenstein am Faaker See",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 8406,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2772649,
       "city": "Leoben",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 8311,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2760523,
       "city": "Zirl",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 8291,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2774347,
       "city": "Kitzbühel",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 8284,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2782043,
       "city": "Bad Vöslau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 8276,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2765207,
       "city": "Seiersberg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 8255,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2761834,
       "city": "Wattens",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 8198,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 2772998,
       "city": "Langenzersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 8197,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2762290,
       "city": "Vorchdorf",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 7890,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2775020,
       "city": "Judenburg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 7874,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2773070,
       "city": "Landeck",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 7766,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2771814,
       "city": "Mattighofen",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 7763,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2781373,
       "city": "Bruck an der Leitha",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7760,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2779275,
       "city": "Freistadt",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 7702,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2775093,
       "city": "Jenbach",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 7669,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2762150,
       "city": "Vösendorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7663,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 2775636,
       "city": "Hollabrunn",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7600,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2763332,
       "city": "Trofaiach",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 7556,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 2767511,
       "city": "Reutte",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 7420,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2773653,
       "city": "Kottingbrunn",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7380,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2783058,
       "city": "Absam",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 7374,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 2762304,
       "city": "Völs",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 7357,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 2763795,
       "city": "Ternitz",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7357,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 2777836,
       "city": "Groß-Enzersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7171,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 2776988,
       "city": "Hainburg an der Donau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 7055,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 2773538,
       "city": "Kremsmünster",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 7039,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 2771557,
       "city": "Mistelbach",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 6959,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 2770750,
       "city": "Neuhofen an der Krems",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 6915,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 2769105,
       "city": "Perg",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 6841,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 2778478,
       "city": "Gleisdorf",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 6830,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 2778085,
       "city": "Gratkorn",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 6806,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 2778966,
       "city": "Gallneukirchen",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 6708,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 2779115,
       "city": "Fürstenfeld",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 6652,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 2761186,
       "city": "Wilhelmsburg",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 6624,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 2763460,
       "city": "Traiskirchen",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 6612,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 2768348,
       "city": "Pressbaum",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 6582,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 2772480,
       "city": "Liezen",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 6494,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 2774894,
       "city": "Kalsdorf bei Graz",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 6471,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 2772537,
       "city": "Lichtenegg",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 6465,
       "club_exception": false
@@ -1121,7 +1121,7 @@
       "id": 8436496,
       "city": "Kirchbichl",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 6131,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 2777164,
       "city": "Haag",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5977,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 2781463,
       "city": "Breitenfurt bei Wien",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5956,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 2782054,
       "city": "Bad Hall",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5899,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 2776401,
       "city": "Himberg",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5857,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 2771619,
       "city": "Micheldorf in Oberösterreich",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5854,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 2776815,
       "city": "Hart",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5784,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 2779549,
       "city": "Fischamend",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5734,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 2771133,
       "city": "Mühlau",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 5652,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 2775541,
       "city": "Hopfgarten im Brixental",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 5630,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 2780501,
       "city": "Ebreichsdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5601,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 2772620,
       "city": "Leopoldsdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5585,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 6619861,
       "city": "Hart bei Graz",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 5570,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 2781046,
       "city": "Deuchendorf",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 5553,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 2774437,
       "city": "Kindberg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 5511,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 2764951,
       "city": "Sollenau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5481,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 2775516,
       "city": "Horn",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5480,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 2770993,
       "city": "Mürzzuschlag",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 5408,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 2772645,
       "city": "Leobersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5363,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 2777158,
       "city": "Haag",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5354,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 2769625,
       "city": "Oberwaltersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5353,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 2760924,
       "city": "Wölfnitz",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 5316,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 2782106,
       "city": "Axams",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 5280,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 2774399,
       "city": "Kirchberg in Tirol",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 5278,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 2766155,
       "city": "Schärding",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5253,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 2779061,
       "city": "Gablitz",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5195,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 2768472,
       "city": "Pottendorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5126,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 11591766,
       "city": "Eggendorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5110,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 2778455,
       "city": "Gloggnitz",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 5044,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 2774390,
       "city": "Kirchdorf an der Krems",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 5027,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 2770651,
       "city": "Neustift im Stubaital",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 5012,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 2779685,
       "city": "Feldbach",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 4960,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 2761314,
       "city": "Wieselburg",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4950,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 8740442,
       "city": "Längenfeld",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 4941,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 2765508,
       "city": "Schwanenstadt",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4906,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 11903598,
       "city": "Vasoldsberg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 4858,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 2768465,
       "city": "Pottschach",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4838,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 2777972,
       "city": "Grieskirchen",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4808,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 2773229,
       "city": "Laa an der Thaya",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4780,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 2773010,
       "city": "Langenlois",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4758,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 2772635,
       "city": "Leonding",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4687,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 2762315,
       "city": "Völkermarkt",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 4683,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 2773691,
       "city": "Kössen",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 4630,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 2779640,
       "city": "Ferlach",
       "region_id": "AUT-02",
-      "region": "Carinthia",
+      "region": "Kärnten",
       "country": "AUT",
       "population": 4608,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 2782627,
       "city": "Altmünster",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4604,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 2779595,
       "city": "Fieberbrunn",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 4588,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 2763742,
       "city": "Thalheim bei Wels",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4581,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 2779663,
       "city": "Felixdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4557,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 2760887,
       "city": "Wolkersdorf im Weinviertel",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4555,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 2771305,
       "city": "Möllersdorf",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4447,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 2780394,
       "city": "Eferding",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4435,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 8521704,
       "city": "Bärnbach",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 4430,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 2760772,
       "city": "Ybbs an der Donau",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4426,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 2778439,
       "city": "Gmünd",
       "region_id": "AUT-03",
-      "region": "Lower Austria",
+      "region": "Niederösterreich",
       "country": "AUT",
       "population": 4423,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 2782048,
       "city": "Bad Schallerbach",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4418,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 2782649,
       "city": "Altheim",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4408,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 2771581,
       "city": "Mils bei Solbad Hall",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 4377,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 2763715,
       "city": "Thaur",
       "region_id": "AUT-07",
-      "region": "Tyrol",
+      "region": "Tirol",
       "country": "AUT",
       "population": 4374,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 2760610,
       "city": "Zeltweg",
       "region_id": "AUT-06",
-      "region": "Styria",
+      "region": "Steiermark",
       "country": "AUT",
       "population": 4346,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 2765080,
       "city": "Sierning",
       "region_id": "AUT-04",
-      "region": "Upper Austria",
+      "region": "Oberösterreich",
       "country": "AUT",
       "population": 4298,
       "club_exception": false

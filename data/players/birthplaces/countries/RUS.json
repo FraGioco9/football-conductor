@@ -5,7 +5,7 @@
       "id": 524901,
       "city": "Москва",
       "region_id": "RUS-48",
-      "region": "Moscow",
+      "region": "Moskva",
       "country": "RUS",
       "population": 10381222,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 498817,
       "city": "Санкт-Петербург",
       "region_id": "RUS-66",
-      "region": "St. Petersburg",
+      "region": "Sankt-Peterburg",
       "country": "RUS",
       "population": 5351935,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 1496747,
       "city": "Новосибирск",
       "region_id": "RUS-53",
-      "region": "Novosibirsk Oblast",
+      "region": "Novosibirskaya oblast",
       "country": "RUS",
       "population": 1612833,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 1486209,
       "city": "Екатеринбург",
       "region_id": "RUS-71",
-      "region": "Sverdlovsk Oblast",
+      "region": "Sverdlovskaya oblast",
       "country": "RUS",
       "population": 1495066,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 520555,
       "city": "Нижний Новгород",
       "region_id": "RUS-51",
-      "region": "Nizhny Novgorod Oblast",
+      "region": "Nizhegorodskaya oblast",
       "country": "RUS",
       "population": 1259013,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 551487,
       "city": "Kazan",
       "region_id": "RUS-73",
-      "region": "Tatarstan Republic",
+      "region": "Tatarstan",
       "country": "RUS",
       "population": 1243500,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 1508291,
       "city": "Челябинск",
       "region_id": "RUS-13",
-      "region": "Chelyabinsk",
+      "region": "Chelyabinskaya oblast",
       "country": "RUS",
       "population": 1202371,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 1496153,
       "city": "Omsk",
       "region_id": "RUS-54",
-      "region": "Omsk Oblast",
+      "region": "Omskaya oblast",
       "country": "RUS",
       "population": 1172070,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 499099,
       "city": "Самара",
       "region_id": "RUS-65",
-      "region": "Samara Oblast",
+      "region": "Samarskaya oblast",
       "country": "RUS",
       "population": 1163399,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 501175,
       "city": "Rostov-on-Don",
       "region_id": "RUS-61",
-      "region": "Rostov",
+      "region": "Rostovskaya oblast",
       "country": "RUS",
       "population": 1130305,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 479561,
       "city": "Ufa",
       "region_id": "RUS-08",
-      "region": "Bashkortostan Republic",
+      "region": "Bashkortostan",
       "country": "RUS",
       "population": 1120547,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 1502026,
       "city": "Красноярск",
       "region_id": "RUS-91",
-      "region": "Krasnoyarsk Krai",
+      "region": "Krasnoyarskiy kray",
       "country": "RUS",
       "population": 1090811,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 472045,
       "city": "Воронеж",
       "region_id": "RUS-86",
-      "region": "Voronezh Oblast",
+      "region": "Voronezhskaya oblast",
       "country": "RUS",
       "population": 1047549,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 472757,
       "city": "Волгоград",
       "region_id": "RUS-84",
-      "region": "Volgograd Oblast",
+      "region": "Volgogradskaya oblast",
       "country": "RUS",
       "population": 1013533,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 511196,
       "city": "Perm",
       "region_id": "RUS-90",
-      "region": "Perm Krai",
+      "region": "Permskiy kray",
       "country": "RUS",
       "population": 982419,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 542420,
       "city": "Krasnodar",
       "region_id": "RUS-38",
-      "region": "Krasnodar Krai",
+      "region": "Krasnodarskiy kray",
       "country": "RUS",
       "population": 899541,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 498677,
       "city": "Саратов",
       "region_id": "RUS-67",
-      "region": "Saratov Oblast",
+      "region": "Saratovskaya oblast",
       "country": "RUS",
       "population": 844858,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 1488754,
       "city": "Tyumen",
       "region_id": "RUS-78",
-      "region": "Tyumen Oblast",
+      "region": "Tyumenskaya oblast",
       "country": "RUS",
       "population": 768358,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 482283,
       "city": "Тольятти",
       "region_id": "RUS-65",
-      "region": "Samara Oblast",
+      "region": "Samarskaya oblast",
       "country": "RUS",
       "population": 702879,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 554840,
       "city": "Izhevsk",
       "region_id": "RUS-80",
-      "region": "Udmurtiya Republic",
+      "region": "Udmurtiya",
       "country": "RUS",
       "population": 648213,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 1510853,
       "city": "Барнаул",
       "region_id": "RUS-04",
-      "region": "Altai Krai",
+      "region": "Altayskiy kray",
       "country": "RUS",
       "population": 632372,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 479123,
       "city": "Ульяновск",
       "region_id": "RUS-81",
-      "region": "Ulyanovsk",
+      "region": "Ulyanovskaya oblast",
       "country": "RUS",
       "population": 626540,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2023469,
       "city": "Irkutsk",
       "region_id": "RUS-20",
-      "region": "Irkutsk Oblast",
+      "region": "Irkutskaya oblast",
       "country": "RUS",
       "population": 623869,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2022890,
       "city": "Khabarovsk",
       "region_id": "RUS-30",
-      "region": "Khabarovsk",
+      "region": "Khabarovskiy kray",
       "country": "RUS",
       "population": 618150,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 468902,
       "city": "Ярославль",
       "region_id": "RUS-88",
-      "region": "Yaroslavl Oblast",
+      "region": "Yaroslavskaya oblast",
       "country": "RUS",
       "population": 608722,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2013348,
       "city": "Vladivostok",
       "region_id": "RUS-59",
-      "region": "Primorye",
+      "region": "Primorskiy kray",
       "country": "RUS",
       "population": 604901,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 1489425,
       "city": "Tomsk",
       "region_id": "RUS-75",
-      "region": "Tomsk Oblast",
+      "region": "Tomskaya oblast",
       "country": "RUS",
       "population": 574002,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 515003,
       "city": "Оренбург",
       "region_id": "RUS-55",
-      "region": "Orenburg Oblast",
+      "region": "Orenburgskaya oblast",
       "country": "RUS",
       "population": 564773,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 1503901,
       "city": "Kemerovo",
       "region_id": "RUS-29",
-      "region": "Kuzbass",
+      "region": "Kemerovskaya oblast — Kuzbass",
       "country": "RUS",
       "population": 558973,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 1496990,
       "city": "Новокузнецк",
       "region_id": "RUS-29",
-      "region": "Kuzbass",
+      "region": "Kemerovskaya oblast — Kuzbass",
       "country": "RUS",
       "population": 539616,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 500096,
       "city": "Ryazan’",
       "region_id": "RUS-62",
-      "region": "Ryazan Oblast",
+      "region": "Ryazanskaya oblast",
       "country": "RUS",
       "population": 538962,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 580497,
       "city": "Astrakhan",
       "region_id": "RUS-07",
-      "region": "Astrakhan Oblast",
+      "region": "Astrakhanskaya oblast",
       "country": "RUS",
       "population": 533925,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 511565,
       "city": "Penza",
       "region_id": "RUS-57",
-      "region": "Penza Oblast",
+      "region": "Penzenskaya oblast",
       "country": "RUS",
       "population": 523553,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 523750,
       "city": "Набережные Челны",
       "region_id": "RUS-73",
-      "region": "Tatarstan Republic",
+      "region": "Tatarstan",
       "country": "RUS",
       "population": 509870,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 535121,
       "city": "Липецк",
       "region_id": "RUS-43",
-      "region": "Lipetsk Oblast",
+      "region": "Lipetskaya oblast",
       "country": "RUS",
       "population": 509735,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 548408,
       "city": "Kirov",
       "region_id": "RUS-33",
-      "region": "Kirov Oblast",
+      "region": "Kirovskaya oblast",
       "country": "RUS",
       "population": 507155,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 569696,
       "city": "Cheboksary",
       "region_id": "RUS-16",
-      "region": "Chuvash Republic",
+      "region": "Chuvashiya",
       "country": "RUS",
       "population": 492331,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 480562,
       "city": "Tula",
       "region_id": "RUS-76",
-      "region": "Tula Oblast",
+      "region": "Tulskaya oblast",
       "country": "RUS",
       "population": 482873,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 554234,
       "city": "Kaliningrad",
       "region_id": "RUS-23",
-      "region": "Kaliningrad Oblast",
+      "region": "Kaliningradskaya oblast",
       "country": "RUS",
       "population": 475056,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 538560,
       "city": "Kursk",
       "region_id": "RUS-41",
-      "region": "Kursk Oblast",
+      "region": "Kurskaya oblast",
       "country": "RUS",
       "population": 448733,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 487846,
       "city": "Stavropol",
       "region_id": "RUS-70",
-      "region": "Stavropol Kray",
+      "region": "Stavropolskiy kray",
       "country": "RUS",
       "population": 433931,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 571476,
       "city": "Брянск",
       "region_id": "RUS-10",
-      "region": "Bryansk Oblast",
+      "region": "Bryanskaya oblast",
       "country": "RUS",
       "population": 427236,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 480060,
       "city": "Тверь",
       "region_id": "RUS-77",
-      "region": "Tver Oblast",
+      "region": "Tverskaya oblast",
       "country": "RUS",
       "population": 420065,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 532288,
       "city": "Magnitogorsk",
       "region_id": "RUS-13",
-      "region": "Chelyabinsk",
+      "region": "Chelyabinskaya oblast",
       "country": "RUS",
       "population": 413351,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 555312,
       "city": "Ivanovo",
       "region_id": "RUS-21",
-      "region": "Ivanovo Oblast",
+      "region": "Ivanovskaya oblast",
       "country": "RUS",
       "population": 406113,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 520494,
       "city": "Nizhny Tagil",
       "region_id": "RUS-71",
-      "region": "Sverdlovsk Oblast",
+      "region": "Sverdlovskaya oblast",
       "country": "RUS",
       "population": 381116,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2014407,
       "city": "Улан-Удэ",
       "region_id": "RUS-11",
-      "region": "Buryatiya Republic",
+      "region": "Buryatiya",
       "country": "RUS",
       "population": 360278,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 473247,
       "city": "Владимир",
       "region_id": "RUS-83",
-      "region": "Vladimir Oblast",
+      "region": "Vladimirskaya oblast",
       "country": "RUS",
       "population": 357024,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 581049,
       "city": "Arkhangel’sk",
       "region_id": "RUS-06",
-      "region": "Arkhangelskaya",
+      "region": "Arkhangelskaya oblast",
       "country": "RUS",
       "population": 349742,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2025339,
       "city": "Chita",
       "region_id": "RUS-93",
-      "region": "Zabaykalskiy (Transbaikal) Kray",
+      "region": "Zabaykalskiy kray",
       "country": "RUS",
       "population": 349005,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 578072,
       "city": "Belgorod",
       "region_id": "RUS-09",
-      "region": "Belgorod Oblast",
+      "region": "Belgorodskaya oblast",
       "country": "RUS",
       "population": 345289,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 553915,
       "city": "Kaluga",
       "region_id": "RUS-25",
-      "region": "Kaluga Oblast",
+      "region": "Kaluzhskaya oblast",
       "country": "RUS",
       "population": 340851,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 491687,
       "city": "Smolensk",
       "region_id": "RUS-69",
-      "region": "Smolensk Oblast",
+      "region": "Smolenskaya oblast",
       "country": "RUS",
       "population": 330025,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 491422,
       "city": "Sochi",
       "region_id": "RUS-38",
-      "region": "Krasnodar Krai",
+      "region": "Krasnodarskiy kray",
       "country": "RUS",
       "population": 327608,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 472231,
       "city": "Volzhsky",
       "region_id": "RUS-84",
-      "region": "Volgograd Oblast",
+      "region": "Volgogradskaya oblast",
       "country": "RUS",
       "population": 323293,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 498698,
       "city": "Saransk",
       "region_id": "RUS-46",
-      "region": "Mordoviya Republic",
+      "region": "Mordoviya",
       "country": "RUS",
       "population": 318841,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 569223,
       "city": "Череповец",
       "region_id": "RUS-85",
-      "region": "Vologda Oblast",
+      "region": "Vologodskaya oblast",
       "country": "RUS",
       "population": 315738,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 472459,
       "city": "Вологда",
       "region_id": "RUS-85",
-      "region": "Vologda Oblast",
+      "region": "Vologodskaya oblast",
       "country": "RUS",
       "population": 312420,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 1501321,
       "city": "Kurgan",
       "region_id": "RUS-40",
-      "region": "Kurgan Oblast",
+      "region": "Kurganskaya oblast",
       "country": "RUS",
       "population": 309285,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 473249,
       "city": "Владикавказ",
       "region_id": "RUS-68",
-      "region": "North Ossetia–Alania",
+      "region": "Severnaya Osetiya — Alaniya",
       "country": "RUS",
       "population": 306258,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 515012,
       "city": "Орёл",
       "region_id": "RUS-56",
-      "region": "Oryol oblast",
+      "region": "Orlovskaya oblast",
       "country": "RUS",
       "population": 303696,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 1490624,
       "city": "Сургут",
       "region_id": "RUS-32",
-      "region": "Khanty-Mansia",
+      "region": "Khanty-Mansiyskiy avtonomnyy okrug — Yugra",
       "country": "RUS",
       "population": 300367,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 524305,
       "city": "Murmansk",
       "region_id": "RUS-49",
-      "region": "Murmansk",
+      "region": "Murmanskaya oblast",
       "country": "RUS",
       "population": 295374,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 484646,
       "city": "Tambov",
       "region_id": "RUS-72",
-      "region": "Tambov Oblast",
+      "region": "Tambovskaya oblast",
       "country": "RUS",
       "population": 293661,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 509820,
       "city": "Petrozavodsk",
       "region_id": "RUS-28",
-      "region": "Karelia",
+      "region": "Kareliya",
       "country": "RUS",
       "population": 279190,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 484907,
       "city": "Taganrog",
       "region_id": "RUS-61",
-      "region": "Rostov",
+      "region": "Rostovskaya oblast",
       "country": "RUS",
       "population": 279056,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 543878,
       "city": "Kostroma",
       "region_id": "RUS-37",
-      "region": "Kostroma Oblast",
+      "region": "Kostromskaya oblast",
       "country": "RUS",
       "population": 277280,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2021851,
       "city": "Komsomolsk-on-Amur",
       "region_id": "RUS-30",
-      "region": "Khabarovsk",
+      "region": "Khabarovskiy kray",
       "country": "RUS",
       "population": 275908,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 466806,
       "city": "Yoshkar-Ola",
       "region_id": "RUS-45",
-      "region": "Mariy-El Republic",
+      "region": "Mariy El",
       "country": "RUS",
       "population": 268272,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 487495,
       "city": "Sterlitamak",
       "region_id": "RUS-08",
-      "region": "Bashkortostan Republic",
+      "region": "Bashkortostan",
       "country": "RUS",
       "population": 267231,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2051523,
       "city": "Bratsk",
       "region_id": "RUS-20",
-      "region": "Irkutsk Oblast",
+      "region": "Irkutskaya oblast",
       "country": "RUS",
       "population": 256600,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 514734,
       "city": "Orsk",
       "region_id": "RUS-55",
-      "region": "Orenburg Oblast",
+      "region": "Orenburgskaya oblast",
       "country": "RUS",
       "population": 246836,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 1497543,
       "city": "Nizhnevartovsk",
       "region_id": "RUS-32",
-      "region": "Khanty-Mansia",
+      "region": "Khanty-Mansiyskiy avtonomnyy okrug — Yugra",
       "country": "RUS",
       "population": 244937,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2027667,
       "city": "Ангарск",
       "region_id": "RUS-20",
-      "region": "Irkutsk Oblast",
+      "region": "Irkutskaya oblast",
       "country": "RUS",
       "population": 243158,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 518255,
       "city": "Novorossiysk",
       "region_id": "RUS-38",
-      "region": "Krasnodar Krai",
+      "region": "Krasnodarskiy kray",
       "country": "RUS",
       "population": 241856,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 550280,
       "city": "Химки",
       "region_id": "RUS-47",
-      "region": "Moscow Oblast",
+      "region": "Moskovskaya oblast",
       "country": "RUS",
       "population": 239967,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 523523,
       "city": "Нальчик",
       "region_id": "RUS-22",
-      "region": "Kabardino-Balkariya Republic",
+      "region": "Kabardino-Balkariya",
       "country": "RUS",
       "population": 239300,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2013159,
       "city": "Якутск",
       "region_id": "RUS-63",
-      "region": "Sakha",
+      "region": "Sakha (Yakutiya)",
       "country": "RUS",
       "population": 235600,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 521118,
       "city": "Nizhnekamsk",
       "region_id": "RUS-73",
-      "region": "Tatarstan Republic",
+      "region": "Tatarstan",
       "country": "RUS",
       "population": 234297,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 563708,
       "city": "Дзержинск",
       "region_id": "RUS-51",
-      "region": "Nizhny Novgorod Oblast",
+      "region": "Nizhegorodskaya oblast",
       "country": "RUS",
       "population": 233126,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 487928,
       "city": "Старый Оскол",
       "region_id": "RUS-09",
-      "region": "Belgorod Oblast",
+      "region": "Belgorodskaya oblast",
       "country": "RUS",
       "population": 226977,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 2026609,
       "city": "Blagoveshchensk",
       "region_id": "RUS-05",
-      "region": "Amur Oblast",
+      "region": "Amurskaya oblast",
       "country": "RUS",
       "population": 225091,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 519336,
       "city": "Velikiy Novgorod",
       "region_id": "RUS-52",
-      "region": "Novgorod Oblast",
+      "region": "Novgorodskaya oblast",
       "country": "RUS",
       "population": 222868,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 496015,
       "city": "Shakhty",
       "region_id": "RUS-61",
-      "region": "Rostov",
+      "region": "Rostovskaya oblast",
       "country": "RUS",
       "population": 221312,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 1494114,
       "city": "Prokop’yevsk",
       "region_id": "RUS-29",
-      "region": "Kuzbass",
+      "region": "Kemerovskaya oblast — Kuzbass",
       "country": "RUS",
       "population": 219000,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 500004,
       "city": "Rybinsk",
       "region_id": "RUS-88",
-      "region": "Yaroslavl Oblast",
+      "region": "Yaroslavskaya oblast",
       "country": "RUS",
       "population": 216724,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 463829,
       "city": "Зеленоград",
       "region_id": "RUS-48",
-      "region": "Moscow",
+      "region": "Moskva",
       "country": "RUS",
       "population": 215727,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 1510018,
       "city": "Biysk",
       "region_id": "RUS-04",
-      "region": "Altai Krai",
+      "region": "Altayskiy kray",
       "country": "RUS",
       "population": 215430,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 504341,
       "city": "Pskov",
       "region_id": "RUS-60",
-      "region": "Pskov Oblast",
+      "region": "Pskovskaya oblast",
       "country": "RUS",
       "population": 210501,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 579492,
       "city": "Balakovo",
       "region_id": "RUS-67",
-      "region": "Saratov Oblast",
+      "region": "Saratovskaya oblast",
       "country": "RUS",
       "population": 199572,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 580922,
       "city": "Armavir",
       "region_id": "RUS-38",
-      "region": "Krasnodar Krai",
+      "region": "Krasnodarskiy kray",
       "country": "RUS",
       "population": 199548,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2119441,
       "city": "Yuzhno-Sakhalinsk",
       "region_id": "RUS-64",
-      "region": "Sakhalin Oblast",
+      "region": "Sakhalinskaya oblast",
       "country": "RUS",
       "population": 198973,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 563464,
       "city": "Энгельс",
       "region_id": "RUS-67",
-      "region": "Saratov Oblast",
+      "region": "Saratovskaya oblast",
       "country": "RUS",
       "population": 196011,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 496285,
       "city": "Severodvinsk",
       "region_id": "RUS-06",
-      "region": "Arkhangelskaya",
+      "region": "Arkhangelskaya oblast",
       "country": "RUS",
       "population": 194292,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 462444,
       "city": "Zlatoust",
       "region_id": "RUS-13",
-      "region": "Chelyabinsk",
+      "region": "Chelyabinskaya oblast",
       "country": "RUS",
       "population": 191366,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 484972,
       "city": "Syzran",
       "region_id": "RUS-65",
-      "region": "Samara Oblast",
+      "region": "Samarskaya oblast",
       "country": "RUS",
       "population": 189338,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 1512236,
       "city": "Abakan",
       "region_id": "RUS-31",
-      "region": "Khakasiya Republic",
+      "region": "Khakasiya",
       "country": "RUS",
       "population": 184168,
       "club_exception": false

@@ -5,7 +5,7 @@
       "id": 3186886,
       "city": "Zagreb",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 663592,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 3190261,
       "city": "Split",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 149830,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 3191648,
       "city": "Rijeka",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 107964,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3193935,
       "city": "Osijek",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 75535,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 3186952,
       "city": "Zadar",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 67309,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 3190966,
       "city": "Sesvete",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 55313,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3192224,
       "city": "Pula",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 52220,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 3190586,
       "city": "Slavonski Brod",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 45005,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 3345300,
       "city": "Karlovac",
       "region_id": "CRO-05",
-      "region": "Karlovac",
+      "region": "Karlovačka županija",
       "country": "CRO",
       "population": 41869,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 3188383,
       "city": "Varaždin",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 36187,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 3190941,
       "city": "Šibenik",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 31115,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 3188244,
       "city": "Velika Gorica",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 30036,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3187719,
       "city": "Vinkovci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 28111,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3190813,
       "city": "Sisak",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 27859,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 3201047,
       "city": "Dubrovnik",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 26922,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 3203982,
       "city": "Bjelovar",
       "region_id": "CRO-01",
-      "region": "Bjelovar-Bilogora",
+      "region": "Bjelovarsko-bilogorska županija",
       "country": "CRO",
       "population": 24392,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3197728,
       "city": "Koprivnica",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 22262,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 3187047,
       "city": "Vukovar",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 22255,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 3190359,
       "city": "Solin",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 20996,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 3186781,
       "city": "Zaprešić",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 18768,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3191316,
       "city": "Samobor",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 16911,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3202220,
       "city": "Đakovo",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 16875,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 3190589,
       "city": "Požega",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 16867,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 3202888,
       "city": "Čakovec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 15078,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 3195222,
       "city": "Metković",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 13971,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3187694,
       "city": "Virovitica",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 13486,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3193420,
       "city": "Petrinja",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 12963,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 3195890,
       "city": "Makarska",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 12809,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 3196864,
       "city": "Kutina",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 12012,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3191518,
       "city": "Rovinj",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 11629,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 3201009,
       "city": "Dugo Selo",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 11097,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 3190865,
       "city": "Sinj",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 10771,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3197230,
       "city": "Križevci",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 10522,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3198227,
       "city": "Kastav",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 10202,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 3188763,
       "city": "Trogir",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 10107,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3194449,
       "city": "Nova Gradiška",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 9820,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 3186294,
       "city": "Županja",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 9153,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 3192699,
       "city": "Poreč",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 8841,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 3192932,
       "city": "Slatina",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 8722,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 3199069,
       "city": "Ivanić-Grad",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 8452,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 3197986,
       "city": "Knin",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 8262,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3202743,
       "city": "Čepin",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 8001,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 3202184,
       "city": "Daruvar",
       "region_id": "CRO-01",
-      "region": "Bjelovar-Bilogora",
+      "region": "Bjelovarsko-bilogorska županija",
       "country": "CRO",
       "population": 7440,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 3194183,
       "city": "Ogulin",
       "region_id": "CRO-05",
-      "region": "Karlovac",
+      "region": "Karlovačka županija",
       "country": "CRO",
       "population": 7374,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3194581,
       "city": "Našice",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 7307,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3198212,
       "city": "Kaštel Stari",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 6950,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3188498,
       "city": "Umag",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 6751,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3187489,
       "city": "Vodice",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 6592,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3198210,
       "city": "Kaštel Sućurac",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 6544,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 3198214,
       "city": "Kaštel Novi",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 6507,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 3199873,
       "city": "Gospić",
       "region_id": "CRO-08",
-      "region": "Lika-Senj",
+      "region": "Ličko-senjska županija",
       "country": "CRO",
       "population": 6362,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 3188395,
       "city": "Valpovo",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 6332,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 3204320,
       "city": "Beli Manastir",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 6327,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 3189161,
       "city": "Tenja",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 6260,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 3202507,
       "city": "Crikvenica",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 6239,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 3194114,
       "city": "Omiš",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 5985,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 3194319,
       "city": "Novska",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 5922,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 3187657,
       "city": "Višnjevac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 5870,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 3200961,
       "city": "Đurđevac",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 5834,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 3196834,
       "city": "Labin",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 5806,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 3194099,
       "city": "Opatija",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 5701,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 12503548,
       "city": "Nova Mokošica",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 5682,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 3204121,
       "city": "Biograd na Moru",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 5601,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 3195674,
       "city": "Mali Lošinj",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 5561,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 3201030,
       "city": "Duga Resa",
       "region_id": "CRO-05",
-      "region": "Karlovac",
+      "region": "Karlovačka županija",
       "country": "CRO",
       "population": 5380,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 3204317,
       "city": "Belišće",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 5354,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 3201432,
       "city": "Donji Miholjac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 5330,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 3198799,
       "city": "Jastrebarsko",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 5312,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 3198215,
       "city": "Kaštel Lukšić",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 5221,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 3199051,
       "city": "Ivankovo",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 5076,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 3198216,
       "city": "Kaštel Kambelovac",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 5051,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 3209379,
       "city": "Jankomir",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 5000,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 3199076,
       "city": "Ivanec",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 4997,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 3193305,
       "city": "Pitomača",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 4845,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 3193150,
       "city": "Ploče",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 4711,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 3198218,
       "city": "Kaštel Gomilica",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 4699,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 3187265,
       "city": "Vrbovec",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 4551,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 3197564,
       "city": "Kostrena",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 4398,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 3189712,
       "city": "Strmec",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 4250,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 3197369,
       "city": "Krapina",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 4201,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 3191055,
       "city": "Senj",
       "region_id": "CRO-08",
-      "region": "Lika-Senj",
+      "region": "Ličko-senjska županija",
       "country": "CRO",
       "population": 4164,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 3193706,
       "city": "Pakrac",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 4151,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 3202186,
       "city": "Darda",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 4151,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 3192532,
       "city": "Prelog",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 4042,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 3200600,
       "city": "Glina",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 4028,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 3199111,
       "city": "Imotski",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 4008,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 3193561,
       "city": "Pazin",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 3981,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 3204237,
       "city": "Bibinje",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 3962,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 3197208,
       "city": "Krk",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3935,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 3195482,
       "city": "Marinići",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3862,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 3202104,
       "city": "Delnice",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3861,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 3193788,
       "city": "Otočac",
       "region_id": "CRO-08",
-      "region": "Lika-Senj",
+      "region": "Ličko-senjska županija",
       "country": "CRO",
       "population": 3852,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 3199128,
       "city": "Ilok",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 3842,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 3194559,
       "city": "Nedelišće",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 3840,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 3190176,
       "city": "Sračinec",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 3807,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 3188326,
       "city": "Vela Luka",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 3772,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 3188785,
       "city": "Trnovec",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 3750,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 3192724,
       "city": "Popovača",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 3633,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 3198576,
       "city": "Josipovac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 3602,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 8505066,
       "city": "Viškovo",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3602,
       "club_exception": false
@@ -905,7 +905,7 @@
       "id": 3193781,
       "city": "Otok",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 3571,
       "club_exception": false
@@ -914,7 +914,7 @@
       "id": 3195362,
       "city": "Matulji",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3566,
       "club_exception": false
@@ -923,7 +923,7 @@
       "id": 3244782,
       "city": "Borovo",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 3555,
       "club_exception": false
@@ -932,7 +932,7 @@
       "id": 3199180,
       "city": "Hvar",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3519,
       "club_exception": false
@@ -941,7 +941,7 @@
       "id": 3198062,
       "city": "Klis",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3496,
       "club_exception": false
@@ -950,7 +950,7 @@
       "id": 3196120,
       "city": "Ludbreg",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 3463,
       "club_exception": false
@@ -959,7 +959,7 @@
       "id": 3189492,
       "city": "Supetar",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3415,
       "club_exception": false
@@ -968,7 +968,7 @@
       "id": 3186984,
       "city": "Zabok",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 3408,
       "club_exception": false
@@ -977,7 +977,7 @@
       "id": 3196657,
       "city": "Lepoglava",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 3400,
       "club_exception": false
@@ -986,7 +986,7 @@
       "id": 3188204,
       "city": "Velika Mlaka",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 3395,
       "club_exception": false
@@ -995,7 +995,7 @@
       "id": 3194064,
       "city": "Orahovica",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 3384,
       "club_exception": false
@@ -1004,7 +1004,7 @@
       "id": 3201021,
       "city": "Dugi Rat",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3338,
       "club_exception": false
@@ -1013,7 +1013,7 @@
       "id": 3194355,
       "city": "Novi Vinodolski",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 3336,
       "club_exception": false
@@ -1022,7 +1022,7 @@
       "id": 3194626,
       "city": "Mursko Središće",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 3321,
       "club_exception": false
@@ -1031,7 +1031,7 @@
       "id": 3200711,
       "city": "Garešnica",
       "region_id": "CRO-01",
-      "region": "Bjelovar-Bilogora",
+      "region": "Bjelovarsko-bilogorska županija",
       "country": "CRO",
       "population": 3294,
       "club_exception": false
@@ -1040,7 +1040,7 @@
       "id": 3203943,
       "city": "Blato",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 3282,
       "club_exception": false
@@ -1049,7 +1049,7 @@
       "id": 3186334,
       "city": "Žrnovnica",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3279,
       "club_exception": false
@@ -1058,7 +1058,7 @@
       "id": 3198019,
       "city": "Kloštar Ivanić",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 3263,
       "club_exception": false
@@ -1067,7 +1067,7 @@
       "id": 3193962,
       "city": "Oroslavje",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 3253,
       "club_exception": false
@@ -1076,7 +1076,7 @@
       "id": 3201011,
       "city": "Dugopolje",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 3248,
       "club_exception": false
@@ -1085,7 +1085,7 @@
       "id": 3204145,
       "city": "Bilje",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 3163,
       "club_exception": false
@@ -1094,7 +1094,7 @@
       "id": 3187477,
       "city": "Vodnjan",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 3133,
       "club_exception": false
@@ -1103,7 +1103,7 @@
       "id": 3194310,
       "city": "Nuštar",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 3132,
       "club_exception": false
@@ -1112,7 +1112,7 @@
       "id": 3204387,
       "city": "Bedekovčina",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 3119,
       "club_exception": false
@@ -1121,7 +1121,7 @@
       "id": 3192892,
       "city": "Podvinje",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 3057,
       "club_exception": false
@@ -1130,7 +1130,7 @@
       "id": 3187702,
       "city": "Vir",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 3045,
       "club_exception": false
@@ -1139,7 +1139,7 @@
       "id": 3202702,
       "city": "Cerna",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 3019,
       "club_exception": false
@@ -1148,7 +1148,7 @@
       "id": 3196123,
       "city": "Lučko",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 2987,
       "club_exception": false
@@ -1157,7 +1157,7 @@
       "id": 3189531,
       "city": "Sukošan",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2980,
       "club_exception": false
@@ -1166,7 +1166,7 @@
       "id": 3192452,
       "city": "Pribislavec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2963,
       "club_exception": false
@@ -1175,7 +1175,7 @@
       "id": 3197536,
       "city": "Kotoriba",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2938,
       "club_exception": false
@@ -1184,7 +1184,7 @@
       "id": 3193187,
       "city": "Pleternica",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 2895,
       "club_exception": false
@@ -1193,7 +1193,7 @@
       "id": 3189844,
       "city": "Stobreč",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2879,
       "club_exception": false
@@ -1202,7 +1202,7 @@
       "id": 3202215,
       "city": "Dalj",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 2877,
       "club_exception": false
@@ -1211,7 +1211,7 @@
       "id": 3203631,
       "city": "Bošnjaci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2868,
       "club_exception": false
@@ -1220,7 +1220,7 @@
       "id": 3196175,
       "city": "Lovran",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2859,
       "club_exception": false
@@ -1229,7 +1229,7 @@
       "id": 3203487,
       "city": "Brdovec",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2848,
       "club_exception": false
@@ -1238,7 +1238,7 @@
       "id": 3195307,
       "city": "Medulin",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 2830,
       "club_exception": false
@@ -1247,7 +1247,7 @@
       "id": 3186406,
       "city": "Zlatar",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 2825,
       "club_exception": false
@@ -1256,7 +1256,7 @@
       "id": 3198213,
       "city": "Kaštel Štafilić",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2822,
       "club_exception": false
@@ -1265,7 +1265,7 @@
       "id": 3187699,
       "city": "Virje",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 2811,
       "club_exception": false
@@ -1274,7 +1274,7 @@
       "id": 3193782,
       "city": "Otok",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2807,
       "club_exception": false
@@ -1283,7 +1283,7 @@
       "id": 3204725,
       "city": "Babina Greda",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2762,
       "club_exception": false
@@ -1292,7 +1292,7 @@
       "id": 3199954,
       "city": "Okrug Gornji",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2760,
       "club_exception": false
@@ -1301,7 +1301,7 @@
       "id": 3201162,
       "city": "Drniš",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 2752,
       "club_exception": false
@@ -1310,7 +1310,7 @@
       "id": 3195046,
       "city": "Mirkovci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2731,
       "club_exception": false
@@ -1319,7 +1319,7 @@
       "id": 3197710,
       "city": "Korčula",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 2659,
       "club_exception": false
@@ -1328,7 +1328,7 @@
       "id": 3199229,
       "city": "Hrvatski Leskovac",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 2659,
       "club_exception": false
@@ -1337,7 +1337,7 @@
       "id": 3194216,
       "city": "Odra",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 2630,
       "club_exception": false
@@ -1346,7 +1346,7 @@
       "id": 3213267,
       "city": "Brodarica",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 2611,
       "club_exception": false
@@ -1355,7 +1355,7 @@
       "id": 3199473,
       "city": "Gunja",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2600,
       "club_exception": false
@@ -1364,7 +1364,7 @@
       "id": 3189782,
       "city": "Strahoninec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2598,
       "club_exception": false
@@ -1373,7 +1373,7 @@
       "id": 3199515,
       "city": "Grubišno Polje",
       "region_id": "CRO-01",
-      "region": "Bjelovar-Bilogora",
+      "region": "Bjelovarsko-bilogorska županija",
       "country": "CRO",
       "population": 2588,
       "club_exception": false
@@ -1382,7 +1382,7 @@
       "id": 3186604,
       "city": "Sveti Ivan Zelina",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2583,
       "club_exception": false
@@ -1391,7 +1391,7 @@
       "id": 3198924,
       "city": "Jakovlje",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2557,
       "club_exception": false
@@ -1400,7 +1400,7 @@
       "id": 3204158,
       "city": "Bilice",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 2546,
       "club_exception": false
@@ -1409,7 +1409,7 @@
       "id": 3201320,
       "city": "Draganić",
       "region_id": "CRO-05",
-      "region": "Karlovac",
+      "region": "Karlovačka županija",
       "country": "CRO",
       "population": 2541,
       "club_exception": false
@@ -1418,7 +1418,7 @@
       "id": 3195513,
       "city": "Marčelji",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2535,
       "club_exception": false
@@ -1427,7 +1427,7 @@
       "id": 3201395,
       "city": "Seget Donji",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2530,
       "club_exception": false
@@ -1436,7 +1436,7 @@
       "id": 3204293,
       "city": "Benkovac",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2484,
       "club_exception": false
@@ -1445,7 +1445,7 @@
       "id": 3202820,
       "city": "Čazma",
       "region_id": "CRO-01",
-      "region": "Bjelovar-Bilogora",
+      "region": "Bjelovarsko-bilogorska županija",
       "country": "CRO",
       "population": 2417,
       "club_exception": false
@@ -1454,7 +1454,7 @@
       "id": 3194422,
       "city": "Novalja",
       "region_id": "CRO-08",
-      "region": "Lika-Senj",
+      "region": "Ličko-senjska županija",
       "country": "CRO",
       "population": 2415,
       "club_exception": false
@@ -1463,7 +1463,7 @@
       "id": 3197390,
       "city": "Kraljevica",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2415,
       "club_exception": false
@@ -1472,7 +1472,7 @@
       "id": 3194075,
       "city": "Opuzen",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 2355,
       "club_exception": false
@@ -1481,7 +1481,7 @@
       "id": 3200328,
       "city": "Goričan",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2343,
       "club_exception": false
@@ -1490,7 +1490,7 @@
       "id": 3202942,
       "city": "Buzet",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 2339,
       "club_exception": false
@@ -1499,7 +1499,7 @@
       "id": 3191048,
       "city": "Šenkovec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2336,
       "club_exception": false
@@ -1508,7 +1508,7 @@
       "id": 3193726,
       "city": "Pag",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2322,
       "club_exception": false
@@ -1517,7 +1517,7 @@
       "id": 3200962,
       "city": "Đurđenovac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 2318,
       "club_exception": false
@@ -1526,7 +1526,7 @@
       "id": 3194379,
       "city": "Novigrad - Cittanova",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 2292,
       "club_exception": false
@@ -1535,7 +1535,7 @@
       "id": 3215880,
       "city": "Starigrad",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 2248,
       "club_exception": false
@@ -1544,7 +1544,7 @@
       "id": 3192016,
       "city": "Rakitje",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2239,
       "club_exception": false
@@ -1553,7 +1553,7 @@
       "id": 3189543,
       "city": "Suhopolje",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 2237,
       "club_exception": false
@@ -1562,7 +1562,7 @@
       "id": 3209381,
       "city": "Bestovje",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2236,
       "club_exception": false
@@ -1571,7 +1571,7 @@
       "id": 3199680,
       "city": "Gradište",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2227,
       "club_exception": false
@@ -1580,7 +1580,7 @@
       "id": 3203478,
       "city": "Bregana",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2198,
       "club_exception": false
@@ -1589,7 +1589,7 @@
       "id": 3194919,
       "city": "Mokošica",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 2193,
       "club_exception": false
@@ -1598,7 +1598,7 @@
       "id": 3192345,
       "city": "Privlaka",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2192,
       "club_exception": false
@@ -1607,7 +1607,7 @@
       "id": 3202825,
       "city": "Cavtat",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 2189,
       "club_exception": false
@@ -1616,7 +1616,7 @@
       "id": 3202523,
       "city": "Cres",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2185,
       "club_exception": false
@@ -1625,7 +1625,7 @@
       "id": 3193710,
       "city": "Pakoštane",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2180,
       "club_exception": false
@@ -1634,7 +1634,7 @@
       "id": 3199279,
       "city": "Hreljin",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2139,
       "club_exception": false
@@ -1643,7 +1643,7 @@
       "id": 3187230,
       "city": "Vrgorac",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2132,
       "club_exception": false
@@ -1652,7 +1652,7 @@
       "id": 12514312,
       "city": "Podstrana - Sita",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 2130,
       "club_exception": false
@@ -1661,7 +1661,7 @@
       "id": 3192346,
       "city": "Privlaka",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2128,
       "club_exception": false
@@ -1670,7 +1670,7 @@
       "id": 12212815,
       "city": "Veliko Polje",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 2122,
       "club_exception": false
@@ -1679,7 +1679,7 @@
       "id": 3201621,
       "city": "Donja Stubica",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 2121,
       "club_exception": false
@@ -1688,7 +1688,7 @@
       "id": 3201513,
       "city": "Donji Andrijevci",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 2097,
       "club_exception": false
@@ -1697,7 +1697,7 @@
       "id": 3194858,
       "city": "Mošćenica",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 2096,
       "club_exception": false
@@ -1706,7 +1706,7 @@
       "id": 3190934,
       "city": "Sibinj",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 2088,
       "club_exception": false
@@ -1715,7 +1715,7 @@
       "id": 3203090,
       "city": "Buje - Buie",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 2087,
       "club_exception": false
@@ -1724,7 +1724,7 @@
       "id": 3209376,
       "city": "Gornji Stupnik",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2087,
       "club_exception": false
@@ -1733,7 +1733,7 @@
       "id": 3191720,
       "city": "Rešetari",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 2072,
       "club_exception": false
@@ -1742,7 +1742,7 @@
       "id": 3201233,
       "city": "Dražice",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 2064,
       "club_exception": false
@@ -1751,7 +1751,7 @@
       "id": 3199790,
       "city": "Gračac",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 2060,
       "club_exception": false
@@ -1760,7 +1760,7 @@
       "id": 3204322,
       "city": "Belica",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 2038,
       "club_exception": false
@@ -1769,7 +1769,7 @@
       "id": 3204799,
       "city": "Antunovac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 2036,
       "club_exception": false
@@ -1778,7 +1778,7 @@
       "id": 3189718,
       "city": "Strizivojna",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 2027,
       "club_exception": false
@@ -1787,7 +1787,7 @@
       "id": 3202172,
       "city": "Davor",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 2025,
       "club_exception": false
@@ -1796,7 +1796,7 @@
       "id": 3198852,
       "city": "Jarmina",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 2016,
       "club_exception": false
@@ -1805,7 +1805,7 @@
       "id": 3197395,
       "city": "Kupinečki Kraljevec",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 2015,
       "club_exception": false
@@ -1814,7 +1814,7 @@
       "id": 3209378,
       "city": "Novaki",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 2001,
       "club_exception": false
@@ -1823,7 +1823,7 @@
       "id": 12500939,
       "city": "Sroki",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1979,
       "club_exception": false
@@ -1832,7 +1832,7 @@
       "id": 3198650,
       "city": "Jesenice",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1978,
       "club_exception": false
@@ -1841,7 +1841,7 @@
       "id": 3196534,
       "city": "Lipik",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 1967,
       "club_exception": false
@@ -1850,7 +1850,7 @@
       "id": 3193424,
       "city": "Petrijevci",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 1948,
       "club_exception": false
@@ -1859,7 +1859,7 @@
       "id": 3196855,
       "city": "Kutjevo",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 1941,
       "club_exception": false
@@ -1868,7 +1868,7 @@
       "id": 3199044,
       "city": "Ivanovec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1922,
       "club_exception": false
@@ -1877,7 +1877,7 @@
       "id": 3189965,
       "city": "Stari Grad",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1921,
       "club_exception": false
@@ -1886,7 +1886,7 @@
       "id": 3194643,
       "city": "Murter",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 1920,
       "club_exception": false
@@ -1895,7 +1895,7 @@
       "id": 3188830,
       "city": "Trilj",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1906,
       "club_exception": false
@@ -1904,7 +1904,7 @@
       "id": 3216885,
       "city": "Stari Grad",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 1906,
       "club_exception": false
@@ -1913,7 +1913,7 @@
       "id": 3215502,
       "city": "Lipovljani",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 1902,
       "club_exception": false
@@ -1922,7 +1922,7 @@
       "id": 3189951,
       "city": "Stari Mikanovci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1883,
       "club_exception": false
@@ -1931,7 +1931,7 @@
       "id": 3194112,
       "city": "Omišalj",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1877,
       "club_exception": false
@@ -1940,7 +1940,7 @@
       "id": 3199732,
       "city": "Gradići",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1871,
       "club_exception": false
@@ -1949,7 +1949,7 @@
       "id": 3192545,
       "city": "Pregrada",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 1870,
       "club_exception": false
@@ -1958,7 +1958,7 @@
       "id": 3198635,
       "city": "Ježdovec",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 1844,
       "club_exception": false
@@ -1967,7 +1967,7 @@
       "id": 3203231,
       "city": "Brodski Varoš",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1829,
       "club_exception": false
@@ -1976,7 +1976,7 @@
       "id": 3281054,
       "city": "Kamen",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1821,
       "club_exception": false
@@ -1985,7 +1985,7 @@
       "id": 3188675,
       "city": "Tučepi",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1819,
       "club_exception": false
@@ -1994,7 +1994,7 @@
       "id": 3194367,
       "city": "Novi Marof",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 1810,
       "club_exception": false
@@ -2003,7 +2003,7 @@
       "id": 3198070,
       "city": "Klinča Sela",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1809,
       "club_exception": false
@@ -2012,7 +2012,7 @@
       "id": 3194020,
       "city": "Orehovica",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1803,
       "club_exception": false
@@ -2021,7 +2021,7 @@
       "id": 3194029,
       "city": "Orebić",
       "region_id": "CRO-03",
-      "region": "Dubrovnik-Neretva",
+      "region": "Dubrovačko-neretvanska županija",
       "country": "CRO",
       "population": 1794,
       "club_exception": false
@@ -2030,7 +2030,7 @@
       "id": 3200862,
       "city": "Fažana",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 1788,
       "club_exception": false
@@ -2039,7 +2039,7 @@
       "id": 3192219,
       "city": "Punat",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1784,
       "club_exception": false
@@ -2048,7 +2048,7 @@
       "id": 8505062,
       "city": "Stubičke Toplice",
       "region_id": "CRO-07",
-      "region": "Krapina-Zagorje",
+      "region": "Krapinsko-zagorska županija",
       "country": "CRO",
       "population": 1775,
       "club_exception": false
@@ -2057,7 +2057,7 @@
       "id": 3195786,
       "city": "Mala Subotica",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1766,
       "club_exception": false
@@ -2066,7 +2066,7 @@
       "id": 3204439,
       "city": "Baška Voda",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1766,
       "club_exception": false
@@ -2075,7 +2075,7 @@
       "id": 3198673,
       "city": "Jelsa",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1753,
       "club_exception": false
@@ -2084,7 +2084,7 @@
       "id": 3199065,
       "city": "Ivanja Reka",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 1753,
       "club_exception": false
@@ -2093,7 +2093,7 @@
       "id": 3204817,
       "city": "Andrijaševci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1749,
       "club_exception": false
@@ -2102,7 +2102,7 @@
       "id": 3203026,
       "city": "Bukovlje",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1733,
       "club_exception": false
@@ -2111,7 +2111,7 @@
       "id": 3191490,
       "city": "Rubeši",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1730,
       "club_exception": false
@@ -2120,7 +2120,7 @@
       "id": 3196893,
       "city": "Kuršanec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1727,
       "club_exception": false
@@ -2129,7 +2129,7 @@
       "id": 3202922,
       "city": "Čačinci",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 1719,
       "club_exception": false
@@ -2138,7 +2138,7 @@
       "id": 3194762,
       "city": "Mravince",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1717,
       "club_exception": false
@@ -2147,7 +2147,7 @@
       "id": 3204022,
       "city": "Bizovac",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 1713,
       "club_exception": false
@@ -2156,7 +2156,7 @@
       "id": 3204530,
       "city": "Banjol",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1708,
       "club_exception": false
@@ -2165,7 +2165,7 @@
       "id": 3191411,
       "city": "Runović",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1706,
       "club_exception": false
@@ -2174,7 +2174,7 @@
       "id": 3196697,
       "city": "Lekenik",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 1697,
       "club_exception": false
@@ -2183,7 +2183,7 @@
       "id": 3191553,
       "city": "Rokovci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1692,
       "club_exception": false
@@ -2192,7 +2192,7 @@
       "id": 3189686,
       "city": "Podstrana - Strožanac Donji",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1687,
       "club_exception": false
@@ -2201,7 +2201,7 @@
       "id": 11071349,
       "city": "Valbandon",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 1675,
       "club_exception": false
@@ -2210,7 +2210,7 @@
       "id": 3200286,
       "city": "Gornja Bistra",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1671,
       "club_exception": false
@@ -2219,7 +2219,7 @@
       "id": 3197556,
       "city": "Košute",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1667,
       "club_exception": false
@@ -2228,7 +2228,7 @@
       "id": 12500940,
       "city": "Saršoni",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1664,
       "club_exception": false
@@ -2237,7 +2237,7 @@
       "id": 3188381,
       "city": "Varaždin Breg",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 1661,
       "club_exception": false
@@ -2246,7 +2246,7 @@
       "id": 3191265,
       "city": "Sarvaš",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 1658,
       "club_exception": false
@@ -2255,7 +2255,7 @@
       "id": 3201696,
       "city": "Donja Dubrava",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1658,
       "club_exception": false
@@ -2264,7 +2264,7 @@
       "id": 3203765,
       "city": "Bol",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1656,
       "club_exception": false
@@ -2273,7 +2273,7 @@
       "id": 3200153,
       "city": "Gornja Vrba",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1654,
       "club_exception": false
@@ -2282,7 +2282,7 @@
       "id": 3281556,
       "city": "Zmijavci",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1654,
       "club_exception": false
@@ -2291,7 +2291,7 @@
       "id": 3188279,
       "city": "Velika",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 1650,
       "club_exception": false
@@ -2300,7 +2300,7 @@
       "id": 3214494,
       "city": "Buzdohanj",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1648,
       "club_exception": false
@@ -2309,7 +2309,7 @@
       "id": 3198135,
       "city": "Kistanje",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 1638,
       "club_exception": false
@@ -2318,7 +2318,7 @@
       "id": 3187482,
       "city": "Vođinci",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1634,
       "club_exception": false
@@ -2327,7 +2327,7 @@
       "id": 3200734,
       "city": "Galižana",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 1620,
       "club_exception": false
@@ -2336,7 +2336,7 @@
       "id": 3187142,
       "city": "Vrsi",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 1613,
       "club_exception": false
@@ -2345,7 +2345,7 @@
       "id": 3199474,
       "city": "Gundinci",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1610,
       "club_exception": false
@@ -2354,7 +2354,7 @@
       "id": 3188380,
       "city": "Varaždinske Toplice",
       "region_id": "CRO-16",
-      "region": "Varaždin",
+      "region": "Varaždinska županija",
       "country": "CRO",
       "population": 1606,
       "club_exception": false
@@ -2363,7 +2363,7 @@
       "id": 3197242,
       "city": "Križ",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1604,
       "club_exception": false
@@ -2372,7 +2372,7 @@
       "id": 3200845,
       "city": "Sveti Filip i Jakov",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 1603,
       "club_exception": false
@@ -2381,7 +2381,7 @@
       "id": 3201668,
       "city": "Donja Lomnica",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1603,
       "club_exception": false
@@ -2390,7 +2390,7 @@
       "id": 3188837,
       "city": "Tribunj",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 1594,
       "club_exception": false
@@ -2399,7 +2399,7 @@
       "id": 3198457,
       "city": "Kali",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 1585,
       "club_exception": false
@@ -2408,7 +2408,7 @@
       "id": 3187301,
       "city": "Vrbanja",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1583,
       "club_exception": false
@@ -2417,7 +2417,7 @@
       "id": 3187685,
       "city": "Vis",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1582,
       "club_exception": false
@@ -2426,7 +2426,7 @@
       "id": 12047445,
       "city": "Palit",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1580,
       "club_exception": false
@@ -2435,7 +2435,7 @@
       "id": 3296403,
       "city": "Korenica",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1578,
       "club_exception": false
@@ -2444,7 +2444,7 @@
       "id": 3194374,
       "city": "Novigrad Podravski",
       "region_id": "CRO-06",
-      "region": "Koprivnica-Križevci",
+      "region": "Koprivničko-križevačka županija",
       "country": "CRO",
       "population": 1577,
       "club_exception": false
@@ -2453,7 +2453,7 @@
       "id": 3190523,
       "city": "Slunj",
       "region_id": "CRO-05",
-      "region": "Karlovac",
+      "region": "Karlovačka županija",
       "country": "CRO",
       "population": 1576,
       "club_exception": false
@@ -2462,7 +2462,7 @@
       "id": 3187415,
       "city": "Voloder",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 1574,
       "club_exception": false
@@ -2471,7 +2471,7 @@
       "id": 3198922,
       "city": "Jakšić",
       "region_id": "CRO-11",
-      "region": "Požega-Slavonia",
+      "region": "Požeško-slavonska županija",
       "country": "CRO",
       "population": 1566,
       "club_exception": false
@@ -2480,7 +2480,7 @@
       "id": 3189076,
       "city": "Korenica",
       "region_id": "CRO-08",
-      "region": "Lika-Senj",
+      "region": "Ličko-senjska županija",
       "country": "CRO",
       "population": 1563,
       "club_exception": false
@@ -2489,7 +2489,7 @@
       "id": 3201045,
       "city": "Duće",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1560,
       "club_exception": false
@@ -2498,7 +2498,7 @@
       "id": 3201363,
       "city": "Zemunik Donji",
       "region_id": "CRO-19",
-      "region": "Zadar",
+      "region": "Zadarska županija",
       "country": "CRO",
       "population": 1557,
       "club_exception": false
@@ -2507,7 +2507,7 @@
       "id": 3192383,
       "city": "Primošten",
       "region_id": "CRO-13",
-      "region": "Šibenik-Knin",
+      "region": "Šibensko-kninska županija",
       "country": "CRO",
       "population": 1555,
       "club_exception": false
@@ -2516,7 +2516,7 @@
       "id": 3189858,
       "city": "Štitar",
       "region_id": "CRO-18",
-      "region": "Vukovar-Srijem",
+      "region": "Vukovarsko-srijemska županija",
       "country": "CRO",
       "population": 1552,
       "club_exception": false
@@ -2525,7 +2525,7 @@
       "id": 3191723,
       "city": "Repušnica",
       "region_id": "CRO-14",
-      "region": "Sisak-Moslavina",
+      "region": "Sisačko-moslavačka županija",
       "country": "CRO",
       "population": 1552,
       "club_exception": false
@@ -2534,7 +2534,7 @@
       "id": 3187145,
       "city": "Vrsar",
       "region_id": "CRO-04",
-      "region": "Istria",
+      "region": "Istarska županija",
       "country": "CRO",
       "population": 1535,
       "club_exception": false
@@ -2543,7 +2543,7 @@
       "id": 8741096,
       "city": "Podstrana - Grljevac",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1523,
       "club_exception": false
@@ -2552,7 +2552,7 @@
       "id": 3204182,
       "city": "Bijelo Brdo",
       "region_id": "CRO-10",
-      "region": "County of Osijek-Baranja",
+      "region": "Osječko-baranjska županija",
       "country": "CRO",
       "population": 1517,
       "club_exception": false
@@ -2561,7 +2561,7 @@
       "id": 3339295,
       "city": "Milanovac",
       "region_id": "CRO-17",
-      "region": "Virovitica-Podravina",
+      "region": "Virovitičko-podravska županija",
       "country": "CRO",
       "population": 1515,
       "club_exception": false
@@ -2570,7 +2570,7 @@
       "id": 3194258,
       "city": "Odranski Obrež",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 1503,
       "club_exception": false
@@ -2579,7 +2579,7 @@
       "id": 3190906,
       "city": "Sikirevci",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1490,
       "club_exception": false
@@ -2588,7 +2588,7 @@
       "id": 3194010,
       "city": "Oriovac",
       "region_id": "CRO-02",
-      "region": "Brod-Posavina",
+      "region": "Brodsko-posavska županija",
       "country": "CRO",
       "population": 1490,
       "club_exception": false
@@ -2597,7 +2597,7 @@
       "id": 3198172,
       "city": "Kerestinec",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1489,
       "club_exception": false
@@ -2606,7 +2606,7 @@
       "id": 3199235,
       "city": "Hrvace",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1483,
       "club_exception": false
@@ -2615,7 +2615,7 @@
       "id": 3203315,
       "city": "Bribir",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1480,
       "club_exception": false
@@ -2624,7 +2624,7 @@
       "id": 3282309,
       "city": "Grabovci",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1480,
       "club_exception": false
@@ -2633,7 +2633,7 @@
       "id": 3191856,
       "city": "Ravna Gora",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1477,
       "club_exception": false
@@ -2642,7 +2642,7 @@
       "id": 3199346,
       "city": "Horvati",
       "region_id": "CRO-21",
-      "region": "Zagreb",
+      "region": "Grad Zagreb",
       "country": "CRO",
       "population": 1477,
       "club_exception": false
@@ -2651,7 +2651,7 @@
       "id": 3201712,
       "city": "Brela",
       "region_id": "CRO-15",
-      "region": "Split-Dalmatia",
+      "region": "Splitsko-dalmatinska županija",
       "country": "CRO",
       "population": 1472,
       "club_exception": false
@@ -2660,7 +2660,7 @@
       "id": 12500942,
       "city": "Brezje",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1468,
       "club_exception": false
@@ -2669,7 +2669,7 @@
       "id": 3201734,
       "city": "Domašinec",
       "region_id": "CRO-09",
-      "region": "Međimurje",
+      "region": "Međimurska županija",
       "country": "CRO",
       "population": 1456,
       "club_exception": false
@@ -2678,7 +2678,7 @@
       "id": 3201716,
       "city": "Donja Bistra",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1455,
       "club_exception": false
@@ -2687,7 +2687,7 @@
       "id": 12500943,
       "city": "Mladenići",
       "region_id": "CRO-12",
-      "region": "Primorje-Gorski Kotar",
+      "region": "Primorsko-goranska županija",
       "country": "CRO",
       "population": 1448,
       "club_exception": false
@@ -2696,7 +2696,7 @@
       "id": 8740364,
       "city": "Donji Stupnik",
       "region_id": "CRO-20",
-      "region": "Zagreb County",
+      "region": "Zagrebačka županija",
       "country": "CRO",
       "population": 1447,
       "club_exception": false

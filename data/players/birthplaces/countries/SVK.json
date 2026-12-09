@@ -5,7 +5,7 @@
       "id": 3060972,
       "city": "Bratislava",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 423737,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 724443,
       "city": "Košice",
       "region_id": "SVK-03",
-      "region": "Košice Region",
+      "region": "Košický kraj",
       "country": "SVK",
       "population": 225044,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 3058213,
       "city": "Petržalka",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 112380,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 3058531,
       "city": "Nitra",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 86329,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 723819,
       "city": "Prešov",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 82927,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 3056508,
       "city": "Žilina",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 81219,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3061186,
       "city": "Banská Bystrica",
       "region_id": "SVK-01",
-      "region": "Banská Bystrica Region",
+      "region": "Banskobystrický kraj",
       "country": "SVK",
       "population": 74590,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 3057124,
       "city": "Trnava",
       "region_id": "SVK-07",
-      "region": "Trnava Region",
+      "region": "Trnavský kraj",
       "country": "SVK",
       "population": 62806,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 3057140,
       "city": "Trenčín",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 58278,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 3058780,
       "city": "Martin",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 51139,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 723846,
       "city": "Poprad",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 49091,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 3058000,
       "city": "Prievidza",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 43645,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 3056459,
       "city": "Zvolen",
       "region_id": "SVK-01",
-      "region": "Banská Bystrica Region",
+      "region": "Banskobystrický kraj",
       "country": "SVK",
       "population": 39844,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 3058060,
       "city": "Považská Bystrica",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 37483,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 3058472,
       "city": "Nové Zámky",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 36781,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 724144,
       "city": "Michalovce",
       "region_id": "SVK-03",
-      "region": "Košice Region",
+      "region": "Košický kraj",
       "country": "SVK",
       "population": 35874,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 3059564,
       "city": "Karlova Ves",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 35644,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 3060322,
       "city": "Dúbravka",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 35518,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 723526,
       "city": "Spišská Nová Ves",
       "region_id": "SVK-03",
-      "region": "Košice Region",
+      "region": "Košický kraj",
       "country": "SVK",
       "population": 34855,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 3059435,
       "city": "Komárno",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 32287,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 3059436,
       "city": "Komárno",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 32287,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 3059101,
       "city": "Levice",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 30556,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 724627,
       "city": "Humenné",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 30450,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 725168,
       "city": "Bardejov",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 30267,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 3059050,
       "city": "Liptovský Mikuláš",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 30162,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 3058202,
       "city": "Piešťany",
       "region_id": "SVK-07",
-      "region": "Trnava Region",
+      "region": "Trnavský kraj",
       "country": "SVK",
       "population": 26862,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 3057789,
       "city": "Ružomberok",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 26671,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 3058986,
       "city": "Lučenec",
       "region_id": "SVK-01",
-      "region": "Banská Bystrica Region",
+      "region": "Banskobystrický kraj",
       "country": "SVK",
       "population": 25191,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 3058210,
       "city": "Pezinok",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 24443,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 3057174,
       "city": "Topoľčany",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 24086,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 3058117,
       "city": "Podunajské Biskupice",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 23464,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 723358,
       "city": "Trebišov",
       "region_id": "SVK-03",
-      "region": "Košice Region",
+      "region": "Košický kraj",
       "country": "SVK",
       "population": 22851,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 3060308,
       "city": "Dunajská Streda",
       "region_id": "SVK-07",
-      "region": "Trnava Region",
+      "region": "Trnavský kraj",
       "country": "SVK",
       "population": 22730,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 3060835,
       "city": "Čadca",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 22655,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 723559,
       "city": "Snina",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 22221,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 3060346,
       "city": "Dubnica nad Váhom",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 21914,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 723736,
       "city": "Rimavská Sobota",
       "region_id": "SVK-01",
-      "region": "Banská Bystrica Region",
+      "region": "Banskobystrický kraj",
       "country": "SVK",
       "population": 21434,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 3058268,
       "city": "Partizánske",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 20739,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 3056708,
       "city": "Vrakuňa",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 20711,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 723195,
       "city": "Vranov nad Topľou",
       "region_id": "SVK-05",
-      "region": "Prešov Region",
+      "region": "Prešovský kraj",
       "country": "SVK",
       "population": 20595,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 3057769,
       "city": "Šaľa",
       "region_id": "SVK-04",
-      "region": "Nitra Region",
+      "region": "Nitriansky kraj",
       "country": "SVK",
       "population": 20239,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 3057692,
       "city": "Senec",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 20115,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 3060095,
       "city": "Hlohovec",
       "region_id": "SVK-07",
-      "region": "Trnava Region",
+      "region": "Trnavský kraj",
       "country": "SVK",
       "population": 19883,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 3060950,
       "city": "Brezno",
       "region_id": "SVK-01",
-      "region": "Banská Bystrica Region",
+      "region": "Banskobystrický kraj",
       "country": "SVK",
       "population": 19866,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 3057691,
       "city": "Senica",
       "region_id": "SVK-07",
-      "region": "Trnava Region",
+      "region": "Trnavský kraj",
       "country": "SVK",
       "population": 19355,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 3058477,
       "city": "Nové Mesto nad Váhom",
       "region_id": "SVK-06",
-      "region": "Trenčín Region",
+      "region": "Trenčiansky kraj",
       "country": "SVK",
       "population": 19325,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 3058897,
       "city": "Malacky",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 18804,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 3060405,
       "city": "Dolný Kubín",
       "region_id": "SVK-08",
-      "region": "Žilina Region",
+      "region": "Žilinský kraj",
       "country": "SVK",
       "population": 17660,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 3077170,
       "city": "Devínska Nová Ves",
       "region_id": "SVK-02",
-      "region": "Bratislava Region",
+      "region": "Bratislavský kraj",
       "country": "SVK",
       "population": 17153,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 723713,
       "city": "Rožňava",
       "region_id": "SVK-03",
-      "region": "Košice Region",
+      "region": "Košický kraj",
       "country": "SVK",
       "population": 17122,
       "club_exception": false

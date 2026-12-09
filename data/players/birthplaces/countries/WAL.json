@@ -5,7 +5,7 @@
       "id": 2653822,
       "city": "Cardiff",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 372089,
       "club_exception": false
@@ -14,7 +14,7 @@
       "id": 2636432,
       "city": "Swansea",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 300352,
       "club_exception": false
@@ -23,7 +23,7 @@
       "id": 2641598,
       "city": "Newport",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 161506,
       "club_exception": false
@@ -32,7 +32,7 @@
       "id": 2639447,
       "city": "Rhondda",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 69506,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 2633485,
       "city": "Wrexham",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 65692,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 2654394,
       "city": "Buckley",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 63576,
       "club_exception": false
@@ -59,7 +59,7 @@
       "id": 3345283,
       "city": "Tonypandy",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 62545,
       "club_exception": false
@@ -68,7 +68,7 @@
       "id": 2656235,
       "city": "Barry",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 54673,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 2654755,
       "city": "Bridgend",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 49597,
       "club_exception": false
@@ -86,7 +86,7 @@
       "id": 2644100,
       "city": "Llanelli",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 49591,
       "club_exception": false
@@ -95,7 +95,7 @@
       "id": 2651654,
       "city": "Cwmbran",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 48535,
       "club_exception": false
@@ -104,7 +104,7 @@
       "id": 2641843,
       "city": "Neath",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 46126,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2642705,
       "city": "Merthyr Tydfil",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 43820,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 2652622,
       "city": "Coity",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 41352,
       "club_exception": false
@@ -131,7 +131,7 @@
       "id": 2640106,
       "city": "Pontypool",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 35686,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2654668,
       "city": "Briton Ferry",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 35179,
       "club_exception": false
@@ -149,7 +149,7 @@
       "id": 2650285,
       "city": "Glyn Ebwy",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 33068,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 2640104,
       "city": "Pontypridd",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 31206,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 2657835,
       "city": "Aberdare",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 31135,
       "club_exception": false
@@ -176,7 +176,7 @@
       "id": 2654089,
       "city": "Caerffili",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 31060,
       "club_exception": false
@@ -185,7 +185,7 @@
       "id": 2652513,
       "city": "Colwyn Bay",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 29275,
       "club_exception": false
@@ -194,7 +194,7 @@
       "id": 2649301,
       "city": "Flint",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 26442,
       "club_exception": false
@@ -203,7 +203,7 @@
       "id": 2639409,
       "city": "Rhyl",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 25874,
       "club_exception": false
@@ -212,7 +212,7 @@
       "id": 2647303,
       "city": "Hawarden",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 25513,
       "club_exception": false
@@ -221,7 +221,7 @@
       "id": 2639436,
       "city": "Rhosllannerchrugog",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 25362,
       "club_exception": false
@@ -230,7 +230,7 @@
       "id": 2657345,
       "city": "Ammanford",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 23709,
       "club_exception": false
@@ -239,7 +239,7 @@
       "id": 2640496,
       "city": "Penarth",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 23437,
       "club_exception": false
@@ -248,7 +248,7 @@
       "id": 2643218,
       "city": "Maesteg",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 21001,
       "club_exception": false
@@ -257,7 +257,7 @@
       "id": 2648290,
       "city": "Gorseinon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 20581,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2639317,
       "city": "Risca",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 20443,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 2652734,
       "city": "Clydach",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 19307,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2639926,
       "city": "Prestatyn",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 19085,
       "club_exception": false
@@ -293,7 +293,7 @@
       "id": 2657782,
       "city": "Aberystwyth",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 18749,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 2656397,
       "city": "Bangor",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 18322,
       "club_exception": false
@@ -311,7 +311,7 @@
       "id": 2654450,
       "city": "Brymbo",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 18111,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2648728,
       "city": "Gelligaer",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 17376,
       "club_exception": false
@@ -329,7 +329,7 @@
       "id": 2653755,
       "city": "Carmarthen",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 15854,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 2640054,
       "city": "Porthcawl",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 15672,
       "club_exception": false
@@ -347,7 +347,7 @@
       "id": 3345317,
       "city": "Blackwood",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 15476,
       "club_exception": false
@@ -356,7 +356,7 @@
       "id": 2644120,
       "city": "Llandudno",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 15371,
       "club_exception": false
@@ -365,7 +365,7 @@
       "id": 2654437,
       "city": "Brynmawr",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 14924,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 2635547,
       "city": "Tredegar",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 14855,
       "club_exception": false
@@ -383,7 +383,7 @@
       "id": 2647311,
       "city": "Haverfordwest",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 14596,
       "club_exception": false
@@ -392,7 +392,7 @@
       "id": 2643937,
       "city": "Llantrisant",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 14422,
       "club_exception": false
@@ -401,7 +401,7 @@
       "id": 2643933,
       "city": "Llantwit Major",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 14384,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 2634127,
       "city": "Whitchurch",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 13974,
       "club_exception": false
@@ -419,7 +419,7 @@
       "id": 2639823,
       "city": "Pyle",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 13701,
       "club_exception": false
@@ -428,7 +428,7 @@
       "id": 2657815,
       "city": "Abergavenny",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 13695,
       "club_exception": false
@@ -437,7 +437,7 @@
       "id": 2642534,
       "city": "Milford Haven",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 13582,
       "club_exception": false
@@ -446,7 +446,7 @@
       "id": 2656340,
       "city": "Bargoed",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 13412,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 2641811,
       "city": "Nelson",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 12857,
       "club_exception": false
@@ -464,7 +464,7 @@
       "id": 2635524,
       "city": "Treharris",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 12352,
       "club_exception": false
@@ -473,7 +473,7 @@
       "id": 2653256,
       "city": "Chepstow",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 11900,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 2646686,
       "city": "Holyhead",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 11431,
       "club_exception": false
@@ -491,7 +491,7 @@
       "id": 2641523,
       "city": "Newtown",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 11362,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 2657812,
       "city": "Abergele",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 11290,
       "club_exception": false
@@ -509,7 +509,7 @@
       "id": 2642116,
       "city": "Mountain Ash",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 11230,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2657784,
       "city": "Abertyleri",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10946,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 2633337,
       "city": "Ystalyfera",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10218,
       "club_exception": false
@@ -536,7 +536,7 @@
       "id": 2657844,
       "city": "Abercarn",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10118,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 2642313,
       "city": "Monmouth",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10110,
       "club_exception": false
@@ -554,7 +554,7 @@
       "id": 2657804,
       "city": "Aberkenfig",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10083,
       "club_exception": false
@@ -563,7 +563,7 @@
       "id": 2642372,
       "city": "Mold",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 10058,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2654014,
       "city": "Caldicot",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9813,
       "club_exception": false
@@ -581,7 +581,7 @@
       "id": 2654092,
       "city": "Caernarfon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9730,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 2640502,
       "city": "Pembroke Dock",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9657,
       "club_exception": false
@@ -599,7 +599,7 @@
       "id": 2651407,
       "city": "Deganwy",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9429,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2635689,
       "city": "Tonyrefail",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9317,
       "club_exception": false
@@ -617,7 +617,7 @@
       "id": 2640484,
       "city": "Pencoed",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9166,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2640134,
       "city": "Pontarddulais",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 9073,
       "club_exception": false
@@ -635,7 +635,7 @@
       "id": 2639407,
       "city": "Rhymney",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8537,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 2651386,
       "city": "Denbigh",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8514,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2654229,
       "city": "Burry Port",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8310,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2654817,
       "city": "Brecon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8250,
       "club_exception": false
@@ -671,7 +671,7 @@
       "id": 2656033,
       "city": "Bedwas",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8242,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 3345316,
       "city": "Beddau",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8134,
       "club_exception": false
@@ -689,7 +689,7 @@
       "id": 2635496,
       "city": "Treorchy",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8105,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 2654093,
       "city": "Caerleon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 8061,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 2651248,
       "city": "Dinas Powys",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 7738,
       "club_exception": false
@@ -716,7 +716,7 @@
       "id": 2640503,
       "city": "Pembroke",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 7552,
       "club_exception": false
@@ -725,7 +725,7 @@
       "id": 2649531,
       "city": "Ferndale",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 7338,
       "club_exception": false
@@ -734,7 +734,7 @@
       "id": 2646830,
       "city": "Hirwaun",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 7247,
       "club_exception": false
@@ -743,7 +743,7 @@
       "id": 2646673,
       "city": "Holywell",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6969,
       "club_exception": false
@@ -752,7 +752,7 @@
       "id": 2634560,
       "city": "Welshpool",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6764,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 3345314,
       "city": "Brynna",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6686,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2641700,
       "city": "Newbridge",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6509,
       "club_exception": false
@@ -779,7 +779,7 @@
       "id": 3345315,
       "city": "Abertridwr",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6504,
       "club_exception": false
@@ -788,7 +788,7 @@
       "id": 2639444,
       "city": "Rhoose",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 6160,
       "club_exception": false
@@ -797,7 +797,7 @@
       "id": 2657837,
       "city": "Abercynon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5983,
       "club_exception": false
@@ -806,7 +806,7 @@
       "id": 2654507,
       "city": "Broughton",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5974,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 2651805,
       "city": "Crumlin",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5947,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2643196,
       "city": "Magor",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5941,
       "club_exception": false
@@ -833,7 +833,7 @@
       "id": 2635174,
       "city": "Undy",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5914,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 8260052,
       "city": "Pontyclun",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5794,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 2643994,
       "city": "Llanharan",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5755,
       "club_exception": false
@@ -860,7 +860,7 @@
       "id": 2652648,
       "city": "Coedpoeth",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5723,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 2654447,
       "city": "Brynamman",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5693,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 2655413,
       "city": "Blaenavon",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5647,
       "club_exception": false
@@ -887,7 +887,7 @@
       "id": 2638925,
       "city": "Ruthin",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5461,
       "club_exception": false
@@ -896,7 +896,7 @@
       "id": 8260056,
       "city": "Pentre",
       "region_id": "WAL-WLS",
-      "region": "Wales",
+      "region": "Cymru",
       "country": "WAL",
       "population": 5424,
       "club_exception": false

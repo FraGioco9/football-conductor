@@ -23,7 +23,7 @@
       "id": 209228,
       "city": "Mbuji-Mayi",
       "region_id": "COD-04",
-      "region": "East Kasai",
+      "region": "Kasaï-Oriental",
       "country": "COD",
       "population": 2101332,
       "club_exception": false
@@ -41,7 +41,7 @@
       "id": 214481,
       "city": "Kananga",
       "region_id": "COD-23",
-      "region": "Kasai-Central",
+      "region": "Kasaï-Central",
       "country": "COD",
       "population": 1271704,
       "club_exception": false
@@ -50,7 +50,7 @@
       "id": 217831,
       "city": "Bukavu",
       "region_id": "COD-12",
-      "region": "South Kivu",
+      "region": "Sud-Kivu",
       "country": "COD",
       "population": 816811,
       "club_exception": false
@@ -77,7 +77,7 @@
       "id": 204953,
       "city": "Tshikapa",
       "region_id": "COD-18",
-      "region": "Kasai",
+      "region": "Kasaï",
       "country": "COD",
       "population": 634529,
       "club_exception": false
@@ -113,7 +113,7 @@
       "id": 2313002,
       "city": "Matadi",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 425662,
       "club_exception": false
@@ -122,7 +122,7 @@
       "id": 204405,
       "city": "Uvira",
       "region_id": "COD-12",
-      "region": "South Kivu",
+      "region": "Sud-Kivu",
       "country": "COD",
       "population": 407092,
       "club_exception": false
@@ -140,7 +140,7 @@
       "id": 2316702,
       "city": "Boma",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 297009,
       "club_exception": false
@@ -158,7 +158,7 @@
       "id": 217562,
       "city": "Butembo",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 286242,
       "club_exception": false
@@ -167,7 +167,7 @@
       "id": 215771,
       "city": "Isiro",
       "region_id": "COD-16",
-      "region": "Haut-Uele",
+      "region": "Haut-Uélé",
       "country": "COD",
       "population": 255409,
       "club_exception": false
@@ -266,7 +266,7 @@
       "id": 2312888,
       "city": "Mbanza-Ngungu",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 142773,
       "club_exception": false
@@ -275,7 +275,7 @@
       "id": 219057,
       "city": "Beni",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 140731,
       "club_exception": false
@@ -284,7 +284,7 @@
       "id": 2312393,
       "city": "Moanda",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 128804,
       "club_exception": false
@@ -302,7 +302,7 @@
       "id": 215976,
       "city": "Ilebo",
       "region_id": "COD-18",
-      "region": "Kasai",
+      "region": "Kasaï",
       "country": "COD",
       "population": 117245,
       "club_exception": false
@@ -320,7 +320,7 @@
       "id": 2315419,
       "city": "Inkisi",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 115317,
       "club_exception": false
@@ -338,7 +338,7 @@
       "id": 220075,
       "city": "Bakwa",
       "region_id": "COD-16",
-      "region": "Haut-Uele",
+      "region": "Haut-Uélé",
       "country": "COD",
       "population": 100575,
       "club_exception": false
@@ -374,7 +374,7 @@
       "id": 213666,
       "city": "Katwa",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 89352,
       "club_exception": false
@@ -410,7 +410,7 @@
       "id": 206047,
       "city": "Rutshuru",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 82680,
       "club_exception": false
@@ -455,7 +455,7 @@
       "id": 207596,
       "city": "Mweka",
       "region_id": "COD-18",
-      "region": "Kasai",
+      "region": "Kasaï",
       "country": "COD",
       "population": 81267,
       "club_exception": false
@@ -482,7 +482,7 @@
       "id": 217570,
       "city": "Buta",
       "region_id": "COD-13",
-      "region": "Bas-Uele",
+      "region": "Bas-Uélé",
       "country": "COD",
       "population": 80751,
       "club_exception": false
@@ -500,7 +500,7 @@
       "id": 209161,
       "city": "Miabi",
       "region_id": "COD-04",
-      "region": "East Kasai",
+      "region": "Kasaï-Oriental",
       "country": "COD",
       "population": 79929,
       "club_exception": false
@@ -518,7 +518,7 @@
       "id": 2314523,
       "city": "Kimpese",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 79539,
       "club_exception": false
@@ -527,7 +527,7 @@
       "id": 216281,
       "city": "Goma",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 78200,
       "club_exception": false
@@ -545,7 +545,7 @@
       "id": 8329635,
       "city": "Hyosha",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 74502,
       "club_exception": false
@@ -572,7 +572,7 @@
       "id": 2315417,
       "city": "Inongo",
       "region_id": "COD-24",
-      "region": "Mai-Ndombe",
+      "region": "Maï-Ndombe",
       "country": "COD",
       "population": 68852,
       "club_exception": false
@@ -590,7 +590,7 @@
       "id": 2311127,
       "city": "Tshela",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 64210,
       "club_exception": false
@@ -608,7 +608,7 @@
       "id": 2314935,
       "city": "Kenge",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 63317,
       "club_exception": false
@@ -626,7 +626,7 @@
       "id": 2311968,
       "city": "Nioki",
       "region_id": "COD-24",
-      "region": "Mai-Ndombe",
+      "region": "Maï-Ndombe",
       "country": "COD",
       "population": 62153,
       "club_exception": false
@@ -644,7 +644,7 @@
       "id": 220448,
       "city": "Aketi",
       "region_id": "COD-13",
-      "region": "Bas-Uele",
+      "region": "Bas-Uélé",
       "country": "COD",
       "population": 61437,
       "club_exception": false
@@ -653,7 +653,7 @@
       "id": 2312249,
       "city": "Mushie",
       "region_id": "COD-24",
-      "region": "Mai-Ndombe",
+      "region": "Maï-Ndombe",
       "country": "COD",
       "population": 61336,
       "club_exception": false
@@ -662,7 +662,7 @@
       "id": 2313874,
       "city": "Kutu",
       "region_id": "COD-24",
-      "region": "Mai-Ndombe",
+      "region": "Maï-Ndombe",
       "country": "COD",
       "population": 56061,
       "club_exception": false
@@ -680,7 +680,7 @@
       "id": 11905965,
       "city": "Mangina",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 55439,
       "club_exception": false
@@ -698,7 +698,7 @@
       "id": 212760,
       "city": "Kirumba",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 52041,
       "club_exception": false
@@ -707,7 +707,7 @@
       "id": 213576,
       "city": "Kayna",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 51103,
       "club_exception": false
@@ -761,7 +761,7 @@
       "id": 204283,
       "city": "Watsa",
       "region_id": "COD-16",
-      "region": "Haut-Uele",
+      "region": "Haut-Uélé",
       "country": "COD",
       "population": 47278,
       "club_exception": false
@@ -770,7 +770,7 @@
       "id": 2316748,
       "city": "Bolobo",
       "region_id": "COD-24",
-      "region": "Mai-Ndombe",
+      "region": "Maï-Ndombe",
       "country": "COD",
       "population": 47032,
       "club_exception": false
@@ -815,7 +815,7 @@
       "id": 210939,
       "city": "Luebo",
       "region_id": "COD-18",
-      "region": "Kasai",
+      "region": "Kasaï",
       "country": "COD",
       "population": 45443,
       "club_exception": false
@@ -824,7 +824,7 @@
       "id": 2315057,
       "city": "Kasangulu",
       "region_id": "COD-08",
-      "region": "Bas-Congo",
+      "region": "Kongo-Central",
       "country": "COD",
       "population": 45400,
       "club_exception": false
@@ -842,7 +842,7 @@
       "id": 214297,
       "city": "Kanyobagonga",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 44146,
       "club_exception": false
@@ -851,7 +851,7 @@
       "id": 215558,
       "city": "Kabeya-Kamwanga",
       "region_id": "COD-04",
-      "region": "East Kasai",
+      "region": "Kasaï-Oriental",
       "country": "COD",
       "population": 44093,
       "club_exception": false
@@ -869,7 +869,7 @@
       "id": 213851,
       "city": "Katanda",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 42105,
       "club_exception": false
@@ -878,7 +878,7 @@
       "id": 211069,
       "city": "Lubero",
       "region_id": "COD-11",
-      "region": "North Kivu",
+      "region": "Nord-Kivu",
       "country": "COD",
       "population": 41722,
       "club_exception": false

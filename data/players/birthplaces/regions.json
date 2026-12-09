@@ -1,7 +1,7 @@
 [
   {
     "id": "ALG-01",
-    "name": "Algiers",
+    "name": "Al-Jazā'ir",
     "country": "ALG"
   },
   {
@@ -11,12 +11,12 @@
   },
   {
     "id": "ALG-04",
-    "name": "Constantine",
+    "name": "Qusanṭīna",
     "country": "ALG"
   },
   {
     "id": "ALG-06",
-    "name": "Medea",
+    "name": "Al-Madiyya",
     "country": "ALG"
   },
   {
@@ -26,12 +26,12 @@
   },
   {
     "id": "ALG-09",
-    "name": "Oran",
+    "name": "Wahrān",
     "country": "ALG"
   },
   {
     "id": "ALG-10",
-    "name": "Saida",
+    "name": "Saïda",
     "country": "ALG"
   },
   {
@@ -96,7 +96,7 @@
   },
   {
     "id": "ALG-26",
-    "name": "Mascara",
+    "name": "Mu'askar",
     "country": "ALG"
   },
   {
@@ -156,7 +156,7 @@
   },
   {
     "id": "ALG-40",
-    "name": "Boumerdes",
+    "name": "Boumerdès",
     "country": "ALG"
   },
   {
@@ -181,7 +181,7 @@
   },
   {
     "id": "ALG-45",
-    "name": "Ghardaia",
+    "name": "Ghardaïa",
     "country": "ALG"
   },
   {
@@ -196,7 +196,7 @@
   },
   {
     "id": "ALG-49",
-    "name": "Naama",
+    "name": "Naâma",
     "country": "ALG"
   },
   {
@@ -281,7 +281,7 @@
   },
   {
     "id": "ARG-05",
-    "name": "Cordoba",
+    "name": "Córdoba",
     "country": "ARG"
   },
   {
@@ -291,12 +291,12 @@
   },
   {
     "id": "ARG-07",
-    "name": "Buenos Aires F.D.",
+    "name": "Ciudad Autónoma de Buenos Aires",
     "country": "ARG"
   },
   {
     "id": "ARG-08",
-    "name": "Entre Rios",
+    "name": "Entre Ríos",
     "country": "ARG"
   },
   {
@@ -331,12 +331,12 @@
   },
   {
     "id": "ARG-15",
-    "name": "Neuquen",
+    "name": "Neuquén",
     "country": "ARG"
   },
   {
     "id": "ARG-16",
-    "name": "Rio Negro",
+    "name": "Río Negro",
     "country": "ARG"
   },
   {
@@ -376,7 +376,7 @@
   },
   {
     "id": "ARG-24",
-    "name": "Tucuman",
+    "name": "Tucumán",
     "country": "ARG"
   },
   {
@@ -426,17 +426,17 @@
   },
   {
     "id": "AUT-02",
-    "name": "Carinthia",
+    "name": "Kärnten",
     "country": "AUT"
   },
   {
     "id": "AUT-03",
-    "name": "Lower Austria",
+    "name": "Niederösterreich",
     "country": "AUT"
   },
   {
     "id": "AUT-04",
-    "name": "Upper Austria",
+    "name": "Oberösterreich",
     "country": "AUT"
   },
   {
@@ -446,12 +446,12 @@
   },
   {
     "id": "AUT-06",
-    "name": "Styria",
+    "name": "Steiermark",
     "country": "AUT"
   },
   {
     "id": "AUT-07",
-    "name": "Tyrol",
+    "name": "Tirol",
     "country": "AUT"
   },
   {
@@ -461,22 +461,22 @@
   },
   {
     "id": "AUT-09",
-    "name": "Vienna",
+    "name": "Wien",
     "country": "AUT"
   },
   {
     "id": "BEL-BRU",
-    "name": "Brussels Capital",
+    "name": "Bruxelles-Capitale",
     "country": "BEL"
   },
   {
     "id": "BEL-VLG",
-    "name": "Flanders",
+    "name": "Vlaanderen",
     "country": "BEL"
   },
   {
     "id": "BEL-WAL",
-    "name": "Wallonia",
+    "name": "Wallonie",
     "country": "BEL"
   },
   {
@@ -511,7 +511,7 @@
   },
   {
     "id": "BRA-07",
-    "name": "Federal District",
+    "name": "Distrito Federal",
     "country": "BRA"
   },
   {
@@ -656,7 +656,7 @@
   },
   {
     "id": "CAN-10",
-    "name": "Quebec",
+    "name": "Québec",
     "country": "CAN"
   },
   {
@@ -671,7 +671,7 @@
   },
   {
     "id": "CHI-01",
-    "name": "Valparaiso",
+    "name": "Valparaíso",
     "country": "CHI"
   },
   {
@@ -681,7 +681,7 @@
   },
   {
     "id": "CHI-04",
-    "name": "Araucania",
+    "name": "La Araucanía",
     "country": "CHI"
   },
   {
@@ -691,37 +691,37 @@
   },
   {
     "id": "CHI-06",
-    "name": "Biobio",
+    "name": "Biobío",
     "country": "CHI"
   },
   {
     "id": "CHI-07",
-    "name": "Coquimbo Region",
+    "name": "Coquimbo",
     "country": "CHI"
   },
   {
     "id": "CHI-08",
-    "name": "O'Higgins Region",
+    "name": "Libertador General Bernardo O'Higgins",
     "country": "CHI"
   },
   {
     "id": "CHI-10",
-    "name": "Region of Magallanes",
+    "name": "Magallanes y de la Antártica Chilena",
     "country": "CHI"
   },
   {
     "id": "CHI-11",
-    "name": "Maule Region",
+    "name": "Maule",
     "country": "CHI"
   },
   {
     "id": "CHI-12",
-    "name": "Santiago Metropolitan",
+    "name": "Región Metropolitana de Santiago",
     "country": "CHI"
   },
   {
     "id": "CHI-14",
-    "name": "Los Lagos Region",
+    "name": "Los Lagos",
     "country": "CHI"
   },
   {
@@ -731,12 +731,12 @@
   },
   {
     "id": "CHI-16",
-    "name": "Arica y Parinacota Region",
+    "name": "Arica y Parinacota",
     "country": "CHI"
   },
   {
     "id": "CHI-17",
-    "name": "Los Ríos Region",
+    "name": "Los Ríos",
     "country": "CHI"
   },
   {
@@ -746,12 +746,12 @@
   },
   {
     "id": "CIV-76",
-    "name": "Bas-Sassandra District",
+    "name": "Bas-Sassandra",
     "country": "CIV"
   },
   {
     "id": "CIV-77",
-    "name": "Denguélé District",
+    "name": "Denguélé",
     "country": "CIV"
   },
   {
@@ -761,37 +761,37 @@
   },
   {
     "id": "CIV-81",
-    "name": "Lacs District",
+    "name": "Lacs",
     "country": "CIV"
   },
   {
     "id": "CIV-82",
-    "name": "Lagunes District",
+    "name": "Lagunes",
     "country": "CIV"
   },
   {
     "id": "CIV-87",
-    "name": "Savanes District",
+    "name": "Savanes",
     "country": "CIV"
   },
   {
     "id": "CIV-90",
-    "name": "Vallée du Bandama District",
+    "name": "Vallée du Bandama",
     "country": "CIV"
   },
   {
     "id": "CIV-92",
-    "name": "Zanzan District",
+    "name": "Zanzan",
     "country": "CIV"
   },
   {
     "id": "CIV-93",
-    "name": "Abidjan Autonomous District",
+    "name": "Abidjan",
     "country": "CIV"
   },
   {
     "id": "CIV-94",
-    "name": "Comoé District",
+    "name": "Comoé",
     "country": "CIV"
   },
   {
@@ -801,7 +801,7 @@
   },
   {
     "id": "CIV-96",
-    "name": "Sassandra-Marahoue",
+    "name": "Sassandra-Marahoué",
     "country": "CIV"
   },
   {
@@ -811,7 +811,7 @@
   },
   {
     "id": "CMR-04",
-    "name": "East",
+    "name": "Est",
     "country": "CMR"
   },
   {
@@ -826,7 +826,7 @@
   },
   {
     "id": "CMR-08",
-    "name": "West",
+    "name": "Ouest",
     "country": "CMR"
   },
   {
@@ -846,17 +846,17 @@
   },
   {
     "id": "CMR-12",
-    "name": "Far North",
+    "name": "Extrême-Nord",
     "country": "CMR"
   },
   {
     "id": "CMR-13",
-    "name": "North",
+    "name": "Nord",
     "country": "CMR"
   },
   {
     "id": "CMR-14",
-    "name": "South",
+    "name": "Sud",
     "country": "CMR"
   },
   {
@@ -866,7 +866,7 @@
   },
   {
     "id": "COD-04",
-    "name": "East Kasai",
+    "name": "Kasaï-Oriental",
     "country": "COD"
   },
   {
@@ -876,7 +876,7 @@
   },
   {
     "id": "COD-08",
-    "name": "Bas-Congo",
+    "name": "Kongo-Central",
     "country": "COD"
   },
   {
@@ -886,17 +886,17 @@
   },
   {
     "id": "COD-11",
-    "name": "North Kivu",
+    "name": "Nord-Kivu",
     "country": "COD"
   },
   {
     "id": "COD-12",
-    "name": "South Kivu",
+    "name": "Sud-Kivu",
     "country": "COD"
   },
   {
     "id": "COD-13",
-    "name": "Bas-Uele",
+    "name": "Bas-Uélé",
     "country": "COD"
   },
   {
@@ -911,7 +911,7 @@
   },
   {
     "id": "COD-16",
-    "name": "Haut-Uele",
+    "name": "Haut-Uélé",
     "country": "COD"
   },
   {
@@ -921,7 +921,7 @@
   },
   {
     "id": "COD-18",
-    "name": "Kasai",
+    "name": "Kasaï",
     "country": "COD"
   },
   {
@@ -941,12 +941,12 @@
   },
   {
     "id": "COD-23",
-    "name": "Kasai-Central",
+    "name": "Kasaï-Central",
     "country": "COD"
   },
   {
     "id": "COD-24",
-    "name": "Mai-Ndombe",
+    "name": "Maï-Ndombe",
     "country": "COD"
   },
   {
@@ -986,7 +986,7 @@
   },
   {
     "id": "COL-01",
-    "name": "Amazonas Department",
+    "name": "Amazonas",
     "country": "COL"
   },
   {
@@ -996,7 +996,7 @@
   },
   {
     "id": "COL-03",
-    "name": "Arauca Department",
+    "name": "Arauca",
     "country": "COL"
   },
   {
@@ -1011,12 +1011,12 @@
   },
   {
     "id": "COL-09",
-    "name": "Cauca Department",
+    "name": "Cauca",
     "country": "COL"
   },
   {
     "id": "COL-10",
-    "name": "Cesar Department",
+    "name": "Cesar",
     "country": "COL"
   },
   {
@@ -1031,22 +1031,22 @@
   },
   {
     "id": "COL-14",
-    "name": "Guaviare Department",
+    "name": "Guaviare",
     "country": "COL"
   },
   {
     "id": "COL-16",
-    "name": "Huila Department",
+    "name": "Huila",
     "country": "COL"
   },
   {
     "id": "COL-17",
-    "name": "La Guajira Department",
+    "name": "La Guajira",
     "country": "COL"
   },
   {
     "id": "COL-19",
-    "name": "Meta Department",
+    "name": "Meta",
     "country": "COL"
   },
   {
@@ -1056,47 +1056,47 @@
   },
   {
     "id": "COL-21",
-    "name": "Norte de Santander Department",
+    "name": "Norte de Santander",
     "country": "COL"
   },
   {
     "id": "COL-22",
-    "name": "Putumayo Department",
+    "name": "Putumayo",
     "country": "COL"
   },
   {
     "id": "COL-23",
-    "name": "Quindío Department",
+    "name": "Quindío",
     "country": "COL"
   },
   {
     "id": "COL-24",
-    "name": "Risaralda Department",
+    "name": "Risaralda",
     "country": "COL"
   },
   {
     "id": "COL-25",
-    "name": "San Andres y Providencia",
+    "name": "San Andrés, Providencia y Santa Catalina",
     "country": "COL"
   },
   {
     "id": "COL-26",
-    "name": "Santander Department",
+    "name": "Santander",
     "country": "COL"
   },
   {
     "id": "COL-27",
-    "name": "Sucre Department",
+    "name": "Sucre",
     "country": "COL"
   },
   {
     "id": "COL-28",
-    "name": "Tolima Department",
+    "name": "Tolima",
     "country": "COL"
   },
   {
     "id": "COL-29",
-    "name": "Valle del Cauca Department",
+    "name": "Valle del Cauca",
     "country": "COL"
   },
   {
@@ -1106,12 +1106,12 @@
   },
   {
     "id": "COL-31",
-    "name": "Vichada Department",
+    "name": "Vichada",
     "country": "COL"
   },
   {
     "id": "COL-32",
-    "name": "Casanare Department",
+    "name": "Casanare",
     "country": "COL"
   },
   {
@@ -1121,7 +1121,7 @@
   },
   {
     "id": "COL-34",
-    "name": "Bogota D.C.",
+    "name": "Bogotá, D.C.",
     "country": "COL"
   },
   {
@@ -1136,142 +1136,142 @@
   },
   {
     "id": "COL-37",
-    "name": "Caldas Department",
+    "name": "Caldas",
     "country": "COL"
   },
   {
     "id": "COL-38",
-    "name": "Magdalena Department",
+    "name": "Magdalena",
     "country": "COL"
   },
   {
     "id": "CRO-01",
-    "name": "Bjelovar-Bilogora",
+    "name": "Bjelovarsko-bilogorska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-02",
-    "name": "Brod-Posavina",
+    "name": "Brodsko-posavska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-03",
-    "name": "Dubrovnik-Neretva",
+    "name": "Dubrovačko-neretvanska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-04",
-    "name": "Istria",
+    "name": "Istarska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-05",
-    "name": "Karlovac",
+    "name": "Karlovačka županija",
     "country": "CRO"
   },
   {
     "id": "CRO-06",
-    "name": "Koprivnica-Križevci",
+    "name": "Koprivničko-križevačka županija",
     "country": "CRO"
   },
   {
     "id": "CRO-07",
-    "name": "Krapina-Zagorje",
+    "name": "Krapinsko-zagorska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-08",
-    "name": "Lika-Senj",
+    "name": "Ličko-senjska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-09",
-    "name": "Međimurje",
+    "name": "Međimurska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-10",
-    "name": "County of Osijek-Baranja",
+    "name": "Osječko-baranjska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-11",
-    "name": "Požega-Slavonia",
+    "name": "Požeško-slavonska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-12",
-    "name": "Primorje-Gorski Kotar",
+    "name": "Primorsko-goranska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-13",
-    "name": "Šibenik-Knin",
+    "name": "Šibensko-kninska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-14",
-    "name": "Sisak-Moslavina",
+    "name": "Sisačko-moslavačka županija",
     "country": "CRO"
   },
   {
     "id": "CRO-15",
-    "name": "Split-Dalmatia",
+    "name": "Splitsko-dalmatinska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-16",
-    "name": "Varaždin",
+    "name": "Varaždinska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-17",
-    "name": "Virovitica-Podravina",
+    "name": "Virovitičko-podravska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-18",
-    "name": "Vukovar-Srijem",
+    "name": "Vukovarsko-srijemska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-19",
-    "name": "Zadar",
+    "name": "Zadarska županija",
     "country": "CRO"
   },
   {
     "id": "CRO-20",
-    "name": "Zagreb County",
+    "name": "Zagrebačka županija",
     "country": "CRO"
   },
   {
     "id": "CRO-21",
-    "name": "Zagreb",
+    "name": "Grad Zagreb",
     "country": "CRO"
   },
   {
     "id": "DEN-17",
-    "name": "Capital Region",
+    "name": "Hovedstaden",
     "country": "DEN"
   },
   {
     "id": "DEN-18",
-    "name": "Central Jutland",
+    "name": "Midtjylland",
     "country": "DEN"
   },
   {
     "id": "DEN-19",
-    "name": "North Denmark",
+    "name": "Nordjylland",
     "country": "DEN"
   },
   {
     "id": "DEN-20",
-    "name": "Zealand",
+    "name": "Sjælland",
     "country": "DEN"
   },
   {
     "id": "DEN-21",
-    "name": "South Denmark",
+    "name": "Syddanmark",
     "country": "DEN"
   },
   {
@@ -1291,7 +1291,7 @@
   },
   {
     "id": "ECU-04",
-    "name": "Canar",
+    "name": "Cañar",
     "country": "ECU"
   },
   {
@@ -1301,7 +1301,7 @@
   },
   {
     "id": "ECU-06",
-    "name": "Chimborazo Province",
+    "name": "Chimborazo",
     "country": "ECU"
   },
   {
@@ -1346,12 +1346,12 @@
   },
   {
     "id": "ECU-15",
-    "name": "Morona-Santiago Province",
+    "name": "Morona Santiago",
     "country": "ECU"
   },
   {
     "id": "ECU-17",
-    "name": "Pastaza Province",
+    "name": "Pastaza",
     "country": "ECU"
   },
   {
@@ -1361,7 +1361,7 @@
   },
   {
     "id": "ECU-19",
-    "name": "Tungurahua Province",
+    "name": "Tungurahua",
     "country": "ECU"
   },
   {
@@ -1381,7 +1381,7 @@
   },
   {
     "id": "ECU-24",
-    "name": "Orellana Province",
+    "name": "Orellana",
     "country": "ECU"
   },
   {
@@ -1401,7 +1401,7 @@
   },
   {
     "id": "EGY-02",
-    "name": "Red Sea",
+    "name": "Al-Baḥr al-Aḥmar",
     "country": "EGY"
   },
   {
@@ -1421,7 +1421,7 @@
   },
   {
     "id": "EGY-06",
-    "name": "Alexandria",
+    "name": "Al-Iskandariyya",
     "country": "EGY"
   },
   {
@@ -1431,7 +1431,7 @@
   },
   {
     "id": "EGY-08",
-    "name": "Giza",
+    "name": "Al-Jīza",
     "country": "EGY"
   },
   {
@@ -1446,7 +1446,7 @@
   },
   {
     "id": "EGY-11",
-    "name": "Cairo",
+    "name": "Al-Qāhira",
     "country": "EGY"
   },
   {
@@ -1456,7 +1456,7 @@
   },
   {
     "id": "EGY-13",
-    "name": "New Valley",
+    "name": "Al-Wādī al-Jadīd",
     "country": "EGY"
   },
   {
@@ -1486,12 +1486,12 @@
   },
   {
     "id": "EGY-19",
-    "name": "Port Said",
+    "name": "Būr Sa'id",
     "country": "EGY"
   },
   {
     "id": "EGY-20",
-    "name": "Damietta",
+    "name": "Dumyāṭ",
     "country": "EGY"
   },
   {
@@ -1516,17 +1516,17 @@
   },
   {
     "id": "EGY-26",
-    "name": "South Sinai",
+    "name": "Janūb Sīnā'",
     "country": "EGY"
   },
   {
     "id": "EGY-27",
-    "name": "North Sinai",
+    "name": "Shamāl Sīnā'",
     "country": "EGY"
   },
   {
     "id": "EGY-28",
-    "name": "Luxor",
+    "name": "Al-Uqṣur",
     "country": "EGY"
   },
   {
@@ -1576,7 +1576,7 @@
   },
   {
     "id": "ESP-07",
-    "name": "Balearic Islands",
+    "name": "Illes Balears",
     "country": "ESP"
   },
   {
@@ -1586,22 +1586,22 @@
   },
   {
     "id": "ESP-29",
-    "name": "Madrid",
+    "name": "Comunidad de Madrid",
     "country": "ESP"
   },
   {
     "id": "ESP-31",
-    "name": "Murcia",
+    "name": "Región de Murcia",
     "country": "ESP"
   },
   {
     "id": "ESP-32",
-    "name": "Navarre",
+    "name": "Navarra",
     "country": "ESP"
   },
   {
     "id": "ESP-34",
-    "name": "Asturias",
+    "name": "Principado de Asturias",
     "country": "ESP"
   },
   {
@@ -1611,32 +1611,32 @@
   },
   {
     "id": "ESP-51",
-    "name": "Andalusia",
+    "name": "Andalucía",
     "country": "ESP"
   },
   {
     "id": "ESP-52",
-    "name": "Aragon",
+    "name": "Aragón",
     "country": "ESP"
   },
   {
     "id": "ESP-53",
-    "name": "Canary Islands",
+    "name": "Canarias",
     "country": "ESP"
   },
   {
     "id": "ESP-54",
-    "name": "Castille-La Mancha",
+    "name": "Castilla-La Mancha",
     "country": "ESP"
   },
   {
     "id": "ESP-55",
-    "name": "Castille and León",
+    "name": "Castilla y León",
     "country": "ESP"
   },
   {
     "id": "ESP-56",
-    "name": "Catalonia",
+    "name": "Catalunya",
     "country": "ESP"
   },
   {
@@ -1651,12 +1651,12 @@
   },
   {
     "id": "ESP-59",
-    "name": "Basque Country",
+    "name": "Euskadi",
     "country": "ESP"
   },
   {
     "id": "ESP-60",
-    "name": "Valencia",
+    "name": "Comunitat Valenciana",
     "country": "ESP"
   },
   {
@@ -1686,7 +1686,7 @@
   },
   {
     "id": "FRA-28",
-    "name": "Normandy",
+    "name": "Normandie",
     "country": "FRA"
   },
   {
@@ -1706,12 +1706,12 @@
   },
   {
     "id": "FRA-53",
-    "name": "Brittany",
+    "name": "Bretagne",
     "country": "FRA"
   },
   {
     "id": "FRA-75",
-    "name": "New Aquitaine",
+    "name": "Nouvelle-Aquitaine",
     "country": "FRA"
   },
   {
@@ -1731,17 +1731,17 @@
   },
   {
     "id": "FRA-94",
-    "name": "Corsica",
+    "name": "Corse",
     "country": "FRA"
   },
   {
     "id": "GER-01",
-    "name": "Baden-Wurttemberg",
+    "name": "Baden-Württemberg",
     "country": "GER"
   },
   {
     "id": "GER-02",
-    "name": "Bavaria",
+    "name": "Bayern",
     "country": "GER"
   },
   {
@@ -1756,17 +1756,17 @@
   },
   {
     "id": "GER-05",
-    "name": "Hesse",
+    "name": "Hessen",
     "country": "GER"
   },
   {
     "id": "GER-06",
-    "name": "Lower Saxony",
+    "name": "Niedersachsen",
     "country": "GER"
   },
   {
     "id": "GER-07",
-    "name": "North Rhine-Westphalia",
+    "name": "Nordrhein-Westfalen",
     "country": "GER"
   },
   {
@@ -1796,72 +1796,72 @@
   },
   {
     "id": "GER-13",
-    "name": "Saxony",
+    "name": "Sachsen",
     "country": "GER"
   },
   {
     "id": "GER-14",
-    "name": "Saxony-Anhalt",
+    "name": "Sachsen-Anhalt",
     "country": "GER"
   },
   {
     "id": "GER-15",
-    "name": "Thuringia",
+    "name": "Thüringen",
     "country": "GER"
   },
   {
     "id": "GER-16",
-    "name": "State of Berlin",
+    "name": "Berlin",
     "country": "GER"
   },
   {
     "id": "GRE-ESYE11",
-    "name": "East Macedonia and Thrace",
+    "name": "Anatolikí Makedonía kai Thráki",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE12",
-    "name": "Central Macedonia",
+    "name": "Kentrikí Makedonía",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE14",
-    "name": "Thessaly",
+    "name": "Thessalía",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE21",
-    "name": "Epirus",
+    "name": "Ípeiros",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE23",
-    "name": "West Greece",
+    "name": "Dytikí Elláda",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE24",
-    "name": "Central Greece",
+    "name": "Stereá Elláda",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE25",
-    "name": "Peloponnese",
+    "name": "Pelopónnisos",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE31",
-    "name": "Attica",
+    "name": "Attikí",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE42",
-    "name": "South Aegean",
+    "name": "Nótio Aigaío",
     "country": "GRE"
   },
   {
     "id": "GRE-ESYE43",
-    "name": "Crete",
+    "name": "Kríti",
     "country": "GRE"
   },
   {
@@ -1876,7 +1876,7 @@
   },
   {
     "id": "HUN-03",
-    "name": "Bekes County",
+    "name": "Békés",
     "country": "HUN"
   },
   {
@@ -1891,7 +1891,7 @@
   },
   {
     "id": "HUN-06",
-    "name": "Csongrád",
+    "name": "Csongrád-Csanád",
     "country": "HUN"
   },
   {
@@ -1911,7 +1911,7 @@
   },
   {
     "id": "HUN-11",
-    "name": "Heves County",
+    "name": "Heves",
     "country": "HUN"
   },
   {
@@ -1926,12 +1926,12 @@
   },
   {
     "id": "HUN-16",
-    "name": "Pest County",
+    "name": "Pest",
     "country": "HUN"
   },
   {
     "id": "HUN-17",
-    "name": "Somogy County",
+    "name": "Somogy",
     "country": "HUN"
   },
   {
@@ -1946,12 +1946,12 @@
   },
   {
     "id": "HUN-21",
-    "name": "Tolna County",
+    "name": "Tolna",
     "country": "HUN"
   },
   {
     "id": "HUN-22",
-    "name": "Vas County",
+    "name": "Vas",
     "country": "HUN"
   },
   {
@@ -1961,67 +1961,67 @@
   },
   {
     "id": "HUN-24",
-    "name": "Zala County",
+    "name": "Zala",
     "country": "HUN"
   },
   {
     "id": "IRN-01",
-    "name": "West Azerbaijan",
+    "name": "Āzarbāyjān-e Gharbi",
     "country": "IRN"
   },
   {
     "id": "IRN-03",
-    "name": "Chaharmahal and Bakhtiari",
+    "name": "Chahārmahāl va Bakhtiyāri",
     "country": "IRN"
   },
   {
     "id": "IRN-04",
-    "name": "Sistan and Baluchestan",
+    "name": "Sistān va Baluchestān",
     "country": "IRN"
   },
   {
     "id": "IRN-05",
-    "name": "Kohgiluyeh and Boyer-Ahmad",
+    "name": "Kohgiluyeh va Boyer-Ahmad",
     "country": "IRN"
   },
   {
     "id": "IRN-07",
-    "name": "Fars",
+    "name": "Fārs",
     "country": "IRN"
   },
   {
     "id": "IRN-08",
-    "name": "Gilan Province",
+    "name": "Gilān",
     "country": "IRN"
   },
   {
     "id": "IRN-09",
-    "name": "Hamadan Province",
+    "name": "Hamadān",
     "country": "IRN"
   },
   {
     "id": "IRN-10",
-    "name": "Ilam Province",
+    "name": "Ilām",
     "country": "IRN"
   },
   {
     "id": "IRN-11",
-    "name": "Hormozgan",
+    "name": "Hormozgān",
     "country": "IRN"
   },
   {
     "id": "IRN-13",
-    "name": "Kermanshah Province",
+    "name": "Kermānshāh",
     "country": "IRN"
   },
   {
     "id": "IRN-15",
-    "name": "Khuzestan",
+    "name": "Khuzestān",
     "country": "IRN"
   },
   {
     "id": "IRN-16",
-    "name": "Kurdistan Province",
+    "name": "Kordestān",
     "country": "IRN"
   },
   {
@@ -2031,37 +2031,37 @@
   },
   {
     "id": "IRN-23",
-    "name": "Lorestan Province",
+    "name": "Lorestān",
     "country": "IRN"
   },
   {
     "id": "IRN-25",
-    "name": "Semnan",
+    "name": "Semnān",
     "country": "IRN"
   },
   {
     "id": "IRN-26",
-    "name": "Tehran",
+    "name": "Tehrān",
     "country": "IRN"
   },
   {
     "id": "IRN-28",
-    "name": "Isfahan",
+    "name": "Esfahān",
     "country": "IRN"
   },
   {
     "id": "IRN-29",
-    "name": "Kerman",
+    "name": "Kermān",
     "country": "IRN"
   },
   {
     "id": "IRN-32",
-    "name": "Ardabil Province",
+    "name": "Ardabil",
     "country": "IRN"
   },
   {
     "id": "IRN-33",
-    "name": "East Azerbaijan",
+    "name": "Āzarbāyjān-e Sharqi",
     "country": "IRN"
   },
   {
@@ -2076,47 +2076,47 @@
   },
   {
     "id": "IRN-36",
-    "name": "Zanjan",
+    "name": "Zanjān",
     "country": "IRN"
   },
   {
     "id": "IRN-37",
-    "name": "Golestan",
+    "name": "Golestān",
     "country": "IRN"
   },
   {
     "id": "IRN-38",
-    "name": "Qazvin Province",
+    "name": "Qazvin",
     "country": "IRN"
   },
   {
     "id": "IRN-39",
-    "name": "Qom Province",
+    "name": "Qom",
     "country": "IRN"
   },
   {
     "id": "IRN-40",
-    "name": "Yazd Province",
+    "name": "Yazd",
     "country": "IRN"
   },
   {
     "id": "IRN-41",
-    "name": "South Khorasan Province",
+    "name": "Khorāsān-e Jonubi",
     "country": "IRN"
   },
   {
     "id": "IRN-42",
-    "name": "Razavi Khorasan",
+    "name": "Khorāsān-e Razavi",
     "country": "IRN"
   },
   {
     "id": "IRN-43",
-    "name": "North Khorasan",
+    "name": "Khorāsān-e Shomāli",
     "country": "IRN"
   },
   {
     "id": "IRN-44",
-    "name": "Alborz Province",
+    "name": "Alborz",
     "country": "IRN"
   },
   {
@@ -2126,7 +2126,7 @@
   },
   {
     "id": "ITA-02",
-    "name": "Basilicate",
+    "name": "Basilicata",
     "country": "ITA"
   },
   {
@@ -2146,7 +2146,7 @@
   },
   {
     "id": "ITA-06",
-    "name": "Friuli Venezia Giulia",
+    "name": "Friuli-Venezia Giulia",
     "country": "ITA"
   },
   {
@@ -2161,12 +2161,12 @@
   },
   {
     "id": "ITA-09",
-    "name": "Lombardy",
+    "name": "Lombardia",
     "country": "ITA"
   },
   {
     "id": "ITA-10",
-    "name": "The Marches",
+    "name": "Marche",
     "country": "ITA"
   },
   {
@@ -2176,27 +2176,27 @@
   },
   {
     "id": "ITA-12",
-    "name": "Piedmont",
+    "name": "Piemonte",
     "country": "ITA"
   },
   {
     "id": "ITA-13",
-    "name": "Apulia",
+    "name": "Puglia",
     "country": "ITA"
   },
   {
     "id": "ITA-14",
-    "name": "Sardinia",
+    "name": "Sardegna",
     "country": "ITA"
   },
   {
     "id": "ITA-15",
-    "name": "Sicily",
+    "name": "Sicilia",
     "country": "ITA"
   },
   {
     "id": "ITA-16",
-    "name": "Tuscany",
+    "name": "Toscana",
     "country": "ITA"
   },
   {
@@ -2211,7 +2211,7 @@
   },
   {
     "id": "ITA-19",
-    "name": "Aosta Valley",
+    "name": "Valle d'Aosta",
     "country": "ITA"
   },
   {
@@ -2276,7 +2276,7 @@
   },
   {
     "id": "JPN-12",
-    "name": "Hokkaido",
+    "name": "Hokkaidō",
     "country": "JPN"
   },
   {
@@ -2316,7 +2316,7 @@
   },
   {
     "id": "JPN-20",
-    "name": "Kochi",
+    "name": "Kōchi",
     "country": "JPN"
   },
   {
@@ -2326,7 +2326,7 @@
   },
   {
     "id": "JPN-22",
-    "name": "Kyoto",
+    "name": "Kyōto",
     "country": "JPN"
   },
   {
@@ -2366,7 +2366,7 @@
   },
   {
     "id": "JPN-30",
-    "name": "Oita",
+    "name": "Ōita",
     "country": "JPN"
   },
   {
@@ -2376,7 +2376,7 @@
   },
   {
     "id": "JPN-32",
-    "name": "Osaka",
+    "name": "Ōsaka",
     "country": "JPN"
   },
   {
@@ -2416,7 +2416,7 @@
   },
   {
     "id": "JPN-40",
-    "name": "Tokyo",
+    "name": "Tōkyō",
     "country": "JPN"
   },
   {
@@ -2466,7 +2466,7 @@
   },
   {
     "id": "KOR-05",
-    "name": "North Chungcheong",
+    "name": "Chungcheongbuk-do",
     "country": "KOR"
   },
   {
@@ -2541,17 +2541,17 @@
   },
   {
     "id": "MAR-01",
-    "name": "Tanger-Tetouan-Al Hoceima",
+    "name": "Tanger-Tétouan-Al Hoceïma",
     "country": "MAR"
   },
   {
     "id": "MAR-02",
-    "name": "Oriental",
+    "name": "L'Oriental",
     "country": "MAR"
   },
   {
     "id": "MAR-03",
-    "name": "Fes-Meknes",
+    "name": "Fès-Meknès",
     "country": "MAR"
   },
   {
@@ -2561,7 +2561,7 @@
   },
   {
     "id": "MAR-05",
-    "name": "Beni Mellal-Khenifra",
+    "name": "Béni Mellal-Khénifra",
     "country": "MAR"
   },
   {
@@ -2571,7 +2571,7 @@
   },
   {
     "id": "MAR-07",
-    "name": "Marrakesh-Safi",
+    "name": "Marrakech-Safi",
     "country": "MAR"
   },
   {
@@ -2591,7 +2591,7 @@
   },
   {
     "id": "MAR-11",
-    "name": "Laayoune-Sakia El Hamra",
+    "name": "Laâyoune-Sakia El Hamra",
     "country": "MAR"
   },
   {
@@ -2601,7 +2601,7 @@
   },
   {
     "id": "MCO-00",
-    "name": "Municipality of Monaco",
+    "name": "Monaco",
     "country": "MCO"
   },
   {
@@ -2646,7 +2646,7 @@
   },
   {
     "id": "MEX-09",
-    "name": "Mexico City",
+    "name": "Ciudad de México",
     "country": "MEX"
   },
   {
@@ -2836,12 +2836,12 @@
   },
   {
     "id": "NED-06",
-    "name": "North Brabant",
+    "name": "Noord-Brabant",
     "country": "NED"
   },
   {
     "id": "NED-07",
-    "name": "North Holland",
+    "name": "Noord-Holland",
     "country": "NED"
   },
   {
@@ -2856,7 +2856,7 @@
   },
   {
     "id": "NED-11",
-    "name": "South Holland",
+    "name": "Zuid-Holland",
     "country": "NED"
   },
   {
@@ -2876,7 +2876,7 @@
   },
   {
     "id": "NGA-11",
-    "name": "FCT",
+    "name": "Federal Capital Territory",
     "country": "NGA"
   },
   {
@@ -3131,12 +3131,12 @@
   },
   {
     "id": "PAN-01",
-    "name": "Bocas del Toro Province",
+    "name": "Bocas del Toro",
     "country": "PAN"
   },
   {
     "id": "PAN-02",
-    "name": "Chiriquí Province",
+    "name": "Chiriquí",
     "country": "PAN"
   },
   {
@@ -3151,12 +3151,12 @@
   },
   {
     "id": "PAN-06",
-    "name": "Herrera Province",
+    "name": "Herrera",
     "country": "PAN"
   },
   {
     "id": "PAN-07",
-    "name": "Los Santos Province",
+    "name": "Los Santos",
     "country": "PAN"
   },
   {
@@ -3166,32 +3166,32 @@
   },
   {
     "id": "PAN-10",
-    "name": "Veraguas Province",
+    "name": "Veraguas",
     "country": "PAN"
   },
   {
     "id": "PAN-11",
-    "name": "Embera",
+    "name": "Emberá-Wounaan",
     "country": "PAN"
   },
   {
     "id": "PAN-13",
-    "name": "Panamá Oeste Province",
+    "name": "Panamá Oeste",
     "country": "PAN"
   },
   {
     "id": "PAR-01",
-    "name": "Alto Paraná Department",
+    "name": "Alto Paraná",
     "country": "PAR"
   },
   {
     "id": "PAR-02",
-    "name": "Amambay Department",
+    "name": "Amambay",
     "country": "PAR"
   },
   {
     "id": "PAR-04",
-    "name": "Caaguazú Department",
+    "name": "Caaguazú",
     "country": "PAR"
   },
   {
@@ -3201,7 +3201,7 @@
   },
   {
     "id": "PAR-06",
-    "name": "Central Department",
+    "name": "Central",
     "country": "PAR"
   },
   {
@@ -3211,7 +3211,7 @@
   },
   {
     "id": "PAR-08",
-    "name": "Cordillera Department",
+    "name": "Cordillera",
     "country": "PAR"
   },
   {
@@ -3226,12 +3226,12 @@
   },
   {
     "id": "PAR-12",
-    "name": "Misiones Department",
+    "name": "Misiones",
     "country": "PAR"
   },
   {
     "id": "PAR-13",
-    "name": "Ñeembucú Department",
+    "name": "Ñeembucú",
     "country": "PAR"
   },
   {
@@ -3246,7 +3246,7 @@
   },
   {
     "id": "PAR-17",
-    "name": "San Pedro Department",
+    "name": "San Pedro",
     "country": "PAR"
   },
   {
@@ -3256,7 +3256,7 @@
   },
   {
     "id": "PAR-22",
-    "name": "Asuncion",
+    "name": "Asunción",
     "country": "PAR"
   },
   {
@@ -3266,12 +3266,12 @@
   },
   {
     "id": "PAR-24",
-    "name": "Boquerón Department",
+    "name": "Boquerón",
     "country": "PAR"
   },
   {
     "id": "POL-72",
-    "name": "Lower Silesia",
+    "name": "Dolnośląskie",
     "country": "POL"
   },
   {
@@ -3281,52 +3281,52 @@
   },
   {
     "id": "POL-74",
-    "name": "Łódź Voivodeship",
+    "name": "Łódzkie",
     "country": "POL"
   },
   {
     "id": "POL-75",
-    "name": "Lublin",
+    "name": "Lubelskie",
     "country": "POL"
   },
   {
     "id": "POL-76",
-    "name": "Lubusz",
+    "name": "Lubuskie",
     "country": "POL"
   },
   {
     "id": "POL-77",
-    "name": "Lesser Poland",
+    "name": "Małopolskie",
     "country": "POL"
   },
   {
     "id": "POL-78",
-    "name": "Mazovia",
+    "name": "Mazowieckie",
     "country": "POL"
   },
   {
     "id": "POL-79",
-    "name": "Opole Voivodeship",
+    "name": "Opolskie",
     "country": "POL"
   },
   {
     "id": "POL-80",
-    "name": "Subcarpathia",
+    "name": "Podkarpackie",
     "country": "POL"
   },
   {
     "id": "POL-81",
-    "name": "Podlasie",
+    "name": "Podlaskie",
     "country": "POL"
   },
   {
     "id": "POL-82",
-    "name": "Pomerania",
+    "name": "Pomorskie",
     "country": "POL"
   },
   {
     "id": "POL-83",
-    "name": "Silesia",
+    "name": "Śląskie",
     "country": "POL"
   },
   {
@@ -3336,17 +3336,17 @@
   },
   {
     "id": "POL-85",
-    "name": "Warmia-Masuria",
+    "name": "Warmińsko-Mazurskie",
     "country": "POL"
   },
   {
     "id": "POL-86",
-    "name": "Greater Poland",
+    "name": "Wielkopolskie",
     "country": "POL"
   },
   {
     "id": "POL-87",
-    "name": "West Pomerania",
+    "name": "Zachodniopomorskie",
     "country": "POL"
   },
   {
@@ -3406,7 +3406,7 @@
   },
   {
     "id": "POR-14",
-    "name": "Lisbon",
+    "name": "Lisboa",
     "country": "POR"
   },
   {
@@ -3446,7 +3446,7 @@
   },
   {
     "id": "POR-23",
-    "name": "Azores",
+    "name": "Açores",
     "country": "POR"
   },
   {
@@ -3496,42 +3496,42 @@
   },
   {
     "id": "RUS-04",
-    "name": "Altai Krai",
+    "name": "Altayskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-05",
-    "name": "Amur Oblast",
+    "name": "Amurskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-06",
-    "name": "Arkhangelskaya",
+    "name": "Arkhangelskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-07",
-    "name": "Astrakhan Oblast",
+    "name": "Astrakhanskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-08",
-    "name": "Bashkortostan Republic",
+    "name": "Bashkortostan",
     "country": "RUS"
   },
   {
     "id": "RUS-09",
-    "name": "Belgorod Oblast",
+    "name": "Belgorodskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-10",
-    "name": "Bryansk Oblast",
+    "name": "Bryanskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-11",
-    "name": "Buryatiya Republic",
+    "name": "Buryatiya",
     "country": "RUS"
   },
   {
@@ -3541,12 +3541,12 @@
   },
   {
     "id": "RUS-13",
-    "name": "Chelyabinsk",
+    "name": "Chelyabinskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-16",
-    "name": "Chuvash Republic",
+    "name": "Chuvashiya",
     "country": "RUS"
   },
   {
@@ -3556,57 +3556,57 @@
   },
   {
     "id": "RUS-20",
-    "name": "Irkutsk Oblast",
+    "name": "Irkutskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-21",
-    "name": "Ivanovo Oblast",
+    "name": "Ivanovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-22",
-    "name": "Kabardino-Balkariya Republic",
+    "name": "Kabardino-Balkariya",
     "country": "RUS"
   },
   {
     "id": "RUS-23",
-    "name": "Kaliningrad Oblast",
+    "name": "Kaliningradskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-25",
-    "name": "Kaluga Oblast",
+    "name": "Kaluzhskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-28",
-    "name": "Karelia",
+    "name": "Kareliya",
     "country": "RUS"
   },
   {
     "id": "RUS-29",
-    "name": "Kuzbass",
+    "name": "Kemerovskaya oblast — Kuzbass",
     "country": "RUS"
   },
   {
     "id": "RUS-30",
-    "name": "Khabarovsk",
+    "name": "Khabarovskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-31",
-    "name": "Khakasiya Republic",
+    "name": "Khakasiya",
     "country": "RUS"
   },
   {
     "id": "RUS-32",
-    "name": "Khanty-Mansia",
+    "name": "Khanty-Mansiyskiy avtonomnyy okrug — Yugra",
     "country": "RUS"
   },
   {
     "id": "RUS-33",
-    "name": "Kirov Oblast",
+    "name": "Kirovskaya oblast",
     "country": "RUS"
   },
   {
@@ -3616,232 +3616,232 @@
   },
   {
     "id": "RUS-37",
-    "name": "Kostroma Oblast",
+    "name": "Kostromskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-38",
-    "name": "Krasnodar Krai",
+    "name": "Krasnodarskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-40",
-    "name": "Kurgan Oblast",
+    "name": "Kurganskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-41",
-    "name": "Kursk Oblast",
+    "name": "Kurskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-43",
-    "name": "Lipetsk Oblast",
+    "name": "Lipetskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-45",
-    "name": "Mariy-El Republic",
+    "name": "Mariy El",
     "country": "RUS"
   },
   {
     "id": "RUS-46",
-    "name": "Mordoviya Republic",
+    "name": "Mordoviya",
     "country": "RUS"
   },
   {
     "id": "RUS-47",
-    "name": "Moscow Oblast",
+    "name": "Moskovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-48",
-    "name": "Moscow",
+    "name": "Moskva",
     "country": "RUS"
   },
   {
     "id": "RUS-49",
-    "name": "Murmansk",
+    "name": "Murmanskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-51",
-    "name": "Nizhny Novgorod Oblast",
+    "name": "Nizhegorodskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-52",
-    "name": "Novgorod Oblast",
+    "name": "Novgorodskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-53",
-    "name": "Novosibirsk Oblast",
+    "name": "Novosibirskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-54",
-    "name": "Omsk Oblast",
+    "name": "Omskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-55",
-    "name": "Orenburg Oblast",
+    "name": "Orenburgskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-56",
-    "name": "Oryol oblast",
+    "name": "Orlovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-57",
-    "name": "Penza Oblast",
+    "name": "Penzenskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-59",
-    "name": "Primorye",
+    "name": "Primorskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-60",
-    "name": "Pskov Oblast",
+    "name": "Pskovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-61",
-    "name": "Rostov",
+    "name": "Rostovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-62",
-    "name": "Ryazan Oblast",
+    "name": "Ryazanskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-63",
-    "name": "Sakha",
+    "name": "Sakha (Yakutiya)",
     "country": "RUS"
   },
   {
     "id": "RUS-64",
-    "name": "Sakhalin Oblast",
+    "name": "Sakhalinskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-65",
-    "name": "Samara Oblast",
+    "name": "Samarskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-66",
-    "name": "St. Petersburg",
+    "name": "Sankt-Peterburg",
     "country": "RUS"
   },
   {
     "id": "RUS-67",
-    "name": "Saratov Oblast",
+    "name": "Saratovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-68",
-    "name": "North Ossetia–Alania",
+    "name": "Severnaya Osetiya — Alaniya",
     "country": "RUS"
   },
   {
     "id": "RUS-69",
-    "name": "Smolensk Oblast",
+    "name": "Smolenskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-70",
-    "name": "Stavropol Kray",
+    "name": "Stavropolskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-71",
-    "name": "Sverdlovsk Oblast",
+    "name": "Sverdlovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-72",
-    "name": "Tambov Oblast",
+    "name": "Tambovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-73",
-    "name": "Tatarstan Republic",
+    "name": "Tatarstan",
     "country": "RUS"
   },
   {
     "id": "RUS-75",
-    "name": "Tomsk Oblast",
+    "name": "Tomskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-76",
-    "name": "Tula Oblast",
+    "name": "Tulskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-77",
-    "name": "Tver Oblast",
+    "name": "Tverskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-78",
-    "name": "Tyumen Oblast",
+    "name": "Tyumenskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-80",
-    "name": "Udmurtiya Republic",
+    "name": "Udmurtiya",
     "country": "RUS"
   },
   {
     "id": "RUS-81",
-    "name": "Ulyanovsk",
+    "name": "Ulyanovskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-83",
-    "name": "Vladimir Oblast",
+    "name": "Vladimirskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-84",
-    "name": "Volgograd Oblast",
+    "name": "Volgogradskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-85",
-    "name": "Vologda Oblast",
+    "name": "Vologodskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-86",
-    "name": "Voronezh Oblast",
+    "name": "Voronezhskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-88",
-    "name": "Yaroslavl Oblast",
+    "name": "Yaroslavskaya oblast",
     "country": "RUS"
   },
   {
     "id": "RUS-90",
-    "name": "Perm Krai",
+    "name": "Permskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-91",
-    "name": "Krasnoyarsk Krai",
+    "name": "Krasnoyarskiy kray",
     "country": "RUS"
   },
   {
     "id": "RUS-93",
-    "name": "Zabaykalskiy (Transbaikal) Kray",
+    "name": "Zabaykalskiy kray",
     "country": "RUS"
   },
   {
@@ -3856,7 +3856,7 @@
   },
   {
     "id": "SEN-03",
-    "name": "Diourbel Region",
+    "name": "Diourbel",
     "country": "SEN"
   },
   {
@@ -3866,7 +3866,7 @@
   },
   {
     "id": "SEN-07",
-    "name": "Thies",
+    "name": "Thiès",
     "country": "SEN"
   },
   {
@@ -3911,7 +3911,7 @@
   },
   {
     "id": "SEN-17",
-    "name": "Kedougou",
+    "name": "Kédougou",
     "country": "SEN"
   },
   {
@@ -3921,7 +3921,7 @@
   },
   {
     "id": "SRB-SE",
-    "name": "Central Serbia",
+    "name": "Centralna Srbija",
     "country": "SRB"
   },
   {
@@ -3956,7 +3956,7 @@
   },
   {
     "id": "SUI-BS",
-    "name": "Basel-City",
+    "name": "Basel-Stadt",
     "country": "SUI"
   },
   {
@@ -3966,7 +3966,7 @@
   },
   {
     "id": "SUI-GE",
-    "name": "Geneva",
+    "name": "Genève",
     "country": "SUI"
   },
   {
@@ -3976,7 +3976,7 @@
   },
   {
     "id": "SUI-GR",
-    "name": "Grisons",
+    "name": "Graubünden",
     "country": "SUI"
   },
   {
@@ -3986,7 +3986,7 @@
   },
   {
     "id": "SUI-LU",
-    "name": "Lucerne",
+    "name": "Luzern",
     "country": "SUI"
   },
   {
@@ -4006,7 +4006,7 @@
   },
   {
     "id": "SUI-SG",
-    "name": "Saint Gallen",
+    "name": "St. Gallen",
     "country": "SUI"
   },
   {
@@ -4056,47 +4056,47 @@
   },
   {
     "id": "SUI-ZH",
-    "name": "Zurich",
+    "name": "Zürich",
     "country": "SUI"
   },
   {
     "id": "SVK-01",
-    "name": "Banská Bystrica Region",
+    "name": "Banskobystrický kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-02",
-    "name": "Bratislava Region",
+    "name": "Bratislavský kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-03",
-    "name": "Košice Region",
+    "name": "Košický kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-04",
-    "name": "Nitra Region",
+    "name": "Nitriansky kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-05",
-    "name": "Prešov Region",
+    "name": "Prešovský kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-06",
-    "name": "Trenčín Region",
+    "name": "Trenčiansky kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-07",
-    "name": "Trnava Region",
+    "name": "Trnavský kraj",
     "country": "SVK"
   },
   {
     "id": "SVK-08",
-    "name": "Žilina Region",
+    "name": "Žilinský kraj",
     "country": "SVK"
   },
   {
@@ -4206,12 +4206,12 @@
   },
   {
     "id": "TUR-02",
-    "name": "Adıyaman Province",
+    "name": "Adıyaman",
     "country": "TUR"
   },
   {
     "id": "TUR-03",
-    "name": "Afyonkarahisar Province",
+    "name": "Afyonkarahisar",
     "country": "TUR"
   },
   {
@@ -4246,12 +4246,12 @@
   },
   {
     "id": "TUR-16",
-    "name": "Bursa Province",
+    "name": "Bursa",
     "country": "TUR"
   },
   {
     "id": "TUR-17",
-    "name": "Canakkale",
+    "name": "Çanakkale",
     "country": "TUR"
   },
   {
@@ -4266,7 +4266,7 @@
   },
   {
     "id": "TUR-21",
-    "name": "Diyarbakır Province",
+    "name": "Diyarbakır",
     "country": "TUR"
   },
   {
@@ -4316,12 +4316,12 @@
   },
   {
     "id": "TUR-34",
-    "name": "Istanbul",
+    "name": "İstanbul",
     "country": "TUR"
   },
   {
     "id": "TUR-35",
-    "name": "İzmir Province",
+    "name": "İzmir",
     "country": "TUR"
   },
   {
@@ -4371,7 +4371,7 @@
   },
   {
     "id": "TUR-53",
-    "name": "Rize Province",
+    "name": "Rize",
     "country": "TUR"
   },
   {
@@ -4396,7 +4396,7 @@
   },
   {
     "id": "TUR-60",
-    "name": "Tokat Province",
+    "name": "Tokat",
     "country": "TUR"
   },
   {
@@ -4471,7 +4471,7 @@
   },
   {
     "id": "TUR-89",
-    "name": "Karabük Province",
+    "name": "Karabük",
     "country": "TUR"
   },
   {
@@ -4486,137 +4486,137 @@
   },
   {
     "id": "UKR-01",
-    "name": "Cherkasy",
+    "name": "Cherkaska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-02",
-    "name": "Chernihiv Oblast",
+    "name": "Chernihivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-03",
-    "name": "Chernivtsi",
+    "name": "Chernivetska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-04",
-    "name": "Dnipropetrovsk",
+    "name": "Dnipropetrovska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-05",
-    "name": "Donetsk",
+    "name": "Donetska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-06",
-    "name": "Ivano-Frankivsk",
+    "name": "Ivano-Frankivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-07",
-    "name": "Kharkiv",
+    "name": "Kharkivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-08",
-    "name": "Kherson",
+    "name": "Khersonska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-09",
-    "name": "Khmelnytskyi",
+    "name": "Khmelnytska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-10",
-    "name": "Kirovohrad",
+    "name": "Kirovohradska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-11",
-    "name": "Crimea",
+    "name": "Avtonomna Respublika Krym",
     "country": "UKR"
   },
   {
     "id": "UKR-12",
-    "name": "Kyiv City",
+    "name": "Kyiv",
     "country": "UKR"
   },
   {
     "id": "UKR-13",
-    "name": "Kyiv Oblast",
+    "name": "Kyivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-14",
-    "name": "Luhansk",
+    "name": "Luhanska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-15",
-    "name": "Lviv",
+    "name": "Lvivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-16",
-    "name": "Mykolaiv",
+    "name": "Mykolaivska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-17",
-    "name": "Odesa",
+    "name": "Odeska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-18",
-    "name": "Poltava",
+    "name": "Poltavska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-19",
-    "name": "Rivne Oblast",
+    "name": "Rivnenska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-20",
-    "name": "Sevastopol City",
+    "name": "Sevastopol",
     "country": "UKR"
   },
   {
     "id": "UKR-21",
-    "name": "Sumy",
+    "name": "Sumska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-22",
-    "name": "Ternopil",
+    "name": "Ternopilska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-23",
-    "name": "Vinnytsia",
+    "name": "Vinnytska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-24",
-    "name": "Volyn",
+    "name": "Volynska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-25",
-    "name": "Zakarpattia",
+    "name": "Zakarpatska oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-26",
-    "name": "Zaporizhzhia",
+    "name": "Zaporizka oblast",
     "country": "UKR"
   },
   {
     "id": "UKR-27",
-    "name": "Zhytomyr Oblast",
+    "name": "Zhytomyrska oblast",
     "country": "UKR"
   },
   {
@@ -4641,12 +4641,12 @@
   },
   {
     "id": "URU-05",
-    "name": "Durazno Department",
+    "name": "Durazno",
     "country": "URU"
   },
   {
     "id": "URU-06",
-    "name": "Flores Department",
+    "name": "Flores",
     "country": "URU"
   },
   {
@@ -4666,37 +4666,37 @@
   },
   {
     "id": "URU-10",
-    "name": "Montevideo Department",
+    "name": "Montevideo",
     "country": "URU"
   },
   {
     "id": "URU-11",
-    "name": "Paysandú Department",
+    "name": "Paysandú",
     "country": "URU"
   },
   {
     "id": "URU-12",
-    "name": "Río Negro Department",
+    "name": "Río Negro",
     "country": "URU"
   },
   {
     "id": "URU-13",
-    "name": "Rivera Department",
+    "name": "Rivera",
     "country": "URU"
   },
   {
     "id": "URU-14",
-    "name": "Rocha Department",
+    "name": "Rocha",
     "country": "URU"
   },
   {
     "id": "URU-15",
-    "name": "Salto Department",
+    "name": "Salto",
     "country": "URU"
   },
   {
     "id": "URU-16",
-    "name": "San José Department",
+    "name": "San José",
     "country": "URU"
   },
   {
@@ -4706,12 +4706,12 @@
   },
   {
     "id": "URU-18",
-    "name": "Tacuarembó Department",
+    "name": "Tacuarembó",
     "country": "URU"
   },
   {
     "id": "URU-19",
-    "name": "Treinta y Tres Department",
+    "name": "Treinta y Tres",
     "country": "URU"
   },
   {
@@ -5046,7 +5046,7 @@
   },
   {
     "id": "WAL-WLS",
-    "name": "Wales",
+    "name": "Cymru",
     "country": "WAL"
   }
 ]
