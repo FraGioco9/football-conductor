@@ -1,0 +1,104 @@
+name: Promote fourth reviewed city corrections
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/promote-fourth-city-corrections.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/968-player-birthplace
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply reviewed replacement selection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/FraGioco9/football-conductor/actions/artifacts/16293724662/zip > /tmp/fourth.zip
+          echo "fa28fabda6fec8290da274eb1824b4afd5991948cd8470a972bbcd95ec5d391f  /tmp/fourth.zip" | sha256sum -c
+          unzip -q /tmp/fourth.zip -d /tmp/fourth
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          root=pathlib.Path("data/players/birthplaces")
+          p=root/"city-corrections.json"
+          staged=pathlib.Path("/tmp/fourth/staged.json")
+          patch=json.loads(p.read_text())
+          batch=json.loads(staged.read_text())
+          review=json.loads((root/"city-exclusion-fourth-review.json").read_text())
+          chosen={"DEN":[2615089,2620750,2624499,2617467,2623516,2612689],"IRN":[1159716,117111,136702],"ARG":[3856235],"COL":[3674603],"MEX":[3532899],"KOR":[1835515]}
+          banned={c["id"] for r in patch["countries"] for c in r["excluded"]}|{125206,8858096}
+          assert batch["excluded"]==13 and batch["shortfall"]==0
+          for r in batch["countries"]:
+              ids=chosen[r["country"]]
+              candidates={c["id"]:c for c in r["shortlist"]}
+              selected=[candidates[i] for i in ids]
+              assert len(selected)==r["needed"] and all(not c["flags"] and c["id"] not in banned for c in selected)
+              if r["country"]=="KOR": selected[0]["city"]="Taebaek"
+              patch["countries"].append({"country":r["country"],"original_count":r["original_count"],"excluded":r["excluded"],"added":selected,"shortfall":0,"source_url":r["source_url"],"source_sha256":r["source_sha256"],"matches_original":r["matches_original"]})
+              print("APPROVED",r["country"],[(c["id"],c["city"]) for c in selected])
+          patch["fourth_batch_evidence"]={"run":48322375574,"artifact":16293724662,"sha256":hashlib.sha256(staged.read_bytes()).hexdigest(),"rejected":[125206,8858096],"review_run":48321905263}
+          patch["status"]="reviewed-first-four-batches"
+          p.write_text(json.dumps(patch,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          n=root/"city-romanization-review.json"
+          names=json.loads(n.read_text())
+          names["entries"].extend({"id":r["id"],"country":"ALG","previous":r["previous"],"city":r["city"]} for r in review["name_overrides"])
+          n.write_text(json.dumps(names,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+      - name: Reconstruct and verify unchanged records
+        run: |
+          set -euo pipefail
+          root=data/players/birthplaces
+          out="$(mktemp -d)/catalog"
+          node tools/assemble-player-birthplaces-v2.mjs "$root/evidence/schema1" "$root/evidence/reviewed" "$out"
+          OUT="$out" node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='data/players/birthplaces',out=process.env.OUT;
+          const read=p=>JSON.parse(readFileSync(p,'utf8'));
+          const manifest=read(root+'/manifest.json'),patch=read(root+'/city-corrections.json'),generated=read(out+'/manifest.json');
+          assert.deepEqual(read(root+'/regions.json'),read(out+'/regions.json'));
+          assert.deepEqual(read(root+'/clubs.json'),read(out+'/clubs.json'));
+          let removed=0,added=0,names=0;
+          for(const row of manifest.coverage){
+            const path='/countries/'+row.code+'.json';
+            const a=read(root+path),b=read(out+path);
+            assert.equal(a.cities.length,b.cities.length);
+            const old=new Map(a.cities.map(c=>[c.id,c])),now=new Map(b.cities.map(c=>[c.id,c]));
+            const r=patch.countries.slice(-6).find(c=>c.country===row.code);
+            assert.deepEqual([...old.keys()].filter(id=>!now.has(id)).sort((a,b)=>a-b),(r?.excluded??[]).map(c=>c.id).sort((a,b)=>a-b));
+            assert.deepEqual([...now.keys()].filter(id=>!old.has(id)).sort((a,b)=>a-b),(r?.added??[]).map(c=>c.id).sort((a,b)=>a-b));
+            for(const [id,c] of old)if(now.has(id)){
+              const n=now.get(id);
+              if(id===12326384){assert.deepEqual({...c,city:'Taher'},n);names++;}
+              else assert.deepEqual(c,n);
+            }
+            removed+=r?.excluded.length??0;added+=r?.added.length??0;
+            copyFileSync(out+path,root+path);
+            row.sha256=createHash('sha256').update(readFileSync(root+path)).digest('hex');
+          }
+          assert.equal(removed,13);assert.equal(added,13);assert.equal(names,1);
+          assert.equal(generated.total_cities,9162);
+          manifest.city_correction_sha256=createHash('sha256').update(readFileSync(root+'/city-corrections.json')).digest('hex');
+          manifest.city_name_review_sha256=createHash('sha256').update(readFileSync(root+'/city-romanization-review.json')).digest('hex');
+          writeFileSync(root+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
+          console.log('Fourth batch: 13 exclusions, 13 replacements, Taher label corrected; retained geography unchanged');
+          JS
+          node tools/build-admin-birthplace-catalog.mjs
+          node tools/check-player-birthplace-catalog.mjs
+          node --test tests/players-birthplace-catalog.test.mjs
+          python3 tools/audit-player-birthplace-cities.py --output /tmp/final-audit.json
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players/birthplaces/city-corrections.json data/players/birthplaces/city-romanization-review.json data/players/birthplaces/countries data/players/birthplaces/manifest.json assets/admin-birthplace-catalog.js
+          git commit -m "Correct homonym population anomalies and remaining urban neighborhood"
+          git push origin HEAD:feat/968-player-birthplace
