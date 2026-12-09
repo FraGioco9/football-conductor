@@ -73,6 +73,34 @@ describe('Support Admin private service boundary',()=>{
   expect(detail.conversation.unread).toBe(1);
   expect(await sdb.prepare('SELECT * FROM support_read_state').first()).toBeNull();
  });
+ it('lists only eligible cases due for review and reports aggregate maintenance backlog without exposing private data',async()=>{
+  const t=now(),age=30*86400,ids=Array.from({length:6},()=>crypto.randomUUID());
+  const insert=(id:string,status:string,latest:number,restricted:number,resolved:number|null,expires:number|null)=>sdb.prepare("INSERT INTO support_conversations(id,correspondent,subject,status,created_at,latest_at,version,restricted,resolved_at,expires_at) VALUES(?,'private@example.invalid','Private synthetic subject',?,?,?,1,?,?,?)").bind(id,status,latest,latest,restricted,resolved,expires);
+  await sdb.batch([
+   insert(ids[0],'OPEN',t-age,0,null,null),
+   insert(ids[1],'WAITING_FOR_REPLY',t-age-1,0,null,null),
+   insert(ids[2],'OPEN',t-age+1,0,null,null),
+   insert(ids[3],'OPEN',t-age-1,1,null,null),
+   insert(ids[4],'RESOLVED',t-age-1,0,t-age-1,t),
+   insert(ids[5],'RESOLVED',t-age-1,0,t-age-1,t),
+   sdb.prepare("INSERT INTO support_preservation_holds VALUES('CONVERSATION',?,?,?)").bind(ids[5],t-100,t),
+   sdb.prepare("INSERT INTO support_verified_recipients VALUES(?,'private@example.invalid',?,?,?)").bind(ids[0],t-100,t,identity.playerId),
+   sdb.prepare("UPDATE support_admin_grants SET can_manage=0")
+  ]);
+  const result=await executeSupportAction(sdb,'local',identity.playerId,t,parseSupportAction({op:'list',filter:'REVIEW'}) as Extract<ReturnType<typeof parseSupportAction>,{op:'list'}>);
+  expect(result).toMatchObject({items:[{id:ids[0]},{id:ids[1]}],nextCursor:null,maintenance:{reviewDue:2,expiredCases:2,purgeableCases:1,blockedExpiredCases:1,holdsDue:1,quarantineDue:0,tombstonesDue:0,expiredRecipients:1,expiredConfirmations:0,uncertainReplies:0}});
+  const response=await post({op:'list',filter:'REVIEW'});
+  expect(response.status).toBe(200);expect(response.headers.get('cache-control')).toContain('no-store');
+  const data=await response.json() as any;
+  expect(data.maintenance).toMatchObject({expiredCases:2,purgeableCases:1,blockedExpiredCases:1,holdsDue:1,expiredRecipients:1});
+  expect(JSON.stringify(data.maintenance)).not.toContain('private');
+  expect(JSON.stringify(data.maintenance)).not.toContain(ids[5]);
+  expect((await post({op:'list',filter:'REVIEW'},{'X-CSRF-Token':'wrong'})).status).toBe(403);
+  expect(await sdb.prepare('SELECT COUNT(*) AS n FROM support_verified_recipients').first()).toEqual({n:1});
+  expect(await sdb.prepare('SELECT COUNT(*) AS n FROM support_conversations').first()).toEqual({n:6});
+  await sdb.prepare('DELETE FROM support_admin_grants').run();
+  expect((await post({op:'list',filter:'REVIEW'})).status).toBe(403);
+ });
  it('uses explicit read revision and blocks stale acknowledgement after new inbound',async()=>{
   const first=await mail();
   const read={op:'read',id:first.conversationId,version:1,readRevision:0,unread:false};
