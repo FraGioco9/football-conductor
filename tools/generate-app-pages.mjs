@@ -288,8 +288,8 @@ const writeFinal=(path,content)=>{
  }
 };
 // Compatibility snapshot retains its own structure; add the shared Rewards extension.
-// #606: migrate the preserved compatibility shell without changing its layout or technical identifiers.
-const brandedNeutralShell=neutralShell.replace(/          <script data-fc-competition-tabs-scroll-first-paint>[^\n]*<\/script>/,()=>firstPaintTabScrollScript).replaceAll('Football Architect','Football Conductor').replaceAll('FOOTBALL ARCHITECT','FOOTBALL CONDUCTOR').replaceAll('<b>ARCHITECT</b>','<b>CONDUCTOR</b>');
+// The preserved compatibility shell is already canonical; refresh its first-paint script.
+const brandedNeutralShell=neutralShell.replace(/          <script data-fc-competition-tabs-scroll-first-paint>[^\n]*<\/script>/,()=>firstPaintTabScrollScript);
 writeFinal('competitions/_shared/index.html',augmentRewardsShell('competitions/_shared/index.html',renderRoleNavigation(renderSidebar(brandedNeutralShell)),competitionManifest.competitions,encode));
 for(const page of outputPages){
  let html=page.directContent;

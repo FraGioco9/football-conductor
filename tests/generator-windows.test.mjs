@@ -21,7 +21,7 @@ function copyGeneratorFixture(fixture){
 // changed generated files from the isolated fixture. The original failure
 // still propagates, and neither the checked-out tree nor the gate is changed.
 function reportGeneratorDrift(fixture){
- const report=process.env.FC_CI_REPORT_DIR||(process.env.RUNNER_TEMP&&join(process.env.RUNNER_TEMP,'fa-ci-artifacts'));
+ const report=process.env.FC_CI_REPORT_DIR||(process.env.RUNNER_TEMP&&join(process.env.RUNNER_TEMP,'fc-ci-artifacts'));
  if(!report)return;
  const out=join(report,'generator-drift');
  const paths=['404.html','assets/match-public-context.mjs'];

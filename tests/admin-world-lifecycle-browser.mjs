@@ -37,7 +37,7 @@ export async function verifyAdminWorldLifecycle(browser,{origin,publicOrigin=ori
   await admin.locator('[data-admin-card="calendar"]').click();
   await admin.waitForURL(url=>url.pathname==='/admin/calendar');
   const cookies=await operator.cookies(origin);
-  assert.ok(cookies.some(cookie=>cookie.name==='fa_player_local'&&cookie.httpOnly));
+  assert.ok(cookies.some(cookie=>cookie.name==='fc_player_local'&&cookie.httpOnly));
   assert.ok(!cookies.some(cookie=>cookie.name.includes('fa_admin')));
   await admin.locator('[data-admin-signed-in]').waitFor({state:'visible'});
   // PERF-API-01: same-tab authorized Admin navigation on the real disposable

@@ -1,6 +1,6 @@
 # ARCH-CLEAN-02 — PR-01 Baseline & Contract Tests
 
-Status: **Draft/HOLD — tests and documentation only**. Tracking: [issue #268](https://github.com/FraGioco9/football-architect/issues/268).
+Status: **Draft/HOLD — tests and documentation only**. Tracking: [issue #268](https://github.com/FraGioco9/football-conductor/issues/268).
 
 ## Baseline
 
@@ -40,6 +40,6 @@ The approved 43 abstract sports slots are not identical to the 56 world days. Cu
 4. Site checks CI verified against the exact PR head SHA (and not an earlier SHA).
 5. Review changed filenames: precisely these three test files and this documentation file.
 6. Publication guard must remain unmodified; no DEV code or fictional results may enter public output.
-7. Record PASS/FAIL/NOT RUN truthfully in [issue #268](https://github.com/FraGioco9/football-architect/issues/268); do not mark A01–A06 feature checkpoints completed merely because test scaffolding is added.
+7. Record PASS/FAIL/NOT RUN truthfully in [issue #268](https://github.com/FraGioco9/football-conductor/issues/268); do not mark A01–A06 feature checkpoints completed merely because test scaffolding is added.
 
 No action here authorizes merge, deployment, or database changes.

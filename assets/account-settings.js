@@ -124,7 +124,6 @@ function redirectToLogin(preserveReturn=false){
  window.fcClubTrainingNavigation?.invalidate();
  try{
   window.sessionStorage.removeItem('fc:admin:permissions:v1');
-  for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1','fa:player:anonymous:v1','fa:player:skip-login-session-probe:v1','fa:player:account-entry:v1'])window.sessionStorage.removeItem(key);
    window.sessionStorage.removeItem('fc:admin:nav-visible:v1');
   window.sessionStorage.setItem('fc:player:anonymous:v1','1');
   window.sessionStorage.setItem('fc:player:skip-login-session-probe:v1','1');

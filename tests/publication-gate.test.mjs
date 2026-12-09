@@ -128,7 +128,7 @@ test("PUBLIC-01: only explicit public assets are eligible; demo fixture is exclu
  assert.equal((fixture.match(/^\s*\[\d+,\d+,\d+,\d+,\d+,\d+,"[WDL]{5}"\],?$/gm)||[]).length,16);
  for(const path of files.filter(x=>/\.(?:js|css|html|json)$/.test(x)))
   assert.doesNotMatch(readFileSync(join(repositoryRoot,path),"utf8"),
-   /\bit1Demo\b|__faFixtureHooks|tests\/fixtures\/it-1-demo/,path);
+   /\bit1Demo\b|__f[ac]FixtureHooks|tests\/fixtures\/it-1-demo/,path);
 });
 test("PUBLIC-02: reject repository-root hosting and injected test files",()=>{
  assert.throws(()=>assertPublicArtifact(repositoryRoot),/Repository root/);

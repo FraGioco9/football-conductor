@@ -103,7 +103,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -161,7 +161,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -198,7 +198,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -269,7 +269,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-account-${{ matrix.engine }}-${{ matrix.suite }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -324,7 +324,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -443,7 +443,7 @@ jobs:
         with:
           name: full-browser-${{ matrix.lane }}
           path: |
-            ${{ runner.temp }}/fa-ci-artifacts/
+            ${{ runner.temp }}/fc-ci-artifacts/
             int24-browser-artifacts/
             /tmp/int24-preview.log
           if-no-files-found: warn
@@ -509,7 +509,7 @@ jobs:
         with:
           name: full-base-parity
           path: |
-            ${{ runner.temp }}/fa-ci-artifacts/
+            ${{ runner.temp }}/fc-ci-artifacts/
             int24-browser-artifacts/
             /tmp/int24-preview.log
           if-no-files-found: warn

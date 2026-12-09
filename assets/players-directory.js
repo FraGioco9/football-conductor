@@ -215,7 +215,7 @@
   }
   // Only the starting page is a permalink. No player data enters history state.
   const navigationType=performance.getEntriesByType?.('navigation')?.[0]?.type;
-  const savedReturn=history.state?.fcPlayersReturn??history.state?.faPlayersReturn;
+  const savedReturn=history.state?.fcPlayersReturn;
   let pendingReturn=(historyReturn||navigationType==='back_forward')&&savedReturn?.source===location.pathname+location.search&&
    savedReturn.startPage===state.page&&Number.isSafeInteger(savedReturn.loadedThrough)&&
    savedReturn.loadedThrough>=state.page&&savedReturn.loadedThrough<=state.page+4&&
@@ -1035,7 +1035,6 @@
    if(!Number.isSafeInteger(playerId)||playerId<1)return;
    const pane=document.querySelector('.fc-shell-content-scroll');
    const base=history.state&&typeof history.state==='object'&&!Array.isArray(history.state)?{...history.state}:{};
-   delete base.faPlayersReturn;
    history.replaceState({...base,fcPlayersReturn:{
     source:location.pathname+location.search,startPage:state.page,loadedThrough,
     scrollTop:pane?.scrollTop||0,playerId

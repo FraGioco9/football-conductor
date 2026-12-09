@@ -33,13 +33,13 @@ function mount(){
  let epoch=0,controller=null,busy=false,allowed=false,snapshot=null,cursors=[null],position=0,messageKey='checking',range=null;
  // Only a per-tab timestamp is persisted; never cache private match payloads,
  // credentials, grants or HTTP responses. The next actual read is authorized.
- const requestStamp='fc:admin:matches:last-request:v1',legacyRequestStamp='fa:admin:matches:last-request:v1',refreshCooldown=2000,reloadQuiet=900;
+ const requestStamp='fc:admin:matches:last-request:v1',refreshCooldown=2000,reloadQuiet=900;
  let initialTimer=null,manualTimer=null,manualUntil=0;
- const recordRequest=()=>{try{sessionStorage.setItem(requestStamp,String(Date.now()));sessionStorage.removeItem(legacyRequestStamp)}catch{/* storage unavailable */}};
+ const recordRequest=()=>{try{sessionStorage.setItem(requestStamp,String(Date.now()))}catch{/* storage unavailable */}};
  function initialDelay(){
   let reload=false;try{reload=performance.getEntriesByType('navigation')[0]?.type==='reload'}catch{}
   if(!reload)return 0;
-  let elapsed=Infinity;try{const canonical=sessionStorage.getItem(requestStamp);const last=Number(canonical??sessionStorage.getItem(legacyRequestStamp));if(Number.isFinite(last)&&last>0)elapsed=Math.max(0,Date.now()-last)}catch{}
+  let elapsed=Infinity;try{const canonical=sessionStorage.getItem(requestStamp);const last=Number(canonical);if(Number.isFinite(last)&&last>0)elapsed=Math.max(0,Date.now()-last)}catch{}
   return Math.max(reloadQuiet,Math.min(refreshCooldown,refreshCooldown-elapsed));
  }
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n};

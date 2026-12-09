@@ -1,7 +1,7 @@
 # #480 / #620 — third small extraction: closed physical-action impulse
 
-**Source:** original Draft/HOLD [#481](https://github.com/FraGioco9/football-architect/pull/481), exact preserved HEAD `82bf5d8`.
-**Dependency chain:** [#622](https://github.com/FraGioco9/football-architect/pull/622) pure action policy → [#624](https://github.com/FraGioco9/football-architect/pull/624) actual Rapier 22-shoe contact producer → this small Draft/HOLD PR for physical action execution. The legacy 208-file #481 and Action LAB #621 remain untouched.
+**Source:** original Draft/HOLD [#481](https://github.com/FraGioco9/football-conductor/pull/481), exact preserved HEAD `82bf5d8`.
+**Dependency chain:** [#622](https://github.com/FraGioco9/football-conductor/pull/622) pure action policy → [#624](https://github.com/FraGioco9/football-conductor/pull/624) actual Rapier 22-shoe contact producer → this small Draft/HOLD PR for physical action execution. The legacy 208-file #481 and Action LAB #621 remain untouched.
 
 ## What is implemented
 

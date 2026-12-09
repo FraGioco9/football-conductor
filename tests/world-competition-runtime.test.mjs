@@ -17,7 +17,7 @@ const source=read("assets/competition-page.js");
 const marker="  const handle={dispose,ready:null};";
 assert.equal(source.split(marker).length,2);
 const demoSource=source.replace(marker,
-  "  window.__faFixtureHooks = { createStandingsRow, attachFormTooltips };\n"+marker);
+  "  window.__fcFixtureHooks = { createStandingsRow, attachFormTooltips };\n"+marker);
 const manifest=JSON.parse(read("competitions/_shared/manifest.json"));
 
 function compactForVM(manifest){
@@ -282,13 +282,13 @@ async function simulate({division,ending="/",data=manifest,shell=null,fetchFailu
  await new Promise(resolve=>setImmediate(resolve));
  if(demo){
   assert.equal(selected,"IT-1");
-  assert.ok(window.__faFixtureHooks,"VM-only hooks must be present");
+  assert.ok(window.__fcFixtureHooks,"VM-only hooks must be present");
   const clubs=new Map(division.clubs.map(club=>[club.clubId,club]));
   assert.equal(it1Demo.length,16);
   const rows=it1Demo.map((sample,index)=>
-   window.__faFixtureHooks.createStandingsRow(clubs.get(sample[0]),sample,index+1));
+   window.__fcFixtureHooks.createStandingsRow(clubs.get(sample[0]),sample,index+1));
   fields.get("app-standings-body").replaceChildren(...rows);
-  window.__faFixtureHooks.attachFormTooltips(clubs);
+  window.__fcFixtureHooks.attachFormTooltips(clubs);
   const caption=fields.get("app-standings-caption");
   caption.dataset.appI18n="standingsFilledCaption";
   caption.textContent="League standings and recent form.";
@@ -584,7 +584,7 @@ test("STANDINGS-OUTCOMES: all divisions share rank bands across desktop and mobi
   const ranked=division.clubs.map((club,index)=>({club,position:index+1,played:0,won:0,drawn:0,lost:0,gf:0,ga:0,gd:0,pts:0,recent:[]}));
   r.window.fcStandingsMobile.prepare(ranked)();
   for(let i=0;i<16;i++){
-   const row=r.window.__faFixtureHooks.createStandingsRow(division.clubs[i],it1Demo[0],i+1);
+   const row=r.window.__fcFixtureHooks.createStandingsRow(division.clubs[i],it1Demo[0],i+1);
    assert.equal(row.dataset.standingOutcome||'',expected[i],division.id+' desktop '+(i+1));
    const item=r.fields.get('app-standings-compact-list').children[i];
    assert.equal(item.dataset.standingOutcome||'',expected[i],division.id+' mobile '+(i+1));

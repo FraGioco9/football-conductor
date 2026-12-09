@@ -13,7 +13,7 @@ import { once } from "node:events";
 import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
 import { fileURLToPath } from "node:url";
-import { createPreviewStandings, createPreviewClubHistory } from "../tools/dev-standings-preview-data.mjs";
+import { createPreviewStandings, createPreviewClubHistory, createPreviewPostseason, PREVIEW_SCHEMA_VERSION } from "../tools/dev-standings-preview-data.mjs";
 import { createPreviewServer, allowsNavigationPreview, resetPlayerProgressionDebugOnReload } from "../tools/dev-standings-preview.mjs";
 import { createTrainingDebugTransport, normalizeTrainingDebugSettings } from "../tools/dev-training-preview.mjs";
 import { resolveDebugWidgetPosition } from "../tools/dev-debug-widget.mjs";
@@ -123,6 +123,16 @@ test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset previe
  context.previewState='ON';finishBoot(undefined);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(context.previewState,'ON');
+});
+
+test("DEV fictional result seed schema v2 is canonical and replayable",()=>{
+ assert.equal(PREVIEW_SCHEMA_VERSION,2);
+ const source=read("tools/dev-standings-preview-data.mjs").toString();
+ assert.ok(source.includes("FC-STANDINGS-DEV-v"));
+ assert.ok(source.includes("FC-POSTSEASON-DEV-v"));
+ const division=manifest.divisions[0];
+ assert.deepEqual(createPreviewStandings(division,30,1),createPreviewStandings(division,30,1));
+ assert.deepEqual(createPreviewPostseason(division,33,1),createPreviewPostseason(division,33,1));
 });
 
 test("DEV-LEAGUES: deterministic complete 16x16 standings and 1,920 DEV fixture objects", () => {

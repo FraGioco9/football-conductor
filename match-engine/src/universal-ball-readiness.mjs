@@ -3,7 +3,7 @@
 // Exact reported numbers come from two separate Trionda papers and a 2020
 // curve-kick paper; the three sources are not a common specimen-level dataset.
 export const SINGLE_BALL_SPEC=Object.freeze({
-  id:'fa-universal-ball-research',massKg:0.43,radiusM:0.11,
+  id:'fc-universal-ball-research',massKg:0.43,radiusM:0.11,
   standardGrassDecelerationMps2:0.80,
   gameplayDragEnabled:false,gameplayMagnusEnabled:false,
   environmentProfiles:1,physicsVersion:'me-01-physics-v4'
