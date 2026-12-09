@@ -89,7 +89,7 @@ test('canonical career diagnostic: 14 roles, four anchors and paired General/Foc
  for(const anchor of anchors){
   const rows:CareerResult[]=[];
   for(const role of roles)rows.push(await career(profile(role,id++,anchor),false));
-  anchorResults.push({suitabilityTarget:anchor[0],aptitude:anchor[1],...stats(rows)});
+  anchorResults.push({suitabilityTarget:anchor[0],aptitudeTarget:anchor[1],...stats(rows)});
  }
  const generalRows:CareerResult[]=[],focusRows:CareerResult[]=[];
  let replay:CareerResult|undefined;
