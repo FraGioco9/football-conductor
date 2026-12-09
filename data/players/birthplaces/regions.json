@@ -1,7 +1,7 @@
 [
   {
     "id": "ALG-01",
-    "name": "Al-Jazā'ir",
+    "name": "Alger",
     "country": "ALG"
   },
   {
@@ -11,12 +11,12 @@
   },
   {
     "id": "ALG-04",
-    "name": "Qusanṭīna",
+    "name": "Constantine",
     "country": "ALG"
   },
   {
     "id": "ALG-06",
-    "name": "Al-Madiyya",
+    "name": "Médéa",
     "country": "ALG"
   },
   {
@@ -26,7 +26,7 @@
   },
   {
     "id": "ALG-09",
-    "name": "Wahrān",
+    "name": "Oran",
     "country": "ALG"
   },
   {
@@ -96,7 +96,7 @@
   },
   {
     "id": "ALG-26",
-    "name": "Mu'askar",
+    "name": "Mascara",
     "country": "ALG"
   },
   {
@@ -106,7 +106,7 @@
   },
   {
     "id": "ALG-29",
-    "name": "Oum el Bouaghi",
+    "name": "Oum El Bouaghi",
     "country": "ALG"
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "id": "ALG-39",
-    "name": "Bordj Bou Arréridj",
+    "name": "Bordj Bou Arreridj",
     "country": "ALG"
   },
   {
@@ -246,7 +246,7 @@
   },
   {
     "id": "ALG-MG",
-    "name": "El Mghair",
+    "name": "El M'Ghair",
     "country": "ALG"
   },
   {
@@ -1396,97 +1396,97 @@
   },
   {
     "id": "EGY-01",
-    "name": "Dakahlia",
+    "name": "Ad Daqahliyyah",
     "country": "EGY"
   },
   {
     "id": "EGY-02",
-    "name": "Al-Baḥr al-Aḥmar",
+    "name": "Al Baḥr al Aḥmar",
     "country": "EGY"
   },
   {
     "id": "EGY-03",
-    "name": "Beheira",
+    "name": "Al Biḥīrah",
     "country": "EGY"
   },
   {
     "id": "EGY-04",
-    "name": "Faiyum",
+    "name": "Al Fayyūm",
     "country": "EGY"
   },
   {
     "id": "EGY-05",
-    "name": "Gharbia",
+    "name": "Al Gharbīyah",
     "country": "EGY"
   },
   {
     "id": "EGY-06",
-    "name": "Al-Iskandariyya",
+    "name": "Al Iskandariyyah",
     "country": "EGY"
   },
   {
     "id": "EGY-07",
-    "name": "Ismailia",
+    "name": "Al Ismā'īliyyah",
     "country": "EGY"
   },
   {
     "id": "EGY-08",
-    "name": "Al-Jīza",
+    "name": "Al Jīzah",
     "country": "EGY"
   },
   {
     "id": "EGY-09",
-    "name": "Monufia",
+    "name": "Al Munūfīyah",
     "country": "EGY"
   },
   {
     "id": "EGY-10",
-    "name": "Minya",
+    "name": "Al Minyā",
     "country": "EGY"
   },
   {
     "id": "EGY-11",
-    "name": "Al-Qāhira",
+    "name": "Al Qāhirah",
     "country": "EGY"
   },
   {
     "id": "EGY-12",
-    "name": "Qalyubia",
+    "name": "Al Qalyūbīyah",
     "country": "EGY"
   },
   {
     "id": "EGY-13",
-    "name": "Al-Wādī al-Jadīd",
+    "name": "Al Wādī al Jadīd",
     "country": "EGY"
   },
   {
     "id": "EGY-14",
-    "name": "Sharqia",
+    "name": "Ash Sharqiyyah",
     "country": "EGY"
   },
   {
     "id": "EGY-15",
-    "name": "Suez",
+    "name": "As Suways",
     "country": "EGY"
   },
   {
     "id": "EGY-16",
-    "name": "Aswan",
+    "name": "Aswān",
     "country": "EGY"
   },
   {
     "id": "EGY-17",
-    "name": "Asyut",
+    "name": "Asyūṭ",
     "country": "EGY"
   },
   {
     "id": "EGY-18",
-    "name": "Beni Suweif",
+    "name": "Banī Suwayf",
     "country": "EGY"
   },
   {
     "id": "EGY-19",
-    "name": "Būr Sa'id",
+    "name": "Būr Sa'īd",
     "country": "EGY"
   },
   {
@@ -1496,22 +1496,22 @@
   },
   {
     "id": "EGY-21",
-    "name": "Kafr el-Sheikh",
+    "name": "Kafr ash Shaykh",
     "country": "EGY"
   },
   {
     "id": "EGY-22",
-    "name": "Matruh",
+    "name": "Maṭrūḥ",
     "country": "EGY"
   },
   {
     "id": "EGY-23",
-    "name": "Qena",
+    "name": "Qinā",
     "country": "EGY"
   },
   {
     "id": "EGY-24",
-    "name": "Sohag",
+    "name": "Sūhaj",
     "country": "EGY"
   },
   {
@@ -1526,7 +1526,7 @@
   },
   {
     "id": "EGY-28",
-    "name": "Al-Uqṣur",
+    "name": "Al Uqṣur",
     "country": "EGY"
   },
   {
@@ -2816,7 +2816,7 @@
   },
   {
     "id": "NED-02",
-    "name": "Friesland",
+    "name": "Fryslân",
     "country": "NED"
   },
   {
@@ -3536,7 +3536,7 @@
   },
   {
     "id": "RUS-12",
-    "name": "Chechnya",
+    "name": "Chechenskaya Respublika",
     "country": "RUS"
   },
   {
