@@ -53,5 +53,14 @@ jobs:
               actual = {r[1]:hashlib.sha256(r[3].encode()).hexdigest() for r in filtered if r[0]==kind}
               assert len(expected)==live[kind]['count']
               print('OBJECT_DIFF',kind,json.dumps({'missing':sorted(expected.keys()-actual.keys()),'extra':sorted(actual.keys()-expected.keys()),'changed':sorted(k for k in expected.keys() & actual.keys() if expected[k]!=actual[k])}),flush=True)
+          import difflib
+          live_ddl=json.loads(pathlib.Path('backend/maintenance/804-live-ddl-differences.json').read_text())
+          actual={(r[0],r[1]):r[3] for r in filtered}
+          for obj in live_ddl:
+              kind,name=obj['type'],obj['name']
+              assert hashlib.sha256(obj['sql'].encode()).hexdigest()==per_object[kind][name]
+              print('DDL_DIFF_BEGIN',name,flush=True)
+              print('\n'.join(difflib.unified_diff(actual[kind,name].splitlines(),obj['sql'].splitlines(),fromfile='replay',tofile='live',lineterm='')),flush=True)
+              print('DDL_DIFF_END',name,flush=True)
           assert all(matches), 'Live DDL fingerprints differ; investigate before certification'
           PY
