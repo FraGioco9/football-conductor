@@ -59,6 +59,20 @@ jobs:
               await page.evaluate(lang=>document.documentElement.lang=lang,lang);
               await page.waitForFunction(label=>document.querySelector('[data-admin-players-label="group.birthplace"]').textContent===label,label);
             }
-            console.log('Chromium geography dependencies and localization PASS');
+            const search=k=>page.locator('[data-players-dropdown="'+k+'"] input[type=search]');
+            await trigger('birthplaceCountry').press('Enter');
+            await search('birthplaceCountry').fill('ITA');
+            await search('birthplaceCountry').press('Enter');
+            assert.equal(await field('birthplaceCountry').inputValue(),'ITA');
+            await trigger('birthplaceCity').press('Enter');
+            await search('birthplaceCity').fill('Bologna');
+            await search('birthplaceCity').press('Enter');
+            assert.equal(await field('birthplaceCity').inputValue(),String(city[0]));
+            await trigger('club').press('Enter');
+            await search('club').fill('IT-1');
+            await search('club').press('Escape');
+            assert.equal(await trigger('club').getAttribute('aria-expanded'),'false');
+            assert.equal(await field('club').inputValue(),'none');
+            console.log('Chromium geography dependencies, localization and keyboard search PASS');
           }finally{await browser.close()}
           JS
