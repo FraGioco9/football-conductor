@@ -6,7 +6,7 @@ Status: **OPEN / Draft / HOLD**. This is a new acceptance phase, not a claim of 
 - Main: `53138ec164b31e2a112334dc9a6e07ef918904cc` (squash merge of #817; tree `c6483e818ada1ad1625939802496a7c0a1ed1e2c`).
 - #815 merged at `1dd8d4b604020f27d2f92615148053c20ec6ecb1`.
 - #817 certified HEAD `67aa8e652ae56738890e9e271230707b387ce80b`, identical integrated tree.
-- [ME-01 targeted 46138785599](https://github.com/FraGioco9/football-architect/actions/runs/46138785599), [Site 46138785587](https://github.com/FraGioco9/football-architect/actions/runs/46138785587), [Browser 46138785548](https://github.com/FraGioco9/football-architect/actions/runs/46138785548), [Admin 46138785531](https://github.com/FraGioco9/football-architect/actions/runs/46138785531), [gate 46138785540](https://github.com/FraGioco9/football-architect/actions/runs/46138785540): PASS on certified #817 HEAD, economic rehearsal inherited (not executed).
+- [ME-01 targeted 46138785599](https://github.com/FraGioco9/football-conductor/actions/runs/46138785599), [Site 46138785587](https://github.com/FraGioco9/football-conductor/actions/runs/46138785587), [Browser 46138785548](https://github.com/FraGioco9/football-conductor/actions/runs/46138785548), [Admin 46138785531](https://github.com/FraGioco9/football-conductor/actions/runs/46138785531), [gate 46138785540](https://github.com/FraGioco9/football-conductor/actions/runs/46138785540): PASS on certified #817 HEAD, economic rehearsal inherited (not executed).
 - Prior automated evidence is retained, not an owner visual acceptance or new QA execution.
 
 ## Inventory
