@@ -2746,6 +2746,8 @@ export function createPlayerMovement(options={}){
   // Actual delivery provenance permits trajectory-based positioning for
   // any active outfielder. It does not manufacture a block or interception.
   const nativeDeliveryPlans={};
+  const groundReceivingFacing=new Map();
+  const selectedGroundReceivingFacing=new Map();
   const delivery=collectiveControl?.delivery;
   if(!restartPlacement&&smallSided&&priorGroundLeadDelivery){
    const d=priorGroundLeadDelivery;
@@ -2754,6 +2756,11 @@ export function createPlayerMovement(options={}){
    if(receiver&&source&&(!collectiveApproaches||collectiveControl?.kind==='loose'&&delivery?.tick===d.tick&&delivery.recipientId===d.recipientId)&&!isNativeRecoveryLocked(collectiveControl,receiver.id,tick+1)){
     const plan=planPendingNativeGroundLeadReception({delivery:d,tick,ball:ballPosition,velocity:realBallVelocity,receiver,limits:PLAYER_KINEMATIC_LIMITS,isLegalTarget:()=>true});
     if(plan.status==='candidate')nativeDeliveryPlans[receiver.id]=Object.freeze({kind:'ground-receive-approach',plan});
+    // A validated live delivery also calls for body preparation when its
+    // last short rolling segment is too close for the sampled run planner.
+    // No target, rotation or contact is forced for an invalid delivery.
+    if(plan.status==='candidate'||plan.reason==='no-reachable-live-rolling-point')
+     groundReceivingFacing.set(receiver.id,Object.freeze({deliveryTick:d.tick,actorId:d.actorId,recipientId:receiver.id,observationTick:tick}));
    }
   }
   if(collectiveApproaches&&collectiveControl.kind==='loose'&&delivery&&Number.isSafeInteger(delivery.tick)&&tick>=delivery.tick&&tick-delivery.tick<180){
@@ -3309,6 +3316,10 @@ export function createPlayerMovement(options={}){
    const detouring=duelAlignment?.[p.id]?.detour===true&&!directedContactRelease&&duelSlide?.actorId!==p.id;
    const faceDuelBall=directedDribble&&smallActive.has(p.id)&&duelBallGap<1.65&&
     (!detouring||duelBallGap<0.70||Math.hypot(p.vx,p.vy)<0.15);
+   const receivingFacing=groundReceivingFacing.get(p.id);
+   const faceIncomingGroundBall=!!receivingFacing&&!restartPlacement&&!gettingUp&&!balance&&!sliding&&!nativeShoulders[p.id]&&!shoulderCollection&&!openCarryMotion[p.id]&&!opposedCarryMotion[p.id]&&duelBallGap>1e-6&&
+    (!nativeDeliveryPlans[p.id]||nativeDeliveryPlans[p.id].kind==='ground-receive-approach'&&target===nativeDeliveryPlans[p.id].plan.target);
+   if(faceIncomingGroundBall)selectedGroundReceivingFacing.set(p.id,Object.freeze({...receivingFacing,ball:Object.freeze({x:ball.x,y:ball.y}),source:'native-ground-receiver-face-live-ball'}));
    const wantedFacing=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?
     advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):keeperDuel?
     advanceGoalkeeperBallOrientation(p,ball,PLAYER_KINEMATIC_LIMITS):
@@ -3320,7 +3331,7 @@ export function createPlayerMovement(options={}){
      openCarryMotion[p.id]?.cycle?.faceBall===true||
      openCarryMotion[p.id]?.cycle?.turnContactHandoff===true)&&duelBallGap>.12?
      advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):
-    faceDuelBall?advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):
+    (faceIncomingGroundBall||faceDuelBall)?advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):
     advancePlayerOrientation(p.facingRad,p.vx,p.vy,PLAYER_KINEMATIC_LIMITS);
    if(shoe){
     const facing=projectNativeShoeBodyFacing(
@@ -3446,6 +3457,7 @@ export function createPlayerMovement(options={}){
     return Object.freeze({
      tick:tick+1,id:p.id,team:p.team,kind,
      ...(kind==='ground-receive-approach'?{groundLeadApproach:nativeDeliveryPlans[p.id].plan}:{}),
+     ...(selectedGroundReceivingFacing.has(p.id)?{groundReceivingFacing:selectedGroundReceivingFacing.get(p.id)}:{}),
      ...(kind==='carry-ball'&&selectedShieldingWaypoints.has(p.id)?{shieldingWaypoint:Object.freeze({tick:tick+1,...selectedShieldingWaypoints.get(p.id),source:'selected-native-shielding-waypoint'})}:{}),
      ...(shoulderBalance[p.id]?{shoulderBalanceRecovery:true,shoulderBalancePhase:shoulderBalance[p.id].phase}:{}),
      ...(isShoulderCollecting(duelTransition,p.id,tick+1)?{shoulderCollection:true}:{}),
