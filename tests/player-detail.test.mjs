@@ -1185,7 +1185,7 @@ test('NAV-PERSIST-01 Player Detail owns its public request and refuses stale cro
  assert.equal(doc.documentElement.dataset.playerDetailView,undefined);
  const next=makeRoot(),disposeNext=window.fcMountPlayerDetail(next);
  assert.equal(requests.length,2);assert.equal(requests[1].url,'/api/players/43');
- const reply=id=>({ok:true,headers:{get:()=> 'cc-denomination-v2'},json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
+ const reply=id=>({ok:true,headers:{get:name=>name.toLowerCase()==='x-fc-cc-denomination'?'cc-denomination-v2':null},json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
  requests[1].resolve(reply(43));await new Promise(resolve=>setImmediate(resolve));
  assert.equal(doc.title,'Player 43 — Football Conductor');
  requests[0].resolve(reply(42));await new Promise(resolve=>setImmediate(resolve));

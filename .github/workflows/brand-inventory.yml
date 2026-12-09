@@ -65,6 +65,7 @@ jobs:
             writeFileSync(join(process.env.RUNNER_TEMP,'brand-inventory',name+'.json'),JSON.stringify(report,null,2));
           }
           console.log(JSON.stringify({head:reports.broad.head,trackedPaths:reports.broad.trackedPaths,rules:reports.broad.groups.length,codeIdentifiers:reports.code.identifiers.length,noncodeIdentifiers:reports.noncode.identifiers.length}));
+          for(const [kind,report] of Object.entries(reports))if(kind!=='broad')for(const item of report.identifiers)console.log('BRAND_IDENTIFIER '+JSON.stringify({kind,identifier:item.identifier,matches:item.matches}));
           NODE
       - uses: actions/upload-artifact@v4
         with:
@@ -85,6 +86,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: Browser storage and proxy contracts
+        run: node --test tests/inbox-page.test.mjs tests/shared-nonproduction-proxy.test.mjs tests/dev-admin-api-proxy.test.mjs tests/dev-shared-d1.test.mjs tests/player-detail.test.mjs
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix backend run typecheck
       - name: Authentication and CSRF runtime
@@ -93,5 +96,3 @@ jobs:
       - name: CSRF policy contracts
         working-directory: backend
         run: node --experimental-strip-types --test tests/csrf-policy.test.ts
-      - name: Browser storage and proxy contracts
-        run: node --test tests/inbox-page.test.mjs tests/shared-nonproduction-proxy.test.mjs tests/dev-admin-api-proxy.test.mjs tests/dev-shared-d1.test.mjs tests/player-detail.test.mjs
