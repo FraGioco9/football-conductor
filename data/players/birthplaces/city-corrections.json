@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "reviewed-first-four-batches",
+  "status": "reviewed-five-batches",
   "staging_run": 48312130704,
   "staging_artifact": 16291006008,
   "staging_sha256": "6afd147f8dd8dbc375a4864840034ea1376266dd45276c16d7fb10941dd5a30c",
@@ -3899,6 +3899,47 @@
       "source_url": "https://download.geonames.org/export/dump/KR.zip",
       "source_sha256": "acc76f0ba667f8c382b9b823cd032974b14cf13f6bd624afdab678f6833fd48f",
       "matches_original": true
+    },
+    {
+      "country": "CIV",
+      "original_count": 200,
+      "excluded": [
+        {
+          "id": 2287981,
+          "city": "Guézon",
+          "region_id": "CIV-78",
+          "region": "Montagnes",
+          "country": "CIV",
+          "population": 20057,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 2281794,
+          "city": "Sémien",
+          "ascii_name": "Semien",
+          "region_id": "CIV-78",
+          "region": "Montagnes",
+          "country": "CIV",
+          "population": 13762,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "78",
+            "",
+            "",
+            ""
+          ],
+          "lat": 7.61419,
+          "lon": -7.12955,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/CI.zip",
+      "source_sha256": "e51d5314c83aa9ed569790747c72660f078cad6d4560cee42124c8e12df050a0",
+      "matches_original": true
     }
   ],
   "england_rejected_candidate_names": [
@@ -3929,6 +3970,38 @@
       "source": "https://www.ibge.gov.br/cidades-e-estados/df/brasilia.html",
       "reason": "Official whole federal district census total, replacing mixed city/administrative region population boundary",
       "previous_population": 2207718
+    },
+    {
+      "id": 7849877,
+      "previous_population": 23595,
+      "population": 14530,
+      "year": 2014,
+      "source": "https://www.ins.ci/documents/rgph/NAWA.pdf#page=12",
+      "reason": "Belleville in Dapéoua, locality population, not subprefecture."
+    },
+    {
+      "id": 12688221,
+      "previous_population": 23595,
+      "population": 18202,
+      "year": 2014,
+      "source": "https://ins.ci/documents/rgph/HAUT_SASSANDRA.pdf",
+      "reason": "Belle-Ville in Zoukougbeu, locality population."
+    },
+    {
+      "id": 2287980,
+      "previous_population": 20057,
+      "population": 15410,
+      "year": 2021,
+      "source": "https://media-files.abidjan.net/document/docs/document_r01rn3es3ii.pdf",
+      "reason": "Guézon in Duékoué, 2021 locality population, not subprefecture."
+    },
+    {
+      "id": 2281794,
+      "previous_population": 13762,
+      "population": 17121,
+      "year": 2021,
+      "source": "https://media-files.abidjan.net/document/docs/document_r01rn3es3ii.pdf",
+      "reason": "Sémien locality count in 2021 urbanization report, not subprefecture."
     }
   ],
   "third_batch_evidence": {
@@ -3945,5 +4018,15 @@
       8858096
     ],
     "review_run": 48321905263
+  },
+  "fifth_batch_evidence": {
+    "run": 48323878969,
+    "artifact": 16294718584,
+    "sha256": "5f41a55377a6a59bd2e679bade04bd4bbf859180e665c93f5e5d5e1e7e9d3025",
+    "rejected": [
+      2279403
+    ],
+    "rejection_reason": "Zégban 1 and Zégban 2 are separate census localities; aggregate candidate ambiguous",
+    "reference": "https://www.ins.ci/documents/rgph/GBOKLE.pdf"
   }
 }

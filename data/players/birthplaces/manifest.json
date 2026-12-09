@@ -127,7 +127,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "ddf8a992c750aec1a21bcfdee61e4a4830efc2f5bc9b9eaf863c8ada590901f9"
+      "sha256": "d5b77602a9279abf10c8f9fb7b6b154f123a71aec66a1ceb14dccf454987510f"
     },
     {
       "code": "CMR",
@@ -476,8 +476,9 @@
   "assembly_run": 48185747621,
   "region_name_policy": "local endonyms in Latin script; retain diacritics",
   "region_name_review_sha256": "6f3b132376465b28369b42cc73f904f8c62ff71b0b4e3da0a3f0cf571d823f69",
-  "city_correction_sha256": "85c58a20cc47aae9c8f23c9fbb1973c882090731acdfbad44018466df3e14266",
+  "city_correction_sha256": "22627f50e3933272a2c3b2b3d05fb5be2e7eaf55acc36a65aac9d7fc76069d49",
   "city_correction_source_run": 48312130704,
   "city_name_review_sha256": "01f2a53649c613d7911e86a99b39805bc03d73d19409ea49e2a2f75aaa285270",
-  "city_name_policy": "Local Latin-script names, preserving appropriate diacritics"
+  "city_name_policy": "Local Latin-script names, preserving appropriate diacritics",
+  "city_homonym_review_sha256": "329372aa18c308c898036208e815ebe4f05c366b38a70adc3fb4a15b9ab5f52d"
 }

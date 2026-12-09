@@ -848,24 +848,6 @@
       "club_exception": false
     },
     {
-      "id": 7849877,
-      "city": "Belleville",
-      "region_id": "CIV-76",
-      "region": "Bas-Sassandra",
-      "country": "CIV",
-      "population": 23595,
-      "club_exception": false
-    },
-    {
-      "id": 12688221,
-      "city": "Belleville",
-      "region_id": "CIV-96",
-      "region": "Sassandra-Marahoué",
-      "country": "CIV",
-      "population": 23595,
-      "club_exception": false
-    },
-    {
       "id": 2292180,
       "city": "Bangolo Tahouake",
       "region_id": "CIV-78",
@@ -1091,24 +1073,6 @@
       "club_exception": false
     },
     {
-      "id": 2287980,
-      "city": "Guézon",
-      "region_id": "CIV-78",
-      "region": "Montagnes",
-      "country": "CIV",
-      "population": 20057,
-      "club_exception": false
-    },
-    {
-      "id": 2287981,
-      "city": "Guézon",
-      "region_id": "CIV-78",
-      "region": "Montagnes",
-      "country": "CIV",
-      "population": 20057,
-      "club_exception": false
-    },
-    {
       "id": 12687196,
       "city": "Bléniméouin",
       "region_id": "CIV-78",
@@ -1235,6 +1199,15 @@
       "club_exception": false
     },
     {
+      "id": 12688221,
+      "city": "Belleville",
+      "region_id": "CIV-96",
+      "region": "Sassandra-Marahoué",
+      "country": "CIV",
+      "population": 18202,
+      "club_exception": false
+    },
+    {
       "id": 2282240,
       "city": "Rubino",
       "region_id": "CIV-82",
@@ -1331,6 +1304,15 @@
       "region": "Montagnes",
       "country": "CIV",
       "population": 17216,
+      "club_exception": false
+    },
+    {
+      "id": 2281794,
+      "city": "Sémien",
+      "region_id": "CIV-78",
+      "region": "Montagnes",
+      "country": "CIV",
+      "population": 17121,
       "club_exception": false
     },
     {
@@ -1568,6 +1550,15 @@
       "club_exception": false
     },
     {
+      "id": 2287980,
+      "city": "Guézon",
+      "region_id": "CIV-78",
+      "region": "Montagnes",
+      "country": "CIV",
+      "population": 15410,
+      "club_exception": false
+    },
+    {
       "id": 2279214,
       "city": "Zoukougbeu",
       "region_id": "CIV-96",
@@ -1736,6 +1727,15 @@
       "region": "Goh-Djiboua",
       "country": "CIV",
       "population": 14587,
+      "club_exception": false
+    },
+    {
+      "id": 7849877,
+      "city": "Belleville",
+      "region_id": "CIV-76",
+      "region": "Bas-Sassandra",
+      "country": "CIV",
+      "population": 14530,
       "club_exception": false
     },
     {

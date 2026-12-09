@@ -764,7 +764,7 @@
           "country": "CIV",
           "region_id": "CIV-76",
           "region": "Bas-Sassandra",
-          "population": 23595,
+          "population": 14530,
           "club_exception": false,
           "source_admin_codes": [
             "76",
@@ -779,7 +779,7 @@
           "country": "CIV",
           "region_id": "CIV-96",
           "region": "Sassandra-Marahoué",
-          "population": 23595,
+          "population": 18202,
           "club_exception": false,
           "source_admin_codes": [
             "96",
@@ -797,62 +797,12 @@
           ],
           "km": 77.34,
           "same_region": false,
-          "same_population": true,
+          "same_population": false,
           "same_admin_codes": false
         }
       ],
       "decision": "retain-distinct-location",
-      "population_review": "unresolved-equal-source-populations"
-    },
-    {
-      "country": "CIV",
-      "name": "Guézon",
-      "members": [
-        {
-          "id": 2287980,
-          "city": "Guézon",
-          "country": "CIV",
-          "region_id": "CIV-78",
-          "region": "Montagnes",
-          "population": 20057,
-          "club_exception": false,
-          "source_admin_codes": [
-            "78",
-            "",
-            "",
-            ""
-          ]
-        },
-        {
-          "id": 2287981,
-          "city": "Guézon",
-          "country": "CIV",
-          "region_id": "CIV-78",
-          "region": "Montagnes",
-          "population": 20057,
-          "club_exception": false,
-          "source_admin_codes": [
-            "78",
-            "",
-            "",
-            ""
-          ]
-        }
-      ],
-      "pairs": [
-        {
-          "ids": [
-            2287980,
-            2287981
-          ],
-          "km": 67.43,
-          "same_region": true,
-          "same_population": true,
-          "same_admin_codes": true
-        }
-      ],
-      "decision": "retain-distinct-location",
-      "population_review": "unresolved-equal-source-populations"
+      "population_review": "resolved-by-locality-census-2014"
     },
     {
       "country": "COL",
@@ -3074,5 +3024,6 @@
       "decision": "retain-distinct-location",
       "population_review": "not-individually-certified"
     }
-  ]
+  ],
+  "final_correction_source_run": 48323878969
 }
