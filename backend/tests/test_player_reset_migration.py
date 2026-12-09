@@ -17,6 +17,14 @@ class PlayerResetMigrationTest(unittest.TestCase):
         db.execute("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?, ?,0,'fixture','{}','[{}]',1,'fixture','committed',1,2,1)",(draft,generation))
         payload=json.dumps({'id':193,'age':18,'initial_age':18,'retirement_age':39,'first_name':'Synthetic','last_name':'Player','career_status':'active','nationality':'ITA','attributes':{'speed':50}})
         db.execute("INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(193,?,?,0,?,1)",(draft,generation,payload))
+        payload2=json.dumps({**json.loads(payload),'id':194})
+        db.execute("INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(194,?,?,0,?,1)",(draft,generation,payload2))
+        db.execute("INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(194,?,'fixture',0,1,'fixture-mandate')",(generation,))
+        mandate=db.execute('SELECT id FROM player_agent_mandates WHERE player_id=194').fetchone()[0]
+        db.execute("""INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_arc,minimum_arc,reference_arc,maximum_arc,policy_version,signed_mandate_id,signing_key)
+            VALUES(194,?,'IT-1',1,0,1,56,40,40,40,80,'contract-draft-v1',?,'fixture-contract')""",(generation,mandate))
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.execute('DELETE FROM player_signed_contracts')
         accounts=db.execute('SELECT * FROM player_accounts').fetchall()
         before=db.execute('SELECT * FROM world_state').fetchall()
         db.execute("CREATE TABLE reset_test_parent(id INTEGER PRIMARY KEY)")
@@ -42,5 +50,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
         self.assertEqual(db.execute('SELECT * FROM world_state').fetchall(),before)
         self.assertEqual(db.execute('SELECT * FROM player_reset_permit').fetchall(),[])
         self.assertEqual(db.execute('SELECT COUNT(*) FROM generated_players').fetchone()[0],0)
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM player_signed_contracts').fetchone()[0],0)
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM player_agent_mandates').fetchone()[0],0)
         self.assertEqual(db.execute('SELECT * FROM player_accounts').fetchall(),accounts)
         self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
