@@ -19,13 +19,25 @@ const maintenanceWords={
  fr:['À réexaminer','À supprimer','Suppression bloquée','Conservation à revoir','Quarantaine expirée','Reçus expirés','Destinataires expirés','Confirmations expirées','Réponses incertaines']
 };
 const maintenanceLabels=lang=>maintenanceWords[lang]??maintenanceWords.en;
-const labels=lang=>({...Object.fromEntries(keys.map((k,i)=>[k,(words[lang]??words.en)[i]])),...Object.fromEntries(replyKeys.map((k,i)=>[k,(replyWords[lang]??replyWords.en)[i]]))});
+const exportKeys=["exportConversation","exportWarning","exportEvidence","exportVerified","exportNext","exportConfirm","exportText","exportRedacted","exportApprove","exportClose","exportApproved","exportIncomplete","exportLimit","exportLogin","exportRejected"];
+const exportWords={"en":["Export conversation","Confidential review only. Verify the requester independently; no file or delivery is created.","Evidence reference (UUID)","I have independently verified the requester and scope.","Prepare next page","Read this page using a single-use confirmation?","Review and redact the text","I reviewed the text and removed third-party or unrelated information.","Confirm review","Close review","Review complete in memory; delivery is disabled.","Incomplete projection. Escalate for a separate review.","Page limit or 8 MiB limit reached. No complete review can be approved.","Log in again using the usual login before continuing. A changed session requires a new review.","Rejected (not sent)"],"it":["Esporta conversazione","Solo revisione riservata. Verifica il richiedente separatamente; non vengono creati file o effettuate consegne.","Riferimento alla verifica (UUID)","Ho verificato separatamente il richiedente e l’ambito.","Prepara prossima pagina","Leggere questa pagina usando una conferma monouso?","Rivedi e oscura il testo","Ho revisionato il testo e rimosso informazioni di terzi o non pertinenti.","Conferma revisione","Chiudi revisione","Revisione completata in memoria; consegna disabilitata.","Proiezione incompleta. Richiedere una revisione separata.","Raggiunto il limite di messaggi o 8 MiB. La revisione completa non può essere approvata.","Accedi nuovamente con il normale login prima di continuare. Una nuova sessione richiede una nuova revisione.","Rifiutata (non inviata)"],"de":["Unterhaltung exportieren","Nur vertrauliche Prüfung. Antragsteller unabhängig prüfen; keine Datei und kein Versand.","Prüfreferenz (UUID)","Antragsteller und Umfang wurden unabhängig geprüft.","Nächste Seite vorbereiten","Diese Seite mit einer Einmalbestätigung lesen?","Text prüfen und schwärzen","Ich habe fremde oder sachfremde Informationen entfernt.","Prüfung bestätigen","Prüfung schließen","Prüfung im Speicher abgeschlossen; Zustellung deaktiviert.","Unvollständige Ansicht. Gesonderte Prüfung erforderlich.","Nachrichtenlimit oder 8 MiB erreicht. Keine vollständige Freigabe möglich.","Erneut normal anmelden. Eine neue Sitzung erfordert eine neue Prüfung.","Abgelehnt (nicht gesendet)"],"es":["Exportar conversación","Solo revisión confidencial. Verifica al solicitante por separado; no se crea archivo ni se entrega.","Referencia de verificación (UUID)","He verificado por separado al solicitante y el alcance.","Preparar siguiente página","¿Leer esta página con una confirmación de un solo uso?","Revisar y ocultar texto","He revisado el texto y eliminado información de terceros o ajena.","Confirmar revisión","Cerrar revisión","Revisión completada en memoria; entrega desactivada.","Proyección incompleta. Solicita otra revisión.","Límite de mensajes u 8 MiB alcanzado. No se puede aprobar una revisión completa.","Vuelve a iniciar sesión normalmente. Una sesión nueva requiere otra revisión.","Rechazada (no enviada)"],"fr":["Exporter la conversation","Révision confidentielle uniquement. Vérifiez le demandeur séparément ; aucun fichier ni envoi.","Référence de vérification (UUID)","J’ai vérifié séparément le demandeur et le périmètre.","Préparer la page suivante","Lire cette page avec une confirmation à usage unique ?","Relire et masquer le texte","J’ai relu le texte et retiré les informations de tiers ou hors périmètre.","Confirmer la révision","Fermer la révision","Révision terminée en mémoire ; transmission désactivée.","Projection incomplète. Une révision distincte est requise.","Limite de messages ou 8 Mio atteinte. Révision complète non approuvable.","Reconnectez-vous normalement. Une nouvelle session impose une nouvelle révision.","Refusée (non envoyée)"]};
+const labels=lang=>({...Object.fromEntries(keys.map((k,i)=>[k,(words[lang]??words.en)[i]])),...Object.fromEntries(replyKeys.map((k,i)=>[k,(replyWords[lang]??replyWords.en)[i]])),...Object.fromEntries(exportKeys.map((k,i)=>[k,(exportWords[lang]??exportWords.en)[i]]))});
 const id=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const integer=v=>Number.isSafeInteger(v)&&v>=0;
 const statuses=['OPEN','WAITING_FOR_REPLY','RESOLVED'];
 const summary=v=>v&&id(v.id)&&typeof v.correspondent==='string'&&v.correspondent.length<=254&&typeof v.subject==='string'&&v.subject.length<=512&&statuses.includes(v.status)&&integer(v.latest_at)&&integer(v.version)&&integer(v.read_revision)&&[0,1].includes(v.unread);
 const validCursor=v=>v===null||v&&integer(v.at)&&id(v.id);
 const validMessage=v=>v&&id(v.id)&&integer(v.sequence)&&integer(v.received_at)&&typeof v.subject==='string'&&typeof v.body==='string'&&v.body.length<=131072&&integer(v.omitted_attachment_count)&&v.omitted_attachment_count<=5&&['INBOUND','OUTBOUND'].includes(v.direction);
+export const SUPPORT_EXPORT_BYTES=8*1024*1024;
+const exportBytes=text=>new TextEncoder().encode(text).length;
+// Validate the exact bounded projection before rendering any private text.
+export function validateSupportExportPage(data,conversation,offset){
+ const c=data?.conversation;
+ if(!data||data.ok!==true||data.reviewRequired!==true||data.conversationId!==conversation.id||data.version!==conversation.version||data.offset!==offset||!integer(offset)||offset>=500||offset%3!==0||!c||c.correspondent!==conversation.correspondent||c.subject!==conversation.subject||c.status!==conversation.status||!Array.isArray(data.items)||data.items.length>Math.min(3,500-offset)||offset>0&&!data.items.length||typeof data.scopeLimitReached!=='boolean')return false;
+ if(data.nextOffset!==null&&(data.nextOffset!==offset+3||data.nextOffset>=500||data.items.length!==3||data.scopeLimitReached))return false;
+ if(data.scopeLimitReached&&(offset!==498||data.items.length!==2||data.nextOffset!==null))return false;
+ return data.items.every(m=>m&&((m.direction==='INBOUND'&&m.state==='RECEIVED')||(m.direction==='OUTBOUND'&&['ACCEPTED','REJECTED'].includes(m.state)))&&typeof m.subject==='string'&&m.subject.length<=512&&typeof m.body==='string'&&m.body.length<=131072&&integer(m.eventAt)&&m.eventAt<=253402300799&&integer(m.omittedAttachmentCount)&&m.omittedAttachmentCount<=5);
+}
 export function mountSupport(win){
  const doc=win.document,host=doc.querySelector('#app-admin'),directory=host?.querySelector('[data-admin-directory]');
  if(!directory||host.querySelector('[data-support-workspace]'))return;
@@ -59,13 +71,13 @@ export function mountSupport(win){
  left.append(form,maintenance,list,pager);right.dataset.supportDetail='';
  grid.append(left,right);workspace.append(bar,feedback,grid);host.append(workspace);
  let active=false,canManage=false,epoch=0,controller=null,busy=false,actor=null;
- let selected=null,cursor=null,nextCursor=null,history=[],criteria={filter:'ACTIVE',search:''},current=null;
- function clearDetail(){disposeDetailSelects();current=null;right.replaceChildren(el('p','',tr().select))}
+ let selected=null,cursor=null,nextCursor=null,history=[],criteria={filter:'ACTIVE',search:''},current=null,exportReview=null;
+ function clearDetail(){clearExportReview();disposeDetailSelects();current=null;right.replaceChildren(el('p','',tr().select))}
  function clearContent(){maintenance.textContent='';maintenance.hidden=true;list.replaceChildren();clearDetail();selected=null;search.value='';filter.value='ACTIVE';syncSelects();criteria={filter:'ACTIVE',search:''};cursor=null;nextCursor=null;history=[];prev.disabled=true;next.disabled=true}
  function invalidate(){++epoch;controller?.abort();controller=null;busy=false;actor=null;canManage=false;clearContent();workspace.hidden=true;directory.hidden=false;active=false}
  function close(){invalidate();openButton.focus()}
  function message(key){feedback.textContent=key?tr()[key]:''}
- function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value);syncSelects()}
+ function controls(value){busy=value;workspace.setAttribute('aria-busy',String(value));form.querySelectorAll('input,select,button').forEach(n=>n.disabled=value);refresh.disabled=value;prev.disabled=value||!history.length;next.disabled=value||!nextCursor;right.querySelectorAll('button,select,textarea,input').forEach(n=>n.disabled=value||n.dataset.disabled==='true');list.querySelectorAll('button').forEach(n=>n.disabled=value);syncSelects()}
  async function request(payload,signal){
   const session=await win.fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
   if(!session.ok)throw {status:session.status};
@@ -80,15 +92,16 @@ export function mountSupport(win){
  async function run(fn,mutation=false){
   if(busy||!active||doc.hidden)return;
   const ticket=++epoch;controller=new AbortController();const signal=controller.signal;
-  const timer=win.setTimeout(()=>controller?.abort(),12000);
+  const timer=win.setTimeout(()=>{if(ticket===epoch){controller?.abort();if(exportReview)invalidate()}},12000);
   controls(true);message('');
   try{const notice=await fn(signal,()=>ticket===epoch&&active&&!signal.aborted);if(ticket===epoch)message(notice||'')}
   catch(error){
    if(ticket!==epoch)return;
+   const reviewing=!!exportReview;
    // Clear all previous private data on failure. Never retry a write.
    clearContent();
    if(error?.status===401||error?.status===403){canManage=false;actor=null}
-   message(error?.status===401||error?.status===403?'denied':error?.status===409?'changed':mutation?'unknown':'unavailable');
+   message(reviewing&&(error?.status===401||error?.status===403)?'exportLogin':error?.status===401||error?.status===403?'denied':error?.status===409?'changed':mutation?'unknown':'unavailable');
   }finally{win.clearTimeout(timer);if(ticket===epoch){controller=null;controls(false)}}
  }
  async function open(){
@@ -123,13 +136,14 @@ export function mountSupport(win){
  async function previous(){if(history.length&&!busy){const target=history.pop();selected=null;clearDetail();await loadList(target)}}
  async function fetchDetail(target,before,signal,valid){
   const data=await request({op:'detail',id:target,before},signal);
+  if(data?.privacy!==undefined&&typeof data.privacy?.canExport!=='boolean')throw Error('invalid_privacy');
   if(!summary(data?.conversation)||data.conversation.id!==target||!Array.isArray(data.messages)||data.messages.length>3||!data.messages.every(validMessage)||typeof data.reply?.canReply!=='boolean'||![null,'PENDING','ACCEPTED','REJECTED','UNKNOWN'].includes(data.reply.state)||!(data.nextBefore===null||integer(data.nextBefore)&&data.nextBefore>0))throw Error('invalid_detail');
   if(!valid())return;selected=target;current=data.conversation;
   for(const b of list.querySelectorAll('[data-support-conversation]'))b.setAttribute('aria-pressed',String(b.dataset.supportConversation===selected));
   renderDetail(data);
  }
  function renderDetail(data){
-  const c=data.conversation;disposeDetailSelects();right.replaceChildren();
+  const c=data.conversation;clearExportReview();disposeDetailSelects();right.replaceChildren();
   right.append(el('h3','support-subject',c.subject||tr().noSubject),el('p','support-correspondent',c.correspondent),el('p','support-row-meta',tr()[c.status]+' · '+date(c.latest_at)));
   const actions=el('div','support-bar');
   actions.append(button(c.unread?'markRead':'markUnread',()=>{
@@ -141,6 +155,7 @@ export function mountSupport(win){
    const change=button('change',()=>{const status=select.value;if(status===c.status)return;if(status==='RESOLVED'&&!win.confirm(tr().resolveConfirm))return;if(c.status==='RESOLVED'&&!win.confirm(tr().reopenConfirm))return;void mutate({op:'status',id:c.id,version:c.version,status,reopenConfirmed:c.status==='RESOLVED'})});
    actions.append(select,change);mountSelect(select);
   }
+  if(data.privacy?.canExport===true&&canManage)actions.append(button('exportConversation',()=>beginExportReview(c)));
   right.append(actions);
   if(data.nextBefore!==null)right.append(button('older',()=>void showDetail(c.id,data.nextBefore)));
   for(const m of data.messages){
@@ -166,6 +181,98 @@ export function mountSupport(win){
   text.addEventListener('input',update);update();
   composer.append(el('p','support-row-meta',tr().to+': '+c.correspondent),label,text,send);right.append(composer);
  }
+ // Confidential text review only: no download, external handoff or persistence.
+ function clearExportReview(){
+  const r=exportReview;
+  if(!r)return;
+  exportReview=null;win.clearTimeout(r.timer);
+  r.text.value='';r.evidence.value='';r.verified.checked=false;r.redacted.checked=false;
+  r.scope=null;r.evidenceRef=null;r.bytes=0;r.offset=null;r.panel.remove();
+ }
+ function reviewAlive(r){return exportReview===r&&active&&!doc.hidden&&win.performance.now()<r.deadline}
+ function armReview(r,deadline){
+  r.deadline=Math.min(r.deadline,deadline);
+  win.clearTimeout(r.timer);
+  r.timer=win.setTimeout(()=>{if(exportReview===r)invalidate()},Math.max(0,r.deadline-win.performance.now()));
+ }
+ function exportControl(node,disabled){node.dataset.disabled=String(disabled);node.disabled=busy||disabled}
+ function syncExport(r){
+  const locked=r.evidenceRef!==null;
+  r.evidence.readOnly=locked;
+  exportControl(r.verified,locked);
+  exportControl(r.next,r.offset===null||r.approved||!(locked||id(r.evidence.value.trim())&&r.verified.checked));
+  r.text.readOnly=!r.complete||r.approved;
+  exportControl(r.redacted,!r.complete||r.approved);
+  exportControl(r.approve,!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||exportBytes(r.text.value)>SUPPORT_EXPORT_BYTES);
+ }
+ function beginExportReview(c){
+  if(busy||!active||doc.hidden||selected!==c.id||current?.version!==c.version)return;
+  clearExportReview();disposeDetailSelects();right.replaceChildren();
+  const panel=el('section','support-composer');panel.dataset.supportExportReview='';
+  const heading=el('h3','',tr().exportConversation);
+  const evidenceLabel=el('label','',tr().exportEvidence),evidence=el('input');evidence.type='text';evidence.id='support-export-evidence';evidence.maxLength=36;evidence.autocomplete='off';evidence.spellcheck=false;evidenceLabel.htmlFor=evidence.id;
+  const verified=el('input');verified.type='checkbox';
+  const verifiedLabel=el('label');verifiedLabel.append(verified,doc.createTextNode(' '+tr().exportVerified));
+  const textLabel=el('label','',tr().exportText),text=el('textarea');text.id='support-export-text';textLabel.htmlFor=text.id;text.rows=12;text.maxLength=SUPPORT_EXPORT_BYTES;text.autocomplete='off';text.spellcheck=false;text.setAttribute('autocapitalize','off');text.setAttribute('translate','no');
+  const redacted=el('input');redacted.type='checkbox';
+  const redactedLabel=el('label');redactedLabel.append(redacted,doc.createTextNode(' '+tr().exportRedacted));
+  const status=el('p','support-row-meta');status.setAttribute('role','status');
+  const next=button('exportNext',()=>void exportPage(r),true),approve=button('exportApprove',()=>void approveExportReview(r),true),cancel=button('exportClose',()=>{if(!busy)void showDetail(c.id)});
+  const r={panel,evidence,verified,text,redacted,status,next,approve,c,scope:null,evidenceRef:null,offset:0,bytes:0,complete:false,approved:false,deadline:win.performance.now()+300000,timer:null};
+  exportReview=r;armReview(r,r.deadline);
+  for(const node of [evidence,verified,text,redacted])node.addEventListener('input',()=>{if(node===text)r.redacted.checked=false;syncExport(r)});
+  const actions=el('div','support-bar');actions.append(cancel,next,approve);
+  panel.append(heading,el('p','support-omission',tr().exportWarning),evidenceLabel,evidence,verifiedLabel,status,textLabel,text,redactedLabel,actions);right.append(panel);
+  syncExport(r);evidence.focus();
+ }
+ async function prepareExport(r,offset,signal,valid){
+  if(!reviewAlive(r))throw {status:409};
+  const command={operation:'EXPORT_PAGE',id:r.c.id,version:r.c.version,evidenceRef:r.evidenceRef,offset};
+  const started=win.performance.now();
+  const prepared=await request({op:'sensitive_prepare',command},signal);
+  if(!valid()||!reviewAlive(r))throw {status:409};
+  if(!id(prepared?.confirmationId)||!integer(prepared.expiresAt)||!integer(prepared.remainingSeconds)||prepared.remainingSeconds<1||prepared.remainingSeconds>300||typeof prepared.reviewScope!=='string'||!/^[a-f0-9]{64}$/.test(prepared.reviewScope))throw Error('export_prepare');
+  if(r.scope!==null&&r.scope!==prepared.reviewScope)throw {status:409};
+  r.scope=prepared.reviewScope;
+  armReview(r,started+prepared.remainingSeconds*1000-1000);
+  if(!reviewAlive(r))throw {status:409};
+  return {command,confirmationId:prepared.confirmationId};
+ }
+ async function exportPage(r){
+  if(busy||!reviewAlive(r)||r.offset===null||r.approved)return;
+  if(r.evidenceRef===null){
+   const evidence=r.evidence.value.trim();
+   if(!id(evidence)||!r.verified.checked)return;
+   r.evidenceRef=evidence;syncExport(r);
+  }
+  return run(async(signal,valid)=>{
+   const offset=r.offset,prepared=await prepareExport(r,offset,signal,valid);
+   if(!win.confirm(tr().exportConfirm)){clearExportReview();await fetchDetail(r.c.id,null,signal,valid);return}
+   if(!valid()||!reviewAlive(r))throw {status:409};
+   const data=await request({op:'sensitive_execute',...prepared},signal);
+   if(!valid()||!reviewAlive(r))throw {status:409};
+   if(!validateSupportExportPage(data,r.c,offset))throw Error('export_projection');
+   const l=tr(),header=offset===0?l.to+': '+data.conversation.correspondent+'\n'+data.conversation.subject+'\n'+l[data.conversation.status]+'\n\n':'';
+   const pageText=header+data.items.map(m=>(m.state==='RECEIVED'?l.received:m.state==='REJECTED'?l.exportRejected:l.accepted)+' · '+date(m.eventAt)+'\n'+m.subject+'\n'+m.body+(m.omittedAttachmentCount?'\n'+l.omitted+': '+m.omittedAttachmentCount:'')+'\n\n').join('');
+   const pageBytes=exportBytes(pageText);
+   if(r.bytes+pageBytes>SUPPORT_EXPORT_BYTES){r.offset=null;r.status.textContent=l.exportLimit+' '+l.exportIncomplete;syncExport(r);return}
+   r.bytes+=pageBytes;r.text.value+=pageText;
+   r.offset=data.nextOffset;
+   r.complete=r.offset===null&&!data.scopeLimitReached;
+   r.status.textContent=data.scopeLimitReached?l.exportLimit+' '+l.exportIncomplete:r.complete?l.exportText:String(offset+data.items.length)+' / 500';
+   syncExport(r);
+  },true);
+ }
+ async function approveExportReview(r){
+  if(busy||!reviewAlive(r)||!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||exportBytes(r.text.value)>SUPPORT_EXPORT_BYTES)return;
+  return run(async(signal,valid)=>{
+   // A final scope/permission/version/session check uses the existing prepare
+   // endpoint. Its unused single-use ticket expires; it authorizes no handoff.
+   await prepareExport(r,0,signal,valid);
+   if(!valid()||!reviewAlive(r))throw {status:409};
+   r.approved=true;r.status.textContent=tr().exportApproved;syncExport(r);
+  },true);
+ }
  async function submitReply(payload){return run(async(signal,valid)=>{
   const result=await request(payload,signal);
   if(result?.receiptId!==payload.requestId||!['ACCEPTED','REJECTED','UNKNOWN'].includes(result.state))throw Error('unconfirmed');
@@ -173,7 +280,7 @@ export function mountSupport(win){
   await fetchList(cursor,signal,valid);if(valid())await fetchDetail(payload.id,null,signal,valid);
   return result.state==='ACCEPTED'?'accepted':result.state==='REJECTED'?'rejected':'sendBlocked';
  },true)}
- async function showDetail(target,before=null){return run((signal,valid)=>fetchDetail(target,before,signal,valid))}
+ async function showDetail(target,before=null){if(!busy)clearExportReview();return run((signal,valid)=>fetchDetail(target,before,signal,valid))}
  async function mutate(payload){return run(async(signal,valid)=>{
   const result=await request(payload,signal);if(result?.ok!==true)throw Error('unconfirmed');
   if(!valid())return;await fetchList(cursor,signal,valid);if(valid())await fetchDetail(payload.id,null,signal,valid);
