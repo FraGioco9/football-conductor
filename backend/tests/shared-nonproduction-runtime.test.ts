@@ -24,7 +24,7 @@ it('advertises only the correctly stamped Preview backend without secrets or wor
 });
 it('two frontend sign-ins share identity and world while logout affects only one session',async()=>{
  const payload={email:'shared@example.invalid',password};
- const dev=await call('/api/account/login',payload,{'X-FA-Expected-Pool':'dev-preview'});
+ const dev=await call('/api/account/login',payload,{'X-FC-Expected-Pool':'dev-preview'});
  const preview=await call('/api/account/login',payload);
  expect(dev.status).toBe(200);expect(preview.status).toBe(200);
  expect(dev.headers.get('set-cookie')).toContain('__Host-fc_player=');expect(dev.headers.get('set-cookie')).toContain('Secure; HttpOnly; SameSite=Strict; Path=/');
@@ -63,8 +63,8 @@ it('local Worker with shared dev-preview D1 signs into the same existing account
 
 it('expected nonproduction requests cannot dispatch to Production or accept unsupported pool claims',async()=>{
  const before=(await db.prepare('SELECT COUNT(*) AS n FROM player_sessions').first<{n:number}>())!.n;
- expect((await call('/api/account/login',{email:'shared@example.invalid',password},{'X-FA-Expected-Pool':'dev-preview'},{...config,PLAYER_MODE:'production'})).status).toBe(503);
- expect((await call('/api/world',undefined,{'X-FA-Expected-Pool':'production'})).status).toBe(503);
+ expect((await call('/api/account/login',{email:'shared@example.invalid',password},{'X-FC-Expected-Pool':'dev-preview'},{...config,PLAYER_MODE:'production'})).status).toBe(503);
+ expect((await call('/api/world',undefined,{'X-FC-Expected-Pool':'production'})).status).toBe(503);
  expect((await db.prepare('SELECT COUNT(*) AS n FROM player_sessions').first<{n:number}>())!.n).toBe(before);
 });
 it('Preview retains exact Origin, Cloudflare transport, CSRF and private-cookie boundaries',async()=>{
@@ -84,7 +84,7 @@ it('Dev commands immediately update the Preview world and revoked Admin writes c
  const {seedUnifiedAdminHttp}=await import('./fixtures/unified-admin-http.ts');
  const now=Math.floor(Date.now()/1000),a=await seedUnifiedOperator(db,'shared-admin','shared-admin@example.invalid',now,'b'.repeat(64));
  const b=await seedUnifiedAdminHttp(db,'shared-admin','shared-admin@example.invalid',now,'c'.repeat(64));
- const devHeaders={Cookie:a.cookie.replace('fc_player_local=','__Host-fc_player='),'X-CSRF-Token':a.csrf,'X-FA-Expected-Pool':'dev-preview','Idempotency-Key':'shared-prepare-command-0001'};
+ const devHeaders={Cookie:a.cookie.replace('fc_player_local=','__Host-fc_player='),'X-CSRF-Token':a.csrf,'X-FC-Expected-Pool':'dev-preview','Idempotency-Key':'shared-prepare-command-0001'};
  const previewHeaders={Cookie:b.cookie.replace('fc_player_local=','__Host-fc_player=')};
  const initial=(await (await call('/api/admin/world',undefined,devHeaders)).json() as any).world;
  const prepared=await call('/api/admin/seasons/prepare',{expectedGeneration:initial.generation,expectedRevision:initial.revision},devHeaders);expect(prepared.status).toBe(200);
@@ -103,7 +103,7 @@ it('Preview canonical sessions reject retired cookies and old digests',async()=>
  const {hashText}=await import('../src/auth.ts'),{digestOpaqueToken}=await import('../src/session-tokens.ts');
  const now=Math.floor(Date.now()/1000),token='d'.repeat(64);
  const a=await seedUnifiedOperator(db,'bridge-admin','bridge-admin@example.invalid',now,token);
- const canonical='__Host-fc_player='+token,headers={'X-FC-Expected-Pool':'dev-preview','X-FA-Expected-Pool':'dev-preview'};
+ const canonical='__Host-fc_player='+token,headers={'X-FC-Expected-Pool':'dev-preview'};
  expect((await call('/api/admin/session',undefined,{...headers,Cookie:canonical})).status).toBe(200);
  expect((await call('/api/admin/session',undefined,{...headers,Cookie:'__Host-fa_player='+token})).status).toBe(401);
  const old=await hashText('fa-player-csrf-v1:'+token);
