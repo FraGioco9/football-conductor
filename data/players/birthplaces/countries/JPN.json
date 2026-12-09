@@ -155,15 +155,6 @@
       "club_exception": false
     },
     {
-      "id": 8469289,
-      "city": "大田区",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 748081,
-      "club_exception": false
-    },
-    {
       "id": 1858421,
       "city": "Kumamoto",
       "region_id": "JPN-21",
@@ -341,15 +332,6 @@
       "region": "Hyōgo",
       "country": "JPN",
       "population": 459593,
-      "club_exception": false
-    },
-    {
-      "id": 8469284,
-      "city": "葛飾区",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 453093,
       "club_exception": false
     },
     {
@@ -596,15 +578,6 @@
       "club_exception": false
     },
     {
-      "id": 8715035,
-      "city": "Nakano",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 344880,
-      "club_exception": false
-    },
-    {
       "id": 1850181,
       "city": "Tokorozawa",
       "region_id": "JPN-34",
@@ -629,15 +602,6 @@
       "region": "Gunma",
       "country": "JPN",
       "population": 332149,
-      "club_exception": false
-    },
-    {
-      "id": 8469285,
-      "city": "北区",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 332140,
       "club_exception": false
     },
     {
@@ -845,15 +809,6 @@
       "region": "Fukui",
       "country": "JPN",
       "population": 262328,
-      "club_exception": false
-    },
-    {
-      "id": 13353696,
-      "city": "Minato City",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 260486,
       "club_exception": false
     },
     {
@@ -1340,15 +1295,6 @@
       "region": "Aichi",
       "country": "JPN",
       "population": 169984,
-      "club_exception": false
-    },
-    {
-      "id": 13353695,
-      "city": "Chūō",
-      "region_id": "JPN-40",
-      "region": "Tōkyō",
-      "country": "JPN",
-      "population": 169179,
       "club_exception": false
     },
     {
@@ -2699,6 +2645,60 @@
       "region": "Kyōto",
       "country": "JPN",
       "population": 92465,
+      "club_exception": false
+    },
+    {
+      "id": 1852736,
+      "city": "Satsumasendai",
+      "region_id": "JPN-18",
+      "region": "Kagoshima",
+      "country": "JPN",
+      "population": 92403,
+      "club_exception": false
+    },
+    {
+      "id": 11611626,
+      "city": "Sakai",
+      "region_id": "JPN-06",
+      "region": "Fukui",
+      "country": "JPN",
+      "population": 92210,
+      "club_exception": false
+    },
+    {
+      "id": 6822209,
+      "city": "Nisshin",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 91795,
+      "club_exception": false
+    },
+    {
+      "id": 6822162,
+      "city": "Higashi-Matsuyama",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 91791,
+      "club_exception": false
+    },
+    {
+      "id": 6822199,
+      "city": "Daisen",
+      "region_id": "JPN-02",
+      "region": "Akita",
+      "country": "JPN",
+      "population": 91143,
+      "club_exception": false
+    },
+    {
+      "id": 6822125,
+      "city": "Imizu",
+      "region_id": "JPN-42",
+      "region": "Toyama",
+      "country": "JPN",
+      "population": 90742,
       "club_exception": false
     }
   ],

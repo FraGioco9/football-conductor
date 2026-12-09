@@ -1451,15 +1451,6 @@
       "club_exception": false
     },
     {
-      "id": 13512576,
-      "city": "Plano Piloto",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 198697,
-      "club_exception": false
-    },
-    {
       "id": 3468376,
       "city": "Cachoeiro de Itapemirim",
       "region_id": "BRA-08",
@@ -2699,6 +2690,15 @@
       "region": "Goiás",
       "country": "BRA",
       "population": 114427,
+      "club_exception": false
+    },
+    {
+      "id": 3402000,
+      "city": "Codó",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 114275,
       "club_exception": false
     }
   ],

@@ -20,15 +20,6 @@
       "club_exception": false
     },
     {
-      "id": 3058213,
-      "city": "Petržalka",
-      "region_id": "SVK-02",
-      "region": "Bratislavský kraj",
-      "country": "SVK",
-      "population": 112380,
-      "club_exception": false
-    },
-    {
       "id": 3058531,
       "city": "Nitra",
       "region_id": "SVK-04",
@@ -170,15 +161,6 @@
       "region": "Košický kraj",
       "country": "SVK",
       "population": 34855,
-      "club_exception": false
-    },
-    {
-      "id": 3059435,
-      "city": "Komárno",
-      "region_id": "SVK-04",
-      "region": "Nitriansky kraj",
-      "country": "SVK",
-      "population": 32287,
       "club_exception": false
     },
     {
@@ -449,6 +431,24 @@
       "region": "Košický kraj",
       "country": "SVK",
       "population": 17122,
+      "club_exception": false
+    },
+    {
+      "id": 3057963,
+      "city": "Púchov",
+      "region_id": "SVK-06",
+      "region": "Trenčiansky kraj",
+      "country": "SVK",
+      "population": 16995,
+      "club_exception": false
+    },
+    {
+      "id": 3056523,
+      "city": "Žiar nad Hronom",
+      "region_id": "SVK-01",
+      "region": "Banskobystrický kraj",
+      "country": "SVK",
+      "population": 16955,
       "club_exception": false
     }
   ],

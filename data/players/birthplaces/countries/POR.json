@@ -1703,15 +1703,6 @@
       "club_exception": false
     },
     {
-      "id": 7116497,
-      "city": "Costa de Caparica",
-      "region_id": "POR-19",
-      "region": "Setúbal",
-      "country": "POR",
-      "population": 13968,
-      "club_exception": false
-    },
-    {
       "id": 6930167,
       "city": "Graça",
       "region_id": "POR-14",
@@ -2699,6 +2690,15 @@
       "region": "Bragança",
       "country": "POR",
       "population": 9066,
+      "club_exception": false
+    },
+    {
+      "id": 2737921,
+      "city": "Marco de Canaveses",
+      "region_id": "POR-17",
+      "region": "Porto",
+      "country": "POR",
+      "population": 9042,
       "club_exception": false
     },
     {

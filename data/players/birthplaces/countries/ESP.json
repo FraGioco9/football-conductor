@@ -182,15 +182,6 @@
       "club_exception": false
     },
     {
-      "id": 3124964,
-      "city": "Ciudad Lineal",
-      "region_id": "ESP-29",
-      "region": "Comunidad de Madrid",
-      "country": "ESP",
-      "population": 228171,
-      "club_exception": false
-    },
-    {
       "id": 3114711,
       "city": "Oviedo",
       "region_id": "ESP-34",
@@ -440,15 +431,6 @@
       "region": "Catalunya",
       "country": "ESP",
       "population": 140797,
-      "club_exception": false
-    },
-    {
-      "id": 3125239,
-      "city": "Chamartín",
-      "region_id": "ESP-29",
-      "region": "Comunidad de Madrid",
-      "country": "ESP",
-      "population": 140000,
       "club_exception": false
     },
     {
@@ -2699,6 +2681,24 @@
       "region": "Catalunya",
       "country": "ESP",
       "population": 26401,
+      "club_exception": false
+    },
+    {
+      "id": 3117409,
+      "city": "Marín",
+      "region_id": "ESP-58",
+      "region": "Galicia",
+      "country": "ESP",
+      "population": 25969,
+      "club_exception": false
+    },
+    {
+      "id": 2515072,
+      "city": "Lepe",
+      "region_id": "ESP-51",
+      "region": "Andalucía",
+      "country": "ESP",
+      "population": 25886,
       "club_exception": false
     }
   ],

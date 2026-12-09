@@ -1,0 +1,1908 @@
+{
+  "schema_version": 1,
+  "status": "reviewed-first-batch",
+  "staging_run": 48312130704,
+  "staging_artifact": 16291006008,
+  "staging_sha256": "6afd147f8dd8dbc375a4864840034ea1376266dd45276c16d7fb10941dd5a30c",
+  "municipal_source": {
+    "url": "https://geo.api.gouv.fr/communes?fields=nom,code,codeRegion,codeDepartement&format=json",
+    "sha256": "2280ec32f62c3bd61c84d90346808d6735c0ddb2935d15c3e94df75112bd476d"
+  },
+  "reference_urls": [
+    "https://www.insee.fr/fr/statistiques/8643952?geo=COM-93066",
+    "https://www.insee.fr/fr/statistiques/8643952?geo=COM-78158",
+    "https://qa.geonames.org/qa/2026-12-06/chkPostalCodeCities1000_FR.html",
+    "https://app.seg.guanajuato.gob.mx/ceo/IU/Busquedas/PAG_General.aspx?ClaveCCT=11EV0483W&turno=1",
+    "https://www.wikidata.org/wiki/Q15720",
+    "https://mapcarta.com/17664292",
+    "https://mapcarta.com/17821520",
+    "https://www.wikidata.org/wiki/Q210796"
+  ],
+  "rejected_candidates": {
+    "2978771": "Saint-Leu source is a neighborhood with mismatched population",
+    "2987271": "Pierrefitte-sur-Seine merged into Saint-Denis 2025",
+    "3004630": "Le Chesnay merged into Le Chesnay-Rocquencourt 2019",
+    "8858096": "León neighborhood, not an independent city"
+  },
+  "countries": [
+    {
+      "country": "FRA",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 2970479,
+          "city": "Paris 15 Vaugirard",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 229713,
+          "club_exception": false
+        },
+        {
+          "id": 2994540,
+          "city": "Paris 20 Ménilmontant",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 185140,
+          "club_exception": false
+        },
+        {
+          "id": 3029374,
+          "city": "Paris 18 Buttes-Montmartre",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 183127,
+          "club_exception": false
+        },
+        {
+          "id": 3015772,
+          "city": "Paris 13 Gobelins",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 181271,
+          "club_exception": false
+        },
+        {
+          "id": 3029372,
+          "city": "Paris 19 Buttes-Chaumont",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 178691,
+          "club_exception": false
+        },
+        {
+          "id": 2988394,
+          "city": "Paris 16 Passy",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 159386,
+          "club_exception": false
+        },
+        {
+          "id": 3034610,
+          "city": "Paris 17",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 159212,
+          "club_exception": false
+        },
+        {
+          "id": 2986082,
+          "city": "Paris 11 Popincourt",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 138170,
+          "club_exception": false
+        },
+        {
+          "id": 2983854,
+          "city": "Paris 12 Reuilly",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 138024,
+          "club_exception": false
+        },
+        {
+          "id": 2989781,
+          "city": "Paris 14 Observatoire",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 136455,
+          "club_exception": false
+        },
+        {
+          "id": 7284894,
+          "city": "Marseille 13eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 89316,
+          "club_exception": false
+        },
+        {
+          "id": 3020216,
+          "city": "Paris 10 Entrepôt",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 83873,
+          "club_exception": false
+        },
+        {
+          "id": 7284889,
+          "city": "Marseille 8eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 78837,
+          "club_exception": false
+        },
+        {
+          "id": 7284896,
+          "city": "Marseille 15eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 77770,
+          "club_exception": false
+        },
+        {
+          "id": 7284891,
+          "city": "Marseille 9eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 76868,
+          "club_exception": false
+        },
+        {
+          "id": 7284895,
+          "city": "Marseille 14eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 61920,
+          "club_exception": false
+        },
+        {
+          "id": 7284893,
+          "city": "Marseille 12eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 58734,
+          "club_exception": false
+        },
+        {
+          "id": 2989487,
+          "city": "Paris 09 Opéra",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 57271,
+          "club_exception": false
+        },
+        {
+          "id": 7284892,
+          "city": "Marseille 11eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 56792,
+          "club_exception": false
+        },
+        {
+          "id": 2988623,
+          "city": "Paris 05 Panthéon",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 55252,
+          "club_exception": false
+        },
+        {
+          "id": 7284890,
+          "city": "Marseille 10eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 51299,
+          "club_exception": false
+        },
+        {
+          "id": 2988760,
+          "city": "Paris 07 Palais-Bourbon",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 48015,
+          "club_exception": false
+        },
+        {
+          "id": 7284885,
+          "city": "Marseille 4eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 47193,
+          "club_exception": false
+        },
+        {
+          "id": 7284884,
+          "city": "Marseille 3eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 45414,
+          "club_exception": false
+        },
+        {
+          "id": 7284886,
+          "city": "Marseille 5eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 44583,
+          "club_exception": false
+        },
+        {
+          "id": 7284887,
+          "city": "Marseille 6eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 43360,
+          "club_exception": false
+        },
+        {
+          "id": 7284882,
+          "city": "Marseille 1er",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 40919,
+          "club_exception": false
+        },
+        {
+          "id": 2997000,
+          "city": "Paris 06 Luxembourg",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 40389,
+          "club_exception": false
+        },
+        {
+          "id": 7284888,
+          "city": "Marseille 7eme",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 35981,
+          "club_exception": false
+        },
+        {
+          "id": 3020270,
+          "city": "Paris 08 Élysée",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 35317,
+          "club_exception": false
+        },
+        {
+          "id": 2973189,
+          "city": "Paris 03 Temple",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 32179,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 2983276,
+          "city": "Rochefort",
+          "ascii_name": "Rochefort",
+          "region_id": "FRA-75",
+          "region": "Nouvelle-Aquitaine",
+          "country": "FRA",
+          "population": 29427,
+          "club_exception": false,
+          "feature_code": "PPLA3",
+          "admin_codes": [
+            "75",
+            "17",
+            "172",
+            "17299"
+          ],
+          "lat": 45.94304,
+          "lon": -0.96774,
+          "flags": [],
+          "official_commune_code": "17299"
+        },
+        {
+          "id": 2996514,
+          "city": "Malakoff",
+          "ascii_name": "Malakoff",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 29420,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "92",
+            "921",
+            "92046"
+          ],
+          "lat": 48.81999,
+          "lon": 2.29998,
+          "flags": [],
+          "official_commune_code": "92046"
+        },
+        {
+          "id": 3020832,
+          "city": "Draveil",
+          "ascii_name": "Draveil",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 29316,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "91",
+            "912",
+            "91201"
+          ],
+          "lat": 48.68466,
+          "lon": 2.41418,
+          "flags": [],
+          "official_commune_code": "91201"
+        },
+        {
+          "id": 2976984,
+          "city": "Saint-Sébastien-sur-Loire",
+          "ascii_name": "Saint-Sebastien-sur-Loire",
+          "region_id": "FRA-52",
+          "region": "Pays de la Loire",
+          "country": "FRA",
+          "population": 29238,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "52",
+            "44",
+            "442",
+            "44190"
+          ],
+          "lat": 47.20768,
+          "lon": -1.50332,
+          "flags": [],
+          "official_commune_code": "44190"
+        },
+        {
+          "id": 2972237,
+          "city": "Tournefeuille",
+          "ascii_name": "Tournefeuille",
+          "region_id": "FRA-76",
+          "region": "Occitanie",
+          "country": "FRA",
+          "population": 29124,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "76",
+            "31",
+            "313",
+            "31557"
+          ],
+          "lat": 43.58872,
+          "lon": 1.31922,
+          "flags": [],
+          "official_commune_code": "31557"
+        },
+        {
+          "id": 3024596,
+          "city": "Clichy-sous-Bois",
+          "ascii_name": "Clichy-sous-Bois",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 29062,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "93",
+            "932",
+            "93014"
+          ],
+          "lat": 48.9102,
+          "lon": 2.55323,
+          "flags": [],
+          "official_commune_code": "93014"
+        },
+        {
+          "id": 3025892,
+          "city": "Chaumont",
+          "ascii_name": "Chaumont",
+          "region_id": "FRA-44",
+          "region": "Grand Est",
+          "country": "FRA",
+          "population": 28981,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "44",
+            "52",
+            "521",
+            "52121"
+          ],
+          "lat": 48.11121,
+          "lon": 5.14134,
+          "flags": [],
+          "official_commune_code": "52121"
+        },
+        {
+          "id": 2980236,
+          "city": "Saint-Étienne-du-Rouvray",
+          "ascii_name": "Saint-Etienne-du-Rouvray",
+          "region_id": "FRA-28",
+          "region": "Normandie",
+          "country": "FRA",
+          "population": 28953,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "28",
+            "76",
+            "763",
+            "76575"
+          ],
+          "lat": 49.37794,
+          "lon": 1.10467,
+          "flags": [],
+          "official_commune_code": "76575"
+        },
+        {
+          "id": 2994048,
+          "city": "Meyzieu",
+          "ascii_name": "Meyzieu",
+          "region_id": "FRA-84",
+          "region": "Auvergne-Rhône-Alpes",
+          "country": "FRA",
+          "population": 28929,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "84",
+            "69",
+            "691",
+            "69282"
+          ],
+          "lat": 45.76637,
+          "lon": 5.00277,
+          "flags": [],
+          "official_commune_code": "69282"
+        },
+        {
+          "id": 2967245,
+          "city": "Yerres",
+          "ascii_name": "Yerres",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 28897,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "91",
+            "912",
+            "91691"
+          ],
+          "lat": 48.71785,
+          "lon": 2.49338,
+          "flags": [],
+          "official_commune_code": "91691"
+        },
+        {
+          "id": 2992938,
+          "city": "Montbéliard",
+          "ascii_name": "Montbeliard",
+          "region_id": "FRA-27",
+          "region": "Bourgogne-Franche-Comté",
+          "country": "FRA",
+          "population": 28865,
+          "club_exception": false,
+          "feature_code": "PPLA3",
+          "admin_codes": [
+            "27",
+            "25",
+            "252",
+            "25388"
+          ],
+          "lat": 47.50957,
+          "lon": 6.79823,
+          "flags": [],
+          "official_commune_code": "25388"
+        },
+        {
+          "id": 2981041,
+          "city": "Saint-Cloud",
+          "ascii_name": "Saint-Cloud",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 28839,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "92",
+            "922",
+            "92064"
+          ],
+          "lat": 48.84598,
+          "lon": 2.20289,
+          "flags": [],
+          "official_commune_code": "92064"
+        },
+        {
+          "id": 2975050,
+          "city": "Sens",
+          "ascii_name": "Sens",
+          "region_id": "FRA-27",
+          "region": "Bourgogne-Franche-Comté",
+          "country": "FRA",
+          "population": 28700,
+          "club_exception": false,
+          "feature_code": "PPLA3",
+          "admin_codes": [
+            "27",
+            "89",
+            "893",
+            "89387"
+          ],
+          "lat": 48.19738,
+          "lon": 3.28328,
+          "flags": [],
+          "official_commune_code": "89387"
+        },
+        {
+          "id": 3007477,
+          "city": "Laon",
+          "ascii_name": "Laon",
+          "region_id": "FRA-32",
+          "region": "Hauts-de-France",
+          "country": "FRA",
+          "population": 28688,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "32",
+            "02",
+            "022",
+            "02408"
+          ],
+          "lat": 49.5631,
+          "lon": 3.62714,
+          "flags": [],
+          "official_commune_code": "02408"
+        },
+        {
+          "id": 3008218,
+          "city": "Lambersart",
+          "ascii_name": "Lambersart",
+          "region_id": "FRA-32",
+          "region": "Hauts-de-France",
+          "country": "FRA",
+          "population": 28613,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "32",
+            "59",
+            "595",
+            "59328"
+          ],
+          "lat": 50.65,
+          "lon": 3.03333,
+          "flags": [],
+          "official_commune_code": "59328"
+        },
+        {
+          "id": 2972049,
+          "city": "Trappes",
+          "ascii_name": "Trappes",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 28367,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "78",
+            "784",
+            "78621"
+          ],
+          "lat": 48.77413,
+          "lon": 2.01781,
+          "flags": [],
+          "official_commune_code": "78621"
+        },
+        {
+          "id": 2983154,
+          "city": "Rodez",
+          "ascii_name": "Rodez",
+          "region_id": "FRA-76",
+          "region": "Occitanie",
+          "country": "FRA",
+          "population": 28337,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "76",
+            "12",
+            "122",
+            "12202"
+          ],
+          "lat": 44.35258,
+          "lon": 2.57338,
+          "flags": [],
+          "official_commune_code": "12202"
+        },
+        {
+          "id": 3033391,
+          "city": "Bergerac",
+          "ascii_name": "Bergerac",
+          "region_id": "FRA-75",
+          "region": "Nouvelle-Aquitaine",
+          "country": "FRA",
+          "population": 28317,
+          "club_exception": false,
+          "feature_code": "PPLA3",
+          "admin_codes": [
+            "75",
+            "24",
+            "241",
+            "24037"
+          ],
+          "lat": 44.85157,
+          "lon": 0.48171,
+          "flags": [],
+          "official_commune_code": "24037"
+        },
+        {
+          "id": 3037538,
+          "city": "Annemasse",
+          "ascii_name": "Annemasse",
+          "region_id": "FRA-84",
+          "region": "Auvergne-Rhône-Alpes",
+          "country": "FRA",
+          "population": 28275,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "84",
+            "74",
+            "743",
+            "74012"
+          ],
+          "lat": 46.19439,
+          "lon": 6.23775,
+          "flags": [],
+          "official_commune_code": "74012"
+        },
+        {
+          "id": 3009223,
+          "city": "La Garde",
+          "ascii_name": "La Garde",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 28257,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "93",
+            "83",
+            "832",
+            "83062"
+          ],
+          "lat": 43.12468,
+          "lon": 6.01033,
+          "flags": [],
+          "official_commune_code": "83062"
+        },
+        {
+          "id": 3019897,
+          "city": "Ermont",
+          "ascii_name": "Ermont",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 28117,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "95",
+            "951",
+            "95219"
+          ],
+          "lat": 48.99004,
+          "lon": 2.25804,
+          "flags": [],
+          "official_commune_code": "95219"
+        },
+        {
+          "id": 2983536,
+          "city": "Rillieux-la-Pape",
+          "ascii_name": "Rillieux-la-Pape",
+          "region_id": "FRA-84",
+          "region": "Auvergne-Rhône-Alpes",
+          "country": "FRA",
+          "population": 28076,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "84",
+            "69",
+            "691",
+            "69286"
+          ],
+          "lat": 45.81667,
+          "lon": 4.9,
+          "flags": [],
+          "official_commune_code": "69286"
+        },
+        {
+          "id": 2968653,
+          "city": "Villemomble",
+          "ascii_name": "Villemomble",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 28001,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "93",
+            "932",
+            "93077"
+          ],
+          "lat": 48.88333,
+          "lon": 2.5,
+          "flags": [],
+          "official_commune_code": "93077"
+        },
+        {
+          "id": 3003737,
+          "city": "Le Kremlin-Bicêtre",
+          "ascii_name": "Le Kremlin-Bicetre",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 27867,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "94",
+            "943",
+            "94043"
+          ],
+          "lat": 48.81471,
+          "lon": 2.36073,
+          "flags": [],
+          "official_commune_code": "94043"
+        },
+        {
+          "id": 3027014,
+          "city": "Champs-sur-Marne",
+          "ascii_name": "Champs-sur-Marne",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 27776,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "77",
+            "775",
+            "77083"
+          ],
+          "lat": 48.85,
+          "lon": 2.6,
+          "flags": [],
+          "official_commune_code": "77083"
+        },
+        {
+          "id": 3038350,
+          "city": "Aix-les-Bains",
+          "ascii_name": "Aix-les-Bains",
+          "region_id": "FRA-84",
+          "region": "Auvergne-Rhône-Alpes",
+          "country": "FRA",
+          "population": 27651,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "84",
+            "73",
+            "732",
+            "73008"
+          ],
+          "lat": 45.69173,
+          "lon": 5.90863,
+          "flags": [],
+          "official_commune_code": "73008"
+        },
+        {
+          "id": 3032824,
+          "city": "Bezons",
+          "ascii_name": "Bezons",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 27570,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "95",
+            "951",
+            "95063"
+          ],
+          "lat": 48.92426,
+          "lon": 2.2128,
+          "flags": [],
+          "official_commune_code": "95063"
+        },
+        {
+          "id": 2970962,
+          "city": "Vallauris",
+          "ascii_name": "Vallauris",
+          "region_id": "FRA-93",
+          "region": "Provence-Alpes-Côte d'Azur",
+          "country": "FRA",
+          "population": 27286,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "93",
+            "06",
+            "061",
+            "06155"
+          ],
+          "lat": 43.57803,
+          "lon": 7.05451,
+          "flags": [],
+          "official_commune_code": "06155"
+        },
+        {
+          "id": 2973258,
+          "city": "Taverny",
+          "ascii_name": "Taverny",
+          "region_id": "FRA-11",
+          "region": "Île-de-France",
+          "country": "FRA",
+          "population": 27271,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "11",
+            "95",
+            "951",
+            "95607"
+          ],
+          "lat": 49.02542,
+          "lon": 2.21691,
+          "flags": [],
+          "official_commune_code": "95607"
+        },
+        {
+          "id": 3012834,
+          "city": "Illkirch-Graffenstaden",
+          "ascii_name": "Illkirch-Graffenstaden",
+          "region_id": "FRA-44",
+          "region": "Grand Est",
+          "country": "FRA",
+          "population": 27261,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "44",
+            "67",
+            "678",
+            "67218"
+          ],
+          "lat": 48.52894,
+          "lon": 7.71523,
+          "flags": [],
+          "official_commune_code": "67218"
+        },
+        {
+          "id": 3006283,
+          "city": "La Teste-de-Buch",
+          "ascii_name": "La Teste-de-Buch",
+          "region_id": "FRA-75",
+          "region": "Nouvelle-Aquitaine",
+          "country": "FRA",
+          "population": 27253,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "75",
+            "33",
+            "336",
+            "33529"
+          ],
+          "lat": 44.63278,
+          "lon": -1.14513,
+          "flags": [],
+          "official_commune_code": "33529"
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/FR.zip",
+      "source_sha256": "88663f7b4a55dfd420c61adf80aa3beebec10fc6ec01d801bbed5ccb1b1486b7",
+      "matches_original": false
+    },
+    {
+      "country": "MEX",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3526683,
+          "city": "Iztapalapa",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 1835486,
+          "club_exception": false
+        },
+        {
+          "id": 3514674,
+          "city": "Gustavo Adolfo Madero",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 1185772,
+          "club_exception": false
+        },
+        {
+          "id": 3530139,
+          "city": "Coyoacán",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 614447,
+          "club_exception": false
+        },
+        {
+          "id": 3515428,
+          "city": "Tlalpan",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 574577,
+          "club_exception": false
+        },
+        {
+          "id": 3827409,
+          "city": "Cuauhtémoc",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 531831,
+          "club_exception": false
+        },
+        {
+          "id": 3514450,
+          "city": "Xochimilco",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 442178,
+          "club_exception": false
+        },
+        {
+          "id": 3532497,
+          "city": "Azcapotzalco",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 414711,
+          "club_exception": false
+        },
+        {
+          "id": 3526700,
+          "city": "Iztacalco",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 384326,
+          "club_exception": false
+        },
+        {
+          "id": 3827408,
+          "city": "Miguel Hidalgo",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 372889,
+          "club_exception": false
+        },
+        {
+          "id": 3827406,
+          "city": "Benito Juarez",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 355017,
+          "club_exception": false
+        },
+        {
+          "id": 3515463,
+          "city": "Tláhuac",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 305076,
+          "club_exception": false
+        },
+        {
+          "id": 3523760,
+          "city": "Magdalena Contreras",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 238431,
+          "club_exception": false
+        },
+        {
+          "id": 3530049,
+          "city": "Delegación Cuajimalpa de Morelos",
+          "region_id": "MEX-09",
+          "region": "Ciudad de México",
+          "country": "MEX",
+          "population": 160491,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3531784,
+          "city": "Calpulalpan",
+          "ascii_name": "Calpulalpan",
+          "region_id": "MEX-29",
+          "region": "Tlaxcala",
+          "country": "MEX",
+          "population": 33263,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "29",
+            "006",
+            "",
+            ""
+          ],
+          "lat": 19.58867,
+          "lon": -98.56972,
+          "flags": []
+        },
+        {
+          "id": 3988327,
+          "city": "Ciudad Sabinas Hidalgo",
+          "ascii_name": "Ciudad Sabinas Hidalgo",
+          "region_id": "MEX-19",
+          "region": "Nuevo León",
+          "country": "MEX",
+          "population": 33068,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "19",
+            "044",
+            "",
+            ""
+          ],
+          "lat": 26.50193,
+          "lon": -100.18121,
+          "flags": []
+        },
+        {
+          "id": 3988594,
+          "city": "Río Grande",
+          "ascii_name": "Rio Grande",
+          "region_id": "MEX-32",
+          "region": "Zacatecas",
+          "country": "MEX",
+          "population": 32944,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "32",
+            "039",
+            "",
+            ""
+          ],
+          "lat": 23.82733,
+          "lon": -103.03408,
+          "flags": []
+        },
+        {
+          "id": 3515665,
+          "city": "Ticul",
+          "ascii_name": "Ticul",
+          "region_id": "MEX-31",
+          "region": "Yucatán",
+          "country": "MEX",
+          "population": 32796,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "31",
+            "089",
+            "",
+            ""
+          ],
+          "lat": 20.39875,
+          "lon": -89.53493,
+          "flags": []
+        },
+        {
+          "id": 3526593,
+          "city": "Jáltipan de Morelos",
+          "ascii_name": "Jaltipan de Morelos",
+          "region_id": "MEX-30",
+          "region": "Veracruz",
+          "country": "MEX",
+          "population": 32778,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "30",
+            "089",
+            "",
+            ""
+          ],
+          "lat": 17.96542,
+          "lon": -94.71396,
+          "flags": []
+        },
+        {
+          "id": 4016132,
+          "city": "Víctor Rosales",
+          "ascii_name": "Victor Rosales",
+          "region_id": "MEX-32",
+          "region": "Zacatecas",
+          "country": "MEX",
+          "population": 32721,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "32",
+            "005",
+            "",
+            ""
+          ],
+          "lat": 22.94889,
+          "lon": -102.70222,
+          "flags": []
+        },
+        {
+          "id": 3515956,
+          "city": "Tenosique",
+          "ascii_name": "Tenosique",
+          "region_id": "MEX-27",
+          "region": "Tabasco",
+          "country": "MEX",
+          "population": 32579,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "27",
+            "017",
+            "",
+            ""
+          ],
+          "lat": 17.4729,
+          "lon": -91.4236,
+          "flags": []
+        },
+        {
+          "id": 3994674,
+          "city": "Nueva Italia de Ruiz",
+          "ascii_name": "Nueva Italia de Ruiz",
+          "region_id": "MEX-16",
+          "region": "Michoacán",
+          "country": "MEX",
+          "population": 32467,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "16",
+            "055",
+            "",
+            ""
+          ],
+          "lat": 19.02473,
+          "lon": -102.09314,
+          "flags": []
+        },
+        {
+          "id": 3979717,
+          "city": "Zapotlanejo",
+          "ascii_name": "Zapotlanejo",
+          "region_id": "MEX-14",
+          "region": "Jalisco",
+          "country": "MEX",
+          "population": 32376,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "14",
+            "124",
+            "",
+            ""
+          ],
+          "lat": 20.62268,
+          "lon": -103.06813,
+          "flags": []
+        },
+        {
+          "id": 3533389,
+          "city": "Actopan",
+          "ascii_name": "Actopan",
+          "region_id": "MEX-13",
+          "region": "Hidalgo",
+          "country": "MEX",
+          "population": 32276,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "13",
+            "003",
+            "",
+            ""
+          ],
+          "lat": 20.26896,
+          "lon": -98.94216,
+          "flags": []
+        },
+        {
+          "id": 3523791,
+          "city": "Macuspana",
+          "ascii_name": "Macuspana",
+          "region_id": "MEX-27",
+          "region": "Tabasco",
+          "country": "MEX",
+          "population": 32225,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "27",
+            "012",
+            "",
+            ""
+          ],
+          "lat": 17.76052,
+          "lon": -92.59539,
+          "flags": []
+        },
+        {
+          "id": 3526855,
+          "city": "Huixtla",
+          "ascii_name": "Huixtla",
+          "region_id": "MEX-05",
+          "region": "Chiapas",
+          "country": "MEX",
+          "population": 32033,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "05",
+            "040",
+            "",
+            ""
+          ],
+          "lat": 15.13783,
+          "lon": -92.46574,
+          "flags": []
+        },
+        {
+          "id": 3530596,
+          "city": "Ciudad Fernández",
+          "ascii_name": "Ciudad Fernandez",
+          "region_id": "MEX-24",
+          "region": "San Luis Potosí",
+          "country": "MEX",
+          "population": 32006,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "24",
+            "011",
+            "",
+            ""
+          ],
+          "lat": 21.94045,
+          "lon": -100.01153,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/MX.zip",
+      "source_sha256": "db26e8e4d3a112c5ffa566387f292704452f1758c90c5703679b678e00b079e2",
+      "matches_original": false
+    },
+    {
+      "country": "ESP",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3124964,
+          "city": "Ciudad Lineal",
+          "region_id": "ESP-29",
+          "region": "Comunidad de Madrid",
+          "country": "ESP",
+          "population": 228171,
+          "club_exception": false
+        },
+        {
+          "id": 3125239,
+          "city": "Chamartín",
+          "region_id": "ESP-29",
+          "region": "Comunidad de Madrid",
+          "country": "ESP",
+          "population": 140000,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3117409,
+          "city": "Marín",
+          "ascii_name": "Marin",
+          "region_id": "ESP-58",
+          "region": "Galicia",
+          "country": "ESP",
+          "population": 25969,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "58",
+            "PO",
+            "36026",
+            ""
+          ],
+          "lat": 42.39145,
+          "lon": -8.70136,
+          "flags": []
+        },
+        {
+          "id": 2515072,
+          "city": "Lepe",
+          "ascii_name": "Lepe",
+          "region_id": "ESP-51",
+          "region": "Andalucía",
+          "country": "ESP",
+          "population": 25886,
+          "club_exception": false,
+          "feature_code": "PPLA3",
+          "admin_codes": [
+            "51",
+            "H",
+            "21044",
+            ""
+          ],
+          "lat": 37.25482,
+          "lon": -7.20433,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/ES.zip",
+      "source_sha256": "aa5eed27eb433fc866a669e6b9495c183bdfaab982dced4abbf090921ddec832",
+      "matches_original": true
+    },
+    {
+      "country": "SUI",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 6295520,
+          "city": "Stadt Winterthur (Kreis 1)",
+          "region_id": "SUI-ZH",
+          "region": "Zürich",
+          "country": "SUI",
+          "population": 16182,
+          "club_exception": false
+        },
+        {
+          "id": 6295531,
+          "city": "Seen (Kreis 3)",
+          "region_id": "SUI-ZH",
+          "region": "Zürich",
+          "country": "SUI",
+          "population": 15434,
+          "club_exception": false
+        },
+        {
+          "id": 6295524,
+          "city": "Wülflingen (Kreis 6)",
+          "region_id": "SUI-ZH",
+          "region": "Zürich",
+          "country": "SUI",
+          "population": 12598,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 2660849,
+          "city": "Ettingen",
+          "ascii_name": "Ettingen",
+          "region_id": "SUI-BL",
+          "region": "Basel-Landschaft",
+          "country": "SUI",
+          "population": 4980,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "BL",
+            "1301",
+            "2768",
+            ""
+          ],
+          "lat": 47.48225,
+          "lon": 7.54654,
+          "flags": []
+        },
+        {
+          "id": 2658813,
+          "city": "St. Moritz",
+          "ascii_name": "St. Moritz",
+          "region_id": "SUI-GR",
+          "region": "Graubünden",
+          "country": "SUI",
+          "population": 4952,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "GR",
+            "1846",
+            "3787",
+            ""
+          ],
+          "lat": 46.49937,
+          "lon": 9.84327,
+          "flags": []
+        },
+        {
+          "id": 2659307,
+          "city": "Oetwil am See",
+          "ascii_name": "Oetwil am See",
+          "region_id": "SUI-ZH",
+          "region": "Zürich",
+          "country": "SUI",
+          "population": 4925,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "ZH",
+            "107",
+            "157",
+            ""
+          ],
+          "lat": 47.27049,
+          "lon": 8.72023,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/CH.zip",
+      "source_sha256": "e7393e679b2b326a26ce385d310ea15746b98cf886be291d2ed66f7c41235fce",
+      "matches_original": true
+    },
+    {
+      "country": "JPN",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 8469289,
+          "city": "大田区",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 748081,
+          "club_exception": false
+        },
+        {
+          "id": 8469284,
+          "city": "葛飾区",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 453093,
+          "club_exception": false
+        },
+        {
+          "id": 8715035,
+          "city": "Nakano",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 344880,
+          "club_exception": false
+        },
+        {
+          "id": 8469285,
+          "city": "北区",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 332140,
+          "club_exception": false
+        },
+        {
+          "id": 13353696,
+          "city": "Minato City",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 260486,
+          "club_exception": false
+        },
+        {
+          "id": 13353695,
+          "city": "Chūō",
+          "region_id": "JPN-40",
+          "region": "Tōkyō",
+          "country": "JPN",
+          "population": 169179,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 1852736,
+          "city": "Satsumasendai",
+          "ascii_name": "Sendai",
+          "region_id": "JPN-18",
+          "region": "Kagoshima",
+          "country": "JPN",
+          "population": 92403,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "18",
+            "7383995",
+            "",
+            ""
+          ],
+          "lat": 31.81667,
+          "lon": 130.3,
+          "flags": []
+        },
+        {
+          "id": 11611626,
+          "city": "Sakai",
+          "ascii_name": "Sakai",
+          "region_id": "JPN-06",
+          "region": "Fukui",
+          "country": "JPN",
+          "population": 92210,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "06",
+            "7467387",
+            "",
+            ""
+          ],
+          "lat": 36.1473,
+          "lon": 136.19408,
+          "flags": []
+        },
+        {
+          "id": 6822209,
+          "city": "Nisshin",
+          "ascii_name": "Nisshin",
+          "region_id": "JPN-01",
+          "region": "Aichi",
+          "country": "JPN",
+          "population": 91795,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "01",
+            "1855111",
+            "",
+            ""
+          ],
+          "lat": 35.13676,
+          "lon": 137.05238,
+          "flags": []
+        },
+        {
+          "id": 6822162,
+          "city": "Higashi-Matsuyama",
+          "ascii_name": "Higashi-Matsuyama",
+          "region_id": "JPN-34",
+          "region": "Saitama",
+          "country": "JPN",
+          "population": 91791,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "34",
+            "1862777",
+            "",
+            ""
+          ],
+          "lat": 36.03333,
+          "lon": 139.41667,
+          "flags": []
+        },
+        {
+          "id": 6822199,
+          "city": "Daisen",
+          "ascii_name": "Daisen",
+          "region_id": "JPN-02",
+          "region": "Akita",
+          "country": "JPN",
+          "population": 91143,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "02",
+            "7443149",
+            "",
+            ""
+          ],
+          "lat": 39.44116,
+          "lon": 140.48961,
+          "flags": []
+        },
+        {
+          "id": 6822125,
+          "city": "Imizu",
+          "ascii_name": "Imizu",
+          "region_id": "JPN-42",
+          "region": "Toyama",
+          "country": "JPN",
+          "population": 90742,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "42",
+            "1861653",
+            "",
+            ""
+          ],
+          "lat": 36.76835,
+          "lon": 137.12572,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/JP.zip",
+      "source_sha256": "9b94315e2ed665d814f7ad30dd9a44ff316770d68be5fa2f40eca117512bbd3c",
+      "matches_original": true
+    },
+    {
+      "country": "BRA",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 13512576,
+          "city": "Plano Piloto",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 198697,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3402000,
+          "city": "Codó",
+          "ascii_name": "Codo",
+          "region_id": "BRA-13",
+          "region": "Maranhão",
+          "country": "BRA",
+          "population": 114275,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "13",
+            "2103307",
+            "",
+            ""
+          ],
+          "lat": -4.45528,
+          "lon": -43.88556,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/BR.zip",
+      "source_sha256": "a2ca911005c169930d80d7d691999e9505bdc6bafed60302c0ec215703567fa9",
+      "matches_original": true
+    },
+    {
+      "country": "SVK",
+      "original_count": 50,
+      "excluded": [
+        {
+          "id": 3058213,
+          "city": "Petržalka",
+          "region_id": "SVK-02",
+          "region": "Bratislavský kraj",
+          "country": "SVK",
+          "population": 112380,
+          "club_exception": false
+        },
+        {
+          "id": 3059435,
+          "city": "Komárno",
+          "region_id": "SVK-04",
+          "region": "Nitriansky kraj",
+          "country": "SVK",
+          "population": 32287,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3057963,
+          "city": "Púchov",
+          "ascii_name": "Puchov",
+          "region_id": "SVK-06",
+          "region": "Trenčiansky kraj",
+          "country": "SVK",
+          "population": 16995,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "06",
+            "308",
+            "513610",
+            ""
+          ],
+          "lat": 49.12494,
+          "lon": 18.32597,
+          "flags": []
+        },
+        {
+          "id": 3056523,
+          "city": "Žiar nad Hronom",
+          "ascii_name": "Ziar nad Hronom",
+          "region_id": "SVK-01",
+          "region": "Banskobystrický kraj",
+          "country": "SVK",
+          "population": 16955,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "01",
+            "613",
+            "516589",
+            ""
+          ],
+          "lat": 48.59184,
+          "lon": 18.84958,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/SK.zip",
+      "source_sha256": "6811f01d35a44fcce7105f089bf974b658bf99566ec672864121c8f02e3ef0ea",
+      "matches_original": false
+    },
+    {
+      "country": "IRN",
+      "original_count": 200,
+      "excluded": [
+        {
+          "id": 6861211,
+          "city": "Kāshān",
+          "region_id": "IRN-28",
+          "region": "Esfahān",
+          "country": "IRN",
+          "population": 304487,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 113860,
+          "city": "Ṣowme‘eh Sarā",
+          "ascii_name": "Sowme'eh Sara",
+          "region_id": "IRN-08",
+          "region": "Gilān",
+          "country": "IRN",
+          "population": 47083,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "08",
+            "449659",
+            "",
+            ""
+          ],
+          "lat": 37.30134,
+          "lon": 49.31504,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/IR.zip",
+      "source_sha256": "87e7641c0e5790fa3982f6bbc32886b8512af78c986caf2192b8de7bb770a52e",
+      "matches_original": true
+    },
+    {
+      "country": "POR",
+      "original_count": 302,
+      "excluded": [
+        {
+          "id": 7116497,
+          "city": "Costa de Caparica",
+          "region_id": "POR-19",
+          "region": "Setúbal",
+          "country": "POR",
+          "population": 13968,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 2737921,
+          "city": "Marco de Canaveses",
+          "ascii_name": "Marco de Canavezes",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "country": "POR",
+          "population": 9042,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "17",
+            "1307",
+            "130736",
+            ""
+          ],
+          "lat": 41.18389,
+          "lon": -8.14864,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/PT.zip",
+      "source_sha256": "87eb1e59d72944a33824e960c41a57a97ac2950ef92865b4516d5de0e457fdf9",
+      "matches_original": true
+    }
+  ]
+}

@@ -560,15 +560,6 @@
       "club_exception": false
     },
     {
-      "id": 6295520,
-      "city": "Stadt Winterthur (Kreis 1)",
-      "region_id": "SUI-ZH",
-      "region": "Zürich",
-      "country": "SUI",
-      "population": 16182,
-      "club_exception": false
-    },
-    {
       "id": 2659873,
       "city": "Littau",
       "region_id": "SUI-LU",
@@ -629,15 +620,6 @@
       "region": "Vaud",
       "country": "SUI",
       "population": 15705,
-      "club_exception": false
-    },
-    {
-      "id": 6295531,
-      "city": "Seen (Kreis 3)",
-      "region_id": "SUI-ZH",
-      "region": "Zürich",
-      "country": "SUI",
-      "population": 15434,
       "club_exception": false
     },
     {
@@ -809,15 +791,6 @@
       "region": "Jura",
       "country": "SUI",
       "population": 12682,
-      "club_exception": false
-    },
-    {
-      "id": 6295524,
-      "city": "Wülflingen (Kreis 6)",
-      "region_id": "SUI-ZH",
-      "region": "Zürich",
-      "country": "SUI",
-      "population": 12598,
       "club_exception": false
     },
     {
@@ -2699,6 +2672,33 @@
       "region": "Valais",
       "country": "SUI",
       "population": 5000,
+      "club_exception": false
+    },
+    {
+      "id": 2660849,
+      "city": "Ettingen",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 4980,
+      "club_exception": false
+    },
+    {
+      "id": 2658813,
+      "city": "St. Moritz",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 4952,
+      "club_exception": false
+    },
+    {
+      "id": 2659307,
+      "city": "Oetwil am See",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 4925,
       "club_exception": false
     }
   ],

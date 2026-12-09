@@ -245,15 +245,6 @@
       "club_exception": false
     },
     {
-      "id": 6861211,
-      "city": "Kāshān",
-      "region_id": "IRN-28",
-      "region": "Esfahān",
-      "country": "IRN",
-      "population": 304487,
-      "club_exception": false
-    },
-    {
       "id": 418710,
       "city": "Khomeynī Shahr",
       "region_id": "IRN-28",
@@ -1799,6 +1790,15 @@
       "region": "Sistān va Baluchestān",
       "country": "IRN",
       "population": 47287,
+      "club_exception": false
+    },
+    {
+      "id": 113860,
+      "city": "Ṣowme‘eh Sarā",
+      "region_id": "IRN-08",
+      "region": "Gilān",
+      "country": "IRN",
+      "population": 47083,
       "club_exception": false
     }
   ],
