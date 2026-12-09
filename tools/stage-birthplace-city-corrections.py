@@ -2,7 +2,7 @@
 import argparse, concurrent.futures, hashlib, io, json, pathlib, re, unicodedata, urllib.request, zipfile
 
 ROOT=pathlib.Path("data/players/birthplaces")
-ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN".split())
+ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN COL:CO".split())
 ELIGIBLE={"PPL","PPLA","PPLA2","PPLA3","PPLA4","PPLA5","PPLC"}
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def normalize(s):return unicodedata.normalize("NFC",s.strip())
@@ -59,8 +59,8 @@ def fetch(code,rule,bank,regions,english,protected,pinned):
         if len(selected)==len(excluded):break
     return {"country":code,"source_url":url,"source_sha256":digest.hexdigest(),"matches_original":digest.hexdigest()==pinned,"original_count":len(current),"excluded":excluded,"protected_count":sum(c["id"] in protected for c in current),"needed":len(excluded),"suggested":selected,"shortlist":candidates[:max(30,len(excluded)*3)],"skipped":skipped,"shortfall":len(excluded)-len(selected)}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--output",required=True);a=p.parse_args()
-    rules=read(ROOT/"city-exclusion-review.json")["rules"]
+    p=argparse.ArgumentParser();p.add_argument("--output",required=True);p.add_argument("--rules",default="city-exclusion-review.json");a=p.parse_args()
+    rules=read(ROOT/a.rules)["rules"]
     manifest=read(ROOT/"manifest.json")
     protected={c["geonames_id"] for c in read(ROOT/"clubs.json")}
     regions={r["id"]:r["name"] for r in read(ROOT/"regions.json")}
