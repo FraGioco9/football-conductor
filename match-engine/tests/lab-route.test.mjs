@@ -539,6 +539,9 @@ test('ME-01 all relative browser module dependencies resolve through the DEV-onl
    for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)['"](?:\.\/|\/__fc_match_engine__\/)([a-zA-Z0-9._-]+\.mjs)['"]/g))
     pending.push(match[1]);
   }
+  assert.ok(seen.has('canonical-scenario.mjs'),'modern scenario boundary must resolve through private DEV route');
+  assert.equal(isAllowlistedPublicPath('match-engine/src/canonical-scenario.mjs'),false);
+  assert.equal(isAllowlistedPublicPath('__fc_match_engine__/canonical-scenario.mjs'),false);
   assert.ok(seen.has('lab-shot-calibration.mjs'),'real transitive shot import must be exercised');
   assert.ok(seen.has('defensive-intervention-selection.mjs'),'real transitive defense import must be exercised');
   assert.ok(seen.has('match-directions.mjs'),'real transitive direction import must be exercised');
