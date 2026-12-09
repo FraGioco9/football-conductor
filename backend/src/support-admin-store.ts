@@ -1,7 +1,7 @@
 // Support-only data plane. The application Worker never binds this database.
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
-import {supportRetentionDeadline} from './support-retention.ts';
+import {supportRetentionDeadline,inspectSupportMaintenance,SUPPORT_REVIEW_AGE,supportReviewCondition} from './support-retention.ts';
 import type {SupportEnvironment} from './support-mail-policy.ts';
 import {SUPPORT_PAGE,SUPPORT_DETAIL_PAGE} from './support-wire.ts';
 import type {ReplyTransport} from './support-reply-transport.ts';
@@ -34,13 +34,15 @@ export async function executeSupportAction(db:Database,environment:SupportEnviro
  if(action.op==='list'){
   let where=gate,params:unknown[]=[actor,...args];
   if(action.filter==='ACTIVE')where+=" AND c.status!='RESOLVED'";
+  else if(action.filter==='REVIEW'){where+=" AND "+supportReviewCondition;params.push(now-SUPPORT_REVIEW_AGE,now)}
   else if(action.filter!=='ALL'){where+=" AND c.status=?";params.push(action.filter)}
   if(action.search){where+=" AND (instr(lower(c.subject),lower(?))>0 OR instr(lower(c.correspondent),lower(?))>0)";params.push(action.search,action.search)}
   if(action.cursor){where+=" AND (c.latest_at<? OR (c.latest_at=? AND c.id>?))";params.push(action.cursor.at,action.cursor.at,action.cursor.id)}
   const rows=(await db.prepare("SELECT "+readFields+readJoin+" WHERE "+where+" ORDER BY c.latest_at DESC,c.id LIMIT "+(SUPPORT_PAGE+1)).bind(...params).all<Summary>()).results;
   const items=rows.slice(0,SUPPORT_PAGE),last=items.at(-1);
+  const maintenance=await inspectSupportMaintenance(db,environment,now);
   await authorize(db,environment,actor,false);
-  return {items,nextCursor:rows.length>SUPPORT_PAGE&&last?{at:last.latest_at,id:last.id}:null};
+  return {items,nextCursor:rows.length>SUPPORT_PAGE&&last?{at:last.latest_at,id:last.id}:null,maintenance};
  }
  if(action.op==='detail'){
   // Both directions use the same conversation version sequence. Outbound
