@@ -1,17 +1,22 @@
 {
   "schema_version": 1,
-  "policy": "Local endonyms in Latin script, retaining diacritics; romanized local names for other scripts; one canonical name for multilingual regions; retain frozen geographical boundaries and IDs. Editorial review, not independent authority certification for every entry.",
+  "policy": "Local endonyms in Latin script, retaining diacritics; romanized local names for other scripts; one canonical name for multilingual regions; retain frozen geographical boundaries and IDs. Editorial review, not independent authority certification for every entry. Where a nationally established Roman-script orthography exists, use that form (Algeria and Morocco). For Egypt use the UNGEGN romanized endonym column, with simple apostrophes. Multilingual regions use a single local official variant, not an English exonym.",
   "sources": [
     "https://www.senato.it/istituzione/la-costituzione/parte-ii/titolo-v/articolo-131",
     "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
     "https://unece.org/trade/uncefact/unlocode-country-subdivisions-iso-3166-2",
-    "https://www.geonames.de/"
+    "https://www.geonames.de/",
+    "https://unstats.un.org/unsd/ungegn/pubs/Bulletin/UNGEGN%20bulletin%2050_FINAL.pdf#page=22",
+    "https://www.ecoi.net/en/file/local/2136355/Algeria_Toponymic_Factfile.pdf",
+    "https://www.regions-maroc.ma/indicateurs-des-regions/",
+    "https://www.gov.gr/regions",
+    "https://www.vlaanderen.be/uw-overheid/over-vlaanderen/taalwetwijzer/taalgebieden-in-belgie"
   ],
   "regions": [
     {
       "id": "ALG-01",
       "source_name": "Algiers",
-      "name": "Al-Jazā'ir"
+      "name": "Alger"
     },
     {
       "id": "ALG-03",
@@ -21,12 +26,12 @@
     {
       "id": "ALG-04",
       "source_name": "Constantine",
-      "name": "Qusanṭīna"
+      "name": "Constantine"
     },
     {
       "id": "ALG-06",
       "source_name": "Medea",
-      "name": "Al-Madiyya"
+      "name": "Médéa"
     },
     {
       "id": "ALG-07",
@@ -36,7 +41,7 @@
     {
       "id": "ALG-09",
       "source_name": "Oran",
-      "name": "Wahrān"
+      "name": "Oran"
     },
     {
       "id": "ALG-10",
@@ -106,7 +111,7 @@
     {
       "id": "ALG-26",
       "source_name": "Mascara",
-      "name": "Mu'askar"
+      "name": "Mascara"
     },
     {
       "id": "ALG-27",
@@ -116,7 +121,7 @@
     {
       "id": "ALG-29",
       "source_name": "Oum el Bouaghi",
-      "name": "Oum el Bouaghi"
+      "name": "Oum El Bouaghi"
     },
     {
       "id": "ALG-30",
@@ -161,7 +166,7 @@
     {
       "id": "ALG-39",
       "source_name": "Bordj Bou Arréridj",
-      "name": "Bordj Bou Arréridj"
+      "name": "Bordj Bou Arreridj"
     },
     {
       "id": "ALG-40",
@@ -256,7 +261,7 @@
     {
       "id": "ALG-MG",
       "source_name": "El Mghair",
-      "name": "El Mghair"
+      "name": "El M'Ghair"
     },
     {
       "id": "ALG-OD",
@@ -1406,97 +1411,97 @@
     {
       "id": "EGY-01",
       "source_name": "Dakahlia",
-      "name": "Dakahlia"
+      "name": "Ad Daqahliyyah"
     },
     {
       "id": "EGY-02",
       "source_name": "Red Sea",
-      "name": "Al-Baḥr al-Aḥmar"
+      "name": "Al Baḥr al Aḥmar"
     },
     {
       "id": "EGY-03",
       "source_name": "Beheira",
-      "name": "Beheira"
+      "name": "Al Biḥīrah"
     },
     {
       "id": "EGY-04",
       "source_name": "Faiyum",
-      "name": "Faiyum"
+      "name": "Al Fayyūm"
     },
     {
       "id": "EGY-05",
       "source_name": "Gharbia",
-      "name": "Gharbia"
+      "name": "Al Gharbīyah"
     },
     {
       "id": "EGY-06",
       "source_name": "Alexandria",
-      "name": "Al-Iskandariyya"
+      "name": "Al Iskandariyyah"
     },
     {
       "id": "EGY-07",
       "source_name": "Ismailia",
-      "name": "Ismailia"
+      "name": "Al Ismā'īliyyah"
     },
     {
       "id": "EGY-08",
       "source_name": "Giza",
-      "name": "Al-Jīza"
+      "name": "Al Jīzah"
     },
     {
       "id": "EGY-09",
       "source_name": "Monufia",
-      "name": "Monufia"
+      "name": "Al Munūfīyah"
     },
     {
       "id": "EGY-10",
       "source_name": "Minya",
-      "name": "Minya"
+      "name": "Al Minyā"
     },
     {
       "id": "EGY-11",
       "source_name": "Cairo",
-      "name": "Al-Qāhira"
+      "name": "Al Qāhirah"
     },
     {
       "id": "EGY-12",
       "source_name": "Qalyubia",
-      "name": "Qalyubia"
+      "name": "Al Qalyūbīyah"
     },
     {
       "id": "EGY-13",
       "source_name": "New Valley",
-      "name": "Al-Wādī al-Jadīd"
+      "name": "Al Wādī al Jadīd"
     },
     {
       "id": "EGY-14",
       "source_name": "Sharqia",
-      "name": "Sharqia"
+      "name": "Ash Sharqiyyah"
     },
     {
       "id": "EGY-15",
       "source_name": "Suez",
-      "name": "Suez"
+      "name": "As Suways"
     },
     {
       "id": "EGY-16",
       "source_name": "Aswan",
-      "name": "Aswan"
+      "name": "Aswān"
     },
     {
       "id": "EGY-17",
       "source_name": "Asyut",
-      "name": "Asyut"
+      "name": "Asyūṭ"
     },
     {
       "id": "EGY-18",
       "source_name": "Beni Suweif",
-      "name": "Beni Suweif"
+      "name": "Banī Suwayf"
     },
     {
       "id": "EGY-19",
       "source_name": "Port Said",
-      "name": "Būr Sa'id"
+      "name": "Būr Sa'īd"
     },
     {
       "id": "EGY-20",
@@ -1506,22 +1511,22 @@
     {
       "id": "EGY-21",
       "source_name": "Kafr el-Sheikh",
-      "name": "Kafr el-Sheikh"
+      "name": "Kafr ash Shaykh"
     },
     {
       "id": "EGY-22",
       "source_name": "Matruh",
-      "name": "Matruh"
+      "name": "Maṭrūḥ"
     },
     {
       "id": "EGY-23",
       "source_name": "Qena",
-      "name": "Qena"
+      "name": "Qinā"
     },
     {
       "id": "EGY-24",
       "source_name": "Sohag",
-      "name": "Sohag"
+      "name": "Sūhaj"
     },
     {
       "id": "EGY-26",
@@ -1536,7 +1541,7 @@
     {
       "id": "EGY-28",
       "source_name": "Luxor",
-      "name": "Al-Uqṣur"
+      "name": "Al Uqṣur"
     },
     {
       "id": "ENG-EE",
@@ -2826,7 +2831,7 @@
     {
       "id": "NED-02",
       "source_name": "Friesland",
-      "name": "Friesland"
+      "name": "Fryslân"
     },
     {
       "id": "NED-03",
@@ -3546,7 +3551,7 @@
     {
       "id": "RUS-12",
       "source_name": "Chechnya",
-      "name": "Chechnya"
+      "name": "Chechenskaya Respublika"
     },
     {
       "id": "RUS-13",
