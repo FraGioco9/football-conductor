@@ -17,6 +17,9 @@ for(const lang of Object.keys(resetCopy))Object.assign(resetCopy[lang],execution
  player_reset_blocked:'Player reset blocked by protected records.'
 });
 Object.assign(resetCopy.it,{playersResetPrompt:'Elimina tutti i giocatori e i loro contratti. Digita RESET PLAYERS.',playersResetDone:'Giocatori eliminati.',player_reset_blocked:'Reset giocatori bloccato da record protetti.'});
+Object.assign(resetCopy.de,{playersResetPrompt:'Alle Spieler und ihre Verträge löschen. RESET PLAYERS eingeben.',playersResetDone:'Spieler gelöscht.',player_reset_blocked:'Spieler-Reset durch geschützte Datensätze blockiert.'});
+Object.assign(resetCopy.es,{playersResetPrompt:'Eliminar todos los jugadores y sus contratos. Escribe RESET PLAYERS.',playersResetDone:'Jugadores eliminados.',player_reset_blocked:'Reinicio de jugadores bloqueado por registros protegidos.'});
+Object.assign(resetCopy.fr,{playersResetPrompt:'Supprimer tous les joueurs et leurs contrats. Saisissez RESET PLAYERS.',playersResetDone:'Joueurs supprimés.',player_reset_blocked:'Réinitialisation des joueurs bloquée par des données protégées.'});
 translate();if(!root){
  // Directory visibility is painted atomically by the shared Admin controller.
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});return
