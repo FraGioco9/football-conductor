@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Approved exact 40-character main commit SHA
+        description: Approved exact 40-character commit SHA (main or Support Draft)
         required: true
         type: string
 
@@ -48,7 +48,7 @@ jobs:
           node backend/tools/gate-support-app-stage.mjs
 
   support_stage:
-    name: Stage disabled Support application Preview (owner-only Draft, no deployment)
+    name: Stage Support and restricted notifications Preview (owner-only Draft, no deployment)
     if: ${{ github.ref == 'refs/heads/support-inbox-1021' }}
     needs: support_prepare
     runs-on: ubuntu-24.04
@@ -136,7 +136,7 @@ jobs:
           assert.ok(token,'Missing existing Preview API credential');
           const root='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers';
           const get=async path=>{const x=await fetch(root+path,{headers:{Authorization:'Bearer '+token}});if(!x.ok)throw Error('Cloudflare metadata unavailable: HTTP '+x.status);const j=await x.json();if(j.success!==true)throw Error('Cloudflare metadata unavailable');return j.result};
-          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='3e69664f-401c-4aa6-a96b-0048fc6d6424';
+          const appId='4f5ccde2d1db4d728a3e8a3319007872',supportId='fcabac4f114a4cd297e74dce0c017274',prior='a09deed3-6fb6-454d-91e5-3bb4b28d746a';
           const app=await get('/workers/'+appId),s=await get('/workers/'+supportId);
           assert.equal(app.name,'preview');assert.equal(s.name,'football-conductor-support-preview');
           assert.equal(app.subdomain?.enabled,false);assert.equal(app.subdomain?.previews_enabled,false);assert.equal(s.subdomain?.enabled,false);assert.equal(s.subdomain?.previews_enabled,false);
@@ -146,6 +146,10 @@ jobs:
           const expected={ASSETS:'assets',DB:'d1',GMAIL_CLIENT_ID:'secret_text',GMAIL_CLIENT_SECRET:'secret_text',GMAIL_REFRESH_TOKEN:'secret_text',PLAYER_EMAIL_DELIVERY_ENABLED:'plain_text',PLAYER_EMAIL_FROM:'plain_text',PLAYER_EMAIL_PREVIEW_RECIPIENTS:'plain_text',PLAYER_MODE:'plain_text',PLAYER_ORIGIN:'plain_text',PLAYER_TRUSTED_SOURCE:'plain_text',PREVIEW_SOURCE_SHA:'plain_text',SUPPORT_ADMIN_ACTOR_ID:'plain_text',SUPPORT_ENABLED:'plain_text',SUPPORT_INTERNAL_TOKEN:'secret_text',SUPPORT_SERVICE:'service'};
           assert.deepEqual(Object.fromEntries(a.bindings.map(b=>[b.name,b.type])),expected);
           const binding=name=>a.bindings.find(b=>b.name===name);
+          assert.equal(binding('PREVIEW_SOURCE_SHA')?.text,'7327fde3fe85ccd25270c6a3b61a072f1e442925');
+          assert.equal(binding('PLAYER_EMAIL_DELIVERY_ENABLED')?.text,'gmail-preview');
+          assert.equal(binding('PLAYER_EMAIL_FROM')?.text,'footballarchitect.notifications@gmail.com');
+          assert.equal(a.bindings.some(b=>b.name==='EMAIL'),false);
           assert.equal(binding('DB').database_id??binding('DB').id,'49fd05a0-47c1-4861-a9ca-1852e2ab11a7');
           assert.equal(binding('PLAYER_MODE').text,'preview');assert.equal(binding('PLAYER_ORIGIN').text,'https://app.preview.footballconductor.com');assert.equal(binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db');assert.equal(binding('SUPPORT_ENABLED').text,'true');assert.equal(binding('SUPPORT_SERVICE').service,'football-conductor-support-preview');
           const sv=await get('/workers/'+supportId+'/versions/latest');
@@ -154,25 +158,58 @@ jobs:
           assert.equal(supportVar('SUPPORT_ENABLED'),'true');
           for(const name of ['SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED'])assert.equal(supportVar(name),'false');
           assert.equal(sv.bindings.some(b=>b.name==='SUPPORT_EMAIL'),false);
+          // BR-10A-P1: only the already verified, single Preview recipient.
+          // No address is checked into source, copied to artifacts or logged unmasked.
+          const recipient=binding('PLAYER_EMAIL_PREVIEW_RECIPIENTS')?.text;
+          assert.ok(typeof recipient==='string'&&recipient.length<=254&&recipient===recipient.trim().toLowerCase()&&/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/.test(recipient),'Invalid single approved recipient');
+          console.log('::add-mask::'+recipient);
+          const destinations=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+'/email/routing/addresses',{headers:{Authorization:'Bearer '+token}});
+          assert.ok(destinations.ok,'Cannot verify approved destination (read permission required)');
+          const dest=await destinations.json();
+          assert.ok(dest.success===true&&Array.isArray(dest.result)&&dest.result.some(x=>x.email===recipient&&x.verified),'Approved destination not verified');
+          const {readFileSync,writeFileSync}=await import('node:fs');
+          const stagePath=process.env.RUNNER_TEMP+'/fc-support-app-preview/wrangler-support-stage.json';
+          const stage=JSON.parse(readFileSync(stagePath,'utf8'));
+          assert.equal(stage.send_email,undefined);
+          assert.equal(stage.vars.SUPPORT_ENABLED,'true');
+          stage.vars={...stage.vars,PLAYER_EMAIL_DELIVERY_ENABLED:'cloudflare-preview',PLAYER_EMAIL_FROM:'notifications@footballconductor.com',PLAYER_EMAIL_PREVIEW_RECIPIENTS:recipient};
+          stage.send_email=[{name:'EMAIL',allowed_sender_addresses:['notifications@footballconductor.com'],allowed_destination_addresses:[recipient]}];
+          writeFileSync(stagePath,JSON.stringify(stage,null,2)+'\n',{mode:0o600});
           console.log('Read-only Support UI, exact app bindings and all send/ingress/maintenance gates verified; stage only.');
           NODE
           cd "$RUNNER_TEMP/fc-support-app-preview"
           "$RUNNER_TEMP/fc-support-wrangler/node_modules/.bin/wrangler" versions upload \
             --config "$PWD/wrangler-support-stage.json" --keep-vars --no-bundle \
-            --message "SI-06C disabled Preview $EXPECTED_SHA" --tag "si06c-$EXPECTED_SHA"
+            --message "BR-10A-P1 restricted notifications Preview $EXPECTED_SHA" --tag "br10ap1-$EXPECTED_SHA"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           const url='https://api.cloudflare.com/client/v4/accounts/e20c88bb42826f59efea469af0f82f96/workers/workers/4f5ccde2d1db4d728a3e8a3319007872/versions/latest';
           const r=await fetch(url,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
           assert.ok(r.ok,'Staged metadata unavailable');
           const j=await r.json();assert.equal(j.success,true);
-          const v=j.result;assert.notEqual(v.id,'3e69664f-401c-4aa6-a96b-0048fc6d6424');
+          const v=j.result;assert.notEqual(v.id,'a09deed3-6fb6-454d-91e5-3bb4b28d746a');
           const binding=name=>v.bindings.find(b=>b.name===name);
           assert.equal(binding('PREVIEW_SOURCE_SHA')?.text,process.env.EXPECTED_SHA);
           assert.equal(binding('SUPPORT_ENABLED')?.text,'true');
           assert.equal(binding('SUPPORT_ADMIN_ACTOR_ID')?.text,'869947cb-8223-42ea-924e-0de1fe21f4db');
+          assert.equal(binding('PLAYER_EMAIL_DELIVERY_ENABLED')?.text,'cloudflare-preview');
+          assert.equal(binding('PLAYER_EMAIL_FROM')?.text,'notifications@footballconductor.com');
+          const email=binding('EMAIL'),recipient=binding('PLAYER_EMAIL_PREVIEW_RECIPIENTS')?.text;
+          assert.ok(email?.type==='send_email','Missing restricted native email binding');
+          // Boolean comparisons prevent recipient disclosure in assertion output.
+          assert.ok(JSON.stringify(email.allowed_sender_addresses)===JSON.stringify(['notifications@footballconductor.com']),'Unexpected sender restriction');
+          assert.ok(typeof recipient==='string'&&recipient.length>0&&JSON.stringify(email.allowed_destination_addresses)===JSON.stringify([recipient]),'Unexpected destination restriction');
+          for(const name of ['GMAIL_CLIENT_ID','GMAIL_CLIENT_SECRET','GMAIL_REFRESH_TOKEN','SUPPORT_INTERNAL_TOKEN'])assert.equal(binding(name)?.type,'secret_text');
+          assert.equal(binding('SUPPORT_SERVICE')?.service,'football-conductor-support-preview');
+          assert.equal(binding('DB')?.database_id??binding('DB')?.id,'49fd05a0-47c1-4861-a9ca-1852e2ab11a7');
+          assert.equal(v.bindings.length,17);
+          const deployments=await fetch('https://api.cloudflare.com/client/v4/accounts/e20c88bb42826f59efea469af0f82f96/workers/scripts/preview/deployments',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
+          assert.ok(deployments.ok,'Cannot verify unchanged deployment');
+          const active=await deployments.json();
+          assert.equal(active.success,true);
+          assert.deepEqual(active.result.deployments[0].versions,[{version_id:'a09deed3-6fb6-454d-91e5-3bb4b28d746a',percentage:100}]);
           assert.match(v.id,/^[a-f0-9-]{36}$/);
-          console.log('SI07_READ_ONLY_UI_STAGED_VERSION '+v.id);
+          console.log('BR10A_P1_STAGED_VERSION '+v.id);
           NODE
 
   package:

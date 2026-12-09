@@ -229,3 +229,18 @@ test('SI-06C staging identity guard rejects foreign repositories, non-owner and 
   assert.equal(run.status,i===0?0:1,JSON.stringify(patch)+' / '+run.stderr);
  }
 });
+
+
+test('BR-10A P1 stages restricted notification binding only after verified destination readback',()=>{
+ const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
+ assert.ok(stage);
+ const verify=stage.indexOf('Approved destination not verified'),config=stage.indexOf('stage.send_email=['),upload=stage.indexOf('versions upload');
+ assert.ok(verify>=0&&verify<config&&config<upload);
+ assert.ok(stage.includes("allowed_sender_addresses:['notifications@footballconductor.com'],allowed_destination_addresses:[recipient]"));
+ assert.ok(stage.includes("PLAYER_EMAIL_DELIVERY_ENABLED:'cloudflare-preview'"));
+ assert.ok(stage.includes("::add-mask::"));
+ assert.ok(stage.includes("Unexpected destination restriction"));
+ assert.ok(stage.includes("Cannot verify unchanged deployment"));
+ assert.ok(stage.includes("a09deed3-6fb6-454d-91e5-3bb4b28d746a"));
+ assert.doesNotMatch(stage,/versions deploy|d1 execute|secret put|--remote/);
+});
