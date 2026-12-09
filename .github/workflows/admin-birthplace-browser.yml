@@ -1,0 +1,64 @@
+name: Admin birthplace browser audit
+on:
+  push:
+    branches: [feat/968-player-birthplace]
+    paths: [.github/workflows/admin-birthplace-browser.yml]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/fc-browser playwright@1.51.1
+          /tmp/fc-browser/node_modules/.bin/playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import {chromium} from '/tmp/fc-browser/node_modules/playwright/index.mjs';
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage({viewport:{width:1440,height:900}});
+            const html=readFileSync('admin/players/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+            await page.route('http://fc.test/**',async route=>{
+              const path=new URL(route.request().url()).pathname;
+              if(path==='/admin/players')return route.fulfill({contentType:'text/html',body:html});
+              if(path==='/api/account/permissions')return route.fulfill({json:{permissions:['admin.access','admin.world.read','admin.world.write']}});
+              return route.fulfill({status:404,body:''});
+            });
+            await page.goto('http://fc.test/admin/players');
+            await page.addScriptTag({path:'assets/admin-birthplace-catalog.js'});
+            await page.addScriptTag({path:'assets/admin-players.js'});
+            const field=k=>page.locator('select[data-players-option="'+k+'"]');
+            const trigger=k=>page.locator('[data-players-dropdown="'+k+'"] .language-trigger');
+            const choose=async(k,v)=>field(k).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},v);
+            assert.equal(await field('club').locator('option').count(),321);
+            assert.equal(await field('birthplaceCountry').locator('option').count(),52);
+            assert(await trigger('birthplaceRegion').isDisabled());
+            assert(await trigger('birthplaceCity').isDisabled());
+            await choose('birthplaceCountry','ITA');
+            assert(!(await trigger('birthplaceRegion').isDisabled()));
+            assert.equal(await field('birthplaceCity').locator('option').count(),301);
+            const city=await page.evaluate(()=>window.fcAdminBirthplaceCatalog.countries.find(b=>b.code==='ITA').cities.find(c=>c[1]==='Bologna'));
+            assert(city);
+            await choose('birthplaceRegion',city[2]);
+            await choose('birthplaceCity',String(city[0]));
+            assert.equal(await field('birthplaceCity').inputValue(),String(city[0]));
+            await choose('birthplaceRegion','auto');
+            assert.equal(await field('birthplaceCity').inputValue(),'auto');
+            await choose('birthplaceCountry','MCO');
+            assert.equal(await field('birthplaceRegion').inputValue(),'auto');
+            assert.equal(await field('birthplaceCity').inputValue(),'auto');
+            await choose('birthplaceCountry','auto');
+            assert(await trigger('birthplaceCity').isDisabled());
+            for(const [lang,label] of [['it','Luogo di nascita'],['de','Geburtsort'],['es','Lugar de nacimiento'],['fr','Lieu de naissance'],['en','Place of birth']]){
+              await page.evaluate(lang=>document.documentElement.lang=lang,lang);
+              await page.waitForFunction(label=>document.querySelector('[data-admin-players-label="group.birthplace"]').textContent===label,label);
+            }
+            console.log('Chromium geography dependencies and localization PASS');
+          }finally{await browser.close()}
+          JS
