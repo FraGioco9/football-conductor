@@ -223,19 +223,28 @@
     chevron.append(line);trigger.append(value,chevron);
     const menu=doc.createElement('div');menu.className='language-menu';menu.id=id;
     menu.setAttribute('role','listbox');menu.hidden=true;
-    const searchable=select.options.length>15;
+    const dynamic=['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(select.dataset.playersOption);
+    const searchable=dynamic||select.options.length>15;
     const search=searchable?doc.createElement('input'):null;
     if(search){
      search.type='search';search.className='admin-players-dropdown-search';
      search.setAttribute('aria-label','Search');search.setAttribute('autocomplete','off');
      menu.append(search);
     }
-    const items=[...select.options].map((source,i)=>{
+    let items=[];
+    function rebuild(){
+     for(const item of items)item.remove();
+     items=[...select.options].map((source,i)=>{
      const node=doc.createElement('div');node.className='language-option';
      node.setAttribute('role','option');node.id=id+'-option-'+i;
      node.dataset.menuValue=source.value;node.textContent=source.textContent;
      node.setAttribute('aria-selected','false');menu.append(node);return node;
     });
+     for(const item of items){
+      item.addEventListener('click',()=>choose(item));
+      item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
+     }
+    }
     select.after(control);select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');
     control.append(trigger,menu);
     const normalized=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(doc.documentElement.lang).trim();
@@ -303,13 +312,13 @@
     trigger.addEventListener('keydown',onKey);
     search?.addEventListener('keydown',onKey);
     search?.addEventListener('input',filter);
-    for(const item of items){
-     item.addEventListener('click',()=>choose(item));
-     item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
-    }
+    rebuild();
     doc.addEventListener('pointerdown',event=>{if(!control.contains(event.target)&&!menu.hidden)close()},true);
     win.addEventListener('resize',()=>{if(!menu.hidden)place()},{passive:true});
     const sync=()=>{
+     if(items.length!==select.options.length||items.some((item,i)=>item.dataset.menuValue!==select.options[i].value))rebuild();
+     trigger.disabled=select.disabled;
+     if(trigger.disabled&&!menu.hidden)close();
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
       item.setAttribute('aria-selected',String(item.dataset.menuValue===select.value));});
      value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
