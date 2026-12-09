@@ -871,7 +871,7 @@ export function generateOpeningCandidate(slot){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,age);
 }
 export function summarize(trial){
