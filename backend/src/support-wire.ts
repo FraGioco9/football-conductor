@@ -19,7 +19,7 @@ export type SupportAction=
  |SensitiveAction
  |{op:'access'}
  |{op:'reply';id:string;version:number;requestId:string;recipient:string;body:string}
- |{op:'list';filter:'ACTIVE'|'ALL'|SupportStatus;search:string;cursor:{at:number;id:string}|null}
+ |{op:'list';filter:'ACTIVE'|'ALL'|'REVIEW'|SupportStatus;search:string;cursor:{at:number;id:string}|null}
  |{op:'detail';id:string;before:number|null}
  |{op:'read';id:string;version:number;readRevision:number;unread:boolean}
  |{op:'status';id:string;version:number;status:SupportStatus;reopenConfirmed:boolean};
@@ -40,7 +40,7 @@ export function parseSupportAction(value:unknown):SupportAction{
  if(p.op==='list'){
   record(value,['op','filter','search','cursor']);
   const filter=p.filter??'ACTIVE',search=p.search??'';
-  if(!(filter==='ACTIVE'||filter==='ALL'||status(filter))||typeof search!=='string'||search.length>128||/[\x00-\x1f\x7f]/.test(search))return invalid();
+  if(!(filter==='ACTIVE'||filter==='ALL'||filter==='REVIEW'||status(filter))||typeof search!=='string'||search.length>128||/[\x00-\x1f\x7f]/.test(search))return invalid();
   let cursor:{at:number;id:string}|null=null;
   if(p.cursor!=null){const c=record(p.cursor,['at','id']);if(!integer(c.at)||!supportId(c.id))return invalid();cursor={at:c.at,id:c.id}}
   return {op:'list',filter,search,cursor};
