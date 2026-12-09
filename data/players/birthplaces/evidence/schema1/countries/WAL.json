@@ -1,0 +1,506 @@
+{
+  "code": "WAL",
+  "rank": 39,
+  "cities": [
+    {
+      "id": 2653822,
+      "city": "Cardiff",
+      "population": 372089
+    },
+    {
+      "id": 2636432,
+      "city": "Swansea",
+      "population": 300352
+    },
+    {
+      "id": 2641598,
+      "city": "Newport",
+      "population": 161506
+    },
+    {
+      "id": 2639447,
+      "city": "Rhondda",
+      "population": 69506
+    },
+    {
+      "id": 2633485,
+      "city": "Wrexham",
+      "population": 65692
+    },
+    {
+      "id": 2654394,
+      "city": "Buckley",
+      "population": 63576
+    },
+    {
+      "id": 3345283,
+      "city": "Tonypandy",
+      "population": 62545
+    },
+    {
+      "id": 2656235,
+      "city": "Barry",
+      "population": 54673
+    },
+    {
+      "id": 2654755,
+      "city": "Bridgend",
+      "population": 49597
+    },
+    {
+      "id": 2644100,
+      "city": "Llanelli",
+      "population": 49591
+    },
+    {
+      "id": 2651654,
+      "city": "Cwmbran",
+      "population": 48535
+    },
+    {
+      "id": 2641843,
+      "city": "Neath",
+      "population": 46126
+    },
+    {
+      "id": 2642705,
+      "city": "Merthyr Tydfil",
+      "population": 43820
+    },
+    {
+      "id": 2652622,
+      "city": "Coity",
+      "population": 41352
+    },
+    {
+      "id": 2640106,
+      "city": "Pontypool",
+      "population": 35686
+    },
+    {
+      "id": 2654668,
+      "city": "Briton Ferry",
+      "population": 35179
+    },
+    {
+      "id": 2650285,
+      "city": "Ebbw Vale",
+      "population": 33068
+    },
+    {
+      "id": 2640104,
+      "city": "Pontypridd",
+      "population": 31206
+    },
+    {
+      "id": 2657835,
+      "city": "Aberdare",
+      "population": 31135
+    },
+    {
+      "id": 2654089,
+      "city": "Caerphilly",
+      "population": 31060
+    },
+    {
+      "id": 2652513,
+      "city": "Colwyn Bay",
+      "population": 29275
+    },
+    {
+      "id": 2649301,
+      "city": "Flint",
+      "population": 26442
+    },
+    {
+      "id": 2639409,
+      "city": "Rhyl",
+      "population": 25874
+    },
+    {
+      "id": 2647303,
+      "city": "Hawarden",
+      "population": 25513
+    },
+    {
+      "id": 2639436,
+      "city": "Rhosllannerchrugog",
+      "population": 25362
+    },
+    {
+      "id": 2657345,
+      "city": "Ammanford",
+      "population": 23709
+    },
+    {
+      "id": 2640496,
+      "city": "Penarth",
+      "population": 23437
+    },
+    {
+      "id": 2643218,
+      "city": "Maesteg",
+      "population": 21001
+    },
+    {
+      "id": 2648290,
+      "city": "Gorseinon",
+      "population": 20581
+    },
+    {
+      "id": 2639317,
+      "city": "Risca",
+      "population": 20443
+    },
+    {
+      "id": 2652734,
+      "city": "Clydach",
+      "population": 19307
+    },
+    {
+      "id": 2639926,
+      "city": "Prestatyn",
+      "population": 19085
+    },
+    {
+      "id": 2657782,
+      "city": "Aberystwyth",
+      "population": 18749
+    },
+    {
+      "id": 2656397,
+      "city": "Bangor",
+      "population": 18322
+    },
+    {
+      "id": 2654450,
+      "city": "Brymbo",
+      "population": 18111
+    },
+    {
+      "id": 2648728,
+      "city": "Gelligaer",
+      "population": 17376
+    },
+    {
+      "id": 2653755,
+      "city": "Carmarthen",
+      "population": 15854
+    },
+    {
+      "id": 2640054,
+      "city": "Porthcawl",
+      "population": 15672
+    },
+    {
+      "id": 3345317,
+      "city": "Blackwood",
+      "population": 15476
+    },
+    {
+      "id": 2644120,
+      "city": "Llandudno",
+      "population": 15371
+    },
+    {
+      "id": 2654437,
+      "city": "Brynmawr",
+      "population": 14924
+    },
+    {
+      "id": 2635547,
+      "city": "Tredegar",
+      "population": 14855
+    },
+    {
+      "id": 2647311,
+      "city": "Haverfordwest",
+      "population": 14596
+    },
+    {
+      "id": 2643937,
+      "city": "Llantrisant",
+      "population": 14422
+    },
+    {
+      "id": 2643933,
+      "city": "Llantwit Major",
+      "population": 14384
+    },
+    {
+      "id": 2634127,
+      "city": "Whitchurch",
+      "population": 13974
+    },
+    {
+      "id": 2639823,
+      "city": "Pyle",
+      "population": 13701
+    },
+    {
+      "id": 2657815,
+      "city": "Abergavenny",
+      "population": 13695
+    },
+    {
+      "id": 2642534,
+      "city": "Milford Haven",
+      "population": 13582
+    },
+    {
+      "id": 2656340,
+      "city": "Bargoed",
+      "population": 13412
+    },
+    {
+      "id": 2641811,
+      "city": "Nelson",
+      "population": 12857
+    },
+    {
+      "id": 2635524,
+      "city": "Treharris",
+      "population": 12352
+    },
+    {
+      "id": 2653256,
+      "city": "Chepstow",
+      "population": 11900
+    },
+    {
+      "id": 2646686,
+      "city": "Holyhead",
+      "population": 11431
+    },
+    {
+      "id": 2641523,
+      "city": "Newtown",
+      "population": 11362
+    },
+    {
+      "id": 2657812,
+      "city": "Abergele",
+      "population": 11290
+    },
+    {
+      "id": 2642116,
+      "city": "Mountain Ash",
+      "population": 11230
+    },
+    {
+      "id": 2657784,
+      "city": "Abertillery",
+      "population": 10946
+    },
+    {
+      "id": 2633337,
+      "city": "Ystalyfera",
+      "population": 10218
+    },
+    {
+      "id": 2657844,
+      "city": "Abercarn",
+      "population": 10118
+    },
+    {
+      "id": 2642313,
+      "city": "Monmouth",
+      "population": 10110
+    },
+    {
+      "id": 2657804,
+      "city": "Aberkenfig",
+      "population": 10083
+    },
+    {
+      "id": 2642372,
+      "city": "Mold",
+      "population": 10058
+    },
+    {
+      "id": 2654014,
+      "city": "Caldicot",
+      "population": 9813
+    },
+    {
+      "id": 2654092,
+      "city": "Caernarfon",
+      "population": 9730
+    },
+    {
+      "id": 2640502,
+      "city": "Pembroke Dock",
+      "population": 9657
+    },
+    {
+      "id": 2651407,
+      "city": "Deganwy",
+      "population": 9429
+    },
+    {
+      "id": 2635689,
+      "city": "Tonyrefail",
+      "population": 9317
+    },
+    {
+      "id": 2640484,
+      "city": "Pencoed",
+      "population": 9166
+    },
+    {
+      "id": 2640134,
+      "city": "Pontarddulais",
+      "population": 9073
+    },
+    {
+      "id": 2639407,
+      "city": "Rhymney",
+      "population": 8537
+    },
+    {
+      "id": 2651386,
+      "city": "Denbigh",
+      "population": 8514
+    },
+    {
+      "id": 2654229,
+      "city": "Burry Port",
+      "population": 8310
+    },
+    {
+      "id": 2654817,
+      "city": "Brecon",
+      "population": 8250
+    },
+    {
+      "id": 2656033,
+      "city": "Bedwas",
+      "population": 8242
+    },
+    {
+      "id": 3345316,
+      "city": "Beddau",
+      "population": 8134
+    },
+    {
+      "id": 2635496,
+      "city": "Treorchy",
+      "population": 8105
+    },
+    {
+      "id": 2654093,
+      "city": "Caerleon",
+      "population": 8061
+    },
+    {
+      "id": 2651248,
+      "city": "Dinas Powys",
+      "population": 7738
+    },
+    {
+      "id": 2640503,
+      "city": "Pembroke",
+      "population": 7552
+    },
+    {
+      "id": 2649531,
+      "city": "Ferndale",
+      "population": 7338
+    },
+    {
+      "id": 2646830,
+      "city": "Hirwaun",
+      "population": 7247
+    },
+    {
+      "id": 2646673,
+      "city": "Holywell",
+      "population": 6969
+    },
+    {
+      "id": 2634560,
+      "city": "Welshpool",
+      "population": 6764
+    },
+    {
+      "id": 3345314,
+      "city": "Brynna",
+      "population": 6686
+    },
+    {
+      "id": 2641700,
+      "city": "Newbridge",
+      "population": 6509
+    },
+    {
+      "id": 3345315,
+      "city": "Abertridwr",
+      "population": 6504
+    },
+    {
+      "id": 2639444,
+      "city": "Rhoose",
+      "population": 6160
+    },
+    {
+      "id": 2657837,
+      "city": "Abercynon",
+      "population": 5983
+    },
+    {
+      "id": 2654507,
+      "city": "Broughton",
+      "population": 5974
+    },
+    {
+      "id": 2651805,
+      "city": "Crumlin",
+      "population": 5947
+    },
+    {
+      "id": 2643196,
+      "city": "Magor",
+      "population": 5941
+    },
+    {
+      "id": 2635174,
+      "city": "Undy",
+      "population": 5914
+    },
+    {
+      "id": 8260052,
+      "city": "Pontyclun",
+      "population": 5794
+    },
+    {
+      "id": 2643994,
+      "city": "Llanharan",
+      "population": 5755
+    },
+    {
+      "id": 2652648,
+      "city": "Coedpoeth",
+      "population": 5723
+    },
+    {
+      "id": 2654447,
+      "city": "Brynamman",
+      "population": 5693
+    },
+    {
+      "id": 2655413,
+      "city": "Blaenavon",
+      "population": 5647
+    },
+    {
+      "id": 2638925,
+      "city": "Ruthin",
+      "population": 5461
+    },
+    {
+      "id": 8260056,
+      "city": "Pentre",
+      "population": 5424
+    }
+  ]
+}

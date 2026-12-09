@@ -8,7 +8,7 @@ The current public name is **Conductor Credits ($CC)**. All dated numerical sett
 
 ## Current policy precedence — latest owner-approved #775 (24 November 2026)
 
-The latest [#775](https://github.com/FraGioco9/football-architect/issues/775) overrides every inconsistent historical design note, price table, research assumption and script in this PR. Common editable DRAFT target, not permission to activate money or mutate D1.
+The latest [#775](https://github.com/FraGioco9/football-conductor/issues/775) overrides every inconsistent historical design note, price table, research assumption and script in this PR. Common editable DRAFT target, not permission to activate money or mutate D1.
 
 ### Club licensing and capital
 

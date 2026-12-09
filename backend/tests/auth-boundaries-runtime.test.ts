@@ -86,7 +86,7 @@ describe('BE-05 per-route negative access matrix (Worker with disposable D1)',()
   expect((await send('/api/account/login','POST',undefined,{Origin:'https://attacker.invalid'})).status).toBe(403);
   expect((await send('/api/admin/seasons/prepare','POST',undefined,{Origin:'https://attacker.invalid'})).status).toBe(403);
   expect((await send('/api/admin/seasons/prepare','POST',undefined,{Origin:''})).status).toBe(403);
-  expect((await send('/api/admin/world','GET',undefined,{Cookie:'fa_player_local=a; fa_player_local=b'})).status).toBe(401);
+  expect((await send('/api/admin/world','GET',undefined,{Cookie:'fc_player_local=a; fc_player_local=b'})).status).toBe(401);
  });
 });
 

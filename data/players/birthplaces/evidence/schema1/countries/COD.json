@@ -1,0 +1,506 @@
+{
+  "code": "COD",
+  "rank": 40,
+  "cities": [
+    {
+      "id": 2314302,
+      "city": "Kinshasa",
+      "population": 16000000
+    },
+    {
+      "id": 922704,
+      "city": "Lubumbashi",
+      "population": 2221925
+    },
+    {
+      "id": 209228,
+      "city": "Mbuji-Mayi",
+      "population": 2101332
+    },
+    {
+      "id": 212730,
+      "city": "Kisangani",
+      "population": 1602144
+    },
+    {
+      "id": 214481,
+      "city": "Kananga",
+      "population": 1271704
+    },
+    {
+      "id": 217831,
+      "city": "Bukavu",
+      "population": 816811
+    },
+    {
+      "id": 922773,
+      "city": "Kolwezi",
+      "population": 790248
+    },
+    {
+      "id": 922741,
+      "city": "Likasi",
+      "population": 635768
+    },
+    {
+      "id": 204953,
+      "city": "Tshikapa",
+      "population": 634529
+    },
+    {
+      "id": 2314705,
+      "city": "Kikwit",
+      "population": 509367
+    },
+    {
+      "id": 2593460,
+      "city": "Masina",
+      "population": 485167
+    },
+    {
+      "id": 2312895,
+      "city": "Mbandaka",
+      "population": 455011
+    },
+    {
+      "id": 2313002,
+      "city": "Matadi",
+      "population": 425662
+    },
+    {
+      "id": 204405,
+      "city": "Uvira",
+      "population": 407092
+    },
+    {
+      "id": 217695,
+      "city": "Bunia",
+      "population": 399282
+    },
+    {
+      "id": 2316702,
+      "city": "Boma",
+      "population": 297009
+    },
+    {
+      "id": 8461573,
+      "city": "Mwene",
+      "population": 295683
+    },
+    {
+      "id": 217562,
+      "city": "Butembo",
+      "population": 286242
+    },
+    {
+      "id": 215771,
+      "city": "Isiro",
+      "population": 255409
+    },
+    {
+      "id": 212902,
+      "city": "Kindu",
+      "population": 234651
+    },
+    {
+      "id": 215527,
+      "city": "Kabinda",
+      "population": 219396
+    },
+    {
+      "id": 216449,
+      "city": "Gandajika",
+      "population": 208051
+    },
+    {
+      "id": 2317397,
+      "city": "Bandundu Province",
+      "population": 202904
+    },
+    {
+      "id": 214614,
+      "city": "Kamina",
+      "population": 200184
+    },
+    {
+      "id": 2315728,
+      "city": "Gemena",
+      "population": 197159
+    },
+    {
+      "id": 207570,
+      "city": "Mwene-Ditu",
+      "population": 189177
+    },
+    {
+      "id": 922806,
+      "city": "Kipushi",
+      "population": 169635
+    },
+    {
+      "id": 214974,
+      "city": "Kalemie",
+      "population": 160961
+    },
+    {
+      "id": 217745,
+      "city": "Bumba",
+      "population": 154586
+    },
+    {
+      "id": 2312888,
+      "city": "Mbanza-Ngungu",
+      "population": 142773
+    },
+    {
+      "id": 219057,
+      "city": "Beni",
+      "population": 140731
+    },
+    {
+      "id": 2312393,
+      "city": "Moanda",
+      "population": 128804
+    },
+    {
+      "id": 211734,
+      "city": "Lisala",
+      "population": 117464
+    },
+    {
+      "id": 215976,
+      "city": "Ilebo",
+      "population": 117245
+    },
+    {
+      "id": 922083,
+      "city": "Tshilenge",
+      "population": 116073
+    },
+    {
+      "id": 2315419,
+      "city": "Inkisi",
+      "population": 115317
+    },
+    {
+      "id": 217834,
+      "city": "Bukama",
+      "population": 105530
+    },
+    {
+      "id": 220075,
+      "city": "Bakwa",
+      "population": 100575
+    },
+    {
+      "id": 923058,
+      "city": "Kambove",
+      "population": 99884
+    },
+    {
+      "id": 218855,
+      "city": "Binga",
+      "population": 96790
+    },
+    {
+      "id": 211647,
+      "city": "Lodja",
+      "population": 91409
+    },
+    {
+      "id": 213666,
+      "city": "Katwa",
+      "population": 89352
+    },
+    {
+      "id": 208182,
+      "city": "Mulongo",
+      "population": 89340
+    },
+    {
+      "id": 2315579,
+      "city": "Idiofa",
+      "population": 87882
+    },
+    {
+      "id": 212360,
+      "city": "Kongolo",
+      "population": 86932
+    },
+    {
+      "id": 206047,
+      "city": "Rutshuru",
+      "population": 82680
+    },
+    {
+      "id": 209598,
+      "city": "Manono",
+      "population": 82465
+    },
+    {
+      "id": 220121,
+      "city": "Babamba",
+      "population": 81740
+    },
+    {
+      "id": 213940,
+      "city": "Kasongo",
+      "population": 81629
+    },
+    {
+      "id": 2316259,
+      "city": "Bulungu",
+      "population": 81393
+    },
+    {
+      "id": 207596,
+      "city": "Mweka",
+      "population": 81267
+    },
+    {
+      "id": 215668,
+      "city": "Kabalo",
+      "population": 81191
+    },
+    {
+      "id": 209000,
+      "city": "Baudhuinville",
+      "population": 81181
+    },
+    {
+      "id": 217570,
+      "city": "Buta",
+      "population": 80751
+    },
+    {
+      "id": 214390,
+      "city": "Kanyama",
+      "population": 80043
+    },
+    {
+      "id": 209161,
+      "city": "Miabi",
+      "population": 79929
+    },
+    {
+      "id": 2316770,
+      "city": "Bolenge",
+      "population": 79648
+    },
+    {
+      "id": 2314523,
+      "city": "Kimpese",
+      "population": 79539
+    },
+    {
+      "id": 216281,
+      "city": "Goma",
+      "population": 78200
+    },
+    {
+      "id": 219414,
+      "city": "Basoko",
+      "population": 76371
+    },
+    {
+      "id": 8329635,
+      "city": "Hyosha",
+      "population": 74502
+    },
+    {
+      "id": 216404,
+      "city": "Gbadolite",
+      "population": 73835
+    },
+    {
+      "id": 214925,
+      "city": "Kalima",
+      "population": 72327
+    },
+    {
+      "id": 2315417,
+      "city": "Inongo",
+      "population": 68852
+    },
+    {
+      "id": 9946557,
+      "city": "Kituku",
+      "population": 66378
+    },
+    {
+      "id": 2311127,
+      "city": "Tshela",
+      "population": 64210
+    },
+    {
+      "id": 2313084,
+      "city": "Mangai",
+      "population": 63713
+    },
+    {
+      "id": 2314935,
+      "city": "Kenge",
+      "population": 63317
+    },
+    {
+      "id": 206847,
+      "city": "Nyunzu",
+      "population": 62565
+    },
+    {
+      "id": 2311968,
+      "city": "Nioki",
+      "population": 62153
+    },
+    {
+      "id": 203717,
+      "city": "Yangambi",
+      "population": 62082
+    },
+    {
+      "id": 220448,
+      "city": "Aketi",
+      "population": 61437
+    },
+    {
+      "id": 2312249,
+      "city": "Mushie",
+      "population": 61336
+    },
+    {
+      "id": 2313874,
+      "city": "Kutu",
+      "population": 56061
+    },
+    {
+      "id": 2316091,
+      "city": "Dibaya-Lubwe",
+      "population": 55672
+    },
+    {
+      "id": 11905965,
+      "city": "Mangina",
+      "population": 55439
+    },
+    {
+      "id": 210399,
+      "city": "Luputa",
+      "population": 54676
+    },
+    {
+      "id": 212760,
+      "city": "Kirumba",
+      "population": 52041
+    },
+    {
+      "id": 213576,
+      "city": "Kayna",
+      "population": 51103
+    },
+    {
+      "id": 218680,
+      "city": "Boende",
+      "population": 50794
+    },
+    {
+      "id": 923186,
+      "city": "Fungurume",
+      "population": 50100
+    },
+    {
+      "id": 210379,
+      "city": "Lusambo",
+      "population": 49376
+    },
+    {
+      "id": 2310763,
+      "city": "Zongo",
+      "population": 48658
+    },
+    {
+      "id": 217637,
+      "city": "Businga",
+      "population": 48339
+    },
+    {
+      "id": 204283,
+      "city": "Watsa",
+      "population": 47278
+    },
+    {
+      "id": 2316748,
+      "city": "Bolobo",
+      "population": 47032
+    },
+    {
+      "id": 210674,
+      "city": "Lukula",
+      "population": 46534
+    },
+    {
+      "id": 212795,
+      "city": "Kipamba",
+      "population": 46430
+    },
+    {
+      "id": 2313011,
+      "city": "Masi-Manimba",
+      "population": 45775
+    },
+    {
+      "id": 220223,
+      "city": "Aru",
+      "population": 45516
+    },
+    {
+      "id": 210939,
+      "city": "Luebo",
+      "population": 45443
+    },
+    {
+      "id": 2315057,
+      "city": "Kasangulu",
+      "population": 45400
+    },
+    {
+      "id": 208725,
+      "city": "Mangbwalu",
+      "population": 45318
+    },
+    {
+      "id": 214297,
+      "city": "Kanyobagonga",
+      "population": 44146
+    },
+    {
+      "id": 215558,
+      "city": "Kabeya-Kamwanga",
+      "population": 44093
+    },
+    {
+      "id": 922597,
+      "city": "Malemba",
+      "population": 44027
+    },
+    {
+      "id": 213851,
+      "city": "Katanda",
+      "population": 42105
+    },
+    {
+      "id": 211069,
+      "city": "Lubero",
+      "population": 41722
+    },
+    {
+      "id": 217100,
+      "city": "Djugu",
+      "population": 41409
+    },
+    {
+      "id": 2317285,
+      "city": "Basankusu",
+      "population": 41141
+    }
+  ]
+}

@@ -1,0 +1,2706 @@
+{
+  "code": "ENG",
+  "cities": [
+    {
+      "id": 2643743,
+      "city": "London",
+      "region_id": "ENG-LON",
+      "region": "London",
+      "country": "ENG",
+      "population": 8961989,
+      "club_exception": false
+    },
+    {
+      "id": 2655603,
+      "city": "Birmingham",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 1157603,
+      "club_exception": false
+    },
+    {
+      "id": 2643123,
+      "city": "Manchester",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 568996,
+      "club_exception": false
+    },
+    {
+      "id": 2638077,
+      "city": "Sheffield",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 556500,
+      "club_exception": false
+    },
+    {
+      "id": 2644688,
+      "city": "Leeds",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 536280,
+      "club_exception": false
+    },
+    {
+      "id": 2644210,
+      "city": "Liverpool",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 496770,
+      "club_exception": false
+    },
+    {
+      "id": 2654675,
+      "city": "Bristol",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 479024,
+      "club_exception": false
+    },
+    {
+      "id": 2644668,
+      "city": "Leicester",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 368600,
+      "club_exception": false
+    },
+    {
+      "id": 2654993,
+      "city": "Bradford",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 366187,
+      "club_exception": false
+    },
+    {
+      "id": 2652221,
+      "city": "Coventry",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 345324,
+      "club_exception": false
+    },
+    {
+      "id": 2655613,
+      "city": "Birkenhead",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 325264,
+      "club_exception": false
+    },
+    {
+      "id": 2641170,
+      "city": "Nottingham",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 323632,
+      "club_exception": false
+    },
+    {
+      "id": 2639577,
+      "city": "Reading",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 318014,
+      "club_exception": false
+    },
+    {
+      "id": 2645425,
+      "city": "Hull",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 314018,
+      "club_exception": false
+    },
+    {
+      "id": 2639912,
+      "city": "Preston",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 313332,
+      "club_exception": false
+    },
+    {
+      "id": 2641673,
+      "city": "Newcastle upon Tyne",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 300125,
+      "club_exception": false
+    },
+    {
+      "id": 2637433,
+      "city": "Southend-on-Sea",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 295310,
+      "club_exception": false
+    },
+    {
+      "id": 2654710,
+      "city": "Brighton",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 283870,
+      "club_exception": false
+    },
+    {
+      "id": 2651347,
+      "city": "Derby",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 270468,
+      "club_exception": false
+    },
+    {
+      "id": 2637487,
+      "city": "Southampton",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 269781,
+      "club_exception": false
+    },
+    {
+      "id": 2633691,
+      "city": "Wolverhampton",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 263700,
+      "club_exception": false
+    },
+    {
+      "id": 2640194,
+      "city": "Plymouth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 260203,
+      "club_exception": false
+    },
+    {
+      "id": 2636841,
+      "city": "Stoke-on-Trent",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 258366,
+      "club_exception": false
+    },
+    {
+      "id": 2642465,
+      "city": "Milton Keynes",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 256385,
+      "club_exception": false
+    },
+    {
+      "id": 2641430,
+      "city": "Northampton",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 245899,
+      "club_exception": false
+    },
+    {
+      "id": 2641022,
+      "city": "Oldham",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 237110,
+      "club_exception": false
+    },
+    {
+      "id": 2643339,
+      "city": "Luton",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 225262,
+      "club_exception": false
+    },
+    {
+      "id": 2639996,
+      "city": "Portsmouth",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 208100,
+      "club_exception": false
+    },
+    {
+      "id": 2636389,
+      "city": "Swindon",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 201669,
+      "club_exception": false
+    },
+    {
+      "id": 2650839,
+      "city": "Dudley",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 199059,
+      "club_exception": false
+    },
+    {
+      "id": 2638785,
+      "city": "St Helens",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 183200,
+      "club_exception": false
+    },
+    {
+      "id": 2646057,
+      "city": "Ipswich",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 178835,
+      "club_exception": false
+    },
+    {
+      "id": 2633948,
+      "city": "Wigan",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 175405,
+      "club_exception": false
+    },
+    {
+      "id": 2634739,
+      "city": "Warrington",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 172330,
+      "club_exception": false
+    },
+    {
+      "id": 2634853,
+      "city": "Walsall",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 172141,
+      "club_exception": false
+    },
+    {
+      "id": 2643097,
+      "city": "Mansfield",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 171958,
+      "club_exception": false
+    },
+    {
+      "id": 2636531,
+      "city": "Sunderland",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 170134,
+      "club_exception": false
+    },
+    {
+      "id": 2637627,
+      "city": "Slough",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 164793,
+      "club_exception": false
+    },
+    {
+      "id": 2655095,
+      "city": "Bournemouth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 163600,
+      "club_exception": false
+    },
+    {
+      "id": 2640354,
+      "city": "Peterborough",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 163379,
+      "club_exception": false
+    },
+    {
+      "id": 2640729,
+      "city": "Oxford",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 162100,
+      "club_exception": false
+    },
+    {
+      "id": 2633352,
+      "city": "York",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 156135,
+      "club_exception": false
+    },
+    {
+      "id": 3345439,
+      "city": "Telford",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 155570,
+      "club_exception": false
+    },
+    {
+      "id": 2640101,
+      "city": "Poole",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 151500,
+      "club_exception": false
+    },
+    {
+      "id": 2654264,
+      "city": "Burnley",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 149422,
+      "club_exception": false
+    },
+    {
+      "id": 2646458,
+      "city": "Huddersfield",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 149017,
+      "club_exception": false
+    },
+    {
+      "id": 2655524,
+      "city": "Blackburn",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 146521,
+      "club_exception": false
+    },
+    {
+      "id": 2653941,
+      "city": "Cambridge",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 145674,
+      "club_exception": false
+    },
+    {
+      "id": 2655459,
+      "city": "Blackpool",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 145007,
+      "club_exception": false
+    },
+    {
+      "id": 2656194,
+      "city": "Basildon",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 144859,
+      "club_exception": false
+    },
+    {
+      "id": 2641181,
+      "city": "Norwich",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 143135,
+      "club_exception": false
+    },
+    {
+      "id": 2642607,
+      "city": "Middlesbrough",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 142707,
+      "club_exception": false
+    },
+    {
+      "id": 2655237,
+      "city": "Bolton",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 141331,
+      "club_exception": false
+    },
+    {
+      "id": 2636882,
+      "city": "Stockport",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 139052,
+      "club_exception": false
+    },
+    {
+      "id": 2646914,
+      "city": "High Wycombe",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 133204,
+      "club_exception": false
+    },
+    {
+      "id": 2648404,
+      "city": "Gloucester",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 132416,
+      "club_exception": false
+    },
+    {
+      "id": 2649808,
+      "city": "Exeter",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 130709,
+      "club_exception": false
+    },
+    {
+      "id": 2652618,
+      "city": "Colchester",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 130245,
+      "club_exception": false
+    },
+    {
+      "id": 2638671,
+      "city": "Salford",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 129794,
+      "club_exception": false
+    },
+    {
+      "id": 2641674,
+      "city": "Newcastle under Lyme",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 127727,
+      "club_exception": false
+    },
+    {
+      "id": 2637546,
+      "city": "Solihull",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 126577,
+      "club_exception": false
+    },
+    {
+      "id": 2634677,
+      "city": "Watford",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 125707,
+      "club_exception": false
+    },
+    {
+      "id": 2638703,
+      "city": "Saint Peters",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 125370,
+      "club_exception": false
+    },
+    {
+      "id": 2652053,
+      "city": "Crawley",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 124008,
+      "club_exception": false
+    },
+    {
+      "id": 2654200,
+      "city": "Burton upon Trent",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 122199,
+      "club_exception": false
+    },
+    {
+      "id": 2653261,
+      "city": "Cheltenham",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 118836,
+      "club_exception": false
+    },
+    {
+      "id": 2639093,
+      "city": "Rotherham",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 117618,
+      "club_exception": false
+    },
+    {
+      "id": 2633521,
+      "city": "Worthing",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 113866,
+      "club_exception": false
+    },
+    {
+      "id": 2651123,
+      "city": "Doncaster",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 113566,
+      "club_exception": false
+    },
+    {
+      "id": 2653225,
+      "city": "Chesterfield",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 113057,
+      "club_exception": false
+    },
+    {
+      "id": 2653266,
+      "city": "Chelmsford",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 111511,
+      "club_exception": false
+    },
+    {
+      "id": 2636486,
+      "city": "Sutton Coldfield",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 109899,
+      "club_exception": false
+    },
+    {
+      "id": 2634910,
+      "city": "Wakefield",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 109766,
+      "club_exception": false
+    },
+    {
+      "id": 2656192,
+      "city": "Basingstoke",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 107642,
+      "club_exception": false
+    },
+    {
+      "id": 2643179,
+      "city": "Maidstone",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 107627,
+      "club_exception": false
+    },
+    {
+      "id": 2656046,
+      "city": "Bedford",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 106940,
+      "club_exception": false
+    },
+    {
+      "id": 2633709,
+      "city": "Woking",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 103900,
+      "club_exception": false
+    },
+    {
+      "id": 2644487,
+      "city": "Lincoln",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 103813,
+      "club_exception": false
+    },
+    {
+      "id": 2634491,
+      "city": "West Bromwich",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 103112,
+      "club_exception": false
+    },
+    {
+      "id": 2650497,
+      "city": "Eastbourne",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 101689,
+      "club_exception": false
+    },
+    {
+      "id": 2633563,
+      "city": "Worcester",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 101659,
+      "club_exception": false
+    },
+    {
+      "id": 2656173,
+      "city": "Bath",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 101557,
+      "club_exception": false
+    },
+    {
+      "id": 2648657,
+      "city": "Gillingham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 101187,
+      "club_exception": false
+    },
+    {
+      "id": 2639272,
+      "city": "Rochdale",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 97550,
+      "club_exception": false
+    },
+    {
+      "id": 2647138,
+      "city": "Hemel Hempstead",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 95961,
+      "club_exception": false
+    },
+    {
+      "id": 2647461,
+      "city": "Harlow",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 93300,
+      "club_exception": false
+    },
+    {
+      "id": 2647356,
+      "city": "Hastings",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 92855,
+      "club_exception": false
+    },
+    {
+      "id": 2651513,
+      "city": "Darlington",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 92363,
+      "club_exception": false
+    },
+    {
+      "id": 2636940,
+      "city": "Stevenage",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 91774,
+      "club_exception": false
+    },
+    {
+      "id": 2637343,
+      "city": "Southport",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 91703,
+      "club_exception": false
+    },
+    {
+      "id": 2653228,
+      "city": "Chester",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 90524,
+      "club_exception": false
+    },
+    {
+      "id": 2648182,
+      "city": "Grays",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 89755,
+      "club_exception": false
+    },
+    {
+      "id": 2647428,
+      "city": "Harrogate",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 89060,
+      "club_exception": false
+    },
+    {
+      "id": 2647400,
+      "city": "Hartlepool",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 88855,
+      "club_exception": false
+    },
+    {
+      "id": 2641157,
+      "city": "Nuneaton",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 88813,
+      "club_exception": false
+    },
+    {
+      "id": 2639557,
+      "city": "Redditch",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 87847,
+      "club_exception": false
+    },
+    {
+      "id": 2647878,
+      "city": "Grimsby",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 86138,
+      "club_exception": false
+    },
+    {
+      "id": 2653883,
+      "city": "Cannock",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 86121,
+      "club_exception": false
+    },
+    {
+      "id": 2638867,
+      "city": "St Albans",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 84561,
+      "club_exception": false
+    },
+    {
+      "id": 2637329,
+      "city": "South Shields",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 83655,
+      "club_exception": false
+    },
+    {
+      "id": 2634308,
+      "city": "Weston-super-Mare",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 82903,
+      "club_exception": false
+    },
+    {
+      "id": 2647632,
+      "city": "Halifax",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 82624,
+      "club_exception": false
+    },
+    {
+      "id": 2636276,
+      "city": "Tamworth",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 81964,
+      "club_exception": false
+    },
+    {
+      "id": 2648272,
+      "city": "Gosport",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 81952,
+      "club_exception": false
+    },
+    {
+      "id": 2638324,
+      "city": "Scunthorpe",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 81576,
+      "club_exception": false
+    },
+    {
+      "id": 2653305,
+      "city": "Chatham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 80596,
+      "club_exception": false
+    },
+    {
+      "id": 2636876,
+      "city": "Stockton-on-Tees",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 79957,
+      "club_exception": false
+    },
+    {
+      "id": 2653775,
+      "city": "Carlisle",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 78470,
+      "club_exception": false
+    },
+    {
+      "id": 2638978,
+      "city": "Rugby",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 78117,
+      "club_exception": false
+    },
+    {
+      "id": 2648773,
+      "city": "Gateshead",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 77649,
+      "club_exception": false
+    },
+    {
+      "id": 2637891,
+      "city": "Shrewsbury",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 76782,
+      "club_exception": false
+    },
+    {
+      "id": 2648970,
+      "city": "Fylde",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 76500,
+      "club_exception": false
+    },
+    {
+      "id": 2652002,
+      "city": "Crewe",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 76437,
+      "club_exception": false
+    },
+    {
+      "id": 2655009,
+      "city": "Bracknell",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 76103,
+      "club_exception": false
+    },
+    {
+      "id": 2646504,
+      "city": "Hove",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 75174,
+      "club_exception": false
+    },
+    {
+      "id": 2656719,
+      "city": "Aylesbury",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 74748,
+      "club_exception": false
+    },
+    {
+      "id": 2647793,
+      "city": "Guildford",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 71873,
+      "club_exception": false
+    },
+    {
+      "id": 2656284,
+      "city": "Barnsley",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 71447,
+      "club_exception": false
+    },
+    {
+      "id": 2643490,
+      "city": "Lowestoft",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 71327,
+      "club_exception": false
+    },
+    {
+      "id": 2643186,
+      "city": "Maidenhead",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 70374,
+      "club_exception": false
+    },
+    {
+      "id": 2637142,
+      "city": "Stafford",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 70145,
+      "club_exception": false
+    },
+    {
+      "id": 2639022,
+      "city": "Royal Tunbridge Wells",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 68910,
+      "club_exception": false
+    },
+    {
+      "id": 2652381,
+      "city": "Corby",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 68164,
+      "club_exception": false
+    },
+    {
+      "id": 2640681,
+      "city": "Paignton",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 67520,
+      "club_exception": false
+    },
+    {
+      "id": 2634715,
+      "city": "Washington",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 67085,
+      "club_exception": false
+    },
+    {
+      "id": 2649258,
+      "city": "Folkestone",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 66429,
+      "club_exception": false
+    },
+    {
+      "id": 2650096,
+      "city": "Ellesmere Port Town",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 65430,
+      "club_exception": false
+    },
+    {
+      "id": 2635650,
+      "city": "Torquay",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 65388,
+      "club_exception": false
+    },
+    {
+      "id": 2643567,
+      "city": "Loughborough",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 64884,
+      "club_exception": false
+    },
+    {
+      "id": 2636177,
+      "city": "Taunton",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 64621,
+      "club_exception": false
+    },
+    {
+      "id": 2634686,
+      "city": "Waterlooville",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 64350,
+      "club_exception": false
+    },
+    {
+      "id": 2655262,
+      "city": "Bognor Regis",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 63885,
+      "club_exception": false
+    },
+    {
+      "id": 2647984,
+      "city": "Great Yarmouth",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 63434,
+      "club_exception": false
+    },
+    {
+      "id": 2643044,
+      "city": "Margate",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 63322,
+      "club_exception": false
+    },
+    {
+      "id": 2656955,
+      "city": "Ashford",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 62787,
+      "club_exception": false
+    },
+    {
+      "id": 2638678,
+      "city": "Sale",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 62550,
+      "club_exception": false
+    },
+    {
+      "id": 2638419,
+      "city": "Scarborough",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 61749,
+      "club_exception": false
+    },
+    {
+      "id": 2633954,
+      "city": "Widnes",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 61464,
+      "club_exception": false
+    },
+    {
+      "id": 2638960,
+      "city": "Runcorn",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 61145,
+      "club_exception": false
+    },
+    {
+      "id": 2654187,
+      "city": "Bury",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 61044,
+      "club_exception": false
+    },
+    {
+      "id": 2651286,
+      "city": "Dewsbury",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 61035,
+      "club_exception": false
+    },
+    {
+      "id": 2649672,
+      "city": "Farnborough",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 60652,
+      "club_exception": false
+    },
+    {
+      "id": 2635269,
+      "city": "Tynemouth",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 60605,
+      "club_exception": false
+    },
+    {
+      "id": 2647074,
+      "city": "Hereford",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 60415,
+      "club_exception": false
+    },
+    {
+      "id": 2636616,
+      "city": "Stroud",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 60155,
+      "club_exception": false
+    },
+    {
+      "id": 2647639,
+      "city": "Halesowen",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 60097,
+      "club_exception": false
+    },
+    {
+      "id": 2634873,
+      "city": "Wallasey",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 58794,
+      "club_exception": false
+    },
+    {
+      "id": 2644319,
+      "city": "Littlehampton",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 58714,
+      "club_exception": false
+    },
+    {
+      "id": 2655198,
+      "city": "Bootle",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 57791,
+      "club_exception": false
+    },
+    {
+      "id": 2656070,
+      "city": "Bebington",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 57600,
+      "club_exception": false
+    },
+    {
+      "id": 2645724,
+      "city": "Kidderminster",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 57400,
+      "club_exception": false
+    },
+    {
+      "id": 2642189,
+      "city": "Morley",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 57385,
+      "club_exception": false
+    },
+    {
+      "id": 2636769,
+      "city": "Stourbridge",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 56950,
+      "club_exception": false
+    },
+    {
+      "id": 2645753,
+      "city": "Kettering",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 56676,
+      "club_exception": false
+    },
+    {
+      "id": 2634578,
+      "city": "Wellingborough",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 56564,
+      "club_exception": false
+    },
+    {
+      "id": 2656241,
+      "city": "Barrow in Furness",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 55489,
+      "club_exception": false
+    },
+    {
+      "id": 2653877,
+      "city": "Canterbury",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 55087,
+      "club_exception": false
+    },
+    {
+      "id": 2646329,
+      "city": "Huyton",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 54738,
+      "club_exception": false
+    },
+    {
+      "id": 2637802,
+      "city": "Sittingbourne",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 54392,
+      "club_exception": false
+    },
+    {
+      "id": 2643266,
+      "city": "Macclesfield",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 54345,
+      "club_exception": false
+    },
+    {
+      "id": 2648187,
+      "city": "Gravesend",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 54263,
+      "club_exception": false
+    },
+    {
+      "id": 2650396,
+      "city": "Eastleigh",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 54225,
+      "club_exception": false
+    },
+    {
+      "id": 2637607,
+      "city": "Smethwick",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 53653,
+      "club_exception": false
+    },
+    {
+      "id": 2654938,
+      "city": "Braintree",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 53477,
+      "club_exception": false
+    },
+    {
+      "id": 2634202,
+      "city": "Weymouth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 53416,
+      "club_exception": false
+    },
+    {
+      "id": 2654782,
+      "city": "Brentwood",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 52586,
+      "club_exception": false
+    },
+    {
+      "id": 2649911,
+      "city": "Esher",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 52392,
+      "club_exception": false
+    },
+    {
+      "id": 2650657,
+      "city": "Dunstable",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 51973,
+      "club_exception": false
+    },
+    {
+      "id": 2642214,
+      "city": "Morecambe",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 51644,
+      "club_exception": false
+    },
+    {
+      "id": 2639545,
+      "city": "Redhill",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 51559,
+      "club_exception": false
+    },
+    {
+      "id": 2634552,
+      "city": "Welwyn Garden City",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 51505,
+      "club_exception": false
+    },
+    {
+      "id": 2646557,
+      "city": "Horsham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 51472,
+      "club_exception": false
+    },
+    {
+      "id": 2651500,
+      "city": "Dartford",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 51240,
+      "club_exception": false
+    },
+    {
+      "id": 2637126,
+      "city": "Staines-upon-Thames",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 51040,
+      "club_exception": false
+    },
+    {
+      "id": 2644737,
+      "city": "Royal Leamington Spa",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 50923,
+      "club_exception": false
+    },
+    {
+      "id": 2646867,
+      "city": "Hinckley",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 50712,
+      "club_exception": false
+    },
+    {
+      "id": 2652974,
+      "city": "Clacton-on-Sea",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 50548,
+      "club_exception": false
+    },
+    {
+      "id": 2655351,
+      "city": "Bletchley",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 50193,
+      "club_exception": false
+    },
+    {
+      "id": 2633373,
+      "city": "Yeovil",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 50176,
+      "club_exception": false
+    },
+    {
+      "id": 2645889,
+      "city": "Keighley",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 50171,
+      "club_exception": false
+    },
+    {
+      "id": 2657402,
+      "city": "Altrincham",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 49680,
+      "club_exception": false
+    },
+    {
+      "id": 2633912,
+      "city": "Willenhall",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 49587,
+      "club_exception": false
+    },
+    {
+      "id": 2637476,
+      "city": "South Benfleet",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 48824,
+      "club_exception": false
+    },
+    {
+      "id": 2656406,
+      "city": "Banbury",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 48651,
+      "club_exception": false
+    },
+    {
+      "id": 2643697,
+      "city": "Long Eaton",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 47898,
+      "club_exception": false
+    },
+    {
+      "id": 2650628,
+      "city": "Durham",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 47785,
+      "club_exception": false
+    },
+    {
+      "id": 2641224,
+      "city": "Northwich",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 47421,
+      "club_exception": false
+    },
+    {
+      "id": 2644972,
+      "city": "Lancaster",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 47162,
+      "club_exception": false
+    },
+    {
+      "id": 2635785,
+      "city": "Tipton",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 47000,
+      "club_exception": false
+    },
+    {
+      "id": 2656379,
+      "city": "Banstead",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 46280,
+      "club_exception": false
+    },
+    {
+      "id": 2645456,
+      "city": "King's Lynn",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 46093,
+      "club_exception": false
+    },
+    {
+      "id": 2633858,
+      "city": "Winchester",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 46074,
+      "club_exception": false
+    },
+    {
+      "id": 2642593,
+      "city": "Middleton",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 45589,
+      "club_exception": false
+    },
+    {
+      "id": 2647317,
+      "city": "Havant",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 45574,
+      "club_exception": false
+    },
+    {
+      "id": 2645313,
+      "city": "Kirkby",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 45564,
+      "club_exception": false
+    },
+    {
+      "id": 2655138,
+      "city": "Boston",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 45339,
+      "club_exception": false
+    },
+    {
+      "id": 2653584,
+      "city": "Castleford",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 45106,
+      "club_exception": false
+    },
+    {
+      "id": 2638664,
+      "city": "Salisbury",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 44748,
+      "club_exception": false
+    },
+    {
+      "id": 2633551,
+      "city": "Worksop",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 44733,
+      "club_exception": false
+    },
+    {
+      "id": 2640132,
+      "city": "Pontefract",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 44710,
+      "club_exception": false
+    },
+    {
+      "id": 2648208,
+      "city": "Grantham",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 44580,
+      "club_exception": false
+    },
+    {
+      "id": 2648026,
+      "city": "Great Sankey",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 43793,
+      "club_exception": false
+    },
+    {
+      "id": 2655777,
+      "city": "Bexhill-on-Sea",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 43754,
+      "club_exception": false
+    },
+    {
+      "id": 2653232,
+      "city": "Cheshunt",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 43680,
+      "club_exception": false
+    },
+    {
+      "id": 2656915,
+      "city": "Ashton-under-Lyne",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 43675,
+      "club_exception": false
+    },
+    {
+      "id": 2644660,
+      "city": "Leigh",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 43626,
+      "club_exception": false
+    },
+    {
+      "id": 2644726,
+      "city": "Leatherhead",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 43544,
+      "club_exception": false
+    },
+    {
+      "id": 2641731,
+      "city": "Newark on Trent",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 43363,
+      "club_exception": false
+    },
+    {
+      "id": 2634864,
+      "city": "Wallsend",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 42739,
+      "club_exception": false
+    },
+    {
+      "id": 2644652,
+      "city": "Leighton Buzzard",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 42727,
+      "club_exception": false
+    },
+    {
+      "id": 6693470,
+      "city": "Lytham St Annes",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 42695,
+      "club_exception": false
+    },
+    {
+      "id": 2639524,
+      "city": "Redruth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 42690,
+      "club_exception": false
+    },
+    {
+      "id": 2657324,
+      "city": "Andover",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 42276,
+      "club_exception": false
+    },
+    {
+      "id": 2649692,
+      "city": "Fareham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 42210,
+      "club_exception": false
+    },
+    {
+      "id": 2639660,
+      "city": "Ramsgate",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 42027,
+      "club_exception": false
+    },
+    {
+      "id": 2636663,
+      "city": "Stretford",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 41953,
+      "club_exception": false
+    },
+    {
+      "id": 2635062,
+      "city": "Urmston",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 41731,
+      "club_exception": false
+    },
+    {
+      "id": 2651048,
+      "city": "Dover",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 41709,
+      "club_exception": false
+    },
+    {
+      "id": 2641690,
+      "city": "Newburn",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 41347,
+      "club_exception": false
+    },
+    {
+      "id": 2654186,
+      "city": "Bury St Edmunds",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 41280,
+      "club_exception": false
+    },
+    {
+      "id": 2654730,
+      "city": "Bridgwater",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 41276,
+      "club_exception": false
+    },
+    {
+      "id": 2647349,
+      "city": "Hatfield",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 41265,
+      "club_exception": false
+    },
+    {
+      "id": 2633708,
+      "city": "Wokingham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 41143,
+      "club_exception": false
+    },
+    {
+      "id": 2646274,
+      "city": "Ilkeston",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 40953,
+      "club_exception": false
+    },
+    {
+      "id": 2635427,
+      "city": "Trowbridge",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 40952,
+      "club_exception": false
+    },
+    {
+      "id": 2655562,
+      "city": "Bishop's Stortford",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 40915,
+      "club_exception": false
+    },
+    {
+      "id": 2639928,
+      "city": "Prescot",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 40889,
+      "club_exception": false
+    },
+    {
+      "id": 2645418,
+      "city": "Kingswood",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 40734,
+      "club_exception": false
+    },
+    {
+      "id": 2657540,
+      "city": "Aldershot",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 40160,
+      "club_exception": false
+    },
+    {
+      "id": 2655329,
+      "city": "Bloxwich",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 40000,
+      "club_exception": false
+    },
+    {
+      "id": 2641267,
+      "city": "North Shields",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 39747,
+      "club_exception": false
+    },
+    {
+      "id": 2656168,
+      "city": "Batley",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 39013,
+      "club_exception": false
+    },
+    {
+      "id": 2652885,
+      "city": "Cleethorpes",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 38996,
+      "club_exception": false
+    },
+    {
+      "id": 2637752,
+      "city": "Skelmersdale",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 38813,
+      "club_exception": false
+    },
+    {
+      "id": 2649322,
+      "city": "Fleet",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 38726,
+      "club_exception": false
+    },
+    {
+      "id": 2657780,
+      "city": "Abingdon",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 38676,
+      "club_exception": false
+    },
+    {
+      "id": 7911271,
+      "city": "Canvey Island",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 38170,
+      "club_exception": false
+    },
+    {
+      "id": 2634032,
+      "city": "Whitley Bay",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 38055,
+      "club_exception": false
+    },
+    {
+      "id": 2657030,
+      "city": "Arnold",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 37873,
+      "club_exception": false
+    },
+    {
+      "id": 2652698,
+      "city": "Coalville",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 37661,
+      "club_exception": false
+    },
+    {
+      "id": 2644547,
+      "city": "Leyland",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 37614,
+      "club_exception": false
+    },
+    {
+      "id": 11551009,
+      "city": "Chadderton",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 37602,
+      "club_exception": false
+    },
+    {
+      "id": 2638946,
+      "city": "Rushden",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 37584,
+      "club_exception": false
+    },
+    {
+      "id": 2633397,
+      "city": "Yeadon",
+      "region_id": "ENG-YH",
+      "region": "Yorkshire and the Humber",
+      "country": "ENG",
+      "population": 37379,
+      "club_exception": false
+    },
+    {
+      "id": 2655315,
+      "city": "Blyth",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 37339,
+      "club_exception": false
+    },
+    {
+      "id": 2650278,
+      "city": "Eccles",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 37275,
+      "club_exception": false
+    },
+    {
+      "id": 2634725,
+      "city": "Warwick",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 37267,
+      "club_exception": false
+    },
+    {
+      "id": 2633936,
+      "city": "Wigston Magna",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 37260,
+      "club_exception": false
+    },
+    {
+      "id": 2639563,
+      "city": "Redcar",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 37073,
+      "club_exception": false
+    },
+    {
+      "id": 2649660,
+      "city": "Farnham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 36971,
+      "club_exception": false
+    },
+    {
+      "id": 2653224,
+      "city": "Chester-le-Street",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 36917,
+      "club_exception": false
+    },
+    {
+      "id": 2648063,
+      "city": "Great Malvern",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 36770,
+      "club_exception": false
+    },
+    {
+      "id": 2646525,
+      "city": "Houghton-Le-Spring",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 36746,
+      "club_exception": false
+    },
+    {
+      "id": 2634493,
+      "city": "West Bridgford",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 36487,
+      "club_exception": false
+    },
+    {
+      "id": 2641557,
+      "city": "Newton Abbot",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 36474,
+      "club_exception": false
+    },
+    {
+      "id": 2643116,
+      "city": "Mangotsfield",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 36427,
+      "club_exception": false
+    },
+    {
+      "id": 2636484,
+      "city": "Sutton in Ashfield",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 36404,
+      "club_exception": false
+    },
+    {
+      "id": 2655672,
+      "city": "Billericay",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 36338,
+      "club_exception": false
+    },
+    {
+      "id": 2655186,
+      "city": "Borehamwood",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 36322,
+      "club_exception": false
+    },
+    {
+      "id": 2649800,
+      "city": "Exmouth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 36204,
+      "club_exception": false
+    },
+    {
+      "id": 2635703,
+      "city": "Tonbridge",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 36115,
+      "club_exception": false
+    },
+    {
+      "id": 2653144,
+      "city": "Chippenham",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 35800,
+      "club_exception": false
+    },
+    {
+      "id": 2646826,
+      "city": "Hitchin",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 35220,
+      "club_exception": false
+    },
+    {
+      "id": 2657770,
+      "city": "Accrington",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 34897,
+      "club_exception": false
+    },
+    {
+      "id": 2654579,
+      "city": "Bromsgrove",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 34755,
+      "club_exception": false
+    },
+    {
+      "id": 2644531,
+      "city": "Lichfield",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 34738,
+      "club_exception": false
+    },
+    {
+      "id": 2636465,
+      "city": "Swadlincote",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 34576,
+      "club_exception": false
+    },
+    {
+      "id": 8224216,
+      "city": "Letchworth Garden City",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 33990,
+      "club_exception": false
+    },
+    {
+      "id": 2653086,
+      "city": "Chorley",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 33888,
+      "club_exception": false
+    },
+    {
+      "id": 2655729,
+      "city": "Bicester",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 33846,
+      "club_exception": false
+    },
+    {
+      "id": 2647248,
+      "city": "Haywards Heath",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 33845,
+      "club_exception": false
+    },
+    {
+      "id": 2652095,
+      "city": "Cramlington",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 33180,
+      "club_exception": false
+    },
+    {
+      "id": 2633771,
+      "city": "Wisbech",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 32489,
+      "club_exception": false
+    },
+    {
+      "id": 2639583,
+      "city": "Rayleigh",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 32380,
+      "club_exception": false
+    },
+    {
+      "id": 2634021,
+      "city": "Whitstable",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 32196,
+      "club_exception": false
+    },
+    {
+      "id": 2649715,
+      "city": "Falmouth",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 31988,
+      "club_exception": false
+    },
+    {
+      "id": 2653192,
+      "city": "Chichester",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 31654,
+      "club_exception": false
+    },
+    {
+      "id": 2656281,
+      "city": "Barnstaple",
+      "region_id": "ENG-SW",
+      "region": "South West",
+      "country": "ENG",
+      "population": 31616,
+      "club_exception": false
+    },
+    {
+      "id": 2633842,
+      "city": "Windsor",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 31560,
+      "club_exception": false
+    },
+    {
+      "id": 2649957,
+      "city": "Epsom",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 31489,
+      "club_exception": false
+    },
+    {
+      "id": 2656031,
+      "city": "Bedworth",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 31090,
+      "club_exception": false
+    },
+    {
+      "id": 2651468,
+      "city": "Deal",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 30917,
+      "club_exception": false
+    },
+    {
+      "id": 2638717,
+      "city": "Saint Neots",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 30811,
+      "club_exception": false
+    },
+    {
+      "id": 2647451,
+      "city": "Harpenden",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 30674,
+      "club_exception": false
+    },
+    {
+      "id": 2654308,
+      "city": "Burgess Hill",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 30635,
+      "club_exception": false
+    },
+    {
+      "id": 2637265,
+      "city": "Spalding",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 30556,
+      "club_exception": false
+    },
+    {
+      "id": 2636713,
+      "city": "Stratford-upon-Avon",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 30495,
+      "club_exception": false
+    },
+    {
+      "id": 2633810,
+      "city": "Winsford",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 30259,
+      "club_exception": false
+    },
+    {
+      "id": 2653947,
+      "city": "Camberley",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 30155,
+      "club_exception": false
+    },
+    {
+      "id": 6691227,
+      "city": "Radcliffe",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 29950,
+      "club_exception": false
+    },
+    {
+      "id": 2646460,
+      "city": "Hucknall",
+      "region_id": "ENG-EM",
+      "region": "East Midlands",
+      "country": "ENG",
+      "population": 29728,
+      "club_exception": false
+    },
+    {
+      "id": 2650188,
+      "city": "Egham",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 29663,
+      "club_exception": false
+    },
+    {
+      "id": 2637087,
+      "city": "Stanford-le-Hope",
+      "region_id": "ENG-EE",
+      "region": "East of England",
+      "country": "ENG",
+      "population": 29525,
+      "club_exception": false
+    },
+    {
+      "id": 2638187,
+      "city": "Sevenoaks",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 29506,
+      "club_exception": false
+    },
+    {
+      "id": 2645721,
+      "city": "Kidsgrove",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 29480,
+      "club_exception": false
+    },
+    {
+      "id": 2645972,
+      "city": "Jarrow",
+      "region_id": "ENG-NE",
+      "region": "North East",
+      "country": "ENG",
+      "population": 29470,
+      "club_exception": false
+    },
+    {
+      "id": 2651269,
+      "city": "Didcot",
+      "region_id": "ENG-SE",
+      "region": "South East",
+      "country": "ENG",
+      "population": 29341,
+      "club_exception": false
+    },
+    {
+      "id": 2641810,
+      "city": "Nelson",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 29317,
+      "club_exception": false
+    },
+    {
+      "id": 2654252,
+      "city": "Burntwood",
+      "region_id": "ENG-WM",
+      "region": "West Midlands",
+      "country": "ENG",
+      "population": 29244,
+      "club_exception": false
+    },
+    {
+      "id": 2645826,
+      "city": "Kendal",
+      "region_id": "ENG-NW",
+      "region": "North West",
+      "country": "ENG",
+      "population": 29147,
+      "club_exception": false
+    }
+  ],
+  "rank": 4
+}

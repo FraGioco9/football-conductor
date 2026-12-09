@@ -22,5 +22,5 @@ export async function resolveAccountConfiguration(request:Request,env:Environmen
   source=ip;
  }
  await assertEnvironmentPool(env,code);
- return {origin,source,cookie:mode==='local'?'fa_player_local':'__Host-fa_player',canonicalCookie:mode==='local'?'fc_player_local':'__Host-fc_player',flags:`${mode==='local'?'':'Secure; '}HttpOnly; SameSite=Strict; Path=/`};
+ return {origin,source,cookie:mode==='local'?'fc_player_local':'__Host-fc_player',flags:`${mode==='local'?'':'Secure; '}HttpOnly; SameSite=Strict; Path=/`};
 }

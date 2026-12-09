@@ -374,6 +374,38 @@
   // on an actual locale change. Navigating views must not rewrite header
   // text, crest src/attributes, or flag markup, even during API completion.
   let headerLanguage=null;
+  let coefficientMode,coefficientData,coefficientFailed=false,coefficientRequest;
+  const coefficientModule=()=>import('/assets/sporting-coefficients.mjs');
+  const paintCoefficient=()=>{
+   const slot=host.querySelector('[data-club-coefficient]');
+   if(!slot)return;
+   void coefficientModule().then(async ui=>{
+    if(!isActive()||!slot.isConnected)return;
+    const debug=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+    const provider=window.fcDevCoefficientRankings;
+    const mode=debug?'dev:'+(provider?.key()??'pending'):'live';
+    if(coefficientMode===mode){
+     ui.paintClubCoefficient(slot,coefficientData,coefficientFailed);
+     return;
+    }
+    coefficientMode=mode;coefficientData=undefined;coefficientFailed=false;
+    const request={};coefficientRequest=request;
+    ui.paintClubCoefficient(slot);
+    if(debug&&!provider)return;
+    try{
+     const data=debug?await provider.read({signal:lifetimeSignal})
+      :await ui.fetchCoefficients({mode,club:clubKey,signal:lifetimeSignal});
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientData=debug&&data?{season:data.season,seasons:data.seasons,rows:data.clubs.filter(row=>row.id===clubKey)}:data;
+    }catch{
+     if(!isActive()||coefficientRequest!==request)return;
+     coefficientFailed=true;
+    }
+    ui.paintClubCoefficient(host.querySelector('[data-club-coefficient]'),coefficientData,coefficientFailed);
+   }).catch(()=>{});
+  };
+  for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready'])
+   window.addEventListener(event,paintCoefficient,{signal:lifetimeSignal});
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();
@@ -518,6 +550,7 @@
    for(const link of host.querySelectorAll('a[href]'))if(window.fcAppHref)link.href=window.fcAppHref(link.getAttribute('href'));
    bindDivisionLinks(host);
    bindDescription(host);
+   paintCoefficient();
    if(active){
     const replacement=activeTranslate?host.querySelector('[data-translate-club]')
      :activeHistoryToggle?host.querySelector('[data-club-history-toggle="'+activeHistoryToggle+'"]')
@@ -738,9 +771,8 @@
   window.addEventListener('pagehide',()=>clearRosterReads(),{signal:lifetimeSignal});
   // Contracts writes do not advance sporting-world revisions. A cross-tab
   // storage nonce invalidates only a previously loaded roster, not world data.
-  const rosterSignalKey='fc:roster-contracts:v1',legacyRosterSignalKey='fa:roster-contracts:v1';
-  // Accept the retired nonce while old tabs or producers may still use it.
-  const rosterSignal=()=>[rosterSignalKey,legacyRosterSignalKey].map(key=>{try{return localStorage.getItem(key)}catch{return null}});
+  const rosterSignalKey='fc:roster-contracts:v1';
+  const rosterSignal=()=>[rosterSignalKey].map(key=>{try{return localStorage.getItem(key)}catch{return null}});
   let lastRosterSignal=rosterSignal();
   const invalidateRoster=(statsOnly=false)=>{
    clearRosterReads(statsOnly);
@@ -756,10 +788,9 @@
    if(changed)invalidateRoster();
   };
   window.addEventListener('storage',event=>{
-   if(event.key===rosterSignalKey||event.key===legacyRosterSignalKey)checkRosterSignal();
+   if(event.key===rosterSignalKey)checkRosterSignal();
   },{signal:lifetimeSignal});
   window.addEventListener('fc:roster-contracts-changed',checkRosterSignal,{signal:lifetimeSignal});
-  window.addEventListener('fa:roster-contracts-changed',checkRosterSignal,{signal:lifetimeSignal});
   document.addEventListener('visibilitychange',()=>{
    if(!document.hidden)checkRosterSignal();
   },{signal:lifetimeSignal});
@@ -817,7 +848,12 @@
      if(!isActive())return;
      if(rosterWorld?.generation!==world?.generation||rosterWorld?.revision!==world?.revision){
       const previous=rosterWorld;rosterWorld=world;
-      if(previous)invalidateRoster(true);
+      if(previous){
+       invalidateRoster(true);
+       coefficientMode=undefined;
+       coefficientRequest=null;
+       paintCoefficient();
+      }
      }
      updateRosterPresentation();
     }));

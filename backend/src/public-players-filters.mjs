@@ -48,7 +48,7 @@ const validators=Object.freeze({
  heightMax:value=>integer(value,100,250),
  valueMin:cc,
  valueMax:cc,
- foot:value=>value==='left'||value==='right'
+ foot:value=>value==='left'||value==='right'||value==='both'
 });
 /** Strict query parser: one of each key, no aliases/encoded values or duplicate selected codes. */
 export function parsePublicPlayerQuery(raw=''){

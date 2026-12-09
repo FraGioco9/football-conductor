@@ -1,0 +1,2706 @@
+{
+  "code": "ARG",
+  "cities": [
+    {
+      "id": 3435910,
+      "city": "Buenos Aires",
+      "region_id": "ARG-07",
+      "region": "Ciudad Autónoma de Buenos Aires",
+      "country": "ARG",
+      "population": 2891082,
+      "club_exception": false
+    },
+    {
+      "id": 3860259,
+      "city": "Córdoba",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 2106734,
+      "club_exception": false
+    },
+    {
+      "id": 3838583,
+      "city": "Rosario",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 948312,
+      "club_exception": false
+    },
+    {
+      "id": 3430863,
+      "city": "Mar del Plata",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 593337,
+      "club_exception": false
+    },
+    {
+      "id": 3836873,
+      "city": "San Miguel de Tucumán",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 548866,
+      "club_exception": false
+    },
+    {
+      "id": 3838233,
+      "city": "Salta",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 520683,
+      "club_exception": false
+    },
+    {
+      "id": 3836277,
+      "city": "Santa Fe",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 391164,
+      "club_exception": false
+    },
+    {
+      "id": 7535637,
+      "city": "Avellaneda",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 367554,
+      "club_exception": false
+    },
+    {
+      "id": 3435217,
+      "city": "Corrientes",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 346334,
+      "club_exception": false
+    },
+    {
+      "id": 3429886,
+      "city": "Posadas",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 305874,
+      "club_exception": false
+    },
+    {
+      "id": 3865086,
+      "city": "Bahía Blanca",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 299101,
+      "club_exception": false
+    },
+    {
+      "id": 3429577,
+      "city": "Resistencia",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 290793,
+      "club_exception": false
+    },
+    {
+      "id": 3430697,
+      "city": "Merlo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 268961,
+      "club_exception": false
+    },
+    {
+      "id": 3429652,
+      "city": "Quilmes",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 262379,
+      "club_exception": false
+    },
+    {
+      "id": 3836564,
+      "city": "San Salvador de Jujuy",
+      "region_id": "ARG-10",
+      "region": "Jujuy",
+      "country": "ARG",
+      "population": 257970,
+      "club_exception": false
+    },
+    {
+      "id": 3835869,
+      "city": "Santiago del Estero",
+      "region_id": "ARG-22",
+      "region": "Santiago del Estero",
+      "country": "ARG",
+      "population": 252192,
+      "club_exception": false
+    },
+    {
+      "id": 3432555,
+      "city": "Laferrere",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 248362,
+      "club_exception": false
+    },
+    {
+      "id": 3841956,
+      "city": "Paraná",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 247139,
+      "club_exception": false
+    },
+    {
+      "id": 3843123,
+      "city": "Neuquén",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 231198,
+      "club_exception": false
+    },
+    {
+      "id": 12076997,
+      "city": "José C. Paz",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 230208,
+      "club_exception": false
+    },
+    {
+      "id": 3433899,
+      "city": "Formosa",
+      "region_id": "ARG-09",
+      "region": "Formosa",
+      "country": "ARG",
+      "population": 222226,
+      "club_exception": false
+    },
+    {
+      "id": 3432135,
+      "city": "Lanús",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 212252,
+      "club_exception": false
+    },
+    {
+      "id": 3432043,
+      "city": "La Plata",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 195443,
+      "club_exception": false
+    },
+    {
+      "id": 3436043,
+      "city": "Berazategui",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 180523,
+      "club_exception": false
+    },
+    {
+      "id": 3848950,
+      "city": "La Rioja",
+      "region_id": "ARG-12",
+      "region": "La Rioja",
+      "country": "ARG",
+      "population": 178872,
+      "club_exception": false
+    },
+    {
+      "id": 3837056,
+      "city": "San Luis",
+      "region_id": "ARG-19",
+      "region": "San Luis",
+      "country": "ARG",
+      "population": 169947,
+      "club_exception": false
+    },
+    {
+      "id": 7645166,
+      "city": "San Miguel",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 168762,
+      "club_exception": false
+    },
+    {
+      "id": 3433360,
+      "city": "Ituzaingó",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 168419,
+      "club_exception": false
+    },
+    {
+      "id": 3837702,
+      "city": "Catamarca",
+      "region_id": "ARG-02",
+      "region": "Catamarca",
+      "country": "ARG",
+      "population": 159139,
+      "club_exception": false
+    },
+    {
+      "id": 3838874,
+      "city": "Río Cuarto",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 157010,
+      "club_exception": false
+    },
+    {
+      "id": 7778796,
+      "city": "Moreno",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 148290,
+      "club_exception": false
+    },
+    {
+      "id": 3435261,
+      "city": "Concordia",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 145210,
+      "club_exception": false
+    },
+    {
+      "id": 3860443,
+      "city": "Comodoro Rivadavia",
+      "region_id": "ARG-04",
+      "region": "Chubut",
+      "country": "ARG",
+      "population": 140850,
+      "club_exception": false
+    },
+    {
+      "id": 3836846,
+      "city": "San Nicolás de los Arroyos",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 134217,
+      "club_exception": false
+    },
+    {
+      "id": 3433424,
+      "city": "Isidro Casanova",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 131981,
+      "club_exception": false
+    },
+    {
+      "id": 13452524,
+      "city": "Rawson",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 130258,
+      "club_exception": false
+    },
+    {
+      "id": 3836669,
+      "city": "San Rafael",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 118009,
+      "club_exception": false
+    },
+    {
+      "id": 3427833,
+      "city": "Tandil",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 115877,
+      "club_exception": false
+    },
+    {
+      "id": 3433975,
+      "city": "Ezeiza",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 115021,
+      "club_exception": false
+    },
+    {
+      "id": 3844421,
+      "city": "Mendoza",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 114893,
+      "club_exception": false
+    },
+    {
+      "id": 3431271,
+      "city": "Lomas de Zamora",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 111897,
+      "club_exception": false
+    },
+    {
+      "id": 3837213,
+      "city": "San Juan",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 109123,
+      "club_exception": false
+    },
+    {
+      "id": 3435607,
+      "city": "Castelar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 107786,
+      "club_exception": false
+    },
+    {
+      "id": 3428775,
+      "city": "San Justo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 105274,
+      "club_exception": false
+    },
+    {
+      "id": 3835994,
+      "city": "Santa Rosa",
+      "region_id": "ARG-11",
+      "region": "La Pampa",
+      "country": "ARG",
+      "population": 102860,
+      "club_exception": false
+    },
+    {
+      "id": 3430545,
+      "city": "Morón",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 99066,
+      "club_exception": false
+    },
+    {
+      "id": 3427213,
+      "city": "Zárate",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 99061,
+      "club_exception": false
+    },
+    {
+      "id": 3435894,
+      "city": "Burzaco",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 98859,
+      "club_exception": false
+    },
+    {
+      "id": 3833883,
+      "city": "Trelew",
+      "region_id": "ARG-04",
+      "region": "Chubut",
+      "country": "ARG",
+      "population": 97915,
+      "club_exception": false
+    },
+    {
+      "id": 3430988,
+      "city": "Luján",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 97363,
+      "club_exception": false
+    },
+    {
+      "id": 7116866,
+      "city": "Villa Mercedes",
+      "region_id": "ARG-19",
+      "region": "San Luis",
+      "country": "ARG",
+      "population": 96781,
+      "club_exception": false
+    },
+    {
+      "id": 3838859,
+      "city": "Río Gallegos",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 95796,
+      "club_exception": false
+    },
+    {
+      "id": 3861056,
+      "city": "Cipolletti",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 95524,
+      "club_exception": false
+    },
+    {
+      "id": 7647007,
+      "city": "Bariloche",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 95394,
+      "club_exception": false
+    },
+    {
+      "id": 3832694,
+      "city": "Villa María",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 92453,
+      "club_exception": false
+    },
+    {
+      "id": 3841490,
+      "city": "Pergamino",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 91399,
+      "club_exception": false
+    },
+    {
+      "id": 3429594,
+      "city": "Reconquista",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 90184,
+      "club_exception": false
+    },
+    {
+      "id": 3428067,
+      "city": "San Vicente",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 90021,
+      "club_exception": false
+    },
+    {
+      "id": 3842670,
+      "city": "Olavarría",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 89721,
+      "club_exception": false
+    },
+    {
+      "id": 3839479,
+      "city": "Rafaela",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 88713,
+      "club_exception": false
+    },
+    {
+      "id": 3436040,
+      "city": "Berisso",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 88470,
+      "club_exception": false
+    },
+    {
+      "id": 3853354,
+      "city": "Junín",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 87509,
+      "club_exception": false
+    },
+    {
+      "id": 3836620,
+      "city": "San Ramón de la Nueva Orán",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 86867,
+      "club_exception": false
+    },
+    {
+      "id": 3435810,
+      "city": "Campana",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 86860,
+      "club_exception": false
+    },
+    {
+      "id": 3430595,
+      "city": "Monte Chingolo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 85060,
+      "club_exception": false
+    },
+    {
+      "id": 3430861,
+      "city": "Mar del Tuyú",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 83016,
+      "club_exception": false
+    },
+    {
+      "id": 3836992,
+      "city": "San Martín",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 82549,
+      "club_exception": false
+    },
+    {
+      "id": 3840300,
+      "city": "Presidencia Roque Sáenz Peña",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 81879,
+      "club_exception": false
+    },
+    {
+      "id": 3429582,
+      "city": "Remedios de Escalada de San Martín",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 81465,
+      "club_exception": false
+    },
+    {
+      "id": 3429980,
+      "city": "Pilar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 81120,
+      "club_exception": false
+    },
+    {
+      "id": 3436061,
+      "city": "Bella Vista",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 79737,
+      "club_exception": false
+    },
+    {
+      "id": 3433658,
+      "city": "Gualeguaychú",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 78676,
+      "club_exception": false
+    },
+    {
+      "id": 3854985,
+      "city": "Gobernador Gálvez",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 74650,
+      "club_exception": false
+    },
+    {
+      "id": 3861416,
+      "city": "Chimbas",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 73829,
+      "club_exception": false
+    },
+    {
+      "id": 3430443,
+      "city": "Necochea",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 73557,
+      "club_exception": false
+    },
+    {
+      "id": 3855065,
+      "city": "General Roca",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 73212,
+      "club_exception": false
+    },
+    {
+      "id": 3833062,
+      "city": "Venado Tuerto",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 72340,
+      "club_exception": false
+    },
+    {
+      "id": 3435010,
+      "city": "Don Torcuato",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 71356,
+      "club_exception": false
+    },
+    {
+      "id": 3433715,
+      "city": "Goya",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 70245,
+      "club_exception": false
+    },
+    {
+      "id": 3832791,
+      "city": "Villa Carlos Paz",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 69451,
+      "club_exception": false
+    },
+    {
+      "id": 3435264,
+      "city": "Concepción del Uruguay",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 67895,
+      "club_exception": false
+    },
+    {
+      "id": 3855075,
+      "city": "General Pico",
+      "region_id": "ARG-11",
+      "region": "La Pampa",
+      "country": "ARG",
+      "population": 66805,
+      "club_exception": false
+    },
+    {
+      "id": 3861344,
+      "city": "Chivilcoy",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 65575,
+      "club_exception": false
+    },
+    {
+      "id": 3436199,
+      "city": "Azul",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 64884,
+      "club_exception": false
+    },
+    {
+      "id": 3840092,
+      "city": "Puerto Madryn",
+      "region_id": "ARG-04",
+      "region": "Chubut",
+      "country": "ARG",
+      "population": 64555,
+      "club_exception": false
+    },
+    {
+      "id": 3839982,
+      "city": "Punta Alta",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 64244,
+      "club_exception": false
+    },
+    {
+      "id": 3434141,
+      "city": "Ensenada",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 63978,
+      "club_exception": false
+    },
+    {
+      "id": 3430708,
+      "city": "Mercedes",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 63284,
+      "club_exception": false
+    },
+    {
+      "id": 3836194,
+      "city": "Santa Lucía",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 62697,
+      "club_exception": false
+    },
+    {
+      "id": 3436152,
+      "city": "Banfield",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 61072,
+      "club_exception": false
+    },
+    {
+      "id": 3834601,
+      "city": "Tartagal",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 60819,
+      "club_exception": false
+    },
+    {
+      "id": 3428050,
+      "city": "Sarandí",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 60752,
+      "club_exception": false
+    },
+    {
+      "id": 3433522,
+      "city": "Hurlingham",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 60000,
+      "club_exception": false
+    },
+    {
+      "id": 3835793,
+      "city": "Santo Tomé",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 59072,
+      "club_exception": false
+    },
+    {
+      "id": 3837675,
+      "city": "San Francisco",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 59062,
+      "club_exception": false
+    },
+    {
+      "id": 3434509,
+      "city": "El Palomar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 59031,
+      "club_exception": false
+    },
+    {
+      "id": 3836772,
+      "city": "San Pedro de Jujuy",
+      "region_id": "ARG-10",
+      "region": "Jujuy",
+      "country": "ARG",
+      "population": 58430,
+      "club_exception": false
+    },
+    {
+      "id": 3435352,
+      "city": "Colón",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 58219,
+      "club_exception": false
+    },
+    {
+      "id": 3833367,
+      "city": "Ushuaia",
+      "region_id": "ARG-23",
+      "region": "Tierra del Fuego",
+      "country": "ARG",
+      "population": 56825,
+      "club_exception": false
+    },
+    {
+      "id": 3430340,
+      "city": "Oberá",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 56528,
+      "club_exception": false
+    },
+    {
+      "id": 3863379,
+      "city": "Caleta Olivia",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 56310,
+      "club_exception": false
+    },
+    {
+      "id": 3434674,
+      "city": "Eldorado",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 54189,
+      "club_exception": false
+    },
+    {
+      "id": 3838793,
+      "city": "Río Tercero",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 53389,
+      "club_exception": false
+    },
+    {
+      "id": 3431057,
+      "city": "Los Polvorines",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 53354,
+      "club_exception": false
+    },
+    {
+      "id": 3838854,
+      "city": "Río Grande",
+      "region_id": "ARG-23",
+      "region": "Tierra del Fuego",
+      "country": "ARG",
+      "population": 52681,
+      "club_exception": false
+    },
+    {
+      "id": 3840885,
+      "city": "Plottier",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 52291,
+      "club_exception": false
+    },
+    {
+      "id": 3833859,
+      "city": "Tres Arroyos",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 52199,
+      "club_exception": false
+    },
+    {
+      "id": 3436124,
+      "city": "Barranqueras",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 50823,
+      "club_exception": false
+    },
+    {
+      "id": 3832260,
+      "city": "Yerba Buena",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 50783,
+      "club_exception": false
+    },
+    {
+      "id": 3846915,
+      "city": "Libertador General San Martín",
+      "region_id": "ARG-10",
+      "region": "Jujuy",
+      "country": "ARG",
+      "population": 49267,
+      "club_exception": false
+    },
+    {
+      "id": 3832899,
+      "city": "Viedma",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 48940,
+      "club_exception": false
+    },
+    {
+      "id": 3834813,
+      "city": "Tafí Viejo",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 48459,
+      "club_exception": false
+    },
+    {
+      "id": 3842190,
+      "city": "Palpalá",
+      "region_id": "ARG-10",
+      "region": "Jujuy",
+      "country": "ARG",
+      "population": 48199,
+      "club_exception": false
+    },
+    {
+      "id": 3862144,
+      "city": "Centenario",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 48101,
+      "club_exception": false
+    },
+    {
+      "id": 3428759,
+      "city": "San Lorenzo",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 47626,
+      "club_exception": false
+    },
+    {
+      "id": 3428576,
+      "city": "San Pedro",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 47452,
+      "club_exception": false
+    },
+    {
+      "id": 3859552,
+      "city": "Cutral-Có",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 47380,
+      "club_exception": false
+    },
+    {
+      "id": 3861953,
+      "city": "Chacabuco",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 46440,
+      "club_exception": false
+    },
+    {
+      "id": 3428992,
+      "city": "San Isidro",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 45190,
+      "club_exception": false
+    },
+    {
+      "id": 3436177,
+      "city": "Balcarce",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 44409,
+      "club_exception": false
+    },
+    {
+      "id": 3832778,
+      "city": "Villa Constitución",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 44271,
+      "club_exception": false
+    },
+    {
+      "id": 3430104,
+      "city": "Paso de los Libres",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 43805,
+      "club_exception": false
+    },
+    {
+      "id": 3832811,
+      "city": "Villa Ángela",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 43511,
+      "club_exception": false
+    },
+    {
+      "id": 3427453,
+      "city": "Villa de Mayo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 43405,
+      "club_exception": false
+    },
+    {
+      "id": 3433787,
+      "city": "General Pacheco",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 43287,
+      "club_exception": false
+    },
+    {
+      "id": 3430415,
+      "city": "Nogoyá",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 43195,
+      "club_exception": false
+    },
+    {
+      "id": 3861445,
+      "city": "Chilecito",
+      "region_id": "ARG-12",
+      "region": "La Rioja",
+      "country": "ARG",
+      "population": 42248,
+      "club_exception": false
+    },
+    {
+      "id": 3842881,
+      "city": "Nueve de Julio",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 42098,
+      "club_exception": false
+    },
+    {
+      "id": 3435713,
+      "city": "Cañuelas",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 41801,
+      "club_exception": false
+    },
+    {
+      "id": 3427687,
+      "city": "Tortuguitas",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 41390,
+      "club_exception": false
+    },
+    {
+      "id": 3427474,
+      "city": "Valentín Alsina",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 41155,
+      "club_exception": false
+    },
+    {
+      "id": 3840860,
+      "city": "Pocito",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 40969,
+      "club_exception": false
+    },
+    {
+      "id": 3866163,
+      "city": "Alta Gracia",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 40384,
+      "club_exception": false
+    },
+    {
+      "id": 3833875,
+      "city": "Trenque Lauquen",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 39975,
+      "club_exception": false
+    },
+    {
+      "id": 3435448,
+      "city": "Chascomús",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 39947,
+      "club_exception": false
+    },
+    {
+      "id": 3429971,
+      "city": "Pinamar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 39218,
+      "club_exception": false
+    },
+    {
+      "id": 3863882,
+      "city": "Bragado",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 38794,
+      "club_exception": false
+    },
+    {
+      "id": 11147723,
+      "city": "Ingeniero Pablo Nogués",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 38470,
+      "club_exception": false
+    },
+    {
+      "id": 3833520,
+      "city": "Tunuyán",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 38367,
+      "club_exception": false
+    },
+    {
+      "id": 3855090,
+      "city": "General Güemes",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 38048,
+      "club_exception": false
+    },
+    {
+      "id": 3862086,
+      "city": "San José de los Cerrillos",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 37950,
+      "club_exception": false
+    },
+    {
+      "id": 3429244,
+      "city": "San Antonio de Padua",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 37745,
+      "club_exception": false
+    },
+    {
+      "id": 3430835,
+      "city": "Haedo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 37745,
+      "club_exception": false
+    },
+    {
+      "id": 3428075,
+      "city": "Santos Lugares",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 37267,
+      "club_exception": false
+    },
+    {
+      "id": 3862320,
+      "city": "Juan José Castelli",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 36588,
+      "club_exception": false
+    },
+    {
+      "id": 3841679,
+      "city": "Pehuajó",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 36507,
+      "club_exception": false
+    },
+    {
+      "id": 3435103,
+      "city": "Curuzú Cuatiá",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 36390,
+      "club_exception": false
+    },
+    {
+      "id": 3853510,
+      "city": "Jesús María",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 36343,
+      "club_exception": false
+    },
+    {
+      "id": 3862981,
+      "city": "Cañada de Gómez",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 36000,
+      "club_exception": false
+    },
+    {
+      "id": 3856022,
+      "city": "Esperanza",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 35885,
+      "club_exception": false
+    },
+    {
+      "id": 3431313,
+      "city": "Lobos",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 35719,
+      "club_exception": false
+    },
+    {
+      "id": 3855139,
+      "city": "General Alvear",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 35626,
+      "club_exception": false
+    },
+    {
+      "id": 3436150,
+      "city": "Baradero",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 35389,
+      "club_exception": false
+    },
+    {
+      "id": 3864331,
+      "city": "Bell Ville",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 35105,
+      "club_exception": false
+    },
+    {
+      "id": 3838759,
+      "city": "Rivadavia",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 34830,
+      "club_exception": false
+    },
+    {
+      "id": 3844298,
+      "city": "San José de Metán",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 34601,
+      "club_exception": false
+    },
+    {
+      "id": 3430668,
+      "city": "Miramar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 34380,
+      "club_exception": false
+    },
+    {
+      "id": 3838227,
+      "city": "Salto",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 34034,
+      "club_exception": false
+    },
+    {
+      "id": 3429902,
+      "city": "Pontevedra",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 33515,
+      "club_exception": false
+    },
+    {
+      "id": 3433663,
+      "city": "Gualeguay",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 33120,
+      "club_exception": false
+    },
+    {
+      "id": 3846864,
+      "city": "Lincoln",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 32773,
+      "club_exception": false
+    },
+    {
+      "id": 3860164,
+      "city": "Coronel Suárez",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 32525,
+      "club_exception": false
+    },
+    {
+      "id": 3866496,
+      "city": "Aguilares",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 32494,
+      "club_exception": false
+    },
+    {
+      "id": 3862240,
+      "city": "Caucete",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 32454,
+      "club_exception": false
+    },
+    {
+      "id": 3854895,
+      "city": "Granadero Baigorria",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 32427,
+      "club_exception": false
+    },
+    {
+      "id": 3839490,
+      "city": "Quitilipi",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 32083,
+      "club_exception": false
+    },
+    {
+      "id": 3429777,
+      "city": "Puerto Iguazú",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 32038,
+      "club_exception": false
+    },
+    {
+      "id": 3427428,
+      "city": "Villaguay",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 32027,
+      "club_exception": false
+    },
+    {
+      "id": 3862351,
+      "city": "Casilda",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 32002,
+      "club_exception": false
+    },
+    {
+      "id": 3837506,
+      "city": "San Isidro",
+      "region_id": "ARG-02",
+      "region": "Catamarca",
+      "country": "ARG",
+      "population": 31972,
+      "club_exception": false
+    },
+    {
+      "id": 3433803,
+      "city": "General José de San Martín",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 31758,
+      "club_exception": false
+    },
+    {
+      "id": 3837855,
+      "city": "San Carlos de Bolívar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 31618,
+      "club_exception": false
+    },
+    {
+      "id": 3837102,
+      "city": "San Lorenzo",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 31589,
+      "club_exception": false
+    },
+    {
+      "id": 3832132,
+      "city": "Zapala",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 31534,
+      "club_exception": false
+    },
+    {
+      "id": 3832647,
+      "city": "Villa Regina",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 31209,
+      "club_exception": false
+    },
+    {
+      "id": 3427761,
+      "city": "Tigre",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 31106,
+      "club_exception": false
+    },
+    {
+      "id": 3855666,
+      "city": "Famaillá",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 30951,
+      "club_exception": false
+    },
+    {
+      "id": 3435486,
+      "city": "Chajarí",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 30655,
+      "club_exception": false
+    },
+    {
+      "id": 3430709,
+      "city": "Mercedes",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 30649,
+      "club_exception": false
+    },
+    {
+      "id": 3865436,
+      "city": "Arrecifes",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 30397,
+      "club_exception": false
+    },
+    {
+      "id": 3429399,
+      "city": "Saladillo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 30378,
+      "club_exception": false
+    },
+    {
+      "id": 3435038,
+      "city": "Dolores",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 30372,
+      "club_exception": false
+    },
+    {
+      "id": 3436311,
+      "city": "Apóstoles",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 30278,
+      "club_exception": false
+    },
+    {
+      "id": 3839444,
+      "city": "Ramallo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 29964,
+      "club_exception": false
+    },
+    {
+      "id": 3836993,
+      "city": "Villa General San Martín",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 29789,
+      "club_exception": false
+    },
+    {
+      "id": 3838564,
+      "city": "Rosario de la Frontera",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 29336,
+      "club_exception": false
+    },
+    {
+      "id": 12035902,
+      "city": "San Vicente",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 29231,
+      "club_exception": false
+    },
+    {
+      "id": 3433836,
+      "city": "Garupá",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 28814,
+      "club_exception": false
+    },
+    {
+      "id": 3433753,
+      "city": "Gobernador Virasoro",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 28756,
+      "club_exception": false
+    },
+    {
+      "id": 3855974,
+      "city": "Esquel",
+      "region_id": "ARG-04",
+      "region": "Chubut",
+      "country": "ARG",
+      "population": 28486,
+      "club_exception": false
+    },
+    {
+      "id": 10172104,
+      "city": "Adrogué",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 28265,
+      "club_exception": false
+    },
+    {
+      "id": 3859828,
+      "city": "Cruz del Eje",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 28166,
+      "club_exception": false
+    },
+    {
+      "id": 3845330,
+      "city": "Machagai",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 28070,
+      "club_exception": false
+    },
+    {
+      "id": 3841390,
+      "city": "Pichanal",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 28017,
+      "club_exception": false
+    },
+    {
+      "id": 3832756,
+      "city": "Villa Dolores",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 28009,
+      "club_exception": false
+    },
+    {
+      "id": 3834502,
+      "city": "Termas de Río Hondo",
+      "region_id": "ARG-22",
+      "region": "Santiago del Estero",
+      "country": "ARG",
+      "population": 27838,
+      "club_exception": false
+    },
+    {
+      "id": 3861678,
+      "city": "Charata",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 27813,
+      "club_exception": false
+    },
+    {
+      "id": 3427626,
+      "city": "Tristán Suárez",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 27746,
+      "club_exception": false
+    },
+    {
+      "id": 3866242,
+      "city": "Allen",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 27707,
+      "club_exception": false
+    },
+    {
+      "id": 3845181,
+      "city": "Malargüe",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 27355,
+      "club_exception": false
+    },
+    {
+      "id": 3431391,
+      "city": "Leandro N. Alem",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 27287,
+      "club_exception": false
+    },
+    {
+      "id": 3862738,
+      "city": "Capitán Bermúdez",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 27060,
+      "club_exception": false
+    },
+    {
+      "id": 3848687,
+      "city": "Las Breñas",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 26955,
+      "club_exception": false
+    },
+    {
+      "id": 3430513,
+      "city": "Muñiz",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 26844,
+      "club_exception": false
+    },
+    {
+      "id": 3433901,
+      "city": "Fontana",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 26745,
+      "club_exception": false
+    },
+    {
+      "id": 3434095,
+      "city": "Esquina",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 26399,
+      "club_exception": false
+    },
+    {
+      "id": 3861061,
+      "city": "Cinco Saltos",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 26399,
+      "club_exception": false
+    },
+    {
+      "id": 3839307,
+      "city": "Rawson",
+      "region_id": "ARG-04",
+      "region": "Chubut",
+      "country": "ARG",
+      "population": 26335,
+      "club_exception": false
+    },
+    {
+      "id": 3838561,
+      "city": "Rosario de Lerma",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 26086,
+      "club_exception": false
+    },
+    {
+      "id": 3860828,
+      "city": "Colón",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 26067,
+      "club_exception": false
+    },
+    {
+      "id": 3862583,
+      "city": "Carmen de Patagones",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 25982,
+      "club_exception": false
+    },
+    {
+      "id": 3832662,
+      "city": "Villa Nueva",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 25961,
+      "club_exception": false
+    },
+    {
+      "id": 3845393,
+      "city": "Luján de Cuyo",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 25728,
+      "club_exception": false
+    },
+    {
+      "id": 3430866,
+      "city": "Mar de Ajó",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 25520,
+      "club_exception": false
+    },
+    {
+      "id": 3840259,
+      "city": "Profesor Salvador Mazza",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 25328,
+      "club_exception": false
+    },
+    {
+      "id": 3841309,
+      "city": "Pico Truncado",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 25194,
+      "club_exception": false
+    },
+    {
+      "id": 3832934,
+      "city": "Victoria",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 25139,
+      "club_exception": false
+    },
+    {
+      "id": 3431788,
+      "city": "Las Flores",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 25075,
+      "club_exception": false
+    },
+    {
+      "id": 3433349,
+      "city": "Jardín América",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 24905,
+      "club_exception": false
+    },
+    {
+      "id": 3852374,
+      "city": "La Calera",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 24796,
+      "club_exception": false
+    },
+    {
+      "id": 3833794,
+      "city": "Tres Isletas",
+      "region_id": "ARG-03",
+      "region": "Chaco",
+      "country": "ARG",
+      "population": 24747,
+      "club_exception": false
+    },
+    {
+      "id": 3848353,
+      "city": "Las Heras",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 24728,
+      "club_exception": false
+    },
+    {
+      "id": 3432079,
+      "city": "La Paz",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 24716,
+      "club_exception": false
+    },
+    {
+      "id": 3430598,
+      "city": "Monte Caseros",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 24671,
+      "club_exception": false
+    },
+    {
+      "id": 3435963,
+      "city": "Coronel Brandsen",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 24487,
+      "club_exception": false
+    },
+    {
+      "id": 3841500,
+      "city": "Pérez",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 24436,
+      "club_exception": false
+    },
+    {
+      "id": 11146328,
+      "city": "La Unión",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 24293,
+      "club_exception": false
+    },
+    {
+      "id": 3844899,
+      "city": "Marcos Juárez",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 24226,
+      "club_exception": false
+    },
+    {
+      "id": 3860801,
+      "city": "Colonia Caroya",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 24197,
+      "club_exception": false
+    },
+    {
+      "id": 3856231,
+      "city": "Embarcación",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 23961,
+      "club_exception": false
+    },
+    {
+      "id": 3833112,
+      "city": "Veinticinco de Mayo",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 23814,
+      "club_exception": false
+    },
+    {
+      "id": 3843803,
+      "city": "Monteros",
+      "region_id": "ARG-24",
+      "region": "Tucumán",
+      "country": "ARG",
+      "population": 23771,
+      "club_exception": false
+    },
+    {
+      "id": 3428577,
+      "city": "San Pedro",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 23736,
+      "club_exception": false
+    },
+    {
+      "id": 3836951,
+      "city": "San Martín de los Andes",
+      "region_id": "ARG-15",
+      "region": "Neuquén",
+      "country": "ARG",
+      "population": 23519,
+      "club_exception": false
+    },
+    {
+      "id": 3436230,
+      "city": "Avellaneda",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 23341,
+      "club_exception": false
+    },
+    {
+      "id": 3427431,
+      "city": "Villa Gesell",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 23257,
+      "club_exception": false
+    },
+    {
+      "id": 3429248,
+      "city": "San Antonio de Areco",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 22909,
+      "club_exception": false
+    },
+    {
+      "id": 3858677,
+      "city": "El Calafate",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 22844,
+      "club_exception": false
+    },
+    {
+      "id": 3428071,
+      "city": "Santo Tomé",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 22634,
+      "club_exception": false
+    },
+    {
+      "id": 3855041,
+      "city": "General Villegas",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 22474,
+      "club_exception": false
+    },
+    {
+      "id": 3430601,
+      "city": "Montecarlo",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 22229,
+      "club_exception": false
+    },
+    {
+      "id": 3838797,
+      "city": "Río Segundo",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 22171,
+      "club_exception": false
+    },
+    {
+      "id": 3838650,
+      "city": "Rojas",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 22106,
+      "club_exception": false
+    },
+    {
+      "id": 3837124,
+      "city": "San Justo",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 21809,
+      "club_exception": false
+    },
+    {
+      "id": 3428609,
+      "city": "San Miguel del Monte",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 21794,
+      "club_exception": false
+    },
+    {
+      "id": 3860174,
+      "city": "Coronel Pringles",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 21555,
+      "club_exception": false
+    },
+    {
+      "id": 3433801,
+      "city": "General Juan Madariaga",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 21461,
+      "club_exception": false
+    },
+    {
+      "id": 3858765,
+      "city": "El Bolsón",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 21287,
+      "club_exception": false
+    },
+    {
+      "id": 3865385,
+      "city": "Arroyo Seco",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 20620,
+      "club_exception": false
+    },
+    {
+      "id": 3843619,
+      "city": "Morteros",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 20558,
+      "club_exception": false
+    },
+    {
+      "id": 3866425,
+      "city": "Albardón",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 20413,
+      "club_exception": false
+    },
+    {
+      "id": 3865840,
+      "city": "Añatuya",
+      "region_id": "ARG-22",
+      "region": "Santiago del Estero",
+      "country": "ARG",
+      "population": 20261,
+      "club_exception": false
+    },
+    {
+      "id": 3859512,
+      "city": "Deán Funes",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 20164,
+      "club_exception": false
+    },
+    {
+      "id": 3852468,
+      "city": "Laboulaye",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 19908,
+      "club_exception": false
+    },
+    {
+      "id": 3855116,
+      "city": "General Mosconi",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 19811,
+      "club_exception": false
+    },
+    {
+      "id": 3833027,
+      "city": "Vera",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 19797,
+      "club_exception": false
+    },
+    {
+      "id": 3865424,
+      "city": "Arroyito",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 19577,
+      "club_exception": false
+    },
+    {
+      "id": 3434291,
+      "city": "El Soberbio",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 19571,
+      "club_exception": false
+    },
+    {
+      "id": 3859384,
+      "city": "Diamante",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 19545,
+      "club_exception": false
+    },
+    {
+      "id": 3862607,
+      "city": "Carlos Casares",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 19397,
+      "club_exception": false
+    },
+    {
+      "id": 3841504,
+      "city": "Perdriel",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 19321,
+      "club_exception": false
+    },
+    {
+      "id": 3853491,
+      "city": "Joaquín V. González",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 19185,
+      "club_exception": false
+    },
+    {
+      "id": 3429949,
+      "city": "Pirané",
+      "region_id": "ARG-09",
+      "region": "Formosa",
+      "country": "ARG",
+      "population": 19124,
+      "club_exception": false
+    },
+    {
+      "id": 3427388,
+      "city": "Villa Ocampo",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 19101,
+      "club_exception": false
+    },
+    {
+      "id": 3832653,
+      "city": "Villa Paula de Sarmiento",
+      "region_id": "ARG-18",
+      "region": "San Juan",
+      "country": "ARG",
+      "population": 19092,
+      "club_exception": false
+    },
+    {
+      "id": 3859965,
+      "city": "Cosquín",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 19070,
+      "club_exception": false
+    },
+    {
+      "id": 3433817,
+      "city": "General Belgrano",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 19056,
+      "club_exception": false
+    },
+    {
+      "id": 3436221,
+      "city": "Ayacucho",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 18916,
+      "club_exception": false
+    },
+    {
+      "id": 3834971,
+      "city": "Sunchales",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 18757,
+      "club_exception": false
+    },
+    {
+      "id": 3847613,
+      "city": "Las Varillas",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 18631,
+      "club_exception": false
+    },
+    {
+      "id": 3838684,
+      "city": "Rodeo del Medio",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 18574,
+      "club_exception": false
+    },
+    {
+      "id": 3841149,
+      "city": "Pilar",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 18455,
+      "club_exception": false
+    },
+    {
+      "id": 3428359,
+      "city": "Santa Elena",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 18410,
+      "club_exception": false
+    },
+    {
+      "id": 3855244,
+      "city": "Gálvez",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 18374,
+      "club_exception": false
+    },
+    {
+      "id": 3838506,
+      "city": "Rufino",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 18361,
+      "club_exception": false
+    },
+    {
+      "id": 3429403,
+      "city": "Saladas",
+      "region_id": "ARG-06",
+      "region": "Corrientes",
+      "country": "ARG",
+      "population": 18349,
+      "club_exception": false
+    },
+    {
+      "id": 3859904,
+      "city": "Crespo",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 18296,
+      "club_exception": false
+    },
+    {
+      "id": 3855554,
+      "city": "Firmat",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 18294,
+      "club_exception": false
+    },
+    {
+      "id": 3836011,
+      "city": "Santa Rosa",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 17785,
+      "club_exception": false
+    },
+    {
+      "id": 3855043,
+      "city": "Los Toldos",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 17752,
+      "club_exception": false
+    },
+    {
+      "id": 3832765,
+      "city": "Villa del Rosario",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 17496,
+      "club_exception": false
+    },
+    {
+      "id": 3429732,
+      "city": "Puerto Rico",
+      "region_id": "ARG-14",
+      "region": "Misiones",
+      "country": "ARG",
+      "population": 17491,
+      "club_exception": false
+    },
+    {
+      "id": 11148100,
+      "city": "Villa Sarmiento",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 17481,
+      "club_exception": false
+    },
+    {
+      "id": 3834310,
+      "city": "Toay",
+      "region_id": "ARG-11",
+      "region": "La Pampa",
+      "country": "ARG",
+      "population": 17151,
+      "club_exception": false
+    },
+    {
+      "id": 3860217,
+      "city": "Coronda",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 16975,
+      "club_exception": false
+    },
+    {
+      "id": 3837980,
+      "city": "San Antonio Oeste",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 16966,
+      "club_exception": false
+    },
+    {
+      "id": 3833512,
+      "city": "Tupungato",
+      "region_id": "ARG-13",
+      "region": "Mendoza",
+      "country": "ARG",
+      "population": 16893,
+      "club_exception": false
+    },
+    {
+      "id": 3837441,
+      "city": "San Jorge",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 16873,
+      "club_exception": false
+    },
+    {
+      "id": 3863503,
+      "city": "Cafayate",
+      "region_id": "ARG-17",
+      "region": "Salta",
+      "country": "ARG",
+      "population": 16836,
+      "club_exception": false
+    },
+    {
+      "id": 3840104,
+      "city": "Puerto Deseado",
+      "region_id": "ARG-20",
+      "region": "Santa Cruz",
+      "country": "ARG",
+      "population": 16747,
+      "club_exception": false
+    },
+    {
+      "id": 3430457,
+      "city": "Navarro",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 16649,
+      "club_exception": false
+    },
+    {
+      "id": 3428373,
+      "city": "Santa Clara del Mar",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 16629,
+      "club_exception": false
+    },
+    {
+      "id": 3866465,
+      "city": "Aimogasta",
+      "region_id": "ARG-12",
+      "region": "La Rioja",
+      "country": "ARG",
+      "population": 16625,
+      "club_exception": false
+    },
+    {
+      "id": 3836142,
+      "city": "Santa María",
+      "region_id": "ARG-02",
+      "region": "Catamarca",
+      "country": "ARG",
+      "population": 16545,
+      "club_exception": false
+    },
+    {
+      "id": 3834048,
+      "city": "Tostado",
+      "region_id": "ARG-21",
+      "region": "Santa Fe",
+      "country": "ARG",
+      "population": 16448,
+      "club_exception": false
+    },
+    {
+      "id": 3433956,
+      "city": "Federal",
+      "region_id": "ARG-08",
+      "region": "Entre Ríos",
+      "country": "ARG",
+      "population": 16333,
+      "club_exception": false
+    },
+    {
+      "id": 3838879,
+      "city": "Río Colorado",
+      "region_id": "ARG-16",
+      "region": "Río Negro",
+      "country": "ARG",
+      "population": 16132,
+      "club_exception": false
+    },
+    {
+      "id": 3841159,
+      "city": "Pigüé",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 15905,
+      "club_exception": false
+    },
+    {
+      "id": 3435644,
+      "city": "Carmen de Areco",
+      "region_id": "ARG-01",
+      "region": "Buenos Aires",
+      "country": "ARG",
+      "population": 15900,
+      "club_exception": false
+    },
+    {
+      "id": 3856235,
+      "city": "Embalse",
+      "region_id": "ARG-05",
+      "region": "Córdoba",
+      "country": "ARG",
+      "population": 15900,
+      "club_exception": false
+    }
+  ],
+  "rank": 2
+}

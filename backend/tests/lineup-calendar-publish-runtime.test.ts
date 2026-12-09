@@ -1,3 +1,5 @@
+import worker from '../src/index.ts';
+import {readSportingCoefficients} from '../src/coefficient-read.ts';
 import {describe,it,expect,beforeAll,beforeEach} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
@@ -40,6 +42,10 @@ beforeEach(async()=>{
 });
 describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
  it('rolls back late failure then seals days 1–3 as empty V2, no legacy scores',async()=>{
+  const beforeCalendar=await readSportingCoefficients(db,{mode:'live'});
+  expect(beforeCalendar).toMatchObject({mode:'live',season:1,day:3,seasons:[1]});
+  expect(beforeCalendar?.clubs).toHaveLength(256);
+  expect(beforeCalendar?.clubs.every(row=>row.seasonPoints[0]?.numerator==='0')).toBe(true);
   const before=cmd();
   await db.prepare(
    "CREATE TRIGGER fail_lineup_publication BEFORE INSERT ON admin_operations WHEN NEW.command='publish-international-calendar-v1' BEGIN SELECT RAISE(ABORT,'late audit error'); END"
@@ -49,6 +55,7 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
     db,session,before,'lineup-publish-same-key',now
    )).rejects.toMatchObject({status:503});
   }finally{await db.prepare('DROP TRIGGER fail_lineup_publication').run()}
+  expect(await number('sporting_coefficient_snapshots')).toBe(0);
   expect(await number('season_calendars')).toBe(0);
   expect(await number('season_lineup_day_outcomes')).toBe(0);
   expect(await number('match_lineup_result_receipts')).toBe(0);
@@ -69,6 +76,33 @@ describe('#613 V2-only published calendar (routed V2 HTTP)',()=>{
    JSON.parse(d.outcome_json).results.length===0)).toBe(true);
   expect(await number('season_day_outcomes')).toBe(0);
   expect(await number('match_lineup_result_receipts')).toBe(0);
+  expect(await number('sporting_coefficient_snapshots')).toBe(1);
+  expect(await number('sporting_coefficient_publications')).toBe(0);
+  expect(await db.prepare(
+   'SELECT day, world_revision FROM sporting_coefficient_snapshots WHERE generation=?'
+  ).bind(world.generation).first()).toEqual({day:3,world_revision:world.revision});
+  const live=await readSportingCoefficients(db,{mode:'live'});
+  expect(live).toMatchObject({mode:'live',season:1,day:3,seasons:[1],world});
+  expect(live?.clubs).toHaveLength(256);
+  expect(live?.countries).toHaveLength(8);
+  expect(live?.clubs.every(row=>row.seasonPoints[0]?.numerator==='0')).toBe(true);
+  expect(await readSportingCoefficients(db,{mode:'official'})).toBeNull();
+  const coefficientRequest=(query:string,method='GET')=>worker.fetch(
+   new Request('https://example.invalid/api/competitions/coefficients'+query,{method}),{DB:db},
+  );
+  expect(await (await coefficientRequest('?scope=countries')).json()).toEqual({
+   data:{mode:'live',season:1,day:3,seasons:[1],rows:live?.countries},
+  });
+  expect(await (await coefficientRequest('?scope=all')).json()).toEqual({
+   data:{mode:'live',season:1,day:3,seasons:[1],clubs:live?.clubs,countries:live?.countries},
+  });
+  const firstClub=live!.clubs[0];
+  expect(await (await coefficientRequest('?club='+firstClub.id)).json()).toEqual({
+   data:{mode:'live',season:1,day:3,seasons:[1],rows:[firstClub]},
+  });
+  expect(await (await coefficientRequest('?mode=official')).json()).toEqual({data:null});
+  expect((await coefficientRequest('?mode=live&mode=official')).status).toBe(422);
+  expect((await coefficientRequest('','POST')).status).toBe(405);
   const evidence=await loadSeasonSportingEvidence(db,world);
   const replay=await replayLineupSeasonV1(db,world,evidence,world.day);
   expect(replay.resultCount).toBe(0);

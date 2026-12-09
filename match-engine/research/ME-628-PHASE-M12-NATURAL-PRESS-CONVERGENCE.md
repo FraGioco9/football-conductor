@@ -14,7 +14,7 @@ The M11 matrix sampled 24 ordinary 22-player matches for 160 ticks and saw **zer
 
 ## First exact-head evidence (M12 research source)
 
-[ME-01 run #43787240432](https://github.com/FraGioco9/football-architect/actions/runs/43787240432) succeeded on `7b06bd3`: **333/333 Node**, **9/9 routing**, Chrome existing LAB/viewport and benchmark. The six-source-state HOME/AWAY matrix (12 total, 225 ticks each) observed **four genuine native body START events**, on **four positive states** and involving independently selected real opposing pressers: centre HOME/AWAY at **tick 67** (`away-10|home-10`), middle-halfspace HOME **tick 152** and AWAY **tick 155** (`away-11|home-11`). Four states engaged; eight observed at least one authentic shoe START. No artificially enlarged native colliders and no staged players.
+[ME-01 run #43787240432](https://github.com/FraGioco9/football-conductor/actions/runs/43787240432) succeeded on `7b06bd3`: **333/333 Node**, **9/9 routing**, Chrome existing LAB/viewport and benchmark. The six-source-state HOME/AWAY matrix (12 total, 225 ticks each) observed **four genuine native body START events**, on **four positive states** and involving independently selected real opposing pressers: centre HOME/AWAY at **tick 67** (`away-10|home-10`), middle-halfspace HOME **tick 152** and AWAY **tick 155** (`away-11|home-11`). Four states engaged; eight observed at least one authentic shoe START. No artificially enlarged native colliders and no staged players.
 
 The smallest observed original canonical separation in the positive centre scenario was **0.980667m**, and the independently screened native solver position passed the 0.98m bound in the first actual contact tick (read-only; no physical mover write).
 

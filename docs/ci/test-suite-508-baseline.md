@@ -330,7 +330,7 @@ This intentionally favors a reusable behavior contract over duplicated host/serv
 
 **Scope:** No alterations to test cases, product/gameplay, canonical data, Worker/D1, Match Engine, workflow commands/FAST-TARGETED-FULL selection, required checks, deploy or remote database. Only read-only inventory output and this evidence note. Source syntax checked prior to GitHub commit; exact-head CI is still needed. Current #508 checklist remains **0/12 fully signed off** until every individual source is manually reviewed against feature/rule and coverage category. `node tools/test-suite-508-inventory.mjs --json` supplies a prioritized review map rather than a certificate.
 
-**CI note:** A21 logged [A20 exact-head FULL PASS](https://github.com/FraGioco9/football-architect/actions/runs/43617871325) on `3bd1f679af4fa4a5d844e38c4f33c50126fe7eae`; A22 will require its own exact-HEAD checks. Keep PR #598 Draft/HOLD, no merge authorization.
+**CI note:** A21 logged [A20 exact-head FULL PASS](https://github.com/FraGioco9/football-conductor/actions/runs/43617871325) on `3bd1f679af4fa4a5d844e38c4f33c50126fe7eae`; A22 will require its own exact-HEAD checks. Keep PR #598 Draft/HOLD, no merge authorization.
 
 ## Batch A25 — instrument Site Chromium bottlenecks, without changing coverage (2026-11-14)
 

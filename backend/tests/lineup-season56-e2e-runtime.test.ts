@@ -703,6 +703,15 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
  expect(archivedRow).toMatchObject({
   archive_hash:proof.archiveHash,results_count:4082,days_count:56,ties_count:54
  });
+ expect(await count('sporting_coefficient_publications')).toBe(0);
+ const finalCoefficientSnapshot = await db.prepare(
+  'SELECT outcome_hash, facts_hash, facts_json FROM sporting_coefficient_snapshots WHERE generation=? AND season_number=1 AND day=56'
+ ).bind(world.generation).first() as {outcome_hash:string;facts_hash:string;facts_json:string}|null;
+ expect(finalCoefficientSnapshot?.outcome_hash).toBe(proof.history.days.at(-1)?.hash);
+ expect(finalCoefficientSnapshot?.facts_hash).toMatch(/^[a-f0-9]{64}$/);
+ const finalCoefficientFacts=JSON.parse(finalCoefficientSnapshot!.facts_json);
+ expect(finalCoefficientFacts.clubs).toHaveLength(256);
+ expect(finalCoefficientFacts.countries).toHaveLength(8);
  const closeCommand=command();
  const closed=await closeSeasonLineupV1(db,session,closeCommand,
   'lineup-season-close-0001',now);
@@ -712,6 +721,10 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
  await expect(readRewardSettlementManifest(db,rewardPin)).rejects.toMatchObject({code:'reward_payday_required'});
  expect(await closeSeasonLineupV1(db,session,closeCommand,
   'lineup-season-close-0001',now)).toEqual(closed);
+ expect(await count('sporting_coefficient_publications')).toBe(1);
+ expect(await db.prepare(
+  'SELECT archive_hash, world_revision FROM sporting_coefficient_publications WHERE generation=? AND season_number=1'
+ ).bind(world.generation).first()).toEqual({archive_hash:proof.archiveHash,world_revision:world.revision});
  const history=await readClosedSeasonHistory(db,1);
  expect(history.archiveHash).toBe(proof.archiveHash);
  expect(history.summary).toEqual(sourceSummary);

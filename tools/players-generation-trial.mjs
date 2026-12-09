@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PLAYERS-01 isolated in-memory generation trial; NO database, API or production writes.
-// Run: node tools/players-generation-trial.mjs --count 1000 --seed fa-trial-01
+// Run: node tools/players-generation-trial.mjs --count 1000 --seed fc-trial-01
 // Validation: node tools/players-generation-trial.mjs --self-test
 // Optional local-only JSON export: --out ./players-trial.json
 // Target-first primary suitability (maximum 90): --primary-suitability 75 or 65:80 or auto.
@@ -12,6 +12,11 @@ import {loadPlayerNamePools,sampleGivenName,sampleSurname} from './players-name-
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+
+import {selectContextNationality} from '../backend/src/player-context-nationality.mjs';
+
+import {selectBirthplace} from '../backend/src/player-birthplace-selection.mjs';
+import {BIRTHPLACE_CATALOG,resolveClubGeography} from '../backend/src/player-birthplace-catalog.mjs';
 
 const rawCountries = `
 ESP|Spain|García,Ruiz,Fernández
@@ -243,9 +248,10 @@ export function getPositionAttributeProfile(position){
  const additional=roleAdditional[position].split(' ');
  return {essential,support,additional};
 }
-export function calculatePositionSuitability(attributes,position){
+export function calculatePositionSuitability(attributes,position,goalkeeperSuitability){
  const {essential,support,additional}=getPositionAttributeProfile(position);
  const average=keys=>keys.reduce((sum,key)=>sum+attributes[key],0)/keys.length;
+ if(position==='GK'&&goalkeeperSuitability==='70-30')return .70*average(essential)+.30*average(support);
  return .65*average(essential)+.25*average(support)+.10*average(additional);
 }
 const PRIMARY_SUITABILITY_MAX=90; // approved hard cap on generated primary fit, NOT on skills
@@ -266,7 +272,184 @@ function choosePrimarySuitabilityTarget(spec,seed,index){
 // possible, instead of flattening the eight role-important traits.
 // All the final numbers remain integers. Exact manual attributes and explicit
 // attribute ranges stay locked, as they are in the legacy generator.
-function conditionAttributesToPrimarySuitability(attributes,role,target,overrides){
+// Dispersion targets for outfield generation. A profile keeps its own relative
+// variation, while the cohort target falls as its generated suitability rises.
+const markedDispersionTargets=[[45,11.2],[60,10.5],[75,9.7],[85,9],[90,8.7]];
+const baselineOutfieldDispersion=[[75,11.2],[85,10.7],[90,10.4]];
+// Compare the keeper's eight scored attributes with the eight essential and
+// supporting attributes of movement players, excluding auxiliary skills.
+const markedGoalkeeperDispersion=[[45,7.7],[60,6.9],[75,6.1],[85,5.7],[90,5.5]];
+const baselineGoalkeeperDispersion=[[45,11.3],[60,11.6],[75,11.9],[85,11.1],[90,10.5]];
+function interpolateDispersion(curve,suitability){
+ const upper=curve.findIndex(([level])=>level>=suitability);
+ if(upper<0)return curve.at(-1)[1];
+ if(upper===0)return curve[0][1];
+ const [lo,loTarget]=curve[upper-1];
+ const [hi,hiTarget]=curve[upper];
+ return loTarget+(hiTarget-loTarget)*(suitability-lo)/(hi-lo);
+}
+function attributeMean(values){
+ return values.reduce((sum,value)=>sum+value,0)/values.length;
+}
+function attributeVariance(values){
+ const center=attributeMean(values);
+ return attributeMean(values.map(value=>(value-center)**2));
+}
+function roundedGroup(values,total){
+ const result=values.map(value=>Math.round(value));
+ let difference=total-result.reduce((sum,value)=>sum+value,0);
+ while(difference){
+  const step=Math.sign(difference);
+  let best=-1,cost=Infinity;
+  for(let i=0;i<values.length;i++){
+   const next=result[i]+step;
+   if(next<1||next>99)continue;
+   const increase=(next-values[i])**2-(result[i]-values[i])**2;
+   if(increase<cost){best=i;cost=increase;}
+  }
+  result[best]+=step;
+  difference-=step;
+ }
+ return result;
+}
+function applyMarkedAttributeDispersion(attributes,role,suitability,overrides,goalkeeperSuitability){
+ const keeper=role==='GK';
+ if(keeper&&goalkeeperSuitability!=='70-30')return;
+ const fieldSkills=ATTRIBUTES.filter(key=>!keeperAttributes.includes(key));
+ const shaped=Object.values(getPositionAttributeProfile(role));
+ const other=fieldSkills.filter(key=>!shaped.flat().includes(key));
+ const selected=keeper?shaped.slice(0,2):[...shaped,other];
+ const groups=selected.map(keys=>keys.filter(key=>
+  !Object.prototype.hasOwnProperty.call(overrides??{},key)));
+ const automatic=groups.flat();
+ if(automatic.length<2)return;
+ const centers=groups.map(keys=>keys.length?attributeMean(keys.map(key=>attributes[key])):0);
+ const centersByAttribute=groups.flatMap((keys,i)=>keys.map(()=>centers[i]));
+ const variance=attributeVariance(automatic.map(key=>attributes[key]));
+ const centerVariance=attributeVariance(centersByAttribute);
+ const targetCurve=keeper?markedGoalkeeperDispersion:markedDispersionTargets;
+ const baselineCurve=keeper?baselineGoalkeeperDispersion:baselineOutfieldDispersion;
+ const ratio=Math.min(1,interpolateDispersion(targetCurve,suitability)/
+  interpolateDispersion(baselineCurve,suitability));
+ const goal=variance*ratio**2;
+ const within=variance-centerVariance;
+ const withinScale=goal<=centerVariance?0:within>0?Math.sqrt((goal-centerVariance)/within):1;
+ const betweenScale=goal>=centerVariance?1:Math.sqrt(goal/centerVariance);
+ const center=attributeMean(centersByAttribute);
+ const values=groups.map((keys,i)=>keys.map(key=>
+  center+betweenScale*(centers[i]-center)+withinScale*(attributes[key]-centers[i])));
+ // Center the continuous profile on the current primary score. The equal-size
+ // role groups use integer weight units per attribute for exact rounding.
+ const weights=keeper?[70,30]:[65,25,10];
+ const sum=(xs)=>xs.reduce((a,b)=>a+b,0);
+ const oldTotals=groups.slice(0,weights.length).map(keys=>sum(keys.map(key=>attributes[key])));
+ const score=oldTotals.reduce((acc,total,i)=>acc+weights[i]*total,0);
+ const freeWeight=weights.reduce((acc,w,i)=>acc+w*groups[i].length,0);
+ const correction=freeWeight?(score-weights.reduce((acc,w,i)=>acc+w*sum(values[i]),0))/freeWeight:0;
+ for(const xs of values){
+  for(let i=0;i<xs.length;i++)xs[i]=Math.max(1,Math.min(99,xs[i]+correction));
+ }
+ const roundedTargets=values.slice(0,weights.length).map(xs=>Math.round(sum(xs)));
+ // Search nearby group totals before rounding individual skills. Keeping the
+ // weighted score exact also preserves the existing suitability tolerance.
+ const min=groups.slice(0,weights.length).map(keys=>keys.length);
+ const max=min.map(count=>99*count);
+ let best=oldTotals;
+ const loss=totals=>totals.reduce((acc,total,i)=>acc+(total-roundedTargets[i])**2,0);
+ let bestLoss=loss(best);
+ for(let a=Math.max(min[0],roundedTargets[0]-10);a<=Math.min(max[0],roundedTargets[0]+10);a++){
+  const firstB=keeper?(score-weights[0]*a)/weights[1]:Math.max(min[1],roundedTargets[1]-10);
+  const lastB=keeper?firstB:Math.min(max[1],roundedTargets[1]+10);
+  if(!Number.isInteger(firstB)||firstB<min[1]||firstB>max[1])continue;
+  for(let b=firstB;b<=lastB;b++){
+   const trial=[a,b];
+   if(!keeper){
+    const c=(score-weights[0]*a-weights[1]*b)/weights[2];
+    if(!Number.isInteger(c)||c<min[2]||c>max[2])continue;
+    trial.push(c);
+   }
+   const trialLoss=loss(trial);
+   if(trialLoss<bestLoss){best=trial;bestLoss=trialLoss;}
+  }
+ }
+ for(const [index,keys] of groups.entries()){
+  const rounded=roundedGroup(values[index],best[index]??Math.round(sum(values[index])));
+  for(const [i,key] of keys.entries())attributes[key]=rounded[i];
+ }
+}
+
+function suitabilityCoefficients(position){
+ const profile=Object.values(getPositionAttributeProfile(position));
+ return ATTRIBUTES.map(key=>{
+  const group=profile.findIndex(keys=>keys.includes(key));
+  return group<0?0:[.65,.25,.10][group]/profile[group].length;
+ });
+}
+function dotProduct(a,b){
+ return a.reduce((total,x,i)=>total+x*b[i],0);
+}
+function positionRelationCandidate(attributes,primary,secondaries,reference,mode,target,overrides){
+ const base=ATTRIBUTES.map(key=>attributes[key]);
+ const free=ATTRIBUTES.map(key=>!keeperAttributes.includes(key)&&
+  !Object.prototype.hasOwnProperty.call(overrides??{},key));
+ const primaryWeights=suitabilityCoefficients(primary);
+ const anchor=suitabilityCoefficients(mode==='secondary'?reference:primary);
+ const gaps=secondaries.map(role=>suitabilityCoefficients(role).map((w,i)=>w-primaryWeights[i]));
+ const selectedGap=gaps[secondaries.indexOf(reference)];
+ const minus=row=>row.map(w=>-w);
+ const gapLimit=(row,limit,margin)=>({row,limit,margin});
+ const anchorRules=[gapLimit(anchor,target+.5,.5),gapLimit(minus(anchor),.5-target,.5)];
+ const rules=mode==='primary'?gaps.map(row=>gapLimit(row,-2,.6)):
+  mode==='secondary'?[gapLimit(minus(selectedGap),-1,.6),...gaps.map(row=>
+   gapLimit(row.map((w,i)=>w-selectedGap[i]),0,.6))]:
+   [...gaps.map(row=>gapLimit(row,.9975,.5)),gapLimit(minus(selectedGap),1.9975,.5)];
+ const all=[...anchorRules,...rules];
+ const valid=values=>all.every(({row,limit})=>dotProduct(row,values)<=limit+1e-8);
+ if(valid(base))return attributes;
+ const clamp=value=>Math.max(1,Math.min(99,value));
+ // Project the shaped profile onto the scoring constraints, then check the
+ // rounded attributes against the original thresholds. Margin gives rounding
+ // room without changing the contractual score limits.
+ for(const marginScale of [1,.5,0]){
+  const values=base.slice();
+  for(let pass=0;pass<72;pass++){
+   for(const {row,limit,margin} of all){
+    let excess=dotProduct(row,values)-limit+margin*marginScale;
+    if(excess<=1e-8)continue;
+    const adjustable=row.map((w,i)=>free[i]&&((w>0&&values[i]>1)||(w<0&&values[i]<99))?w:0);
+    const norm=dotProduct(adjustable,adjustable);
+    if(!norm)continue;
+    for(let i=0;i<values.length;i++)values[i]=clamp(values[i]-excess*adjustable[i]/norm);
+   }
+   const rounded=values.map(Math.round);
+   if(valid(rounded))return Object.fromEntries(ATTRIBUTES.map((key,i)=>[key,rounded[i]]));
+  }
+ }
+ return null;
+}
+function fitPositionRelationship(attributes,primary,secondaries,target,options,seed){
+ const rng=seededRandom('c01-position-relationship:'+seed);
+ const coeff=suitabilityCoefficients(primary).join();
+ const distinct=secondaries.filter(role=>suitabilityCoefficients(role).join()!==coeff);
+ const mirrored=distinct.length!==secondaries.length;
+ const draw=rng();
+ // These weights account for forced equivalence among mirror-only sets.
+ const preferred=!distinct.length?'equivalent':mirrored?(draw<.312?'secondary':'equivalent'):
+  draw<.06?'secondary':draw<.191?'equivalent':'primary';
+ const possible=['primary','equivalent','secondary'].filter(mode=>
+  !(mode==='primary'&&mirrored)&&!(mode==='secondary'&&!distinct.length));
+ for(const mode of [preferred,...possible.filter(value=>value!==preferred)]){
+  const pool=mode==='secondary'?distinct:mode==='equivalent'?secondaries:[primary];
+  const start=Math.floor(rng()*pool.length);
+  for(let i=0;i<pool.length;i++){
+   const reference=pool[(start+i)%pool.length];
+   const fitted=positionRelationCandidate(attributes,primary,secondaries,reference,mode,target,options.attributes);
+   if(fitted)return {attributes:fitted,mode,reference:mode==='secondary'?reference:primary};
+  }
+ }
+ throw Error('Unattainable position relationship for '+primary+' with the requested attributes and suitability');
+}
+function conditionAttributesToPrimarySuitability(attributes,role,target,overrides,goalkeeperSuitability,allowUnattainable=false){
  const original={...attributes};
  const free=ATTRIBUTES.filter(a=>
   !Object.prototype.hasOwnProperty.call(overrides??{},a)&&
@@ -277,16 +460,26 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
  for(let delta=-99;delta<=99;delta++){
   const trial={...original};
   for(const a of free)trial[a]=clamp(original[a]+delta);
-  const result=calculatePositionSuitability(trial,role);
+  const result=calculatePositionSuitability(trial,role,goalkeeperSuitability);
   const error=Math.abs(result-target);
   if(!best||error<best.error-1e-9||
    (Math.abs(error-best.error)<=1e-9&&Math.abs(delta)<Math.abs(best.delta)))
    best={delta,error,result,attributes:trial};
   if(error<1e-9)break;
  }
- if(!best||best.error>.500001)
+ if(!best||best.error>.500001){
+  if(allowUnattainable)return null;
   throw Error('Unattainable primary suitability '+target+' for '+role+
    ' with the requested manual attribute constraints');
+ }
+ if(role==='GK'&&goalkeeperSuitability==='70-30'){
+  // Auxiliary skills follow 30% of the keeper-level adjustment.
+  // They contribute zero to goalkeeper suitability.
+  for(const key of roleAdditional.GK.split(' ')){
+   if(!Object.prototype.hasOwnProperty.call(overrides??{},key))
+    best.attributes[key]=clamp(original[key]+Math.round(best.delta*.30));
+  }
+ }
  Object.assign(attributes,best.attributes);
  return best.result;
 }
@@ -416,7 +609,50 @@ function secondaryWeight(role,secondary,foot){
  if(weight>0&&secondary===invertedFootTarget(role,foot))weight*=3;
  return weight;
 }
+// C01 applies to new Admin generation. Historical preview and opening replay
+// use their original policy unless the caller explicitly selects C01.
+const c01SecondaryCompatibility={
+ GK:['','',''],
+ RB:['RWB','LB LWB RM','DM RW'],
+ CB:['DM','LB RB','LWB RWB CM'],
+ LB:['LWB','RB RWB LM','DM LW'],
+ RWB:['RB RM','LWB RW','LB LM'],
+ LWB:['LB LM','RWB LW','RB RM'],
+ DM:['CM','LB RB','LWB RWB AM'],
+ CM:['DM AM','LM RM','LW RW LWB RWB'],
+ AM:['CM LM','RM LW RW','DM'],
+ RM:['RWB RW','RB LM','CM AM LW'],
+ LM:['LWB LB LW','RM CM','AM RW'],
+ RW:['RM LW','AM RWB','LM RB'],
+ LW:['LM RW','AM LWB','LB RM'],
+ ST:['AM','LW RW','LM RM']
+};
+const c01Prerequisites={RB:{RM:'RWB'},LB:{LM:'LWB'},CM:{LWB:'LM',RWB:'RM'}};
+const oppositeFlank={LB:'RB',RB:'LB',LWB:'RWB',RWB:'LWB'};
+function sampleC01Secondaries(role,foot,rng,options){
+ const prerequisites=c01Prerequisites[role]??{};
+ const allowed=position=>options.allowedSecondaries===undefined||options.allowedSecondaries.includes(position);
+ const candidates=c01SecondaryCompatibility[role].flatMap((tier,index)=>
+  tier.split(' ').filter(position=>position&&allowed(position)&&
+   (!prerequisites[position]||allowed(prerequisites[position])))
+   .map(position=>({position,weight:[4,2,1][index]})));
+ const count=options.secondaryCount??(candidates.length===0?0:
+  weighted([0,1,2,3,4,5].slice(0,candidates.length+1),AUTO_SECONDARY_COUNT_WEIGHTS.slice(0,candidates.length+1),rng));
+ if(!Number.isInteger(count)||count<0||count>5||count>candidates.length)
+  throw Error('Secondary-position count impossible with role restrictions');
+ const boosted=foot==='both'?oppositeFlank[role]:invertedFootTarget(role,foot);
+ const result=[];
+ while(result.length<count){
+  const eligible=candidates.filter(({position})=>!result.includes(position)&&
+   (!prerequisites[position]||result.includes(prerequisites[position])));
+  const selected=weighted(eligible,eligible.map(({position,weight})=>position===boosted?weight*3:weight),rng);
+  result.push(selected.position);
+ }
+ return result;
+}
 function secondaryPositions(role,foot,rng,options){
+ if(options.secondaryPositionPolicy==='c01'&&options.secondaryPositions===undefined)
+  return sampleC01Secondaries(role,foot,rng,options);
  if(role==='GK'&&options.secondaryCount!==undefined&&options.secondaryCount!==0)throw Error('Secondary-position count impossible with role restrictions');
  const all=POSITIONS.filter(s=>s!==role&&secondaryWeight(role,s,foot)>0&&(options.allowedSecondaries===undefined||options.allowedSecondaries.includes(s)));
  if(options.secondaryPositions!==undefined){
@@ -475,7 +711,10 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const position=options.primaryPosition??weighted(eligible,eligible.map(p=>positionWeights[p]),rng);
  if(!eligible.includes(position))throw Error('Primary position not in allowed set');
  // Round-robin across the frozen top 50 is a TEST COVERAGE PLAN, not an approved sampling distribution.
- const country=options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
+ const club=options.club?resolveClubGeography(options.club.countryId,options.club.clubId):null;
+ const clubCountry=club?.sportingCountry??options.clubCountry;
+ const context=clubCountry?selectContextNationality({clubCountry,countries:COUNTRIES,compatible:(a,b)=>related.has(a+':'+b),rng:seededRandom('club-nationality:'+trialSeed+':'+index),primary:options.primaryNationality,secondary:options.secondaryNationality}):null;
+ const country=context?context.primary:options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
  if(!byCountry.has(country))throw Error('Primary nationality outside test top 50');
  const bank=byCountry.get(country);
  // Preserve the original RNG draws and choose final name sources after the
@@ -492,8 +731,11 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   const [ageLo,ageHi]=validRange(options.age,16,19);
   age=discrete(rng,ageLo,ageHi,[30,35,20,15].slice(ageLo-16,ageHi-15));
  }
- const foot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
- if(!['left','right'].includes(foot))throw Error('Invalid preferred foot');
+ const ordinaryFoot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
+ const c01=options.secondaryPositionPolicy==='c01';
+ const foot=c01&&options.preferredFoot===undefined&&seededRandom('c01-foot:'+trialSeed+':'+index)()<.05?
+  'both':ordinaryFoot;
+ if(!(c01?['left','right','both']:['left','right']).includes(foot))throw Error('Invalid preferred foot');
  const secondaries=secondaryPositions(position,foot,rng,options);
  // Assign one stable per-footballer model, not a new role for each attribute.
  // A separate deterministic PRNG preserves the old candidate identity stream.
@@ -527,10 +769,17 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   coreFloorEnabled:options.experimentalRoleCoreFloor!==false};
  smoothAutomaticAttributes(position,attributes,options.attributes,height,
   options.experimentalCoherenceMix,options.experimentalRoleOffsets??coherenceOffsets,roleMix);
+ const drawRelationship=options.positionRelationship==='c01'&&useSuitabilityTarget&&secondaries.length>0;
  const actualPrimarySuitability=useSuitabilityTarget?
   conditionAttributesToPrimarySuitability(attributes,position,
-   primarySuitabilityTarget,options.attributes):null;
- const secondary=secondaryNationality(country,rng,options);
+   primarySuitabilityTarget,options.attributes,options.goalkeeperSuitability,drawRelationship):null;
+ if(options.attributeDispersion==='marked')applyMarkedAttributeDispersion(attributes,position,
+  primarySuitabilityTarget??calculatePositionSuitability(attributes,position,options.goalkeeperSuitability),
+  options.attributes,options.goalkeeperSuitability);
+ const relation=drawRelationship?
+  fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
+ if(relation)Object.assign(attributes,relation.attributes);
+ const secondary=context?context.secondary:secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
  const origins=selectDualNameOrigins(Boolean(secondary),firstManual,lastManual,
@@ -539,11 +788,13 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   sampleGivenName(nationalNamePools,secondary,nameRng):primaryFirst;
  const last=origins.last==='secondary'?
   sampleSurname(nationalNamePools,secondary,nameRng,byCountry.get(secondary).demoLast):primaryLast;
+ const birthplace=options.birthplaceEnabled===true?selectBirthplace({primary:country,secondary,country:options.birthplaceCountry,regionId:options.birthplaceRegion,cityId:options.birthplaceCity,catalog:BIRTHPLACE_CATALOG,rng:seededRandom('birthplace:'+trialSeed+':'+index),club}):undefined;
  const candidate={
   preview_id:`trial-${String(index+1).padStart(4,'0')}`,
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
   first_name:first,last_name:last,display_name:`${first} ${last}`,
   initial_age:age,nationality:country,secondary_nationality:secondary,
+  ...(birthplace===undefined?{}:{birthplace}),
   height_cm:height,preferred_foot:foot,primary_position:position,secondary_positions:secondaries,
   attributes,development_aptitude:aptitude,career_status:'active'
  };
@@ -551,13 +802,22 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  // non-enumerable: no specialist/versatile classification or trial target ever
  // appears in JSON.stringify(candidate) or the generator's --out JSON.
  if(!legacy)Object.defineProperty(candidate,'trial_role_profile',{value:profile});
+ if(relation)Object.defineProperties(candidate,{
+  trial_position_relationship:{value:relation.mode},
+  trial_suitability_reference:{value:relation.reference}
+ });
  if(useSuitabilityTarget)Object.defineProperties(candidate,{
   trial_primary_suitability_target:{value:primarySuitabilityTarget},
-  trial_primary_suitability_actual:{value:Math.round(actualPrimarySuitability*100)/100}
+  trial_primary_suitability_actual:{value:Math.round((relation?
+   calculatePositionSuitability(attributes,position,options.goalkeeperSuitability):actualPrimarySuitability)*100)/100}
  });
  return candidate;
 }
 export function generateTrial(options={}){
+ if(options.positionRelationship!==undefined&&options.positionRelationship!=='c01')throw Error('Invalid position relationship policy');
+ if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');
+ if(options.attributeDispersion!==undefined&&options.attributeDispersion!=='marked')throw Error('Invalid attribute dispersion policy');
+ if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
  const count=options.count??100,seed=options.seed??'fa-players-01';
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
  if(typeof seed!=='string'||!seed.length)throw Error('Seed must be a nonempty string');
@@ -611,7 +871,7 @@ export function generateOpeningCandidate(slot){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,age);
 }
 export function summarize(trial){
@@ -914,7 +1174,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     const bytes=Buffer.from(encoded,'base64url');
     if(bytes.toString('base64url')!==encoded)throw Error('Noncanonical encoded generation options');
     const opts=JSON.parse(bytes.toString('utf8'));
-    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','developmentAptitude','primarySuitability','attributes'];
+    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','secondaryPositionPolicy','attributeDispersion','goalkeeperSuitability','positionRelationship','developmentAptitude','primarySuitability','attributes','club','birthplaceCountry','birthplaceRegion','birthplaceCity'];
     if(!opts||Array.isArray(opts)||typeof opts!=='object'||Object.keys(opts).some(k=>!allowed.includes(k)))throw Error('Unsupported generation option');
     trialOptions=opts;
    }else{
@@ -927,7 +1187,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
      (()=>{throw Error('Invalid --primary-suitability: use 75, 65:80 or auto')})();
     trialOptions={count:Number(n),seed:get('--seed')??'fa-official-trial-01',primarySuitability};
    }
-   const trial=generateTrial(trialOptions);
+   const trial=generateTrial({...trialOptions,birthplaceEnabled:true});
    const output=get('--out');if(output){writeFileSync(resolve(output),JSON.stringify(trial,null,2)+'\n',{flag:'w'});}
    console.log(JSON.stringify({summary:summarize(trial),sample:trial.candidates.slice(0,3),output:output?resolve(output):null},null,2));
   }

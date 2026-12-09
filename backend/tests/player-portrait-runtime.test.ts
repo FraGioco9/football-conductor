@@ -16,7 +16,7 @@ const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 async function req(path:string,payload?:unknown,auth=true){
  const method=payload===undefined?'GET':'POST';
  return handleAdmin(new Request(origin+'/api/admin/players'+path,{
-  method,headers:{...(auth?{Cookie:'fa_player_local='+token}:{}),Origin:origin,
+  method,headers:{...(auth?{Cookie:'fc_player_local='+token}:{}),Origin:origin,
    ...(payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':csrf}: {})},
   body:payload===undefined?undefined:JSON.stringify(payload)
  }),service);

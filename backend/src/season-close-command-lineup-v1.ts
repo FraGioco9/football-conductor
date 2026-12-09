@@ -15,6 +15,8 @@ import {verifyLineupSeasonArchiveV1} from './lineup-season-archive-proof.ts';
 import {closedPlayerReadSealWrite} from './player-read-seal.ts';
 import {closedClubProjectionWrites} from './closed-club-read.ts';
 import {canCloseArchivedSeason,type TerminalMilestoneRow} from './domain/calendar/terminal-milestone-policy.ts';
+import {deriveSeasonCoefficientEvidence} from './coefficient-season-evidence.ts';
+import {coefficientPublicationWrite,ensureFinalCoefficientSnapshot} from './coefficient-storage.ts';
 interface Archive {generation:string;archive_hash:string;calendar_hash:string;results_hash:string;knockout_hash:string;results_count:number;days_count:number;ties_count:number}
 interface Summary {generation:string;archive_hash:string;summary_hash:string;summary_json:string}
 export async function closeSeasonLineupV1(db:Database,session:AdminSession,input:PrepareRequest,keyInput:string,now:number):Promise<Outcome>{
@@ -44,6 +46,10 @@ export async function closeSeasonLineupV1(db:Database,session:AdminSession,input
  const events=(await db.prepare('SELECT event_id,kind,scope,scheduled_day,event_order,status,receipt_hash FROM season_admin_events WHERE season_number=? ORDER BY scheduled_day,event_order').bind(world.seasonNumber).all<TerminalMilestoneRow>()).results;
  if(!canCloseArchivedSeason(events,archive.archive_hash))throw new ApiError(409,'close_prerequisites');
  const result:Outcome={operationId:crypto.randomUUID(),world:{...world,phase:'closed',revision:world.revision+1}};
+ const lastDay=proof.history.days.at(-1);
+ if(!lastDay)throw new ApiError(422,'archive_invalid');
+ const finalCoefficientWrites=await ensureFinalCoefficientSnapshot(db,world,lastDay,
+  await deriveSeasonCoefficientEvidence(proof.history.progression));
  try{
   await db.batch([
    sessionGuard(db,session,now),
@@ -56,7 +62,9 @@ export async function closeSeasonLineupV1(db:Database,session:AdminSession,input
    ...events.map(e=>abortUnless(db,'SELECT 1 FROM season_admin_events WHERE season_number=? AND event_id=? AND kind=? AND scope=? AND scheduled_day=? AND event_order=? AND status=? AND receipt_hash IS ?',[world.seasonNumber,e.event_id,e.kind,e.scope,e.scheduled_day,e.event_order,e.status,e.receipt_hash])),
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM season_admin_events WHERE season_number=? AND status=\'scheduled\' AND event_id NOT IN (\'season:close\',\'season:next-prepare\'))=0',[world.seasonNumber]),
    db.prepare("UPDATE season_admin_events SET status='completed',completed_at=?,receipt_hash=? WHERE season_number=? AND event_id='season:close' AND status='scheduled'").bind(now,archive.archive_hash,world.seasonNumber),
+   ...finalCoefficientWrites,
    db.prepare("UPDATE world_state SET phase='closed',revision=revision+1 WHERE id=1 AND generation=? AND revision=?").bind(world.generation,world.revision),
+   coefficientPublicationWrite(db,result.world,archive.archive_hash),
    closedPlayerReadSealWrite(db,result.world,world.seasonNumber,proof),
    ...await closedClubProjectionWrites(db,result.world,world.seasonNumber,proof),
    db.prepare('INSERT INTO admin_operations(id,generation,idempotency_key,request_hash,account_id,command,expected_revision,resulting_revision,outcome_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(result.operationId,world.generation,key,requestHash,session.actor.id,'close-season-v2',world.revision,result.world.revision,JSON.stringify(result),now),

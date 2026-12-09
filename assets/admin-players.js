@@ -9,11 +9,11 @@
  const roles='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
  const attributes='speed strength stamina agility passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
  const translations={
-  en:{calendar:'Calendar',players:'Players',calendarDescription:'Manage the world calendar and sporting progression',playersDescription:'Configure player generation',contracts:'Contracts',contractsDescription:'Inspect signed player contracts',licenses:'Club Licenses',licensesDescription:'Assign or revoke club licenses for users',title:'Player generation', 'group.base':'Batch','group.nationalities':'Nationalities and names','group.positions':'Positions','group.physical':'Age and physical','group.attributes':'Attribute overrides',count:'Number of players (1–1000)',seed:'Seed',primarySuitabilityMin:'Primary suitability — Min (1–90)',primarySuitabilityMax:'Primary suitability — Max (1–90)',primaryNationality:'Primary nationality',secondaryMode:'Second nationality',secondaryCountry:'Exact second nationality',secondaryAllowed:'Allowed second nationalities',firstName:'First name override',lastName:'Last name override',primaryPosition:'Primary position',allowedPositions:'Allowed primary positions',preferredFoot:'Preferred foot',secondaryCount:'Secondary positions count',secondaryPositions:'Exact secondary positions',allowedSecondaries:'Allowed secondary positions',age:'Initial age (16–19)',height:'Height in cm (160–205)',developmentAptitude:'Development aptitude (1–99)',copy:'Copy PowerShell command',run:'This command creates only a local JSON preview (players-trial.json). Run it in PowerShell from the repository root.',invalid:'Invalid option',copied:'Command copied. Run it in PowerShell from the repository root.',manual:'Copy the command manually from the box.',automatic:'Auto',none:'None',exact:'Exact',allowed:'Allowed countries',choose:'Choose',left:'Left',right:'Right'},
-  it:{calendar:'Calendario',players:'Giocatori',calendarDescription:'Gestisci il calendario e l’avanzamento del mondo',playersDescription:'Configura la generazione dei giocatori',contracts:'Contracts',contractsDescription:'Consulta i contratti firmati dei giocatori',licenses:'Licenze club',licensesDescription:'Assegna o revoca le licenze dei club agli utenti',title:'Generazione giocatori','group.base':'Generazione','group.nationalities':'Nazionalità e nomi','group.positions':'Ruoli','group.physical':'Età e caratteristiche fisiche','group.attributes':'Attributi personalizzati',count:'Numero giocatori (1–1000)',seed:'Seed',primarySuitabilityMin:'Idoneità ruolo primario — Min (1–90)',primarySuitabilityMax:'Idoneità ruolo primario — Max (1–90)',primaryNationality:'Nazionalità primaria',secondaryMode:'Seconda nazionalità',secondaryCountry:'Seconda nazionalità specifica',secondaryAllowed:'Seconde nazionalità consentite',firstName:'Nome personalizzato',lastName:'Cognome personalizzato',primaryPosition:'Ruolo primario',allowedPositions:'Ruoli primari consentiti',preferredFoot:'Piede preferito',secondaryCount:'Numero ruoli secondari',secondaryPositions:'Ruoli secondari specifici',allowedSecondaries:'Ruoli secondari consentiti',age:'Età iniziale (16–19)',height:'Altezza in cm (160–205)',developmentAptitude:'Attitudine allo sviluppo (1–99)',copy:'Copia comando PowerShell',run:'Il comando crea solo un JSON locale di prova (players-trial.json). Eseguilo in PowerShell dalla cartella del repository.',invalid:'Opzione non valida',copied:'Comando copiato. Eseguilo in PowerShell dalla cartella del repository.',manual:'Copia manualmente il comando dal riquadro.',automatic:'Auto',none:'Nessuna',exact:'Specificata',allowed:'Paesi consentiti',choose:'Seleziona',left:'Sinistro',right:'Destro'},
-  de:{calendar:'Kalender',players:'Spieler',calendarDescription:'Weltkalender und Spielbetrieb verwalten',playersDescription:'Spielergenerierung konfigurieren',contracts:'Verträge',contractsDescription:'Unterzeichnete Spielerverträge einsehen',licenses:'Vereinslizenzen',licensesDescription:'Lizenzen an Nutzer vergeben oder entziehen',title:'Spielergenerierung','group.base':'Generierung','group.nationalities':'Nationalitäten und Namen','group.positions':'Positionen','group.physical':'Alter und Körperdaten','group.attributes':'Attributvorgaben',count:'Anzahl Spieler (1–1000)',seed:'Seed',primarySuitabilityMin:'Hauptposition-Eignung — Min (1–90)',primarySuitabilityMax:'Hauptposition-Eignung — Max (1–90)',primaryNationality:'Erste Nationalität',secondaryMode:'Zweite Nationalität',secondaryCountry:'Bestimmte zweite Nationalität',secondaryAllowed:'Zulässige zweite Nationalitäten',firstName:'Vorname vorgeben',lastName:'Nachname vorgeben',primaryPosition:'Hauptposition',allowedPositions:'Zulässige Hauptpositionen',preferredFoot:'Bevorzugter Fuß',secondaryCount:'Anzahl Nebenpositionen',secondaryPositions:'Bestimmte Nebenpositionen',allowedSecondaries:'Zulässige Nebenpositionen',age:'Anfangsalter (16–19)',height:'Körpergröße in cm (160–205)',developmentAptitude:'Entwicklungspotenzial (1–99)',copy:'PowerShell-Befehl kopieren',run:'Der Befehl erstellt nur eine lokale JSON-Vorschau (players-trial.json). In PowerShell im Repository-Stammverzeichnis ausführen.',invalid:'Ungültige Option',copied:'Befehl kopiert. In PowerShell im Repository-Stammverzeichnis ausführen.',manual:'Befehl aus dem Feld manuell kopieren.',automatic:'Auto',none:'Keine',exact:'Bestimmt',allowed:'Zulässige Länder',choose:'Auswählen',left:'Links',right:'Rechts'},
-  es:{calendar:'Calendario',players:'Jugadores',calendarDescription:'Gestionar el calendario y la progresión del mundo',playersDescription:'Configurar la generación de jugadores',contracts:'Contratos',contractsDescription:'Consultar los contratos firmados de jugadores',licenses:'Licencias de clubes',licensesDescription:'Asignar o revocar licencias de clubes',title:'Generación de jugadores','group.base':'Generación','group.nationalities':'Nacionalidades y nombres','group.positions':'Posiciones','group.physical':'Edad y físico','group.attributes':'Atributos personalizados',count:'Número de jugadores (1–1000)',seed:'Semilla',primarySuitabilityMin:'Aptitud posición principal — Mín (1–90)',primarySuitabilityMax:'Aptitud posición principal — Máx (1–90)',primaryNationality:'Nacionalidad principal',secondaryMode:'Segunda nacionalidad',secondaryCountry:'Segunda nacionalidad exacta',secondaryAllowed:'Segundas nacionalidades permitidas',firstName:'Nombre personalizado',lastName:'Apellido personalizado',primaryPosition:'Posición principal',allowedPositions:'Posiciones principales permitidas',preferredFoot:'Pie preferido',secondaryCount:'Número de posiciones secundarias',secondaryPositions:'Posiciones secundarias exactas',allowedSecondaries:'Posiciones secundarias permitidas',age:'Edad inicial (16–19)',height:'Altura en cm (160–205)',developmentAptitude:'Aptitud de desarrollo (1–99)',copy:'Copiar comando PowerShell',run:'El comando solo crea una vista previa JSON local (players-trial.json). Ejecútalo en PowerShell desde la raíz del repositorio.',invalid:'Opción no válida',copied:'Comando copiado. Ejecútalo en PowerShell desde la raíz del repositorio.',manual:'Copia manualmente el comando del recuadro.',automatic:'Auto',none:'Ninguna',exact:'Exacta',allowed:'Países permitidos',choose:'Elegir',left:'Izquierdo',right:'Derecho'},
-  fr:{calendar:'Calendrier',players:'Joueurs',calendarDescription:'Gérer le calendrier mondial et la progression sportive',playersDescription:'Configurer la génération de joueurs',contracts:'Contrats',contractsDescription:'Consulter les contrats signés des joueurs',licenses:'Licences des clubs',licensesDescription:'Attribuer ou révoquer des licences aux comptes',title:'Génération de joueurs','group.base':'Génération','group.nationalities':'Nationalités et noms','group.positions':'Postes','group.physical':'Âge et caractéristiques physiques','group.attributes':'Attributs personnalisés',count:'Nombre de joueurs (1–1000)',seed:'Graine',primarySuitabilityMin:'Aptitude au poste principal — Min (1–90)',primarySuitabilityMax:'Aptitude au poste principal — Max (1–90)',primaryNationality:'Nationalité principale',secondaryMode:'Deuxième nationalité',secondaryCountry:'Deuxième nationalité précise',secondaryAllowed:'Deuxièmes nationalités autorisées',firstName:'Prénom personnalisé',lastName:'Nom personnalisé',primaryPosition:'Poste principal',allowedPositions:'Postes principaux autorisés',preferredFoot:'Pied préféré',secondaryCount:'Nombre de postes secondaires',secondaryPositions:'Postes secondaires précis',allowedSecondaries:'Postes secondaires autorisés',age:'Âge initial (16–19)',height:'Taille en cm (160–205)',developmentAptitude:'Potentiel de développement (1–99)',copy:'Copier la commande PowerShell',run:'La commande crée seulement un aperçu JSON local (players-trial.json). Exécutez-la dans PowerShell depuis la racine du dépôt.',invalid:'Option invalide',copied:'Commande copiée. Exécutez-la dans PowerShell depuis la racine du dépôt.',manual:'Copiez manuellement la commande du cadre.',automatic:'Auto',none:'Aucune',exact:'Précise',allowed:'Pays autorisés',choose:'Choisir',left:'Gauche',right:'Droit'}
+  en:{calendar:'Calendar',players:'Players',calendarDescription:'Manage the world calendar and sporting progression',playersDescription:'Configure player generation',contracts:'Contracts',contractsDescription:'Inspect signed player contracts',licenses:'Club Licenses',licensesDescription:'Assign or revoke club licenses for users',title:'Player generation', 'group.base':'Batch','group.nationalities':'Nationalities and names','group.positions':'Positions','group.physical':'Age and physical','group.attributes':'Attribute overrides',count:'Number of players (1–1000)',seed:'Seed',primarySuitabilityMin:'Primary suitability — Min (1–90)',primarySuitabilityMax:'Primary suitability — Max (1–90)',primaryNationality:'Primary nationality',secondaryMode:'Second nationality',secondaryCountry:'Exact second nationality',secondaryAllowed:'Allowed second nationalities',firstName:'First name override',lastName:'Last name override',primaryPosition:'Primary position',allowedPositions:'Allowed primary positions',preferredFoot:'Preferred foot',secondaryCount:'Secondary positions count',secondaryPositions:'Exact secondary positions',allowedSecondaries:'Allowed secondary positions',age:'Initial age (16–19)',height:'Height in cm (160–205)',developmentAptitude:'Development aptitude (1–99)',copy:'Copy PowerShell command',run:'This command creates only a local JSON preview (players-trial.json). Run it in PowerShell from the repository root.',invalid:'Invalid option',copied:'Command copied. Run it in PowerShell from the repository root.',manual:'Copy the command manually from the box.',automatic:'Auto',none:'None',exact:'Exact',allowed:'Allowed countries',choose:'Choose',left:'Left',right:'Right',both:'Ambidextrous'},
+  it:{calendar:'Calendario',players:'Giocatori',calendarDescription:'Gestisci il calendario e l’avanzamento del mondo',playersDescription:'Configura la generazione dei giocatori',contracts:'Contracts',contractsDescription:'Consulta i contratti firmati dei giocatori',licenses:'Licenze club',licensesDescription:'Assegna o revoca le licenze dei club agli utenti',title:'Generazione giocatori','group.base':'Generazione','group.nationalities':'Nazionalità e nomi','group.positions':'Ruoli','group.physical':'Età e caratteristiche fisiche','group.attributes':'Attributi personalizzati',count:'Numero giocatori (1–1000)',seed:'Seed',primarySuitabilityMin:'Idoneità ruolo primario — Min (1–90)',primarySuitabilityMax:'Idoneità ruolo primario — Max (1–90)',primaryNationality:'Nazionalità primaria',secondaryMode:'Seconda nazionalità',secondaryCountry:'Seconda nazionalità specifica',secondaryAllowed:'Seconde nazionalità consentite',firstName:'Nome personalizzato',lastName:'Cognome personalizzato',primaryPosition:'Ruolo primario',allowedPositions:'Ruoli primari consentiti',preferredFoot:'Piede preferito',secondaryCount:'Numero ruoli secondari',secondaryPositions:'Ruoli secondari specifici',allowedSecondaries:'Ruoli secondari consentiti',age:'Età iniziale (16–19)',height:'Altezza in cm (160–205)',developmentAptitude:'Attitudine allo sviluppo (1–99)',copy:'Copia comando PowerShell',run:'Il comando crea solo un JSON locale di prova (players-trial.json). Eseguilo in PowerShell dalla cartella del repository.',invalid:'Opzione non valida',copied:'Comando copiato. Eseguilo in PowerShell dalla cartella del repository.',manual:'Copia manualmente il comando dal riquadro.',automatic:'Auto',none:'Nessuna',exact:'Specificata',allowed:'Paesi consentiti',choose:'Seleziona',left:'Sinistro',right:'Destro',both:'Ambidestro'},
+  de:{calendar:'Kalender',players:'Spieler',calendarDescription:'Weltkalender und Spielbetrieb verwalten',playersDescription:'Spielergenerierung konfigurieren',contracts:'Verträge',contractsDescription:'Unterzeichnete Spielerverträge einsehen',licenses:'Vereinslizenzen',licensesDescription:'Lizenzen an Nutzer vergeben oder entziehen',title:'Spielergenerierung','group.base':'Generierung','group.nationalities':'Nationalitäten und Namen','group.positions':'Positionen','group.physical':'Alter und Körperdaten','group.attributes':'Attributvorgaben',count:'Anzahl Spieler (1–1000)',seed:'Seed',primarySuitabilityMin:'Hauptposition-Eignung — Min (1–90)',primarySuitabilityMax:'Hauptposition-Eignung — Max (1–90)',primaryNationality:'Erste Nationalität',secondaryMode:'Zweite Nationalität',secondaryCountry:'Bestimmte zweite Nationalität',secondaryAllowed:'Zulässige zweite Nationalitäten',firstName:'Vorname vorgeben',lastName:'Nachname vorgeben',primaryPosition:'Hauptposition',allowedPositions:'Zulässige Hauptpositionen',preferredFoot:'Bevorzugter Fuß',secondaryCount:'Anzahl Nebenpositionen',secondaryPositions:'Bestimmte Nebenpositionen',allowedSecondaries:'Zulässige Nebenpositionen',age:'Anfangsalter (16–19)',height:'Körpergröße in cm (160–205)',developmentAptitude:'Entwicklungspotenzial (1–99)',copy:'PowerShell-Befehl kopieren',run:'Der Befehl erstellt nur eine lokale JSON-Vorschau (players-trial.json). In PowerShell im Repository-Stammverzeichnis ausführen.',invalid:'Ungültige Option',copied:'Befehl kopiert. In PowerShell im Repository-Stammverzeichnis ausführen.',manual:'Befehl aus dem Feld manuell kopieren.',automatic:'Auto',none:'Keine',exact:'Bestimmt',allowed:'Zulässige Länder',choose:'Auswählen',left:'Links',right:'Rechts',both:'Beidfüßig'},
+  es:{calendar:'Calendario',players:'Jugadores',calendarDescription:'Gestionar el calendario y la progresión del mundo',playersDescription:'Configurar la generación de jugadores',contracts:'Contratos',contractsDescription:'Consultar los contratos firmados de jugadores',licenses:'Licencias de clubes',licensesDescription:'Asignar o revocar licencias de clubes',title:'Generación de jugadores','group.base':'Generación','group.nationalities':'Nacionalidades y nombres','group.positions':'Posiciones','group.physical':'Edad y físico','group.attributes':'Atributos personalizados',count:'Número de jugadores (1–1000)',seed:'Semilla',primarySuitabilityMin:'Aptitud posición principal — Mín (1–90)',primarySuitabilityMax:'Aptitud posición principal — Máx (1–90)',primaryNationality:'Nacionalidad principal',secondaryMode:'Segunda nacionalidad',secondaryCountry:'Segunda nacionalidad exacta',secondaryAllowed:'Segundas nacionalidades permitidas',firstName:'Nombre personalizado',lastName:'Apellido personalizado',primaryPosition:'Posición principal',allowedPositions:'Posiciones principales permitidas',preferredFoot:'Pie preferido',secondaryCount:'Número de posiciones secundarias',secondaryPositions:'Posiciones secundarias exactas',allowedSecondaries:'Posiciones secundarias permitidas',age:'Edad inicial (16–19)',height:'Altura en cm (160–205)',developmentAptitude:'Aptitud de desarrollo (1–99)',copy:'Copiar comando PowerShell',run:'El comando solo crea una vista previa JSON local (players-trial.json). Ejecútalo en PowerShell desde la raíz del repositorio.',invalid:'Opción no válida',copied:'Comando copiado. Ejecútalo en PowerShell desde la raíz del repositorio.',manual:'Copia manualmente el comando del recuadro.',automatic:'Auto',none:'Ninguna',exact:'Exacta',allowed:'Países permitidos',choose:'Elegir',left:'Izquierdo',right:'Derecho',both:'Ambidiestro'},
+  fr:{calendar:'Calendrier',players:'Joueurs',calendarDescription:'Gérer le calendrier mondial et la progression sportive',playersDescription:'Configurer la génération de joueurs',contracts:'Contrats',contractsDescription:'Consulter les contrats signés des joueurs',licenses:'Licences des clubs',licensesDescription:'Attribuer ou révoquer des licences aux comptes',title:'Génération de joueurs','group.base':'Génération','group.nationalities':'Nationalités et noms','group.positions':'Postes','group.physical':'Âge et caractéristiques physiques','group.attributes':'Attributs personnalisés',count:'Nombre de joueurs (1–1000)',seed:'Graine',primarySuitabilityMin:'Aptitude au poste principal — Min (1–90)',primarySuitabilityMax:'Aptitude au poste principal — Max (1–90)',primaryNationality:'Nationalité principale',secondaryMode:'Deuxième nationalité',secondaryCountry:'Deuxième nationalité précise',secondaryAllowed:'Deuxièmes nationalités autorisées',firstName:'Prénom personnalisé',lastName:'Nom personnalisé',primaryPosition:'Poste principal',allowedPositions:'Postes principaux autorisés',preferredFoot:'Pied préféré',secondaryCount:'Nombre de postes secondaires',secondaryPositions:'Postes secondaires précis',allowedSecondaries:'Postes secondaires autorisés',age:'Âge initial (16–19)',height:'Taille en cm (160–205)',developmentAptitude:'Potentiel de développement (1–99)',copy:'Copier la commande PowerShell',run:'La commande crée seulement un aperçu JSON local (players-trial.json). Exécutez-la dans PowerShell depuis la racine du dépôt.',invalid:'Option invalide',copied:'Commande copiée. Exécutez-la dans PowerShell depuis la racine du dépôt.',manual:'Copiez manuellement la commande du cadre.',automatic:'Auto',none:'Aucune',exact:'Précise',allowed:'Pays autorisés',choose:'Choisir',left:'Gauche',right:'Droit',both:'Ambidextre'}
  };
  const stageTranslations={
   en:{preview:'Preview players',previewHeading:'Player preview',commit:'Generate in environment',approvalPrompt:'Type GENERATE PLAYERS to approve this preview',
@@ -53,7 +53,7 @@
  }
  function makeOptions(raw){
   if(!raw||typeof raw!=='object')throw Error('options');
-  const opts={};
+  const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
   // Empty/Auto means use the stable generator defaults (100 players and its seed).
   const count=range(raw.count,1,1000,'count');
   if(count!==undefined){if(typeof count!=='number')throw Error('count');opts.count=count;}
@@ -71,6 +71,18 @@
    if(lo>hi)throw Error('primarySuitability');
    opts.primarySuitability=lo===hi?lo:[lo,hi];
   }
+  if(raw.club&&raw.club!=='none'){
+   const match=/^(BR|DE|ENG|ES|FR|IT|NL|PT)-(\d+)$/.exec(raw.club);
+   if(!match||Number(match[2])<1||Number(match[2])>40)throw Error('club');
+   opts.club={countryId:match[1],clubId:Number(match[2])};
+  }
+  const country=raw.birthplaceCountry||'auto',region=raw.birthplaceRegion||'auto',city=raw.birthplaceCity||'auto';
+  if(country!=='auto'){
+   if(!countries.includes(country)&&country!=='MCO')throw Error('birthplaceCountry');
+   opts.birthplaceCountry=country;
+   if(region!=='auto'){if(!region.startsWith(country+'-'))throw Error('birthplaceRegion');opts.birthplaceRegion=region;}
+   if(city!=='auto'){if(!/^\d+$/.test(city)||!Number.isSafeInteger(Number(city))||Number(city)<1)throw Error('birthplaceCity');opts.birthplaceCity=Number(city);}
+  }else if(region!=='auto'||city!=='auto')throw Error('birthplaceCountry');
   const primary=raw.primaryNationality||'';
   if(primary){if(!countries.includes(primary))throw Error('primaryNationality');opts.primaryNationality=primary;}
   const mode=raw.secondaryMode||'automatic';
@@ -97,7 +109,7 @@
   }
   if(opts.allowedPositions&&opts.primaryPosition&&!opts.allowedPositions.includes(opts.primaryPosition))throw Error('allowedPositions');
   const foot=raw.preferredFoot||'';
-  if(foot){if(!['left','right'].includes(foot))throw Error('preferredFoot');opts.preferredFoot=foot;}
+  if(foot){if(!['left','right','both'].includes(foot))throw Error('preferredFoot');opts.preferredFoot=foot;}
   if(raw.secondaryCount!==undefined&&raw.secondaryCount!==''){
    const count=range(raw.secondaryCount,0,5,'secondaryCount');
    if(typeof count!=='number')throw Error('secondaryCount');
@@ -136,24 +148,78 @@
   const pagination=root.querySelector('[data-admin-players-page]'),previous=root.querySelector('[data-admin-players-prev]'),next=root.querySelector('[data-admin-players-next]');
   const committed=root.querySelector('[data-admin-players-commit-status]');
   const permissionCache=win.fcAdminPermissionsCache?.create(win);
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en)});
+  const geoTranslations={
+   en:{club:'Club','group.birthplace':'Place of birth',birthplaceCountry:'Country',birthplaceRegion:'Region',birthplaceCity:'City'},
+   it:{club:'Club','group.birthplace':'Luogo di nascita',birthplaceCountry:'Paese',birthplaceRegion:'Regione',birthplaceCity:'Città'},
+   de:{club:'Verein','group.birthplace':'Geburtsort',birthplaceCountry:'Land',birthplaceRegion:'Region',birthplaceCity:'Stadt'},
+   es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
+   fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
+  function geoCountryName(code){
+   const lang=doc.documentElement.lang||'en';
+   const special={ENG:['England','Inghilterra','England','Inglaterra','Angleterre'],WAL:['Wales','Galles','Wales','Gales','Pays de Galles'],SCO:['Scotland','Scozia','Schottland','Escocia','Écosse']};
+   if(special[code])return special[code][Math.max(0,['en','it','de','es','fr'].indexOf(lang))];
+   const iso=code==='MCO'?'MC':geoIso[countries.indexOf(code)];
+   return iso?new Intl.DisplayNames([lang],{type:'region'}).of(iso):code;
+  }
   // The preview returns only its approved generator *options*, never candidate
   // records, via transient same-tab history state. The full form survives the
   // dedicated-page round trip without leaking those values into a query string
   // or persistent browser storage.
+  const geography=win.fcAdminBirthplaceCatalog;
+  const geoField=key=>form?.querySelector('[data-players-option="'+key+'"]');
+  function geoOptions(key,entries,selected){
+   const field=geoField(key);if(!field)return;
+   const value=selected??field.value;
+   field.replaceChildren(...entries.map(([id,label])=>{
+    const option=doc.createElement('option');option.value=String(id);option.textContent=label;return option;
+   }));
+   if([...field.options].some(o=>o.value===String(value)))field.value=String(value);
+  }
+  function syncGeography(region,city){
+   if(!geography||!geoField('birthplaceCountry'))return;
+   const bank=geography.countries.find(b=>b.code===geoField('birthplaceCountry').value);
+   const auto=tr().automatic;
+   geoOptions('birthplaceRegion',[['auto',auto],...(bank?.regions||[]).slice().sort((a,b)=>a[1].localeCompare(b[1]))],region);
+   const selected=geoField('birthplaceRegion').value;
+   geoOptions('birthplaceCity',[['auto',auto],...(bank?.cities||[]).filter(c=>selected==='auto'||c[2]===selected).sort((a,b)=>a[1].localeCompare(b[1])).map(c=>[c[0],c[1]])],city);
+   geoField('birthplaceRegion').disabled=!bank;
+   geoField('birthplaceCity').disabled=!bank;
+  }
   if(form){
-   // A previous build may still own the generator history entry.
-   const restored=win.history.state?.fcAdminGeneratorOptions??win.history.state?.faAdminGeneratorOptions;
+   if(geography&&geoField('club')){
+    geoOptions('club',[['none',tr().none],...geography.clubs.map(c=>[c[0]+'-'+c[1],c[2]+' ('+c[0]+')']).sort((a,b)=>a[1].localeCompare(b[1]))]);
+    geoOptions('birthplaceCountry',[['auto',tr().automatic],...geography.countries.map(b=>[b.code,b.code+' — '+geoCountryName(b.code)])]);
+    syncGeography();
+    geoField('birthplaceCountry').addEventListener('change',()=>syncGeography('auto','auto'));
+    geoField('birthplaceRegion').addEventListener('change',()=>syncGeography(undefined,'auto'));
+   }
+   const foot=form.querySelector('select[data-players-option="preferredFoot"]');
+   if(foot){
+    const option=doc.createElement('option');
+    option.value='both';
+    option.textContent=tr().both;
+    foot.append(option);
+   }
+   const restored=win.history.state?.fcAdminGeneratorOptions;
    if(restored&&typeof restored==='object'&&!Array.isArray(restored)){
     const set=(key,value)=>{
      const field=form.querySelector('[data-players-option="'+key+'"]');
      if(!field||value===undefined||value===null)return;
      field.value=Array.isArray(value)?value.join(':'):String(value);
     };
+    if(geography&&geoField('club')){
+     if(restored.club)set('club',restored.club.countryId+'-'+restored.club.clubId);
+     set('birthplaceCountry',restored.birthplaceCountry);
+     syncGeography(restored.birthplaceRegion,restored.birthplaceCity);
+    }
     for(const [key,value] of Object.entries(restored)){
+     if(['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(key))continue;
      // An auto seed is generated server-side for one preview only. Restoring
      // its temporary UUID would turn the next preview into a fixed-seed run.
-     if(key==='seed'&&typeof value==='string'&&/^fa-auto-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
+     if(key==='seed'&&typeof value==='string'&&/^(?:fc-auto-|fa-auto-)[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
      if(key==='attributes'&&value&&typeof value==='object'&&!Array.isArray(value)){
       for(const [attribute,v] of Object.entries(value))set('attribute.'+attribute,v);
      }else if(key==='secondaryNationality'){
@@ -204,19 +270,28 @@
     chevron.append(line);trigger.append(value,chevron);
     const menu=doc.createElement('div');menu.className='language-menu';menu.id=id;
     menu.setAttribute('role','listbox');menu.hidden=true;
-    const searchable=select.options.length>15;
+    const dynamic=['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(select.dataset.playersOption);
+    const searchable=dynamic||select.options.length>15;
     const search=searchable?doc.createElement('input'):null;
     if(search){
      search.type='search';search.className='admin-players-dropdown-search';
      search.setAttribute('aria-label','Search');search.setAttribute('autocomplete','off');
      menu.append(search);
     }
-    const items=[...select.options].map((source,i)=>{
+    let items=[];
+    function rebuild(){
+     for(const item of items)item.remove();
+     items=[...select.options].map((source,i)=>{
      const node=doc.createElement('div');node.className='language-option';
      node.setAttribute('role','option');node.id=id+'-option-'+i;
      node.dataset.menuValue=source.value;node.textContent=source.textContent;
      node.setAttribute('aria-selected','false');menu.append(node);return node;
     });
+     for(const item of items){
+      item.addEventListener('click',()=>choose(item));
+      item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
+     }
+    }
     select.after(control);select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');
     control.append(trigger,menu);
     const normalized=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(doc.documentElement.lang).trim();
@@ -284,13 +359,13 @@
     trigger.addEventListener('keydown',onKey);
     search?.addEventListener('keydown',onKey);
     search?.addEventListener('input',filter);
-    for(const item of items){
-     item.addEventListener('click',()=>choose(item));
-     item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
-    }
+    rebuild();
     doc.addEventListener('pointerdown',event=>{if(!control.contains(event.target)&&!menu.hidden)close()},true);
     win.addEventListener('resize',()=>{if(!menu.hidden)place()},{passive:true});
     const sync=()=>{
+     if(items.length!==select.options.length||items.some((item,i)=>item.dataset.menuValue!==select.options[i].value))rebuild();
+     trigger.disabled=select.disabled;
+     if(trigger.disabled&&!menu.hidden)close();
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
       item.setAttribute('aria-selected',String(item.dataset.menuValue===select.value));});
      value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
@@ -344,15 +419,19 @@
     form.querySelector('[data-players-option="'+field+'"]').closest('.admin-players-field').hidden=!show;
    }
    for(const node of form.querySelectorAll('select option')){
-    if(node.value===''||node.value==='automatic')node.textContent=text.automatic;
+    if(node.value===''||node.value==='automatic'||node.value==='auto')node.textContent=text.automatic;
     if(node.value==='none')node.textContent=text.none;
     if(node.value==='exact')node.textContent=text.exact;
     if(node.value==='allowed')node.textContent=text.allowed;
     if(node.value==='left')node.textContent=text.left;
     if(node.value==='right')node.textContent=text.right;
+    if(node.value==='both')node.textContent=text.both;
    }
    const choose=form.querySelector('[data-players-option="secondaryCountry"] option[value=""]');
    if(choose)choose.textContent=text.choose;
+   if(geoField('birthplaceCountry'))for(const option of geoField('birthplaceCountry').options){
+    if(option.value!=='auto')option.textContent=option.value+' — '+geoCountryName(option.value);
+   }
    dropdowns.forEach(dropdown=>dropdown.sync());
    let nextSignature='';
    try{options=makeOptions(rawValues());nextSignature=JSON.stringify(options);validation=null}
@@ -412,7 +491,7 @@
     // approved draft was already persisted unchanged; its UUID makes this
     // follow-up seed distinct without requiring any extra server mutation.
     const receipt=answer.count+' '+tr().stored+' · '+answer.batchId;
-    form.querySelector('[data-players-option="seed"]').value='fa-next-'+answer.batchId;
+    form.querySelector('[data-players-option="seed"]').value='fc-next-'+answer.batchId;
     update(); // New signature invalidates the old draft and unlocks Preview.
     committed.hidden=false;
     committed.textContent=receipt;

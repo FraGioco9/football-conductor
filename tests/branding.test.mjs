@@ -136,7 +136,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  for(const suffix of ['stats-loading','awards-loading']){
   const identifier='data-'+'fa-'+suffix;
   const item=symbols.identifiers.find(value=>value.identifier===identifier);
-  assert.deepEqual(item?.matches??[],[{path:'tests/fe-01-visual-parity.mjs',area:'test-review',occurrences:1}],identifier+' must only occur in the historical CSS parity allowlist');
+  assert.deepEqual(item?.matches??[],[],identifier+' must not remain in tracked code');
  }
 
  // Routing and competition first-paint contracts are transient private frontend names.
@@ -147,19 +147,13 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  const retiredIdentity='data-'+'fa-'+'standings-identity-first-paint';
  assert.equal(symbols.identifiers.some(value=>value.identifier===retiredIdentity),false);
  const retiredLoading='data-'+'fa-'+'standings-loading';
- assert.deepEqual(symbols.identifiers.find(value=>value.identifier===retiredLoading)?.matches??[],[
-  {path:'tests/clean-ui-03-css-parity.mjs',area:'test-review',occurrences:1},
-  {path:'tests/fe-01-visual-parity.mjs',area:'test-review',occurrences:1}
- ]);
+ assert.deepEqual(symbols.identifiers.find(value=>value.identifier===retiredLoading)?.matches??[],[]);
 
  // Player-name spans are transient DOM classes shared by mobile table renderers.
  for(const suffix of ['player-full-name','player-short-name']){
   const identifier='fa-'+suffix;
   const item=symbols.identifiers.find(value=>value.identifier===identifier);
-  assert.deepEqual(item?.matches??[],[
-   {path:'tests/clean-ui-03-css-parity.mjs',area:'test-review',occurrences:1},
-   {path:'tests/fe-01-visual-parity.mjs',area:'test-review',occurrences:1}
-  ],identifier+' must only occur in historical CSS parity allowlists');
+  assert.deepEqual(item?.matches??[],[],identifier+' must not remain in tracked code');
  }
 
 
@@ -258,7 +252,8 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   }).map(name=>name.replace(/^\./,''));
   assert.equal(names.length,count,'Review changes to the historical parity list in '+path);
   assert.equal(new Set(names).size,names.length,'Duplicate historical parity name in '+path);
-  assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(names.map(name=>[name,1])),'Unclassified historical parity identifier in '+path);
+  assert.ok(names.every(name=>/^(?:--|data-)?fc-/.test(name)),'Canonical parity identifier expected in '+path);
+  assert.deepEqual(exactTestRecords(path),[],'Unexpected retired parity identifier in '+path);
  }
 
  // Reviewed negative assertions and rejected legacy inputs in the competition
@@ -267,7 +262,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // this expected-record manifest does not count itself as a new occurrence.
  const reviewedCompetitionTestRecords=[
   ["tests/competition-stats-view.test.mjs",[["--~-stats-row-height",1],["~-dev-stats-expand-placeholder",1],["~-dev-stats-player-portrait",1],["~CompetitionStats",2],["~StatsSelectedView",2]]],
-  ["tests/world-competition-runtime.test.mjs",[["__~FixtureHooks",5],["~:competition-context-change",1],["~CompetitionContext",1],["~CompetitionContextApi",1]]],
+  ["tests/world-competition-runtime.test.mjs",[["~:competition-context-change",1],["~CompetitionContext",1],["~CompetitionContextApi",1]]],
   ["tests/competition-navigation.test.mjs",[["data-~-standings-known-identity",1],["~LegendSignature",1],["~TabsRestored",1]]],
   ["tests/competition-fixtures.test.mjs",[["~FixtureHoverSuspended",1],["~Fixtures",1],["~MatchLeg",1],["~MatchLegs",1],["~MatchRow",1]]],
   ["tests/competition-content-state.test.mjs",[["~HistoryContentReady",1],["~HistoryLoading",2]]],
@@ -288,7 +283,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  const reviewedCiTestRecords=[
   ["tests/ci-opt-01-node-runner.test.mjs","rejected legacy scheduler overrides",[["~U_ADMIN_API_TARGET",1],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",1]]],
   ["tests/ci-opt-02-workflow-contract.test.mjs","Phase 3 workflow contracts",[]],
-  ["tests/publication-gate.test.mjs","negative publication assertions",[["__~FixtureHooks",1],["__~_dev__",3]]],
+  ["tests/publication-gate.test.mjs","negative publication assertions",[["__~_dev__",3]]],
   ["tests/ci-opt-04-05.test.mjs","legacy route transition and trusted checkout negative assertion",[["__~_match_engine__",2],["~-candidate",1]]],
   ["tests/ci-opt-01-workflow-events.test.mjs","synthetic workflow harness",[]],
   ["tests/backend-test-discovery.test.mjs","synthetic temporary directories",[]],
@@ -305,12 +300,12 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Retain negative assertions and real Phase 3 protocols verbatim.
  const reviewedFixtureTestRecords=[
   ["tests/club-pages-browser.test.mjs","negative browser hooks and retired QA directory rejection",[["~U_CLUB_QA_DIR",1],["~-dev-widget",1],["~SidebarAlignFragment",1],["~SidebarPaint",1]]],
-  ["tests/admin-world-lifecycle-runner.mts","retired operator opt-in rejection and artifact directory",[["~U_LOCAL_API_AUDIT",1],["~-ci-artifacts",1]]],
-  ["tests/theme-browser.test.mjs","Phase 3 visual log protocol",[["~U_VISUAL_FRAME",1]]],
+  ["tests/admin-world-lifecycle-runner.mts","retired operator opt-in rejection and artifact directory",[["~U_LOCAL_API_AUDIT",1]]],
+  ["tests/theme-browser.test.mjs","Phase 3 visual log protocol",[]],
   ["tests/a04-provider-baseline-evidence.test.mjs","negative DEV import/request assertions",[["__~_dev__",2]]],
   ["tests/dev-preview-artifact.test.mjs","negative DEV artifact and browser assertions",[["__~_dev__",4],["~DebugFirstPaintRelease",1],["~DevCalendarClockSnapshot",1]]],
   ["tests/world-calendar-history-browser.test.mjs","isolated browser profile",[]],
-  ["tests/generator-windows.test.mjs","Phase 3 artifact directory and retired event assertions",[["~-ci-artifacts",1],["~:stats-shell-selection",2]]],
+  ["tests/generator-windows.test.mjs","Phase 3 artifact directory and retired event assertions",[["~:stats-shell-selection",2]]],
   ["tests/g10-access-03.test.mjs","isolated fixture",[]],
   ["tests/division-assets.test.mjs","isolated fixture",[]],
   ["tests/g10-public-02-browser.test.mjs","isolated browser profile",[]],
@@ -328,19 +323,19 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // be renamed by frontend cleanup. Negative assertions remain intact.
  const reviewedAdminDevTestRecords=[
   ["tests/admin-settings-browser.mjs","synthetic club key and retired session-state cleanup",[["~U-320",1],["~:admin:matches:last-request:v1",2]]],
-  ["tests/dev-shared-d1.test.mjs","Phase 4 pool header; rejected legacy Phase 3 environment overrides",[["x-~-expected-pool",1],["~U_ADMIN_API_TARGET",1],["~U_ADMIN_API_POOL",1],["~U_DEV_LAN",1],["~U_DEV_LAN_HOST",1],["~U_DEV_OPERATOR_SOURCE",1]]],
+  ["tests/dev-shared-d1.test.mjs","Phase 4 pool header; rejected legacy Phase 3 environment overrides",[["~U_ADMIN_API_TARGET",1],["~U_ADMIN_API_POOL",1],["~U_DEV_LAN",1],["~U_DEV_LAN_HOST",1],["~U_DEV_OPERATOR_SOURCE",1]]],
   ["tests/admin-public-preview.test.mjs","negative DEV route exposure",[["__~_dev__",4]]],
   ["tests/admin-world-isolation.test.mjs","negative public artifact allowlist",[["__~_dev__",1]]],
   ["tests/dev-preview-02c-isolation.test.mjs","negative debug artifact exposure",[["__~_dev__",1]]],
   ["tests/dev-preview-02d-security.test.mjs","intentionally rejected legacy DEV artifact fixtures",[["__~_dev__",3]]],
   ["tests/dev-standings-preview.test.mjs","negative retired DEV hooks and artifact exposure",[["~DevCalendarClockSnapshot",1],["__~_dev__",3],["data-~-competition-season-verified",1],["~CompetitionSeasonVerified",1],["~-dev-preview-toolbar",1],["~-dev-preview-label",1],["~-dev-preview-exit",1],["~DevClub",1],["~:club-",1],["~NavigationPreview",1],["~DevNavigationCatalogue",2]]],
-  ["tests/admin-players-preview.test.mjs","Phase 3 history/seed compatibility and rejected next seed",[["~AdminGeneratorOptions",3],["~-auto-",2],["~-next-",1]]],
-  ["tests/admin-settings.test.mjs","Phase 3 trial seed reproducibility",[["~-official-trial-01",2]]],
+  ["tests/admin-players-preview.test.mjs","Phase 3 history/seed compatibility and rejected next seed",[["~AdminGeneratorOptions",2],["~-auto-",2]]],
+  ["tests/admin-settings.test.mjs","Phase 3 trial seed reproducibility",[]],
   ["tests/admin-page.test.mjs","negative retired admin session and runtime identifiers",[["~:admin:matches:last-request:v1",1],["~Admin",1],["~:admin-access",1]]],
   ["tests/admin-permissions-cache.test.mjs","negative legacy storage and cache globals",[["~:admin:permissions:v1",2],["~AdminPermissionsCache",1]]],
-  ["tests/admin-world-lifecycle-browser.mjs","Phase 4 cookie contracts and negative DEV state",[["~_player_local",1],["~_admin",1],["~DevPreviewMode",1],["~DevCurrentSeason",1]]],
-  ["tests/dev-admin-api-proxy.test.mjs","Phase 4 protected cookie transport and #1007 denomination compatibility",[["X-~U-CC-Denomination",1],["~_admin_local",3],["~_player_local",17],["x-~-cc-denomination",4]]],
-  ["tests/shared-nonproduction-proxy.test.mjs","Phase 4 cookie and pool-header transport, including D13 Training Save", [["X-~U-CC-Denomination",1],["~_player",14],["~_player_local",28],["x-~-cc-denomination",4],["x-~-expected-pool",7]]],
+  ["tests/admin-world-lifecycle-browser.mjs","Phase 4 cookie contracts and negative DEV state",[["~_admin",1],["~DevPreviewMode",1],["~DevCurrentSeason",1]]],
+  ["tests/dev-admin-api-proxy.test.mjs","retired Admin cookie fixture and negative denomination headers",[["X-~U-CC-Denomination",1],["x-~-cc-denomination",4]]],
+  ["tests/shared-nonproduction-proxy.test.mjs","negative retired cookie and denomination headers", [["X-~U-CC-Denomination",1],["~_player",1],["~_player_local",1],["x-~-cc-denomination",4]]],
   ["tests/a05-08-dev-world-integration.test.mjs","negative retired world-clock event and global",[["~DevWorldClockSnapshot",1],["~:world-clock-snapshot",1]]],
   ["tests/canonical-world-state.test.mjs","negative retired source and invalidation events",[["~:source-change",1],["~:world-invalidated",1]]],
   ["tests/a05-10-final-consumer-evidence.test.mjs","negative retired clock dependency",[["~WorldClockSnapshot",2]]]
@@ -357,29 +352,29 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/app-home.test.mjs","Phase 3 clock handoff compatibility and negative global",[["~:shell-clock-handoff:v1",1],["~ShellClockHint",1]]],
   ["tests/app-subdomain-preview.test.mjs","legacy shell rejection fixture",[["~-shell-nav",1]]],
   ["tests/club-pages.test.mjs","negative first-paint marker",[["~-club-first-paint",1]]],
-  ["tests/club-roster.test.mjs","Phase 3 roster nonce/event compatibility",[["~:roster-contracts-changed",2],["~:roster-contracts:v1",1]]],
+  ["tests/club-roster.test.mjs","Phase 3 roster nonce/event compatibility",[]],
   ["tests/competition-model.test.mjs","negative global",[["~CompetitionModel",1]]],
   ["tests/competition-rewards.test.mjs","negative CSS marker",[["~-reward-",1]]],
   ["tests/competition-rules-model.test.mjs","negative global",[["~CompetitionRules",1]]],
   ["tests/competition-stats-provider.test.mjs","negative DEV global",[["~DevStatsProvider",1]]],
   ["tests/division-allocations.test.mjs","hexadecimal regex range, not a namespace",[["~M-f",3]]],
-  ["tests/inbox-page.test.mjs","Phase 3 storage compatibility and negative event/global",[["~:inbox-",1],["~:inbox:hint:v1",2],["~:inbox:session-epoch:v1",2],["~InboxNavigation",2]]],
+  ["tests/inbox-page.test.mjs","Phase 3 storage compatibility and negative event/global",[["~:inbox-",1],["~InboxNavigation",2]]],
   ["tests/international-cups-ui.test.mjs","negative score marker",[["data-~-score",1]]],
   ["tests/match-detail.test.mjs","negative logo filter identifiers",[["~-match-logo-ivory-outline",1],["~-match-logo-union-outline",1]]],
   ["tests/player-detail.test.mjs","negative view disposal hook and #1007 denomination compatibility",[["~DisposePlayerViewTabs",1],["x-~-cc-denomination",4]]],
   ["tests/player-history-view.test.mjs","negative scroll disposal hook",[["~DisposePlayerHistoryScroll",1]]],
-  ["tests/player-matches-network-browser.mjs","currency transport fixture #891/#894",[["X-~U-CC-Denomination",2]]],
-  ["tests/player-progression-browser.mjs","currency transport fixture #891/#894; synthetic Player response",[["X-~U-CC-Denomination",1]]],
-  ["tests/player-transport-734-browser.mjs","currency transport fixture #891/#894",[["X-~U-CC-Denomination",2]]],
+  ["tests/player-matches-network-browser.mjs","currency transport fixture #891/#894",[]],
+  ["tests/player-progression-browser.mjs","currency transport fixture #891/#894; synthetic Player response",[]],
+  ["tests/player-transport-734-browser.mjs","currency transport fixture #891/#894",[]],
   ["tests/players-directory.test.mjs","Phase 3 history.state fallback",[["~PlayersReturn",4]]],
   ["tests/players-mobile-574.test.mjs","negative compact marker",[["~Compact",1]]],
-  ["tests/profile-navigation-browser.mjs","Phase 3 session epoch compatibility",[["~:inbox:session-epoch:v1",1]]],
+  ["tests/profile-navigation-browser.mjs","Phase 3 session epoch compatibility",[]],
   ["tests/profile-sidebar.test.mjs","negative navigation events",[["~:navigation-change",1],["~:profile-route-change",2]]],
   ["tests/sh-01-sporting-contract.test.mjs","negative browser globals",[["~RulesRegistry",1],["~SportingContract",1]]],
-  ["tests/shared-shell-734-browser.mjs","currency transport fixture and negative DEV global",[["X-~U-CC-Denomination",1],["~NavigationPreview",1]]],
+  ["tests/shared-shell-734-browser.mjs","currency transport fixture and negative DEV global",[["~NavigationPreview",1]]],
   ["tests/world-calendar-browser.test.mjs","negative calendar event capture",[["~:calendar-selection-change",1],["~:calendar-ui-ready",1],["~:public-calendar-change",1]]],
   ["tests/world-calendar-ui.test.mjs","negative calendar event",[["~:calendar-selection-change",1]]],
-  ["tests/world-divisions.test.mjs","negative fixture hook exposure",[["__~FixtureHooks",1]]]
+  ["tests/world-divisions.test.mjs","negative fixture hook exposure",[]]
  ];
  for(const [path,reason,records] of reviewedAppTestRecords){
   const expected=records.map(([name,count])=>[name.replace('~U','F'+'A').replace('~M','F'+'a').replace('~','f'+'a'),count]);
@@ -392,21 +387,6 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  const phase2bAllowed=new Map([
   ["X-FA-CC-Denomination","currency #891/#894",[["assets/player-detail.js",1]]],
   ["fa-auto-","Phase 3 generation seed compatibility",[["assets/admin-players-preview.js",1],["assets/admin-players.js",1]]],
-  ["fa-nav01-expanded","Phase 3 browser storage/session compatibility",[["404.html",2],["account/index.html",2],["account/login/index.html",2],["account/recover/index.html",2],["account/register/index.html",2],["account/verify-email/index.html",2],["admin/audit/index.html",2],["admin/calendar/index.html",2],["admin/contracts/index.html",2],["admin/economy/index.html",2],["admin/index.html",2],["admin/licenses/index.html",2],["admin/matches/index.html",2],["admin/monitoring/index.html",2],["admin/players/index.html",2],["admin/players/preview/index.html",2],["admin/players/preview/player/index.html",2],["admin/reset/index.html",2],["admin/rewards/index.html",2],["assets/sidebar-evolution.js",3],["assets/sidebar-first-paint.js",2],["calendar/index.html",2],["clubs/_shared/index.html",2],["clubs/_training/index.html",2],["clubs/index.html",2],["competitions/_shared/index.html",2],["competitions/br-1/index.html",2],["competitions/br-2/index.html",2],["competitions/de-1/index.html",2],["competitions/de-2/index.html",2],["competitions/eng-1/index.html",2],["competitions/eng-2/index.html",2],["competitions/es-1/index.html",2],["competitions/es-2/index.html",2],["competitions/fr-1/index.html",2],["competitions/fr-2/index.html",2],["competitions/index.html",2],["competitions/int-1/index.html",2],["competitions/int-2/index.html",2],["competitions/it-1/index.html",2],["competitions/it-2/index.html",2],["competitions/nl-1/index.html",2],["competitions/nl-2/index.html",2],["competitions/pt-1/index.html",2],["competitions/pt-2/index.html",2],["dashboard/index.html",2],["history/index.html",2],["inbox/index.html",2],["matches/_shared/index.html",2],["matches/index.html",2],["players/_shared/index.html",2],["players/index.html",2],["profile/_shared/index.html",2],["settings/index.html",2],["transfers/index.html",2]]],
-  ["fa-next-","Phase 3 generation seed compatibility",[["assets/admin-players.js",1]]],
-  ["fa:admin:matches:last-request:v1","Phase 3 browser storage/session compatibility",[["assets/admin-matches.mjs",1]]],
-  ["fa:admin:nav-visible:v1","Phase 3 browser storage/session compatibility",[["404.html",1],["account/index.html",1],["account/login/index.html",1],["account/recover/index.html",1],["account/register/index.html",1],["account/verify-email/index.html",1],["admin/audit/index.html",1],["admin/calendar/index.html",1],["admin/contracts/index.html",1],["admin/economy/index.html",1],["admin/index.html",1],["admin/licenses/index.html",1],["admin/matches/index.html",1],["admin/monitoring/index.html",1],["admin/players/index.html",1],["admin/players/preview/index.html",1],["admin/players/preview/player/index.html",1],["admin/reset/index.html",1],["admin/rewards/index.html",1],["assets/account-login.js",1],["assets/account-settings.js",1],["assets/profile-navigation.js",1],["assets/sidebar-first-paint.js",1],["calendar/index.html",1],["clubs/_shared/index.html",1],["clubs/_training/index.html",1],["clubs/index.html",1],["competitions/_shared/index.html",1],["competitions/br-1/index.html",1],["competitions/br-2/index.html",1],["competitions/de-1/index.html",1],["competitions/de-2/index.html",1],["competitions/eng-1/index.html",1],["competitions/eng-2/index.html",1],["competitions/es-1/index.html",1],["competitions/es-2/index.html",1],["competitions/fr-1/index.html",1],["competitions/fr-2/index.html",1],["competitions/index.html",1],["competitions/int-1/index.html",1],["competitions/int-2/index.html",1],["competitions/it-1/index.html",1],["competitions/it-2/index.html",1],["competitions/nl-1/index.html",1],["competitions/nl-2/index.html",1],["competitions/pt-1/index.html",1],["competitions/pt-2/index.html",1],["dashboard/index.html",1],["history/index.html",1],["inbox/index.html",1],["matches/_shared/index.html",1],["matches/index.html",1],["players/_shared/index.html",1],["players/index.html",1],["profile/_shared/index.html",1],["settings/index.html",1],["transfers/index.html",1]]],
-  ["fa:admin:permissions:v1","Phase 3 browser storage/session compatibility",[["404.html",1],["account/index.html",1],["account/login/index.html",1],["account/recover/index.html",1],["account/register/index.html",1],["account/verify-email/index.html",1],["admin/audit/index.html",1],["admin/calendar/index.html",1],["admin/contracts/index.html",1],["admin/economy/index.html",1],["admin/index.html",1],["admin/licenses/index.html",1],["admin/matches/index.html",1],["admin/monitoring/index.html",1],["admin/players/index.html",1],["admin/players/preview/index.html",1],["admin/players/preview/player/index.html",1],["admin/reset/index.html",1],["admin/rewards/index.html",1],["assets/account-login.js",1],["assets/account-settings.js",1],["assets/admin-permissions-cache.js",1],["assets/profile-navigation.js",1],["assets/sidebar-first-paint.js",1],["calendar/index.html",1],["clubs/_shared/index.html",1],["clubs/_training/index.html",1],["clubs/index.html",1],["competitions/_shared/index.html",1],["competitions/br-1/index.html",1],["competitions/br-2/index.html",1],["competitions/de-1/index.html",1],["competitions/de-2/index.html",1],["competitions/eng-1/index.html",1],["competitions/eng-2/index.html",1],["competitions/es-1/index.html",1],["competitions/es-2/index.html",1],["competitions/fr-1/index.html",1],["competitions/fr-2/index.html",1],["competitions/index.html",1],["competitions/int-1/index.html",1],["competitions/int-2/index.html",1],["competitions/it-1/index.html",1],["competitions/it-2/index.html",1],["competitions/nl-1/index.html",1],["competitions/nl-2/index.html",1],["competitions/pt-1/index.html",1],["competitions/pt-2/index.html",1],["dashboard/index.html",1],["history/index.html",1],["inbox/index.html",1],["matches/_shared/index.html",1],["matches/index.html",1],["players/_shared/index.html",1],["players/index.html",1],["profile/_shared/index.html",1],["settings/index.html",1],["transfers/index.html",1]]],
-  ["fa:inbox:hint:v1","Phase 3 browser storage/session compatibility",[["assets/profile-navigation.js",1]]],
-  ["fa:inbox:session-epoch:v1","Phase 3 browser storage/session compatibility",[["assets/profile-navigation.js",1]]],
-  ["fa:player:account-entry:v1","Phase 3 browser storage/session compatibility",[["assets/account-login.js",1],["assets/account-settings.js",1],["assets/profile-navigation.js",1]]],
-  ["fa:player:anonymous:v1","Phase 3 browser storage/session compatibility",[["assets/account-login.js",1],["assets/account-settings.js",1],["assets/profile-navigation.js",1]]],
-  ["fa:player:skip-login-session-probe:v1","Phase 3 browser storage/session compatibility",[["assets/account-login.js",1],["assets/account-settings.js",1],["assets/profile-navigation.js",1]]],
-  ["fa:roster-contracts-changed","Phase 3 roster event/nonce compatibility",[["assets/club-page.js",1]]],
-  ["fa:roster-contracts:v1","Phase 3 browser storage/session compatibility",[["assets/club-page.js",1]]],
-  ["fa:shell-clock-handoff:v1","Phase 3 browser storage/session compatibility",[["404.html",2],["account/index.html",2],["account/login/index.html",2],["account/recover/index.html",2],["account/register/index.html",2],["account/verify-email/index.html",2],["admin/audit/index.html",2],["admin/calendar/index.html",2],["admin/contracts/index.html",2],["admin/economy/index.html",2],["admin/index.html",2],["admin/licenses/index.html",2],["admin/matches/index.html",2],["admin/monitoring/index.html",2],["admin/players/index.html",2],["admin/players/preview/index.html",2],["admin/players/preview/player/index.html",2],["admin/reset/index.html",2],["admin/rewards/index.html",2],["assets/role-navigation.js",2],["calendar/index.html",2],["clubs/_shared/index.html",2],["clubs/_training/index.html",2],["clubs/index.html",2],["competitions/_shared/index.html",2],["competitions/br-1/index.html",2],["competitions/br-2/index.html",2],["competitions/de-1/index.html",2],["competitions/de-2/index.html",2],["competitions/eng-1/index.html",2],["competitions/eng-2/index.html",2],["competitions/es-1/index.html",2],["competitions/es-2/index.html",2],["competitions/fr-1/index.html",2],["competitions/fr-2/index.html",2],["competitions/index.html",2],["competitions/int-1/index.html",2],["competitions/int-2/index.html",2],["competitions/it-1/index.html",2],["competitions/it-2/index.html",2],["competitions/nl-1/index.html",2],["competitions/nl-2/index.html",2],["competitions/pt-1/index.html",2],["competitions/pt-2/index.html",2],["dashboard/index.html",2],["history/index.html",2],["inbox/index.html",2],["matches/_shared/index.html",2],["matches/index.html",2],["players/_shared/index.html",2],["players/index.html",2],["profile/_shared/index.html",2],["settings/index.html",2],["transfers/index.html",2]]],
-  ["faAdminGeneratorOptions","Phase 3 history.state compatibility",[["assets/admin-players.js",1]]],
-  ["faPlayersReturn","Phase 3 history.state compatibility",[["assets/players-directory.js",2]]]
  ].map(([identifier,owner,records])=>[identifier,{owner,paths:new Map(records)}]));
  // The inventory's own test contains the scoped frontend allowlist and
  // three intentionally synthetic parser tokens. Do not blanket-exempt it.
@@ -428,15 +408,13 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tools/ci-opt-01-node-runner.mjs","negative CI environment overrides",[["~U_ADMIN_API_POOL",2],["~U_ADMIN_API_TARGET",2],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",2],["~U_DEV_LAN",2],["~U_DEV_LAN_HOST",2],["~U_DEV_OPERATOR_SOURCE",2]]],
   ["tools/ci-run.mjs","Phase 3 CI artifact path",[["~L-ci-artifacts",1]]],
   ["tools/dev-admin-api-proxy.mjs","currency header transport #891/#894",[["X-~U-CC-Denomination",1],["x-~L-cc-denomination",1]]],
-  ["tools/dev-standings-preview-data.mjs","Phase 3 deterministic preview seeds",[["~U-POSTSEASON-DEV-v1:",1],["~U-STANDINGS-DEV-v",1]]],
   ["tools/dev-standings-preview.mjs","negative legacy route rejection",[["__~L_dev__",1],["__~L_match_engine__",1]]],
-  ["tools/players-generation-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",3],["~L-role-qa-01",1],["~L-role-qa-02",1]]],
+  ["tools/players-generation-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",3]]],
   ["tools/players-generation-phase1-qa.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",1],["~L-phase1-independent-02",1],["~L-phase1-independent-03",1]]],
-  ["tools/players-generation-trial.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",11],["~L-official-trial-02",1],["~L-players-01",1],["~L-trial-01",1]]],
+  ["tools/players-generation-trial.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",11],["~L-official-trial-02",1],["~L-players-01",1]]],
   ["tools/players-secondary-frequency-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",1]]],
   ["tools/players-suitability-extremes-qa.mjs","Phase 3 reproducibility seed assertion",[["~L-official-trial-01",1]]],
   ["tools/publication-guard.mjs","negative fixture exposure guard",[["__~LFixtureHooks",1]]],
-  ["tools/render-role-navigation.mjs","historical shell normalization input",[["~L-shell-",1],["~L-shell-content-scroll",1]]],
   ["tools/shared-nonproduction-proxy.mjs","Phase 4 cookie/pool header and currency transport",[["X-~U-CC-Denomination",1],["~L_player",2],["~L_player_local",2],["x-~L-cc-denomination",1],["x-~L-expected-pool",4]]],
   ["tools/validate-division-assets.mjs","hexadecimal regex, not a namespace",[["~N-F",1]]],
   ["tools/validate-provisional-allocations.mjs","hexadecimal regex, not a namespace",[["~M-f",1]]]
@@ -553,7 +531,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/natural-development.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/opening-world-full-rehearsal.mts","retired rehearsal opt-in rejection",[["~U_RUN_OPENING_WORLD_FULL_REHEARSAL",1]]],
   ["backend/tests/origin-policy.test.ts","Phase 4 security or preview transport",[["~L_admin",1],["~L_admin_local",1]]],
-  ["backend/tests/player-auth-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",9]]],
+  ["backend/tests/player-auth-runtime.test.ts","Phase 4 security or preview transport",[["~L-player-csrf-v1:",1],["~L_player_local",9]]],
   ["backend/tests/player-club-contracts-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/player-portrait-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/players-generation-runtime.test.ts","Phase 3 operator or deterministic seed review; Phase 4 security or preview transport",[["~L-auto-",2],["~L_player_local",1]]],
@@ -562,13 +540,13 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/public-player-detail-runtime.test.ts","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],
   ["backend/tests/public-players-directory-runtime.test.ts","currency transport #891/#894",[["X-~U-ARC-Denomination",1],["X-~U-CC-Denomination",1]]],
   ["backend/tests/http-contract-runtime.test.ts","#1007 compatible cookie reader rejection fixtures",[["~L_player",1],["~L_player_local",1]]],
-  ["backend/tests/shared-nonproduction-pool-runtime.test.ts","#1007 compatible pool marker validation and rejection fixtures",[["X-~U-Expected-Pool",4]]],
-  ["backend/tests/shared-nonproduction-runtime.test.ts","Phase 4 security or preview transport",[["X-~U-Expected-Pool",5],["~L_player",4],["~L_player_local",3]]],
+  ["backend/tests/shared-nonproduction-pool-runtime.test.ts","#1007 compatible pool marker retired-header rejection fixtures",[["X-~U-Expected-Pool",5]]],
+  ["backend/tests/shared-nonproduction-runtime.test.ts","Phase 4 security or preview transport",[["~L-player-csrf-v1:",1],["X-~U-Expected-Pool",5],["~L_player",4],["~L_player_local",3]]],
   ["backend/tests/training-foundation.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/training-persistence-runtime.test.ts","Phase 4 authenticated Training persistence fixtures",[["~L_player_local",7]]],
   ["backend/tests/worker-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["match-engine/src/universal-ball-readiness.mjs","Phase 3 operator or deterministic seed review",[["~L-universal-ball-research",1]]],
-  ["match-engine/tests/core.test.mjs","Phase 3 operator or deterministic seed review",[["~L-replay-01",1]]],
+  ["match-engine/tests/core.test.mjs","Phase 3 operator or deterministic seed review",[]],
   ["match-engine/tests/lab-route.test.mjs","Phase 3 protected route or storage compatibility",[["__~L_match_engine__",4],["~L-nav01-expanded",1]]],
   ["match-engine/tests/small-sided-lab.test.mjs","retired research opt-in rejection",[["~U_MATCH_ENGINE_DEEP_RESEARCH",1]]]
  ];

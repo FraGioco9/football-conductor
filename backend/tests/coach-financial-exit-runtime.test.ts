@@ -196,7 +196,7 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  // Exercise actual HTTP security boundary using the same funded world.
  const origin='http://localhost:2000',httpEnv={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
  // Keep the reviewed local transport name explicit and shared by all fixture requests.
- const fixtureCookie=(token:string)=>'fa_player_local='+token;
+ const fixtureCookie=(token:string)=>'fc_player_local='+token;
  const post=(path:string,who:typeof president,body:unknown,key:string,csrf=who.csrfToken,requestOrigin=origin)=>
   handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{method:'POST',headers:{Cookie:fixtureCookie(who.token),Origin:requestOrigin,'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(body)}),httpEnv);
  const get=(path:string,who:typeof president)=>handlePlayer(new Request(origin+'/api/account/club-roles/'+path,{headers:{Cookie:fixtureCookie(who.token)}}),httpEnv);

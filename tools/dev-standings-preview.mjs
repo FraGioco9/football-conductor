@@ -502,7 +502,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       }
       // A match navigation always returns the already reserved static shell.
       // Official identity/theme are fetched by match-detail.js after first paint.
-      if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+      if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       // The local Training fixture is an isolated browser transport, not a
       // private API override. Public/hosted Preview keep the original shell.
       const privateTraining= parseRoute(raw)?.kind==='club-training'||raw==='/clubs/_training/index.html';

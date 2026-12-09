@@ -1,0 +1,456 @@
+{
+  "code": "MLI",
+  "cities": [
+    {
+      "id": 2460596,
+      "city": "Bamako",
+      "region_id": "MLI-01",
+      "region": "Bamako",
+      "country": "MLI",
+      "population": 4227569,
+      "club_exception": false
+    },
+    {
+      "id": 2451185,
+      "city": "Sikasso",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 349324,
+      "club_exception": false
+    },
+    {
+      "id": 2454268,
+      "city": "Koutiala",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 218031,
+      "club_exception": false
+    },
+    {
+      "id": 2451478,
+      "city": "Ségou",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 205787,
+      "club_exception": false
+    },
+    {
+      "id": 2455518,
+      "city": "Kayes",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 194716,
+      "club_exception": false
+    },
+    {
+      "id": 2453348,
+      "city": "Mopti",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 186187,
+      "club_exception": false
+    },
+    {
+      "id": 2457163,
+      "city": "Gao",
+      "region_id": "MLI-09",
+      "region": "Gao",
+      "country": "MLI",
+      "population": 133110,
+      "club_exception": false
+    },
+    {
+      "id": 2455558,
+      "city": "Kati",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 130254,
+      "club_exception": false
+    },
+    {
+      "id": 2451778,
+      "city": "San",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 103227,
+      "club_exception": false
+    },
+    {
+      "id": 2459775,
+      "city": "Bougouni",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 90234,
+      "club_exception": false
+    },
+    {
+      "id": 2449067,
+      "city": "Tombouctou",
+      "region_id": "MLI-08",
+      "region": "Tombouctou",
+      "country": "MLI",
+      "population": 84208,
+      "club_exception": false
+    },
+    {
+      "id": 2455216,
+      "city": "Kita",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 75598,
+      "club_exception": false
+    },
+    {
+      "id": 2594078,
+      "city": "Dialakorodji",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 70619,
+      "club_exception": false
+    },
+    {
+      "id": 2454530,
+      "city": "Koulikoro",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 64128,
+      "club_exception": false
+    },
+    {
+      "id": 2457763,
+      "city": "Fana",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 56809,
+      "club_exception": false
+    },
+    {
+      "id": 2453662,
+      "city": "Markala",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 53738,
+      "club_exception": false
+    },
+    {
+      "id": 2452655,
+      "city": "Niono",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 52584,
+      "club_exception": false
+    },
+    {
+      "id": 2452651,
+      "city": "Nioro",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 51933,
+      "club_exception": false
+    },
+    {
+      "id": 2457410,
+      "city": "Pèlèngana",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 50552,
+      "club_exception": false
+    },
+    {
+      "id": 2454955,
+      "city": "Kolokani",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 48774,
+      "club_exception": false
+    },
+    {
+      "id": 2459657,
+      "city": "Bourem",
+      "region_id": "MLI-09",
+      "region": "Gao",
+      "country": "MLI",
+      "population": 42371,
+      "club_exception": false
+    },
+    {
+      "id": 12718651,
+      "city": "Sangarébougou",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 42314,
+      "club_exception": false
+    },
+    {
+      "id": 12718650,
+      "city": "Massiogo",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 41317,
+      "club_exception": false
+    },
+    {
+      "id": 2458589,
+      "city": "Djénné",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 40489,
+      "club_exception": false
+    },
+    {
+      "id": 2455290,
+      "city": "Kidal",
+      "region_id": "MLI-10",
+      "region": "Kidal",
+      "country": "MLI",
+      "population": 40030,
+      "club_exception": false
+    },
+    {
+      "id": 2455974,
+      "city": "Kadiolo",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 38149,
+      "club_exception": false
+    },
+    {
+      "id": 2458334,
+      "city": "Douentza",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 37002,
+      "club_exception": false
+    },
+    {
+      "id": 2460013,
+      "city": "Bla",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 33779,
+      "club_exception": false
+    },
+    {
+      "id": 2453776,
+      "city": "Moninnpébougou",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 32899,
+      "club_exception": false
+    },
+    {
+      "id": 2448322,
+      "city": "Zégoua",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 31593,
+      "club_exception": false
+    },
+    {
+      "id": 2458623,
+      "city": "Diré",
+      "region_id": "MLI-08",
+      "region": "Tombouctou",
+      "country": "MLI",
+      "population": 31348,
+      "club_exception": false
+    },
+    {
+      "id": 2458881,
+      "city": "Diéma",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 30592,
+      "club_exception": false
+    },
+    {
+      "id": 2460546,
+      "city": "Banamba",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 30591,
+      "club_exception": false
+    },
+    {
+      "id": 2460401,
+      "city": "Bankass",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 30159,
+      "club_exception": false
+    },
+    {
+      "id": 2460584,
+      "city": "Bamba",
+      "region_id": "MLI-09",
+      "region": "Gao",
+      "country": "MLI",
+      "population": 28524,
+      "club_exception": false
+    },
+    {
+      "id": 2460755,
+      "city": "Bafoulabé",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 26823,
+      "club_exception": false
+    },
+    {
+      "id": 2453927,
+      "city": "Mahina",
+      "region_id": "MLI-03",
+      "region": "Kayes",
+      "country": "MLI",
+      "population": 26754,
+      "club_exception": false
+    },
+    {
+      "id": 2451241,
+      "city": "Sibi",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 26633,
+      "club_exception": false
+    },
+    {
+      "id": 2458634,
+      "city": "Diourou",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 26559,
+      "club_exception": false
+    },
+    {
+      "id": 2460489,
+      "city": "Bandiagara",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 26460,
+      "club_exception": false
+    },
+    {
+      "id": 2458359,
+      "city": "Dougabougou",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 26399,
+      "club_exception": false
+    },
+    {
+      "id": 2454674,
+      "city": "Koro",
+      "region_id": "MLI-04",
+      "region": "Mopti",
+      "country": "MLI",
+      "population": 24694,
+      "club_exception": false
+    },
+    {
+      "id": 2448518,
+      "city": "Yanfolila",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 24399,
+      "club_exception": false
+    },
+    {
+      "id": 2450972,
+      "city": "Siribala Coro",
+      "region_id": "MLI-05",
+      "region": "Ségou",
+      "country": "MLI",
+      "population": 24301,
+      "club_exception": false
+    },
+    {
+      "id": 2457430,
+      "city": "Finnkolo",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 24229,
+      "club_exception": false
+    },
+    {
+      "id": 2453681,
+      "city": "Moribabougou",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 24085,
+      "club_exception": false
+    },
+    {
+      "id": 2453079,
+      "city": "Nara",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 23599,
+      "club_exception": false
+    },
+    {
+      "id": 2458747,
+      "city": "Dioïla",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 23535,
+      "club_exception": false
+    },
+    {
+      "id": 2454285,
+      "city": "Kouri",
+      "region_id": "MLI-06",
+      "region": "Sikasso",
+      "country": "MLI",
+      "population": 22991,
+      "club_exception": false
+    },
+    {
+      "id": 2451029,
+      "city": "Sirakoro Méguétana",
+      "region_id": "MLI-07",
+      "region": "Koulikoro",
+      "country": "MLI",
+      "population": 22499,
+      "club_exception": false
+    }
+  ],
+  "rank": 47
+}

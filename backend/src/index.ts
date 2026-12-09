@@ -1,3 +1,4 @@
+import {readSportingCoefficients} from './coefficient-read.ts';
 import {projectCcPlayers,projectCcDetail,projectCcRosterContracts,CC_DETAIL_HEADERS} from './cc-read-projection.mjs';
 import {readMatchDirectory} from './public-match-directory.ts';
 import {readPublicMatchContextV1} from './public-match-context.ts';
@@ -40,8 +41,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     // A Dev bridge cannot accidentally dispatch credentials or commands to Production.
-    const expected=[request.headers.get('X-FC-Expected-Pool'),request.headers.get('X-FA-Expected-Pool')].filter(value=>value!==null);
-    if(expected.some(value=>value!=='dev-preview')||(expected.length>0&&env.PLAYER_MODE!=='preview'))return json(503,{error:{code:'environment_unavailable'}});
+    const expected=request.headers.get('X-FC-Expected-Pool');
+    // Retired guard names must fail closed, never become an unguarded request.
+    if(request.headers.has('X-FA-Expected-Pool')||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
@@ -217,6 +219,26 @@ export default {
         if(error instanceof ApiError&&(error.code==='player_not_found'||error.code==='stale_world'))
           return json(error.status,{error:{code:error.code}});
         return json(503,{error:{code:'players_unavailable'}});
+      }
+    }
+    if(url.pathname==='/api/competitions/coefficients'){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      const params=url.searchParams;
+      const mode=params.get('mode')??'live',scope=params.get('scope')??'clubs',club=params.get('club');
+      if(!['live','official'].includes(mode)||!['clubs','countries','all'].includes(scope)
+        || [...params.keys()].some(key=>!['mode','scope','club'].includes(key)||params.getAll(key).length!==1)
+        || (club!==null&&(scope!=='clubs'||!/^(IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(club))))
+        return json(422,{error:{code:'invalid_public_request'}});
+      try{
+        const result=await readSportingCoefficients(requireDatabase(env.DB),{mode:mode==='official'?'official':'live'});
+        if(!result)return json(200,{data:null});
+        const snapshot={mode:result.mode,season:result.season,day:result.day,seasons:result.seasons};
+        if(scope==='all')return json(200,{data:{...snapshot,clubs:result.clubs,countries:result.countries}});
+        const rows=scope==='countries'?result.countries:result.clubs;
+        return json(200,{data:{...snapshot,rows:club===null?rows:rows.filter(row=>row.id===club)}});
+      }catch(error){
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:error.code}});
+        return json(503,{error:{code:'sporting_data_unavailable'}});
       }
     }
     if(url.pathname==='/api/players'){

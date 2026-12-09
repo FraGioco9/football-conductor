@@ -83,8 +83,6 @@ function paint(){
 }
 // Admin menu visibility is a same-tab UI hint, not privileged authorization.
 function prepaintAdmin(){
- // Legacy permission and visibility hints are discarded, not transferred.
- for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1']){try{sessionStorage.removeItem(key)}catch{}}
  let expected=false;
  try{
   expected=sessionStorage.getItem('fc:admin:nav-visible:v1')==='1';
@@ -109,8 +107,8 @@ const onClubs=path==='/clubs';
 const onPlayers=path==='/players'||/^\/players\/[1-9][0-9]*$/.test(path);
 const selected=path==='/transfers'?nav.querySelector('[data-shell-word="transfers"]'):path==='/history'?nav.querySelector('[data-nav01-history]'):onPlayers?nav.querySelector('[data-nav01-players]'):path==='/matches'?nav.querySelector('[data-nav01-matches]'):onClubs?nav.querySelector('[data-nav01-clubs]'):nav.querySelector('#app-nav-'+(onCompetition?'divisions':path==='/settings'?'settings':(path==='/admin'||path.startsWith('/admin/'))?'admin':path==='/dashboard'?'dashboard':''));
 for(const link of nav.querySelectorAll('.fc-shell-link')){const active=link===selected;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-let opened=false;try{const saved=sessionStorage.getItem('fc-nav01-expanded'),legacy=saved==='true'||saved==='false'?saved:sessionStorage.getItem('fa-nav01-expanded');opened=legacy==='true';}catch{}
-function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));sessionStorage.removeItem('fa-nav01-expanded');}catch{}paint();}
+let opened=false;try{opened=sessionStorage.getItem('fc-nav01-expanded')==='true';}catch{}
+function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));}catch{}paint();}
 button.addEventListener('click',()=>expand(button.getAttribute('aria-expanded')!=='true'));
 button.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();expand(button.getAttribute('aria-expanded')!=='true');}});
 expand(opened);
@@ -158,7 +156,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
  clockFull?.removeAttribute('data-app-i18n');
  let clockHint=null;
  try{
-  const raw=sessionStorage.getItem(clockKey)??sessionStorage.getItem('fa:shell-clock-handoff:v1');sessionStorage.removeItem(clockKey);sessionStorage.removeItem('fa:shell-clock-handoff:v1');
+  const raw=sessionStorage.getItem(clockKey);sessionStorage.removeItem(clockKey);
   const hint=JSON.parse(raw||'null');
   if(hint&&hint.path===location.pathname&&hint.lang===doc.documentElement.lang&&Date.now()-hint.at>=0&&Date.now()-hint.at<10000&&
      typeof hint.full==='string'&&hint.full.length<=120&&typeof hint.short==='string'&&hint.short.length<=40&&
@@ -394,7 +392,13 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
         </section>
         <section id="app-divisions" class="app-view app-world-view" aria-labelledby="divisions-title">
           <h1 class="app-page-title" id="divisions-title" data-app-i18n="navCompetitions">Competitions</h1>
-          <section id="domestic" class="nav01-competition-section" aria-labelledby="domestic-heading"><h2 id="domestic-heading" data-nav01-section="1">Domestic</h2>
+<script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>
+ <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
+ <nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
+  <a class="app-competition-tab" data-coefficient-view="competitions" href="/competitions" aria-current="page">Competitions</a>
+  <a class="app-competition-tab" data-coefficient-view="coefficients" href="/competitions?view=coefficients">Coefficients</a>
+ </nav>
+ <div id="competition-catalogue">          <section id="domestic" class="nav01-competition-section" aria-labelledby="domestic-heading"><h2 id="domestic-heading" data-nav01-section="1">Domestic</h2>
           <div class="app-world-countries">
             <section class="app-world-country" aria-labelledby="world-country-it">
               <h2 id="world-country-it"><span class="app-world-flag-frame" aria-hidden="true"><svg class="app-world-flag" aria-hidden="true" focusable="false" width="25" height="20" viewBox="0 0 5 4" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fc-competition-flag-it"><rect width="5" height="4" rx="0.625" ry="0.625"/></clipPath></defs><g clip-path="url(#fc-competition-flag-it)"><svg x="0" y="0" width="5" height="4" viewBox="0 0 640 480" preserveAspectRatio="none">
@@ -1479,7 +1483,32 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
 </svg></span></template><span>int-2</span></div><span class="app-division-card-copy"><strong>Federation Cup</strong><small>24 clubs · 8 countries</small><small class="fc-reward-card-pool"><span data-reward-amount="160000">160M $CC</span></small></span></a>
             </div>
           </section>
-</section>
+</section></div>
+ <section id="coefficient-rankings" aria-label="Coefficients">
+  <div class="app-players-toolbar">
+   <nav class="app-players-groups coefficient-subviews" role="tablist" aria-label="Coefficients" data-can-scroll-right="false">
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-clubs" role="tab" data-coefficient-scope="clubs" aria-controls="coefficient-table-clubs" aria-selected="true">Clubs</button>
+    <button type="button" class="app-competition-tab app-players-group" id="coefficient-scope-countries" role="tab" data-coefficient-scope="countries" aria-controls="coefficient-table-countries" aria-selected="false" tabindex="-1">Country</button>
+   </nav>
+  </div>
+  <p class="app-competition-status fc-dev-stats-preseason" data-ranking-status role="status" hidden></p>
+  <section class="app-world-standings coefficient-table-view" id="coefficient-table-clubs" data-coefficient-table="clubs" role="tabpanel" aria-labelledby="coefficient-scope-clubs" hidden>
+  <div class="app-world-standing-scroll" tabindex="0" role="region" aria-label="Club Coefficients">
+   <table class="app-world-standing-table coefficient-table" aria-label="Club Coefficients"><thead><tr>
+    <th scope="col">Rank</th><th scope="col">Club</th>
+    <th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col" class="coefficient-active">Coefficient</th>
+   </tr></thead><tbody></tbody></table>
+  </div>
+ </section>
+  <section class="app-world-standings coefficient-table-view" id="coefficient-table-countries" data-coefficient-table="countries" role="tabpanel" aria-labelledby="coefficient-scope-countries" hidden>
+  <div class="app-world-standing-scroll" tabindex="0" role="region" aria-label="Country Coefficients">
+   <table class="app-world-standing-table coefficient-table" aria-label="Country Coefficients"><thead><tr>
+    <th scope="col">Rank</th><th scope="col">Country</th>
+    <th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col">—</th><th scope="col" class="coefficient-active">Coefficient</th>
+   </tr></thead><tbody></tbody></table>
+  </div>
+ </section>
+ </section>
         </section>
       </main>
       <footer class="app-footer"><span>FOOTBALL CONDUCTOR</span><span data-app-i18n="offline">Work in progress</span></footer>

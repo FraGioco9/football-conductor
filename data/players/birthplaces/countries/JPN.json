@@ -1,0 +1,2706 @@
+{
+  "code": "JPN",
+  "cities": [
+    {
+      "id": 1850147,
+      "city": "Tōkyō",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 9733276,
+      "club_exception": false
+    },
+    {
+      "id": 1848354,
+      "city": "Yokohama",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 3777491,
+      "club_exception": false
+    },
+    {
+      "id": 1853909,
+      "city": "Ōsaka",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 2753862,
+      "club_exception": false
+    },
+    {
+      "id": 1856057,
+      "city": "Nagoya",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 2332176,
+      "club_exception": false
+    },
+    {
+      "id": 2128295,
+      "city": "Sapporo",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 1973832,
+      "club_exception": false
+    },
+    {
+      "id": 1863967,
+      "city": "Fukuoka",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 1612392,
+      "club_exception": false
+    },
+    {
+      "id": 1859642,
+      "city": "Kawasaki",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 1538262,
+      "club_exception": false
+    },
+    {
+      "id": 1859171,
+      "city": "Kōbe",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 1525152,
+      "club_exception": false
+    },
+    {
+      "id": 1857910,
+      "city": "Kyōto",
+      "region_id": "JPN-22",
+      "region": "Kyōto",
+      "country": "JPN",
+      "population": 1463723,
+      "club_exception": false
+    },
+    {
+      "id": 6940394,
+      "city": "Saitama",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 1324854,
+      "club_exception": false
+    },
+    {
+      "id": 1862415,
+      "city": "Hiroshima",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 1200754,
+      "club_exception": false
+    },
+    {
+      "id": 2111149,
+      "city": "Sendai",
+      "region_id": "JPN-24",
+      "region": "Miyagi",
+      "country": "JPN",
+      "population": 1096704,
+      "club_exception": false
+    },
+    {
+      "id": 2113015,
+      "city": "Chiba",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 979768,
+      "club_exception": false
+    },
+    {
+      "id": 1859307,
+      "city": "Kitakyushu",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 940978,
+      "club_exception": false
+    },
+    {
+      "id": 1853195,
+      "city": "Sakai",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 826161,
+      "club_exception": false
+    },
+    {
+      "id": 1855431,
+      "city": "Niigata",
+      "region_id": "JPN-29",
+      "region": "Niigata",
+      "country": "JPN",
+      "population": 797591,
+      "club_exception": false
+    },
+    {
+      "id": 1863289,
+      "city": "Hamamatsu",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 791707,
+      "club_exception": false
+    },
+    {
+      "id": 1858421,
+      "city": "Kumamoto",
+      "region_id": "JPN-21",
+      "region": "Kumamoto",
+      "country": "JPN",
+      "population": 738907,
+      "club_exception": false
+    },
+    {
+      "id": 1865689,
+      "city": "Aihara",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 725493,
+      "club_exception": false
+    },
+    {
+      "id": 1854383,
+      "city": "Okayama",
+      "region_id": "JPN-31",
+      "region": "Okayama",
+      "country": "JPN",
+      "population": 724691,
+      "club_exception": false
+    },
+    {
+      "id": 11611609,
+      "city": "Sagamihara",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 720780,
+      "club_exception": false
+    },
+    {
+      "id": 1851717,
+      "city": "Shizuoka",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 693389,
+      "club_exception": false
+    },
+    {
+      "id": 1859730,
+      "city": "Kawaguchi",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 607373,
+      "club_exception": false
+    },
+    {
+      "id": 1860827,
+      "city": "Kagoshima",
+      "region_id": "JPN-18",
+      "region": "Kagoshima",
+      "country": "JPN",
+      "population": 595049,
+      "club_exception": false
+    },
+    {
+      "id": 1863440,
+      "city": "Hachiōji",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 579355,
+      "club_exception": false
+    },
+    {
+      "id": 11209896,
+      "city": "Kotō",
+      "region_id": "JPN-21",
+      "region": "Kumamoto",
+      "country": "JPN",
+      "population": 543730,
+      "club_exception": false
+    },
+    {
+      "id": 1862627,
+      "city": "Himeji",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 530495,
+      "club_exception": false
+    },
+    {
+      "id": 1849053,
+      "city": "Utsunomiya",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 518757,
+      "club_exception": false
+    },
+    {
+      "id": 1926099,
+      "city": "Matsuyama",
+      "region_id": "JPN-05",
+      "region": "Ehime",
+      "country": "JPN",
+      "population": 511192,
+      "club_exception": false
+    },
+    {
+      "id": 1857553,
+      "city": "Matsudo",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 498575,
+      "club_exception": false
+    },
+    {
+      "id": 1862752,
+      "city": "Higashiosaka",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 493940,
+      "club_exception": false
+    },
+    {
+      "id": 1855207,
+      "city": "Nishinomiya",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 485587,
+      "club_exception": false
+    },
+    {
+      "id": 1858311,
+      "city": "Kurashiki",
+      "region_id": "JPN-31",
+      "region": "Okayama",
+      "country": "JPN",
+      "population": 483576,
+      "club_exception": false
+    },
+    {
+      "id": 1854487,
+      "city": "Ōita",
+      "region_id": "JPN-30",
+      "region": "Ōita",
+      "country": "JPN",
+      "population": 477715,
+      "club_exception": false
+    },
+    {
+      "id": 1863917,
+      "city": "Fukuyama",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 468812,
+      "club_exception": false
+    },
+    {
+      "id": 1860243,
+      "city": "Kanazawa",
+      "region_id": "JPN-15",
+      "region": "Ishikawa",
+      "country": "JPN",
+      "population": 466029,
+      "club_exception": false
+    },
+    {
+      "id": 1865387,
+      "city": "Amagasaki",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 459593,
+      "club_exception": false
+    },
+    {
+      "id": 1864092,
+      "city": "Fujisawa",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 439728,
+      "club_exception": false
+    },
+    {
+      "id": 1859924,
+      "city": "Kashiwa",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 433436,
+      "club_exception": false
+    },
+    {
+      "id": 1857871,
+      "city": "Machida",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 431079,
+      "club_exception": false
+    },
+    {
+      "id": 1849814,
+      "city": "Toyota",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 426162,
+      "club_exception": false
+    },
+    {
+      "id": 1852139,
+      "city": "Shinagawa",
+      "region_id": "JPN-05",
+      "region": "Ehime",
+      "country": "JPN",
+      "population": 422488,
+      "club_exception": false
+    },
+    {
+      "id": 1851100,
+      "city": "Takamatsu",
+      "region_id": "JPN-17",
+      "region": "Kagawa",
+      "country": "JPN",
+      "population": 418994,
+      "club_exception": false
+    },
+    {
+      "id": 1849876,
+      "city": "Toyama",
+      "region_id": "JPN-42",
+      "region": "Toyama",
+      "country": "JPN",
+      "population": 415844,
+      "club_exception": false
+    },
+    {
+      "id": 1848313,
+      "city": "Yokosuka",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 409478,
+      "club_exception": false
+    },
+    {
+      "id": 1856177,
+      "city": "Nagasaki",
+      "region_id": "JPN-27",
+      "region": "Nagasaki",
+      "country": "JPN",
+      "population": 409118,
+      "club_exception": false
+    },
+    {
+      "id": 1862540,
+      "city": "Hirakata",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 406331,
+      "club_exception": false
+    },
+    {
+      "id": 1863641,
+      "city": "Gifu",
+      "region_id": "JPN-09",
+      "region": "Gifu",
+      "country": "JPN",
+      "population": 402557,
+      "club_exception": false
+    },
+    {
+      "id": 1849837,
+      "city": "Toyonaka",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 401558,
+      "club_exception": false
+    },
+    {
+      "id": 1856717,
+      "city": "Miyazaki",
+      "region_id": "JPN-25",
+      "region": "Miyazaki",
+      "country": "JPN",
+      "population": 401339,
+      "club_exception": false
+    },
+    {
+      "id": 1851483,
+      "city": "Suita",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 385567,
+      "club_exception": false
+    },
+    {
+      "id": 1854376,
+      "city": "Okazaki",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 384654,
+      "club_exception": false
+    },
+    {
+      "id": 1861949,
+      "city": "Ichinomiya",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 380073,
+      "club_exception": false
+    },
+    {
+      "id": 1849846,
+      "city": "Toyohashi",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 377453,
+      "club_exception": false
+    },
+    {
+      "id": 1852383,
+      "city": "Minato",
+      "region_id": "JPN-43",
+      "region": "Wakayama",
+      "country": "JPN",
+      "population": 375339,
+      "club_exception": false
+    },
+    {
+      "id": 1851002,
+      "city": "Takasaki",
+      "region_id": "JPN-10",
+      "region": "Gunma",
+      "country": "JPN",
+      "population": 372973,
+      "club_exception": false
+    },
+    {
+      "id": 1856215,
+      "city": "Nagano",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 372760,
+      "club_exception": false
+    },
+    {
+      "id": 1855612,
+      "city": "Nara-shi",
+      "region_id": "JPN-28",
+      "region": "Nara",
+      "country": "JPN",
+      "population": 367353,
+      "club_exception": false
+    },
+    {
+      "id": 2112539,
+      "city": "Iwaki",
+      "region_id": "JPN-08",
+      "region": "Fukushima",
+      "country": "JPN",
+      "population": 357309,
+      "club_exception": false
+    },
+    {
+      "id": 1926004,
+      "city": "Wakayama",
+      "region_id": "JPN-43",
+      "region": "Wakayama",
+      "country": "JPN",
+      "population": 356729,
+      "club_exception": false
+    },
+    {
+      "id": 1859740,
+      "city": "Kawagoe",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 354571,
+      "club_exception": false
+    },
+    {
+      "id": 1850910,
+      "city": "Takatsuki",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 354468,
+      "club_exception": false
+    },
+    {
+      "id": 1858729,
+      "city": "Koshigaya",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 345353,
+      "club_exception": false
+    },
+    {
+      "id": 1853574,
+      "city": "Ōtsu",
+      "region_id": "JPN-35",
+      "region": "Shiga",
+      "country": "JPN",
+      "population": 345070,
+      "club_exception": false
+    },
+    {
+      "id": 1850181,
+      "city": "Tokorozawa",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 344194,
+      "club_exception": false
+    },
+    {
+      "id": 2130629,
+      "city": "Asahikawa",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 333530,
+      "club_exception": false
+    },
+    {
+      "id": 1857843,
+      "city": "Maebashi",
+      "region_id": "JPN-10",
+      "region": "Gunma",
+      "country": "JPN",
+      "population": 332149,
+      "club_exception": false
+    },
+    {
+      "id": 1859146,
+      "city": "Kochi",
+      "region_id": "JPN-20",
+      "region": "Kōchi",
+      "country": "JPN",
+      "population": 332059,
+      "club_exception": false
+    },
+    {
+      "id": 2112141,
+      "city": "Kōriyama",
+      "region_id": "JPN-08",
+      "region": "Fukushima",
+      "country": "JPN",
+      "population": 327692,
+      "club_exception": false
+    },
+    {
+      "id": 1856035,
+      "city": "Naha",
+      "region_id": "JPN-47",
+      "region": "Okinawa",
+      "country": "JPN",
+      "population": 317625,
+      "club_exception": false
+    },
+    {
+      "id": 1859891,
+      "city": "Kasugai",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 308681,
+      "club_exception": false
+    },
+    {
+      "id": 2113126,
+      "city": "Akita",
+      "region_id": "JPN-02",
+      "region": "Akita",
+      "country": "JPN",
+      "population": 307672,
+      "club_exception": false
+    },
+    {
+      "id": 1848373,
+      "city": "Yokkaichi",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 305424,
+      "club_exception": false
+    },
+    {
+      "id": 1847966,
+      "city": "Akashi",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 303601,
+      "club_exception": false
+    },
+    {
+      "id": 1858088,
+      "city": "Kurume",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 303579,
+      "club_exception": false
+    },
+    {
+      "id": 2130658,
+      "city": "Aomori",
+      "region_id": "JPN-03",
+      "region": "Aomori",
+      "country": "JPN",
+      "population": 298394,
+      "club_exception": false
+    },
+    {
+      "id": 2112923,
+      "city": "Fukushima",
+      "region_id": "JPN-08",
+      "region": "Fukushima",
+      "country": "JPN",
+      "population": 294237,
+      "club_exception": false
+    },
+    {
+      "id": 2111834,
+      "city": "Morioka",
+      "region_id": "JPN-16",
+      "region": "Iwate",
+      "country": "JPN",
+      "population": 290700,
+      "club_exception": false
+    },
+    {
+      "id": 1862033,
+      "city": "Ibaraki",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 287730,
+      "club_exception": false
+    },
+    {
+      "id": 2112664,
+      "city": "Ichihara",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 283531,
+      "club_exception": false
+    },
+    {
+      "id": 2130188,
+      "city": "Hakodate",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 275730,
+      "club_exception": false
+    },
+    {
+      "id": 1849796,
+      "city": "Tsu",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 274537,
+      "club_exception": false
+    },
+    {
+      "id": 1848522,
+      "city": "Yao",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 273213,
+      "club_exception": false
+    },
+    {
+      "id": 1860704,
+      "city": "Kakogawachō-honmachi",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 271634,
+      "club_exception": false
+    },
+    {
+      "id": 2111901,
+      "city": "Mito",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 270685,
+      "club_exception": false
+    },
+    {
+      "id": 1850158,
+      "city": "Tokushima",
+      "region_id": "JPN-39",
+      "region": "Tokushima",
+      "country": "JPN",
+      "population": 267345,
+      "club_exception": false
+    },
+    {
+      "id": 1856199,
+      "city": "Nagaoka",
+      "region_id": "JPN-29",
+      "region": "Niigata",
+      "country": "JPN",
+      "population": 266936,
+      "club_exception": false
+    },
+    {
+      "id": 1852225,
+      "city": "Shimonoseki",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 265684,
+      "club_exception": false
+    },
+    {
+      "id": 11611632,
+      "city": "Fuchū",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 262790,
+      "club_exception": false
+    },
+    {
+      "id": 1863985,
+      "city": "Fukui",
+      "region_id": "JPN-06",
+      "region": "Fukui",
+      "country": "JPN",
+      "population": 262328,
+      "club_exception": false
+    },
+    {
+      "id": 1862462,
+      "city": "Hiratsuka",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 258422,
+      "club_exception": false
+    },
+    {
+      "id": 1851604,
+      "city": "Sōka",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 249645,
+      "club_exception": false
+    },
+    {
+      "id": 2110556,
+      "city": "Yamagata",
+      "region_id": "JPN-44",
+      "region": "Yamagata",
+      "country": "JPN",
+      "population": 248772,
+      "club_exception": false
+    },
+    {
+      "id": 1864134,
+      "city": "Fuji",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 245392,
+      "club_exception": false
+    },
+    {
+      "id": 1852899,
+      "city": "Sasebo",
+      "region_id": "JPN-27",
+      "region": "Nagasaki",
+      "country": "JPN",
+      "population": 243223,
+      "club_exception": false
+    },
+    {
+      "id": 1864624,
+      "city": "Chigasaki",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 242798,
+      "club_exception": false
+    },
+    {
+      "id": 1864518,
+      "city": "Chōfu",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 242614,
+      "club_exception": false
+    },
+    {
+      "id": 11611478,
+      "city": "Yamato",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 242065,
+      "club_exception": false
+    },
+    {
+      "id": 2110681,
+      "city": "Tsukuba",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 241656,
+      "club_exception": false
+    },
+    {
+      "id": 1857519,
+      "city": "Matsumoto",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 241145,
+      "club_exception": false
+    },
+    {
+      "id": 2130203,
+      "city": "Hachinohe",
+      "region_id": "JPN-03",
+      "region": "Aomori",
+      "country": "JPN",
+      "population": 239046,
+      "club_exception": false
+    },
+    {
+      "id": 6697563,
+      "city": "Neyagawa",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 238549,
+      "club_exception": false
+    },
+    {
+      "id": 1853303,
+      "city": "Saga",
+      "region_id": "JPN-33",
+      "region": "Saga",
+      "country": "JPN",
+      "population": 233301,
+      "club_exception": false
+    },
+    {
+      "id": 1859884,
+      "city": "Kasukabe",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 229792,
+      "club_exception": false
+    },
+    {
+      "id": 1865714,
+      "city": "Ageo",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 226940,
+      "club_exception": false
+    },
+    {
+      "id": 1851012,
+      "city": "Takarazuka",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 226432,
+      "club_exception": false
+    },
+    {
+      "id": 1853677,
+      "city": "Ōta",
+      "region_id": "JPN-10",
+      "region": "Gunma",
+      "country": "JPN",
+      "population": 224358,
+      "club_exception": false
+    },
+    {
+      "id": 1857144,
+      "city": "Minamirinkan",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 224015,
+      "club_exception": false
+    },
+    {
+      "id": 1847963,
+      "city": "Atsugi",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 223960,
+      "club_exception": false
+    },
+    {
+      "id": 1858296,
+      "city": "Kure",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 214592,
+      "club_exception": false
+    },
+    {
+      "id": 1861436,
+      "city": "Isesaki",
+      "region_id": "JPN-10",
+      "region": "Gunma",
+      "country": "JPN",
+      "population": 211850,
+      "club_exception": false
+    },
+    {
+      "id": 1850692,
+      "city": "Nishitōkyō",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 207388,
+      "club_exception": false
+    },
+    {
+      "id": 1859383,
+      "city": "Kishiwada",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 205561,
+      "club_exception": false
+    },
+    {
+      "id": 1857550,
+      "city": "Matsue",
+      "region_id": "JPN-36",
+      "region": "Shimane",
+      "country": "JPN",
+      "population": 203616,
+      "club_exception": false
+    },
+    {
+      "id": 1856184,
+      "city": "Nagareyama",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 200136,
+      "club_exception": false
+    },
+    {
+      "id": 6822182,
+      "city": "Yachiyo",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 199498,
+      "club_exception": false
+    },
+    {
+      "id": 11611930,
+      "city": "Kodaira",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 198739,
+      "club_exception": false
+    },
+    {
+      "id": 1861310,
+      "city": "Itami",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 198138,
+      "club_exception": false
+    },
+    {
+      "id": 11611627,
+      "city": "Higashihiroshima",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 196608,
+      "club_exception": false
+    },
+    {
+      "id": 1851348,
+      "city": "Suzuka",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 195670,
+      "club_exception": false
+    },
+    {
+      "id": 1858428,
+      "city": "Kumagaya",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 195277,
+      "club_exception": false
+    },
+    {
+      "id": 1848689,
+      "city": "Yamaguchi",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 193966,
+      "club_exception": false
+    },
+    {
+      "id": 1849372,
+      "city": "Uji",
+      "region_id": "JPN-22",
+      "region": "Kyōto",
+      "country": "JPN",
+      "population": 192925,
+      "club_exception": false
+    },
+    {
+      "id": 1862599,
+      "city": "Hino",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 190435,
+      "club_exception": false
+    },
+    {
+      "id": 1859100,
+      "city": "Kofu",
+      "region_id": "JPN-46",
+      "region": "Yamanashi",
+      "country": "JPN",
+      "population": 189591,
+      "club_exception": false
+    },
+    {
+      "id": 1854902,
+      "city": "Numazu",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 189486,
+      "club_exception": false
+    },
+    {
+      "id": 6825489,
+      "city": "Jōetsu",
+      "region_id": "JPN-29",
+      "region": "Niigata",
+      "country": "JPN",
+      "population": 189430,
+      "club_exception": false
+    },
+    {
+      "id": 1854747,
+      "city": "Odawara",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 188856,
+      "club_exception": false
+    },
+    {
+      "id": 1865294,
+      "city": "Anjō",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 188693,
+      "club_exception": false
+    },
+    {
+      "id": 1849892,
+      "city": "Tottori-shi",
+      "region_id": "JPN-41",
+      "region": "Tottori",
+      "country": "JPN",
+      "population": 188465,
+      "club_exception": false
+    },
+    {
+      "id": 1849845,
+      "city": "Toyokawa",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 184661,
+      "club_exception": false
+    },
+    {
+      "id": 1861107,
+      "city": "Izumi",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 184615,
+      "club_exception": false
+    },
+    {
+      "id": 11611487,
+      "city": "Tachikawa",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 183581,
+      "club_exception": false
+    },
+    {
+      "id": 11612347,
+      "city": "Narashino",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 176197,
+      "club_exception": false
+    },
+    {
+      "id": 2127733,
+      "city": "Tomakomai",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 174806,
+      "club_exception": false
+    },
+    {
+      "id": 2112708,
+      "city": "Hitachi",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 174508,
+      "club_exception": false
+    },
+    {
+      "id": 2111220,
+      "city": "Sakura",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 173740,
+      "club_exception": false
+    },
+    {
+      "id": 1849498,
+      "city": "Ube",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 173733,
+      "club_exception": false
+    },
+    {
+      "id": 1860672,
+      "city": "Kamakura",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 172929,
+      "club_exception": false
+    },
+    {
+      "id": 1861084,
+      "city": "Izumo",
+      "region_id": "JPN-36",
+      "region": "Shimane",
+      "country": "JPN",
+      "population": 172775,
+      "club_exception": false
+    },
+    {
+      "id": 1849186,
+      "city": "Urayasu",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 171362,
+      "club_exception": false
+    },
+    {
+      "id": 1926134,
+      "city": "Imabari",
+      "region_id": "JPN-05",
+      "region": "Ehime",
+      "country": "JPN",
+      "population": 170986,
+      "club_exception": false
+    },
+    {
+      "id": 1851032,
+      "city": "Takaoka",
+      "region_id": "JPN-42",
+      "region": "Toyama",
+      "country": "JPN",
+      "population": 170077,
+      "club_exception": false
+    },
+    {
+      "id": 1855189,
+      "city": "Nishio",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 169984,
+      "club_exception": false
+    },
+    {
+      "id": 2130057,
+      "city": "Hirosaki",
+      "region_id": "JPN-03",
+      "region": "Aomori",
+      "country": "JPN",
+      "population": 168739,
+      "club_exception": false
+    },
+    {
+      "id": 2129376,
+      "city": "Kushiro",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 167875,
+      "club_exception": false
+    },
+    {
+      "id": 1853483,
+      "city": "Oyama",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 167647,
+      "club_exception": false
+    },
+    {
+      "id": 1861171,
+      "city": "Iwata",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 166672,
+      "club_exception": false
+    },
+    {
+      "id": 2128815,
+      "city": "Obihiro",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 166536,
+      "club_exception": false
+    },
+    {
+      "id": 6822138,
+      "city": "Niiza",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 166017,
+      "club_exception": false
+    },
+    {
+      "id": 1863431,
+      "city": "Hadano",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 163787,
+      "club_exception": false
+    },
+    {
+      "id": 1854703,
+      "city": "Ōgaki",
+      "region_id": "JPN-09",
+      "region": "Gifu",
+      "country": "JPN",
+      "population": 161539,
+      "club_exception": false
+    },
+    {
+      "id": 1856775,
+      "city": "Miyakonojō",
+      "region_id": "JPN-25",
+      "region": "Miyazaki",
+      "country": "JPN",
+      "population": 161137,
+      "club_exception": false
+    },
+    {
+      "id": 1907146,
+      "city": "Sayama",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 160843,
+      "club_exception": false
+    },
+    {
+      "id": 11468431,
+      "city": "Matsusaka",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 159145,
+      "club_exception": false
+    },
+    {
+      "id": 1850311,
+      "city": "Tochigi",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 159056,
+      "club_exception": false
+    },
+    {
+      "id": 1849429,
+      "city": "Ueda",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 157480,
+      "club_exception": false
+    },
+    {
+      "id": 6822096,
+      "city": "Hitachinaka",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 156581,
+      "club_exception": false
+    },
+    {
+      "id": 2112312,
+      "city": "Katsuta",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 155968,
+      "club_exception": false
+    },
+    {
+      "id": 1859675,
+      "city": "Kawanishi",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 155165,
+      "club_exception": false
+    },
+    {
+      "id": 1855078,
+      "city": "Noda",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 154114,
+      "club_exception": false
+    },
+    {
+      "id": 1860034,
+      "city": "Kariya",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 153834,
+      "club_exception": false
+    },
+    {
+      "id": 7279570,
+      "city": "Higashimurayama",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 151815,
+      "club_exception": false
+    },
+    {
+      "id": 1858445,
+      "city": "Kukichūō",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 150582,
+      "club_exception": false
+    },
+    {
+      "id": 1856367,
+      "city": "Musashino",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 150149,
+      "club_exception": false
+    },
+    {
+      "id": 11612583,
+      "city": "Shūnan",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 149632,
+      "club_exception": false
+    },
+    {
+      "id": 1858926,
+      "city": "Komaki",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 148872,
+      "club_exception": false
+    },
+    {
+      "id": 1848277,
+      "city": "Yonago",
+      "region_id": "JPN-41",
+      "region": "Tottori",
+      "country": "JPN",
+      "population": 148720,
+      "club_exception": false
+    },
+    {
+      "id": 6822129,
+      "city": "Tama",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 148285,
+      "club_exception": false
+    },
+    {
+      "id": 6822163,
+      "city": "Iruma",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 147166,
+      "club_exception": false
+    },
+    {
+      "id": 1864132,
+      "city": "Fujieda",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 145032,
+      "club_exception": false
+    },
+    {
+      "id": 1865005,
+      "city": "Ashikaga",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 144746,
+      "club_exception": false
+    },
+    {
+      "id": 1860735,
+      "city": "Kakamigahara",
+      "region_id": "JPN-09",
+      "region": "Gifu",
+      "country": "JPN",
+      "population": 144521,
+      "club_exception": false
+    },
+    {
+      "id": 6822099,
+      "city": "Tsuchiura",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 144399,
+      "club_exception": false
+    },
+    {
+      "id": 1858067,
+      "city": "Kusatsu",
+      "region_id": "JPN-35",
+      "region": "Shiga",
+      "country": "JPN",
+      "population": 143913,
+      "club_exception": false
+    },
+    {
+      "id": 1856584,
+      "city": "Moriguchi",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 143096,
+      "club_exception": false
+    },
+    {
+      "id": 1894616,
+      "city": "Okinawa",
+      "region_id": "JPN-47",
+      "region": "Okinawa",
+      "country": "JPN",
+      "population": 142752,
+      "club_exception": false
+    },
+    {
+      "id": 6822137,
+      "city": "Misato, Saitama",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 142145,
+      "club_exception": false
+    },
+    {
+      "id": 1907299,
+      "city": "Asaka",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 141083,
+      "club_exception": false
+    },
+    {
+      "id": 1907301,
+      "city": "Shimotoda",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 140899,
+      "club_exception": false
+    },
+    {
+      "id": 2112576,
+      "city": "Ishinomaki",
+      "region_id": "JPN-24",
+      "region": "Miyagi",
+      "country": "JPN",
+      "population": 140151,
+      "club_exception": false
+    },
+    {
+      "id": 11468429,
+      "city": "Kuwana",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 140051,
+      "club_exception": false
+    },
+    {
+      "id": 1848774,
+      "city": "Yaizu",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 139578,
+      "club_exception": false
+    },
+    {
+      "id": 1859093,
+      "city": "Koga",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 139344,
+      "club_exception": false
+    },
+    {
+      "id": 1857046,
+      "city": "Minō",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 136868,
+      "club_exception": false
+    },
+    {
+      "id": 6822128,
+      "city": "Ebina",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 136516,
+      "club_exception": false
+    },
+    {
+      "id": 1859393,
+      "city": "Kisarazu",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 136166,
+      "club_exception": false
+    },
+    {
+      "id": 1861464,
+      "city": "Isahaya",
+      "region_id": "JPN-27",
+      "region": "Nagasaki",
+      "country": "JPN",
+      "population": 135546,
+      "club_exception": false
+    },
+    {
+      "id": 1861602,
+      "city": "Inazawa",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 134751,
+      "club_exception": false
+    },
+    {
+      "id": 2130404,
+      "city": "Ebetsu",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 133953,
+      "club_exception": false
+    },
+    {
+      "id": 1854162,
+      "city": "Ōme",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 133535,
+      "club_exception": false
+    },
+    {
+      "id": 2111684,
+      "city": "Narita",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 132906,
+      "club_exception": false
+    },
+    {
+      "id": 1850034,
+      "city": "Tondabayashichō",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 132873,
+      "club_exception": false
+    },
+    {
+      "id": 1853008,
+      "city": "Sandachō",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 132858,
+      "club_exception": false
+    },
+    {
+      "id": 1864105,
+      "city": "Fujinomiya",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 132507,
+      "club_exception": false
+    },
+    {
+      "id": 1848004,
+      "city": "Zama",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 132325,
+      "club_exception": false
+    },
+    {
+      "id": 1854083,
+      "city": "Ōmuta",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 131974,
+      "club_exception": false
+    },
+    {
+      "id": 2113164,
+      "city": "Abiko",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 131771,
+      "club_exception": false
+    },
+    {
+      "id": 1860871,
+      "city": "Kadoma",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 131727,
+      "club_exception": false
+    },
+    {
+      "id": 1853992,
+      "city": "Onomichi",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 131170,
+      "club_exception": false
+    },
+    {
+      "id": 1857568,
+      "city": "Matsubara",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 130855,
+      "club_exception": false
+    },
+    {
+      "id": 1858964,
+      "city": "Kokubunji",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 129242,
+      "club_exception": false
+    },
+    {
+      "id": 1861212,
+      "city": "Iwakuni",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 129125,
+      "club_exception": false
+    },
+    {
+      "id": 6822188,
+      "city": "Ōsaki",
+      "region_id": "JPN-24",
+      "region": "Miyagi",
+      "country": "JPN",
+      "population": 128763,
+      "club_exception": false
+    },
+    {
+      "id": 1852663,
+      "city": "Seto",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 127792,
+      "club_exception": false
+    },
+    {
+      "id": 1861835,
+      "city": "Iizuka",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 126364,
+      "club_exception": false
+    },
+    {
+      "id": 11612579,
+      "city": "Koganei",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 126074,
+      "club_exception": false
+    },
+    {
+      "id": 1849563,
+      "city": "Tsuruoka",
+      "region_id": "JPN-44",
+      "region": "Yamagata",
+      "country": "JPN",
+      "population": 125389,
+      "club_exception": false
+    },
+    {
+      "id": 6822153,
+      "city": "Uruma",
+      "region_id": "JPN-47",
+      "region": "Okinawa",
+      "country": "JPN",
+      "population": 125303,
+      "club_exception": false
+    },
+    {
+      "id": 1859951,
+      "city": "Kashihara",
+      "region_id": "JPN-28",
+      "region": "Nara",
+      "country": "JPN",
+      "population": 124521,
+      "club_exception": false
+    },
+    {
+      "id": 1861450,
+      "city": "Ise",
+      "region_id": "JPN-23",
+      "region": "Mie",
+      "country": "JPN",
+      "population": 123533,
+      "club_exception": false
+    },
+    {
+      "id": 7303138,
+      "city": "Kirishima",
+      "region_id": "JPN-18",
+      "region": "Kagoshima",
+      "country": "JPN",
+      "population": 123205,
+      "club_exception": false
+    },
+    {
+      "id": 1848445,
+      "city": "Honmachi",
+      "region_id": "JPN-21",
+      "region": "Kumamoto",
+      "country": "JPN",
+      "population": 123067,
+      "club_exception": false
+    },
+    {
+      "id": 1855425,
+      "city": "Niihama",
+      "region_id": "JPN-05",
+      "region": "Ehime",
+      "country": "JPN",
+      "population": 123059,
+      "club_exception": false
+    },
+    {
+      "id": 1864750,
+      "city": "Beppu",
+      "region_id": "JPN-30",
+      "region": "Ōita",
+      "country": "JPN",
+      "population": 122643,
+      "club_exception": false
+    },
+    {
+      "id": 1859913,
+      "city": "Kashiwara",
+      "region_id": "JPN-28",
+      "region": "Nara",
+      "country": "JPN",
+      "population": 120922,
+      "club_exception": false
+    },
+    {
+      "id": 1861749,
+      "city": "Ikoma",
+      "region_id": "JPN-28",
+      "region": "Nara",
+      "country": "JPN",
+      "population": 120741,
+      "club_exception": false
+    },
+    {
+      "id": 1855095,
+      "city": "Nobeoka",
+      "region_id": "JPN-25",
+      "region": "Miyazaki",
+      "country": "JPN",
+      "population": 119521,
+      "club_exception": false
+    },
+    {
+      "id": 1864416,
+      "city": "Daitō",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 119367,
+      "club_exception": false
+    },
+    {
+      "id": 2129537,
+      "city": "Kitami",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 119135,
+      "club_exception": false
+    },
+    {
+      "id": 6822148,
+      "city": "Aizu-Wakamatsu",
+      "region_id": "JPN-08",
+      "region": "Fukushima",
+      "country": "JPN",
+      "population": 118159,
+      "club_exception": false
+    },
+    {
+      "id": 1860728,
+      "city": "Kakegawa",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 117925,
+      "club_exception": false
+    },
+    {
+      "id": 1863209,
+      "city": "Handa",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 117884,
+      "club_exception": false
+    },
+    {
+      "id": 1852964,
+      "city": "Sano",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 117669,
+      "club_exception": false
+    },
+    {
+      "id": 1860063,
+      "city": "Karatsu",
+      "region_id": "JPN-33",
+      "region": "Saga",
+      "country": "JPN",
+      "population": 117663,
+      "club_exception": false
+    },
+    {
+      "id": 11611628,
+      "city": "Higashikurume",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 117020,
+      "club_exception": false
+    },
+    {
+      "id": 1862302,
+      "city": "Hōfu",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 116925,
+      "club_exception": false
+    },
+    {
+      "id": 1858794,
+      "city": "Kōnosu",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 116828,
+      "club_exception": false
+    },
+    {
+      "id": 6822174,
+      "city": "Nasushiobara",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 115794,
+      "club_exception": false
+    },
+    {
+      "id": 6822152,
+      "city": "Urasoe",
+      "region_id": "JPN-47",
+      "region": "Okinawa",
+      "country": "JPN",
+      "population": 115690,
+      "club_exception": false
+    },
+    {
+      "id": 2128574,
+      "city": "Otaru",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 115333,
+      "club_exception": false
+    },
+    {
+      "id": 2112656,
+      "city": "Ichinoseki",
+      "region_id": "JPN-16",
+      "region": "Iwate",
+      "country": "JPN",
+      "population": 114476,
+      "club_exception": false
+    },
+    {
+      "id": 1863018,
+      "city": "Hatsukaichi",
+      "region_id": "JPN-11",
+      "region": "Hiroshima",
+      "country": "JPN",
+      "population": 114173,
+      "club_exception": false
+    },
+    {
+      "id": 6822132,
+      "city": "Akishima",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 113949,
+      "club_exception": false
+    },
+    {
+      "id": 11612537,
+      "city": "Tōkai",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 113787,
+      "club_exception": false
+    },
+    {
+      "id": 1862636,
+      "city": "Hikone",
+      "region_id": "JPN-35",
+      "region": "Shiga",
+      "country": "JPN",
+      "population": 113647,
+      "club_exception": false
+    },
+    {
+      "id": 1856243,
+      "city": "Nagahama",
+      "region_id": "JPN-35",
+      "region": "Shiga",
+      "country": "JPN",
+      "population": 113636,
+      "club_exception": false
+    },
+    {
+      "id": 6822159,
+      "city": "Fujimino",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 113597,
+      "club_exception": false
+    },
+    {
+      "id": 6822184,
+      "city": "Ōshū",
+      "region_id": "JPN-16",
+      "region": "Iwate",
+      "country": "JPN",
+      "population": 112937,
+      "club_exception": false
+    },
+    {
+      "id": 1848382,
+      "city": "Youkaichi",
+      "region_id": "JPN-35",
+      "region": "Shiga",
+      "country": "JPN",
+      "population": 112819,
+      "club_exception": false
+    },
+    {
+      "id": 1859586,
+      "city": "Kazo",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 112792,
+      "club_exception": false
+    },
+    {
+      "id": 6822147,
+      "city": "Kasuga",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 111023,
+      "club_exception": false
+    },
+    {
+      "id": 1857470,
+      "city": "Matsutō",
+      "region_id": "JPN-15",
+      "region": "Ishikawa",
+      "country": "JPN",
+      "population": 110408,
+      "club_exception": false
+    },
+    {
+      "id": 11611942,
+      "city": "Kamagaya",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 109932,
+      "club_exception": false
+    },
+    {
+      "id": 1857665,
+      "city": "Marugame",
+      "region_id": "JPN-17",
+      "region": "Kagawa",
+      "country": "JPN",
+      "population": 109513,
+      "club_exception": false
+    },
+    {
+      "id": 6825496,
+      "city": "Habikino",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 109479,
+      "club_exception": false
+    },
+    {
+      "id": 1859405,
+      "city": "Kiryū",
+      "region_id": "JPN-10",
+      "region": "Gunma",
+      "country": "JPN",
+      "population": 108991,
+      "club_exception": false
+    },
+    {
+      "id": 1861164,
+      "city": "Iwatsuki",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 108833,
+      "club_exception": false
+    },
+    {
+      "id": 1858910,
+      "city": "Komatsu",
+      "region_id": "JPN-15",
+      "region": "Ishikawa",
+      "country": "JPN",
+      "population": 108509,
+      "club_exception": false
+    },
+    {
+      "id": 1856977,
+      "city": "Mishima",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 107851,
+      "club_exception": false
+    },
+    {
+      "id": 1851193,
+      "city": "Tajimi",
+      "region_id": "JPN-09",
+      "region": "Gifu",
+      "country": "JPN",
+      "population": 107818,
+      "club_exception": false
+    },
+    {
+      "id": 6822179,
+      "city": "Inzai",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 105463,
+      "club_exception": false
+    },
+    {
+      "id": 1861795,
+      "city": "Ikeda",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 104993,
+      "club_exception": false
+    },
+    {
+      "id": 1926054,
+      "city": "Saijō",
+      "region_id": "JPN-05",
+      "region": "Ehime",
+      "country": "JPN",
+      "population": 104791,
+      "club_exception": false
+    },
+    {
+      "id": 2110729,
+      "city": "Toride",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 104524,
+      "club_exception": false
+    },
+    {
+      "id": 1861449,
+      "city": "Isehara",
+      "region_id": "JPN-19",
+      "region": "Kanagawa",
+      "country": "JPN",
+      "population": 103401,
+      "club_exception": false
+    },
+    {
+      "id": 1864572,
+      "city": "Chikushino",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 103311,
+      "club_exception": false
+    },
+    {
+      "id": 1848254,
+      "city": "Yono",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 102364,
+      "club_exception": false
+    },
+    {
+      "id": 1849519,
+      "city": "Tsuyama",
+      "region_id": "JPN-31",
+      "region": "Okayama",
+      "country": "JPN",
+      "population": 102294,
+      "club_exception": false
+    },
+    {
+      "id": 6822216,
+      "city": "Kani",
+      "region_id": "JPN-09",
+      "region": "Gifu",
+      "country": "JPN",
+      "population": 102143,
+      "club_exception": false
+    },
+    {
+      "id": 6822146,
+      "city": "Ōnojō",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 102085,
+      "club_exception": false
+    },
+    {
+      "id": 6825498,
+      "city": "Kawachi-Nagano",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 101692,
+      "club_exception": false
+    },
+    {
+      "id": 1861864,
+      "city": "Iida",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 101536,
+      "club_exception": false
+    },
+    {
+      "id": 1850152,
+      "city": "Tokuyama",
+      "region_id": "JPN-45",
+      "region": "Yamaguchi",
+      "country": "JPN",
+      "population": 101133,
+      "club_exception": false
+    },
+    {
+      "id": 1860112,
+      "city": "Kanoya",
+      "region_id": "JPN-18",
+      "region": "Kagoshima",
+      "country": "JPN",
+      "population": 101096,
+      "club_exception": false
+    },
+    {
+      "id": 6822097,
+      "city": "Chikusei",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 100753,
+      "club_exception": false
+    },
+    {
+      "id": 1853209,
+      "city": "Sakado",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 100275,
+      "club_exception": false
+    },
+    {
+      "id": 1853140,
+      "city": "Sakata",
+      "region_id": "JPN-44",
+      "region": "Yamagata",
+      "country": "JPN",
+      "population": 100273,
+      "club_exception": false
+    },
+    {
+      "id": 1861091,
+      "city": "Izumisano",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 100131,
+      "club_exception": false
+    },
+    {
+      "id": 1863627,
+      "city": "Ginowan",
+      "region_id": "JPN-47",
+      "region": "Okinawa",
+      "country": "JPN",
+      "population": 100125,
+      "club_exception": false
+    },
+    {
+      "id": 1853081,
+      "city": "Saku",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 99131,
+      "club_exception": false
+    },
+    {
+      "id": 11612341,
+      "city": "Itoshima",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 98877,
+      "club_exception": false
+    },
+    {
+      "id": 1858836,
+      "city": "Kōnan",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 98255,
+      "club_exception": false
+    },
+    {
+      "id": 2130452,
+      "city": "Chitose",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 97950,
+      "club_exception": false
+    },
+    {
+      "id": 1860635,
+      "city": "Kameoka",
+      "region_id": "JPN-22",
+      "region": "Kyōto",
+      "country": "JPN",
+      "population": 97181,
+      "club_exception": false
+    },
+    {
+      "id": 11611614,
+      "city": "Munakata",
+      "region_id": "JPN-07",
+      "region": "Fukuoka",
+      "country": "JPN",
+      "population": 97095,
+      "club_exception": false
+    },
+    {
+      "id": 1852607,
+      "city": "Shibata",
+      "region_id": "JPN-29",
+      "region": "Niigata",
+      "country": "JPN",
+      "population": 96236,
+      "club_exception": false
+    },
+    {
+      "id": 2129101,
+      "city": "Muroran",
+      "region_id": "JPN-12",
+      "region": "Hokkaidō",
+      "country": "JPN",
+      "population": 96197,
+      "club_exception": false
+    },
+    {
+      "id": 1852472,
+      "city": "Shimada",
+      "region_id": "JPN-37",
+      "region": "Shizuoka",
+      "country": "JPN",
+      "population": 95719,
+      "club_exception": false
+    },
+    {
+      "id": 6822103,
+      "city": "Kamisu",
+      "region_id": "JPN-14",
+      "region": "Ibaraki",
+      "country": "JPN",
+      "population": 95454,
+      "club_exception": false
+    },
+    {
+      "id": 1854093,
+      "city": "Ōmura",
+      "region_id": "JPN-27",
+      "region": "Nagasaki",
+      "country": "JPN",
+      "population": 95397,
+      "club_exception": false
+    },
+    {
+      "id": 2110480,
+      "city": "Yotsukaidō",
+      "region_id": "JPN-04",
+      "region": "Chiba",
+      "country": "JPN",
+      "population": 95266,
+      "club_exception": false
+    },
+    {
+      "id": 1860098,
+      "city": "Kanuma",
+      "region_id": "JPN-38",
+      "region": "Tochigi",
+      "country": "JPN",
+      "population": 94903,
+      "club_exception": false
+    },
+    {
+      "id": 2112823,
+      "city": "Hanamaki",
+      "region_id": "JPN-16",
+      "region": "Iwate",
+      "country": "JPN",
+      "population": 94691,
+      "club_exception": false
+    },
+    {
+      "id": 1852984,
+      "city": "Sanjō",
+      "region_id": "JPN-29",
+      "region": "Niigata",
+      "country": "JPN",
+      "population": 94642,
+      "club_exception": false
+    },
+    {
+      "id": 2110498,
+      "city": "Yonezawa",
+      "region_id": "JPN-44",
+      "region": "Yamagata",
+      "country": "JPN",
+      "population": 94486,
+      "club_exception": false
+    },
+    {
+      "id": 6822111,
+      "city": "Azumino",
+      "region_id": "JPN-26",
+      "region": "Nagano",
+      "country": "JPN",
+      "population": 94222,
+      "club_exception": false
+    },
+    {
+      "id": 1864985,
+      "city": "Ashiya",
+      "region_id": "JPN-13",
+      "region": "Hyōgo",
+      "country": "JPN",
+      "population": 93922,
+      "club_exception": false
+    },
+    {
+      "id": 1848499,
+      "city": "Yashio",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 93363,
+      "club_exception": false
+    },
+    {
+      "id": 11612578,
+      "city": "Inagi",
+      "region_id": "JPN-40",
+      "region": "Tōkyō",
+      "country": "JPN",
+      "population": 93151,
+      "club_exception": false
+    },
+    {
+      "id": 1854803,
+      "city": "Ōbu",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 93123,
+      "club_exception": false
+    },
+    {
+      "id": 2112227,
+      "city": "Kitakami",
+      "region_id": "JPN-16",
+      "region": "Iwate",
+      "country": "JPN",
+      "population": 93045,
+      "club_exception": false
+    },
+    {
+      "id": 1860765,
+      "city": "Kaizuka",
+      "region_id": "JPN-32",
+      "region": "Ōsaka",
+      "country": "JPN",
+      "population": 92632,
+      "club_exception": false
+    },
+    {
+      "id": 1857766,
+      "city": "Maizuru",
+      "region_id": "JPN-22",
+      "region": "Kyōto",
+      "country": "JPN",
+      "population": 92465,
+      "club_exception": false
+    },
+    {
+      "id": 1852736,
+      "city": "Satsumasendai",
+      "region_id": "JPN-18",
+      "region": "Kagoshima",
+      "country": "JPN",
+      "population": 92403,
+      "club_exception": false
+    },
+    {
+      "id": 11611626,
+      "city": "Sakai",
+      "region_id": "JPN-06",
+      "region": "Fukui",
+      "country": "JPN",
+      "population": 92210,
+      "club_exception": false
+    },
+    {
+      "id": 6822209,
+      "city": "Nisshin",
+      "region_id": "JPN-01",
+      "region": "Aichi",
+      "country": "JPN",
+      "population": 91795,
+      "club_exception": false
+    },
+    {
+      "id": 6822162,
+      "city": "Higashi-Matsuyama",
+      "region_id": "JPN-34",
+      "region": "Saitama",
+      "country": "JPN",
+      "population": 91791,
+      "club_exception": false
+    },
+    {
+      "id": 6822199,
+      "city": "Daisen",
+      "region_id": "JPN-02",
+      "region": "Akita",
+      "country": "JPN",
+      "population": 91143,
+      "club_exception": false
+    },
+    {
+      "id": 6822125,
+      "city": "Imizu",
+      "region_id": "JPN-42",
+      "region": "Toyama",
+      "country": "JPN",
+      "population": 90742,
+      "club_exception": false
+    }
+  ],
+  "rank": 17
+}

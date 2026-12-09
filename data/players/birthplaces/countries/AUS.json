@@ -1,0 +1,1806 @@
+{
+  "code": "AUS",
+  "cities": [
+    {
+      "id": 2147714,
+      "city": "Sydney",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 5638830,
+      "club_exception": false
+    },
+    {
+      "id": 2158177,
+      "city": "Melbourne",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 5435590,
+      "club_exception": false
+    },
+    {
+      "id": 2174003,
+      "city": "Brisbane",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 2780063,
+      "club_exception": false
+    },
+    {
+      "id": 2063523,
+      "city": "Perth",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 2384371,
+      "club_exception": false
+    },
+    {
+      "id": 2078025,
+      "city": "Adelaide",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 1469163,
+      "club_exception": false
+    },
+    {
+      "id": 2165087,
+      "city": "Gold Coast",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 640778,
+      "club_exception": false
+    },
+    {
+      "id": 2155472,
+      "city": "Newcastle",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 508437,
+      "club_exception": false
+    },
+    {
+      "id": 10630449,
+      "city": "Sunshine Coast",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 398840,
+      "club_exception": false
+    },
+    {
+      "id": 2172517,
+      "city": "Canberra",
+      "region_id": "AUS-01",
+      "region": "Australian Capital Territory",
+      "country": "AUS",
+      "population": 367752,
+      "club_exception": false
+    },
+    {
+      "id": 8310663,
+      "city": "Central Coast",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 346596,
+      "club_exception": false
+    },
+    {
+      "id": 7281838,
+      "city": "Logan City",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 345098,
+      "club_exception": false
+    },
+    {
+      "id": 2165798,
+      "city": "Geelong",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 282809,
+      "club_exception": false
+    },
+    {
+      "id": 2171507,
+      "city": "Wollongong",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 280153,
+      "club_exception": false
+    },
+    {
+      "id": 2163355,
+      "city": "Hobart",
+      "region_id": "AUS-06",
+      "region": "Tasmania",
+      "country": "AUS",
+      "population": 254930,
+      "club_exception": false
+    },
+    {
+      "id": 2146142,
+      "city": "Townsville",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 201313,
+      "club_exception": false
+    },
+    {
+      "id": 2172797,
+      "city": "Cairns",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 153075,
+      "club_exception": false
+    },
+    {
+      "id": 2146268,
+      "city": "Toowoomba",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 142163,
+      "club_exception": false
+    },
+    {
+      "id": 2073124,
+      "city": "Darwin",
+      "region_id": "AUS-03",
+      "region": "Northern Territory",
+      "country": "AUS",
+      "population": 139902,
+      "club_exception": false
+    },
+    {
+      "id": 2177091,
+      "city": "Ballarat",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 111973,
+      "club_exception": false
+    },
+    {
+      "id": 2067119,
+      "city": "Mandurah",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 107643,
+      "club_exception": false
+    },
+    {
+      "id": 2176187,
+      "city": "Bendigo",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 103034,
+      "club_exception": false
+    },
+    {
+      "id": 2172710,
+      "city": "Caloundra",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 96305,
+      "club_exception": false
+    },
+    {
+      "id": 2160517,
+      "city": "Launceston",
+      "region_id": "AUS-06",
+      "region": "Tasmania",
+      "country": "AUS",
+      "population": 90953,
+      "club_exception": false
+    },
+    {
+      "id": 2159045,
+      "city": "Maitland",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 89597,
+      "club_exception": false
+    },
+    {
+      "id": 2159220,
+      "city": "Mackay",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 84333,
+      "club_exception": false
+    },
+    {
+      "id": 2151437,
+      "city": "Rockhampton",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 81021,
+      "club_exception": false
+    },
+    {
+      "id": 2171085,
+      "city": "Coffs Harbour",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 78759,
+      "club_exception": false
+    },
+    {
+      "id": 2075432,
+      "city": "Bunbury",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 76452,
+      "club_exception": false
+    },
+    {
+      "id": 2173323,
+      "city": "Bundaberg",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 73747,
+      "club_exception": false
+    },
+    {
+      "id": 7302628,
+      "city": "Adelaide Hills",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 72260,
+      "club_exception": false
+    },
+    {
+      "id": 6354957,
+      "city": "Hervey Bay",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 52230,
+      "club_exception": false
+    },
+    {
+      "id": 2152659,
+      "city": "Port Macquarie",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 51965,
+      "club_exception": false
+    },
+    {
+      "id": 2165478,
+      "city": "Gladstone",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 45185,
+      "club_exception": false
+    },
+    {
+      "id": 2147497,
+      "city": "Tamworth",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 43874,
+      "club_exception": false
+    },
+    {
+      "id": 2168305,
+      "city": "Dubbo",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 43516,
+      "club_exception": false
+    },
+    {
+      "id": 2154219,
+      "city": "Orange",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 41920,
+      "club_exception": false
+    },
+    {
+      "id": 2143285,
+      "city": "Wodonga",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 38949,
+      "club_exception": false
+    },
+    {
+      "id": 2070998,
+      "city": "Geraldton",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 38595,
+      "club_exception": false
+    },
+    {
+      "id": 8015209,
+      "city": "St Albans",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 37629,
+      "club_exception": false
+    },
+    {
+      "id": 2176632,
+      "city": "Bathurst",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 36230,
+      "club_exception": false
+    },
+    {
+      "id": 2077963,
+      "city": "Albany",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 35053,
+      "club_exception": false
+    },
+    {
+      "id": 2157698,
+      "city": "Mildura",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 34565,
+      "club_exception": false
+    },
+    {
+      "id": 2166143,
+      "city": "Frankston East",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 34457,
+      "club_exception": false
+    },
+    {
+      "id": 6301965,
+      "city": "Palmerston",
+      "region_id": "AUS-03",
+      "region": "Northern Territory",
+      "country": "AUS",
+      "population": 33695,
+      "club_exception": false
+    },
+    {
+      "id": 2144528,
+      "city": "Warrnambool",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 32894,
+      "club_exception": false
+    },
+    {
+      "id": 2149645,
+      "city": "Shepparton",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 32067,
+      "club_exception": false
+    },
+    {
+      "id": 2159851,
+      "city": "Liverpool",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 31078,
+      "club_exception": false
+    },
+    {
+      "id": 2068079,
+      "city": "Kwinana",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 30433,
+      "club_exception": false
+    },
+    {
+      "id": 7281840,
+      "city": "Parramatta",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 30211,
+      "club_exception": false
+    },
+    {
+      "id": 2144764,
+      "city": "Wangaratta",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 29808,
+      "club_exception": false
+    },
+    {
+      "id": 2068823,
+      "city": "Kalgoorlie-Boulder",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 29072,
+      "club_exception": false
+    },
+    {
+      "id": 2158562,
+      "city": "Maryborough",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 27489,
+      "club_exception": false
+    },
+    {
+      "id": 2075265,
+      "city": "Busselton",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 27233,
+      "club_exception": false
+    },
+    {
+      "id": 2146108,
+      "city": "Traralgon",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 26907,
+      "club_exception": false
+    },
+    {
+      "id": 2168943,
+      "city": "Devonport",
+      "region_id": "AUS-06",
+      "region": "Tasmania",
+      "country": "AUS",
+      "population": 26150,
+      "club_exception": false
+    },
+    {
+      "id": 2077895,
+      "city": "Alice Springs",
+      "region_id": "AUS-03",
+      "region": "Northern Territory",
+      "country": "AUS",
+      "population": 25912,
+      "club_exception": false
+    },
+    {
+      "id": 2156643,
+      "city": "Mount Gambier",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 25591,
+      "club_exception": false
+    },
+    {
+      "id": 2177394,
+      "city": "Bacchus Marsh",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 24717,
+      "club_exception": false
+    },
+    {
+      "id": 2164837,
+      "city": "Goulburn",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 24565,
+      "club_exception": false
+    },
+    {
+      "id": 2171845,
+      "city": "Cessnock",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 23211,
+      "club_exception": false
+    },
+    {
+      "id": 2163137,
+      "city": "Hornsby",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 22462,
+      "club_exception": false
+    },
+    {
+      "id": 2164129,
+      "city": "Gympie",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 22424,
+      "club_exception": false
+    },
+    {
+      "id": 2065665,
+      "city": "Mount Barker",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 21554,
+      "club_exception": false
+    },
+    {
+      "id": 2177671,
+      "city": "Armidale",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 21312,
+      "club_exception": false
+    },
+    {
+      "id": 7932629,
+      "city": "Balwyn North",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 21302,
+      "club_exception": false
+    },
+    {
+      "id": 2155787,
+      "city": "Narangba",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 20910,
+      "club_exception": false
+    },
+    {
+      "id": 2058430,
+      "city": "Whyalla",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 20880,
+      "club_exception": false
+    },
+    {
+      "id": 2164422,
+      "city": "Griffith",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 20569,
+      "club_exception": false
+    },
+    {
+      "id": 2173125,
+      "city": "Burnie",
+      "region_id": "AUS-06",
+      "region": "Tasmania",
+      "country": "AUS",
+      "population": 20417,
+      "club_exception": false
+    },
+    {
+      "id": 2071059,
+      "city": "Gawler",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 20006,
+      "club_exception": false
+    },
+    {
+      "id": 2144604,
+      "city": "Warragul",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 19856,
+      "club_exception": false
+    },
+    {
+      "id": 2164771,
+      "city": "Grafton",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 19255,
+      "club_exception": false
+    },
+    {
+      "id": 2146218,
+      "city": "Torquay",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 18534,
+      "club_exception": false
+    },
+    {
+      "id": 2065594,
+      "city": "Mount Isa",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 18317,
+      "club_exception": false
+    },
+    {
+      "id": 2172434,
+      "city": "Capalaba",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 18002,
+      "club_exception": false
+    },
+    {
+      "id": 2177233,
+      "city": "Bairnsdale",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 17666,
+      "club_exception": false
+    },
+    {
+      "id": 2176639,
+      "city": "Batemans Bay",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 17519,
+      "club_exception": false
+    },
+    {
+      "id": 2173911,
+      "city": "Broken Hill",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 17456,
+      "club_exception": false
+    },
+    {
+      "id": 6620339,
+      "city": "Karratha",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 17013,
+      "club_exception": false
+    },
+    {
+      "id": 2163055,
+      "city": "Horsham",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 16985,
+      "club_exception": false
+    },
+    {
+      "id": 2147381,
+      "city": "Taree",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 16359,
+      "club_exception": false
+    },
+    {
+      "id": 2156034,
+      "city": "Muswellbrook",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 16000,
+      "club_exception": false
+    },
+    {
+      "id": 2144502,
+      "city": "Warwick",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 15380,
+      "club_exception": false
+    },
+    {
+      "id": 2062338,
+      "city": "Rockingham",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 15312,
+      "club_exception": false
+    },
+    {
+      "id": 2063042,
+      "city": "Port Hedland",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 15298,
+      "club_exception": false
+    },
+    {
+      "id": 7932622,
+      "city": "Burwood",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 15147,
+      "club_exception": false
+    },
+    {
+      "id": 2167817,
+      "city": "Echuca",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 15056,
+      "club_exception": false
+    },
+    {
+      "id": 2144949,
+      "city": "Wallan",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 15004,
+      "club_exception": false
+    },
+    {
+      "id": 2167426,
+      "city": "Emerald",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 14906,
+      "club_exception": false
+    },
+    {
+      "id": 2075720,
+      "city": "Broome",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 14660,
+      "club_exception": false
+    },
+    {
+      "id": 2062944,
+      "city": "Prospect",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 14584,
+      "club_exception": false
+    },
+    {
+      "id": 2065176,
+      "city": "Murray Bridge",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 14491,
+      "club_exception": false
+    },
+    {
+      "id": 2150615,
+      "city": "Sale",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 14296,
+      "club_exception": false
+    },
+    {
+      "id": 11694936,
+      "city": "West Wodonga",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 14281,
+      "club_exception": false
+    },
+    {
+      "id": 2166819,
+      "city": "Fawkner",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 14274,
+      "club_exception": false
+    },
+    {
+      "id": 12069926,
+      "city": "Ocean Grove",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 14165,
+      "club_exception": false
+    },
+    {
+      "id": 2063030,
+      "city": "Port Pirie",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 13896,
+      "club_exception": false
+    },
+    {
+      "id": 2071860,
+      "city": "Esperance",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 13883,
+      "club_exception": false
+    },
+    {
+      "id": 2063036,
+      "city": "Port Lincoln",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 13810,
+      "club_exception": false
+    },
+    {
+      "id": 2166309,
+      "city": "Forster",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 13660,
+      "club_exception": false
+    },
+    {
+      "id": 2156825,
+      "city": "Morwell",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 13620,
+      "club_exception": false
+    },
+    {
+      "id": 2164966,
+      "city": "Goonellabah",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 13351,
+      "club_exception": false
+    },
+    {
+      "id": 2066756,
+      "city": "Maylands",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 13199,
+      "club_exception": false
+    },
+    {
+      "id": 2172586,
+      "city": "Campbelltown",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 13193,
+      "club_exception": false
+    },
+    {
+      "id": 11694935,
+      "city": "Coomera",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 13165,
+      "club_exception": false
+    },
+    {
+      "id": 2151932,
+      "city": "Redfern",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 13072,
+      "club_exception": false
+    },
+    {
+      "id": 2063056,
+      "city": "Port Augusta",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 12788,
+      "club_exception": false
+    },
+    {
+      "id": 2169535,
+      "city": "Dalby",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 12758,
+      "club_exception": false
+    },
+    {
+      "id": 8348771,
+      "city": "Zetland",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 12622,
+      "club_exception": false
+    },
+    {
+      "id": 2143069,
+      "city": "Woodridge",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 12579,
+      "club_exception": false
+    },
+    {
+      "id": 12008915,
+      "city": "Figtree",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 12335,
+      "club_exception": false
+    },
+    {
+      "id": 7932643,
+      "city": "Caulfield South",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 12328,
+      "club_exception": false
+    },
+    {
+      "id": 2064768,
+      "city": "Newman",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 12316,
+      "club_exception": false
+    },
+    {
+      "id": 6533368,
+      "city": "Moranbah",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 12068,
+      "club_exception": false
+    },
+    {
+      "id": 2162662,
+      "city": "Inverell",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 12057,
+      "club_exception": false
+    },
+    {
+      "id": 2164784,
+      "city": "Gracemere",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 12023,
+      "club_exception": false
+    },
+    {
+      "id": 2168372,
+      "city": "Drouin",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 11887,
+      "club_exception": false
+    },
+    {
+      "id": 2152361,
+      "city": "Pymble",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 11775,
+      "club_exception": false
+    },
+    {
+      "id": 2145796,
+      "city": "Turramurra",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 11690,
+      "club_exception": false
+    },
+    {
+      "id": 2146302,
+      "city": "Toongabbie West",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 11578,
+      "club_exception": false
+    },
+    {
+      "id": 2147756,
+      "city": "Swan Hill",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 11508,
+      "club_exception": false
+    },
+    {
+      "id": 2156404,
+      "city": "Mudgee",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 11457,
+      "club_exception": false
+    },
+    {
+      "id": 2070106,
+      "city": "Happy Valley",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 11420,
+      "club_exception": false
+    },
+    {
+      "id": 2174444,
+      "city": "Bowen",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 11417,
+      "club_exception": false
+    },
+    {
+      "id": 2161658,
+      "city": "Kempsey",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 11073,
+      "club_exception": false
+    },
+    {
+      "id": 2167449,
+      "city": "Elsternwick",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 10887,
+      "club_exception": false
+    },
+    {
+      "id": 2157243,
+      "city": "Mona Vale",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 10877,
+      "club_exception": false
+    },
+    {
+      "id": 2172153,
+      "city": "Casino",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 10863,
+      "club_exception": false
+    },
+    {
+      "id": 2174400,
+      "city": "Bowral",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 10764,
+      "club_exception": false
+    },
+    {
+      "id": 2171069,
+      "city": "Colac",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 10500,
+      "club_exception": false
+    },
+    {
+      "id": 2164025,
+      "city": "Hamilton",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 10346,
+      "club_exception": false
+    },
+    {
+      "id": 2161376,
+      "city": "Kingaroy",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 10266,
+      "club_exception": false
+    },
+    {
+      "id": 2142245,
+      "city": "Young",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 10160,
+      "club_exception": false
+    },
+    {
+      "id": 2205629,
+      "city": "New Lambton",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 10016,
+      "club_exception": false
+    },
+    {
+      "id": 2170139,
+      "city": "Cowra",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9996,
+      "club_exception": false
+    },
+    {
+      "id": 2153778,
+      "city": "Parkes",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9832,
+      "club_exception": false
+    },
+    {
+      "id": 2156927,
+      "city": "Moree",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9779,
+      "club_exception": false
+    },
+    {
+      "id": 2164206,
+      "city": "Gunnedah",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9761,
+      "club_exception": false
+    },
+    {
+      "id": 2151886,
+      "city": "Redlynch",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 9666,
+      "club_exception": false
+    },
+    {
+      "id": 2154787,
+      "city": "Nowra",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9598,
+      "club_exception": false
+    },
+    {
+      "id": 2152667,
+      "city": "Portland",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 9375,
+      "club_exception": false
+    },
+    {
+      "id": 2157343,
+      "city": "Moe",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 9375,
+      "club_exception": false
+    },
+    {
+      "id": 2176225,
+      "city": "Benalla",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 9316,
+      "club_exception": false
+    },
+    {
+      "id": 6695255,
+      "city": "Joondalup",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 9302,
+      "club_exception": false
+    },
+    {
+      "id": 2155412,
+      "city": "Newport",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9048,
+      "club_exception": false
+    },
+    {
+      "id": 2145765,
+      "city": "Tweed Heads",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 9017,
+      "club_exception": false
+    },
+    {
+      "id": 6943474,
+      "city": "Athelstone",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 8992,
+      "club_exception": false
+    },
+    {
+      "id": 2177069,
+      "city": "Ballina",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8911,
+      "club_exception": false
+    },
+    {
+      "id": 2177413,
+      "city": "Ayr",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 8818,
+      "club_exception": false
+    },
+    {
+      "id": 2161678,
+      "city": "Kelso",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8798,
+      "club_exception": false
+    },
+    {
+      "id": 2165488,
+      "city": "Gisborne",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 8725,
+      "club_exception": false
+    },
+    {
+      "id": 2160413,
+      "city": "Leeton",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8634,
+      "club_exception": false
+    },
+    {
+      "id": 2158767,
+      "city": "Mareeba",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 8585,
+      "club_exception": false
+    },
+    {
+      "id": 2065710,
+      "city": "Mosman Park",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 8566,
+      "club_exception": false
+    },
+    {
+      "id": 2177756,
+      "city": "Ararat",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 8500,
+      "club_exception": false
+    },
+    {
+      "id": 2166368,
+      "city": "Forbes",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8481,
+      "club_exception": false
+    },
+    {
+      "id": 2078766,
+      "city": "Quinns Rocks",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 8442,
+      "club_exception": false
+    },
+    {
+      "id": 2156777,
+      "city": "Moss Vale",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8430,
+      "club_exception": false
+    },
+    {
+      "id": 2076752,
+      "city": "Bentley",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 8323,
+      "club_exception": false
+    },
+    {
+      "id": 2156974,
+      "city": "Mooroopna",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 8312,
+      "club_exception": false
+    },
+    {
+      "id": 2169386,
+      "city": "Darley",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 8281,
+      "club_exception": false
+    },
+    {
+      "id": 6943561,
+      "city": "Mango Hill",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 8271,
+      "club_exception": false
+    },
+    {
+      "id": 2161776,
+      "city": "Katoomba",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 8268,
+      "club_exception": false
+    },
+    {
+      "id": 2176868,
+      "city": "Bargara",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 8170,
+      "club_exception": false
+    },
+    {
+      "id": 2062013,
+      "city": "Salisbury",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 8136,
+      "club_exception": false
+    },
+    {
+      "id": 2075056,
+      "city": "Campbelltown",
+      "region_id": "AUS-05",
+      "region": "South Australia",
+      "country": "AUS",
+      "population": 8130,
+      "club_exception": false
+    },
+    {
+      "id": 11695440,
+      "city": "West Busselton",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 8072,
+      "club_exception": false
+    },
+    {
+      "id": 2171722,
+      "city": "Charters Towers",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 8040,
+      "club_exception": false
+    },
+    {
+      "id": 2078904,
+      "city": "Claremont",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 8033,
+      "club_exception": false
+    },
+    {
+      "id": 12217997,
+      "city": "Aintree",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7982,
+      "club_exception": false
+    },
+    {
+      "id": 2155742,
+      "city": "Narrabri",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 7866,
+      "club_exception": false
+    },
+    {
+      "id": 2161415,
+      "city": "Kilmore",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7865,
+      "club_exception": false
+    },
+    {
+      "id": 2158561,
+      "city": "Maryborough",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7830,
+      "club_exception": false
+    },
+    {
+      "id": 2169068,
+      "city": "Deniliquin",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 7793,
+      "club_exception": false
+    },
+    {
+      "id": 6931015,
+      "city": "Kelvin Grove",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7766,
+      "club_exception": false
+    },
+    {
+      "id": 2162586,
+      "city": "Irymple",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7700,
+      "club_exception": false
+    },
+    {
+      "id": 6951440,
+      "city": "Tamborine Mountain",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7675,
+      "club_exception": false
+    },
+    {
+      "id": 2142447,
+      "city": "Yarrawonga",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7630,
+      "club_exception": false
+    },
+    {
+      "id": 2177541,
+      "city": "Atherton",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7576,
+      "club_exception": false
+    },
+    {
+      "id": 2066981,
+      "city": "Margaret River",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 7571,
+      "club_exception": false
+    },
+    {
+      "id": 2172106,
+      "city": "Castlemaine",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7506,
+      "club_exception": false
+    },
+    {
+      "id": 2074113,
+      "city": "Collie",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 7396,
+      "club_exception": false
+    },
+    {
+      "id": 2163701,
+      "city": "Healesville",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7382,
+      "club_exception": false
+    },
+    {
+      "id": 2171596,
+      "city": "Chinchilla",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7347,
+      "club_exception": false
+    },
+    {
+      "id": 2175341,
+      "city": "Blaxland",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 7288,
+      "club_exception": false
+    },
+    {
+      "id": 2171320,
+      "city": "Clifton Springs",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7264,
+      "club_exception": false
+    },
+    {
+      "id": 2078894,
+      "city": "East Fremantle",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 7209,
+      "club_exception": false
+    },
+    {
+      "id": 11695435,
+      "city": "Kalamunda",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 7163,
+      "club_exception": false
+    },
+    {
+      "id": 2073603,
+      "city": "Cottesloe",
+      "region_id": "AUS-08",
+      "region": "Western Australia",
+      "country": "AUS",
+      "population": 7136,
+      "club_exception": false
+    },
+    {
+      "id": 2151187,
+      "city": "Roma",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7105,
+      "club_exception": false
+    },
+    {
+      "id": 2160910,
+      "city": "Kyabram",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7099,
+      "club_exception": false
+    },
+    {
+      "id": 7302624,
+      "city": "Phillip Island",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 7071,
+      "club_exception": false
+    },
+    {
+      "id": 2155135,
+      "city": "Noosa Heads",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7041,
+      "club_exception": false
+    },
+    {
+      "id": 2142316,
+      "city": "Yeppoon",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7037,
+      "club_exception": false
+    },
+    {
+      "id": 7304352,
+      "city": "Sanctuary Point",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 7020,
+      "club_exception": false
+    },
+    {
+      "id": 2165828,
+      "city": "Gatton",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7003,
+      "club_exception": false
+    },
+    {
+      "id": 2145361,
+      "city": "Urraween",
+      "region_id": "AUS-04",
+      "region": "Queensland",
+      "country": "AUS",
+      "population": 7000,
+      "club_exception": false
+    },
+    {
+      "id": 2142648,
+      "city": "Yamba",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 6913,
+      "club_exception": false
+    },
+    {
+      "id": 2160885,
+      "city": "Kyneton",
+      "region_id": "AUS-07",
+      "region": "Victoria",
+      "country": "AUS",
+      "population": 6904,
+      "club_exception": false
+    },
+    {
+      "id": 2161515,
+      "city": "Kiama",
+      "region_id": "AUS-02",
+      "region": "New South Wales",
+      "country": "AUS",
+      "population": 6836,
+      "club_exception": false
+    }
+  ],
+  "rank": 26
+}
