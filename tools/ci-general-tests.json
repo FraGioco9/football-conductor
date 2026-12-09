@@ -23,6 +23,8 @@
     "tests/fe-04-accessibility-i18n.test.mjs",
     "tests/backend-test-discovery.test.mjs",
     "tests/ci-general-contract.test.mjs",
+    "tests/branding.test.mjs",
+    "tests/dev-standings-preview.test.mjs",
     "tests/cloudflare-preview-package-workflow.test.mjs",
     "tests/g10-access-03.test.mjs",
     "tests/club-crest-metadata.test.mjs"

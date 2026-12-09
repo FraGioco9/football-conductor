@@ -21,11 +21,11 @@ it('Production-stamped data cannot be opened by local or Preview modes, includin
  for(const mode of ['local','preview'])for(const path of ['/api/account/session','/api/admin/world','/api/world','/api/competitions/IT-1/seasons/1','/api/calendar/seasons/1/days/1'])expect((await call(mode,path)).status).toBe(503);
 });
 
-it('both guard names reject invalid or duplicate values and non-Preview pools before dispatch',async()=>{
+it('canonical guard rejects retired, invalid or duplicate values and non-Preview pools before dispatch',async()=>{
  const names=['X-FA-Expected-Pool','X-FC-Expected-Pool'];
- const cases:Record<string,string>[]=[{},...names.map(name=>({[name]:'dev-preview'})),{'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'dev-preview'}];
+ const cases:Record<string,string>[]=[{}, {'X-FC-Expected-Pool':'dev-preview'}];
  const forbidden:Record<string,string>[]=names.flatMap(name=>['','production','dev-preview, dev-preview','DEV-PREVIEW'].map(value=>({[name]:value})));
- forbidden.push({'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'production'});
+ forbidden.push({'X-FA-Expected-Pool':'dev-preview'},{'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'dev-preview'},{'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'production'});
  for(const headers of [...cases,...forbidden])for(const mode of ['local','production','preview']){
   const valid=cases.includes(headers)&&(Object.keys(headers).length===0||mode==='preview');
   const res=await worker.fetch(new Request('https://preview.example.invalid/not-a-route',{headers}),{...binding,PLAYER_MODE:mode});

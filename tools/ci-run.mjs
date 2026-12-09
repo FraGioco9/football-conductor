@@ -9,7 +9,7 @@ const divider=process.argv.indexOf('--');
 if(divider<0||!process.argv[divider+1])throw Error('Usage: node tools/ci-run.mjs LABEL -- COMMAND [ARG ...]');
 const label=(process.argv[2]||'suite').replace(/[^a-zA-Z0-9_-]/g,'-');
 const command=process.argv.slice(divider+1),start=performance.now();
-const dir=process.env.FC_CI_REPORT_DIR||join(process.env.RUNNER_TEMP||tmpdir(),'fa-ci-artifacts');mkdirSync(dir,{recursive:true});
+const dir=process.env.FC_CI_REPORT_DIR||join(process.env.RUNNER_TEMP||tmpdir(),'fc-ci-artifacts');mkdirSync(dir,{recursive:true});
 const stem=dir+'/'+label+'-'+Date.now();let text='',firstFailureMs=null,firstDiagnosticMs=null;
 writeFileSync(stem+'.log','');
 let executable=command[0],args=command.slice(1);

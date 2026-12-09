@@ -1,0 +1,456 @@
+{
+  "code": "VEN",
+  "cities": [
+    {
+      "id": 3646738,
+      "city": "Caracas",
+      "region_id": "VEN-25",
+      "region": "Distrito Federal",
+      "country": "VEN",
+      "population": 3000000,
+      "club_exception": false
+    },
+    {
+      "id": 3633009,
+      "city": "Maracaibo",
+      "region_id": "VEN-23",
+      "region": "Zulia",
+      "country": "VEN",
+      "population": 1752602,
+      "club_exception": false
+    },
+    {
+      "id": 3625549,
+      "city": "Valencia",
+      "region_id": "VEN-07",
+      "region": "Carabobo",
+      "country": "VEN",
+      "population": 1619470,
+      "club_exception": false
+    },
+    {
+      "id": 3648522,
+      "city": "Barquisimeto",
+      "region_id": "VEN-13",
+      "region": "Lara",
+      "country": "VEN",
+      "population": 1240714,
+      "club_exception": false
+    },
+    {
+      "id": 3645528,
+      "city": "Ciudad Guayana",
+      "region_id": "VEN-06",
+      "region": "Bolívar",
+      "country": "VEN",
+      "population": 978202,
+      "club_exception": false
+    },
+    {
+      "id": 3648559,
+      "city": "Barcelona",
+      "region_id": "VEN-02",
+      "region": "Anzoátegui",
+      "country": "VEN",
+      "population": 815141,
+      "club_exception": false
+    },
+    {
+      "id": 3778045,
+      "city": "Maturín",
+      "region_id": "VEN-16",
+      "region": "Monagas",
+      "country": "VEN",
+      "population": 647459,
+      "club_exception": false
+    },
+    {
+      "id": 3632998,
+      "city": "Maracay",
+      "region_id": "VEN-04",
+      "region": "Aragua",
+      "country": "VEN",
+      "population": 464700,
+      "club_exception": false
+    },
+    {
+      "id": 3645532,
+      "city": "Ciudad Bolívar",
+      "region_id": "VEN-06",
+      "region": "Bolívar",
+      "country": "VEN",
+      "population": 412619,
+      "club_exception": false
+    },
+    {
+      "id": 3644768,
+      "city": "Cumaná",
+      "region_id": "VEN-19",
+      "region": "Sucre",
+      "country": "VEN",
+      "population": 405626,
+      "club_exception": false
+    },
+    {
+      "id": 3648546,
+      "city": "Barinas",
+      "region_id": "VEN-05",
+      "region": "Barinas",
+      "country": "VEN",
+      "population": 397279,
+      "club_exception": false
+    },
+    {
+      "id": 3629672,
+      "city": "Puerto de La Cruz",
+      "region_id": "VEN-02",
+      "region": "Anzoátegui",
+      "country": "VEN",
+      "population": 370000,
+      "club_exception": false
+    },
+    {
+      "id": 3630297,
+      "city": "Petare",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 364684,
+      "club_exception": false
+    },
+    {
+      "id": 3647651,
+      "city": "Cabimas",
+      "region_id": "VEN-23",
+      "region": "Zulia",
+      "country": "VEN",
+      "population": 351736,
+      "club_exception": false
+    },
+    {
+      "id": 3625829,
+      "city": "Turmero",
+      "region_id": "VEN-04",
+      "region": "Aragua",
+      "country": "VEN",
+      "population": 344700,
+      "club_exception": false
+    },
+    {
+      "id": 3632308,
+      "city": "Mérida",
+      "region_id": "VEN-14",
+      "region": "Mérida",
+      "country": "VEN",
+      "population": 300000,
+      "club_exception": false
+    },
+    {
+      "id": 3628473,
+      "city": "San Cristóbal",
+      "region_id": "VEN-20",
+      "region": "Táchira",
+      "country": "VEN",
+      "population": 289852,
+      "club_exception": false
+    },
+    {
+      "id": 3487903,
+      "city": "Alto Barinas",
+      "region_id": "VEN-05",
+      "region": "Barinas",
+      "country": "VEN",
+      "population": 284289,
+      "club_exception": false
+    },
+    {
+      "id": 3627047,
+      "city": "Santa Teresa del Tuy",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 278890,
+      "club_exception": false
+    },
+    {
+      "id": 3633622,
+      "city": "Los Teques",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 252242,
+      "club_exception": false
+    },
+    {
+      "id": 3640049,
+      "city": "Guarenas",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 248588,
+      "club_exception": false
+    },
+    {
+      "id": 3645213,
+      "city": "Coro",
+      "region_id": "VEN-11",
+      "region": "Falcón",
+      "country": "VEN",
+      "population": 246657,
+      "club_exception": false
+    },
+    {
+      "id": 3625542,
+      "city": "Valera",
+      "region_id": "VEN-21",
+      "region": "Trujillo",
+      "country": "VEN",
+      "population": 244708,
+      "club_exception": false
+    },
+    {
+      "id": 3648439,
+      "city": "Baruta",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 244216,
+      "club_exception": false
+    },
+    {
+      "id": 3645527,
+      "city": "Ciudad Ojeda",
+      "region_id": "VEN-23",
+      "region": "Zulia",
+      "country": "VEN",
+      "population": 240283,
+      "club_exception": false
+    },
+    {
+      "id": 3805673,
+      "city": "San Fernando de Apure",
+      "region_id": "VEN-03",
+      "region": "Apure",
+      "country": "VEN",
+      "population": 229197,
+      "club_exception": false
+    },
+    {
+      "id": 3639898,
+      "city": "Guatire",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 227666,
+      "club_exception": false
+    },
+    {
+      "id": 3641351,
+      "city": "El Tigre",
+      "region_id": "VEN-02",
+      "region": "Anzoátegui",
+      "country": "VEN",
+      "population": 222450,
+      "club_exception": false
+    },
+    {
+      "id": 3629965,
+      "city": "Porlamar",
+      "region_id": "VEN-17",
+      "region": "Nueva Esparta",
+      "country": "VEN",
+      "population": 216234,
+      "club_exception": false
+    },
+    {
+      "id": 3628423,
+      "city": "San Felipe",
+      "region_id": "VEN-22",
+      "region": "Yaracuy",
+      "country": "VEN",
+      "population": 206270,
+      "club_exception": false
+    },
+    {
+      "id": 3640465,
+      "city": "Guacara",
+      "region_id": "VEN-07",
+      "region": "Carabobo",
+      "country": "VEN",
+      "population": 198883,
+      "club_exception": false
+    },
+    {
+      "id": 3649833,
+      "city": "Acarigua",
+      "region_id": "VEN-18",
+      "region": "Portuguesa",
+      "country": "VEN",
+      "population": 188278,
+      "club_exception": false
+    },
+    {
+      "id": 3644918,
+      "city": "Cúa",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 182558,
+      "club_exception": false
+    },
+    {
+      "id": 3649017,
+      "city": "Araure",
+      "region_id": "VEN-18",
+      "region": "Portuguesa",
+      "country": "VEN",
+      "population": 181820,
+      "club_exception": false
+    },
+    {
+      "id": 3637012,
+      "city": "Lander",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 176346,
+      "club_exception": false
+    },
+    {
+      "id": 3629706,
+      "city": "Puerto Cabello",
+      "region_id": "VEN-07",
+      "region": "Carabobo",
+      "country": "VEN",
+      "population": 174000,
+      "club_exception": false
+    },
+    {
+      "id": 3647444,
+      "city": "Calabozo",
+      "region_id": "VEN-12",
+      "region": "Guárico",
+      "country": "VEN",
+      "population": 168605,
+      "club_exception": false
+    },
+    {
+      "id": 3646382,
+      "city": "Carúpano",
+      "region_id": "VEN-19",
+      "region": "Sucre",
+      "country": "VEN",
+      "population": 167187,
+      "club_exception": false
+    },
+    {
+      "id": 3631412,
+      "city": "Ocumare del Tuy",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 166072,
+      "club_exception": false
+    },
+    {
+      "id": 3641099,
+      "city": "El Vigía",
+      "region_id": "VEN-14",
+      "region": "Mérida",
+      "country": "VEN",
+      "population": 162289,
+      "club_exception": false
+    },
+    {
+      "id": 3628053,
+      "city": "San Juan de los Morros",
+      "region_id": "VEN-12",
+      "region": "Guárico",
+      "country": "VEN",
+      "population": 160868,
+      "club_exception": false
+    },
+    {
+      "id": 3625515,
+      "city": "Valle de La Pascua",
+      "region_id": "VEN-12",
+      "region": "Guárico",
+      "country": "VEN",
+      "population": 153136,
+      "club_exception": false
+    },
+    {
+      "id": 3642833,
+      "city": "El Limón",
+      "region_id": "VEN-04",
+      "region": "Aragua",
+      "country": "VEN",
+      "population": 148247,
+      "club_exception": false
+    },
+    {
+      "id": 3629576,
+      "city": "Punto Fijo",
+      "region_id": "VEN-11",
+      "region": "Falcón",
+      "country": "VEN",
+      "population": 141729,
+      "club_exception": false
+    },
+    {
+      "id": 3486270,
+      "city": "Anaco",
+      "region_id": "VEN-02",
+      "region": "Anzoátegui",
+      "country": "VEN",
+      "population": 139397,
+      "club_exception": false
+    },
+    {
+      "id": 3626402,
+      "city": "Táriba",
+      "region_id": "VEN-20",
+      "region": "Táchira",
+      "country": "VEN",
+      "population": 138402,
+      "club_exception": false
+    },
+    {
+      "id": 3633444,
+      "city": "Machiques",
+      "region_id": "VEN-23",
+      "region": "Zulia",
+      "country": "VEN",
+      "population": 132734,
+      "club_exception": false
+    },
+    {
+      "id": 3645854,
+      "city": "Charallave",
+      "region_id": "VEN-15",
+      "region": "Miranda",
+      "country": "VEN",
+      "population": 129182,
+      "club_exception": false
+    },
+    {
+      "id": 3630932,
+      "city": "Palo Negro",
+      "region_id": "VEN-04",
+      "region": "Aragua",
+      "country": "VEN",
+      "population": 128875,
+      "club_exception": false
+    },
+    {
+      "id": 3634922,
+      "city": "La Victoria",
+      "region_id": "VEN-04",
+      "region": "Aragua",
+      "country": "VEN",
+      "population": 126721,
+      "club_exception": false
+    }
+  ],
+  "rank": 49
+}

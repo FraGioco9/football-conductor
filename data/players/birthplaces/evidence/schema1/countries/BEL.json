@@ -1,0 +1,1506 @@
+{
+  "code": "BEL",
+  "rank": 8,
+  "cities": [
+    {
+      "id": 2800866,
+      "city": "Brussels",
+      "population": 1019022
+    },
+    {
+      "id": 2803138,
+      "city": "Antwerp",
+      "population": 529247
+    },
+    {
+      "id": 2797656,
+      "city": "Gent",
+      "population": 265086
+    },
+    {
+      "id": 2800481,
+      "city": "Charleroi",
+      "population": 200132
+    },
+    {
+      "id": 2792413,
+      "city": "Liège",
+      "population": 195278
+    },
+    {
+      "id": 2803201,
+      "city": "Anderlecht",
+      "population": 160553
+    },
+    {
+      "id": 2787149,
+      "city": "Schaerbeek",
+      "population": 132761
+    },
+    {
+      "id": 2800931,
+      "city": "Brugge",
+      "population": 118509
+    },
+    {
+      "id": 2790471,
+      "city": "Namur",
+      "population": 110939
+    },
+    {
+      "id": 2792482,
+      "city": "Leuven",
+      "population": 101032
+    },
+    {
+      "id": 2791018,
+      "city": "Molenbeek-Saint-Jean",
+      "population": 97037
+    },
+    {
+      "id": 2790869,
+      "city": "Mons",
+      "population": 95299
+    },
+    {
+      "id": 2795011,
+      "city": "Ixelles",
+      "population": 86671
+    },
+    {
+      "id": 2785123,
+      "city": "Uccle",
+      "population": 82929
+    },
+    {
+      "id": 2799478,
+      "city": "Deurne",
+      "population": 78747
+    },
+    {
+      "id": 2796491,
+      "city": "Hasselt",
+      "population": 77651
+    },
+    {
+      "id": 2803448,
+      "city": "Aalst",
+      "population": 77534
+    },
+    {
+      "id": 2791537,
+      "city": "Mechelen",
+      "population": 77530
+    },
+    {
+      "id": 2793508,
+      "city": "La Louvière",
+      "population": 76668
+    },
+    {
+      "id": 2794055,
+      "city": "Kortrijk",
+      "population": 73879
+    },
+    {
+      "id": 2785341,
+      "city": "Tournai",
+      "population": 69554
+    },
+    {
+      "id": 2789786,
+      "city": "Ostend",
+      "population": 69011
+    },
+    {
+      "id": 2786578,
+      "city": "Sint-Niklaas",
+      "population": 69010
+    },
+    {
+      "id": 2797670,
+      "city": "Genk",
+      "population": 63666
+    },
+    {
+      "id": 2786824,
+      "city": "Seraing",
+      "population": 60737
+    },
+    {
+      "id": 2783476,
+      "city": "Woluwe-Saint-Lambert",
+      "population": 56584
+    },
+    {
+      "id": 2798139,
+      "city": "Forest",
+      "population": 56254
+    },
+    {
+      "id": 2787889,
+      "city": "Roeselare",
+      "population": 56016
+    },
+    {
+      "id": 2784821,
+      "city": "Verviers",
+      "population": 52824
+    },
+    {
+      "id": 2794914,
+      "city": "Jette",
+      "population": 52490
+    },
+    {
+      "id": 2790595,
+      "city": "Mouscron",
+      "population": 52069
+    },
+    {
+      "id": 2787413,
+      "city": "Saint-Gilles",
+      "population": 50221
+    },
+    {
+      "id": 2798578,
+      "city": "Etterbeek",
+      "population": 48344
+    },
+    {
+      "id": 2801471,
+      "city": "Borgerhout",
+      "population": 46087
+    },
+    {
+      "id": 2799645,
+      "city": "Dendermonde",
+      "population": 45673
+    },
+    {
+      "id": 2802031,
+      "city": "Beveren",
+      "population": 45179
+    },
+    {
+      "id": 2791301,
+      "city": "Merksem",
+      "population": 44435
+    },
+    {
+      "id": 2785141,
+      "city": "Turnhout",
+      "population": 44000
+    },
+    {
+      "id": 2802249,
+      "city": "Berchem",
+      "population": 43511
+    },
+    {
+      "id": 2798554,
+      "city": "Evere",
+      "population": 41667
+    },
+    {
+      "id": 2792196,
+      "city": "Lokeren",
+      "population": 41438
+    },
+    {
+      "id": 2783615,
+      "city": "Wilrijk",
+      "population": 41403
+    },
+    {
+      "id": 2802170,
+      "city": "Beringen",
+      "population": 40930
+    },
+    {
+      "id": 2799365,
+      "city": "Dilbeek",
+      "population": 39482
+    },
+    {
+      "id": 2796153,
+      "city": "Heist-op-den-Berg",
+      "population": 37873
+    },
+    {
+      "id": 2786545,
+      "city": "Sint-Truiden",
+      "population": 37859
+    },
+    {
+      "id": 2801154,
+      "city": "Braine-l'Alleud",
+      "population": 37512
+    },
+    {
+      "id": 2801117,
+      "city": "Brasschaat",
+      "population": 37040
+    },
+    {
+      "id": 2797114,
+      "city": "Grimbergen",
+      "population": 37000
+    },
+    {
+      "id": 2784604,
+      "city": "Vilvoorde",
+      "population": 36955
+    },
+    {
+      "id": 2795930,
+      "city": "Herstal",
+      "population": 36503
+    },
+    {
+      "id": 2791961,
+      "city": "Maasmechelen",
+      "population": 36251
+    },
+    {
+      "id": 2784068,
+      "city": "Waregem",
+      "population": 35896
+    },
+    {
+      "id": 2800448,
+      "city": "Châtelet",
+      "population": 35238
+    },
+    {
+      "id": 2795100,
+      "city": "Ieper",
+      "population": 35089
+    },
+    {
+      "id": 2790114,
+      "city": "Ninove",
+      "population": 34795
+    },
+    {
+      "id": 2797779,
+      "city": "Geel",
+      "population": 34697
+    },
+    {
+      "id": 2796696,
+      "city": "Halle",
+      "population": 34479
+    },
+    {
+      "id": 2795730,
+      "city": "Hoboken",
+      "population": 34443
+    },
+    {
+      "id": 2783941,
+      "city": "Wavre",
+      "population": 34305
+    },
+    {
+      "id": 2802960,
+      "city": "Auderghem",
+      "population": 33984
+    },
+    {
+      "id": 2794210,
+      "city": "Knokke-Heist",
+      "population": 33781
+    },
+    {
+      "id": 2786963,
+      "city": "Schoten",
+      "population": 33622
+    },
+    {
+      "id": 2792397,
+      "city": "Lier",
+      "population": 33272
+    },
+    {
+      "id": 2791067,
+      "city": "Mol",
+      "population": 32659
+    },
+    {
+      "id": 2786743,
+      "city": "Sint-Amandsberg",
+      "population": 32115
+    },
+    {
+      "id": 2801922,
+      "city": "Binche",
+      "population": 32030
+    },
+    {
+      "id": 2792179,
+      "city": "Lommel",
+      "population": 31993
+    },
+    {
+      "id": 2791343,
+      "city": "Menen",
+      "population": 31916
+    },
+    {
+      "id": 2789529,
+      "city": "Oudenaarde",
+      "population": 31866
+    },
+    {
+      "id": 2785470,
+      "city": "Tienen",
+      "population": 31743
+    },
+    {
+      "id": 2798551,
+      "city": "Evergem",
+      "population": 31615
+    },
+    {
+      "id": 2795800,
+      "city": "Heusden",
+      "population": 31017
+    },
+    {
+      "id": 2783759,
+      "city": "Wevelgem",
+      "population": 30954
+    },
+    {
+      "id": 2797638,
+      "city": "Geraardsbergen",
+      "population": 30807
+    },
+    {
+      "id": 2786559,
+      "city": "Sint-Pieters-Leeuw",
+      "population": 30446
+    },
+    {
+      "id": 2794507,
+      "city": "Kessel-Lo",
+      "population": 30215
+    },
+    {
+      "id": 2801824,
+      "city": "Blauwput",
+      "population": 30215
+    },
+    {
+      "id": 2795261,
+      "city": "Houthalen",
+      "population": 30050
+    },
+    {
+      "id": 2796132,
+      "city": "Helchteren",
+      "population": 30050
+    },
+    {
+      "id": 2785389,
+      "city": "Tongeren",
+      "population": 29816
+    },
+    {
+      "id": 2799746,
+      "city": "Deinze",
+      "population": 29815
+    },
+    {
+      "id": 2783985,
+      "city": "Waterloo",
+      "population": 29778
+    },
+    {
+      "id": 2801924,
+      "city": "Bilzen",
+      "population": 29622
+    },
+    {
+      "id": 2792073,
+      "city": "Louvain-la-Neuve",
+      "population": 29521
+    },
+    {
+      "id": 2800063,
+      "city": "Courcelles",
+      "population": 29473
+    },
+    {
+      "id": 2803033,
+      "city": "Asse",
+      "population": 28985
+    },
+    {
+      "id": 2783310,
+      "city": "Zaventem",
+      "population": 28188
+    },
+    {
+      "id": 2803429,
+      "city": "Aarschot",
+      "population": 27656
+    },
+    {
+      "id": 2787387,
+      "city": "Saint-Josse-ten-Noode",
+      "population": 27366
+    },
+    {
+      "id": 2803160,
+      "city": "Ans",
+      "population": 27297
+    },
+    {
+      "id": 2803010,
+      "city": "Ath",
+      "population": 26681
+    },
+    {
+      "id": 2794730,
+      "city": "Kapellen",
+      "population": 26410
+    },
+    {
+      "id": 2795009,
+      "city": "Izegem",
+      "population": 26382
+    },
+    {
+      "id": 2803073,
+      "city": "Arlon",
+      "population": 26179
+    },
+    {
+      "id": 2785778,
+      "city": "Temse",
+      "population": 26054
+    },
+    {
+      "id": 2796542,
+      "city": "Harelbeke",
+      "population": 25978
+    },
+    {
+      "id": 2796009,
+      "city": "Herentals",
+      "population": 25912
+    },
+    {
+      "id": 2791964,
+      "city": "Maaseik",
+      "population": 25201
+    },
+    {
+      "id": 2802247,
+      "city": "Berchem-Sainte-Agathe",
+      "population": 25162
+    },
+    {
+      "id": 2783979,
+      "city": "Watermael-Boitsfort",
+      "population": 25157
+    },
+    {
+      "id": 2798307,
+      "city": "Flémalle-Haute",
+      "population": 25144
+    },
+    {
+      "id": 2786420,
+      "city": "Soignies",
+      "population": 24869
+    },
+    {
+      "id": 2797844,
+      "city": "Ganshoren",
+      "population": 24859
+    },
+    {
+      "id": 2793446,
+      "city": "Lanaken",
+      "population": 24771
+    },
+    {
+      "id": 2790676,
+      "city": "Mortsel",
+      "population": 24525
+    },
+    {
+      "id": 2794860,
+      "city": "Jumet",
+      "population": 24510
+    },
+    {
+      "id": 2783175,
+      "city": "Zottegem",
+      "population": 24434
+    },
+    {
+      "id": 2787769,
+      "city": "Ronse",
+      "population": 24204
+    },
+    {
+      "id": 2790101,
+      "city": "Nivelles",
+      "population": 24149
+    },
+    {
+      "id": 2803204,
+      "city": "Andenne",
+      "population": 24055
+    },
+    {
+      "id": 2791726,
+      "city": "Marcinelle",
+      "population": 23696
+    },
+    {
+      "id": 2789471,
+      "city": "Oupeye",
+      "population": 23594
+    },
+    {
+      "id": 2783456,
+      "city": "Wondelgem",
+      "population": 23546
+    },
+    {
+      "id": 2789413,
+      "city": "Overijse",
+      "population": 23486
+    },
+    {
+      "id": 2783089,
+      "city": "Zwevegem",
+      "population": 23358
+    },
+    {
+      "id": 2798873,
+      "city": "Ekeren",
+      "population": 23300
+    },
+    {
+      "id": 2795783,
+      "city": "Heverlee",
+      "population": 23278
+    },
+    {
+      "id": 2802433,
+      "city": "Beersel",
+      "population": 23228
+    },
+    {
+      "id": 2783763,
+      "city": "Wetteren",
+      "population": 22930
+    },
+    {
+      "id": 2796637,
+      "city": "Hamme",
+      "population": 22891
+    },
+    {
+      "id": 2783632,
+      "city": "Willebroek",
+      "population": 22808
+    },
+    {
+      "id": 2787356,
+      "city": "Saint-Nicolas",
+      "population": 22586
+    },
+    {
+      "id": 2783801,
+      "city": "Westerlo",
+      "population": 22579
+    },
+    {
+      "id": 2799397,
+      "city": "Diest",
+      "population": 22516
+    },
+    {
+      "id": 2787416,
+      "city": "Saint-Ghislain",
+      "population": 22500
+    },
+    {
+      "id": 2791814,
+      "city": "Manage",
+      "population": 22196
+    },
+    {
+      "id": 2791857,
+      "city": "Maldegem",
+      "population": 22092
+    },
+    {
+      "id": 2798297,
+      "city": "Fleurus",
+      "population": 22080
+    },
+    {
+      "id": 2794190,
+      "city": "Koekelberg",
+      "population": 21984
+    },
+    {
+      "id": 2783308,
+      "city": "Zedelgem",
+      "population": 21968
+    },
+    {
+      "id": 2794166,
+      "city": "Koksijde",
+      "population": 21957
+    },
+    {
+      "id": 2799007,
+      "city": "Edegem",
+      "population": 21839
+    },
+    {
+      "id": 2797713,
+      "city": "Gembloux",
+      "population": 21676
+    },
+    {
+      "id": 2787989,
+      "city": "Rixensart",
+      "population": 21616
+    },
+    {
+      "id": 2789751,
+      "city": "Oostkamp",
+      "population": 21489
+    },
+    {
+      "id": 2783274,
+      "city": "Zemst",
+      "population": 21096
+    },
+    {
+      "id": 2797096,
+      "city": "Grivegnée",
+      "population": 21057
+    },
+    {
+      "id": 2800438,
+      "city": "Chaudfontaine",
+      "population": 20960
+    },
+    {
+      "id": 2790135,
+      "city": "Nijlen",
+      "population": 20792
+    },
+    {
+      "id": 2785622,
+      "city": "Tervuren",
+      "population": 20623
+    },
+    {
+      "id": 2798023,
+      "city": "Frameries",
+      "population": 20598
+    },
+    {
+      "id": 2787048,
+      "city": "Schilde",
+      "population": 20373
+    },
+    {
+      "id": 2794117,
+      "city": "Kontich",
+      "population": 20290
+    },
+    {
+      "id": 2783293,
+      "city": "Zele",
+      "population": 20236
+    },
+    {
+      "id": 2801150,
+      "city": "Braine-le-Comte",
+      "population": 20133
+    },
+    {
+      "id": 2801226,
+      "city": "Boussu",
+      "population": 20058
+    },
+    {
+      "id": 2797532,
+      "city": "Gilly",
+      "population": 20043
+    },
+    {
+      "id": 2801447,
+      "city": "Bornem",
+      "population": 19997
+    },
+    {
+      "id": 2802743,
+      "city": "Balen",
+      "population": 19978
+    },
+    {
+      "id": 2795113,
+      "city": "Huy",
+      "population": 19973
+    },
+    {
+      "id": 2800220,
+      "city": "Colfontaine",
+      "population": 19964
+    },
+    {
+      "id": 2783188,
+      "city": "Zonhoven",
+      "population": 19922
+    },
+    {
+      "id": 2803030,
+      "city": "Assebroek",
+      "population": 19772
+    },
+    {
+      "id": 2792235,
+      "city": "Lochristi",
+      "population": 19696
+    },
+    {
+      "id": 2794981,
+      "city": "Jambes",
+      "population": 19658
+    },
+    {
+      "id": 2788726,
+      "city": "Poperinge",
+      "population": 19537
+    },
+    {
+      "id": 2786641,
+      "city": "Sint-Katelijne-Waver",
+      "population": 19487
+    },
+    {
+      "id": 2786739,
+      "city": "Sint-Andries",
+      "population": 19336
+    },
+    {
+      "id": 2785476,
+      "city": "Tielt",
+      "population": 19299
+    },
+    {
+      "id": 2796012,
+      "city": "Herent",
+      "population": 19218
+    },
+    {
+      "id": 2798987,
+      "city": "Eeklo",
+      "population": 19116
+    },
+    {
+      "id": 2785364,
+      "city": "Torhout",
+      "population": 18933
+    },
+    {
+      "id": 2803443,
+      "city": "Aalter",
+      "population": 18802
+    },
+    {
+      "id": 2790796,
+      "city": "Montignies-sur-Sambre",
+      "population": 18765
+    },
+    {
+      "id": 2795398,
+      "city": "Hoogstraten",
+      "population": 18524
+    },
+    {
+      "id": 2791424,
+      "city": "Meise",
+      "population": 18497
+    },
+    {
+      "id": 2788499,
+      "city": "Quaregnon",
+      "population": 18491
+    },
+    {
+      "id": 2783081,
+      "city": "Zwijndrecht",
+      "population": 18249
+    },
+    {
+      "id": 2790697,
+      "city": "Morlanwelz-Mariemont",
+      "population": 18233
+    },
+    {
+      "id": 2794179,
+      "city": "Koersel",
+      "population": 18076
+    },
+    {
+      "id": 2798573,
+      "city": "Eupen",
+      "population": 18029
+    },
+    {
+      "id": 2785169,
+      "city": "Tubize",
+      "population": 18000
+    },
+    {
+      "id": 2801858,
+      "city": "Blankenberge",
+      "population": 18000
+    },
+    {
+      "id": 2786700,
+      "city": "Sint-Genesius-Rode",
+      "population": 17990
+    },
+    {
+      "id": 2791194,
+      "city": "Middelkerke",
+      "population": 17789
+    },
+    {
+      "id": 2794070,
+      "city": "Kortenberg",
+      "population": 17774
+    },
+    {
+      "id": 2794663,
+      "city": "Kasterlee",
+      "population": 17765
+    },
+    {
+      "id": 2799412,
+      "city": "Diepenbeek",
+      "population": 17699
+    },
+    {
+      "id": 2792567,
+      "city": "Lessines",
+      "population": 17687
+    },
+    {
+      "id": 2786694,
+      "city": "Sint-Gillis-Waas",
+      "population": 17658
+    },
+    {
+      "id": 2784189,
+      "city": "Walcourt",
+      "population": 17501
+    },
+    {
+      "id": 2794788,
+      "city": "Kalmthout",
+      "population": 17485
+    },
+    {
+      "id": 2788348,
+      "city": "Ranst",
+      "population": 17405
+    },
+    {
+      "id": 2793144,
+      "city": "Lebbeke",
+      "population": 17372
+    },
+    {
+      "id": 2783820,
+      "city": "Wervik",
+      "population": 17340
+    },
+    {
+      "id": 2786229,
+      "city": "Stabroek",
+      "population": 17294
+    },
+    {
+      "id": 2783197,
+      "city": "Zolder",
+      "population": 17289
+    },
+    {
+      "id": 2800445,
+      "city": "Châtelineau",
+      "population": 17166
+    },
+    {
+      "id": 2796833,
+      "city": "Haaltert",
+      "population": 17129
+    },
+    {
+      "id": 2791700,
+      "city": "Mariakerke",
+      "population": 17062
+    },
+    {
+      "id": 2784548,
+      "city": "Visé",
+      "population": 17054
+    },
+    {
+      "id": 2786087,
+      "city": "Stekene",
+      "population": 16989
+    },
+    {
+      "id": 2799647,
+      "city": "Denderleeuw",
+      "population": 16969
+    },
+    {
+      "id": 2799226,
+      "city": "Dour",
+      "population": 16861
+    },
+    {
+      "id": 2791744,
+      "city": "Marche-en-Famenne",
+      "population": 16856
+    },
+    {
+      "id": 2799496,
+      "city": "Destelbergen",
+      "population": 16853
+    },
+    {
+      "id": 2793077,
+      "city": "Lede",
+      "population": 16813
+    },
+    {
+      "id": 2791315,
+      "city": "Merelbeke",
+      "population": 16684
+    },
+    {
+      "id": 2789162,
+      "city": "Péruwelz",
+      "population": 16647
+    },
+    {
+      "id": 2785612,
+      "city": "Tessenderlo",
+      "population": 16574
+    },
+    {
+      "id": 2795912,
+      "city": "Herve",
+      "population": 16544
+    },
+    {
+      "id": 2795908,
+      "city": "Herzele",
+      "population": 16523
+    },
+    {
+      "id": 2802435,
+      "city": "Beerse",
+      "population": 16208
+    },
+    {
+      "id": 2790357,
+      "city": "Neerpelt",
+      "population": 16122
+    },
+    {
+      "id": 2799090,
+      "city": "Duffel",
+      "population": 16011
+    },
+    {
+      "id": 2786634,
+      "city": "Sint-Kruis",
+      "population": 16000
+    },
+    {
+      "id": 2798301,
+      "city": "Fléron",
+      "population": 15994
+    },
+    {
+      "id": 2788506,
+      "city": "Puurs",
+      "population": 15944
+    },
+    {
+      "id": 2788765,
+      "city": "Pont-à-Celles",
+      "population": 15909
+    },
+    {
+      "id": 2797652,
+      "city": "Gentbrugge",
+      "population": 15885
+    },
+    {
+      "id": 2801494,
+      "city": "Boom",
+      "population": 15810
+    },
+    {
+      "id": 2788088,
+      "city": "Riemst",
+      "population": 15809
+    },
+    {
+      "id": 2789232,
+      "city": "Peer",
+      "population": 15551
+    },
+    {
+      "id": 2799369,
+      "city": "Diksmuide",
+      "population": 15515
+    },
+    {
+      "id": 2792360,
+      "city": "Lille",
+      "population": 15466
+    },
+    {
+      "id": 2795795,
+      "city": "Heusy",
+      "population": 15420
+    },
+    {
+      "id": 2791534,
+      "city": "Mechelen-aan-de-Maas",
+      "population": 15374
+    },
+    {
+      "id": 2802039,
+      "city": "Bevere",
+      "population": 15311
+    },
+    {
+      "id": 2788521,
+      "city": "Putte",
+      "population": 15276
+    },
+    {
+      "id": 2786344,
+      "city": "Soumagne",
+      "population": 15237
+    },
+    {
+      "id": 2791735,
+      "city": "Marchienne-au-Pont",
+      "population": 15154
+    },
+    {
+      "id": 2787662,
+      "city": "Rotselaar",
+      "population": 15007
+    },
+    {
+      "id": 2783416,
+      "city": "Wuustwezel",
+      "population": 15000
+    },
+    {
+      "id": 2795516,
+      "city": "Hollogne-aux-Pierres",
+      "population": 14944
+    },
+    {
+      "id": 2802990,
+      "city": "Aubange",
+      "population": 14932
+    },
+    {
+      "id": 2801103,
+      "city": "Bredene",
+      "population": 14862
+    },
+    {
+      "id": 2800298,
+      "city": "Ciney",
+      "population": 14830
+    },
+    {
+      "id": 2793940,
+      "city": "Kruibeke",
+      "population": 14815
+    },
+    {
+      "id": 2785517,
+      "city": "Thuin",
+      "population": 14682
+    },
+    {
+      "id": 2783151,
+      "city": "Zulte",
+      "population": 14670
+    },
+    {
+      "id": 2791323,
+      "city": "Merchtem",
+      "population": 14660
+    },
+    {
+      "id": 2785654,
+      "city": "Ternat",
+      "population": 14569
+    },
+    {
+      "id": 2787521,
+      "city": "Rumst",
+      "population": 14521
+    },
+    {
+      "id": 2802437,
+      "city": "Beernem",
+      "population": 14512
+    },
+    {
+      "id": 2793429,
+      "city": "Landen",
+      "population": 14458
+    },
+    {
+      "id": 2794212,
+      "city": "Knokke",
+      "population": 14449
+    },
+    {
+      "id": 2783856,
+      "city": "Wemmel",
+      "population": 14406
+    },
+    {
+      "id": 2802583,
+      "city": "Bastogne",
+      "population": 14395
+    },
+    {
+      "id": 2801093,
+      "city": "Bree",
+      "population": 14363
+    },
+    {
+      "id": 2800500,
+      "city": "Chapelle-lez-Herlaimont",
+      "population": 14353
+    },
+    {
+      "id": 2798949,
+      "city": "Éghezée",
+      "population": 14352
+    },
+    {
+      "id": 2795329,
+      "city": "Houdeng-Goegnies",
+      "population": 14312
+    },
+    {
+      "id": 2797694,
+      "city": "Genappe",
+      "population": 14266
+    },
+    {
+      "id": 2787532,
+      "city": "Rumbeke",
+      "population": 14265
+    },
+    {
+      "id": 2803420,
+      "city": "Aartselaar",
+      "population": 14193
+    },
+    {
+      "id": 2792856,
+      "city": "Leopoldsburg",
+      "population": 14149
+    },
+    {
+      "id": 2796583,
+      "city": "Hannut",
+      "population": 14129
+    },
+    {
+      "id": 2801106,
+      "city": "Brecht",
+      "population": 14007
+    },
+    {
+      "id": 2803130,
+      "city": "Anzegem",
+      "population": 13920
+    },
+    {
+      "id": 2802610,
+      "city": "Basse Lasne",
+      "population": 13861
+    },
+    {
+      "id": 2802154,
+      "city": "Berlare",
+      "population": 13853
+    },
+    {
+      "id": 2798309,
+      "city": "Flémalle-Grande",
+      "population": 13738
+    },
+    {
+      "id": 2784066,
+      "city": "Waremme",
+      "population": 13737
+    },
+    {
+      "id": 2785949,
+      "city": "Strombeek-Bever",
+      "population": 13727
+    },
+    {
+      "id": 2785293,
+      "city": "Tremelo",
+      "population": 13721
+    },
+    {
+      "id": 2792007,
+      "city": "Lummen",
+      "population": 13689
+    },
+    {
+      "id": 2799347,
+      "city": "Dison",
+      "population": 13642
+    },
+    {
+      "id": 2795106,
+      "city": "Ichtegem",
+      "population": 13582
+    },
+    {
+      "id": 2792034,
+      "city": "Lubbeek",
+      "population": 13574
+    },
+    {
+      "id": 2788312,
+      "city": "Ravels",
+      "population": 13560
+    },
+    {
+      "id": 2800025,
+      "city": "Couvin",
+      "population": 13518
+    },
+    {
+      "id": 2800816,
+      "city": "Buggenhout",
+      "population": 13510
+    },
+    {
+      "id": 2798636,
+      "city": "Esneux",
+      "population": 13497
+    },
+    {
+      "id": 2803026,
+      "city": "Assenede",
+      "population": 13495
+    },
+    {
+      "id": 2795933,
+      "city": "Herselt",
+      "population": 13493
+    },
+    {
+      "id": 2794999,
+      "city": "Jabbeke",
+      "population": 13488
+    },
+    {
+      "id": 2802292,
+      "city": "Beloeil",
+      "population": 13405
+    },
+    {
+      "id": 2789403,
+      "city": "Overpelt",
+      "population": 13344
+    },
+    {
+      "id": 2803246,
+      "city": "Amay",
+      "population": 13307
+    },
+    {
+      "id": 2783737,
+      "city": "Wezembeek-Oppem",
+      "population": 13245
+    },
+    {
+      "id": 2789771,
+      "city": "Oosterzele",
+      "population": 13151
+    },
+    {
+      "id": 2799108,
+      "city": "Drongen",
+      "population": 13016
+    },
+    {
+      "id": 2786697,
+      "city": "Sint-Gillis-bij-Dendermonde",
+      "population": 12953
+    },
+    {
+      "id": 2796157,
+      "city": "Heist",
+      "population": 12951
+    },
+    {
+      "id": 2786242,
+      "city": "Sprimont",
+      "population": 12945
+    },
+    {
+      "id": 2784092,
+      "city": "Wanze",
+      "population": 12918
+    },
+    {
+      "id": 2783586,
+      "city": "Wingene",
+      "population": 12887
+    },
+    {
+      "id": 2799357,
+      "city": "Dinant",
+      "population": 12875
+    },
+    {
+      "id": 2794016,
+      "city": "Kraainem",
+      "population": 12815
+    },
+    {
+      "id": 2790749,
+      "city": "Mont-sur-Marchienne",
+      "population": 12761
+    },
+    {
+      "id": 2801820,
+      "city": "Blégny",
+      "population": 12745
+    },
+    {
+      "id": 2791834,
+      "city": "Malmédy",
+      "population": 12654
+    },
+    {
+      "id": 2793857,
+      "city": "Kuurne",
+      "population": 12638
+    },
+    {
+      "id": 2801060,
+      "city": "Bressoux",
+      "population": 12588
+    },
+    {
+      "id": 2797128,
+      "city": "Grez-Doiceau",
+      "population": 12367
+    },
+    {
+      "id": 2789483,
+      "city": "Oud-Turnhout",
+      "population": 12354
+    },
+    {
+      "id": 2801754,
+      "city": "Bocholt",
+      "population": 12346
+    },
+    {
+      "id": 2783347,
+      "city": "Zandhoven",
+      "population": 12306
+    },
+    {
+      "id": 2786581,
+      "city": "Sint-Michiels",
+      "population": 12297
+    },
+    {
+      "id": 2791951,
+      "city": "Machelen",
+      "population": 12252
+    },
+    {
+      "id": 2803083,
+      "city": "Arendonk",
+      "population": 12247
+    },
+    {
+      "id": 2798700,
+      "city": "Erembodegem",
+      "population": 12152
+    },
+    {
+      "id": 2801743,
+      "city": "Boechout",
+      "population": 12145
+    },
+    {
+      "id": 2789654,
+      "city": "Opwijk",
+      "population": 12045
+    },
+    {
+      "id": 2791261,
+      "city": "Mettet",
+      "population": 12014
+    },
+    {
+      "id": 2784804,
+      "city": "Veurne",
+      "population": 11983
+    },
+    {
+      "id": 2792423,
+      "city": "Liedekerke",
+      "population": 11980
+    },
+    {
+      "id": 2787948,
+      "city": "Rochefort",
+      "population": 11978
+    },
+    {
+      "id": 2789475,
+      "city": "Ougrée",
+      "population": 11975
+    }
+  ]
+}

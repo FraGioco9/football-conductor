@@ -46,7 +46,7 @@ test('profile view adds only public physical and position fields, never abilitie
  assert.deepEqual(output,{
   display_name:'Joao da Silva',nationality:'BRA',primary_position:'ST',
   id:123,age:19,career_status:'active',
-  secondary_positions:['RW','LW'],height_cm:181,preferred_foot:'right'
+  secondary_positions:['RW','LW'],height_cm:181,preferred_foot:'right',birthplace:null
  });
  assert.equal(Object.isFrozen(output),true);
  assert.equal(Object.isFrozen(output.secondary_positions),true);
@@ -75,7 +75,7 @@ test('approved public JSON publishes the 20 sporting skills, never sensitive gen
  const attributes=Object.fromEntries(PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS.map((key,index)=>[key,index+1]));
  const record=projectPublicFootballerDirectoryRecord({...internal,attributes},{publicId:123,currentAge:19});
  assert.deepEqual(Object.keys(record),['id','first_name','last_name','display_name','nationality',
-  'secondary_nationality','age','career_status','height_cm','preferred_foot','primary_position','secondary_positions','attributes','marketValueBaseCc']);
+  'secondary_nationality','birthplace','age','career_status','height_cm','preferred_foot','primary_position','secondary_positions','attributes','marketValueBaseCc']);
  assert.equal(record.id,123);
  assert.equal(record.display_name,'Joao da Silva');
  assert.equal(record.secondary_nationality,'POR');

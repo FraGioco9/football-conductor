@@ -1,5 +1,8 @@
 // GENERATED from tools/players-generation-trial.mjs. Keep numerical and identity algorithms identical.
 // Run: node tools/build-players-runtime.mjs (or --check).
+import {selectContextNationality} from './player-context-nationality.mjs';
+import {selectBirthplace} from './player-birthplace-selection.mjs';
+import {BIRTHPLACE_CATALOG,resolveClubGeography} from './player-birthplace-catalog.mjs';
 // Pure name samplers from tools/players-name-pools.mjs; no node:fs in Worker runtime.
 function sampleGivenName(pools,code,rng){
  const bank=pools.given.get(code);
@@ -708,7 +711,10 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  const position=options.primaryPosition??weighted(eligible,eligible.map(p=>positionWeights[p]),rng);
  if(!eligible.includes(position))throw Error('Primary position not in allowed set');
  // Round-robin across the frozen top 50 is a TEST COVERAGE PLAN, not an approved sampling distribution.
- const country=options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
+ const club=options.club?resolveClubGeography(options.club.countryId,options.club.clubId):null;
+ const clubCountry=club?.sportingCountry??options.clubCountry;
+ const context=clubCountry?selectContextNationality({clubCountry,countries:COUNTRIES,compatible:(a,b)=>related.has(a+':'+b),rng:seededRandom('club-nationality:'+trialSeed+':'+index),primary:options.primaryNationality,secondary:options.secondaryNationality}):null;
+ const country=context?context.primary:options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
  if(!byCountry.has(country))throw Error('Primary nationality outside test top 50');
  const bank=byCountry.get(country);
  // Preserve the original RNG draws and choose final name sources after the
@@ -773,7 +779,7 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  const relation=drawRelationship?
   fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
  if(relation)Object.assign(attributes,relation.attributes);
- const secondary=secondaryNationality(country,rng,options);
+ const secondary=context?context.secondary:secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
  const origins=selectDualNameOrigins(Boolean(secondary),firstManual,lastManual,
@@ -782,11 +788,13 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
   sampleGivenName(nationalNamePools,secondary,nameRng):primaryFirst;
  const last=origins.last==='secondary'?
   sampleSurname(nationalNamePools,secondary,nameRng,byCountry.get(secondary).demoLast):primaryLast;
+ const birthplace=options.birthplaceEnabled===true?selectBirthplace({primary:country,secondary,country:options.birthplaceCountry,regionId:options.birthplaceRegion,cityId:options.birthplaceCity,catalog:BIRTHPLACE_CATALOG,rng:seededRandom('birthplace:'+trialSeed+':'+index),club}):undefined;
  const candidate={
   preview_id:`trial-${String(index+1).padStart(4,'0')}`,
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
   first_name:first,last_name:last,display_name:`${first} ${last}`,
   initial_age:age,nationality:country,secondary_nationality:secondary,
+  ...(birthplace===undefined?{}:{birthplace}),
   height_cm:height,preferred_foot:foot,primary_position:position,secondary_positions:secondaries,
   attributes,development_aptitude:aptitude,career_status:'active'
  };
@@ -863,7 +871,7 @@ export function generateOpeningCandidateWithCatalog(slot,nationalNamePools){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,nationalNamePools,age);
 }
 export function summarize(trial){

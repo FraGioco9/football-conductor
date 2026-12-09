@@ -1,6 +1,6 @@
 # Club Fixtures — QA block 21 / #504
 
-Status: implemented on `feat/504-club-fixtures`, **Draft/HOLD**. This is automatic evidence plus a manual acceptance checklist; it does not accept block 21 in [#408](https://github.com/FraGioco9/football-architect/issues/408). Base: current `main@ff83a2a` at task start, after fetching origin and reading AGENTS.md. Open PRs #481/#454 were inspected before editing; their shared CSS/backend/DEV routing/CI ownership files were avoided. Existing checkout registry line endings were preserved and excluded from commits.
+Status: implemented on `feat/504-club-fixtures`, **Draft/HOLD**. This is automatic evidence plus a manual acceptance checklist; it does not accept block 21 in [#408](https://github.com/FraGioco9/football-conductor/issues/408). Base: current `main@ff83a2a` at task start, after fetching origin and reading AGENTS.md. Open PRs #481/#454 were inspected before editing; their shared CSS/backend/DEV routing/CI ownership files were avoided. Existing checkout registry line endings were preserved and excluded from commits.
 
 ## Automatic evidence
 

@@ -1,6 +1,6 @@
 # CLEAN-UI-03 — CSS consolidation: first-pass audit (2026-10-27)
 
-Tracking: [issue #322](https://github.com/FraGioco9/football-architect/issues/322). Baseline: `main` commit `4cfd9b3b92983f47979b45567d260ae10e4158ac`.
+Tracking: [issue #322](https://github.com/FraGioco9/football-conductor/issues/322). Baseline: `main` commit `4cfd9b3b92983f47979b45567d260ae10e4158ac`.
 
 ## What was confirmed
 

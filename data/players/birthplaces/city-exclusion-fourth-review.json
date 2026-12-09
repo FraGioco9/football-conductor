@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "DEN": {
+      "ids": [
+        2623627,
+        2620287,
+        2619859,
+        2619220,
+        2617175,
+        2612022
+      ],
+      "reason": "Homonymous smaller settlements with incorrectly assigned town populations; retain Køge Borup, Favrskov Hinnerup, Skanderborg Hørning, Holbæk Jyderup, Aarhus Lystrup, Aalborg Svenstrup."
+    },
+    "IRN": {
+      "ids": [
+        48918,
+        142496,
+        124878
+      ],
+      "reason": "Village or locality bearing city population; retain official city seats 145449,142497,124877."
+    },
+    "ARG": {
+      "ids": [
+        3428068
+      ],
+      "reason": "San Vicente municipality population copied to wrong San Pedro department coordinates; retain Guaraní town 12035902."
+    },
+    "COL": {
+      "ids": [
+        3781636
+      ],
+      "reason": "Bosconia locality within Sopó with unsupported town-size population; retain Cesar municipality 3688566."
+    },
+    "MEX": {
+      "ids": [
+        3985129
+      ],
+      "reason": "Matamoros locality incorrectly associated with San Pedro de las Colonias urban population; retain 3985035."
+    },
+    "KOR": {
+      "ids": [
+        1833332
+      ],
+      "reason": "Nohyeong-dong neighbourhood population already within Jeju city 1846266."
+    }
+  },
+  "name_overrides": [
+    {
+      "id": 12326384,
+      "previous": "District of Taher",
+      "city": "Taher",
+      "reason": "District-named populated-place record is sole representation of Taher; population matches 2008 city figure, not another city record."
+    }
+  ],
+  "evidence_run": 48321905263,
+  "reference_urls": [
+    "https://www.retsinformation.dk/eli/retsinfo/2024/9339",
+    "https://mapcarta.com/17592932",
+    "https://mapcarta.com/17586252",
+    "https://mapcarta.com/17585396",
+    "https://mapcarta.com/17584118",
+    "https://mapcarta.com/17580028",
+    "https://mapcarta.com/17569722",
+    "https://www.geonames.org/48918/abadeh.html",
+    "https://en.wikipedia.org/wiki/Abadeh%2C_Jahrom",
+    "https://mapcarta.com/12630670",
+    "https://mapcarta.com/12630672",
+    "https://mapcarta.com/12595434",
+    "https://snop-ppo.obraspublicas.gob.ar/Municipalities/Details/3133396b-acd0-4f2d-bf68-910b932e2881",
+    "https://mapcarta.com/19201814",
+    "https://mapcarta.com/19908950",
+    "https://mapcarta.com/20315936",
+    "https://www.inegi.org.mx/app/areasgeograficas/?ag=05033",
+    "https://www.geonames.org/1833332/tallang-dong.html",
+    "https://population.city/algeria/taher/"
+  ],
+  "notes": "Distinct homonyms remain; CIV Belleville and Guézon are distinct locations but equal source population remains unresolved; don't delete based on name."
+}

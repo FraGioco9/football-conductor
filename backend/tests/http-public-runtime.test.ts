@@ -35,7 +35,7 @@ test('no mutating or unauthenticated admin route is enabled', async () => {
 
 test('anonymous public world does not depend on unified Player configuration or cookie state',async()=>{
  const plain=await fetch('/api/world');
- const withInvalidPlayerCookie=await fetch('/api/world',{headers:{Cookie:'fa_player_local=invalid-session'}});
+ const withInvalidPlayerCookie=await fetch('/api/world',{headers:{Cookie:'fc_player_local=invalid-session'}});
  const withOldAdminCookie=await fetch('/api/world',{headers:{Cookie:'fa_admin_local=obsolete'}});
  assert.equal(plain.status,200);
  assert.equal(withInvalidPlayerCookie.status,200);

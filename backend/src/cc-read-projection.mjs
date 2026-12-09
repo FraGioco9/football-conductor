@@ -2,7 +2,7 @@ import {CC_DENOMINATION,baseToCc,nullableBaseToCc} from '../../assets/cc-denomin
 /** #891: explicit CC read projection from canonical base units.
  * Already projected amounts are never accepted as inputs. */
 const version=CC_DENOMINATION.version;
-export const CC_DETAIL_HEADERS=Object.freeze({'X-FC-CC-Denomination':version,'X-FA-CC-Denomination':version});
+export const CC_DETAIL_HEADERS=Object.freeze({'X-FC-CC-Denomination':version});
 function rename(row,pairs,convert=value=>value){
  const result={...row};
  for(const [from,to] of pairs){

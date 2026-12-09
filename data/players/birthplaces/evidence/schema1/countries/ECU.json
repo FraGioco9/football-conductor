@@ -1,0 +1,641 @@
+{
+  "code": "ECU",
+  "rank": 24,
+  "cities": [
+    {
+      "id": 3652462,
+      "city": "Quito",
+      "population": 2781641
+    },
+    {
+      "id": 3657509,
+      "city": "Guayaquil",
+      "population": 2723665
+    },
+    {
+      "id": 3658666,
+      "city": "Cuenca",
+      "population": 636996
+    },
+    {
+      "id": 3651297,
+      "city": "Santo Domingo de los Colorados",
+      "population": 458580
+    },
+    {
+      "id": 3660689,
+      "city": "Ambato",
+      "population": 387309
+    },
+    {
+      "id": 3652941,
+      "city": "Portoviejo",
+      "population": 321800
+    },
+    {
+      "id": 3658192,
+      "city": "Eloy Alfaro",
+      "population": 315724
+    },
+    {
+      "id": 3654533,
+      "city": "Machala",
+      "population": 289141
+    },
+    {
+      "id": 3654667,
+      "city": "Loja",
+      "population": 274112
+    },
+    {
+      "id": 3654410,
+      "city": "Manta",
+      "population": 264281
+    },
+    {
+      "id": 3652350,
+      "city": "Riobamba",
+      "population": 264048
+    },
+    {
+      "id": 3655673,
+      "city": "Ibarra",
+      "population": 221149
+    },
+    {
+      "id": 3657990,
+      "city": "Esmeraldas",
+      "population": 218727
+    },
+    {
+      "id": 3652567,
+      "city": "Quevedo",
+      "population": 213842
+    },
+    {
+      "id": 3654870,
+      "city": "Latacunga",
+      "population": 205624
+    },
+    {
+      "id": 3658501,
+      "city": "Daule",
+      "population": 173684
+    },
+    {
+      "id": 3654215,
+      "city": "Milagro",
+      "population": 133508
+    },
+    {
+      "id": 3650472,
+      "city": "Tulcán",
+      "population": 86498
+    },
+    {
+      "id": 3660418,
+      "city": "Babahoyo",
+      "population": 76279
+    },
+    {
+      "id": 3655131,
+      "city": "La Libertad",
+      "population": 75881
+    },
+    {
+      "id": 3650273,
+      "city": "El Empalme",
+      "population": 48754
+    },
+    {
+      "id": 3652743,
+      "city": "Puerto Francisco de Orellana",
+      "population": 48144
+    },
+    {
+      "id": 3653403,
+      "city": "Pasaje",
+      "population": 44860
+    },
+    {
+      "id": 3659139,
+      "city": "Chone",
+      "population": 44751
+    },
+    {
+      "id": 3652100,
+      "city": "Salinas",
+      "population": 43862
+    },
+    {
+      "id": 3651438,
+      "city": "Santa Elena",
+      "population": 42214
+    },
+    {
+      "id": 3652257,
+      "city": "Rosa Zarate",
+      "population": 42121
+    },
+    {
+      "id": 3651356,
+      "city": "Santa Rosa",
+      "population": 41816
+    },
+    {
+      "id": 3660361,
+      "city": "Balzar",
+      "population": 40115
+    },
+    {
+      "id": 3655720,
+      "city": "Huaquillas",
+      "population": 39757
+    },
+    {
+      "id": 3650267,
+      "city": "Ventanas",
+      "population": 38168
+    },
+    {
+      "id": 3660401,
+      "city": "Bahía de Caráquez",
+      "population": 37056
+    },
+    {
+      "id": 3654853,
+      "city": "La Troncal",
+      "population": 36353
+    },
+    {
+      "id": 3655446,
+      "city": "Jipijapa",
+      "population": 35901
+    },
+    {
+      "id": 3660434,
+      "city": "Azogues",
+      "population": 34877
+    },
+    {
+      "id": 3653873,
+      "city": "Naranjito",
+      "population": 34206
+    },
+    {
+      "id": 3650186,
+      "city": "Vinces",
+      "population": 32497
+    },
+    {
+      "id": 3653693,
+      "city": "Otavalo",
+      "population": 32330
+    },
+    {
+      "id": 3658053,
+      "city": "El Triunfo",
+      "population": 32282
+    },
+    {
+      "id": 3653882,
+      "city": "Naranjal",
+      "population": 32045
+    },
+    {
+      "id": 3652928,
+      "city": "Posorja",
+      "population": 30886
+    },
+    {
+      "id": 3653015,
+      "city": "Playas",
+      "population": 30564
+    },
+    {
+      "id": 3652977,
+      "city": "Pomasqui",
+      "population": 28724
+    },
+    {
+      "id": 3650121,
+      "city": "Yaguachi Nuevo",
+      "population": 27947
+    },
+    {
+      "id": 3657722,
+      "city": "Guabo",
+      "population": 26635
+    },
+    {
+      "id": 3659578,
+      "city": "Cayambe",
+      "population": 26582
+    },
+    {
+      "id": 3660559,
+      "city": "Arenillas",
+      "population": 26000
+    },
+    {
+      "id": 3654536,
+      "city": "Machachi",
+      "population": 25742
+    },
+    {
+      "id": 3652584,
+      "city": "Puyo",
+      "population": 24881
+    },
+    {
+      "id": 3655185,
+      "city": "Nueva Loja",
+      "population": 24211
+    },
+    {
+      "id": 3652065,
+      "city": "Samborondón",
+      "population": 24118
+    },
+    {
+      "id": 3654541,
+      "city": "Macas",
+      "population": 23687
+    },
+    {
+      "id": 3653295,
+      "city": "Pedro Carbo",
+      "population": 23372
+    },
+    {
+      "id": 3657571,
+      "city": "Guaranda",
+      "population": 22199
+    },
+    {
+      "id": 3660152,
+      "city": "Boca Suno",
+      "population": 20313
+    },
+    {
+      "id": 3651694,
+      "city": "San Lorenzo de Esmeraldas",
+      "population": 20209
+    },
+    {
+      "id": 3650301,
+      "city": "Valencia",
+      "population": 18841
+    },
+    {
+      "id": 3659599,
+      "city": "Catamayo",
+      "population": 18565
+    },
+    {
+      "id": 3654055,
+      "city": "Montecristi",
+      "population": 18351
+    },
+    {
+      "id": 3660478,
+      "city": "Atuntaqui",
+      "population": 17456
+    },
+    {
+      "id": 3659926,
+      "city": "Calceta",
+      "population": 17286
+    },
+    {
+      "id": 3650721,
+      "city": "Tena",
+      "population": 17172
+    },
+    {
+      "id": 3657670,
+      "city": "Gualaceo",
+      "population": 17122
+    },
+    {
+      "id": 3653130,
+      "city": "Piñas",
+      "population": 16981
+    },
+    {
+      "id": 3659711,
+      "city": "Cariamanga",
+      "population": 16862
+    },
+    {
+      "id": 3653287,
+      "city": "Pelileo",
+      "population": 16572
+    },
+    {
+      "id": 3655117,
+      "city": "La Maná",
+      "population": 16450
+    },
+    {
+      "id": 3652684,
+      "city": "Pujilí",
+      "population": 16168
+    },
+    {
+      "id": 3654064,
+      "city": "Montalvo",
+      "population": 15547
+    },
+    {
+      "id": 3650960,
+      "city": "Sucre",
+      "population": 15286
+    },
+    {
+      "id": 3649959,
+      "city": "Zamora",
+      "population": 15276
+    },
+    {
+      "id": 3650554,
+      "city": "Tosagua",
+      "population": 14680
+    },
+    {
+      "id": 3651868,
+      "city": "San Gabriel",
+      "population": 14487
+    },
+    {
+      "id": 3660798,
+      "city": "Alausí",
+      "population": 14294
+    },
+    {
+      "id": 3653967,
+      "city": "Muisne",
+      "population": 13393
+    },
+    {
+      "id": 3654545,
+      "city": "Macará",
+      "population": 13035
+    },
+    {
+      "id": 3651495,
+      "city": "Santa Ana de Vuelta Larga",
+      "population": 12833
+    },
+    {
+      "id": 3651726,
+      "city": "San Juan",
+      "population": 12819
+    },
+    {
+      "id": 3652764,
+      "city": "Puerto Ayora",
+      "population": 12696
+    },
+    {
+      "id": 3657594,
+      "city": "Guano",
+      "population": 12659
+    },
+    {
+      "id": 3660773,
+      "city": "Alfredo Baquerizo Moreno",
+      "population": 12617
+    },
+    {
+      "id": 3651639,
+      "city": "San Miguel de Bolívar",
+      "population": 12575
+    },
+    {
+      "id": 3651411,
+      "city": "Santa Lucía",
+      "population": 12523
+    },
+    {
+      "id": 3649914,
+      "city": "Zaruma",
+      "population": 12505
+    },
+    {
+      "id": 3660387,
+      "city": "Balao",
+      "population": 12205
+    },
+    {
+      "id": 3650312,
+      "city": "Valdez",
+      "population": 11441
+    },
+    {
+      "id": 3659602,
+      "city": "Catacocha",
+      "population": 10872
+    },
+    {
+      "id": 3651613,
+      "city": "San Miguel",
+      "population": 10838
+    },
+    {
+      "id": 3652315,
+      "city": "Rocafuerte",
+      "population": 10274
+    },
+    {
+      "id": 3650053,
+      "city": "Yantzaza",
+      "population": 9970
+    },
+    {
+      "id": 3659852,
+      "city": "Cañar",
+      "population": 9900
+    },
+    {
+      "id": 3659592,
+      "city": "Catarama",
+      "population": 9723
+    },
+    {
+      "id": 3652943,
+      "city": "Portovelo",
+      "population": 9708
+    },
+    {
+      "id": 3660346,
+      "city": "Baños",
+      "population": 9501
+    },
+    {
+      "id": 3658948,
+      "city": "Colimes",
+      "population": 9384
+    },
+    {
+      "id": 3653581,
+      "city": "Palestina",
+      "population": 9364
+    },
+    {
+      "id": 3653609,
+      "city": "Paján",
+      "population": 9183
+    },
+    {
+      "id": 3655385,
+      "city": "Junín",
+      "population": 9128
+    },
+    {
+      "id": 3653587,
+      "city": "Palenque",
+      "population": 9083
+    },
+    {
+      "id": 3660422,
+      "city": "Baba",
+      "population": 8790
+    },
+    {
+      "id": 3652757,
+      "city": "Puerto Bolívar",
+      "population": 8300
+    },
+    {
+      "id": 3658781,
+      "city": "Cotacachi",
+      "population": 8238
+    },
+    {
+      "id": 12238293,
+      "city": "Oyambarillo",
+      "population": 8000
+    },
+    {
+      "id": 3660356,
+      "city": "Balsas",
+      "population": 7875
+    },
+    {
+      "id": 3654650,
+      "city": "Lomas de Sargentillo",
+      "population": 7542
+    },
+    {
+      "id": 3653159,
+      "city": "Píllaro",
+      "population": 7462
+    },
+    {
+      "id": 3650956,
+      "city": "Sucúa",
+      "population": 7413
+    },
+    {
+      "id": 3653146,
+      "city": "Pimampiro",
+      "population": 7408
+    },
+    {
+      "id": 3660573,
+      "city": "Archidona",
+      "population": 7309
+    },
+    {
+      "id": 3658822,
+      "city": "Coronel Marcelino Maridueña",
+      "population": 7303
+    },
+    {
+      "id": 3652758,
+      "city": "Puerto Baquerizo Moreno",
+      "population": 7290
+    },
+    {
+      "id": 12238029,
+      "city": "Tres Postes",
+      "population": 7000
+    },
+    {
+      "id": 3653523,
+      "city": "Palora",
+      "population": 6472
+    },
+    {
+      "id": 3653307,
+      "city": "Pedernales",
+      "population": 5983
+    },
+    {
+      "id": 3659544,
+      "city": "Celica",
+      "population": 5499
+    },
+    {
+      "id": 3654367,
+      "city": "Marcabelí",
+      "population": 5450
+    },
+    {
+      "id": 3651857,
+      "city": "Sangolquí",
+      "population": 5114
+    },
+    {
+      "id": 3657661,
+      "city": "Gualaquiza",
+      "population": 4611
+    },
+    {
+      "id": 3653771,
+      "city": "Nulti",
+      "population": 4589
+    },
+    {
+      "id": 3654724,
+      "city": "Llacao",
+      "population": 4501
+    },
+    {
+      "id": 3658379,
+      "city": "El Ángel",
+      "population": 3983
+    },
+    {
+      "id": 3651251,
+      "city": "Saquisilí",
+      "population": 3778
+    },
+    {
+      "id": 3652694,
+      "city": "Puerto Villamil",
+      "population": 2200
+    },
+    {
+      "id": 3654842,
+      "city": "La Unión",
+      "population": 1622
+    },
+    {
+      "id": 3660134,
+      "city": "Pampanal de Bolívar",
+      "population": 1118
+    },
+    {
+      "id": 3653773,
+      "city": "Nuevo Rocafuerte",
+      "population": 657
+    },
+    {
+      "id": 3651405,
+      "city": "Santa María",
+      "population": 100
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import {requestPlayerEmailChange} from './player-email-change.ts';
-import {httpJson,httpError,routeMethod,readCompatibleSessionCookie,readJsonBody} from './http-contract.ts';
+import {httpJson,httpError,routeMethod,readSessionCookie,readJsonBody} from './http-contract.ts';
 import {resolveAccountConfiguration} from './environment-pool.ts';
 import {ApiError} from './errors.ts';
 import {changePlayerPassword,revokeOtherSessions,deletePlayerAccount,updatePlayerProfile,ensureObject} from './player-account-management.ts';
@@ -37,7 +37,7 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
  try{
   const c=await resolveAccountConfiguration(request,env,'player_unavailable'),db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
   if(method==='POST'||request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),c.origin);
-  const {name:cookieName,token}=readCompatibleSessionCookie(request,c.cookie,c.canonicalCookie);
+  const cookieName=c.cookie,token=readSessionCookie(request,cookieName);
   const unexpectedQuery=!!new URL(request.url).search;
   if(unexpectedQuery&&isPublicAccountCommand(path))throw new ApiError(422,'invalid_account_request');
   const set=(value:string,clear=false)=>`${cookieName}=${value}; ${c.flags}; Max-Age=${clear?0:2592000}`;

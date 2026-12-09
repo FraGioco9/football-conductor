@@ -49,7 +49,7 @@ it('#791 shared DEV Worker gates real authenticated HTTP requests on isolated D1
   const auth=await login.json() as {csrfToken:string};
   assert.ok(auth.csrfToken);
   const loginCookie=login.headers.get('set-cookie')?.split(';')[0];
-  assert.ok(loginCookie?.startsWith('fa_player_local='));
+  assert.ok(loginCookie?.startsWith('fc_player_local='));
   const loginHeaders={Origin:origin,Cookie:loginCookie!};
   const response=await sharedWorker.fetch(new Request(url,{headers:loginHeaders}),config);
   assert.equal(response.status,200,await response.clone().text());

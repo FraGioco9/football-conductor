@@ -1,3 +1,4 @@
+import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
 import {calculatePlayerMarketValueBaseCc} from './player-market-value.mjs';
 /**
  * Server-only footballer wire projections.
@@ -18,6 +19,7 @@ export interface InternalFootballer {
   career_status?: string;
   secondary_nationality?: string | null;
   attributes?: unknown;
+  birthplace?: unknown;
 }
 export interface FootballerPublicContext {
   /** Authoritative persistent identifier (never a preview_id). */
@@ -33,7 +35,13 @@ export interface PublicFootballerCard {
   age?: number;
   career_status?: string;
 }
+export type PublicBirthplace = Readonly<{city:string;region:string;country:string}>;
+function publicBirthplace(value:unknown):PublicBirthplace|null {
+ const p=projectFootballerBirthplace(value);
+ return p===null?null:Object.freeze({city:p.city,region:p.region,country:p.country});
+}
 export interface PublicFootballerProfile extends PublicFootballerCard {
+  birthplace: PublicBirthplace|null;
   secondary_positions: readonly string[];
   height_cm?: number;
   preferred_foot?: 'left' | 'right' | 'both';
@@ -96,6 +104,7 @@ export function projectPublicFootballerProfile(
     throw new TypeError('invalid_footballer_secondary_positions');
   const out: PublicFootballerProfile={
     ...base,
+    birthplace:publicBirthplace(p.birthplace),
     secondary_positions:[...(positions as string[])]
   };
   if(p.height_cm!==undefined&&p.height_cm!==null){
@@ -129,6 +138,7 @@ export interface PublicFootballerDirectoryRecord {
  readonly display_name:string;
  readonly nationality:string;
  readonly secondary_nationality:string|null;
+ readonly birthplace:PublicBirthplace|null;
  readonly age:number;
  readonly career_status:string;
  readonly height_cm:number;
@@ -159,6 +169,7 @@ export function projectPublicFootballerDirectoryRecord(
   display_name:base.display_name,
   nationality:base.nationality,
   secondary_nationality:optionalText(raw.secondary_nationality,'secondary_nationality')??null,
+  birthplace:base.birthplace,
   age:base.age,
   career_status:base.career_status,
   height_cm:base.height_cm,

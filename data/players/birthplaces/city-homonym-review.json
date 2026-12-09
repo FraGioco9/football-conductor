@@ -1,0 +1,3029 @@
+{
+  "schema_version": 1,
+  "source_audit_run": 48321905263,
+  "post_correction_run": 48322865328,
+  "policy": "Keep distinct geographically separated homonyms, never delete by name alone. Coordinate and administrative identity screening, not official individual population certification.",
+  "groups": [
+    {
+      "country": "ARG",
+      "name": "Avellaneda",
+      "members": [
+        {
+          "id": 7535637,
+          "city": "Avellaneda",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 367554,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06035",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3436230,
+          "city": "Avellaneda",
+          "country": "ARG",
+          "region_id": "ARG-21",
+          "region": "Santa Fe",
+          "population": 23341,
+          "club_exception": false,
+          "source_admin_codes": [
+            "21",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            7535637,
+            3436230
+          ],
+          "km": 628.22,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Colón",
+      "members": [
+        {
+          "id": 3435352,
+          "city": "Colón",
+          "country": "ARG",
+          "region_id": "ARG-08",
+          "region": "Entre Ríos",
+          "population": 58219,
+          "club_exception": false,
+          "source_admin_codes": [
+            "08",
+            "30008",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3860828,
+          "city": "Colón",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 26067,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06175",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3435352,
+            3860828
+          ],
+          "km": 332.38,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Mercedes",
+      "members": [
+        {
+          "id": 3430708,
+          "city": "Mercedes",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 63284,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06532",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3430709,
+          "city": "Mercedes",
+          "country": "ARG",
+          "region_id": "ARG-06",
+          "region": "Corrientes",
+          "population": 30649,
+          "club_exception": false,
+          "source_admin_codes": [
+            "06",
+            "18105",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3430708,
+            3430709
+          ],
+          "km": 621.16,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Pilar",
+      "members": [
+        {
+          "id": 3429980,
+          "city": "Pilar",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 81120,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06638",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3841149,
+          "city": "Pilar",
+          "country": "ARG",
+          "region_id": "ARG-05",
+          "region": "Córdoba",
+          "population": 18455,
+          "club_exception": false,
+          "source_admin_codes": [
+            "05",
+            "14119",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3429980,
+            3841149
+          ],
+          "km": 556.4,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Rawson",
+      "members": [
+        {
+          "id": 13452524,
+          "city": "Rawson",
+          "country": "ARG",
+          "region_id": "ARG-18",
+          "region": "San Juan",
+          "population": 130258,
+          "club_exception": false,
+          "source_admin_codes": [
+            "18",
+            "70070",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3839307,
+          "city": "Rawson",
+          "country": "ARG",
+          "region_id": "ARG-04",
+          "region": "Chubut",
+          "population": 26335,
+          "club_exception": false,
+          "source_admin_codes": [
+            "04",
+            "26077",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            13452524,
+            3839307
+          ],
+          "km": 1337.55,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "San Isidro",
+      "members": [
+        {
+          "id": 3428992,
+          "city": "San Isidro",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 45190,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06756",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3837506,
+          "city": "San Isidro",
+          "country": "ARG",
+          "region_id": "ARG-02",
+          "region": "Catamarca",
+          "population": 31972,
+          "club_exception": false,
+          "source_admin_codes": [
+            "02",
+            "10112",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3428992,
+            3837506
+          ],
+          "km": 955.33,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "San Justo",
+      "members": [
+        {
+          "id": 3428775,
+          "city": "San Justo",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 105274,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06427",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3837124,
+          "city": "San Justo",
+          "country": "ARG",
+          "region_id": "ARG-21",
+          "region": "Santa Fe",
+          "population": 21809,
+          "club_exception": false,
+          "source_admin_codes": [
+            "21",
+            "82112",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3428775,
+            3837124
+          ],
+          "km": 472.43,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "San Lorenzo",
+      "members": [
+        {
+          "id": 3428759,
+          "city": "San Lorenzo",
+          "country": "ARG",
+          "region_id": "ARG-06",
+          "region": "Corrientes",
+          "population": 47626,
+          "club_exception": false,
+          "source_admin_codes": [
+            "06",
+            "18126",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3837102,
+          "city": "San Lorenzo",
+          "country": "ARG",
+          "region_id": "ARG-17",
+          "region": "Salta",
+          "population": 31589,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "66028",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3428759,
+            3837102
+          ],
+          "km": 768.24,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "San Pedro",
+      "members": [
+        {
+          "id": 3428576,
+          "city": "San Pedro",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 47452,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06770",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3428577,
+          "city": "San Pedro",
+          "country": "ARG",
+          "region_id": "ARG-14",
+          "region": "Misiones",
+          "population": 23736,
+          "club_exception": false,
+          "source_admin_codes": [
+            "14",
+            "54112",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3428576,
+            3428577
+          ],
+          "km": 948.98,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Santa Rosa",
+      "members": [
+        {
+          "id": 3835994,
+          "city": "Santa Rosa",
+          "country": "ARG",
+          "region_id": "ARG-11",
+          "region": "La Pampa",
+          "population": 102860,
+          "club_exception": false,
+          "source_admin_codes": [
+            "11",
+            "42021",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3836011,
+          "city": "Santa Rosa",
+          "country": "ARG",
+          "region_id": "ARG-17",
+          "region": "Salta",
+          "population": 17785,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "66126",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3835994,
+            3836011
+          ],
+          "km": 1470.26,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "Santo Tomé",
+      "members": [
+        {
+          "id": 3835793,
+          "city": "Santo Tomé",
+          "country": "ARG",
+          "region_id": "ARG-21",
+          "region": "Santa Fe",
+          "population": 59072,
+          "club_exception": false,
+          "source_admin_codes": [
+            "21",
+            "82063",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3428071,
+          "city": "Santo Tomé",
+          "country": "ARG",
+          "region_id": "ARG-06",
+          "region": "Corrientes",
+          "population": 22634,
+          "club_exception": false,
+          "source_admin_codes": [
+            "06",
+            "18168",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3835793,
+            3428071
+          ],
+          "km": 571.04,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "ARG",
+      "name": "San Vicente",
+      "members": [
+        {
+          "id": 3428067,
+          "city": "San Vicente",
+          "country": "ARG",
+          "region_id": "ARG-01",
+          "region": "Buenos Aires",
+          "population": 90021,
+          "club_exception": false,
+          "source_admin_codes": [
+            "01",
+            "06778",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 12035902,
+          "city": "San Vicente",
+          "country": "ARG",
+          "region_id": "ARG-14",
+          "region": "Misiones",
+          "population": 29231,
+          "club_exception": false,
+          "source_admin_codes": [
+            "14",
+            "54056",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3428067,
+            12035902
+          ],
+          "km": 968.5,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "AUS",
+      "name": "Campbelltown",
+      "members": [
+        {
+          "id": 2172586,
+          "city": "Campbelltown",
+          "country": "AUS",
+          "region_id": "AUS-02",
+          "region": "New South Wales",
+          "population": 13193,
+          "club_exception": false,
+          "source_admin_codes": [
+            "02",
+            "11500",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 2075056,
+          "city": "Campbelltown",
+          "country": "AUS",
+          "region_id": "AUS-05",
+          "region": "South Australia",
+          "population": 8130,
+          "club_exception": false,
+          "source_admin_codes": [
+            "05",
+            "40910",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2172586,
+            2075056
+          ],
+          "km": 1116.75,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "AUS",
+      "name": "Maryborough",
+      "members": [
+        {
+          "id": 2158562,
+          "city": "Maryborough",
+          "country": "AUS",
+          "region_id": "AUS-04",
+          "region": "Queensland",
+          "population": 27489,
+          "club_exception": false,
+          "source_admin_codes": [
+            "04",
+            "33220",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 2158561,
+          "city": "Maryborough",
+          "country": "AUS",
+          "region_id": "AUS-07",
+          "region": "Victoria",
+          "population": 7830,
+          "club_exception": false,
+          "source_admin_codes": [
+            "07",
+            "21670",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2158562,
+            2158561
+          ],
+          "km": 1535.17,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "AUT",
+      "name": "Haag",
+      "members": [
+        {
+          "id": 2777164,
+          "city": "Haag",
+          "country": "AUT",
+          "region_id": "AUT-03",
+          "region": "Niederösterreich",
+          "population": 5977,
+          "club_exception": false,
+          "source_admin_codes": [
+            "03",
+            "305",
+            "30514",
+            ""
+          ]
+        },
+        {
+          "id": 2777158,
+          "city": "Haag",
+          "country": "AUT",
+          "region_id": "AUT-04",
+          "region": "Oberösterreich",
+          "population": 5354,
+          "club_exception": false,
+          "source_admin_codes": [
+            "04",
+            "410",
+            "41012",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2777164,
+            2777158
+          ],
+          "km": 28.2,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "CIV",
+      "name": "Belleville",
+      "members": [
+        {
+          "id": 7849877,
+          "city": "Belleville",
+          "country": "CIV",
+          "region_id": "CIV-76",
+          "region": "Bas-Sassandra",
+          "population": 14530,
+          "club_exception": false,
+          "source_admin_codes": [
+            "76",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 12688221,
+          "city": "Belleville",
+          "country": "CIV",
+          "region_id": "CIV-96",
+          "region": "Sassandra-Marahoué",
+          "population": 18202,
+          "club_exception": false,
+          "source_admin_codes": [
+            "96",
+            "11153166",
+            "11153415",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            7849877,
+            12688221
+          ],
+          "km": 77.34,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "resolved-by-locality-census-2014"
+    },
+    {
+      "country": "COL",
+      "name": "Barbosa",
+      "members": [
+        {
+          "id": 3689205,
+          "city": "Barbosa",
+          "country": "COL",
+          "region_id": "COL-02",
+          "region": "Antioquia",
+          "population": 53943,
+          "club_exception": false,
+          "source_admin_codes": [
+            "02",
+            "05079",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3689206,
+          "city": "Barbosa",
+          "country": "COL",
+          "region_id": "COL-26",
+          "region": "Santander",
+          "population": 20372,
+          "club_exception": false,
+          "source_admin_codes": [
+            "26",
+            "68077",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3689205,
+            3689206
+          ],
+          "km": 197.91,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "COL",
+      "name": "La Unión",
+      "members": [
+        {
+          "id": 3676928,
+          "city": "La Unión",
+          "country": "COL",
+          "region_id": "COL-29",
+          "region": "Valle del Cauca",
+          "population": 41013,
+          "club_exception": false,
+          "source_admin_codes": [
+            "29",
+            "76400",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3676923,
+          "city": "La Unión",
+          "country": "COL",
+          "region_id": "COL-02",
+          "region": "Antioquia",
+          "population": 20769,
+          "club_exception": false,
+          "source_admin_codes": [
+            "02",
+            "05400",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3676928,
+            3676923
+          ],
+          "km": 180.05,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "COL",
+      "name": "Morales",
+      "members": [
+        {
+          "id": 3770718,
+          "city": "Morales",
+          "country": "COL",
+          "region_id": "COL-09",
+          "region": "Cauca",
+          "population": 29737,
+          "club_exception": false,
+          "source_admin_codes": [
+            "09",
+            "19473",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3674412,
+          "city": "Morales",
+          "country": "COL",
+          "region_id": "COL-35",
+          "region": "Bolívar",
+          "population": 18678,
+          "club_exception": false,
+          "source_admin_codes": [
+            "35",
+            "13473",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3770718,
+            3674412
+          ],
+          "km": 685.72,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "COL",
+      "name": "San Martín",
+      "members": [
+        {
+          "id": 3669332,
+          "city": "San Martín",
+          "country": "COL",
+          "region_id": "COL-19",
+          "region": "Meta",
+          "population": 22281,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "50689",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3792385,
+          "city": "San Martín",
+          "country": "COL",
+          "region_id": "COL-10",
+          "region": "Cesar",
+          "population": 20452,
+          "club_exception": false,
+          "source_admin_codes": [
+            "10",
+            "20770",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3669332,
+            3792385
+          ],
+          "km": 479.19,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "COL",
+      "name": "Villanueva",
+      "members": [
+        {
+          "id": 3665951,
+          "city": "Villanueva",
+          "country": "COL",
+          "region_id": "COL-32",
+          "region": "Casanare",
+          "population": 31727,
+          "club_exception": false,
+          "source_admin_codes": [
+            "32",
+            "85325",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3665934,
+          "city": "Villanueva",
+          "country": "COL",
+          "region_id": "COL-17",
+          "region": "La Guajira",
+          "population": 18699,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "44874",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3665951,
+            3665934
+          ],
+          "km": 602.44,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "CRO",
+      "name": "Korenica",
+      "members": [
+        {
+          "id": 3296403,
+          "city": "Korenica",
+          "country": "CRO",
+          "region_id": "CRO-02",
+          "region": "Brodsko-posavska županija",
+          "population": 1578,
+          "club_exception": false,
+          "source_admin_codes": [
+            "02",
+            "11049493",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3189076,
+          "city": "Korenica",
+          "country": "CRO",
+          "region_id": "CRO-08",
+          "region": "Ličko-senjska županija",
+          "population": 1563,
+          "club_exception": false,
+          "source_admin_codes": [
+            "08",
+            "11049292",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3296403,
+            3189076
+          ],
+          "km": 200.4,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "CRO",
+      "name": "Otok",
+      "members": [
+        {
+          "id": 3193781,
+          "city": "Otok",
+          "country": "CRO",
+          "region_id": "CRO-18",
+          "region": "Vukovarsko-srijemska županija",
+          "population": 3571,
+          "club_exception": false,
+          "source_admin_codes": [
+            "18",
+            "11054955",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3193782,
+          "city": "Otok",
+          "country": "CRO",
+          "region_id": "CRO-15",
+          "region": "Splitsko-dalmatinska županija",
+          "population": 2807,
+          "club_exception": false,
+          "source_admin_codes": [
+            "15",
+            "11054954",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3193781,
+            3193782
+          ],
+          "km": 235.65,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "CRO",
+      "name": "Privlaka",
+      "members": [
+        {
+          "id": 3192345,
+          "city": "Privlaka",
+          "country": "CRO",
+          "region_id": "CRO-18",
+          "region": "Vukovarsko-srijemska županija",
+          "population": 2192,
+          "club_exception": false,
+          "source_admin_codes": [
+            "18",
+            "11072232",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3192346,
+          "city": "Privlaka",
+          "country": "CRO",
+          "region_id": "CRO-19",
+          "region": "Zadarska županija",
+          "population": 2128,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "11054375",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3192345,
+            3192346
+          ],
+          "km": 311.62,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "CRO",
+      "name": "Starigrad",
+      "members": [
+        {
+          "id": 3215880,
+          "city": "Starigrad",
+          "country": "CRO",
+          "region_id": "CRO-06",
+          "region": "Koprivničko-križevačka županija",
+          "population": 2248,
+          "club_exception": false,
+          "source_admin_codes": [
+            "06",
+            "3197726",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3189965,
+          "city": "Stari Grad",
+          "country": "CRO",
+          "region_id": "CRO-15",
+          "region": "Splitsko-dalmatinska županija",
+          "population": 1921,
+          "club_exception": false,
+          "source_admin_codes": [
+            "15",
+            "11054721",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3216885,
+          "city": "Stari Grad",
+          "country": "CRO",
+          "region_id": "CRO-19",
+          "region": "Zadarska županija",
+          "population": 1906,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3215880,
+            3189965
+          ],
+          "km": 328.75,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        },
+        {
+          "ids": [
+            3215880,
+            3216885
+          ],
+          "km": 233.68,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        },
+        {
+          "ids": [
+            3189965,
+            3216885
+          ],
+          "km": 185.42,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "DEN",
+      "name": "Viby",
+      "members": [
+        {
+          "id": 2610310,
+          "city": "Viby",
+          "country": "DEN",
+          "region_id": "DEN-18",
+          "region": "Midtjylland",
+          "population": 31756,
+          "club_exception": false,
+          "source_admin_codes": [
+            "18",
+            "751",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 2610311,
+          "city": "Viby",
+          "country": "DEN",
+          "region_id": "DEN-20",
+          "region": "Sjælland",
+          "population": 5227,
+          "club_exception": false,
+          "source_admin_codes": [
+            "20",
+            "265",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2610310,
+            2610311
+          ],
+          "km": 133.2,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "GRE",
+      "name": "Irákleio",
+      "members": [
+        {
+          "id": 261745,
+          "city": "Irákleio",
+          "country": "GRE",
+          "region_id": "GRE-ESYE43",
+          "region": "Kríti",
+          "population": 137154,
+          "club_exception": false,
+          "source_admin_codes": [
+            "ESYE43",
+            "45",
+            "9305",
+            ""
+          ]
+        },
+        {
+          "id": 261743,
+          "city": "Irákleio",
+          "country": "GRE",
+          "region_id": "GRE-ESYE31",
+          "region": "Attikí",
+          "population": 49642,
+          "club_exception": false,
+          "source_admin_codes": [
+            "ESYE31",
+            "99",
+            "9173",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            261745,
+            261743
+          ],
+          "km": 326.96,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "IRN",
+      "name": "Nūrābād",
+      "members": [
+        {
+          "id": 24851,
+          "city": "Nūrābād",
+          "country": "IRN",
+          "region_id": "IRN-23",
+          "region": "Lorestān",
+          "population": 65547,
+          "club_exception": false,
+          "source_admin_codes": [
+            "23",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 121925,
+          "city": "Nūrābād",
+          "country": "IRN",
+          "region_id": "IRN-07",
+          "region": "Fārs",
+          "population": 57058,
+          "club_exception": false,
+          "source_admin_codes": [
+            "07",
+            "125034",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            24851,
+            121925
+          ],
+          "km": 552.73,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "JPN",
+      "name": "Sakai",
+      "members": [
+        {
+          "id": 1853195,
+          "city": "Sakai",
+          "country": "JPN",
+          "region_id": "JPN-32",
+          "region": "Ōsaka",
+          "population": 826161,
+          "club_exception": false,
+          "source_admin_codes": [
+            "32",
+            "1853167",
+            "27141",
+            ""
+          ]
+        },
+        {
+          "id": 11611626,
+          "city": "Sakai",
+          "country": "JPN",
+          "region_id": "JPN-06",
+          "region": "Fukui",
+          "population": 92210,
+          "club_exception": false,
+          "source_admin_codes": [
+            "06",
+            "7467387",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            1853195,
+            11611626
+          ],
+          "km": 186.12,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "KOR",
+      "name": "Gwangju",
+      "members": [
+        {
+          "id": 1841811,
+          "city": "Gwangju",
+          "country": "KOR",
+          "region_id": "KOR-18",
+          "region": "Gwangju",
+          "population": 1401235,
+          "club_exception": false,
+          "source_admin_codes": [
+            "18",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 1841810,
+          "city": "Gwangju",
+          "country": "KOR",
+          "region_id": "KOR-13",
+          "region": "Gyeonggi-do",
+          "population": 81780,
+          "club_exception": false,
+          "source_admin_codes": [
+            "13",
+            "31250",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            1841811,
+            1841810
+          ],
+          "km": 252.64,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "MAR",
+      "name": "Ifrane",
+      "members": [
+        {
+          "id": 2546917,
+          "city": "Ifrane",
+          "country": "MAR",
+          "region_id": "MAR-03",
+          "region": "Fès-Meknès",
+          "population": 73782,
+          "club_exception": false,
+          "source_admin_codes": [
+            "03",
+            "271",
+            "1327101031",
+            ""
+          ]
+        },
+        {
+          "id": 2543394,
+          "city": "Ifrane",
+          "country": "MAR",
+          "region_id": "MAR-05",
+          "region": "Béni Mellal-Khénifra",
+          "population": 13000,
+          "club_exception": false,
+          "source_admin_codes": [
+            "05",
+            "081",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2546917,
+            2543394
+          ],
+          "km": 233.72,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "MEX",
+      "name": "Guadalupe",
+      "members": [
+        {
+          "id": 4005492,
+          "city": "Guadalupe",
+          "country": "MEX",
+          "region_id": "MEX-19",
+          "region": "Nuevo León",
+          "population": 673616,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "026",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 4005509,
+          "city": "Guadalupe",
+          "country": "MEX",
+          "region_id": "MEX-32",
+          "region": "Zacatecas",
+          "population": 170029,
+          "club_exception": false,
+          "source_admin_codes": [
+            "32",
+            "017",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4005492,
+            4005509
+          ],
+          "km": 398.29,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "MEX",
+      "name": "Tonalá",
+      "members": [
+        {
+          "id": 3981369,
+          "city": "Tonalá",
+          "country": "MEX",
+          "region_id": "MEX-14",
+          "region": "Jalisco",
+          "population": 408759,
+          "club_exception": false,
+          "source_admin_codes": [
+            "14",
+            "101",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3816721,
+          "city": "Tonalá",
+          "country": "MEX",
+          "region_id": "MEX-05",
+          "region": "Chiapas",
+          "population": 35322,
+          "club_exception": false,
+          "source_admin_codes": [
+            "05",
+            "097",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3981369,
+            3816721
+          ],
+          "km": 1120.67,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "NGA",
+      "name": "Daura",
+      "members": [
+        {
+          "id": 2345096,
+          "city": "Daura",
+          "country": "NGA",
+          "region_id": "NGA-44",
+          "region": "Yobe State",
+          "population": 78277,
+          "club_exception": false,
+          "source_admin_codes": [
+            "44",
+            "705",
+            "70503",
+            ""
+          ]
+        },
+        {
+          "id": 2345094,
+          "city": "Daura",
+          "country": "NGA",
+          "region_id": "NGA-24",
+          "region": "Katsina State",
+          "population": 25289,
+          "club_exception": false,
+          "source_admin_codes": [
+            "24",
+            "410",
+            "41009",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2345096,
+            2345094
+          ],
+          "km": 373.08,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "NOR",
+      "name": "Dale",
+      "members": [
+        {
+          "id": 3159438,
+          "city": "Dale",
+          "country": "NOR",
+          "region_id": "NOR-46",
+          "region": "Vestland",
+          "population": 1193,
+          "club_exception": false,
+          "source_admin_codes": [
+            "46",
+            "4628",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3159433,
+          "city": "Dale",
+          "country": "NOR",
+          "region_id": "NOR-46",
+          "region": "Vestland",
+          "population": 1186,
+          "club_exception": false,
+          "source_admin_codes": [
+            "46",
+            "4646",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3159438,
+            3159433
+          ],
+          "km": 89.31,
+          "same_region": true,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "NOR",
+      "name": "Myre",
+      "members": [
+        {
+          "id": 3232860,
+          "city": "Myre",
+          "country": "NOR",
+          "region_id": "NOR-09",
+          "region": "Nordland",
+          "population": 2086,
+          "club_exception": false,
+          "source_admin_codes": [
+            "09",
+            "1868",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3145148,
+          "city": "Myre",
+          "country": "NOR",
+          "region_id": "NOR-09",
+          "region": "Nordland",
+          "population": 1995,
+          "club_exception": false,
+          "source_admin_codes": [
+            "09",
+            "1871",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3232860,
+            3145148
+          ],
+          "km": 41.19,
+          "same_region": true,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "POR",
+      "name": "Laranjeiro",
+      "members": [
+        {
+          "id": 2267141,
+          "city": "Laranjeiro",
+          "country": "POR",
+          "region_id": "POR-19",
+          "region": "Setúbal",
+          "population": 20988,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "1503",
+            "150315",
+            ""
+          ]
+        },
+        {
+          "id": 2267131,
+          "city": "Laranjeiro",
+          "country": "POR",
+          "region_id": "POR-09",
+          "region": "Faro",
+          "population": 20473,
+          "club_exception": false,
+          "source_admin_codes": [
+            "09",
+            "0810",
+            "081002",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2267141,
+            2267131
+          ],
+          "km": 212.46,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "POR",
+      "name": "Madalena",
+      "members": [
+        {
+          "id": 2738039,
+          "city": "Madalena",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 10551,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1317",
+            "131709",
+            ""
+          ]
+        },
+        {
+          "id": 2738038,
+          "city": "Madalena",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 9618,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1310",
+            "131025",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2738039,
+            2738038
+          ],
+          "km": 29.14,
+          "same_region": true,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "POR",
+      "name": "Moreira",
+      "members": [
+        {
+          "id": 2737398,
+          "city": "Moreira",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 12890,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1306",
+            "130609",
+            ""
+          ]
+        },
+        {
+          "id": 2737399,
+          "city": "Moreira",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 11336,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1304",
+            "130416",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2737398,
+            2737399
+          ],
+          "km": 30.37,
+          "same_region": true,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "POR",
+      "name": "Santo André",
+      "members": [
+        {
+          "id": 2263438,
+          "city": "Santo André",
+          "country": "POR",
+          "region_id": "POR-16",
+          "region": "Portalegre",
+          "population": 11213,
+          "club_exception": false,
+          "source_admin_codes": [
+            "16",
+            "1213",
+            "121302",
+            ""
+          ]
+        },
+        {
+          "id": 2263439,
+          "city": "Santo André",
+          "country": "POR",
+          "region_id": "POR-19",
+          "region": "Setúbal",
+          "population": 10601,
+          "club_exception": false,
+          "source_admin_codes": [
+            "19",
+            "1509",
+            "150907",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2263438,
+            2263439
+          ],
+          "km": 120.08,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "POR",
+      "name": "Valadares",
+      "members": [
+        {
+          "id": 2733263,
+          "city": "Valadares",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 22322,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1317",
+            "131722",
+            ""
+          ]
+        },
+        {
+          "id": 2733262,
+          "city": "Valadares",
+          "country": "POR",
+          "region_id": "POR-17",
+          "region": "Porto",
+          "population": 9255,
+          "club_exception": false,
+          "source_admin_codes": [
+            "17",
+            "1302",
+            "130219",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2733263,
+            2733262
+          ],
+          "km": 54.87,
+          "same_region": true,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Buchs",
+      "members": [
+        {
+          "id": 2661349,
+          "city": "Buchs",
+          "country": "SUI",
+          "region_id": "SUI-SG",
+          "region": "St. Gallen",
+          "population": 10418,
+          "club_exception": false,
+          "source_admin_codes": [
+            "SG",
+            "1724",
+            "3271",
+            ""
+          ]
+        },
+        {
+          "id": 2661348,
+          "city": "Buchs",
+          "country": "SUI",
+          "region_id": "SUI-AG",
+          "region": "Aargau",
+          "population": 6599,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AG",
+            "1901",
+            "4003",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2661349,
+            2661348
+          ],
+          "km": 108.24,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Kirchberg",
+      "members": [
+        {
+          "id": 2660155,
+          "city": "Kirchberg",
+          "country": "SUI",
+          "region_id": "SUI-SG",
+          "region": "St. Gallen",
+          "population": 8127,
+          "club_exception": false,
+          "source_admin_codes": [
+            "SG",
+            "1727",
+            "3392",
+            ""
+          ]
+        },
+        {
+          "id": 2660156,
+          "city": "Kirchberg",
+          "country": "SUI",
+          "region_id": "SUI-BE",
+          "region": "Bern",
+          "population": 5335,
+          "club_exception": false,
+          "source_admin_codes": [
+            "BE",
+            "245",
+            "412",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2660155,
+            2660156
+          ],
+          "km": 115.82,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Muri",
+      "members": [
+        {
+          "id": 2659532,
+          "city": "Muri",
+          "country": "SUI",
+          "region_id": "SUI-BE",
+          "region": "Bern",
+          "population": 13054,
+          "club_exception": false,
+          "source_admin_codes": [
+            "BE",
+            "246",
+            "356",
+            ""
+          ]
+        },
+        {
+          "id": 2659531,
+          "city": "Muri",
+          "country": "SUI",
+          "region_id": "SUI-AG",
+          "region": "Aargau",
+          "population": 6463,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AG",
+            "1908",
+            "4236",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2659532,
+            2659531
+          ],
+          "km": 74.92,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Pfäffikon",
+      "members": [
+        {
+          "id": 2659219,
+          "city": "Pfäffikon",
+          "country": "SUI",
+          "region_id": "SUI-ZH",
+          "region": "Zürich",
+          "population": 11931,
+          "club_exception": false,
+          "source_admin_codes": [
+            "ZH",
+            "108",
+            "177",
+            ""
+          ]
+        },
+        {
+          "id": 2659220,
+          "city": "Pfäffikon",
+          "country": "SUI",
+          "region_id": "SUI-SZ",
+          "region": "Schwyz",
+          "population": 7310,
+          "club_exception": false,
+          "source_admin_codes": [
+            "SZ",
+            "503",
+            "1322",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2659219,
+            2659220
+          ],
+          "km": 18.2,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Reinach",
+      "members": [
+        {
+          "id": 6698588,
+          "city": "Reinach",
+          "country": "SUI",
+          "region_id": "SUI-BL",
+          "region": "Basel-Landschaft",
+          "population": 19216,
+          "club_exception": false,
+          "source_admin_codes": [
+            "BL",
+            "1301",
+            "2773",
+            ""
+          ]
+        },
+        {
+          "id": 2659076,
+          "city": "Reinach",
+          "country": "SUI",
+          "region_id": "SUI-AG",
+          "region": "Aargau",
+          "population": 7845,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AG",
+            "1905",
+            "4141",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            6698588,
+            2659076
+          ],
+          "km": 51.76,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "SUI",
+      "name": "Wohlen",
+      "members": [
+        {
+          "id": 2657963,
+          "city": "Wohlen",
+          "country": "SUI",
+          "region_id": "SUI-AG",
+          "region": "Aargau",
+          "population": 13875,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AG",
+            "1903",
+            "4082",
+            ""
+          ]
+        },
+        {
+          "id": 2657964,
+          "city": "Wohlen",
+          "country": "SUI",
+          "region_id": "SUI-BE",
+          "region": "Bern",
+          "population": 9159,
+          "club_exception": false,
+          "source_admin_codes": [
+            "BE",
+            "246",
+            "360",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            2657963,
+            2657964
+          ],
+          "km": 81.25,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "URU",
+      "name": "La Paloma",
+      "members": [
+        {
+          "id": 3442105,
+          "city": "La Paloma",
+          "country": "URU",
+          "region_id": "URU-14",
+          "region": "Rocha",
+          "population": 3495,
+          "club_exception": false,
+          "source_admin_codes": [
+            "14",
+            "03",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 3442106,
+          "city": "La Paloma",
+          "country": "URU",
+          "region_id": "URU-05",
+          "region": "Durazno",
+          "population": 1567,
+          "club_exception": false,
+          "source_admin_codes": [
+            "05",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            3442105,
+            3442106
+          ],
+          "km": 252.08,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Arlington",
+      "members": [
+        {
+          "id": 4671240,
+          "city": "Arlington",
+          "country": "USA",
+          "region_id": "USA-TX",
+          "region": "Texas",
+          "population": 388125,
+          "club_exception": false,
+          "source_admin_codes": [
+            "TX",
+            "439",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 4744709,
+          "city": "Arlington",
+          "country": "USA",
+          "region_id": "USA-VA",
+          "region": "Virginia",
+          "population": 207627,
+          "club_exception": false,
+          "source_admin_codes": [
+            "VA",
+            "013",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4671240,
+            4744709
+          ],
+          "km": 1923.93,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Aurora",
+      "members": [
+        {
+          "id": 5412347,
+          "city": "Aurora",
+          "country": "USA",
+          "region_id": "USA-CO",
+          "region": "Colorado",
+          "population": 359407,
+          "club_exception": false,
+          "source_admin_codes": [
+            "CO",
+            "001",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 4883817,
+          "city": "Aurora",
+          "country": "USA",
+          "region_id": "USA-IL",
+          "region": "Illinois",
+          "population": 200661,
+          "club_exception": false,
+          "source_admin_codes": [
+            "IL",
+            "089",
+            "03025",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            5412347,
+            4883817
+          ],
+          "km": 1406.97,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Columbia",
+      "members": [
+        {
+          "id": 4575352,
+          "city": "Columbia",
+          "country": "USA",
+          "region_id": "USA-SC",
+          "region": "South Carolina",
+          "population": 142416,
+          "club_exception": false,
+          "source_admin_codes": [
+            "SC",
+            "079",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 4381982,
+          "city": "Columbia",
+          "country": "USA",
+          "region_id": "USA-MO",
+          "region": "Missouri",
+          "population": 129330,
+          "club_exception": false,
+          "source_admin_codes": [
+            "MO",
+            "019",
+            "15688",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4575352,
+            4381982
+          ],
+          "km": 1149.31,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Columbus",
+      "members": [
+        {
+          "id": 4509177,
+          "city": "Columbus",
+          "country": "USA",
+          "region_id": "USA-OH",
+          "region": "Ohio",
+          "population": 913175,
+          "club_exception": false,
+          "source_admin_codes": [
+            "OH",
+            "049",
+            "18000",
+            ""
+          ]
+        },
+        {
+          "id": 4188985,
+          "city": "Columbus",
+          "country": "USA",
+          "region_id": "USA-GA",
+          "region": "Georgia",
+          "population": 206922,
+          "club_exception": false,
+          "source_admin_codes": [
+            "GA",
+            "215",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4509177,
+            4188985
+          ],
+          "km": 852.79,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Glendale",
+      "members": [
+        {
+          "id": 5295985,
+          "city": "Glendale",
+          "country": "USA",
+          "region_id": "USA-AZ",
+          "region": "Arizona",
+          "population": 240126,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AZ",
+            "013",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 5352423,
+          "city": "Glendale",
+          "country": "USA",
+          "region_id": "USA-CA",
+          "region": "California",
+          "population": 201020,
+          "club_exception": false,
+          "source_admin_codes": [
+            "CA",
+            "037",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            5295985,
+            5352423
+          ],
+          "km": 564.45,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Kansas City",
+      "members": [
+        {
+          "id": 4393217,
+          "city": "Kansas City",
+          "country": "USA",
+          "region_id": "USA-MO",
+          "region": "Missouri",
+          "population": 475378,
+          "club_exception": false,
+          "source_admin_codes": [
+            "MO",
+            "095",
+            "38054",
+            ""
+          ]
+        },
+        {
+          "id": 4273837,
+          "city": "Kansas City",
+          "country": "USA",
+          "region_id": "USA-KS",
+          "region": "Kansas",
+          "population": 152933,
+          "club_exception": false,
+          "source_admin_codes": [
+            "KS",
+            "209",
+            "36000",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4393217,
+            4273837
+          ],
+          "km": 4.51,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Pasadena",
+      "members": [
+        {
+          "id": 4717782,
+          "city": "Pasadena",
+          "country": "USA",
+          "region_id": "USA-TX",
+          "region": "Texas",
+          "population": 153784,
+          "club_exception": false,
+          "source_admin_codes": [
+            "TX",
+            "201",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 5381396,
+          "city": "Pasadena",
+          "country": "USA",
+          "region_id": "USA-CA",
+          "region": "California",
+          "population": 142250,
+          "club_exception": false,
+          "source_admin_codes": [
+            "CA",
+            "037",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4717782,
+            5381396
+          ],
+          "km": 2215.54,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Peoria",
+      "members": [
+        {
+          "id": 5308480,
+          "city": "Peoria",
+          "country": "USA",
+          "region_id": "USA-AZ",
+          "region": "Arizona",
+          "population": 190985,
+          "club_exception": false,
+          "source_admin_codes": [
+            "AZ",
+            "013",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 4905687,
+          "city": "Peoria",
+          "country": "USA",
+          "region_id": "USA-IL",
+          "region": "Illinois",
+          "population": 115070,
+          "club_exception": false,
+          "source_admin_codes": [
+            "IL",
+            "143",
+            "59013",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            5308480,
+            4905687
+          ],
+          "km": 2150.07,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Richmond",
+      "members": [
+        {
+          "id": 4781708,
+          "city": "Richmond",
+          "country": "USA",
+          "region_id": "USA-VA",
+          "region": "Virginia",
+          "population": 226610,
+          "club_exception": false,
+          "source_admin_codes": [
+            "VA",
+            "760",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": 5387428,
+          "city": "Richmond",
+          "country": "USA",
+          "region_id": "USA-CA",
+          "region": "California",
+          "population": 109708,
+          "club_exception": false,
+          "source_admin_codes": [
+            "CA",
+            "013",
+            "",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4781708,
+            5387428
+          ],
+          "km": 3907.83,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Rochester",
+      "members": [
+        {
+          "id": 5134086,
+          "city": "Rochester",
+          "country": "USA",
+          "region_id": "USA-NY",
+          "region": "New York",
+          "population": 209802,
+          "club_exception": false,
+          "source_admin_codes": [
+            "NY",
+            "055",
+            "63000",
+            ""
+          ]
+        },
+        {
+          "id": 5043473,
+          "city": "Rochester",
+          "country": "USA",
+          "region_id": "USA-MN",
+          "region": "Minnesota",
+          "population": 112225,
+          "club_exception": false,
+          "source_admin_codes": [
+            "MN",
+            "109",
+            "54880",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            5134086,
+            5043473
+          ],
+          "km": 1198.61,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    },
+    {
+      "country": "USA",
+      "name": "Springfield",
+      "members": [
+        {
+          "id": 4409896,
+          "city": "Springfield",
+          "country": "USA",
+          "region_id": "USA-MO",
+          "region": "Missouri",
+          "population": 170188,
+          "club_exception": false,
+          "source_admin_codes": [
+            "MO",
+            "077",
+            "70009",
+            ""
+          ]
+        },
+        {
+          "id": 4951788,
+          "city": "Springfield",
+          "country": "USA",
+          "region_id": "USA-MA",
+          "region": "Massachusetts",
+          "population": 154341,
+          "club_exception": false,
+          "source_admin_codes": [
+            "MA",
+            "013",
+            "67000",
+            ""
+          ]
+        },
+        {
+          "id": 4250542,
+          "city": "Springfield",
+          "country": "USA",
+          "region_id": "USA-IL",
+          "region": "Illinois",
+          "population": 114394,
+          "club_exception": false,
+          "source_admin_codes": [
+            "IL",
+            "167",
+            "11046",
+            ""
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "ids": [
+            4409896,
+            4951788
+          ],
+          "km": 1848.77,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        },
+        {
+          "ids": [
+            4409896,
+            4250542
+          ],
+          "km": 428.68,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        },
+        {
+          "ids": [
+            4951788,
+            4250542
+          ],
+          "km": 1452.31,
+          "same_region": false,
+          "same_population": false,
+          "same_admin_codes": false
+        }
+      ],
+      "decision": "retain-distinct-location",
+      "population_review": "not-individually-certified"
+    }
+  ],
+  "final_correction_source_run": 48323878969
+}

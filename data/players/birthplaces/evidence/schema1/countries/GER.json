@@ -1,0 +1,1506 @@
+{
+  "code": "GER",
+  "rank": 13,
+  "cities": [
+    {
+      "id": 2950159,
+      "city": "Berlin",
+      "population": 3426354
+    },
+    {
+      "id": 2911298,
+      "city": "Hamburg",
+      "population": 1973896
+    },
+    {
+      "id": 2867714,
+      "city": "Munich",
+      "population": 1505005
+    },
+    {
+      "id": 2886242,
+      "city": "Köln",
+      "population": 1024621
+    },
+    {
+      "id": 2925533,
+      "city": "Frankfurt am Main",
+      "population": 650000
+    },
+    {
+      "id": 2934246,
+      "city": "Düsseldorf",
+      "population": 618685
+    },
+    {
+      "id": 2825297,
+      "city": "Stuttgart",
+      "population": 612663
+    },
+    {
+      "id": 2928810,
+      "city": "Essen",
+      "population": 593085
+    },
+    {
+      "id": 2935517,
+      "city": "Dortmund",
+      "population": 588462
+    },
+    {
+      "id": 2935022,
+      "city": "Dresden",
+      "population": 564904
+    },
+    {
+      "id": 2944388,
+      "city": "Bremen",
+      "population": 546501
+    },
+    {
+      "id": 2861650,
+      "city": "Nuremberg",
+      "population": 515543
+    },
+    {
+      "id": 2910831,
+      "city": "Hannover",
+      "population": 515140
+    },
+    {
+      "id": 2879139,
+      "city": "Leipzig",
+      "population": 504971
+    },
+    {
+      "id": 2934691,
+      "city": "Duisburg",
+      "population": 504358
+    },
+    {
+      "id": 2947416,
+      "city": "Bochum",
+      "population": 385729
+    },
+    {
+      "id": 2805753,
+      "city": "Wuppertal",
+      "population": 360797
+    },
+    {
+      "id": 2949186,
+      "city": "Bielefeld",
+      "population": 331906
+    },
+    {
+      "id": 2946447,
+      "city": "Bonn",
+      "population": 330579
+    },
+    {
+      "id": 2867543,
+      "city": "Münster",
+      "population": 308258
+    },
+    {
+      "id": 2873891,
+      "city": "Mannheim",
+      "population": 307960
+    },
+    {
+      "id": 2954172,
+      "city": "Augsburg",
+      "population": 301105
+    },
+    {
+      "id": 2809346,
+      "city": "Wiesbaden",
+      "population": 288850
+    },
+    {
+      "id": 2892794,
+      "city": "Karlsruhe",
+      "population": 283799
+    },
+    {
+      "id": 2921466,
+      "city": "Gelsenkirchen",
+      "population": 270028
+    },
+    {
+      "id": 3247449,
+      "city": "Aachen",
+      "population": 265208
+    },
+    {
+      "id": 2869894,
+      "city": "Mönchengladbach",
+      "population": 261742
+    },
+    {
+      "id": 2891122,
+      "city": "Kiel",
+      "population": 252668
+    },
+    {
+      "id": 2940132,
+      "city": "Chemnitz",
+      "population": 247220
+    },
+    {
+      "id": 2945024,
+      "city": "Braunschweig",
+      "population": 244715
+    },
+    {
+      "id": 2874545,
+      "city": "Magdeburg",
+      "population": 244329
+    },
+    {
+      "id": 2884509,
+      "city": "Krefeld",
+      "population": 237984
+    },
+    {
+      "id": 2911522,
+      "city": "Halle (Saale)",
+      "population": 237865
+    },
+    {
+      "id": 2925177,
+      "city": "Freiburg",
+      "population": 237460
+    },
+    {
+      "id": 2874225,
+      "city": "Mainz",
+      "population": 222889
+    },
+    {
+      "id": 2860410,
+      "city": "Oberhausen",
+      "population": 219176
+    },
+    {
+      "id": 2929670,
+      "city": "Erfurt",
+      "population": 218793
+    },
+    {
+      "id": 2875601,
+      "city": "Lübeck",
+      "population": 212207
+    },
+    {
+      "id": 2912621,
+      "city": "Hagen",
+      "population": 198972
+    },
+    {
+      "id": 2844588,
+      "city": "Rostock",
+      "population": 198293
+    },
+    {
+      "id": 2892518,
+      "city": "Kassel",
+      "population": 197230
+    },
+    {
+      "id": 2852458,
+      "city": "Potsdam",
+      "population": 184754
+    },
+    {
+      "id": 2842647,
+      "city": "Saarbrücken",
+      "population": 182971
+    },
+    {
+      "id": 2911240,
+      "city": "Hamm",
+      "population": 178967
+    },
+    {
+      "id": 2867838,
+      "city": "Mülheim",
+      "population": 173050
+    },
+    {
+      "id": 2905891,
+      "city": "Herne",
+      "population": 172108
+    },
+    {
+      "id": 2938913,
+      "city": "Darmstadt",
+      "population": 167029
+    },
+    {
+      "id": 2856883,
+      "city": "Osnabrück",
+      "population": 166462
+    },
+    {
+      "id": 2831580,
+      "city": "Solingen",
+      "population": 164359
+    },
+    {
+      "id": 2875376,
+      "city": "Ludwigshafen am Rhein",
+      "population": 163196
+    },
+    {
+      "id": 2878234,
+      "city": "Leverkusen",
+      "population": 162738
+    },
+    {
+      "id": 2857458,
+      "city": "Oldenburg",
+      "population": 159218
+    },
+    {
+      "id": 2864118,
+      "city": "Neuss",
+      "population": 152457
+    },
+    {
+      "id": 2849483,
+      "city": "Regensburg",
+      "population": 151389
+    },
+    {
+      "id": 2907911,
+      "city": "Heidelberg",
+      "population": 143345
+    },
+    {
+      "id": 2855745,
+      "city": "Paderborn",
+      "population": 142161
+    },
+    {
+      "id": 2805615,
+      "city": "Würzburg",
+      "population": 133731
+    },
+    {
+      "id": 2923544,
+      "city": "Fürth",
+      "population": 132036
+    },
+    {
+      "id": 2806654,
+      "city": "Wolfsburg",
+      "population": 123064
+    },
+    {
+      "id": 2849647,
+      "city": "Recklinghausen",
+      "population": 122438
+    },
+    {
+      "id": 2918632,
+      "city": "Göttingen",
+      "population": 122149
+    },
+    {
+      "id": 2907669,
+      "city": "Heilbronn",
+      "population": 120733
+    },
+    {
+      "id": 2895992,
+      "city": "Ingolstadt",
+      "population": 120658
+    },
+    {
+      "id": 2820256,
+      "city": "Ulm",
+      "population": 120451
+    },
+    {
+      "id": 2945756,
+      "city": "Bottrop",
+      "population": 119909
+    },
+    {
+      "id": 2853969,
+      "city": "Pforzheim",
+      "population": 119313
+    },
+    {
+      "id": 2857807,
+      "city": "Offenbach",
+      "population": 119192
+    },
+    {
+      "id": 2944368,
+      "city": "Bremerhaven",
+      "population": 118610
+    },
+    {
+      "id": 2848273,
+      "city": "Remscheid",
+      "population": 117118
+    },
+    {
+      "id": 2847736,
+      "city": "Reutlingen",
+      "population": 112627
+    },
+    {
+      "id": 2886946,
+      "city": "Koblenz",
+      "population": 107319
+    },
+    {
+      "id": 2832495,
+      "city": "Siegen",
+      "population": 107242
+    },
+    {
+      "id": 2950349,
+      "city": "Bergisch Gladbach",
+      "population": 106184
+    },
+    {
+      "id": 2842150,
+      "city": "Salzgitter",
+      "population": 104970
+    },
+    {
+      "id": 2895044,
+      "city": "Jena",
+      "population": 104712
+    },
+    {
+      "id": 2921232,
+      "city": "Gera",
+      "population": 104659
+    },
+    {
+      "id": 2870221,
+      "city": "Moers",
+      "population": 103487
+    },
+    {
+      "id": 2904789,
+      "city": "Hildesheim",
+      "population": 103052
+    },
+    {
+      "id": 2929567,
+      "city": "Erlangen",
+      "population": 102675
+    },
+    {
+      "id": 2821164,
+      "city": "Trier",
+      "population": 100129
+    },
+    {
+      "id": 2803560,
+      "city": "Zwickau",
+      "population": 98796
+    },
+    {
+      "id": 2894003,
+      "city": "Kaiserslautern",
+      "population": 98732
+    },
+    {
+      "id": 2834282,
+      "city": "Schwerin",
+      "population": 96641
+    },
+    {
+      "id": 2913366,
+      "city": "Gütersloh",
+      "population": 96180
+    },
+    {
+      "id": 2934486,
+      "city": "Düren",
+      "population": 93440
+    },
+    {
+      "id": 2928751,
+      "city": "Esslingen",
+      "population": 92390
+    },
+    {
+      "id": 2820860,
+      "city": "Tübingen",
+      "population": 92322
+    },
+    {
+      "id": 2895669,
+      "city": "Iserlohn",
+      "population": 91811
+    },
+    {
+      "id": 2807363,
+      "city": "Witten",
+      "population": 91808
+    },
+    {
+      "id": 2850174,
+      "city": "Ratingen",
+      "population": 91606
+    },
+    {
+      "id": 2873263,
+      "city": "Marl",
+      "population": 91398
+    },
+    {
+      "id": 2875107,
+      "city": "Lünen",
+      "population": 91009
+    },
+    {
+      "id": 2920512,
+      "city": "Gießen",
+      "population": 89179
+    },
+    {
+      "id": 2911007,
+      "city": "Hanau am Main",
+      "population": 88648
+    },
+    {
+      "id": 2817724,
+      "city": "Velbert",
+      "population": 87669
+    },
+    {
+      "id": 2875392,
+      "city": "Ludwigsburg",
+      "population": 87603
+    },
+    {
+      "id": 2926271,
+      "city": "Flensburg",
+      "population": 85838
+    },
+    {
+      "id": 2939811,
+      "city": "Cottbus",
+      "population": 84754
+    },
+    {
+      "id": 2808720,
+      "city": "Wilhelmshaven",
+      "population": 84393
+    },
+    {
+      "id": 2871039,
+      "city": "Minden",
+      "population": 82879
+    },
+    {
+      "id": 2862026,
+      "city": "Norderstedt",
+      "population": 82844
+    },
+    {
+      "id": 2817220,
+      "city": "Villingen-Schwenningen",
+      "population": 81770
+    },
+    {
+      "id": 2885679,
+      "city": "Konstanz",
+      "population": 81275
+    },
+    {
+      "id": 2806142,
+      "city": "Worms",
+      "population": 81099
+    },
+    {
+      "id": 2864475,
+      "city": "Neumünster",
+      "population": 80196
+    },
+    {
+      "id": 2935530,
+      "city": "Dorsten",
+      "population": 79981
+    },
+    {
+      "id": 2875457,
+      "city": "Lüdenscheid",
+      "population": 79386
+    },
+    {
+      "id": 2873759,
+      "city": "Marburg an der Lahn",
+      "population": 78895
+    },
+    {
+      "id": 2940231,
+      "city": "Castrop-Rauxel",
+      "population": 77924
+    },
+    {
+      "id": 2847645,
+      "city": "Rheine",
+      "population": 76491
+    },
+    {
+      "id": 2817311,
+      "city": "Viersen",
+      "population": 76153
+    },
+    {
+      "id": 2938323,
+      "city": "Delmenhorst",
+      "population": 75893
+    },
+    {
+      "id": 2920236,
+      "city": "Gladbeck",
+      "population": 75499
+    },
+    {
+      "id": 2955471,
+      "city": "Arnsberg",
+      "population": 74879
+    },
+    {
+      "id": 2821029,
+      "city": "Troisdorf",
+      "population": 74749
+    },
+    {
+      "id": 2813635,
+      "city": "Wattenscheid",
+      "population": 73965
+    },
+    {
+      "id": 2947421,
+      "city": "Bocholt",
+      "population": 73943
+    },
+    {
+      "id": 2937936,
+      "city": "Detmold",
+      "population": 73680
+    },
+    {
+      "id": 2951825,
+      "city": "Bayreuth",
+      "population": 72940
+    },
+    {
+      "id": 2881485,
+      "city": "Landshut",
+      "population": 71863
+    },
+    {
+      "id": 2875115,
+      "city": "Lüneburg",
+      "population": 71260
+    },
+    {
+      "id": 2940213,
+      "city": "Celle",
+      "population": 71010
+    },
+    {
+      "id": 2952984,
+      "city": "Bamberg",
+      "population": 70047
+    },
+    {
+      "id": 2955272,
+      "city": "Aschaffenburg",
+      "population": 68551
+    },
+    {
+      "id": 2866135,
+      "city": "Neubrandenburg",
+      "population": 68082
+    },
+    {
+      "id": 2937959,
+      "city": "Dessau",
+      "population": 67747
+    },
+    {
+      "id": 2876865,
+      "city": "Lippstadt",
+      "population": 67219
+    },
+    {
+      "id": 2959927,
+      "city": "Aalen",
+      "population": 67085
+    },
+    {
+      "id": 2936871,
+      "city": "Dinslaken",
+      "population": 66993
+    },
+    {
+      "id": 2863840,
+      "city": "Neuwied",
+      "population": 66805
+    },
+    {
+      "id": 2820087,
+      "city": "Unna",
+      "population": 66734
+    },
+    {
+      "id": 2853292,
+      "city": "Plauen",
+      "population": 66412
+    },
+    {
+      "id": 2905560,
+      "city": "Herten",
+      "population": 65306
+    },
+    {
+      "id": 2906121,
+      "city": "Herford",
+      "population": 64879
+    },
+    {
+      "id": 2917540,
+      "city": "Grevenbroich",
+      "population": 64779
+    },
+    {
+      "id": 2812482,
+      "city": "Weimar",
+      "population": 64727
+    },
+    {
+      "id": 2891524,
+      "city": "Kerpen",
+      "population": 64226
+    },
+    {
+      "id": 2923822,
+      "city": "Fulda",
+      "population": 63760
+    },
+    {
+      "id": 2935825,
+      "city": "Dormagen",
+      "population": 63582
+    },
+    {
+      "id": 2950438,
+      "city": "Bergheim",
+      "population": 63558
+    },
+    {
+      "id": 2922586,
+      "city": "Garbsen",
+      "population": 63355
+    },
+    {
+      "id": 2810678,
+      "city": "Wesel",
+      "population": 61685
+    },
+    {
+      "id": 2891621,
+      "city": "Kempten (Allgäu)",
+      "population": 61399
+    },
+    {
+      "id": 2831948,
+      "city": "Sindelfingen",
+      "population": 61311
+    },
+    {
+      "id": 2835482,
+      "city": "Schwäbisch Gmünd",
+      "population": 61216
+    },
+    {
+      "id": 2844988,
+      "city": "Rosenheim",
+      "population": 60167
+    },
+    {
+      "id": 2945358,
+      "city": "Brandenburg an der Havel",
+      "population": 59826
+    },
+    {
+      "id": 2842884,
+      "city": "Rüsselsheim am Main",
+      "population": 59730
+    },
+    {
+      "id": 2857798,
+      "city": "Offenburg",
+      "population": 59238
+    },
+    {
+      "id": 2881085,
+      "city": "Langenfeld",
+      "population": 59112
+    },
+    {
+      "id": 2826287,
+      "city": "Stralsund",
+      "population": 58976
+    },
+    {
+      "id": 2911271,
+      "city": "Hameln",
+      "population": 58666
+    },
+    {
+      "id": 2924585,
+      "city": "Friedrichshafen",
+      "population": 58403
+    },
+    {
+      "id": 2919054,
+      "city": "Göppingen",
+      "population": 58040
+    },
+    {
+      "id": 2918987,
+      "city": "Görlitz",
+      "population": 57751
+    },
+    {
+      "id": 2826595,
+      "city": "Stolberg",
+      "population": 57684
+    },
+    {
+      "id": 2925535,
+      "city": "Frankfurt (Oder)",
+      "population": 57107
+    },
+    {
+      "id": 2953504,
+      "city": "Baden-Baden",
+      "population": 56881
+    },
+    {
+      "id": 2909230,
+      "city": "Hattingen",
+      "population": 56866
+    },
+    {
+      "id": 2904795,
+      "city": "Hilden",
+      "population": 56565
+    },
+    {
+      "id": 2841648,
+      "city": "Sankt Augustin",
+      "population": 56094
+    },
+    {
+      "id": 2928963,
+      "city": "Eschweiler",
+      "population": 55778
+    },
+    {
+      "id": 2959223,
+      "city": "Ahlen",
+      "population": 55280
+    },
+    {
+      "id": 2953358,
+      "city": "Bad Salzuflen",
+      "population": 54899
+    },
+    {
+      "id": 2928396,
+      "city": "Euskirchen",
+      "population": 54889
+    },
+    {
+      "id": 2872504,
+      "city": "Meerbusch",
+      "population": 54826
+    },
+    {
+      "id": 2806914,
+      "city": "Wolfenbüttel",
+      "population": 54740
+    },
+    {
+      "id": 2897216,
+      "city": "Hürth",
+      "population": 54678
+    },
+    {
+      "id": 2834498,
+      "city": "Schweinfurt",
+      "population": 54012
+    },
+    {
+      "id": 2864054,
+      "city": "Neustadt an der Weinstraße",
+      "population": 53984
+    },
+    {
+      "id": 2851746,
+      "city": "Pulheim",
+      "population": 53762
+    },
+    {
+      "id": 2913761,
+      "city": "Gummersbach",
+      "population": 53131
+    },
+    {
+      "id": 2815330,
+      "city": "Waiblingen",
+      "population": 52945
+    },
+    {
+      "id": 2861934,
+      "city": "Nordhorn",
+      "population": 52803
+    },
+    {
+      "id": 2917788,
+      "city": "Universitäts- und Hansestadt Greifswald",
+      "population": 52731
+    },
+    {
+      "id": 2939658,
+      "city": "Cuxhaven",
+      "population": 52677
+    },
+    {
+      "id": 2809889,
+      "city": "Wetzlar",
+      "population": 52656
+    },
+    {
+      "id": 2871983,
+      "city": "Menden",
+      "population": 52452
+    },
+    {
+      "id": 2950344,
+      "city": "Bergkamen",
+      "population": 52329
+    },
+    {
+      "id": 2925259,
+      "city": "Frechen",
+      "population": 52309
+    },
+    {
+      "id": 2953436,
+      "city": "Bad Homburg vor der Höhe",
+      "population": 51859
+    },
+    {
+      "id": 2808559,
+      "city": "Willich",
+      "population": 51843
+    },
+    {
+      "id": 2930596,
+      "city": "Emden",
+      "population": 51526
+    },
+    {
+      "id": 2863941,
+      "city": "Neu-Ulm",
+      "population": 51389
+    },
+    {
+      "id": 2877088,
+      "city": "Lingen",
+      "population": 51310
+    },
+    {
+      "id": 2929671,
+      "city": "Erftstadt",
+      "population": 51207
+    },
+    {
+      "id": 2866110,
+      "city": "Neubrück",
+      "population": 51109
+    },
+    {
+      "id": 2881885,
+      "city": "Lahr",
+      "population": 50775
+    },
+    {
+      "id": 2896817,
+      "city": "Ibbenbueren",
+      "population": 50577
+    },
+    {
+      "id": 2855328,
+      "city": "Passau",
+      "population": 50560
+    },
+    {
+      "id": 2917138,
+      "city": "Gronau",
+      "population": 50547
+    },
+    {
+      "id": 2881062,
+      "city": "Langenhagen",
+      "population": 50439
+    },
+    {
+      "id": 2834265,
+      "city": "Schwerte",
+      "population": 50399
+    },
+    {
+      "id": 2830582,
+      "city": "Speyer",
+      "population": 50343
+    },
+    {
+      "id": 2907851,
+      "city": "Heidenheim an der Brenz",
+      "population": 50067
+    },
+    {
+      "id": 2855047,
+      "city": "Peine",
+      "population": 49953
+    },
+    {
+      "id": 2864435,
+      "city": "Neunkirchen",
+      "population": 49843
+    },
+    {
+      "id": 2953386,
+      "city": "Bad Oeynhausen",
+      "population": 49513
+    },
+    {
+      "id": 2878695,
+      "city": "Leonberg",
+      "population": 49480
+    },
+    {
+      "id": 2902768,
+      "city": "Hof",
+      "population": 49239
+    },
+    {
+      "id": 2887835,
+      "city": "Kleve",
+      "population": 49072
+    },
+    {
+      "id": 2849802,
+      "city": "Ravensburg",
+      "population": 48825
+    },
+    {
+      "id": 2930821,
+      "city": "Elmshorn",
+      "population": 48703
+    },
+    {
+      "id": 2946111,
+      "city": "Bornheim",
+      "population": 48523
+    },
+    {
+      "id": 2831708,
+      "city": "Soest",
+      "population": 48037
+    },
+    {
+      "id": 2906376,
+      "city": "Hennef (Sieg)",
+      "population": 48002
+    },
+    {
+      "id": 2850257,
+      "city": "Rastatt",
+      "population": 47906
+    },
+    {
+      "id": 2929600,
+      "city": "Erkrath",
+      "population": 47815
+    },
+    {
+      "id": 2943560,
+      "city": "Bruchsal",
+      "population": 47784
+    },
+    {
+      "id": 2831924,
+      "city": "Singen",
+      "population": 47621
+    },
+    {
+      "id": 2934662,
+      "city": "Dülmen",
+      "population": 47495
+    },
+    {
+      "id": 2925550,
+      "city": "Frankenthal",
+      "population": 47438
+    },
+    {
+      "id": 2905455,
+      "city": "Herzogenrath",
+      "population": 47381
+    },
+    {
+      "id": 2875881,
+      "city": "Lörrach",
+      "population": 47002
+    },
+    {
+      "id": 2958595,
+      "city": "Albstadt",
+      "population": 46950
+    },
+    {
+      "id": 2858738,
+      "city": "Oberursel",
+      "population": 46736
+    },
+    {
+      "id": 2918752,
+      "city": "Gotha",
+      "population": 46615
+    },
+    {
+      "id": 2872079,
+      "city": "Melle",
+      "population": 46436
+    },
+    {
+      "id": 2941694,
+      "city": "Bünde",
+      "population": 46365
+    },
+    {
+      "id": 2958141,
+      "city": "Alsdorf",
+      "population": 46340
+    },
+    {
+      "id": 2947444,
+      "city": "Böblingen",
+      "population": 46282
+    },
+    {
+      "id": 2847690,
+      "city": "Rheda-Wiedenbrück",
+      "population": 46123
+    },
+    {
+      "id": 2893438,
+      "city": "Kamen",
+      "population": 45927
+    },
+    {
+      "id": 2829901,
+      "city": "Hansestadt Stade",
+      "population": 45634
+    },
+    {
+      "id": 2807465,
+      "city": "Wismar",
+      "population": 45255
+    },
+    {
+      "id": 2956656,
+      "city": "Amberg",
+      "population": 44737
+    },
+    {
+      "id": 2864058,
+      "city": "Neustadt am Rübenberge",
+      "population": 44668
+    },
+    {
+      "id": 2929622,
+      "city": "Erkelenz",
+      "population": 44650
+    },
+    {
+      "id": 2899449,
+      "city": "Homburg",
+      "population": 44607
+    },
+    {
+      "id": 2826099,
+      "city": "Straubing",
+      "population": 44580
+    },
+    {
+      "id": 2871992,
+      "city": "Memmingen",
+      "population": 44192
+    },
+    {
+      "id": 2943320,
+      "city": "Brühl",
+      "population": 44137
+    },
+    {
+      "id": 2927268,
+      "city": "Fellbach",
+      "population": 43935
+    },
+    {
+      "id": 2879367,
+      "city": "Lehrte",
+      "population": 43920
+    },
+    {
+      "id": 2861982,
+      "city": "Nordhausen",
+      "population": 43912
+    },
+    {
+      "id": 2925192,
+      "city": "Freiberg",
+      "population": 43670
+    },
+    {
+      "id": 2853574,
+      "city": "Pirmasens",
+      "population": 43582
+    },
+    {
+      "id": 2918840,
+      "city": "Goslar",
+      "population": 43560
+    },
+    {
+      "id": 2949012,
+      "city": "Bietigheim-Bissingen",
+      "population": 43556
+    },
+    {
+      "id": 3336891,
+      "city": "Filderstadt",
+      "population": 43550
+    },
+    {
+      "id": 2824948,
+      "city": "Suhl",
+      "population": 43509
+    },
+    {
+      "id": 2812174,
+      "city": "Weinheim",
+      "population": 43325
+    },
+    {
+      "id": 3336893,
+      "city": "Rodgau",
+      "population": 43315
+    },
+    {
+      "id": 2953416,
+      "city": "Bad Kreuznach",
+      "population": 43213
+    },
+    {
+      "id": 2869791,
+      "city": "Monheim am Rhein",
+      "population": 43038
+    },
+    {
+      "id": 2920478,
+      "city": "Gifhorn",
+      "population": 43000
+    },
+    {
+      "id": 2843729,
+      "city": "Rottenburg",
+      "population": 42721
+    },
+    {
+      "id": 2925034,
+      "city": "Freising",
+      "population": 42570
+    },
+    {
+      "id": 2813040,
+      "city": "Weiden",
+      "population": 42550
+    },
+    {
+      "id": 2892080,
+      "city": "Kaufbeuren",
+      "population": 42505
+    },
+    {
+      "id": 2866333,
+      "city": "Nettetal",
+      "population": 42417
+    },
+    {
+      "id": 2894375,
+      "city": "Kaarst",
+      "population": 42112
+    },
+    {
+      "id": 2933882,
+      "city": "Eberswalde",
+      "population": 41980
+    },
+    {
+      "id": 2951881,
+      "city": "Bautzen",
+      "population": 41972
+    },
+    {
+      "id": 2878943,
+      "city": "Lemgo",
+      "population": 41943
+    },
+    {
+      "id": 2939951,
+      "city": "Coburg",
+      "population": 41901
+    },
+    {
+      "id": 2882087,
+      "city": "Laatzen",
+      "population": 41838
+    },
+    {
+      "id": 2935220,
+      "city": "Dreieich",
+      "population": 41692
+    },
+    {
+      "id": 2836320,
+      "city": "Schorndorf",
+      "population": 41647
+    },
+    {
+      "id": 2881646,
+      "city": "Landau in der Pfalz",
+      "population": 41612
+    },
+    {
+      "id": 2907201,
+      "city": "Heinsberg",
+      "population": 41505
+    },
+    {
+      "id": 2833564,
+      "city": "Seevetal",
+      "population": 41266
+    },
+    {
+      "id": 2805761,
+      "city": "Wunstorf",
+      "population": 41211
+    },
+    {
+      "id": 2879185,
+      "city": "Leinfelden-Echterdingen",
+      "population": 41185
+    },
+    {
+      "id": 2885734,
+      "city": "Königswinter",
+      "population": 41164
+    },
+    {
+      "id": 2950978,
+      "city": "Bensheim",
+      "population": 41124
+    },
+    {
+      "id": 2816630,
+      "city": "Völklingen",
+      "population": 40952
+    },
+    {
+      "id": 2921039,
+      "city": "Germering",
+      "population": 40916
+    },
+    {
+      "id": 2946228,
+      "city": "Borken",
+      "population": 40876
+    },
+    {
+      "id": 2942323,
+      "city": "Buchholz in der Nordheide",
+      "population": 40849
+    },
+    {
+      "id": 2857129,
+      "city": "Oranienburg",
+      "population": 40793
+    },
+    {
+      "id": 2931574,
+      "city": "Eisenach",
+      "population": 40747
+    },
+    {
+      "id": 2853658,
+      "city": "Pinneberg",
+      "population": 40577
+    },
+    {
+      "id": 2853572,
+      "city": "Pirna",
+      "population": 40322
+    },
+    {
+      "id": 2954006,
+      "city": "Aurich",
+      "population": 40319
+    },
+    {
+      "id": 2861632,
+      "city": "Nürtingen",
+      "population": 40210
+    },
+    {
+      "id": 2890473,
+      "city": "Kirchheim unter Teck",
+      "population": 40206
+    },
+    {
+      "id": 2898111,
+      "city": "Hückelhoven",
+      "population": 39828
+    },
+    {
+      "id": 2939623,
+      "city": "Dachau",
+      "population": 39740
+    },
+    {
+      "id": 2911665,
+      "city": "Halberstadt",
+      "population": 39729
+    },
+    {
+      "id": 2891951,
+      "city": "Kehl",
+      "population": 39584
+    },
+    {
+      "id": 2864549,
+      "city": "Neumarkt in der Oberpfalz",
+      "population": 39557
+    },
+    {
+      "id": 2871535,
+      "city": "Mettmann",
+      "population": 39550
+    },
+    {
+      "id": 2876187,
+      "city": "Löhne",
+      "population": 39521
+    },
+    {
+      "id": 2893264,
+      "city": "Kamp-Lintfort",
+      "population": 39490
+    },
+    {
+      "id": 2925017,
+      "city": "Freital",
+      "population": 39281
+    },
+    {
+      "id": 2832521,
+      "city": "Siegburg",
+      "population": 39135
+    },
+    {
+      "id": 2874230,
+      "city": "Maintal",
+      "population": 38987
+    },
+    {
+      "id": 2896514,
+      "city": "Ilmenau",
+      "population": 38834
+    },
+    {
+      "id": 2953568,
+      "city": "Backnang",
+      "population": 38818
+    },
+    {
+      "id": 2881279,
+      "city": "Langen",
+      "population": 38785
+    },
+    {
+      "id": 2814127,
+      "city": "Warendorf",
+      "population": 38707
+    },
+    {
+      "id": 2841590,
+      "city": "Sankt Ingbert",
+      "population": 38697
+    },
+    {
+      "id": 2928615,
+      "city": "Ettlingen",
+      "population": 38578
+    },
+    {
+      "id": 2957773,
+      "city": "Altenburg",
+      "population": 38568
+    },
+    {
+      "id": 2835537,
+      "city": "Schwabach",
+      "population": 38554
+    },
+    {
+      "id": 2842632,
+      "city": "Saarlouis",
+      "population": 38333
+    },
+    {
+      "id": 2940451,
+      "city": "Buxtehude",
+      "population": 38192
+    },
+    {
+      "id": 2959279,
+      "city": "Ahaus",
+      "population": 38165
+    },
+    {
+      "id": 2911395,
+      "city": "Haltern am See",
+      "population": 38142
+    }
+  ]
+}

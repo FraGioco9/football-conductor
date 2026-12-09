@@ -25,7 +25,7 @@ export async function verifyPlayerProgression(browser,{engine='chromium'}={}){
    },{theme,language});
    await page.route('**/api/world',r=>r.fulfill({json:{world}}));
    // Intercept the canonical profile URL only; the response denomination marker remains required.
-   await page.route('**/api/players/7',r=>{profileReads++;return r.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic Progression QA',first_name:'Synthetic',last_name:'QA',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:end}}});});
+   await page.route('**/api/players/7',r=>{profileReads++;return r.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic Progression QA',first_name:'Synthetic',last_name:'QA',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:end}}});});
    await page.route('**/api/players/7/progression*',async r=>{
     const u=new URL(r.request().url()),q=u.searchParams,view=q.get('view')??'chart',kind=view==='overview'?'last_28':q.get('period')??'season';
     assert.equal(r.request().method(),'GET');assert.equal(q.has('attributes'),false);requests.push(u.search);

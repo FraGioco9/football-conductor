@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "status": "approved-rules-initial-reviewed-exclusion-batch",
+  "policy": "Remove overlapping subdivisions and actual duplicate localities, not homonyms; preserve club IDs; refill population-ranked quota from verified eligible source rows. Do not claim country-wide municipal verification.",
+  "sources": [
+    "https://www.insee.fr/fr/information/8740222",
+    "https://www.madrid.es/",
+    "https://www.iecm.mx/",
+    "https://winterthur.tlex.ch/api/de/versions/963/pdf_file",
+    "https://www.english.metro.tokyo.lg.jp/w/000-101-007591",
+    "https://www.ons.gov.uk/peoplepopulationandcommunity/housing/articles/townsandcitiescharacteristicsofbuiltupareasenglandandwales/census2021",
+    "https://www.geonames.org/128476/kashan.html",
+    "https://www.geonames.org/6861211/kashan.html",
+    "https://www.cm-almada.pt/costa-da-caparica",
+    "https://www.geonames.org/3059436/komarno.html"
+  ],
+  "rules": {
+    "FRA": {
+      "parent": null,
+      "pattern": "^(Paris|Marseille|Lyon)\\s+\\d{1,2}(?:\\b|[a-z])",
+      "reason": "municipal arrondissement"
+    },
+    "MEX": {
+      "ids": [
+        3526683,
+        3514674,
+        3530139,
+        3515428,
+        3827409,
+        3514450,
+        3532497,
+        3526700,
+        3827408,
+        3827406,
+        3515463,
+        3523760,
+        3530049
+      ],
+      "parent": 3530597,
+      "reason": "alcaldía included in Ciudad de México"
+    },
+    "ESP": {
+      "ids": [
+        3124964,
+        3125239
+      ],
+      "parent": 3117735,
+      "reason": "district of Madrid"
+    },
+    "SUI": {
+      "ids": [
+        6295520,
+        6295531,
+        6295524
+      ],
+      "parent": 2657970,
+      "reason": "district of Winterthur"
+    },
+    "JPN": {
+      "ids": [
+        8469289,
+        8469284,
+        8715035,
+        8469285,
+        13353696,
+        13353695
+      ],
+      "parent": 1850147,
+      "reason": "Tokyo special wards already covered by Tokyo urban aggregate"
+    },
+    "ENG": {
+      "region": "ENG-LON",
+      "parent": 2643743,
+      "reason": "Greater London aggregate already covers these localities; club mapping protected"
+    },
+    "BRA": {
+      "ids": [
+        13512576
+      ],
+      "parent": 3469058,
+      "reason": "Plano Piloto is the core of Brasília; other administrative regions require population boundary review"
+    },
+    "SVK": {
+      "ids": [
+        3058213,
+        3059435
+      ],
+      "reason": "Petržalka is a borough of Bratislava; duplicate Komárno retain 3059436"
+    },
+    "IRN": {
+      "ids": [
+        6861211
+      ],
+      "parent": 128476,
+      "reason": "duplicate Kashan with same source population and near coordinates"
+    },
+    "POR": {
+      "ids": [
+        7116497
+      ],
+      "parent": 2268916,
+      "reason": "duplicate Costa da Caparica with near coordinates"
+    },
+    "SEN": {
+      "ids": [
+        13308244
+      ],
+      "parent": 2245559,
+      "reason": "duplicate Syllacounda with same population and coordinates within 130 m"
+    }
+  }
+}

@@ -1,0 +1,1506 @@
+{
+  "code": "SUI",
+  "rank": 12,
+  "cities": [
+    {
+      "id": 2657896,
+      "city": "Zürich",
+      "population": 415367
+    },
+    {
+      "id": 2660646,
+      "city": "Geneva",
+      "population": 201741
+    },
+    {
+      "id": 2661604,
+      "city": "Basel",
+      "population": 177595
+    },
+    {
+      "id": 2659994,
+      "city": "Lausanne",
+      "population": 139111
+    },
+    {
+      "id": 2661552,
+      "city": "Bern",
+      "population": 121631
+    },
+    {
+      "id": 2657970,
+      "city": "Winterthur",
+      "population": 111840
+    },
+    {
+      "id": 2659811,
+      "city": "Luzern",
+      "population": 81691
+    },
+    {
+      "id": 2658822,
+      "city": "Sankt Gallen",
+      "population": 75833
+    },
+    {
+      "id": 2659836,
+      "city": "Lugano",
+      "population": 63185
+    },
+    {
+      "id": 2661513,
+      "city": "Biel/Bienne",
+      "population": 55120
+    },
+    {
+      "id": 2658377,
+      "city": "Thun",
+      "population": 43723
+    },
+    {
+      "id": 2661567,
+      "city": "Bellinzona",
+      "population": 43220
+    },
+    {
+      "id": 2660119,
+      "city": "Köniz",
+      "population": 41784
+    },
+    {
+      "id": 2660718,
+      "city": "Fribourg",
+      "population": 38365
+    },
+    {
+      "id": 2660076,
+      "city": "La Chaux-de-Fonds",
+      "population": 37942
+    },
+    {
+      "id": 2658761,
+      "city": "Schaffhausen",
+      "population": 36587
+    },
+    {
+      "id": 2661169,
+      "city": "Chur",
+      "population": 35373
+    },
+    {
+      "id": 2659099,
+      "city": "Rapperswil",
+      "population": 34776
+    },
+    {
+      "id": 2658216,
+      "city": "Uster",
+      "population": 34715
+    },
+    {
+      "id": 2658576,
+      "city": "Sitten",
+      "population": 34708
+    },
+    {
+      "id": 2659496,
+      "city": "Neuchâtel",
+      "population": 33475
+    },
+    {
+      "id": 2660911,
+      "city": "Emmen",
+      "population": 30926
+    },
+    {
+      "id": 2657908,
+      "city": "Zug",
+      "population": 30542
+    },
+    {
+      "id": 2657941,
+      "city": "Yverdon-les-Bains",
+      "population": 30157
+    },
+    {
+      "id": 2658154,
+      "city": "Vernier",
+      "population": 30086
+    },
+    {
+      "id": 2659601,
+      "city": "Montreux",
+      "population": 25984
+    },
+    {
+      "id": 2660727,
+      "city": "Frauenfeld",
+      "population": 25607
+    },
+    {
+      "id": 2660104,
+      "city": "Kriens",
+      "population": 25010
+    },
+    {
+      "id": 2658010,
+      "city": "Wetzikon",
+      "population": 24764
+    },
+    {
+      "id": 2657996,
+      "city": "Wil",
+      "population": 23955
+    },
+    {
+      "id": 2661337,
+      "city": "Bulle",
+      "population": 23438
+    },
+    {
+      "id": 2660305,
+      "city": "Horgen",
+      "population": 22662
+    },
+    {
+      "id": 2660108,
+      "city": "Kreuzlingen",
+      "population": 21997
+    },
+    {
+      "id": 2659292,
+      "city": "Opfikon",
+      "population": 21554
+    },
+    {
+      "id": 2661881,
+      "city": "Aarau",
+      "population": 21503
+    },
+    {
+      "id": 2659070,
+      "city": "Renens",
+      "population": 20927
+    },
+    {
+      "id": 2661015,
+      "city": "Dietikon",
+      "population": 20893
+    },
+    {
+      "id": 2661653,
+      "city": "Baar",
+      "population": 20546
+    },
+    {
+      "id": 2661338,
+      "city": "Bülach",
+      "population": 20443
+    },
+    {
+      "id": 3206590,
+      "city": "Riehen",
+      "population": 20000
+    },
+    {
+      "id": 2658145,
+      "city": "Vevey",
+      "population": 19891
+    },
+    {
+      "id": 2660971,
+      "city": "Dübendorf",
+      "population": 19882
+    },
+    {
+      "id": 2659667,
+      "city": "Meyrin",
+      "population": 19772
+    },
+    {
+      "id": 2661265,
+      "city": "Carouge",
+      "population": 19344
+    },
+    {
+      "id": 2661646,
+      "city": "Baden",
+      "population": 19340
+    },
+    {
+      "id": 6698588,
+      "city": "Reinach",
+      "population": 19216
+    },
+    {
+      "id": 2659297,
+      "city": "Olten",
+      "population": 18362
+    },
+    {
+      "id": 2659748,
+      "city": "Martigny-Ville",
+      "population": 18301
+    },
+    {
+      "id": 2658011,
+      "city": "Wettingen",
+      "population": 18191
+    },
+    {
+      "id": 2661810,
+      "city": "Allschwil",
+      "population": 18189
+    },
+    {
+      "id": 2659613,
+      "city": "Monthey",
+      "population": 17777
+    },
+    {
+      "id": 2660221,
+      "city": "Jona",
+      "population": 17655
+    },
+    {
+      "id": 2659296,
+      "city": "Onex",
+      "population": 17302
+    },
+    {
+      "id": 2660549,
+      "city": "Gossau",
+      "population": 17043
+    },
+    {
+      "id": 2659522,
+      "city": "Muttenz",
+      "population": 16927
+    },
+    {
+      "id": 2659422,
+      "city": "Nyon",
+      "population": 16797
+    },
+    {
+      "id": 2658606,
+      "city": "Sierre",
+      "population": 16790
+    },
+    {
+      "id": 2658564,
+      "city": "Solothurn",
+      "population": 16777
+    },
+    {
+      "id": 2661228,
+      "city": "Cham",
+      "population": 16719
+    },
+    {
+      "id": 2661321,
+      "city": "Burgdorf",
+      "population": 16420
+    },
+    {
+      "id": 2660127,
+      "city": "Kloten",
+      "population": 16289
+    },
+    {
+      "id": 2659127,
+      "city": "Pully",
+      "population": 16263
+    },
+    {
+      "id": 6295520,
+      "city": "Stadt Winterthur (Kreis 1)",
+      "population": 16182
+    },
+    {
+      "id": 2659873,
+      "city": "Littau",
+      "population": 16121
+    },
+    {
+      "id": 2660512,
+      "city": "Grenchen",
+      "population": 15927
+    },
+    {
+      "id": 2660925,
+      "city": "Einsiedeln",
+      "population": 15867
+    },
+    {
+      "id": 2659869,
+      "city": "Locarno",
+      "population": 15824
+    },
+    {
+      "id": 2660365,
+      "city": "Herisau",
+      "population": 15744
+    },
+    {
+      "id": 2658494,
+      "city": "Steffisburg",
+      "population": 15709
+    },
+    {
+      "id": 2659587,
+      "city": "Morges",
+      "population": 15705
+    },
+    {
+      "id": 6295531,
+      "city": "Seen (Kreis 3)",
+      "population": 15434
+    },
+    {
+      "id": 2661861,
+      "city": "Adliswil",
+      "population": 15230
+    },
+    {
+      "id": 2658665,
+      "city": "Schwyz",
+      "population": 15181
+    },
+    {
+      "id": 2659689,
+      "city": "Mendrisio",
+      "population": 14942
+    },
+    {
+      "id": 2659147,
+      "city": "Pratteln",
+      "population": 14877
+    },
+    {
+      "id": 2661731,
+      "city": "Arbon",
+      "population": 14631
+    },
+    {
+      "id": 2660721,
+      "city": "Freienbach",
+      "population": 14302
+    },
+    {
+      "id": 2659703,
+      "city": "Meilen",
+      "population": 14207
+    },
+    {
+      "id": 2660034,
+      "city": "Langenthal",
+      "population": 14184
+    },
+    {
+      "id": 2661499,
+      "city": "Binningen",
+      "population": 14130
+    },
+    {
+      "id": 2657963,
+      "city": "Wohlen",
+      "population": 13875
+    },
+    {
+      "id": 2658388,
+      "city": "Thalwil",
+      "population": 13296
+    },
+    {
+      "id": 2658082,
+      "city": "Wädenswil",
+      "population": 13269
+    },
+    {
+      "id": 2660088,
+      "city": "Küssnacht",
+      "population": 13084
+    },
+    {
+      "id": 3209505,
+      "city": "Thônex",
+      "population": 13057
+    },
+    {
+      "id": 2659532,
+      "city": "Muri",
+      "population": 13054
+    },
+    {
+      "id": 2658209,
+      "city": "Uzwil",
+      "population": 12885
+    },
+    {
+      "id": 2659891,
+      "city": "Liestal",
+      "population": 12832
+    },
+    {
+      "id": 2658724,
+      "city": "Schlieren",
+      "population": 12695
+    },
+    {
+      "id": 2661035,
+      "city": "Delémont",
+      "population": 12682
+    },
+    {
+      "id": 6295524,
+      "city": "Wülflingen (Kreis 6)",
+      "population": 12598
+    },
+    {
+      "id": 2658536,
+      "city": "Spiez",
+      "population": 12594
+    },
+    {
+      "id": 2660594,
+      "city": "Glarus",
+      "population": 12425
+    },
+    {
+      "id": 2660298,
+      "city": "Horw",
+      "population": 12348
+    },
+    {
+      "id": 2661842,
+      "city": "Affoltern am Albis",
+      "population": 12226
+    },
+    {
+      "id": 2659219,
+      "city": "Pfäffikon",
+      "population": 11931
+    },
+    {
+      "id": 2658524,
+      "city": "Spreitenbach",
+      "population": 11875
+    },
+    {
+      "id": 2658060,
+      "city": "Wallisellen",
+      "population": 11705
+    },
+    {
+      "id": 2657915,
+      "city": "Zofingen",
+      "population": 11655
+    },
+    {
+      "id": 2659551,
+      "city": "Münchenstein",
+      "population": 11644
+    },
+    {
+      "id": 6424338,
+      "city": "Ittigen",
+      "population": 11546
+    },
+    {
+      "id": 2660089,
+      "city": "Küsnacht",
+      "population": 11525
+    },
+    {
+      "id": 2660953,
+      "city": "Ebikon",
+      "population": 11471
+    },
+    {
+      "id": 2658151,
+      "city": "Versoix",
+      "population": 11467
+    },
+    {
+      "id": 2661756,
+      "city": "Amriswil",
+      "population": 11351
+    },
+    {
+      "id": 2661374,
+      "city": "Brugg",
+      "population": 11177
+    },
+    {
+      "id": 2660338,
+      "city": "Hinwil",
+      "population": 11135
+    },
+    {
+      "id": 2657954,
+      "city": "Worb",
+      "population": 11053
+    },
+    {
+      "id": 2659808,
+      "city": "Lyss",
+      "population": 10937
+    },
+    {
+      "id": 2659546,
+      "city": "Münsingen",
+      "population": 10928
+    },
+    {
+      "id": 2661039,
+      "city": "Davos",
+      "population": 10898
+    },
+    {
+      "id": 2659060,
+      "city": "Rheinfelden",
+      "population": 10733
+    },
+    {
+      "id": 2660600,
+      "city": "Gland",
+      "population": 10641
+    },
+    {
+      "id": 2661766,
+      "city": "Altstätten",
+      "population": 10574
+    },
+    {
+      "id": 2659952,
+      "city": "Lenzburg",
+      "population": 10569
+    },
+    {
+      "id": 2659190,
+      "city": "Plan-les-Ouates",
+      "population": 10540
+    },
+    {
+      "id": 2659136,
+      "city": "Prilly",
+      "population": 10524
+    },
+    {
+      "id": 2660008,
+      "city": "La Tour-de-Peilz",
+      "population": 10522
+    },
+    {
+      "id": 3209498,
+      "city": "Chêne-Bougeries",
+      "population": 10487
+    },
+    {
+      "id": 2658950,
+      "city": "Rotkreuz",
+      "population": 10439
+    },
+    {
+      "id": 2661349,
+      "city": "Buchs",
+      "population": 10418
+    },
+    {
+      "id": 2659303,
+      "city": "Oftringen",
+      "population": 10390
+    },
+    {
+      "id": 2658786,
+      "city": "Sarnen",
+      "population": 10368
+    },
+    {
+      "id": 6285791,
+      "city": "Ecublens",
+      "population": 10262
+    },
+    {
+      "id": 2661490,
+      "city": "Birsfelden",
+      "population": 10232
+    },
+    {
+      "id": 6559506,
+      "city": "Crans-Montana",
+      "population": 10218
+    },
+    {
+      "id": 2659960,
+      "city": "Le Locle",
+      "population": 10216
+    },
+    {
+      "id": 2659050,
+      "city": "Richterswil",
+      "population": 10189
+    },
+    {
+      "id": 2659321,
+      "city": "Oberwil",
+      "population": 10187
+    },
+    {
+      "id": 2661852,
+      "city": "Aesch",
+      "population": 10138
+    },
+    {
+      "id": 2661834,
+      "city": "Aigle",
+      "population": 10134
+    },
+    {
+      "id": 2658128,
+      "city": "Villars-sur-Glâne",
+      "population": 10021
+    },
+    {
+      "id": 2659485,
+      "city": "Neuhausen",
+      "population": 10019
+    },
+    {
+      "id": 2658440,
+      "city": "Sursee",
+      "population": 9953
+    },
+    {
+      "id": 2659243,
+      "city": "Payerne",
+      "population": 9943
+    },
+    {
+      "id": 2661708,
+      "city": "Arth",
+      "population": 9850
+    },
+    {
+      "id": 2659552,
+      "city": "Münchenbuchsee",
+      "population": 9801
+    },
+    {
+      "id": 2658143,
+      "city": "Veyrier",
+      "population": 9800
+    },
+    {
+      "id": 2660532,
+      "city": "Le Grand-Saconnex",
+      "population": 9781
+    },
+    {
+      "id": 2661547,
+      "city": "Bernex",
+      "population": 9759
+    },
+    {
+      "id": 2660762,
+      "city": "Flawil",
+      "population": 9739
+    },
+    {
+      "id": 2658386,
+      "city": "Therwil",
+      "population": 9595
+    },
+    {
+      "id": 2658909,
+      "city": "Rüti",
+      "population": 9576
+    },
+    {
+      "id": 2658036,
+      "city": "Weinfelden",
+      "population": 9414
+    },
+    {
+      "id": 2661780,
+      "city": "Altdorf",
+      "population": 9401
+    },
+    {
+      "id": 2659645,
+      "city": "Möhlin",
+      "population": 9382
+    },
+    {
+      "id": 2658457,
+      "city": "Suhr",
+      "population": 9374
+    },
+    {
+      "id": 2661563,
+      "city": "Belp",
+      "population": 9307
+    },
+    {
+      "id": 2661719,
+      "city": "Arlesheim",
+      "population": 9301
+    },
+    {
+      "id": 2657910,
+      "city": "Zuchwil",
+      "population": 9268
+    },
+    {
+      "id": 2660309,
+      "city": "Hombrechtikon",
+      "population": 9212
+    },
+    {
+      "id": 2659332,
+      "city": "Urdorf",
+      "population": 9205
+    },
+    {
+      "id": 2660461,
+      "city": "Gstaad",
+      "population": 9200
+    },
+    {
+      "id": 2660860,
+      "city": "Eschenbach",
+      "population": 9175
+    },
+    {
+      "id": 2657964,
+      "city": "Wohlen",
+      "population": 9159
+    },
+    {
+      "id": 2657913,
+      "city": "Zollikofen",
+      "population": 9121
+    },
+    {
+      "id": 2660575,
+      "city": "Goldach",
+      "population": 9094
+    },
+    {
+      "id": 2660292,
+      "city": "Hünenberg",
+      "population": 9032
+    },
+    {
+      "id": 2658969,
+      "city": "Rorschach",
+      "population": 9000
+    },
+    {
+      "id": 2658985,
+      "city": "Romanshorn",
+      "population": 8956
+    },
+    {
+      "id": 2660042,
+      "city": "Landquart",
+      "population": 8886
+    },
+    {
+      "id": 2660942,
+      "city": "Egg",
+      "population": 8829
+    },
+    {
+      "id": 2661129,
+      "city": "Conthey",
+      "population": 8792
+    },
+    {
+      "id": 2660032,
+      "city": "Langnau",
+      "population": 8784
+    },
+    {
+      "id": 2659819,
+      "city": "Lutry",
+      "population": 8774
+    },
+    {
+      "id": 2660075,
+      "city": "Lachen",
+      "population": 8754
+    },
+    {
+      "id": 2657968,
+      "city": "Wittenbach",
+      "population": 8542
+    },
+    {
+      "id": 2658483,
+      "city": "Steinhausen",
+      "population": 8509
+    },
+    {
+      "id": 2658504,
+      "city": "Stans",
+      "population": 8393
+    },
+    {
+      "id": 2660332,
+      "city": "Hochdorf",
+      "population": 8192
+    },
+    {
+      "id": 2660155,
+      "city": "Kirchberg",
+      "population": 8127
+    },
+    {
+      "id": 2658042,
+      "city": "Wattwil",
+      "population": 8089
+    },
+    {
+      "id": 2661176,
+      "city": "Chiasso",
+      "population": 8060
+    },
+    {
+      "id": 2659344,
+      "city": "Obersiggenthal",
+      "population": 7990
+    },
+    {
+      "id": 2658264,
+      "city": "Unterägeri",
+      "population": 7973
+    },
+    {
+      "id": 2660261,
+      "city": "Ingenbohl",
+      "population": 7967
+    },
+    {
+      "id": 2661191,
+      "city": "Chêne-Bourg",
+      "population": 7959
+    },
+    {
+      "id": 2659490,
+      "city": "Neuenhof",
+      "population": 7957
+    },
+    {
+      "id": 2659772,
+      "city": "Männedorf",
+      "population": 7951
+    },
+    {
+      "id": 2658112,
+      "city": "Visp",
+      "population": 7948
+    },
+    {
+      "id": 2661519,
+      "city": "Biberist",
+      "population": 7889
+    },
+    {
+      "id": 2659076,
+      "city": "Reinach",
+      "population": 7845
+    },
+    {
+      "id": 2657978,
+      "city": "Willisau",
+      "population": 7780
+    },
+    {
+      "id": 2660603,
+      "city": "Giubiasco",
+      "population": 7752
+    },
+    {
+      "id": 2658696,
+      "city": "Schübelbach",
+      "population": 7745
+    },
+    {
+      "id": 2659568,
+      "city": "Moutier",
+      "population": 7721
+    },
+    {
+      "id": 2660884,
+      "city": "Epalinges",
+      "population": 7706
+    },
+    {
+      "id": 2659357,
+      "city": "Oberriet",
+      "population": 7675
+    },
+    {
+      "id": 2659758,
+      "city": "Marly",
+      "population": 7653
+    },
+    {
+      "id": 2661882,
+      "city": "Aadorf",
+      "population": 7620
+    },
+    {
+      "id": 2659391,
+      "city": "Oberentfelden",
+      "population": 7553
+    },
+    {
+      "id": 2659510,
+      "city": "Naters",
+      "population": 7552
+    },
+    {
+      "id": 2659083,
+      "city": "Regensdorf",
+      "population": 7531
+    },
+    {
+      "id": 2658952,
+      "city": "Rothrist",
+      "population": 7423
+    },
+    {
+      "id": 2661305,
+      "city": "Bussigny",
+      "population": 7408
+    },
+    {
+      "id": 2659957,
+      "city": "Lengnau",
+      "population": 7336
+    },
+    {
+      "id": 2659220,
+      "city": "Pfäffikon",
+      "population": 7310
+    },
+    {
+      "id": 2660970,
+      "city": "Düdingen",
+      "population": 7155
+    },
+    {
+      "id": 2658608,
+      "city": "Siebnen",
+      "population": 7104
+    },
+    {
+      "id": 2660913,
+      "city": "Embrach",
+      "population": 7088
+    },
+    {
+      "id": 2661599,
+      "city": "Bassersdorf",
+      "population": 7010
+    },
+    {
+      "id": 6640317,
+      "city": "Langnau am Albis",
+      "population": 7000
+    },
+    {
+      "id": 2657955,
+      "city": "Wollerau",
+      "population": 6883
+    },
+    {
+      "id": 2660277,
+      "city": "Igis",
+      "population": 6828
+    },
+    {
+      "id": 2661879,
+      "city": "Aarburg",
+      "population": 6828
+    },
+    {
+      "id": 2661001,
+      "city": "Domat",
+      "population": 6817
+    },
+    {
+      "id": 2659474,
+      "city": "Nidau",
+      "population": 6696
+    },
+    {
+      "id": 2657976,
+      "city": "Windisch",
+      "population": 6689
+    },
+    {
+      "id": 2659171,
+      "city": "Porrentruy",
+      "population": 6675
+    },
+    {
+      "id": 2661689,
+      "city": "Au",
+      "population": 6673
+    },
+    {
+      "id": 2660707,
+      "city": "Frutigen",
+      "population": 6671
+    },
+    {
+      "id": 2659298,
+      "city": "Ollon",
+      "population": 6665
+    },
+    {
+      "id": 2659658,
+      "city": "Minusio",
+      "population": 6653
+    },
+    {
+      "id": 2657928,
+      "city": "Zermatt",
+      "population": 6629
+    },
+    {
+      "id": 2661641,
+      "city": "Bagnes",
+      "population": 6626
+    },
+    {
+      "id": 2658904,
+      "city": "Saanen",
+      "population": 6621
+    },
+    {
+      "id": 6691492,
+      "city": "Cologny",
+      "population": 6617
+    },
+    {
+      "id": 2661072,
+      "city": "Crissier",
+      "population": 6612
+    },
+    {
+      "id": 2661348,
+      "city": "Buchs",
+      "population": 6599
+    },
+    {
+      "id": 2660523,
+      "city": "Gränichen",
+      "population": 6557
+    },
+    {
+      "id": 2661407,
+      "city": "Bremgarten",
+      "population": 6543
+    },
+    {
+      "id": 2659708,
+      "city": "Meggen",
+      "population": 6533
+    },
+    {
+      "id": 2660161,
+      "city": "Kilchberg",
+      "population": 6511
+    },
+    {
+      "id": 2658575,
+      "city": "Sirnach",
+      "population": 6463
+    },
+    {
+      "id": 2659531,
+      "city": "Muri",
+      "population": 6463
+    },
+    {
+      "id": 2660989,
+      "city": "Dornach",
+      "population": 6449
+    },
+    {
+      "id": 6620245,
+      "city": "Thal",
+      "population": 6433
+    },
+    {
+      "id": 2658914,
+      "city": "Ruswil",
+      "population": 6432
+    },
+    {
+      "id": 2660543,
+      "city": "Grabs",
+      "population": 6384
+    },
+    {
+      "id": 2658237,
+      "city": "Untersiggenthal",
+      "population": 6344
+    },
+    {
+      "id": 2658312,
+      "city": "Trimbach",
+      "population": 6220
+    },
+    {
+      "id": 2659776,
+      "city": "Malters",
+      "population": 6181
+    },
+    {
+      "id": 2660719,
+      "city": "Frenkendorf",
+      "population": 6180
+    },
+    {
+      "id": 2661014,
+      "city": "Dietlikon / Dietlikon (Dorf)",
+      "population": 6149
+    },
+    {
+      "id": 2658793,
+      "city": "Sargans",
+      "population": 6134
+    },
+    {
+      "id": 2661030,
+      "city": "Derendingen",
+      "population": 6093
+    },
+    {
+      "id": 2661456,
+      "city": "Bolligen",
+      "population": 6086
+    },
+    {
+      "id": 2659853,
+      "city": "Losone",
+      "population": 6070
+    },
+    {
+      "id": 2659489,
+      "city": "Neuenkirch",
+      "population": 5963
+    },
+    {
+      "id": 2661527,
+      "city": "Bex",
+      "population": 5956
+    },
+    {
+      "id": 2661148,
+      "city": "Collombey",
+      "population": 5926
+    },
+    {
+      "id": 2660700,
+      "city": "Fully",
+      "population": 5922
+    },
+    {
+      "id": 2661432,
+      "city": "Bottmingen",
+      "population": 5912
+    },
+    {
+      "id": 2661524,
+      "city": "Biasca",
+      "population": 5885
+    },
+    {
+      "id": 2658572,
+      "city": "Sissach",
+      "population": 5873
+    },
+    {
+      "id": 2661626,
+      "city": "Balsthal",
+      "population": 5863
+    },
+    {
+      "id": 2657912,
+      "city": "Zollikon",
+      "population": 5812
+    },
+    {
+      "id": 2659392,
+      "city": "Oberengstringen",
+      "population": 5805
+    },
+    {
+      "id": 2659529,
+      "city": "Murten/Morat",
+      "population": 5800
+    },
+    {
+      "id": 2659739,
+      "city": "Massagno",
+      "population": 5774
+    },
+    {
+      "id": 2660950,
+      "city": "Echallens",
+      "population": 5740
+    },
+    {
+      "id": 2658518,
+      "city": "Stäfa",
+      "population": 5737
+    },
+    {
+      "id": 7779000,
+      "city": "Les Avanchets",
+      "population": 5730
+    },
+    {
+      "id": 2659227,
+      "city": "Peseux",
+      "population": 5716
+    },
+    {
+      "id": 2660656,
+      "city": "Gelterkinden",
+      "population": 5709
+    },
+    {
+      "id": 2658397,
+      "city": "Teufen",
+      "population": 5683
+    },
+    {
+      "id": 2658277,
+      "city": "Uetendorf",
+      "population": 5654
+    },
+    {
+      "id": 2661740,
+      "city": "Appenzell",
+      "population": 5649
+    },
+    {
+      "id": 2659550,
+      "city": "Münchwilen",
+      "population": 5623
+    },
+    {
+      "id": 2660001,
+      "city": "Laufen",
+      "population": 5618
+    },
+    {
+      "id": 2659331,
+      "city": "Oberuzwil",
+      "population": 5616
+    },
+    {
+      "id": 2661862,
+      "city": "Adligenswil",
+      "population": 5576
+    },
+    {
+      "id": 2658775,
+      "city": "Savièse",
+      "population": 5575
+    },
+    {
+      "id": 2658210,
+      "city": "Uznach",
+      "population": 5561
+    },
+    {
+      "id": 2661328,
+      "city": "Buochs",
+      "population": 5524
+    },
+    {
+      "id": 2660355,
+      "city": "Herzogenbuchsee",
+      "population": 5522
+    },
+    {
+      "id": 2660390,
+      "city": "Heimberg",
+      "population": 5501
+    },
+    {
+      "id": 2657947,
+      "city": "Würenlos",
+      "population": 5497
+    },
+    {
+      "id": 2658119,
+      "city": "Villmergen",
+      "population": 5489
+    },
+    {
+      "id": 2661197,
+      "city": "Chavannes",
+      "population": 5454
+    },
+    {
+      "id": 2660367,
+      "city": "Hergiswil",
+      "population": 5437
+    },
+    {
+      "id": 2659687,
+      "city": "Menziken",
+      "population": 5415
+    },
+    {
+      "id": 2661600,
+      "city": "Basse-Nendaz",
+      "population": 5410
+    },
+    {
+      "id": 2661021,
+      "city": "Diepoldsau",
+      "population": 5401
+    },
+    {
+      "id": 2658816,
+      "city": "Sankt Margrethen",
+      "population": 5395
+    },
+    {
+      "id": 2661350,
+      "city": "Buchrain",
+      "population": 5341
+    },
+    {
+      "id": 2660156,
+      "city": "Kirchberg",
+      "population": 5335
+    },
+    {
+      "id": 2660573,
+      "city": "Goldau",
+      "population": 5285
+    },
+    {
+      "id": 2661776,
+      "city": "Altendorf",
+      "population": 5280
+    },
+    {
+      "id": 2658982,
+      "city": "Romont",
+      "population": 5276
+    },
+    {
+      "id": 2659959,
+      "city": "Le Mont-sur-Lausanne",
+      "population": 5270
+    },
+    {
+      "id": 2658217,
+      "city": "Urtenen",
+      "population": 5258
+    },
+    {
+      "id": 2661468,
+      "city": "Blonay",
+      "population": 5244
+    },
+    {
+      "id": 2660086,
+      "city": "Küttigen",
+      "population": 5234
+    },
+    {
+      "id": 2658871,
+      "city": "Saint-Imier",
+      "population": 5220
+    },
+    {
+      "id": 2661789,
+      "city": "Alpnach",
+      "population": 5218
+    },
+    {
+      "id": 2660171,
+      "city": "Kerns",
+      "population": 5217
+    },
+    {
+      "id": 2658449,
+      "city": "Sumiswald",
+      "population": 5159
+    },
+    {
+      "id": 2658240,
+      "city": "Unterseen",
+      "population": 5150
+    },
+    {
+      "id": 2658927,
+      "city": "Rümlang",
+      "population": 5144
+    },
+    {
+      "id": 2659289,
+      "city": "Orbe",
+      "population": 5132
+    },
+    {
+      "id": 2661202,
+      "city": "Châtel-Saint-Denis",
+      "population": 5094
+    },
+    {
+      "id": 2661698,
+      "city": "Ascona",
+      "population": 5084
+    },
+    {
+      "id": 2660253,
+      "city": "Interlaken",
+      "population": 5067
+    },
+    {
+      "id": 2661644,
+      "city": "Bad Ragaz",
+      "population": 5063
+    },
+    {
+      "id": 2660851,
+      "city": "Estavayer-le-Lac",
+      "population": 5061
+    },
+    {
+      "id": 2660515,
+      "city": "Greifensee",
+      "population": 5032
+    },
+    {
+      "id": 2660359,
+      "city": "Herrliberg",
+      "population": 5025
+    },
+    {
+      "id": 2658061,
+      "city": "Walenstadt",
+      "population": 5000
+    },
+    {
+      "id": 2661394,
+      "city": "Brig",
+      "population": 5000
+    }
+  ]
+}

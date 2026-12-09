@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PLAYERS-01 isolated in-memory generation trial; NO database, API or production writes.
-// Run: node tools/players-generation-trial.mjs --count 1000 --seed fa-trial-01
+// Run: node tools/players-generation-trial.mjs --count 1000 --seed fc-trial-01
 // Validation: node tools/players-generation-trial.mjs --self-test
 // Optional local-only JSON export: --out ./players-trial.json
 // Target-first primary suitability (maximum 90): --primary-suitability 75 or 65:80 or auto.
@@ -12,6 +12,11 @@ import {loadPlayerNamePools,sampleGivenName,sampleSurname} from './players-name-
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+
+import {selectContextNationality} from '../backend/src/player-context-nationality.mjs';
+
+import {selectBirthplace} from '../backend/src/player-birthplace-selection.mjs';
+import {BIRTHPLACE_CATALOG,resolveClubGeography} from '../backend/src/player-birthplace-catalog.mjs';
 
 const rawCountries = `
 ESP|Spain|García,Ruiz,Fernández
@@ -706,7 +711,10 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const position=options.primaryPosition??weighted(eligible,eligible.map(p=>positionWeights[p]),rng);
  if(!eligible.includes(position))throw Error('Primary position not in allowed set');
  // Round-robin across the frozen top 50 is a TEST COVERAGE PLAN, not an approved sampling distribution.
- const country=options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
+ const club=options.club?resolveClubGeography(options.club.countryId,options.club.clubId):null;
+ const clubCountry=club?.sportingCountry??options.clubCountry;
+ const context=clubCountry?selectContextNationality({clubCountry,countries:COUNTRIES,compatible:(a,b)=>related.has(a+':'+b),rng:seededRandom('club-nationality:'+trialSeed+':'+index),primary:options.primaryNationality,secondary:options.secondaryNationality}):null;
+ const country=context?context.primary:options.primaryNationality??COUNTRIES[index%COUNTRIES.length].code;
  if(!byCountry.has(country))throw Error('Primary nationality outside test top 50');
  const bank=byCountry.get(country);
  // Preserve the original RNG draws and choose final name sources after the
@@ -771,7 +779,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const relation=drawRelationship?
   fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
  if(relation)Object.assign(attributes,relation.attributes);
- const secondary=secondaryNationality(country,rng,options);
+ const secondary=context?context.secondary:secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
  const origins=selectDualNameOrigins(Boolean(secondary),firstManual,lastManual,
@@ -780,11 +788,13 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   sampleGivenName(nationalNamePools,secondary,nameRng):primaryFirst;
  const last=origins.last==='secondary'?
   sampleSurname(nationalNamePools,secondary,nameRng,byCountry.get(secondary).demoLast):primaryLast;
+ const birthplace=options.birthplaceEnabled===true?selectBirthplace({primary:country,secondary,country:options.birthplaceCountry,regionId:options.birthplaceRegion,cityId:options.birthplaceCity,catalog:BIRTHPLACE_CATALOG,rng:seededRandom('birthplace:'+trialSeed+':'+index),club}):undefined;
  const candidate={
   preview_id:`trial-${String(index+1).padStart(4,'0')}`,
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
   first_name:first,last_name:last,display_name:`${first} ${last}`,
   initial_age:age,nationality:country,secondary_nationality:secondary,
+  ...(birthplace===undefined?{}:{birthplace}),
   height_cm:height,preferred_foot:foot,primary_position:position,secondary_positions:secondaries,
   attributes,development_aptitude:aptitude,career_status:'active'
  };
@@ -861,7 +871,7 @@ export function generateOpeningCandidate(slot){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,age);
 }
 export function summarize(trial){
@@ -1164,7 +1174,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     const bytes=Buffer.from(encoded,'base64url');
     if(bytes.toString('base64url')!==encoded)throw Error('Noncanonical encoded generation options');
     const opts=JSON.parse(bytes.toString('utf8'));
-    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','secondaryPositionPolicy','attributeDispersion','goalkeeperSuitability','positionRelationship','developmentAptitude','primarySuitability','attributes'];
+    const allowed=['count','seed','firstName','lastName','primaryNationality','secondaryNationality','age','height','preferredFoot','primaryPosition','allowedPositions','secondaryCount','secondaryPositions','allowedSecondaries','secondaryPositionPolicy','attributeDispersion','goalkeeperSuitability','positionRelationship','developmentAptitude','primarySuitability','attributes','club','birthplaceCountry','birthplaceRegion','birthplaceCity'];
     if(!opts||Array.isArray(opts)||typeof opts!=='object'||Object.keys(opts).some(k=>!allowed.includes(k)))throw Error('Unsupported generation option');
     trialOptions=opts;
    }else{
@@ -1177,7 +1187,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
      (()=>{throw Error('Invalid --primary-suitability: use 75, 65:80 or auto')})();
     trialOptions={count:Number(n),seed:get('--seed')??'fa-official-trial-01',primarySuitability};
    }
-   const trial=generateTrial(trialOptions);
+   const trial=generateTrial({...trialOptions,birthplaceEnabled:true});
    const output=get('--out');if(output){writeFileSync(resolve(output),JSON.stringify(trial,null,2)+'\n',{flag:'w'});}
    console.log(JSON.stringify({summary:summarize(trial),sample:trial.candidates.slice(0,3),output:output?resolve(output):null},null,2));
   }

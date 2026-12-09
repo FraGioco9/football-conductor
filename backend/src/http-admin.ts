@@ -1,6 +1,6 @@
 import {projectCcEconomySummary,projectCcEconomyPeriods,projectCcEconomyReconciliation,projectCcEconomyClubs,projectCcEconomyLedger,projectCcContractList,projectCcContractQuote,projectCcDraft} from './cc-read-projection.mjs';
 import type {Database} from './database.ts';
-import {httpJson,httpError,routeMethod,readCompatibleSessionCookie,readJsonBody} from './http-contract.ts';
+import {httpJson,httpError,routeMethod,readSessionCookie,readJsonBody} from './http-contract.ts';
 import {resolveAccountConfiguration} from './environment-pool.ts';
 import {ApiError} from './errors.ts';
 import {requireDatabase} from './database.ts';
@@ -61,7 +61,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   const config=await resolveAccountConfiguration(request,env,'admin_unavailable'),db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
   if(request.method==='POST'||request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),config.origin);
   const playerCookie=config.cookie;
-  const playerToken=readCompatibleSessionCookie(request,playerCookie,config.canonicalCookie).token;
+  const playerToken=readSessionCookie(request,playerCookie);
   if(path===SUPPORT_ROUTE){
    const support=await authorizeUnifiedAdmin(db,playerToken,now,'admin.access');
    await playerRequireCsrf(support.csrfDigest,request.headers.get('X-CSRF-Token'));

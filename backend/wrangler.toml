@@ -1,5 +1,5 @@
 # Local-only development configuration. The reserved UUID below identifies local persistence, not a provisioned remote database. No deploy script or secret.
-name = "fa-admin-world-local"
+name = "fc-admin-world-local"
 main = "src/index.ts"
 compatibility_date = "2026-10-26"
 
@@ -15,6 +15,6 @@ PLAYER_LOCAL_INBOX_ENABLED = "true"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "fa-admin-world-local"
+database_name = "fc-admin-world-local"
 database_id = "00000000-0000-4000-8000-000000000001"
 migrations_dir = "migrations"

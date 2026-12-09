@@ -125,7 +125,7 @@ test('readiness checks environment, world and Players API anonymously, without a
  assert.deepEqual(calls.map(c=>c.path),['/api/dev/environment','/api/world','/api/players?offset=0']);
  for(const c of calls){
   assert.equal(c.options.method,'GET');
-  assert.deepEqual(c.options.headers,{'x-fa-expected-pool':'dev-preview'});
+  assert.deepEqual(c.options.headers,{'x-fc-expected-pool':'dev-preview'});
   assert.ok(!('body' in c.options));
  }
 });

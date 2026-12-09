@@ -1,0 +1,906 @@
+{
+  "code": "HUN",
+  "cities": [
+    {
+      "id": 3054643,
+      "city": "Budapest",
+      "region_id": "HUN-05",
+      "region": "Budapest",
+      "country": "HUN",
+      "population": 1741041,
+      "club_exception": false
+    },
+    {
+      "id": 721472,
+      "city": "Debrecen",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 202402,
+      "club_exception": false
+    },
+    {
+      "id": 715429,
+      "city": "Szeged",
+      "region_id": "HUN-06",
+      "region": "Csongrád-Csanád",
+      "country": "HUN",
+      "population": 160766,
+      "club_exception": false
+    },
+    {
+      "id": 717582,
+      "city": "Miskolc",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 154521,
+      "club_exception": false
+    },
+    {
+      "id": 3046526,
+      "city": "Pécs",
+      "region_id": "HUN-02",
+      "region": "Baranya",
+      "country": "HUN",
+      "population": 145347,
+      "club_exception": false
+    },
+    {
+      "id": 3052009,
+      "city": "Győr",
+      "region_id": "HUN-09",
+      "region": "Győr-Moson-Sopron",
+      "country": "HUN",
+      "population": 129301,
+      "club_exception": false
+    },
+    {
+      "id": 716935,
+      "city": "Nyíregyháza",
+      "region_id": "HUN-18",
+      "region": "Szabolcs-Szatmár-Bereg",
+      "country": "HUN",
+      "population": 117689,
+      "club_exception": false
+    },
+    {
+      "id": 3050434,
+      "city": "Kecskemét",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 109847,
+      "club_exception": false
+    },
+    {
+      "id": 3044774,
+      "city": "Székesfehérvár",
+      "region_id": "HUN-08",
+      "region": "Fejér",
+      "country": "HUN",
+      "population": 101600,
+      "club_exception": false
+    },
+    {
+      "id": 3044310,
+      "city": "Szombathely",
+      "region_id": "HUN-22",
+      "region": "Vas",
+      "country": "HUN",
+      "population": 78025,
+      "club_exception": false
+    },
+    {
+      "id": 715126,
+      "city": "Szolnok",
+      "region_id": "HUN-20",
+      "region": "Jász-Nagykun-Szolnok",
+      "country": "HUN",
+      "population": 71285,
+      "club_exception": false
+    },
+    {
+      "id": 3044082,
+      "city": "Tatabánya",
+      "region_id": "HUN-12",
+      "region": "Komárom-Esztergom",
+      "country": "HUN",
+      "population": 65849,
+      "club_exception": false
+    },
+    {
+      "id": 3050616,
+      "city": "Kaposvár",
+      "region_id": "HUN-17",
+      "region": "Somogy",
+      "country": "HUN",
+      "population": 64280,
+      "club_exception": false
+    },
+    {
+      "id": 3053281,
+      "city": "Érd",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 62408,
+      "club_exception": false
+    },
+    {
+      "id": 3045190,
+      "city": "Sopron",
+      "region_id": "HUN-09",
+      "region": "Győr-Moson-Sopron",
+      "country": "HUN",
+      "population": 62246,
+      "club_exception": false
+    },
+    {
+      "id": 3042638,
+      "city": "Zalaegerszeg",
+      "region_id": "HUN-24",
+      "region": "Zala",
+      "country": "HUN",
+      "population": 61898,
+      "club_exception": false
+    },
+    {
+      "id": 722437,
+      "city": "Békéscsaba",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 59732,
+      "club_exception": false
+    },
+    {
+      "id": 3042929,
+      "city": "Veszprém",
+      "region_id": "HUN-23",
+      "region": "Veszprém",
+      "country": "HUN",
+      "population": 56927,
+      "club_exception": false
+    },
+    {
+      "id": 721239,
+      "city": "Eger",
+      "region_id": "HUN-11",
+      "region": "Heves",
+      "country": "HUN",
+      "population": 53876,
+      "club_exception": false
+    },
+    {
+      "id": 3053438,
+      "city": "Dunaújváros",
+      "region_id": "HUN-08",
+      "region": "Fejér",
+      "country": "HUN",
+      "population": 50084,
+      "club_exception": false
+    },
+    {
+      "id": 3047679,
+      "city": "Nagykanizsa",
+      "region_id": "HUN-24",
+      "region": "Zala",
+      "country": "HUN",
+      "population": 47349,
+      "club_exception": false
+    },
+    {
+      "id": 719965,
+      "city": "Hódmezővásárhely",
+      "region_id": "HUN-06",
+      "region": "Csongrád-Csanád",
+      "country": "HUN",
+      "population": 44009,
+      "club_exception": false
+    },
+    {
+      "id": 3054543,
+      "city": "Cegléd",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 39287,
+      "club_exception": false
+    },
+    {
+      "id": 3055685,
+      "city": "Baja",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 37714,
+      "club_exception": false
+    },
+    {
+      "id": 3045643,
+      "city": "Salgótarján",
+      "region_id": "HUN-14",
+      "region": "Nógrád",
+      "country": "HUN",
+      "population": 34627,
+      "club_exception": false
+    },
+    {
+      "id": 3044760,
+      "city": "Szekszárd",
+      "region_id": "HUN-21",
+      "region": "Tolna",
+      "country": "HUN",
+      "population": 34174,
+      "club_exception": false
+    },
+    {
+      "id": 3043293,
+      "city": "Vác",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 33475,
+      "club_exception": false
+    },
+    {
+      "id": 3046686,
+      "city": "Pápa",
+      "region_id": "HUN-23",
+      "region": "Veszprém",
+      "country": "HUN",
+      "population": 32990,
+      "club_exception": false
+    },
+    {
+      "id": 3052040,
+      "city": "Gyöngyös",
+      "region_id": "HUN-11",
+      "region": "Heves",
+      "country": "HUN",
+      "population": 32938,
+      "club_exception": false
+    },
+    {
+      "id": 719311,
+      "city": "Kazincbarcika",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 32396,
+      "club_exception": false
+    },
+    {
+      "id": 3052236,
+      "city": "Gödöllő",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 32374,
+      "club_exception": false
+    },
+    {
+      "id": 720334,
+      "city": "Gyula",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 32269,
+      "club_exception": false
+    },
+    {
+      "id": 720292,
+      "city": "Hajdúböszörmény",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 31957,
+      "club_exception": false
+    },
+    {
+      "id": 3049885,
+      "city": "Kiskunfélegyháza",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 31720,
+      "club_exception": false
+    },
+    {
+      "id": 3056357,
+      "city": "Ajka",
+      "region_id": "HUN-23",
+      "region": "Veszprém",
+      "country": "HUN",
+      "population": 31407,
+      "club_exception": false
+    },
+    {
+      "id": 716736,
+      "city": "Orosháza",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 31373,
+      "club_exception": false
+    },
+    {
+      "id": 3047896,
+      "city": "Mosonmagyaróvár",
+      "region_id": "HUN-09",
+      "region": "Győr-Moson-Sopron",
+      "country": "HUN",
+      "population": 30359,
+      "club_exception": false
+    },
+    {
+      "id": 3053476,
+      "city": "Dunakeszi",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 30246,
+      "club_exception": false
+    },
+    {
+      "id": 716671,
+      "city": "Ózd",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 30056,
+      "club_exception": false
+    },
+    {
+      "id": 3049880,
+      "city": "Kiskunhalas",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 29354,
+      "club_exception": false
+    },
+    {
+      "id": 3053163,
+      "city": "Esztergom",
+      "region_id": "HUN-12",
+      "region": "Komárom-Esztergom",
+      "country": "HUN",
+      "population": 28785,
+      "club_exception": false
+    },
+    {
+      "id": 715337,
+      "city": "Szentes",
+      "region_id": "HUN-06",
+      "region": "Csongrád-Csanád",
+      "country": "HUN",
+      "population": 27898,
+      "club_exception": false
+    },
+    {
+      "id": 3050907,
+      "city": "Jászberény",
+      "region_id": "HUN-20",
+      "region": "Jász-Nagykun-Szolnok",
+      "country": "HUN",
+      "population": 27439,
+      "club_exception": false
+    },
+    {
+      "id": 3049512,
+      "city": "Komló",
+      "region_id": "HUN-02",
+      "region": "Baranya",
+      "country": "HUN",
+      "population": 26924,
+      "club_exception": false
+    },
+    {
+      "id": 717902,
+      "city": "Makó",
+      "region_id": "HUN-06",
+      "region": "Csongrád-Csanád",
+      "country": "HUN",
+      "population": 25135,
+      "club_exception": false
+    },
+    {
+      "id": 3054646,
+      "city": "Budaörs",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 25089,
+      "club_exception": false
+    },
+    {
+      "id": 3044475,
+      "city": "Szigetszentmiklós",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 24874,
+      "club_exception": false
+    },
+    {
+      "id": 720276,
+      "city": "Hajdúszoboszló",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 23781,
+      "club_exception": false
+    },
+    {
+      "id": 3044681,
+      "city": "Szentendre",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 23606,
+      "club_exception": false
+    },
+    {
+      "id": 3047651,
+      "city": "Nagykőrös",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 23517,
+      "club_exception": false
+    },
+    {
+      "id": 3044083,
+      "city": "Tata",
+      "region_id": "HUN-12",
+      "region": "Komárom-Esztergom",
+      "country": "HUN",
+      "population": 23217,
+      "club_exception": false
+    },
+    {
+      "id": 3045332,
+      "city": "Siófok",
+      "region_id": "HUN-17",
+      "region": "Somogy",
+      "country": "HUN",
+      "population": 23028,
+      "club_exception": false
+    },
+    {
+      "id": 714581,
+      "city": "Törökszentmiklós",
+      "region_id": "HUN-20",
+      "region": "Jász-Nagykun-Szolnok",
+      "country": "HUN",
+      "population": 22770,
+      "club_exception": false
+    },
+    {
+      "id": 719404,
+      "city": "Karcag",
+      "region_id": "HUN-20",
+      "region": "Jász-Nagykun-Szolnok",
+      "country": "HUN",
+      "population": 22370,
+      "club_exception": false
+    },
+    {
+      "id": 3052101,
+      "city": "Gyál",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 21937,
+      "club_exception": false
+    },
+    {
+      "id": 3047942,
+      "city": "Monor",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 21720,
+      "club_exception": false
+    },
+    {
+      "id": 3043095,
+      "city": "Várpalota",
+      "region_id": "HUN-23",
+      "region": "Veszprém",
+      "country": "HUN",
+      "population": 21299,
+      "club_exception": false
+    },
+    {
+      "id": 722439,
+      "city": "Békés",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 21198,
+      "club_exception": false
+    },
+    {
+      "id": 3053590,
+      "city": "Dombóvár",
+      "region_id": "HUN-21",
+      "region": "Tolna",
+      "country": "HUN",
+      "population": 20748,
+      "club_exception": false
+    },
+    {
+      "id": 3046768,
+      "city": "Paks",
+      "region_id": "HUN-21",
+      "region": "Tolna",
+      "country": "HUN",
+      "population": 20638,
+      "club_exception": false
+    },
+    {
+      "id": 3046888,
+      "city": "Oroszlány",
+      "region_id": "HUN-12",
+      "region": "Komárom-Esztergom",
+      "country": "HUN",
+      "population": 20271,
+      "club_exception": false
+    },
+    {
+      "id": 3051621,
+      "city": "Hatvan",
+      "region_id": "HUN-11",
+      "region": "Heves",
+      "country": "HUN",
+      "population": 20228,
+      "club_exception": false
+    },
+    {
+      "id": 3050212,
+      "city": "Keszthely",
+      "region_id": "HUN-24",
+      "region": "Zala",
+      "country": "HUN",
+      "population": 19652,
+      "club_exception": false
+    },
+    {
+      "id": 3043019,
+      "city": "Vecsés",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 19327,
+      "club_exception": false
+    },
+    {
+      "id": 717635,
+      "city": "Mezőtúr",
+      "region_id": "HUN-20",
+      "region": "Jász-Nagykun-Szolnok",
+      "country": "HUN",
+      "population": 19168,
+      "club_exception": false
+    },
+    {
+      "id": 3049519,
+      "city": "Komárom",
+      "region_id": "HUN-12",
+      "region": "Komárom-Esztergom",
+      "country": "HUN",
+      "population": 18805,
+      "club_exception": false
+    },
+    {
+      "id": 717771,
+      "city": "Mátészalka",
+      "region_id": "HUN-18",
+      "region": "Szabolcs-Szatmár-Bereg",
+      "country": "HUN",
+      "population": 18718,
+      "club_exception": false
+    },
+    {
+      "id": 3047967,
+      "city": "Mohács",
+      "region_id": "HUN-02",
+      "region": "Baranya",
+      "country": "HUN",
+      "population": 18711,
+      "club_exception": false
+    },
+    {
+      "id": 721592,
+      "city": "Csongrád",
+      "region_id": "HUN-06",
+      "region": "Csongrád-Csanád",
+      "country": "HUN",
+      "population": 18580,
+      "club_exception": false
+    },
+    {
+      "id": 3050719,
+      "city": "Kalocsa",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 18242,
+      "club_exception": false
+    },
+    {
+      "id": 718739,
+      "city": "Kisvárda",
+      "region_id": "HUN-18",
+      "region": "Szabolcs-Szatmár-Bereg",
+      "country": "HUN",
+      "population": 18190,
+      "club_exception": false
+    },
+    {
+      "id": 715466,
+      "city": "Szarvas",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 18170,
+      "club_exception": false
+    },
+    {
+      "id": 3042968,
+      "city": "Veresegyház",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 18122,
+      "club_exception": false
+    },
+    {
+      "id": 715839,
+      "city": "Sátoraljaújhely",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 18052,
+      "club_exception": false
+    },
+    {
+      "id": 720284,
+      "city": "Hajdúnánás",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 18032,
+      "club_exception": false
+    },
+    {
+      "id": 722636,
+      "city": "Balmazújváros",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 18012,
+      "club_exception": false
+    },
+    {
+      "id": 717652,
+      "city": "Mezőkövesd",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 17701,
+      "club_exception": false
+    },
+    {
+      "id": 3044141,
+      "city": "Tapolca",
+      "region_id": "HUN-23",
+      "region": "Veszprém",
+      "country": "HUN",
+      "population": 17598,
+      "club_exception": false
+    },
+    {
+      "id": 3044821,
+      "city": "Százhalombatta",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 17566,
+      "club_exception": false
+    },
+    {
+      "id": 714697,
+      "city": "Tiszaújváros",
+      "region_id": "HUN-04",
+      "region": "Borsod-Abaúj-Zemplén",
+      "country": "HUN",
+      "population": 17295,
+      "club_exception": false
+    },
+    {
+      "id": 3053485,
+      "city": "Dunaharaszti",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 16973,
+      "club_exception": false
+    },
+    {
+      "id": 3052542,
+      "city": "Fót",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 16770,
+      "club_exception": false
+    },
+    {
+      "id": 3053836,
+      "city": "Dabas",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 16590,
+      "club_exception": false
+    },
+    {
+      "id": 723030,
+      "city": "Abony",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 16342,
+      "club_exception": false
+    },
+    {
+      "id": 716301,
+      "city": "Püspökladány",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 15990,
+      "club_exception": false
+    },
+    {
+      "id": 3052241,
+      "city": "Göd",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 15874,
+      "club_exception": false
+    },
+    {
+      "id": 3045487,
+      "city": "Sárvár",
+      "region_id": "HUN-22",
+      "region": "Vas",
+      "country": "HUN",
+      "population": 15343,
+      "club_exception": false
+    },
+    {
+      "id": 720364,
+      "city": "Gyomaendrőd",
+      "region_id": "HUN-03",
+      "region": "Békés",
+      "country": "HUN",
+      "population": 15194,
+      "club_exception": false
+    },
+    {
+      "id": 3049896,
+      "city": "Kiskőrös",
+      "region_id": "HUN-01",
+      "region": "Bács-Kiskun",
+      "country": "HUN",
+      "population": 15091,
+      "club_exception": false
+    },
+    {
+      "id": 3046230,
+      "city": "Pomáz",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 14917,
+      "club_exception": false
+    },
+    {
+      "id": 3047927,
+      "city": "Mór",
+      "region_id": "HUN-08",
+      "region": "Fejér",
+      "country": "HUN",
+      "population": 14690,
+      "club_exception": false
+    },
+    {
+      "id": 722324,
+      "city": "Berettyóújfalu",
+      "region_id": "HUN-10",
+      "region": "Hajdú-Bihar",
+      "country": "HUN",
+      "population": 14614,
+      "club_exception": false
+    },
+    {
+      "id": 3054648,
+      "city": "Budakeszi",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 14330,
+      "club_exception": false
+    },
+    {
+      "id": 3046340,
+      "city": "Pilisvörösvár",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 14274,
+      "club_exception": false
+    },
+    {
+      "id": 3055287,
+      "city": "Bátonyterenye",
+      "region_id": "HUN-14",
+      "region": "Nógrád",
+      "country": "HUN",
+      "population": 14214,
+      "club_exception": false
+    },
+    {
+      "id": 3054809,
+      "city": "Bonyhád",
+      "region_id": "HUN-21",
+      "region": "Tolna",
+      "country": "HUN",
+      "population": 14184,
+      "club_exception": false
+    },
+    {
+      "id": 3052045,
+      "city": "Gyömrő",
+      "region_id": "HUN-16",
+      "region": "Pest",
+      "country": "HUN",
+      "population": 14155,
+      "club_exception": false
+    },
+    {
+      "id": 3055601,
+      "city": "Balassagyarmat",
+      "region_id": "HUN-14",
+      "region": "Nógrád",
+      "country": "HUN",
+      "population": 13931,
+      "club_exception": false
+    },
+    {
+      "id": 714692,
+      "city": "Tiszavasvári",
+      "region_id": "HUN-18",
+      "region": "Szabolcs-Szatmár-Bereg",
+      "country": "HUN",
+      "population": 13631,
+      "club_exception": false
+    },
+    {
+      "id": 714464,
+      "city": "Újfehértó",
+      "region_id": "HUN-18",
+      "region": "Szabolcs-Szatmár-Bereg",
+      "country": "HUN",
+      "population": 13542,
+      "club_exception": false
+    }
+  ],
+  "rank": 38
+}
