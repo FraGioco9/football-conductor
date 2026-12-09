@@ -3,7 +3,7 @@ import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import type {Database} from '../src/database.ts';
 import support from '../src/support-worker.ts';
-import {openSupportRecoveryJournal,inspectSupportRestorePage} from '../src/support-recovery-journal.ts';
+import {openSupportRecoveryJournal,inspectSupportRestorePage,inspectSupportRestoreLocalPage,inspectSupportRestoreAuthority} from '../src/support-recovery-journal.ts';
 import {executeSupportReply} from '../src/support-reply.ts';
 import {maintainSupport} from '../src/support-maintenance.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
@@ -31,7 +31,7 @@ async function resolve(id:string,at:number){
 beforeAll(async()=>{await applyD1Migrations(db,binding.SUPPORT_TEST_MIGRATIONS);await applyD1Migrations(witness,binding.SUPPORT_RECOVERY_TEST_MIGRATIONS)});
 beforeEach(async()=>{
  await witness.batch([witness.prepare('DELETE FROM support_recovery_journal'),witness.prepare('DELETE FROM support_recovery_guard')]);
- await db.batch(['support_admin_grants','support_restore_identity','support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
+ await db.batch(['support_sensitive_confirmations','support_admin_grants','support_restore_identity','support_status_audit','support_preservation_holds','support_inbound_messages','support_receipts','support_conversations','support_store_identity'].map(t=>db.prepare('DELETE FROM '+t)));
  await db.prepare("INSERT INTO support_store_identity VALUES(1,'local')").run();
 });
 describe('Support-only disposable Worker D1 (#1021)',()=>{
@@ -206,6 +206,70 @@ describe('Dedicated Email Routing event (disposable D1 only)',()=>{
   expect(await witness.prepare('SELECT COUNT(*) AS n FROM support_recovery_journal').first()).toEqual({n:1});
   await witness.prepare("UPDATE support_recovery_guard SET state='FENCED'").run();
   expect(await inspectSupportRestorePage(db,witness,'production')).toMatchObject({items:[{kind:'DISPATCH',reviewRequired:true}],activationAuthorized:false});
+ });
+ it('reconciles both directions and reports missing, conflicting and unresolved receipts without mutating either store',async()=>{
+  await productionMarker();await support.email(event().message,config());
+  const row=await db.prepare('SELECT id FROM support_conversations').first<{id:string}>();
+  if(!row)throw Error('fixture');
+  const t=Math.floor(Date.now()/1000),actor='synthetic-operator';
+  await db.batch([db.prepare('INSERT INTO support_admin_grants VALUES(?,1,1)').bind(actor),db.prepare('INSERT INTO support_reply_grants VALUES(?)').bind(actor),db.prepare('INSERT INTO support_verified_recipients VALUES(?,?,?,?,?)').bind(row.id,sender,t-1,t+300,actor)]);
+  const journal=await openSupportRecoveryJournal(config(),'production');
+  const command={op:'reply' as const,id:row.id,version:1,requestId:crypto.randomUUID(),recipient:sender,body:'Synthetic reply'};
+  let calls=0;
+  const transport={allows:()=>true,send:async()=>{calls++;return {state:'ACCEPTED' as const,providerId:'synthetic-provider-id'}}};
+  expect(await executeSupportReply(db,'production',actor,t,command,transport,journal)).toMatchObject({state:'ACCEPTED'});
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED'").run();
+  expect(await inspectSupportRestoreLocalPage(db,witness,'production')).toMatchObject({items:[{id:command.requestId,state:'ACCEPTED',reasons:[],reviewRequired:false}],next:null,activationAuthorized:false});
+  expect(await inspectSupportRestorePage(db,witness,'production')).toMatchObject({items:[{reviewRequired:false}],activationAuthorized:false});
+  // A stale local receipt with a different request ID conflicts with the
+  // independent version claim; an incomplete local attempt needs review too.
+  const orphan=crypto.randomUUID(),pending=crypto.randomUUID();
+  await db.batch([db.prepare('UPDATE support_reply_attempts SET id=? WHERE id=?').bind(orphan,command.requestId),db.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,?,?,'PENDING','Synthetic','Synthetic')").bind(pending,row.id,actor,'b'.repeat(64),2,t)]);
+  const first=await inspectSupportRestoreLocalPage(db,witness,'production',null,1);
+  expect(first.next).not.toBeNull();expect(first.items).toHaveLength(1);
+  const second=await inspectSupportRestoreLocalPage(db,witness,'production',first.next,1);
+  expect(second.next).toBeNull();
+  const items=[...first.items,...second.items];
+  expect(items.find(x=>x.id===orphan)).toMatchObject({reviewRequired:true,reasons:['MISSING_WITNESS','VERSION_CLAIM_MISMATCH']});
+  expect(items.find(x=>x.id===pending)).toMatchObject({reviewRequired:true,reasons:['MISSING_WITNESS','UNRESOLVED','UNCLAIMED','INCOMPLETE_RECEIPT']});
+  expect(await inspectSupportRestorePage(db,witness,'production')).toMatchObject({items:[{reviewRequired:true}],activationAuthorized:false});
+  expect(await count('support_reply_attempts')).toBe(2);expect(calls).toBe(1);
+  expect(await witness.prepare('SELECT COUNT(*) AS n FROM support_recovery_journal').first()).toEqual({n:1});
+ });
+ it('flags historical grants and confirmation rows even when expired, and refuses review outside a fenced environment',async()=>{
+  await productionMarker();await support.email(event().message,config());
+  const row=await db.prepare('SELECT id FROM support_conversations').first<{id:string}>();
+  if(!row)throw Error('fixture');
+  await expect(inspectSupportRestoreAuthority(db,witness,'production')).rejects.toThrow('support_recovery_fenced');
+  await expect(inspectSupportRestoreLocalPage(db,witness,'production')).rejects.toThrow('support_recovery_fenced');
+  const actor='synthetic-operator',readOnly='synthetic-reader';
+  await db.batch([db.prepare('INSERT INTO support_admin_grants VALUES(?,1,1)').bind(actor),db.prepare('INSERT INTO support_admin_grants VALUES(?,1,0)').bind(readOnly),db.prepare('INSERT INTO support_reply_grants VALUES(?)').bind(actor),db.prepare('INSERT INTO support_verified_recipients VALUES(?,?,?,?,?)').bind(row.id,sender,1,2,actor),db.prepare("INSERT INTO support_sensitive_grants VALUES(?,'RECOVERY')").bind(actor),db.prepare('INSERT INTO support_sensitive_confirmations(id,actor_id,session_scope,command_hash,created_at,expires_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),actor,'synthetic-session','synthetic-hash',1,2)]);
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED',epoch=?").bind('f'.repeat(64)).run();
+  expect(await inspectSupportRestoreAuthority(db,witness,'production')).toEqual({counts:{adminGrants:2,manageGrants:1,replyGrants:1,verifiedRecipients:1,sensitiveGrants:1,confirmations:1},reviewRequired:true,activationAuthorized:false});
+  await expect(inspectSupportRestoreAuthority(db,witness,'preview')).rejects.toThrow('support_recovery_fenced');
+  await expect(inspectSupportRestoreLocalPage(db,witness,'production',null,26)).rejects.toThrow('support_recovery_fenced');
+  expect(await count('support_admin_grants')).toBe(2);expect(await count('support_sensitive_confirmations')).toBe(1);
+  await db.batch([db.prepare('DELETE FROM support_sensitive_confirmations'),db.prepare('DELETE FROM support_verified_recipients'),db.prepare('DELETE FROM support_admin_grants')]);
+  expect(await inspectSupportRestoreAuthority(db,witness,'production')).toEqual({counts:{adminGrants:0,manageGrants:0,replyGrants:0,verifiedRecipients:0,sensitiveGrants:0,confirmations:0},reviewRequired:false,activationAuthorized:false});
+ });
+ it('retains the independent claim across epoch rotation and reports unfinished intent without automatic recovery',async()=>{
+  await productionMarker();await support.email(event().message,config());
+  const row=await db.prepare('SELECT id FROM support_conversations').first<{id:string}>();
+  if(!row)throw Error('fixture');
+  const t=Math.floor(Date.now()/1000),id=crypto.randomUUID();
+  const journal=await openSupportRecoveryJournal(config(),'production');
+  expect(await journal!.claimDispatch(id,row.id,1,t)).toBe(true);
+  await witness.prepare("UPDATE support_recovery_guard SET state='FENCED',epoch=?").bind('f'.repeat(64)).run();
+  expect(await inspectSupportRestorePage(db,witness,'production')).toMatchObject({items:[{kind:'DISPATCH',outcome:'INTENT',reviewRequired:true}],activationAuthorized:false});
+  await expect(openSupportRecoveryJournal(config(),'production')).rejects.toThrow('support_recovery_fenced');
+  // Disposable fixture only: simulate separately reviewed epoch rotation.
+  // This is NOT a procedure for reactivating a real restored database.
+  await db.prepare('UPDATE support_restore_identity SET epoch=?').bind('f'.repeat(64)).run();
+  await witness.prepare("UPDATE support_recovery_guard SET state='ACTIVE'").run();
+  const rotated=await openSupportRecoveryJournal(config(),'production');
+  expect(await rotated!.claimDispatch(crypto.randomUUID(),row.id,1,t+1)).toBe(false);
+  expect(await rotated!.claimDispatch(id,row.id,1,t+1)).toBe(false);
+  expect(await witness.prepare('SELECT COUNT(*) AS n FROM support_recovery_journal').first()).toEqual({n:1});
  });
  it('commits exact mailbox event once and deduplicates replay without replying',async()=>{
   await productionMarker();
