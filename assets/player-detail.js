@@ -86,11 +86,11 @@
   fr:'Vitesse|Force|Endurance|Agilité|Passes|Technique|Dribble|Tir|Centres|Tacles|Marquage|Jeu de tête|Vision|Placement|Décisions|Sang-froid|Réflexes|Prise de balle|Placement|Jeu aérien'
  };
  const copies={
-  en:{back:'Back to players',backPreview:'Back to preview',backGenerator:'Back to generator',overview:'Overview',attributes:'Attributes',groups:['Technical','Mental','Physical','Goalkeeper'],fields:['Nationality','Second nationality','Age','Positions','Height','Preferred foot'],notFound:'Player not found',expired:'Preview expired or no longer available. Return to the generator.',denied:'Admin permission required',error:'Unable to load player',left:'Left',right:'Right',both:'Ambidextrous',preview:'Generated preview · not saved',savedPreview:'Generated player · saved',player:'Player',previewTitle:'Player preview'},
-  it:{back:'Torna ai giocatori',backPreview:'Torna all’anteprima',backGenerator:'Torna al generatore',overview:'Panoramica',attributes:'Attributi',groups:['Tecnici','Mentali','Fisici','Portiere'],fields:['Nazionalità','Seconda nazionalità','Età','Posizioni','Altezza','Piede preferito'],notFound:'Giocatore non trovato',expired:'Anteprima scaduta o non più disponibile. Torna al generatore.',denied:'Autorizzazione Admin necessaria',error:'Impossibile caricare il giocatore',left:'Sinistro',right:'Destro',both:'Ambidestro',preview:'Anteprima generata · non salvato',savedPreview:'Giocatore generato · salvato',player:'Giocatore',previewTitle:'Anteprima giocatore'},
-  de:{back:'Zurück zu Spielern',backPreview:'Zurück zur Vorschau',backGenerator:'Zurück zum Generator',overview:'Übersicht',attributes:'Attribute',groups:['Technisch','Mental','Physisch','Torwart'],fields:['Nationalität','Zweite Nationalität','Alter','Positionen','Größe','Starker Fuß'],notFound:'Spieler nicht gefunden',expired:'Vorschau abgelaufen oder nicht mehr verfügbar. Zum Generator zurückkehren.',denied:'Admin-Berechtigung erforderlich',error:'Spieler konnte nicht geladen werden',left:'Links',right:'Rechts',both:'Beidfüßig',preview:'Generierte Vorschau · nicht gespeichert',savedPreview:'Generierter Spieler · gespeichert',player:'Spieler',previewTitle:'Spielervorschau'},
-  es:{back:'Volver a jugadores',backPreview:'Volver a vista previa',backGenerator:'Volver al generador',overview:'Resumen',attributes:'Atributos',groups:['Técnicos','Mentales','Físicos','Portero'],fields:['Nacionalidad','Segunda nacionalidad','Edad','Posiciones','Altura','Pie preferido'],notFound:'Jugador no encontrado',expired:'Vista previa caducada o no disponible. Vuelve al generador.',denied:'Se requiere permiso de administrador',error:'No se pudo cargar el jugador',left:'Izquierdo',right:'Derecho',both:'Ambidiestro',preview:'Vista previa generada · sin guardar',savedPreview:'Jugador generado · guardado',player:'Jugador',previewTitle:'Vista previa del jugador'},
-  fr:{back:'Retour aux joueurs',backPreview:'Retour à l’aperçu',backGenerator:'Retour au générateur',overview:'Vue d’ensemble',attributes:'Attributs',groups:['Techniques','Mentaux','Physiques','Gardien'],fields:['Nationalité','Seconde nationalité','Âge','Postes','Taille','Pied préféré'],notFound:'Joueur introuvable',expired:'Aperçu expiré ou indisponible. Revenez au générateur.',denied:'Autorisation Admin requise',error:'Impossible de charger le joueur',left:'Gauche',right:'Droit',both:'Ambidextre',preview:'Aperçu généré · non enregistré',savedPreview:'Joueur généré · enregistré',player:'Joueur',previewTitle:'Aperçu du joueur'}
+  en:{back:'Back to players',backPreview:'Back to preview',backGenerator:'Back to generator',overview:'Overview',attributes:'Attributes',groups:['Technical','Mental','Physical','Goalkeeper'],fields:['Nationality','Place of birth','Age','Positions','Height','Preferred foot'],notFound:'Player not found',expired:'Preview expired or no longer available. Return to the generator.',denied:'Admin permission required',error:'Unable to load player',left:'Left',right:'Right',both:'Ambidextrous',preview:'Generated preview · not saved',savedPreview:'Generated player · saved',player:'Player',previewTitle:'Player preview'},
+  it:{back:'Torna ai giocatori',backPreview:'Torna all’anteprima',backGenerator:'Torna al generatore',overview:'Panoramica',attributes:'Attributi',groups:['Tecnici','Mentali','Fisici','Portiere'],fields:['Nazionalità','Luogo di nascita','Età','Posizioni','Altezza','Piede preferito'],notFound:'Giocatore non trovato',expired:'Anteprima scaduta o non più disponibile. Torna al generatore.',denied:'Autorizzazione Admin necessaria',error:'Impossibile caricare il giocatore',left:'Sinistro',right:'Destro',both:'Ambidestro',preview:'Anteprima generata · non salvato',savedPreview:'Giocatore generato · salvato',player:'Giocatore',previewTitle:'Anteprima giocatore'},
+  de:{back:'Zurück zu Spielern',backPreview:'Zurück zur Vorschau',backGenerator:'Zurück zum Generator',overview:'Übersicht',attributes:'Attribute',groups:['Technisch','Mental','Physisch','Torwart'],fields:['Nationalität','Geburtsort','Alter','Positionen','Größe','Starker Fuß'],notFound:'Spieler nicht gefunden',expired:'Vorschau abgelaufen oder nicht mehr verfügbar. Zum Generator zurückkehren.',denied:'Admin-Berechtigung erforderlich',error:'Spieler konnte nicht geladen werden',left:'Links',right:'Rechts',both:'Beidfüßig',preview:'Generierte Vorschau · nicht gespeichert',savedPreview:'Generierter Spieler · gespeichert',player:'Spieler',previewTitle:'Spielervorschau'},
+  es:{back:'Volver a jugadores',backPreview:'Volver a vista previa',backGenerator:'Volver al generador',overview:'Resumen',attributes:'Atributos',groups:['Técnicos','Mentales','Físicos','Portero'],fields:['Nacionalidad','Lugar de nacimiento','Edad','Posiciones','Altura','Pie preferido'],notFound:'Jugador no encontrado',expired:'Vista previa caducada o no disponible. Vuelve al generador.',denied:'Se requiere permiso de administrador',error:'No se pudo cargar el jugador',left:'Izquierdo',right:'Derecho',both:'Ambidiestro',preview:'Vista previa generada · sin guardar',savedPreview:'Jugador generado · guardado',player:'Jugador',previewTitle:'Vista previa del jugador'},
+  fr:{back:'Retour aux joueurs',backPreview:'Retour à l’aperçu',backGenerator:'Retour au générateur',overview:'Vue d’ensemble',attributes:'Attributs',groups:['Techniques','Mentaux','Physiques','Gardien'],fields:['Nationalité','Lieu de naissance','Âge','Postes','Taille','Pied préféré'],notFound:'Joueur introuvable',expired:'Aperçu expiré ou indisponible. Revenez au générateur.',denied:'Autorisation Admin requise',error:'Impossible de charger le joueur',left:'Gauche',right:'Droit',both:'Ambidextre',preview:'Aperçu généré · non enregistré',savedPreview:'Joueur généré · enregistré',player:'Joueur',previewTitle:'Aperçu du joueur'}
  };
 
  const extra={
@@ -177,7 +177,20 @@
  }
  function displayValue(key){
   const copy=tr();
-  if(key==='nationality'||key==='secondary_nationality')return countryNode(player[key]);
+  if(key==='nationality'){
+   const wrapper=document.createElement('span');
+   wrapper.append(countryNode(player.nationality));
+   if(player.secondary_nationality)wrapper.append(document.createTextNode(', '),countryNode(player.secondary_nationality));
+   return wrapper;
+  }
+  if(key==='birthplace'){
+   const place=player.birthplace;
+   if(!place||typeof place.city!=='string'||!place.city||typeof place.country!=='string')return '—';
+   const node=countryNode(place.country);
+   const name=node.lastChild;
+   if(name?.nodeType===3)name.textContent=place.city+', '+(place.country==='MCO'?'Monaco':name.textContent);
+   return node;
+  }
   if(key==='height_cm')return Number.isSafeInteger(player.height_cm)?player.height_cm+' cm':'—';
   if(key==='preferred_foot')return player.preferred_foot==='left'?copy.left:player.preferred_foot==='right'?copy.right:player.preferred_foot==='both'?copy.both:'—';
   return Number.isSafeInteger(player[key])?String(player[key]):'—';
@@ -648,7 +661,7 @@
   }
   // Club identity is rendered separately from the player's nationality/age.
   panel.querySelector('[data-detail-pitch]').setAttribute('aria-label',e.positionLabel);
-  for(const [i,key] of ['nationality','secondary_nationality','age','height_cm','preferred_foot'].entries()){
+  for(const [i,key] of ['nationality','birthplace','age','height_cm','preferred_foot'].entries()){
    panel.querySelector('[data-detail-label="'+key+'"]').textContent=copy.fields[i<3?i:i+1];
   }
   for(const [i,key] of attrGroups.entries())panel.querySelector('[data-detail-group-title="'+key+'"]').textContent=copy.groups[i];
@@ -677,7 +690,7 @@
   setContent(ageNode,Number.isSafeInteger(player.age)?localizedAge(player.age):'—');
   renderClub();
   subtitle.textContent=preview?(previewCommitted?copy.savedPreview:copy.preview):'';
-  for(const key of ['nationality','secondary_nationality','age','height_cm','preferred_foot'])
+  for(const key of ['nationality','birthplace','age','height_cm','preferred_foot'])
    setContent(panel.querySelector('[data-detail-value="'+key+'"]'),displayValue(key));
   for(const key of attrKeys){
    const value=player.attributes?.[key];
@@ -708,7 +721,7 @@
   if(!p||(p.preview_id!==undefined&&p.preview_id!=='trial-'+String(context.index).padStart(4,'0')))throw Error('expired');
   previewCommitted=draft.status==='committed';
   // Explicit public/detail projection. Never retain internal options or metadata.
-  const permitted=['first_name','last_name','display_name','nationality','secondary_nationality','age','height_cm','preferred_foot','primary_position','secondary_positions','career_status','market_value_cc'];
+  const permitted=['first_name','last_name','display_name','nationality','secondary_nationality','birthplace','age','height_cm','preferred_foot','primary_position','secondary_positions','career_status','market_value_cc'];
   const projected=Object.fromEntries(permitted.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
   projected.attributes=Object.fromEntries(attrKeys.filter(k=>Number.isSafeInteger(p.attributes?.[k])).map(k=>[k,p.attributes[k]]));
   return projected;
