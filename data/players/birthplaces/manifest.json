@@ -1,0 +1,484 @@
+{
+  "schema_version": 2,
+  "source": "GeoNames",
+  "source_url": "https://download.geonames.org/export/dump/",
+  "license": "CC-BY-4.0",
+  "snapshot": "2026-12-08",
+  "ranking_snapshot": "2026-10-07",
+  "weight_exponent": 0.75,
+  "source_sha256": {
+    "ES": "aa5eed27eb433fc866a669e6b9495c183bdfaab982dced4abbf090921ddec832",
+    "AR": "f8d01c812b31d15a481a1d47c739f9fb75f148bd5d62ceb969f39ab47d071056",
+    "FR": "dcec197ce1b31adff5ccd52b380048b7ea5a6a673e8d055bccececfb03904b51",
+    "GB": "e1a7fa35931255f75eade1e1d9a0761db150df26f308b2bfd0825643e42baf20",
+    "PT": "87eb1e59d72944a33824e960c41a57a97ac2950ef92865b4516d5de0e457fdf9",
+    "BR": "a2ca911005c169930d80d7d691999e9505bdc6bafed60302c0ec215703567fa9",
+    "MA": "9857fee52c5812f8c00e2f554ecb88b57856371c641c8edb511fe2b00cf1a7e6",
+    "BE": "34b1266249a2de8ff11efabece2e281821ad1f9cb975c1e7c997218c84ea464a",
+    "NL": "301bee9fb70a776e21cc0bc11fa53145311440f41ef695aa0dc3b7043f4a88dc",
+    "MX": "df9e4b5a33e2ce57d3a2c72d8667a00c6b2d7154a76fcb4daeba80b662e4199c",
+    "CO": "d3329fcafc4e4789bd3c75342f427f81a8e62dc884360213b2ce08ff1a30aff3",
+    "CH": "e7393e679b2b326a26ce385d310ea15746b98cf886be291d2ed66f7c41235fce",
+    "DE": "de98364fd1d636be3d88d399e53799e4617bfab18d7706be60baf6079f066d8a",
+    "HR": "0c27134d30f2aa99494032a1910e718bea068e94f1c8355373f61d02ce26a57e",
+    "IT": "010abf62815724fe6d11c30f83a0fee822ddd69288ea2d0a5a808a709295265f",
+    "US": "fcd1436e4a3167d57ab6ca71d156b85367f37ccb71bc203429fb49406c41e5df",
+    "JP": "9b94315e2ed665d814f7ad30dd9a44ff316770d68be5fa2f40eca117512bbd3c",
+    "SN": "7d9857da1d0c05abac4714199b7b29dbcda9077d6e499e259c5049d04dd6bd8a",
+    "NO": "0455ef7ee2eb8ce5f460ab06a581d0e44bede244efdae91b49715d0376b518d7",
+    "UY": "9c4a5f100a3ecf0be49158aa2bf52ecd041dbf230c3e860dde0f36178b28c763",
+    "DK": "4b4eb843c4ab4b0c242fd23390280cb0b618b2b5557694227fda37167fbc5b8b",
+    "AT": "73658c9158f49bcb0a1febaea5b2bf2db7e6416557e2f32ffa97d98397c978ce",
+    "IR": "87e7641c0e5790fa3982f6bbc32886b8512af78c986caf2192b8de7bb770a52e",
+    "EC": "cfabb744cb4a601e4437336739477273725b383319b59c130573e4534606c678",
+    "EG": "5747ded3c4d746e4d1d3501fcbb9e7a0736f777cb2ee76644029253506b3271d",
+    "AU": "f71a6bc4d3959adc6b5cd17e2735fbb328e2e9642bc46d286d30a0077ba814a1",
+    "CA": "484ce70ff828db42d492d22abb688b671253e0b1d15c4efab0261f86d4d39661",
+    "DZ": "7f364610f51708c5cbc77d3dd6aa1acd93fb86e1a768efade09aa90385d0b41f",
+    "CI": "e51d5314c83aa9ed569790747c72660f078cad6d4560cee42124c8e12df050a0",
+    "NG": "366bd18c70c717d589ebbc9a673737d44769fae6fec7c1a9ae40333596a064a9",
+    "TR": "b63c4fb68527fda5421b95c79f8f366b682e292db3960626dfb428b866f00515",
+    "KR": "acc76f0ba667f8c382b9b823cd032974b14cf13f6bd624afdab678f6833fd48f",
+    "PY": "efb887237b30a1ac59cfe0cb4feaa3049aca96352a97614c2606423fe6c31408",
+    "SE": "ea123c68b960121449ef70f3337637036c483b940ba93f6c8f200f7f3ceddde2",
+    "RU": "e56aa87d3c2f39314ebb023fdbf50bcfe430c9f3936ddb303d92ccd28f88de28",
+    "UA": "038593ada37eaf948f23384db257a94d2c9f7bbad402530dfe352948dea7f580",
+    "PL": "e135cb145fda62f864e8dd284d2ac0a4ce924d4ef3b00f2f82aabb28b04520ae",
+    "HU": "29ee6f9f5ad8555945e64f83d3b682bdeeb5830f998a62ac3af8b9711d401c70",
+    "CD": "874bdb02152aa7bef61ae819860a658b4ad5ff2b2b1e9f1f643e700b8fcd598d",
+    "GR": "ac9196dd40e61a2cd745b1e7f2a7f80762e03bb1a7d6bd5e76dd462d0dfcaa0b",
+    "CM": "c99532c460ddf95dfe39125ceba2384e38b60bc5841956e6f01cb93b1c2f72cc",
+    "RS": "956f3f4e0afc2ffa9ef0abb53f53f07dfef6151d781e5e7961bf20403cd8f69d",
+    "SK": "6e66ec2e19c1fc17e89e2ee6f0cc6e41121e4bea453f690ab82413df67e3dab9",
+    "PA": "6dbcacad9d1925b62346ef804338790cacc44a87e6831d8c6e30d898274fa633",
+    "ML": "fa9c6c1356d9ebb76dda7c777d5947ae597cb98c5680bda8988fea551c946dca",
+    "ZA": "2ed80135b2d6a9d76e75c0c65d24587b1d0490c349e1f2c0ba1188834d5dea4a",
+    "VE": "e2f5bfe5e254683888f741696cc6a1186a8e2c5cc6475fee464acd83a240fd75",
+    "CL": "e78624b756522c70c706b9c72b8d391f3da01c72ca3eafce86ba66f161628471"
+  },
+  "coverage": [
+    {
+      "code": "ALG",
+      "rank": 28,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "76bea15ced62e58667a061daf337e0b479153bd353e2cd3f1d6dc98f1e40c235"
+    },
+    {
+      "code": "ARG",
+      "rank": 2,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "9b0942cc66e66db0094ee516d5f7058ab10a62774793292c1bb48c03f5a0e78a"
+    },
+    {
+      "code": "AUS",
+      "rank": 26,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "652dd48e4639c8cb23caaa4e5c7481698d7197eeb854746967719afc009e7d8d"
+    },
+    {
+      "code": "AUT",
+      "rank": 22,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "c7511550ae3bccc0a481a6bca00b1f8f9df7ade2cafd25a5df1dfd8429bee1f3"
+    },
+    {
+      "code": "BEL",
+      "rank": 8,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "c0f54826c6bc61b13d7c1b8d8f7b04f26511db13926f063fcb44689fa7a53e0e"
+    },
+    {
+      "code": "BRA",
+      "rank": 6,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "b6eaa2c8230caea3afe9b58f556940d08829ca60b920986f181bb5d552c17632"
+    },
+    {
+      "code": "CAN",
+      "rank": 27,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "0e68368efffce43e41f0fe91a30ee538b3bc0cb6ccf2cda6b5826d83642541a2"
+    },
+    {
+      "code": "CHI",
+      "rank": 50,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "d8a6eaa27e546fc937755bd29901aa4de5cbf9b7da5e99f5d245fabcea2082e3"
+    },
+    {
+      "code": "CIV",
+      "rank": 29,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "d5b77602a9279abf10c8f9fb7b6b154f123a71aec66a1ceb14dccf454987510f"
+    },
+    {
+      "code": "CMR",
+      "rank": 42,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "14afbb7f64ebf621e13b12935107cb095425af2b2ebae72f1ff5bfdc64d7f4b7"
+    },
+    {
+      "code": "COD",
+      "rank": 40,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "6cca598a82286b2ccac276cbb4f538f83138cfb3c78ee047c9423f24aaae724a"
+    },
+    {
+      "code": "COL",
+      "rank": 11,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "4633c81460a3ef83164c3673570b2996774f3f73ca1e476b5ed6fdd021544880"
+    },
+    {
+      "code": "CRO",
+      "rank": 14,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "3adc0df5df6887888abb9870a0da7bb38afb73aaac180abe77dbf2d29de503f8"
+    },
+    {
+      "code": "DEN",
+      "rank": 21,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "756c96be03bb8acdf39cbbcb1d8c73852aef8b189226babc6a697d4ca93f539f"
+    },
+    {
+      "code": "ECU",
+      "rank": 24,
+      "quota": 200,
+      "count": 127,
+      "quota_count": 127,
+      "sha256": "b99c29f8990d0373cd25c52e031d23bd209aac63260a852ed9bc4fdcdd6125ed"
+    },
+    {
+      "code": "EGY",
+      "rank": 25,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "23236004f1527989b7d68968435e454a1b04184f8637df089902080f708e880b"
+    },
+    {
+      "code": "ENG",
+      "rank": 4,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "13facf1bf5e64ab6565422bb125ba7f05b29a83bba46dea2abb78daa17e855e7"
+    },
+    {
+      "code": "ESP",
+      "rank": 1,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "6327433d2b15b3988d15367713d0ed78e3d42331915f3df98c1f4923f43ffbb3"
+    },
+    {
+      "code": "FRA",
+      "rank": 3,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "50dfa831180d44d674dca36add80300bde38dd51ad0eefc7c1704a9940f664a0"
+    },
+    {
+      "code": "GER",
+      "rank": 13,
+      "quota": 300,
+      "count": 301,
+      "quota_count": 300,
+      "sha256": "935795b825428e6494965f696cd7267534a6ca9f2e946cadacd16098a1ae6306"
+    },
+    {
+      "code": "GRE",
+      "rank": 41,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "6e23bad189e97b404c99693d585eab1df1894b1af369f7735f69a628eaf0e07f"
+    },
+    {
+      "code": "HUN",
+      "rank": 38,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "45b1ad86d8041b0c94469327f37b086725b93a0cf385c2a9319b2c0d268914d7"
+    },
+    {
+      "code": "IRN",
+      "rank": 23,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "2b0918d403c6c9fe258b9ee0775d9f62861b17662a91ef820f7c0c3be41c2271"
+    },
+    {
+      "code": "ITA",
+      "rank": 15,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "003490fe6f335f49da9830398f5a37271825347e0a70b6f978e7ea07f2c05737"
+    },
+    {
+      "code": "JPN",
+      "rank": 17,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "5f62a7886eea5f853186e6fe9772fadcacf9ea14a2980099689007acf110965e"
+    },
+    {
+      "code": "KOR",
+      "rank": 32,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "d3c191e841bd331029fcbc91934ac12abb24afe828bc2faa57eecffb34ae9638"
+    },
+    {
+      "code": "MAR",
+      "rank": 7,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "52cac47d0be2eb4d57af82c7e33e829396bd50a601549597094bb1bc55696e0e"
+    },
+    {
+      "code": "MCO",
+      "rank": null,
+      "quota": 0,
+      "count": 1,
+      "quota_count": 0,
+      "sha256": "98c495b1b226fbd4c70b29bfb865de5ab2d0ac54fe9b0642a2060d213080d5c5"
+    },
+    {
+      "code": "MEX",
+      "rank": 10,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "8833ae63de37bc78324cf993f584b54145d6d1f16b13decffa1c1d17a93eade4"
+    },
+    {
+      "code": "MLI",
+      "rank": 47,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "f0b71615fa5f8bcb71c1fc308799979b31f368a9f81775b7d28a485fd6d3ea6d"
+    },
+    {
+      "code": "NED",
+      "rank": 9,
+      "quota": 300,
+      "count": 301,
+      "quota_count": 300,
+      "sha256": "39af5acecc90e31f1085414747d0191c6fe510c913ded4080c5228dfcb75a75c"
+    },
+    {
+      "code": "NGA",
+      "rank": 30,
+      "quota": 200,
+      "count": 200,
+      "quota_count": 200,
+      "sha256": "d71b6ead80d999a4c20336b8c0d82a64b5f8c016ac53fcd17e26917631a1413e"
+    },
+    {
+      "code": "NOR",
+      "rank": 19,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "8f23a210e5dbcd1ba6135d23403be9d569d636879d219fec31976986ee2082ff"
+    },
+    {
+      "code": "PAN",
+      "rank": 46,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "46298a5ad9a23e313145b54c86201f77405f2735e13b8717f98ba7f6fa3561a1"
+    },
+    {
+      "code": "PAR",
+      "rank": 33,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "2ade54de7fb9feb4ac94ef2cb61dbfa57c84f25fcb22f3151d18d0b3fb26c24c"
+    },
+    {
+      "code": "POL",
+      "rank": 37,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "d9a29091ab2c9b9be1bc1532dec87fa1936a145ecae1d4ef60deed9a3e011a3d"
+    },
+    {
+      "code": "POR",
+      "rank": 5,
+      "quota": 300,
+      "count": 302,
+      "quota_count": 300,
+      "sha256": "3c78a2e8101f7c41883aaa452f1aa0c3fa6f63275c9ec9d47a5ea1617947092d"
+    },
+    {
+      "code": "RSA",
+      "rank": 48,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "84b80d7cb70e6badde10dc79cbd20cfbd6d3b8ab8a561cce5f2a46594f628f5e"
+    },
+    {
+      "code": "RUS",
+      "rank": 35,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "20e58d71a703f4d22cf96df30cf26fc068cf0e150338b647438193f20f4270f0"
+    },
+    {
+      "code": "SCO",
+      "rank": 43,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "858d50a9320106589fd64e92e466070f338423abe1c7778b1931b084a7167d72"
+    },
+    {
+      "code": "SEN",
+      "rank": 18,
+      "quota": 300,
+      "count": 157,
+      "quota_count": 157,
+      "sha256": "0b38fd13155868a3dee7f1506795e6f4ac9a4721d0147c33d31cf477a7b79e21"
+    },
+    {
+      "code": "SRB",
+      "rank": 44,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "c350c74d07ebd4bb6752707b0b4e473f53a94a602686b34fba6a2fb3816b903b"
+    },
+    {
+      "code": "SUI",
+      "rank": 12,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "35af2fff4025c15ac2f39e521c363206b13dc515856c79c6fee68685edc4359f"
+    },
+    {
+      "code": "SVK",
+      "rank": 45,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "ff7423817bd6b696ffad9b74fa88c6f002eb15684233671008bcc1f7c7c7cb8d"
+    },
+    {
+      "code": "SWE",
+      "rank": 34,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "22c0027bc568a9807e617f75f7a7ab59f1f7d402203bc4996601180781e0db58"
+    },
+    {
+      "code": "TUR",
+      "rank": 31,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "0d505add9f5e794814f2a72de8a79e9739ad4da05e52fad776cfbbf46432b117"
+    },
+    {
+      "code": "UKR",
+      "rank": 36,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "431c7dbf41ef94d126d72e387eb9d6df3c4df18b7305f59769b772d5c583a77c"
+    },
+    {
+      "code": "URU",
+      "rank": 20,
+      "quota": 300,
+      "count": 173,
+      "quota_count": 173,
+      "sha256": "2238de55b794414472516d094e56e42dd23992fd5c86c4ec42868eafd0244183"
+    },
+    {
+      "code": "USA",
+      "rank": 16,
+      "quota": 300,
+      "count": 300,
+      "quota_count": 300,
+      "sha256": "d14ad48d789fb8386f0fb3ae43b52a3ae5747a9432cdb639bfde244ab6802d9d"
+    },
+    {
+      "code": "VEN",
+      "rank": 49,
+      "quota": 50,
+      "count": 50,
+      "quota_count": 50,
+      "sha256": "f3c667980b236b7296f5fec18d71f680c0f85aa74b53697e09c207045c9e8650"
+    },
+    {
+      "code": "WAL",
+      "rank": 39,
+      "quota": 100,
+      "count": 100,
+      "quota_count": 100,
+      "sha256": "fcd49995fe6d9ce479465f51f8e2afd75c97873ab8c9a78866d636c9971db27e"
+    }
+  ],
+  "total_cities": 9162,
+  "total_regions": 1010,
+  "geographic_countries": 51,
+  "nationality_countries": 50,
+  "club_exceptions": 5,
+  "regional_evidence_run": 48141596052,
+  "name_evidence_run": 48185626996,
+  "assembly_run": 48185747621,
+  "region_name_policy": "local endonyms in Latin script; retain diacritics",
+  "region_name_review_sha256": "6f3b132376465b28369b42cc73f904f8c62ff71b0b4e3da0a3f0cf571d823f69",
+  "city_correction_sha256": "22627f50e3933272a2c3b2b3d05fb5be2e7eaf55acc36a65aac9d7fc76069d49",
+  "city_correction_source_run": 48312130704,
+  "city_name_review_sha256": "01f2a53649c613d7911e86a99b39805bc03d73d19409ea49e2a2f75aaa285270",
+  "city_name_policy": "Local Latin-script names, preserving appropriate diacritics",
+  "city_homonym_review_sha256": "329372aa18c308c898036208e815ebe4f05c366b38a70adc3fb4a15b9ab5f52d"
+}

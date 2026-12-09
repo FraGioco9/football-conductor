@@ -1,0 +1,906 @@
+{
+  "code": "KOR",
+  "cities": [
+    {
+      "id": 1835848,
+      "city": "Seoul",
+      "region_id": "KOR-11",
+      "region": "Seoul",
+      "country": "KOR",
+      "population": 10349312,
+      "club_exception": false
+    },
+    {
+      "id": 1838524,
+      "city": "Busan",
+      "region_id": "KOR-10",
+      "region": "Busan",
+      "country": "KOR",
+      "population": 3285147,
+      "club_exception": false
+    },
+    {
+      "id": 1843564,
+      "city": "Incheon",
+      "region_id": "KOR-12",
+      "region": "Incheon",
+      "country": "KOR",
+      "population": 3015482,
+      "club_exception": false
+    },
+    {
+      "id": 1835329,
+      "city": "Daegu",
+      "region_id": "KOR-15",
+      "region": "Daegu",
+      "country": "KOR",
+      "population": 2365523,
+      "club_exception": false
+    },
+    {
+      "id": 1835235,
+      "city": "Daejeon",
+      "region_id": "KOR-19",
+      "region": "Daejeon",
+      "country": "KOR",
+      "population": 1441203,
+      "club_exception": false
+    },
+    {
+      "id": 1841811,
+      "city": "Gwangju",
+      "region_id": "KOR-18",
+      "region": "Gwangju",
+      "country": "KOR",
+      "population": 1401235,
+      "club_exception": false
+    },
+    {
+      "id": 1835553,
+      "city": "Suwon",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 1234582,
+      "club_exception": false
+    },
+    {
+      "id": 1833747,
+      "city": "Ulsan",
+      "region_id": "KOR-21",
+      "region": "Ulsan",
+      "country": "KOR",
+      "population": 1098421,
+      "club_exception": false
+    },
+    {
+      "id": 1842485,
+      "city": "Goyang",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 1061752,
+      "club_exception": false
+    },
+    {
+      "id": 1846326,
+      "city": "Changwon",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 1025702,
+      "club_exception": false
+    },
+    {
+      "id": 1897000,
+      "city": "Seongnam",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 914832,
+      "club_exception": false
+    },
+    {
+      "id": 1845604,
+      "city": "Cheongju",
+      "region_id": "KOR-05",
+      "region": "Chungcheongbuk-do",
+      "country": "KOR",
+      "population": 852147,
+      "club_exception": false
+    },
+    {
+      "id": 1838716,
+      "city": "Bucheon",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 850731,
+      "club_exception": false
+    },
+    {
+      "id": 1845759,
+      "city": "Cheonan",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 658831,
+      "club_exception": false
+    },
+    {
+      "id": 1843847,
+      "city": "Hwaseong",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 640890,
+      "club_exception": false
+    },
+    {
+      "id": 1845457,
+      "city": "Jeonju",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 638421,
+      "club_exception": false
+    },
+    {
+      "id": 1846918,
+      "city": "Ansan",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 623256,
+      "club_exception": false
+    },
+    {
+      "id": 1846898,
+      "city": "Anyang",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 595644,
+      "club_exception": false
+    },
+    {
+      "id": 1842943,
+      "city": "Kimhae",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 531966,
+      "club_exception": false
+    },
+    {
+      "id": 1839071,
+      "city": "Pohang",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 492041,
+      "club_exception": false
+    },
+    {
+      "id": 1846266,
+      "city": "Jeju",
+      "region_id": "KOR-01",
+      "region": "Jeju-do",
+      "country": "KOR",
+      "population": 488844,
+      "club_exception": false
+    },
+    {
+      "id": 1833788,
+      "city": "Uijeongbu",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 479141,
+      "club_exception": false
+    },
+    {
+      "id": 1840898,
+      "city": "Paju",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 465617,
+      "club_exception": false
+    },
+    {
+      "id": 1841246,
+      "city": "Masan",
+      "region_id": "KOR-18",
+      "region": "Gwangju",
+      "country": "KOR",
+      "population": 434371,
+      "club_exception": false
+    },
+    {
+      "id": 1842225,
+      "city": "Gumi",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 404691,
+      "club_exception": false
+    },
+    {
+      "id": 11523293,
+      "city": "Sejong",
+      "region_id": "KOR-22",
+      "region": "Sejong-si",
+      "country": "KOR",
+      "population": 394630,
+      "club_exception": false
+    },
+    {
+      "id": 1838343,
+      "city": "Pyeongtaek",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 364694,
+      "club_exception": false
+    },
+    {
+      "id": 1832828,
+      "city": "Yangsan",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 358074,
+      "club_exception": false
+    },
+    {
+      "id": 1948005,
+      "city": "Gwangmyeong",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 357545,
+      "club_exception": false
+    },
+    {
+      "id": 1833105,
+      "city": "Wŏnju",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 332849,
+      "club_exception": false
+    },
+    {
+      "id": 1846052,
+      "city": "Chinju",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 307242,
+      "club_exception": false
+    },
+    {
+      "id": 1843491,
+      "city": "Iksan",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 307000,
+      "club_exception": false
+    },
+    {
+      "id": 1842030,
+      "city": "Gunpo",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 286485,
+      "club_exception": false
+    },
+    {
+      "id": 1845136,
+      "city": "Chuncheon",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 284855,
+      "club_exception": false
+    },
+    {
+      "id": 1835648,
+      "city": "Suncheon",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 276375,
+      "club_exception": false
+    },
+    {
+      "id": 1884138,
+      "city": "Yeosu",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 268823,
+      "club_exception": false
+    },
+    {
+      "id": 1841066,
+      "city": "Mokpo",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 268402,
+      "club_exception": false
+    },
+    {
+      "id": 1841598,
+      "city": "Gyeongsan",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 266951,
+      "club_exception": false
+    },
+    {
+      "id": 1842025,
+      "city": "Gunsan",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 264656,
+      "club_exception": false
+    },
+    {
+      "id": 1897007,
+      "city": "Hanam",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 254415,
+      "club_exception": false
+    },
+    {
+      "id": 1841603,
+      "city": "Gyeongju",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 245365,
+      "club_exception": false
+    },
+    {
+      "id": 1839652,
+      "city": "Osan",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 238788,
+      "club_exception": false
+    },
+    {
+      "id": 11101805,
+      "city": "Geoje",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 232921,
+      "club_exception": false
+    },
+    {
+      "id": 1845033,
+      "city": "Chungju",
+      "region_id": "KOR-05",
+      "region": "Chungcheongbuk-do",
+      "country": "KOR",
+      "population": 209483,
+      "club_exception": false
+    },
+    {
+      "id": 1843137,
+      "city": "Gangneung",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 208161,
+      "club_exception": false
+    },
+    {
+      "id": 1842936,
+      "city": "Gimpo",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 203391,
+      "club_exception": false
+    },
+    {
+      "id": 1843702,
+      "city": "Icheon",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 196230,
+      "club_exception": false
+    },
+    {
+      "id": 1841988,
+      "city": "Guri",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 195236,
+      "club_exception": false
+    },
+    {
+      "id": 1832847,
+      "city": "Yangju",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 179923,
+      "club_exception": false
+    },
+    {
+      "id": 6621166,
+      "city": "Seogwipo",
+      "region_id": "KOR-01",
+      "region": "Jeju-do",
+      "country": "KOR",
+      "population": 178552,
+      "club_exception": false
+    },
+    {
+      "id": 1842966,
+      "city": "Gijang",
+      "region_id": "KOR-10",
+      "region": "Busan",
+      "country": "KOR",
+      "population": 176388,
+      "club_exception": false
+    },
+    {
+      "id": 1884178,
+      "city": "Gwangyang",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 154266,
+      "club_exception": false
+    },
+    {
+      "id": 1846986,
+      "city": "Andong",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 153348,
+      "club_exception": false
+    },
+    {
+      "id": 1842944,
+      "city": "Gimcheon",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 150000,
+      "club_exception": false
+    },
+    {
+      "id": 11695689,
+      "city": "Jeongeup",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 139876,
+      "club_exception": false
+    },
+    {
+      "id": 1832743,
+      "city": "Yeoju",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 111897,
+      "club_exception": false
+    },
+    {
+      "id": 1897118,
+      "city": "Hwado",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 106358,
+      "club_exception": false
+    },
+    {
+      "id": 1837706,
+      "city": "Sangju",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 101267,
+      "club_exception": false
+    },
+    {
+      "id": 1892823,
+      "city": "Donghae City",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 101128,
+      "club_exception": false
+    },
+    {
+      "id": 1839726,
+      "city": "Asan",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 97749,
+      "club_exception": false
+    },
+    {
+      "id": 1912209,
+      "city": "Wabu",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 96775,
+      "club_exception": false
+    },
+    {
+      "id": 1835447,
+      "city": "Boryeong",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 94191,
+      "club_exception": false
+    },
+    {
+      "id": 1840982,
+      "city": "Muan",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 92009,
+      "club_exception": false
+    },
+    {
+      "id": 1897122,
+      "city": "Namyangju",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 90798,
+      "club_exception": false
+    },
+    {
+      "id": 1841775,
+      "city": "Kwangyang",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 89281,
+      "club_exception": false
+    },
+    {
+      "id": 1844174,
+      "city": "Hongseong",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 89174,
+      "club_exception": false
+    },
+    {
+      "id": 1832384,
+      "city": "Yeongju",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 84625,
+      "club_exception": false
+    },
+    {
+      "id": 1833466,
+      "city": "Wanju",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 84009,
+      "club_exception": false
+    },
+    {
+      "id": 1832830,
+      "city": "Yangp'yŏng",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 83367,
+      "club_exception": false
+    },
+    {
+      "id": 1912205,
+      "city": "Ungsang",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 83360,
+      "club_exception": false
+    },
+    {
+      "id": 1882056,
+      "city": "Sinhyeon",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 82560,
+      "club_exception": false
+    },
+    {
+      "id": 1841810,
+      "city": "Gwangju",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 81780,
+      "club_exception": false
+    },
+    {
+      "id": 1840379,
+      "city": "Nangen",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 81257,
+      "club_exception": false
+    },
+    {
+      "id": 1836553,
+      "city": "Sokcho",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 81164,
+      "club_exception": false
+    },
+    {
+      "id": 1925936,
+      "city": "Naesŏ",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 80987,
+      "club_exception": false
+    },
+    {
+      "id": 1840886,
+      "city": "Mungyeong",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 77304,
+      "club_exception": false
+    },
+    {
+      "id": 1844191,
+      "city": "Hongcheon",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 75251,
+      "club_exception": false
+    },
+    {
+      "id": 6903078,
+      "city": "Changnyeong",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 74668,
+      "club_exception": false
+    },
+    {
+      "id": 1835895,
+      "city": "Seosan",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 74208,
+      "club_exception": false
+    },
+    {
+      "id": 1842859,
+      "city": "Gochang",
+      "region_id": "KOR-03",
+      "region": "Jeollabuk-do",
+      "country": "KOR",
+      "population": 72996,
+      "club_exception": false
+    },
+    {
+      "id": 1842616,
+      "city": "Gongju",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 72435,
+      "club_exception": false
+    },
+    {
+      "id": 1842754,
+      "city": "Kyosai",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 72124,
+      "club_exception": false
+    },
+    {
+      "id": 1845020,
+      "city": "Tongyeong",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 70641,
+      "club_exception": false
+    },
+    {
+      "id": 1846912,
+      "city": "Anseong",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 69255,
+      "club_exception": false
+    },
+    {
+      "id": 1925943,
+      "city": "Hwawŏn",
+      "region_id": "KOR-15",
+      "region": "Daegu",
+      "country": "KOR",
+      "population": 64718,
+      "club_exception": false
+    },
+    {
+      "id": 6573901,
+      "city": "Uiwang",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 63040,
+      "club_exception": false
+    },
+    {
+      "id": 1896953,
+      "city": "Pubal",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 63026,
+      "club_exception": false
+    },
+    {
+      "id": 1840179,
+      "city": "Kosong",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 62446,
+      "club_exception": false
+    },
+    {
+      "id": 1846095,
+      "city": "Chinch'ŏn",
+      "region_id": "KOR-05",
+      "region": "Chungcheongbuk-do",
+      "country": "KOR",
+      "population": 60964,
+      "club_exception": false
+    },
+    {
+      "id": 1843841,
+      "city": "Hwasun",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 59914,
+      "club_exception": false
+    },
+    {
+      "id": 1838508,
+      "city": "Buyeo",
+      "region_id": "KOR-17",
+      "region": "Chungcheongnam-do",
+      "country": "KOR",
+      "population": 59823,
+      "club_exception": false
+    },
+    {
+      "id": 1839873,
+      "city": "Okcheon",
+      "region_id": "KOR-05",
+      "region": "Chungcheongbuk-do",
+      "country": "KOR",
+      "population": 56634,
+      "club_exception": false
+    },
+    {
+      "id": 1832617,
+      "city": "Eisen",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 56006,
+      "club_exception": false
+    },
+    {
+      "id": 1843082,
+      "city": "Gapyeong",
+      "region_id": "KOR-13",
+      "region": "Gyeonggi-do",
+      "country": "KOR",
+      "population": 55415,
+      "club_exception": false
+    },
+    {
+      "id": 1832798,
+      "city": "Yecheon",
+      "region_id": "KOR-14",
+      "region": "Gyeongsangbuk-do",
+      "country": "KOR",
+      "population": 54873,
+      "club_exception": false
+    },
+    {
+      "id": 6395804,
+      "city": "Sinan",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 53150,
+      "club_exception": false
+    },
+    {
+      "id": 1841149,
+      "city": "Miryang",
+      "region_id": "KOR-20",
+      "region": "Gyeongsangnam-do",
+      "country": "KOR",
+      "population": 53103,
+      "club_exception": false
+    },
+    {
+      "id": 1832501,
+      "city": "Yeonggwang",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 51688,
+      "club_exception": false
+    },
+    {
+      "id": 11762608,
+      "city": "Yeongam",
+      "region_id": "KOR-16",
+      "region": "Jeollanam-do",
+      "country": "KOR",
+      "population": 51573,
+      "club_exception": false
+    },
+    {
+      "id": 1835515,
+      "city": "Taebaek",
+      "region_id": "KOR-06",
+      "region": "Gangwon-do",
+      "country": "KOR",
+      "population": 48962,
+      "club_exception": false
+    }
+  ],
+  "rank": 32
+}

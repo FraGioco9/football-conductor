@@ -71,6 +71,18 @@
    if(lo>hi)throw Error('primarySuitability');
    opts.primarySuitability=lo===hi?lo:[lo,hi];
   }
+  if(raw.club&&raw.club!=='none'){
+   const match=/^(BR|DE|ENG|ES|FR|IT|NL|PT)-(\d+)$/.exec(raw.club);
+   if(!match||Number(match[2])<1||Number(match[2])>40)throw Error('club');
+   opts.club={countryId:match[1],clubId:Number(match[2])};
+  }
+  const country=raw.birthplaceCountry||'auto',region=raw.birthplaceRegion||'auto',city=raw.birthplaceCity||'auto';
+  if(country!=='auto'){
+   if(!countries.includes(country)&&country!=='MCO')throw Error('birthplaceCountry');
+   opts.birthplaceCountry=country;
+   if(region!=='auto'){if(!region.startsWith(country+'-'))throw Error('birthplaceRegion');opts.birthplaceRegion=region;}
+   if(city!=='auto'){if(!/^\d+$/.test(city)||!Number.isSafeInteger(Number(city))||Number(city)<1)throw Error('birthplaceCity');opts.birthplaceCity=Number(city);}
+  }else if(region!=='auto'||city!=='auto')throw Error('birthplaceCountry');
   const primary=raw.primaryNationality||'';
   if(primary){if(!countries.includes(primary))throw Error('primaryNationality');opts.primaryNationality=primary;}
   const mode=raw.secondaryMode||'automatic';
@@ -136,12 +148,54 @@
   const pagination=root.querySelector('[data-admin-players-page]'),previous=root.querySelector('[data-admin-players-prev]'),next=root.querySelector('[data-admin-players-next]');
   const committed=root.querySelector('[data-admin-players-commit-status]');
   const permissionCache=win.fcAdminPermissionsCache?.create(win);
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en)});
+  const geoTranslations={
+   en:{club:'Club','group.birthplace':'Place of birth',birthplaceCountry:'Country',birthplaceRegion:'Region',birthplaceCity:'City'},
+   it:{club:'Club','group.birthplace':'Luogo di nascita',birthplaceCountry:'Paese',birthplaceRegion:'Regione',birthplaceCity:'Città'},
+   de:{club:'Verein','group.birthplace':'Geburtsort',birthplaceCountry:'Land',birthplaceRegion:'Region',birthplaceCity:'Stadt'},
+   es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
+   fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
+  function geoCountryName(code){
+   const lang=doc.documentElement.lang||'en';
+   const special={ENG:['England','Inghilterra','England','Inglaterra','Angleterre'],WAL:['Wales','Galles','Wales','Gales','Pays de Galles'],SCO:['Scotland','Scozia','Schottland','Escocia','Écosse']};
+   if(special[code])return special[code][Math.max(0,['en','it','de','es','fr'].indexOf(lang))];
+   const iso=code==='MCO'?'MC':geoIso[countries.indexOf(code)];
+   return iso?new Intl.DisplayNames([lang],{type:'region'}).of(iso):code;
+  }
   // The preview returns only its approved generator *options*, never candidate
   // records, via transient same-tab history state. The full form survives the
   // dedicated-page round trip without leaking those values into a query string
   // or persistent browser storage.
+  const geography=win.fcAdminBirthplaceCatalog;
+  const geoField=key=>form?.querySelector('[data-players-option="'+key+'"]');
+  function geoOptions(key,entries,selected){
+   const field=geoField(key);if(!field)return;
+   const value=selected??field.value;
+   field.replaceChildren(...entries.map(([id,label])=>{
+    const option=doc.createElement('option');option.value=String(id);option.textContent=label;return option;
+   }));
+   if([...field.options].some(o=>o.value===String(value)))field.value=String(value);
+  }
+  function syncGeography(region,city){
+   if(!geography||!geoField('birthplaceCountry'))return;
+   const bank=geography.countries.find(b=>b.code===geoField('birthplaceCountry').value);
+   const auto=tr().automatic;
+   geoOptions('birthplaceRegion',[['auto',auto],...(bank?.regions||[]).slice().sort((a,b)=>a[1].localeCompare(b[1]))],region);
+   const selected=geoField('birthplaceRegion').value;
+   geoOptions('birthplaceCity',[['auto',auto],...(bank?.cities||[]).filter(c=>selected==='auto'||c[2]===selected).sort((a,b)=>a[1].localeCompare(b[1])).map(c=>[c[0],c[1]])],city);
+   geoField('birthplaceRegion').disabled=!bank;
+   geoField('birthplaceCity').disabled=!bank;
+  }
   if(form){
+   if(geography&&geoField('club')){
+    geoOptions('club',[['none',tr().none],...geography.clubs.map(c=>[c[0]+'-'+c[1],c[2]+' ('+c[0]+')']).sort((a,b)=>a[1].localeCompare(b[1]))]);
+    geoOptions('birthplaceCountry',[['auto',tr().automatic],...geography.countries.map(b=>[b.code,b.code+' — '+geoCountryName(b.code)])]);
+    syncGeography();
+    geoField('birthplaceCountry').addEventListener('change',()=>syncGeography('auto','auto'));
+    geoField('birthplaceRegion').addEventListener('change',()=>syncGeography(undefined,'auto'));
+   }
    const foot=form.querySelector('select[data-players-option="preferredFoot"]');
    if(foot){
     const option=doc.createElement('option');
@@ -157,7 +211,13 @@
      if(!field||value===undefined||value===null)return;
      field.value=Array.isArray(value)?value.join(':'):String(value);
     };
+    if(geography&&geoField('club')){
+     if(restored.club)set('club',restored.club.countryId+'-'+restored.club.clubId);
+     set('birthplaceCountry',restored.birthplaceCountry);
+     syncGeography(restored.birthplaceRegion,restored.birthplaceCity);
+    }
     for(const [key,value] of Object.entries(restored)){
+     if(['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(key))continue;
      // An auto seed is generated server-side for one preview only. Restoring
      // its temporary UUID would turn the next preview into a fixed-seed run.
      if(key==='seed'&&typeof value==='string'&&/^fa-auto-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
@@ -211,19 +271,28 @@
     chevron.append(line);trigger.append(value,chevron);
     const menu=doc.createElement('div');menu.className='language-menu';menu.id=id;
     menu.setAttribute('role','listbox');menu.hidden=true;
-    const searchable=select.options.length>15;
+    const dynamic=['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(select.dataset.playersOption);
+    const searchable=dynamic||select.options.length>15;
     const search=searchable?doc.createElement('input'):null;
     if(search){
      search.type='search';search.className='admin-players-dropdown-search';
      search.setAttribute('aria-label','Search');search.setAttribute('autocomplete','off');
      menu.append(search);
     }
-    const items=[...select.options].map((source,i)=>{
+    let items=[];
+    function rebuild(){
+     for(const item of items)item.remove();
+     items=[...select.options].map((source,i)=>{
      const node=doc.createElement('div');node.className='language-option';
      node.setAttribute('role','option');node.id=id+'-option-'+i;
      node.dataset.menuValue=source.value;node.textContent=source.textContent;
      node.setAttribute('aria-selected','false');menu.append(node);return node;
     });
+     for(const item of items){
+      item.addEventListener('click',()=>choose(item));
+      item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
+     }
+    }
     select.after(control);select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');
     control.append(trigger,menu);
     const normalized=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(doc.documentElement.lang).trim();
@@ -291,13 +360,13 @@
     trigger.addEventListener('keydown',onKey);
     search?.addEventListener('keydown',onKey);
     search?.addEventListener('input',filter);
-    for(const item of items){
-     item.addEventListener('click',()=>choose(item));
-     item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
-    }
+    rebuild();
     doc.addEventListener('pointerdown',event=>{if(!control.contains(event.target)&&!menu.hidden)close()},true);
     win.addEventListener('resize',()=>{if(!menu.hidden)place()},{passive:true});
     const sync=()=>{
+     if(items.length!==select.options.length||items.some((item,i)=>item.dataset.menuValue!==select.options[i].value))rebuild();
+     trigger.disabled=select.disabled;
+     if(trigger.disabled&&!menu.hidden)close();
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
       item.setAttribute('aria-selected',String(item.dataset.menuValue===select.value));});
      value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
@@ -351,7 +420,7 @@
     form.querySelector('[data-players-option="'+field+'"]').closest('.admin-players-field').hidden=!show;
    }
    for(const node of form.querySelectorAll('select option')){
-    if(node.value===''||node.value==='automatic')node.textContent=text.automatic;
+    if(node.value===''||node.value==='automatic'||node.value==='auto')node.textContent=text.automatic;
     if(node.value==='none')node.textContent=text.none;
     if(node.value==='exact')node.textContent=text.exact;
     if(node.value==='allowed')node.textContent=text.allowed;
@@ -361,6 +430,9 @@
    }
    const choose=form.querySelector('[data-players-option="secondaryCountry"] option[value=""]');
    if(choose)choose.textContent=text.choose;
+   if(geoField('birthplaceCountry'))for(const option of geoField('birthplaceCountry').options){
+    if(option.value!=='auto')option.textContent=option.value+' — '+geoCountryName(option.value);
+   }
    dropdowns.forEach(dropdown=>dropdown.sync());
    let nextSignature='';
    try{options=makeOptions(rawValues());nextSignature=JSON.stringify(options);validation=null}

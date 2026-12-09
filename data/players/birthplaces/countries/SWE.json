@@ -1,0 +1,906 @@
+{
+  "code": "SWE",
+  "cities": [
+    {
+      "id": 2673730,
+      "city": "Stockholm",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 1515017,
+      "club_exception": false
+    },
+    {
+      "id": 2711537,
+      "city": "Gothenburg",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 608462,
+      "club_exception": false
+    },
+    {
+      "id": 2692969,
+      "city": "Malmö",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 362133,
+      "club_exception": false
+    },
+    {
+      "id": 2666199,
+      "city": "Uppsala",
+      "region_id": "SWE-21",
+      "region": "Uppsala",
+      "country": "SWE",
+      "population": 177074,
+      "club_exception": false
+    },
+    {
+      "id": 2694762,
+      "city": "Linköping",
+      "region_id": "SWE-16",
+      "region": "Östergötland",
+      "country": "SWE",
+      "population": 166673,
+      "club_exception": false
+    },
+    {
+      "id": 2686657,
+      "city": "Örebro",
+      "region_id": "SWE-15",
+      "region": "Örebro",
+      "country": "SWE",
+      "population": 155989,
+      "club_exception": false
+    },
+    {
+      "id": 2675408,
+      "city": "Sollentuna",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 139606,
+      "club_exception": false
+    },
+    {
+      "id": 602150,
+      "city": "Umeå",
+      "region_id": "SWE-23",
+      "region": "Västerbotten",
+      "country": "SWE",
+      "population": 130224,
+      "club_exception": false
+    },
+    {
+      "id": 2664454,
+      "city": "Västerås",
+      "region_id": "SWE-25",
+      "region": "Västmanland",
+      "country": "SWE",
+      "population": 127799,
+      "club_exception": false
+    },
+    {
+      "id": 2702979,
+      "city": "Jönköping",
+      "region_id": "SWE-08",
+      "region": "Jönköping",
+      "country": "SWE",
+      "population": 112766,
+      "club_exception": false
+    },
+    {
+      "id": 2706767,
+      "city": "Helsingborg",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 104250,
+      "club_exception": false
+    },
+    {
+      "id": 2688368,
+      "city": "Norrköping",
+      "region_id": "SWE-16",
+      "region": "Östergötland",
+      "country": "SWE",
+      "population": 93765,
+      "club_exception": false
+    },
+    {
+      "id": 2704620,
+      "city": "Huddinge",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 90182,
+      "club_exception": false
+    },
+    {
+      "id": 2693678,
+      "city": "Lund",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 87244,
+      "club_exception": false
+    },
+    {
+      "id": 604490,
+      "city": "Luleå",
+      "region_id": "SWE-14",
+      "region": "Norrbotten",
+      "country": "SWE",
+      "population": 77832,
+      "club_exception": false
+    },
+    {
+      "id": 2707953,
+      "city": "Haninge",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 74968,
+      "club_exception": false
+    },
+    {
+      "id": 2712414,
+      "city": "Gävle",
+      "region_id": "SWE-03",
+      "region": "Gävleborg",
+      "country": "SWE",
+      "population": 74884,
+      "club_exception": false
+    },
+    {
+      "id": 2720501,
+      "city": "Borås",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 71700,
+      "club_exception": false
+    },
+    {
+      "id": 2663536,
+      "city": "Växjö",
+      "region_id": "SWE-12",
+      "region": "Kronoberg",
+      "country": "SWE",
+      "population": 71282,
+      "club_exception": false
+    },
+    {
+      "id": 2676176,
+      "city": "Södertälje",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 70777,
+      "club_exception": false
+    },
+    {
+      "id": 2708365,
+      "city": "Halmstad",
+      "region_id": "SWE-06",
+      "region": "Halland",
+      "country": "SWE",
+      "population": 70480,
+      "club_exception": false
+    },
+    {
+      "id": 2715953,
+      "city": "Eskilstuna",
+      "region_id": "SWE-18",
+      "region": "Södermanland",
+      "country": "SWE",
+      "population": 67359,
+      "club_exception": false
+    },
+    {
+      "id": 2675397,
+      "city": "Solna",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 66909,
+      "club_exception": false
+    },
+    {
+      "id": 2701713,
+      "city": "Karlskrona",
+      "region_id": "SWE-02",
+      "region": "Blekinge",
+      "country": "SWE",
+      "population": 66675,
+      "club_exception": false
+    },
+    {
+      "id": 2701680,
+      "city": "Karlstad",
+      "region_id": "SWE-22",
+      "region": "Värmland",
+      "country": "SWE",
+      "population": 61492,
+      "club_exception": false
+    },
+    {
+      "id": 2691459,
+      "city": "Mölndal",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 59430,
+      "club_exception": false
+    },
+    {
+      "id": 2669772,
+      "city": "Täby",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 58123,
+      "club_exception": false
+    },
+    {
+      "id": 2670781,
+      "city": "Sundsvall",
+      "region_id": "SWE-24",
+      "region": "Västernorrland",
+      "country": "SWE",
+      "population": 57606,
+      "club_exception": false
+    },
+    {
+      "id": 2685750,
+      "city": "Östersund",
+      "region_id": "SWE-07",
+      "region": "Jämtland",
+      "country": "SWE",
+      "population": 49806,
+      "club_exception": false
+    },
+    {
+      "id": 2667303,
+      "city": "Trollhättan",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 48573,
+      "club_exception": false
+    },
+    {
+      "id": 2696334,
+      "city": "Lidingö",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 42466,
+      "club_exception": false
+    },
+    {
+      "id": 2720383,
+      "city": "Borlänge",
+      "region_id": "SWE-10",
+      "region": "Dalarna",
+      "country": "SWE",
+      "population": 41955,
+      "club_exception": false
+    },
+    {
+      "id": 2667094,
+      "city": "Tumba",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 40832,
+      "club_exception": false
+    },
+    {
+      "id": 2699310,
+      "city": "Kristianstad",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 39762,
+      "club_exception": false
+    },
+    {
+      "id": 2687700,
+      "city": "Nyköping",
+      "region_id": "SWE-18",
+      "region": "Södermanland",
+      "country": "SWE",
+      "population": 38780,
+      "club_exception": false
+    },
+    {
+      "id": 2702261,
+      "city": "Kalmar",
+      "region_id": "SWE-09",
+      "region": "Kalmar",
+      "country": "SWE",
+      "population": 38408,
+      "club_exception": false
+    },
+    {
+      "id": 2715459,
+      "city": "Falun",
+      "region_id": "SWE-10",
+      "region": "Dalarna",
+      "country": "SWE",
+      "population": 37291,
+      "club_exception": false
+    },
+    {
+      "id": 2677234,
+      "city": "Skövde",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 36842,
+      "club_exception": false
+    },
+    {
+      "id": 2666238,
+      "city": "Upplands Väsby",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 36534,
+      "club_exception": false
+    },
+    {
+      "id": 602913,
+      "city": "Skellefteå",
+      "region_id": "SWE-23",
+      "region": "Västerbotten",
+      "country": "SWE",
+      "population": 35516,
+      "club_exception": false
+    },
+    {
+      "id": 2666670,
+      "city": "Uddevalla",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 34781,
+      "club_exception": false
+    },
+    {
+      "id": 2670879,
+      "city": "Sundbyberg",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 34529,
+      "club_exception": false
+    },
+    {
+      "id": 2664996,
+      "city": "Varberg",
+      "region_id": "SWE-06",
+      "region": "Halland",
+      "country": "SWE",
+      "population": 34248,
+      "club_exception": false
+    },
+    {
+      "id": 2727234,
+      "city": "Åkersberga",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 32659,
+      "club_exception": false
+    },
+    {
+      "id": 2686469,
+      "city": "Örnsköldsvik",
+      "region_id": "SWE-24",
+      "region": "Västernorrland",
+      "country": "SWE",
+      "population": 32493,
+      "club_exception": false
+    },
+    {
+      "id": 2718000,
+      "city": "Danderyd",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 32425,
+      "club_exception": false
+    },
+    {
+      "id": 2697720,
+      "city": "Landskrona",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 32229,
+      "club_exception": false
+    },
+    {
+      "id": 2665452,
+      "city": "Vallentuna",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 31937,
+      "club_exception": false
+    },
+    {
+      "id": 2690960,
+      "city": "Motala",
+      "region_id": "SWE-16",
+      "region": "Östergötland",
+      "country": "SWE",
+      "population": 30944,
+      "club_exception": false
+    },
+    {
+      "id": 2667402,
+      "city": "Trelleborg",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 29316,
+      "club_exception": false
+    },
+    {
+      "id": 2684395,
+      "city": "Partille",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 28648,
+      "club_exception": false
+    },
+    {
+      "id": 2701715,
+      "city": "Karlskoga",
+      "region_id": "SWE-15",
+      "region": "Örebro",
+      "country": "SWE",
+      "population": 27490,
+      "club_exception": false
+    },
+    {
+      "id": 2692475,
+      "city": "Märsta",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 27034,
+      "club_exception": false
+    },
+    {
+      "id": 2696503,
+      "city": "Lerum",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 26913,
+      "club_exception": false
+    },
+    {
+      "id": 2726756,
+      "city": "Alingsås",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 26329,
+      "club_exception": false
+    },
+    {
+      "id": 2690580,
+      "city": "Nacka",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 25170,
+      "club_exception": false
+    },
+    {
+      "id": 2707684,
+      "city": "Härnösand",
+      "region_id": "SWE-24",
+      "region": "Västernorrland",
+      "country": "SWE",
+      "population": 25012,
+      "club_exception": false
+    },
+    {
+      "id": 2680075,
+      "city": "Sandviken",
+      "region_id": "SWE-03",
+      "region": "Gävleborg",
+      "country": "SWE",
+      "population": 24724,
+      "club_exception": false
+    },
+    {
+      "id": 2698739,
+      "city": "Kungälv",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 24101,
+      "club_exception": false
+    },
+    {
+      "id": 2715573,
+      "city": "Falkenberg",
+      "region_id": "SWE-06",
+      "region": "Halland",
+      "country": "SWE",
+      "population": 24099,
+      "club_exception": false
+    },
+    {
+      "id": 2703396,
+      "city": "Jakobsberg",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 24046,
+      "club_exception": false
+    },
+    {
+      "id": 2662689,
+      "city": "Visby",
+      "region_id": "SWE-05",
+      "region": "Gotland",
+      "country": "SWE",
+      "population": 23402,
+      "club_exception": false
+    },
+    {
+      "id": 2701223,
+      "city": "Katrineholm",
+      "region_id": "SWE-18",
+      "region": "Södermanland",
+      "country": "SWE",
+      "population": 23283,
+      "club_exception": false
+    },
+    {
+      "id": 2725901,
+      "city": "Ängelholm",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 23240,
+      "club_exception": false
+    },
+    {
+      "id": 2665171,
+      "city": "Vänersborg",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 23119,
+      "club_exception": false
+    },
+    {
+      "id": 2667569,
+      "city": "Trångsund",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 23110,
+      "club_exception": false
+    },
+    {
+      "id": 2721946,
+      "city": "Björlanda",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 23088,
+      "club_exception": false
+    },
+    {
+      "id": 603570,
+      "city": "Piteå",
+      "region_id": "SWE-14",
+      "region": "Norrbotten",
+      "country": "SWE",
+      "population": 23067,
+      "club_exception": false
+    },
+    {
+      "id": 2696329,
+      "city": "Lidköping",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 22988,
+      "club_exception": false
+    },
+    {
+      "id": 2716166,
+      "city": "Enköping",
+      "region_id": "SWE-21",
+      "region": "Uppsala",
+      "country": "SWE",
+      "population": 22553,
+      "club_exception": false
+    },
+    {
+      "id": 2704136,
+      "city": "Huskvarna",
+      "region_id": "SWE-08",
+      "region": "Jönköping",
+      "country": "SWE",
+      "population": 21500,
+      "club_exception": false
+    },
+    {
+      "id": 2664203,
+      "city": "Västervik",
+      "region_id": "SWE-09",
+      "region": "Kalmar",
+      "country": "SWE",
+      "population": 21178,
+      "club_exception": false
+    },
+    {
+      "id": 2709628,
+      "city": "Gustavsberg",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 20774,
+      "club_exception": false
+    },
+    {
+      "id": 2701727,
+      "city": "Karlshamn",
+      "region_id": "SWE-02",
+      "region": "Blekinge",
+      "country": "SWE",
+      "population": 20112,
+      "club_exception": false
+    },
+    {
+      "id": 2695019,
+      "city": "Limhamn",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 20000,
+      "club_exception": false
+    },
+    {
+      "id": 2688250,
+      "city": "Norrtälje",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 19365,
+      "club_exception": false
+    },
+    {
+      "id": 2682484,
+      "city": "Rinkeby",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 19349,
+      "club_exception": false
+    },
+    {
+      "id": 2707399,
+      "city": "Hässleholm",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 19309,
+      "club_exception": false
+    },
+    {
+      "id": 2664855,
+      "city": "Värnamo",
+      "region_id": "SWE-08",
+      "region": "Jönköping",
+      "country": "SWE",
+      "population": 19061,
+      "club_exception": false
+    },
+    {
+      "id": 2662149,
+      "city": "Ystad",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 18806,
+      "club_exception": false
+    },
+    {
+      "id": 2698729,
+      "city": "Kungsbacka",
+      "region_id": "SWE-06",
+      "region": "Halland",
+      "country": "SWE",
+      "population": 18698,
+      "club_exception": false
+    },
+    {
+      "id": 2715946,
+      "city": "Eslöv",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 18592,
+      "club_exception": false
+    },
+    {
+      "id": 2699282,
+      "city": "Kristinehamn",
+      "region_id": "SWE-22",
+      "region": "Värmland",
+      "country": "SWE",
+      "population": 18557,
+      "club_exception": false
+    },
+    {
+      "id": 2699791,
+      "city": "Köping",
+      "region_id": "SWE-25",
+      "region": "Västmanland",
+      "country": "SWE",
+      "population": 18355,
+      "club_exception": false
+    },
+    {
+      "id": 2686162,
+      "city": "Oskarshamn",
+      "region_id": "SWE-09",
+      "region": "Kalmar",
+      "country": "SWE",
+      "population": 18287,
+      "club_exception": false
+    },
+    {
+      "id": 2690170,
+      "city": "Nässjö",
+      "region_id": "SWE-08",
+      "region": "Jönköping",
+      "country": "SWE",
+      "population": 17719,
+      "club_exception": false
+    },
+    {
+      "id": 2691440,
+      "city": "Mölnlycke",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 17579,
+      "club_exception": false
+    },
+    {
+      "id": 2715568,
+      "city": "Falköping",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 17170,
+      "club_exception": false
+    },
+    {
+      "id": 605155,
+      "city": "Kiruna",
+      "region_id": "SWE-14",
+      "region": "Norrbotten",
+      "country": "SWE",
+      "population": 17037,
+      "club_exception": false
+    },
+    {
+      "id": 606531,
+      "city": "Boden",
+      "region_id": "SWE-14",
+      "region": "Norrbotten",
+      "country": "SWE",
+      "population": 16830,
+      "club_exception": false
+    },
+    {
+      "id": 2698767,
+      "city": "Kumla",
+      "region_id": "SWE-15",
+      "region": "Örebro",
+      "country": "SWE",
+      "population": 16663,
+      "club_exception": false
+    },
+    {
+      "id": 2692613,
+      "city": "Mariestad",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 16122,
+      "club_exception": false
+    },
+    {
+      "id": 2704613,
+      "city": "Hudiksvall",
+      "region_id": "SWE-03",
+      "region": "Gävleborg",
+      "country": "SWE",
+      "population": 16081,
+      "club_exception": false
+    },
+    {
+      "id": 2667109,
+      "city": "Tullinge",
+      "region_id": "SWE-26",
+      "region": "Stockholm",
+      "country": "SWE",
+      "population": 16000,
+      "club_exception": false
+    },
+    {
+      "id": 2664050,
+      "city": "Västra Frölunda",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 15924,
+      "club_exception": false
+    },
+    {
+      "id": 2694560,
+      "city": "Ljungby",
+      "region_id": "SWE-12",
+      "region": "Kronoberg",
+      "country": "SWE",
+      "population": 15785,
+      "club_exception": false
+    },
+    {
+      "id": 2674649,
+      "city": "Staffanstorp",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 15373,
+      "club_exception": false
+    },
+    {
+      "id": 2693759,
+      "city": "Ludvika",
+      "region_id": "SWE-10",
+      "region": "Dalarna",
+      "country": "SWE",
+      "population": 15245,
+      "club_exception": false
+    },
+    {
+      "id": 2700839,
+      "city": "Kinna",
+      "region_id": "SWE-28",
+      "region": "Västra Götaland",
+      "country": "SWE",
+      "population": 15019,
+      "club_exception": false
+    },
+    {
+      "id": 2705402,
+      "city": "Höllviken",
+      "region_id": "SWE-27",
+      "region": "Skåne",
+      "country": "SWE",
+      "population": 14889,
+      "club_exception": false
+    }
+  ],
+  "rank": 34
+}

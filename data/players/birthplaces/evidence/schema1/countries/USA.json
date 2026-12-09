@@ -1,0 +1,1506 @@
+{
+  "code": "USA",
+  "rank": 16,
+  "cities": [
+    {
+      "id": 5128581,
+      "city": "New York City",
+      "population": 8804190
+    },
+    {
+      "id": 5368361,
+      "city": "Los Angeles",
+      "population": 3820914
+    },
+    {
+      "id": 5110302,
+      "city": "Brooklyn",
+      "population": 2736074
+    },
+    {
+      "id": 4887398,
+      "city": "Chicago",
+      "population": 2664452
+    },
+    {
+      "id": 5133273,
+      "city": "Queens",
+      "population": 2316841
+    },
+    {
+      "id": 4699066,
+      "city": "Houston",
+      "population": 2314157
+    },
+    {
+      "id": 5308655,
+      "city": "Phoenix",
+      "population": 1650070
+    },
+    {
+      "id": 4560349,
+      "city": "Philadelphia",
+      "population": 1573916
+    },
+    {
+      "id": 4726206,
+      "city": "San Antonio",
+      "population": 1526656
+    },
+    {
+      "id": 5125771,
+      "city": "Manhattan",
+      "population": 1487536
+    },
+    {
+      "id": 5391811,
+      "city": "San Diego",
+      "population": 1404452
+    },
+    {
+      "id": 5110266,
+      "city": "The Bronx",
+      "population": 1385108
+    },
+    {
+      "id": 4684888,
+      "city": "Dallas",
+      "population": 1326087
+    },
+    {
+      "id": 4160021,
+      "city": "Jacksonville",
+      "population": 1009833
+    },
+    {
+      "id": 4691930,
+      "city": "Fort Worth",
+      "population": 1008106
+    },
+    {
+      "id": 5392171,
+      "city": "San Jose",
+      "population": 997368
+    },
+    {
+      "id": 4671654,
+      "city": "Austin",
+      "population": 974447
+    },
+    {
+      "id": 4509177,
+      "city": "Columbus",
+      "population": 913175
+    },
+    {
+      "id": 4460243,
+      "city": "Charlotte",
+      "population": 911311
+    },
+    {
+      "id": 4259418,
+      "city": "Indianapolis",
+      "population": 887642
+    },
+    {
+      "id": 5391959,
+      "city": "San Francisco",
+      "population": 827526
+    },
+    {
+      "id": 5809844,
+      "city": "Seattle",
+      "population": 780995
+    },
+    {
+      "id": 5419384,
+      "city": "Denver",
+      "population": 729019
+    },
+    {
+      "id": 4140963,
+      "city": "Washington",
+      "population": 689545
+    },
+    {
+      "id": 4644585,
+      "city": "Nashville",
+      "population": 689447
+    },
+    {
+      "id": 4544349,
+      "city": "Oklahoma City",
+      "population": 681054
+    },
+    {
+      "id": 5520993,
+      "city": "El Paso",
+      "population": 678815
+    },
+    {
+      "id": 4930956,
+      "city": "Boston",
+      "population": 653833
+    },
+    {
+      "id": 5746545,
+      "city": "Portland",
+      "population": 652503
+    },
+    {
+      "id": 4990729,
+      "city": "Detroit",
+      "population": 645705
+    },
+    {
+      "id": 5506956,
+      "city": "Las Vegas",
+      "population": 641903
+    },
+    {
+      "id": 4641239,
+      "city": "Memphis",
+      "population": 633104
+    },
+    {
+      "id": 4299276,
+      "city": "Louisville",
+      "population": 624444
+    },
+    {
+      "id": 4347778,
+      "city": "Baltimore",
+      "population": 585708
+    },
+    {
+      "id": 5454711,
+      "city": "Albuquerque",
+      "population": 564559
+    },
+    {
+      "id": 5263045,
+      "city": "Milwaukee",
+      "population": 563531
+    },
+    {
+      "id": 5318313,
+      "city": "Tucson",
+      "population": 542629
+    },
+    {
+      "id": 5350937,
+      "city": "Fresno",
+      "population": 542107
+    },
+    {
+      "id": 5389489,
+      "city": "Sacramento",
+      "population": 524943
+    },
+    {
+      "id": 4180439,
+      "city": "Atlanta",
+      "population": 510823
+    },
+    {
+      "id": 4164138,
+      "city": "Miami",
+      "population": 487014
+    },
+    {
+      "id": 5074472,
+      "city": "Omaha",
+      "population": 486051
+    },
+    {
+      "id": 4487042,
+      "city": "Raleigh",
+      "population": 482295
+    },
+    {
+      "id": 4393217,
+      "city": "Kansas City",
+      "population": 475378
+    },
+    {
+      "id": 5367929,
+      "city": "Long Beach",
+      "population": 474140
+    },
+    {
+      "id": 5304391,
+      "city": "Mesa",
+      "population": 471825
+    },
+    {
+      "id": 5139568,
+      "city": "Staten Island",
+      "population": 468730
+    },
+    {
+      "id": 5417598,
+      "city": "Colorado Springs",
+      "population": 456568
+    },
+    {
+      "id": 4791259,
+      "city": "Virginia Beach",
+      "population": 454808
+    },
+    {
+      "id": 5378538,
+      "city": "Oakland",
+      "population": 419267
+    },
+    {
+      "id": 4174757,
+      "city": "Tampa",
+      "population": 414547
+    },
+    {
+      "id": 4553433,
+      "city": "Tulsa",
+      "population": 413066
+    },
+    {
+      "id": 5037649,
+      "city": "Minneapolis",
+      "population": 410939
+    },
+    {
+      "id": 4281730,
+      "city": "Wichita",
+      "population": 396119
+    },
+    {
+      "id": 4671240,
+      "city": "Arlington",
+      "population": 388125
+    },
+    {
+      "id": 5325738,
+      "city": "Bakersfield",
+      "population": 373640
+    },
+    {
+      "id": 5150529,
+      "city": "Cleveland",
+      "population": 365379
+    },
+    {
+      "id": 4335045,
+      "city": "New Orleans",
+      "population": 362701
+    },
+    {
+      "id": 5412347,
+      "city": "Aurora",
+      "population": 359407
+    },
+    {
+      "id": 5856195,
+      "city": "Honolulu",
+      "population": 350964
+    },
+    {
+      "id": 5323810,
+      "city": "Anaheim",
+      "population": 350742
+    },
+    {
+      "id": 4167147,
+      "city": "Orlando",
+      "population": 334854
+    },
+    {
+      "id": 4297983,
+      "city": "Lexington",
+      "population": 320347
+    },
+    {
+      "id": 5387877,
+      "city": "Riverside",
+      "population": 317261
+    },
+    {
+      "id": 4683416,
+      "city": "Corpus Christi",
+      "population": 316239
+    },
+    {
+      "id": 4297999,
+      "city": "Lexington-Fayette",
+      "population": 314488
+    },
+    {
+      "id": 4508722,
+      "city": "Cincinnati",
+      "population": 311097
+    },
+    {
+      "id": 5392900,
+      "city": "Santa Ana",
+      "population": 310227
+    },
+    {
+      "id": 5399020,
+      "city": "Stockton",
+      "population": 305658
+    },
+    {
+      "id": 5206379,
+      "city": "Pittsburgh",
+      "population": 304391
+    },
+    {
+      "id": 5045360,
+      "city": "Saint Paul",
+      "population": 303176
+    },
+    {
+      "id": 5072006,
+      "city": "Lincoln",
+      "population": 294757
+    },
+    {
+      "id": 5879400,
+      "city": "Anchorage",
+      "population": 289600
+    },
+    {
+      "id": 4300488,
+      "city": "Meads",
+      "population": 288649
+    },
+    {
+      "id": 5505411,
+      "city": "Henderson",
+      "population": 285667
+    },
+    {
+      "id": 4469146,
+      "city": "Greensboro",
+      "population": 285342
+    },
+    {
+      "id": 4719457,
+      "city": "Plano",
+      "population": 283558
+    },
+    {
+      "id": 5101798,
+      "city": "Newark",
+      "population": 281944
+    },
+    {
+      "id": 5261457,
+      "city": "Madison",
+      "population": 280305
+    },
+    {
+      "id": 4407066,
+      "city": "St. Louis",
+      "population": 279695
+    },
+    {
+      "id": 5336899,
+      "city": "Chula Vista",
+      "population": 265757
+    },
+    {
+      "id": 5174035,
+      "city": "Toledo",
+      "population": 265638
+    },
+    {
+      "id": 5099836,
+      "city": "Jersey City",
+      "population": 264290
+    },
+    {
+      "id": 5511077,
+      "city": "Reno",
+      "population": 264165
+    },
+    {
+      "id": 5289282,
+      "city": "Chandler",
+      "population": 260828
+    },
+    {
+      "id": 4920423,
+      "city": "Fort Wayne",
+      "population": 260326
+    },
+    {
+      "id": 5110629,
+      "city": "Buffalo",
+      "population": 258071
+    },
+    {
+      "id": 4464368,
+      "city": "Durham",
+      "population": 257636
+    },
+    {
+      "id": 4171563,
+      "city": "St. Petersburg",
+      "population": 257083
+    },
+    {
+      "id": 5359777,
+      "city": "Irvine",
+      "population": 256927
+    },
+    {
+      "id": 4705349,
+      "city": "Laredo",
+      "population": 256153
+    },
+    {
+      "id": 5525577,
+      "city": "Lubbock",
+      "population": 249042
+    },
+    {
+      "id": 5295903,
+      "city": "Gilbert",
+      "population": 247542
+    },
+    {
+      "id": 4499612,
+      "city": "Winston-Salem",
+      "population": 241218
+    },
+    {
+      "id": 5295985,
+      "city": "Glendale",
+      "population": 240126
+    },
+    {
+      "id": 4776222,
+      "city": "Norfolk",
+      "population": 238005
+    },
+    {
+      "id": 4158476,
+      "city": "Hialeah",
+      "population": 237069
+    },
+    {
+      "id": 4693003,
+      "city": "Garland",
+      "population": 236897
+    },
+    {
+      "id": 5313457,
+      "city": "Scottsdale",
+      "population": 236839
+    },
+    {
+      "id": 4700168,
+      "city": "Irving",
+      "population": 236607
+    },
+    {
+      "id": 5586437,
+      "city": "Boise",
+      "population": 235684
+    },
+    {
+      "id": 4752186,
+      "city": "Chesapeake",
+      "population": 235429
+    },
+    {
+      "id": 5509403,
+      "city": "North Las Vegas",
+      "population": 234807
+    },
+    {
+      "id": 5350734,
+      "city": "Fremont",
+      "population": 232206
+    },
+    {
+      "id": 5811696,
+      "city": "Spokane",
+      "population": 229447
+    },
+    {
+      "id": 4315588,
+      "city": "Baton Rouge",
+      "population": 227470
+    },
+    {
+      "id": 4781708,
+      "city": "Richmond",
+      "population": 226610
+    },
+    {
+      "id": 5509952,
+      "city": "Paradise",
+      "population": 223167
+    },
+    {
+      "id": 5812944,
+      "city": "Tacoma",
+      "population": 222906
+    },
+    {
+      "id": 5391710,
+      "city": "San Bernardino",
+      "population": 216108
+    },
+    {
+      "id": 5780993,
+      "city": "Salt Lake City",
+      "population": 215548
+    },
+    {
+      "id": 4068590,
+      "city": "Huntsville",
+      "population": 215006
+    },
+    {
+      "id": 4853828,
+      "city": "Des Moines",
+      "population": 214133
+    },
+    {
+      "id": 5349755,
+      "city": "Fontana",
+      "population": 212704
+    },
+    {
+      "id": 5373900,
+      "city": "Modesto",
+      "population": 211266
+    },
+    {
+      "id": 5134086,
+      "city": "Rochester",
+      "population": 209802
+    },
+    {
+      "id": 4744709,
+      "city": "Arlington",
+      "population": 207627
+    },
+    {
+      "id": 5380184,
+      "city": "Oxnard",
+      "population": 207254
+    },
+    {
+      "id": 4188985,
+      "city": "Columbus",
+      "population": 206922
+    },
+    {
+      "id": 4956184,
+      "city": "Worcester",
+      "population": 206518
+    },
+    {
+      "id": 5374732,
+      "city": "Moreno Valley",
+      "population": 204198
+    },
+    {
+      "id": 4119403,
+      "city": "Little Rock",
+      "population": 202591
+    },
+    {
+      "id": 4466033,
+      "city": "Fayetteville",
+      "population": 201963
+    },
+    {
+      "id": 5358705,
+      "city": "Huntington Beach",
+      "population": 201899
+    },
+    {
+      "id": 4174715,
+      "city": "Tallahassee",
+      "population": 201731
+    },
+    {
+      "id": 5145215,
+      "city": "Yonkers",
+      "population": 201116
+    },
+    {
+      "id": 5352423,
+      "city": "Glendale",
+      "population": 201020
+    },
+    {
+      "id": 4684724,
+      "city": "Cypress",
+      "population": 200839
+    },
+    {
+      "id": 4883817,
+      "city": "Aurora",
+      "population": 200661
+    },
+    {
+      "id": 5516233,
+      "city": "Amarillo",
+      "population": 198645
+    },
+    {
+      "id": 5145476,
+      "city": "Akron",
+      "population": 197542
+    },
+    {
+      "id": 5814616,
+      "city": "Vancouver",
+      "population": 196442
+    },
+    {
+      "id": 4049979,
+      "city": "Birmingham",
+      "population": 196357
+    },
+    {
+      "id": 4076784,
+      "city": "Montgomery",
+      "population": 195287
+    },
+    {
+      "id": 4994358,
+      "city": "Grand Rapids",
+      "population": 195097
+    },
+    {
+      "id": 5308480,
+      "city": "Peoria",
+      "population": 190985
+    },
+    {
+      "id": 5224151,
+      "city": "Providence",
+      "population": 190934
+    },
+    {
+      "id": 4634946,
+      "city": "Knoxville",
+      "population": 190740
+    },
+    {
+      "id": 5513343,
+      "city": "Sunrise Manor",
+      "population": 189372
+    },
+    {
+      "id": 4694482,
+      "city": "Grand Prairie",
+      "population": 187809
+    },
+    {
+      "id": 4341513,
+      "city": "Shreveport",
+      "population": 187593
+    },
+    {
+      "id": 4676740,
+      "city": "Brownsville",
+      "population": 186738
+    },
+    {
+      "id": 4276873,
+      "city": "Overland Park",
+      "population": 186515
+    },
+    {
+      "id": 4776024,
+      "city": "Newport News",
+      "population": 186247
+    },
+    {
+      "id": 4076598,
+      "city": "Mobile",
+      "population": 183289
+    },
+    {
+      "id": 4155966,
+      "city": "Fort Lauderdale",
+      "population": 183146
+    },
+    {
+      "id": 5393049,
+      "city": "Santa Clarita",
+      "population": 182371
+    },
+    {
+      "id": 4612862,
+      "city": "Chattanooga",
+      "population": 181099
+    },
+    {
+      "id": 5512909,
+      "city": "Spring Valley",
+      "population": 178395
+    },
+    {
+      "id": 5393287,
+      "city": "Santa Rosa",
+      "population": 178127
+    },
+    {
+      "id": 5725846,
+      "city": "Eugene",
+      "population": 176654
+    },
+    {
+      "id": 5317058,
+      "city": "Tempe",
+      "population": 175826
+    },
+    {
+      "id": 5378771,
+      "city": "Oceanside",
+      "population": 175691
+    },
+    {
+      "id": 5750162,
+      "city": "Salem",
+      "population": 175535
+    },
+    {
+      "id": 5351515,
+      "city": "Garden Grove",
+      "population": 175393
+    },
+    {
+      "id": 5385955,
+      "city": "Rancho Cucamonga",
+      "population": 175236
+    },
+    {
+      "id": 4149962,
+      "city": "Cape Coral",
+      "population": 175229
+    },
+    {
+      "id": 5231851,
+      "city": "Sioux Falls",
+      "population": 171544
+    },
+    {
+      "id": 5379439,
+      "city": "Ontario",
+      "population": 171214
+    },
+    {
+      "id": 5577147,
+      "city": "Fort Collins",
+      "population": 170924
+    },
+    {
+      "id": 4409896,
+      "city": "Springfield",
+      "population": 170188
+    },
+    {
+      "id": 5346111,
+      "city": "Elk Grove",
+      "population": 166913
+    },
+    {
+      "id": 4613868,
+      "city": "Clarksville",
+      "population": 166722
+    },
+    {
+      "id": 4168139,
+      "city": "Pembroke Pines",
+      "population": 166611
+    },
+    {
+      "id": 4644312,
+      "city": "Murfreesboro",
+      "population": 165430
+    },
+    {
+      "id": 4169171,
+      "city": "Port Saint Lucie",
+      "population": 164603
+    },
+    {
+      "id": 5339631,
+      "city": "Corona",
+      "population": 164226
+    },
+    {
+      "id": 4710178,
+      "city": "McKinney",
+      "population": 162898
+    },
+    {
+      "id": 5364940,
+      "city": "Lancaster",
+      "population": 161103
+    },
+    {
+      "id": 4459467,
+      "city": "Cary",
+      "population": 159769
+    },
+    {
+      "id": 4744091,
+      "city": "Alexandria",
+      "population": 159467
+    },
+    {
+      "id": 5317071,
+      "city": "Tempe Junction",
+      "population": 158368
+    },
+    {
+      "id": 5380698,
+      "city": "Palmdale",
+      "population": 158351
+    },
+    {
+      "id": 5355933,
+      "city": "Hayward",
+      "population": 158289
+    },
+    {
+      "id": 5391295,
+      "city": "Salinas",
+      "population": 157380
+    },
+    {
+      "id": 5400075,
+      "city": "Sunnyvale",
+      "population": 155805
+    },
+    {
+      "id": 4692559,
+      "city": "Frisco",
+      "population": 154407
+    },
+    {
+      "id": 4951788,
+      "city": "Springfield",
+      "population": 154341
+    },
+    {
+      "id": 4619947,
+      "city": "East Chattanooga",
+      "population": 154024
+    },
+    {
+      "id": 4717782,
+      "city": "Pasadena",
+      "population": 153784
+    },
+    {
+      "id": 4431410,
+      "city": "Jackson",
+      "population": 153701
+    },
+    {
+      "id": 5384170,
+      "city": "Pomona",
+      "population": 153266
+    },
+    {
+      "id": 4273837,
+      "city": "Kansas City",
+      "population": 152933
+    },
+    {
+      "id": 5427946,
+      "city": "Lakewood",
+      "population": 152597
+    },
+    {
+      "id": 5346827,
+      "city": "Escondido",
+      "population": 151038
+    },
+    {
+      "id": 4158928,
+      "city": "Hollywood",
+      "population": 149728
+    },
+    {
+      "id": 5405288,
+      "city": "Valencia",
+      "population": 148456
+    },
+    {
+      "id": 4907959,
+      "city": "Rockford",
+      "population": 148278
+    },
+    {
+      "id": 4756955,
+      "city": "East Hampton",
+      "population": 147993
+    },
+    {
+      "id": 4898015,
+      "city": "Joliet",
+      "population": 147861
+    },
+    {
+      "id": 4221552,
+      "city": "Savannah",
+      "population": 147780
+    },
+    {
+      "id": 5102466,
+      "city": "Paterson",
+      "population": 147754
+    },
+    {
+      "id": 5282804,
+      "city": "Bridgeport",
+      "population": 147629
+    },
+    {
+      "id": 4903279,
+      "city": "Naperville",
+      "population": 147100
+    },
+    {
+      "id": 4156404,
+      "city": "Gainesville",
+      "population": 145214
+    },
+    {
+      "id": 4710826,
+      "city": "Mesquite",
+      "population": 144788
+    },
+    {
+      "id": 5140405,
+      "city": "Syracuse",
+      "population": 144142
+    },
+    {
+      "id": 5403022,
+      "city": "Torrance",
+      "population": 143592
+    },
+    {
+      "id": 5316428,
+      "city": "Surprise",
+      "population": 143148
+    },
+    {
+      "id": 4575352,
+      "city": "Columbia",
+      "population": 142416
+    },
+    {
+      "id": 5381396,
+      "city": "Pasadena",
+      "population": 142250
+    },
+    {
+      "id": 5379513,
+      "city": "Orange",
+      "population": 140992
+    },
+    {
+      "id": 5351247,
+      "city": "Fullerton",
+      "population": 140847
+    },
+    {
+      "id": 4703223,
+      "city": "Killeen",
+      "population": 140806
+    },
+    {
+      "id": 4709796,
+      "city": "McAllen",
+      "population": 140269
+    },
+    {
+      "id": 5786882,
+      "city": "Bellevue",
+      "population": 139820
+    },
+    {
+      "id": 4333177,
+      "city": "Metairie",
+      "population": 138481
+    },
+    {
+      "id": 4762894,
+      "city": "Hampton",
+      "population": 137148
+    },
+    {
+      "id": 4164601,
+      "city": "Miramar",
+      "population": 137132
+    },
+    {
+      "id": 5784607,
+      "city": "West Valley City",
+      "population": 136208
+    },
+    {
+      "id": 4509884,
+      "city": "Dayton",
+      "population": 135512
+    },
+    {
+      "id": 4276614,
+      "city": "Olathe",
+      "population": 134305
+    },
+    {
+      "id": 5014051,
+      "city": "Warren",
+      "population": 134056
+    },
+    {
+      "id": 5441492,
+      "city": "Thornton",
+      "population": 133451
+    },
+    {
+      "id": 4679195,
+      "city": "Carrollton",
+      "population": 133168
+    },
+    {
+      "id": 4574324,
+      "city": "Charleston",
+      "population": 132609
+    },
+    {
+      "id": 5526337,
+      "city": "Midland",
+      "population": 132524
+    },
+    {
+      "id": 4739526,
+      "city": "Waco",
+      "population": 132356
+    },
+    {
+      "id": 5011148,
+      "city": "Sterling Heights",
+      "population": 132052
+    },
+    {
+      "id": 4685907,
+      "city": "Denton",
+      "population": 131044
+    },
+    {
+      "id": 4850751,
+      "city": "Cedar Rapids",
+      "population": 130405
+    },
+    {
+      "id": 4839366,
+      "city": "New Haven",
+      "population": 130322
+    },
+    {
+      "id": 5388881,
+      "city": "Roseville",
+      "population": 130269
+    },
+    {
+      "id": 5406567,
+      "city": "Visalia",
+      "population": 130104
+    },
+    {
+      "id": 4151909,
+      "city": "Coral Springs",
+      "population": 129485
+    },
+    {
+      "id": 5402405,
+      "city": "Thousand Oaks",
+      "population": 129339
+    },
+    {
+      "id": 4381982,
+      "city": "Columbia",
+      "population": 129330
+    },
+    {
+      "id": 5097598,
+      "city": "Elizabeth",
+      "population": 129007
+    },
+    {
+      "id": 4843564,
+      "city": "Stamford",
+      "population": 128874
+    },
+    {
+      "id": 5339111,
+      "city": "Concord",
+      "population": 128667
+    },
+    {
+      "id": 4543762,
+      "city": "Norman",
+      "population": 128026
+    },
+    {
+      "id": 4180386,
+      "city": "Athens",
+      "population": 127315
+    },
+    {
+      "id": 5799625,
+      "city": "Kent",
+      "population": 126952
+    },
+    {
+      "id": 5396003,
+      "city": "Simi Valley",
+      "population": 126788
+    },
+    {
+      "id": 5344994,
+      "city": "East Los Angeles",
+      "population": 126496
+    },
+    {
+      "id": 5393015,
+      "city": "Santa Clara",
+      "population": 126215
+    },
+    {
+      "id": 4280539,
+      "city": "Topeka",
+      "population": 125963
+    },
+    {
+      "id": 4669635,
+      "city": "Abilene",
+      "population": 125182
+    },
+    {
+      "id": 5107129,
+      "city": "Amherst",
+      "population": 122366
+    },
+    {
+      "id": 5406222,
+      "city": "Victorville",
+      "population": 122225
+    },
+    {
+      "id": 5405380,
+      "city": "Vallejo",
+      "population": 121692
+    },
+    {
+      "id": 4330145,
+      "city": "Lafayette",
+      "population": 121374
+    },
+    {
+      "id": 5336269,
+      "city": "Chico",
+      "population": 121345
+    },
+    {
+      "id": 4839745,
+      "city": "North Stamford",
+      "population": 121230
+    },
+    {
+      "id": 4835797,
+      "city": "Hartford",
+      "population": 121054
+    },
+    {
+      "id": 5327684,
+      "city": "Berkeley",
+      "population": 120972
+    },
+    {
+      "id": 4177887,
+      "city": "West Palm Beach",
+      "population": 120932
+    },
+    {
+      "id": 5178127,
+      "city": "Allentown",
+      "population": 120207
+    },
+    {
+      "id": 4257227,
+      "city": "Evansville",
+      "population": 119943
+    },
+    {
+      "id": 4167499,
+      "city": "Palm Bay",
+      "population": 119760
+    },
+    {
+      "id": 5059163,
+      "city": "Fargo",
+      "population": 118523
+    },
+    {
+      "id": 4151316,
+      "city": "Clearwater",
+      "population": 117292
+    },
+    {
+      "id": 4391812,
+      "city": "Independence",
+      "population": 117255
+    },
+    {
+      "id": 5640350,
+      "city": "Billings",
+      "population": 117116
+    },
+    {
+      "id": 4984247,
+      "city": "Ann Arbor",
+      "population": 117070
+    },
+    {
+      "id": 5345743,
+      "city": "El Monte",
+      "population": 116732
+    },
+    {
+      "id": 5443910,
+      "city": "Westminster",
+      "population": 116317
+    },
+    {
+      "id": 4724129,
+      "city": "Round Rock",
+      "population": 115997
+    },
+    {
+      "id": 4499379,
+      "city": "Wilmington",
+      "population": 115933
+    },
+    {
+      "id": 5412199,
+      "city": "Arvada",
+      "population": 115368
+    },
+    {
+      "id": 4672989,
+      "city": "Beaumont",
+      "population": 115282
+    },
+    {
+      "id": 5780026,
+      "city": "Provo",
+      "population": 115162
+    },
+    {
+      "id": 4905687,
+      "city": "Peoria",
+      "population": 115070
+    },
+    {
+      "id": 5334223,
+      "city": "Carlsbad",
+      "population": 114746
+    },
+    {
+      "id": 5527554,
+      "city": "Odessa",
+      "population": 114428
+    },
+    {
+      "id": 4250542,
+      "city": "Springfield",
+      "population": 114394
+    },
+    {
+      "id": 5343858,
+      "city": "Downey",
+      "population": 114219
+    },
+    {
+      "id": 5339840,
+      "city": "Costa Mesa",
+      "population": 113204
+    },
+    {
+      "id": 4164167,
+      "city": "Miami Gardens",
+      "population": 113187
+    },
+    {
+      "id": 4903976,
+      "city": "North Peoria",
+      "population": 113004
+    },
+    {
+      "id": 5347335,
+      "city": "Fairfield",
+      "population": 112970
+    },
+    {
+      "id": 4998830,
+      "city": "Lansing",
+      "population": 112644
+    },
+    {
+      "id": 5043473,
+      "city": "Rochester",
+      "population": 112225
+    },
+    {
+      "id": 4890864,
+      "city": "Elgin",
+      "population": 112111
+    },
+    {
+      "id": 5784549,
+      "city": "West Jordan",
+      "population": 111946
+    },
+    {
+      "id": 5359488,
+      "city": "Inglewood",
+      "population": 111666
+    },
+    {
+      "id": 4094455,
+      "city": "Tuscaloosa",
+      "population": 111338
+    },
+    {
+      "id": 4722625,
+      "city": "Richardson",
+      "population": 110815
+    },
+    {
+      "id": 4942618,
+      "city": "Lowell",
+      "population": 110699
+    },
+    {
+      "id": 5729485,
+      "city": "Gresham",
+      "population": 110553
+    },
+    {
+      "id": 5324200,
+      "city": "Antioch",
+      "population": 110542
+    },
+    {
+      "id": 4931972,
+      "city": "Cambridge",
+      "population": 110402
+    },
+    {
+      "id": 4471025,
+      "city": "High Point",
+      "population": 110268
+    },
+    {
+      "id": 5089178,
+      "city": "Manchester",
+      "population": 110229
+    },
+    {
+      "id": 5401395,
+      "city": "Temecula",
+      "population": 110003
+    },
+    {
+      "id": 5375911,
+      "city": "Murrieta",
+      "population": 109830
+    },
+    {
+      "id": 5416541,
+      "city": "Centennial",
+      "population": 109741
+    },
+    {
+      "id": 5387428,
+      "city": "Richmond",
+      "population": 109708
+    },
+    {
+      "id": 5435464,
+      "city": "Pueblo",
+      "population": 109412
+    },
+    {
+      "id": 4718097,
+      "city": "Pearland",
+      "population": 108821
+    },
+    {
+      "id": 4845193,
+      "city": "Waterbury",
+      "population": 108802
+    },
+    {
+      "id": 5577592,
+      "city": "Greeley",
+      "population": 108795
+    },
+    {
+      "id": 5407933,
+      "city": "West Covina",
+      "population": 108484
+    },
+    {
+      "id": 5503766,
+      "city": "Enterprise",
+      "population": 108481
+    },
+    {
+      "id": 4589387,
+      "city": "North Charleston",
+      "population": 108304
+    },
+    {
+      "id": 5793933,
+      "city": "Everett",
+      "population": 108010
+    },
+    {
+      "id": 4682464,
+      "city": "College Station",
+      "population": 107889
+    },
+    {
+      "id": 4169014,
+      "city": "Pompano Beach",
+      "population": 107762
+    },
+    {
+      "id": 12541728,
+      "city": "South Fulton",
+      "population": 107436
+    },
+    {
+      "id": 5377995,
+      "city": "Norwalk",
+      "population": 107140
+    }
+  ]
+}

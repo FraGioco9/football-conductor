@@ -1,0 +1,456 @@
+{
+  "code": "CMR",
+  "cities": [
+    {
+      "id": 2232593,
+      "city": "Douala",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 1338082,
+      "club_exception": false
+    },
+    {
+      "id": 2220957,
+      "city": "Yaoundé",
+      "region_id": "CMR-11",
+      "region": "Centre",
+      "country": "CMR",
+      "population": 1299369,
+      "club_exception": false
+    },
+    {
+      "id": 2234974,
+      "city": "Bamenda",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 420445,
+      "club_exception": false
+    },
+    {
+      "id": 2235189,
+      "city": "Bafoussam",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 373268,
+      "club_exception": false
+    },
+    {
+      "id": 2228373,
+      "city": "Maroua",
+      "region_id": "CMR-12",
+      "region": "Extrême-Nord",
+      "country": "CMR",
+      "population": 314122,
+      "club_exception": false
+    },
+    {
+      "id": 2224827,
+      "city": "Ngaoundéré",
+      "region_id": "CMR-10",
+      "region": "Adamaoua",
+      "country": "CMR",
+      "population": 238196,
+      "club_exception": false
+    },
+    {
+      "id": 2229752,
+      "city": "Kumba",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 225046,
+      "club_exception": false
+    },
+    {
+      "id": 2223763,
+      "city": "Nkongsamba",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 162309,
+      "club_exception": false
+    },
+    {
+      "id": 2233410,
+      "city": "Buea",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 140533,
+      "club_exception": false
+    },
+    {
+      "id": 2229798,
+      "city": "Kousséri",
+      "region_id": "CMR-12",
+      "region": "Extrême-Nord",
+      "country": "CMR",
+      "population": 139024,
+      "club_exception": false
+    },
+    {
+      "id": 2234359,
+      "city": "Bertoua",
+      "region_id": "CMR-04",
+      "region": "Est",
+      "country": "CMR",
+      "population": 137993,
+      "club_exception": false
+    },
+    {
+      "id": 2229411,
+      "city": "Limbe",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 131381,
+      "club_exception": false
+    },
+    {
+      "id": 2231506,
+      "city": "Foumban",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 130287,
+      "club_exception": false
+    },
+    {
+      "id": 2229748,
+      "city": "Kumbo",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 125124,
+      "club_exception": false
+    },
+    {
+      "id": 2232239,
+      "city": "Edéa",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 103861,
+      "club_exception": false
+    },
+    {
+      "id": 2232283,
+      "city": "Ébolowa",
+      "region_id": "CMR-14",
+      "region": "Sud",
+      "country": "CMR",
+      "population": 101363,
+      "club_exception": false
+    },
+    {
+      "id": 2232444,
+      "city": "Dschang",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 99582,
+      "club_exception": false
+    },
+    {
+      "id": 2221504,
+      "city": "Tiko",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 94836,
+      "club_exception": false
+    },
+    {
+      "id": 2229761,
+      "city": "Kribi",
+      "region_id": "CMR-14",
+      "region": "Sud",
+      "country": "CMR",
+      "population": 93482,
+      "club_exception": false
+    },
+    {
+      "id": 2228079,
+      "city": "Mbalmayo",
+      "region_id": "CMR-11",
+      "region": "Centre",
+      "country": "CMR",
+      "population": 82384,
+      "club_exception": false
+    },
+    {
+      "id": 2230876,
+      "city": "Guider",
+      "region_id": "CMR-13",
+      "region": "Nord",
+      "country": "CMR",
+      "population": 81608,
+      "club_exception": false
+    },
+    {
+      "id": 2222230,
+      "city": "Sangmélima",
+      "region_id": "CMR-14",
+      "region": "Sud",
+      "country": "CMR",
+      "population": 80036,
+      "club_exception": false
+    },
+    {
+      "id": 2227230,
+      "city": "Melong",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 76716,
+      "club_exception": false
+    },
+    {
+      "id": 2231504,
+      "city": "Foumbot",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 74319,
+      "club_exception": false
+    },
+    {
+      "id": 2235194,
+      "city": "Bafia",
+      "region_id": "CMR-11",
+      "region": "Centre",
+      "country": "CMR",
+      "population": 74050,
+      "club_exception": false
+    },
+    {
+      "id": 2227613,
+      "city": "Mbouda",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 71867,
+      "club_exception": false
+    },
+    {
+      "id": 2225728,
+      "city": "Mutengene",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 64054,
+      "club_exception": false
+    },
+    {
+      "id": 2225991,
+      "city": "Mora",
+      "region_id": "CMR-12",
+      "region": "Extrême-Nord",
+      "country": "CMR",
+      "population": 61523,
+      "club_exception": false
+    },
+    {
+      "id": 2227402,
+      "city": "Meïganga",
+      "region_id": "CMR-10",
+      "region": "Adamaoua",
+      "country": "CMR",
+      "population": 59426,
+      "club_exception": false
+    },
+    {
+      "id": 2221030,
+      "city": "Yagoua",
+      "region_id": "CMR-12",
+      "region": "Extrême-Nord",
+      "country": "CMR",
+      "population": 59069,
+      "club_exception": false
+    },
+    {
+      "id": 2229152,
+      "city": "Loum",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 58554,
+      "club_exception": false
+    },
+    {
+      "id": 2235196,
+      "city": "Bafang",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 54505,
+      "club_exception": false
+    },
+    {
+      "id": 2226275,
+      "city": "Mokolo",
+      "region_id": "CMR-12",
+      "region": "Extrême-Nord",
+      "country": "CMR",
+      "population": 51999,
+      "club_exception": false
+    },
+    {
+      "id": 2234663,
+      "city": "Batouri",
+      "region_id": "CMR-04",
+      "region": "Est",
+      "country": "CMR",
+      "population": 49422,
+      "club_exception": false
+    },
+    {
+      "id": 2234794,
+      "city": "Banyo",
+      "region_id": "CMR-10",
+      "region": "Adamaoua",
+      "country": "CMR",
+      "population": 47936,
+      "club_exception": false
+    },
+    {
+      "id": 2231319,
+      "city": "Garoua Boulaï",
+      "region_id": "CMR-04",
+      "region": "Est",
+      "country": "CMR",
+      "population": 46615,
+      "club_exception": false
+    },
+    {
+      "id": 2223293,
+      "city": "Obala",
+      "region_id": "CMR-11",
+      "region": "Centre",
+      "country": "CMR",
+      "population": 45321,
+      "club_exception": false
+    },
+    {
+      "id": 2223198,
+      "city": "Oku",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 44443,
+      "club_exception": false
+    },
+    {
+      "id": 2228005,
+      "city": "Mbanga",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 44155,
+      "club_exception": false
+    },
+    {
+      "id": 2225726,
+      "city": "Muyuka",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 43749,
+      "club_exception": false
+    },
+    {
+      "id": 2234865,
+      "city": "Bangangté",
+      "region_id": "CMR-08",
+      "region": "Ouest",
+      "country": "CMR",
+      "population": 43694,
+      "club_exception": false
+    },
+    {
+      "id": 2231482,
+      "city": "Fundong",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 43509,
+      "club_exception": false
+    },
+    {
+      "id": 2231564,
+      "city": "Fontem",
+      "region_id": "CMR-09",
+      "region": "South-West",
+      "country": "CMR",
+      "population": 42689,
+      "club_exception": false
+    },
+    {
+      "id": 2221053,
+      "city": "Wum",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 42457,
+      "club_exception": false
+    },
+    {
+      "id": 2228499,
+      "city": "Manjo",
+      "region_id": "CMR-05",
+      "region": "Littoral",
+      "country": "CMR",
+      "population": 41740,
+      "club_exception": false
+    },
+    {
+      "id": 2576483,
+      "city": "Ngaoundal",
+      "region_id": "CMR-10",
+      "region": "Adamaoua",
+      "country": "CMR",
+      "population": 40328,
+      "club_exception": false
+    },
+    {
+      "id": 2234942,
+      "city": "Ndop",
+      "region_id": "CMR-07",
+      "region": "North-West",
+      "country": "CMR",
+      "population": 40152,
+      "club_exception": false
+    },
+    {
+      "id": 2221530,
+      "city": "Tibati",
+      "region_id": "CMR-10",
+      "region": "Adamaoua",
+      "country": "CMR",
+      "population": 35673,
+      "club_exception": false
+    },
+    {
+      "id": 2221631,
+      "city": "Tchéboa",
+      "region_id": "CMR-13",
+      "region": "Nord",
+      "country": "CMR",
+      "population": 35199,
+      "club_exception": false
+    },
+    {
+      "id": 2231320,
+      "city": "Garoua",
+      "region_id": "CMR-13",
+      "region": "Nord",
+      "country": "CMR",
+      "population": 34957,
+      "club_exception": false
+    }
+  ],
+  "rank": 42
+}

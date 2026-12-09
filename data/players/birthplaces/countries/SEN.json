@@ -1,0 +1,1419 @@
+{
+  "code": "SEN",
+  "cities": [
+    {
+      "id": 2253354,
+      "city": "Dakar",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 2646503,
+      "club_exception": false
+    },
+    {
+      "id": 2246678,
+      "city": "Pikine",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 1170791,
+      "club_exception": false
+    },
+    {
+      "id": 2244322,
+      "city": "Touba",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 1120824,
+      "club_exception": false
+    },
+    {
+      "id": 2595778,
+      "city": "Guédiawaye",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 329659,
+      "club_exception": false
+    },
+    {
+      "id": 2244802,
+      "city": "Thiès",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 317763,
+      "club_exception": false
+    },
+    {
+      "id": 2250805,
+      "city": "Kaolack",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 298904,
+      "club_exception": false
+    },
+    {
+      "id": 2246512,
+      "city": "Rufisque",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 295459,
+      "club_exception": false
+    },
+    {
+      "id": 2248477,
+      "city": "Mbour",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 284189,
+      "club_exception": false
+    },
+    {
+      "id": 2246452,
+      "city": "Saint-Louis",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 254171,
+      "club_exception": false
+    },
+    {
+      "id": 2244799,
+      "city": "Thiès Nones",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 252320,
+      "club_exception": false
+    },
+    {
+      "id": 2243940,
+      "city": "Ziguinchor",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 214874,
+      "club_exception": false
+    },
+    {
+      "id": 2252309,
+      "city": "Diourbel",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 157554,
+      "club_exception": false
+    },
+    {
+      "id": 2244991,
+      "city": "Tambacounda",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 149071,
+      "club_exception": false
+    },
+    {
+      "id": 2249222,
+      "city": "Louga",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 113365,
+      "club_exception": false
+    },
+    {
+      "id": 2249782,
+      "city": "Kolda",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 103574,
+      "club_exception": false
+    },
+    {
+      "id": 2244386,
+      "city": "Tivaouane",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 102658,
+      "club_exception": false
+    },
+    {
+      "id": 2248698,
+      "city": "Mbaké",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 101451,
+      "club_exception": false
+    },
+    {
+      "id": 2244616,
+      "city": "Tiébo",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 100289,
+      "club_exception": false
+    },
+    {
+      "id": 2243973,
+      "city": "Yoff",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 89442,
+      "club_exception": false
+    },
+    {
+      "id": 2248385,
+      "city": "Keur Médoune",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 77255,
+      "club_exception": false
+    },
+    {
+      "id": 2246544,
+      "city": "Richard-Toll",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 73147,
+      "club_exception": false
+    },
+    {
+      "id": 2252132,
+      "city": "Dougnane",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 69556,
+      "club_exception": false
+    },
+    {
+      "id": 2254154,
+      "city": "Bargny",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 69242,
+      "club_exception": false
+    },
+    {
+      "id": 2251007,
+      "city": "Kaffrine",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 57307,
+      "club_exception": false
+    },
+    {
+      "id": 2247381,
+      "city": "Nguékhokh",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 47964,
+      "club_exception": false
+    },
+    {
+      "id": 2595640,
+      "city": "Diamniadio",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 47759,
+      "club_exception": false
+    },
+    {
+      "id": 2251084,
+      "city": "Joal",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 45903,
+      "club_exception": false
+    },
+    {
+      "id": 2253277,
+      "city": "Dara",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 45530,
+      "club_exception": false
+    },
+    {
+      "id": 2244177,
+      "city": "Vélingara",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 45431,
+      "club_exception": false
+    },
+    {
+      "id": 2245709,
+      "city": "Sébikhotane",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 42839,
+      "club_exception": false
+    },
+    {
+      "id": 2595222,
+      "city": "Sali",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 41811,
+      "club_exception": false
+    },
+    {
+      "id": 2247298,
+      "city": "Niakoul Rab",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 41570,
+      "club_exception": false
+    },
+    {
+      "id": 2248515,
+      "city": "Mboro",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 40811,
+      "club_exception": false
+    },
+    {
+      "id": 2251911,
+      "city": "Fatick",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 39361,
+      "club_exception": false
+    },
+    {
+      "id": 7670740,
+      "city": "Bambey",
+      "region_id": "SEN-03",
+      "region": "Diourbel",
+      "country": "SEN",
+      "population": 37374,
+      "club_exception": false
+    },
+    {
+      "id": 2248433,
+      "city": "Médina Gounas",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 36588,
+      "club_exception": false
+    },
+    {
+      "id": 11101616,
+      "city": "N’diareme limamoulaye",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 35171,
+      "club_exception": false
+    },
+    {
+      "id": 2247813,
+      "city": "Ndibène Dahra",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 32941,
+      "club_exception": false
+    },
+    {
+      "id": 2245704,
+      "city": "Sédhiou",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 31511,
+      "club_exception": false
+    },
+    {
+      "id": 2249554,
+      "city": "Koungheul",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 31149,
+      "club_exception": false
+    },
+    {
+      "id": 2250645,
+      "city": "Kédougou",
+      "region_id": "SEN-17",
+      "region": "Kédougou",
+      "country": "SEN",
+      "population": 30051,
+      "club_exception": false
+    },
+    {
+      "id": 2253901,
+      "city": "Bignona",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 28642,
+      "club_exception": false
+    },
+    {
+      "id": 2248752,
+      "city": "Matam",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 27695,
+      "club_exception": false
+    },
+    {
+      "id": 2248409,
+      "city": "Mékhé",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 27566,
+      "club_exception": false
+    },
+    {
+      "id": 2246922,
+      "city": "Ouro Sogui",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 27222,
+      "club_exception": false
+    },
+    {
+      "id": 2250982,
+      "city": "Kahone",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 26376,
+      "club_exception": false
+    },
+    {
+      "id": 2252685,
+      "city": "Diaoubé",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 26165,
+      "club_exception": false
+    },
+    {
+      "id": 2246608,
+      "city": "Poukham Un",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 24146,
+      "club_exception": false
+    },
+    {
+      "id": 2246606,
+      "city": "Pout",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 23728,
+      "club_exception": false
+    },
+    {
+      "id": 2250677,
+      "city": "Kayar",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 23585,
+      "club_exception": false
+    },
+    {
+      "id": 2253375,
+      "city": "Dagana",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 21750,
+      "club_exception": false
+    },
+    {
+      "id": 2249550,
+      "city": "Koungneul Sossé",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 20942,
+      "club_exception": false
+    },
+    {
+      "id": 2247157,
+      "city": "Nioro du Rip",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 20784,
+      "club_exception": false
+    },
+    {
+      "id": 2251230,
+      "city": "Guinguinéo",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 20340,
+      "club_exception": false
+    },
+    {
+      "id": 2249901,
+      "city": "Khombole",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 20321,
+      "club_exception": false
+    },
+    {
+      "id": 2247684,
+      "city": "Ndioum",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 20270,
+      "club_exception": false
+    },
+    {
+      "id": 2244786,
+      "city": "Thiadiaye",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 20168,
+      "club_exception": false
+    },
+    {
+      "id": 2250659,
+      "city": "Kébémer",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 19902,
+      "club_exception": false
+    },
+    {
+      "id": 2249281,
+      "city": "Linguère",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 19191,
+      "club_exception": false
+    },
+    {
+      "id": 2251470,
+      "city": "Goudomp",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 18239,
+      "club_exception": false
+    },
+    {
+      "id": 2251688,
+      "city": "Gandiaye",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 18239,
+      "club_exception": false
+    },
+    {
+      "id": 2249576,
+      "city": "Koumpentoum",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 15723,
+      "club_exception": false
+    },
+    {
+      "id": 2251490,
+      "city": "Gossas Village",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 15630,
+      "club_exception": false
+    },
+    {
+      "id": 2250668,
+      "city": "Kbombole",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 15587,
+      "club_exception": false
+    },
+    {
+      "id": 2250849,
+      "city": "Kanel",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 15244,
+      "club_exception": false
+    },
+    {
+      "id": 2244797,
+      "city": "Thilogne",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 15044,
+      "club_exception": false
+    },
+    {
+      "id": 8030383,
+      "city": "Mermoz Boabab",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 15000,
+      "club_exception": false
+    },
+    {
+      "id": 2245241,
+      "city": "Sokone",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 14745,
+      "club_exception": false
+    },
+    {
+      "id": 2250773,
+      "city": "Karang Poste",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 14624,
+      "club_exception": false
+    },
+    {
+      "id": 2247520,
+      "city": "Nganda",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 14369,
+      "club_exception": false
+    },
+    {
+      "id": 2245427,
+      "city": "Sintiou Bamambé",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 13823,
+      "club_exception": false
+    },
+    {
+      "id": 2249892,
+      "city": "Kidira",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 13551,
+      "club_exception": false
+    },
+    {
+      "id": 2254441,
+      "city": "Bakel",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 13329,
+      "club_exception": false
+    },
+    {
+      "id": 2247660,
+      "city": "Ndofane",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 12898,
+      "club_exception": false
+    },
+    {
+      "id": 2246780,
+      "city": "Passy",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 12571,
+      "club_exception": false
+    },
+    {
+      "id": 12640235,
+      "city": "Madina Wandifa",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 12205,
+      "club_exception": false
+    },
+    {
+      "id": 2246274,
+      "city": "Sangalkam",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 11915,
+      "club_exception": false
+    },
+    {
+      "id": 6650652,
+      "city": "Podor",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 11608,
+      "club_exception": false
+    },
+    {
+      "id": 2246523,
+      "city": "Ross-Bétio",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 11588,
+      "club_exception": false
+    },
+    {
+      "id": 2252473,
+      "city": "Diofior",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 11312,
+      "club_exception": false
+    },
+    {
+      "id": 2249545,
+      "city": "Kounkané",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 10798,
+      "club_exception": false
+    },
+    {
+      "id": 2250306,
+      "city": "Keur Madiabel",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 10542,
+      "club_exception": false
+    },
+    {
+      "id": 2247341,
+      "city": "Nguidjlone",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 10444,
+      "club_exception": false
+    },
+    {
+      "id": 2244497,
+      "city": "Tilogne Tokossel",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 10441,
+      "club_exception": false
+    },
+    {
+      "id": 2254689,
+      "city": "Amady Ounaré",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 10175,
+      "club_exception": false
+    },
+    {
+      "id": 2246522,
+      "city": "Rosso",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 9923,
+      "club_exception": false
+    },
+    {
+      "id": 2248777,
+      "city": "Marsassoum",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 9815,
+      "club_exception": false
+    },
+    {
+      "id": 2247507,
+      "city": "Ngaparou",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 9525,
+      "club_exception": false
+    },
+    {
+      "id": 2251178,
+      "city": "Haïré Lao",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 9472,
+      "club_exception": false
+    },
+    {
+      "id": 2246637,
+      "city": "Poponguine",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 8651,
+      "club_exception": false
+    },
+    {
+      "id": 2244436,
+      "city": "Tionk Essil",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 8389,
+      "club_exception": false
+    },
+    {
+      "id": 2245608,
+      "city": "Sibassor",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 8141,
+      "club_exception": false
+    },
+    {
+      "id": 2246861,
+      "city": "Pal",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 8133,
+      "club_exception": false
+    },
+    {
+      "id": 2251292,
+      "city": "Guéoul",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 8003,
+      "club_exception": false
+    },
+    {
+      "id": 2248788,
+      "city": "Malèm Hodar",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 7879,
+      "club_exception": false
+    },
+    {
+      "id": 2247044,
+      "city": "Waoundé",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 7816,
+      "club_exception": false
+    },
+    {
+      "id": 2252606,
+      "city": "Diawara",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 7541,
+      "club_exception": false
+    },
+    {
+      "id": 2247994,
+      "city": "Ndiagne",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 7496,
+      "club_exception": false
+    },
+    {
+      "id": 2252804,
+      "city": "Ndiamakouta",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 7179,
+      "club_exception": false
+    },
+    {
+      "id": 2251750,
+      "city": "Gaé",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 7148,
+      "club_exception": false
+    },
+    {
+      "id": 2253844,
+      "city": "Birkelane",
+      "region_id": "SEN-16",
+      "region": "Kaffrine",
+      "country": "SEN",
+      "population": 7011,
+      "club_exception": false
+    },
+    {
+      "id": 2245666,
+      "city": "Sémé",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 6891,
+      "club_exception": false
+    },
+    {
+      "id": 2251473,
+      "city": "Goudiry",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 6867,
+      "club_exception": false
+    },
+    {
+      "id": 2251791,
+      "city": "Foundiougne",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 6824,
+      "club_exception": false
+    },
+    {
+      "id": 2253522,
+      "city": "Bounkiling",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 6416,
+      "club_exception": false
+    },
+    {
+      "id": 2251544,
+      "city": "Goléré",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 6373,
+      "club_exception": false
+    },
+    {
+      "id": 2253408,
+      "city": "Dabo",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 6069,
+      "club_exception": false
+    },
+    {
+      "id": 2247108,
+      "city": "Odobéré",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 6029,
+      "club_exception": false
+    },
+    {
+      "id": 2252336,
+      "city": "Diouloulou",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 5920,
+      "club_exception": false
+    },
+    {
+      "id": 2251327,
+      "city": "Guédé",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 5600,
+      "club_exception": false
+    },
+    {
+      "id": 2245222,
+      "city": "Somone",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 5448,
+      "club_exception": false
+    },
+    {
+      "id": 2253037,
+      "city": "Dembankané",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 5293,
+      "club_exception": false
+    },
+    {
+      "id": 2251713,
+      "city": "Galoya Toucouleur",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 5288,
+      "club_exception": false
+    },
+    {
+      "id": 2245151,
+      "city": "Soum",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 5044,
+      "club_exception": false
+    },
+    {
+      "id": 2245186,
+      "city": "Soubalo Mbouba",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 4896,
+      "club_exception": false
+    },
+    {
+      "id": 2248507,
+      "city": "Mbouba",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 4896,
+      "club_exception": false
+    },
+    {
+      "id": 2246322,
+      "city": "Samine Escale",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 4848,
+      "club_exception": false
+    },
+    {
+      "id": 11072095,
+      "city": "Ndiandane",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 4839,
+      "club_exception": false
+    },
+    {
+      "id": 2244979,
+      "city": "Tanaf",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 4831,
+      "club_exception": false
+    },
+    {
+      "id": 2246901,
+      "city": "Oussouye",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 4828,
+      "club_exception": false
+    },
+    {
+      "id": 2246431,
+      "city": "Salémata",
+      "region_id": "SEN-17",
+      "region": "Kédougou",
+      "country": "SEN",
+      "population": 4752,
+      "club_exception": false
+    },
+    {
+      "id": 2252899,
+      "city": "Diakhao",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 4398,
+      "club_exception": false
+    },
+    {
+      "id": 2252615,
+      "city": "Diattakounda",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 4356,
+      "club_exception": false
+    },
+    {
+      "id": 2248508,
+      "city": "Mbos Ndiamb",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 4347,
+      "club_exception": false
+    },
+    {
+      "id": 2248512,
+      "city": "Mbos",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 4347,
+      "club_exception": false
+    },
+    {
+      "id": 2249677,
+      "city": "Kotiari",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 4243,
+      "club_exception": false
+    },
+    {
+      "id": 2246717,
+      "city": "Pété",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 4211,
+      "club_exception": false
+    },
+    {
+      "id": 2251936,
+      "city": "Fas",
+      "region_id": "SEN-10",
+      "region": "Kaolack",
+      "country": "SEN",
+      "population": 3904,
+      "club_exception": false
+    },
+    {
+      "id": 2245673,
+      "city": "Sélikénié",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 3677,
+      "club_exception": false
+    },
+    {
+      "id": 2245762,
+      "city": "Saré Yoba Diéga",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 3551,
+      "club_exception": false
+    },
+    {
+      "id": 6620952,
+      "city": "Warang",
+      "region_id": "SEN-07",
+      "region": "Thiès",
+      "country": "SEN",
+      "population": 3500,
+      "club_exception": false
+    },
+    {
+      "id": 2247062,
+      "city": "Oualaldé",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 3224,
+      "club_exception": false
+    },
+    {
+      "id": 2245591,
+      "city": "Séndou",
+      "region_id": "SEN-01",
+      "region": "Dakar",
+      "country": "SEN",
+      "population": 3125,
+      "club_exception": false
+    },
+    {
+      "id": 2246772,
+      "city": "Pata",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 3118,
+      "club_exception": false
+    },
+    {
+      "id": 2252737,
+      "city": "Diana Malari",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 3066,
+      "club_exception": false
+    },
+    {
+      "id": 2252564,
+      "city": "Démèt",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 3042,
+      "club_exception": false
+    },
+    {
+      "id": 11497858,
+      "city": "Demette",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 3042,
+      "club_exception": false
+    },
+    {
+      "id": 2246585,
+      "city": "Ranérou",
+      "region_id": "SEN-15",
+      "region": "Matam",
+      "country": "SEN",
+      "population": 3027,
+      "club_exception": false
+    },
+    {
+      "id": 2248412,
+      "city": "Médina-Yorofoula",
+      "region_id": "SEN-11",
+      "region": "Kolda",
+      "country": "SEN",
+      "population": 3000,
+      "club_exception": false
+    },
+    {
+      "id": 2246188,
+      "city": "Saraya",
+      "region_id": "SEN-17",
+      "region": "Kédougou",
+      "country": "SEN",
+      "population": 2726,
+      "club_exception": false
+    },
+    {
+      "id": 2253805,
+      "city": "Bodé",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 2466,
+      "club_exception": false
+    },
+    {
+      "id": 11072096,
+      "city": "Diatar",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 2353,
+      "club_exception": false
+    },
+    {
+      "id": 2248461,
+      "city": "Mboyo",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 2266,
+      "club_exception": false
+    },
+    {
+      "id": 2254762,
+      "city": "Adéane",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 2115,
+      "club_exception": false
+    },
+    {
+      "id": 2248910,
+      "city": "Malèm Niani",
+      "region_id": "SEN-05",
+      "region": "Tambacounda",
+      "country": "SEN",
+      "population": 2080,
+      "club_exception": false
+    },
+    {
+      "id": 7302183,
+      "city": "Cap Skirring",
+      "region_id": "SEN-12",
+      "region": "Ziguinchor",
+      "country": "SEN",
+      "population": 1822,
+      "club_exception": false
+    },
+    {
+      "id": 2248563,
+      "city": "Mbeuleukhé",
+      "region_id": "SEN-13",
+      "region": "Louga",
+      "country": "SEN",
+      "population": 1510,
+      "club_exception": false
+    },
+    {
+      "id": 2250501,
+      "city": "Keur Babakar Toumbou",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 900,
+      "club_exception": false
+    },
+    {
+      "id": 7118123,
+      "city": "Baboucar Toumbou",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 900,
+      "club_exception": false
+    },
+    {
+      "id": 2247123,
+      "city": "Noumofoukha",
+      "region_id": "SEN-17",
+      "region": "Kédougou",
+      "country": "SEN",
+      "population": 600,
+      "club_exception": false
+    },
+    {
+      "id": 2252733,
+      "city": "Diambo",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 551,
+      "club_exception": false
+    },
+    {
+      "id": 2245559,
+      "city": "Syllacounda",
+      "region_id": "SEN-18",
+      "region": "Sédhiou",
+      "country": "SEN",
+      "population": 500,
+      "club_exception": false
+    },
+    {
+      "id": 7118124,
+      "city": "Samba Diallo",
+      "region_id": "SEN-09",
+      "region": "Fatick",
+      "country": "SEN",
+      "population": 500,
+      "club_exception": false
+    },
+    {
+      "id": 2249701,
+      "city": "Korkadié",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 498,
+      "club_exception": false
+    },
+    {
+      "id": 2249715,
+      "city": "Kopé",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 307,
+      "club_exception": false
+    },
+    {
+      "id": 2251324,
+      "city": "Guédé Ouro",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 260,
+      "club_exception": false
+    },
+    {
+      "id": 2252162,
+      "city": "Donaye",
+      "region_id": "SEN-14",
+      "region": "Saint-Louis",
+      "country": "SEN",
+      "population": 170,
+      "club_exception": false
+    }
+  ],
+  "rank": 18
+}

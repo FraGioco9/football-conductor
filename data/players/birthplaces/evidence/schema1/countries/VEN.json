@@ -1,0 +1,256 @@
+{
+  "code": "VEN",
+  "rank": 49,
+  "cities": [
+    {
+      "id": 3646738,
+      "city": "Caracas",
+      "population": 3000000
+    },
+    {
+      "id": 3633009,
+      "city": "Maracaibo",
+      "population": 1752602
+    },
+    {
+      "id": 3625549,
+      "city": "Valencia",
+      "population": 1619470
+    },
+    {
+      "id": 3648522,
+      "city": "Barquisimeto",
+      "population": 1240714
+    },
+    {
+      "id": 3645528,
+      "city": "Ciudad Guayana",
+      "population": 978202
+    },
+    {
+      "id": 3648559,
+      "city": "Barcelona",
+      "population": 815141
+    },
+    {
+      "id": 3778045,
+      "city": "Maturín",
+      "population": 647459
+    },
+    {
+      "id": 3632998,
+      "city": "Maracay",
+      "population": 464700
+    },
+    {
+      "id": 3645532,
+      "city": "Ciudad Bolívar",
+      "population": 412619
+    },
+    {
+      "id": 3644768,
+      "city": "Cumaná",
+      "population": 405626
+    },
+    {
+      "id": 3648546,
+      "city": "Barinas",
+      "population": 397279
+    },
+    {
+      "id": 3629672,
+      "city": "Puerto La Cruz",
+      "population": 370000
+    },
+    {
+      "id": 3630297,
+      "city": "Petare",
+      "population": 364684
+    },
+    {
+      "id": 3647651,
+      "city": "Cabimas",
+      "population": 351736
+    },
+    {
+      "id": 3625829,
+      "city": "Turmero",
+      "population": 344700
+    },
+    {
+      "id": 3632308,
+      "city": "Mérida",
+      "population": 300000
+    },
+    {
+      "id": 3628473,
+      "city": "San Cristóbal",
+      "population": 289852
+    },
+    {
+      "id": 3487903,
+      "city": "Alto Barinas",
+      "population": 284289
+    },
+    {
+      "id": 3627047,
+      "city": "Santa Teresa del Tuy",
+      "population": 278890
+    },
+    {
+      "id": 3633622,
+      "city": "Los Teques",
+      "population": 252242
+    },
+    {
+      "id": 3640049,
+      "city": "Guarenas",
+      "population": 248588
+    },
+    {
+      "id": 3645213,
+      "city": "Coro",
+      "population": 246657
+    },
+    {
+      "id": 3625542,
+      "city": "Valera",
+      "population": 244708
+    },
+    {
+      "id": 3648439,
+      "city": "Baruta",
+      "population": 244216
+    },
+    {
+      "id": 3645527,
+      "city": "Ciudad Ojeda",
+      "population": 240283
+    },
+    {
+      "id": 3805673,
+      "city": "San Fernando de Apure",
+      "population": 229197
+    },
+    {
+      "id": 3639898,
+      "city": "Guatire",
+      "population": 227666
+    },
+    {
+      "id": 3641351,
+      "city": "El Tigre",
+      "population": 222450
+    },
+    {
+      "id": 3629965,
+      "city": "Porlamar",
+      "population": 216234
+    },
+    {
+      "id": 3628423,
+      "city": "San Felipe",
+      "population": 206270
+    },
+    {
+      "id": 3640465,
+      "city": "Guacara",
+      "population": 198883
+    },
+    {
+      "id": 3649833,
+      "city": "Acarigua",
+      "population": 188278
+    },
+    {
+      "id": 3644918,
+      "city": "Cúa",
+      "population": 182558
+    },
+    {
+      "id": 3649017,
+      "city": "Araure",
+      "population": 181820
+    },
+    {
+      "id": 3637012,
+      "city": "Lander",
+      "population": 176346
+    },
+    {
+      "id": 3629706,
+      "city": "Puerto Cabello",
+      "population": 174000
+    },
+    {
+      "id": 3647444,
+      "city": "Calabozo",
+      "population": 168605
+    },
+    {
+      "id": 3646382,
+      "city": "Carúpano",
+      "population": 167187
+    },
+    {
+      "id": 3631412,
+      "city": "Ocumare del Tuy",
+      "population": 166072
+    },
+    {
+      "id": 3641099,
+      "city": "El Vigía",
+      "population": 162289
+    },
+    {
+      "id": 3628053,
+      "city": "San Juan de los Morros",
+      "population": 160868
+    },
+    {
+      "id": 3625515,
+      "city": "Valle de La Pascua",
+      "population": 153136
+    },
+    {
+      "id": 3642833,
+      "city": "El Limón",
+      "population": 148247
+    },
+    {
+      "id": 3629576,
+      "city": "Punto Fijo",
+      "population": 141729
+    },
+    {
+      "id": 3486270,
+      "city": "Anaco",
+      "population": 139397
+    },
+    {
+      "id": 3626402,
+      "city": "Táriba",
+      "population": 138402
+    },
+    {
+      "id": 3633444,
+      "city": "Machiques",
+      "population": 132734
+    },
+    {
+      "id": 3645854,
+      "city": "Charallave",
+      "population": 129182
+    },
+    {
+      "id": 3630932,
+      "city": "Palo Negro",
+      "population": 128875
+    },
+    {
+      "id": 3634922,
+      "city": "La Victoria",
+      "population": 126721
+    }
+  ]
+}

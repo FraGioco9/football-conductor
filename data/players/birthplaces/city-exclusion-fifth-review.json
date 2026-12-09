@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "CIV": {
+      "ids": [
+        2287981
+      ],
+      "reason": "Guézon in Kaadé (Guiglo), 1,144 inhabitants in 2014, below ranked catalog threshold; not Guézon in Facobly."
+    }
+  },
+  "population_overrides": [
+    {
+      "id": 7849877,
+      "previous_population": 23595,
+      "population": 14530,
+      "year": 2014,
+      "source": "https://www.ins.ci/documents/rgph/NAWA.pdf#page=12",
+      "reason": "Belleville in Dapéoua, locality population, not subprefecture."
+    },
+    {
+      "id": 12688221,
+      "previous_population": 23595,
+      "population": 18202,
+      "year": 2014,
+      "source": "https://ins.ci/documents/rgph/HAUT_SASSANDRA.pdf",
+      "reason": "Belle-Ville in Zoukougbeu, locality population."
+    },
+    {
+      "id": 2287980,
+      "previous_population": 20057,
+      "population": 15410,
+      "year": 2021,
+      "source": "https://media-files.abidjan.net/document/docs/document_r01rn3es3ii.pdf",
+      "reason": "Guézon in Duékoué, 2021 locality population, not subprefecture."
+    }
+  ],
+  "excluded_evidence": {
+    "id": 2287981,
+    "population": 1144,
+    "year": 2014,
+    "source": "https://fr.scribd.com/document/819712652/Cav-Ally",
+    "location": "Kaadé, Guiglo",
+    "coordinate_reference": "https://mapcarta.com/16921640"
+  },
+  "notes": "2014 locality census used for Belleville because comparable newer locality counts were not established; PDF text available but screenshot retrieval failed. Keep distinct Belleville records. Preserve existing regional taxonomy."
+}

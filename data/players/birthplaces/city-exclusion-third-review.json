@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "BRA": {
+      "ids": [
+        3466489,
+        12432979,
+        11184422,
+        3462672,
+        12432982,
+        3461936,
+        12432973,
+        13450916,
+        3448742
+      ],
+      "parent": 3469058,
+      "reason": "Brasília federal district administrative regions overlap official aggregate; São José duplicate retain 3448744"
+    },
+    "COL": {
+      "ids": [
+        3688451
+      ],
+      "parent": 3688452,
+      "reason": "Duplicate Buenaventura same municipality"
+    },
+    "IRN": {
+      "ids": [
+        144794
+      ],
+      "parent": 144795,
+      "reason": "Abyek duplicate/misassigned Markazi; retain Qazvin record"
+    }
+  },
+  "population_overrides": [
+    {
+      "id": 3469058,
+      "population": 2817381,
+      "year": 2022,
+      "source": "https://www.ibge.gov.br/cidades-e-estados/df/brasilia.html",
+      "reason": "Official whole federal district census total, replacing mixed city/administrative region population boundary"
+    }
+  ],
+  "references": [
+    "https://agenciagov.ebc.com.br/noticias/202403/censo-2022-informacoes-de-populacao-e-domicilios-por-setores-censitarios-auxiliam-gestao-publica",
+    "https://www.ibge.gov.br/cidades-e-estados/df/",
+    "https://www.ibge.gov.br/cidades-e-estados/sc/sao-jose.html",
+    "https://mapcarta.com/pt/S%C3%A3o_Jos%C3%A9",
+    "https://www.geonames.org/3688452/buenaventura.html",
+    "https://mapcarta.com/es/Buenaventura",
+    "https://mapcarta.com/12635268"
+  ],
+  "notes": "Keep all unrelated homonyms pending individual review; no automatic deletion based on names or proximity alone."
+}

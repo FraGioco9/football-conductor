@@ -1,0 +1,1506 @@
+{
+  "code": "JPN",
+  "rank": 17,
+  "cities": [
+    {
+      "id": 1850147,
+      "city": "Tokyo",
+      "population": 9733276
+    },
+    {
+      "id": 1848354,
+      "city": "Yokohama",
+      "population": 3777491
+    },
+    {
+      "id": 1853909,
+      "city": "Osaka",
+      "population": 2753862
+    },
+    {
+      "id": 1856057,
+      "city": "Nagoya",
+      "population": 2332176
+    },
+    {
+      "id": 2128295,
+      "city": "Sapporo",
+      "population": 1973832
+    },
+    {
+      "id": 1863967,
+      "city": "Fukuoka",
+      "population": 1612392
+    },
+    {
+      "id": 1859642,
+      "city": "Kawasaki",
+      "population": 1538262
+    },
+    {
+      "id": 1859171,
+      "city": "Kobe",
+      "population": 1525152
+    },
+    {
+      "id": 1857910,
+      "city": "Kyoto",
+      "population": 1463723
+    },
+    {
+      "id": 6940394,
+      "city": "Saitama",
+      "population": 1324854
+    },
+    {
+      "id": 1862415,
+      "city": "Hiroshima",
+      "population": 1200754
+    },
+    {
+      "id": 2111149,
+      "city": "Sendai",
+      "population": 1096704
+    },
+    {
+      "id": 2113015,
+      "city": "Chiba",
+      "population": 979768
+    },
+    {
+      "id": 1859307,
+      "city": "Kitakyushu",
+      "population": 940978
+    },
+    {
+      "id": 1853195,
+      "city": "Sakai",
+      "population": 826161
+    },
+    {
+      "id": 1855431,
+      "city": "Niigata",
+      "population": 797591
+    },
+    {
+      "id": 1863289,
+      "city": "Hamamatsu",
+      "population": 791707
+    },
+    {
+      "id": 8469289,
+      "city": "Ōta",
+      "population": 748081
+    },
+    {
+      "id": 1858421,
+      "city": "Kumamoto",
+      "population": 738907
+    },
+    {
+      "id": 1865689,
+      "city": "Aihara",
+      "population": 725493
+    },
+    {
+      "id": 1854383,
+      "city": "Okayama",
+      "population": 724691
+    },
+    {
+      "id": 11611609,
+      "city": "Sagamihara",
+      "population": 720780
+    },
+    {
+      "id": 1851717,
+      "city": "Shizuoka",
+      "population": 693389
+    },
+    {
+      "id": 1859730,
+      "city": "Kawaguchi",
+      "population": 607373
+    },
+    {
+      "id": 1860827,
+      "city": "Kagoshima",
+      "population": 595049
+    },
+    {
+      "id": 1863440,
+      "city": "Hachiōji",
+      "population": 579355
+    },
+    {
+      "id": 11209896,
+      "city": "Kotō",
+      "population": 543730
+    },
+    {
+      "id": 1862627,
+      "city": "Himeji",
+      "population": 530495
+    },
+    {
+      "id": 1849053,
+      "city": "Utsunomiya",
+      "population": 518757
+    },
+    {
+      "id": 1926099,
+      "city": "Matsuyama",
+      "population": 511192
+    },
+    {
+      "id": 1857553,
+      "city": "Matsudo",
+      "population": 498575
+    },
+    {
+      "id": 1862752,
+      "city": "Higashiosaka",
+      "population": 493940
+    },
+    {
+      "id": 1855207,
+      "city": "Nishinomiya",
+      "population": 485587
+    },
+    {
+      "id": 1858311,
+      "city": "Kurashiki",
+      "population": 483576
+    },
+    {
+      "id": 1854487,
+      "city": "Ōita",
+      "population": 477715
+    },
+    {
+      "id": 1863917,
+      "city": "Fukuyama",
+      "population": 468812
+    },
+    {
+      "id": 1860243,
+      "city": "Kanazawa",
+      "population": 466029
+    },
+    {
+      "id": 1865387,
+      "city": "Amagasaki",
+      "population": 459593
+    },
+    {
+      "id": 8469284,
+      "city": "Katsushika",
+      "population": 453093
+    },
+    {
+      "id": 1864092,
+      "city": "Fujisawa",
+      "population": 439728
+    },
+    {
+      "id": 1859924,
+      "city": "Kashiwa",
+      "population": 433436
+    },
+    {
+      "id": 1857871,
+      "city": "Machida",
+      "population": 431079
+    },
+    {
+      "id": 1849814,
+      "city": "Toyota",
+      "population": 426162
+    },
+    {
+      "id": 1852139,
+      "city": "Shinagawa",
+      "population": 422488
+    },
+    {
+      "id": 1851100,
+      "city": "Takamatsu",
+      "population": 418994
+    },
+    {
+      "id": 1849876,
+      "city": "Toyama",
+      "population": 415844
+    },
+    {
+      "id": 1848313,
+      "city": "Yokosuka",
+      "population": 409478
+    },
+    {
+      "id": 1856177,
+      "city": "Nagasaki",
+      "population": 409118
+    },
+    {
+      "id": 1862540,
+      "city": "Hirakata",
+      "population": 406331
+    },
+    {
+      "id": 1863641,
+      "city": "Gifu",
+      "population": 402557
+    },
+    {
+      "id": 1849837,
+      "city": "Toyonaka",
+      "population": 401558
+    },
+    {
+      "id": 1856717,
+      "city": "Miyazaki",
+      "population": 401339
+    },
+    {
+      "id": 1851483,
+      "city": "Suita",
+      "population": 385567
+    },
+    {
+      "id": 1854376,
+      "city": "Okazaki",
+      "population": 384654
+    },
+    {
+      "id": 1861949,
+      "city": "Ichinomiya",
+      "population": 380073
+    },
+    {
+      "id": 1849846,
+      "city": "Toyohashi",
+      "population": 377453
+    },
+    {
+      "id": 1852383,
+      "city": "Minato",
+      "population": 375339
+    },
+    {
+      "id": 1851002,
+      "city": "Takasaki",
+      "population": 372973
+    },
+    {
+      "id": 1856215,
+      "city": "Nagano",
+      "population": 372760
+    },
+    {
+      "id": 1855612,
+      "city": "Nara-shi",
+      "population": 367353
+    },
+    {
+      "id": 2112539,
+      "city": "Iwaki",
+      "population": 357309
+    },
+    {
+      "id": 1926004,
+      "city": "Wakayama",
+      "population": 356729
+    },
+    {
+      "id": 1859740,
+      "city": "Kawagoe",
+      "population": 354571
+    },
+    {
+      "id": 1850910,
+      "city": "Takatsuki",
+      "population": 354468
+    },
+    {
+      "id": 1858729,
+      "city": "Koshigaya",
+      "population": 345353
+    },
+    {
+      "id": 1853574,
+      "city": "Ōtsu",
+      "population": 345070
+    },
+    {
+      "id": 8715035,
+      "city": "Nakano",
+      "population": 344880
+    },
+    {
+      "id": 1850181,
+      "city": "Tokorozawa",
+      "population": 344194
+    },
+    {
+      "id": 2130629,
+      "city": "Asahikawa",
+      "population": 333530
+    },
+    {
+      "id": 1857843,
+      "city": "Maebashi",
+      "population": 332149
+    },
+    {
+      "id": 8469285,
+      "city": "Kita",
+      "population": 332140
+    },
+    {
+      "id": 1859146,
+      "city": "Kochi",
+      "population": 332059
+    },
+    {
+      "id": 2112141,
+      "city": "Kōriyama",
+      "population": 327692
+    },
+    {
+      "id": 1856035,
+      "city": "Naha",
+      "population": 317625
+    },
+    {
+      "id": 1859891,
+      "city": "Kasugai",
+      "population": 308681
+    },
+    {
+      "id": 2113126,
+      "city": "Akita",
+      "population": 307672
+    },
+    {
+      "id": 1848373,
+      "city": "Yokkaichi",
+      "population": 305424
+    },
+    {
+      "id": 1847966,
+      "city": "Akashi",
+      "population": 303601
+    },
+    {
+      "id": 1858088,
+      "city": "Kurume",
+      "population": 303579
+    },
+    {
+      "id": 2130658,
+      "city": "Aomori",
+      "population": 298394
+    },
+    {
+      "id": 2112923,
+      "city": "Fukushima",
+      "population": 294237
+    },
+    {
+      "id": 2111834,
+      "city": "Morioka",
+      "population": 290700
+    },
+    {
+      "id": 1862033,
+      "city": "Ibaraki",
+      "population": 287730
+    },
+    {
+      "id": 2112664,
+      "city": "Ichihara",
+      "population": 283531
+    },
+    {
+      "id": 2130188,
+      "city": "Hakodate",
+      "population": 275730
+    },
+    {
+      "id": 1849796,
+      "city": "Tsu",
+      "population": 274537
+    },
+    {
+      "id": 1848522,
+      "city": "Yao",
+      "population": 273213
+    },
+    {
+      "id": 1860704,
+      "city": "Kakogawachō-honmachi",
+      "population": 271634
+    },
+    {
+      "id": 2111901,
+      "city": "Mito",
+      "population": 270685
+    },
+    {
+      "id": 1850158,
+      "city": "Tokushima",
+      "population": 267345
+    },
+    {
+      "id": 1856199,
+      "city": "Nagaoka",
+      "population": 266936
+    },
+    {
+      "id": 1852225,
+      "city": "Shimonoseki",
+      "population": 265684
+    },
+    {
+      "id": 11611632,
+      "city": "Fuchū",
+      "population": 262790
+    },
+    {
+      "id": 1863985,
+      "city": "Fukui-shi",
+      "population": 262328
+    },
+    {
+      "id": 13353696,
+      "city": "Minato City",
+      "population": 260486
+    },
+    {
+      "id": 1862462,
+      "city": "Hiratsuka",
+      "population": 258422
+    },
+    {
+      "id": 1851604,
+      "city": "Sōka",
+      "population": 249645
+    },
+    {
+      "id": 2110556,
+      "city": "Yamagata",
+      "population": 248772
+    },
+    {
+      "id": 1864134,
+      "city": "Fuji",
+      "population": 245392
+    },
+    {
+      "id": 1852899,
+      "city": "Sasebo",
+      "population": 243223
+    },
+    {
+      "id": 1864624,
+      "city": "Chigasaki",
+      "population": 242798
+    },
+    {
+      "id": 1864518,
+      "city": "Chōfu",
+      "population": 242614
+    },
+    {
+      "id": 11611478,
+      "city": "Yamato",
+      "population": 242065
+    },
+    {
+      "id": 2110681,
+      "city": "Tsukuba",
+      "population": 241656
+    },
+    {
+      "id": 1857519,
+      "city": "Matsumoto",
+      "population": 241145
+    },
+    {
+      "id": 2130203,
+      "city": "Hachinohe",
+      "population": 239046
+    },
+    {
+      "id": 6697563,
+      "city": "Neyagawa",
+      "population": 238549
+    },
+    {
+      "id": 1853303,
+      "city": "Saga",
+      "population": 233301
+    },
+    {
+      "id": 1859884,
+      "city": "Kasukabe",
+      "population": 229792
+    },
+    {
+      "id": 1865714,
+      "city": "Ageo",
+      "population": 226940
+    },
+    {
+      "id": 1851012,
+      "city": "Takarazuka",
+      "population": 226432
+    },
+    {
+      "id": 1853677,
+      "city": "Ōta",
+      "population": 224358
+    },
+    {
+      "id": 1857144,
+      "city": "Minamirinkan",
+      "population": 224015
+    },
+    {
+      "id": 1847963,
+      "city": "Atsugi",
+      "population": 223960
+    },
+    {
+      "id": 1858296,
+      "city": "Kure",
+      "population": 214592
+    },
+    {
+      "id": 1861436,
+      "city": "Isesaki",
+      "population": 211850
+    },
+    {
+      "id": 1850692,
+      "city": "Nishi-Tokyo-shi",
+      "population": 207388
+    },
+    {
+      "id": 1859383,
+      "city": "Kishiwada",
+      "population": 205561
+    },
+    {
+      "id": 1857550,
+      "city": "Matsue",
+      "population": 203616
+    },
+    {
+      "id": 1856184,
+      "city": "Nagareyama",
+      "population": 200136
+    },
+    {
+      "id": 6822182,
+      "city": "Yachiyo",
+      "population": 199498
+    },
+    {
+      "id": 11611930,
+      "city": "Kodaira",
+      "population": 198739
+    },
+    {
+      "id": 1861310,
+      "city": "Itami",
+      "population": 198138
+    },
+    {
+      "id": 11611627,
+      "city": "Higashihiroshima",
+      "population": 196608
+    },
+    {
+      "id": 1851348,
+      "city": "Suzuka",
+      "population": 195670
+    },
+    {
+      "id": 1858428,
+      "city": "Kumagaya",
+      "population": 195277
+    },
+    {
+      "id": 1848689,
+      "city": "Yamaguchi",
+      "population": 193966
+    },
+    {
+      "id": 1849372,
+      "city": "Uji",
+      "population": 192925
+    },
+    {
+      "id": 1862599,
+      "city": "Hino",
+      "population": 190435
+    },
+    {
+      "id": 1859100,
+      "city": "Kofu",
+      "population": 189591
+    },
+    {
+      "id": 1854902,
+      "city": "Numazu",
+      "population": 189486
+    },
+    {
+      "id": 6825489,
+      "city": "Jōetsu",
+      "population": 189430
+    },
+    {
+      "id": 1854747,
+      "city": "Odawara",
+      "population": 188856
+    },
+    {
+      "id": 1865294,
+      "city": "Anjō",
+      "population": 188693
+    },
+    {
+      "id": 1849892,
+      "city": "Tottori-shi",
+      "population": 188465
+    },
+    {
+      "id": 1849845,
+      "city": "Toyokawa",
+      "population": 184661
+    },
+    {
+      "id": 1861107,
+      "city": "Izumi",
+      "population": 184615
+    },
+    {
+      "id": 11611487,
+      "city": "Tachikawa",
+      "population": 183581
+    },
+    {
+      "id": 11612347,
+      "city": "Narashino",
+      "population": 176197
+    },
+    {
+      "id": 2127733,
+      "city": "Tomakomai",
+      "population": 174806
+    },
+    {
+      "id": 2112708,
+      "city": "Hitachi",
+      "population": 174508
+    },
+    {
+      "id": 2111220,
+      "city": "Sakura",
+      "population": 173740
+    },
+    {
+      "id": 1849498,
+      "city": "Ube",
+      "population": 173733
+    },
+    {
+      "id": 1860672,
+      "city": "Kamakura",
+      "population": 172929
+    },
+    {
+      "id": 1861084,
+      "city": "Izumo",
+      "population": 172775
+    },
+    {
+      "id": 1849186,
+      "city": "Urayasu",
+      "population": 171362
+    },
+    {
+      "id": 1926134,
+      "city": "Imabari",
+      "population": 170986
+    },
+    {
+      "id": 1851032,
+      "city": "Takaoka",
+      "population": 170077
+    },
+    {
+      "id": 1855189,
+      "city": "Nishio",
+      "population": 169984
+    },
+    {
+      "id": 13353695,
+      "city": "Chūō",
+      "population": 169179
+    },
+    {
+      "id": 2130057,
+      "city": "Hirosaki",
+      "population": 168739
+    },
+    {
+      "id": 2129376,
+      "city": "Kushiro",
+      "population": 167875
+    },
+    {
+      "id": 1853483,
+      "city": "Oyama",
+      "population": 167647
+    },
+    {
+      "id": 1861171,
+      "city": "Iwata",
+      "population": 166672
+    },
+    {
+      "id": 2128815,
+      "city": "Obihiro",
+      "population": 166536
+    },
+    {
+      "id": 6822138,
+      "city": "Niiza",
+      "population": 166017
+    },
+    {
+      "id": 1863431,
+      "city": "Hadano",
+      "population": 163787
+    },
+    {
+      "id": 1854703,
+      "city": "Ōgaki",
+      "population": 161539
+    },
+    {
+      "id": 1856775,
+      "city": "Miyakonojō",
+      "population": 161137
+    },
+    {
+      "id": 1907146,
+      "city": "Sayama",
+      "population": 160843
+    },
+    {
+      "id": 11468431,
+      "city": "Matsusaka",
+      "population": 159145
+    },
+    {
+      "id": 1850311,
+      "city": "Tochigi",
+      "population": 159056
+    },
+    {
+      "id": 1849429,
+      "city": "Ueda",
+      "population": 157480
+    },
+    {
+      "id": 6822096,
+      "city": "Hitachi-Naka",
+      "population": 156581
+    },
+    {
+      "id": 2112312,
+      "city": "Katsuta",
+      "population": 155968
+    },
+    {
+      "id": 1859675,
+      "city": "Kawanishi",
+      "population": 155165
+    },
+    {
+      "id": 1855078,
+      "city": "Noda",
+      "population": 154114
+    },
+    {
+      "id": 1860034,
+      "city": "Kariya",
+      "population": 153834
+    },
+    {
+      "id": 7279570,
+      "city": "Higashimurayama",
+      "population": 151815
+    },
+    {
+      "id": 1858445,
+      "city": "Kukichūō",
+      "population": 150582
+    },
+    {
+      "id": 1856367,
+      "city": "Musashino",
+      "population": 150149
+    },
+    {
+      "id": 11612583,
+      "city": "Shūnan",
+      "population": 149632
+    },
+    {
+      "id": 1858926,
+      "city": "Komaki",
+      "population": 148872
+    },
+    {
+      "id": 1848277,
+      "city": "Yonago",
+      "population": 148720
+    },
+    {
+      "id": 6822129,
+      "city": "Tama",
+      "population": 148285
+    },
+    {
+      "id": 6822163,
+      "city": "Iruma",
+      "population": 147166
+    },
+    {
+      "id": 1864132,
+      "city": "Fujieda",
+      "population": 145032
+    },
+    {
+      "id": 1865005,
+      "city": "Ashikaga",
+      "population": 144746
+    },
+    {
+      "id": 1860735,
+      "city": "Kakamigahara",
+      "population": 144521
+    },
+    {
+      "id": 6822099,
+      "city": "Tsuchiura",
+      "population": 144399
+    },
+    {
+      "id": 1858067,
+      "city": "Kusatsu",
+      "population": 143913
+    },
+    {
+      "id": 1856584,
+      "city": "Moriguchi",
+      "population": 143096
+    },
+    {
+      "id": 1894616,
+      "city": "Okinawa",
+      "population": 142752
+    },
+    {
+      "id": 6822137,
+      "city": "Misato, Saitama",
+      "population": 142145
+    },
+    {
+      "id": 1907299,
+      "city": "Asaka",
+      "population": 141083
+    },
+    {
+      "id": 1907301,
+      "city": "Shimotoda",
+      "population": 140899
+    },
+    {
+      "id": 2112576,
+      "city": "Ishinomaki",
+      "population": 140151
+    },
+    {
+      "id": 11468429,
+      "city": "Kuwana",
+      "population": 140051
+    },
+    {
+      "id": 1848774,
+      "city": "Yaizu",
+      "population": 139578
+    },
+    {
+      "id": 1859093,
+      "city": "Koga",
+      "population": 139344
+    },
+    {
+      "id": 1857046,
+      "city": "Minoh",
+      "population": 136868
+    },
+    {
+      "id": 6822128,
+      "city": "Ebina",
+      "population": 136516
+    },
+    {
+      "id": 1859393,
+      "city": "Kisarazu",
+      "population": 136166
+    },
+    {
+      "id": 1861464,
+      "city": "Isahaya",
+      "population": 135546
+    },
+    {
+      "id": 1861602,
+      "city": "Inazawa",
+      "population": 134751
+    },
+    {
+      "id": 2130404,
+      "city": "Ebetsu",
+      "population": 133953
+    },
+    {
+      "id": 1854162,
+      "city": "Ōme",
+      "population": 133535
+    },
+    {
+      "id": 2111684,
+      "city": "Narita",
+      "population": 132906
+    },
+    {
+      "id": 1850034,
+      "city": "Tondabayashichō",
+      "population": 132873
+    },
+    {
+      "id": 1853008,
+      "city": "Sandachō",
+      "population": 132858
+    },
+    {
+      "id": 1864105,
+      "city": "Fujinomiya",
+      "population": 132507
+    },
+    {
+      "id": 1848004,
+      "city": "Zama",
+      "population": 132325
+    },
+    {
+      "id": 1854083,
+      "city": "Ōmuta",
+      "population": 131974
+    },
+    {
+      "id": 2113164,
+      "city": "Abiko",
+      "population": 131771
+    },
+    {
+      "id": 1860871,
+      "city": "Kadoma",
+      "population": 131727
+    },
+    {
+      "id": 1853992,
+      "city": "Onomichi",
+      "population": 131170
+    },
+    {
+      "id": 1857568,
+      "city": "Matsubara",
+      "population": 130855
+    },
+    {
+      "id": 1858964,
+      "city": "Kokubunji",
+      "population": 129242
+    },
+    {
+      "id": 1861212,
+      "city": "Iwakuni",
+      "population": 129125
+    },
+    {
+      "id": 6822188,
+      "city": "Ōsaki",
+      "population": 128763
+    },
+    {
+      "id": 1852663,
+      "city": "Seto",
+      "population": 127792
+    },
+    {
+      "id": 1861835,
+      "city": "Iizuka",
+      "population": 126364
+    },
+    {
+      "id": 11612579,
+      "city": "Koganei",
+      "population": 126074
+    },
+    {
+      "id": 1849563,
+      "city": "Tsuruoka",
+      "population": 125389
+    },
+    {
+      "id": 6822153,
+      "city": "Uruma",
+      "population": 125303
+    },
+    {
+      "id": 1859951,
+      "city": "Kashihara-shi",
+      "population": 124521
+    },
+    {
+      "id": 1861450,
+      "city": "Ise",
+      "population": 123533
+    },
+    {
+      "id": 7303138,
+      "city": "Kirishima",
+      "population": 123205
+    },
+    {
+      "id": 1848445,
+      "city": "Honmachi",
+      "population": 123067
+    },
+    {
+      "id": 1855425,
+      "city": "Niihama",
+      "population": 123059
+    },
+    {
+      "id": 1864750,
+      "city": "Beppu",
+      "population": 122643
+    },
+    {
+      "id": 1859913,
+      "city": "Kashiwara",
+      "population": 120922
+    },
+    {
+      "id": 1861749,
+      "city": "Ikoma",
+      "population": 120741
+    },
+    {
+      "id": 1855095,
+      "city": "Nobeoka",
+      "population": 119521
+    },
+    {
+      "id": 1864416,
+      "city": "Daitō",
+      "population": 119367
+    },
+    {
+      "id": 2129537,
+      "city": "Kitami",
+      "population": 119135
+    },
+    {
+      "id": 6822148,
+      "city": "Aizu-Wakamatsu",
+      "population": 118159
+    },
+    {
+      "id": 1860728,
+      "city": "Kakegawa",
+      "population": 117925
+    },
+    {
+      "id": 1863209,
+      "city": "Handa",
+      "population": 117884
+    },
+    {
+      "id": 1852964,
+      "city": "Sano",
+      "population": 117669
+    },
+    {
+      "id": 1860063,
+      "city": "Karatsu",
+      "population": 117663
+    },
+    {
+      "id": 11611628,
+      "city": "Higashikurume",
+      "population": 117020
+    },
+    {
+      "id": 1862302,
+      "city": "Hōfu",
+      "population": 116925
+    },
+    {
+      "id": 1858794,
+      "city": "Kōnosu",
+      "population": 116828
+    },
+    {
+      "id": 6822174,
+      "city": "Nasushiobara",
+      "population": 115794
+    },
+    {
+      "id": 6822152,
+      "city": "Urasoe",
+      "population": 115690
+    },
+    {
+      "id": 2128574,
+      "city": "Otaru",
+      "population": 115333
+    },
+    {
+      "id": 2112656,
+      "city": "Ichinoseki",
+      "population": 114476
+    },
+    {
+      "id": 1863018,
+      "city": "Hatsukaichi",
+      "population": 114173
+    },
+    {
+      "id": 6822132,
+      "city": "Akishima",
+      "population": 113949
+    },
+    {
+      "id": 11612537,
+      "city": "Tōkai",
+      "population": 113787
+    },
+    {
+      "id": 1862636,
+      "city": "Hikone",
+      "population": 113647
+    },
+    {
+      "id": 1856243,
+      "city": "Nagahama",
+      "population": 113636
+    },
+    {
+      "id": 6822159,
+      "city": "Fujimino",
+      "population": 113597
+    },
+    {
+      "id": 6822184,
+      "city": "Ōshū",
+      "population": 112937
+    },
+    {
+      "id": 1848382,
+      "city": "Youkaichi",
+      "population": 112819
+    },
+    {
+      "id": 1859586,
+      "city": "Kazo",
+      "population": 112792
+    },
+    {
+      "id": 6822147,
+      "city": "Kasuga",
+      "population": 111023
+    },
+    {
+      "id": 1857470,
+      "city": "Matsutō",
+      "population": 110408
+    },
+    {
+      "id": 11611942,
+      "city": "Kamagaya",
+      "population": 109932
+    },
+    {
+      "id": 1857665,
+      "city": "Marugame",
+      "population": 109513
+    },
+    {
+      "id": 6825496,
+      "city": "Habikino",
+      "population": 109479
+    },
+    {
+      "id": 1859405,
+      "city": "Kiryū",
+      "population": 108991
+    },
+    {
+      "id": 1861164,
+      "city": "Iwatsuki",
+      "population": 108833
+    },
+    {
+      "id": 1858910,
+      "city": "Komatsu",
+      "population": 108509
+    },
+    {
+      "id": 1856977,
+      "city": "Mishima",
+      "population": 107851
+    },
+    {
+      "id": 1851193,
+      "city": "Tajimi",
+      "population": 107818
+    },
+    {
+      "id": 6822179,
+      "city": "Inzai",
+      "population": 105463
+    },
+    {
+      "id": 1861795,
+      "city": "Ikeda",
+      "population": 104993
+    },
+    {
+      "id": 1926054,
+      "city": "Saijō",
+      "population": 104791
+    },
+    {
+      "id": 2110729,
+      "city": "Toride",
+      "population": 104524
+    },
+    {
+      "id": 1861449,
+      "city": "Isehara",
+      "population": 103401
+    },
+    {
+      "id": 1864572,
+      "city": "Chikushino-shi",
+      "population": 103311
+    },
+    {
+      "id": 1848254,
+      "city": "Yono",
+      "population": 102364
+    },
+    {
+      "id": 1849519,
+      "city": "Tsuyama",
+      "population": 102294
+    },
+    {
+      "id": 6822216,
+      "city": "Kani",
+      "population": 102143
+    },
+    {
+      "id": 6822146,
+      "city": "Ōnojō",
+      "population": 102085
+    },
+    {
+      "id": 6825498,
+      "city": "Kawachi-Nagano",
+      "population": 101692
+    },
+    {
+      "id": 1861864,
+      "city": "Iida",
+      "population": 101536
+    },
+    {
+      "id": 1850152,
+      "city": "Tokuyama",
+      "population": 101133
+    },
+    {
+      "id": 1860112,
+      "city": "Kanoya",
+      "population": 101096
+    },
+    {
+      "id": 6822097,
+      "city": "Chikusei",
+      "population": 100753
+    },
+    {
+      "id": 1853209,
+      "city": "Sakado",
+      "population": 100275
+    },
+    {
+      "id": 1853140,
+      "city": "Sakata",
+      "population": 100273
+    },
+    {
+      "id": 1861091,
+      "city": "Izumisano",
+      "population": 100131
+    },
+    {
+      "id": 1863627,
+      "city": "Ginowan",
+      "population": 100125
+    },
+    {
+      "id": 1853081,
+      "city": "Saku",
+      "population": 99131
+    },
+    {
+      "id": 11612341,
+      "city": "Itoshima",
+      "population": 98877
+    },
+    {
+      "id": 1858836,
+      "city": "Kōnan",
+      "population": 98255
+    },
+    {
+      "id": 2130452,
+      "city": "Chitose",
+      "population": 97950
+    },
+    {
+      "id": 1860635,
+      "city": "Kameoka",
+      "population": 97181
+    },
+    {
+      "id": 11611614,
+      "city": "Munakata",
+      "population": 97095
+    },
+    {
+      "id": 1852607,
+      "city": "Shibata",
+      "population": 96236
+    },
+    {
+      "id": 2129101,
+      "city": "Muroran",
+      "population": 96197
+    },
+    {
+      "id": 1852472,
+      "city": "Shimada",
+      "population": 95719
+    },
+    {
+      "id": 6822103,
+      "city": "Kamisu",
+      "population": 95454
+    },
+    {
+      "id": 1854093,
+      "city": "Ōmura",
+      "population": 95397
+    },
+    {
+      "id": 2110480,
+      "city": "Yotsukaidō",
+      "population": 95266
+    },
+    {
+      "id": 1860098,
+      "city": "Kanuma",
+      "population": 94903
+    },
+    {
+      "id": 2112823,
+      "city": "Hanamaki",
+      "population": 94691
+    },
+    {
+      "id": 1852984,
+      "city": "Sanjō",
+      "population": 94642
+    },
+    {
+      "id": 2110498,
+      "city": "Yonezawa",
+      "population": 94486
+    },
+    {
+      "id": 6822111,
+      "city": "Azumino",
+      "population": 94222
+    },
+    {
+      "id": 1864985,
+      "city": "Ashiya",
+      "population": 93922
+    },
+    {
+      "id": 1848499,
+      "city": "Yashio",
+      "population": 93363
+    },
+    {
+      "id": 11612578,
+      "city": "Inagi",
+      "population": 93151
+    },
+    {
+      "id": 1854803,
+      "city": "Ōbu",
+      "population": 93123
+    },
+    {
+      "id": 2112227,
+      "city": "Kitakami",
+      "population": 93045
+    },
+    {
+      "id": 1860765,
+      "city": "Kaizuka",
+      "population": 92632
+    },
+    {
+      "id": 1857766,
+      "city": "Maizuru",
+      "population": 92465
+    }
+  ]
+}

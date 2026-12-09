@@ -4,7 +4,9 @@ export const ATTRIBUTES: string[];
 export const COUNTRIES: ReadonlyArray<{code:string;name:string;rank:number;demoLast:ReadonlyArray<string>}>;
 export interface TrialCandidate {
  preview_id:string;first_name:string;last_name:string;display_name:string;initial_age:number;
- nationality:string;secondary_nationality:string|null;height_cm:number;preferred_foot:string;
+ nationality:string;secondary_nationality:string|null;
+ birthplace?:{id:number;city:string;region_id:string;region:string;country:string};
+ height_cm:number;preferred_foot:string;
  primary_position:string;secondary_positions:string[];attributes:Record<string,number>;
  development_aptitude:number;career_status:string;
 }

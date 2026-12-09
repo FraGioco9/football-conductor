@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "evidence_run": 48140508736,
+  "regions": [
+    {
+      "id": "ENG-NE",
+      "name": "North East"
+    },
+    {
+      "id": "ENG-NW",
+      "name": "North West"
+    },
+    {
+      "id": "ENG-YH",
+      "name": "Yorkshire and the Humber"
+    },
+    {
+      "id": "ENG-EM",
+      "name": "East Midlands"
+    },
+    {
+      "id": "ENG-WM",
+      "name": "West Midlands"
+    },
+    {
+      "id": "ENG-EE",
+      "name": "East of England"
+    },
+    {
+      "id": "ENG-LON",
+      "name": "London"
+    },
+    {
+      "id": "ENG-SE",
+      "name": "South East"
+    },
+    {
+      "id": "ENG-SW",
+      "name": "South West"
+    }
+  ],
+  "districts": [
+    {
+      "admin2": "GB.ENG.A3",
+      "district": "Barnsley",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.A4",
+      "district": "Bath and North East Somerset",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.A7",
+      "district": "City and Borough of Birmingham",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.A8",
+      "district": "Blackburn with Darwen",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.A9",
+      "district": "Blackpool",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.AA",
+      "district": "Bournemouth, Christchurch and Poole Council",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.B1",
+      "district": "Borough of Bolton",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.B3",
+      "district": "Bracknell Forest",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.B4",
+      "district": "Bradford",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.B6",
+      "district": "Brighton and Hove",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.B7",
+      "district": "City of Bristol",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.B9",
+      "district": "Buckinghamshire",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.C1",
+      "district": "Borough of Bury",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.C2",
+      "district": "Calderdale",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.C3",
+      "district": "Cambridgeshire",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.C6",
+      "district": "Cornwall",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.C7",
+      "district": "Coventry",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.C9",
+      "district": "Cumbria",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.D1",
+      "district": "Darlington",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.D2",
+      "district": "Derby",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.D3",
+      "district": "Derbyshire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.D4",
+      "district": "Devon",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.D5",
+      "district": "Doncaster",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.D6",
+      "district": "Dorset",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.D7",
+      "district": "Dudley",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.D8",
+      "district": "County Durham",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.E2",
+      "district": "East Sussex",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.E4",
+      "district": "Essex",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.E5",
+      "district": "Gateshead",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.E6",
+      "district": "Gloucestershire",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.E9",
+      "district": "Borough of Halton",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.F2",
+      "district": "Hampshire",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.F5",
+      "district": "Hartlepool",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.F7",
+      "district": "Herefordshire",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.F8",
+      "district": "Hertfordshire",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.G5",
+      "district": "Kent",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.G6",
+      "district": "City of Kingston upon Hull",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.G8",
+      "district": "Kirklees",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.G9",
+      "district": "Knowsley",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.GLA",
+      "district": "Greater London",
+      "region_id": "ENG-LON"
+    },
+    {
+      "admin2": "GB.ENG.H2",
+      "district": "Lancashire",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.H3",
+      "district": "City and Borough of Leeds",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.H4",
+      "district": "City of Leicester",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.H5",
+      "district": "Leicestershire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.H7",
+      "district": "Lincolnshire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.H8",
+      "district": "Liverpool",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.I1",
+      "district": "Luton",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.I2",
+      "district": "Manchester",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.I3",
+      "district": "Medway",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.I5",
+      "district": "Middlesbrough",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.I6",
+      "district": "Milton Keynes",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.I7",
+      "district": "Newcastle upon Tyne",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.I9",
+      "district": "Norfolk",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.J2",
+      "district": "North East Lincolnshire",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.J3",
+      "district": "North Lincolnshire",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.J4",
+      "district": "North Somerset",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.J5",
+      "district": "North Tyneside",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.J6",
+      "district": "Northumberland",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.J7",
+      "district": "North Yorkshire",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.J8",
+      "district": "Nottingham",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.J9",
+      "district": "Nottinghamshire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.K1",
+      "district": "Borough of Oldham",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.K2",
+      "district": "Oxfordshire",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.K3",
+      "district": "Peterborough",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.K4",
+      "district": "Plymouth",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.K6",
+      "district": "Portsmouth",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.K7",
+      "district": "Reading",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.K9",
+      "district": "Redcar and Cleveland",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.L2",
+      "district": "Borough of Rochdale",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.L3",
+      "district": "Rotherham",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.L5",
+      "district": "City and Borough of Salford",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.L6",
+      "district": "Shropshire",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.L7",
+      "district": "Sandwell",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.L8",
+      "district": "Sefton",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.L9",
+      "district": "Sheffield",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.M1",
+      "district": "Slough",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.M2",
+      "district": "Solihull",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.M3",
+      "district": "Somerset",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.M4",
+      "district": "Southampton",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.M5",
+      "district": "Southend-on-Sea",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.M6",
+      "district": "South Gloucestershire",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.M7",
+      "district": "South Tyneside",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.M9",
+      "district": "Staffordshire",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.N1",
+      "district": "St. Helens",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.N2",
+      "district": "Borough of Stockport",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.N3",
+      "district": "Stockton-on-Tees",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.N4",
+      "district": "Stoke-on-Trent",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.N5",
+      "district": "Suffolk",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.N6",
+      "district": "Sunderland",
+      "region_id": "ENG-NE"
+    },
+    {
+      "admin2": "GB.ENG.N7",
+      "district": "Surrey",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.N9",
+      "district": "Borough of Swindon",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.NNH",
+      "district": "North Northamptonshire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.O1",
+      "district": "Borough of Tameside",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.O2",
+      "district": "Telford and Wrekin",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.O3",
+      "district": "Borough of Thurrock",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.O4",
+      "district": "Borough of Torbay",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.O6",
+      "district": "Trafford",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.O7",
+      "district": "City and Borough of Wakefield",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.O8",
+      "district": "Walsall",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.P2",
+      "district": "Warrington",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.P3",
+      "district": "Warwickshire",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.P6",
+      "district": "West Sussex",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.P7",
+      "district": "Borough of Wigan",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.P8",
+      "district": "Wiltshire",
+      "region_id": "ENG-SW"
+    },
+    {
+      "admin2": "GB.ENG.P9",
+      "district": "Royal Borough of Windsor and Maidenhead",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.Q1",
+      "district": "Metropolitan Borough of Wirral",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.Q2",
+      "district": "Wokingham",
+      "region_id": "ENG-SE"
+    },
+    {
+      "admin2": "GB.ENG.Q3",
+      "district": "Wolverhampton",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.Q4",
+      "district": "Worcestershire",
+      "region_id": "ENG-WM"
+    },
+    {
+      "admin2": "GB.ENG.Q5",
+      "district": "City of York",
+      "region_id": "ENG-YH"
+    },
+    {
+      "admin2": "GB.ENG.WNH",
+      "district": "West Northamptonshire",
+      "region_id": "ENG-EM"
+    },
+    {
+      "admin2": "GB.ENG.Z5",
+      "district": "Bedford",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.Z6",
+      "district": "Central Bedfordshire",
+      "region_id": "ENG-EE"
+    },
+    {
+      "admin2": "GB.ENG.Z7",
+      "district": "Cheshire East",
+      "region_id": "ENG-NW"
+    },
+    {
+      "admin2": "GB.ENG.Z8",
+      "district": "Cheshire West and Chester",
+      "region_id": "ENG-NW"
+    }
+  ]
+}

@@ -1,0 +1,796 @@
+{
+  "code": "SEN",
+  "rank": 18,
+  "cities": [
+    {
+      "id": 2253354,
+      "city": "Dakar",
+      "population": 2646503
+    },
+    {
+      "id": 2246678,
+      "city": "Pikine",
+      "population": 1170791
+    },
+    {
+      "id": 2244322,
+      "city": "Touba",
+      "population": 1120824
+    },
+    {
+      "id": 2595778,
+      "city": "Guédiawaye",
+      "population": 329659
+    },
+    {
+      "id": 2244802,
+      "city": "Thiès",
+      "population": 317763
+    },
+    {
+      "id": 2250805,
+      "city": "Kaolack",
+      "population": 298904
+    },
+    {
+      "id": 2246512,
+      "city": "Rufisque",
+      "population": 295459
+    },
+    {
+      "id": 2248477,
+      "city": "Mbour",
+      "population": 284189
+    },
+    {
+      "id": 2246452,
+      "city": "Saint-Louis",
+      "population": 254171
+    },
+    {
+      "id": 2244799,
+      "city": "Thiès Nones",
+      "population": 252320
+    },
+    {
+      "id": 2243940,
+      "city": "Ziguinchor",
+      "population": 214874
+    },
+    {
+      "id": 2252309,
+      "city": "Diourbel",
+      "population": 157554
+    },
+    {
+      "id": 2244991,
+      "city": "Tambacounda",
+      "population": 149071
+    },
+    {
+      "id": 2249222,
+      "city": "Louga",
+      "population": 113365
+    },
+    {
+      "id": 2249782,
+      "city": "Kolda",
+      "population": 103574
+    },
+    {
+      "id": 2244386,
+      "city": "Tivaouane",
+      "population": 102658
+    },
+    {
+      "id": 2248698,
+      "city": "Mbaké",
+      "population": 101451
+    },
+    {
+      "id": 2244616,
+      "city": "Tiébo",
+      "population": 100289
+    },
+    {
+      "id": 2243973,
+      "city": "Yoff",
+      "population": 89442
+    },
+    {
+      "id": 2248385,
+      "city": "Keur Médoune",
+      "population": 77255
+    },
+    {
+      "id": 2246544,
+      "city": "Richard-Toll",
+      "population": 73147
+    },
+    {
+      "id": 2252132,
+      "city": "Dougnane",
+      "population": 69556
+    },
+    {
+      "id": 2254154,
+      "city": "Bargny",
+      "population": 69242
+    },
+    {
+      "id": 2251007,
+      "city": "Kaffrine",
+      "population": 57307
+    },
+    {
+      "id": 2247381,
+      "city": "Nguékhokh",
+      "population": 47964
+    },
+    {
+      "id": 2595640,
+      "city": "Diamniadio",
+      "population": 47759
+    },
+    {
+      "id": 2251084,
+      "city": "Joal",
+      "population": 45903
+    },
+    {
+      "id": 2253277,
+      "city": "Dara",
+      "population": 45530
+    },
+    {
+      "id": 2244177,
+      "city": "Vélingara",
+      "population": 45431
+    },
+    {
+      "id": 2245709,
+      "city": "Sébikhotane",
+      "population": 42839
+    },
+    {
+      "id": 2595222,
+      "city": "Sali",
+      "population": 41811
+    },
+    {
+      "id": 2247298,
+      "city": "Niakoul Rab",
+      "population": 41570
+    },
+    {
+      "id": 2248515,
+      "city": "Mboro",
+      "population": 40811
+    },
+    {
+      "id": 2251911,
+      "city": "Fatick",
+      "population": 39361
+    },
+    {
+      "id": 7670740,
+      "city": "Bambey",
+      "population": 37374
+    },
+    {
+      "id": 2248433,
+      "city": "Médina Gounas",
+      "population": 36588
+    },
+    {
+      "id": 11101616,
+      "city": "N’diareme limamoulaye",
+      "population": 35171
+    },
+    {
+      "id": 2247813,
+      "city": "Ndibène Dahra",
+      "population": 32941
+    },
+    {
+      "id": 2245704,
+      "city": "Sédhiou",
+      "population": 31511
+    },
+    {
+      "id": 2249554,
+      "city": "Koungheul",
+      "population": 31149
+    },
+    {
+      "id": 2250645,
+      "city": "Kédougou",
+      "population": 30051
+    },
+    {
+      "id": 2253901,
+      "city": "Bignona",
+      "population": 28642
+    },
+    {
+      "id": 2248752,
+      "city": "Matam",
+      "population": 27695
+    },
+    {
+      "id": 2248409,
+      "city": "Mékhé",
+      "population": 27566
+    },
+    {
+      "id": 2246922,
+      "city": "Ouro Sogui",
+      "population": 27222
+    },
+    {
+      "id": 2250982,
+      "city": "Kahone",
+      "population": 26376
+    },
+    {
+      "id": 2252685,
+      "city": "Diaoubé",
+      "population": 26165
+    },
+    {
+      "id": 2246608,
+      "city": "Poukham Un",
+      "population": 24146
+    },
+    {
+      "id": 2246606,
+      "city": "Pout",
+      "population": 23728
+    },
+    {
+      "id": 2250677,
+      "city": "Kayar",
+      "population": 23585
+    },
+    {
+      "id": 2253375,
+      "city": "Dagana",
+      "population": 21750
+    },
+    {
+      "id": 2249550,
+      "city": "Koungneul Sossé",
+      "population": 20942
+    },
+    {
+      "id": 2247157,
+      "city": "Nioro du Rip",
+      "population": 20784
+    },
+    {
+      "id": 2251230,
+      "city": "Guinguinéo",
+      "population": 20340
+    },
+    {
+      "id": 2249901,
+      "city": "Khombole",
+      "population": 20321
+    },
+    {
+      "id": 2247684,
+      "city": "Ndioum",
+      "population": 20270
+    },
+    {
+      "id": 2244786,
+      "city": "Thiadiaye",
+      "population": 20168
+    },
+    {
+      "id": 2250659,
+      "city": "Kébémer",
+      "population": 19902
+    },
+    {
+      "id": 2249281,
+      "city": "Linguère",
+      "population": 19191
+    },
+    {
+      "id": 2251470,
+      "city": "Goudomp",
+      "population": 18239
+    },
+    {
+      "id": 2251688,
+      "city": "Gandiaye",
+      "population": 18239
+    },
+    {
+      "id": 2249576,
+      "city": "Koumpentoum",
+      "population": 15723
+    },
+    {
+      "id": 2251490,
+      "city": "Gossas Village",
+      "population": 15630
+    },
+    {
+      "id": 2250668,
+      "city": "Kbombole",
+      "population": 15587
+    },
+    {
+      "id": 2250849,
+      "city": "Kanel",
+      "population": 15244
+    },
+    {
+      "id": 2244797,
+      "city": "Thilogne",
+      "population": 15044
+    },
+    {
+      "id": 8030383,
+      "city": "Mermoz Boabab",
+      "population": 15000
+    },
+    {
+      "id": 2245241,
+      "city": "Sokone",
+      "population": 14745
+    },
+    {
+      "id": 2250773,
+      "city": "Karang Poste",
+      "population": 14624
+    },
+    {
+      "id": 2247520,
+      "city": "Nganda",
+      "population": 14369
+    },
+    {
+      "id": 2245427,
+      "city": "Sintiou Bamambé",
+      "population": 13823
+    },
+    {
+      "id": 2249892,
+      "city": "Kidira",
+      "population": 13551
+    },
+    {
+      "id": 2254441,
+      "city": "Bakel",
+      "population": 13329
+    },
+    {
+      "id": 2247660,
+      "city": "Ndofane",
+      "population": 12898
+    },
+    {
+      "id": 2246780,
+      "city": "Passy",
+      "population": 12571
+    },
+    {
+      "id": 12640235,
+      "city": "Madina Wandifa",
+      "population": 12205
+    },
+    {
+      "id": 2246274,
+      "city": "Sangalkam",
+      "population": 11915
+    },
+    {
+      "id": 6650652,
+      "city": "Podor",
+      "population": 11608
+    },
+    {
+      "id": 2246523,
+      "city": "Ross-Bétio",
+      "population": 11588
+    },
+    {
+      "id": 2252473,
+      "city": "Diofior",
+      "population": 11312
+    },
+    {
+      "id": 2249545,
+      "city": "Kounkané",
+      "population": 10798
+    },
+    {
+      "id": 2250306,
+      "city": "Keur Madiabel",
+      "population": 10542
+    },
+    {
+      "id": 2247341,
+      "city": "Nguidjlone",
+      "population": 10444
+    },
+    {
+      "id": 2244497,
+      "city": "Tilogne Tokossel",
+      "population": 10441
+    },
+    {
+      "id": 2254689,
+      "city": "Amady Ounaré",
+      "population": 10175
+    },
+    {
+      "id": 2246522,
+      "city": "Rosso",
+      "population": 9923
+    },
+    {
+      "id": 2248777,
+      "city": "Marsassoum",
+      "population": 9815
+    },
+    {
+      "id": 2247507,
+      "city": "Ngaparou",
+      "population": 9525
+    },
+    {
+      "id": 2251178,
+      "city": "Haïré Lao",
+      "population": 9472
+    },
+    {
+      "id": 2246637,
+      "city": "Poponguine",
+      "population": 8651
+    },
+    {
+      "id": 2244436,
+      "city": "Tionk Essil",
+      "population": 8389
+    },
+    {
+      "id": 2245608,
+      "city": "Sibassor",
+      "population": 8141
+    },
+    {
+      "id": 2246861,
+      "city": "Pal",
+      "population": 8133
+    },
+    {
+      "id": 2251292,
+      "city": "Guéoul",
+      "population": 8003
+    },
+    {
+      "id": 2248788,
+      "city": "Malèm Hodar",
+      "population": 7879
+    },
+    {
+      "id": 2247044,
+      "city": "Waoundé",
+      "population": 7816
+    },
+    {
+      "id": 2252606,
+      "city": "Diawara",
+      "population": 7541
+    },
+    {
+      "id": 2247994,
+      "city": "Ndiagne",
+      "population": 7496
+    },
+    {
+      "id": 2252804,
+      "city": "Ndiamakouta",
+      "population": 7179
+    },
+    {
+      "id": 2251750,
+      "city": "Gaé",
+      "population": 7148
+    },
+    {
+      "id": 2253844,
+      "city": "Birkelane",
+      "population": 7011
+    },
+    {
+      "id": 2245666,
+      "city": "Sémé",
+      "population": 6891
+    },
+    {
+      "id": 2251473,
+      "city": "Goudiry",
+      "population": 6867
+    },
+    {
+      "id": 2251791,
+      "city": "Foundiougne",
+      "population": 6824
+    },
+    {
+      "id": 2253522,
+      "city": "Bounkiling",
+      "population": 6416
+    },
+    {
+      "id": 2251544,
+      "city": "Goléré",
+      "population": 6373
+    },
+    {
+      "id": 2253408,
+      "city": "Dabo",
+      "population": 6069
+    },
+    {
+      "id": 2247108,
+      "city": "Odobéré",
+      "population": 6029
+    },
+    {
+      "id": 2252336,
+      "city": "Diouloulou",
+      "population": 5920
+    },
+    {
+      "id": 2251327,
+      "city": "Guédé",
+      "population": 5600
+    },
+    {
+      "id": 2245222,
+      "city": "Somone",
+      "population": 5448
+    },
+    {
+      "id": 2253037,
+      "city": "Dembankané",
+      "population": 5293
+    },
+    {
+      "id": 2251713,
+      "city": "Galoya Toucouleur",
+      "population": 5288
+    },
+    {
+      "id": 2245151,
+      "city": "Soum",
+      "population": 5044
+    },
+    {
+      "id": 2245186,
+      "city": "Soubalo Mbouba",
+      "population": 4896
+    },
+    {
+      "id": 2248507,
+      "city": "Mbouba",
+      "population": 4896
+    },
+    {
+      "id": 2246322,
+      "city": "Samine Escale",
+      "population": 4848
+    },
+    {
+      "id": 11072095,
+      "city": "Ndiandane",
+      "population": 4839
+    },
+    {
+      "id": 2244979,
+      "city": "Tanaf",
+      "population": 4831
+    },
+    {
+      "id": 2246901,
+      "city": "Oussouye",
+      "population": 4828
+    },
+    {
+      "id": 2246431,
+      "city": "Salémata",
+      "population": 4752
+    },
+    {
+      "id": 2252899,
+      "city": "Diakhao",
+      "population": 4398
+    },
+    {
+      "id": 2252615,
+      "city": "Diattakounda",
+      "population": 4356
+    },
+    {
+      "id": 2248508,
+      "city": "Mbos Ndiamb",
+      "population": 4347
+    },
+    {
+      "id": 2248512,
+      "city": "Mbos",
+      "population": 4347
+    },
+    {
+      "id": 2249677,
+      "city": "Kotiari",
+      "population": 4243
+    },
+    {
+      "id": 2246717,
+      "city": "Pété",
+      "population": 4211
+    },
+    {
+      "id": 2251936,
+      "city": "Fas",
+      "population": 3904
+    },
+    {
+      "id": 2245673,
+      "city": "Sélikénié",
+      "population": 3677
+    },
+    {
+      "id": 2245762,
+      "city": "Saré Yoba Diéga",
+      "population": 3551
+    },
+    {
+      "id": 6620952,
+      "city": "Warang",
+      "population": 3500
+    },
+    {
+      "id": 2247062,
+      "city": "Oualaldé",
+      "population": 3224
+    },
+    {
+      "id": 2245591,
+      "city": "Séndou",
+      "population": 3125
+    },
+    {
+      "id": 2246772,
+      "city": "Pata",
+      "population": 3118
+    },
+    {
+      "id": 2252737,
+      "city": "Diana Malari",
+      "population": 3066
+    },
+    {
+      "id": 2252564,
+      "city": "Démèt",
+      "population": 3042
+    },
+    {
+      "id": 11497858,
+      "city": "Demette",
+      "population": 3042
+    },
+    {
+      "id": 2246585,
+      "city": "Ranérou",
+      "population": 3027
+    },
+    {
+      "id": 2248412,
+      "city": "Médina-Yorofoula",
+      "population": 3000
+    },
+    {
+      "id": 2246188,
+      "city": "Saraya",
+      "population": 2726
+    },
+    {
+      "id": 2253805,
+      "city": "Bodé",
+      "population": 2466
+    },
+    {
+      "id": 11072096,
+      "city": "Diatar",
+      "population": 2353
+    },
+    {
+      "id": 2248461,
+      "city": "Mboyo",
+      "population": 2266
+    },
+    {
+      "id": 2254762,
+      "city": "Adéane",
+      "population": 2115
+    },
+    {
+      "id": 2248910,
+      "city": "Malèm Niani",
+      "population": 2080
+    },
+    {
+      "id": 7302183,
+      "city": "Cap Skirring",
+      "population": 1822
+    },
+    {
+      "id": 2248563,
+      "city": "Mbeuleukhé",
+      "population": 1510
+    },
+    {
+      "id": 2250501,
+      "city": "Keur Babakar Toumbou",
+      "population": 900
+    },
+    {
+      "id": 7118123,
+      "city": "Baboucar Toumbou",
+      "population": 900
+    },
+    {
+      "id": 2247123,
+      "city": "Noumofoukha",
+      "population": 600
+    },
+    {
+      "id": 2252733,
+      "city": "Diambo",
+      "population": 551
+    },
+    {
+      "id": 2245559,
+      "city": "Syllacounda",
+      "population": 500
+    },
+    {
+      "id": 7118124,
+      "city": "Samba Diallo",
+      "population": 500
+    },
+    {
+      "id": 13308244,
+      "city": "Syllacounda",
+      "population": 500
+    },
+    {
+      "id": 2249701,
+      "city": "Korkadié",
+      "population": 498
+    },
+    {
+      "id": 2249715,
+      "city": "Kopé",
+      "population": 307
+    },
+    {
+      "id": 2251324,
+      "city": "Guédé Ouro",
+      "population": 260
+    },
+    {
+      "id": 2252162,
+      "city": "Donaye",
+      "population": 170
+    }
+  ]
+}

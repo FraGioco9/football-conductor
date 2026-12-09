@@ -1,0 +1,256 @@
+{
+  "code": "CHI",
+  "rank": 50,
+  "cities": [
+    {
+      "id": 3871336,
+      "city": "Santiago",
+      "population": 4837295
+    },
+    {
+      "id": 3875024,
+      "city": "Puente Alto",
+      "population": 568106
+    },
+    {
+      "id": 3880980,
+      "city": "Maipú",
+      "population": 503635
+    },
+    {
+      "id": 3899539,
+      "city": "Antofagasta",
+      "population": 401096
+    },
+    {
+      "id": 3868121,
+      "city": "Viña del Mar",
+      "population": 334248
+    },
+    {
+      "id": 3868626,
+      "city": "Valparaíso",
+      "population": 282448
+    },
+    {
+      "id": 3872348,
+      "city": "San Bernardo",
+      "population": 249858
+    },
+    {
+      "id": 3874960,
+      "city": "Puerto Montt",
+      "population": 245902
+    },
+    {
+      "id": 3899361,
+      "city": "Arica",
+      "population": 241653
+    },
+    {
+      "id": 3876682,
+      "city": "Peñalolén",
+      "population": 241599
+    },
+    {
+      "id": 3870011,
+      "city": "Temuco",
+      "population": 238129
+    },
+    {
+      "id": 3893894,
+      "city": "Concepción",
+      "population": 223574
+    },
+    {
+      "id": 3873775,
+      "city": "Rancagua",
+      "population": 212695
+    },
+    {
+      "id": 3874212,
+      "city": "Quilicura",
+      "population": 210410
+    },
+    {
+      "id": 7281017,
+      "city": "La Pintana",
+      "population": 201178
+    },
+    {
+      "id": 3887127,
+      "city": "Iquique",
+      "population": 199587
+    },
+    {
+      "id": 3870294,
+      "city": "Talca",
+      "population": 197479
+    },
+    {
+      "id": 3897347,
+      "city": "Calama",
+      "population": 166334
+    },
+    {
+      "id": 3893629,
+      "city": "Coquimbo",
+      "population": 161317
+    },
+    {
+      "id": 3884373,
+      "city": "La Serena",
+      "population": 154521
+    },
+    {
+      "id": 3870282,
+      "city": "Talcahuano",
+      "population": 150499
+    },
+    {
+      "id": 3895088,
+      "city": "Chillán",
+      "population": 150396
+    },
+    {
+      "id": 3873454,
+      "city": "Renca",
+      "population": 147151
+    },
+    {
+      "id": 3894242,
+      "city": "Colina",
+      "population": 146207
+    },
+    {
+      "id": 3899887,
+      "city": "Alto Hospicio",
+      "population": 142086
+    },
+    {
+      "id": 3877949,
+      "city": "Osorno",
+      "population": 135773
+    },
+    {
+      "id": 3868707,
+      "city": "Valdivia",
+      "population": 133419
+    },
+    {
+      "id": 11947989,
+      "city": "Villa Mercedes",
+      "population": 131936
+    },
+    {
+      "id": 3874096,
+      "city": "Quilpué",
+      "population": 130263
+    },
+    {
+      "id": 3893656,
+      "city": "Copiapó",
+      "population": 129280
+    },
+    {
+      "id": 3882428,
+      "city": "Los Ángeles",
+      "population": 125430
+    },
+    {
+      "id": 6693576,
+      "city": "San Pedro de la Paz",
+      "population": 121631
+    },
+    {
+      "id": 3874787,
+      "city": "Punta Arenas",
+      "population": 117430
+    },
+    {
+      "id": 3893532,
+      "city": "Coronel",
+      "population": 107759
+    },
+    {
+      "id": 7281020,
+      "city": "Lo Prado",
+      "population": 104316
+    },
+    {
+      "id": 3892870,
+      "city": "Curicó",
+      "population": 102438
+    },
+    {
+      "id": 3885273,
+      "city": "Lampa",
+      "population": 102234
+    },
+    {
+      "id": 3868192,
+      "city": "Villa Alemana",
+      "population": 97320
+    },
+    {
+      "id": 3872395,
+      "city": "San Antonio",
+      "population": 87675
+    },
+    {
+      "id": 3887781,
+      "city": "Hualpén",
+      "population": 86639
+    },
+    {
+      "id": 3876685,
+      "city": "Peñaflor",
+      "population": 85671
+    },
+    {
+      "id": 3895138,
+      "city": "Chiguayante",
+      "population": 84718
+    },
+    {
+      "id": 3877918,
+      "city": "Ovalle",
+      "population": 77138
+    },
+    {
+      "id": 3877793,
+      "city": "Padre Las Casas",
+      "population": 72892
+    },
+    {
+      "id": 3877739,
+      "city": "Paine",
+      "population": 72759
+    },
+    {
+      "id": 3883167,
+      "city": "Linares",
+      "population": 69535
+    },
+    {
+      "id": 3874119,
+      "city": "Quillota",
+      "population": 67779
+    },
+    {
+      "id": 3897774,
+      "city": "Buin",
+      "population": 63419
+    },
+    {
+      "id": 3877794,
+      "city": "Padre Hurtado",
+      "population": 63250
+    },
+    {
+      "id": 3880107,
+      "city": "Melipilla",
+      "population": 63100
+    }
+  ]
+}
