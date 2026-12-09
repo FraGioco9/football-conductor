@@ -37,5 +37,15 @@ jobs:
           b=replay('historical',historical)
           differences=[k for k in sorted(set((r[0],r[1]) for r in a+b)) if next((r for r in a if r[:2]==k),None)!=next((r for r in b if r[:2]==k),None)]
           print('DDL differences:', differences)
+          live = json.loads(pathlib.Path('backend/maintenance/804-live-schema-audit.json').read_text())
+          filtered = [r for r in a if r[2] not in ('_cf_KV','d1_migrations','sqlite_sequence')]
+          matches = []
+          for kind, expected in live.items():
+              rows = [r for r in filtered if r[0] == kind]
+              digest = hashlib.sha256(json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+              match = len(rows)==expected['count'] and digest==expected['sha256']
+              print('LIVE_COMPARE',kind,len(rows),expected['count'],digest,expected['sha256'], 'MATCH' if match else 'DIFFERENT',flush=True)
+              matches.append(match)
           replay('numeric-with-pending',files)
+          assert all(matches), 'Live DDL fingerprints differ; investigate before certification'
           PY
