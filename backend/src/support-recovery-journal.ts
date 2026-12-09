@@ -58,11 +58,21 @@ export async function openSupportRecoveryJournal(env:SupportRecoveryEnv,mode:Sup
 // Offline read-only review of a restored candidate, while witness remains
 // FENCED. Pages are explicitly incomplete until the entire journal is reviewed.
 // No function in this module can rotate an epoch or reactivate any store.
-export async function inspectSupportRestorePage(db:Database,witness:Database,mode:Exclude<SupportEnvironment,'local'>,after:string|null=null,limit=25){
+type RestoreMode=Exclude<SupportEnvironment,'local'>;
+type RestoreGuard={environment:string;state:string;epoch:string};
+async function requireRestoreReview(db:Database,witness:Database,mode:RestoreMode,after:string|null,limit:number):Promise<RestoreGuard>{
  if(db===witness||after!==null&&!supportId(after)||!Number.isSafeInteger(limit)||limit<1||limit>25)throw Error('support_recovery_fenced');
- const guard=await witness.prepare("SELECT environment,state,epoch FROM support_recovery_guard WHERE singleton=1").first<{environment:string;state:string;epoch:string}>();
+ const guard=await witness.prepare("SELECT environment,state,epoch FROM support_recovery_guard WHERE singleton=1").first<RestoreGuard>();
  const identity=await db.prepare("SELECT environment FROM support_store_identity WHERE singleton=1").first<{environment:string}>();
- if(guard?.environment!==mode||guard.state!=='FENCED'||identity?.environment!==mode||await db.prepare("SELECT name FROM sqlite_master WHERE name='support_recovery_guard'").first())throw Error('support_recovery_fenced');
+ if(!guard||guard.environment!==mode||guard.state!=='FENCED'||!supportToken(guard.epoch)||identity?.environment!==mode||await db.prepare("SELECT name FROM sqlite_master WHERE name='support_recovery_guard'").first()||await witness.prepare("SELECT name FROM sqlite_master WHERE name='support_store_identity'").first())throw Error('support_recovery_fenced');
+ return guard;
+}
+async function recheckRestoreReview(db:Database,witness:Database,mode:RestoreMode,guard:RestoreGuard){
+ const again=await requireRestoreReview(db,witness,mode,null,1);
+ if(again.epoch!==guard.epoch)throw Error('support_recovery_fenced');
+}
+export async function inspectSupportRestorePage(db:Database,witness:Database,mode:Exclude<SupportEnvironment,'local'>,after:string|null=null,limit=25){
+ const guard=await requireRestoreReview(db,witness,mode,after,limit);
  const page=(await witness.prepare("SELECT id,epoch,kind,target_id,conversation_id,expected_version,outcome,created_at,completed_at FROM support_recovery_journal WHERE id>? ORDER BY id LIMIT ?").bind(after??'',limit+1).all<Entry>()).results;
  const items=[];
  for(const entry of page.slice(0,limit)){
@@ -82,7 +92,41 @@ export async function inspectSupportRestorePage(db:Database,witness:Database,mod
   }
   items.push({id:entry.id,kind:entry.kind,targetId:entry.target_id,outcome:entry.outcome,reviewRequired:review});
  }
- const again=await witness.prepare("SELECT environment,state,epoch FROM support_recovery_guard WHERE singleton=1").first<{environment:string;state:string;epoch:string}>();
- if(again?.environment!==mode||again.state!=='FENCED'||again.epoch!==guard.epoch)throw Error('support_recovery_fenced');
+ await recheckRestoreReview(db,witness,mode,guard);
  return {items,next:page.length>limit?items.at(-1)!.id:null,activationAuthorized:false};
+}
+
+// Reverse scan: a restored local receipt can exist without an independent
+// witness entry (including legitimate unclaimed cancellations). Flag every
+// such case for human review; never infer non-delivery or repair automatically.
+// Run both scans to exhaustion against a quiescent candidate and witness.
+type LocalRestoreReceipt={id:string;conversation_id:string;expected_version:number;state:string;dispatch_claimed_at:number|null;finished_at:number|null;provider_id:string|null};
+export async function inspectSupportRestoreLocalPage(db:Database,witness:Database,mode:RestoreMode,after:string|null=null,limit=25){
+ const guard=await requireRestoreReview(db,witness,mode,after,limit);
+ const page=(await db.prepare("SELECT id,conversation_id,expected_version,state,dispatch_claimed_at,finished_at,provider_id FROM support_reply_attempts WHERE id>? ORDER BY id LIMIT ?").bind(after??'',limit+1).all<LocalRestoreReceipt>()).results;
+ const items=[];
+ for(const receipt of page.slice(0,limit)){
+  const entry=await witness.prepare("SELECT target_id,conversation_id,expected_version,outcome,completed_at FROM support_recovery_journal WHERE kind='DISPATCH' AND target_id=?").bind(receipt.id).first<Pick<Entry,'target_id'|'conversation_id'|'expected_version'|'outcome'|'completed_at'>>();
+  const versionClaim=await witness.prepare("SELECT target_id FROM support_recovery_journal WHERE kind='DISPATCH' AND conversation_id=? AND expected_version=?").bind(receipt.conversation_id,receipt.expected_version).first<{target_id:string}>();
+  const reasons:string[]=[];
+  if(!entry)reasons.push('MISSING_WITNESS');
+  if(versionClaim&&versionClaim.target_id!==receipt.id)reasons.push('VERSION_CLAIM_MISMATCH');
+  if(entry&&(entry.conversation_id!==receipt.conversation_id||entry.expected_version!==receipt.expected_version||entry.outcome!==receipt.state||entry.completed_at===null))reasons.push('WITNESS_MISMATCH');
+  if(receipt.state==='PENDING'||receipt.state==='UNKNOWN')reasons.push('UNRESOLVED');
+  if(receipt.dispatch_claimed_at===null)reasons.push('UNCLAIMED');
+  if(receipt.finished_at===null||receipt.state==='ACCEPTED'&&!receipt.provider_id)reasons.push('INCOMPLETE_RECEIPT');
+  items.push({id:receipt.id,state:receipt.state,reasons,reviewRequired:reasons.length>0});
+ }
+ await recheckRestoreReview(db,witness,mode,guard);
+ return {items,next:page.length>limit?items.at(-1)!.id:null,activationAuthorized:false};
+}
+// A snapshot can resurrect revoked grants and one-use confirmations. Treat
+// even expired rows and read-only grants as review obligations. Return counts
+// only, not identities, credentials, recipient addresses or command hashes.
+export async function inspectSupportRestoreAuthority(db:Database,witness:Database,mode:RestoreMode){
+ const guard=await requireRestoreReview(db,witness,mode,null,1);
+ const counts=await db.prepare("SELECT (SELECT COUNT(*) FROM support_admin_grants) AS adminGrants,(SELECT COUNT(*) FROM support_admin_grants WHERE can_manage=1) AS manageGrants,(SELECT COUNT(*) FROM support_reply_grants) AS replyGrants,(SELECT COUNT(*) FROM support_verified_recipients) AS verifiedRecipients,(SELECT COUNT(*) FROM support_sensitive_grants) AS sensitiveGrants,(SELECT COUNT(*) FROM support_sensitive_confirmations) AS confirmations").first<{adminGrants:number;manageGrants:number;replyGrants:number;verifiedRecipients:number;sensitiveGrants:number;confirmations:number}>();
+ if(!counts)throw Error('support_recovery_fenced');
+ await recheckRestoreReview(db,witness,mode,guard);
+ return {counts,reviewRequired:Object.values(counts).some(n=>n>0),activationAuthorized:false};
 }
