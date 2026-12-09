@@ -4,6 +4,7 @@ import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier} from '../src/core.mjs';
 import {createControlledActionLab,createNativeFullFieldSession} from '../src/action-labs.mjs';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
+import {FOOT_CONTACT_FORWARD_OFFSET_M,FOOT_CONTACT_HALF_LENGTH_M,FOOT_CONTACT_HALF_WIDTH_M,FOOT_CONTACT_HALF_HEIGHT_M,FOOT_CONTACT_ROUNDING_M} from '../src/player-foot-contact.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
 import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation} from '../src/physical-receiving-cushion-m25.mjs';
 
@@ -295,8 +296,18 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
   assert.equal(row.lead,true,JSON.stringify(row));
   assert.ok(row.approaches>0,JSON.stringify(row));
   assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
-  assert.ok(row.liveGap<0.35,JSON.stringify(row));
-  assert.ok(row.facingTicks>0,JSON.stringify(row));
+  // Rotating toward the incoming ball exposes the forward shoe rather than
+  // a rear/side contact. Validate the real collider envelope instead of the
+  // obsolete body-centre-only 0.35m witness from the old trajectory.
+  const shoeReach= Math.hypot(FOOT_CONTACT_HALF_LENGTH_M,FOOT_CONTACT_HALF_WIDTH_M,FOOT_CONTACT_HALF_HEIGHT_M)+FOOT_CONTACT_ROUNDING_M+0.11;
+  assert.ok(row.liveGap<=FOOT_CONTACT_FORWARD_OFFSET_M+shoeReach+0.005,JSON.stringify(row));
+  assert.deepEqual(row.contact.starts,[row.side+'-9']);
+  assert.equal(row.contact.shoeStarts.length,1,JSON.stringify(row));
+  const {shoePosition:shoe,ballPosition:ball,receiver}=row.contact;
+  assert.ok(shoe,JSON.stringify(row));
+  assert.ok(Math.abs(Math.hypot(shoe.x-receiver.x,shoe.y-receiver.y)-FOOT_CONTACT_FORWARD_OFFSET_M)<0.001,JSON.stringify(row));
+  assert.ok(Math.hypot(shoe.x-ball.x,shoe.y-ball.y,shoe.z-ball.z)<=shoeReach+0.005,JSON.stringify(row));
+  assert.ok(row.facingTicks>0&&row.improvingFacingTicks>0,JSON.stringify(row));
   if(row.contact.shoeStarts?.length===2){
    assert.deepEqual([...row.contact.shoeStarts].sort(),['left','right']);
    assert.equal(row.contact.rejection.noActionReason,'native-paired-foot-contact-not-exclusive');
@@ -308,8 +319,10 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    assert.ok(evidence,JSON.stringify(row));
    assert.ok(Math.abs(evidence.frontDot-measured.frontDot)<1e-6,JSON.stringify(row));
    assert.equal(row.contact.rejection.groundReceivingOrientationRejected,!measured.allowed);
-   if(row.receptionCount===1)assert.equal(measured.allowed,true,JSON.stringify(row));
-   if(!measured.allowed)assert.equal(row.contactMode,'passive-contact');
+   assert.equal(measured.allowed,true,JSON.stringify(row));
+   assert.ok(measured.angleRad<=Math.PI/12,JSON.stringify(row));
+   assert.equal(row.receptionCount,1,JSON.stringify(row));
+   assert.equal(row.contactMode,'active-cushion');
   }
  }
  assert.ok(rows.some(r=>r.improvingFacingTicks>0),'live receiver must actually turn toward the ball');
@@ -576,7 +589,7 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
 });
 
 
-test('F1-B9 AWAY moving lead recipient resolves exclusive shoe contact as open-lane shot, not reception',
+test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on distinct native shoe START',
  {timeout:90000},async()=>{
  const R=await initializeRapier(rapier),side='away',id='overload-2v1',variantIndex=0;
  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
@@ -673,10 +686,33 @@ test('F1-B9 AWAY moving lead recipient resolves exclusive shoe contact as open-l
    {tick:311,actor:actorId,recipient:recipientId});
   assert.ok(approaches.length>=29,JSON.stringify(row));
   assert.ok(lastTick>360,'observe the original delivery beyond the earlier 360-tick cap');
-  const contact=rejections.find(x=>x.tick===387);
-  assert.ok(contact,JSON.stringify(row));
+  assert.equal(linkedReceptions.length,1,JSON.stringify(row));
+  const linked=linkedReceptions[0];
+  assert.equal(linked.tick,342);
+  assert.equal(linked.actor,recipientId);
+  assert.equal(linked.originalPassTick,311);
+  assert.equal(linked.originalPassActorId,actorId);
+  assert.equal(linked.matchesLead,true);
+  assert.equal(linked.nativeExclusiveShoeStart,true);
+  assert.equal(linked.originalRapierBallBody,true);
+  assert.equal(linked.officialMatchAction,false);
+  assert.equal(linked.officialPossession,false);
+  const control=rejections.find(x=>x.tick===linked.tick);
+  assert.ok(control,JSON.stringify(row));
+  assert.deepEqual(control.starts,[recipientId]);
+  assert.deepEqual(control.started,['left']);
+  assert.equal(control.action,null);
+  assert.equal(control.reception.actualPhysicsImpulseApplied,true);
+  assert.equal(control.reception.groundReceivingOrientation.allowed,true);
+  assert.ok(control.reception.groundReceivingOrientation.angleRad<Math.PI/12);
+  assert.equal(control.canonicalActions.length,1);
+  assert.equal(control.canonicalActions[0].type,'RECEPTION');
+  assert.equal(control.canonicalActions[0].actorId,recipientId);
+  assert.equal(control.canonicalActions[0].occurrenceTick,linked.tick);
+  const contact=rejections.find(x=>x.tick===349);
+  assert.ok(contact&&contact.tick>control.tick,JSON.stringify(row));
   assert.deepEqual(contact.starts,[recipientId]);
-  assert.deepEqual(contact.started,['left']);
+  assert.deepEqual(contact.started,['right']);
   assert.equal(contact.action?.action,'shot');
   assert.equal(contact.action.playerId,recipientId);
   assert.equal(contact.action.team,side);
@@ -693,7 +729,7 @@ test('F1-B9 AWAY moving lead recipient resolves exclusive shoe contact as open-l
   assert.equal(contact.action.decisionContext.rule,'unblocked-near-post-lane');
   assert.equal(contact.action.decisionContext.smallSidedChoice.selected,'shot');
   assert.equal(contact.action.decisionContext.smallSidedChoice.context.canShoot,true);
-  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canPass,false);
+  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canPass,true);
   assert.equal(contact.reception,null);
   assert.equal(contact.rejectionAudit.firstFailedGate,null);
   assert.equal(contact.rejectionAudit.passedInputGates,true);
@@ -701,9 +737,9 @@ test('F1-B9 AWAY moving lead recipient resolves exclusive shoe contact as open-l
   assert.equal(contact.canonicalActions.length,1);
   assert.equal(contact.canonicalActions[0].type,'SHOT');
   assert.equal(contact.canonicalActions[0].actorId,recipientId);
-  assert.equal(contact.canonicalActions[0].occurrenceTick,387);
-  assert.equal(row.receptionActions,0);
-  assert.equal(row.linkedReceptions.length,0);
+  assert.equal(contact.canonicalActions[0].occurrenceTick,349);
+  assert.equal(row.receptionActions,1);
+  assert.equal(row.linkedReceptions.length,1);
   assert.equal(journal.officialMatchAuthority,false);
  }finally{lab.dispose();}
 });
