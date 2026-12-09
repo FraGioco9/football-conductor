@@ -13,7 +13,8 @@ const {rounds}=competitionModel.schedule;
 // Fictional scoring only. Official rules remain undefined in the shared profile.
 export const PREVIEW_RULES=Object.freeze({win:3,draw:1,loss:0});
 export const comparePreviewRows=(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.club.clubId-b.club.clubId;
-export const PREVIEW_SCHEMA_VERSION = 1;
+// v2 changes only fictional DEV draws; no official or stored match results are migrated.
+export const PREVIEW_SCHEMA_VERSION = 2;
 export const DEBUG_MAX_MATCHDAY = competitionModel.schedule.rounds + 3;
 const DIVISION_ID = /^(IT|ENG|ES|DE|FR|PT|NL|BR)-[12]$/;
 
@@ -57,7 +58,7 @@ export function createPreviewStandings(division, matchdays = 15, season = 1) {
   const capacity=definition.capacity,roundsPerLeg=capacity-1,pairingCount=capacity*(capacity-1)/2;
   if (!Number.isInteger(matchdays) || matchdays < 0 || matchdays > rounds) throw Error("Invalid DEV matchday count");
   const clubs = [...division.clubs].sort((a, b) => a.clubId - b.clubId);
-  const random = randomSource("FA-STANDINGS-DEV-v" + PREVIEW_SCHEMA_VERSION + ":" +
+  const random = randomSource("FC-STANDINGS-DEV-v" + PREVIEW_SCHEMA_VERSION + ":" +
     division.id + (season === 1 ? ":" : ":season-" + season + ":") + clubs.map(c => c.clubId).join(","));
   const rotation = clubs.map(c => c.clubId);
   const fixtures = [];
@@ -179,7 +180,7 @@ export function createPreviewPostseason(division,matchday,season=1) {
   if(matchday<rounds)return result;
   const rows=createPreviewStandings(division,rounds,season).rows;
   const clubAt=position=>rows[position-1].club.clubId;
-  const random=id=>randomSource("FA-POSTSEASON-DEV-v1:"+division.id+":"+season+":"+id);
+  const random=id=>randomSource("FC-POSTSEASON-DEV-v"+PREVIEW_SCHEMA_VERSION+":"+division.id+":"+season+":"+id);
   const game=(homeId,awayId,rng)=>({homeId,awayId,homeGoals:Math.floor(rng()*5),awayGoals:Math.floor(rng()*5),afterExtraTime:false,penalties:null});
   function resolve(game,rng,homeBase=0,awayBase=0) {
     if(homeBase+game.homeGoals!==awayBase+game.awayGoals)return;

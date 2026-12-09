@@ -33,7 +33,7 @@ test('general test inventory references canonical owners, not issue changes',()=
  assert.throws(()=>validateGeneral({...policy,runtime:[...policy.runtime,policy.runtime[0]]}));
  assert.throws(()=>validateGeneral({...policy,site:[policy.runtime[0]]}));
  for(const required of ['auth-boundaries-runtime','http-contract-runtime','economic-ledger-runtime','d1-integration'])assert.ok(policy.runtime.includes('backend/tests/'+required+'.test.ts'));
- for(const required of ['publication-gate','routes-registry','dev-preview-02d-security'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
+ for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','branding','dev-standings-preview'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
 });
 
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{
@@ -149,17 +149,9 @@ test('static app preview returns marked empty 404s only for absent Worker probes
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('CI-ARCH-02 active workflow inventory remains seven permanent workflows; temporary brand audit is branch-scoped',()=>{
+test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs automatically on PR/push',()=>{
  const root=new URL('../.github/workflows/',import.meta.url);
  const names=readdirSync(root).filter(name=>/\.ya?ml$/.test(name)).sort();
- const audit=names.indexOf('brand-inventory.yml');
- if(audit!==-1){
-  names.splice(audit,1);
-  const source=readFileSync(new URL('brand-inventory.yml',root),'utf8');
-  assert.match(source,/^on:\n  push:\n    branches: \[audit\/1017-brand-inventory\]\n  workflow_dispatch:$/m);
-  assert.match(source,/^permissions:\n  contents: read$/m);
-  assert.doesNotMatch(source,/wrangler deploy|--remote|contents: write|^  pull_request:/m);
- }
  assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');
