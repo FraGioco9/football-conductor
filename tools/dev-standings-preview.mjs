@@ -63,6 +63,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/lab-shot-calibration.mjs': 'match-engine/src/lab-shot-calibration.mjs',
   '/__fc_match_engine__/player-ball-uniform-autonomous-action.mjs': 'match-engine/src/player-ball-uniform-autonomous-action.mjs',
   '/__fc_match_engine__/action-labs.mjs': 'match-engine/src/action-labs.mjs',
+  '/__fc_match_engine__/canonical-scenario.mjs': 'match-engine/src/canonical-scenario.mjs',
   '/__fc_match_engine__/physical-football-decision-evidence-m23.mjs': 'match-engine/src/physical-football-decision-evidence-m23.mjs',
   '/__fc_match_engine__/real-post-contact-ball-continuity-m24.mjs': 'match-engine/src/real-post-contact-ball-continuity-m24.mjs',
   '/__fc_match_engine__/real-pressured-first-touch-m26.mjs': 'match-engine/src/real-pressured-first-touch-m26.mjs',

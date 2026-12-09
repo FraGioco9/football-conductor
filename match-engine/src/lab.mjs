@@ -14,6 +14,7 @@ import {reviewLiftInputContributions} from '/__fc_match_engine__/lift-input-qa.m
 import {runContactImpactDiagnostics} from '/__fc_match_engine__/contact-impact-qa.mjs';
 import {mountControlledActionLabs,createControlledActionLab,projectActiveLabDecisions,projectCanonicalLabActions,resolveInlineActionLabOptions,carryRunwayFinished,CARRY_MOVEMENT_LABS,carryMovementLabIntent,isCarryTurnLab} from '/__fc_match_engine__/action-labs.mjs';
 import {mountControlledMovementLabs,createControlledMovementLab} from '/__fc_match_engine__/movement-labs.mjs';
+import {MODERN_LAB_GROUPS,describeModernScenario,createCanonicalScenarioSession} from '/__fc_match_engine__/canonical-scenario.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from '/__fc_match_engine__/small-sided-lab-scenarios.mjs';
 import {LAB_SHOT_PROFILES,LAB_SHOT_LABELS} from '/__fc_match_engine__/lab-shot-calibration.mjs';
 import {SOLO_CARRY_PHASES} from '/__fc_match_engine__/solo-carry-phases.mjs';
@@ -320,7 +321,10 @@ function restart() {
     const {kind,id}=activeScene,side=byId('me-inline-side').value;
     if(!['home','away'].includes(side))
       throw new TypeError('Original small-sided situation requires HOME/AWAY');
-    const next=kind==='action'?
+    const next=!archiveMode?createCanonicalScenarioSession(rapier,
+      describeModernScenario(activeScene.selection,{side,variantIndex:kind==='movement'?0:activeVariantIndex,
+       carryRating:activeScene.soloCarryLockedPhase?Number(byId('me-inline-rating').value):null})):
+      kind==='action'?
       createControlledActionLab(rapier,id,{shotSide:side,
        variantIndex:activeVariantIndex,shotProfile:activeScene.shotProfile??'power',firstTimeShot:activeScene.firstTimeShot===true,movingGroundReceiver:activeScene.movingGroundReceiver===true,
        ...resolveInlineActionLabOptions(id,{archiveMode,duelTackleProfile:activeScene.duelTackleProfile??'mixed'}),
@@ -2383,48 +2387,26 @@ function setupUnifiedScenarioMenu(){
   node.textContent=title;
   menu.append(node);
  };
- const groups=[
-   ...(!archiveMode?[['Movement',RUNNING_LAB_SCENARIOS.map(s=>['movement:'+s.id,'Movement · '+s.title])]]:[]),
+ const groups=archiveMode?[
   ['Carry phases',[
    ['action:carry-solo:control','Carry · Control'],
    ['action:carry-solo:moderate','Carry · Moderate'],
-   ['action:carry-solo:sprint','Carry · Sprint'],
-   ...(!archiveMode?CARRY_MOVEMENT_LABS.map(s=>['action:carry-solo:'+s.id,'Carry · '+s.title]):[])
+   ['action:carry-solo:sprint','Carry · Sprint']
   ]],
   ['Passing',[
    ['action:pass-pair','Pass · Ground'],
-   ...(!archiveMode?[['action:pass-pair:moving','Pass · Ground (moving)']]:[]),
-    ['action:cross-pair','Cross · Lofted'],
-   ...(!archiveMode?[['action:lofted-short','Pass · Lofted short'],['action:lofted-pass','Pass · Lofted long'],['action:lofted-switch','Pass · Switch of play'],['action:chest-control','Control · Chest'],['action:aerial-foot-control','Control · Aerial foot']]:[])
+   ['action:cross-pair','Cross · Lofted']
   ]],
   ['Shooting',[
    ...LAB_SHOT_PROFILES.map(profile=>[profile==='power'?'action:shot-solo':'action:shot-solo:'+profile,'Shot · '+LAB_SHOT_LABELS[profile]]),
-   ...LAB_SHOT_PROFILES.map(profile=>['action:shot-solo:'+profile+':first-time','First-time · '+LAB_SHOT_LABELS[profile]]),
-   ...(!archiveMode?[['action:header-pair','Header · Aerial'],['action:volley-solo','Shot · Volley']]:[])
+   ...LAB_SHOT_PROFILES.map(profile=>['action:shot-solo:'+profile+':first-time','First-time · '+LAB_SHOT_LABELS[profile]])
   ]],
-  ...(archiveMode?[['Small-sided situations',[
+  ['Small-sided situations',[
    ['action:keeper-1v1','1v1 · goalkeeper'],
    ['action:overload-2v1','2v1 · attack and defend'],
    ['action:duel-3v3','3v3 · team decisions']
-  ]]]:[['Goalkeeping',[
-   ['action:keeper-1v1','1v1 · goalkeeper'],
-   ['action:keeper-high-cross','Goalkeeper · High cross'],
-   ['action:keeper-high-intercept','Goalkeeper · High interception']
-  ]],['Dribbling & defending',[
-   ['action:dribble-1v1','1v1 · autonomous duel'],
-   ['action:dribble-1v1:standing','Standing tackle'],
-   ['action:dribble-1v1:sliding','Sliding tackle'],
-   ['action:dribble-1v1:shoulder','Shoulder challenge'],
-   ['action:aerial-duel','Aerial duel · 1v1'],
-   ['action:pass-pair:interception','Interception'],
-   ['action:defender-1v1:block','Block']
-  ]],['Collective situations',[
-   ['action:defender-1v1','1v1 + goalkeeper · autonomous play'],
-   ['action:overload-2v1','2v1 · autonomous play'],
-   ['action:duel-2v2','2v2 · autonomous play'],
-   ['action:duel-3v3','3v3 · autonomous play']
-  ]]])
- ];
+  ]]
+ ]:MODERN_LAB_GROUPS;
  const available=new Set([...byId('action-labs-choice').options].map(x=>x.value));
   const movementAvailable=new Set([...byId('movement-labs-choice').options].map(x=>x.value));
  for(const [title,choices] of groups){
@@ -2509,7 +2491,7 @@ function launchSelectedScenario(value){
     activeScene.soloCarryLockedPhase!==soloCarryLockedPhase||activeScene.carryMovementLab!==carryMovementLab||activeScene.shotProfile!==shotProfile||activeScene.firstTimeShot!==firstTimeShot||activeScene.duelTackleProfile!==duelTackleProfile||activeScene.movingGroundReceiver!==movingGroundReceiver){
    activeVariantIndex=0;
   }
- activeScene={kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver};
+ activeScene={kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver,selection:value};
  try{restart();}catch(error){
   disposeInline();restoreOriginalScenario();
   say('LAB could not start: '+error.message,true);
