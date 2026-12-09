@@ -1,4 +1,6 @@
-# Gmail sender for hosted Preview — Draft/HOLD
+# Gmail sender for hosted Preview — archived historical record
+
+> **Superseded by BR-10A-P3 (#1017, #1025).** Gmail adapter and dedicated tests are retired from the candidate source. Do not follow the setup or activation steps below. Current approved delivery is native Cloudflare Email Service; see [domain email](docs-domain-email-preview.md). Historical rollback versions and credentials remain fenced until separately approved retirement. The following text is preserved only as evidence of the original implementation.
 
 > **Archived status — REPO-04 #358 (2026-11-06).** This document preserves the original proposal/acceptance record; its old status and activation statements do not supersede verified source, merge history or present independent provider checks.
 

@@ -231,7 +231,7 @@ test('SI-06C staging identity guard rejects foreign repositories, non-owner and 
 });
 
 
-test('BR-10A P1 stages restricted notification binding only after verified destination readback',()=>{
+test('BR-10A P3 stages restricted notification binding only after verified destination readback',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
  const stage=workflow.split('\n  support_stage:\n')[1]?.split('\n  package:\n')[0];
  assert.ok(stage);
@@ -242,6 +242,10 @@ test('BR-10A P1 stages restricted notification binding only after verified desti
  assert.ok(stage.includes("::add-mask::"));
  assert.ok(stage.includes("Unexpected destination restriction"));
  assert.ok(stage.includes("Cannot verify unchanged deployment"));
- assert.ok(stage.includes("a09deed3-6fb6-454d-91e5-3bb4b28d746a"));
+ assert.ok(stage.includes("e9f7f604-cd6a-4520-b653-a8300f3b6344"));
+ assert.ok(stage.includes("Active sender restriction drift"));
+ assert.ok(stage.includes("Active destination restriction drift"));
+ assert.ok(stage.includes("BR10A_P3_STAGED_VERSION"));
+ assert.ok(stage.includes("GMAIL_REFRESH_TOKEN:'secret_text'"));
  assert.doesNotMatch(stage,/versions deploy|d1 execute|secret put|--remote/);
 });

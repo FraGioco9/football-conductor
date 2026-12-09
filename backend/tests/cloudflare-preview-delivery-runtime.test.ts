@@ -96,3 +96,17 @@ it('never substitutes the other email binding when the intended binding is absen
  expect(supportSend).not.toHaveBeenCalled();
  expect(transport).not.toHaveBeenCalled();
 });
+
+
+it('rejects retired Gmail mode even with legacy credentials and native binding present',async()=>{
+ const transport=vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('no_external_calls'));
+ const retired={...config,PLAYER_EMAIL_DELIVERY_ENABLED:'gmail-preview',PLAYER_EMAIL_FROM:'notifications@gmail.com'};
+ const created=await call('/api/account/register',{email:'tester@example.invalid',password,username:'Retired_Mail_Mode'},retired);
+ expect(created.status).toBe(503);
+ expect(await created.json()).toEqual({error:{code:'verification_unavailable'}});
+ const reset=await call('/api/account/password-reset/request',{email:'tester@example.invalid'},retired);
+ expect(reset.status).toBe(503);
+ expect(await reset.json()).toEqual({error:{code:'reset_unavailable'}});
+ expect((await db.prepare("SELECT count(*) AS n FROM player_accounts WHERE username='Retired_Mail_Mode'").first<{n:number}>())?.n).toBe(0);
+ expect(config.EMAIL.send).not.toHaveBeenCalled();expect(transport).not.toHaveBeenCalled();
+});
