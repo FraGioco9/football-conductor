@@ -2,7 +2,7 @@
 import argparse, concurrent.futures, hashlib, io, json, pathlib, re, unicodedata, urllib.request, zipfile
 
 ROOT=pathlib.Path("data/players/birthplaces")
-ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN COL:CO DEN:DK ARG:AR KOR:KR".split())
+ISO=dict(x.split(":") for x in "FRA:FR MEX:MX ESP:ES SUI:CH JPN:JP ENG:GB BRA:BR SVK:SK IRN:IR POR:PT SEN:SN COL:CO DEN:DK ARG:AR KOR:KR CIV:CI".split())
 ELIGIBLE={"PPL","PPLA","PPLA2","PPLA3","PPLA4","PPLA5","PPLC"}
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def normalize(s):return unicodedata.normalize("NFC",s.strip())
