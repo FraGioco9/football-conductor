@@ -9,7 +9,7 @@ import {maintainSupport} from '../src/support-maintenance.ts';
 import {ingestSupportText} from '../src/support-ingest.ts';
 import {persistSupportInbound} from '../src/support-inbound-store.ts';
 import {SUPPORT_ADDRESS,SUPPORT_PREVIEW_ADDRESS} from '../src/support-mail-policy.ts';
-import {purgeExpiredSupport,supportRetentionDeadline,supportConversationAccessible,supportReviewDue} from '../src/support-retention.ts';
+import {purgeExpiredSupport,supportRetentionDeadline,supportConversationAccessible,supportReviewDue,inspectSupportMaintenance} from '../src/support-retention.ts';
 
 const binding=env as {SUPPORT_DB:Database;SUPPORT_RECOVERY_DB:Database;DB:Database;SUPPORT_TEST_MIGRATIONS:readonly unknown[];SUPPORT_RECOVERY_TEST_MIGRATIONS:readonly unknown[]};
 const db=binding.SUPPORT_DB,witness=binding.SUPPORT_RECOVERY_DB,epoch='a'.repeat(64);
@@ -311,6 +311,36 @@ describe('Dedicated Email Routing event (disposable D1 only)',()=>{
 });
 
 describe('Gated maintenance event',()=>{
+ it('removes expired recipient verifications in bounded cycles without touching current grants or unresolved receipts',async()=>{
+  const t=100000,actor='synthetic-operator',ids=Array.from({length:52},()=>crypto.randomUUID());
+  await db.batch([db.prepare('INSERT INTO support_admin_grants VALUES(?,1,1)').bind(actor),db.prepare('INSERT INTO support_reply_grants VALUES(?)').bind(actor)]);
+  for(let i=0;i<ids.length;i++){
+   await db.batch([
+    db.prepare("INSERT INTO support_conversations(id,correspondent,subject,status,created_at,latest_at,version) VALUES(?,'synthetic@example.invalid','Synthetic','OPEN',?,?,1)").bind(ids[i],t-100,t-100),
+    db.prepare("INSERT INTO support_verified_recipients VALUES(?,'synthetic@example.invalid',?,?,?)").bind(ids[i],t-100,i===51?t+1:t,actor)
+   ]);
+  }
+  const pending=crypto.randomUUID(),unknown=crypto.randomUUID();
+  await db.batch([
+   db.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,dispatch_claimed_at,state,subject,body) VALUES(?,?,?,?,1,?,?,'PENDING','Synthetic','Synthetic')").bind(pending,ids[0],actor,'a'.repeat(64),t-2,t-2),
+   db.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,dispatch_claimed_at,finished_at,state,subject,body) VALUES(?,?,?,?,1,?,?,?,'UNKNOWN','Synthetic','Synthetic')").bind(unknown,ids[1],actor,'b'.repeat(64),t-2,t-2,t-1)
+  ]);
+  const config={SUPPORT_DB:db,SUPPORT_MODE:'local',SUPPORT_ENABLED:'true',SUPPORT_MAINTENANCE_ENABLED:'true',SUPPORT_MAINTENANCE_CERTIFIED:'true'};
+  expect((await inspectSupportMaintenance(db,'local',t)).expiredRecipients).toBe(51);
+  await expect(maintainSupport({...config,SUPPORT_MAINTENANCE_ENABLED:'false'},t)).rejects.toThrow('support_maintenance_unavailable');
+  expect(await count('support_verified_recipients')).toBe(52);
+  expect((await maintainSupport(config,t)).recipientVerificationsDeleted).toBe(50);
+  expect((await maintainSupport(config,t)).recipientVerificationsDeleted).toBe(1);
+  expect((await maintainSupport(config,t)).recipientVerificationsDeleted).toBe(0);
+  expect(await count('support_verified_recipients')).toBe(1);
+  expect(await db.prepare('SELECT conversation_id FROM support_verified_recipients').first()).toEqual({conversation_id:ids[51]});
+  expect(await count('support_reply_grants')).toBe(1);
+  expect(await count('support_conversations')).toBe(52);
+  expect((await db.prepare("SELECT COUNT(*) AS n FROM support_conversations WHERE version=1 AND status='OPEN'").first<{n:number}>())?.n).toBe(52);
+  expect((await db.prepare('SELECT id,state FROM support_reply_attempts ORDER BY state').all()).results).toEqual([{id:pending,state:'PENDING'},{id:unknown,state:'UNKNOWN'}]);
+  expect((await inspectSupportMaintenance(db,'local',t)).uncertainReplies).toBe(2);
+  expect((await maintainSupport(config,t+1)).recipientVerificationsDeleted).toBe(1);
+ });
  it('requires explicit enablement and matching environment before any purge',async()=>{
   const first=await accepted();await resolve(first.conversationId,2000);
   const due=supportRetentionDeadline(2000);
