@@ -54,7 +54,7 @@ export const BIRTHPLACE_CATALOG=Object.freeze([bank0,bank1,bank2,bank3,bank4,ban
 const cities=new Map(BIRTHPLACE_CATALOG.flatMap(b=>b.cities.map(c=>[c.id,c])));
 const sporting=Object.freeze({BR:'BRA',DE:'GER',ENG:'ENG',ES:'ESP',FR:'FRA',IT:'ITA',NL:'NED',PT:'POR'});
 const clubs=new Map(mappings.map(m=>[m.countryId+'-'+m.clubId,m.geonames_id]));
-if(cities.size!==9163||clubs.size!==320)throw Error('Invalid birthplace catalog coverage');
+if(cities.size!==BIRTHPLACE_CATALOG.reduce((n,b)=>n+b.cities.length,0)||clubs.size!==320||[...clubs.values()].some(id=>!cities.has(id)))throw Error('Invalid birthplace catalog coverage');
 export function resolveClubGeography(countryId,clubId){
  const city=cities.get(clubs.get(countryId+'-'+clubId));
  if(!city||!sporting[countryId])throw Error('Unknown club geography');
