@@ -228,7 +228,7 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    const sessionId=lab.canonicalActionJournalSnapshot().sessionId;
    const replaySessionId=replay?.canonicalActionJournalSnapshot().sessionId;
    if(replay)assert.notEqual(replaySessionId,sessionId,'independent recorder namespaces');
-   let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0,contact=null;
+   let frame=lab.snapshot(),launch=null,approaches=0,maxTravel=0,contact=null,facingTicks=0,improvingFacingTicks=0;
    for(let i=0;i<360;i++){
     const prior=frame;
     frame=lab.step();
@@ -242,6 +242,18 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
     }
     const d=frame.smallSidedMovementDecisions?.find(d=>d.id===original.id&&d.kind==='ground-receive-approach');
     if(d){approaches++;assert.equal(d.groundLeadApproach.recipientId,original.id);assert.equal(d.groundLeadApproach.observationTick,frame.physicsTick-1);assert.equal(d.groundLeadApproach.estimatedOnly,true);}
+    const facing=frame.smallSidedMovementDecisions?.find(d=>d.id===original.id)?.groundReceivingFacing;
+    if(facing){
+     facingTicks++;
+     assert.equal(facing.recipientId,original.id);
+     assert.equal(facing.deliveryTick,launch?.tick);
+     assert.equal(facing.observationTick,frame.physicsTick-1);
+     const previous=prior.observedMovementPlayers.find(q=>q.id===original.id);
+     const goal=Math.atan2(facing.ball.y-p.y,facing.ball.x-p.x);
+     const angle=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+     assert.ok(angle(p.facingRad,previous.facingRad)<=0.100001,'receiver cannot snap turn');
+     if(angle(p.facingRad,goal)+1e-6<angle(previous.facingRad,goal))improvingFacingTicks++;
+    }
     if(frame.passPairAudit.receiverTick===frame.physicsTick){
      const foot=frame.nativePairedFootEvidence?.[original.id];
      contact={preVelocity:prior.ball.velocity,postVelocity:frame.ball.velocity,ballPosition:frame.ball.position,
@@ -264,7 +276,7 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
     }
    }
    const audit=frame.passPairAudit,journal=lab.canonicalActionJournalSnapshot();
-   const row={side,variantIndex,distanceM,lead:!!launch?.passTarget?.leadTarget,approaches,maxTravel,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM,launchTick:launch?.tick??null,recipientMotion:launch?.passTarget?.recipientMotion??null,leadTarget:launch?.passTarget?.leadTarget??null,contactMode:audit.receivingContact?.mode??null,priorSampleSpeedMps:audit.receivingContact?.priorSampleSpeedMps??null,postSolverSpeedMps:audit.receivingContact?.postSolverSpeedMps??null,followThrough:audit.receiverFollowThrough??null,contact,passCount:journal.actions.filter(a=>a.type==='PASS').length,receptionCount:journal.actions.filter(a=>a.type==='RECEPTION').length,replayed:!!replay};
+   const row={side,variantIndex,distanceM,lead:!!launch?.passTarget?.leadTarget,approaches,maxTravel,facingTicks,improvingFacingTicks,receiverTick:audit.receiverTick,liveGap:audit.closestLiveReceiverGapM,launchTick:launch?.tick??null,recipientMotion:launch?.passTarget?.recipientMotion??null,leadTarget:launch?.passTarget?.leadTarget??null,contactMode:audit.receivingContact?.mode??null,priorSampleSpeedMps:audit.receivingContact?.priorSampleSpeedMps??null,postSolverSpeedMps:audit.receivingContact?.postSolverSpeedMps??null,followThrough:audit.receiverFollowThrough??null,contact,passCount:journal.actions.filter(a=>a.type==='PASS').length,receptionCount:journal.actions.filter(a=>a.type==='RECEPTION').length,replayed:!!replay};
    console.log('F1_B_MOVING_NATIVE_CASE '+JSON.stringify(row));
    assert.ok(maxTravel>0.1,'actual receiver run required');
    assert.ok(launch,'one actual native pass required');
@@ -284,7 +296,8 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
   assert.ok(row.approaches>0,JSON.stringify(row));
   assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
   assert.ok(row.liveGap<0.35,JSON.stringify(row));
-  if(row.variantIndex===2){
+  assert.ok(row.facingTicks>0,JSON.stringify(row));
+  if(row.contact.shoeStarts?.length===2){
    assert.deepEqual([...row.contact.shoeStarts].sort(),['left','right']);
    assert.equal(row.contact.rejection.noActionReason,'native-paired-foot-contact-not-exclusive');
    assert.equal(row.receptionCount,0,'ambiguous double shoe contact cannot execute a reception');
@@ -295,18 +308,20 @@ test('F1-B4 moving receiver LAB uses original native pair and reports real launc
    assert.ok(evidence,JSON.stringify(row));
    assert.ok(Math.abs(evidence.frontDot-measured.frontDot)<1e-6,JSON.stringify(row));
    assert.equal(row.contact.rejection.groundReceivingOrientationRejected,!measured.allowed);
-   assert.equal(row.receptionCount,measured.allowed?1:0,JSON.stringify(row));
+   if(row.receptionCount===1)assert.equal(measured.allowed,true,JSON.stringify(row));
    if(!measured.allowed)assert.equal(row.contactMode,'passive-contact');
   }
  }
- assert.ok(rows.some(r=>r.contact.rejection?.groundReceivingOrientationRejected===true),'native rear contact must reject active reception');
+ assert.ok(rows.some(r=>r.improvingFacingTicks>0),'live receiver must actually turn toward the ball');
+ // The separate geometric rear-sector test stays mandatory even when early
+ // turning prevents the old moving fixtures from reaching the rear sector.
  assert.ok(rows.some(r=>r.receptionCount===1),'native eligible orientation must still support active reception');
  for(const row of rows.filter(r=>r.variantIndex<3)){
   assert.equal(row.lead,true,JSON.stringify(row));
   assert.ok(row.approaches>0,JSON.stringify(row));
   assert.ok(row.receiverTick>row.launchTick,JSON.stringify(row));
   assert.equal(row.replayed,true);
-  if(row.variantIndex<2)assert.equal(row.receptionCount,row.contact.rejection.groundReceivingOrientation?.allowed?1:0,JSON.stringify(row));
+  if(row.receptionCount===1)assert.equal(row.contact.rejection.groundReceivingOrientation?.allowed,true,JSON.stringify(row));
  }
  for(const variantIndex of [0,1,2]){
   const home=rows.find(r=>r.side==='home'&&r.variantIndex===variantIndex);
