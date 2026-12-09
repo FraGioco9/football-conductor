@@ -972,9 +972,12 @@ export function createEngine(RAPIER, input = {}, {
     const previousStrike=diagnosticFirstTimeShot&&diagnosticIsolatedShotProfile!=='tap-in'?
      actionExecutor?.actionSnapshot():null;
     const previousPass=!restarting&&pairedShoeBridge?actionExecutor?.actionSnapshot():null;
+    const previousReception=!restarting&&pairedShoeBridge&&diagnosticGroundControlMode!=='legacy'?
+     actionExecutor?.latestReceptionSnapshot():null;
     if(shoeBridge)shoeBridge.prepare(playerFrame,tick+1,preStepBall,
      previousStrike?.firstTimeShotEvidence?previousStrike:null,
-     previousPass?.action==='pass'&&previousPass.tick===tick?previousPass:null);
+     previousPass?.action==='pass'&&previousPass.tick===tick?previousPass:null,
+     previousReception?.tick===tick?previousReception:null);
     if(bodyBridge)bodyBridge.prepare(playerFrame,tick+1);
     if(smallBodyGuard)smallBodyGuard.prepare(playerFrame,tick+1,preStepBall,restarting);
     for(const controller of keeperDives)controller.prepare(playerFrame,tick+1,preStepBall,actionExecutor?.actionSnapshot(),restarting,nativeAttackPolarity);
