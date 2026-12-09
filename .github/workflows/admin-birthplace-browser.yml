@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
             assert(await trigger('birthplaceCity').isDisabled());
             await choose('birthplaceCountry','ITA');
             assert(!(await trigger('birthplaceRegion').isDisabled()));
-            assert.equal(await field('birthplaceCity').locator('option').count(),301);
+            assert.equal(await field('birthplaceCity').locator('option').count(),1+await page.evaluate(()=>window.fcAdminBirthplaceCatalog.countries.find(b=>b.code==='ITA').cities.length));
             const city=await page.evaluate(()=>window.fcAdminBirthplaceCatalog.countries.find(b=>b.code==='ITA').cities.find(c=>c[1]==='Bologna'));
             assert(city);
             await choose('birthplaceRegion',city[2]);
