@@ -1514,15 +1514,6 @@
       "club_exception": false
     },
     {
-      "id": 144794,
-      "city": "Ābyek",
-      "region_id": "IRN-34",
-      "region": "Markazi",
-      "country": "IRN",
-      "population": 55128,
-      "club_exception": false
-    },
-    {
       "id": 114106,
       "city": "اقبالیه",
       "region_id": "IRN-38",
@@ -1799,6 +1790,15 @@
       "region": "Gilān",
       "country": "IRN",
       "population": 47083,
+      "club_exception": false
+    },
+    {
+      "id": 125205,
+      "city": "Maku",
+      "region_id": "IRN-01",
+      "region": "Āzarbāyjān-e Gharbi",
+      "country": "IRN",
+      "population": 46581,
       "club_exception": false
     }
   ],

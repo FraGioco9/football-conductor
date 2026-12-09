@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "reviewed-first-and-second-batches",
+  "status": "reviewed-first-three-batches",
   "staging_run": 48312130704,
   "staging_artifact": 16291006008,
   "staging_sha256": "6afd147f8dd8dbc375a4864840034ea1376266dd45276c16d7fb10941dd5a30c",
@@ -3095,6 +3095,361 @@
       "source_url": "https://download.geonames.org/export/dump/SN.zip",
       "source_sha256": "7d9857da1d0c05abac4714199b7b29dbcda9077d6e499e259c5049d04dd6bd8a",
       "matches_original": true
+    },
+    {
+      "country": "BRA",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3466489,
+          "city": "Ceilândia",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 287023,
+          "club_exception": false
+        },
+        {
+          "id": 12432979,
+          "city": "Samambaia",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 218840,
+          "club_exception": false
+        },
+        {
+          "id": 3448742,
+          "city": "São José",
+          "region_id": "BRA-26",
+          "region": "Santa Catarina",
+          "country": "BRA",
+          "population": 200000,
+          "club_exception": false
+        },
+        {
+          "id": 11184422,
+          "city": "Planaltina",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 189412,
+          "club_exception": false
+        },
+        {
+          "id": 3462672,
+          "city": "Gama",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 139467,
+          "club_exception": false
+        },
+        {
+          "id": 12432982,
+          "city": "Águas Claras",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 128486,
+          "club_exception": false
+        },
+        {
+          "id": 3461936,
+          "city": "Guará",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 125703,
+          "club_exception": false
+        },
+        {
+          "id": 12432973,
+          "city": "Santa Maria",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 116622,
+          "club_exception": false
+        },
+        {
+          "id": 13450916,
+          "city": "Recanto das Emas",
+          "region_id": "BRA-07",
+          "region": "Distrito Federal",
+          "country": "BRA",
+          "population": 115550,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3397893,
+          "city": "Itacoatiara",
+          "ascii_name": "Itacoatiara",
+          "region_id": "BRA-04",
+          "region": "Amazonas",
+          "country": "BRA",
+          "population": 113917,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "04",
+            "1301902",
+            "",
+            ""
+          ],
+          "lat": -3.14306,
+          "lon": -58.44417,
+          "flags": []
+        },
+        {
+          "id": 3460522,
+          "city": "Itumbiara",
+          "ascii_name": "Itumbiara",
+          "region_id": "BRA-29",
+          "region": "Goiás",
+          "country": "BRA",
+          "population": 113322,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "29",
+            "5211503",
+            "",
+            ""
+          ],
+          "lat": -18.41917,
+          "lon": -49.21528,
+          "flags": []
+        },
+        {
+          "id": 3460791,
+          "city": "Itanhaém",
+          "ascii_name": "Itanhaem",
+          "region_id": "BRA-27",
+          "region": "São Paulo",
+          "country": "BRA",
+          "population": 112476,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "27",
+            "3522109",
+            "",
+            ""
+          ],
+          "lat": -24.18306,
+          "lon": -46.78889,
+          "flags": []
+        },
+        {
+          "id": 3663529,
+          "city": "Manacapuru",
+          "ascii_name": "Manacapuru",
+          "region_id": "BRA-04",
+          "region": "Amazonas",
+          "country": "BRA",
+          "population": 111751,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "04",
+            "1302504",
+            "",
+            ""
+          ],
+          "lat": -3.29972,
+          "lon": -60.62056,
+          "flags": []
+        },
+        {
+          "id": 3467978,
+          "city": "Cambé",
+          "ascii_name": "Cambe",
+          "region_id": "BRA-18",
+          "region": "Paraná",
+          "country": "BRA",
+          "population": 110923,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "18",
+            "4103701",
+            "",
+            ""
+          ],
+          "lat": -23.27583,
+          "lon": -51.27833,
+          "flags": []
+        },
+        {
+          "id": 3458696,
+          "city": "Lavras",
+          "ascii_name": "Lavras",
+          "region_id": "BRA-15",
+          "region": "Minas Gerais",
+          "country": "BRA",
+          "population": 110682,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "15",
+            "3138203",
+            "",
+            ""
+          ],
+          "lat": -21.24528,
+          "lon": -44.99972,
+          "flags": []
+        },
+        {
+          "id": 3448351,
+          "city": "São Pedro da Aldeia",
+          "ascii_name": "Sao Pedro da Aldeia",
+          "region_id": "BRA-21",
+          "region": "Rio de Janeiro",
+          "country": "BRA",
+          "population": 110677,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "21",
+            "3305208",
+            "",
+            ""
+          ],
+          "lat": -22.83917,
+          "lon": -42.10278,
+          "flags": []
+        },
+        {
+          "id": 6316298,
+          "city": "Açailândia",
+          "ascii_name": "Acailandia",
+          "region_id": "BRA-13",
+          "region": "Maranhão",
+          "country": "BRA",
+          "population": 110611,
+          "club_exception": false,
+          "feature_code": "PPL",
+          "admin_codes": [
+            "13",
+            "2100055",
+            "",
+            ""
+          ],
+          "lat": -4.94667,
+          "lon": -47.50472,
+          "flags": []
+        },
+        {
+          "id": 3454690,
+          "city": "Paulínia",
+          "ascii_name": "Paulinia",
+          "region_id": "BRA-27",
+          "region": "São Paulo",
+          "country": "BRA",
+          "population": 110537,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "27",
+            "3536505",
+            "",
+            ""
+          ],
+          "lat": -22.76111,
+          "lon": -47.15417,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/BR.zip",
+      "source_sha256": "a2ca911005c169930d80d7d691999e9505bdc6bafed60302c0ec215703567fa9",
+      "matches_original": true
+    },
+    {
+      "country": "COL",
+      "original_count": 300,
+      "excluded": [
+        {
+          "id": 3688451,
+          "city": "Buenaventura",
+          "region_id": "COL-29",
+          "region": "Valle del Cauca",
+          "country": "COL",
+          "population": 240387,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 3671325,
+          "city": "Puerto Santander",
+          "ascii_name": "Puerto Santander",
+          "region_id": "COL-21",
+          "region": "Norte de Santander",
+          "country": "COL",
+          "population": 16275,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "21",
+            "54553",
+            "",
+            ""
+          ],
+          "lat": 8.36361,
+          "lon": -72.4063,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/CO.zip",
+      "source_sha256": "d3329fcafc4e4789bd3c75342f427f81a8e62dc884360213b2ce08ff1a30aff3",
+      "matches_original": true
+    },
+    {
+      "country": "IRN",
+      "original_count": 200,
+      "excluded": [
+        {
+          "id": 144794,
+          "city": "Ābyek",
+          "region_id": "IRN-34",
+          "region": "Markazi",
+          "country": "IRN",
+          "population": 55128,
+          "club_exception": false
+        }
+      ],
+      "added": [
+        {
+          "id": 125205,
+          "city": "Maku",
+          "ascii_name": "Maku",
+          "region_id": "IRN-01",
+          "region": "Āzarbāyjān-e Gharbi",
+          "country": "IRN",
+          "population": 46581,
+          "club_exception": false,
+          "feature_code": "PPLA2",
+          "admin_codes": [
+            "01",
+            "",
+            "",
+            ""
+          ],
+          "lat": 39.28992,
+          "lon": 44.46035,
+          "flags": []
+        }
+      ],
+      "shortfall": 0,
+      "source_url": "https://download.geonames.org/export/dump/IR.zip",
+      "source_sha256": "87e7641c0e5790fa3982f6bbc32886b8512af78c986caf2192b8de7bb770a52e",
+      "matches_original": true
     }
   ],
   "england_rejected_candidate_names": [
@@ -3116,5 +3471,20 @@
     "Walkden",
     "Wednesfield"
   ],
-  "senegal_shortfall_reason": "No additional eligible positive-population source record in frozen source; never invent replacement"
+  "senegal_shortfall_reason": "No additional eligible positive-population source record in frozen source; never invent replacement",
+  "population_overrides": [
+    {
+      "id": 3469058,
+      "population": 2817381,
+      "year": 2022,
+      "source": "https://www.ibge.gov.br/cidades-e-estados/df/brasilia.html",
+      "reason": "Official whole federal district census total, replacing mixed city/administrative region population boundary",
+      "previous_population": 2207718
+    }
+  ],
+  "third_batch_evidence": {
+    "run": 48317258183,
+    "artifact": 16293865089,
+    "sha256": "0d1bf29c4e10e3968756486d727333516b9d7ecc14f3c53850bcaa26266b05b1"
+  }
 }

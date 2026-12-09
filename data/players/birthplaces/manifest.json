@@ -103,7 +103,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "7a662b014b09249e1043905b5733cc10a17ec45094941d8679d2ec46ab1ef868"
+      "sha256": "b6eaa2c8230caea3afe9b58f556940d08829ca60b920986f181bb5d552c17632"
     },
     {
       "code": "CAN",
@@ -151,7 +151,7 @@
       "quota": 300,
       "count": 300,
       "quota_count": 300,
-      "sha256": "42ef93597ac9c8cf82445fa121fe1cd2c24e8cd4a1e31e63411a5866821bccd5"
+      "sha256": "48e717e6eb047e6fc976cbfad8a51216704c3cfe99af271c9cad73d2dba87565"
     },
     {
       "code": "CRO",
@@ -239,7 +239,7 @@
       "quota": 200,
       "count": 200,
       "quota_count": 200,
-      "sha256": "a45ef59691bb8ce9c4aa385e61f1634241060f4d79eea176cc167fce68d525b1"
+      "sha256": "34111f998497778050241801e4e1c306b001ea618ed78f52c07e09d215dde1fc"
     },
     {
       "code": "ITA",
@@ -476,6 +476,6 @@
   "assembly_run": 48185747621,
   "region_name_policy": "local endonyms in Latin script; retain diacritics",
   "region_name_review_sha256": "6f3b132376465b28369b42cc73f904f8c62ff71b0b4e3da0a3f0cf571d823f69",
-  "city_correction_sha256": "2ec0ecb524ca012e6d8a4b561767960a8f029c4497e51ab9633d570647538147",
+  "city_correction_sha256": "3e2fc3e4dfa08c6e5cb20ebccffa61891a8d15e5a6595a5d3ea2ffa729da33d0",
   "city_correction_source_run": 48312130704
 }

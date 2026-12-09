@@ -236,15 +236,6 @@
       "club_exception": false
     },
     {
-      "id": 3688451,
-      "city": "Buenaventura",
-      "region_id": "COL-29",
-      "region": "Valle del Cauca",
-      "country": "COL",
-      "population": 240387,
-      "club_exception": false
-    },
-    {
       "id": 3666645,
       "city": "Tuluá",
       "region_id": "COL-29",
@@ -2699,6 +2690,15 @@
       "region": "Antioquia",
       "country": "COL",
       "population": 16419,
+      "club_exception": false
+    },
+    {
+      "id": 3671325,
+      "city": "Puerto Santander",
+      "region_id": "COL-21",
+      "region": "Norte de Santander",
+      "country": "COL",
+      "population": 16275,
       "club_exception": false
     }
   ],

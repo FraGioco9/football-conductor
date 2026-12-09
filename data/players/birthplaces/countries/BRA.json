@@ -20,6 +20,15 @@
       "club_exception": false
     },
     {
+      "id": 3469058,
+      "city": "Brasília",
+      "region_id": "BRA-07",
+      "region": "Distrito Federal",
+      "country": "BRA",
+      "population": 2817381,
+      "club_exception": false
+    },
+    {
       "id": 3470127,
       "city": "Belo Horizonte",
       "region_id": "BRA-15",
@@ -53,15 +62,6 @@
       "region": "Amazonas",
       "country": "BRA",
       "population": 2219580,
-      "club_exception": false
-    },
-    {
-      "id": 3469058,
-      "city": "Brasília",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 2207718,
       "club_exception": false
     },
     {
@@ -911,15 +911,6 @@
       "club_exception": false
     },
     {
-      "id": 3466489,
-      "city": "Ceilândia",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 287023,
-      "club_exception": false
-    },
-    {
       "id": 3449072,
       "city": "São Gonçalo",
       "region_id": "BRA-21",
@@ -1325,15 +1316,6 @@
       "club_exception": false
     },
     {
-      "id": 12432979,
-      "city": "Samambaia",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 218840,
-      "club_exception": false
-    },
-    {
       "id": 6318856,
       "city": "Valparaíso de Goiás",
       "region_id": "BRA-29",
@@ -1424,15 +1406,6 @@
       "club_exception": false
     },
     {
-      "id": 3448742,
-      "city": "São José",
-      "region_id": "BRA-26",
-      "region": "Santa Catarina",
-      "country": "BRA",
-      "population": 200000,
-      "club_exception": false
-    },
-    {
       "id": 3460102,
       "city": "Jaraguá do Sul",
       "region_id": "BRA-26",
@@ -1502,15 +1475,6 @@
       "region": "São Paulo",
       "country": "BRA",
       "population": 189456,
-      "club_exception": false
-    },
-    {
-      "id": 11184422,
-      "city": "Planaltina",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 189412,
       "club_exception": false
     },
     {
@@ -2000,15 +1964,6 @@
       "club_exception": false
     },
     {
-      "id": 3462672,
-      "city": "Gama",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 139467,
-      "club_exception": false
-    },
-    {
       "id": 3471039,
       "city": "Balneário Camboriú",
       "region_id": "BRA-26",
@@ -2252,15 +2207,6 @@
       "club_exception": false
     },
     {
-      "id": 12432982,
-      "city": "Águas Claras",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 128486,
-      "club_exception": false
-    },
-    {
       "id": 3470073,
       "city": "Bento Gonçalves",
       "region_id": "BRA-23",
@@ -2294,15 +2240,6 @@
       "region": "São Paulo",
       "country": "BRA",
       "population": 126887,
-      "club_exception": false
-    },
-    {
-      "id": 3461936,
-      "city": "Guará",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 125703,
       "club_exception": false
     },
     {
@@ -2576,15 +2513,6 @@
       "club_exception": false
     },
     {
-      "id": 12432973,
-      "city": "Santa Maria",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 116622,
-      "club_exception": false
-    },
-    {
       "id": 3404817,
       "city": "Breves",
       "region_id": "BRA-16",
@@ -2627,15 +2555,6 @@
       "region": "São Paulo",
       "country": "BRA",
       "population": 115559,
-      "club_exception": false
-    },
-    {
-      "id": 13450916,
-      "city": "Recanto das Emas",
-      "region_id": "BRA-07",
-      "region": "Distrito Federal",
-      "country": "BRA",
-      "population": 115550,
       "club_exception": false
     },
     {
@@ -2699,6 +2618,87 @@
       "region": "Maranhão",
       "country": "BRA",
       "population": 114275,
+      "club_exception": false
+    },
+    {
+      "id": 3397893,
+      "city": "Itacoatiara",
+      "region_id": "BRA-04",
+      "region": "Amazonas",
+      "country": "BRA",
+      "population": 113917,
+      "club_exception": false
+    },
+    {
+      "id": 3460522,
+      "city": "Itumbiara",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 113322,
+      "club_exception": false
+    },
+    {
+      "id": 3460791,
+      "city": "Itanhaém",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 112476,
+      "club_exception": false
+    },
+    {
+      "id": 3663529,
+      "city": "Manacapuru",
+      "region_id": "BRA-04",
+      "region": "Amazonas",
+      "country": "BRA",
+      "population": 111751,
+      "club_exception": false
+    },
+    {
+      "id": 3467978,
+      "city": "Cambé",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 110923,
+      "club_exception": false
+    },
+    {
+      "id": 3458696,
+      "city": "Lavras",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 110682,
+      "club_exception": false
+    },
+    {
+      "id": 3448351,
+      "city": "São Pedro da Aldeia",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 110677,
+      "club_exception": false
+    },
+    {
+      "id": 6316298,
+      "city": "Açailândia",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 110611,
+      "club_exception": false
+    },
+    {
+      "id": 3454690,
+      "city": "Paulínia",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 110537,
       "club_exception": false
     }
   ],
