@@ -18,19 +18,19 @@ Rows below use the **latest inspected source branch HEAD**. The catalog also ret
 
 | Batch | Latest source branch HEAD | Actual country entries (surplus above individual target) | Batch actual / target |
 | --- | --- | --- | ---: |
-| A | [eaad7ca8b455](https://github.com/FraGioco9/football-architect/commit/eaad7ca8b45587387b63ce18e55fc327931166fc) | ENG 3000; POR 3000; BRA 3000; WAL 3000 (+1500) | 12,000 / 10,500 (+1,500 excess) |
-| B | [4186616986aa](https://github.com/FraGioco9/football-architect/commit/4186616986aa2d03773d5c3527f2010bab87e26c) | BEL 3000; SUI 3000; GER 3000; AUT 3000 | 12,000 / 12,000 |
-| C | [13975cafd1b1](https://github.com/FraGioco9/football-architect/commit/13975cafd1b1d256a5046db0ae27777747588202) | NED 3000; NOR 3000; DEN 3000; SWE 3000 (+1000) | 12,000 / 11,000 (+1,000 excess) |
-| D | [988b7c7c9128](https://github.com/FraGioco9/football-architect/commit/988b7c7c9128c74d188866555cb73c7b9c657a10) | ARG 3000; MEX 3000; COL 3000; CHI 3000 (+2000) | 12,000 / 10,000 (+2,000 excess) |
-| E | [f6637d16282d](https://github.com/FraGioco9/football-architect/commit/f6637d16282d12d6e63c4ed802d757bee480bfaf) | JPN 3000; TUR 3000 (+1000); KOR 2000; GRE 3000 (+1500) | 11,000 / 8,500 (+2,500 excess) |
-| F | [a8ec248cd466](https://github.com/FraGioco9/football-architect/commit/a8ec248cd466ddc79e14fbd9bbbf4f4b5346050b) | CRO 3000; RUS 3000 (+1000); HUN 1500; SRB 3000 (+1500) | 10,500 / 8,000 (+2,500 excess) |
-| G | [9e6c15338eff](https://github.com/FraGioco9/football-architect/commit/9e6c15338eff77a8985664e9cb7296f56d3344a3) | MAR 3000; IRN 3000; EGY 3000; ALG 3000 (+1000) | 12,000 / 11,000 (+1,000 excess) |
-| H | [f056e2d5f4d6](https://github.com/FraGioco9/football-architect/commit/f056e2d5f4d60375c1d85eb30c3324cdbc25aba3) | SEN 3000; CIV 3000 (+1000); NGA 3000 (+1000); MLI 1517 (+517) | 10,517 / 8,000 (+2,517 excess) |
-| I | [aa3429c2bd4f](https://github.com/FraGioco9/football-architect/commit/aa3429c2bd4f0ffb6c50578c0f29161c28dcbb59) | AUS 2000; COD 1500; CMR 1500; RSA 1000 | 6,000 / 6,000 |
-| J | [e98c84151711](https://github.com/FraGioco9/football-architect/commit/e98c84151711a0fc019b76b437221d0889550fc5) | URU 3001 (+1); ECU 3000; PAR 2001 (+1); VEN 3001 (+2001) | 11,003 / 9,000 (+2,003 excess) |
-| K | [3297ebb7e356](https://github.com/FraGioco9/football-architect/commit/3297ebb7e356365897ad027e651186c7954c7f0d) | UKR 3000 (+1500); SVK 3000 (+1500); PAN 3000 (+2000) | 9,000 / 4,000 (+5,000 excess) |
-| L | [846db25c63ef](https://github.com/FraGioco9/football-architect/commit/846db25c63ef66cee6618993de9ddb599b9b06cf) | ESP 3000; FRA 3000; ITA 3000; USA 3000 | 12,000 / 12,000 |
-| M | [70be31b1146e](https://github.com/FraGioco9/football-architect/commit/70be31b1146e0c073289a373afb014fe6ec91fa9) | CAN 3000 (+1000); POL 3000 (+1500); SCO 3000 (+1500) | 9,000 / 5,000 (+4,000 excess) |
+| A | [eaad7ca8b455](https://github.com/FraGioco9/football-conductor/commit/eaad7ca8b45587387b63ce18e55fc327931166fc) | ENG 3000; POR 3000; BRA 3000; WAL 3000 (+1500) | 12,000 / 10,500 (+1,500 excess) |
+| B | [4186616986aa](https://github.com/FraGioco9/football-conductor/commit/4186616986aa2d03773d5c3527f2010bab87e26c) | BEL 3000; SUI 3000; GER 3000; AUT 3000 | 12,000 / 12,000 |
+| C | [13975cafd1b1](https://github.com/FraGioco9/football-conductor/commit/13975cafd1b1d256a5046db0ae27777747588202) | NED 3000; NOR 3000; DEN 3000; SWE 3000 (+1000) | 12,000 / 11,000 (+1,000 excess) |
+| D | [988b7c7c9128](https://github.com/FraGioco9/football-conductor/commit/988b7c7c9128c74d188866555cb73c7b9c657a10) | ARG 3000; MEX 3000; COL 3000; CHI 3000 (+2000) | 12,000 / 10,000 (+2,000 excess) |
+| E | [f6637d16282d](https://github.com/FraGioco9/football-conductor/commit/f6637d16282d12d6e63c4ed802d757bee480bfaf) | JPN 3000; TUR 3000 (+1000); KOR 2000; GRE 3000 (+1500) | 11,000 / 8,500 (+2,500 excess) |
+| F | [a8ec248cd466](https://github.com/FraGioco9/football-conductor/commit/a8ec248cd466ddc79e14fbd9bbbf4f4b5346050b) | CRO 3000; RUS 3000 (+1000); HUN 1500; SRB 3000 (+1500) | 10,500 / 8,000 (+2,500 excess) |
+| G | [9e6c15338eff](https://github.com/FraGioco9/football-conductor/commit/9e6c15338eff77a8985664e9cb7296f56d3344a3) | MAR 3000; IRN 3000; EGY 3000; ALG 3000 (+1000) | 12,000 / 11,000 (+1,000 excess) |
+| H | [f056e2d5f4d6](https://github.com/FraGioco9/football-conductor/commit/f056e2d5f4d60375c1d85eb30c3324cdbc25aba3) | SEN 3000; CIV 3000 (+1000); NGA 3000 (+1000); MLI 1517 (+517) | 10,517 / 8,000 (+2,517 excess) |
+| I | [aa3429c2bd4f](https://github.com/FraGioco9/football-conductor/commit/aa3429c2bd4f0ffb6c50578c0f29161c28dcbb59) | AUS 2000; COD 1500; CMR 1500; RSA 1000 | 6,000 / 6,000 |
+| J | [e98c84151711](https://github.com/FraGioco9/football-conductor/commit/e98c84151711a0fc019b76b437221d0889550fc5) | URU 3001 (+1); ECU 3000; PAR 2001 (+1); VEN 3001 (+2001) | 11,003 / 9,000 (+2,003 excess) |
+| K | [3297ebb7e356](https://github.com/FraGioco9/football-conductor/commit/3297ebb7e356365897ad027e651186c7954c7f0d) | UKR 3000 (+1500); SVK 3000 (+1500); PAN 3000 (+2000) | 9,000 / 4,000 (+5,000 excess) |
+| L | [846db25c63ef](https://github.com/FraGioco9/football-conductor/commit/846db25c63ef66cee6618993de9ddb599b9b06cf) | ESP 3000; FRA 3000; ITA 3000; USA 3000 | 12,000 / 12,000 |
+| M | [70be31b1146e](https://github.com/FraGioco9/football-conductor/commit/70be31b1146e0c073289a373afb014fe6ec91fa9) | CAN 3000 (+1000); POL 3000 (+1500); SCO 3000 (+1500) | 9,000 / 5,000 (+4,000 excess) |
 
 ### Conflict reconciliation and genuine source corrections
 
@@ -49,19 +49,19 @@ The `preservation_baseline_commit` pins the previous cumulative HEAD `d27a46a5b0
 
 | Batch | Countries | Source PR (Draft/HOLD) | Source HEAD pinned | Surnames |
 | --- | --- | --- | --- | ---: |
-| A | ENG, WAL, POR, BRA | [#433](https://github.com/FraGioco9/football-architect/pull/433) | [730d3ddff2b9](https://github.com/FraGioco9/football-architect/commit/730d3ddff2b9174578b9b2d4088fff8dbe6663c0) | 2000 |
-| B | GER, AUT, SUI, BEL | [#429](https://github.com/FraGioco9/football-architect/pull/429) | [9320b6dae742](https://github.com/FraGioco9/football-architect/commit/9320b6dae74206f56a332fc7d6cd3d6870be21c8) | 2000 |
-| C | NED, DEN, NOR, SWE | [#426](https://github.com/FraGioco9/football-architect/pull/426) | [1ad95c65aa30](https://github.com/FraGioco9/football-architect/commit/1ad95c65aa30c92fcb809377cdc3f11289be119f) | 2000 |
-| D | ARG, MEX, COL, CHI | [#437](https://github.com/FraGioco9/football-architect/pull/437) | [7c479fbc6cb6](https://github.com/FraGioco9/football-architect/commit/7c479fbc6cb671822637bea95e48b8343eb5c6df) | 2000 |
-| E | JPN, KOR, TUR, GRE | [#432](https://github.com/FraGioco9/football-architect/pull/432) | [2bd2ac265f33](https://github.com/FraGioco9/football-architect/commit/2bd2ac265f33f0a51ff2a4b9e43483a0819a4f58) | 2000 |
-| F | CRO, SRB, HUN, RUS | [#436](https://github.com/FraGioco9/football-architect/pull/436) | [be72d9417f99](https://github.com/FraGioco9/football-architect/commit/be72d9417f9989e1908084b8a9ad058f0f97ee91) | 2000 |
-| G | MAR, ALG, EGY, IRN | [#430](https://github.com/FraGioco9/football-architect/pull/430) | [fa56e62dbdc0](https://github.com/FraGioco9/football-architect/commit/fa56e62dbdc0883c40df03023c4c1a4f9f4a7bdb) | 2000 |
-| H | SEN, CIV, NGA, MLI | [#428](https://github.com/FraGioco9/football-architect/pull/428) | [af6201b21847](https://github.com/FraGioco9/football-architect/commit/af6201b2184750473cb1408131fd3ddd11fc9b2c) | 2000 |
-| I | COD, CMR, RSA, AUS | [#425](https://github.com/FraGioco9/football-architect/pull/425) | [1bbb482b7527](https://github.com/FraGioco9/football-architect/commit/1bbb482b752743a89005ade82053ec69193c628a) | 2000 |
-| J | URU, PAR, ECU, VEN | [#434](https://github.com/FraGioco9/football-architect/pull/434) | [249bc36ac780](https://github.com/FraGioco9/football-architect/commit/249bc36ac78031fbd9ea7340784387c29e5c5fb3) | 2000 |
-| K | UKR, SVK, PAN | [#431](https://github.com/FraGioco9/football-architect/pull/431) | [3b289e502f79](https://github.com/FraGioco9/football-architect/commit/3b289e502f796ad5bf16793d43717f0330d833b2) | 1500 |
-| L | ITA, ESP, FRA, USA | [#427](https://github.com/FraGioco9/football-architect/pull/427) | [63e5320d8c54](https://github.com/FraGioco9/football-architect/commit/63e5320d8c54b7b56936e74984d884f5b0967379) | 2000 |
-| M | SCO, CAN, POL | [#435](https://github.com/FraGioco9/football-architect/pull/435) | [bd7d58140456](https://github.com/FraGioco9/football-architect/commit/bd7d58140456fdb278278a638103eb421982c07a) | 1500 |
+| A | ENG, WAL, POR, BRA | [#433](https://github.com/FraGioco9/football-conductor/pull/433) | [730d3ddff2b9](https://github.com/FraGioco9/football-conductor/commit/730d3ddff2b9174578b9b2d4088fff8dbe6663c0) | 2000 |
+| B | GER, AUT, SUI, BEL | [#429](https://github.com/FraGioco9/football-conductor/pull/429) | [9320b6dae742](https://github.com/FraGioco9/football-conductor/commit/9320b6dae74206f56a332fc7d6cd3d6870be21c8) | 2000 |
+| C | NED, DEN, NOR, SWE | [#426](https://github.com/FraGioco9/football-conductor/pull/426) | [1ad95c65aa30](https://github.com/FraGioco9/football-conductor/commit/1ad95c65aa30c92fcb809377cdc3f11289be119f) | 2000 |
+| D | ARG, MEX, COL, CHI | [#437](https://github.com/FraGioco9/football-conductor/pull/437) | [7c479fbc6cb6](https://github.com/FraGioco9/football-conductor/commit/7c479fbc6cb671822637bea95e48b8343eb5c6df) | 2000 |
+| E | JPN, KOR, TUR, GRE | [#432](https://github.com/FraGioco9/football-conductor/pull/432) | [2bd2ac265f33](https://github.com/FraGioco9/football-conductor/commit/2bd2ac265f33f0a51ff2a4b9e43483a0819a4f58) | 2000 |
+| F | CRO, SRB, HUN, RUS | [#436](https://github.com/FraGioco9/football-conductor/pull/436) | [be72d9417f99](https://github.com/FraGioco9/football-conductor/commit/be72d9417f9989e1908084b8a9ad058f0f97ee91) | 2000 |
+| G | MAR, ALG, EGY, IRN | [#430](https://github.com/FraGioco9/football-conductor/pull/430) | [fa56e62dbdc0](https://github.com/FraGioco9/football-conductor/commit/fa56e62dbdc0883c40df03023c4c1a4f9f4a7bdb) | 2000 |
+| H | SEN, CIV, NGA, MLI | [#428](https://github.com/FraGioco9/football-conductor/pull/428) | [af6201b21847](https://github.com/FraGioco9/football-conductor/commit/af6201b2184750473cb1408131fd3ddd11fc9b2c) | 2000 |
+| I | COD, CMR, RSA, AUS | [#425](https://github.com/FraGioco9/football-conductor/pull/425) | [1bbb482b7527](https://github.com/FraGioco9/football-conductor/commit/1bbb482b752743a89005ade82053ec69193c628a) | 2000 |
+| J | URU, PAR, ECU, VEN | [#434](https://github.com/FraGioco9/football-conductor/pull/434) | [249bc36ac780](https://github.com/FraGioco9/football-conductor/commit/249bc36ac78031fbd9ea7340784387c29e5c5fb3) | 2000 |
+| K | UKR, SVK, PAN | [#431](https://github.com/FraGioco9/football-conductor/pull/431) | [3b289e502f79](https://github.com/FraGioco9/football-conductor/commit/3b289e502f796ad5bf16793d43717f0330d833b2) | 1500 |
+| L | ITA, ESP, FRA, USA | [#427](https://github.com/FraGioco9/football-conductor/pull/427) | [63e5320d8c54](https://github.com/FraGioco9/football-conductor/commit/63e5320d8c54b7b56936e74984d884f5b0967379) | 2000 |
+| M | SCO, CAN, POL | [#435](https://github.com/FraGioco9/football-conductor/pull/435) | [bd7d58140456](https://github.com/FraGioco9/football-conductor/commit/bd7d58140456fdb278278a638103eb421982c07a) | 1500 |
 
 The original 13 source PR references are retained for immutable provenance. Their GitHub states may change independently; this integration does not merge, close or modify any source PR. The source HEADs above are the verified snapshot for the integration. On a subsequent refresh, inspect each new source HEAD, compare per-country blob SHAs, report conflicts and never overwrite a changed national file automatically.
 
