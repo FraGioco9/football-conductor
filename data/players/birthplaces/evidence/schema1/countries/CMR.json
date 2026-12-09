@@ -1,0 +1,256 @@
+{
+  "code": "CMR",
+  "rank": 42,
+  "cities": [
+    {
+      "id": 2232593,
+      "city": "Douala",
+      "population": 1338082
+    },
+    {
+      "id": 2220957,
+      "city": "Yaoundé",
+      "population": 1299369
+    },
+    {
+      "id": 2234974,
+      "city": "Bamenda",
+      "population": 420445
+    },
+    {
+      "id": 2235189,
+      "city": "Bafoussam",
+      "population": 373268
+    },
+    {
+      "id": 2228373,
+      "city": "Maroua",
+      "population": 314122
+    },
+    {
+      "id": 2224827,
+      "city": "Ngaoundéré",
+      "population": 238196
+    },
+    {
+      "id": 2229752,
+      "city": "Kumba",
+      "population": 225046
+    },
+    {
+      "id": 2223763,
+      "city": "Nkongsamba",
+      "population": 162309
+    },
+    {
+      "id": 2233410,
+      "city": "Buea",
+      "population": 140533
+    },
+    {
+      "id": 2229798,
+      "city": "Kousséri",
+      "population": 139024
+    },
+    {
+      "id": 2234359,
+      "city": "Bertoua",
+      "population": 137993
+    },
+    {
+      "id": 2229411,
+      "city": "Limbe",
+      "population": 131381
+    },
+    {
+      "id": 2231506,
+      "city": "Foumban",
+      "population": 130287
+    },
+    {
+      "id": 2229748,
+      "city": "Kumbo",
+      "population": 125124
+    },
+    {
+      "id": 2232239,
+      "city": "Edéa",
+      "population": 103861
+    },
+    {
+      "id": 2232283,
+      "city": "Ébolowa",
+      "population": 101363
+    },
+    {
+      "id": 2232444,
+      "city": "Dschang",
+      "population": 99582
+    },
+    {
+      "id": 2221504,
+      "city": "Tiko",
+      "population": 94836
+    },
+    {
+      "id": 2229761,
+      "city": "Kribi",
+      "population": 93482
+    },
+    {
+      "id": 2228079,
+      "city": "Mbalmayo",
+      "population": 82384
+    },
+    {
+      "id": 2230876,
+      "city": "Guider",
+      "population": 81608
+    },
+    {
+      "id": 2222230,
+      "city": "Sangmélima",
+      "population": 80036
+    },
+    {
+      "id": 2227230,
+      "city": "Melong",
+      "population": 76716
+    },
+    {
+      "id": 2231504,
+      "city": "Foumbot",
+      "population": 74319
+    },
+    {
+      "id": 2235194,
+      "city": "Bafia",
+      "population": 74050
+    },
+    {
+      "id": 2227613,
+      "city": "Mbouda",
+      "population": 71867
+    },
+    {
+      "id": 2225728,
+      "city": "Mutengene",
+      "population": 64054
+    },
+    {
+      "id": 2225991,
+      "city": "Mora",
+      "population": 61523
+    },
+    {
+      "id": 2227402,
+      "city": "Meïganga",
+      "population": 59426
+    },
+    {
+      "id": 2221030,
+      "city": "Yagoua",
+      "population": 59069
+    },
+    {
+      "id": 2229152,
+      "city": "Loum",
+      "population": 58554
+    },
+    {
+      "id": 2235196,
+      "city": "Bafang",
+      "population": 54505
+    },
+    {
+      "id": 2226275,
+      "city": "Mokolo",
+      "population": 51999
+    },
+    {
+      "id": 2234663,
+      "city": "Batouri",
+      "population": 49422
+    },
+    {
+      "id": 2234794,
+      "city": "Banyo",
+      "population": 47936
+    },
+    {
+      "id": 2231319,
+      "city": "Garoua Boulaï",
+      "population": 46615
+    },
+    {
+      "id": 2223293,
+      "city": "Obala",
+      "population": 45321
+    },
+    {
+      "id": 2223198,
+      "city": "Oku",
+      "population": 44443
+    },
+    {
+      "id": 2228005,
+      "city": "Mbanga",
+      "population": 44155
+    },
+    {
+      "id": 2225726,
+      "city": "Muyuka",
+      "population": 43749
+    },
+    {
+      "id": 2234865,
+      "city": "Bangangté",
+      "population": 43694
+    },
+    {
+      "id": 2231482,
+      "city": "Fundong",
+      "population": 43509
+    },
+    {
+      "id": 2231564,
+      "city": "Fontem",
+      "population": 42689
+    },
+    {
+      "id": 2221053,
+      "city": "Wum",
+      "population": 42457
+    },
+    {
+      "id": 2228499,
+      "city": "Manjo",
+      "population": 41740
+    },
+    {
+      "id": 2576483,
+      "city": "Ngaoundal",
+      "population": 40328
+    },
+    {
+      "id": 2234942,
+      "city": "Ndop",
+      "population": 40152
+    },
+    {
+      "id": 2221530,
+      "city": "Tibati",
+      "population": 35673
+    },
+    {
+      "id": 2221631,
+      "city": "Tchéboa",
+      "population": 35199
+    },
+    {
+      "id": 2231320,
+      "city": "Garoua",
+      "population": 34957
+    }
+  ]
+}

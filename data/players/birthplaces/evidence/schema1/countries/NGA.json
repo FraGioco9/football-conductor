@@ -1,0 +1,1006 @@
+{
+  "code": "NGA",
+  "rank": 30,
+  "cities": [
+    {
+      "id": 2332459,
+      "city": "Lagos",
+      "population": 15388000
+    },
+    {
+      "id": 2335204,
+      "city": "Kano",
+      "population": 4910000
+    },
+    {
+      "id": 2339354,
+      "city": "Ibadan",
+      "population": 3649000
+    },
+    {
+      "id": 2352778,
+      "city": "Abuja",
+      "population": 2690000
+    },
+    {
+      "id": 2324774,
+      "city": "Port Harcourt",
+      "population": 2120000
+    },
+    {
+      "id": 2335727,
+      "city": "Kaduna",
+      "population": 1850000
+    },
+    {
+      "id": 2347283,
+      "city": "Benin City",
+      "population": 1782000
+    },
+    {
+      "id": 2326016,
+      "city": "Onitsha",
+      "population": 1553000
+    },
+    {
+      "id": 2353151,
+      "city": "Aba",
+      "population": 1160000
+    },
+    {
+      "id": 2331447,
+      "city": "Maiduguri",
+      "population": 1110000
+    },
+    {
+      "id": 2337639,
+      "city": "Ilorin",
+      "population": 1080000
+    },
+    {
+      "id": 2322911,
+      "city": "Sokoto",
+      "population": 1040000
+    },
+    {
+      "id": 2335953,
+      "city": "Jos",
+      "population": 1040000
+    },
+    {
+      "id": 2317765,
+      "city": "Zaria",
+      "population": 980000
+    },
+    {
+      "id": 2343279,
+      "city": "Enugu",
+      "population": 950000
+    },
+    {
+      "id": 2319133,
+      "city": "Warri",
+      "population": 910000
+    },
+    {
+      "id": 2325200,
+      "city": "Oyo",
+      "population": 736072
+    },
+    {
+      "id": 2352947,
+      "city": "Abeokuta",
+      "population": 735000
+    },
+    {
+      "id": 2350841,
+      "city": "Akure",
+      "population": 730000
+    },
+    {
+      "id": 2347470,
+      "city": "Bauchi",
+      "population": 693700
+    },
+    {
+      "id": 2351943,
+      "city": "Agege",
+      "population": 683600
+    },
+    {
+      "id": 2334802,
+      "city": "Katsina",
+      "population": 670000
+    },
+    {
+      "id": 2325590,
+      "city": "Osogbo",
+      "population": 645000
+    },
+    {
+      "id": 2338900,
+      "city": "Ile-Ife",
+      "population": 560000
+    },
+    {
+      "id": 2340451,
+      "city": "Gombe",
+      "population": 560000
+    },
+    {
+      "id": 2566636,
+      "city": "Ajegunle",
+      "population": 550000
+    },
+    {
+      "id": 10276592,
+      "city": "Ogbia",
+      "population": 549774
+    },
+    {
+      "id": 2325330,
+      "city": "Owerri",
+      "population": 545000
+    },
+    {
+      "id": 2346229,
+      "city": "Calabar",
+      "population": 540000
+    },
+    {
+      "id": 2344082,
+      "city": "Ebute Ikorodu",
+      "population": 535619
+    },
+    {
+      "id": 2327220,
+      "city": "Okene",
+      "population": 479178
+    },
+    {
+      "id": 2338325,
+      "city": "Ikare",
+      "population": 465000
+    },
+    {
+      "id": 2318044,
+      "city": "Yola",
+      "population": 460000
+    },
+    {
+      "id": 2319480,
+      "city": "Uyo",
+      "population": 436606
+    },
+    {
+      "id": 2352379,
+      "city": "Ado-Ekiti",
+      "population": 435000
+    },
+    {
+      "id": 2327735,
+      "city": "Ogbomoso",
+      "population": 433030
+    },
+    {
+      "id": 2330100,
+      "city": "Minna",
+      "population": 425000
+    },
+    {
+      "id": 7732748,
+      "city": "Lekki",
+      "population": 401272
+    },
+    {
+      "id": 2347209,
+      "city": "Bida",
+      "population": 400000
+    },
+    {
+      "id": 2331140,
+      "city": "Makurdi",
+      "population": 390000
+    },
+    {
+      "id": 2326171,
+      "city": "Ondo",
+      "population": 375000
+    },
+    {
+      "id": 2320576,
+      "city": "Umuahia",
+      "population": 370000
+    },
+    {
+      "id": 2337181,
+      "city": "Iseyin",
+      "population": 365300
+    },
+    {
+      "id": 2318123,
+      "city": "Yenagoa",
+      "population": 365000
+    },
+    {
+      "id": 2341374,
+      "city": "Gboko",
+      "population": 365000
+    },
+    {
+      "id": 2338400,
+      "city": "Ijebu Ode",
+      "population": 360000
+    },
+    {
+      "id": 2566633,
+      "city": "Obalende",
+      "population": 342000
+    },
+    {
+      "id": 2337704,
+      "city": "Ilesa",
+      "population": 325000
+    },
+    {
+      "id": 2338313,
+      "city": "Ikeja",
+      "population": 313196
+    },
+    {
+      "id": 2566696,
+      "city": "Akowonjo",
+      "population": 308900
+    },
+    {
+      "id": 2566676,
+      "city": "Alimosho",
+      "population": 308290
+    },
+    {
+      "id": 2323675,
+      "city": "Sapele",
+      "population": 305000
+    },
+    {
+      "id": 2343983,
+      "city": "Efon-Alaaye",
+      "population": 279319
+    },
+    {
+      "id": 2325314,
+      "city": "Owo",
+      "population": 276574
+    },
+    {
+      "id": 2338106,
+      "city": "Ikot Ekpene",
+      "population": 254806
+    },
+    {
+      "id": 2325457,
+      "city": "Ota",
+      "population": 251546
+    },
+    {
+      "id": 2336905,
+      "city": "Iwo",
+      "population": 250443
+    },
+    {
+      "id": 2336056,
+      "city": "Jimeta",
+      "population": 248148
+    },
+    {
+      "id": 2349019,
+      "city": "Atani",
+      "population": 230000
+    },
+    {
+      "id": 2350434,
+      "city": "Aliayabiagba",
+      "population": 228000
+    },
+    {
+      "id": 2339937,
+      "city": "Gusau",
+      "population": 226857
+    },
+    {
+      "id": 2329821,
+      "city": "Mubi",
+      "population": 225705
+    },
+    {
+      "id": 2338273,
+      "city": "Ikire",
+      "population": 222160
+    },
+    {
+      "id": 2323411,
+      "city": "Shagamu",
+      "population": 214558
+    },
+    {
+      "id": 2320831,
+      "city": "Ugep",
+      "population": 200276
+    },
+    {
+      "id": 12129605,
+      "city": "Chakwama",
+      "population": 200000
+    },
+    {
+      "id": 2329660,
+      "city": "Mushin",
+      "population": 199000
+    },
+    {
+      "id": 2328765,
+      "city": "Nnewi",
+      "population": 193987
+    },
+    {
+      "id": 2322733,
+      "city": "Surulere",
+      "population": 191920
+    },
+    {
+      "id": 2337207,
+      "city": "Ise-Ekiti",
+      "population": 190063
+    },
+    {
+      "id": 2337765,
+      "city": "Ila Orangun",
+      "population": 179192
+    },
+    {
+      "id": 2323390,
+      "city": "Saki",
+      "population": 178677
+    },
+    {
+      "id": 2325592,
+      "city": "Oshodi",
+      "population": 170870
+    },
+    {
+      "id": 2348773,
+      "city": "Awka",
+      "population": 167738
+    },
+    {
+      "id": 2338385,
+      "city": "Ijero-Ekiti",
+      "population": 167632
+    },
+    {
+      "id": 2337490,
+      "city": "Inisa",
+      "population": 164161
+    },
+    {
+      "id": 2322794,
+      "city": "Suleja",
+      "population": 162135
+    },
+    {
+      "id": 2344053,
+      "city": "Ede",
+      "population": 159866
+    },
+    {
+      "id": 2334327,
+      "city": "Kisi",
+      "population": 155510
+    },
+    {
+      "id": 2323090,
+      "city": "Shomolu",
+      "population": 154390
+    },
+    {
+      "id": 2337313,
+      "city": "Irewe",
+      "population": 139494
+    },
+    {
+      "id": 2341355,
+      "city": "Gbongan",
+      "population": 139485
+    },
+    {
+      "id": 2343784,
+      "city": "Ejigbo",
+      "population": 138357
+    },
+    {
+      "id": 2342490,
+      "city": "Funtua",
+      "population": 136811
+    },
+    {
+      "id": 2338711,
+      "city": "Igboho",
+      "population": 136764
+    },
+    {
+      "id": 2346615,
+      "city": "Buguma",
+      "population": 135404
+    },
+    {
+      "id": 2338269,
+      "city": "Ikirun",
+      "population": 134240
+    },
+    {
+      "id": 2353099,
+      "city": "Abakaliki",
+      "population": 134102
+    },
+    {
+      "id": 2326899,
+      "city": "Okrika",
+      "population": 133271
+    },
+    {
+      "id": 2350249,
+      "city": "Amaigbo",
+      "population": 127300
+    },
+    {
+      "id": 2332515,
+      "city": "Lafia",
+      "population": 127236
+    },
+    {
+      "id": 2341656,
+      "city": "Gashua",
+      "population": 125817
+    },
+    {
+      "id": 2330028,
+      "city": "Modakeke",
+      "population": 119529
+    },
+    {
+      "id": 2347954,
+      "city": "Bama",
+      "population": 118121
+    },
+    {
+      "id": 2337659,
+      "city": "Ilobu",
+      "population": 118089
+    },
+    {
+      "id": 2336589,
+      "city": "Jalingo",
+      "population": 117757
+    },
+    {
+      "id": 2327143,
+      "city": "Okigwe",
+      "population": 115499
+    },
+    {
+      "id": 2327879,
+      "city": "Offa",
+      "population": 113830
+    },
+    {
+      "id": 2343093,
+      "city": "Esuk Oron",
+      "population": 112033
+    },
+    {
+      "id": 2328684,
+      "city": "Nsukka",
+      "population": 111017
+    },
+    {
+      "id": 2328952,
+      "city": "Nguru",
+      "population": 111014
+    },
+    {
+      "id": 2339631,
+      "city": "Hadejia",
+      "population": 110753
+    },
+    {
+      "id": 2338403,
+      "city": "Ijebu-Igbo",
+      "population": 109261
+    },
+    {
+      "id": 2319668,
+      "city": "Uromi",
+      "population": 108608
+    },
+    {
+      "id": 2347059,
+      "city": "Birnin Kebbi",
+      "population": 108164
+    },
+    {
+      "id": 2324857,
+      "city": "Pindiga",
+      "population": 106322
+    },
+    {
+      "id": 2348595,
+      "city": "Azare",
+      "population": 105687
+    },
+    {
+      "id": 2328811,
+      "city": "Nkpor",
+      "population": 103733
+    },
+    {
+      "id": 2338287,
+      "city": "Ikere-Ekiti",
+      "population": 103054
+    },
+    {
+      "id": 2332504,
+      "city": "Lafiagi",
+      "population": 102779
+    },
+    {
+      "id": 2350523,
+      "city": "Alasia",
+      "population": 100000
+    },
+    {
+      "id": 2334008,
+      "city": "Kontagora",
+      "population": 98754
+    },
+    {
+      "id": 2333604,
+      "city": "Kuje",
+      "population": 97367
+    },
+    {
+      "id": 2346995,
+      "city": "Biu",
+      "population": 95005
+    },
+    {
+      "id": 2326302,
+      "city": "Olupona",
+      "population": 95002
+    },
+    {
+      "id": 2332079,
+      "city": "Lere",
+      "population": 93290
+    },
+    {
+      "id": 2318921,
+      "city": "Wukari",
+      "population": 92933
+    },
+    {
+      "id": 2338669,
+      "city": "Igbo-Ora",
+      "population": 92719
+    },
+    {
+      "id": 2343299,
+      "city": "Emure-Ekiti",
+      "population": 90645
+    },
+    {
+      "id": 2337148,
+      "city": "Isieke",
+      "population": 89990
+    },
+    {
+      "id": 2338876,
+      "city": "Ifo",
+      "population": 88272
+    },
+    {
+      "id": 2338630,
+      "city": "Igede-Ekiti",
+      "population": 87282
+    },
+    {
+      "id": 2343985,
+      "city": "Effium",
+      "population": 86945
+    },
+    {
+      "id": 2339150,
+      "city": "Idanre",
+      "population": 86468
+    },
+    {
+      "id": 2324767,
+      "city": "Potiskum",
+      "population": 86002
+    },
+    {
+      "id": 2334652,
+      "city": "Keffi",
+      "population": 85911
+    },
+    {
+      "id": 2343252,
+      "city": "Epe",
+      "population": 84711
+    },
+    {
+      "id": 2342192,
+      "city": "Gamboru",
+      "population": 84672
+    },
+    {
+      "id": 2327827,
+      "city": "Ogaminana",
+      "population": 84373
+    },
+    {
+      "id": 2338497,
+      "city": "Ihiala",
+      "population": 83265
+    },
+    {
+      "id": 2337352,
+      "city": "Ipoti",
+      "population": 82113
+    },
+    {
+      "id": 2332357,
+      "city": "Lalupon",
+      "population": 81130
+    },
+    {
+      "id": 2320829,
+      "city": "Ughelli",
+      "population": 79986
+    },
+    {
+      "id": 2347303,
+      "city": "Bende",
+      "population": 79618
+    },
+    {
+      "id": 2327223,
+      "city": "Oke Mesi",
+      "population": 79563
+    },
+    {
+      "id": 2335713,
+      "city": "Kafanchan",
+      "population": 79522
+    },
+    {
+      "id": 2338242,
+      "city": "Ikom",
+      "population": 79103
+    },
+    {
+      "id": 2351740,
+      "city": "Agulu",
+      "population": 79021
+    },
+    {
+      "id": 2345096,
+      "city": "Daura",
+      "population": 78277
+    },
+    {
+      "id": 2328617,
+      "city": "Numan",
+      "population": 77617
+    },
+    {
+      "id": 2335614,
+      "city": "Kagoro",
+      "population": 77008
+    },
+    {
+      "id": 2328090,
+      "city": "Ode",
+      "population": 75463
+    },
+    {
+      "id": 2338640,
+      "city": "Igbo-Ukwu",
+      "population": 75224
+    },
+    {
+      "id": 2349529,
+      "city": "Aramoko-Ekiti",
+      "population": 74491
+    },
+    {
+      "id": 2338810,
+      "city": "Igbara-Odo",
+      "population": 74121
+    },
+    {
+      "id": 2325161,
+      "city": "Ozubulu",
+      "population": 73812
+    },
+    {
+      "id": 2350886,
+      "city": "Aku",
+      "population": 73742
+    },
+    {
+      "id": 2325249,
+      "city": "Oyan",
+      "population": 73622
+    },
+    {
+      "id": 2336237,
+      "city": "Jega",
+      "population": 73495
+    },
+    {
+      "id": 2349276,
+      "city": "Asaba",
+      "population": 73374
+    },
+    {
+      "id": 2327494,
+      "city": "Ohafia-Ifigh",
+      "population": 73355
+    },
+    {
+      "id": 2352250,
+      "city": "Afikpo",
+      "population": 71866
+    },
+    {
+      "id": 2349558,
+      "city": "Apomu",
+      "population": 71656
+    },
+    {
+      "id": 2342628,
+      "city": "Fiditi",
+      "population": 71461
+    },
+    {
+      "id": 2325733,
+      "city": "Orita-Eruwa",
+      "population": 71027
+    },
+    {
+      "id": 2343822,
+      "city": "Eha Amufu",
+      "population": 70779
+    },
+    {
+      "id": 2331005,
+      "city": "Malumfashi",
+      "population": 70709
+    },
+    {
+      "id": 2334756,
+      "city": "Kaura Namoda",
+      "population": 69725
+    },
+    {
+      "id": 2343270,
+      "city": "Enugu-Ukwu",
+      "population": 68785
+    },
+    {
+      "id": 2339156,
+      "city": "Idah",
+      "population": 68703
+    },
+    {
+      "id": 2328185,
+      "city": "Obonoma",
+      "population": 68584
+    },
+    {
+      "id": 2351979,
+      "city": "Agbor",
+      "population": 67610
+    },
+    {
+      "id": 2342883,
+      "city": "Ezza-Ohu",
+      "population": 67414
+    },
+    {
+      "id": 2320920,
+      "city": "Uga",
+      "population": 64179
+    },
+    {
+      "id": 2328790,
+      "city": "Nkwerre",
+      "population": 62973
+    },
+    {
+      "id": 2348892,
+      "city": "Auchi",
+      "population": 62907
+    },
+    {
+      "id": 2331939,
+      "city": "Lokoja",
+      "population": 60579
+    },
+    {
+      "id": 2343641,
+      "city": "Ekpoma",
+      "population": 59618
+    },
+    {
+      "id": 2338401,
+      "city": "Ijebu-Jesa",
+      "population": 51730
+    },
+    {
+      "id": 2335843,
+      "city": "Kabba",
+      "population": 49869
+    },
+    {
+      "id": 2337759,
+      "city": "Ilaro",
+      "population": 46999
+    },
+    {
+      "id": 2345521,
+      "city": "Damaturu",
+      "population": 46000
+    },
+    {
+      "id": 2349431,
+      "city": "Argungu",
+      "population": 45584
+    },
+    {
+      "id": 2340091,
+      "city": "Gumel",
+      "population": 42742
+    },
+    {
+      "id": 2341294,
+      "city": "Geidam",
+      "population": 41367
+    },
+    {
+      "id": 2322529,
+      "city": "Talata Mafara",
+      "population": 39045
+    },
+    {
+      "id": 2340086,
+      "city": "Gummi",
+      "population": 38744
+    },
+    {
+      "id": 2325506,
+      "city": "Otan Ayegbaju",
+      "population": 37783
+    },
+    {
+      "id": 2327650,
+      "city": "Ogoja",
+      "population": 37466
+    },
+    {
+      "id": 2334801,
+      "city": "Katsina-Ala",
+      "population": 36722
+    },
+    {
+      "id": 2338855,
+      "city": "Igangan",
+      "population": 36447
+    },
+    {
+      "id": 2336985,
+      "city": "Itu",
+      "population": 36358
+    },
+    {
+      "id": 2333451,
+      "city": "Kumo",
+      "population": 35712
+    },
+    {
+      "id": 2327233,
+      "city": "Oke Ila",
+      "population": 35000
+    },
+    {
+      "id": 2343144,
+      "city": "Eruwa",
+      "population": 34802
+    },
+    {
+      "id": 2325060,
+      "city": "Pankshin",
+      "population": 31516
+    },
+    {
+      "id": 2329451,
+      "city": "Nasarawa",
+      "population": 30949
+    },
+    {
+      "id": 2335798,
+      "city": "Kachia",
+      "population": 30893
+    },
+    {
+      "id": 2344854,
+      "city": "Dikwa",
+      "population": 29026
+    },
+    {
+      "id": 2329920,
+      "city": "Moriki",
+      "population": 28735
+    },
+    {
+      "id": 2324960,
+      "city": "Patigi",
+      "population": 28285
+    },
+    {
+      "id": 2319257,
+      "city": "Wamba",
+      "population": 27137
+    },
+    {
+      "id": 2347592,
+      "city": "Baro",
+      "population": 26821
+    },
+    {
+      "id": 2326811,
+      "city": "Okuta",
+      "population": 26589
+    },
+    {
+      "id": 2347057,
+      "city": "Birnin Kudu",
+      "population": 26565
+    },
+    {
+      "id": 2348395,
+      "city": "Badagry",
+      "population": 26383
+    },
+    {
+      "id": 2327513,
+      "city": "Ogwashi-Uku",
+      "population": 26137
+    },
+    {
+      "id": 2343720,
+      "city": "Eket",
+      "population": 25569
+    },
+    {
+      "id": 2335333,
+      "city": "Kamba",
+      "population": 25568
+    },
+    {
+      "id": 2345094,
+      "city": "Daura",
+      "population": 25289
+    }
+  ]
+}
