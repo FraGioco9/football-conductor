@@ -4,8 +4,11 @@ import {resolve,join} from 'node:path';
 import {COUNTRIES,FIFA_SNAPSHOT} from '../backend/src/players-generator-core.mjs';
 import {GEO_COUNTRIES,cityQuota,selectCities} from './players-birthplace-selection.mjs';
 
-const [input,version,output='data/players/birthplaces']=process.argv.slice(2);
-if(!input||!/^\d{4}-\d{2}-\d{2}$/.test(version??'')) throw Error('Usage: node tools/import-player-birthplaces.mjs <extracted country dumps directory> <snapshot YYYY-MM-DD> [output]');
+const [input,version,output]=process.argv.slice(2);
+if(!input||!output||!/^\d{4}-\d{2}-\d{2}$/.test(version??'')) throw Error('Usage: node tools/import-player-birthplaces.mjs <extracted country dumps directory> <snapshot YYYY-MM-DD> <staging output directory>');
+const canonical=resolve('data/players/birthplaces');
+const target=resolve(output);
+if(target===canonical||target.startsWith(canonical+'/')||target.startsWith(canonical+'\\'))throw Error('Schema 1 importer is staging-only; never overwrite the canonical schema 2 catalog');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sources={},coverage=[],catalogs=new Map();
 for(const {code,rank} of COUNTRIES){
