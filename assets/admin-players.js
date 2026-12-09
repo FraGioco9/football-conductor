@@ -153,7 +153,35 @@
   // records, via transient same-tab history state. The full form survives the
   // dedicated-page round trip without leaking those values into a query string
   // or persistent browser storage.
+  const geography=win.fcAdminBirthplaceCatalog;
+  const geoField=key=>form?.querySelector('[data-players-option="'+key+'"]');
+  function geoOptions(key,entries,selected){
+   const field=geoField(key);if(!field)return;
+   const value=selected??field.value;
+   field.replaceChildren(...entries.map(([id,label])=>{
+    const option=doc.createElement('option');option.value=String(id);option.textContent=label;return option;
+   }));
+   if([...field.options].some(o=>o.value===String(value)))field.value=String(value);
+  }
+  function syncGeography(region,city){
+   if(!geography||!geoField('birthplaceCountry'))return;
+   const bank=geography.countries.find(b=>b.code===geoField('birthplaceCountry').value);
+   const auto=tr().automatic;
+   geoOptions('birthplaceRegion',[['auto',auto],...(bank?.regions||[]).slice().sort((a,b)=>a[1].localeCompare(b[1]))],region);
+   const selected=geoField('birthplaceRegion').value;
+   geoOptions('birthplaceCity',[['auto',auto],...(bank?.cities||[]).filter(c=>selected==='auto'||c[2]===selected).sort((a,b)=>a[1].localeCompare(b[1])).map(c=>[c[0],c[1]])],city);
+   geoField('birthplaceRegion').disabled=!bank;
+   geoField('birthplaceCity').disabled=!bank;
+  }
   if(form){
+   if(geography&&geoField('club')){
+    const names=new Map([...geoField('primaryNationality').options].map(o=>[o.value,o.textContent]));
+    geoOptions('club',[['none',tr().none],...geography.clubs.map(c=>[c[0]+'-'+c[1],c[2]+' ('+c[0]+')']).sort((a,b)=>a[1].localeCompare(b[1]))]);
+    geoOptions('birthplaceCountry',[['auto',tr().automatic],...geography.countries.map(b=>[b.code,names.get(b.code)||'MCO — Monaco'])]);
+    syncGeography();
+    geoField('birthplaceCountry').addEventListener('change',()=>syncGeography('auto','auto'));
+    geoField('birthplaceRegion').addEventListener('change',()=>syncGeography(undefined,'auto'));
+   }
    const foot=form.querySelector('select[data-players-option="preferredFoot"]');
    if(foot){
     const option=doc.createElement('option');
@@ -169,7 +197,13 @@
      if(!field||value===undefined||value===null)return;
      field.value=Array.isArray(value)?value.join(':'):String(value);
     };
+    if(geography&&geoField('club')){
+     if(restored.club)set('club',restored.club.countryId+'-'+restored.club.clubId);
+     set('birthplaceCountry',restored.birthplaceCountry);
+     syncGeography(restored.birthplaceRegion,restored.birthplaceCity);
+    }
     for(const [key,value] of Object.entries(restored)){
+     if(['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(key))continue;
      // An auto seed is generated server-side for one preview only. Restoring
      // its temporary UUID would turn the next preview into a fixed-seed run.
      if(key==='seed'&&typeof value==='string'&&/^fa-auto-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
@@ -372,7 +406,7 @@
     form.querySelector('[data-players-option="'+field+'"]').closest('.admin-players-field').hidden=!show;
    }
    for(const node of form.querySelectorAll('select option')){
-    if(node.value===''||node.value==='automatic')node.textContent=text.automatic;
+    if(node.value===''||node.value==='automatic'||node.value==='auto')node.textContent=text.automatic;
     if(node.value==='none')node.textContent=text.none;
     if(node.value==='exact')node.textContent=text.exact;
     if(node.value==='allowed')node.textContent=text.allowed;
