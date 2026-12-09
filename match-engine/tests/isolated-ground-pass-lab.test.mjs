@@ -746,16 +746,41 @@ test('F1-B17 native graded receiving to Carry continuity across collective and f
      ep.maxGapM=Math.max(ep.maxGapM,Math.hypot(f.ball.position.x-actor.x,f.ball.position.y-actor.y));
      if(decisions.some(d=>d.id===ep.actor&&d.kind==='carry-ball'))ep.carryMovementTicks++;
      const carried=records.find(r=>r.type==='CARRY'&&r.actorId===ep.actor&&r.occurrenceTick>ep.receptionTick);
-     const competing=(f.starts??[]).some(id=>id!==ep.actor);
-     if(competing||control.kind!=='controlled'||control.playerId!==ep.actor){
-      ep.end=competing?'competing-contact':'control-lost';ep.endTick=tick;
+     const foot=f.contactEvidence?.foot;
+     const body=full?f.body:f.smallSidedNativeBodyGuard;
+     const keepers=full?f.keepers:f.nativeKeeperStates;
+     const starts=f.starts??[],active=foot?.active??[];
+     const leg=body?.lowerLegBallContacts??[],legStarts=body?.lowerLegBallStarts??[];
+     const head=body?.headBallContacts??[],aerial=body?.aerialControlContacts??[];
+     const competing=[...starts,...active,...leg,...legStarts,...head,...aerial].some(id=>id!==ep.actor);
+     const released=a?.tick===tick&&a.playerId===ep.actor&&a.action!=='carry'&&
+      a.appliedByRapier===true&&a.actualPhysicsImpulseApplied===true;
+     const lost=control.kind!=='controlled'||control.playerId!==ep.actor;
+     const recordLoss=()=>{
+      const b=f.ball.position,v=f.ball.velocity;
+      return {actor:{x:actor.x,y:actor.y,vx:actor.vx,vy:actor.vy,facingRad:actor.facingRad},
+       ball:{position:b,velocity:v},horizontalSpeedMps:Math.hypot(v.x,v.y),
+       relativeSpeedMps:Math.hypot(v.x-actor.vx,v.y-actor.vy),
+       gapM:Math.hypot(b.x-actor.x,b.y-actor.y),
+       starts,active,shoe:foot?.nativePairedFeet?.[ep.actor]??null,
+       lowerLegStarts:legStarts,lowerLegContacts:leg,headContacts:head,aerialContacts:aerial,
+       torsoPairs:body?.nativeOpposingTorsoPairs??[],keeperContacts:(keepers??[]).filter(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick).map(k=>k.keeperId),
+       action:a?{kind:a.action,actor:a.playerId,tick:a.tick,applied:a.actualPhysicsImpulseApplied}:null,
+       control:{kind:control.kind,playerId:control.playerId,sourceTick:control.sourceTick,
+        shoulderByPlayer:control.shoulderByPlayer,keeperHold:control.keeperHold,delivery:control.delivery},
+       movement:decisions.find(d=>d.id===ep.actor)??null,
+       rejection:full?null:f.physicalRejectionAudit?.noActionReason??null};
+     };
+     // A real release naturally clears the witness; do not mislabel it as
+     // a failed trap. Competing surfaces still take priority.
+     if(competing||released||lost){
+      ep.end=competing?'competing-contact':released?'other-action:'+a.action:'control-lost';
+      ep.endTick=tick;ep.endEvidence=recordLoss();
      }else if(carried){
       const witness=carryEvidence.get(ep.actor+'|'+carried.occurrenceTick);
       assert.ok(witness,'CARRY must have a distinct later physical impulse or solver episode');
       ep.carry={tick:carried.occurrenceTick,recognitionTick:tick,source:witness};
       ep.end='continuous-carry';ep.endTick=tick;
-     }else if(a?.tick===tick&&a.playerId===ep.actor&&a.action!=='carry'){
-      ep.end='other-action:'+a.action;ep.endTick=tick;
      }else if(tick-ep.receptionTick>=120){
       ep.end='observation-limit';ep.endTick=tick;
      }
@@ -806,7 +831,11 @@ test('F1-B17 native graded receiving to Carry continuity across collective and f
  assert.equal(totals.cases,12);
  assert.ok(totals.receptions>0,'native graded reception must be observed');
  assert.ok(totals.handoffs>0,'provisional handoff must be physically witnessed');
- assert.ok(totals.continuousCarry>0,'at least one uninterrupted reception to distinct physical CARRY is required; inspect case logs if absent');
+ assert.ok(totals.continuousCarry>=4,'retain the four certified uninterrupted physical Carry sequences');
+ for(const row of rows)for(const ep of row.episodes){
+  if(ep.end==='control-lost'||ep.end==='competing-contact'||ep.end.startsWith('other-action:'))
+   assert.ok(ep.endEvidence,'each interrupted handoff needs original physical evidence');
+ }
 });
 
 test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on distinct native shoe START',
