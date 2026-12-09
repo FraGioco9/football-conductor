@@ -1258,8 +1258,8 @@ test('#1007 denomination reader tolerates mixed versions but rejects conflicting
  for(const [values,canonical,legacy] of [
   [{},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2'},true,false],
-  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,true],
-  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},true,true],
+  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'bad','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'bad'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2, cc-denomination-v2'},false,false],

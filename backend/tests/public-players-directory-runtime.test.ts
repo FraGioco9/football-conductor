@@ -339,7 +339,7 @@ test('#763 indexed valuation: actual local D1 global ordering, range, parity and
   const detailResponse=await worker.fetch(new Request('https://example.invalid/api/players/'+id),{DB:db} as Env);
   assert.equal(detailResponse.status,200);
   assert.equal(detailResponse.headers.get('X-FC-CC-Denomination'),'cc-denomination-v2');
-  assert.equal(detailResponse.headers.get('X-FA-CC-Denomination'),'cc-denomination-v2');
+  assert.equal(detailResponse.headers.get('X-FA-CC-Denomination'),null);
   assert.equal(detailResponse.headers.get('X-FA-ARC-Denomination'),null);
   const httpDetail=await detailResponse.json() as {player:{market_value_cc:number}};
   assert.deepEqual(Object.keys(httpDetail).sort(),['contract','player','representation']);

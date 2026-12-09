@@ -756,10 +756,10 @@
     const before=canonical?.get?.(),fence=profileFence;
     const res=await fetch('/api/players/'+id,{credentials:'omit',cache:'no-store',signal});
     if(!res.ok)throw Error(res.status===404?'not-found':'error');
-    // Transitional reader: accept either spelling, but reject malformed or conflicting evidence.
+    // Require the canonical denomination; retired headers are not accepted.
     const ccCanonical=res.headers.get('X-FC-CC-Denomination'),ccLegacy=res.headers.get('X-FA-CC-Denomination');
     const ccVersion='cc-denomination-v2';
-    if((ccCanonical!==null&&ccCanonical!==ccVersion)||(ccLegacy!==null&&ccLegacy!==ccVersion)||(ccCanonical===null&&ccLegacy===null))throw Error('error');
+    if(ccCanonical!==ccVersion||ccLegacy!==null)throw Error('error');
     const data=await res.json();
     const after=globalThis.fcWorldState?.get?.();
     if(before?.source==='authoritative'&&before.worldStatus==='ready'&&after?.source==='authoritative'&&after.worldStatus==='ready'&&before.sourceRevision===after.sourceRevision&&before.readRevision===after.readRevision&&fence===profileFence&&globalThis.fcWorldClockAdapter?.sameWorld(before.world,after.world)&&ticket===request)profileWorldLease=JSON.stringify([after.sourceRevision,after.world.generation,after.world.revision,after.world.seasonNumber,after.world.day,after.world.phase]);
