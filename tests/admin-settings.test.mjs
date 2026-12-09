@@ -513,11 +513,14 @@ test('Players local trial command uses bounded inputs and never calls world muta
 
 test('Admin Players encodes all stable generator controls without PowerShell interpolation',()=>{
  const playerForm=require('../assets/admin-players.js');
- // An untouched form emits no overrides. The CLI's generator uses its own defaults.
- assert.deepEqual(playerForm.makeOptions({}),{});
- assert.deepEqual(playerForm.makeOptions({count:'',seed:'',primarySuitability:'',secondaryMode:'automatic'}),{});
- assert.deepEqual(playerForm.makeOptions({count:'auto',seed:'AUTO',age:'Auto'}),{});
- assert.match(playerForm.commandFromRaw({}),/--options-base64 e30 --out/);
+ // An untouched Admin form selects the approved C01 generation policy, without user overrides.
+ const defaults={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
+ assert.deepEqual(playerForm.makeOptions({}),defaults);
+ assert.deepEqual(playerForm.makeOptions({count:'',seed:'',primarySuitability:'',secondaryMode:'automatic'}),defaults);
+ assert.deepEqual(playerForm.makeOptions({count:'auto',seed:'AUTO',age:'Auto'}),defaults);
+ const defaultCommand=playerForm.commandFromRaw({});
+ assert.match(defaultCommand,/--options-base64 [A-Za-z0-9_-]+ --out/);
+ assert.deepEqual(JSON.parse(Buffer.from(defaultCommand.match(/--options-base64 ([A-Za-z0-9_-]+)/)[1],'base64url').toString('utf8')),defaults);
  const raw={
   count:'2',seed:'seed with spaces; $env:SECRET',primarySuitabilityMin:'65',primarySuitabilityMax:'80',
   primaryNationality:'ITA',secondaryMode:'exact',secondaryCountry:'FRA',

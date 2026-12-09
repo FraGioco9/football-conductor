@@ -116,7 +116,8 @@ test('#502 both generated detail shells match canonical renderer and reserve fir
   }else assert.doesNotMatch(html,/data-detail-view="matches"|data-detail-panel="matches"/);
   assert.doesNotMatch(html,/data-detail-view="attributes"|data-detail-group="technical"/);
   assert.match(html,/data-detail-value="nationality"/);
-  assert.match(html,/data-detail-value="secondary_nationality"/);
+  assert.match(html,/data-detail-value="birthplace"/);
+  assert.doesNotMatch(html,/data-detail-value="secondary_nationality"/);
   assert.doesNotMatch(html,/data-detail-position-value|data-detail-position-label|app-player-detail-position-line/);
   assert.match(html,/data-detail-panel="overview" role="tabpanel"/);
   assert.match(html,/data-detail-panel="info" role="tabpanel"/);
@@ -816,7 +817,7 @@ test('#634 canonical nationality is compact only in the mobile header and remain
   }
  }
  assert.match(js,/setContent\(nationalityNode,countryNode\(player\.nationality,true\)\)/);
- assert.match(js,/if\(key==='nationality'\|\|key==='secondary_nationality'\)return countryNode\(player\[key\]\)/);
+ assert.match(js,/if\(key==='nationality'\)\{[\s\S]*?wrapper\.append\(countryNode\(player\.nationality\)\);[\s\S]*?if\(player\.secondary_nationality\)wrapper\.append\(document\.createTextNode\(', '\),countryNode\(player\.secondary_nationality\)\);[\s\S]*?return wrapper;/);
  assert.match(css,/\.app-player-detail-nationality-compact,\.app-player-detail-nationality-accessible\{display:none\}/);
  assert.match(css,/@media\(max-width:620px\)[\s\S]*?\.app-player-detail-nationality-full\{display:none\}/);
  assert.match(css,/\.app-player-detail-nationality-compact,\.app-player-detail-nationality-accessible\{display:inline\}/);
