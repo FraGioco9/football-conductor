@@ -1,12 +1,12 @@
-// #1043: V28 numerical reference, opt-in and private.
+// #1043: numerical progression rules, opt-in and private.
 // No event admission, persistence, ruleset migration or production activation.
 import {createProgressionRuleset,XP_UNITS_PER_XP} from './attribute-xp.ts';
 
-export const V28_VERSION='progression-v28';
-export const V28_NOMINAL_SEASON_XP=10_000;
-export const V28_THRESHOLD_VARIATION_BPS=3000;
-export const V28_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:65,other:30,outfieldKeeper:3});
-export const V28_SECONDARY_SHARE_BPS=Object.freeze([0,1500,2500,3200,3600,3800]);
+export const PROGRESSION_RULESET_VERSION='player-progression-v1';
+export const NOMINAL_SEASON_XP=10_000;
+export const THRESHOLD_VARIATION_BPS=3000;
+export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:65,other:30,outfieldKeeper:3});
+export const PROGRESSION_SECONDARY_SHARE_BPS=Object.freeze([0,1500,2500,3200,3600,3800]);
 const suitabilityKnots=[1,25,45,55,65,75,85] as const;
 const aptitudeKnots=[1,25,47,75,99] as const;
 const budgets=[
@@ -29,45 +29,45 @@ function interpolate(xs:readonly number[],ys:readonly number[],x:number){
 }
 // Initial suitability is an immutable career input, not the current match score.
 // Aptitude is included in this budget exactly once.
-export function v28PersonalAnnualXP(initialSuitability:number,aptitude:number){
+export function personalAnnualXP(initialSuitability:number,aptitude:number){
  range(initialSuitability,1,99,'initial suitability');
  range(aptitude,1,99,'aptitude');
  if(!Number.isInteger(aptitude))throw Error('invalid aptitude');
  return interpolate(suitabilityKnots,budgets.map(row=>interpolate(aptitudeKnots,row,aptitude)),initialSuitability)
   *interpolate([45,65,85],[1.17,1.17,1],initialSuitability);
 }
-export function v28AgeFactor(age:number){
+export function progressionAgeFactor(age:number){
  range(age,16,40,'age');
  if(!Number.isInteger(age))throw Error('invalid age');
  const z=Math.max(0,Math.min(1,(age-26.2)/(35-26.2)));
  return 1.12*Math.exp(-0.04498069916326133*(age-16))*(1-z)**4*(1+4*z+10*z*z);
 }
-export function v28ThresholdXP(attribute:number){
+export function referenceThresholdXP(attribute:number){
  range(attribute,1,98,'attribute threshold');
  if(!Number.isInteger(attribute))throw Error('invalid attribute threshold');
  const x=(attribute-1)/97;
  return 500+260*x+1000*x**5+8240*x**18;
 }
-export function createV28Ruleset(){
+export function createNumericalProgressionRuleset(){
  // Retain the existing backend fixed-point denomination; do not reinterpret
  // stored units or replace existing rulesets. Quantization can differ from
- // standalone V28 (which uses 10,000 internal units per displayed XP).
+ // standalone simulator (which uses 10,000 internal units per displayed XP).
  const thresholds:number[]=[];
  for(let a=1;a<=98;a++){
-  const n=Math.round(v28ThresholdXP(a)*XP_UNITS_PER_XP);
+  const n=Math.round(referenceThresholdXP(a)*XP_UNITS_PER_XP);
   const i=thresholds.length;
   thresholds.push(i>=2?Math.max(n,2*thresholds[i-1]-thresholds[i-2]):n);
  }
- return createProgressionRuleset(V28_VERSION,thresholds,V28_THRESHOLD_VARIATION_BPS);
+ return createProgressionRuleset(PROGRESSION_RULESET_VERSION,thresholds,THRESHOLD_VARIATION_BPS);
 }
-export function v28SeasonBudgets(initialSuitability:number,aptitude:number,age:number){
- const total=Math.round(v28PersonalAnnualXP(initialSuitability,aptitude)*v28AgeFactor(age)*XP_UNITS_PER_XP);
+export function seasonProgressionBudgets(initialSuitability:number,aptitude:number,age:number){
+ const total=Math.round(personalAnnualXP(initialSuitability,aptitude)*progressionAgeFactor(age)*XP_UNITS_PER_XP);
  const natural=Math.round(total*.4),training=Math.round(total*.3);
  return Object.freeze({total,natural,training,sporting:total-natural-training});
 }
 // Calibration reference only. Official rating scale/evidence remains #922/#967.
 // This helper does not infer a played role or admit any match.
-export function v28SportingReferenceFactors(player:number,opponent:number,rating:number,minutes:number){
+export function sportingReferenceFactors(player:number,opponent:number,rating:number,minutes:number){
  range(player,1,99,'player suitability');range(opponent,1,99,'opponent suitability');
  range(rating,1,10,'rating');
  if(!Number.isFinite(minutes)||minutes<0)throw Error('invalid minutes');

@@ -39,7 +39,7 @@
     "backend/tests/training-scale-runtime.test.ts": "backend-runtime",
     "backend/tests/natural-event-runtime.test.ts": "backend-runtime",
     "backend/tests/private-progression-runtime.test.ts": "backend-runtime",
-    "backend/tests/progression-numerical-v28.test.ts": "backend-contract",
+    "backend/tests/progression-numerical.test.ts": "backend-contract",
     "backend/tests/auth-boundaries-runtime.test.ts": "backend-runtime",
     "backend/tests/auth-runtime.test.ts": "backend-runtime",
     "backend/tests/auth-throttle-policy.test.ts": "backend-contract",

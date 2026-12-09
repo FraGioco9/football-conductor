@@ -1,4 +1,4 @@
-// #1043 V28: opt-in daily allocation and XP application on trusted fixtures.
+// #1043 opt-in daily allocation and XP application on trusted fixtures.
 // No official admission, persistence, world update, migration or activation.
 import {getPositionAttributeProfile} from '../../players-generator-core.mjs';
 import {PROGRESSION_ATTRIBUTES} from './attribute-xp.ts';
@@ -9,13 +9,13 @@ import {isTrainingDay,type FrozenTrainingInput} from './training-daily.ts';
 import {applyDailyProgressionAllocations,dailyProgressionEventId,type DailyBoundary,type DailySource,type NaturalPlayer} from './natural-development.ts';
 import {requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
 import type {StoredProgression} from './private-progression-repository.ts';
-import {createV28Ruleset,v28SeasonBudgets,V28_ROLE_WEIGHTS,V28_SECONDARY_SHARE_BPS} from './numerical-v28.ts';
+import {createNumericalProgressionRuleset,seasonProgressionBudgets,PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS} from './numerical-rules.ts';
 
 const check=(condition:unknown,message:string)=>{if(!condition)throw Error(message);};
 const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const uniform=Object.freeze(Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,1])));
-const roleRules=createNaturalAllocationRules(V28_ROLE_WEIGHTS,V28_SECONDARY_SHARE_BPS);
-const rules=createV28Ruleset();
+const roleRules=createNaturalAllocationRules(PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS);
+const rules=createNumericalProgressionRuleset();
 type Attributes=NaturalPlayer['attributes'];
 type Component=Readonly<{source:DailySource;allocated:SaturationAllocation['allocated']}>;
 type Allocator=(amount:number)=>SaturationAllocation;
@@ -48,7 +48,7 @@ function normalizeTraining(amount:number,attributes:Attributes,weights:Readonly<
  return allocate(Math.round(amount*correction));
 }
 function focus(amount:number,attributes:Attributes,attribute:string):SaturationAllocation{
- check(whole(amount)&&PROGRESSION_ATTRIBUTES.includes(attribute)&&attributes[attribute]<99,'invalid V28 focus');
+ check(whole(amount)&&PROGRESSION_ATTRIBUTES.includes(attribute)&&attributes[attribute]<99,'invalid focus');
  return Object.freeze({allocated:Object.freeze(Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,a===attribute?amount:0]))),grossUnits:amount,initiallySaturatedUnits:0,recoveredUnits:0,discardedUnits:0});
 }
 
@@ -56,16 +56,16 @@ function focus(amount:number,attributes:Attributes,attribute:string):SaturationA
  * reconstructed from today's attributes. The adapter supplying this input is
  * deliberately not part of this source-only slice. All sources share one
  * pre-event attribute snapshot. Nominal vs effective Training XP is explicit. */
-export function planV28DailyAllocations(player:NaturalPlayer,initialSuitability:number,day:number,input:FrozenTrainingInput){
- check(player.careerStatus==='active'&&whole(player.playerId)&&player.playerId>0,'ineligible V28 daily player');
- check(Number.isInteger(day)&&day>=1&&day<=56,'invalid V28 sporting day');
+export function planDailyProgressionAllocations(player:NaturalPlayer,initialSuitability:number,day:number,input:FrozenTrainingInput){
+ check(player.careerStatus==='active'&&whole(player.playerId)&&player.playerId>0,'ineligible daily player');
+ check(Number.isInteger(day)&&day>=1&&day<=56,'invalid sporting day');
  validateProgressionAttributes(player.attributes);
  const attrs=player.attributes,primary=player.primaryPosition,secondary=player.secondaryPositions;
  const weights=suitabilityWeights(primary);
  check(Array.isArray(secondary)&&secondary.length<=5&&!secondary.includes(primary)&&new Set(secondary).size===secondary.length,'invalid natural positions');
  for(const role of secondary)getPositionAttributeProfile(role);
  check(input.kind==='eligible'||input.kind==='ineligible','missing training eligibility');
- const budgets=v28SeasonBudgets(initialSuitability,player.developmentAptitude,player.age);
+ const budgets=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age);
  const naturalAllocation=allocateSpecificExperience(share(budgets.natural,day,56),attrs,uniform);
  const components:Component[]=[{source:'Natural Development',allocated:naturalAllocation.allocated}];
  let groupAllocation:SaturationAllocation|null=null,individualAllocation:SaturationAllocation|null=null;
@@ -85,12 +85,12 @@ export function planV28DailyAllocations(player:NaturalPlayer,initialSuitability:
    nominalTrainingUnits=share(budgets.training,trainingIndex(day),45);
    const group=Math.floor(nominalTrainingUnits/2),personal=nominalTrainingUnits-group;
    const general:Allocator=amount=>allocateNaturalExperience(amount,attrs,primary,secondary,roleRules);
-   const position:Allocator=amount=>allocatePositionExperience(amount,attrs,primary,V28_ROLE_WEIGHTS);
+   const position:Allocator=amount=>allocatePositionExperience(amount,attrs,primary,PROGRESSION_ROLE_WEIGHTS);
    const program=input.program;
    groupAllocation=program===GENERAL_TRAINING?general(group):
     normalizeTraining(group,attrs,weights,general,amount=>allocateSpecificExperience(amount,attrs,provisionalDrillWeights(program,'isolated-test-only')));
    if(individual.mode==='Position'){
-    individualAllocation=allocatePositionExperience(personal,attrs,individual.position,V28_ROLE_WEIGHTS);
+    individualAllocation=allocatePositionExperience(personal,attrs,individual.position,PROGRESSION_ROLE_WEIGHTS);
    }else{
     const attribute=individual.attribute;
     individualAllocation=normalizeTraining(personal,attrs,weights,position,amount=>focus(amount,attrs,attribute));
@@ -104,13 +104,13 @@ export function planV28DailyAllocations(player:NaturalPlayer,initialSuitability:
 
 /** Reuse the canonical one-pass threshold engine; never run Natural and
  * Training separately. No call site in the official event-admission path. */
-export async function prepareV28JointDailyDevelopment(player:NaturalPlayer,initialSuitability:number,stored:StoredProgression,boundary:DailyBoundary,context:ProgressionContext,input:FrozenTrainingInput){
+export async function prepareCalibratedJointDailyDevelopment(player:NaturalPlayer,initialSuitability:number,stored:StoredProgression,boundary:DailyBoundary,context:ProgressionContext,input:FrozenTrainingInput){
  const eventId=dailyProgressionEventId(boundary);
  const bound=requirePrivateProgressionContext(context);
  check(bound.rules.version===rules.version&&bound.rules.variationBps===rules.variationBps&&
   bound.rules.referenceThresholds.length===rules.referenceThresholds.length&&
-  bound.rules.referenceThresholds.every((t,i)=>t===rules.referenceThresholds[i]),'V28 ruleset mismatch');
- const plan=planV28DailyAllocations(player,initialSuitability,boundary.day,input);
+  bound.rules.referenceThresholds.every((t,i)=>t===rules.referenceThresholds[i]),'ruleset mismatch');
+ const plan=planDailyProgressionAllocations(player,initialSuitability,boundary.day,input);
  const next=await applyDailyProgressionAllocations(player,stored,context,plan.components);
  const nextIndividual=plan.individual?.mode==='Focus'&&next.attributes[plan.individual.attribute]===99?
   {mode:'Position' as const,position:player.primaryPosition}:plan.individual;
