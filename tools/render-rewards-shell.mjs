@@ -12,7 +12,9 @@ export function augmentRewardsShell(path,html,definitions,encode){
  html=html.replace(/\r\n/g,'\n');
  if(path==='admin/index.html'){
   if(html.includes('data-admin-panel="rewards"'))return html;
-  return replaceOnce(html,'Club Licenses</a></section></div>','Club Licenses</a></section>'+adminCard+'</div>');
+  // Support Inbox is an optional directory card appended by the canonical generator.
+  const anchor=html.includes('data-admin-panel="support"')?'Support Inbox</button></section></div>':'Club Licenses</a></section></div>';
+  return replaceOnce(html,anchor,anchor.slice(0,-6)+adminCard+'</div>');
  }
  if(path==='admin/rewards/index.html'){
   if(html.includes('data-admin-rewards-content'))return refreshRewardAmounts(html);

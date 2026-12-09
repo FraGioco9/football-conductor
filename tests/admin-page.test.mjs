@@ -60,9 +60,9 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  }
  const home=readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');
  assert.match(home,/data-admin-directory/);
- assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,10,'Ten separate Admin boxes');
- assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|app-i18n|audit-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,10,'Each directory card retains its localized description');
- assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,10,'Each Admin box has a clear navigation button');
+ assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,11,'Eleven separate Admin boxes');
+ assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|app-i18n|audit-copy|support-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,11,'Each directory card retains its localized description');
+ assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,11,'Each Admin box has a clear navigation button');
  assert.match(home,/href="\/admin\/calendar"/);
  assert.match(home,/href="\/admin\/players"/);
  assert.match(home,/href="\/admin\/contracts"/);
@@ -511,3 +511,17 @@ test('Admin document globals and access notifications use one canonical FC contr
  assert.ok(licenses.includes("gate.textContent='';gate.hidden=true;"));
  assert.ok(read('admin/licenses/index.html').includes('<p data-licenses-gate role="status" aria-live="polite" hidden></p>'));
  });
+
+
+test('Rewards directory augmentation preserves Support Inbox and remains idempotent',async()=>{
+ const {augmentRewardsShell}=await import('../tools/render-rewards-shell.mjs');
+ const licenses='<div data-admin-directory><section>Club Licenses</a></section>';
+ const support='<section data-admin-panel="support"><button data-support-open>Support Inbox</button></section>';
+ for(const prefix of [licenses,licenses+support]){
+  const result=augmentRewardsShell('admin/index.html',prefix+'</div>',[],String);
+  assert.ok(result.startsWith(prefix));
+  assert.equal((result.match(/data-admin-panel="rewards"/g)||[]).length,1);
+  assert.equal(augmentRewardsShell('admin/index.html',result,[],String),result);
+ }
+ assert.throws(()=>augmentRewardsShell('admin/index.html','<div data-admin-panel="support"></div>',[],String),/anchor missing or ambiguous/);
+});
