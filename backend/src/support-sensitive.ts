@@ -46,6 +46,12 @@ export async function executeSupportSensitive(db:Database,environment:SupportEnv
   const id=crypto.randomUUID(),expiresAt=Math.min(now+300,auth.authenticatedAt+300);
   const inserted=await db.prepare("INSERT INTO support_sensitive_confirmations(id,actor_id,session_scope,command_hash,created_at,expires_at) SELECT ?,?,?,?,?,? WHERE "+guard+" AND (SELECT COUNT(*) FROM support_sensitive_confirmations WHERE actor_id=? AND consumed_by IS NULL AND expires_at>?)<20").bind(id,actor,auth.sessionScope,hash,now,expiresAt,...params,actor,now).run();
   if(inserted.meta.changes!==1)throw conflict();
+  if(c.operation==='EXPORT_PAGE'){
+   // Non-authorizing, domain-separated review continuity marker; never
+   // return the session digest or the internal session scope itself.
+   const scope=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(['support-export-review-v1',environment,actor,auth.sessionScope,c.id,c.version,c.evidenceRef])));
+   return {confirmationId:id,expiresAt,remainingSeconds:expiresAt-now,reviewScope:Array.from(new Uint8Array(scope),n=>n.toString(16).padStart(2,'0')).join('')};
+  }
   return {confirmationId:id,expiresAt};
  }
  // A fresh, scoped, currently usable ticket must exist before writing
