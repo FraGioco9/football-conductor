@@ -7,7 +7,7 @@ import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_M
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair} from './individual-kinematics.mjs';
-import {runningLabIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,REFERENCE_RUNNING_PHYSICS} from './running-capacity.mjs';
+import {runningLabIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
 import {validateCarryMovementIntent,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
@@ -144,30 +144,9 @@ export const PLAYER_KINEMATIC_LIMITS=Object.freeze({
  maxX:PLAYER_PITCH.lengthM/2-PLAYER_RADIUS_M,
  maxY:PLAYER_PITCH.widthM/2-PLAYER_RADIUS_M
 });
-// D-01 only: keep the native shoe/player at controllable dribbling pace.
-const D01_KINEMATIC_LIMITS=Object.freeze({
- ...PLAYER_KINEMATIC_LIMITS,maxSpeed:4.0,acceleration:6,braking:9
-});
-// Only a lost (>1.5m) actual dribble ball may be chased at running pace;
-// close-contact shoe touch speed and ball impulse remain unchanged.
-const D01_CHASE_KINEMATIC_LIMITS=Object.freeze({
- ...D01_KINEMATIC_LIMITS,maxSpeed:6.0,acceleration:9,braking:12
-});
-// The whole defender moves faster during a slide. Existing physical
-// player and shoe dimensions, hard separation and 7 m/s cap are unchanged.
-const D08_SLIDE_KINEMATIC_LIMITS=Object.freeze({
- ...D01_KINEMATIC_LIMITS,maxSpeed:SLIDE_MAX_SPEED_MPS,
- acceleration:SLIDE_ACCEL_MPS2,braking:SLIDE_BRAKE_MPS2
-});
-// After an observed effective deflection, transition immediately into a
-// bounded ball recovery run. Same cap and physical separation for both actors.
-const D09_RECOVERY_KINEMATIC_LIMITS=Object.freeze({
- ...D01_CHASE_KINEMATIC_LIMITS,maxSpeed:6.5,acceleration:15,braking:15
-});
-const soloKinematicLimits=(phase,current=false)=>Object.freeze({
- ...D01_KINEMATIC_LIMITS,maxSpeed:phase.maxSpeedMps,
- acceleration:phase.accelerationMps2,braking:phase.brakingMps2,
- ...(current?REFERENCE_RUNNING_PHYSICS:{})
+// Every accepted duty uses the same centrally owned numerical envelope.
+const resolveDutyKinematicLimits=createPlayerDutyKinematicResolver(PLAYER_KINEMATIC_LIMITS,{
+ maxSpeed:SLIDE_MAX_SPEED_MPS,acceleration:SLIDE_ACCEL_MPS2,braking:SLIDE_BRAKE_MPS2
 });
 const baseFormation=Object.freeze([
  [-48,0],[-35,-22],[-35,-8],[-35,8],[-35,22],
@@ -3267,18 +3246,22 @@ export function createPlayerMovement(options={}){
    const gettingUp=directedDribble&&isDuelGettingUp(duelTransition,p.id,tick+1)||!!collectiveApproaches&&isDuelGettingUp(collectiveControl,p.id,tick+1);
    const balance=nativeBalance[p.id]??shoulderBalance[p.id];
    const shoulderCollection=directedDribble&&(isShoulderCollecting(duelTransition,p.id,tick+1)||isSlideCollecting(duelTransition,p.id,tick+1));
-   const limits=gettingUp?{...D01_KINEMATIC_LIMITS,braking:15}:balance?{...D01_KINEMATIC_LIMITS,maxSpeed:balance.maxSpeed,acceleration:12,braking:32}:shoulderCollection?D09_RECOVERY_KINEMATIC_LIMITS:sliding?D08_SLIDE_KINEMATIC_LIMITS:(recoveringEffective||loosePursuit)?D09_RECOVERY_KINEMATIC_LIMITS:(shoulderPursuit||blockApproach?.actorId===p.id||duelInterception?.actorId===p.id||smallSided?.interceptionStart&&p.id===smallSided.opponent+'-2')?D01_CHASE_KINEMATIC_LIMITS:openCarryMotion[p.id]?soloKinematicLimits(openCarryMotion[p.id].configuration,!!openCarryMotion[p.id].cycle):explicitLooseRecovery[p.id]?soloKinematicLimits(explicitLooseRecovery[p.id].configuration,true):!collectiveApproaches&&smallSided?.id==='carry-solo'&&smallActive.has(p.id)?
-     // The old generic 6m/s/9m/s² recovery overrides the fixed phase
-     // whenever a strong Sprint push opens a >1.5m gap, making Sprint
-     // look like Moderate. Fixed DEV LABs keep their own bounded phase
-     // limits even while chasing the real, freely rolling Rapier ball.
-     options.researchSoloCarryLockedPhase!==undefined?
-      soloKinematicLimits(currentSoloCarryPhase,options.researchHistoricalCarryMotion!==true&&options.researchNativeFixedCarry!==true):
-      recoveringDribbleBall?D01_CHASE_KINEMATIC_LIMITS:
-       soloKinematicLimits(currentSoloCarryPhase,options.researchHistoricalCarryMotion!==true&&options.researchNativeFixedCarry!==true):
-    !collectiveApproaches&&smallSided?.id==='dribble-1v1'&&smallActive.has(p.id)?
-     recoveringDribbleBall?D01_CHASE_KINEMATIC_LIMITS:D01_KINEMATIC_LIMITS:
-     PLAYER_KINEMATIC_LIMITS;
+   // Compatibility adapter: convert the still-existing fixture target
+   // policies to physical duties. The numerical resolver does not receive
+   // a LAB ID, player identity, cardinality, UI or historical mode.
+   const isolatedCarry=!collectiveApproaches&&smallSided?.id==='carry-solo'&&smallActive.has(p.id);
+   const isolatedDuel=!collectiveApproaches&&smallSided?.id==='dribble-1v1'&&smallActive.has(p.id);
+   const openCarry=openCarryMotion[p.id],looseCarry=explicitLooseRecovery[p.id];
+   const carry=openCarry?{configuration:openCarry.configuration,runningPhysics:!!openCarry.cycle}:
+    looseCarry?{configuration:looseCarry.configuration,runningPhysics:true}:
+    isolatedCarry&&(options.researchSoloCarryLockedPhase!==undefined||!recoveringDribbleBall)?
+     {configuration:currentSoloCarryPhase,runningPhysics:options.researchHistoricalCarryMotion!==true&&options.researchNativeFixedCarry!==true}:null;
+   const limits=resolveDutyKinematicLimits({
+    gettingUp,balance,collecting:shoulderCollection,sliding,
+    recovering:recoveringEffective||loosePursuit,
+    chasing:shoulderPursuit||blockApproach?.actorId===p.id||duelInterception?.actorId===p.id||smallSided?.interceptionStart&&p.id===smallSided.opponent+'-2',
+    carry,looseBallChase:(isolatedCarry||isolatedDuel)&&recoveringDribbleBall,closeControl:isolatedDuel
+   });
     // Ordinary native support/cover/press only. Contact approach, carry,
     // special delivery, restart, recovery and keeper duties retain priority.
     const ordinaryIntensity=!runningIntent&&!restartPlacement&&collectiveApproaches&&smallActive.has(p.id)&&
