@@ -1,5 +1,7 @@
-import {NATIVE_AERIAL_APPROACH_HEIGHTS,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
+import {nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
+// Compatibility exports; live aerial geometry has no fixture dependency.
+export {planNativeAerialContest,planNativePermittedAerialContest,planNativeDescendingDeliveryTarget} from './native-aerial-movement.mjs';
 // #628 LAB-SMALL-01: bounded small-sided exercises, never a 11v11 match.
 // Twenty-two canonical mover identities stay available to the existing
 // engine, but ONLY these selected 2–7 players receive actual Rapier shoe
@@ -127,23 +129,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
 // AERIAL-04: symmetric live intercept pursuit for loose descending balls.
 // Select the most reachable outfielder independently on each team. A
 // predicted reach is only movement intent, not a jump/contact award.
-export function planNativeAerialContest(players,ball,velocity,height=1.95){
- if(!Array.isArray(players)||![ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z,height].every(Number.isFinite)||
-    ball.z<height||ball.z>12||height<0.8||height>2.3)return freeze({});
- const d=velocity.z*velocity.z+19.62*(ball.z-height);
- const eta=(velocity.z+Math.sqrt(d))/9.81;
- if(!(eta>0&&eta<=3))return freeze({});
- const target=freeze({x:bounded(ball.x+velocity.x*eta,-51.99,51.99),y:bounded(ball.y+velocity.y*eta,-33.49,33.49)});
- const result={};
- for(const team of ['home','away']){
-  const candidates=players.filter(p=>p.team===team&&p.role!=='goalkeeper'&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite))
-   .map(p=>({p,gap:Math.hypot(p.x-target.x,p.y-target.y)}))
-   .filter(c=>c.gap<=0.35+Math.min(7*eta,Math.hypot(c.p.vx,c.p.vy)*eta+4.5*eta*eta))
-   .sort((a,b)=>a.gap-b.gap||a.p.id.localeCompare(b.p.id));
-  if(candidates.length){const {p}=candidates[0];result[p.id]=freeze({kind:'aerial-approach',target,etaS:eta,decisionOnly:true,officialPossession:false});}
- }
- return freeze(result);
-}
+
 // COL-05: approach from the goal side when the opponent has observed
 // control. Keep the second defender in a distinct cover lane. These
 // are bounded movement proposals; the original mover still owns contact.
@@ -710,20 +696,7 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
 // Choose at most one reachable aerial approach per side. Higher surfaces
 // are considered first; if unreachable, a lower permitted surface can be
 // chosen. The physical jump/control controllers still own actual contact.
-export function planNativePermittedAerialContest(players,ball,velocity,surfaces){
- const result={},teams=new Set();
- for(const surface of surfaces){
-  const height=NATIVE_AERIAL_APPROACH_HEIGHTS[surface];
-  if(!height)throw new TypeError('Known aerial approach surface required');
-  const plans=planNativeAerialContest(players,ball,velocity,height);
-  for(const [id,plan] of Object.entries(plans)){
-   const team=players.find(p=>p.id===id)?.team;
-   if(teams.has(team))continue;
-   teams.add(team);result[id]=freeze({...plan,surface,height});
-  }
- }
- return freeze(result);
-}
+
 
 // SE-04B.1: fixture boundary translates the accepted isolated delivery
 // setup into ordinary destination requests. A request never writes motion,
@@ -810,18 +783,7 @@ export function resolveKeeperDuelAttackerIntent(fixture,player,{rebound,ball,vel
 
 // SE-04B.4: the original live descending delivery geometry. The caller
 // supplies the accepted surface height; no LAB ID or result authority.
-export function planNativeDescendingDeliveryTarget(ball,ballPosition,velocity,height){
- if(![ball?.x,ball?.y,ballPosition?.z,velocity?.x,velocity?.y,velocity?.z,height].every(Number.isFinite))return null;
- const discriminant=velocity.z*velocity.z+19.62*(ballPosition.z-height);
- if(discriminant<0)return null;
- const t=(velocity.z+Math.sqrt(discriminant))/9.81;
- if(!(t>0&&t<=3))return null;
- const px=ball.x+velocity.x*t,py=ball.y+velocity.y*t;
- const speed=Math.hypot(velocity.x,velocity.y);
- const offset=height===0.85&&speed>0.15?0.42/speed:0;
- return freeze({x:bounded(px+velocity.x*offset,-51.99,51.99),
-  y:bounded(py+velocity.y*offset,-33.49,33.49)});
-}
+
 // Remaining fixed fallback requests belong to the fixture boundary, not
 // the mover. Retain the old explicit slot assignment and offsets until
 // their separate replacement is validated; never synthesize an action.
