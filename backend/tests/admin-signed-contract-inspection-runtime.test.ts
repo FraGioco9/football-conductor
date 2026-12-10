@@ -41,10 +41,9 @@ beforeAll(async()=>{
    (id,batch_id,world_generation,entry_season,payload_json,created_at)
    VALUES(?,?,?,?,?,?)`).bind(id,draftId,generation,0,JSON.stringify(payload),now-10).run();
  }
+ await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
 });
 it('returns protected, paginated signed-term inspection and canonical club labels',async()=>{
- // All immutable fixture terms are scoped to this isolated test.
- await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
  const res=await call('GET','?page=1');
  expect(res.status).toBe(200);
  expect(res.data).toMatchObject({count:3,page:1,pageSize:50,totalPages:1,worldGeneration:generation,worldRevision:revision});
@@ -82,8 +81,8 @@ it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contrac
   return await response.json() as any;
  };
  const tables=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
- const snapshot=async(names:string[])=>Object.fromEntries(await Promise.all(names.map(async name=>[name,(await db.prepare('SELECT * FROM '+name+' ORDER BY rowid').all()).results])));
- // Use the fixture already populated by this file's signed-term inspection.
+ const snapshot=async(names:string[])=>Object.fromEntries(await Promise.all(names.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
+ // Use the shared beforeAll fixture, independent of test execution order.
  const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
  const before=await snapshot(owned),retained=await snapshot(tables);
  expect(before.generated_players).toHaveLength(3);
