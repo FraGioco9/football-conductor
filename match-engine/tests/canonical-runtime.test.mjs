@@ -381,6 +381,7 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
 // Separate worlds may legitimately choose different actions and routes.
 // Compare only actual, matched inputs and explicitly count missing evidence.
 const crossBatchDeliveryWitnesses=[];
+const projectedDeliveryWitnesses=[];
 async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBaseline=false,certifiedExtended=false,fullVariants=null}={}){
  const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
  const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
@@ -483,6 +484,17 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
        if(recordMatch(seenDelivery,key,{family,value:proposal},kind,assert.deepEqual))c.matched++;
       }
      }else if(proposal?.kind==='ground-receive-approach'||proposal?.kind==='aerial-approach')c.nonSelected++;
+     // Counterfactual observation projection, never a new physical world.
+     // Preserve the selected actor and all active authenticated delivery
+     // participants; no new actors, geometry, impulses or contacts.
+     if(c.negative>beforeNegative){
+      const kind=c.ground>beforeGround?'ground':c.namedAerial>beforeNamed?'namedAerial':'freeAerial';
+      const keep=new Set([d.id,ground?.actorId,ground?.recipientId,control?.delivery?.playerId,control?.delivery?.recipientId].filter(id=>active.has(id)));
+      const projected=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,keep)}).plans[d.id];
+      // A projection may remove a relevant rival or source. Report any
+      // changed proposal separately rather than assert false equivalence.
+      projectedDeliveryWitnesses.push({family,kind,removed:active.size-keep.size,equal:JSON.stringify(projected)===JSON.stringify(proposal)});
+     }
      // Replay only actual selected native delivery inputs from B.11 worlds.
      // Compacting the same active actor observations is not a second physical world.
      if(fullVariants&&c.negative>beforeNegative){
@@ -644,4 +656,64 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
  assert.ok(mover.includes('resolveNativeMovementPolicy('));
  assert.ok(!mask.includes('small-sided-lab-scenarios.mjs'));
  console.log('SE_04B13_CROSS_BATCH_DELIVERY '+JSON.stringify({observations:crossBatchDeliveryWitnesses.length,byKind,matched,pairs:Object.fromEntries(pairs),status:'PASS'}));
+});
+
+// SE-04B.14: explicit legacy configuration boundary, not a change to
+// the existing mover's admitted option set or native numerical laws.
+test('SE-04B.14 fixture option gate stays at the compatibility boundary',async()=>{
+ const {hasInvalidSmallSidedMovementOptions}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {SOLO_CARRY_PHASES}=await import('../src/solo-carry-phases.mjs');
+ let accepted=0,rejected=0;
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const base=(id,extra={})=>({researchSmallSidedSituation:id,researchSmallSidedSide:side,researchSmallSidedVariantIndex:variantIndex,...extra});
+  const cases=[
+   [base('pass-pair'),false],
+   [base('pass-pair',{researchMovingGroundReceiver:true}),false],
+   [base('shot-solo',{researchFirstTimeShot:true}),false],
+   [base('duel-2v2',{researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true}),false],
+   [base('carry-solo',{researchCarryRunwayStart:true}),false],
+   [base('dribble-1v1',{researchShoulderStart:true,researchSmallSidedBodyFeedback:true}),false],
+   [base('pass-pair',{researchMovingGroundReceiver:false}),true],
+   [base('cross-pair',{researchMovingGroundReceiver:true}),true],
+   [base('pass-pair',{researchInterceptionStart:true,researchMovingGroundReceiver:true}),true],
+   [base('duel-2v2',{researchCollectiveApproaches:true}),true],
+   [base('shot-solo',{researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true}),true],
+   [base('pass-pair',{researchShoulderStart:true,researchSmallSidedBodyFeedback:true}),true],
+   [base('pass-pair',{researchNativeFixedCarry:true}),true],
+   [base('carry-solo',{researchNativeSoleBrakeTrial:true}),true],
+   [base('shot-solo',{researchSoloCarryLockedPhase:'sprint'}),true],
+   [{researchSmallSidedSide:side},true],
+   [{researchSmallSidedSituation:'pass-pair'},true],
+   [base('pass-pair',{researchArchiveObstacleCompatibility:false}),true],
+   [base('carry-solo',{researchSoloSprintPursuitLeadM:0.3}),true],
+   [base('pass-pair',{researchSmallSidedBodyFeedback:false}),true]
+  ];
+  for(const [options,invalid] of cases){
+   assert.equal(hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES),invalid);
+   if(invalid){assert.throws(()=>createPlayerMovement(options),TypeError);rejected++;}
+   else{assert.ok(createPlayerMovement(options).snapshot());accepted++;}
+  }
+ }
+ assert.equal(accepted,48);assert.equal(rejected,112);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(!source.includes('supportsNativeOpenPlay'));
+ assert.ok(source.includes('hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES)'));
+ console.log('SE_04B14_FIXTURE_OPTION_BOUNDARY '+JSON.stringify({accepted,rejected,status:'PASS'}));
+});
+test('SE-04B.14 observed native actor projection distinguishes stable and changed proposals',()=>{
+ const totals={observations:0,reduced:0,stable:0,changed:0,unreduced:0};
+ const byKind=Object.fromEntries(['ground','namedAerial','freeAerial'].map(k=>[k,{observations:0,reduced:0,stable:0,changed:0,unreduced:0}]));
+ const byFamily=Object.fromEntries(['2v2','3v3','11v11'].map(k=>[k,{observations:0,reduced:0,stable:0,changed:0,unreduced:0}]));
+ for(const row of projectedDeliveryWitnesses){
+  for(const counts of [totals,byKind[row.kind],byFamily[row.family]]){
+   counts.observations++;
+   if(row.removed>0){counts.reduced++;counts[row.equal?'stable':'changed']++;}
+   else{counts.unreduced++;assert.ok(row.equal);}
+  }
+ }
+ assert.equal(totals.observations,1474);
+ assert.equal(totals.reduced+totals.unreduced,totals.observations);
+ assert.equal(totals.stable+totals.changed,totals.reduced);
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:557,namedAerial:710,freeAerial:207});
+ console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });

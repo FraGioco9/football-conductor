@@ -19,7 +19,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {resolveSmallSidedMovementSession,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,hasInvalidSmallSidedMovementOptions} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -1860,76 +1860,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
       !Object.hasOwn(options,'researchShotBall')||
       options.researchShotBlockedLane!==undefined||
       options.researchShotWideCross!==undefined))||
-    (options.researchSmallSidedSituation!==undefined&&(
-      options.researchB06bHalftimeTick!==undefined||
-      options.researchShotAttacker!==undefined||
-      options.researchBodyEncounter!==undefined||
-      Reflect.ownKeys(options).length!==
-       (options.researchSmallSidedVariantIndex===undefined?2:3)+
-        (options.researchCollectiveApproaches===true?1:0)+
-        (options.researchShoulderStart===true?1:0)+
-        (options.researchInterceptionStart===true?1:0)+
-        (options.researchBlockStart===true?1:0)+
-        (options.researchMovingGroundReceiver===true?1:0)+
-        (options.researchTapInStart===true?1:0)+
-         (options.researchFirstTimeShot===true?1:0)+
-        (options.researchSmallSidedBodyFeedback===true?1:0)+
-        (options.researchSoloCarryLockedPhase===undefined?0:1)+
-        (options.researchSoloCarryPlayerAttributes===undefined?0:1)+
-        (options.researchNativeFundamentals===undefined?0:1)+
-        (options.researchArchiveObstacleCompatibility===true?1:0)+
-        (options.researchCarryRunwayStart===true?1:0)+
-        (options.researchNativeFixedCarry===true?1:0)+
-        (options.researchHistoricalCarryMotion===true?1:0)+
-        (options.researchNativeSoleBrakeTrial===true?1:0)+
-        (options.researchSoloSprintPursuitLeadM===undefined?0:1)))||
-    ((options.researchSmallSidedSituation===undefined)!==
-     (options.researchSmallSidedSide===undefined))||
-    (options.researchSoloCarryLockedPhase!==undefined&&(
-     options.researchSmallSidedSituation!=='carry-solo'||
-     !SOLO_CARRY_PHASES.includes(options.researchSoloCarryLockedPhase)))||
-    (options.researchSoloCarryPlayerAttributes!==undefined&&
-      options.researchSoloCarryLockedPhase===undefined&&!(
-       options.researchSmallSidedSituation==='carry-solo'&&options.researchCarryRunwayStart===true&&
-       options.researchCollectiveApproaches===true&&options.researchSmallSidedBodyFeedback===true&&
-       options.researchNativeFixedCarry===undefined&&options.researchHistoricalCarryMotion===undefined&&
-       options.researchNativeSoleBrakeTrial===undefined))||
-    (options.researchSoloSprintPursuitLeadM!==undefined&&(
-     options.researchSoloSprintPursuitLeadM!==0.25||
-     options.researchNativeFixedCarry!==true||
-     options.researchSoloCarryLockedPhase!=='sprint'||
-     options.researchCarryRunwayStart!==true))||
-    (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined||options.researchInterceptionStart!==undefined))||
-    (options.researchMovingGroundReceiver!==undefined&&(options.researchMovingGroundReceiver!==true||options.researchSmallSidedSituation!=='pass-pair'||options.researchInterceptionStart!==undefined||options.researchCollectiveApproaches!==undefined))||
-    (options.researchBlockStart!==undefined&&(options.researchBlockStart!==true||options.researchSmallSidedSituation!=='defender-1v1'||options.researchSmallSidedBodyFeedback!==true))||
-    (options.researchInterceptionStart!==undefined&&(options.researchInterceptionStart!==true||options.researchShoulderStart!==undefined||options.researchSmallSidedSituation!=='pass-pair'))||
-    (options.researchShoulderStart!==undefined&&(options.researchShoulderStart!==true||options.researchSmallSidedSituation!=='dribble-1v1'||options.researchSmallSidedBodyFeedback!==true))||
-    (options.researchFirstTimeShot!==undefined&&(options.researchFirstTimeShot!==true||options.researchSmallSidedSituation!=='shot-solo'))||
-    (options.researchTapInStart!==undefined&&(options.researchTapInStart!==true||options.researchSmallSidedSituation!=='shot-solo'))||
-    (options.researchArchiveObstacleCompatibility!==undefined&&(options.researchArchiveObstacleCompatibility!==true||options.researchSmallSidedSituation===undefined))||
-    (options.researchSmallSidedVariantIndex!==undefined&&
-     options.researchSmallSidedSituation===undefined)||
-    (options.researchCarryRunwayStart!==undefined&&
-     (options.researchCarryRunwayStart!==true||
-      options.researchSmallSidedSituation!=='carry-solo'))||
-    (options.researchHistoricalCarryMotion!==undefined&&(options.researchHistoricalCarryMotion!==true||options.researchSmallSidedSituation!=='carry-solo'))||
-    (options.researchNativeSoleBrakeTrial!==undefined&&(
-     options.researchNativeSoleBrakeTrial!==true||
-     options.researchSmallSidedSituation!=='carry-solo'||
-     options.researchCarryRunwayStart!==true||
-     options.researchCollectiveApproaches!==true||
-     options.researchSmallSidedBodyFeedback!==true||
-     options.researchNativeFixedCarry!==undefined||
-     options.researchHistoricalCarryMotion!==undefined||
-     options.researchSoloCarryLockedPhase!==undefined))||
-    (options.researchNativeFixedCarry!==undefined&&
-     (options.researchNativeFixedCarry!==true||
-      options.researchSoloCarryLockedPhase===undefined||
-      options.researchCarryRunwayStart!==true||
-      options.researchSmallSidedSituation!=='carry-solo'))||
-    (options.researchSmallSidedBodyFeedback!==undefined&&
-     (options.researchSmallSidedBodyFeedback!==true||
-      options.researchSmallSidedSituation===undefined))||
+    hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES)||
     (options.researchBasicRestartSource!==undefined&&(
       !['throw-in','corner','goal-kick'].includes(options.researchBasicRestartSource)||
       !['home','away'].includes(options.researchBasicRestartAttackSide)||
