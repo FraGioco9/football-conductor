@@ -795,3 +795,48 @@ test('SE-04B.15 real contested flight proposals use the same native selector',as
  for(const counts of Object.values(byKind)){assert.equal(counts.worlds,8);assert.ok(counts.flights>0);assert.equal(counts.matched,counts.flights);}
  console.log('SE_04B15_OBSERVED_DEFENSIVE_DELIVERY '+JSON.stringify({byKind,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.16: preserve the old fixture duty predicates exactly, without
+// moving numerical kinematics or claiming independent-world equivalence.
+test('SE-04B.16 legacy kinematic duty classification stays in the bound session',async()=>{
+ const {createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0;
+ const selected={recoveringDribbleBall:0,isolatedCarry:0,isolatedDuel:0,interceptionChase:0};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const binding=createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,active=new Set(fixture.activeIds);
+   assert.ok(Object.isFrozen(binding));assert.equal(fixture.staged.length,22);bindings++;
+   for(const p of fixture.staged)for(const collective of [null,{}])
+    for(const duelActors of [null,{attacker:{id:fixture.opponent+'-2'}}])
+     for(const distance of [0.5,2]){
+      const ball={x:p.x+distance,y:p.y};
+      const expected={
+       recoveringDribbleBall:!collective&&(fixture.id==='dribble-1v1'||fixture.id==='carry-solo')&&
+        (duelActors?p.id===duelActors.attacker.id:p.id===fixture.side+'-10')&&Math.hypot(ball.x-p.x,ball.y-p.y)>1.5,
+       isolatedCarry:!collective&&fixture.id==='carry-solo'&&active.has(p.id),
+       isolatedDuel:!collective&&fixture.id==='dribble-1v1'&&active.has(p.id),
+       interceptionChase:fixture.interceptionStart&&p.id===fixture.opponent+'-2'
+      };
+      const actual=binding.kinematicDuty(p,{collective,duelActors,ball});
+      assert.deepEqual(actual,expected);comparisons++;
+      for(const key of Object.keys(selected))if(actual[key])selected[key]++;
+     }
+  }
+ }
+ assert.equal(bindings,80);assert.equal(comparisons,14080);
+ for(const count of Object.values(selected))assert.ok(count>0);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('movementSession?.kinematicDuty('));
+ assert.ok(!source.includes("smallSided?.interceptionStart&&p.id===smallSided.opponent+'-2'"));
+ assert.ok(!source.includes("const isolatedCarry=!collectiveApproaches"));
+ assert.ok(!source.includes("const isolatedDuel=!collectiveApproaches"));
+ console.log('SE_04B16_KINEMATIC_DUTY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,independentWorldMatches:0,status:'PASS'}));
+});
