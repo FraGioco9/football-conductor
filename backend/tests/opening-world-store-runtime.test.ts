@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {digestOpaqueToken} from '../src/session-tokens.ts';
+import {generateOpeningCandidateWithCatalog} from '../src/players-generator-core.mjs';
+import {loadRuntimePlayerCatalog} from '../src/players-catalog.mjs';
 import {previewPlayerGeneration,commitPlayerGeneration} from '../src/players-generation-command.ts';
 import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal} from '../src/opening-world-store.ts';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
@@ -84,6 +86,17 @@ it('local opening journal preserves existing player, atomically rolls back and r
  expect(after.idHighWater).toBe(initial.idHighWater+24);
  const adults=after.rawRows.slice(1).map(r=>JSON.parse(r.payload_json));
  expect(adults.every(p=>p.age===39&&p.retirement_age===40)).toBe(true);
+ // GEN-03: persist the actual new generator vectors without rewriting the retained row.
+ const catalog=loadRuntimePlayerCatalog();
+ for(let i=0;i<adults.length;i++){
+  const intent=intents[i+1];
+  if(intent.kind!=='generate')throw Error('expected fresh opening slot');
+  const generated=generateOpeningCandidateWithCatalog(intent.slot,catalog);
+  expect(adults[i].attributes).toEqual(generated.attributes);
+  expect(adults[i].development_aptitude).toBe(generated.development_aptitude);
+  expect(Object.values(adults[i].attributes).every(v=>typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=95)).toBe(true);
+ }
+ console.log('GEN03_OPENING_LOCAL_BATCH '+JSON.stringify({retained:1,generated:adults.length,attributes:adults.length*20,forbidden:0,retainedFingerprintUnchanged:true}));
  const replay=await commitLocalOpeningBatch(db,session,root.runKey,0,hash,intents,now);
  expect(replay).toEqual({receipt:result.receipt,alreadyCommitted:true});
  await expect(commitLocalOpeningBatch(db,session,root.runKey,0,hash,altered,now)).rejects.toThrow('opening batch parameters differ');

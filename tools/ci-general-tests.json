@@ -27,7 +27,8 @@
     "tests/dev-standings-preview.test.mjs",
     "tests/cloudflare-preview-package-workflow.test.mjs",
     "tests/g10-access-03.test.mjs",
-    "tests/club-crest-metadata.test.mjs"
+    "tests/club-crest-metadata.test.mjs",
+    "tests/players-generator-runtime-parity.test.mjs"
   ],
   "runtime": [
     "backend/tests/auth-boundaries-runtime.test.ts",
@@ -51,6 +52,8 @@
     "backend/tests/daily-lifecycle-progression-runtime.test.ts",
     "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/shared-nonproduction-runtime.test.ts",
-    "backend/tests/shared-nonproduction-pool-runtime.test.ts"
+    "backend/tests/shared-nonproduction-pool-runtime.test.ts",
+    "backend/tests/players-generation-runtime.test.ts",
+    "backend/tests/opening-world-store-runtime.test.ts"
   ]
 }
