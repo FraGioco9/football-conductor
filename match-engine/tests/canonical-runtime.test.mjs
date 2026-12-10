@@ -717,3 +717,81 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
  assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:557,namedAerial:710,freeAerial:207});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.15: explicit phase and identity translation, no invented physical
+// witness. The second test consumes real prior-tick Rapier observations.
+test('SE-04B.15 contested delivery request stays at the bound fixture boundary',async()=>{
+ const {createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let accepted=0,closed=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<SMALL_SIDED_VARIANT_COUNT;variantIndex++){
+  for(const block of [false,true]){
+   const id=block?'defender-1v1':'pass-pair',key=block?'researchBlockStart':'researchInterceptionStart';
+   const binding=createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,[key]:true},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,players=fixture.staged,ballPosition=fixture.ball,ballVelocity={x:fixture.ball.vx,y:fixture.ball.vy,z:fixture.ball.vz};
+   const allowedFundamentals=binding.movementPolicy({}).defensiveMask;
+   for(const phase of block?[null,'ready','flight','blocked']:[null,'ready','flight','intercepted','collected','received']){
+    const state=phase===null?null:{phase};
+    const input={players,interceptionState:block?null:state,blockState:block?state:null,
+     ballPosition,ballVelocity,attackPolarity:1,allowedFundamentals};
+    const request=binding.defensiveDeliveryRequest(input);
+    if(phase!=='flight'){assert.equal(request,null);closed++;continue;}
+    const defender=players.find(p=>p.id===fixture.opponent+'-2'),attacker=players.find(p=>p.id===side+'-10'),
+     recipient=players.find(p=>p.id===side+'-9');
+    assert.deepEqual(request,{attacker,recipient,defender,ballPosition,ballVelocity,
+     context:block?'shot':'pass',attackPolarity:1,allowedFundamentals});
+    assert.equal(request.defender,defender);assert.equal(request.attacker,attacker);assert.equal(request.recipient,recipient);
+    assert.equal(request.ballPosition,ballPosition);assert.equal(request.ballVelocity,ballVelocity);
+    assert.equal(request.allowedFundamentals,allowedFundamentals);
+    accepted++;
+   }
+  }
+ }
+ assert.equal(accepted,120);assert.equal(closed,480);
+ const plain=createSmallSidedMovementSession({researchSmallSidedSituation:'pass-pair',researchSmallSidedSide:'home'},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+ assert.equal(plain.defensiveDeliveryRequest({interceptionState:{phase:'flight'},blockState:{phase:'flight'}}),null);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('movementSession?.defensiveDeliveryRequest('));
+ assert.ok(source.includes('planNativeDefensiveIntervention(defensiveDeliveryRequest)'));
+ console.log('SE_04B15_DEFENSIVE_REQUEST_BOUNDARY '+JSON.stringify({accepted,closed,ordinaryFixtureClosed:true,fixtureFree:true,status:'PASS'}));
+});
+
+test('SE-04B.15 real contested flight proposals use the same native selector',async()=>{
+ const R=await initializeRapier(rapier);
+ const {createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {planNativeDefensiveIntervention}=await import('../src/isolated-dribble-touches.mjs');
+ const byKind={pass:{worlds:0,flights:0,matched:0,selected:0},shot:{worlds:0,flights:0,matched:0,selected:0}};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29])for(const block of [false,true]){
+  const id=block?'defender-1v1':'pass-pair',profile=block?'block':'interception',key=block?'researchBlockStart':'researchInterceptionStart';
+  const binding=createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+   researchSmallSidedVariantIndex:variantIndex,[key]:true},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+  const counts=byKind[block?'shot':'pass'],lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
+   bodyGuardEnabled:true,duelTackleProfile:profile});
+  counts.worlds++;
+  try{
+   let prior=lab.snapshot();
+   for(let n=0;n<240;n++){
+    const players=prior.observedMovementPlayers,ballPosition=prior.ball.position,ballVelocity=prior.ball.velocity;
+    const allowedFundamentals=binding.movementPolicy({boundNativeFundamentals:prior.allowedFundamentals}).defensiveMask;
+    const request=binding.defensiveDeliveryRequest({players,interceptionState:prior.interceptionAudit??null,
+     blockState:prior.blockAudit??null,ballPosition,ballVelocity,attackPolarity:1,allowedFundamentals});
+    const next=lab.step();assert.equal(next.physicsTick,prior.physicsTick+1);
+    if(request!==null){
+     counts.flights++;
+     const plan=planNativeDefensiveIntervention(request);
+     assert.deepEqual(next.defensiveDecision??null,plan?.decision??null);
+     if(block)assert.deepEqual(next.blockApproach??null,plan?.decision?.kind==='block'?plan.block:null);
+     else assert.deepEqual(next.interceptionApproach??null,plan?.decision?.kind==='interception'?plan.interception:null);
+     counts.matched++;
+     if(plan?.decision?.kind===(block?'block':'interception'))counts.selected++;
+    }
+    prior=next;
+    const phase=(block?prior.blockAudit:prior.interceptionAudit)?.phase;
+    if(phase!=='ready'&&phase!=='flight')break;
+   }
+  }finally{lab.dispose();}
+ }
+ for(const counts of Object.values(byKind)){assert.equal(counts.worlds,8);assert.ok(counts.flights>0);assert.equal(counts.matched,counts.flights);}
+ console.log('SE_04B15_OBSERVED_DEFENSIVE_DELIVERY '+JSON.stringify({byKind,independentWorldMatches:0,status:'PASS'}));
+});
