@@ -14,7 +14,7 @@ import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
 import { fileURLToPath } from "node:url";
 import { createPreviewStandings, createPreviewClubHistory, createPreviewPostseason, PREVIEW_SCHEMA_VERSION } from "../tools/dev-standings-preview-data.mjs";
-import { createPreviewServer, allowsNavigationPreview, resetPlayerProgressionDebugOnReload } from "../tools/dev-standings-preview.mjs";
+import { createPreviewServer, allowsNavigationPreview } from "../tools/dev-standings-preview.mjs";
 import { createTrainingDebugTransport, normalizeTrainingDebugSettings } from "../tools/dev-training-preview.mjs";
 import { resolveDebugWidgetPosition } from "../tools/dev-debug-widget.mjs";
 import { isAllowlistedPublicPath, planPublicFiles, stagePublicArtifact,
@@ -126,10 +126,10 @@ test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset previe
 });
 
 test("DEV fictional result seed schema v2 is canonical and replayable",()=>{
- assert.equal(PREVIEW_SCHEMA_VERSION,2);
+ assert.equal(PREVIEW_SCHEMA_VERSION,3);
  const source=read("tools/dev-standings-preview-data.mjs").toString();
- assert.ok(source.includes("FC-STANDINGS-DEV-v"));
- assert.ok(source.includes("FC-POSTSEASON-DEV-v"));
+ assert.ok(source.includes("FC-DEBUG-MATCH-DATASET-v1"));
+ assert.doesNotMatch(source,/Math\.floor\(random\(\)\s*\*\s*[45]\)|DEV-COEF-SHOOTOUT|DEV-COEF-MATCH/);
  const division=manifest.divisions[0];
  assert.deepEqual(createPreviewStandings(division,30,1),createPreviewStandings(division,30,1));
  assert.deepEqual(createPreviewPostseason(division,33,1),createPreviewPostseason(division,33,1));
@@ -1132,7 +1132,7 @@ test("DEV shell events use the canonical FC namespace consistently",()=>{
  }
 });
 
-import {buildProgressionDebugFixture,buildProgressionDebugOverview,progressionDebugDefaultAttributes,PROGRESSION_DEBUG_SCENARIOS} from '../tools/dev-progression-preview.mjs';
+import {buildProgressionDebugFixture,buildProgressionDebugOverview,progressionDebugDefaultAttributes,PROGRESSION_DEBUG_SCENARIOS,readProgressionDebugScenario,writeProgressionDebugScenario,resetProgressionDebugScenario} from '../tools/dev-progression-preview.mjs';
 import {DEBUG_PROGRESSION_HISTORY,generateDebugProgressionHistory} from '../tools/dev-progression-history.mjs';
 import {buildProgressionChart,PROGRESSION_KEYS,PROGRESSION_PERIODS} from '../assets/player-progression-model.mjs';
 test('D12 local Debug fixture has bounded deterministic chart chronology for every period and scenario',()=>{
@@ -1250,15 +1250,40 @@ test('D12 Debug Overview owns distinct selectors and restores original columns',
 });
 
 import {debugWidgetPosition} from '../tools/dev-debug-widget.mjs';
-test('D12 local player reload resets fictional clock, panel geometry and disclosures only',()=>{
- const keys=['standings-dev-preview','standings-dev-season','standings-dev-matchdays','calendar-dev-world-day','dev-debug-widget-position','dev-debug-sections'];
- const data=new Map(keys.flatMap(k=>['football-conductor:','football-architect:'].map(p=>[p+k,'changed'])));
- data.set('football-conductor:debug-enabled','on');data.set('football-conductor:language','it');
- const storage={removeItem:k=>data.delete(k)};
- assert.equal(resetPlayerProgressionDebugOnReload(storage,'navigate'),false);
- assert.equal(data.size,14);
- assert.equal(resetPlayerProgressionDebugOnReload(storage,'reload'),true);
- assert.deepEqual([...data],[...keys.map(k=>['football-architect:'+k,'changed']),['football-conductor:debug-enabled','on'],['football-conductor:language','it']]);
+test('DS-06: local player reload preserves every Debug setting without storage writes',()=>{
+ const keys=['debug-enabled','standings-dev-preview','standings-dev-season','standings-dev-matchdays','calendar-dev-world-day','dev-debug-widget-position','dev-debug-sections','dev-progression-scenario'];
+ const values=['on','on','4','21','40','{"x":95,"y":110}','{"general":false}','flat'];
+ const data=new Map(keys.map((k,i)=>['football-conductor:'+k,values[i]]));
+ const expected=[...data],writes=[];
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{writes.push(k);data.set(k,v)},removeItem:k=>{writes.push(k);data.delete(k)}};
+ const literal=serverSource.match(/const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='([^']+)'/);
+ assert.ok(literal,'local player bootstrap');
+ const source=literal[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+ for(const type of ['navigate','reload','back_forward','reload']){
+  const window={};
+  runInNewContext(source,{window,sessionStorage:storage,performance:{getEntriesByType:()=>[{type}]}});
+  assert.equal(window.fcDevPlayerProgression,true);
+  assert.deepEqual([...data],expected);
+  assert.deepEqual(writes,[]);
+ }
+ assert.doesNotMatch(serverSource,/resetPlayerProgressionDebugOnReload/);
+ assert.match(client,/id:"reset-global"[\s\S]*?await resetPreview\(\)/);
+});
+test('DS-06: progression Debug scenario is restored on refresh and cleared only by explicit reset',()=>{
+ const data=new Map(),storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
+ assert.equal(readProgressionDebugScenario(storage),'growth');
+ for(const scenario of PROGRESSION_DEBUG_SCENARIOS){
+  assert.equal(writeProgressionDebugScenario(storage,scenario),true);
+  assert.equal(readProgressionDebugScenario(storage),scenario);
+ }
+ assert.equal(writeProgressionDebugScenario(storage,'invalid'),false);
+ assert.equal(readProgressionDebugScenario(storage),'loading');
+ assert.equal(resetProgressionDebugScenario(storage),true);
+ assert.equal(readProgressionDebugScenario(storage),'growth');
+ const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')},removeItem(){throw Error('blocked')}};
+ assert.equal(readProgressionDebugScenario(blocked),'growth');
+ assert.equal(writeProgressionDebugScenario(blocked,'flat'),false);
+ assert.equal(resetProgressionDebugScenario(blocked),false);
 });
 test('D12 Debug mobile launcher is clamped into the current visual viewport',()=>{
  assert.deepEqual(debugWidgetPosition(1200,900,{width:390,height:700}),{x:334,y:644});

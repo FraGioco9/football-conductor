@@ -27,6 +27,11 @@ test("DEV-PREVIEW-02C: public isolation, deterministic manifest and tamper rejec
     assert.doesNotMatch(a.toString('utf8'),/\/__f[ac]_dev__\//,'Public History must remain Debug-free');
     assert.match(b.toString('utf8'),/src="\/__fc_dev__\/debug-settings\.mjs"/,'Protected History gains Debug Settings');
     assert.doesNotMatch(b.toString('utf8'),/src="\/__f[ac]_dev__\/stats-client\.mjs"/,'History must not load unrelated Stats Debug');
+   }else if(['matches/index.html','matches/_shared/index.html'].includes(path)){
+    assert.notDeepEqual(a,b,'Match pages gain a protected-only Debug loader');
+    assert.doesNotMatch(a.toString('utf8'),/\/__f[ac]_dev__\//);
+    assert.match(b.toString('utf8'),/window\.fcDevMatchLoader=\(\)=>import\("\/__fc_dev__\/dev-standings-preview-data\.mjs"\)/);
+    assert.match(b.toString('utf8'),/src="\/__fc_dev__\/debug-settings\.mjs"/);
    }else if(!/^(?:dashboard|calendar|settings|admin|competitions|clubs|players)\//.test(path)||!path.endsWith("/index.html"))assert.deepEqual(a,b,path);
   }
   const manifest=JSON.parse(readFileSync(join(debug,"__fc_dev__/artifact-manifest.json"),"utf8"));
