@@ -265,7 +265,8 @@ for(const [engine,driver] of Object.entries(engines)){
       barColour:bar.backgroundColor,
       mode:document.documentElement.dataset.theme,
       badgeTheme:el.dataset.scoreboardTheme,
-      tile:{x:box.x,right:box.right,w:box.width,h:box.height,borderColour:tileStyle.borderTopColor},
+      tile:{x:box.x,right:box.right,w:box.width,h:box.height,borderColour:tileStyle.borderTopColor,
+       dy:box.y+box.height/2-(rect.y+24*Number(css.getPropertyValue('--fc-v7-scale').trim()))},
       badgeToCore:rect.x-box.right,
       barStartsAt:rect.x+parseFloat(bar.left),
       ivoryProjectsBeyondBar:(rect.x+parseFloat(bar.left))-box.x,
@@ -398,9 +399,10 @@ for(const [engine,driver] of Object.entries(engines)){
     assert.equal(await page.locator('.app-match-page').evaluate(el=>getComputedStyle(el).paddingTop),'0px');
     // Approved V7.2 geometry uses proportional scaling, not narrower tracks.
     assert.ok(Math.abs(first.width-254*first.scale)<=1);
-    assert.ok(Math.abs(first.tile.w-48*first.scale)<=1&&Math.abs(first.tile.h-48*first.scale)<=1);
+    assert.ok(Math.abs(first.tile.w-60*first.scale)<=1&&Math.abs(first.tile.h-60*first.scale)<=1);
     assert.ok(first.tile.x>=-0.5&&first.tile.right<=first.viewportWidth+0.5);
-    assert.ok(Math.abs(first.badgeToCore)<=0.5);
+    assert.ok(Math.abs(first.badgeToCore-4*first.scale)<=0.5);
+    assert.ok(Math.abs(first.tile.dy)<=0.5,'larger logo tile stays vertically centred on the 48px main row');
     assert.equal(first.badgeTheme,'competition');
     assert.equal(first.art,null);
     assert.equal(await page.locator('[data-v7-status]').count(),1);
@@ -412,18 +414,20 @@ for(const [engine,driver] of Object.entries(engines)){
     }));
     assert.deepEqual(geometry,{columns:'82px 90px 82px',score:'35px 20px 35px',height:48,names:['23px','23px']});
     // Render the real official SVG inside the reserved tile to verify the
-    // final 44px artwork is precisely centred without changing box geometry.
+    // final 50px artwork has a uniform 5px inset without changing box geometry.
     await page.evaluate(async()=>{
      const slot=document.querySelector('[data-match-competition-logo]');
      const img=document.createElement('img');
-     img.width=44;img.height=44;img.alt='';
+     img.width=50;img.height=50;img.alt='';
      img.src='/assets/competitions/IT-1/compact.svg';
      slot.append(img);
      await img.decode();
     });
     const withImage=await sample();
     assert.ok(withImage.art,JSON.stringify({engine,theme,device}));
-    assert.ok(Math.abs(withImage.art.w-44*first.scale)<=1);assert.ok(Math.abs(withImage.art.h-44*first.scale)<=1);
+    assert.ok(Math.abs(withImage.art.w-50*first.scale)<=1);assert.ok(Math.abs(withImage.art.h-50*first.scale)<=1);
+    assert.ok(Math.abs((withImage.tile.w-withImage.art.w)/2-5*first.scale)<=0.5);
+    assert.ok(Math.abs((withImage.tile.h-withImage.art.h)/2-5*first.scale)<=0.5);
     assert.ok(Math.abs(withImage.art.dx)<=0.5,JSON.stringify({engine,theme,device,withImage}));
     assert.ok(Math.abs(withImage.art.dy)<=0.5,JSON.stringify({engine,theme,device,withImage}));
     // A refresh must begin on the correct competition colour, too.
@@ -434,6 +438,8 @@ for(const [engine,driver] of Object.entries(engines)){
     assert.equal(second.mode,theme);
     assert.equal(second.badgeTheme,'competition');
     assert.equal(second.tile.borderColour,first.tile.borderColour);
+    assert.equal(second.tile.w,first.tile.w);assert.equal(second.tile.h,first.tile.h);
+    assert.ok(Math.abs(second.badgeToCore-first.badgeToCore)<=0.5);
     count++;
    }finally{await ctx.close()}
   }

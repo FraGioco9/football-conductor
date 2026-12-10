@@ -1,12 +1,12 @@
 /* #577 — V7.2 Broadcast Elite, port of the approved #956 gallery.
-   Core declarations below are extracted from docs/matches/scoreboard-pilot-v1.html.
-   Match Detail retains its independent page layout, accessible links and data authority. */
+   Owner-directed logo tile refinement: 60px tile, 50px artwork, 4px gap.
+   The 254px core, centre axis, status and sporting data authority are unchanged. */
 .app-match-page{box-sizing:border-box;width:100%;min-width:0;padding-top:0;overflow:visible}
 .app-match-page{container-type:inline-size}
 .app-match-scoreboard{position:relative;z-index:1;width:254px;margin-left:0;transform-origin:center;display:grid;grid-template-rows:48px 24px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;isolation:isolate}
-.app-match-competition-logo{position:absolute;top:0;left:-48px;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:6px 0 0 6px;background:var(--surface)}
-.app-match-competition-logo img{width:44px;height:44px;display:block;object-fit:contain}
-.app-match-score-line{display:grid;grid-template-columns:82px 90px 82px;position:relative;z-index:1;border-radius:0 6px 6px 0;overflow:visible;background:var(--surface);outline:none}
+.app-match-competition-logo{position:absolute;top:-6px;left:-64px;width:60px;height:60px;display:grid;place-items:center;border:0;border-radius:8px;background:var(--surface)}
+.app-match-competition-logo img{width:50px;height:50px;display:block;object-fit:contain}
+.app-match-score-line{display:grid;grid-template-columns:82px 90px 82px;position:relative;z-index:1;border-radius:6px;overflow:visible;background:var(--surface);outline:none}
 .app-match-team-slot{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px;place-items:center;padding:0 3px;height:48px}
 .app-match-team-link{grid-column:1;grid-row:1;align-self:center;justify-self:center;display:block;min-width:0;max-width:100%;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:23px;font-weight:750;letter-spacing:-.02em}
 .fc-v7-score{display:grid;grid-template-columns:35px 20px 35px;align-items:center;justify-items:center;background:var(--brand);color:var(--surface);font-size:29px;font-weight:850;letter-spacing:-.045em}

@@ -41,6 +41,33 @@ async function scenario(name,{debug=false,authenticated=false}={},fn){
   throw error;
  }finally{await context.close();}
 }
+async function verifyMatchLogoGeometry(page){
+ const image=page.locator('[data-match-competition-logo] img');
+ await image.waitFor({state:'visible'});
+ await image.evaluate(img=>img.decode());
+ const result=await page.locator('.app-match-scoreboard').evaluate(board=>{
+  const core=board.querySelector('.app-match-score-line'),tile=board.querySelector('.app-match-competition-logo'),
+   art=tile.querySelector('img'),separator=board.querySelector('.app-match-score-separator');
+  const c=core.getBoundingClientRect(),t=tile.getBoundingClientRect(),a=art.getBoundingClientRect(),d=separator.getBoundingClientRect();
+  const rounded=n=>Math.round(n*100)/100;
+  const scale=Number(getComputedStyle(board).getPropertyValue('--fc-v7-scale').trim());
+  return {scale,coreWidth:core.offsetWidth,coreHeight:core.offsetHeight,tileWidth:tile.offsetWidth,tileHeight:tile.offsetHeight,
+   imageWidth:art.offsetWidth,imageHeight:art.offsetHeight,
+   gap:rounded((c.left-t.right)/scale),
+   alignment:rounded((t.top+t.height/2-c.top-c.height/2)/scale),
+   insets:[a.left-t.left,t.right-a.right,a.top-t.top,t.bottom-a.bottom].map(n=>rounded(n/scale)),
+   scoreAxis:rounded((d.left+d.width/2-c.left-c.width/2)/scale),
+   inside:t.left>=-0.5&&c.right<=innerWidth+0.5};
+ });
+ assert.equal(result.coreWidth,254);assert.equal(result.coreHeight,48);
+ assert.equal(result.tileWidth,60);assert.equal(result.tileHeight,60);
+ assert.equal(result.imageWidth,50);assert.equal(result.imageHeight,50);
+ assert.ok(Math.abs(result.gap-4)<=0.5,JSON.stringify(result));
+ assert.ok(Math.abs(result.alignment)<=0.5,JSON.stringify(result));
+ assert.ok(result.insets.every(n=>Math.abs(n-5)<=0.5),JSON.stringify(result));
+ assert.ok(Math.abs(result.scoreAxis)<=0.5&&result.inside,JSON.stringify(result));
+ console.log('MATCH_LOGO_GEOMETRY '+JSON.stringify(result));
+}
 async function navigate(page,path){
  const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
  assert.equal(response?.status(),200,path);
@@ -72,11 +99,12 @@ try{
    assert.equal(await page.locator('[data-match-away-score]').textContent(),String(expected.result.awayGoals));
    const first=await page.locator('.app-match-scoreboard').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight,columns:getComputedStyle(el.querySelector('.app-match-score-line')).gridTemplateColumns,score:getComputedStyle(el.querySelector('[data-v7-score]')).backgroundColor}));
    assert.deepEqual(first,{width:254,height:72,columns:'82px 90px 82px',score:'rgb(8, 112, 71)'});
-   await page.locator('[data-match-competition-logo] img').waitFor();
+   await verifyMatchLogoGeometry(page);
    assert.match(await page.locator('[data-match-competition-logo] img').getAttribute('src'),/IT-1\/compact\.svg$/);
    await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
    await page.waitForFunction(()=>document.querySelector('[data-match-competition-logo] img')?.getAttribute('src')?.endsWith('/compact-dark.svg'));
    assert.equal(await page.locator('[data-v7-score]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(84, 209, 154)');
+   await verifyMatchLogoGeometry(page);
   });
   for(const path of ['/dashboard','/players','/clubs','/competitions','/matches','/settings']){
    await scenario('route-'+path.slice(1),{debug:true},async page=>{
@@ -102,6 +130,11 @@ try{
    assert.equal(await page.locator('[data-v7-aggregate]').isVisible(),false);
    assert.equal(await page.locator('[data-v7-score]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(128, 90, 21)');
    assert.match(await page.locator('[data-match-competition-logo] img').getAttribute('src'),/int-1\/compact\.svg$/);
+   await verifyMatchLogoGeometry(page);
+   await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+   await page.waitForFunction(()=>document.querySelector('[data-match-competition-logo] img')?.getAttribute('src')?.endsWith('/compact-dark.svg'));
+   assert.equal(await page.locator('[data-v7-score]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(229, 185, 79)');
+   await verifyMatchLogoGeometry(page);
   });
   await scenario('admin-denied',{},async page=>{
    await navigate(page,'/admin');await verifyArea(page,'admin',config);

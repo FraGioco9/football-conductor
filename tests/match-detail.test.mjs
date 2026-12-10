@@ -210,7 +210,7 @@ test('#577 never fabricates scores, lineups, competition branding or match outco
  assert.match(js,/const intended=theme\.logoAsset\?'\/'\+theme\.logoAsset:''/);
  assert.match(js,/const img=document\.createElement\('img'\)/);
  assert.match(js,/img\.src=intended/);
- assert.match(js,/img\.width=44;img\.height=44/);
+ assert.match(js,/img\.width=50;img\.height=50/);
  assert.match(js,/slot\.append\(img\)/);
  assert.match(js,/const intended=theme\.logoAsset\?'\/'\+theme\.logoAsset:''/);
  assert.match(js,/attributeFilter:\['lang','data-theme'\]/);
@@ -316,8 +316,9 @@ test('#577 never fabricates scores, lineups, competition branding or match outco
  assert.match(css,/grid-template-columns:35px 20px 35px/);
  assert.match(css,/\.fc-v7-status\{[^}]*width:112px/);
  assert.match(css,/\.fc-v7-context\{[^}]*width:60px;height:48px/);
- assert.match(css,/\.app-match-competition-logo\{[^}]*left:-48px;width:48px;height:48px/);
- assert.match(css,/\.app-match-competition-logo img\{[^}]*width:44px;height:44px/);
+ assert.match(css,/\.app-match-competition-logo\{[^}]*top:-6px;left:-64px;width:60px;height:60px[^}]*border-radius:8px/);
+ assert.match(css,/\.app-match-score-line\{[^}]*grid-template-columns:82px 90px 82px[^}]*border-radius:6px/);
+ assert.match(css,/\.app-match-competition-logo img\{[^}]*width:50px;height:50px/);
  assert.match(css,/\.app-match-team-link\{[^}]*font-size:23px;font-weight:750/);
  assert.match(css,/\.fc-v7-score\{[^}]*background:var\(--brand\);color:var\(--surface\);font-size:29px/);
  assert.match(css,/\.fc-v7-score\.two-digit\{font-size:26px\}/);
