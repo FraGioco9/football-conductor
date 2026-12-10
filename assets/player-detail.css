@@ -763,3 +763,16 @@ html:not([data-player-detail-view="progression"]) .app-player-detail-progression
 .app-player-detail-youth-club-link{display:inline-flex;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit}
 .app-player-detail-youth-club-link:hover{text-decoration:underline}
 .app-player-detail-youth-club-link img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+
+/* #1058: Info geometry is independent of skeleton, flag/crest decoding and
+   the asynchronous formation-club catalogue. Reserve two compact text lines
+   on desktop without changing Contract, Career, header or mobile geometry. */
+@media(min-width:901px){
+ .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line){grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);min-height:48px;padding:5px 0}
+ .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line) dt{min-width:0;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line) dd{min-height:36px;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-nationalities{display:flex;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-nationalities .app-player-detail-country+.app-player-detail-country{margin-left:4px}
+ .app-player-detail-info-view .app-player-detail-country,.app-player-detail-info-view .app-player-detail-youth-club-link{min-width:0;max-width:100%;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-flag{flex:0 0 20px;width:20px;height:15px;object-fit:contain}
+}
