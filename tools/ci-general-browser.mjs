@@ -143,9 +143,9 @@ try{
        lastRowHeight:last.height};
      });
      const infoPanel=page.locator('.app-player-detail-info-view');
-     const expectedInsets={padding:[26,26,26,26],edges:[26,26,26,26],lastRowHeight:48};
+     const expectedInsets={padding:[24,24,12,24],edges:[24,24,12,24],lastRowHeight:48};
      const beforeInsets=await panelInsets(infoPanel);
-     assert.deepEqual(beforeInsets,expectedInsets,'symmetric panel insets on first paint');
+     assert.deepEqual(beforeInsets,expectedInsets,'approved panel insets on first paint');
      const beforeGap=await titleGap(infoPanel);
      assert.equal(beforeGap,8);
      const before=await dimensions();
