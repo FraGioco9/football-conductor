@@ -292,8 +292,10 @@
   const [country,number]=key.split('-');
   const link=document.createElement('a');link.className='app-player-detail-youth-club-link';link.href='/clubs/'+country.toLowerCase()+'/'+number+'/overview';
   const crest=verifiedClubCrest(key,clubCatalog.clubCrests);
-  if(crest){const img=document.createElement('img');img.src='/'+crest;img.alt='';img.width=20;img.height=20;link.append(img);}
-  link.append(document.createTextNode(club.primaryName));setContent(value,link);
+  const crestSlot=document.createElement('span');crestSlot.className='app-player-contract-crest';crestSlot.setAttribute('aria-hidden','true');
+  if(crest){const img=document.createElement('img');img.src='/'+crest;img.alt='';img.width=24;img.height=24;img.addEventListener('error',()=>{img.remove();crestSlot.classList.add('app-world-club-crest-placeholder');},{once:true});crestSlot.append(img);}
+  else crestSlot.classList.add('app-world-club-crest-placeholder');
+  link.append(crestSlot,document.createTextNode(club.primaryName));setContent(value,link);
  }
  function renderClub(){
   if(!player)return;
