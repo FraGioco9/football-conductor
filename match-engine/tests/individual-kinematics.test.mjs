@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession} from '../src/small-sided-lab-scenarios.mjs';
+import {observePendingNativeGroundReception,planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
 import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
@@ -634,4 +635,62 @@ test('SE-04B.4 fixture fallback and moving receiver release preserve former requ
  }
  assert.equal(fallback,1920);assert.equal(releases,256);
  console.log('SE_04B_FIXTURE_REQUEST_TOTALS '+JSON.stringify({fallback,releases,status:'PASS'}));
+});
+
+test('SE-04B.5 session-owned requests match direct compatibility mover and reset',()=>{
+ let pairs=0,states=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const [id,extra] of [['pass-pair',{}],['pass-pair',{researchMovingGroundReceiver:true}],['cross-pair',{}],['shot-solo',{}],['shot-solo',{researchFirstTimeShot:true}],['keeper-1v1',{}]]){
+  const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,researchSmallSidedVariantIndex:variantIndex,...extra};
+  const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+  const a=createPlayerMovement(options,binding),b=createPlayerMovement(options);
+  assert.deepEqual(a.snapshot(),b.snapshot());states++;
+  for(let tick=0;tick<4;tick++){
+   const velocity={x:side==='home'?1:-1,y:0.1,z:0};
+   assert.deepEqual(a.step(binding.fixture.ball,null,null,velocity),b.step(binding.fixture.ball,null,null,velocity));states++;
+  }
+  assert.deepEqual(a.reset().snapshot(),b.reset().snapshot());states++;pairs++;
+  assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+ }
+ assert.equal(pairs,360);assert.equal(states,2160);
+ const options={researchSmallSidedSituation:'pass-pair',researchSmallSidedSide:'home'};
+ const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+ assert.throws(()=>createPlayerMovement({...options,researchSmallSidedSide:'away'},binding),TypeError);
+ assert.throws(()=>createPlayerMovement(options,{...binding}),TypeError);
+ assert.throws(()=>createPlayerMovement(options,null),TypeError);
+ assert.throws(()=>createPlayerMovement({},binding),TypeError);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ assert.deepEqual(createPlayerMovement({},null).snapshot(),createPlayerMovement().snapshot());
+ console.log('SE_04B_SESSION_BINDING_TOTALS '+JSON.stringify({pairs,states,status:'PASS'}));
+});
+test('SE-04B.5 shared ground observation matches original gates across active roster contexts',()=>{
+ let cases=0,candidates=0,facingOnly=0,excluded=0;
+ for(const side of ['home','away']){
+  const dir=side==='home'?1:-1,sourceId=side+'-10',receiverId=side+'-9';
+  const players=INITIAL_PLAYERS.map(p=>p.id===receiverId?{...p,x:dir*3,y:0,vx:0,vy:0}:p.id===sourceId?{...p,x:0,y:0,vx:0,vy:0}:p);
+  const receiver=players.find(p=>p.id===receiverId),extras=players.filter(p=>![receiverId,sourceId].includes(p.id));
+  const tick=5,delivery={source:'native-executor-pending-ground-lead',observationTick:tick,tick:4,kind:'pass',lofted:false,airborne:false,
+   actualPhysicsImpulseApplied:true,leadTarget:{estimatedOnly:true},recipientId:receiverId,actorId:sourceId,team:side,ballRadiusM:0.11,decelerationMps2:1.2};
+  for(const size of [2,4,6,22])for(let mask=0;mask<32;mask++)for(const speed of [0.03,0.2,4]){
+   const [sourceActive,receiverActive,matched,locked,restart]=Array.from({length:5},(_,i)=>Boolean(mask&(1<<i)));
+   const activeIds=new Set(extras.slice(0,size-2).map(p=>p.id));
+   if(sourceActive)activeIds.add(sourceId);if(receiverActive)activeIds.add(receiverId);
+   const perception=observeActiveMovementParticipants(players,activeIds),collective=size!==2;
+   const control=collective?{kind:'loose',delivery:{tick:matched?4:3,recipientId:receiverId}}:null;
+   const ball={x:0,y:0,z:0.11},velocity={x:dir*speed,y:0,z:0};
+   const actual=observePendingNativeGroundReception({delivery,tick,ball,velocity,perception,collective,control,restart,
+    limits:PLAYER_KINEMATIC_LIMITS,isRecoveryLocked:id=>locked&&id===receiverId});
+   let expected=null;
+   if(sourceActive&&receiverActive&&(!collective||matched)&&!locked&&!restart){
+    const plan=planPendingNativeGroundLeadReception({delivery,tick,ball,velocity,receiver,limits:PLAYER_KINEMATIC_LIMITS,isLegalTarget:()=>true});
+    if(plan.status==='candidate'||plan.reason==='no-reachable-live-rolling-point')
+     expected={receiverId,plan:plan.status==='candidate'?{kind:'ground-receive-approach',plan}:null,
+      facing:{deliveryTick:4,actorId:sourceId,recipientId:receiverId,observationTick:tick}};
+   }
+   assert.deepEqual(actual,expected);
+   if(actual?.plan)candidates++;else if(actual?.facing)facingOnly++;else excluded++;cases++;
+  }
+ }
+ assert.equal(cases,768);assert.ok(candidates>0&&facingOnly>0&&excluded>0);
+ console.log('SE_04B_GROUND_CONTEXT_TOTALS '+JSON.stringify({cases,candidates,facingOnly,excluded,status:'PASS'}));
 });

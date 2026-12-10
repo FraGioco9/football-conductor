@@ -3,7 +3,8 @@
 // and native option sets; no fixture-specific laws or tuning live here.
 // Each invocation owns exactly one original core and one mover.
 import {createEngine} from './core.mjs';
-import {createPlayerMovement} from './player-movement.mjs';
+import {createPlayerMovement,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
+import {createSmallSidedMovementSession} from './small-sided-lab-scenarios.mjs';
 import {stepCanonicalTick} from './canonical-tick.mjs';
 
 export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovementOptions){
@@ -11,7 +12,9 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
  const engine=createEngine(RAPIER,initial,engineOptions);
  try{
   // Resolve the mover against the same original engine's capabilities.
-  const mover=createPlayerMovement(resolveMovementOptions(engine));
+  const movementOptions=resolveMovementOptions(engine);
+  const movementSession=createSmallSidedMovementSession(movementOptions,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+  const mover=createPlayerMovement(movementOptions,movementSession);
   let disposed=false;
   return Object.freeze({engine,mover,
    step(prior,options){

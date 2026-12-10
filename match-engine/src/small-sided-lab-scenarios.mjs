@@ -850,3 +850,39 @@ export function advanceMovingReceiverRelease(fixture,released,action,tick){
 export function isMovingReceiverApproach(fixture,playerId,released){
  return playerId===fixture?.movingGroundReceiver?.receiverId&&!released;
 }
+
+// SE-04B.5: a session owns its immutable LAB request providers. Only a
+// factory-issued binding with the exact canonical construction inputs
+// can be used by the mover; no caller-supplied target/physics override.
+// Direct legacy mover callers use the same factory via explicit fallback.
+const movementSessionBindings=new WeakMap();
+function movementFixtureConfiguration(options){
+ return options.researchSmallSidedSituation===undefined?null:{
+  id:options.researchSmallSidedSituation,side:options.researchSmallSidedSide,
+  setup:{variantIndex:options.researchSmallSidedVariantIndex??0,
+   carryRunwayStart:options.researchCarryRunwayStart===true,tapInStart:options.researchTapInStart===true,
+   firstTimeShot:options.researchFirstTimeShot===true,shoulderStart:options.researchShoulderStart===true,
+   interceptionStart:options.researchInterceptionStart===true,blockStart:options.researchBlockStart===true,
+   movingGroundReceiver:options.researchMovingGroundReceiver===true}
+ };
+}
+export function createSmallSidedMovementSession(options,canonicalPlayers,limits){
+ const config=movementFixtureConfiguration(options);
+ if(config===null)return null;
+ const fixture=smallSidedSetup(config.id,config.side,canonicalPlayers,config.setup);
+ const binding=freeze({fixture,delivery:createDeliveryDestinationIntentProvider(fixture),
+  fallback:createFallbackMovementIntentProvider(fixture,limits),
+  advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
+  receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released)});
+ movementSessionBindings.set(binding,{key:JSON.stringify(config),canonicalPlayers,limits});
+ return binding;
+}
+export function resolveSmallSidedMovementSession(options,canonicalPlayers,limits,binding){
+ if(binding===undefined)return createSmallSidedMovementSession(options,canonicalPlayers,limits);
+ const config=movementFixtureConfiguration(options);
+ if(config===null&&binding===null)return null;
+ const source=movementSessionBindings.get(binding);
+ if(!source||source.key!==JSON.stringify(config)||source.canonicalPlayers!==canonicalPlayers||source.limits!==limits)
+  throw new TypeError('Matching canonical movement session binding required');
+ return binding;
+}

@@ -1,5 +1,5 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
-import {planPendingNativeGroundLeadReception} from './native-ground-lead-pass.mjs';
+import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {createNativeFundamentalMask,nativeLabFundamentalMask,nativeDefensiveInterventionAllowed,nativePermittedAerialSurfaces,NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
@@ -17,7 +17,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {smallSidedSetup,resolveNativeKeeperDestinationIntent,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay,createDeliveryDestinationIntentProvider} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,resolveNativeKeeperDestinationIntent,planNativeDescendingDeliveryTarget,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -1690,7 +1690,7 @@ function teamShape(players,team,presserId){
   forwardLineX:mean('forward')
  });
 }
-export function createPlayerMovement(options={}){
+export function createPlayerMovement(options={},sessionBinding=undefined){
  if(!options||typeof options!=='object'||Array.isArray(options)||
     Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&k!=='researchShotAttacker'&&
      k!=='researchShotBall'&&k!=='researchShotBlockedLane'&&
@@ -1963,17 +1963,12 @@ export function createPlayerMovement(options={}){
   undefined?null:validateSoloCarryAttributes(options.researchSoloCarryPlayerAttributes);
  const runningActor=options.researchRunningScenario===undefined?null:options.researchRunningSide+'-10';
  if(runningActor)runningLabIntent(options.researchRunningScenario,options.researchRunningSide,0);
- const smallSided=options.researchSmallSidedSituation===undefined?null:
-  smallSidedSetup(options.researchSmallSidedSituation,
-   options.researchSmallSidedSide,INITIAL_PLAYERS,
-   {variantIndex:options.researchSmallSidedVariantIndex??0,
-    carryRunwayStart:options.researchCarryRunwayStart===true,tapInStart:options.researchTapInStart===true,firstTimeShot:options.researchFirstTimeShot===true,shoulderStart:options.researchShoulderStart===true,interceptionStart:options.researchInterceptionStart===true,blockStart:options.researchBlockStart===true,movingGroundReceiver:options.researchMovingGroundReceiver===true});
+ const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
+ const smallSided=movementSession?.fixture??null;
  if(smallSided?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
- const deliveryDestinationIntent=createDeliveryDestinationIntentProvider(smallSided);
- const fallbackMovementIntent=createFallbackMovementIntentProvider(smallSided,PLAYER_KINEMATIC_LIMITS);
  // Modern reduced worlds retain inactive canonical IDs only as schema slots.
  // Explicit Archive comparators preserve their previous obstacle behavior.
  const archiveObstacleCompatibility=options.researchArchiveObstacleCompatibility===true;
@@ -2305,7 +2300,7 @@ export function createPlayerMovement(options={}){
  function step(ballPosition={x:0,y:0},priorRealPass=null,
   priorRealTap=null,realBallVelocity=null,priorKeeperRebound=null,keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,priorGroundLeadDelivery=null){
   const rawCarryRequest=validateCarryMovementIntent(carryMovementIntent);
-  movingGroundPassReleased=advanceMovingReceiverRelease(smallSided,movingGroundPassReleased,priorNativeAction,tick);
+  movingGroundPassReleased=movementSession?.advanceRelease(movingGroundPassReleased,priorNativeAction,tick)??movingGroundPassReleased;
   let requestedCarry=rawCarryRequest;
    if(researchCarryAttributes!==null&&options.researchSoloCarryLockedPhase===undefined&&!rawCarryRequest)
     throw new TypeError('Directional Carry profile requires explicit movement input');
@@ -2737,19 +2732,13 @@ export function createPlayerMovement(options={}){
   const groundReceivingFacing=new Map();
   const selectedGroundReceivingFacing=new Map();
   const delivery=collectiveControl?.delivery;
-  if(!restartPlacement&&smallSided&&priorGroundLeadDelivery){
-   const d=priorGroundLeadDelivery;
-   const receiver=perception.find(d.recipientId,d.team);
-   const source=perception.find(d.actorId,d.team);
-   if(receiver&&source&&(!collectiveApproaches||collectiveControl?.kind==='loose'&&delivery?.tick===d.tick&&delivery.recipientId===d.recipientId)&&!isNativeRecoveryLocked(collectiveControl,receiver.id,tick+1)){
-    const plan=planPendingNativeGroundLeadReception({delivery:d,tick,ball:ballPosition,velocity:realBallVelocity,receiver,limits:PLAYER_KINEMATIC_LIMITS,isLegalTarget:()=>true});
-    if(plan.status==='candidate')nativeDeliveryPlans[receiver.id]=Object.freeze({kind:'ground-receive-approach',plan});
-    // A validated live delivery also calls for body preparation when its
-    // last short rolling segment is too close for the sampled run planner.
-    // No target, rotation or contact is forced for an invalid delivery.
-    if(plan.status==='candidate'||plan.reason==='no-reachable-live-rolling-point')
-     groundReceivingFacing.set(receiver.id,Object.freeze({deliveryTick:d.tick,actorId:d.actorId,recipientId:receiver.id,observationTick:tick}));
-   }
+  if(smallSided){
+   const observed=observePendingNativeGroundReception({delivery:priorGroundLeadDelivery,tick,ball:ballPosition,
+    velocity:realBallVelocity,perception,collective:!!collectiveApproaches,control:collectiveControl,
+    restart:!!restartPlacement,limits:PLAYER_KINEMATIC_LIMITS,
+    isRecoveryLocked:id=>isNativeRecoveryLocked(collectiveControl,id,tick+1)});
+   if(observed?.plan)nativeDeliveryPlans[observed.receiverId]=observed.plan;
+   if(observed?.facing)groundReceivingFacing.set(observed.receiverId,observed.facing);
   }
   if(collectiveApproaches&&collectiveControl.kind==='loose'&&delivery&&Number.isSafeInteger(delivery.tick)&&tick>=delivery.tick&&tick-delivery.tick<180){
    const attacker=perception.find(delivery.playerId,delivery.team);
@@ -2971,7 +2960,7 @@ export function createPlayerMovement(options={}){
      slide:directedDribble&&duelSlide?.actorId===p.id?
       (duelSlide.phase==='slide'?duelSlide:{...duelSlide,phase:'recovery'}):null}));
     if(directedPriority!==null)return directedPriority;
-    const requestedDestination=resolvePlayerDestinationIntent(p,deliveryDestinationIntent(p,{
+    const requestedDestination=resolvePlayerDestinationIntent(p,movementSession.delivery(p,{
      released:movingGroundPassReleased,liveDelivery:nativeDeliveryPlans[p.id],
      blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
      defensiveKind:defensiveDecision?.kind,blockTarget:blockApproach?.target,
@@ -2995,7 +2984,7 @@ export function createPlayerMovement(options={}){
      actors:duelActors,shoulder:duelShoulder,interception:duelInterception,alignment:duelAlignment,
      looseApproaches,ball,velocity:realBallVelocity}));
     if(duelChase!==null)return duelChase;
-    return resolvePlayerDestinationIntent(p,fallbackMovementIntent(p,{ball,velocity:realBallVelocity,
+    return resolvePlayerDestinationIntent(p,movementSession.fallback(p,{ball,velocity:realBallVelocity,
      rebound:priorKeeperRebound,carryOffset:nativeFixedOffset??currentSoloCarryPhase?.ballTargetOffsetM}));
    }
    if(b06bGoalKickoffTarget&&p.id===b06bGoalKickoffTarget.team+'-10')
@@ -3198,7 +3187,7 @@ export function createPlayerMovement(options={}){
     if(ordinaryIntensity)ordinaryRunningIntensities.set(p.id,ordinaryIntensity);
     const baseLimits=resolveRunningKinematicLimits({baseLimits:PLAYER_KINEMATIC_LIMITS,selectedLimits:limits,
       runningIntensity:runningIntent?.intensity??null,restart:!!restartPlacement,ordinaryIntensity,
-      receivingApproach:isMovingReceiverApproach(smallSided,p.id,movingGroundPassReleased)});
+      receivingApproach:movementSession?.receivingApproach(p.id,movingGroundPassReleased)??false});
     const maxX=smallSided&&smallActive.has(p.id)?
      nativeCarryBodyMaxX({player:p,ball,target,polarity:attackPolarity,
       carryActive:!restartPlacement&&!!openCarryMotion[p.id]?.cycle}):baseLimits.maxX;
@@ -3359,7 +3348,7 @@ export function createPlayerMovement(options={}){
      p.team!==smallSided.side?'press-ball':
      p.id===smallSided.side+'-10'?
       ((smallSided.id==='dribble-1v1'||smallSided.id==='carry-solo'||openCarryMotion[p.id]||opposedCarryMotion[p.id])?'carry-ball':'approach-ball'):
-      isMovingReceiverApproach(smallSided,p.id,movingGroundPassReleased)?'support-run':['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?'hold-pass-target':'support-run');
+      movementSession.receivingApproach(p.id,movingGroundPassReleased)?'support-run':['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?'hold-pass-target':'support-run');
     return Object.freeze({
      tick:tick+1,id:p.id,team:p.team,kind,
      ...(kind==='ground-receive-approach'?{groundLeadApproach:nativeDeliveryPlans[p.id].plan}:{}),
