@@ -3,7 +3,7 @@ import {observeNativeDeliveryMovement} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
-import {createNativeFundamentalMask,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
+import {createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
@@ -19,7 +19,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -2650,9 +2650,11 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
     nativeCarryPursuitOffset({phase:currentSoloCarryPhase.phase,configuration:currentSoloCarryPhase,
      player:sprintPursuitRunner,ball,velocity:realBallVelocity,sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}):null;
   const duelActors=directedDribble?resolveDuelActors(players,smallSided.side,duelTransition,ball):null;
-  const {defensiveMask,aerialSurfaces,crossSurface}=resolveLabMovementPolicy(smallSided,{
-   boundNativeFundamentals,collective:options.researchCollectiveApproaches===true,
-   directedDribble,duelTackleProfile:duelTransition?.profile??'mixed'});
+  const collectivePolicy=options.researchCollectiveApproaches===true;
+  const {defensiveMask,aerialSurfaces,crossSurface}=movementSession?
+   movementSession.movementPolicy({boundNativeFundamentals,collective:collectivePolicy,
+    directedDribble,duelTackleProfile:duelTransition?.profile??'mixed'}):
+   resolveNativeMovementPolicy({defensiveMask:boundNativeFundamentals??createNativeFundamentalMask(),collective:collectivePolicy});
   const permitsDefense=kind=>nativeDefensiveInterventionAllowed(defensiveMask,kind);
   defensiveDecision=null;duelShoulder=null;duelInterception=null;blockApproach=null;
   // Delivery scenarios provide the witnessed trajectory and participants,

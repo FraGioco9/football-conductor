@@ -1,4 +1,4 @@
-import {nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
+import {nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
 import {resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown} from './native-team-movement.mjs';
@@ -668,8 +668,7 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
  const defensiveMask=boundNativeFundamentals??nativeLabFundamentalMask({
   id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,
   blockStart:fixture?.blockStart,directedDribble,duelTackleProfile});
- return freeze({defensiveMask,
-  aerialSurfaces:nativePermittedAerialSurfaces(defensiveMask,fixture?.aerialSurface??'all',collective),
+ return resolveNativeMovementPolicy({defensiveMask,collective,aerialRestriction:fixture?.aerialSurface??'all',
   crossSurface:nativeLabAerialSequence(fixture??{})?.surface??null});
 }
 
@@ -730,7 +729,8 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
   keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),
   receiptKind:(player,context)=>resolveLabMovementReceiptKind(fixture,player,context),
-  carryReceiptPhase:context=>resolveLabCarryReceiptPhase(fixture,context)});
+  carryReceiptPhase:context=>resolveLabCarryReceiptPhase(fixture,context),
+  movementPolicy:context=>resolveLabMovementPolicy(fixture,context)});
  movementSessionBindings.set(binding,{key:JSON.stringify(config),canonicalPlayers,limits});
  return binding;
 }
