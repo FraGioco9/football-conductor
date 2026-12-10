@@ -340,6 +340,83 @@ describe('Restricted Support manual operations',()=>{
   const last=await post(await confirm(more.command,more.response));
   expect(await last.json()).toMatchObject({items:[{direction:'INBOUND',body:'private fourth text'}],nextOffset:null,scopeLimitReached:false});
  });
+ it('enforces the actual D1 export boundary at 499, 500 and 501 rows with exact offsets and audit',async()=>{
+  await grant('PRIVACY');
+  const id=crypto.randomUUID(),t=now(),evidenceRef=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_conversations(id,correspondent,subject,status,created_at,latest_at,version) VALUES(?,'synthetic@example.invalid','Boundary','OPEN',?,?,499)").bind(id,t,t).run();
+  // Synthetic deterministic rows, inserted in bounded SQL statements.
+  const append=async(from:number,to:number)=>{
+   await sdb.batch([
+    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT ? UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT INTO support_receipts(fingerprint,attempt_id,disposition,conversation_id,received_at) SELECT printf('%064x',i),'fixture-receipt-'||i,'ACCEPTED',?,? FROM n").bind(from,to,id,t),
+    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT ? UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT INTO support_inbound_messages(id,conversation_id,fingerprint,sequence,received_at,subject,body,omitted_attachment_count) SELECT 'fixture-message-'||i,?,printf('%064x',i),i,?,'Synthetic','row-'||i,0 FROM n").bind(from,to,id,t),
+    sdb.prepare('UPDATE support_conversations SET version=? WHERE id=?').bind(to,id)
+   ]);
+  };
+  await append(1,499);
+  for(const count of [499,500,501]){
+   if(count>499)await append(count,count);
+   const get=async(offset:number)=>{
+    const prepared=await prepare('EXPORT_PAGE',id,count,{offset,evidenceRef});
+    const cmd=await confirm(prepared.command,prepared.response);
+    const res=await post(cmd);expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    return await res.json() as any;
+   };
+   const first=await get(0),before=await get(495),last=await get(498);
+   expect(first.items.map((x:any)=>x.body)).toEqual(['row-1','row-2','row-3']);expect(first.nextOffset).toBe(3);
+   expect(before.items.map((x:any)=>x.body)).toEqual(['row-496','row-497','row-498']);expect(before.nextOffset).toBe(498);
+   expect(last.items.map((x:any)=>x.body)).toEqual(count===499?['row-499']:['row-499','row-500']);
+   expect(last).toMatchObject({nextOffset:null,scopeLimitReached:count===501,reviewRequired:true,version:count,offset:498});
+   expect((await prepare('EXPORT_PAGE',id,count,{offset:501,evidenceRef})).response.status).toBe(422);
+  }
+  expect(await sdb.prepare("SELECT COUNT(*) AS n FROM support_sensitive_audit WHERE operation='EXPORT_PAGE'").first()).toEqual({n:9});
+ });
+ it('rechecks version, current permission, expiry and uncertain receipts after export preparation',async()=>{
+  const first=await mail('Synthetic scope');await grant('PRIVACY');
+  const get=async(version=1)=>{const a=await prepare('EXPORT_PAGE',first.conversationId,version,{offset:0});return confirm(a.command,a.response)};
+  const stale=await get();
+  await sdb.prepare('UPDATE support_conversations SET version=2 WHERE id=?').bind(first.conversationId).run();
+  expect((await post(stale)).status).toBe(409);
+  const revoked=await get(2);
+  await sdb.prepare('UPDATE support_admin_grants SET can_manage=0').run();
+  expect((await post(revoked)).status).toBe(403);
+  await sdb.prepare('UPDATE support_admin_grants SET can_manage=1').run();
+  const expired=await get(2);
+  await sdb.prepare("UPDATE support_conversations SET status='RESOLVED',resolved_at=?,expires_at=? WHERE id=?").bind(now()-2,now()-1,first.conversationId).run();
+  expect((await post(expired)).status).toBe(409);
+  await sdb.prepare("UPDATE support_conversations SET status='OPEN',resolved_at=NULL,expires_at=NULL WHERE id=?").bind(first.conversationId).run();
+  const restricted=await get(2);
+  await sdb.prepare('UPDATE support_conversations SET restricted=1 WHERE id=?').bind(first.conversationId).run();
+  expect((await post(restricted)).status).toBe(409);
+  await sdb.prepare('UPDATE support_conversations SET restricted=0 WHERE id=?').bind(first.conversationId).run();
+  const uncertain=await get(2),attempt=crypto.randomUUID();
+  await sdb.prepare("INSERT INTO support_reply_attempts(id,conversation_id,actor_id,request_hash,expected_version,created_at,state,subject,body) VALUES(?,?,?,?,2,?,'PENDING','Synthetic','Synthetic')").bind(attempt,first.conversationId,identity.playerId,'a'.repeat(64),now()).run();
+  expect((await post(uncertain)).status).toBe(409);
+  expect((await prepare('EXPORT_PAGE',first.conversationId,2,{offset:0})).response.status).toBe(409);
+  await sdb.prepare("UPDATE support_reply_attempts SET state='UNKNOWN',finished_at=? WHERE id=?").bind(now(),attempt).run();
+  expect((await prepare('EXPORT_PAGE',first.conversationId,2,{offset:0})).response.status).toBe(409);
+  expect(await sdb.prepare("SELECT COUNT(*) AS n FROM support_sensitive_audit WHERE operation='EXPORT_PAGE'").first()).toEqual({n:0});
+ });
+ it('denies exact session and confirmation expiry boundaries with no export audit on denial',async()=>{
+  const first=await mail('Synthetic expiry');await grant('PRIVACY');
+  const {executeSupportSensitive}=await import('../src/support-sensitive.ts');
+  const {isSensitive}=await import('../src/support-sensitive-policy.ts');
+  const t=now(),auth={sessionScope:'d'.repeat(64),authenticatedAt:t-299};
+  const command={operation:'EXPORT_PAGE',id:first.conversationId,version:1,evidenceRef:crypto.randomUUID(),offset:0};
+  const parse=(input:unknown)=>{const action=parseSupportAction(input);if(!isSensitive(action))throw Error('expected sensitive');return action};
+  const prep=parse({op:'sensitive_prepare',command});
+  const ticket=await executeSupportSensitive(sdb,'local',identity.playerId,t,auth,prep);
+  if(!('confirmationId' in ticket))throw Error('expected ticket');
+  expect(ticket.expiresAt).toBe(t+1);
+  const exec=parse({op:'sensitive_execute',command,confirmationId:ticket.confirmationId});
+  await expect(executeSupportSensitive(sdb,'local',identity.playerId,t+1,auth,exec)).rejects.toMatchObject({status:403});
+  await expect(executeSupportSensitive(sdb,'local',identity.playerId,t+1,{...auth,authenticatedAt:t+1},exec)).rejects.toMatchObject({status:409});
+  const a=await prepare('EXPORT_PAGE',first.conversationId,1,{offset:0});
+  const cmd=await confirm(a.command,a.response);
+  await db.prepare('UPDATE player_sessions SET created_at=?').bind(now()-300).run();
+  expect((await post(cmd)).status).toBe(403);
+  expect(await sdb.prepare("SELECT COUNT(*) AS n FROM support_sensitive_audit WHERE operation='EXPORT_PAGE'").first()).toEqual({n:0});
+ });
  it('cancels only an unclaimed reservation and preserves claimed PENDING lock',async()=>{
   const first=await mail();await grant('RECOVERY');
   const attempt=crypto.randomUUID();
