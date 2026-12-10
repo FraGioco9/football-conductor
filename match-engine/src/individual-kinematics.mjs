@@ -119,3 +119,23 @@ export function resolvePlayerDestinationIntent(player,intent){
  if(!xy||!xy.every(finite))throw new TypeError('Invalid destination intent');
  return Object.freeze({x:xy[0],y:xy[1]});
 }
+
+// SE-04B.4: read-only selection of current physical participants. Keep
+// canonical array order and exact actor references; never promote schema
+// slots into live opponents or delivery participants.
+export function observeActiveMovementParticipants(players,activeIds){
+ const active=Object.freeze(players.filter(p=>activeIds.has(p.id)));
+ const outfield=Object.freeze(active.filter(p=>p.role!=='goalkeeper'));
+ const goalkeepers=Object.freeze(active.filter(p=>p.role==='goalkeeper'));
+ return Object.freeze({active,outfield,goalkeepers,find:(id,team)=>active.find(p=>p.id===id&&p.team===team)});
+}
+// The existing live proposal priority is independent of fixture and actor
+// identity. Preserve the chosen object, including shielding witnesses.
+export function selectLiveMovementDestination({delivery,openCarry,opposedCarry,looseRecovery,collective}={}){
+ if(delivery?.plan?.target)return delivery.plan.target;
+ if(openCarry)return openCarry.target;
+ if(opposedCarry)return opposedCarry.target;
+ if(looseRecovery)return looseRecovery.target;
+ if(collective)return collective.target;
+ return null;
+}
