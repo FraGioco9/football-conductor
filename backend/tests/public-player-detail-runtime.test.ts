@@ -82,6 +82,7 @@ test('public player detail exposes only verified current contract club key, neve
  const {db,calls}=fixture(true,false,'IT-1');
  const output=await readPublicPlayer(db,42);
  assert.equal(output.player.clubKey,'IT-1');
+ assert.equal(output.player.formationClubId,'BR-40');
  assert.equal(output.player.display_name,'Andrea Rossi');
  assert.ok(!('club_name' in output.player)&&!('crest' in output.player));
  assert.deepEqual(calls.find(x=>x.sql.includes('FROM generated_players p'))?.args,[42]);
@@ -133,6 +134,8 @@ test('#830 detail projection preserves three-field response, representation and 
  assert.equal(legacy.contract.salaryPerSeasonBaseCc,40);
  assert.deepEqual(modern.representation,legacy.representation);
  assert.equal(modern.player.market_value_cc,legacy.player.marketValueBaseCc===null?null:legacy.player.marketValueBaseCc*1000);
+ assert.equal(legacy.player.formationClubId,'BR-40');
+ assert.equal((modern.player as {formationClubId?:string}).formationClubId,'BR-40');
  assert.deepEqual(CC_DETAIL_HEADERS,{'X-FC-CC-Denomination':'cc-denomination-v2'});
  const free=await readPublicPlayer(fixture().db,42);
  assert.deepEqual((projectCcDetail(free) as {contract:unknown}).contract,free.contract);
