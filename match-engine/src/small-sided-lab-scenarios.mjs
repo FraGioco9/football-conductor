@@ -724,3 +724,23 @@ export function planNativePermittedAerialContest(players,ball,velocity,surfaces)
  }
  return freeze(result);
 }
+
+// SE-04B.1: fixture boundary translates the accepted isolated delivery
+// setup into ordinary destination requests. A request never writes motion,
+// creates contact, or grants reception. Live reception keeps its exact
+// existing planner target object (also used by the movement receipt).
+export function createIsolatedDeliveryIntentProvider(fixture){
+ if(!fixture||fixture.interceptionStart||!['pass-pair','cross-pair','shot-solo'].includes(fixture.id))return ()=>null;
+ const holdBase=freeze({kind:'hold-base'}),holdCurrent=freeze({kind:'hold-current'});
+ const initiator=fixture.side+'-10';
+ const start=freeze({kind:'destination',target:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y})});
+ const moving=fixture.movingGroundReceiver;
+ const run=moving?freeze({kind:'destination',target:moving.target}):null;
+ return (player,{released=false,liveDelivery=null}={})=>{
+  if(fixture.firstTimeShot)return holdBase;
+  if(fixture.id==='pass-pair'&&liveDelivery?.kind==='ground-receive-approach')
+   return freeze({kind:'destination',target:liveDelivery.plan.target});
+  if(moving&&player.id===moving.receiverId)return released?holdCurrent:run;
+  return player.id===initiator?start:holdBase;
+ };
+}
