@@ -548,3 +548,24 @@ test('Support confidential review validates exact projection scope and explicit 
  assert.equal(validateSupportExportPage({...page,offset:3,items:[],nextOffset:null},conversation,3),false);
  assert.equal(validateSupportExportPage({...page,scopeLimitReached:true,nextOffset:null},conversation,0),false);
 });
+
+
+test('Support export enforces exact UTF-8 byte budget and rejects oversized multibyte projection rows',async()=>{
+ const {fitsSupportExportBytes,validateSupportExportPage,SUPPORT_EXPORT_BYTES:cap}=await import('../assets/admin-support.mjs');
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap-1)),true);
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap)),true);
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap+1)),false);
+ assert.equal(fitsSupportExportBytes(cap-4,'😀'),true);
+ assert.equal(fitsSupportExportBytes(cap-3,'😀'),false);
+ assert.equal(fitsSupportExportBytes(0,'é'.repeat(cap/2)),true);
+ assert.equal(fitsSupportExportBytes(0,'é'.repeat(cap/2+1)),false);
+ for(const used of [-1,0.5,NaN,cap+1])assert.equal(fitsSupportExportBytes(used,''),false);
+ const c={id:'00000000-0000-4000-8000-000000000001',version:501,correspondent:'synthetic@example.invalid',subject:'Synthetic',status:'OPEN'};
+ const {correspondent,subject,status}=c;
+ const item={direction:'INBOUND',state:'RECEIVED',subject,body:'é'.repeat(65536),eventAt:1000,omittedAttachmentCount:0};
+ const data={ok:true,reviewRequired:true,conversationId:c.id,version:c.version,conversation:{correspondent,subject,status},offset:498,items:[item],nextOffset:null,scopeLimitReached:false};
+ assert.equal(validateSupportExportPage(data,c,498),true);
+ assert.equal(validateSupportExportPage({...data,items:[{...item,body:item.body+'é'}]},c,498),false);
+ assert.equal(validateSupportExportPage({...data,items:[item,item]},c,498),true);
+ assert.equal(validateSupportExportPage({...data,items:[item,item],scopeLimitReached:true},c,498),true);
+});
