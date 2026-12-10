@@ -1,4 +1,4 @@
-import {nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
+import {nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
 import {resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown} from './native-team-movement.mjs';
@@ -670,6 +670,20 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
   blockStart:fixture?.blockStart,directedDribble,duelTackleProfile});
  return resolveNativeMovementPolicy({defensiveMask,collective,aerialRestriction:fixture?.aerialSurface??'all',
   crossSurface:nativeLabAerialSequence(fixture??{})?.surface??null});
+}
+
+// SE-04B.23: the physical construction adapter translates the original
+// exercise into immutable capabilities, restrictions and sequence descriptors.
+// These descriptors do not prove any contact or grant action authority.
+export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}={}){
+ const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
+  interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,
+  keeperSingleShot,directedDribble,duelTackleProfile});
+ const aerialSequence=nativeLabAerialSequence(fixture??{});
+ const aerialRestriction=fixture?.aerialSurface??'all';
+ const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,aerialRestriction,collective);
+ return freeze({nativeFundamentals,aerialSequence,aerialRestriction,aerialSurfaces,
+  nativeAerialEnabled:aerialSurfaces.length>0,keeperSequence:aerialSequence?.surface==='glove'?aerialSequence:null});
 }
 
 // Legacy fallback receipt labels are compatibility metadata only. Live
