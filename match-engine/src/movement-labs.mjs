@@ -4,7 +4,7 @@
 // official match mutations. Do not infer a tackle/touch from proximity.
 import {createEngine,FIXED_DT} from './core.mjs';
 import {createControlledActionLab} from './action-labs.mjs';
-import {stepCanonicalTick} from './canonical-tick.mjs';
+import {createCanonicalRuntime} from './canonical-runtime.mjs';
 import {createPlayerMovement,PLAYER_MIN_SEPARATION_M} from './player-movement.mjs';
 import {createNaturalMovementResearchLab}
  from './natural-movement-research-lab-m21.mjs';
@@ -446,8 +446,8 @@ export function createControlledMovementLab(RAPIER,id,{side='home'}={}){
 // The existing Rapier clock remains synchronized, with its unused ball hidden
 // and no native shoe/body action enabled. Exactly one mover identity is active.
 function createBallFreeMovementLab(RAPIER,scene){
- const engine=createEngine(RAPIER,scene.initial,{});
- const mover=createPlayerMovement({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side});
+ const runtime=createCanonicalRuntime(RAPIER,scene.initial,{},()=>({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side}));
+ const {engine,mover}=runtime;
  let latest,disposed=false,prev=null,pathM=0,maxSpeedMps=0,maxObservedBrakeMps2=0,maxAccelerationMps2=0,totalTurnRad=0;
  function record(physical,frame){
   const p=frame.players.find(p=>p.id===scene.focusId),speed=Math.hypot(p.vx,p.vy);
@@ -474,8 +474,8 @@ function createBallFreeMovementLab(RAPIER,scene){
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
   snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
   step(){if(disposed)throw Error('Movement LAB disposed');
-   const {frame,physics:physical}=stepCanonicalTick(engine,mover,engine.snapshot(),{physicalFrame:false});
+   const {frame,physics:physical}=runtime.step(engine.snapshot(),{physicalFrame:false});
    if(frame.tick!==physical.tick)throw Error('Movement clock mismatch');
    return record(physical,frame);
-  },dispose(){if(!disposed){disposed=true;engine.dispose();}}});
+  },dispose(){if(!disposed){disposed=true;runtime.dispose();}}});
 }

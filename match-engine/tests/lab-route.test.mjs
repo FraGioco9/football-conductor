@@ -541,6 +541,11 @@ test('ME-01 all relative browser module dependencies resolve through the DEV-onl
   }
   assert.ok(seen.has('canonical-scenario.mjs'),'modern scenario boundary must resolve through private DEV route');
   assert.ok(seen.has('canonical-tick.mjs'),'shared tick must resolve through private DEV route');
+  for(const name of ['canonical-runtime.mjs','full-field-session.mjs']){
+   assert.ok(seen.has(name),name+' private transitive route');
+   assert.equal(isAllowlistedPublicPath('match-engine/src/'+name),false);
+   assert.equal(isAllowlistedPublicPath('__fc_match_engine__/'+name),false);
+  }
   for(const name of ['archive-lab-ui.mjs','lab-exercise-policy.mjs','lab-observation.mjs']){
    assert.ok(seen.has(name),name+' private transitive route');
    assert.equal(isAllowlistedPublicPath('match-engine/src/'+name),false);
