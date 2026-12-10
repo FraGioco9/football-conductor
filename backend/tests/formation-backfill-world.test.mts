@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {openLocalDatabase} from '../tools/operator-local.mts';
 import {runLocalFormationPreparation} from '../tools/prepare-formation-backfill-local.mts';
 import {runLocalFormationApplication} from '../tools/apply-formation-backfill-local.mts';
-import {validateFormationPlan,applyFormationBackfillPlan} from '../tools/formation-backfill-apply.mts';
+import {validateFormationPlan,applyFormationBackfillPlan,REMOTE_FORMATION_CHUNK} from '../tools/formation-backfill-apply.mts';
 import {formationPlanSchema,prepareFormationBackfillPlan} from '../tools/formation-backfill-plan.mts';
 import {FormationRemoteDatabase,FORMATION_DEV_ID,FORMATION_DEV_NAME,formationWireQuery} from '../tools/formation-backfill-remote-db.mts';
 import {isFormationClubId} from '../src/player-formation-club.mjs';
@@ -122,7 +122,7 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   const trace:number[]=[],remote=remoteFixture(handle.db,true,trace);
   await remote.verifyTarget();
   await assert.rejects(applyFormationBackfillPlan(remote,remotePlan,'remote-dev'),/formation_remote_request_failed/);
-  assert.ok(trace.includes(3*Math.ceil(6400/16)+2),'one complete remote atomic request expected');
+  assert.ok(trace.includes(3*Math.ceil(6400/REMOTE_FORMATION_CHUNK)+2),'one complete remote atomic request expected');
   assert.equal(digest(JSON.stringify(await capture(handle.db))),beforeHash);
   await handle.db.prepare('DROP TRIGGER formation_world_fixture_abort').run();
   await handle.close();handle=undefined;
@@ -132,10 +132,20 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   const after=await capture(handle.db);
   const expected={...before,players:before.players.map((row,i)=>({...row,payload_json:plan.records[i].afterPayloadJson}))};
   assert.deepEqual(after,expected);
-  const remoteReplay=await applyFormationBackfillPlan(remoteFixture(handle.db,true,trace),remotePlan,'remote-dev');
+  // Restore ONLY the synthetic fixture's exact payloads to exercise a second,
+  // full successful application via the REST adapter. All other data stay put.
+  const restore=before.players.map(row=>({id:row.id,payload:row.payload_json}));
+  for(let i=0;i<restore.length;i+=128)await handle.db.prepare(`WITH input AS MATERIALIZED(SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.payload') AS payload FROM json_each(?))
+   UPDATE generated_players SET payload_json=(SELECT payload FROM input WHERE input.id=generated_players.id) WHERE id IN (SELECT id FROM input)`).bind(JSON.stringify(restore.slice(i,i+128))).run();
+  assert.deepEqual(await capture(handle.db),before);
+  const remoteWrite=remoteFixture(handle.db,true,trace);await remoteWrite.verifyTarget();
+  const remoteResult=await applyFormationBackfillPlan(remoteWrite,remotePlan,'remote-dev');
+  assert.deepEqual(remoteResult,{total:6400,updated:6000,alreadyApplied:false,unrelatedFieldsUnchanged:true});
+  assert.deepEqual(await capture(handle.db),expected);
+  const remoteReplay=await applyFormationBackfillPlan(remoteWrite,remotePlan,'remote-dev');
   assert.deepEqual(remoteReplay,{total:6400,updated:0,alreadyApplied:true,unrelatedFieldsUnchanged:true});
   assert.deepEqual(await capture(handle.db),expected);
-  console.log('GEN04_REMOTE_WIRE_WORLD_6400 '+JSON.stringify({total:6400,oneBatch:trace.includes(1202),lateRollback:true,replayUpdated:0,transport:'mock-rest-real-local-d1',remoteLive:false}));
+  console.log('GEN04_REMOTE_WIRE_WORLD_6400 '+JSON.stringify({total:6400,oneBatch:trace.includes(3*Math.ceil(6400/REMOTE_FORMATION_CHUNK)+2),groups:Math.ceil(6400/REMOTE_FORMATION_CHUNK),updated:6000,lateRollback:true,replayUpdated:0,unchangedAuxiliaryTables:true,transport:'mock-rest-real-local-d1',remoteLive:false}));
   const afterHash=digest(JSON.stringify(after));
   await handle.close();handle=undefined;
   const replay=await runLocalFormationApplication(args);

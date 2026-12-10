@@ -74,3 +74,10 @@ against exact pre/post state. A failed/mixed state must stop. D1 has a provider-
 30-second API request duration, so actual scale and rollback behavior must be certified
 before real DEV apply. Local mocked-REST tests are not proof of provider capacity.
 No actual DEV writes are authorized by merely running preparation or CI.
+
+The remote path groups 128 records per statement (local stays at 16). Its contract
+projection uses the unchanged effective-contract relation with a correlated indexed
+lookup and verifies cardinality 0/1; duplicate contracts fail closed. Live DEV
+EXPLAIN showed the player contract history index, avoiding full-table materialization
+for every group. The remote synthetic rehearsal uses the exact local fixture and
+compares the complete captured state before/after rollback, application and replay.
