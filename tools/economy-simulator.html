@@ -38,7 +38,7 @@ summary{cursor:pointer;margin-top:12px}canvas{width:100%;height:230px;display:bl
 <label>Division 2<input name="d2" type="number" min="0" max="5000" step="0.000001" value="10" required></label>
 <label>Sovereign<input name="sovereign" type="number" min="0" max="5000" step="0.000001" value="270" required></label>
 <label>Federation<input name="federation" type="number" min="0" max="5000" step="0.000001" value="90" required></label>
-</div><p class="hint">8 D1 e 8 D2. Partecipazione / punti / piazzamento: D1 40/40/20, D2 80/15/5. Coppe: solo turno finale (60/36/24/15/7,5/3 M per Sovereign; un terzo per Federation ai valori predefiniti).</p></details>
+</div><p class="hint">8 D1 e 8 D2. Partecipazione / punti / piazzamento: D1 40/40/20, D2 60/30/10. Coppe: solo turno finale (60/36/24/15/7,5/3 M per Sovereign; un terzo per Federation ai valori predefiniti).</p></details>
 <details><summary>Prezzi Academy in euro e $CC</summary><p class="hint">Rapporto nominale: 300.000 $CC/€. I due listini sono autonomi.</p><div class="fields">
 <label>Tier 1 (€)<input name="price1" type="number" min="0.01" max="10000" step="0.01" value="99.99" required></label>
 <label>Tier 1 ($CC)<input name="cc1" type="number" min="1" max="3000000000" step="1" value="29999999" required></label>
@@ -61,7 +61,7 @@ summary{cursor:pointer;margin-top:12px}canvas{width:100%;height:230px;display:bl
 <section class="panel"><div class="toolbar"><h2>Forza delle rose</h2><label>Stagione<select id="season"></select></label></div><div class="scroll"><table id="rosters"></table></div><p class="hint">I migliori 11 sono scelti per Suitability, senza vincoli di ruolo. I tier indicano la fascia all’ingresso in Academy.</p>
 <div class="actions"><button type="button" id="csv">Dati annuali CSV</button><button type="button" id="json">Scenario e risultati JSON</button></div></section>
 </div>
-<details class="panel"><summary>Ipotesi del modello</summary><p>256 club attivi, età iniziali 16–39 e progressione già maturata all’avvio. Le carriere usano la griglia della <a href="https://github.com/FraGioco9/football-conductor/issues/1043">#1043</a> e la curva per età della #1045, con esposizione sportiva stimata. Le classifiche restano fisse. La politica adattiva privilegia la sostenibilità: Elite T1/T2 (T3 solo in emergenza), High T2/T1/T3, Established T3/T2/T4, Developing T4/T5 (T3 con risorse), Modest T5 (T4 con surplus). Sono preferenze simulate, non vincoli del mercato. Obiettivo flessibile: normalmente fino a 23 giocatori (24 per Modest), fino al massimo configurato se le risorse lo consentono. I punti nazionali sono stimati dal piazzamento; le coppe premiano solo il turno finale.</p><p>Il rapporto nominale è 300.000 $CC/€, con listini autonomi. Il 10% del valore degli ingaggi diretti è un obiettivo di simulazione. La rivendita in euro si contabilizza a parte e richiede una rosa del venditore al massimo configurato (25 per default). Il valore lordo in euro usa il listino in euro, senza commissione. Il modello non esegue operazioni di gioco o pagamenti.</p></details>
+<details class="panel"><summary>Ipotesi del modello</summary><p>256 club attivi, età iniziali 16–39 e progressione già maturata all’avvio. Le carriere usano la griglia della <a href="https://github.com/FraGioco9/football-conductor/issues/1043">#1043</a> e la curva per età della #1045, con esposizione sportiva stimata. Le classifiche restano fisse. La politica adattiva privilegia la sostenibilità: Elite T1/T2 (T3 solo in emergenza), High T2/T1/T3, Established T3/T2/T4, Developing T4/T5 (T3 con risorse), Modest T5 (T4 con surplus). Sono preferenze simulate, non vincoli del mercato. Obiettivo flessibile: normalmente fino a 23 giocatori (24 per Modest), fino al massimo configurato se le risorse lo consentono, con riserva aggiuntiva pari al 50% del prezzo del tier di riferimento. I punti nazionali sono stimati dal piazzamento; le coppe premiano solo il turno finale.</p><p>Il rapporto nominale è 300.000 $CC/€, con listini autonomi. Il 10% del valore degli ingaggi diretti è un obiettivo di simulazione. La rivendita in euro si contabilizza a parte e richiede una rosa del venditore al massimo configurato (25 per default). Il valore lordo in euro usa il listino in euro, senza commissione. Il modello non esegue operazioni di gioco o pagamenti.</p></details>
 </main>
 <script id="engine" type="text/plain">
 function simulate(config, progress = () => {}){
@@ -86,7 +86,7 @@ function comp(ids,pot,shares){
  let w=ids.map((_,j)=>ids.length-j),z=w.map(x=>x**3),a=sum(w),b=sum(z);
  ids.forEach((id,j)=>prize[id]+=pot*(shares[0]/ids.length+shares[1]*w[j]/a+shares[2]*z[j]/b));
 }
-for(let n=0;n<8;n++)for(let d=0;d<2;d++)comp(Array.from({length:16},(_,i)=>(i+16*d)*8+n),pots[d],d===0?[.4,.4,.2]:[.8,.15,.05]);
+for(let n=0;n<8;n++)for(let d=0;d<2;d++)comp(Array.from({length:16},(_,i)=>(i+16*d)*8+n),pots[d],d===0?[.4,.4,.2]:[.6,.3,.1]);
 // Non-cumulative stage awards; equal awards for clubs eliminated in the same round.
 const cup=[60,36,24,24,...Array(4).fill(15),...Array(4).fill(7.5),...Array(12).fill(3)];
 cup.forEach((v,i)=>{prize[i]+=v*1e6*(pots[2]/270e6);prize[i+24]+=v*1e6/3*(pots[3]/90e6);});
@@ -140,7 +140,7 @@ function run(seed){
    const normalCap=[23,23,23,23,24], affordableTier=[1,2,3,4,4];
    for(let c of clubs){
      let cap=Math.max(config.minRoster,normalCap[c.t]);
-     if(c.cash>=P[c.t]+Math.max(0,config.maxRoster-c.players.length)*P[affordableTier[c.t]])cap=config.maxRoster;
+     if(c.cash>=.5*P[c.t]+Math.max(0,config.maxRoster-c.players.length)*P[affordableTier[c.t]])cap=config.maxRoster;
      c.target=Math.min(c.target,cap);
    }
    let cand=shuffle(clubs.flatMap(c=>Array.from({length:5},(_,i)=>({id:c.id,t:i===0?c.t:tier(c.t),sold:false}))));
