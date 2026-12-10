@@ -46,7 +46,7 @@ test('SE-03A exact modern catalog and immutable validated inputs; no physics swi
 
 test('SE-03A visible catalog and launch use the shared descriptor boundary, not the research route',()=>{
  const ui=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
- assert.ok(ui.includes(']:MODERN_LAB_GROUPS;'));
+ assert.ok(ui.includes('ARCHIVE_LAB_GROUPS:MODERN_LAB_GROUPS;'));
  assert.ok(ui.includes('const next=!archiveMode?createCanonicalScenarioSession(rapier,'));
  assert.ok(ui.includes('describeModernScenario(activeScene.selection,'));
  const descriptor=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');

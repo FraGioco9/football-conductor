@@ -1,7 +1,8 @@
 // SE-03A: one validated modern scenario boundary, not a new physics engine.
 // Existing adapters are transitional until SE-03B/D and SE-04.
 import {createControlledActionLab,createNativeFullFieldSession,
- resolveInlineActionLabOptions,CARRY_MOVEMENT_LABS} from './action-labs.mjs';
+ resolveInlineActionLabOptions} from './action-labs.mjs';
+import {CARRY_MOVEMENT_LABS} from './lab-exercise-policy.mjs';
 import {createControlledMovementLab} from './movement-labs.mjs';
 import {RUNNING_LAB_SCENARIOS} from './running-capacity.mjs';
 import {SOLO_CARRY_PHASES} from './solo-carry-phases.mjs';
@@ -114,4 +115,15 @@ export function createCanonicalScenarioSession(RAPIER,descriptor){
   nativeSoleBrakeTrial:intent.carryMovement==='brake',
   soloCarryLockedPhase:intent.carryPhase,soloCarryPlayerAttributes:attributes
  });
+}
+
+// UI projection only. Parsing the modern selection belongs to the validated
+// descriptor, not to a second copy of profile rules in the DOM adapter.
+export function describeModernInlineScene(selection){
+ const d=describeModernScenario(selection);
+ if(d.kind==='full-field')throw new RangeError('Full-field is not an inline LAB');
+ return Object.freeze({kind:d.kind,id:d.fixtureId,soloCarryLockedPhase:d.intent.carryPhase,
+  carryMovementLab:d.intent.carryMovement,shotProfile:d.intent.shotProfile,
+  firstTimeShot:d.intent.firstTime,duelTackleProfile:d.intent.defensiveProfile,
+  movingGroundReceiver:d.intent.movingReceiver,selection});
 }
