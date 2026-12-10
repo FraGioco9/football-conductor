@@ -358,6 +358,7 @@ try{
    await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read','admin.world.write']}}));
    await page.route('**/api/admin/session',r=>r.fulfill({json:{actor:{id:'fixture-admin'},csrfToken:csrf}}));
    await page.route('**/api/admin/players/preview',async r=>{
+    assert.equal(r.request().method(),'POST');
     assert.equal(r.request().headers()['x-fc-player-replay-version'],'1');
     assert.equal(r.request().headers()['x-csrf-token'],csrf);
     const payload=r.request().postDataJSON();assert.deepEqual(Object.keys(payload),['options']);
@@ -369,9 +370,10 @@ try{
     options={...requested,birthplaceEnabled:true,seed:requested.seed??'fresh-'+(++seedCounter)};committed=false;
     const result={draftId:id,summary:{count:1,seed:effectiveSeed(),countries:{ITA:1}},candidates:[candidate]};
     if(mode==='reader')result.replay={version:1,seedMode:Object.hasOwn(requested,'seed')?'manual':'automatic',replayOptions:requested};
-    return r.fulfill({json:result});
+    return r.fulfill({headers:{'x-rf03-fixture-draft-id':result.draftId},json:result});
    });
    await page.route('**/api/admin/players/draft',async r=>{
+    assert.equal(r.request().method(),'POST');
     draftReads++;
     assert.equal(r.request().headers()['x-fc-player-replay-version'],'1');
     assert.equal(r.request().headers()['x-csrf-token'],csrf);
@@ -398,11 +400,19 @@ try{
    // Observe the actual HTTP response and the new server-issued draft ID, not
    // arbitrary navigation events (including same-document history changes).
    const regenerateAndWait=async action=>{
-    const previous=id,expected=idFor(previewCalls.length+1);
-    const [response]=await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/players/preview'&&r.request().method()==='POST'),action()]);
-    assert.equal(response.status(),200);assert.equal((await response.json()).draftId,expected);
+    const previous=id,expected=idFor(previewCalls.length+1),previousReads=draftReads;
+    // Chromium can discard a response body as soon as the consuming page navigates.
+    // Verify the HTTP status and fixture ID header, then independently require the
+    // browser to use the JSON draftId in its new URL and actual detail POST.
+    const [response,detailRequest]=await Promise.all([
+     page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/players/preview'&&r.request().method()==='POST'),
+     page.waitForRequest(r=>new URL(r.url()).pathname==='/api/admin/players/draft'&&r.method()==='POST'&&r.postDataJSON()?.draftId===expected),
+     action()
+    ]);
+    assert.equal(response.status(),200);assert.equal(response.headers()['x-rf03-fixture-draft-id'],expected);
+    assert.deepEqual(detailRequest.postDataJSON(),{draftId:expected});
     assert.notEqual(expected,previous);assert.equal(id,expected);
-    await waitPreview();
+    await waitPreview();assert.ok(draftReads>previousReads);
    };
    const waitEnabled=async selector=>page.waitForFunction(s=>{const el=document.querySelector(s);return el&&!el.disabled;},selector);
    await navigate(page,generator);await waitGenerator();
