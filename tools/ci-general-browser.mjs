@@ -131,6 +131,10 @@ try{
      await navigate(page,'/players/123?view=info');
      await page.locator('.app-player-detail-info-view').waitFor({state:'visible'});
      await page.locator('[data-detail-value="formationClubId"] .app-skeleton-bar').waitFor({state:'visible'});
+     const titleGap=locator=>locator.evaluate(panel=>panel.querySelector('dl').getBoundingClientRect().top-panel.querySelector('h2').getBoundingClientRect().bottom);
+     const infoPanel=page.locator('.app-player-detail-info-view');
+     const beforeGap=await titleGap(infoPanel);
+     assert.equal(beforeGap,8);
      const before=await dimensions();
      assert.equal(before.length,7);
      assert.ok(before.every(row=>row.height===48),JSON.stringify(before));
@@ -139,6 +143,7 @@ try{
      await page.locator('[data-detail-value="formationClubId"] a').waitFor({state:'visible'});
      await page.locator('.app-player-detail-info-view img').evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode()));});
      const after=await dimensions();
+     assert.equal(await titleGap(infoPanel),beforeGap,'Info heading gap must survive loading');
      assert.deepEqual(after,before,'Info row heights and relative offsets must survive loading');
      assert.equal(await page.locator('[data-detail-value="nationality"] .app-player-detail-country').count(),secondary?2:1);
      assert.match(await page.locator('[data-detail-value="birthplace"]').textContent(),/San Cristobal de la Laguna/);
@@ -150,10 +155,12 @@ try{
      const contractCrest=page.locator('[data-contract-value="club"] .app-player-contract-crest');
      await contractCrest.waitFor({state:'visible'});
      const contractSize=await crestSize(contractCrest);
+     const contractGap=await titleGap(page.locator('.app-player-contract-grid>.app-panel').first());
+     assert.equal(contractGap,beforeGap,'Info and Contract title-to-table gap must match');
      const contractHeight=await page.locator('[data-contract-value="club"]').evaluate(el=>el.closest('.app-player-detail-info-line').getBoundingClientRect().height);
      assert.deepEqual(youthSize,contractSize);
      assert.ok(after.every(row=>row.height===contractHeight),JSON.stringify({after,contractHeight}));
-     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after,contractHeight,youthSize,contractSize}));
+     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after,contractHeight,youthSize,contractSize,beforeGap,contractGap}));
     }finally{release()}
    });
   }
