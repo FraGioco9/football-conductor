@@ -540,6 +540,9 @@ test('ME-01 all relative browser module dependencies resolve through the DEV-onl
     pending.push(match[1]);
   }
   assert.ok(seen.has('canonical-scenario.mjs'),'modern scenario boundary must resolve through private DEV route');
+  assert.ok(seen.has('canonical-tick.mjs'),'shared tick must resolve through private DEV route');
+  assert.equal(isAllowlistedPublicPath('match-engine/src/canonical-tick.mjs'),false);
+  assert.equal(isAllowlistedPublicPath('__fc_match_engine__/canonical-tick.mjs'),false);
   assert.equal(isAllowlistedPublicPath('match-engine/src/canonical-scenario.mjs'),false);
   assert.equal(isAllowlistedPublicPath('__fc_match_engine__/canonical-scenario.mjs'),false);
   assert.ok(seen.has('lab-shot-calibration.mjs'),'real transitive shot import must be exercised');

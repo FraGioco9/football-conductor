@@ -7,6 +7,7 @@ import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
 // No legacy universal match session, opponent-lane tactical simulator or fake
 // action event. Exactly one core engine and one existing 22-player mover.
 import {createEngine,FIXED_DT} from './core.mjs';
+import {stepCanonicalTick} from './canonical-tick.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {createKeeperShotObserver} from './goalkeeper-save-foundation-b02.mjs';
 import {CURRENT_LAB_DYNAMICS_VERSION} from './physical-receiving-cushion-m25.mjs';
@@ -235,10 +236,11 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    if(disposed)throw new Error('Native full-field session disposed');
    if(!['first-half','second-half'].includes(phase))throw new Error('Native full-field live play paused pending authenticated restart or full-time');
    const prior=engine.snapshot(),control=engine.collectiveControlSnapshot();
-   let frame=mover.step(prior.ball.position,null,null,prior.ball.velocity,null,false,false,null,null,null,control,null,engine.nativeAttackPolaritySnapshot(),null,null,null,engine.groundLeadDeliverySnapshot());
-   const physics=engine.step(frame);
-   mover.reconcileSmallSidedNativeBodyResponse(engine.smallSidedBodyGuardSnapshot());
-   frame=mover.snapshot();engine.acknowledgeSmallSidedBodyFeedback(frame);
+   const {physics,frame}=stepCanonicalTick(engine,mover,prior,{
+    reconcileBody:true,context:{realBallVelocity:prior.ball.velocity,collectiveControl:control,
+     attackPolarity:engine.nativeAttackPolaritySnapshot(),
+     priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot()}
+   });
    if(physics.tick!==latest.tick+1||frame.tick!==physics.tick)throw new Error('Native match requires consecutive physical 60Hz ticks');
    playedTicks++;
    return observe(physics,frame);
@@ -288,10 +290,10 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    if(phase!=='dead-ball-placed-awaiting-native-take'||!latest.physicalRestart)
     throw new Error('Native restart requires a placed ready ticket');
    const placement=latest.physicalRestart,prior=engine.snapshot(),control=engine.collectiveControlSnapshot();
-   let frame=mover.step(prior.ball.position,null,null,prior.ball.velocity,null,false,false,null,null,null,control,placement,engine.nativeAttackPolaritySnapshot());
-   const physics=engine.step(frame,placement);
-   mover.reconcileSmallSidedNativeBodyResponse(engine.smallSidedBodyGuardSnapshot());
-   frame=mover.snapshot();engine.acknowledgeSmallSidedBodyFeedback(frame);
+   const {physics,frame}=stepCanonicalTick(engine,mover,prior,{
+    reconcileBody:true,context:{realBallVelocity:prior.ball.velocity,collectiveControl:control,
+     restartPlacement:placement,attackPolarity:engine.nativeAttackPolaritySnapshot()}
+   });
    if(physics.tick!==latest.tick+1||frame.tick!==physics.tick)throw new Error('Native restart requires consecutive physical 60Hz ticks');
    const take=engine.nativeRestartTakeSnapshot();
    return observe(physics,frame,take?.tick===physics.tick?take:null);
@@ -1520,29 +1522,26 @@ export function createControlledActionLab(RAPIER,id,{
      historicalCarryPhysics||historicalEvidenceBaseline||soloCarryLockedPhase!==null))
    throw new TypeError('Explicit Carry movement requires current unlocked solo LAB');
   const prior=engine.snapshot();
-  let frame=mover.step(prior.ball.position,
-   spec.mode==='control'?firstPhysicalPassAction:null,
-   reachExperiment?engine.researchReceiverTapSnapshot():null,
-   (groundLeadEnabled||goalkeeperSave||id==='carry-solo'||id==='dribble-1v1'||id==='keeper-1v1'||directedDribble||collectiveApproaches||interceptionAudit||blockAudit)?prior.ball.velocity:null,
-   id==='keeper-1v1'&&!keeperSingleShot&&bodyGuardEnabled&&latest.keeperShotAudit?.reboundTick!=null&&
-    !latest.keeperShotAudit.crossing&&!latest.keeperDive?.catchState?.active?
-     {tick:prior.tick,reboundTick:latest.keeperShotAudit.reboundTick}:null,
-   keeperSingleShot&&latest.keeperShotAudit?.shots===0&&!latest.keeperDive?.catchState?.active,directedDribble,
-   latest.duelTransition??null,latest.interceptionAudit??null,latest.blockAudit??null,latest.collectiveControl??null,
-   null,1,latest.action??null,requestedCarry,
-   (requestedCarry?.stop&&(nativeSoleBrakeTrial||latest.carryMovementObservation?.requested.stop!==true)||
-    nativeSoleBrakeTrial&&latest.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched))?
-    engine.nativeSoleBrakeObservation?.(shotSide+'-10')??null:null,
-   engine.groundLeadDeliverySnapshot?.()??null);
-  const initialAfter=engine.step(frame);
-   if(smallSided&&bodyGuardEnabled){
-    // Only post-step original native manifolds feed the canonical mover.
-    // The real shoe impulse in this tick has already been decided.
-    mover.reconcileSmallSidedNativeBodyResponse(
-     engine.smallSidedBodyGuardSnapshot());
-    frame=mover.snapshot();
-    engine.acknowledgeSmallSidedBodyFeedback(frame);
+  const {physics:initialAfter,frame}=stepCanonicalTick(engine,mover,prior,{
+   reconcileBody:!!(smallSided&&bodyGuardEnabled),
+   context:{
+    priorRealPass:spec.mode==='control'?firstPhysicalPassAction:null,
+    priorRealTap:reachExperiment?engine.researchReceiverTapSnapshot():null,
+    realBallVelocity:(groundLeadEnabled||goalkeeperSave||id==='carry-solo'||id==='dribble-1v1'||id==='keeper-1v1'||directedDribble||collectiveApproaches||interceptionAudit||blockAudit)?prior.ball.velocity:null,
+    priorKeeperRebound:id==='keeper-1v1'&&!keeperSingleShot&&bodyGuardEnabled&&latest.keeperShotAudit?.reboundTick!=null&&
+     !latest.keeperShotAudit.crossing&&!latest.keeperDive?.catchState?.active?
+      {tick:prior.tick,reboundTick:latest.keeperShotAudit.reboundTick}:null,
+    keeperCloseDown:keeperSingleShot&&latest.keeperShotAudit?.shots===0&&!latest.keeperDive?.catchState?.active,
+    directedDribble,duelTransition:latest.duelTransition??null,
+    interceptionState:latest.interceptionAudit??null,blockState:latest.blockAudit??null,
+    collectiveControl:latest.collectiveControl??null,priorNativeAction:latest.action??null,
+    carryMovementIntent:requestedCarry,
+    priorSoleBrakeObservation:(requestedCarry?.stop&&(nativeSoleBrakeTrial||latest.carryMovementObservation?.requested.stop!==true)||
+     nativeSoleBrakeTrial&&latest.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched))?
+      engine.nativeSoleBrakeObservation?.(shotSide+'-10')??null:null,
+    priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot?.()??null
    }
+  });
   if(sourceRestart&&!b05bOutKick){
    b05bOutKick=engine.attemptB05bNativeOutboundKick(frame);
   }

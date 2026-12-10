@@ -4,6 +4,7 @@
 // official match mutations. Do not infer a tackle/touch from proximity.
 import {createEngine,FIXED_DT} from './core.mjs';
 import {createControlledActionLab} from './action-labs.mjs';
+import {stepCanonicalTick} from './canonical-tick.mjs';
 import {createPlayerMovement,PLAYER_MIN_SEPARATION_M} from './player-movement.mjs';
 import {drawPitchMarkings} from './pitch-markings.mjs';
 import {createNaturalMovementResearchLab}
@@ -482,7 +483,7 @@ function createBallFreeMovementLab(RAPIER,scene){
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
   snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
   step(){if(disposed)throw Error('Movement LAB disposed');
-   const frame=mover.step(engine.snapshot().ball.position),physical=engine.step();
+   const {frame,physics:physical}=stepCanonicalTick(engine,mover,engine.snapshot(),{physicalFrame:false});
    if(frame.tick!==physical.tick)throw Error('Movement clock mismatch');
    return record(physical,frame);
   },dispose(){if(!disposed){disposed=true;engine.dispose();}}});
