@@ -7,7 +7,7 @@ import {PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS} from '../src/footballer-public-project
 
 const generation='550e8400-e29b-41d4-a716-446655440000';
 const payload={first_name:'Andrea',last_name:'Rossi',nationality:'ITA',secondary_nationality:'FRA',
- age:18,initial_age:16,career_status:'active',height_cm:180,preferred_foot:'right',primary_position:'CM',
+ formationClubId:'BR-40',age:18,initial_age:16,career_status:'active',height_cm:180,preferred_foot:'right',primary_position:'CM',
  secondary_positions:['DM'],attributes:Object.fromEntries(PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS.map((k,i)=>[k,i+1])),
  development_aptitude:99,seed:'never-public',preview_id:'not-persisted'};
 function fixture(found=true,changed=false,clubKey:string|null=null,portraitApproved=false,contractRow:Record<string,unknown>|null={career_status:'active',contract_id:null,mandate_id:null,agent_username:null},contractError=false){
@@ -43,6 +43,7 @@ test('GET player profile projects the same permitted fields as the directory and
  assert.equal(result.player.display_name,'Andrea Rossi');
  assert.equal(result.player.age,18);
  assert.equal(result.player.clubKey,null);
+ assert.equal(result.player.formationClubId,'BR-40');
  assert.equal(result.player.portraitApproved,false);
  assert.equal(Object.hasOwn(result.player,'portraitAssetKey'),false);
  assert.equal(result.player.nationality,'ITA');
