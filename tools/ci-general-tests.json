@@ -53,6 +53,7 @@
     "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/shared-nonproduction-runtime.test.ts",
     "backend/tests/shared-nonproduction-pool-runtime.test.ts",
-    "backend/tests/players-generation-runtime.test.ts"
+    "backend/tests/players-generation-runtime.test.ts",
+    "backend/tests/opening-world-store-runtime.test.ts"
   ]
 }
