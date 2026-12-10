@@ -29,7 +29,7 @@ import {executeInternationalDraw} from './admin-international-draw.ts';
 import {publishInternationalCalendarLineupV1 as publishInternationalCalendar} from './admin-calendar-publish-lineup-v1.ts';
 import {closeSeasonLineupV1 as closeSeason} from './season-close-command-lineup-v1.ts';
 import {archiveSeasonLineupV1 as archiveSeason} from './season-archive-command-lineup-v1.ts';
-import {resetPlayers} from './reset-players-command.ts';
+import {resetPlayers,playerResetSchemaBlockers} from './reset-players-command.ts';
 import {prepareSportingReset,executeSportingReset} from './sporting-reset-preview.ts';
 import {resetScopes,parseResetScopes,previewAdminReset,readAdminEconomySummary,readAdminEconomyReconciliation,readAdminEconomyPeriods,parseEconomySummaryQuery,parseEconomyPage,readAdminEconomyClubs,readAdminEconomyLedger} from './admin-inspection.ts';
 import {economicAssert,financeSessionGuard} from './economic-ledger.ts';
@@ -112,9 +112,13 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    const scopes=parseResetScopes(await readJsonBody(request));
    const access=[sessionGuard(db,session,now),economicAssert(db,"SELECT 1 FROM account_permissions WHERE account_id=? AND permission='admin.world.read'",[player.actor.id])];
     const preview=await previewAdminReset(db,access,scopes);
-    if(['local','preview'].includes(env.PLAYER_MODE??'')&&scopes.length===1&&scopes[0]==='players'){
-     const permit=await db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='player_reset_permit'").first();
-     if(permit&&preview.contractSchema==='present')return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
+    if(scopes.includes('players')){
+     const blockers:string[]=[];
+     if(scopes.length!==1)blockers.push('player_reset_select_players_only');
+     if(!['local','preview'].includes(env.PLAYER_MODE??''))blockers.push('player_reset_environment');
+     if(scopes.length===1)blockers.push(...await playerResetSchemaBlockers(db));
+     if(blockers.length)return json(200,{...preview,blockers});
+     return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
     }
     if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.world.seasonNumber===0||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
     try{return json(200,await prepareSportingReset(db,session,now))}
@@ -201,6 +205,8 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    const body=await readJsonBody(request);
    if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='confirmation'||(body as {confirmation:unknown}).confirmation!=='RESET PLAYERS')throw new ApiError(422,'invalid_reset_scope');
+   const blockers=await playerResetSchemaBlockers(db);
+   if(blockers.length)throw new ApiError(409,blockers[0]);
    await resetPlayers(db,[sessionGuard(db,session,now)]);
    return json(200,{reset:true});
   }

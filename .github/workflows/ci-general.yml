@@ -127,8 +127,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
-      - name: Local navigation, rendering and account access
-        run: node tools/ci-general-browser.mjs
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Local navigation, rendering, account access and isolated player reset
+        run: node --experimental-strip-types tools/ci-general-browser.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
