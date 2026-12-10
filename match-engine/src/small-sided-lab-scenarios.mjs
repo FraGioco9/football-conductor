@@ -846,6 +846,9 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   directedDuelContext:fixture.id==='dribble-1v1'?freeze({side:fixture.side,
    activeIds:freeze([...fixture.activeIds]),variantIndex:fixture.variantIndex}):null,
   keeperDuelRunnerId:fixture.id==='keeper-1v1'?fixture.side+'-10':null,
+  // SE-04B.21: world shape and legacy solo presentation/obstacle eligibility.
+  // Neither flag supplies a restart, physical sample or movement authority.
+  worldCapabilities:freeze({fullField:!!fixture.fullField,soloCarry:fixture.id==='carry-solo'}),
   delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),

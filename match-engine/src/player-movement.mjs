@@ -1902,7 +1902,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  const exerciseCapabilities=movementSession?.exerciseCapabilities??null;
  const directedDuelContext=movementSession?.directedDuelContext??null;
  const keeperDuelRunnerId=movementSession?.keeperDuelRunnerId??null;
- if(smallSided?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
+ const worldCapabilities=movementSession?.worldCapabilities??null;
+ if(worldCapabilities?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
@@ -1910,7 +1911,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  // Explicit Archive comparators preserve their previous obstacle behavior.
  const archiveObstacleCompatibility=options.researchArchiveObstacleCompatibility===true;
  const activeObstacleIds=runningActor?new Set([runningActor]):
-  smallActive&&(!archiveObstacleCompatibility||smallSided.id==='carry-solo')?smallActive:null;
+  smallActive&&(!archiveObstacleCompatibility||worldCapabilities?.soloCarry)?smallActive:null;
  const initial=runningActor?INITIAL_PLAYERS.map(p=>p.id===runningActor?Object.freeze({...p,
    x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?smallSided.staged:
   options.researchB06bOpeningKickoffEnabled===true?
@@ -2065,9 +2066,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    ball:Object.freeze({...lastBall}),
    // Solver feedback may update canonical velocity after the original target
    // choice. The target remains original; velocity is the final observed value.
-   ...(smallSided?.id==='carry-solo'?{soloCarryPhase:currentSoloCarryPhase}:{}),
+   ...(worldCapabilities?.soloCarry?{soloCarryPhase:currentSoloCarryPhase}:{}),
    ...(duelSlide?{duelSlide}:{}),
-   ...(options.researchCollectiveApproaches===true?{nativeSlides,nativeShoulders,...(smallSided?.fullField?{attackPolarity:nativeAttackPolarity,nativeHalfFormationPhase}:{})}:{}),
+   ...(options.researchCollectiveApproaches===true?{nativeSlides,nativeShoulders,...(worldCapabilities?.fullField?{attackPolarity:nativeAttackPolarity,nativeHalfFormationPhase}:{})}:{}),
    ...(duelShoulder?{duelShoulder}:{}),
    ...(duelInterception?{duelInterception}:{}),
    ...(blockApproach?{blockApproach}:{}),
@@ -2262,7 +2263,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
     player:players.find(p=>p.id===explicitCarryActorId),intent:requestedCarry,
     ballPosition,ballVelocity:realBallVelocity,configuration:nativeReferenceCarryKinematics(requestedCarry.phase,researchCarryAttributes??undefined)}):null;
   validateAttackPolarity(attackPolarity);
-  if(attackPolarity!==1&&(!smallSided?.fullField||options.researchCollectiveApproaches!==true||
+  if(attackPolarity!==1&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||
      (!restartPlacement&&!nativePeriodSwitched)))
    throw new TypeError('Reversed movement requires full-field placement or authenticated period transition');
   if(nativePeriodSwitched&&attackPolarity!==-1)throw new TypeError('Native second-half direction cannot revert');
@@ -2273,7 +2274,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
      smallBodyFeedbackTick!==tick)
    throw new TypeError('LAB native feedback requires the prior tick acknowledgment');
   const ball=ballXY(ballPosition);
-  if(restartPlacement!==null&&(!smallSided?.fullField||options.researchCollectiveApproaches!==true||
+  if(restartPlacement!==null&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||
    !['kickoff','corner','goal-kick','throw-in'].includes(restartPlacement.kind)||restartPlacement.deadBallPlacementOnly!==true||
    !players.some(p=>p.id===restartPlacement.takerId&&p.team===restartPlacement.assignedTeam)||
    ![restartPlacement.spot?.x,restartPlacement.spot?.y].every(finite)||
