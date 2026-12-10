@@ -71,9 +71,10 @@ export async function readClubAuthority(db:Database,clubKey:string,now:number){
 }
 
 /** A private account projection; other accounts' opaque IDs never leave it.
- * The caller supplies only the already authenticated account identity. */
-export async function readAccountClubAuthority(db:Database,accountId:string,now:number){
- if(!accountId)throw denied();
+ * Internal callers supply an already authenticated identity; session bootstrap
+ * additionally pins the live session and reservation in its final read batch. */
+export async function readAccountClubAuthority(db:Database,accountId:string,now:number,session?:ClubSessionIdentity){
+ if(!accountId||session&&session.actor.id!==accountId)throw denied();
  const result=await db.prepare(`SELECT a.id AS account_id,l.club_key
  FROM player_accounts a LEFT JOIN (
  SELECT account_id,club_key FROM club_license_state WHERE account_id IS NOT NULL
@@ -82,8 +83,18 @@ export async function readAccountClubAuthority(db:Database,accountId:string,now:
  if(!result.results.length)throw denied();
  if(result.results.length!==1)throw unavailable();
  const clubKey=result.results[0].club_key;
- if(clubKey===null)return {clubKey:null,formalPresident:false,formalCoach:false,effectivePresident:false,effectiveCoach:false,coachStatus:null,capabilities:[]};
- const {authority}=await readClubAuthority(db,clubKey,now);
+ if(clubKey===null){
+  // A concurrent license assignment or Coach acceptance must not turn a
+  // stale absence into an authoritative no-role response.
+  if(session)await db.batch([clubSessionGuard(db,session,now),abortUnless(db,`SELECT 1 WHERE
+   NOT EXISTS(SELECT 1 FROM club_license_state WHERE account_id=?)
+   AND NOT EXISTS(SELECT 1 FROM club_coach_contracts WHERE coach_id=? AND closed_at IS NULL)`,[accountId,accountId])]);
+  return {clubKey:null,formalPresident:false,formalCoach:false,effectivePresident:false,effectiveCoach:false,coachStatus:null,capabilities:[]};
+ }
+ const {authority,row,membership}=await readClubAuthority(db,clubKey,now);
+ // Revalidate the exact verified role evidence and credential in one D1 batch
+ // immediately before returning a capability-bearing session projection.
+ if(session)await db.batch([clubSessionGuard(db,session,now),...membership,exactEvidenceGuard(db,clubKey,row)]);
  const formalPresident=authority.formalPresident===accountId,formalCoach=authority.formalCoach===accountId;
  if(!formalPresident&&!formalCoach)throw unavailable();
  const effectivePresident=authority.presidentAccount===accountId,effectiveCoach=authority.coachAccount===accountId;
@@ -112,7 +123,7 @@ export async function prepareClubCapabilityGuard(db:Database,session:ClubSession
 }
 
 /** Session bootstrap must distinguish unavailable authority from no role. */
-export async function sessionClubAuthority(db:Database,accountId:string,now:number){
- try{return {status:'available' as const,...await readAccountClubAuthority(db,accountId,now)}}
+export async function sessionClubAuthority(db:Database,session:ClubSessionIdentity,now:number){
+ try{return {status:'available' as const,...await readAccountClubAuthority(db,session.actor.id,now,session)}}
  catch{return {status:'unavailable' as const,clubKey:null,capabilities:[]}}
 }

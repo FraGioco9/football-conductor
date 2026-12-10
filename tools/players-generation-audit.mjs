@@ -442,7 +442,7 @@ export function audit(count=1000,seeds=SEEDS){
 }
 function rolesAllContains(roles,role){return Object.hasOwn(roles,role)}
 function selfTest(){
- const seeds=['fa-role-qa-01','fa-role-qa-02'];
+ const seeds=['fc-role-qa-01','fc-role-qa-02'];
  const result=audit(1000,seeds);
  assert.deepEqual(result,audit(1000,seeds),'Seeded generation/audit must be reproducible');
  assert.equal(result.pooled.n,2000);

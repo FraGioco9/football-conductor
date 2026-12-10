@@ -1,6 +1,6 @@
 # Action LAB clean migration — source-bound adaptation of #621
 
-Issue #620, original [Draft/HOLD #621](https://github.com/FraGioco9/football-architect/pull/621), cleanup chain [#622](https://github.com/FraGioco9/football-architect/pull/622) → [#624](https://github.com/FraGioco9/football-architect/pull/624) → [#626](https://github.com/FraGioco9/football-architect/pull/626).
+Issue #620, original [Draft/HOLD #621](https://github.com/FraGioco9/football-conductor/pull/621), cleanup chain [#622](https://github.com/FraGioco9/football-conductor/pull/622) → [#624](https://github.com/FraGioco9/football-conductor/pull/624) → [#626](https://github.com/FraGioco9/football-conductor/pull/626).
 
 ## Scope and reason
 
@@ -36,8 +36,8 @@ LAB regression focused on desktop Chrome.
 
 ## Exact-head QA / remaining acceptance gates
 
-- [x] Clean-stack targeted CI at [`b8352a6`](https://github.com/FraGioco9/football-architect/commit/b8352a622e06ec9f7e74d4d7cfe1ff3ffc8c8440):
-  [ME-01 #43742620635](https://github.com/FraGioco9/football-architect/actions/runs/43742620635) **295/295 Node**, **9/9 routing**, original LAB viewport and five desktop Chrome Action LAB interactions
+- [x] Clean-stack targeted CI at [`b8352a6`](https://github.com/FraGioco9/football-conductor/commit/b8352a622e06ec9f7e74d4d7cfe1ff3ffc8c8440):
+  [ME-01 #43742620635](https://github.com/FraGioco9/football-conductor/actions/runs/43742620635) **295/295 Node**, **9/9 routing**, original LAB viewport and five desktop Chrome Action LAB interactions
 - [x] Regressions over 13 Action LAB combinations ×61 60Hz ticks,
   22 stable player identities, minimum measured separation 1.15m
   against canonical 0.98m and no official result/possession mutations
@@ -78,10 +78,10 @@ DEV research tool.**
 
 ## Review and integration isolation
 
-- **Stack:** [#622](https://github.com/FraGioco9/football-architect/pull/622) (pure policy, base `main`) →
-  [#624](https://github.com/FraGioco9/football-architect/pull/624) (physical shoe queue) →
-  [#626](https://github.com/FraGioco9/football-architect/pull/626) (same-world physical executor) →
-  [#627](https://github.com/FraGioco9/football-architect/pull/627) (five controlled LABs).
+- **Stack:** [#622](https://github.com/FraGioco9/football-conductor/pull/622) (pure policy, base `main`) →
+  [#624](https://github.com/FraGioco9/football-conductor/pull/624) (physical shoe queue) →
+  [#626](https://github.com/FraGioco9/football-conductor/pull/626) (same-world physical executor) →
+  [#627](https://github.com/FraGioco9/football-conductor/pull/627) (five controlled LABs).
   At this checkpoint their HEADs are respectively `baed69d`, `f283576`,
   `5ff17a8`, `171f85a`. Reverify exact SHA and main before any merge.
 - The latest `main` advanced to `dc3c7e0` while #622 is based on the

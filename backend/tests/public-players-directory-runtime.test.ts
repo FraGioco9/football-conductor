@@ -107,7 +107,7 @@ test('shared filter parser rejects duplicates, unknown inputs, encoded values an
  assert.deepEqual(parsePublicPlayerQuery(''),{page:1,filters:{}});
  assert.deepEqual(parsePublicPlayerQuery('?name=Andrea').filters,{name:'Andrea'});
  for(const raw of ['?page=1','?page=2','?page=0','?page=01','?page=10000','?nationality=ZZZ','?nationality=ita','?position=CF',
-  '?foot=both','?ageMin=121','?ageMin=-1','?ageMin=01','?ageMin=22&ageMax=21','?ageMin=10&ageMin=20',
+  '?foot=ambidextrous','?ageMin=121','?ageMin=-1','?ageMin=01','?ageMin=22&ageMax=21','?ageMin=10&ageMin=20',
   '?view=overview','?page=1&page=2','?name=%25','?nationality=%49TA','?page=1&','?page=1#x',
   '?ageMax=21.5','?foot=right&foo=bar']){
   assert.throws(()=>parsePublicPlayerQuery(raw),/invalid_public_request/,raw);
@@ -120,6 +120,8 @@ test('shared filter parser rejects duplicates, unknown inputs, encoded values an
   assert.equal(isAllowedPublicPlayersPath('/api/players'+bad),false,bad);
  }
  assert.equal(isAllowedPublicPlayersPath('/api/players?foot=right&ageMin=0'),true);
+ assert.deepEqual(parsePublicPlayerQuery('?foot=both').filters,{foot:'both'});
+ assert.equal(isAllowedPublicPlayersPath('/api/players?foot=both'),true);
  assert.equal(isAllowedPublicPlayersPath('/api/players?offset=0'),true);
  assert.equal(isAllowedPublicPlayersPath('/api/players?page=1'),false);
  assert.equal(isAllowedPublicPlayersPath('/api/players/page/1'),false);
@@ -339,7 +341,7 @@ test('#763 indexed valuation: actual local D1 global ordering, range, parity and
   const detailResponse=await worker.fetch(new Request('https://example.invalid/api/players/'+id),{DB:db} as Env);
   assert.equal(detailResponse.status,200);
   assert.equal(detailResponse.headers.get('X-FC-CC-Denomination'),'cc-denomination-v2');
-  assert.equal(detailResponse.headers.get('X-FA-CC-Denomination'),'cc-denomination-v2');
+  assert.equal(detailResponse.headers.get('X-FA-CC-Denomination'),null);
   assert.equal(detailResponse.headers.get('X-FA-ARC-Denomination'),null);
   const httpDetail=await detailResponse.json() as {player:{market_value_cc:number}};
   assert.deepEqual(Object.keys(httpDetail).sort(),['contract','player','representation']);

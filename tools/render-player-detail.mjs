@@ -1,10 +1,10 @@
 import {mountPlayerViewTabs,mountPlayerHistoryScroll} from '../assets/player-view-tabs.mjs';
 /* #502: Club-style player profile Overview, with reserved first-paint geometry. */
 const groupFields={"technical":["passing","technique","dribbling","shooting","crossing","tackling","marking","heading"],"mental":["vision","positioning","decisions","composure"],"physical":["speed","strength","stamina","agility"],"goalkeeping":["gk_reflexes","gk_handling","gk_positioning","gk_aerial"]};
-const infoFields=["nationality","secondary_nationality","age","height_cm","preferred_foot"];
+const infoFields=["nationality","birthplace","age","height_cm","preferred_foot"];
 const titleMap={"technical":"Technical","mental":"Mental","physical":"Physical","goalkeeping":"Goalkeeper"};
 const attrNames={"passing":"Passing","technique":"Technique","dribbling":"Dribbling","shooting":"Shooting","crossing":"Crossing","tackling":"Tackling","marking":"Marking","heading":"Heading","vision":"Vision","positioning":"Positioning","decisions":"Decisions","composure":"Composure","speed":"Speed","strength":"Strength","stamina":"Stamina","agility":"Agility","gk_reflexes":"Reflexes","gk_handling":"Handling","gk_positioning":"Positioning","gk_aerial":"Aerial"};
-const infoNames={"nationality":"Nationality","secondary_nationality":"Second nationality","age":"Age","height_cm":"Height","preferred_foot":"Preferred foot"};
+const infoNames={"nationality":"Nationality","birthplace":"Place of birth","age":"Age","height_cm":"Height","preferred_foot":"Preferred foot"};
 function detailPanel(preview){
  const skeleton=()=>'<span class="app-skeleton-bar" aria-hidden="true"></span>';
  const baseInfoRows=infoFields.map(key=>'<div class="app-player-detail-info-line"><dt data-detail-label="'+key+'">'+infoNames[key]+'</dt><dd data-detail-value="'+key+'">'+skeleton()+'</dd></div>').join('\n');

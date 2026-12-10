@@ -37,7 +37,7 @@
  document.addEventListener('pointerdown',e=>{if(active()&&!selector.contains(e.target))closeMenu()},{signal});
  trigger.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();chooseSeason(Math.max(1,Math.min(dev?readDebugSeason():publicSeasonLimit(),selectedSeason+(e.key==='ArrowDown'?1:-1))))}});
  menu.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();trigger.focus()}});
- const readDebugSeason=()=>{try{const raw=sessionStorage.getItem(seasonKey),n=raw===null||raw.trim()===''?NaN:Number(raw);return Number.isInteger(n)&&n>=0&&n<=4?n:1}catch{return 1}};
+ const readDebugSeason=()=>{try{const raw=sessionStorage.getItem(seasonKey),n=raw===null||raw.trim()===''?NaN:Number(raw);return Number.isInteger(n)&&n>=0&&n<=6?n:1}catch{return 1}};
  let selectedSeason=Number(document.documentElement.dataset.calendarSeason)||null;
  let explicitSelection=new URL(location.href).searchParams.has('season');
  const getSelectedSeason=()=>selectedSeason;

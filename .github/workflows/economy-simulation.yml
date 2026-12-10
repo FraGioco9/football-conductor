@@ -1,0 +1,50 @@
+name: Economy simulation (experimental)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [20261206, 20261207, 20261208]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated simulation
+        env:
+          SEED: ${{ matrix.seed }}
+        run: python scripts/economy/simulate.py --seed "$SEED" --output results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: economy-${{ matrix.seed }}
+          path: results/
+          if-no-files-found: error
+  aggregate:
+    needs: simulation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: economy-*
+          path: inputs
+      - run: python scripts/economy/aggregate.py --input inputs --output summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: economy-summary
+          path: summary/
+          if-no-files-found: error

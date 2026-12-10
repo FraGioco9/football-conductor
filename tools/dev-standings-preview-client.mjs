@@ -1,9 +1,9 @@
 // DEV-only browser enhancement injected in memory by the loopback server.
 // This file must never be copied into a public artifact or loaded by public HTML.
-import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory } from "./dev-standings-preview-data.mjs";
+import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
-import { createDevWorldClock, nationalProgress, DAY_KEY } from "./dev-world-clock.mjs";
+import { createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON } from "./dev-world-clock.mjs";
 
 const debugEnabled=()=>window.fcDebugEnabled===true;
 const FLAG = "football-conductor:standings-dev-preview";
@@ -31,7 +31,7 @@ const renderKey=()=>[selectedSeason(),debugSeason,matchdays].join(":");
 let routeSeasonOverride=null;
 function availablePreviewSeasons(){
  const seasons=(document.documentElement.dataset.fcDevSeasons||"1").split(",")
-  .map(Number).filter(season=>Number.isInteger(season)&&season>=1&&season<=4);
+  .map(Number).filter(season=>Number.isInteger(season)&&season>=1&&season<=DEBUG_MAX_SEASON);
  return seasons.length?seasons:[1];
 }
 function selectedSeason(){
@@ -108,7 +108,7 @@ async function setDebugProgress(key,value){
  return false;
 }
 async function setSeason(value){
- if(!Number.isInteger(value)||value<0||value>4)return false;
+ if(!Number.isInteger(value)||value<0||value>DEBUG_MAX_SEASON)return false;
  if(value===debugSeason)return true;
  return setDebugProgress(SEASON_KEY,value);
 }
@@ -471,6 +471,64 @@ if(historyPath){
   if(event.key?.startsWith('football-conductor:'))void refreshWorldHistory();
  });
  void refreshWorldHistory();
+}
+
+if(clubPath||/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
+ let manifest;
+ const selected=()=>{
+  const {season,day}=devWorldClock.read();
+  return {season,day,matchdays:season===0?0:matchdaysForWorldDay(day)};
+ };
+ window.fcDevCoefficientRankings={
+  key:()=>{const {season,day}=selected();return season+':'+day;},
+  async read({signal}={}){
+   const progress=selected();
+   if(progress.season===0)return null;
+   manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
+    .then(response=>{if(!response.ok)throw Error('DEV coefficient manifest unavailable');return response.json();})
+    .catch(error=>{manifest=null;throw error;});
+   const catalogue=await manifest;
+   signal?.throwIfAborted();
+   return createPreviewCoefficientRankings(catalogue,progress);
+  },
+ };
+ window.dispatchEvent(new Event('fc:dev-coefficients-ready'));
+}
+
+const cupPath=/^\/competitions\/(int-[12])(?:\/|$)/.exec(location.pathname);
+if(cupPath){
+ let manifest,requestedKey;
+ async function refreshCup(){
+  const context=window.fcCompetitionContext,api=window.fcCompetitionContextApi;
+  const clock=devWorldClock.read();
+  if(!debugEnabled()||clock.season===0){requestedKey=null;return;}
+  if(!api||context?.definition.id!==cupPath[1])return;
+  api.setDebugSeason(clock.season);
+  const selected=window.fcCompetitionContext;
+  const season=selected.selectedSeason;
+  if(season>clock.season)return;
+  const day=season===clock.season?clock.day:56;
+  const key=season+':'+day;
+  if(requestedKey===key&&selected.seasonData?.provenance?.kind==='fictional')return;
+  const revision=selected.revision;
+  requestedKey=key;
+  try{
+   manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
+    .then(response=>{if(!response.ok)throw Error('DEV cup catalogue unavailable');return response.json();})
+    .catch(error=>{manifest=null;throw error;});
+   const catalogue=await manifest;
+   if(!debugEnabled()||requestedKey!==key||window.fcCompetitionContext?.revision!==revision)return;
+   api.replaceSeasonData(createPreviewCupSeasonData(catalogue,cupPath[1],season,day),revision);
+  }catch(error){
+   if(requestedKey===key)requestedKey=null;
+   console.error('DEV cup preview unavailable:',error);
+  }
+ }
+ const scheduleCup=()=>queueMicrotask(()=>void refreshCup());
+ for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change',
+  'fc:competition-context-change','fc:competition-route-change','pageshow'])
+  window.addEventListener(event,scheduleCup);
+ scheduleCup();
 }
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;

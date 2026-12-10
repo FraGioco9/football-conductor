@@ -1,0 +1,1006 @@
+{
+  "code": "DEN",
+  "rank": 21,
+  "cities": [
+    {
+      "id": 2618425,
+      "city": "Copenhagen",
+      "population": 1153615
+    },
+    {
+      "id": 2624652,
+      "city": "Århus",
+      "population": 285273
+    },
+    {
+      "id": 2615876,
+      "city": "Odense",
+      "population": 180863
+    },
+    {
+      "id": 2624886,
+      "city": "Aalborg",
+      "population": 142937
+    },
+    {
+      "id": 2621942,
+      "city": "Frederiksberg",
+      "population": 95029
+    },
+    {
+      "id": 2622447,
+      "city": "Esbjerg",
+      "population": 71698
+    },
+    {
+      "id": 2615006,
+      "city": "Randers",
+      "population": 62802
+    },
+    {
+      "id": 2618528,
+      "city": "Kolding",
+      "population": 61638
+    },
+    {
+      "id": 2619771,
+      "city": "Horsens",
+      "population": 61074
+    },
+    {
+      "id": 2610613,
+      "city": "Vejle",
+      "population": 60231
+    },
+    {
+      "id": 2619528,
+      "city": "Hvidovre",
+      "population": 53527
+    },
+    {
+      "id": 2618741,
+      "city": "Klinteby Frihed",
+      "population": 53443
+    },
+    {
+      "id": 2624427,
+      "city": "Avedøre",
+      "population": 53443
+    },
+    {
+      "id": 2614481,
+      "city": "Roskilde",
+      "population": 51916
+    },
+    {
+      "id": 2620425,
+      "city": "Herning",
+      "population": 50565
+    },
+    {
+      "id": 2614030,
+      "city": "Silkeborg",
+      "population": 49747
+    },
+    {
+      "id": 2619856,
+      "city": "Hørsholm",
+      "population": 47680
+    },
+    {
+      "id": 2621215,
+      "city": "Greve",
+      "population": 47671
+    },
+    {
+      "id": 2620583,
+      "city": "Hedensted",
+      "population": 47099
+    },
+    {
+      "id": 2616038,
+      "city": "Næstved",
+      "population": 44331
+    },
+    {
+      "id": 2610319,
+      "city": "Viborg",
+      "population": 41239
+    },
+    {
+      "id": 2621951,
+      "city": "Fredericia",
+      "population": 40886
+    },
+    {
+      "id": 2614600,
+      "city": "Rødovre",
+      "population": 40652
+    },
+    {
+      "id": 2623188,
+      "city": "Charlottenlund",
+      "population": 40000
+    },
+    {
+      "id": 2624341,
+      "city": "Ballerup",
+      "population": 40000
+    },
+    {
+      "id": 2618415,
+      "city": "Køge",
+      "population": 38304
+    },
+    {
+      "id": 2620320,
+      "city": "Hillerød",
+      "population": 35357
+    },
+    {
+      "id": 2611828,
+      "city": "Taastrup",
+      "population": 35238
+    },
+    {
+      "id": 2620473,
+      "city": "Helsingør",
+      "population": 35048
+    },
+    {
+      "id": 2620046,
+      "city": "Holstebro",
+      "population": 32072
+    },
+    {
+      "id": 2613460,
+      "city": "Slagelse",
+      "population": 31896
+    },
+    {
+      "id": 2610310,
+      "city": "Viby",
+      "population": 31756
+    },
+    {
+      "id": 2624906,
+      "city": "Albertslund",
+      "population": 30000
+    },
+    {
+      "id": 2620147,
+      "city": "Holbæk",
+      "population": 29608
+    },
+    {
+      "id": 2613102,
+      "city": "Sønderborg",
+      "population": 27766
+    },
+    {
+      "id": 2612045,
+      "city": "Svendborg",
+      "population": 27300
+    },
+    {
+      "id": 2624843,
+      "city": "Allerød",
+      "population": 25867
+    },
+    {
+      "id": 2620214,
+      "city": "Hjørring",
+      "population": 25644
+    },
+    {
+      "id": 2616235,
+      "city": "Nørresundby",
+      "population": 24831
+    },
+    {
+      "id": 2621356,
+      "city": "Glostrup",
+      "population": 23128
+    },
+    {
+      "id": 2614764,
+      "city": "Ringsted",
+      "population": 23086
+    },
+    {
+      "id": 2621927,
+      "city": "Frederikshavn",
+      "population": 22672
+    },
+    {
+      "id": 2620964,
+      "city": "Haderslev",
+      "population": 22011
+    },
+    {
+      "id": 2624112,
+      "city": "Birkerød",
+      "population": 21242
+    },
+    {
+      "id": 2622306,
+      "city": "Farum",
+      "population": 20312
+    },
+    {
+      "id": 2613731,
+      "city": "Skive",
+      "population": 20190
+    },
+    {
+      "id": 2623340,
+      "city": "Brøndbyvester",
+      "population": 20000
+    },
+    {
+      "id": 2612629,
+      "city": "Stenløse",
+      "population": 19998
+    },
+    {
+      "id": 2615961,
+      "city": "Nykøbing Falster",
+      "population": 19976
+    },
+    {
+      "id": 2619377,
+      "city": "Ishøj",
+      "population": 19453
+    },
+    {
+      "id": 2619097,
+      "city": "Karlebo",
+      "population": 19163
+    },
+    {
+      "id": 2620516,
+      "city": "Hellerup",
+      "population": 18781
+    },
+    {
+      "id": 2620587,
+      "city": "Hedehusene",
+      "population": 17953
+    },
+    {
+      "id": 2610020,
+      "city": "Vordingborg",
+      "population": 17868
+    },
+    {
+      "id": 2616015,
+      "city": "Nyborg",
+      "population": 17525
+    },
+    {
+      "id": 2621912,
+      "city": "Frederikssund",
+      "population": 16850
+    },
+    {
+      "id": 2617658,
+      "city": "Lillerød",
+      "population": 16741
+    },
+    {
+      "id": 2610789,
+      "city": "Vallensbæk",
+      "population": 16515
+    },
+    {
+      "id": 2611497,
+      "city": "Tønder",
+      "population": 16401
+    },
+    {
+      "id": 2625070,
+      "city": "Aabenraa",
+      "population": 16401
+    },
+    {
+      "id": 2616933,
+      "city": "Middelfart",
+      "population": 16277
+    },
+    {
+      "id": 2619154,
+      "city": "Kalundborg",
+      "population": 16211
+    },
+    {
+      "id": 2611720,
+      "city": "Tilst",
+      "population": 15617
+    },
+    {
+      "id": 2610155,
+      "city": "Virum",
+      "population": 15200
+    },
+    {
+      "id": 13696931,
+      "city": "Gammel Virum",
+      "population": 15000
+    },
+    {
+      "id": 2613588,
+      "city": "Skovlunde",
+      "population": 14757
+    },
+    {
+      "id": 2619426,
+      "city": "Ikast",
+      "population": 14692
+    },
+    {
+      "id": 2618361,
+      "city": "Korsør",
+      "population": 14290
+    },
+    {
+      "id": 2621230,
+      "city": "Grenaa",
+      "population": 14176
+    },
+    {
+      "id": 2610726,
+      "city": "Varde",
+      "population": 14039
+    },
+    {
+      "id": 2614553,
+      "city": "Rønne",
+      "population": 13807
+    },
+    {
+      "id": 2613887,
+      "city": "Skanderborg",
+      "population": 13543
+    },
+    {
+      "id": 2611755,
+      "city": "Thisted",
+      "population": 13461
+    },
+    {
+      "id": 2617626,
+      "city": "Værløse",
+      "population": 13197
+    },
+    {
+      "id": 2621910,
+      "city": "Frederiksværk",
+      "population": 12718
+    },
+    {
+      "id": 2623337,
+      "city": "Brønderslev",
+      "population": 12549
+    },
+    {
+      "id": 2615886,
+      "city": "Odder",
+      "population": 12454
+    },
+    {
+      "id": 2622937,
+      "city": "Dragør",
+      "population": 12401
+    },
+    {
+      "id": 2617423,
+      "city": "Løsning",
+      "population": 12220
+    },
+    {
+      "id": 2620712,
+      "city": "Haslev",
+      "population": 12119
+    },
+    {
+      "id": 2620167,
+      "city": "Hobro",
+      "population": 12071
+    },
+    {
+      "id": 2616599,
+      "city": "Nakskov",
+      "population": 11969
+    },
+    {
+      "id": 2623341,
+      "city": "Brøndby Strand",
+      "population": 11915
+    },
+    {
+      "id": 2611307,
+      "city": "Tranekær",
+      "population": 11841
+    },
+    {
+      "id": 2622418,
+      "city": "Espergærde",
+      "population": 11524
+    },
+    {
+      "id": 2621435,
+      "city": "Gjellerup",
+      "population": 11406
+    },
+    {
+      "id": 2612204,
+      "city": "Struer",
+      "population": 11317
+    },
+    {
+      "id": 2622061,
+      "city": "Fløng",
+      "population": 11108
+    },
+    {
+      "id": 2619216,
+      "city": "Jyllinge",
+      "population": 10920
+    },
+    {
+      "id": 2618468,
+      "city": "Kongens Lyngby",
+      "population": 10600
+    },
+    {
+      "id": 2617175,
+      "city": "Lystrup",
+      "population": 10116
+    },
+    {
+      "id": 2617176,
+      "city": "Lystrup",
+      "population": 10116
+    },
+    {
+      "id": 2611862,
+      "city": "Tårnby",
+      "population": 10000
+    },
+    {
+      "id": 2613674,
+      "city": "Skødstrup",
+      "population": 10000
+    },
+    {
+      "id": 2616768,
+      "city": "Mørkhøj",
+      "population": 10000
+    },
+    {
+      "id": 2614776,
+      "city": "Ringkøbing",
+      "population": 9894
+    },
+    {
+      "id": 2624853,
+      "city": "Alholm",
+      "population": 9848
+    },
+    {
+      "id": 2621193,
+      "city": "Grindsted",
+      "population": 9750
+    },
+    {
+      "id": 2613345,
+      "city": "Smørumnedre",
+      "population": 9507
+    },
+    {
+      "id": 2624212,
+      "city": "Beder",
+      "population": 9430
+    },
+    {
+      "id": 2612500,
+      "city": "Støvring",
+      "population": 9089
+    },
+    {
+      "id": 2615964,
+      "city": "Nykøbing Mors",
+      "population": 9033
+    },
+    {
+      "id": 2614172,
+      "city": "Sæby",
+      "population": 9012
+    },
+    {
+      "id": 2619669,
+      "city": "Humlebæk",
+      "population": 8965
+    },
+    {
+      "id": 2621956,
+      "city": "Fredensborg",
+      "population": 8941
+    },
+    {
+      "id": 2617443,
+      "city": "Løkken",
+      "population": 8828
+    },
+    {
+      "id": 2617112,
+      "city": "Måløv",
+      "population": 8663
+    },
+    {
+      "id": 2620287,
+      "city": "Hinnerup",
+      "population": 8628
+    },
+    {
+      "id": 2617463,
+      "city": "Løgten",
+      "population": 8623
+    },
+    {
+      "id": 2620476,
+      "city": "Helsinge",
+      "population": 8616
+    },
+    {
+      "id": 2619650,
+      "city": "Hundested",
+      "population": 8609
+    },
+    {
+      "id": 2611189,
+      "city": "Trørød",
+      "population": 8576
+    },
+    {
+      "id": 2619860,
+      "city": "Hørning",
+      "population": 8572
+    },
+    {
+      "id": 2610634,
+      "city": "Vejen",
+      "population": 8525
+    },
+    {
+      "id": 2624602,
+      "city": "Aars",
+      "population": 8474
+    },
+    {
+      "id": 2614813,
+      "city": "Ribe",
+      "population": 8403
+    },
+    {
+      "id": 2619859,
+      "city": "Hørning",
+      "population": 8395
+    },
+    {
+      "id": 2620956,
+      "city": "Hadsten",
+      "population": 8254
+    },
+    {
+      "id": 2620288,
+      "city": "Hinnerup",
+      "population": 8164
+    },
+    {
+      "id": 2612021,
+      "city": "Svenstrup",
+      "population": 8002
+    },
+    {
+      "id": 2612022,
+      "city": "Svenstrup",
+      "population": 8002
+    },
+    {
+      "id": 2612862,
+      "city": "Sorø",
+      "population": 7999
+    },
+    {
+      "id": 2616450,
+      "city": "Nivå",
+      "population": 7997
+    },
+    {
+      "id": 2610075,
+      "city": "Vojens",
+      "population": 7475
+    },
+    {
+      "id": 2624144,
+      "city": "Billund",
+      "population": 7446
+    },
+    {
+      "id": 2620704,
+      "city": "Hasselager",
+      "population": 7437
+    },
+    {
+      "id": 2622793,
+      "city": "Ebeltoft",
+      "population": 7437
+    },
+    {
+      "id": 2624019,
+      "city": "Bjerringbro",
+      "population": 7407
+    },
+    {
+      "id": 2620835,
+      "city": "Hammel",
+      "population": 7373
+    },
+    {
+      "id": 2617812,
+      "city": "Lemvig",
+      "population": 7330
+    },
+    {
+      "id": 2611316,
+      "city": "Tranbjerg",
+      "population": 7307
+    },
+    {
+      "id": 2623554,
+      "city": "Brande",
+      "population": 7289
+    },
+    {
+      "id": 2613939,
+      "city": "Skagen",
+      "population": 7250
+    },
+    {
+      "id": 2614387,
+      "city": "Ry",
+      "population": 7151
+    },
+    {
+      "id": 2613715,
+      "city": "Skjern",
+      "population": 7145
+    },
+    {
+      "id": 2623570,
+      "city": "Bramming",
+      "population": 7111
+    },
+    {
+      "id": 2613451,
+      "city": "Slangerup",
+      "population": 6953
+    },
+    {
+      "id": 2622383,
+      "city": "Faaborg",
+      "population": 6822
+    },
+    {
+      "id": 2621471,
+      "city": "Gilleleje",
+      "population": 6598
+    },
+    {
+      "id": 2611999,
+      "city": "Svinninge",
+      "population": 6588
+    },
+    {
+      "id": 2614790,
+      "city": "Ringe",
+      "population": 6474
+    },
+    {
+      "id": 2619787,
+      "city": "Hornslet",
+      "population": 6446
+    },
+    {
+      "id": 2613694,
+      "city": "Skælskør",
+      "population": 6334
+    },
+    {
+      "id": 2625037,
+      "city": "Åbybro",
+      "population": 6318
+    },
+    {
+      "id": 2617114,
+      "city": "Malling",
+      "population": 6194
+    },
+    {
+      "id": 2614611,
+      "city": "Rødekro",
+      "population": 6182
+    },
+    {
+      "id": 2624502,
+      "city": "Assens",
+      "population": 6050
+    },
+    {
+      "id": 2624193,
+      "city": "Bellinge",
+      "population": 5881
+    },
+    {
+      "id": 2620528,
+      "city": "Hellebæk",
+      "population": 5790
+    },
+    {
+      "id": 2624784,
+      "city": "Ålsgårde",
+      "population": 5765
+    },
+    {
+      "id": 2618944,
+      "city": "Kerteminde",
+      "population": 5748
+    },
+    {
+      "id": 2618787,
+      "city": "Klarup",
+      "population": 5745
+    },
+    {
+      "id": 2617072,
+      "city": "Maribo",
+      "population": 5722
+    },
+    {
+      "id": 2616483,
+      "city": "Nibe",
+      "population": 5703
+    },
+    {
+      "id": 2611132,
+      "city": "Tune",
+      "population": 5681
+    },
+    {
+      "id": 2616176,
+      "city": "Nordborg",
+      "population": 5661
+    },
+    {
+      "id": 2612710,
+      "city": "Stavnsholt",
+      "population": 5658
+    },
+    {
+      "id": 2616540,
+      "city": "Neder Holluf",
+      "population": 5612
+    },
+    {
+      "id": 2616672,
+      "city": "Munkebo",
+      "population": 5538
+    },
+    {
+      "id": 2615730,
+      "city": "Ølstykke",
+      "population": 5348
+    },
+    {
+      "id": 2612224,
+      "city": "Strib",
+      "population": 5285
+    },
+    {
+      "id": 2620279,
+      "city": "Hirtshals",
+      "population": 5265
+    },
+    {
+      "id": 2615351,
+      "city": "Otterup",
+      "population": 5264
+    },
+    {
+      "id": 2610311,
+      "city": "Viby",
+      "population": 5227
+    },
+    {
+      "id": 2621448,
+      "city": "Give",
+      "population": 5215
+    },
+    {
+      "id": 2617034,
+      "city": "Mårslet",
+      "population": 5176
+    },
+    {
+      "id": 2620952,
+      "city": "Hadsund",
+      "population": 5066
+    },
+    {
+      "id": 2623627,
+      "city": "Borup",
+      "population": 5063
+    },
+    {
+      "id": 2623628,
+      "city": "Borup",
+      "population": 5063
+    },
+    {
+      "id": 2618489,
+      "city": "Kolt",
+      "population": 5061
+    },
+    {
+      "id": 2615962,
+      "city": "Nykøbing Sjælland",
+      "population": 5002
+    },
+    {
+      "id": 2610760,
+      "city": "Vamdrup",
+      "population": 4943
+    },
+    {
+      "id": 2621710,
+      "city": "Galten",
+      "population": 4895
+    },
+    {
+      "id": 2613254,
+      "city": "Solbjerg",
+      "population": 4832
+    },
+    {
+      "id": 2610095,
+      "city": "Vodskov",
+      "population": 4822
+    },
+    {
+      "id": 2620664,
+      "city": "Havdrup",
+      "population": 4599
+    },
+    {
+      "id": 2623321,
+      "city": "Brørup",
+      "population": 4596
+    },
+    {
+      "id": 2614328,
+      "city": "Sakskøbing",
+      "population": 4580
+    },
+    {
+      "id": 2614432,
+      "city": "Rudkøbing",
+      "population": 4521
+    },
+    {
+      "id": 2618814,
+      "city": "Kjellerup",
+      "population": 4514
+    },
+    {
+      "id": 2620275,
+      "city": "Hjallerup",
+      "population": 4498
+    },
+    {
+      "id": 2617936,
+      "city": "Langeskov",
+      "population": 4458
+    },
+    {
+      "id": 2624595,
+      "city": "Årslev",
+      "population": 4427
+    },
+    {
+      "id": 2617220,
+      "city": "Lynge",
+      "population": 4425
+    },
+    {
+      "id": 2619967,
+      "city": "Højby",
+      "population": 4406
+    },
+    {
+      "id": 2619882,
+      "city": "Høng",
+      "population": 4355
+    },
+    {
+      "id": 2611982,
+      "city": "Svogerslev",
+      "population": 4316
+    },
+    {
+      "id": 2610307,
+      "city": "Videbæk",
+      "population": 4299
+    },
+    {
+      "id": 2618872,
+      "city": "Kirke Hvalsø",
+      "population": 4294
+    },
+    {
+      "id": 2621258,
+      "city": "Gråsten",
+      "population": 4291
+    },
+    {
+      "id": 2615242,
+      "city": "Padborg",
+      "population": 4263
+    },
+    {
+      "id": 2619220,
+      "city": "Jyderup",
+      "population": 4207
+    },
+    {
+      "id": 2619221,
+      "city": "Jyderup",
+      "population": 4207
+    },
+    {
+      "id": 2622372,
+      "city": "Faxe",
+      "population": 4204
+    },
+    {
+      "id": 2622226,
+      "city": "Fensmark",
+      "population": 4203
+    },
+    {
+      "id": 2619287,
+      "city": "Jægerspris",
+      "population": 4131
+    },
+    {
+      "id": 2611865,
+      "city": "Tarm",
+      "population": 4113
+    },
+    {
+      "id": 2623857,
+      "city": "Bogense",
+      "population": 4059
+    },
+    {
+      "id": 2619340,
+      "city": "Jelling",
+      "population": 4038
+    },
+    {
+      "id": 2611509,
+      "city": "Tølløse",
+      "population": 4028
+    }
+  ]
+}

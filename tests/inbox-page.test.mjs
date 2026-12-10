@@ -157,38 +157,27 @@ test('Inbox navigation and session invalidation use the canonical FC document na
  for(const source of [nav,page,login,settings])assert.doesNotMatch(source,/faInboxNavigation|fa:inbox-(?:count|session-invalidated)/);
 });
 
-test('FC Inbox storage discards old hints and bridges cross-tab account invalidation',()=>{
- const legacyHint='fa:inbox:hint:v1',legacyEpoch='fa:inbox:session-epoch:v1',key='fc:inbox:hint:v1',epoch='fc:inbox:session-epoch:v1';
+test('FC Inbox storage rejects pre-cutover hints and invalidates across tabs',()=>{
+ const key='fc:inbox:hint:v1',epoch='fc:inbox:session-epoch:v1';
  const localStorage=storage(),sessionStorage=storage();
- localStorage.setItem(legacyEpoch,'old-account');sessionStorage.setItem(legacyHint,JSON.stringify({epoch:'old-account',count:42}));
+ sessionStorage.setItem(key,JSON.stringify({epoch:JSON.stringify(['','old-account']),count:42}));
  const win={localStorage,sessionStorage,crypto:{randomUUID:()=> 'new-account'}};
  const a=inboxHint(win),b=inboxHint({...win,sessionStorage:storage()});
  assert.equal(a.hasStored(),true);assert.equal(a.read(),null);
- a.write(3);assert.equal(a.read().count,3);assert.equal(sessionStorage.getItem(legacyHint),null);
- assert.deepEqual(Object.keys(JSON.parse(sessionStorage.getItem(key))).sort(),['count','epoch']);
- b.write(7);localStorage.setItem(legacyEpoch,'old-document-switch');
- assert.equal(a.epochChanged(legacyEpoch),true);assert.equal(a.epochChanged(legacyEpoch),false);
- assert.equal(a.read(),null);assert.equal(b.read(),null);
- a.write(1);b.write(2);a.invalidate();
- assert.equal(localStorage.getItem(epoch),'new-account');assert.equal(localStorage.getItem(legacyEpoch),'new-account');
+ a.write(3);assert.equal(a.read().count,3);
+ b.write(7);a.invalidate();
+ assert.equal(localStorage.getItem(epoch),'new-account');
  assert.equal(a.hasStored(),false);assert.equal(b.read(),null);
- assert.equal(b.epochChanged(legacyEpoch),true);assert.equal(b.epochChanged(epoch),false);
+ assert.equal(b.epochChanged(epoch),true);assert.equal(b.epochChanged(epoch),false);
  assert.equal(b.epochChanged('unrelated'),false);assert.equal(b.epochChanged(null),true);
- b.write(4);localStorage.setItem(epoch,'canonical-only-change');
- assert.equal(b.epochChanged(epoch),true);assert.equal(b.read(),null);
 });
-test('FC Inbox storage fails closed for unreadable epochs and does not erase legacy hints before a successful write',()=>{
- const legacyHint='fa:inbox:hint:v1',legacyEpoch='fa:inbox:session-epoch:v1',key='fc:inbox:hint:v1',epoch='fc:inbox:session-epoch:v1';
- const local=storage(),session=storage();session.setItem(legacyHint,'legacy');
- const blocked={...session,setItem(){throw Error('blocked')}};
- const win={localStorage:local,sessionStorage:blocked,crypto:{randomUUID:()=> 'new'}};
- const a=inboxHint(win);a.write(7);assert.equal(session.getItem(legacyHint),'legacy');assert.equal(a.read(),null);
+test('FC Inbox storage fails closed for unreadable epochs and clears local hints on failed writes',()=>{
+ const local=storage(),session=storage();
+ const win={localStorage:local,sessionStorage:session,crypto:{randomUUID:()=> 'new'}};
+ const healthy=inboxHint(win);healthy.write(2);assert.equal(healthy.read().count,2);
  const denied=inboxHint({...win,localStorage:{getItem(){throw Error('blocked')}}});assert.equal(denied.read(),null);
- const healthy=inboxHint({...win,sessionStorage:session});healthy.write(2);assert.equal(healthy.read().count,2);
- const partial=inboxHint({...win,localStorage:{...local,setItem(k,v){if(k===legacyEpoch)throw Error('blocked');local.setItem(k,v)}}});
- partial.invalidate();assert.equal(local.getItem(epoch),'new');assert.equal(healthy.read(),null);
- healthy.write(3);
- const partialLegacy=inboxHint({...win,crypto:{randomUUID:()=> 'other'},localStorage:{...local,setItem(k,v){if(k===epoch)throw Error('blocked');local.setItem(k,v)}}});
- partialLegacy.invalidate();assert.equal(local.getItem(legacyEpoch),'other');assert.equal(healthy.read(),null);
- healthy.clear();assert.equal(session.getItem(key),null);assert.equal(session.getItem(legacyHint),null);
+ const blocked=inboxHint({...win,localStorage:{...local,setItem(){throw Error('blocked')}}});
+ blocked.invalidate();assert.equal(healthy.read(),null);
+ const noWrite=inboxHint({...win,sessionStorage:{...session,setItem(){throw Error('blocked')}}});
+ noWrite.write(7);assert.equal(noWrite.read(),null);
 });

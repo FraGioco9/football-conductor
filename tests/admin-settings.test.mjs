@@ -505,19 +505,22 @@ test('retired legacy mode cannot advance a V2 sporting day',()=>{
 
 test('Players local trial command uses bounded inputs and never calls world mutations',()=>{
  const {playersTrialCommand}=require('../assets/admin-settings.js');
- const command=playersTrialCommand({count:'100',seed:'fa-official-trial-01',suitability:'auto'});
- assert.equal(command,'node tools/players-generation-trial.mjs --count 100 --seed fa-official-trial-01 --primary-suitability auto --out .\\players-trial.json');
+ const command=playersTrialCommand({count:'100',seed:'fc-command-fixture-01',suitability:'auto'});
+ assert.equal(command,'node tools/players-generation-trial.mjs --count 100 --seed fc-command-fixture-01 --primary-suitability auto --out .\\players-trial.json');
  assert.match(playersTrialCommand({count:'1000',seed:'seed_2',suitability:'65:80'}),/--count 1000.*--primary-suitability 65:80/);
  for(const invalid of [{count:'0',seed:'ok',suitability:'auto'},{count:'1001',seed:'ok',suitability:'auto'},{count:'1.5',seed:'ok',suitability:'auto'},{count:'10',seed:'bad;Remove-Item',suitability:'auto'},{count:'10',seed:'ok',suitability:'999'}])assert.equal(playersTrialCommand(invalid),null);
 });
 
 test('Admin Players encodes all stable generator controls without PowerShell interpolation',()=>{
  const playerForm=require('../assets/admin-players.js');
- // An untouched form emits no overrides. The CLI's generator uses its own defaults.
- assert.deepEqual(playerForm.makeOptions({}),{});
- assert.deepEqual(playerForm.makeOptions({count:'',seed:'',primarySuitability:'',secondaryMode:'automatic'}),{});
- assert.deepEqual(playerForm.makeOptions({count:'auto',seed:'AUTO',age:'Auto'}),{});
- assert.match(playerForm.commandFromRaw({}),/--options-base64 e30 --out/);
+ // An untouched Admin form selects the approved C01 generation policy, without user overrides.
+ const defaults={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
+ assert.deepEqual(playerForm.makeOptions({}),defaults);
+ assert.deepEqual(playerForm.makeOptions({count:'',seed:'',primarySuitability:'',secondaryMode:'automatic'}),defaults);
+ assert.deepEqual(playerForm.makeOptions({count:'auto',seed:'AUTO',age:'Auto'}),defaults);
+ const defaultCommand=playerForm.commandFromRaw({});
+ assert.match(defaultCommand,/--options-base64 [A-Za-z0-9_-]+ --out/);
+ assert.deepEqual(JSON.parse(Buffer.from(defaultCommand.match(/--options-base64 ([A-Za-z0-9_-]+)/)[1],'base64url').toString('utf8')),defaults);
  const raw={
   count:'2',seed:'seed with spaces; $env:SECRET',primarySuitabilityMin:'65',primarySuitabilityMax:'80',
   primaryNationality:'ITA',secondaryMode:'exact',secondaryCountry:'FRA',

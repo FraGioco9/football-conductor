@@ -1,0 +1,1806 @@
+{
+  "code": "ALG",
+  "cities": [
+    {
+      "id": 2507480,
+      "city": "Alger",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 2364230,
+      "club_exception": false
+    },
+    {
+      "id": 2485926,
+      "city": "Oran",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 803329,
+      "club_exception": false
+    },
+    {
+      "id": 2501152,
+      "city": "Constantine",
+      "region_id": "ALG-04",
+      "region": "Constantine",
+      "country": "ALG",
+      "population": 448028,
+      "club_exception": false
+    },
+    {
+      "id": 2506999,
+      "city": "Annaba",
+      "region_id": "ALG-37",
+      "region": "Annaba",
+      "country": "ALG",
+      "population": 342703,
+      "club_exception": false
+    },
+    {
+      "id": 2503769,
+      "city": "Blida",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 331779,
+      "club_exception": false
+    },
+    {
+      "id": 2505572,
+      "city": "Batna",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 289504,
+      "club_exception": false
+    },
+    {
+      "id": 2505854,
+      "city": "Bab Ezzouar",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 275630,
+      "club_exception": false
+    },
+    {
+      "id": 2500017,
+      "city": "Djelfa",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 265833,
+      "club_exception": false
+    },
+    {
+      "id": 2481700,
+      "city": "Sétif",
+      "region_id": "ALG-12",
+      "region": "Sétif",
+      "country": "ALG",
+      "population": 252127,
+      "club_exception": false
+    },
+    {
+      "id": 2481007,
+      "city": "Sidi Bel Abbes",
+      "region_id": "ALG-30",
+      "region": "Sidi Bel Abbès",
+      "country": "ALG",
+      "population": 210146,
+      "club_exception": false
+    },
+    {
+      "id": 2503826,
+      "city": "Biskra",
+      "region_id": "ALG-19",
+      "region": "Biskra",
+      "country": "ALG",
+      "population": 204661,
+      "club_exception": false
+    },
+    {
+      "id": 2477461,
+      "city": "Tébessa",
+      "region_id": "ALG-33",
+      "region": "Tébessa",
+      "country": "ALG",
+      "population": 194461,
+      "club_exception": false
+    },
+    {
+      "id": 2497411,
+      "city": "El Oued",
+      "region_id": "ALG-43",
+      "region": "El Oued",
+      "country": "ALG",
+      "population": 186525,
+      "club_exception": false
+    },
+    {
+      "id": 2479536,
+      "city": "Skikda",
+      "region_id": "ALG-31",
+      "region": "Skikda",
+      "country": "ALG",
+      "population": 182903,
+      "club_exception": false
+    },
+    {
+      "id": 2476897,
+      "city": "Tiaret",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 178915,
+      "club_exception": false
+    },
+    {
+      "id": 2498611,
+      "city": "Chlef",
+      "region_id": "ALG-41",
+      "region": "Chlef",
+      "country": "ALG",
+      "population": 178616,
+      "club_exception": false
+    },
+    {
+      "id": 2505329,
+      "city": "Béjaïa",
+      "region_id": "ALG-18",
+      "region": "Béjaïa",
+      "country": "ALG",
+      "population": 176139,
+      "club_exception": false
+    },
+    {
+      "id": 2475687,
+      "city": "Tlemcen",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 173531,
+      "club_exception": false
+    },
+    {
+      "id": 2485801,
+      "city": "Ouargla",
+      "region_id": "ALG-50",
+      "region": "Ouargla",
+      "country": "ALG",
+      "population": 169928,
+      "club_exception": false
+    },
+    {
+      "id": 2505530,
+      "city": "Béchar",
+      "region_id": "ALG-38",
+      "region": "Béchar",
+      "country": "ALG",
+      "population": 165241,
+      "club_exception": false
+    },
+    {
+      "id": 2487134,
+      "city": "Mostaganem",
+      "region_id": "ALG-07",
+      "region": "Mostaganem",
+      "country": "ALG",
+      "population": 162885,
+      "club_exception": false
+    },
+    {
+      "id": 2503701,
+      "city": "Bordj Bou Arreridj",
+      "region_id": "ALG-39",
+      "region": "Bordj Bou Arreridj",
+      "country": "ALG",
+      "population": 158812,
+      "club_exception": false
+    },
+    {
+      "id": 2498766,
+      "city": "El Achir",
+      "region_id": "ALG-39",
+      "region": "Bordj Bou Arreridj",
+      "country": "ALG",
+      "population": 158333,
+      "club_exception": false
+    },
+    {
+      "id": 2479215,
+      "city": "Souk Ahras",
+      "region_id": "ALG-52",
+      "region": "Souk Ahras",
+      "country": "ALG",
+      "population": 153479,
+      "club_exception": false
+    },
+    {
+      "id": 2488835,
+      "city": "Médéa",
+      "region_id": "ALG-06",
+      "region": "Médéa",
+      "country": "ALG",
+      "population": 145441,
+      "club_exception": false
+    },
+    {
+      "id": 2498392,
+      "city": "El Eulma",
+      "region_id": "ALG-12",
+      "region": "Sétif",
+      "country": "ALG",
+      "population": 145380,
+      "club_exception": false
+    },
+    {
+      "id": 2475475,
+      "city": "Touggourt",
+      "region_id": "ALG-TG",
+      "region": "Touggourt",
+      "country": "ALG",
+      "population": 143270,
+      "club_exception": false
+    },
+    {
+      "id": 2496049,
+      "city": "Ghardaïa",
+      "region_id": "ALG-45",
+      "region": "Ghardaïa",
+      "country": "ALG",
+      "population": 142913,
+      "club_exception": false
+    },
+    {
+      "id": 2482572,
+      "city": "Saïda",
+      "region_id": "ALG-10",
+      "region": "Saïda",
+      "country": "ALG",
+      "population": 142497,
+      "club_exception": false
+    },
+    {
+      "id": 2491191,
+      "city": "Laghouat",
+      "region_id": "ALG-25",
+      "region": "Laghouat",
+      "country": "ALG",
+      "population": 134372,
+      "club_exception": false
+    },
+    {
+      "id": 2486690,
+      "city": "M'Sila",
+      "region_id": "ALG-27",
+      "region": "M'Sila",
+      "country": "ALG",
+      "population": 132975,
+      "club_exception": false
+    },
+    {
+      "id": 2492913,
+      "city": "Jijel",
+      "region_id": "ALG-24",
+      "region": "Jijel",
+      "country": "ALG",
+      "population": 131513,
+      "club_exception": false
+    },
+    {
+      "id": 2483668,
+      "city": "Relizane",
+      "region_id": "ALG-51",
+      "region": "Relizane",
+      "country": "ALG",
+      "population": 123255,
+      "club_exception": false
+    },
+    {
+      "id": 2503661,
+      "city": "Bordj El Kiffan",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 123246,
+      "club_exception": false
+    },
+    {
+      "id": 2495662,
+      "city": "Guelma",
+      "region_id": "ALG-23",
+      "region": "Guelma",
+      "country": "ALG",
+      "population": 120004,
+      "club_exception": false
+    },
+    {
+      "id": 2482908,
+      "city": "Rouïba",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 117558,
+      "club_exception": false
+    },
+    {
+      "id": 2508287,
+      "city": "Aïn Beïda",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 116064,
+      "club_exception": false
+    },
+    {
+      "id": 2491889,
+      "city": "Khenchela",
+      "region_id": "ALG-47",
+      "region": "Khenchela",
+      "country": "ALG",
+      "population": 114472,
+      "club_exception": false
+    },
+    {
+      "id": 2502385,
+      "city": "Bou Saâda",
+      "region_id": "ALG-27",
+      "region": "M'Sila",
+      "country": "ALG",
+      "population": 111787,
+      "club_exception": false
+    },
+    {
+      "id": 2490098,
+      "city": "Mascara",
+      "region_id": "ALG-26",
+      "region": "Mascara",
+      "country": "ALG",
+      "population": 108629,
+      "club_exception": false
+    },
+    {
+      "id": 2505653,
+      "city": "Baraki",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 105402,
+      "club_exception": false
+    },
+    {
+      "id": 2475744,
+      "city": "Tizi Ouzou",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 104312,
+      "club_exception": false
+    },
+    {
+      "id": 2505629,
+      "city": "Barika",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 98141,
+      "club_exception": false
+    },
+    {
+      "id": 2507972,
+      "city": "Aïn Oussera",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 98107,
+      "club_exception": false
+    },
+    {
+      "id": 2487772,
+      "city": "Messaad",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 97091,
+      "club_exception": false
+    },
+    {
+      "id": 2508737,
+      "city": "Aflou",
+      "region_id": "ALG-25",
+      "region": "Laghouat",
+      "country": "ALG",
+      "population": 93585,
+      "club_exception": false
+    },
+    {
+      "id": 2504622,
+      "city": "Beni Mered",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 92749,
+      "club_exception": false
+    },
+    {
+      "id": 2497849,
+      "city": "El Khroub",
+      "region_id": "ALG-04",
+      "region": "Constantine",
+      "country": "ALG",
+      "population": 90122,
+      "club_exception": false
+    },
+    {
+      "id": 2490584,
+      "city": "Maghnia",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 87373,
+      "club_exception": false
+    },
+    {
+      "id": 2498543,
+      "city": "El Bayadh",
+      "region_id": "ALG-42",
+      "region": "El Bayadh",
+      "country": "ALG",
+      "population": 85577,
+      "club_exception": false
+    },
+    {
+      "id": 2494610,
+      "city": "Hamma Bouziane",
+      "region_id": "ALG-04",
+      "region": "Constantine",
+      "country": "ALG",
+      "population": 83603,
+      "club_exception": false
+    },
+    {
+      "id": 2478216,
+      "city": "Tamanghasset",
+      "region_id": "ALG-53",
+      "region": "Tamanrasset",
+      "country": "ALG",
+      "population": 81752,
+      "club_exception": false
+    },
+    {
+      "id": 2482886,
+      "city": "Rouissat",
+      "region_id": "ALG-50",
+      "region": "Ouargla",
+      "country": "ALG",
+      "population": 80784,
+      "club_exception": false
+    },
+    {
+      "id": 2491911,
+      "city": "Khemis Miliana",
+      "region_id": "ALG-35",
+      "region": "Aïn Defla",
+      "country": "ALG",
+      "population": 80512,
+      "club_exception": false
+    },
+    {
+      "id": 2494073,
+      "city": "Hassi Bahbah",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 77000,
+      "club_exception": false
+    },
+    {
+      "id": 2503847,
+      "city": "Birkhadem",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 71722,
+      "club_exception": false
+    },
+    {
+      "id": 2479247,
+      "city": "Sougueur",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 71036,
+      "club_exception": false
+    },
+    {
+      "id": 2507901,
+      "city": "Aïn Témouchent",
+      "region_id": "ALG-36",
+      "region": "Aïn Témouchent",
+      "country": "ALG",
+      "population": 70810,
+      "club_exception": false
+    },
+    {
+      "id": 2503878,
+      "city": "Bir El Ater",
+      "region_id": "ALG-33",
+      "region": "Tébessa",
+      "country": "ALG",
+      "population": 70749,
+      "club_exception": false
+    },
+    {
+      "id": 2502958,
+      "city": "Bouira",
+      "region_id": "ALG-21",
+      "region": "Bouira",
+      "country": "ALG",
+      "population": 68545,
+      "club_exception": false
+    },
+    {
+      "id": 2508813,
+      "city": "Adrar",
+      "region_id": "ALG-34",
+      "region": "Adrar",
+      "country": "ALG",
+      "population": 68276,
+      "club_exception": false
+    },
+    {
+      "id": 2503874,
+      "city": "Bir el Djir",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 68032,
+      "club_exception": false
+    },
+    {
+      "id": 2484620,
+      "city": "Oum el Bouaghi",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 67201,
+      "club_exception": false
+    },
+    {
+      "id": 2481246,
+      "city": "Sidi Aïssa",
+      "region_id": "ALG-27",
+      "region": "M'Sila",
+      "country": "ALG",
+      "population": 66856,
+      "club_exception": false
+    },
+    {
+      "id": 2504072,
+      "city": "Besbes",
+      "region_id": "ALG-44",
+      "region": "El Tarf",
+      "country": "ALG",
+      "population": 66287,
+      "club_exception": false
+    },
+    {
+      "id": 2501404,
+      "city": "Cheria",
+      "region_id": "ALG-33",
+      "region": "Tébessa",
+      "country": "ALG",
+      "population": 66160,
+      "club_exception": false
+    },
+    {
+      "id": 2475860,
+      "city": "Tissemsilt",
+      "region_id": "ALG-56",
+      "region": "Tissemsilt",
+      "country": "ALG",
+      "population": 66084,
+      "club_exception": false
+    },
+    {
+      "id": 2508002,
+      "city": "Aïn M’Lila",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 65371,
+      "club_exception": false
+    },
+    {
+      "id": 2489865,
+      "city": "Mecheria",
+      "region_id": "ALG-49",
+      "region": "Naâma",
+      "country": "ALG",
+      "population": 65043,
+      "club_exception": false
+    },
+    {
+      "id": 11204500,
+      "city": "Ali Mendjeli",
+      "region_id": "ALG-04",
+      "region": "Constantine",
+      "country": "ALG",
+      "population": 64120,
+      "club_exception": false
+    },
+    {
+      "id": 2487452,
+      "city": "Mila",
+      "region_id": "ALG-48",
+      "region": "Mila",
+      "country": "ALG",
+      "population": 63251,
+      "club_exception": false
+    },
+    {
+      "id": 2487293,
+      "city": "Mohammadia",
+      "region_id": "ALG-26",
+      "region": "Mascara",
+      "country": "ALG",
+      "population": 62410,
+      "club_exception": false
+    },
+    {
+      "id": 2491578,
+      "city": "Kolea",
+      "region_id": "ALG-55",
+      "region": "Tipaza",
+      "country": "ALG",
+      "population": 61643,
+      "club_exception": false
+    },
+    {
+      "id": 2479609,
+      "city": "Sig",
+      "region_id": "ALG-26",
+      "region": "Mascara",
+      "country": "ALG",
+      "population": 61373,
+      "club_exception": false
+    },
+    {
+      "id": 12326384,
+      "city": "Taher",
+      "region_id": "ALG-24",
+      "region": "Jijel",
+      "country": "ALG",
+      "population": 60426,
+      "club_exception": false
+    },
+    {
+      "id": 2498954,
+      "city": "Ech Chettia",
+      "region_id": "ALG-41",
+      "region": "Chlef",
+      "country": "ALG",
+      "population": 60170,
+      "club_exception": false
+    },
+    {
+      "id": 2491323,
+      "city": "Ksar el Boukhari",
+      "region_id": "ALG-06",
+      "region": "Médéa",
+      "country": "ALG",
+      "population": 59634,
+      "club_exception": false
+    },
+    {
+      "id": 2495524,
+      "city": "Guerara",
+      "region_id": "ALG-45",
+      "region": "Ghardaïa",
+      "country": "ALG",
+      "population": 58572,
+      "club_exception": false
+    },
+    {
+      "id": 2484933,
+      "city": "Ouled Djellal",
+      "region_id": "ALG-OD",
+      "region": "Ouled Djellal",
+      "country": "ALG",
+      "population": 58481,
+      "club_exception": false
+    },
+    {
+      "id": 2491050,
+      "city": "Larbaâ",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 58295,
+      "club_exception": false
+    },
+    {
+      "id": 2506385,
+      "city": "Arzew",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 58162,
+      "club_exception": false
+    },
+    {
+      "id": 2498305,
+      "city": "El Menia",
+      "region_id": "ALG-EM",
+      "region": "El Menia",
+      "country": "ALG",
+      "population": 57344,
+      "club_exception": false
+    },
+    {
+      "id": 2503181,
+      "city": "Boufarik",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 57162,
+      "club_exception": false
+    },
+    {
+      "id": 2503229,
+      "city": "Boudouaou",
+      "region_id": "ALG-40",
+      "region": "Boumerdès",
+      "country": "ALG",
+      "population": 56398,
+      "club_exception": false
+    },
+    {
+      "id": 2504099,
+      "city": "Berrouaghia",
+      "region_id": "ALG-06",
+      "region": "Médéa",
+      "country": "ALG",
+      "population": 55775,
+      "club_exception": false
+    },
+    {
+      "id": 2507877,
+      "city": "Aïn Touta",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 55736,
+      "club_exception": false
+    },
+    {
+      "id": 2485582,
+      "city": "Oued Rhiou",
+      "region_id": "ALG-51",
+      "region": "Relizane",
+      "country": "ALG",
+      "population": 55430,
+      "club_exception": false
+    },
+    {
+      "id": 2508228,
+      "city": "Aïn Defla",
+      "region_id": "ALG-35",
+      "region": "Aïn Defla",
+      "country": "ALG",
+      "population": 55259,
+      "club_exception": false
+    },
+    {
+      "id": 2499055,
+      "city": "Drean",
+      "region_id": "ALG-44",
+      "region": "El Tarf",
+      "country": "ALG",
+      "population": 55147,
+      "club_exception": false
+    },
+    {
+      "id": 2483757,
+      "city": "Reghaïa",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 54962,
+      "club_exception": false
+    },
+    {
+      "id": 2503755,
+      "city": "Boghni",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 54666,
+      "club_exception": false
+    },
+    {
+      "id": 2501541,
+      "city": "Chelghoum el Aïd",
+      "region_id": "ALG-48",
+      "region": "Mila",
+      "country": "ALG",
+      "population": 54495,
+      "club_exception": false
+    },
+    {
+      "id": 2494065,
+      "city": "Assi Bou Nif",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 53700,
+      "club_exception": false
+    },
+    {
+      "id": 2503669,
+      "city": "Bordj El Bahri",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 52816,
+      "club_exception": false
+    },
+    {
+      "id": 2490183,
+      "city": "Mansoûra",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 52285,
+      "club_exception": false
+    },
+    {
+      "id": 2497269,
+      "city": "En Nedjma",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 51665,
+      "club_exception": false
+    },
+    {
+      "id": 2491335,
+      "city": "Ksar Chellala",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 51451,
+      "club_exception": false
+    },
+    {
+      "id": 2507979,
+      "city": "Aïn Oulmene",
+      "region_id": "ALG-12",
+      "region": "Sétif",
+      "country": "ALG",
+      "population": 51207,
+      "club_exception": false
+    },
+    {
+      "id": 2475612,
+      "city": "Tolga",
+      "region_id": "ALG-19",
+      "region": "Biskra",
+      "country": "ALG",
+      "population": 50575,
+      "club_exception": false
+    },
+    {
+      "id": 2496232,
+      "city": "Frenda",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 49376,
+      "club_exception": false
+    },
+    {
+      "id": 2508102,
+      "city": "Aïn Fakroun",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 48804,
+      "club_exception": false
+    },
+    {
+      "id": 2495601,
+      "city": "Guemar",
+      "region_id": "ALG-43",
+      "region": "El Oued",
+      "country": "ALG",
+      "population": 48413,
+      "club_exception": false
+    },
+    {
+      "id": 2487882,
+      "city": "Merouana",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 47646,
+      "club_exception": false
+    },
+    {
+      "id": 2507943,
+      "city": "Aïn Sefra",
+      "region_id": "ALG-49",
+      "region": "Naâma",
+      "country": "ALG",
+      "population": 47415,
+      "club_exception": false
+    },
+    {
+      "id": 2485540,
+      "city": "Ouenza",
+      "region_id": "ALG-33",
+      "region": "Tébessa",
+      "country": "ALG",
+      "population": 47312,
+      "club_exception": false
+    },
+    {
+      "id": 2491913,
+      "city": "Khemis el Khechna",
+      "region_id": "ALG-40",
+      "region": "Boumerdès",
+      "country": "ALG",
+      "population": 46965,
+      "club_exception": false
+    },
+    {
+      "id": 2499193,
+      "city": "Douéra",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 46266,
+      "club_exception": false
+    },
+    {
+      "id": 2497509,
+      "city": "El Milia",
+      "region_id": "ALG-24",
+      "region": "Jijel",
+      "country": "ALG",
+      "population": 45945,
+      "club_exception": false
+    },
+    {
+      "id": 2476301,
+      "city": "Tindouf",
+      "region_id": "ALG-54",
+      "region": "Tindouf",
+      "country": "ALG",
+      "population": 45610,
+      "club_exception": false
+    },
+    {
+      "id": 2482090,
+      "city": "Sedrata",
+      "region_id": "ALG-52",
+      "region": "Souk Ahras",
+      "country": "ALG",
+      "population": 45300,
+      "club_exception": false
+    },
+    {
+      "id": 12640239,
+      "city": "Sidi Amar",
+      "region_id": "ALG-37",
+      "region": "Annaba",
+      "country": "ALG",
+      "population": 45148,
+      "club_exception": false
+    },
+    {
+      "id": 2483936,
+      "city": "Ras El Oued",
+      "region_id": "ALG-39",
+      "region": "Bordj Bou Arreridj",
+      "country": "ALG",
+      "population": 44947,
+      "club_exception": false
+    },
+    {
+      "id": 2503641,
+      "city": "Bordj Menaïel",
+      "region_id": "ALG-40",
+      "region": "Boumerdès",
+      "country": "ALG",
+      "population": 44572,
+      "club_exception": false
+    },
+    {
+      "id": 2485618,
+      "city": "Oued Fodda",
+      "region_id": "ALG-41",
+      "region": "Chlef",
+      "country": "ALG",
+      "population": 44523,
+      "club_exception": false
+    },
+    {
+      "id": 2494029,
+      "city": "Hassi Messaoud",
+      "region_id": "ALG-50",
+      "region": "Ouargla",
+      "country": "ALG",
+      "population": 44478,
+      "club_exception": false
+    },
+    {
+      "id": 2503468,
+      "city": "Boû Arfa",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 44143,
+      "club_exception": false
+    },
+    {
+      "id": 2479161,
+      "city": "Sour el Ghozlane",
+      "region_id": "ALG-21",
+      "region": "Bouira",
+      "country": "ALG",
+      "population": 43985,
+      "club_exception": false
+    },
+    {
+      "id": 2487444,
+      "city": "Miliana",
+      "region_id": "ALG-35",
+      "region": "Aïn Defla",
+      "country": "ALG",
+      "population": 43366,
+      "club_exception": false
+    },
+    {
+      "id": 2491134,
+      "city": "Lakhdaria",
+      "region_id": "ALG-21",
+      "region": "Bouira",
+      "country": "ALG",
+      "population": 42886,
+      "club_exception": false
+    },
+    {
+      "id": 2478876,
+      "city": "Tadjenanet",
+      "region_id": "ALG-48",
+      "region": "Mila",
+      "country": "ALG",
+      "population": 41833,
+      "club_exception": false
+    },
+    {
+      "id": 2477528,
+      "city": "Tazoult-Lambese",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 41636,
+      "club_exception": false
+    },
+    {
+      "id": 2499104,
+      "city": "Draa el Mizan",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 41263,
+      "club_exception": false
+    },
+    {
+      "id": 2476396,
+      "city": "Timizart",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 41158,
+      "club_exception": false
+    },
+    {
+      "id": 2477462,
+      "city": "Tebesbest",
+      "region_id": "ALG-TG",
+      "region": "Touggourt",
+      "country": "ALG",
+      "population": 41091,
+      "club_exception": false
+    },
+    {
+      "id": 2502939,
+      "city": "Bou Ismaïl",
+      "region_id": "ALG-55",
+      "region": "Tipaza",
+      "country": "ALG",
+      "population": 40984,
+      "club_exception": false
+    },
+    {
+      "id": 2488722,
+      "city": "Meftah",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 40878,
+      "club_exception": false
+    },
+    {
+      "id": 2479183,
+      "city": "Souma",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 40745,
+      "club_exception": false
+    },
+    {
+      "id": 2484835,
+      "city": "Ouled Moussa",
+      "region_id": "ALG-40",
+      "region": "Boumerdès",
+      "country": "ALG",
+      "population": 40692,
+      "club_exception": false
+    },
+    {
+      "id": 2482939,
+      "city": "Rouached",
+      "region_id": "ALG-48",
+      "region": "Mila",
+      "country": "ALG",
+      "population": 40263,
+      "club_exception": false
+    },
+    {
+      "id": 2493956,
+      "city": "Héliopolis",
+      "region_id": "ALG-23",
+      "region": "Guelma",
+      "country": "ALG",
+      "population": 40139,
+      "club_exception": false
+    },
+    {
+      "id": 2476700,
+      "city": "Tighenif",
+      "region_id": "ALG-26",
+      "region": "Mascara",
+      "country": "ALG",
+      "population": 39938,
+      "club_exception": false
+    },
+    {
+      "id": 2504581,
+      "city": "Béni Saf",
+      "region_id": "ALG-36",
+      "region": "Aïn Témouchent",
+      "country": "ALG",
+      "population": 39749,
+      "club_exception": false
+    },
+    {
+      "id": 2498172,
+      "city": "El Hadjira",
+      "region_id": "ALG-50",
+      "region": "Ouargla",
+      "country": "ALG",
+      "population": 39744,
+      "club_exception": false
+    },
+    {
+      "id": 2487620,
+      "city": "Metlili Chaamba",
+      "region_id": "ALG-45",
+      "region": "Ghardaïa",
+      "country": "ALG",
+      "population": 39588,
+      "club_exception": false
+    },
+    {
+      "id": 2498775,
+      "city": "El Abiodh Sidi Cheikh",
+      "region_id": "ALG-42",
+      "region": "El Bayadh",
+      "country": "ALG",
+      "population": 39283,
+      "club_exception": false
+    },
+    {
+      "id": 2497655,
+      "city": "El Meghaïer",
+      "region_id": "ALG-MG",
+      "region": "El M'Ghair",
+      "country": "ALG",
+      "population": 39106,
+      "club_exception": false
+    },
+    {
+      "id": 2497060,
+      "city": "Es Sénia",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 39064,
+      "club_exception": false
+    },
+    {
+      "id": 2480368,
+      "city": "Sidi Khaled",
+      "region_id": "ALG-OD",
+      "region": "Ouled Djellal",
+      "country": "ALG",
+      "population": 38987,
+      "club_exception": false
+    },
+    {
+      "id": 2503147,
+      "city": "Bougara",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 38352,
+      "club_exception": false
+    },
+    {
+      "id": 2507646,
+      "city": "Akbou",
+      "region_id": "ALG-18",
+      "region": "Béjaïa",
+      "country": "ALG",
+      "population": 38291,
+      "club_exception": false
+    },
+    {
+      "id": 2508295,
+      "city": "’Aïn Azel",
+      "region_id": "ALG-12",
+      "region": "Sétif",
+      "country": "ALG",
+      "population": 37970,
+      "club_exception": false
+    },
+    {
+      "id": 2500889,
+      "city": "Dar El Beïda",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 37311,
+      "club_exception": false
+    },
+    {
+      "id": 2508174,
+      "city": "Aïn el Bya",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 37241,
+      "club_exception": false
+    },
+    {
+      "id": 2500737,
+      "city": "Debila",
+      "region_id": "ALG-43",
+      "region": "El Oued",
+      "country": "ALG",
+      "population": 36834,
+      "club_exception": false
+    },
+    {
+      "id": 2501362,
+      "city": "Chetouane",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 36776,
+      "club_exception": false
+    },
+    {
+      "id": 2506404,
+      "city": "Arris",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 36641,
+      "club_exception": false
+    },
+    {
+      "id": 2489922,
+      "city": "M’Daourouch",
+      "region_id": "ALG-52",
+      "region": "Souk Ahras",
+      "country": "ALG",
+      "population": 36351,
+      "club_exception": false
+    },
+    {
+      "id": 2508119,
+      "city": "Aïn El Turk",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 36326,
+      "club_exception": false
+    },
+    {
+      "id": 2508225,
+      "city": "’Aïn Deheb",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 36146,
+      "club_exception": false
+    },
+    {
+      "id": 2480618,
+      "city": "Sidi ech Chahmi",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 35512,
+      "club_exception": false
+    },
+    {
+      "id": 2497988,
+      "city": "El Kala",
+      "region_id": "ALG-44",
+      "region": "El Tarf",
+      "country": "ALG",
+      "population": 35449,
+      "club_exception": false
+    },
+    {
+      "id": 2498752,
+      "city": "El Affroun",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 35074,
+      "club_exception": false
+    },
+    {
+      "id": 2500282,
+      "city": "Djamaa",
+      "region_id": "ALG-MG",
+      "region": "El M'Ghair",
+      "country": "ALG",
+      "population": 34920,
+      "club_exception": false
+    },
+    {
+      "id": 2490297,
+      "city": "Makouda",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 34515,
+      "club_exception": false
+    },
+    {
+      "id": 2508010,
+      "city": "Aïn Merane",
+      "region_id": "ALG-41",
+      "region": "Chlef",
+      "country": "ALG",
+      "population": 34413,
+      "club_exception": false
+    },
+    {
+      "id": 2501440,
+      "city": "Cherchell",
+      "region_id": "ALG-55",
+      "region": "Tipaza",
+      "country": "ALG",
+      "population": 34372,
+      "club_exception": false
+    },
+    {
+      "id": 2483968,
+      "city": "Râs el Aïoun",
+      "region_id": "ALG-03",
+      "region": "Batna",
+      "country": "ALG",
+      "population": 34167,
+      "club_exception": false
+    },
+    {
+      "id": 2503654,
+      "city": "Bordj Ghdir",
+      "region_id": "ALG-39",
+      "region": "Bordj Bou Arreridj",
+      "country": "ALG",
+      "population": 34136,
+      "club_exception": false
+    },
+    {
+      "id": 2504553,
+      "city": "Beni Tamou",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 33846,
+      "club_exception": false
+    },
+    {
+      "id": 2494962,
+      "city": "Hadjout",
+      "region_id": "ALG-55",
+      "region": "Tipaza",
+      "country": "ALG",
+      "population": 33830,
+      "club_exception": false
+    },
+    {
+      "id": 2505915,
+      "city": "Azzaba",
+      "region_id": "ALG-31",
+      "region": "Skikda",
+      "country": "ALG",
+      "population": 33766,
+      "club_exception": false
+    },
+    {
+      "id": 2504703,
+      "city": "Beni Douala",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 33611,
+      "club_exception": false
+    },
+    {
+      "id": 2507912,
+      "city": "Aïn Taya",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 33575,
+      "club_exception": false
+    },
+    {
+      "id": 2498590,
+      "city": "El Attaf",
+      "region_id": "ALG-35",
+      "region": "Aïn Defla",
+      "country": "ALG",
+      "population": 33349,
+      "club_exception": false
+    },
+    {
+      "id": 2498614,
+      "city": "El Arrouch",
+      "region_id": "ALG-31",
+      "region": "Skikda",
+      "country": "ALG",
+      "population": 33085,
+      "club_exception": false
+    },
+    {
+      "id": 2483761,
+      "city": "Reggane",
+      "region_id": "ALG-34",
+      "region": "Adrar",
+      "country": "ALG",
+      "population": 32974,
+      "club_exception": false
+    },
+    {
+      "id": 2498667,
+      "city": "El Aouinet",
+      "region_id": "ALG-33",
+      "region": "Tébessa",
+      "country": "ALG",
+      "population": 32971,
+      "club_exception": false
+    },
+    {
+      "id": 2508130,
+      "city": "’Aïn el Melh",
+      "region_id": "ALG-27",
+      "region": "M'Sila",
+      "country": "ALG",
+      "population": 32880,
+      "club_exception": false
+    },
+    {
+      "id": 2496059,
+      "city": "Gdyel",
+      "region_id": "ALG-09",
+      "region": "Oran",
+      "country": "ALG",
+      "population": 32774,
+      "club_exception": false
+    },
+    {
+      "id": 2492809,
+      "city": "Kaïs",
+      "region_id": "ALG-47",
+      "region": "Khenchela",
+      "country": "ALG",
+      "population": 32668,
+      "club_exception": false
+    },
+    {
+      "id": 2478226,
+      "city": "Tamalous",
+      "region_id": "ALG-31",
+      "region": "Skikda",
+      "country": "ALG",
+      "population": 32579,
+      "club_exception": false
+    },
+    {
+      "id": 2482211,
+      "city": "Sebdou",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 32570,
+      "club_exception": false
+    },
+    {
+      "id": 2508268,
+      "city": "Aïn Bessem",
+      "region_id": "ALG-21",
+      "region": "Bouira",
+      "country": "ALG",
+      "population": 32548,
+      "club_exception": false
+    },
+    {
+      "id": 6930641,
+      "city": "In Salah",
+      "region_id": "ALG-IS",
+      "region": "In Salah",
+      "country": "ALG",
+      "population": 32518,
+      "club_exception": false
+    },
+    {
+      "id": 2507926,
+      "city": "Aïn Smara",
+      "region_id": "ALG-04",
+      "region": "Constantine",
+      "country": "ALG",
+      "population": 32057,
+      "club_exception": false
+    },
+    {
+      "id": 2492920,
+      "city": "Djidiouia",
+      "region_id": "ALG-51",
+      "region": "Relizane",
+      "country": "ALG",
+      "population": 31996,
+      "club_exception": false
+    },
+    {
+      "id": 2505651,
+      "city": "Barbacha",
+      "region_id": "ALG-18",
+      "region": "Béjaïa",
+      "country": "ALG",
+      "population": 31983,
+      "club_exception": false
+    },
+    {
+      "id": 2503156,
+      "city": "Bougaa",
+      "region_id": "ALG-12",
+      "region": "Sétif",
+      "country": "ALG",
+      "population": 31922,
+      "club_exception": false
+    },
+    {
+      "id": 2508184,
+      "city": "’Aïn el Bell",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 31916,
+      "club_exception": false
+    },
+    {
+      "id": 2476412,
+      "city": "El Had",
+      "region_id": "ALG-18",
+      "region": "Béjaïa",
+      "country": "ALG",
+      "population": 31890,
+      "club_exception": false
+    },
+    {
+      "id": 2483649,
+      "city": "Remchi",
+      "region_id": "ALG-15",
+      "region": "Tlemcen",
+      "country": "ALG",
+      "population": 31837,
+      "club_exception": false
+    },
+    {
+      "id": 2488716,
+      "city": "Megarine",
+      "region_id": "ALG-TG",
+      "region": "Touggourt",
+      "country": "ALG",
+      "population": 31711,
+      "club_exception": false
+    },
+    {
+      "id": 2488616,
+      "city": "Mehdia daira de meghila",
+      "region_id": "ALG-13",
+      "region": "Tiaret",
+      "country": "ALG",
+      "population": 31396,
+      "club_exception": false
+    },
+    {
+      "id": 2508275,
+      "city": "’Aïn Benian",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 31102,
+      "club_exception": false
+    },
+    {
+      "id": 2496241,
+      "city": "Freha",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 31068,
+      "club_exception": false
+    },
+    {
+      "id": 2479966,
+      "city": "Sidi Moussa",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 30887,
+      "club_exception": false
+    },
+    {
+      "id": 2491042,
+      "city": "L’Arbaa Naït Irathen",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 30609,
+      "club_exception": false
+    },
+    {
+      "id": 2508059,
+      "city": "Aïn Kercha",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 30575,
+      "club_exception": false
+    },
+    {
+      "id": 2485572,
+      "city": "Oued Sly",
+      "region_id": "ALG-41",
+      "region": "Chlef",
+      "country": "ALG",
+      "population": 30504,
+      "club_exception": false
+    },
+    {
+      "id": 2483000,
+      "city": "Robbah",
+      "region_id": "ALG-43",
+      "region": "El Oued",
+      "country": "ALG",
+      "population": 30446,
+      "club_exception": false
+    },
+    {
+      "id": 2502962,
+      "city": "Bouinan",
+      "region_id": "ALG-20",
+      "region": "Blida",
+      "country": "ALG",
+      "population": 30271,
+      "club_exception": false
+    },
+    {
+      "id": 2504110,
+      "city": "Berriane",
+      "region_id": "ALG-45",
+      "region": "Ghardaïa",
+      "country": "ALG",
+      "population": 30170,
+      "club_exception": false
+    },
+    {
+      "id": 2487805,
+      "city": "Meskiana",
+      "region_id": "ALG-29",
+      "region": "Oum El Bouaghi",
+      "country": "ALG",
+      "population": 30071,
+      "club_exception": false
+    },
+    {
+      "id": 2479203,
+      "city": "Lardjem",
+      "region_id": "ALG-56",
+      "region": "Tissemsilt",
+      "country": "ALG",
+      "population": 30000,
+      "club_exception": false
+    },
+    {
+      "id": 2484187,
+      "city": "Raïs Hamidou",
+      "region_id": "ALG-01",
+      "region": "Alger",
+      "country": "ALG",
+      "population": 30000,
+      "club_exception": false
+    },
+    {
+      "id": 2498000,
+      "city": "El Idrissia",
+      "region_id": "ALG-22",
+      "region": "Djelfa",
+      "country": "ALG",
+      "population": 29856,
+      "club_exception": false
+    },
+    {
+      "id": 2481058,
+      "city": "Sidi Amrane",
+      "region_id": "ALG-MG",
+      "region": "El M'Ghair",
+      "country": "ALG",
+      "population": 29734,
+      "club_exception": false
+    },
+    {
+      "id": 2508455,
+      "city": "Ahmed Bel Hadj",
+      "region_id": "ALG-37",
+      "region": "Annaba",
+      "country": "ALG",
+      "population": 29629,
+      "club_exception": false
+    },
+    {
+      "id": 2488500,
+      "city": "Mekla",
+      "region_id": "ALG-14",
+      "region": "Tizi Ouzou",
+      "country": "ALG",
+      "population": 29560,
+      "club_exception": false
+    },
+    {
+      "id": 2479916,
+      "city": "Sidi Okba",
+      "region_id": "ALG-19",
+      "region": "Biskra",
+      "country": "ALG",
+      "population": 29499,
+      "club_exception": false
+    }
+  ],
+  "rank": 28
+}

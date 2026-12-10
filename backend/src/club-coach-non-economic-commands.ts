@@ -13,7 +13,7 @@ export async function recordInteractiveCoachAccess(db:Database,session:ClubSessi
  const plan=await prepareCoachActivityObservation(db,session.actor.id,now,session);
  const notices=plan.contractId!==null&&plan.clubKey?coachContractInboxStatements(db,plan.contractId,plan.clubKey,plan.events,now):[];
  await db.batch([...plan.guards,...plan.effects,...notices]);
- return {clubAuthority:await sessionClubAuthority(db,session.actor.id,now)};
+ return {clubAuthority:await sessionClubAuthority(db,session,now)};
 }
 export async function disableCoachRenewal(db:Database,session:ClubSessionIdentity,contractId:string,version:number,now:number){
  const plan=await prepareCoachRenewalOptOut(db,session,contractId,version,now);

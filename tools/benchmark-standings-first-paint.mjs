@@ -62,7 +62,7 @@ try{
     }
     if(value?.ready!=="complete"||value.count!==16||value.mobileCount!==16||value.paint===null||!value.perf?.complete||!value.perf?.mobile)throw Error("Incomplete render: "+JSON.stringify({viewport,revision,cache,value}));
     const sample={viewport,revision,cache,iteration:i,fcpMs:value.paint,firstRowMs:value.perf.first,allRowsMs:value.perf.complete,mobileRowsMs:value.perf.mobile};
-    report.samples.push(sample);console.log("FA_PERF "+JSON.stringify(sample));
+    report.samples.push(sample);console.log("FC_PERF "+JSON.stringify(sample));
    }
   }
  }
@@ -71,7 +71,7 @@ try{
   const xs=report.samples.filter(x=>x.viewport===viewport&&x.cache===cache&&x.revision===revision);
   report.summary.push({viewport,cache,revision,n:xs.length,fcpMedianMs:median(xs.map(x=>x.fcpMs)),allRowsMedianMs:median(xs.map(x=>x.allRowsMs)),mobileRowsMedianMs:median(xs.map(x=>x.mobileRowsMs))});
  }
- console.log("FA_PERF_SUMMARY "+JSON.stringify(report.summary));
+ console.log("FC_PERF_SUMMARY "+JSON.stringify(report.summary));
 }finally{
  ws?.close();proc.kill();for(const x of servers)await new Promise(done=>x.server.close(done));await rm(dir,{recursive:true,force:true});await writeFile(output,JSON.stringify(report,null,2)+"\n");
 }

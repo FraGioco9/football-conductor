@@ -1,0 +1,2706 @@
+{
+  "code": "BRA",
+  "cities": [
+    {
+      "id": 3448439,
+      "city": "São Paulo",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 12400232,
+      "club_exception": false
+    },
+    {
+      "id": 3451190,
+      "city": "Rio de Janeiro",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 6747815,
+      "club_exception": false
+    },
+    {
+      "id": 3469058,
+      "city": "Brasília",
+      "region_id": "BRA-07",
+      "region": "Distrito Federal",
+      "country": "BRA",
+      "population": 2817381,
+      "club_exception": false
+    },
+    {
+      "id": 3470127,
+      "city": "Belo Horizonte",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 2721564,
+      "club_exception": false
+    },
+    {
+      "id": 3450554,
+      "city": "Salvador",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 2711840,
+      "club_exception": false
+    },
+    {
+      "id": 3399415,
+      "city": "Fortaleza",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 2400000,
+      "club_exception": false
+    },
+    {
+      "id": 3663517,
+      "city": "Manaus",
+      "region_id": "BRA-04",
+      "region": "Amazonas",
+      "country": "BRA",
+      "population": 2219580,
+      "club_exception": false
+    },
+    {
+      "id": 3464975,
+      "city": "Curitiba",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 1948626,
+      "club_exception": false
+    },
+    {
+      "id": 3390760,
+      "city": "Recife",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 1653461,
+      "club_exception": false
+    },
+    {
+      "id": 3462377,
+      "city": "Goiânia",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 1536097,
+      "club_exception": false
+    },
+    {
+      "id": 3405870,
+      "city": "Belém",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 1499641,
+      "club_exception": false
+    },
+    {
+      "id": 3452925,
+      "city": "Porto Alegre",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 1488252,
+      "club_exception": false
+    },
+    {
+      "id": 3461786,
+      "city": "Guarulhos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 1345364,
+      "club_exception": false
+    },
+    {
+      "id": 3395981,
+      "city": "Maceió",
+      "region_id": "BRA-02",
+      "region": "Alagoas",
+      "country": "BRA",
+      "population": 1031597,
+      "club_exception": false
+    },
+    {
+      "id": 3467865,
+      "city": "Campinas",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 1031554,
+      "club_exception": false
+    },
+    {
+      "id": 3388368,
+      "city": "São Luís",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 917237,
+      "club_exception": false
+    },
+    {
+      "id": 3467747,
+      "city": "Campo Grande",
+      "region_id": "BRA-11",
+      "region": "Mato Grosso do Sul",
+      "country": "BRA",
+      "population": 906092,
+      "club_exception": false
+    },
+    {
+      "id": 3394023,
+      "city": "Natal",
+      "region_id": "BRA-22",
+      "region": "Rio Grande do Norte",
+      "country": "BRA",
+      "population": 896708,
+      "club_exception": false
+    },
+    {
+      "id": 3386496,
+      "city": "Teresina",
+      "region_id": "BRA-20",
+      "region": "Piauí",
+      "country": "BRA",
+      "population": 871126,
+      "club_exception": false
+    },
+    {
+      "id": 3464374,
+      "city": "Duque de Caxias",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 866347,
+      "club_exception": false
+    },
+    {
+      "id": 3456160,
+      "city": "Nova Iguaçu",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 843046,
+      "club_exception": false
+    },
+    {
+      "id": 3449344,
+      "city": "São Bernardo do Campo",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 840499,
+      "club_exception": false
+    },
+    {
+      "id": 3397277,
+      "city": "João Pessoa",
+      "region_id": "BRA-17",
+      "region": "Paraíba",
+      "country": "BRA",
+      "population": 817511,
+      "club_exception": false
+    },
+    {
+      "id": 3447399,
+      "city": "Sorocaba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 762172,
+      "club_exception": false
+    },
+    {
+      "id": 3445831,
+      "city": "Uberlândia",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 754954,
+      "club_exception": false
+    },
+    {
+      "id": 3455775,
+      "city": "Osasco",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 728615,
+      "club_exception": false
+    },
+    {
+      "id": 3448636,
+      "city": "São José dos Campos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 727078,
+      "club_exception": false
+    },
+    {
+      "id": 3451328,
+      "city": "Ribeirão Preto",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 698642,
+      "club_exception": false
+    },
+    {
+      "id": 3471872,
+      "city": "Aracaju",
+      "region_id": "BRA-28",
+      "region": "Sergipe",
+      "country": "BRA",
+      "population": 664908,
+      "club_exception": false
+    },
+    {
+      "id": 3459712,
+      "city": "Joinville",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 664500,
+      "club_exception": false
+    },
+    {
+      "id": 3449701,
+      "city": "Santo André",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 662373,
+      "club_exception": false
+    },
+    {
+      "id": 6317344,
+      "city": "Jaboatão dos Guararapes",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 644037,
+      "club_exception": false
+    },
+    {
+      "id": 3465624,
+      "city": "Contagem",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 627123,
+      "club_exception": false
+    },
+    {
+      "id": 3465038,
+      "city": "Cuiabá",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 618124,
+      "club_exception": false
+    },
+    {
+      "id": 3463478,
+      "city": "Feira de Santana",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 616272,
+      "club_exception": false
+    },
+    {
+      "id": 3458449,
+      "city": "Londrina",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 581382,
+      "club_exception": false
+    },
+    {
+      "id": 3662762,
+      "city": "Porto Velho",
+      "region_id": "BRA-24",
+      "region": "Rondônia",
+      "country": "BRA",
+      "population": 548952,
+      "club_exception": false
+    },
+    {
+      "id": 3459505,
+      "city": "Juiz de Fora",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 540756,
+      "club_exception": false
+    },
+    {
+      "id": 3407669,
+      "city": "Ananindeua",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 535547,
+      "club_exception": false
+    },
+    {
+      "id": 6316406,
+      "city": "Aparecida de Goiânia",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 527796,
+      "club_exception": false
+    },
+    {
+      "id": 3447779,
+      "city": "Serra",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 520653,
+      "club_exception": false
+    },
+    {
+      "id": 3470142,
+      "city": "Belford Roxo",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 518384,
+      "club_exception": false
+    },
+    {
+      "id": 3456283,
+      "city": "Niterói",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 515317,
+      "club_exception": false
+    },
+    {
+      "id": 3396016,
+      "city": "Macapá",
+      "region_id": "BRA-03",
+      "region": "Amapá",
+      "country": "BRA",
+      "population": 512902,
+      "club_exception": false
+    },
+    {
+      "id": 3463237,
+      "city": "Florianópolis",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 508826,
+      "club_exception": false
+    },
+    {
+      "id": 3467693,
+      "city": "Campos dos Goytacazes",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 483540,
+      "club_exception": false
+    },
+    {
+      "id": 3448639,
+      "city": "Sao Jose do Rio Preto",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 480393,
+      "club_exception": false
+    },
+    {
+      "id": 3466537,
+      "city": "Caxias do Sul",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 479599,
+      "club_exception": false
+    },
+    {
+      "id": 3448877,
+      "city": "São João de Meriti",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 466536,
+      "club_exception": false
+    },
+    {
+      "id": 3403642,
+      "city": "Campina Grande",
+      "region_id": "BRA-17",
+      "region": "Paraíba",
+      "country": "BRA",
+      "population": 443911,
+      "club_exception": false
+    },
+    {
+      "id": 3459462,
+      "city": "Jundiaí",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 443221,
+      "club_exception": false
+    },
+    {
+      "id": 3453643,
+      "city": "Piracicaba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 440835,
+      "club_exception": false
+    },
+    {
+      "id": 3456814,
+      "city": "Montes Claros",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 437601,
+      "club_exception": false
+    },
+    {
+      "id": 7290718,
+      "city": "Barra da Tijuca",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 421438,
+      "club_exception": false
+    },
+    {
+      "id": 3664980,
+      "city": "Boa Vista",
+      "region_id": "BRA-25",
+      "region": "Roraima",
+      "country": "BRA",
+      "population": 419652,
+      "club_exception": false
+    },
+    {
+      "id": 3662574,
+      "city": "Rio Branco",
+      "region_id": "BRA-01",
+      "region": "Acre",
+      "country": "BRA",
+      "population": 419452,
+      "club_exception": false
+    },
+    {
+      "id": 3449433,
+      "city": "Santos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 418608,
+      "club_exception": false
+    },
+    {
+      "id": 3392242,
+      "city": "Petrolina",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 418444,
+      "club_exception": false
+    },
+    {
+      "id": 3457381,
+      "city": "Mauá",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 418261,
+      "club_exception": false
+    },
+    {
+      "id": 3457671,
+      "city": "Maringá",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 409657,
+      "club_exception": false
+    },
+    {
+      "id": 3464739,
+      "city": "Diadema",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 403579,
+      "club_exception": false
+    },
+    {
+      "id": 3402655,
+      "city": "Caruaru",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 402290,
+      "club_exception": false
+    },
+    {
+      "id": 3444914,
+      "city": "Vitória da Conquista",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 396613,
+      "club_exception": false
+    },
+    {
+      "id": 3445026,
+      "city": "Vila Velha",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 394930,
+      "club_exception": false
+    },
+    {
+      "id": 3470279,
+      "city": "Bauru",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 392947,
+      "club_exception": false
+    },
+    {
+      "id": 3466998,
+      "city": "Carapicuíba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 386984,
+      "club_exception": false
+    },
+    {
+      "id": 3470044,
+      "city": "Betim",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 384000,
+      "club_exception": false
+    },
+    {
+      "id": 3402429,
+      "city": "Caucaia",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 378406,
+      "club_exception": false
+    },
+    {
+      "id": 3466954,
+      "city": "Cariacica",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 376200,
+      "club_exception": false
+    },
+    {
+      "id": 3460644,
+      "city": "Itaquaquecetuba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 369275,
+      "club_exception": false
+    },
+    {
+      "id": 3466779,
+      "city": "Cascavel",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 368195,
+      "club_exception": false
+    },
+    {
+      "id": 3452465,
+      "city": "Praia Grande",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 367400,
+      "club_exception": false
+    },
+    {
+      "id": 3463011,
+      "city": "Franca",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 365494,
+      "club_exception": false
+    },
+    {
+      "id": 3393536,
+      "city": "Olinda",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 364717,
+      "club_exception": false
+    },
+    {
+      "id": 3469968,
+      "city": "Blumenau",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 361261,
+      "club_exception": false
+    },
+    {
+      "id": 3389353,
+      "city": "Santarém",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 360871,
+      "club_exception": false
+    },
+    {
+      "id": 3445839,
+      "city": "Uberaba",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 356781,
+      "club_exception": false
+    },
+    {
+      "id": 3448632,
+      "city": "São José dos Pinhais",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 349880,
+      "club_exception": false
+    },
+    {
+      "id": 3451353,
+      "city": "Ribeirão das Neves",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 346971,
+      "club_exception": false
+    },
+    {
+      "id": 3392740,
+      "city": "Paulista",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 342167,
+      "club_exception": false
+    },
+    {
+      "id": 3448136,
+      "city": "São Vicente",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 338326,
+      "club_exception": false
+    },
+    {
+      "id": 3454244,
+      "city": "Pelotas",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 336150,
+      "club_exception": false
+    },
+    {
+      "id": 3467467,
+      "city": "Canoas",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 328291,
+      "club_exception": false
+    },
+    {
+      "id": 3457001,
+      "city": "Mogi das Cruzes",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 325746,
+      "club_exception": false
+    },
+    {
+      "id": 3446682,
+      "city": "Taubaté",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 322397,
+      "club_exception": false
+    },
+    {
+      "id": 3468031,
+      "city": "Camaçari",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 321636,
+      "club_exception": false
+    },
+    {
+      "id": 3447212,
+      "city": "Suzano",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 320261,
+      "club_exception": false
+    },
+    {
+      "id": 3472287,
+      "city": "Anápolis",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 319587,
+      "club_exception": false
+    },
+    {
+      "id": 3470353,
+      "city": "Barueri",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 316473,
+      "club_exception": false
+    },
+    {
+      "id": 3444924,
+      "city": "Vitória",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 312656,
+      "club_exception": false
+    },
+    {
+      "id": 3474574,
+      "city": "Palmas",
+      "region_id": "BRA-31",
+      "region": "Tocantins",
+      "country": "BRA",
+      "population": 306296,
+      "club_exception": false
+    },
+    {
+      "id": 6317872,
+      "city": "Parauapebas",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 305771,
+      "club_exception": false
+    },
+    {
+      "id": 3397147,
+      "city": "Juazeiro do Norte",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 305531,
+      "club_exception": false
+    },
+    {
+      "id": 3445451,
+      "city": "Várzea Grande",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 300078,
+      "club_exception": false
+    },
+    {
+      "id": 3463030,
+      "city": "Foz do Iguaçu",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 297352,
+      "club_exception": false
+    },
+    {
+      "id": 3448744,
+      "city": "São José",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 295658,
+      "club_exception": false
+    },
+    {
+      "id": 3454031,
+      "city": "Petrópolis",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 294926,
+      "club_exception": false
+    },
+    {
+      "id": 3461789,
+      "city": "Guarujá",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 294871,
+      "club_exception": false
+    },
+    {
+      "id": 3460845,
+      "city": "Itajaí",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 294850,
+      "club_exception": false
+    },
+    {
+      "id": 3453186,
+      "city": "Ponta Grossa",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 292177,
+      "club_exception": false
+    },
+    {
+      "id": 3458575,
+      "city": "Limeira",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 291869,
+      "club_exception": false
+    },
+    {
+      "id": 3449072,
+      "city": "São Gonçalo",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 285439,
+      "club_exception": false
+    },
+    {
+      "id": 3395503,
+      "city": "Marabá",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 283542,
+      "club_exception": false
+    },
+    {
+      "id": 3466296,
+      "city": "Chapecó",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 282648,
+      "club_exception": false
+    },
+    {
+      "id": 3444876,
+      "city": "Volta Redonda",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 279971,
+      "club_exception": false
+    },
+    {
+      "id": 3447259,
+      "city": "Sumaré",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 279545,
+      "club_exception": false
+    },
+    {
+      "id": 3447186,
+      "city": "Taboão da Serra",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 273542,
+      "club_exception": false
+    },
+    {
+      "id": 3398269,
+      "city": "Imperatriz",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 273110,
+      "club_exception": false
+    },
+    {
+      "id": 3450083,
+      "city": "Santa Maria",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 271735,
+      "club_exception": false
+    },
+    {
+      "id": 3392998,
+      "city": "Parnamirim",
+      "region_id": "BRA-22",
+      "region": "Rio Grande do Norte",
+      "country": "BRA",
+      "population": 271713,
+      "club_exception": false
+    },
+    {
+      "id": 3462315,
+      "city": "Governador Valadares",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 266561,
+      "club_exception": false
+    },
+    {
+      "id": 3449319,
+      "city": "São Carlos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 266427,
+      "club_exception": false
+    },
+    {
+      "id": 3462089,
+      "city": "Gravataí",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 265074,
+      "club_exception": false
+    },
+    {
+      "id": 3394682,
+      "city": "Mossoró",
+      "region_id": "BRA-22",
+      "region": "Rio Grande do Norte",
+      "country": "BRA",
+      "population": 264577,
+      "club_exception": false
+    },
+    {
+      "id": 3458266,
+      "city": "Macaé",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 264439,
+      "club_exception": false
+    },
+    {
+      "id": 3464460,
+      "city": "Dourados",
+      "region_id": "BRA-11",
+      "region": "Mato Grosso do Sul",
+      "country": "BRA",
+      "population": 264017,
+      "club_exception": false
+    },
+    {
+      "id": 3450909,
+      "city": "Rondonópolis",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 263708,
+      "club_exception": false
+    },
+    {
+      "id": 3464305,
+      "city": "Embu das Artes",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 259788,
+      "club_exception": false
+    },
+    {
+      "id": 3388441,
+      "city": "São José de Ribamar",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 259164,
+      "club_exception": false
+    },
+    {
+      "id": 3461311,
+      "city": "Indaiatuba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 256223,
+      "club_exception": false
+    },
+    {
+      "id": 3397154,
+      "city": "Juazeiro",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 256122,
+      "club_exception": false
+    },
+    {
+      "id": 3456068,
+      "city": "Novo Hamburgo",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 253841,
+      "club_exception": false
+    },
+    {
+      "id": 3465284,
+      "city": "Cotia",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 253608,
+      "club_exception": false
+    },
+    {
+      "id": 3395473,
+      "city": "Maracanaú",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 251613,
+      "club_exception": false
+    },
+    {
+      "id": 3460370,
+      "city": "Jacareí",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 250952,
+      "club_exception": false
+    },
+    {
+      "id": 3472343,
+      "city": "Americana",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 246655,
+      "club_exception": false
+    },
+    {
+      "id": 6316328,
+      "city": "Águas Lindas de Goiás",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 245352,
+      "club_exception": false
+    },
+    {
+      "id": 3458142,
+      "city": "Magé",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 244142,
+      "club_exception": false
+    },
+    {
+      "id": 3407327,
+      "city": "Arapiraca",
+      "region_id": "BRA-02",
+      "region": "Alagoas",
+      "country": "BRA",
+      "population": 243906,
+      "club_exception": false
+    },
+    {
+      "id": 3451055,
+      "city": "Rio Verde",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 241494,
+      "club_exception": false
+    },
+    {
+      "id": 3460718,
+      "city": "Itapevi",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 240961,
+      "club_exception": false
+    },
+    {
+      "id": 3460950,
+      "city": "Itaboraí",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 240040,
+      "club_exception": false
+    },
+    {
+      "id": 3447624,
+      "city": "Sete Lagoas",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 238909,
+      "club_exception": false
+    },
+    {
+      "id": 3468615,
+      "city": "Cabo Frio",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 238438,
+      "club_exception": false
+    },
+    {
+      "id": 3457692,
+      "city": "Marília",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 237627,
+      "club_exception": false
+    },
+    {
+      "id": 3461655,
+      "city": "Hortolândia",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 236641,
+      "club_exception": false
+    },
+    {
+      "id": 3461144,
+      "city": "Ipatinga",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 235311,
+      "club_exception": false
+    },
+    {
+      "id": 3452324,
+      "city": "Presidente Prudente",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 234706,
+      "club_exception": false
+    },
+    {
+      "id": 3465927,
+      "city": "Colombo",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 232212,
+      "club_exception": false
+    },
+    {
+      "id": 3445156,
+      "city": "Viamão",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 231996,
+      "club_exception": false
+    },
+    {
+      "id": 3464688,
+      "city": "Divinópolis",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 231091,
+      "club_exception": false
+    },
+    {
+      "id": 3465196,
+      "city": "Criciúma",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 227438,
+      "club_exception": false
+    },
+    {
+      "id": 6318696,
+      "city": "Sinop",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 223780,
+      "club_exception": false
+    },
+    {
+      "id": 3455478,
+      "city": "Palhoça",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 222598,
+      "club_exception": false
+    },
+    {
+      "id": 3458329,
+      "city": "Luziânia",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 221262,
+      "club_exception": false
+    },
+    {
+      "id": 3450144,
+      "city": "Santa Luzia",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 219132,
+      "club_exception": false
+    },
+    {
+      "id": 6318856,
+      "city": "Valparaíso de Goiás",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 218416,
+      "club_exception": false
+    },
+    {
+      "id": 3404545,
+      "city": "Cabo de Santo Agostinho",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 216969,
+      "club_exception": false
+    },
+    {
+      "id": 3387296,
+      "city": "Sobral",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 216519,
+      "club_exception": false
+    },
+    {
+      "id": 3454857,
+      "city": "Passo Fundo",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 214811,
+      "club_exception": false
+    },
+    {
+      "id": 3457708,
+      "city": "Maricá",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 211986,
+      "club_exception": false
+    },
+    {
+      "id": 3448622,
+      "city": "São Leopoldo",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 209229,
+      "club_exception": false
+    },
+    {
+      "id": 3471859,
+      "city": "Araçatuba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 208415,
+      "club_exception": false
+    },
+    {
+      "id": 3456223,
+      "city": "Nossa Senhora do Socorro",
+      "region_id": "BRA-28",
+      "region": "Sergipe",
+      "country": "BRA",
+      "population": 204081,
+      "club_exception": false
+    },
+    {
+      "id": 6317464,
+      "city": "Lauro de Freitas",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 203331,
+      "club_exception": false
+    },
+    {
+      "id": 3451234,
+      "city": "Rio Claro",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 201418,
+      "club_exception": false
+    },
+    {
+      "id": 3460102,
+      "city": "Jaraguá do Sul",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 199519,
+      "club_exception": false
+    },
+    {
+      "id": 3451138,
+      "city": "Rio Grande",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 198935,
+      "club_exception": false
+    },
+    {
+      "id": 3468376,
+      "city": "Cachoeiro de Itapemirim",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 198342,
+      "club_exception": false
+    },
+    {
+      "id": 3460949,
+      "city": "Itabuna",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 196344,
+      "club_exception": false
+    },
+    {
+      "id": 3402591,
+      "city": "Castanhal",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 192256,
+      "club_exception": false
+    },
+    {
+      "id": 3456166,
+      "city": "Nova Friburgo",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 189939,
+      "club_exception": false
+    },
+    {
+      "id": 3461879,
+      "city": "Guarapuava",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 189630,
+      "club_exception": false
+    },
+    {
+      "id": 3450404,
+      "city": "Santa Bárbara d'Oeste",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 189456,
+      "club_exception": false
+    },
+    {
+      "id": 3461408,
+      "city": "Ilhéus",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 189149,
+      "club_exception": false
+    },
+    {
+      "id": 3454865,
+      "city": "Alvorada",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 187315,
+      "club_exception": false
+    },
+    {
+      "id": 3458498,
+      "city": "Linhares",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 183797,
+      "club_exception": false
+    },
+    {
+      "id": 3407357,
+      "city": "Araguaína",
+      "region_id": "BRA-31",
+      "region": "Tocantins",
+      "country": "BRA",
+      "population": 183024,
+      "club_exception": false
+    },
+    {
+      "id": 3452640,
+      "city": "Porto Seguro",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 182630,
+      "club_exception": false
+    },
+    {
+      "id": 3470636,
+      "city": "Barra Mansa",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 181679,
+      "club_exception": false
+    },
+    {
+      "id": 3461563,
+      "city": "Ibirité",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 179582,
+      "club_exception": false
+    },
+    {
+      "id": 3463422,
+      "city": "Ferraz de Vasconcelos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 179198,
+      "club_exception": false
+    },
+    {
+      "id": 3472177,
+      "city": "Angra dos Reis",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 179120,
+      "club_exception": false
+    },
+    {
+      "id": 3469092,
+      "city": "Bragança Paulista",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 176811,
+      "club_exception": false
+    },
+    {
+      "id": 3446606,
+      "city": "Teresópolis",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 176735,
+      "club_exception": false
+    },
+    {
+      "id": 3460535,
+      "city": "Itu",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 175047,
+      "club_exception": false
+    },
+    {
+      "id": 3447854,
+      "city": "Senador Canedo",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 175042,
+      "club_exception": false
+    },
+    {
+      "id": 3386361,
+      "city": "Timon",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 174465,
+      "club_exception": false
+    },
+    {
+      "id": 3449324,
+      "city": "São Caetano do Sul",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 172693,
+      "club_exception": false
+    },
+    {
+      "id": 3453837,
+      "city": "Pindamonhangaba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 172681,
+      "club_exception": false
+    },
+    {
+      "id": 3458930,
+      "city": "Lages",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 172458,
+      "club_exception": false
+    },
+    {
+      "id": 3453303,
+      "city": "Poços de Caldas",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 172339,
+      "club_exception": false
+    },
+    {
+      "id": 3470583,
+      "city": "Barreiras",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 171634,
+      "club_exception": false
+    },
+    {
+      "id": 3393001,
+      "city": "Parnaíba",
+      "region_id": "BRA-20",
+      "region": "Piauí",
+      "country": "BRA",
+      "population": 170491,
+      "club_exception": false
+    },
+    {
+      "id": 3471766,
+      "city": "Araraquara",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 168468,
+      "club_exception": false
+    },
+    {
+      "id": 3451205,
+      "city": "Rio das Ostras",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 168099,
+      "club_exception": false
+    },
+    {
+      "id": 3462980,
+      "city": "Francisco Morato",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 165139,
+      "club_exception": false
+    },
+    {
+      "id": 3460728,
+      "city": "Itapetininga",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 164256,
+      "club_exception": false
+    },
+    {
+      "id": 3449948,
+      "city": "Santana de Parnaíba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 163787,
+      "club_exception": false
+    },
+    {
+      "id": 3402383,
+      "city": "Caxias",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 163546,
+      "club_exception": false
+    },
+    {
+      "id": 3460748,
+      "city": "Itapecerica da Serra",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 163003,
+      "club_exception": false
+    },
+    {
+      "id": 3471697,
+      "city": "Araucária",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 162247,
+      "club_exception": false
+    },
+    {
+      "id": 3452525,
+      "city": "Pouso Alegre",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 162133,
+      "club_exception": false
+    },
+    {
+      "id": 3472766,
+      "city": "Alagoinhas",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 161196,
+      "club_exception": false
+    },
+    {
+      "id": 3446370,
+      "city": "Toledo",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 160701,
+      "club_exception": false
+    },
+    {
+      "id": 3403741,
+      "city": "Camaragibe",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 160318,
+      "club_exception": false
+    },
+    {
+      "id": 3457000,
+      "city": "Mogi Guaçu",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 160318,
+      "club_exception": false
+    },
+    {
+      "id": 3454783,
+      "city": "Patos de Minas",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 159235,
+      "club_exception": false
+    },
+    {
+      "id": 3471335,
+      "city": "Atibaia",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 158647,
+      "club_exception": false
+    },
+    {
+      "id": 3408424,
+      "city": "Abaetetuba",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 158188,
+      "club_exception": false
+    },
+    {
+      "id": 3456290,
+      "city": "Nilópolis",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 155500,
+      "club_exception": false
+    },
+    {
+      "id": 3468879,
+      "city": "Brusque",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 155307,
+      "club_exception": false
+    },
+    {
+      "id": 6317837,
+      "city": "Paço do Lumiar",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 155307,
+      "club_exception": false
+    },
+    {
+      "id": 3399058,
+      "city": "Garanhuns",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 151803,
+      "club_exception": false
+    },
+    {
+      "id": 3455070,
+      "city": "Paranaguá",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 150104,
+      "club_exception": false
+    },
+    {
+      "id": 3389321,
+      "city": "Santa Rita",
+      "region_id": "BRA-17",
+      "region": "Paraíba",
+      "country": "BRA",
+      "population": 149910,
+      "club_exception": false
+    },
+    {
+      "id": 3452073,
+      "city": "Queimados",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 149093,
+      "club_exception": false
+    },
+    {
+      "id": 6317123,
+      "city": "Fazenda Rio Grande",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 148873,
+      "club_exception": false
+    },
+    {
+      "id": 6318755,
+      "city": "Teixeira de Freitas",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 145216,
+      "club_exception": false
+    },
+    {
+      "id": 3469136,
+      "city": "Botucatu",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 145155,
+      "club_exception": false
+    },
+    {
+      "id": 3462964,
+      "city": "Franco da Rocha",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 144849,
+      "club_exception": false
+    },
+    {
+      "id": 3467736,
+      "city": "Campo Largo",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 144504,
+      "club_exception": false
+    },
+    {
+      "id": 3446098,
+      "city": "Três Lagoas",
+      "region_id": "BRA-11",
+      "region": "Mato Grosso do Sul",
+      "country": "BRA",
+      "population": 143523,
+      "club_exception": false
+    },
+    {
+      "id": 3446621,
+      "city": "Teófilo Otoni",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 142851,
+      "club_exception": false
+    },
+    {
+      "id": 3446038,
+      "city": "Trindade",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 142431,
+      "club_exception": false
+    },
+    {
+      "id": 3468403,
+      "city": "Cachoeirinha",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 141503,
+      "club_exception": false
+    },
+    {
+      "id": 3450594,
+      "city": "Salto",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 141111,
+      "club_exception": false
+    },
+    {
+      "id": 3925033,
+      "city": "Ji Paraná",
+      "region_id": "BRA-24",
+      "region": "Rondônia",
+      "country": "BRA",
+      "population": 140101,
+      "club_exception": false
+    },
+    {
+      "id": 3471039,
+      "city": "Balneário Camboriú",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 139155,
+      "club_exception": false
+    },
+    {
+      "id": 3406429,
+      "city": "Barcarena",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 139076,
+      "club_exception": false
+    },
+    {
+      "id": 3401545,
+      "city": "Crato",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 139027,
+      "club_exception": false
+    },
+    {
+      "id": 3397909,
+      "city": "Itapipoca",
+      "region_id": "BRA-06",
+      "region": "Ceará",
+      "country": "BRA",
+      "population": 138978,
+      "club_exception": false
+    },
+    {
+      "id": 3465644,
+      "city": "Conselheiro Lafaiete",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 138946,
+      "club_exception": false
+    },
+    {
+      "id": 3407882,
+      "city": "Altamira",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 138749,
+      "club_exception": false
+    },
+    {
+      "id": 3445162,
+      "city": "Vespasiano",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 138583,
+      "club_exception": false
+    },
+    {
+      "id": 3450269,
+      "city": "Santa Cruz do Sul",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 138270,
+      "club_exception": false
+    },
+    {
+      "id": 3471715,
+      "city": "Araruama",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 137906,
+      "club_exception": false
+    },
+    {
+      "id": 3451668,
+      "city": "Resende",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 137697,
+      "club_exception": false
+    },
+    {
+      "id": 3445487,
+      "city": "Varginha",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 136467,
+      "club_exception": false
+    },
+    {
+      "id": 3461888,
+      "city": "Guarapari",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 136311,
+      "club_exception": false
+    },
+    {
+      "id": 3471758,
+      "city": "Araras",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 135744,
+      "club_exception": false
+    },
+    {
+      "id": 3397967,
+      "city": "Itaituba",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 135369,
+      "club_exception": false
+    },
+    {
+      "id": 3471910,
+      "city": "Apucarana",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 134910,
+      "club_exception": false
+    },
+    {
+      "id": 3448519,
+      "city": "São Mateus",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 134423,
+      "club_exception": false
+    },
+    {
+      "id": 3403697,
+      "city": "Cametá",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 134184,
+      "club_exception": false
+    },
+    {
+      "id": 3384987,
+      "city": "Vitória de Santo Antão",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 134084,
+      "club_exception": false
+    },
+    {
+      "id": 3444866,
+      "city": "Votorantim",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 133510,
+      "club_exception": false
+    },
+    {
+      "id": 3460005,
+      "city": "Jaú",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 133497,
+      "club_exception": false
+    },
+    {
+      "id": 3405006,
+      "city": "Bragança",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 132489,
+      "club_exception": false
+    },
+    {
+      "id": 3445578,
+      "city": "Valinhos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 132258,
+      "club_exception": false
+    },
+    {
+      "id": 3388847,
+      "city": "São Félix do Xingu",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 132138,
+      "club_exception": false
+    },
+    {
+      "id": 3448031,
+      "city": "Sapucaia do Sul",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 132107,
+      "club_exception": false
+    },
+    {
+      "id": 3450817,
+      "city": "Sabará",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 129380,
+      "club_exception": false
+    },
+    {
+      "id": 3465944,
+      "city": "Colatina",
+      "region_id": "BRA-08",
+      "region": "Espírito Santo",
+      "country": "BRA",
+      "population": 129301,
+      "club_exception": false
+    },
+    {
+      "id": 3446692,
+      "city": "Tatuí",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 129130,
+      "club_exception": false
+    },
+    {
+      "id": 3470073,
+      "city": "Bento Gonçalves",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 127977,
+      "club_exception": false
+    },
+    {
+      "id": 3459943,
+      "city": "Jequié",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 127475,
+      "club_exception": false
+    },
+    {
+      "id": 3470451,
+      "city": "Barretos",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 126957,
+      "club_exception": false
+    },
+    {
+      "id": 3447651,
+      "city": "Sertãozinho",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 126887,
+      "club_exception": false
+    },
+    {
+      "id": 3470858,
+      "city": "Barbacena",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 125317,
+      "club_exception": false
+    },
+    {
+      "id": 3471798,
+      "city": "Arapongas",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 124838,
+      "club_exception": false
+    },
+    {
+      "id": 6318714,
+      "city": "Sorriso",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 124665,
+      "club_exception": false
+    },
+    {
+      "id": 3460899,
+      "city": "Itaguaí",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 123980,
+      "club_exception": false
+    },
+    {
+      "id": 3467081,
+      "city": "Caraguatatuba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 123389,
+      "club_exception": false
+    },
+    {
+      "id": 3469989,
+      "city": "Birigui",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 123340,
+      "club_exception": false
+    },
+    {
+      "id": 3445782,
+      "city": "Umuarama",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 123059,
+      "club_exception": false
+    },
+    {
+      "id": 3398352,
+      "city": "Igarassu",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 123017,
+      "club_exception": false
+    },
+    {
+      "id": 3460598,
+      "city": "Itatiba",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 122581,
+      "club_exception": false
+    },
+    {
+      "id": 3471196,
+      "city": "Bagé",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 121335,
+      "club_exception": false
+    },
+    {
+      "id": 3463690,
+      "city": "Eunápolis",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 121067,
+      "club_exception": false
+    },
+    {
+      "id": 3456147,
+      "city": "Nova Lima",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 120959,
+      "club_exception": false
+    },
+    {
+      "id": 3445679,
+      "city": "Uruguaiana",
+      "region_id": "BRA-23",
+      "region": "Rio Grande do Sul",
+      "country": "BRA",
+      "population": 120819,
+      "club_exception": false
+    },
+    {
+      "id": 3472518,
+      "city": "Almirante Tamandaré",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 119825,
+      "club_exception": false
+    },
+    {
+      "id": 6317548,
+      "city": "Marituba",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 119437,
+      "club_exception": false
+    },
+    {
+      "id": 3392734,
+      "city": "Paulo Afonso",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 119418,
+      "club_exception": false
+    },
+    {
+      "id": 3466692,
+      "city": "Catanduva",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 119275,
+      "club_exception": false
+    },
+    {
+      "id": 3391360,
+      "city": "Santana",
+      "region_id": "BRA-03",
+      "region": "Amapá",
+      "country": "BRA",
+      "population": 118803,
+      "club_exception": false
+    },
+    {
+      "id": 3471691,
+      "city": "Araxá",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 118786,
+      "club_exception": false
+    },
+    {
+      "id": 3453535,
+      "city": "Piraquara",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 118730,
+      "club_exception": false
+    },
+    {
+      "id": 3447998,
+      "city": "Sarandi",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 118455,
+      "club_exception": false
+    },
+    {
+      "id": 3388376,
+      "city": "São Lourenço da Mata",
+      "region_id": "BRA-30",
+      "region": "Pernambuco",
+      "country": "BRA",
+      "population": 118258,
+      "club_exception": false
+    },
+    {
+      "id": 3460960,
+      "city": "Itabira",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 118053,
+      "club_exception": false
+    },
+    {
+      "id": 3460170,
+      "city": "Jandira",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 118045,
+      "club_exception": false
+    },
+    {
+      "id": 3461859,
+      "city": "Guaratinguetá",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 118044,
+      "club_exception": false
+    },
+    {
+      "id": 3471830,
+      "city": "Araguari",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 117808,
+      "club_exception": false
+    },
+    {
+      "id": 3467968,
+      "city": "Camboriú",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 117324,
+      "club_exception": false
+    },
+    {
+      "id": 6317953,
+      "city": "Pinhais",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 117000,
+      "club_exception": false
+    },
+    {
+      "id": 3454847,
+      "city": "Passos",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 116951,
+      "club_exception": false
+    },
+    {
+      "id": 3445993,
+      "city": "Tubarão",
+      "region_id": "BRA-26",
+      "region": "Santa Catarina",
+      "country": "BRA",
+      "population": 116725,
+      "club_exception": false
+    },
+    {
+      "id": 3404817,
+      "city": "Breves",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 116058,
+      "club_exception": false
+    },
+    {
+      "id": 3463140,
+      "city": "Formosa",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 115901,
+      "club_exception": false
+    },
+    {
+      "id": 3388713,
+      "city": "São Gonçalo do Amarante",
+      "region_id": "BRA-22",
+      "region": "Rio Grande do Norte",
+      "country": "BRA",
+      "population": 115838,
+      "club_exception": false
+    },
+    {
+      "id": 3445446,
+      "city": "Várzea Paulista",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 115771,
+      "club_exception": false
+    },
+    {
+      "id": 3451329,
+      "city": "Ribeirão Pires",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 115559,
+      "club_exception": false
+    },
+    {
+      "id": 3385935,
+      "city": "Tucuruí",
+      "region_id": "BRA-16",
+      "region": "Pará",
+      "country": "BRA",
+      "population": 115144,
+      "club_exception": false
+    },
+    {
+      "id": 3465059,
+      "city": "Cubatão",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 114870,
+      "club_exception": false
+    },
+    {
+      "id": 3456117,
+      "city": "Nova Serrana",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 114791,
+      "club_exception": false
+    },
+    {
+      "id": 6318738,
+      "city": "Tangará da Serra",
+      "region_id": "BRA-14",
+      "region": "Mato Grosso",
+      "country": "BRA",
+      "population": 114603,
+      "club_exception": false
+    },
+    {
+      "id": 6318694,
+      "city": "Simões Filho",
+      "region_id": "BRA-05",
+      "region": "Bahia",
+      "country": "BRA",
+      "population": 114559,
+      "club_exception": false
+    },
+    {
+      "id": 3466696,
+      "city": "Catalão",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 114427,
+      "club_exception": false
+    },
+    {
+      "id": 3402000,
+      "city": "Codó",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 114275,
+      "club_exception": false
+    },
+    {
+      "id": 3397893,
+      "city": "Itacoatiara",
+      "region_id": "BRA-04",
+      "region": "Amazonas",
+      "country": "BRA",
+      "population": 113917,
+      "club_exception": false
+    },
+    {
+      "id": 3460522,
+      "city": "Itumbiara",
+      "region_id": "BRA-29",
+      "region": "Goiás",
+      "country": "BRA",
+      "population": 113322,
+      "club_exception": false
+    },
+    {
+      "id": 3460791,
+      "city": "Itanhaém",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 112476,
+      "club_exception": false
+    },
+    {
+      "id": 3663529,
+      "city": "Manacapuru",
+      "region_id": "BRA-04",
+      "region": "Amazonas",
+      "country": "BRA",
+      "population": 111751,
+      "club_exception": false
+    },
+    {
+      "id": 3467978,
+      "city": "Cambé",
+      "region_id": "BRA-18",
+      "region": "Paraná",
+      "country": "BRA",
+      "population": 110923,
+      "club_exception": false
+    },
+    {
+      "id": 3458696,
+      "city": "Lavras",
+      "region_id": "BRA-15",
+      "region": "Minas Gerais",
+      "country": "BRA",
+      "population": 110682,
+      "club_exception": false
+    },
+    {
+      "id": 3448351,
+      "city": "São Pedro da Aldeia",
+      "region_id": "BRA-21",
+      "region": "Rio de Janeiro",
+      "country": "BRA",
+      "population": 110677,
+      "club_exception": false
+    },
+    {
+      "id": 6316298,
+      "city": "Açailândia",
+      "region_id": "BRA-13",
+      "region": "Maranhão",
+      "country": "BRA",
+      "population": 110611,
+      "club_exception": false
+    },
+    {
+      "id": 3454690,
+      "city": "Paulínia",
+      "region_id": "BRA-27",
+      "region": "São Paulo",
+      "country": "BRA",
+      "population": 110537,
+      "club_exception": false
+    }
+  ],
+  "rank": 6
+}

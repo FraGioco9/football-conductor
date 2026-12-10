@@ -1,0 +1,1506 @@
+{
+  "code": "ITA",
+  "rank": 15,
+  "cities": [
+    {
+      "id": 3169070,
+      "city": "Rome",
+      "population": 2318895
+    },
+    {
+      "id": 3173435,
+      "city": "Milan",
+      "population": 1371498
+    },
+    {
+      "id": 3172394,
+      "city": "Naples",
+      "population": 909048
+    },
+    {
+      "id": 3165524,
+      "city": "Turin",
+      "population": 847287
+    },
+    {
+      "id": 2523920,
+      "city": "Palermo",
+      "population": 648260
+    },
+    {
+      "id": 3176219,
+      "city": "Genoa",
+      "population": 580097
+    },
+    {
+      "id": 3181928,
+      "city": "Bologna",
+      "population": 394843
+    },
+    {
+      "id": 3176959,
+      "city": "Florence",
+      "population": 367150
+    },
+    {
+      "id": 3182351,
+      "city": "Bari",
+      "population": 316491
+    },
+    {
+      "id": 2525068,
+      "city": "Catania",
+      "population": 311584
+    },
+    {
+      "id": 3164527,
+      "city": "Verona",
+      "population": 258031
+    },
+    {
+      "id": 2524170,
+      "city": "Messina",
+      "population": 219948
+    },
+    {
+      "id": 3165185,
+      "city": "Trieste",
+      "population": 204338
+    },
+    {
+      "id": 3171728,
+      "city": "Padua",
+      "population": 203725
+    },
+    {
+      "id": 3181554,
+      "city": "Brescia",
+      "population": 200423
+    },
+    {
+      "id": 3165926,
+      "city": "Taranto",
+      "population": 198585
+    },
+    {
+      "id": 3171457,
+      "city": "Parma",
+      "population": 198292
+    },
+    {
+      "id": 3169921,
+      "city": "Prato",
+      "population": 195089
+    },
+    {
+      "id": 3173331,
+      "city": "Modena",
+      "population": 184732
+    },
+    {
+      "id": 2523630,
+      "city": "Reggio Calabria",
+      "population": 182455
+    },
+    {
+      "id": 3169522,
+      "city": "Reggio nell'Emilia",
+      "population": 171944
+    },
+    {
+      "id": 3174659,
+      "city": "Livorno",
+      "population": 157017
+    },
+    {
+      "id": 2525473,
+      "city": "Cagliari",
+      "population": 149257
+    },
+    {
+      "id": 3169361,
+      "city": "Rimini",
+      "population": 148688
+    },
+    {
+      "id": 3173529,
+      "city": "Mestre",
+      "population": 147662
+    },
+    {
+      "id": 3176885,
+      "city": "Foggia",
+      "population": 137032
+    },
+    {
+      "id": 3177090,
+      "city": "Ferrara",
+      "population": 132009
+    },
+    {
+      "id": 3183539,
+      "city": "Acilia-Castel Fusano-Ostia Antica",
+      "population": 129362
+    },
+    {
+      "id": 3168673,
+      "city": "Salerno",
+      "population": 125797
+    },
+    {
+      "id": 3172629,
+      "city": "Monza",
+      "population": 124398
+    },
+    {
+      "id": 2523083,
+      "city": "Siracusa",
+      "population": 121605
+    },
+    {
+      "id": 3182164,
+      "city": "Bergamo",
+      "population": 121200
+    },
+    {
+      "id": 3165243,
+      "city": "Trento",
+      "population": 120709
+    },
+    {
+      "id": 3171180,
+      "city": "Perugia",
+      "population": 120137
+    },
+    {
+      "id": 3171168,
+      "city": "Pescara",
+      "population": 119554
+    },
+    {
+      "id": 3176746,
+      "city": "Forlì",
+      "population": 116696
+    },
+    {
+      "id": 3164419,
+      "city": "Vicenza",
+      "population": 111980
+    },
+    {
+      "id": 3165771,
+      "city": "Terni",
+      "population": 111189
+    },
+    {
+      "id": 3170647,
+      "city": "Pisa",
+      "population": 109960
+    },
+    {
+      "id": 3181913,
+      "city": "Bolzano",
+      "population": 107436
+    },
+    {
+      "id": 3171058,
+      "city": "Piacenza",
+      "population": 103607
+    },
+    {
+      "id": 3172189,
+      "city": "Novara",
+      "population": 101916
+    },
+    {
+      "id": 3182884,
+      "city": "Arezzo",
+      "population": 100734
+    },
+    {
+      "id": 3165072,
+      "city": "Udine",
+      "population": 100170
+    },
+    {
+      "id": 3183072,
+      "city": "Andria",
+      "population": 99784
+    },
+    {
+      "id": 3178957,
+      "city": "Cesena",
+      "population": 97137
+    },
+    {
+      "id": 3175081,
+      "city": "La Spezia",
+      "population": 93288
+    },
+    {
+      "id": 3182340,
+      "city": "Barletta",
+      "population": 93279
+    },
+    {
+      "id": 3183299,
+      "city": "Alessandria",
+      "population": 92104
+    },
+    {
+      "id": 3167096,
+      "city": "Sassari",
+      "population": 91895
+    },
+    {
+      "id": 3183089,
+      "city": "Ancona",
+      "population": 89994
+    },
+    {
+      "id": 6534228,
+      "city": "Guidonia Montecelio",
+      "population": 89165
+    },
+    {
+      "id": 3181528,
+      "city": "Brindisi",
+      "population": 87141
+    },
+    {
+      "id": 3165201,
+      "city": "Treviso",
+      "population": 85760
+    },
+    {
+      "id": 3165456,
+      "city": "Torre del Greco",
+      "population": 85332
+    },
+    {
+      "id": 3174741,
+      "city": "Lido di Ostia",
+      "population": 85301
+    },
+    {
+      "id": 3178229,
+      "city": "Como",
+      "population": 84808
+    },
+    {
+      "id": 3181355,
+      "city": "Busto Arsizio",
+      "population": 82538
+    },
+    {
+      "id": 3166598,
+      "city": "Sesto San Giovanni",
+      "population": 81822
+    },
+    {
+      "id": 3174530,
+      "city": "Lucca",
+      "population": 81748
+    },
+    {
+      "id": 3169984,
+      "city": "Pozzuoli",
+      "population": 81231
+    },
+    {
+      "id": 3169561,
+      "city": "Ravenna",
+      "population": 80868
+    },
+    {
+      "id": 3176923,
+      "city": "Fiumicino",
+      "population": 80738
+    },
+    {
+      "id": 3174953,
+      "city": "Lecce",
+      "population": 80695
+    },
+    {
+      "id": 3164699,
+      "city": "Varese",
+      "population": 80588
+    },
+    {
+      "id": 3176059,
+      "city": "Giugliano in Campania",
+      "population": 80269
+    },
+    {
+      "id": 2525059,
+      "city": "Catanzaro",
+      "population": 78970
+    },
+    {
+      "id": 2524245,
+      "city": "Marsala",
+      "population": 77915
+    },
+    {
+      "id": 3171173,
+      "city": "Pesaro",
+      "population": 77241
+    },
+    {
+      "id": 3176477,
+      "city": "Fuorigrotta",
+      "population": 76521
+    },
+    {
+      "id": 3175058,
+      "city": "Latina",
+      "population": 76305
+    },
+    {
+      "id": 3178671,
+      "city": "Cinisello Balsamo",
+      "population": 75943
+    },
+    {
+      "id": 2524653,
+      "city": "Gela",
+      "population": 75001
+    },
+    {
+      "id": 3182957,
+      "city": "Aprilia",
+      "population": 74977
+    },
+    {
+      "id": 3182714,
+      "city": "Asti",
+      "population": 74348
+    },
+    {
+      "id": 2523650,
+      "city": "Ragusa",
+      "population": 74251
+    },
+    {
+      "id": 3179806,
+      "city": "Casoria",
+      "population": 73918
+    },
+    {
+      "id": 3170621,
+      "city": "Pistoia",
+      "population": 73832
+    },
+    {
+      "id": 3179866,
+      "city": "Caserta",
+      "population": 72844
+    },
+    {
+      "id": 3177838,
+      "city": "Cremona",
+      "population": 71223
+    },
+    {
+      "id": 3180445,
+      "city": "Carpi",
+      "population": 71148
+    },
+    {
+      "id": 3183178,
+      "city": "Altamura",
+      "population": 70539
+    },
+    {
+      "id": 6534232,
+      "city": "Lamezia Terme",
+      "population": 70501
+    },
+    {
+      "id": 3175537,
+      "city": "Imola",
+      "population": 69953
+    },
+    {
+      "id": 2522876,
+      "city": "Trapani",
+      "population": 67531
+    },
+    {
+      "id": 2523665,
+      "city": "Quartu Sant'Elena",
+      "population": 66620
+    },
+    {
+      "id": 3179661,
+      "city": "Castellammare di Stabia",
+      "population": 66164
+    },
+    {
+      "id": 3171366,
+      "city": "Pavia",
+      "population": 65734
+    },
+    {
+      "id": 3173775,
+      "city": "Massa",
+      "population": 64783
+    },
+    {
+      "id": 2524881,
+      "city": "Crotone",
+      "population": 64603
+    },
+    {
+      "id": 3183455,
+      "city": "Afragola",
+      "population": 64470
+    },
+    {
+      "id": 2524907,
+      "city": "Cosenza",
+      "population": 63852
+    },
+    {
+      "id": 2525448,
+      "city": "Caltanissetta",
+      "population": 62797
+    },
+    {
+      "id": 3164433,
+      "city": "Viareggio",
+      "population": 62169
+    },
+    {
+      "id": 3167022,
+      "city": "Savona",
+      "population": 61345
+    },
+    {
+      "id": 3177219,
+      "city": "Fano",
+      "population": 60978
+    },
+    {
+      "id": 3175786,
+      "city": "Grosseto",
+      "population": 60922
+    },
+    {
+      "id": 3173721,
+      "city": "Matera",
+      "population": 60403
+    },
+    {
+      "id": 3172087,
+      "city": "Olbia",
+      "population": 60345
+    },
+    {
+      "id": 3183541,
+      "city": "Acerra",
+      "population": 59910
+    },
+    {
+      "id": 3173287,
+      "city": "Molfetta",
+      "population": 59557
+    },
+    {
+      "id": 3180423,
+      "city": "Carrara",
+      "population": 58666
+    },
+    {
+      "id": 3182179,
+      "city": "Benevento",
+      "population": 58418
+    },
+    {
+      "id": 3164376,
+      "city": "Vigevano",
+      "population": 57970
+    },
+    {
+      "id": 3170921,
+      "city": "Pianura",
+      "population": 57821
+    },
+    {
+      "id": 3174921,
+      "city": "Legnano",
+      "population": 57589
+    },
+    {
+      "id": 3174092,
+      "city": "Manfredonia",
+      "population": 56932
+    },
+    {
+      "id": 3176854,
+      "city": "Foligno",
+      "population": 56918
+    },
+    {
+      "id": 3170027,
+      "city": "Potenza",
+      "population": 56433
+    },
+    {
+      "id": 3173180,
+      "city": "Moncalieri",
+      "population": 56134
+    },
+    {
+      "id": 3177700,
+      "city": "Cuneo",
+      "population": 55980
+    },
+    {
+      "id": 3182007,
+      "city": "Bisceglie",
+      "population": 55385
+    },
+    {
+      "id": 2524119,
+      "city": "Modica",
+      "population": 54456
+    },
+    {
+      "id": 3165803,
+      "city": "Teramo",
+      "population": 54338
+    },
+    {
+      "id": 3179075,
+      "city": "Cerignola",
+      "population": 54056
+    },
+    {
+      "id": 3165322,
+      "city": "Trani",
+      "population": 53981
+    },
+    {
+      "id": 3166548,
+      "city": "Siena",
+      "population": 53901
+    },
+    {
+      "id": 3170116,
+      "city": "Portici",
+      "population": 53801
+    },
+    {
+      "id": 3177363,
+      "city": "Ercolano",
+      "population": 53576
+    },
+    {
+      "id": 3172729,
+      "city": "Montesilvano",
+      "population": 53275
+    },
+    {
+      "id": 2525628,
+      "city": "Bagheria",
+      "population": 53149
+    },
+    {
+      "id": 3179337,
+      "city": "Cava Dè Tirreni",
+      "population": 53130
+    },
+    {
+      "id": 3182640,
+      "city": "Aversa",
+      "population": 52974
+    },
+    {
+      "id": 3164630,
+      "city": "Velletri",
+      "population": 52911
+    },
+    {
+      "id": 3170206,
+      "city": "Ponticelli",
+      "population": 52284
+    },
+    {
+      "id": 3167731,
+      "city": "San Severo",
+      "population": 51919
+    },
+    {
+      "id": 3166830,
+      "city": "Secondigliano",
+      "population": 51874
+    },
+    {
+      "id": 3181995,
+      "city": "Bitonto",
+      "population": 51661
+    },
+    {
+      "id": 2524205,
+      "city": "Mazara del Vallo",
+      "population": 51534
+    },
+    {
+      "id": 3164603,
+      "city": "Venice",
+      "population": 51298
+    },
+    {
+      "id": 2522713,
+      "city": "Vittoria",
+      "population": 50852
+    },
+    {
+      "id": 3176391,
+      "city": "Gallarate",
+      "population": 50439
+    },
+    {
+      "id": 3168843,
+      "city": "Rovigo",
+      "population": 50279
+    },
+    {
+      "id": 3174021,
+      "city": "Marano di Napoli",
+      "population": 49920
+    },
+    {
+      "id": 3170147,
+      "city": "Pordenone",
+      "population": 49878
+    },
+    {
+      "id": 3172287,
+      "city": "Nettuno",
+      "population": 49873
+    },
+    {
+      "id": 2525790,
+      "city": "Acireale",
+      "population": 49477
+    },
+    {
+      "id": 3180991,
+      "city": "Campobasso",
+      "population": 49230
+    },
+    {
+      "id": 3167010,
+      "city": "Scafati",
+      "population": 48702
+    },
+    {
+      "id": 3169231,
+      "city": "Rivoli",
+      "population": 48629
+    },
+    {
+      "id": 3182650,
+      "city": "Avellino",
+      "population": 48104
+    },
+    {
+      "id": 3172269,
+      "city": "Nichelino",
+      "population": 47760
+    },
+    {
+      "id": 3178587,
+      "city": "Civitavecchia",
+      "population": 47543
+    },
+    {
+      "id": 3166576,
+      "city": "Settimo Torinese",
+      "population": 47485
+    },
+    {
+      "id": 3164039,
+      "city": "Viterbo",
+      "population": 47134
+    },
+    {
+      "id": 3182272,
+      "city": "Battipaglia",
+      "population": 47104
+    },
+    {
+      "id": 3169447,
+      "city": "Rho",
+      "population": 47086
+    },
+    {
+      "id": 3167777,
+      "city": "Sanremo",
+      "population": 47043
+    },
+    {
+      "id": 3178784,
+      "city": "Chioggia",
+      "population": 46951
+    },
+    {
+      "id": 3174945,
+      "city": "Lecco",
+      "population": 46580
+    },
+    {
+      "id": 3178388,
+      "city": "Collegno",
+      "population": 46524
+    },
+    {
+      "id": 3178131,
+      "city": "Corato",
+      "population": 46505
+    },
+    {
+      "id": 3171737,
+      "city": "Paderno Dugnano",
+      "population": 46235
+    },
+    {
+      "id": 2523866,
+      "city": "Paternò",
+      "population": 46030
+    },
+    {
+      "id": 3164565,
+      "city": "Vercelli",
+      "population": 45875
+    },
+    {
+      "id": 3168550,
+      "city": "San Benedetto del Tronto",
+      "population": 45873
+    },
+    {
+      "id": 3180172,
+      "city": "Casalnuovo di Napoli",
+      "population": 45796
+    },
+    {
+      "id": 3178283,
+      "city": "Cologno Monzese",
+      "population": 45786
+    },
+    {
+      "id": 3166601,
+      "city": "Sesto Fiorentino",
+      "population": 45656
+    },
+    {
+      "id": 3172244,
+      "city": "Nocera Inferiore",
+      "population": 45608
+    },
+    {
+      "id": 2524123,
+      "city": "Misterbianco",
+      "population": 45542
+    },
+    {
+      "id": 3168309,
+      "city": "San Giorgio a Cremano",
+      "population": 45463
+    },
+    {
+      "id": 3183005,
+      "city": "Anzio",
+      "population": 45403
+    },
+    {
+      "id": 3166465,
+      "city": "Soccavo",
+      "population": 45314
+    },
+    {
+      "id": 3166988,
+      "city": "Scandicci",
+      "population": 44951
+    },
+    {
+      "id": 3176515,
+      "city": "Frosinone",
+      "population": 44505
+    },
+    {
+      "id": 3178796,
+      "city": "Chieti",
+      "population": 44444
+    },
+    {
+      "id": 2525755,
+      "city": "Alcamo",
+      "population": 44431
+    },
+    {
+      "id": 3173914,
+      "city": "Marino",
+      "population": 44142
+    },
+    {
+      "id": 3165475,
+      "city": "Torre Annunziata",
+      "population": 43521
+    },
+    {
+      "id": 3182043,
+      "city": "Biella",
+      "population": 43030
+    },
+    {
+      "id": 3166711,
+      "city": "Seregno",
+      "population": 42760
+    },
+    {
+      "id": 3175532,
+      "city": "Imperia",
+      "population": 42328
+    },
+    {
+      "id": 3170102,
+      "city": "Civitanova Marche",
+      "population": 42251
+    },
+    {
+      "id": 3175860,
+      "city": "Gravina in Puglia",
+      "population": 42210
+    },
+    {
+      "id": 3177608,
+      "city": "Desio",
+      "population": 41960
+    },
+    {
+      "id": 3168429,
+      "city": "San Donà di Piave",
+      "population": 41856
+    },
+    {
+      "id": 3182749,
+      "city": "Ascoli Piceno",
+      "population": 41741
+    },
+    {
+      "id": 3177300,
+      "city": "Faenza",
+      "population": 41714
+    },
+    {
+      "id": 3164672,
+      "city": "Vasto",
+      "population": 41409
+    },
+    {
+      "id": 3180733,
+      "city": "Capannori",
+      "population": 41116
+    },
+    {
+      "id": 3173577,
+      "city": "Merano",
+      "population": 41051
+    },
+    {
+      "id": 3174638,
+      "city": "Lodi",
+      "population": 40767
+    },
+    {
+      "id": 2523194,
+      "city": "Sciacca",
+      "population": 40569
+    },
+    {
+      "id": 3179977,
+      "city": "Cascina",
+      "population": 40512
+    },
+    {
+      "id": 3173995,
+      "city": "Marcianise",
+      "population": 40239
+    },
+    {
+      "id": 3180758,
+      "city": "Cantù",
+      "population": 39917
+    },
+    {
+      "id": 3176843,
+      "city": "Fondi",
+      "population": 39762
+    },
+    {
+      "id": 3168837,
+      "city": "Rozzano",
+      "population": 39731
+    },
+    {
+      "id": 3174051,
+      "city": "Mantua",
+      "population": 39260
+    },
+    {
+      "id": 3169412,
+      "city": "Rieti",
+      "population": 39068
+    },
+    {
+      "id": 3170341,
+      "city": "Pomigliano d'Arco",
+      "population": 38921
+    },
+    {
+      "id": 3163995,
+      "city": "Voghera",
+      "population": 38464
+    },
+    {
+      "id": 2525450,
+      "city": "Caltagirone",
+      "population": 38391
+    },
+    {
+      "id": 3178738,
+      "city": "Ciampino",
+      "population": 38277
+    },
+    {
+      "id": 3182297,
+      "city": "Bassano del Grappa",
+      "population": 38224
+    },
+    {
+      "id": 3167113,
+      "city": "Saronno",
+      "population": 38099
+    },
+    {
+      "id": 3182636,
+      "city": "Avezzano",
+      "population": 37808
+    },
+    {
+      "id": 3173131,
+      "city": "Monopoli",
+      "population": 37738
+    },
+    {
+      "id": 3173841,
+      "city": "Martina Franca",
+      "population": 37685
+    },
+    {
+      "id": 6534256,
+      "city": "Quarto",
+      "population": 37683
+    },
+    {
+      "id": 3174679,
+      "city": "Lissone",
+      "population": 37353
+    },
+    {
+      "id": 3172768,
+      "city": "Monterotondo",
+      "population": 37225
+    },
+    {
+      "id": 3178972,
+      "city": "Cesano Maderno",
+      "population": 36986
+    },
+    {
+      "id": 3175628,
+      "city": "Jesi",
+      "population": 36985
+    },
+    {
+      "id": 3173614,
+      "city": "Melito di Napoli",
+      "population": 36933
+    },
+    {
+      "id": 3167053,
+      "city": "Sassuolo",
+      "population": 36926
+    },
+    {
+      "id": 3178818,
+      "city": "Chieri",
+      "population": 36749
+    },
+    {
+      "id": 3175755,
+      "city": "Grugliasco",
+      "population": 36700
+    },
+    {
+      "id": 3182336,
+      "city": "Barra",
+      "population": 36642
+    },
+    {
+      "id": 2524393,
+      "city": "Licata",
+      "population": 36537
+    },
+    {
+      "id": 3173326,
+      "city": "Modugno",
+      "population": 36384
+    },
+    {
+      "id": 3172154,
+      "city": "Nuoro",
+      "population": 35948
+    },
+    {
+      "id": 3182997,
+      "city": "Aosta",
+      "population": 35261
+    },
+    {
+      "id": 3181931,
+      "city": "Bollate",
+      "population": 35235
+    },
+    {
+      "id": 2525350,
+      "city": "Carini",
+      "population": 35082
+    },
+    {
+      "id": 3182765,
+      "city": "Arzano",
+      "population": 34933
+    },
+    {
+      "id": 3175173,
+      "city": "Lanciano",
+      "population": 34791
+    },
+    {
+      "id": 3181258,
+      "city": "Caivano",
+      "population": 34604
+    },
+    {
+      "id": 2525597,
+      "city": "Barcellona Pozzo di Gotto",
+      "population": 34598
+    },
+    {
+      "id": 3174358,
+      "city": "Maddaloni",
+      "population": 34546
+    },
+    {
+      "id": 2525769,
+      "city": "Adrano",
+      "population": 34446
+    },
+    {
+      "id": 3175986,
+      "city": "Gorizia",
+      "population": 34428
+    },
+    {
+      "id": 3177400,
+      "city": "Empoli",
+      "population": 34394
+    },
+    {
+      "id": 3176733,
+      "city": "Formigine",
+      "population": 34328
+    },
+    {
+      "id": 3183284,
+      "city": "Alghero",
+      "population": 34261
+    },
+    {
+      "id": 3172472,
+      "city": "Mugnano di Napoli",
+      "population": 34231
+    },
+    {
+      "id": 3175298,
+      "city": "Ladispoli",
+      "population": 34204
+    },
+    {
+      "id": 3170676,
+      "city": "Pioltello",
+      "population": 34203
+    },
+    {
+      "id": 3168854,
+      "city": "Rovereto",
+      "population": 34152
+    },
+    {
+      "id": 3170674,
+      "city": "Piombino",
+      "population": 34041
+    },
+    {
+      "id": 3180224,
+      "city": "Casalecchio di Reno",
+      "population": 33789
+    },
+    {
+      "id": 3166917,
+      "city": "Schio",
+      "population": 33740
+    },
+    {
+      "id": 3175121,
+      "city": "L'Aquila",
+      "population": 33691
+    },
+    {
+      "id": 3178004,
+      "city": "Corsico",
+      "population": 33669
+    },
+    {
+      "id": 3167419,
+      "city": "Sant'Antimo",
+      "population": 33561
+    },
+    {
+      "id": 3164617,
+      "city": "Venaria Reale",
+      "population": 33531
+    },
+    {
+      "id": 3176603,
+      "city": "Francavilla Fontana",
+      "population": 33415
+    },
+    {
+      "id": 3180208,
+      "city": "Casale Monferrato",
+      "population": 33213
+    },
+    {
+      "id": 3181495,
+      "city": "Brugherio",
+      "population": 33061
+    },
+    {
+      "id": 2525405,
+      "city": "Canicattì",
+      "population": 32918
+    },
+    {
+      "id": 3173385,
+      "city": "Mira Taglio",
+      "population": 32881
+    },
+    {
+      "id": 3181018,
+      "city": "Campi Bisenzio",
+      "population": 32871
+    },
+    {
+      "id": 3171703,
+      "city": "Pagani",
+      "population": 32835
+    },
+    {
+      "id": 3183573,
+      "city": "Abbiategrasso",
+      "population": 32784
+    },
+    {
+      "id": 3169424,
+      "city": "Riccione",
+      "population": 32744
+    },
+    {
+      "id": 2525764,
+      "city": "Agrigento",
+      "population": 32514
+    },
+    {
+      "id": 3166404,
+      "city": "Somma Vesuviana",
+      "population": 32484
+    },
+    {
+      "id": 3174526,
+      "city": "Lucera",
+      "population": 32222
+    },
+    {
+      "id": 2524236,
+      "city": "Mascalucia",
+      "population": 32179
+    },
+    {
+      "id": 2524786,
+      "city": "Favara",
+      "population": 32110
+    },
+    {
+      "id": 3174719,
+      "city": "Limbiate",
+      "population": 32062
+    },
+    {
+      "id": 2524155,
+      "city": "Milazzo",
+      "population": 31771
+    },
+    {
+      "id": 3167561,
+      "city": "Santa Maria Capua Vetere",
+      "population": 31743
+    },
+    {
+      "id": 2525083,
+      "city": "Castelvetrano",
+      "population": 31680
+    },
+    {
+      "id": 2523964,
+      "city": "Oristano",
+      "population": 31671
+    },
+    {
+      "id": 3183063,
+      "city": "Angri",
+      "population": 31632
+    },
+    {
+      "id": 3177841,
+      "city": "Crema",
+      "population": 31481
+    },
+    {
+      "id": 3175773,
+      "city": "Grottaglie",
+      "population": 31320
+    },
+    {
+      "id": 6457398,
+      "city": "Verbania",
+      "population": 31070
+    },
+    {
+      "id": 3168222,
+      "city": "San Giuliano Milanese",
+      "population": 31050
+    },
+    {
+      "id": 3165773,
+      "city": "Termoli",
+      "population": 31044
+    },
+    {
+      "id": 3165762,
+      "city": "Terracina",
+      "population": 30980
+    },
+    {
+      "id": 3166740,
+      "city": "Senigallia",
+      "population": 30882
+    },
+    {
+      "id": 3173762,
+      "city": "Massafra",
+      "population": 30875
+    },
+    {
+      "id": 3170694,
+      "city": "Pinerolo",
+      "population": 30866
+    },
+    {
+      "id": 3174380,
+      "city": "Macerata",
+      "population": 30842
+    },
+    {
+      "id": 3178197,
+      "city": "Conegliano",
+      "population": 30765
+    },
+    {
+      "id": 2525646,
+      "city": "Augusta",
+      "population": 30723
+    },
+    {
+      "id": 3168931,
+      "city": "Rosignano Marittimo",
+      "population": 30071
+    },
+    {
+      "id": 3173945,
+      "city": "Marigliano",
+      "population": 29901
+    },
+    {
+      "id": 3180792,
+      "city": "Canosa di Puglia",
+      "population": 29847
+    },
+    {
+      "id": 3176561,
+      "city": "Frattamaggiore",
+      "population": 29822
+    },
+    {
+      "id": 8948703,
+      "city": "San Paolo",
+      "population": 29800
+    },
+    {
+      "id": 3172379,
+      "city": "Nardò",
+      "population": 29668
+    },
+    {
+      "id": 8948704,
+      "city": "Monterusciello",
+      "population": 29125
+    },
+    {
+      "id": 3175952,
+      "city": "Gragnano",
+      "population": 29082
+    },
+    {
+      "id": 3179066,
+      "city": "Cernusco sul Naviglio",
+      "population": 29078
+    },
+    {
+      "id": 3175500,
+      "city": "Pallanza-Intra-Suna",
+      "population": 28911
+    },
+    {
+      "id": 3167116,
+      "city": "Sarno",
+      "population": 28837
+    },
+    {
+      "id": 2523871,
+      "city": "Partinico",
+      "population": 28708
+    },
+    {
+      "id": 3178998,
+      "city": "Cervia",
+      "population": 28700
+    },
+    {
+      "id": 3173160,
+      "city": "Mondragone",
+      "population": 28683
+    },
+    {
+      "id": 2525643,
+      "city": "Avola",
+      "population": 28666
+    },
+    {
+      "id": 3173962,
+      "city": "Marghera",
+      "population": 28622
+    },
+    {
+      "id": 3176738,
+      "city": "Formia",
+      "population": 28521
+    },
+    {
+      "id": 3168414,
+      "city": "San Donato Milanese",
+      "population": 28351
+    },
+    {
+      "id": 3166808,
+      "city": "Segrate",
+      "population": 28296
+    },
+    {
+      "id": 3170631,
+      "city": "Piscinola",
+      "population": 27534
+    },
+    {
+      "id": 3174096,
+      "city": "Manduria",
+      "population": 27411
+    },
+    {
+      "id": 3178631,
+      "city": "Cisterna di Latina",
+      "population": 27362
+    },
+    {
+      "id": 3168234,
+      "city": "San Giovanni Rotondo",
+      "population": 27124
+    },
+    {
+      "id": 3169602,
+      "city": "Rapallo",
+      "population": 26993
+    },
+    {
+      "id": 2524006,
+      "city": "Niscemi",
+      "population": 26893
+    },
+    {
+      "id": 3168209,
+      "city": "San Giuseppe Vesuviano",
+      "population": 26888
+    },
+    {
+      "id": 3181683,
+      "city": "Boscoreale",
+      "population": 26861
+    },
+    {
+      "id": 3165178,
+      "city": "Triggiano",
+      "population": 26811
+    },
+    {
+      "id": 3181125,
+      "city": "Camaiore",
+      "population": 26746
+    },
+    {
+      "id": 3173153,
+      "city": "Monfalcone",
+      "population": 26706
+    },
+    {
+      "id": 3183356,
+      "city": "Albano Laziale",
+      "population": 26684
+    }
+  ]
+}

@@ -843,15 +843,15 @@ try{
    assert.equal(await page.locator('#inbox-prev,#inbox-next,#inbox-page-number').count(),0);
    signedIn=false;
    if(language==='en'){
-    // A real storage event from a still-open legacy document must clear private rows and reauthenticate.
+    // A real storage event from a second canonical document must clear private rows and reauthenticate.
     const oldTab=await context.newPage();
     try{
-     await oldTab.route('**/inbox-namespace-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated legacy storage fixture</title>'}));
+     await oldTab.route('**/inbox-namespace-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated canonical storage fixture</title>'}));
      await oldTab.goto(origin+'/inbox-namespace-fixture');
      const priorSessions=sessionReads;
-     await oldTab.evaluate(()=>localStorage.setItem('fa:inbox:session-epoch:v1','legacy-session-switch'));
+     await oldTab.evaluate(()=>localStorage.setItem('fc:inbox:session-epoch:v1','canonical-session-switch'));
      await page.locator('#inbox-login').waitFor();
-     assert.equal(sessionReads,priorSessions+1,'Legacy epoch change must trigger one fresh session check');
+     assert.equal(sessionReads,priorSessions+1,'Canonical epoch change must trigger one fresh session check');
      assert.equal(await page.locator('#inbox-list .inbox-entry').count(),0);
      assert.equal(await page.locator('#app-nav-inbox').count(),0);
     }finally{await oldTab.close()}

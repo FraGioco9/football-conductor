@@ -1,6 +1,6 @@
 # ME-PHYS-15 — Independent 3D flight evaluation protocol
 
-**Status: draft diagnostic protocol / no authentic licensed holdout acquired.** Scope: Football Architect issue #452, PR #455 Draft/HOLD. This document does not grant commercial-use rights, declare that a specific ball is calibrated, change physics-v4, or authorize merge/deploy/D1.
+**Status: draft diagnostic protocol / no authentic licensed holdout acquired.** Scope: Football Conductor issue #452, PR #455 Draft/HOLD. This document does not grant commercial-use rights, declare that a specific ball is calibrated, change physics-v4, or authorize merge/deploy/D1.
 
 ## Minimum observations before quantitative scientific review
 

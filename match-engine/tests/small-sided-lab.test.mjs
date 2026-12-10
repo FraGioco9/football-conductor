@@ -434,6 +434,22 @@ async function runNativeFullFieldReplay(){
     assert.deepEqual(a.starts,b.starts);assert.deepEqual(a.action,b.action);
     assert.deepEqual(a.contactEvidence,b.contactEvidence);
     assert.deepEqual(a.nativeCarryContactEvents,b.nativeCarryContactEvents);
+    // F1-P: both real 22-player sessions consume the same canonical
+    // recorder; session identity is independent, execution keys replay.
+    const deltaA=x.canonicalActionJournalLatest(),deltaB=y.canonicalActionJournalLatest();
+    const comparable=rows=>rows.map(r=>[r.occurrenceId,r.type,r.actorId,r.occurrenceTick,r.recognitionTick,r.source]);
+    const journalA=deltaA.filter(r=>r.kind==='action'),journalB=deltaB.filter(r=>r.kind==='action');
+    // Include non-counting causal evidence, episode lifecycle and outcomes
+    // in the actual replay parity, normalizing only session-local identity.
+    const normalize=rows=>rows.map(r=>JSON.stringify(r).split(r.sessionId).join('action-session'));
+    assert.deepEqual(normalize(deltaA),normalize(deltaB),'whole native journal replay parity');
+    assert.deepEqual(comparable(journalA),comparable(journalB));
+    assert.ok(journalA.every(r=>a.activeIds.includes(r.actorId)&&r.recognitionTick===k&&r.occurrenceTick<=k));
+    if(journalA.length)assert.notEqual(journalA[0].sessionId,journalB[0].sessionId);
+    if(a.action?.actualPhysicsImpulseApplied===true&&['carry','pass','cross','shot','clearance','tackle','interception'].includes(a.action.action))
+     assert.equal(journalA.filter(r=>r.actorId===a.action.playerId&&r.type===a.action.action.toUpperCase()&&r.occurrenceTick===k).length,1);
+    for(const e of a.nativeCarryContactEvents)if(e.kind==='carry')
+     assert.equal(journalA.filter(r=>r.type==='CARRY'&&r.actorId===e.id&&r.occurrenceTick===e.contactStartTick).length,1);
     for(const [actor,pair] of Object.entries(a.contactEvidence.foot.nativePairedFeet??{}))if(pair.started?.length)shoeStartTicks.add(actor+'|'+a.tick);
     for(const event of a.nativeCarryContactEvents){
      const key=event.id+'|'+event.contactStartTick;

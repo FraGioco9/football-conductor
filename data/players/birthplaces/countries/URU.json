@@ -1,0 +1,1563 @@
+{
+  "code": "URU",
+  "cities": [
+    {
+      "id": 3441575,
+      "city": "Montevideo",
+      "region_id": "URU-10",
+      "region": "Montevideo",
+      "country": "URU",
+      "population": 1270737,
+      "club_exception": false
+    },
+    {
+      "id": 3440714,
+      "city": "Salto",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 114084,
+      "club_exception": false
+    },
+    {
+      "id": 3441894,
+      "city": "Maldonado",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 102000,
+      "club_exception": false
+    },
+    {
+      "id": 3440781,
+      "city": "Rivera",
+      "region_id": "URU-13",
+      "region": "Rivera",
+      "country": "URU",
+      "population": 84775,
+      "club_exception": false
+    },
+    {
+      "id": 3441243,
+      "city": "Paysandú",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 81550,
+      "club_exception": false
+    },
+    {
+      "id": 3442057,
+      "city": "Las Piedras",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 69682,
+      "club_exception": false
+    },
+    {
+      "id": 3440034,
+      "city": "Tacuarembó",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 60586,
+      "club_exception": false
+    },
+    {
+      "id": 3441702,
+      "city": "Melo",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 56013,
+      "club_exception": false
+    },
+    {
+      "id": 3443758,
+      "city": "Artigas",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 43897,
+      "club_exception": false
+    },
+    {
+      "id": 3441684,
+      "city": "Mercedes",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 43543,
+      "club_exception": false
+    },
+    {
+      "id": 3442727,
+      "city": "Durazno",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 40279,
+      "club_exception": false
+    },
+    {
+      "id": 3441665,
+      "city": "Minas",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 38645,
+      "club_exception": false
+    },
+    {
+      "id": 3442585,
+      "city": "Florida",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 36471,
+      "club_exception": false
+    },
+    {
+      "id": 3440639,
+      "city": "San José de Mayo",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 35883,
+      "club_exception": false
+    },
+    {
+      "id": 3443013,
+      "city": "Colonia del Sacramento",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 32164,
+      "club_exception": false
+    },
+    {
+      "id": 10098279,
+      "city": "Barros Blancos",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 31650,
+      "club_exception": false
+    },
+    {
+      "id": 3440696,
+      "city": "San Carlos",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 27471,
+      "club_exception": false
+    },
+    {
+      "id": 3440777,
+      "city": "Rocha",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 26784,
+      "club_exception": false
+    },
+    {
+      "id": 3442568,
+      "city": "Fray Bentos",
+      "region_id": "URU-12",
+      "region": "Río Negro",
+      "country": "URU",
+      "population": 26297,
+      "club_exception": false
+    },
+    {
+      "id": 3439781,
+      "city": "Treinta y Tres",
+      "region_id": "URU-19",
+      "region": "Treinta y Tres",
+      "country": "URU",
+      "population": 25890,
+      "club_exception": false
+    },
+    {
+      "id": 3443413,
+      "city": "Canelones",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 24185,
+      "club_exception": false
+    },
+    {
+      "id": 3441354,
+      "city": "Pando",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 24047,
+      "club_exception": false
+    },
+    {
+      "id": 3439748,
+      "city": "Trinidad",
+      "region_id": "URU-06",
+      "region": "Flores",
+      "country": "URU",
+      "population": 22897,
+      "club_exception": false
+    },
+    {
+      "id": 3442098,
+      "city": "La Paz",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 19913,
+      "club_exception": false
+    },
+    {
+      "id": 3443341,
+      "city": "Carmelo",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 18041,
+      "club_exception": false
+    },
+    {
+      "id": 3442778,
+      "city": "Delta del Tigre",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 17973,
+      "club_exception": false
+    },
+    {
+      "id": 3442750,
+      "city": "Dolores",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 17174,
+      "club_exception": false
+    },
+    {
+      "id": 3439525,
+      "city": "Young",
+      "region_id": "URU-12",
+      "region": "Río Negro",
+      "country": "URU",
+      "population": 16756,
+      "club_exception": false
+    },
+    {
+      "id": 3440571,
+      "city": "Santa Lucía",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 16438,
+      "club_exception": false
+    },
+    {
+      "id": 3440963,
+      "city": "Progreso",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 16244,
+      "club_exception": false
+    },
+    {
+      "id": 3441292,
+      "city": "Paso de Carrasco",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 15393,
+      "club_exception": false
+    },
+    {
+      "id": 3440791,
+      "city": "Río Branco",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 14604,
+      "club_exception": false
+    },
+    {
+      "id": 3441273,
+      "city": "Paso de los Toros",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 12985,
+      "club_exception": false
+    },
+    {
+      "id": 3442206,
+      "city": "Juan L. Lacaze",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 12816,
+      "club_exception": false
+    },
+    {
+      "id": 3443631,
+      "city": "Bella Unión",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 12200,
+      "club_exception": false
+    },
+    {
+      "id": 3441988,
+      "city": "Libertad",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 10166,
+      "club_exception": false
+    },
+    {
+      "id": 3440747,
+      "city": "Rosario",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 10085,
+      "club_exception": false
+    },
+    {
+      "id": 3441483,
+      "city": "Nueva Helvecia",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 10054,
+      "club_exception": false
+    },
+    {
+      "id": 3441481,
+      "city": "Nueva Palmira",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 9857,
+      "club_exception": false
+    },
+    {
+      "id": 3443061,
+      "city": "Chui",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 9675,
+      "club_exception": false
+    },
+    {
+      "id": 3440939,
+      "city": "Punta del Este",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 9277,
+      "club_exception": false
+    },
+    {
+      "id": 3480820,
+      "city": "Colonia Nicolich",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 8902,
+      "club_exception": false
+    },
+    {
+      "id": 3440722,
+      "city": "Salinas",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 8626,
+      "club_exception": false
+    },
+    {
+      "id": 3441074,
+      "city": "Piriápolis",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 7968,
+      "club_exception": false
+    },
+    {
+      "id": 3443289,
+      "city": "Castillos",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 7541,
+      "club_exception": false
+    },
+    {
+      "id": 3439787,
+      "city": "Tranqueras",
+      "region_id": "URU-13",
+      "region": "Rivera",
+      "country": "URU",
+      "population": 7235,
+      "club_exception": false
+    },
+    {
+      "id": 3440400,
+      "city": "Sarandí del Yi",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 7176,
+      "club_exception": false
+    },
+    {
+      "id": 3440596,
+      "city": "San Ramón",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 7133,
+      "club_exception": false
+    },
+    {
+      "id": 3442071,
+      "city": "Lascano",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 6976,
+      "club_exception": false
+    },
+    {
+      "id": 3439902,
+      "city": "Tarariras",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 6632,
+      "club_exception": false
+    },
+    {
+      "id": 3441358,
+      "city": "Pan de Azúcar",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 6597,
+      "club_exception": false
+    },
+    {
+      "id": 3442236,
+      "city": "Joaquín Suárez",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 6570,
+      "club_exception": false
+    },
+    {
+      "id": 3440394,
+      "city": "Sarandí Grande",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 6130,
+      "club_exception": false
+    },
+    {
+      "id": 3440379,
+      "city": "Sauce",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 5910,
+      "club_exception": false
+    },
+    {
+      "id": 3443737,
+      "city": "Atlántida",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 5562,
+      "club_exception": false
+    },
+    {
+      "id": 3480822,
+      "city": "Barra de Carrasco",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 5410,
+      "club_exception": false
+    },
+    {
+      "id": 3442221,
+      "city": "José Pedro Varela",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 5118,
+      "club_exception": false
+    },
+    {
+      "id": 3442398,
+      "city": "Guichón",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 5051,
+      "club_exception": false
+    },
+    {
+      "id": 3440021,
+      "city": "Tala",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 4949,
+      "club_exception": false
+    },
+    {
+      "id": 3443352,
+      "city": "Cardona",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 4600,
+      "club_exception": false
+    },
+    {
+      "id": 3439838,
+      "city": "Toledo",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 4397,
+      "club_exception": false
+    },
+    {
+      "id": 3442683,
+      "city": "Empalme Olmos",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 4199,
+      "club_exception": false
+    },
+    {
+      "id": 3440654,
+      "city": "San Jacinto",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 3954,
+      "club_exception": false
+    },
+    {
+      "id": 3439622,
+      "city": "Vergara",
+      "region_id": "URU-19",
+      "region": "Treinta y Tres",
+      "country": "URU",
+      "population": 3810,
+      "club_exception": false
+    },
+    {
+      "id": 3441659,
+      "city": "Minas de Corrales",
+      "region_id": "URU-13",
+      "region": "Rivera",
+      "country": "URU",
+      "population": 3788,
+      "club_exception": false
+    },
+    {
+      "id": 3440554,
+      "city": "Santa Rosa",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 3727,
+      "club_exception": false
+    },
+    {
+      "id": 3442597,
+      "city": "Florencio Sánchez",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 3716,
+      "club_exception": false
+    },
+    {
+      "id": 3439619,
+      "city": "Vichadero",
+      "region_id": "URU-13",
+      "region": "Rivera",
+      "country": "URU",
+      "population": 3698,
+      "club_exception": false
+    },
+    {
+      "id": 10861467,
+      "city": "Marindia",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 3543,
+      "club_exception": false
+    },
+    {
+      "id": 3442105,
+      "city": "La Paloma",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 3495,
+      "club_exception": false
+    },
+    {
+      "id": 3440656,
+      "city": "San Gregorio de Polanco",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 3415,
+      "club_exception": false
+    },
+    {
+      "id": 3441442,
+      "city": "Ombúes de Lavalle",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 3390,
+      "club_exception": false
+    },
+    {
+      "id": 3439696,
+      "city": "Colonia Valdense",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 3235,
+      "club_exception": false
+    },
+    {
+      "id": 3442582,
+      "city": "Fraile Muerto",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 3168,
+      "club_exception": false
+    },
+    {
+      "id": 3442050,
+      "city": "Las Toscas",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 3146,
+      "club_exception": false
+    },
+    {
+      "id": 3439831,
+      "city": "Tomás Gomensoro",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 2872,
+      "club_exception": false
+    },
+    {
+      "id": 3440925,
+      "city": "Quebracho",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 2853,
+      "club_exception": false
+    },
+    {
+      "id": 3442939,
+      "city": "Villa Constitución",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 2846,
+      "club_exception": false
+    },
+    {
+      "id": 3440063,
+      "city": "Solís de Mataojo",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 2825,
+      "club_exception": false
+    },
+    {
+      "id": 3439598,
+      "city": "Villa del Carmen",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 2703,
+      "club_exception": false
+    },
+    {
+      "id": 3442564,
+      "city": "Fray Marcos",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 2701,
+      "club_exception": false
+    },
+    {
+      "id": 3440549,
+      "city": "Santa Teresa",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 2657,
+      "club_exception": false
+    },
+    {
+      "id": 3440762,
+      "city": "Rodríguez",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 2604,
+      "club_exception": false
+    },
+    {
+      "id": 3442716,
+      "city": "Ecilda Paullier",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 2585,
+      "club_exception": false
+    },
+    {
+      "id": 3443697,
+      "city": "Baltasar Brum",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 2531,
+      "club_exception": false
+    },
+    {
+      "id": 3441954,
+      "city": "Los Cerrillos",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 2508,
+      "club_exception": false
+    },
+    {
+      "id": 3443909,
+      "city": "Aiguá",
+      "region_id": "URU-09",
+      "region": "Maldonado",
+      "country": "URU",
+      "population": 2465,
+      "club_exception": false
+    },
+    {
+      "id": 3441476,
+      "city": "Nuevo Berlín",
+      "region_id": "URU-12",
+      "region": "Río Negro",
+      "country": "URU",
+      "population": 2450,
+      "club_exception": false
+    },
+    {
+      "id": 3443280,
+      "city": "Casupá",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 2402,
+      "club_exception": false
+    },
+    {
+      "id": 3440577,
+      "city": "Santa Clara de Olimar",
+      "region_id": "URU-19",
+      "region": "Treinta y Tres",
+      "country": "URU",
+      "population": 2341,
+      "club_exception": false
+    },
+    {
+      "id": 3442299,
+      "city": "Isidoro Noblía",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 2331,
+      "club_exception": false
+    },
+    {
+      "id": 3442233,
+      "city": "José Batlle y Ordóñez",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 2203,
+      "club_exception": false
+    },
+    {
+      "id": 3441377,
+      "city": "Palmitas",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 2123,
+      "club_exception": false
+    },
+    {
+      "id": 3442231,
+      "city": "José Enrique Rodó",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 2120,
+      "club_exception": false
+    },
+    {
+      "id": 3441674,
+      "city": "Migues",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 2109,
+      "club_exception": false
+    },
+    {
+      "id": 3443644,
+      "city": "Belén",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 2033,
+      "club_exception": false
+    },
+    {
+      "id": 3480825,
+      "city": "Pajas Blancas",
+      "region_id": "URU-10",
+      "region": "Montevideo",
+      "country": "URU",
+      "population": 2000,
+      "club_exception": false
+    },
+    {
+      "id": 3440698,
+      "city": "San Bautista",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1905,
+      "club_exception": false
+    },
+    {
+      "id": 3439659,
+      "city": "25 de Mayo",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 1852,
+      "club_exception": false
+    },
+    {
+      "id": 3439661,
+      "city": "25 de Agosto",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 1849,
+      "club_exception": false
+    },
+    {
+      "id": 3440653,
+      "city": "San Javier",
+      "region_id": "URU-12",
+      "region": "Río Negro",
+      "country": "URU",
+      "population": 1781,
+      "club_exception": false
+    },
+    {
+      "id": 3441577,
+      "city": "Montes",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1760,
+      "club_exception": false
+    },
+    {
+      "id": 3440076,
+      "city": "Soca",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1742,
+      "club_exception": false
+    },
+    {
+      "id": 3440684,
+      "city": "San Félix",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 1718,
+      "club_exception": false
+    },
+    {
+      "id": 3441803,
+      "city": "Mariscala",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 1626,
+      "club_exception": false
+    },
+    {
+      "id": 3443256,
+      "city": "Cebollatí",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 1609,
+      "club_exception": false
+    },
+    {
+      "id": 3442106,
+      "city": "La Paloma",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 1567,
+      "club_exception": false
+    },
+    {
+      "id": 3439925,
+      "city": "Tambores",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 1561,
+      "club_exception": false
+    },
+    {
+      "id": 3443952,
+      "city": "Aceguá",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 1511,
+      "club_exception": false
+    },
+    {
+      "id": 3480812,
+      "city": "Puntas de Valdéz",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 1491,
+      "club_exception": false
+    },
+    {
+      "id": 3440541,
+      "city": "Santiago Vázquez",
+      "region_id": "URU-10",
+      "region": "Montevideo",
+      "country": "URU",
+      "population": 1468,
+      "club_exception": false
+    },
+    {
+      "id": 3440705,
+      "city": "San Antonio",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1453,
+      "club_exception": false
+    },
+    {
+      "id": 3442528,
+      "city": "General Enrique Martínez",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 1430,
+      "club_exception": false
+    },
+    {
+      "id": 3443183,
+      "city": "Alejandro Gallinal",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 1357,
+      "club_exception": false
+    },
+    {
+      "id": 10636508,
+      "city": "Puimayen",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 1346,
+      "club_exception": false
+    },
+    {
+      "id": 3442238,
+      "city": "Juanicó",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1305,
+      "club_exception": false
+    },
+    {
+      "id": 3443356,
+      "city": "Cardal",
+      "region_id": "URU-07",
+      "region": "Florida",
+      "country": "URU",
+      "population": 1291,
+      "club_exception": false
+    },
+    {
+      "id": 3440879,
+      "city": "Rafael Perazza",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 1274,
+      "club_exception": false
+    },
+    {
+      "id": 3439590,
+      "city": "Villa Sara",
+      "region_id": "URU-19",
+      "region": "Treinta y Tres",
+      "country": "URU",
+      "population": 1199,
+      "club_exception": false
+    },
+    {
+      "id": 3440984,
+      "city": "Porvenir",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 1159,
+      "club_exception": false
+    },
+    {
+      "id": 3440092,
+      "city": "Pueblo Sequeira",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 1149,
+      "club_exception": false
+    },
+    {
+      "id": 3440959,
+      "city": "Pueblo Centenario",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 1136,
+      "club_exception": false
+    },
+    {
+      "id": 3440055,
+      "city": "Villa Soriano",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 1124,
+      "club_exception": false
+    },
+    {
+      "id": 3439725,
+      "city": "Tupambaé",
+      "region_id": "URU-03",
+      "region": "Cerro Largo",
+      "country": "URU",
+      "population": 1122,
+      "club_exception": false
+    },
+    {
+      "id": 3442138,
+      "city": "La Floresta",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1107,
+      "club_exception": false
+    },
+    {
+      "id": 3440581,
+      "city": "Santa Bernardina",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 1094,
+      "club_exception": false
+    },
+    {
+      "id": 3441114,
+      "city": "Piedras Coloradas",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 1094,
+      "club_exception": false
+    },
+    {
+      "id": 7645440,
+      "city": "Costa Azul",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 1090,
+      "club_exception": false
+    },
+    {
+      "id": 3443588,
+      "city": "Blanquillo",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 1084,
+      "club_exception": false
+    },
+    {
+      "id": 3440580,
+      "city": "Santa Catalina",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 1067,
+      "club_exception": false
+    },
+    {
+      "id": 3440985,
+      "city": "Estación Porvenir",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 1055,
+      "club_exception": false
+    },
+    {
+      "id": 3443928,
+      "city": "Aguas Corrientes",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 1047,
+      "club_exception": false
+    },
+    {
+      "id": 3442803,
+      "city": "Curtina",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 1037,
+      "club_exception": false
+    },
+    {
+      "id": 8358381,
+      "city": "Cuareim",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 1025,
+      "club_exception": false
+    },
+    {
+      "id": 3439652,
+      "city": "Velázquez",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 1022,
+      "club_exception": false
+    },
+    {
+      "id": 3441679,
+      "city": "Miguelete",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 999,
+      "club_exception": false
+    },
+    {
+      "id": 3442766,
+      "city": "Dieciocho de Julio",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 977,
+      "club_exception": false
+    },
+    {
+      "id": 3443342,
+      "city": "Carlos Reyles",
+      "region_id": "URU-05",
+      "region": "Durazno",
+      "country": "URU",
+      "population": 976,
+      "club_exception": false
+    },
+    {
+      "id": 3442993,
+      "city": "Colonia Lavalleja",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 956,
+      "club_exception": false
+    },
+    {
+      "id": 3480817,
+      "city": "Abayuba",
+      "region_id": "URU-10",
+      "region": "Montevideo",
+      "country": "URU",
+      "population": 924,
+      "club_exception": false
+    },
+    {
+      "id": 3443676,
+      "city": "Barra del Chuy",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 905,
+      "club_exception": false
+    },
+    {
+      "id": 3443880,
+      "city": "Algorta",
+      "region_id": "URU-12",
+      "region": "Río Negro",
+      "country": "URU",
+      "population": 779,
+      "club_exception": false
+    },
+    {
+      "id": 3442249,
+      "city": "Ituzaingó",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 771,
+      "club_exception": false
+    },
+    {
+      "id": 3443377,
+      "city": "Capurro",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 771,
+      "club_exception": false
+    },
+    {
+      "id": 3440878,
+      "city": "Raigón",
+      "region_id": "URU-16",
+      "region": "San José",
+      "country": "URU",
+      "population": 738,
+      "club_exception": false
+    },
+    {
+      "id": 3443112,
+      "city": "Chapicuy",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 735,
+      "club_exception": false
+    },
+    {
+      "id": 10866292,
+      "city": "Gallinal",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 700,
+      "club_exception": false
+    },
+    {
+      "id": 3443939,
+      "city": "Agraciada",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 586,
+      "club_exception": false
+    },
+    {
+      "id": 3439497,
+      "city": "Zapicán",
+      "region_id": "URU-08",
+      "region": "Lavalleja",
+      "country": "URU",
+      "population": 553,
+      "club_exception": false
+    },
+    {
+      "id": 3443896,
+      "city": "Albisu",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 544,
+      "club_exception": false
+    },
+    {
+      "id": 8057961,
+      "city": "Ingeniero Agrónomo Alfredo Mones Quintela",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 531,
+      "club_exception": false
+    },
+    {
+      "id": 3441681,
+      "city": "Merinos",
+      "region_id": "URU-11",
+      "region": "Paysandú",
+      "country": "URU",
+      "population": 528,
+      "club_exception": false
+    },
+    {
+      "id": 3442151,
+      "city": "La Coronilla",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 510,
+      "club_exception": false
+    },
+    {
+      "id": 10174965,
+      "city": "Paso Bonilla",
+      "region_id": "URU-18",
+      "region": "Tacuarembó",
+      "country": "URU",
+      "population": 510,
+      "club_exception": false
+    },
+    {
+      "id": 10944685,
+      "city": "Colonia Itapebí",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 460,
+      "club_exception": false
+    },
+    {
+      "id": 7646991,
+      "city": "Palmar",
+      "region_id": "URU-17",
+      "region": "Soriano",
+      "country": "URU",
+      "population": 456,
+      "club_exception": false
+    },
+    {
+      "id": 3442958,
+      "city": "Conchillas",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 401,
+      "club_exception": false
+    },
+    {
+      "id": 3442551,
+      "city": "Garibaldi",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 354,
+      "club_exception": false
+    },
+    {
+      "id": 3443610,
+      "city": "Biassini",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 345,
+      "club_exception": false
+    },
+    {
+      "id": 3439671,
+      "city": "Barra de Valizas",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 330,
+      "club_exception": false
+    },
+    {
+      "id": 3442086,
+      "city": "Lapuente",
+      "region_id": "URU-13",
+      "region": "Rivera",
+      "country": "URU",
+      "population": 321,
+      "club_exception": false
+    },
+    {
+      "id": 6691980,
+      "city": "Punta del Diablo",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 300,
+      "club_exception": false
+    },
+    {
+      "id": 3443859,
+      "city": "Andresito",
+      "region_id": "URU-06",
+      "region": "Flores",
+      "country": "URU",
+      "population": 261,
+      "club_exception": false
+    },
+    {
+      "id": 3441789,
+      "city": "Masoller",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 240,
+      "club_exception": false
+    },
+    {
+      "id": 3442094,
+      "city": "La Pedrera",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 225,
+      "club_exception": false
+    },
+    {
+      "id": 3439904,
+      "city": "Estación Tapia",
+      "region_id": "URU-02",
+      "region": "Canelones",
+      "country": "URU",
+      "population": 213,
+      "club_exception": false
+    },
+    {
+      "id": 3439889,
+      "city": "Termas del Arapey",
+      "region_id": "URU-15",
+      "region": "Salto",
+      "country": "URU",
+      "population": 184,
+      "club_exception": false
+    },
+    {
+      "id": 3439681,
+      "city": "Valentines",
+      "region_id": "URU-19",
+      "region": "Treinta y Tres",
+      "country": "URU",
+      "population": 178,
+      "club_exception": false
+    },
+    {
+      "id": 3443680,
+      "city": "Barker",
+      "region_id": "URU-04",
+      "region": "Colonia",
+      "country": "URU",
+      "population": 158,
+      "club_exception": false
+    },
+    {
+      "id": 3442570,
+      "city": "Franquia",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 148,
+      "club_exception": false
+    },
+    {
+      "id": 3442244,
+      "city": "Javier de Viana",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 140,
+      "club_exception": false
+    },
+    {
+      "id": 3439827,
+      "city": "Topador",
+      "region_id": "URU-01",
+      "region": "Artigas",
+      "country": "URU",
+      "population": 124,
+      "club_exception": false
+    },
+    {
+      "id": 10634561,
+      "city": "La Ribiera",
+      "region_id": "URU-14",
+      "region": "Rocha",
+      "country": "URU",
+      "population": 30,
+      "club_exception": false
+    }
+  ],
+  "rank": 20
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -43,4 +43,120 @@ test('internal opening candidates preserve youth replay and generate older ages 
  }
  assert.throws(()=>generateTrialWithCatalog({count:1,age:20},pools));
  assert.throws(()=>generateOpeningCandidateWithCatalog({age:40},pools));
+});
+
+test('C01 automatic secondaries respect prerequisites and preferred-foot overrides',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={secondaryPositionPolicy:'c01',seed:'c01-roles-01',count:100};
+ for(const [role,pairs] of [
+  ['RB',[['RM','RWB']]],['LB',[['LM','LWB']]],['CM',[['LWB','LM'],['RWB','RM']]]
+ ]){
+  const options={...opts,primaryPosition:role,preferredFoot:'both',secondaryCount:5};
+  const trial=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(trial,generateTrial(options));
+  for(const player of trial.candidates){
+   assert.equal(player.preferred_foot,'both');
+   const positions=player.secondary_positions;
+   assert.equal(new Set(positions).size,5);
+   assert.ok(!positions.includes('CB')&&!positions.includes('ST'));
+   for(const [dependent,required] of pairs)
+    if(positions.includes(dependent))assert.ok(positions.indexOf(required)>=0&&positions.indexOf(required)<positions.indexOf(dependent));
+  }
+ }
+ const direct=generateTrialWithCatalog({...opts,primaryPosition:'CM',secondaryCount:1,allowedSecondaries:['LW','LWB']},pools);
+ assert.ok(direct.candidates.every(player=>player.secondary_positions.join() === 'LW'));
+ assert.throws(()=>generateTrialWithCatalog({...opts,primaryPosition:'CM',secondaryCount:1,allowedSecondaries:['LWB']},pools),/count impossible/);
+ const gk=generateTrialWithCatalog({...opts,seed:'c01-gk-feet',count:1000,primaryPosition:'GK'},pools);
+ const ambidextrous=gk.candidates.filter(player=>player.preferred_foot==='both').length;
+ assert.ok(ambidextrous>=30&&ambidextrous<=70);
+ assert.ok(gk.candidates.every(player=>player.secondary_positions.length===0));
+});
+
+test('The Admin marked curve reduces outfield dispersion as suitability rises',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const spread=players=>players.reduce((sum,player)=>{
+  const values=Object.values(player.attributes).slice(0,16);
+  const average=values.reduce((a,b)=>a+b)/values.length;
+  return sum+Math.sqrt(values.reduce((acc,value)=>acc+(value-average)**2,0)/values.length);
+ },0)/players.length;
+ const averageDispersions=[];
+ for(const target of [45,60,75,85,90]){
+  const opts={count:100,seed:'c01-marked-curve',primaryPosition:'CM',primarySuitability:target,secondaryPositionPolicy:'c01'};
+  const base=generateTrialWithCatalog(opts,pools);
+  const options={...opts,attributeDispersion:'marked'};
+  const marked=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(marked,generateTrial(options));
+  assert.ok(spread(marked.candidates)<spread(base.candidates));
+  for(const [i,player] of marked.candidates.entries()){
+   assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
+  }
+  averageDispersions.push(spread(marked.candidates));
+ }
+ assert.ok(averageDispersions.at(-1)<averageDispersions[0]);
+ const override=generateTrialWithCatalog({count:8,seed:'c01-marked-override',primaryPosition:'CM',
+  primarySuitability:90,attributeDispersion:'marked',attributes:{stamina:51}},pools);
+ assert.ok(override.candidates.every(player=>player.attributes.stamina===51));
+ const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
+ assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
+});
+
+test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const dispersion=({attributes:a})=>{
+  const values=[a.gk_reflexes,a.gk_handling,a.gk_positioning,a.gk_aerial,a.agility,a.positioning,a.decisions,a.composure];
+  const center=values.reduce((sum,value)=>sum+value,0)/values.length;
+  return Math.sqrt(values.reduce((sum,value)=>sum+(value-center)**2,0)/values.length);
+ };
+ const opts={count:20,seed:'c01-keeper-70-30',primaryPosition:'GK',
+  secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30'};
+ for(const target of [45,60,75,85,90]){
+  const options={...opts,primarySuitability:target,attributes:{passing:36}};
+  const worker=generateTrialWithCatalog(options,pools);
+  assert.deepEqual(worker,generateTrial(options));
+  const uncompressed=generateTrialWithCatalog({...options,attributeDispersion:undefined},pools);
+  assert.ok(worker.candidates.reduce((sum,player)=>sum+dispersion(player),0)<
+   uncompressed.candidates.reduce((sum,player)=>sum+dispersion(player),0));
+  for(const player of worker.candidates){
+   const attrs=player.attributes;
+   assert.equal(attrs.passing,36);
+   const essential=(attrs.gk_reflexes+attrs.gk_handling+attrs.gk_positioning+attrs.gk_aerial)/4;
+   const support=(attrs.agility+attrs.positioning+attrs.decisions+attrs.composure)/4;
+   const score=calculatePositionSuitability(attrs,'GK','70-30');
+   assert.ok(Math.abs(score-(.70*essential+.30*support))<1e-9);
+   assert.ok(Math.abs(score-target)<=.500001);
+   assert.equal(score,calculatePositionSuitability({...attrs,passing:99,technique:99,vision:99,stamina:99},'GK','70-30'));
+  }
+ }
+ const field={...opts,primaryPosition:'CM',primarySuitability:75};
+ const {goalkeeperSuitability,...withoutPolicy}=field;
+ assert.deepEqual(generateTrialWithCatalog(field,pools),generateTrialWithCatalog(withoutPolicy,pools));
+});
+
+test('The Admin draws attainable position relationships and anchors suitability to the appropriate role',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={count:160,seed:'c01-relationship-regression',primarySuitability:75,
+  secondaryPositionPolicy:'c01',attributeDispersion:'marked',positionRelationship:'c01'};
+ const sample=generateTrialWithCatalog(opts,pools);
+ assert.deepEqual(sample,generateTrial(opts));
+ const outcomes=new Set();
+ for(const player of sample.candidates){
+  const fit=role=>calculatePositionSuitability(player.attributes,role);
+  const primary=player.primary_position,reference=player.trial_suitability_reference??primary;
+  assert.ok(Math.abs(fit(reference)-75)<=.500001);
+  if(!player.secondary_positions.length)continue;
+  const mode=player.trial_position_relationship;
+  outcomes.add(mode);
+  const best=Math.max(...player.secondary_positions.map(fit)), gap=best-fit(primary);
+  if(mode==='secondary'){
+   assert.ok(player.secondary_positions.includes(reference));
+   assert.ok(gap>=1-1e-8&&Math.abs(best-fit(reference))<1e-8);
+  }else{
+   assert.equal(reference,primary);
+   assert.ok(mode==='primary'?gap<=-2+1e-8:gap>-2&&gap<1);
+  }
+  assert.ok(!Object.keys(player).includes('trial_position_relationship'));
+ }
+ assert.deepEqual(outcomes,new Set(['primary','equivalent','secondary']));
+ const mirror=generateTrialWithCatalog({...opts,count:12,primaryPosition:'RB',secondaryPositions:['LB']},pools);
+ assert.ok(mirror.candidates.every(player=>player.trial_position_relationship==='equivalent'&&player.trial_suitability_reference==='RB'));
 });

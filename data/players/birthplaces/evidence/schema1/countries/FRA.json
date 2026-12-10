@@ -1,0 +1,1506 @@
+{
+  "code": "FRA",
+  "rank": 3,
+  "cities": [
+    {
+      "id": 2988507,
+      "city": "Paris",
+      "population": 2138551
+    },
+    {
+      "id": 2995469,
+      "city": "Marseille",
+      "population": 877215
+    },
+    {
+      "id": 2996944,
+      "city": "Lyon",
+      "population": 520774
+    },
+    {
+      "id": 2972315,
+      "city": "Toulouse",
+      "population": 511684
+    },
+    {
+      "id": 2990440,
+      "city": "Nice",
+      "population": 342669
+    },
+    {
+      "id": 2990969,
+      "city": "Nantes",
+      "population": 325070
+    },
+    {
+      "id": 12278193,
+      "city": "Marne La Vallée",
+      "population": 318325
+    },
+    {
+      "id": 2973783,
+      "city": "Strasbourg",
+      "population": 274845
+    },
+    {
+      "id": 3031582,
+      "city": "Bordeaux",
+      "population": 265328
+    },
+    {
+      "id": 2992166,
+      "city": "Montpellier",
+      "population": 248252
+    },
+    {
+      "id": 2998324,
+      "city": "Lille",
+      "population": 238695
+    },
+    {
+      "id": 2970479,
+      "city": "Paris 15 Vaugirard",
+      "population": 229713
+    },
+    {
+      "id": 2983990,
+      "city": "Rennes",
+      "population": 227830
+    },
+    {
+      "id": 2984114,
+      "city": "Reims",
+      "population": 196565
+    },
+    {
+      "id": 3003796,
+      "city": "Le Havre",
+      "population": 185972
+    },
+    {
+      "id": 2994540,
+      "city": "Paris 20 Ménilmontant",
+      "population": 185140
+    },
+    {
+      "id": 3029374,
+      "city": "Paris 18 Buttes-Montmartre",
+      "population": 183127
+    },
+    {
+      "id": 3015772,
+      "city": "Paris 13 Gobelins",
+      "population": 181271
+    },
+    {
+      "id": 3029372,
+      "city": "Paris 19 Buttes-Chaumont",
+      "population": 178691
+    },
+    {
+      "id": 2980291,
+      "city": "Saint-Étienne",
+      "population": 176280
+    },
+    {
+      "id": 2972328,
+      "city": "Toulon",
+      "population": 168701
+    },
+    {
+      "id": 3037656,
+      "city": "Angers",
+      "population": 168279
+    },
+    {
+      "id": 3021372,
+      "city": "Dijon",
+      "population": 159941
+    },
+    {
+      "id": 2988394,
+      "city": "Paris 16 Passy",
+      "population": 159386
+    },
+    {
+      "id": 3034610,
+      "city": "Paris 17 Batignolles-Monceau",
+      "population": 159212
+    },
+    {
+      "id": 3014728,
+      "city": "Grenoble",
+      "population": 158552
+    },
+    {
+      "id": 2990363,
+      "city": "Nîmes",
+      "population": 148236
+    },
+    {
+      "id": 3024635,
+      "city": "Clermont-Ferrand",
+      "population": 147865
+    },
+    {
+      "id": 3038354,
+      "city": "Aix-en-Provence",
+      "population": 146821
+    },
+    {
+      "id": 8533870,
+      "city": "Saint-Quentin-en-Yvelines",
+      "population": 146598
+    },
+    {
+      "id": 3030300,
+      "city": "Brest",
+      "population": 144899
+    },
+    {
+      "id": 3003603,
+      "city": "Le Mans",
+      "population": 144515
+    },
+    {
+      "id": 3037854,
+      "city": "Amiens",
+      "population": 143086
+    },
+    {
+      "id": 2972191,
+      "city": "Tours",
+      "population": 141621
+    },
+    {
+      "id": 2998286,
+      "city": "Limoges",
+      "population": 141176
+    },
+    {
+      "id": 2986082,
+      "city": "Paris 11 Popincourt",
+      "population": 138170
+    },
+    {
+      "id": 2983854,
+      "city": "Paris 12 Reuilly",
+      "population": 138024
+    },
+    {
+      "id": 2989781,
+      "city": "Paris 14 Observatoire",
+      "population": 136455
+    },
+    {
+      "id": 2968254,
+      "city": "Villeurbanne",
+      "population": 131445
+    },
+    {
+      "id": 3033123,
+      "city": "Besançon",
+      "population": 128426
+    },
+    {
+      "id": 2994160,
+      "city": "Metz",
+      "population": 123914
+    },
+    {
+      "id": 2989317,
+      "city": "Orléans",
+      "population": 116344
+    },
+    {
+      "id": 2982652,
+      "city": "Rouen",
+      "population": 116331
+    },
+    {
+      "id": 2991214,
+      "city": "Mulhouse",
+      "population": 111430
+    },
+    {
+      "id": 2992090,
+      "city": "Montreuil",
+      "population": 111240
+    },
+    {
+      "id": 2987914,
+      "city": "Perpignan",
+      "population": 110706
+    },
+    {
+      "id": 3029241,
+      "city": "Caen",
+      "population": 110624
+    },
+    {
+      "id": 3031137,
+      "city": "Boulogne-Billancourt",
+      "population": 108782
+    },
+    {
+      "id": 2990999,
+      "city": "Nancy",
+      "population": 105058
+    },
+    {
+      "id": 3037044,
+      "city": "Argenteuil",
+      "population": 101475
+    },
+    {
+      "id": 2982681,
+      "city": "Roubaix",
+      "population": 99507
+    },
+    {
+      "id": 2972284,
+      "city": "Tourcoing",
+      "population": 99160
+    },
+    {
+      "id": 2980916,
+      "city": "Saint-Denis",
+      "population": 96128
+    },
+    {
+      "id": 3035681,
+      "city": "Avignon",
+      "population": 89769
+    },
+    {
+      "id": 7284894,
+      "city": "Marseille 13",
+      "population": 89316
+    },
+    {
+      "id": 3036572,
+      "city": "Asnières-sur-Seine",
+      "population": 86742
+    },
+    {
+      "id": 2990970,
+      "city": "Nanterre",
+      "population": 86719
+    },
+    {
+      "id": 3020686,
+      "city": "Dunkirk",
+      "population": 86263
+    },
+    {
+      "id": 2986495,
+      "city": "Poitiers",
+      "population": 85960
+    },
+    {
+      "id": 2969679,
+      "city": "Versailles",
+      "population": 85416
+    },
+    {
+      "id": 3023141,
+      "city": "Courbevoie",
+      "population": 85158
+    },
+    {
+      "id": 3022530,
+      "city": "Créteil",
+      "population": 84833
+    },
+    {
+      "id": 3020216,
+      "city": "Paris 10 Entrepôt",
+      "population": 83873
+    },
+    {
+      "id": 2988358,
+      "city": "Pau",
+      "population": 82697
+    },
+    {
+      "id": 3024266,
+      "city": "Colombes",
+      "population": 82300
+    },
+    {
+      "id": 2967849,
+      "city": "Vitry-sur-Seine",
+      "population": 81001
+    },
+    {
+      "id": 3036145,
+      "city": "Aulnay-sous-Bois",
+      "population": 80615
+    },
+    {
+      "id": 7284889,
+      "city": "Marseille 08",
+      "population": 78837
+    },
+    {
+      "id": 7284896,
+      "city": "Marseille 15",
+      "population": 77770
+    },
+    {
+      "id": 7284891,
+      "city": "Marseille 09",
+      "population": 76868
+    },
+    {
+      "id": 3006787,
+      "city": "La Rochelle",
+      "population": 76810
+    },
+    {
+      "id": 3027105,
+      "city": "Champigny-sur-Marne",
+      "population": 76726
+    },
+    {
+      "id": 2982235,
+      "city": "Rueil-Malmaison",
+      "population": 76616
+    },
+    {
+      "id": 3037456,
+      "city": "Antibes",
+      "population": 76393
+    },
+    {
+      "id": 12808675,
+      "city": "Gare",
+      "population": 75580
+    },
+    {
+      "id": 2978179,
+      "city": "Saint-Maur-des-Fossés",
+      "population": 75402
+    },
+    {
+      "id": 3028808,
+      "city": "Cannes",
+      "population": 74545
+    },
+    {
+      "id": 3029162,
+      "city": "Calais",
+      "population": 74433
+    },
+    {
+      "id": 3032833,
+      "city": "Béziers",
+      "population": 74081
+    },
+    {
+      "id": 3036386,
+      "city": "Aubervilliers",
+      "population": 70914
+    },
+    {
+      "id": 2994393,
+      "city": "Mérignac",
+      "population": 69791
+    },
+    {
+      "id": 3031005,
+      "city": "Bourges",
+      "population": 67987
+    },
+    {
+      "id": 2977921,
+      "city": "Saint-Nazaire",
+      "population": 67054
+    },
+    {
+      "id": 3024297,
+      "city": "Colmar",
+      "population": 65405
+    },
+    {
+      "id": 12808676,
+      "city": "Maison Blanche",
+      "population": 64302
+    },
+    {
+      "id": 2971053,
+      "city": "Valence",
+      "population": 63864
+    },
+    {
+      "id": 2984701,
+      "city": "Quimper",
+      "population": 63849
+    },
+    {
+      "id": 3020839,
+      "city": "Drancy",
+      "population": 62488
+    },
+    {
+      "id": 2990189,
+      "city": "Noisy-le-Grand",
+      "population": 62420
+    },
+    {
+      "id": 6543862,
+      "city": "Villeneuve-d'Ascq",
+      "population": 62400
+    },
+    {
+      "id": 3006414,
+      "city": "La Seyne-sur-Mer",
+      "population": 62330
+    },
+    {
+      "id": 2998975,
+      "city": "Levallois-Perret",
+      "population": 62178
+    },
+    {
+      "id": 7284895,
+      "city": "Marseille 14",
+      "population": 61920
+    },
+    {
+      "id": 3027422,
+      "city": "Chambéry",
+      "population": 61640
+    },
+    {
+      "id": 3012649,
+      "city": "Issy-les-Moulineaux",
+      "population": 61447
+    },
+    {
+      "id": 2990611,
+      "city": "Neuilly-sur-Seine",
+      "population": 61300
+    },
+    {
+      "id": 2971549,
+      "city": "Troyes",
+      "population": 60785
+    },
+    {
+      "id": 3012142,
+      "city": "Juan-les-Pins",
+      "population": 60000
+    },
+    {
+      "id": 3037423,
+      "city": "Antony",
+      "population": 59845
+    },
+    {
+      "id": 3006767,
+      "city": "La Roche-sur-Yon",
+      "population": 59410
+    },
+    {
+      "id": 7284893,
+      "city": "Marseille 12",
+      "population": 58734
+    },
+    {
+      "id": 2997577,
+      "city": "Lorient",
+      "population": 58112
+    },
+    {
+      "id": 2976043,
+      "city": "Sarcelles",
+      "population": 57979
+    },
+    {
+      "id": 2987805,
+      "city": "Pessac",
+      "population": 57944
+    },
+    {
+      "id": 3012621,
+      "city": "Ivry-sur-Seine",
+      "population": 57897
+    },
+    {
+      "id": 3019265,
+      "city": "Évreux",
+      "population": 57795
+    },
+    {
+      "id": 2970072,
+      "city": "Vénissieux",
+      "population": 57584
+    },
+    {
+      "id": 3027883,
+      "city": "Cergy",
+      "population": 57576
+    },
+    {
+      "id": 3024597,
+      "city": "Clichy",
+      "population": 57467
+    },
+    {
+      "id": 2989487,
+      "city": "Paris 09 Opéra",
+      "population": 57271
+    },
+    {
+      "id": 7284892,
+      "city": "Marseille 11",
+      "population": 56792
+    },
+    {
+      "id": 2977295,
+      "city": "Saint-Quentin",
+      "population": 55407
+    },
+    {
+      "id": 2988623,
+      "city": "Paris 05 Panthéon",
+      "population": 55252
+    },
+    {
+      "id": 2990355,
+      "city": "Niort",
+      "population": 54660
+    },
+    {
+      "id": 3033791,
+      "city": "Belfort",
+      "population": 54562
+    },
+    {
+      "id": 3038334,
+      "city": "Ajaccio",
+      "population": 54364
+    },
+    {
+      "id": 2970777,
+      "city": "Vannes",
+      "population": 54020
+    },
+    {
+      "id": 2975921,
+      "city": "Sartrouville",
+      "population": 53980
+    },
+    {
+      "id": 2996568,
+      "city": "Maisons-Alfort",
+      "population": 53964
+    },
+    {
+      "id": 2994798,
+      "city": "Meaux",
+      "population": 53811
+    },
+    {
+      "id": 3032213,
+      "city": "Blois",
+      "population": 53660
+    },
+    {
+      "id": 3029974,
+      "city": "Brive-la-Gaillarde",
+      "population": 53466
+    },
+    {
+      "id": 3036938,
+      "city": "Arles",
+      "population": 53431
+    },
+    {
+      "id": 3034006,
+      "city": "Beauvais",
+      "population": 53393
+    },
+    {
+      "id": 3026204,
+      "city": "Châteauroux",
+      "population": 53301
+    },
+    {
+      "id": 3025053,
+      "city": "Cholet",
+      "population": 53160
+    },
+    {
+      "id": 3017253,
+      "city": "Fréjus",
+      "population": 53098
+    },
+    {
+      "id": 2988621,
+      "city": "Pantin",
+      "population": 52922
+    },
+    {
+      "id": 2981280,
+      "city": "Saint-Brieuc",
+      "population": 52774
+    },
+    {
+      "id": 2993002,
+      "city": "Montauban",
+      "population": 52434
+    },
+    {
+      "id": 3026613,
+      "city": "Charleville-Mézières",
+      "population": 52415
+    },
+    {
+      "id": 3038261,
+      "city": "Albi",
+      "population": 52409
+    },
+    {
+      "id": 2973385,
+      "city": "Tarbes",
+      "population": 52106
+    },
+    {
+      "id": 3017910,
+      "city": "Fontenay-sous-Bois",
+      "population": 52075
+    },
+    {
+      "id": 3019256,
+      "city": "Évry",
+      "population": 51900
+    },
+    {
+      "id": 3024783,
+      "city": "Clamart",
+      "population": 51400
+    },
+    {
+      "id": 7284890,
+      "city": "Marseille 10",
+      "population": 51299
+    },
+    {
+      "id": 3027487,
+      "city": "Châlons-en-Champagne",
+      "population": 51257
+    },
+    {
+      "id": 2990919,
+      "city": "Narbonne",
+      "population": 50776
+    },
+    {
+      "id": 2978640,
+      "city": "Saint-Malo",
+      "population": 50676
+    },
+    {
+      "id": 3005866,
+      "city": "Laval",
+      "population": 50489
+    },
+    {
+      "id": 3012937,
+      "city": "Hyères",
+      "population": 50487
+    },
+    {
+      "id": 3028641,
+      "city": "Carcassonne",
+      "population": 49600
+    },
+    {
+      "id": 3037598,
+      "city": "Angoulême",
+      "population": 49468
+    },
+    {
+      "id": 3037543,
+      "city": "Annecy",
+      "population": 49232
+    },
+    {
+      "id": 3031815,
+      "city": "Bondy",
+      "population": 48268
+    },
+    {
+      "id": 3005269,
+      "city": "Le Blanc-Mesnil",
+      "population": 48077
+    },
+    {
+      "id": 2968705,
+      "city": "Villejuif",
+      "population": 48048
+    },
+    {
+      "id": 2988760,
+      "city": "Paris 07 Palais-Bourbon",
+      "population": 48015
+    },
+    {
+      "id": 3014856,
+      "city": "Grasse",
+      "population": 47581
+    },
+    {
+      "id": 2974681,
+      "city": "Sevran",
+      "population": 47334
+    },
+    {
+      "id": 3028263,
+      "city": "Castres",
+      "population": 47275
+    },
+    {
+      "id": 3027484,
+      "city": "Chalon-sur-Saône",
+      "population": 47251
+    },
+    {
+      "id": 7284885,
+      "city": "Marseille 04",
+      "population": 47193
+    },
+    {
+      "id": 3036784,
+      "city": "Arras",
+      "population": 47052
+    },
+    {
+      "id": 3031133,
+      "city": "Boulogne-sur-Mer",
+      "population": 47013
+    },
+    {
+      "id": 3025622,
+      "city": "Chelles",
+      "population": 46947
+    },
+    {
+      "id": 3029227,
+      "city": "Cagnes-sur-Mer",
+      "population": 46923
+    },
+    {
+      "id": 2979590,
+      "city": "Saint-Herblain",
+      "population": 46898
+    },
+    {
+      "id": 3021000,
+      "city": "Douai",
+      "population": 46531
+    },
+    {
+      "id": 3020020,
+      "city": "Épinay-sur-Seine",
+      "population": 46145
+    },
+    {
+      "id": 2968054,
+      "city": "Vincennes",
+      "population": 45923
+    },
+    {
+      "id": 2995387,
+      "city": "Martigues",
+      "population": 45749
+    },
+    {
+      "id": 7284884,
+      "city": "Marseille 03",
+      "population": 45414
+    },
+    {
+      "id": 3031009,
+      "city": "Bourg-en-Bresse",
+      "population": 45340
+    },
+    {
+      "id": 3032179,
+      "city": "Bobigny",
+      "population": 44962
+    },
+    {
+      "id": 2992292,
+      "city": "Montluçon",
+      "population": 44960
+    },
+    {
+      "id": 3036433,
+      "city": "Aubagne",
+      "population": 44844
+    },
+    {
+      "id": 2971041,
+      "city": "Valenciennes",
+      "population": 44821
+    },
+    {
+      "id": 2973675,
+      "city": "Suresnes",
+      "population": 44697
+    },
+    {
+      "id": 2994144,
+      "city": "Meudon",
+      "population": 44652
+    },
+    {
+      "id": 7284886,
+      "city": "Marseille 05",
+      "population": 44583
+    },
+    {
+      "id": 3034475,
+      "city": "Bayonne",
+      "population": 44396
+    },
+    {
+      "id": 3012647,
+      "city": "Istres",
+      "population": 44373
+    },
+    {
+      "id": 2972811,
+      "city": "Thionville",
+      "population": 44311
+    },
+    {
+      "id": 2996148,
+      "city": "Mantes-la-Jolie",
+      "population": 44263
+    },
+    {
+      "id": 3024066,
+      "city": "Compiègne",
+      "population": 44243
+    },
+    {
+      "id": 2990474,
+      "city": "Nevers",
+      "population": 43988
+    },
+    {
+      "id": 3026467,
+      "city": "Chartres",
+      "population": 43838
+    },
+    {
+      "id": 7284887,
+      "city": "Marseille 06",
+      "population": 43360
+    },
+    {
+      "id": 3004871,
+      "city": "Le Cannet",
+      "population": 43353
+    },
+    {
+      "id": 2967421,
+      "city": "Wattrelos",
+      "population": 42826
+    },
+    {
+      "id": 3029096,
+      "city": "Caluire-et-Cuire",
+      "population": 42763
+    },
+    {
+      "id": 3016702,
+      "city": "Gap",
+      "population": 42715
+    },
+    {
+      "id": 2973495,
+      "city": "Talence",
+      "population": 42579
+    },
+    {
+      "id": 3038224,
+      "city": "Alès",
+      "population": 42410
+    },
+    {
+      "id": 3016321,
+      "city": "Gennevilliers",
+      "population": 42294
+    },
+    {
+      "id": 2977356,
+      "city": "Saint-Priest",
+      "population": 41641
+    },
+    {
+      "id": 2982757,
+      "city": "Rosny-sous-Bois",
+      "population": 41627
+    },
+    {
+      "id": 3035843,
+      "city": "Auxerre",
+      "population": 41516
+    },
+    {
+      "id": 2976341,
+      "city": "Salon-de-Provence",
+      "population": 41397
+    },
+    {
+      "id": 2979783,
+      "city": "Saint-Germain-en-Laye",
+      "population": 41142
+    },
+    {
+      "id": 3034640,
+      "city": "Bastia",
+      "population": 41001
+    },
+    {
+      "id": 7284882,
+      "city": "Marseille 01",
+      "population": 40919
+    },
+    {
+      "id": 2974733,
+      "city": "Sète",
+      "population": 40736
+    },
+    {
+      "id": 3037612,
+      "city": "Anglet",
+      "population": 40658
+    },
+    {
+      "id": 2985034,
+      "city": "Puteaux",
+      "population": 40646
+    },
+    {
+      "id": 3023763,
+      "city": "Corbeil-Essonnes",
+      "population": 40527
+    },
+    {
+      "id": 2997000,
+      "city": "Paris 06 Luxembourg",
+      "population": 40389
+    },
+    {
+      "id": 3016621,
+      "city": "Garges-lès-Gonesse",
+      "population": 39847
+    },
+    {
+      "id": 2983362,
+      "city": "Roanne",
+      "population": 39840
+    },
+    {
+      "id": 2975525,
+      "city": "Savigny-sur-Orge",
+      "population": 39698
+    },
+    {
+      "id": 2998056,
+      "city": "Livry-Gargan",
+      "population": 39518
+    },
+    {
+      "id": 3020035,
+      "city": "Épinal",
+      "population": 39518
+    },
+    {
+      "id": 2977824,
+      "city": "Saint-Ouen",
+      "population": 39353
+    },
+    {
+      "id": 2983770,
+      "city": "Rezé",
+      "population": 39248
+    },
+    {
+      "id": 2992415,
+      "city": "Montigny-le-Bretonneux",
+      "population": 39063
+    },
+    {
+      "id": 2990187,
+      "city": "Noisy-le-Sec",
+      "population": 38955
+    },
+    {
+      "id": 2994651,
+      "city": "Melun",
+      "population": 38953
+    },
+    {
+      "id": 3035409,
+      "city": "Bagneux",
+      "population": 38900
+    },
+    {
+      "id": 2995206,
+      "city": "Massy",
+      "population": 38768
+    },
+    {
+      "id": 3014078,
+      "city": "Haguenau",
+      "population": 38721
+    },
+    {
+      "id": 2992017,
+      "city": "Montrouge",
+      "population": 38708
+    },
+    {
+      "id": 2995908,
+      "city": "Marcq-en-Barœul",
+      "population": 38629
+    },
+    {
+      "id": 2967870,
+      "city": "Vitrolles",
+      "population": 38591
+    },
+    {
+      "id": 3020850,
+      "city": "Draguignan",
+      "population": 38573
+    },
+    {
+      "id": 3003093,
+      "city": "Lens",
+      "population": 38265
+    },
+    {
+      "id": 3016830,
+      "city": "Gagny",
+      "population": 38134
+    },
+    {
+      "id": 2981206,
+      "city": "Saint-Chamond",
+      "population": 38014
+    },
+    {
+      "id": 3029931,
+      "city": "Bron",
+      "population": 37825
+    },
+    {
+      "id": 2970456,
+      "city": "Vaulx-en-Velin",
+      "population": 37489
+    },
+    {
+      "id": 3012219,
+      "city": "Joué-lès-Tours",
+      "population": 37466
+    },
+    {
+      "id": 3038213,
+      "city": "Alfortville",
+      "population": 37290
+    },
+    {
+      "id": 3009824,
+      "city": "La Courneuve",
+      "population": 37287
+    },
+    {
+      "id": 3026141,
+      "city": "Châtellerault",
+      "population": 37210
+    },
+    {
+      "id": 2968482,
+      "city": "Villepinte",
+      "population": 37114
+    },
+    {
+      "id": 3029030,
+      "city": "Cambrai",
+      "population": 36492
+    },
+    {
+      "id": 2986501,
+      "city": "Poissy",
+      "population": 36431
+    },
+    {
+      "id": 3023924,
+      "city": "Conflans-Sainte-Honorine",
+      "population": 36358
+    },
+    {
+      "id": 2992771,
+      "city": "Mont-de-Marsan",
+      "population": 36205
+    },
+    {
+      "id": 2986930,
+      "city": "Plaisir",
+      "population": 36121
+    },
+    {
+      "id": 7284888,
+      "city": "Marseille 07",
+      "population": 35981
+    },
+    {
+      "id": 2995750,
+      "city": "Marignane",
+      "population": 35873
+    },
+    {
+      "id": 3021411,
+      "city": "Dieppe",
+      "population": 35707
+    },
+    {
+      "id": 2992703,
+      "city": "Montélimar",
+      "population": 35637
+    },
+    {
+      "id": 2971874,
+      "city": "Tremblay-en-France",
+      "population": 35591
+    },
+    {
+      "id": 3025055,
+      "city": "Choisy-le-Roi",
+      "population": 35590
+    },
+    {
+      "id": 2978317,
+      "city": "Saint-Martin-d'Hères",
+      "population": 35528
+    },
+    {
+      "id": 2996882,
+      "city": "Mâcon",
+      "population": 35484
+    },
+    {
+      "id": 3020270,
+      "city": "Paris 08 Élysée",
+      "population": 35317
+    },
+    {
+      "id": 2983011,
+      "city": "Romans-sur-Isère",
+      "population": 35002
+    },
+    {
+      "id": 2977246,
+      "city": "Saint-Raphaël",
+      "population": 34918
+    },
+    {
+      "id": 3024195,
+      "city": "Pontault-Combault",
+      "population": 34798
+    },
+    {
+      "id": 2974427,
+      "city": "Six-Fours-les-Plages",
+      "population": 34779
+    },
+    {
+      "id": 2987967,
+      "city": "Périgueux",
+      "population": 34770
+    },
+    {
+      "id": 3036016,
+      "city": "Aurillac",
+      "population": 34724
+    },
+    {
+      "id": 2990612,
+      "city": "Neuilly-sur-Marne",
+      "population": 34465
+    },
+    {
+      "id": 2998431,
+      "city": "Liévin",
+      "population": 34370
+    },
+    {
+      "id": 3038634,
+      "city": "Agen",
+      "population": 34367
+    },
+    {
+      "id": 3017341,
+      "city": "Franconville",
+      "population": 34284
+    },
+    {
+      "id": 2980558,
+      "city": "Sainte-Geneviève-des-Bois",
+      "population": 33689
+    },
+    {
+      "id": 2995150,
+      "city": "Maubeuge",
+      "population": 33684
+    },
+    {
+      "id": 3035403,
+      "city": "Bagnolet",
+      "population": 33504
+    },
+    {
+      "id": 2975758,
+      "city": "Saumur",
+      "population": 33229
+    },
+    {
+      "id": 3032797,
+      "city": "Biarritz",
+      "population": 33188
+    },
+    {
+      "id": 3010025,
+      "city": "La Ciotat",
+      "population": 33113
+    },
+    {
+      "id": 3020495,
+      "city": "Échirolles",
+      "population": 33088
+    },
+    {
+      "id": 2968748,
+      "city": "Villefranche-sur-Saône",
+      "population": 32994
+    },
+    {
+      "id": 3026108,
+      "city": "Châtenay-Malabry",
+      "population": 32715
+    },
+    {
+      "id": 2973841,
+      "city": "Stains",
+      "population": 32601
+    },
+    {
+      "id": 3026083,
+      "city": "Châtillon",
+      "population": 32383
+    },
+    {
+      "id": 2969284,
+      "city": "Vienne",
+      "population": 32293
+    },
+    {
+      "id": 2975446,
+      "city": "Schiltigheim",
+      "population": 32289
+    },
+    {
+      "id": 2973189,
+      "city": "Paris 03 Temple",
+      "population": 32179
+    },
+    {
+      "id": 3000192,
+      "city": "Les Mureaux",
+      "population": 32134
+    },
+    {
+      "id": 3002965,
+      "city": "Le Perreux-sur-Marne",
+      "population": 32015
+    },
+    {
+      "id": 3014143,
+      "city": "Guyancourt",
+      "population": 31989
+    },
+    {
+      "id": 2988758,
+      "city": "Palaiseau",
+      "population": 31987
+    },
+    {
+      "id": 2980816,
+      "city": "Saint-Dizier",
+      "population": 31918
+    },
+    {
+      "id": 3022610,
+      "city": "Creil",
+      "population": 31863
+    },
+    {
+      "id": 2970797,
+      "city": "Vandœuvre-lès-Nancy",
+      "population": 31785
+    },
+    {
+      "id": 2972742,
+      "city": "Thonon-les-Bains",
+      "population": 31684
+    },
+    {
+      "id": 3033002,
+      "city": "Béthune",
+      "population": 31568
+    },
+    {
+      "id": 3024223,
+      "city": "Colomiers",
+      "population": 31363
+    },
+    {
+      "id": 2990265,
+      "city": "Nogent-sur-Marne",
+      "population": 31236
+    },
+    {
+      "id": 3036460,
+      "city": "Athis-Mons",
+      "population": 31225
+    },
+    {
+      "id": 2967917,
+      "city": "Viry-Châtillon",
+      "population": 31131
+    },
+    {
+      "id": 3013097,
+      "city": "Houilles",
+      "population": 31121
+    },
+    {
+      "id": 2974389,
+      "city": "Soissons",
+      "population": 31100
+    },
+    {
+      "id": 3020810,
+      "city": "Dreux",
+      "population": 31058
+    },
+    {
+      "id": 3026637,
+      "city": "Charenton-le-Pont",
+      "population": 30910
+    },
+    {
+      "id": 2968529,
+      "city": "Villeneuve-Saint-Georges",
+      "population": 30881
+    },
+    {
+      "id": 3020310,
+      "city": "Élancourt",
+      "population": 30831
+    },
+    {
+      "id": 3038230,
+      "city": "Alençon",
+      "population": 30786
+    },
+    {
+      "id": 2974153,
+      "city": "Sotteville-lès-Rouen",
+      "population": 30619
+    },
+    {
+      "id": 2989460,
+      "city": "Orange",
+      "population": 30530
+    },
+    {
+      "id": 2968620,
+      "city": "Villenave-d'Ornon",
+      "population": 30347
+    },
+    {
+      "id": 2986140,
+      "city": "Pontoise",
+      "population": 30290
+    },
+    {
+      "id": 2968142,
+      "city": "Villiers-sur-Marne",
+      "population": 30252
+    },
+    {
+      "id": 3026033,
+      "city": "Chatou",
+      "population": 30091
+    },
+    {
+      "id": 3015490,
+      "city": "Goussainville",
+      "population": 30047
+    },
+    {
+      "id": 2997803,
+      "city": "Lomme",
+      "population": 29892
+    },
+    {
+      "id": 2969257,
+      "city": "Vierzon",
+      "population": 29876
+    },
+    {
+      "id": 2978072,
+      "city": "Saint-Médard-en-Jalles",
+      "population": 29742
+    },
+    {
+      "id": 2972893,
+      "city": "Thiais",
+      "population": 29724
+    },
+    {
+      "id": 3028542,
+      "city": "Carpentras",
+      "population": 29709
+    },
+    {
+      "id": 2998632,
+      "city": "L'Haÿ-les-Roses",
+      "population": 29703
+    },
+    {
+      "id": 2994497,
+      "city": "Menton",
+      "population": 29649
+    },
+    {
+      "id": 2978891,
+      "city": "Saint-Laurent-du-Var",
+      "population": 29516
+    },
+    {
+      "id": 2980340,
+      "city": "Saintes",
+      "population": 29512
+    }
+  ]
+}

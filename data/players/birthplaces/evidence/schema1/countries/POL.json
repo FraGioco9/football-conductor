@@ -1,0 +1,506 @@
+{
+  "code": "POL",
+  "rank": 37,
+  "cities": [
+    {
+      "id": 756135,
+      "city": "Warsaw",
+      "population": 1702139
+    },
+    {
+      "id": 3094802,
+      "city": "Kraków",
+      "population": 816614
+    },
+    {
+      "id": 3081368,
+      "city": "Wrocław",
+      "population": 672545
+    },
+    {
+      "id": 3093133,
+      "city": "Łódź",
+      "population": 639890
+    },
+    {
+      "id": 3088171,
+      "city": "Poznań",
+      "population": 536151
+    },
+    {
+      "id": 3099434,
+      "city": "Gdańsk",
+      "population": 487371
+    },
+    {
+      "id": 3083829,
+      "city": "Szczecin",
+      "population": 395513
+    },
+    {
+      "id": 765876,
+      "city": "Lublin",
+      "population": 336339
+    },
+    {
+      "id": 3102014,
+      "city": "Bydgoszcz",
+      "population": 330038
+    },
+    {
+      "id": 776069,
+      "city": "Białystok",
+      "population": 295683
+    },
+    {
+      "id": 3096472,
+      "city": "Katowice",
+      "population": 286960
+    },
+    {
+      "id": 3099424,
+      "city": "Gdynia",
+      "population": 257000
+    },
+    {
+      "id": 3100946,
+      "city": "Częstochowa",
+      "population": 248125
+    },
+    {
+      "id": 3085128,
+      "city": "Sosnowiec",
+      "population": 227295
+    },
+    {
+      "id": 760778,
+      "city": "Radom",
+      "population": 226794
+    },
+    {
+      "id": 764484,
+      "city": "Mokotów",
+      "population": 217683
+    },
+    {
+      "id": 3099230,
+      "city": "Gliwice",
+      "population": 198835
+    },
+    {
+      "id": 759734,
+      "city": "Rzeszów",
+      "population": 198317
+    },
+    {
+      "id": 3083271,
+      "city": "Toruń",
+      "population": 196935
+    },
+    {
+      "id": 769250,
+      "city": "Kielce",
+      "population": 192468
+    },
+    {
+      "id": 3080985,
+      "city": "Zabrze",
+      "population": 192177
+    },
+    {
+      "id": 3101950,
+      "city": "Bytom",
+      "population": 189186
+    },
+    {
+      "id": 6545348,
+      "city": "Praga Południe",
+      "population": 179836
+    },
+    {
+      "id": 3103402,
+      "city": "Bielsko-Biala",
+      "population": 176515
+    },
+    {
+      "id": 763166,
+      "city": "Olsztyn",
+      "population": 169793
+    },
+    {
+      "id": 6545326,
+      "city": "Ursynów",
+      "population": 149775
+    },
+    {
+      "id": 3086800,
+      "city": "Ruda Śląska",
+      "population": 146189
+    },
+    {
+      "id": 3086586,
+      "city": "Rybnik",
+      "population": 142510
+    },
+    {
+      "id": 755330,
+      "city": "Wola",
+      "population": 140958
+    },
+    {
+      "id": 776029,
+      "city": "Bielany",
+      "population": 131910
+    },
+    {
+      "id": 3082914,
+      "city": "Tychy",
+      "population": 130000
+    },
+    {
+      "id": 776103,
+      "city": "Białołeka",
+      "population": 129106
+    },
+    {
+      "id": 3090048,
+      "city": "Opole",
+      "population": 127676
+    },
+    {
+      "id": 3099759,
+      "city": "Elbląg",
+      "population": 127558
+    },
+    {
+      "id": 3088825,
+      "city": "Płock",
+      "population": 127474
+    },
+    {
+      "id": 3082707,
+      "city": "Wałbrzych",
+      "population": 127431
+    },
+    {
+      "id": 757065,
+      "city": "Targówek",
+      "population": 124279
+    },
+    {
+      "id": 776251,
+      "city": "Bemowo",
+      "population": 123932
+    },
+    {
+      "id": 3081741,
+      "city": "Włocławek",
+      "population": 120339
+    },
+    {
+      "id": 3080165,
+      "city": "Zielona Góra",
+      "population": 118433
+    },
+    {
+      "id": 757026,
+      "city": "Tarnów",
+      "population": 117799
+    },
+    {
+      "id": 3100796,
+      "city": "Dąbrowa Górnicza",
+      "population": 116971
+    },
+    {
+      "id": 3098722,
+      "city": "Gorzów Wielkopolski",
+      "population": 114567
+    },
+    {
+      "id": 3101619,
+      "city": "Chorzów",
+      "population": 113430
+    },
+    {
+      "id": 3096880,
+      "city": "Kalisz",
+      "population": 108759
+    },
+    {
+      "id": 3095049,
+      "city": "Koszalin",
+      "population": 107450
+    },
+    {
+      "id": 3093692,
+      "city": "Legnica",
+      "population": 106033
+    },
+    {
+      "id": 758470,
+      "city": "Śródmieście",
+      "population": 99950
+    },
+    {
+      "id": 3085450,
+      "city": "Słupsk",
+      "population": 98608
+    },
+    {
+      "id": 3097333,
+      "city": "Jaworzno",
+      "population": 96541
+    },
+    {
+      "id": 3097391,
+      "city": "Jastrzębie Zdrój",
+      "population": 95813
+    },
+    {
+      "id": 6545347,
+      "city": "Praga Północ",
+      "population": 93192
+    },
+    {
+      "id": 3098218,
+      "city": "Grudziądz",
+      "population": 92552
+    },
+    {
+      "id": 763534,
+      "city": "Nowy Sącz",
+      "population": 84376
+    },
+    {
+      "id": 763442,
+      "city": "Ochota",
+      "population": 82774
+    },
+    {
+      "id": 3095321,
+      "city": "Konin",
+      "population": 81258
+    },
+    {
+      "id": 3088972,
+      "city": "Piotrków Trybunalski",
+      "population": 80128
+    },
+    {
+      "id": 3097872,
+      "city": "Inowrocław",
+      "population": 77597
+    },
+    {
+      "id": 3092931,
+      "city": "Lubin",
+      "population": 77532
+    },
+    {
+      "id": 3097257,
+      "city": "Jelenia Góra",
+      "population": 77366
+    },
+    {
+      "id": 756092,
+      "city": "Wawer",
+      "population": 77205
+    },
+    {
+      "id": 759412,
+      "city": "Siedlce",
+      "population": 77185
+    },
+    {
+      "id": 3089033,
+      "city": "Piła",
+      "population": 75532
+    },
+    {
+      "id": 762863,
+      "city": "Ostrowiec Świętokrzyski",
+      "population": 73989
+    },
+    {
+      "id": 3086024,
+      "city": "Siemianowice Śląskie",
+      "population": 73121
+    },
+    {
+      "id": 3089684,
+      "city": "Ostrów Wielkopolski",
+      "population": 72898
+    },
+    {
+      "id": 3091232,
+      "city": "Mysłowice",
+      "population": 72124
+    },
+    {
+      "id": 3084840,
+      "city": "Stargard",
+      "population": 71224
+    },
+    {
+      "id": 3089578,
+      "city": "Pabianice",
+      "population": 70542
+    },
+    {
+      "id": 3099112,
+      "city": "Gniezno",
+      "population": 70269
+    },
+    {
+      "id": 3099654,
+      "city": "Fordon",
+      "population": 70000
+    },
+    {
+      "id": 757718,
+      "city": "Suwałki",
+      "population": 69222
+    },
+    {
+      "id": 756867,
+      "city": "Tomaszów Mazowiecki",
+      "population": 67197
+    },
+    {
+      "id": 761168,
+      "city": "Przemyśl",
+      "population": 67013
+    },
+    {
+      "id": 758445,
+      "city": "Stalowa Wola",
+      "population": 66495
+    },
+    {
+      "id": 753866,
+      "city": "Zamość",
+      "population": 66034
+    },
+    {
+      "id": 3096372,
+      "city": "Kędzierzyn-Koźle",
+      "population": 65636
+    },
+    {
+      "id": 3099213,
+      "city": "Głogów",
+      "population": 65400
+    },
+    {
+      "id": 3093524,
+      "city": "Leszno",
+      "population": 63565
+    },
+    {
+      "id": 3080004,
+      "city": "Żory",
+      "population": 63174
+    },
+    {
+      "id": 3103709,
+      "city": "Bełchatów",
+      "population": 62896
+    },
+    {
+      "id": 766027,
+      "city": "Łomża",
+      "population": 62019
+    },
+    {
+      "id": 3083440,
+      "city": "Tarnowskie Góry",
+      "population": 60938
+    },
+    {
+      "id": 3084093,
+      "city": "Świdnica",
+      "population": 60351
+    },
+    {
+      "id": 774558,
+      "city": "Chełm",
+      "population": 60231
+    },
+    {
+      "id": 3083426,
+      "city": "Tczew",
+      "population": 60133
+    },
+    {
+      "id": 3089125,
+      "city": "Piekary Śląskie",
+      "population": 59757
+    },
+    {
+      "id": 764849,
+      "city": "Mielec",
+      "population": 59509
+    },
+    {
+      "id": 3087584,
+      "city": "Racibórz",
+      "population": 58464
+    },
+    {
+      "id": 3103719,
+      "city": "Będzin",
+      "population": 58236
+    },
+    {
+      "id": 3080251,
+      "city": "Zgierz",
+      "population": 58036
+    },
+    {
+      "id": 776175,
+      "city": "Biała Podlaska",
+      "population": 57541
+    },
+    {
+      "id": 772621,
+      "city": "Ełk",
+      "population": 55769
+    },
+    {
+      "id": 3083988,
+      "city": "Świętochłowice",
+      "population": 55600
+    },
+    {
+      "id": 761228,
+      "city": "Pruszków",
+      "population": 55371
+    },
+    {
+      "id": 762909,
+      "city": "Ostrołęka",
+      "population": 53740
+    },
+    {
+      "id": 758390,
+      "city": "Starachowice",
+      "population": 53739
+    },
+    {
+      "id": 3080526,
+      "city": "Zawiercie",
+      "population": 53159
+    },
+    {
+      "id": 753142,
+      "city": "Żoliborz",
+      "population": 50934
+    },
+    {
+      "id": 766555,
+      "city": "Legionowo",
+      "population": 50786
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # #481 contact layer split — genuine Rapier shoe evidence
 
-This is the second **small** extraction for the action-first redesign ([#620](https://github.com/FraGioco9/football-architect/issues/620)) after pure action-policy Draft PR [#622](https://github.com/FraGioco9/football-architect/pull/622). It is stacked directly on #622, not on the 208-file Draft #481.
+This is the second **small** extraction for the action-first redesign ([#620](https://github.com/FraGioco9/football-conductor/issues/620)) after pure action-policy Draft PR [#622](https://github.com/FraGioco9/football-conductor/pull/622). It is stacked directly on #622, not on the 208-file Draft #481.
 
 ## Boundary — what was extracted
 

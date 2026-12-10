@@ -12,7 +12,7 @@
     "source_csv_sha256": "5ec80c06cd9266cc5680885c6a219148bcdfaa53d65086f4ea9d2c584431fbfd",
     "metric": "rounded male birth counts aggregated 2000–2025 by exact first name",
     "license": "Licence Ouverte / Open Licence 2.0",
-    "evidence_run": "https://github.com/FraGioco9/football-architect/actions/runs/42228707240"
+    "evidence_run": "https://github.com/FraGioco9/football-conductor/actions/runs/42228707240"
   },
   "selection_policy": "Top 300 distinct male given names aggregated over births 2000–2025; Unicode letters/combining marks only; no compound names; origin unrestricted",
   "given_names": [

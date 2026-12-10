@@ -160,7 +160,7 @@ test("DEBUG-RUNTIME-01: protected browser imports resolve within artifact",()=>{
   const config=bundled.match(/const DEBUG_CONTROL_LIMITS=Object.freeze\([\s\S]*?\n\}\);/)?.[0];
   assert.ok(config,'configured limits must reach protected client');
   const limits=runInNewContext(config+';DEBUG_CONTROL_LIMITS');
-  assert.equal(limits.season.min,0);assert.equal(limits.season.max,4);
+  assert.equal(limits.season.min,0);assert.equal(limits.season.max,6);
   assert.equal(limits.worldDay.min,1);assert.equal(limits.worldDay.max,56);
   assert.equal(limits.matchdays.max,30);assert.equal(Object.isFrozen(limits.worldDay),true);
 
@@ -194,10 +194,10 @@ test('DEBUG-FIRST-PAINT: DEV defaults are gated synchronously and failure cannot
  assert.equal(release,undefined);
 });
 
-test("DEBUG-SEASONS-01: protected Preview supports four fictional seasons without changing public bytes",()=>{
+test("DEBUG-SEASONS-01: protected Preview supports six fictional seasons without changing public bytes",()=>{
  const {root,debugRoot,protectedPath,publicPath}=sandbox();
  try{
-  assert.deepEqual(DEBUG_SEASONS,[1,2,3,4]);
+  assert.deepEqual(DEBUG_SEASONS,[1,2,3,4,5,6]);
   const staged=stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
   assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),staged);
   stagePublicArtifact(repositoryRoot,publicPath);
@@ -214,7 +214,7 @@ test("DEBUG-SEASONS-01: protected Preview supports four fictional seasons withou
     const path=join(directory,division+"-"+tier,"index.html");
     const html=readFileSync(join(protectedPath,path),"utf8");
     const original=readFileSync(join(publicPath,path),"utf8");
-    const season='document.documentElement.dataset.fcDevSeasons="1,2,3,4"';
+    const season='document.documentElement.dataset.fcDevSeasons="1,2,3,4,5,6"';
     assert.ok(html.includes(season),path+" must bootstrap DEV seasons");
     assert.ok(html.indexOf(season)<html.indexOf('src="/__fc_dev__/debug-settings.mjs"'),
       path+" must bootstrap seasons before Debug modules");
@@ -230,7 +230,7 @@ test("DEBUG-SEASONS-01: protected Preview supports four fictional seasons withou
  }finally{rmSync(root,{recursive:true,force:true})}
 });
 
-test("DEBUG-SEASONS-02: standings route resolver preserves Seasons 1–4 for the shared context",()=>{
+test("DEBUG-SEASONS-02: standings route resolver preserves Seasons 1–6 for the shared context",()=>{
  function sourceFunction(source,name){
   const from=source.indexOf("function "+name+"()");
   assert.ok(from>=0,name+" must exist");
@@ -243,15 +243,15 @@ test("DEBUG-SEASONS-02: standings route resolver preserves Seasons 1–4 for the
  }
  const standings=readFileSync(join(repositoryRoot,"tools","dev-standings-preview-client.mjs"),"utf8");
  const standingFunctions=sourceFunction(standings,"availablePreviewSeasons")+"\n"+sourceFunction(standings,"selectedSeason");
- const resolve=(script,season,routed,override=null,data="1,2,3,4")=>{
+ const resolve=(script,season,routed,override=null,data="1,2,3,4,5,6")=>{
   const url=new URL("https://example.test/competitions/it-1?season="+season);
   return runInNewContext("let routeSeasonOverride="+JSON.stringify(override)+";\n"+script+"\nselectedSeason()",{
-   URL,URLSearchParams,debugSeason:1,document:{documentElement:{dataset:{fcDevSeasons:data}}},
+   URL,URLSearchParams,DEBUG_MAX_SEASON:6,debugSeason:1,document:{documentElement:{dataset:{fcDevSeasons:data}}},
    window:{location:{href:url.href},fcCompetitionRoute:{get:()=>({season:routed})}},
    location:{href:url.href,search:url.search}
   });
  };
- for(const season of [1,2,3,4]){
+ for(const season of [1,2,3,4,5,6]){
   assert.equal(resolve(standingFunctions,season,1),season);
   assert.equal(resolve(standingFunctions,season,season,season),season);
  }
