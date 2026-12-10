@@ -881,6 +881,20 @@ export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interce
  return receivingApproach?'support-run':['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?'hold-pass-target':'support-run';
 }
 
+// Legacy carry receipt fallback selects only the observed phase label.
+// Shared open/opposed carry proposals retain precedence and no contact is inferred.
+export function resolveLabCarryReceiptPhase(fixture,{collective=false,openCarry,opposedCarry,soloPhase,observeDribblePhase}={}){
+ if(openCarry?.carryIntent)return {carryPhase:openCarry.phase};
+ if(!collective&&fixture.id==='carry-solo')return {carryPhase:soloPhase};
+ if(openCarry)return {carryPhase:openCarry.phase};
+ if(opposedCarry)return {carryPhase:opposedCarry.phase};
+ if(!collective&&fixture.id==='dribble-1v1'){
+  const phase=observeDribblePhase();
+  if(phase!==null)return {carryPhase:phase};
+ }
+ return {};
+}
+
 // SE-04B.5: a session owns its immutable LAB request providers. Only a
 // factory-issued binding with the exact canonical construction inputs
 // can be used by the mover; no caller-supplied target/physics override.

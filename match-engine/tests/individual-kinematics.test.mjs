@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase} from '../src/small-sided-lab-scenarios.mjs';
 import {createNativeFundamentalMask,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from '../src/native-fundamental-mask.mjs';
 import {observePendingNativeGroundReception,planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
 import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
@@ -743,4 +743,19 @@ test('SE-04B.6 residual receipt role routing preserves the prior independent cla
  }
  assert.ok(cases>0);
  console.log('SE_04B_LAB_RECEIPT_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+
+test('SE-04B.7 legacy carry receipt phase preserves priority and evaluates measured fallback lazily',()=>{
+ let cases=0;
+ for(const id of ['carry-solo','dribble-1v1','pass-pair','full-field-native'])
+  for(const collective of [false,true])for(const openCarry of [null,{phase:'moderate'},{phase:'sprint',carryIntent:{phase:'sprint'}}])
+   for(const opposedCarry of [null,{phase:'control'}])for(const observed of [null,'moderate']){
+    let calls=0;
+    const expected=openCarry?.carryIntent?{carryPhase:openCarry.phase}:!collective&&id==='carry-solo'?{carryPhase:'control'}:openCarry?{carryPhase:openCarry.phase}:opposedCarry?{carryPhase:opposedCarry.phase}:!collective&&id==='dribble-1v1'&&observed!==null?{carryPhase:observed}:{};
+    assert.deepEqual(resolveLabCarryReceiptPhase({id},{collective,openCarry,opposedCarry,soloPhase:'control',observeDribblePhase:()=>{calls++;return observed;}}),expected);
+    assert.equal(calls,!collective&&id==='dribble-1v1'&&!openCarry&&!opposedCarry?1:0);
+    cases++;
+   }
+ assert.equal(cases,96);
+ console.log('SE_04B_CARRY_RECEIPT_TOTALS '+JSON.stringify({cases,status:'PASS'}));
 });

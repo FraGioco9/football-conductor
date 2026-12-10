@@ -1297,6 +1297,8 @@ export function createControlledActionLab(RAPIER,id,{
   challengeScene:selectedChallengeSide?challengeScene:null,
   // Read-only access to the same Rapier body, for native cycle diagnostics.
   angularVelocity:()=>engine.angularVelocity(),snapshot,step,dispose,
+  // DEV read-only original pending receipt for matched-observation audits.
+  groundLeadDeliverySnapshot:()=>engine.groundLeadDeliverySnapshot(),
   canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest});
 }
