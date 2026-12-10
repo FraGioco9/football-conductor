@@ -42,8 +42,9 @@ test('General site partition executes every contract once on the five fixed isol
  assert.deepEqual(Object.values(groups).flat().sort(),[...policy.site].sort());
  assert.equal(new Set(Object.values(groups).flat()).size,policy.site.length);
  for(const lane of siteLanes){
-  const block=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
-  assert.ok(block,lane);
+  const job=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+  assert.ok(job,lane);
+  const block=job+'\n'; // split consumes the terminal newline before the next job
   assert.equal((block.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,1,lane);
   const siteStep='run: node tools/ci-general.mjs site '+lane+'\n';
   assert.ok(block.includes(siteStep),lane);
