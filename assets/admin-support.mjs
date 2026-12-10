@@ -30,13 +30,14 @@ const validCursor=v=>v===null||v&&integer(v.at)&&id(v.id);
 const validMessage=v=>v&&id(v.id)&&integer(v.sequence)&&integer(v.received_at)&&typeof v.subject==='string'&&typeof v.body==='string'&&v.body.length<=131072&&integer(v.omitted_attachment_count)&&v.omitted_attachment_count<=5&&['INBOUND','OUTBOUND'].includes(v.direction);
 export const SUPPORT_EXPORT_BYTES=8*1024*1024;
 const exportBytes=text=>new TextEncoder().encode(text).length;
+export const fitsSupportExportBytes=(used,text)=>integer(used)&&used<=SUPPORT_EXPORT_BYTES&&typeof text==='string'&&exportBytes(text)<=SUPPORT_EXPORT_BYTES-used;
 // Validate the exact bounded projection before rendering any private text.
 export function validateSupportExportPage(data,conversation,offset){
  const c=data?.conversation;
  if(!data||data.ok!==true||data.reviewRequired!==true||data.conversationId!==conversation.id||data.version!==conversation.version||data.offset!==offset||!integer(offset)||offset>=500||offset%3!==0||!c||c.correspondent!==conversation.correspondent||c.subject!==conversation.subject||c.status!==conversation.status||!Array.isArray(data.items)||data.items.length>Math.min(3,500-offset)||offset>0&&!data.items.length||typeof data.scopeLimitReached!=='boolean')return false;
  if(data.nextOffset!==null&&(data.nextOffset!==offset+3||data.nextOffset>=500||data.items.length!==3||data.scopeLimitReached))return false;
  if(data.scopeLimitReached&&(offset!==498||data.items.length!==2||data.nextOffset!==null))return false;
- return data.items.every(m=>m&&((m.direction==='INBOUND'&&m.state==='RECEIVED')||(m.direction==='OUTBOUND'&&['ACCEPTED','REJECTED'].includes(m.state)))&&typeof m.subject==='string'&&m.subject.length<=512&&typeof m.body==='string'&&m.body.length<=131072&&integer(m.eventAt)&&m.eventAt<=253402300799&&integer(m.omittedAttachmentCount)&&m.omittedAttachmentCount<=5);
+ return data.items.every(m=>m&&((m.direction==='INBOUND'&&m.state==='RECEIVED')||(m.direction==='OUTBOUND'&&['ACCEPTED','REJECTED'].includes(m.state)))&&typeof m.subject==='string'&&m.subject.length<=512&&typeof m.body==='string'&&m.body.length<=131072&&exportBytes(m.body)<=131072&&integer(m.eventAt)&&m.eventAt<=253402300799&&integer(m.omittedAttachmentCount)&&m.omittedAttachmentCount<=5);
 }
 export function mountSupport(win){
  const doc=win.document,host=doc.querySelector('#app-admin'),directory=host?.querySelector('[data-admin-directory]');
@@ -203,7 +204,7 @@ export function mountSupport(win){
   exportControl(r.next,r.offset===null||r.approved||!(locked||id(r.evidence.value.trim())&&r.verified.checked));
   r.text.readOnly=!r.complete||r.approved;
   exportControl(r.redacted,!r.complete||r.approved);
-  exportControl(r.approve,!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||exportBytes(r.text.value)>SUPPORT_EXPORT_BYTES);
+  exportControl(r.approve,!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||!fitsSupportExportBytes(0,r.text.value));
  }
  function beginExportReview(c){
   if(busy||!active||doc.hidden||selected!==c.id||current?.version!==c.version)return;
@@ -220,7 +221,17 @@ export function mountSupport(win){
   const next=button('exportNext',()=>void exportPage(r),true),approve=button('exportApprove',()=>void approveExportReview(r),true),cancel=button('exportClose',()=>{if(!busy)void showDetail(c.id)});
   const r={panel,evidence,verified,text,redacted,status,next,approve,c,scope:null,evidenceRef:null,offset:0,bytes:0,complete:false,approved:false,deadline:win.performance.now()+300000,timer:null};
   exportReview=r;armReview(r,r.deadline);
-  for(const node of [evidence,verified,text,redacted])node.addEventListener('input',()=>{if(node===text)r.redacted.checked=false;syncExport(r)});
+  for(const node of [evidence,verified,text,redacted])node.addEventListener('input',()=>{
+   if(node===text){
+    r.redacted.checked=false;
+    // maxlength limits UTF-16 units, not UTF-8 bytes. Fail closed if a
+    // redaction edit/paste exceeds the byte budget; retain no oversized draft.
+    if(!fitsSupportExportBytes(0,text.value)){
+     text.value='';r.bytes=0;r.offset=null;r.complete=false;r.status.textContent=tr().exportLimit+' '+tr().exportIncomplete;
+    }
+   }
+   syncExport(r)
+  });
   const actions=el('div','support-bar');actions.append(cancel,next,approve);
   panel.append(heading,el('p','support-omission',tr().exportWarning),evidenceLabel,evidence,verifiedLabel,status,textLabel,text,redactedLabel,actions);right.append(panel);
   syncExport(r);evidence.focus();
@@ -255,7 +266,7 @@ export function mountSupport(win){
    const l=tr(),header=offset===0?l.to+': '+data.conversation.correspondent+'\n'+data.conversation.subject+'\n'+l[data.conversation.status]+'\n\n':'';
    const pageText=header+data.items.map(m=>(m.state==='RECEIVED'?l.received:m.state==='REJECTED'?l.exportRejected:l.accepted)+' · '+date(m.eventAt)+'\n'+m.subject+'\n'+m.body+(m.omittedAttachmentCount?'\n'+l.omitted+': '+m.omittedAttachmentCount:'')+'\n\n').join('');
    const pageBytes=exportBytes(pageText);
-   if(r.bytes+pageBytes>SUPPORT_EXPORT_BYTES){r.offset=null;r.status.textContent=l.exportLimit+' '+l.exportIncomplete;syncExport(r);return}
+   if(!fitsSupportExportBytes(r.bytes,pageText)){r.offset=null;r.status.textContent=l.exportLimit+' '+l.exportIncomplete;syncExport(r);return}
    r.bytes+=pageBytes;r.text.value+=pageText;
    r.offset=data.nextOffset;
    r.complete=r.offset===null&&!data.scopeLimitReached;
@@ -264,7 +275,7 @@ export function mountSupport(win){
   },true);
  }
  async function approveExportReview(r){
-  if(busy||!reviewAlive(r)||!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||exportBytes(r.text.value)>SUPPORT_EXPORT_BYTES)return;
+  if(busy||!reviewAlive(r)||!r.complete||r.approved||!r.redacted.checked||!r.text.value.trim()||!fitsSupportExportBytes(0,r.text.value))return;
   return run(async(signal,valid)=>{
    // A final scope/permission/version/session check uses the existing prepare
    // endpoint. Its unused single-use ticket expires; it authorizes no handoff.
