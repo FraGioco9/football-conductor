@@ -695,8 +695,8 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
 .app-player-detail-contract{margin-top:14px;min-width:0}
 .app-player-contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .app-player-contract-grid>.app-panel{min-width:0;padding-bottom:12px}
-.app-player-contract-grid>.app-panel>h2{margin:0}
-.app-player-contract-grid .app-player-detail-info-list{margin:8px 0 0}
+.app-player-contract-grid>.app-panel>h2,.app-player-detail-info-view>h2{margin:0}
+.app-player-contract-grid .app-player-detail-info-list,.app-player-detail-info-view>.app-player-detail-info-list{margin:8px 0 0}
 .app-player-detail-contract .app-player-detail-info-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:48px}
 .app-player-detail-contract .app-player-detail-info-line dt,.app-player-detail-contract .app-player-detail-info-line dd{min-width:0;white-space:nowrap}
 .app-player-detail-contract .app-player-detail-info-line dt{overflow:hidden;text-overflow:ellipsis}
