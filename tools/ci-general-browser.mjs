@@ -132,7 +132,20 @@ try{
      await page.locator('.app-player-detail-info-view').waitFor({state:'visible'});
      await page.locator('[data-detail-value="formationClubId"] .app-skeleton-bar').waitFor({state:'visible'});
      const titleGap=locator=>locator.evaluate(panel=>panel.querySelector('dl').getBoundingClientRect().top-panel.querySelector('h2').getBoundingClientRect().bottom);
+     const panelInsets=locator=>locator.evaluate(panel=>{
+      const style=getComputedStyle(panel),box=panel.getBoundingClientRect();
+      const heading=panel.querySelector('h2').getBoundingClientRect(),list=panel.querySelector('dl').getBoundingClientRect();
+      const rows=[...panel.querySelectorAll('.app-player-detail-info-line')].filter(row=>!row.hidden&&row.getClientRects().length);
+      const last=rows.at(-1).getBoundingClientRect();
+      const round=n=>Math.round(n*100)/100;
+      return {padding:['Top','Right','Bottom','Left'].map(side=>parseFloat(style['padding'+side])),
+       edges:[heading.top-box.top-parseFloat(style.borderTopWidth),box.right-list.right-parseFloat(style.borderRightWidth),box.bottom-last.bottom-parseFloat(style.borderBottomWidth),list.left-box.left-parseFloat(style.borderLeftWidth)].map(round),
+       lastRowHeight:last.height};
+     });
      const infoPanel=page.locator('.app-player-detail-info-view');
+     const expectedInsets={padding:[26,26,26,26],edges:[26,26,26,26],lastRowHeight:48};
+     const beforeInsets=await panelInsets(infoPanel);
+     assert.deepEqual(beforeInsets,expectedInsets,'symmetric panel insets on first paint');
      const beforeGap=await titleGap(infoPanel);
      assert.equal(beforeGap,8);
      const before=await dimensions();
@@ -144,6 +157,7 @@ try{
      await page.locator('.app-player-detail-info-view img').evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode()));});
      const after=await dimensions();
      assert.equal(await titleGap(infoPanel),beforeGap,'Info heading gap must survive loading');
+     assert.deepEqual(await panelInsets(infoPanel),beforeInsets,'Info panel bottom and side insets must survive loading');
      assert.deepEqual(after,before,'Info row heights and relative offsets must survive loading');
      assert.equal(await page.locator('[data-detail-value="nationality"] .app-player-detail-country').count(),secondary?2:1);
      assert.match(await page.locator('[data-detail-value="birthplace"]').textContent(),/San Cristobal de la Laguna/);
@@ -155,12 +169,20 @@ try{
      const contractCrest=page.locator('[data-contract-value="club"] .app-player-contract-crest');
      await contractCrest.waitFor({state:'visible'});
      const contractSize=await crestSize(contractCrest);
-     const contractGap=await titleGap(page.locator('.app-player-contract-grid>.app-panel').first());
+     const contractPanels=page.locator('.app-player-contract-grid>.app-panel');
+     assert.equal(await contractPanels.count(),2);
+     const contractInsets=[];
+     for(const contractPanel of await contractPanels.all()){
+      const insets=await panelInsets(contractPanel);
+      assert.deepEqual(insets,beforeInsets,'Contract and Salary/Representation panels must match all Info insets');
+      contractInsets.push(insets);
+     }
+     const contractGap=await titleGap(contractPanels.first());
      assert.equal(contractGap,beforeGap,'Info and Contract title-to-table gap must match');
      const contractHeight=await page.locator('[data-contract-value="club"]').evaluate(el=>el.closest('.app-player-detail-info-line').getBoundingClientRect().height);
      assert.deepEqual(youthSize,contractSize);
      assert.ok(after.every(row=>row.height===contractHeight),JSON.stringify({after,contractHeight}));
-     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after,contractHeight,youthSize,contractSize,beforeGap,contractGap}));
+     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after,contractHeight,youthSize,contractSize,beforeGap,contractGap,beforeInsets,contractInsets}));
     }finally{release()}
    });
   }
