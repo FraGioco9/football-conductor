@@ -380,7 +380,7 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
 // NOT a new fixture, placement override or restriction of its live policy.
 // Separate worlds may legitimately choose different actions and routes.
 // Compare only actual, matched inputs and explicitly count missing evidence.
-async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBaseline=false}={}){
+async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBaseline=false,certifiedExtended=false,fullVariants=null}={}){
  const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
  const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
  const matchPairs=new Map();
@@ -400,7 +400,8 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   return true;
  };
  for(const side of ['home','away'])for(const seed of seeds){
-  const specs=[{id:'duel-2v2',family:'2v2',variantIndex:seed},{id:'duel-3v3',family:'3v3',variantIndex:seed},{id:'full-field-native',family:'11v11',variantIndex:2+3*seed}];
+  const fullVariant=fullVariants?fullVariants[seed-10]:2+3*seed;
+  const specs=[{id:'duel-2v2',family:'2v2',variantIndex:seed},{id:'duel-3v3',family:'3v3',variantIndex:seed},{id:'full-field-native',family:'11v11',variantIndex:fullVariant}];
   const contexts=[];
   try{
    for(const spec of specs){
@@ -421,7 +422,8 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
    const state=p=>[p.x,p.y,p.vx,p.vy,p.facingRad];
    const equalInitial=[...reduced.active].filter(id=>JSON.stringify(state(p0.find(p=>p.id===id)))===JSON.stringify(state(p1.find(p=>p.id===id)))).length;
    const ballInitial=JSON.stringify([reduced.prior.ball.position,reduced.prior.ball.velocity])===JSON.stringify([larger.prior.ball.position,larger.prior.ball.velocity]);
-   console.log(receiptPrefix+'_SHARED_GEOMETRY '+JSON.stringify({side,seed,reducedVariant:seed,fullVariant:2+3*seed,commonActors:reduced.active.size,equalInitial,ballInitial}));
+   if(!fullVariants){assert.equal(equalInitial,reduced.active.size);assert.equal(ballInitial,true);}
+   console.log(receiptPrefix+(fullVariants?'_INITIAL_GEOMETRY ':'_SHARED_GEOMETRY ')+JSON.stringify({side,seed,reducedVariant:seed,fullVariant,commonActors:reduced.active.size,equalInitial,ballInitial}));
    for(let n=0;n<600;n++)for(const c of contexts){
     if(c.done)continue;
     const {prior,full,lab,fixture,active,family}=c;
@@ -505,6 +507,11 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   assert.equal(matches.ground,28,'preserve certified independent ground matches');
   assert.equal(matches.motion,4259,'preserve certified independent motion matches');
  }
+ if(certifiedExtended){
+  assert.equal(matches.motion,8337,'preserve certified B.10 independent motion matches');
+  assert.equal(matches.ground,0);assert.equal(matches.namedAerial,0);assert.equal(matches.freeAerial,0);
+  assert.equal(totals.motion,115776);assert.equal(totals.negative,363);
+ }
  console.log(receiptPrefix+'_LARGE_TOTALS '+JSON.stringify({worlds:rows.length,...totals,byFamily,matchedInputs:matches,matchedPairs:Object.fromEntries(matchPairs),status:'PASS'}));
 }
 
@@ -512,7 +519,7 @@ test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomot
  await auditIndependentLargeContexts([0,1,2],'SE_04B',{certifiedBaseline:true});
 });
 test('SE-04B.10 remaining existing 2v2 3v3 and 11v11 shared-seed geometries',{timeout:240000},async()=>{
- await auditIndependentLargeContexts([3,4,5,6,7,8,9],'SE_04B10');
+ await auditIndependentLargeContexts([3,4,5,6,7,8,9],'SE_04B10',{certifiedExtended:true});
 });
 test('SE-04B.10 live team and collective goalkeeper geometry has no fixture dependency',async()=>{
  const native=await import('../src/native-team-movement.mjs');
@@ -529,4 +536,37 @@ test('SE-04B.10 live team and collective goalkeeper geometry has no fixture depe
  }
  assert.ok(mover.includes("import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs'"));
  console.log('SE_04B10_NATIVE_TEAM_BOUNDARY '+JSON.stringify({geometryOwners:5,collectiveKeeperOwner:1,compatibilityExports:9,status:'PASS'}));
+});
+
+
+// All remaining existing native fixture variants. These geometries are
+// intentionally NOT claimed to be shared; match only actually identical
+// consumed inputs. No new placement or altered live policy is introduced.
+const remainingFullVariants=[0,1,3,4,6,7,9,10,12,13,15,16,18,19,21,22,24,25,27,28];
+test('SE-04B.11 remaining native variants 10–19 across independent families',{timeout:240000},async()=>{
+ await auditIndependentLargeContexts(Array.from({length:10},(_,i)=>10+i),'SE_04B11A',{fullVariants:remainingFullVariants});
+});
+test('SE-04B.11 remaining native variants 20–29 across independent families',{timeout:240000},async()=>{
+ await auditIndependentLargeContexts(Array.from({length:10},(_,i)=>20+i),'SE_04B11B',{fullVariants:remainingFullVariants});
+});
+test('SE-04B.11 native receipt priority and carry metadata are independent of fixture labels',async()=>{
+ const {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase}=await import('../src/native-movement-receipts.mjs');
+ const target=Object.freeze({x:1,y:2}),copy=Object.freeze({...target});
+ const categories=[null,'block','interception','aerial-approach','ground-receive-approach','other'];
+ let receipts=0,carry=0;
+ for(const role of ['goalkeeper','forward'])for(const collective of [null,{}, {p:{kind:'support-run'}}])
+ for(const gettingUp of [false,true])for(const shoulder of [null,{}])for(const slide of [null,{phase:'slide'},{phase:'recovery'}])
+ for(const category of categories)for(const chosen of [target,copy])for(const openCarry of [null,{phase:'approach'}])for(const opposedCarry of [null,{phase:'opposed'}]){
+  const player={id:'p',role},delivery=category?{kind:category,plan:{target}}:null;
+  const expected=(collective&&player.role==='goalkeeper'?'goalkeeping':null)??(collective?.[player.id]&&(gettingUp?'getting-up':shoulder?'shoulder-challenge':slide?.phase==='slide'?'press-ball':null)||null)??(delivery?.kind==='block'?'block-shot':delivery?.kind==='interception'?'intercept-ball':delivery?.kind==='aerial-approach'?'aerial-approach':delivery?.kind==='ground-receive-approach'&&chosen===delivery.plan.target?'ground-receive-approach':null)??(openCarry||opposedCarry?'carry-ball':null)??collective?.[player.id]?.kind??null;
+  assert.equal(selectNativeMovementReceiptKind({player,collective,gettingUp,shoulder,slide,delivery,target:chosen,openCarry,opposedCarry}),expected);receipts++;
+ }
+ for(const openCarry of [null,{}, {phase:'approach'}, {phase:'carry',carryIntent:{}}])
+ for(const opposedCarry of [null,{}, {phase:'opposed'}]){
+  assert.deepEqual(resolveNativeCarryReceiptPhase({openCarry,opposedCarry}),openCarry?{carryPhase:openCarry.phase}:opposedCarry?{carryPhase:opposedCarry.phase}:{});carry++;
+ }
+ const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+ assert.ok(!read('native-movement-receipts.mjs').includes('small-sided-lab-scenarios.mjs'));
+ assert.ok(read('player-movement.mjs').includes("import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs'"));
+ console.log('SE_04B11_NATIVE_RECEIPT_BOUNDARY '+JSON.stringify({receipts,carry,status:'PASS'}));
 });

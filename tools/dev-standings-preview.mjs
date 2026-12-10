@@ -126,6 +126,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/native-delivery-movement.mjs': 'match-engine/src/native-delivery-movement.mjs',
   '/__fc_match_engine__/native-aerial-movement.mjs': 'match-engine/src/native-aerial-movement.mjs',
   '/__fc_match_engine__/native-team-movement.mjs': 'match-engine/src/native-team-movement.mjs',
+  '/__fc_match_engine__/native-movement-receipts.mjs': 'match-engine/src/native-movement-receipts.mjs',
   '/__fc_match_engine__/solo-carry-phases.mjs': 'match-engine/src/solo-carry-phases.mjs',
   '/__fc_match_engine__/running-capacity.mjs': 'match-engine/src/running-capacity.mjs',
   '/__fc_match_engine__/solo-carry-attribute-calibration.mjs': 'match-engine/src/solo-carry-attribute-calibration.mjs',
