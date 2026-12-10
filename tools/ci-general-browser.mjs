@@ -92,6 +92,95 @@ try{
    await page.locator('.support-feedback').filter({hasText:'Send pending or unconfirmed. Further replies blocked.'}).waitFor();assert.equal(sends,2);assert.equal(await page.locator('[data-support-send]').count(),0);
    deny=true;await page.locator('[data-support-refresh]').click();await page.getByText('Access denied.',{exact:true}).waitFor();assert.equal(await page.locator('.support-body').count(),0);
   });
+  // Real desktop Chromium, exclusively synthetic routed Support responses.
+  for(const mode of ['no-grant','approve','revoke','session-change','stale-version','expire','cancel','navigate','invalidate','inflight','byte-overflow']){
+   await scenario('support-export-'+mode,{authenticated:true},async page=>{
+    const id='00000000-0000-4000-8000-000000000011',otherId='00000000-0000-4000-8000-000000000012',evidence='00000000-0000-4000-8000-000000000013',csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
+    const item={id,correspondent:'sender@example.invalid',subject:'Synthetic review',status:'OPEN',latest_at:1796500000,version:4,read_revision:0,unread:1},other={...item,id:otherId,subject:'Other synthetic case'};
+    let prepares=0,executes=0,deny=false,release,started=false;
+    const pending=new Promise(resolve=>{release=resolve});
+    const marker='<script>synthetic review literal</script>';
+    const row={direction:'INBOUND',state:'RECEIVED',subject:'Synthetic',body:marker,eventAt:item.latest_at,omittedAttachmentCount:1};
+    const twoPages=['approve','revoke','session-change','stale-version','inflight'].includes(mode);
+    await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read']}}));
+    await page.route('**/api/admin/inspection/access',r=>r.fulfill({json:{monitoring:true,audit:true}}));
+    await page.route('**/api/admin/session',r=>r.fulfill({json:{actor,csrfToken:csrf}}));
+    await page.route('**/api/admin/support',async r=>{
+     const request=r.request();assert.equal(request.method(),'POST');assert.equal(request.headers()['x-csrf-token'],csrf);
+     const p=request.postDataJSON();
+     if(p.op==='access')return r.fulfill({json:{available:true,canManage:true}});
+     if(p.op==='list')return r.fulfill({json:{items:[item,other],nextCursor:null}});
+     if(p.op==='detail')return r.fulfill({json:{conversation:p.id===otherId?other:item,messages:[],nextBefore:null,reply:{canReply:false,state:null},privacy:{canExport:mode!=='no-grant'}}});
+     assert.ok(['sensitive_prepare','sensitive_execute'].includes(p.op),'No delivery or unrelated operation');
+     assert.deepEqual(p.command,{operation:'EXPORT_PAGE',id,version:4,evidenceRef:evidence,offset:p.command.offset});
+     assert.ok([0,3].includes(p.command.offset));
+     if(p.op==='sensitive_prepare'){
+      prepares++;
+      if(deny)return r.fulfill({status:403,json:{}});
+      return r.fulfill({json:{confirmationId:evidence,expiresAt:Math.floor(Date.now()/1000)+300,remainingSeconds:mode==='expire'?5:300,reviewScope:(mode==='session-change'&&prepares>1?'b':'a').repeat(64)}});
+     }
+     executes++;
+     if(mode==='stale-version'&&executes===2)return r.fulfill({status:409,json:{}});
+     if(mode==='inflight'&&executes===2){started=true;await pending;try{return await r.fulfill({json:{}})}catch{return}}
+     assert.equal(p.confirmationId,evidence);
+     const offset=p.command.offset,more=twoPages&&offset===0;
+     return r.fulfill({json:{ok:true,reviewRequired:true,conversationId:id,version:4,conversation:{correspondent:item.correspondent,subject:item.subject,status:item.status},offset,items:more?[row,row,row]:[row],nextOffset:more?3:null,scopeLimitReached:false}});
+    });
+    try{
+     await navigate(page,'/admin');await page.locator('[data-support-open]').click();await page.locator('[data-support-conversation="'+id+'"]').click();
+     const open=page.getByRole('button',{name:'Export conversation',exact:true});
+     await page.locator('[data-support-detail] h3').waitFor();
+     if(mode==='no-grant'){assert.equal(await open.count(),0);assert.equal(prepares,0);return}
+     await open.click();
+     const panel=page.locator('[data-support-export-review]'),text=panel.locator('#support-export-text'),next=panel.getByRole('button',{name:'Prepare next page',exact:true}),approve=panel.getByRole('button',{name:'Confirm review',exact:true});
+     await panel.waitFor();assert.equal(await next.isDisabled(),true);
+     await panel.locator('#support-export-evidence').fill(evidence);await panel.locator('input[type=checkbox]').first().check();
+     page.once('dialog',d=>mode==='cancel'?d.dismiss():d.accept());
+     await next.click();
+     if(mode==='cancel'){await panel.waitFor({state:'detached'});assert.equal(executes,0);return}
+     await page.waitForFunction(()=>document.querySelector('#support-export-text')?.value.includes('synthetic review literal'));
+     await page.waitForFunction(()=>document.querySelector('[data-support-workspace]')?.getAttribute('aria-busy')==='false');
+     const handle=await text.elementHandle();assert.ok(handle);
+     assert.equal(await panel.locator('script').count(),0);
+     assert.equal(await approve.isDisabled(),true);
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
+     if(mode==='expire'){await panel.waitFor({state:'detached',timeout:8000});assert.equal(await handle.evaluate(e=>e.value),'');return}
+     if(mode==='navigate'){await page.locator('[data-support-conversation="'+otherId+'"]').click();await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');return}
+     if(mode==='invalidate'){await page.evaluate(()=>dispatchEvent(new Event('fc:inbox-session-invalidated')));await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');return}
+     if(mode==='byte-overflow'){
+      await text.evaluate(e=>{e.value='é'.repeat(4*1024*1024+1);e.dispatchEvent(new Event('input',{bubbles:true}))});
+      assert.equal(await text.inputValue(),'');assert.equal(await approve.isDisabled(),true);assert.equal(await next.isDisabled(),true);
+      assert.match(await panel.innerText(),/8 MiB/);return
+     }
+     if(mode==='revoke')deny=true;
+     if(['approve','stale-version','inflight'].includes(mode))page.once('dialog',d=>d.accept());
+     await next.click();
+     if(mode==='inflight'){
+      // Invalidate while the mocked response is still pending.
+      for(let i=0;i<100&&!started;i++)await page.waitForTimeout(20);
+      assert.equal(started,true);await page.evaluate(()=>dispatchEvent(new Event('fc:inbox-session-invalidated')));release();
+     }
+     if(mode!=='approve'){
+      await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');
+      assert.equal(executes,['stale-version','inflight'].includes(mode)?2:1);return
+     }
+     await page.waitForFunction(()=>{const e=document.querySelector('#support-export-text');return e&&!e.readOnly});
+     await page.waitForFunction(()=>document.querySelector('[data-support-workspace]')?.getAttribute('aria-busy')==='false');
+     assert.equal(executes,2);assert.equal(await approve.isDisabled(),true);
+     await text.fill('Redacted synthetic text');
+     await panel.locator('input[type=checkbox]').last().check();assert.equal(await approve.isEnabled(),true);
+     await text.fill('Reviewed synthetic text');assert.equal(await approve.isDisabled(),true);
+     await panel.locator('input[type=checkbox]').last().check();await approve.click();
+     await panel.getByText('Review complete in memory; delivery is disabled.',{exact:true}).waitFor();
+     assert.equal(prepares,3);assert.equal(executes,2);assert.equal(await text.inputValue(),'Reviewed synthetic text');assert.equal(await text.evaluate(e=>e.readOnly),true);
+     assert.equal(await panel.locator('a[download]').count(),0);
+     const stored=await page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage),location.href]));
+     assert.ok(!stored.includes('Reviewed synthetic text')&&!stored.includes('synthetic review literal')&&!stored.includes(evidence));
+     await panel.getByRole('button',{name:'Close review',exact:true}).click();
+     await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');
+    }finally{release()}
+   });
+  }
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');
