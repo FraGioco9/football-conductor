@@ -250,7 +250,7 @@ for(const [engine,driver] of Object.entries(engines)){
      const box=tile.getBoundingClientRect();
      const art=image?.getBoundingClientRect();
      const css=getComputedStyle(el);
-     const bar=getComputedStyle(el,'::before');
+     const bar=getComputedStyle(el.querySelector('.app-match-score-line'));
      const tileStyle=getComputedStyle(tile);
      const separator=el.querySelector('.app-match-score-separator').getBoundingClientRect();
      const mainEl=el.closest('#main-content'),main=mainEl.getBoundingClientRect();
@@ -261,7 +261,7 @@ for(const [engine,driver] of Object.entries(engines)){
       sectionFillsMain:Math.abs(section.left-(main.left+parseFloat(mainCss.paddingLeft)))<=0.5&&Math.abs(section.right-(main.right-parseFloat(mainCss.paddingRight)))<=0.5,
       x:rect.x,viewportWidth:innerWidth,
       separatorCenterOffset:(separator.x+separator.width/2)-mainContentMid,
-      surface:css.getPropertyValue('--app-match-surface').trim(),
+      surface:css.getPropertyValue('--surface').trim(),brand:css.getPropertyValue('--brand').trim(),scale:Number(css.getPropertyValue('--fc-v7-scale').trim()),
       barColour:bar.backgroundColor,
       mode:document.documentElement.dataset.theme,
       badgeTheme:el.dataset.scoreboardTheme,
@@ -274,9 +274,10 @@ for(const [engine,driver] of Object.entries(engines)){
        dy:art.y+art.height/2-box.y-box.height/2}:null};
     });
     const first=await sample();
-    assert.equal(first.surface,'#087047',JSON.stringify({engine,theme,device,first}));
+    assert.equal(first.surface,theme==='light'?'#F5F1E8':'#243039',JSON.stringify({engine,theme,device,first}));
+    assert.equal(first.brand,theme==='light'?'#087047':'#54D19A');
     assert.equal(first.mode,theme,JSON.stringify({engine,theme,device,first}));
-    assert.equal(first.height,48);
+    assert.ok(Math.abs(first.height-72*first.scale)<=1);
     assert.equal(await page.locator('[data-match-card], .app-match-context, [data-match-visual-title]').count(),0);
     assert.equal(await page.locator('[data-match-view-selector], [data-match-view], [role="tab"], [role="tabpanel"]').count(),0);
     assert.equal(await page.locator('[data-match-overview-panel]').count(),1);
@@ -395,137 +396,21 @@ for(const [engine,driver] of Object.entries(engines)){
      'the centre dash remains visible before hydration');
     // The match section adds no artificial top space in either breakpoint.
     assert.equal(await page.locator('.app-match-page').evaluate(el=>getComputedStyle(el).paddingTop),'0px');
-    // At 320px the core shrinks to 204px, leaving 56px for the logo and
-    // the 8px tile/strip gap. The five-track group remains exactly centered.
-    const expectedBoardWidth=Math.min(254,device.width-116);
-    assert.ok(Math.abs(first.width-expectedBoardWidth)<=1,
-     JSON.stringify({engine,theme,device,first,expectedBoardWidth}));
-    assert.equal(first.tile.w,48);assert.equal(first.tile.h,48);
-    assert.ok(first.tile.x>=-0.5&&first.tile.right<=first.viewportWidth+0.5,
-     JSON.stringify({engine,theme,device,first}));
-    assert.ok(Math.abs(first.badgeToCore)<=0.5,
-     'The independent ivory tile must touch the symmetric scoreboard core');
-    assert.ok(Math.abs(first.ivoryProjectsBeyondBar-12)<=0.5,
-     'Ivory tile must project 12px beyond the painted bar, like the original');
-    assert.ok(Math.abs(first.badgeBarOverlap-36)<=0.5,
-     'The painted bar must extend 36px behind the independent ivory tile');
-    // Skeletons reserve a typographically proportional block centred on the
-    // same two axes as the hydrated abbreviations, without a layout shift.
-    const skeletons=await page.locator('.app-match-score-line').evaluate(grid=>{
-     const row=grid.getBoundingClientRect();
-     return [...grid.querySelectorAll('.app-match-team-slot')].map((cell,index)=>{
-      const bar=cell.querySelector('.app-skeleton-bar');
-      const b=bar?.getBoundingClientRect(),box=cell.getBoundingClientRect();
-      return b?{width:b.width,height:b.height,
-       toScore:index===0?box.right-b.right:b.left-box.left,
-       justify:getComputedStyle(cell).justifyContent,
-       cellHeight:box.height,
-       dy:(b.y+b.height/2)-(row.y+row.height/2)}:null;
-     });
-    });
-    const isMobile=device.width<=480;
-    for(const [i,s] of skeletons.entries()){
-     assert.ok(s,JSON.stringify({engine,theme,device,skeletons}));
-     const expectedSkeleton=isMobile?Math.min(50,(first.width-82)/2-12):54;
-     assert.ok(Math.abs(s.width-expectedSkeleton)<=0.5,JSON.stringify({engine,theme,device,skeletons,expectedSkeleton}));
-     assert.equal(s.height,isMobile?18:20);
-     assert.equal(s.justify,i===0?'flex-end':'flex-start');
-     assert.equal(s.cellHeight,48);
-     assert.ok(Math.abs(s.toScore-4)<=0.5&&Math.abs(s.dy)<=0.5,JSON.stringify({engine,theme,device,skeletons}));
-    }
-    // Two-digit result columns and centred official three-character
-    // abbreviations stay inside the unchanged 48px-high scoreboard.
-    await page.evaluate(()=>{
-     document.querySelector('[data-match-home-name]').textContent='TRA';
-     document.querySelector('[data-match-away-name]').textContent='UNI';
-     document.querySelector('[data-match-home-score]').textContent='12';
-     document.querySelector('[data-match-away-score]').textContent='34';
-    });
-    const layout=await page.locator('.app-match-score-line').evaluate(grid=>{
-     const names=[grid.querySelector('[data-match-home-name]'),grid.querySelector('[data-match-away-name]')];
-     const slots=[grid.querySelector('.app-match-team-home'),grid.querySelector('.app-match-team-away')];
-     const scores=[grid.querySelector('[data-match-home-score]'),grid.querySelector('[data-match-away-score]')];
-     const center=grid.querySelector('.app-match-score-separator');
-     const row=grid.getBoundingClientRect();
-     const [leftScore,rightScore]=scores.map(el=>el.getBoundingClientRect());
-     const separatorBox=center.getBoundingClientRect();
-     const rangeFor=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect()};
-     const ivoryRight=grid.closest('.app-match-scoreboard').querySelector('.app-match-competition-logo').getBoundingClientRect().right;
-     const homePadding=parseFloat(getComputedStyle(slots[0]).paddingLeft);
-     const awayPadding=parseFloat(getComputedStyle(slots[1]).paddingRight);
-     const homeBox=slots[0].getBoundingClientRect(),awayBox=slots[1].getBoundingClientRect();
-     const homeText=rangeFor(scores[0]),awayText=rangeFor(scores[1]),dashText=rangeFor(center);
-     const separatorStyle=getComputedStyle(center);
-     const nameText=names.map(el=>rangeFor(el));
-     const nameScoreGaps={home:leftScore.left-nameText[0].right,away:nameText[1].left-rightScore.right};
-     return {nameScoreGaps,ivoryToHome:nameText[0].left-ivoryRight,homePadding,awayPadding,
-      coreMid:row.left+row.width/2,separatorMid:separatorBox.left+separatorBox.width/2,
-      homeTrackWidth:homeBox.width,awayTrackWidth:awayBox.width,
-      scoreTracksMirror:Math.abs(leftScore.width-rightScore.width),
-      teamTracksMirror:Math.abs((homeBox.left+awayBox.right)/2-(separatorBox.left+separatorBox.width/2)),
-      names:names.map((el,i)=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el),slot=getComputedStyle(slots[i]);return {
-      align:style.textAlign,display:style.display,vertical:slot.alignItems,justify:slot.justifyContent,
-      font:parseFloat(style.fontSize),fits:el.scrollWidth<=el.clientWidth+1,
-      height:rect.height,cellHeight:slots[i].getBoundingClientRect().height,
-      centerOffset:(rect.y+rect.height/2)-(row.y+row.height/2)
-     }}),
-      scores:scores.map(el=>({width:el.getBoundingClientRect().width,text:el.textContent,align:getComputedStyle(el).textAlign})),
-      dashStyle:{font:parseFloat(separatorStyle.fontSize),color:separatorStyle.color,opacity:separatorStyle.opacity},
-      teamColor:getComputedStyle(names[0]).color,
-      glyphGaps:{home:dashText.left-homeText.right,away:awayText.left-dashText.right},
-      columnGap:getComputedStyle(grid).columnGap,
-      scoreToDash:{left:separatorBox.left-leftScore.right,right:rightScore.left-separatorBox.right},
-      separatorWidth:separatorBox.width,
-      separator:center.textContent.trim(),height:grid.getBoundingClientRect().height};
-    });
-    for(const [i,name] of layout.names.entries()){
-     // A flex item is blockified by CSS layout: inline-block specified on
-     // the child anchor legitimately computes to block within its flex slot.
-     // Its intrinsic text-sized box, not the computed display keyword,
-     // determines the actual clickable area (asserted below).
-     assert.equal(name.align,'center');assert.equal(name.display,'block');assert.equal(name.vertical,'center');
-     assert.equal(name.justify,i===0?'flex-end':'flex-start');
-     assert.equal(name.font,isMobile?24:26);assert.equal(name.fits,true,JSON.stringify({engine,theme,device,layout}));
-     assert.equal(name.cellHeight,48);assert.ok(name.height<48);
-     assert.ok(Math.abs(name.centerOffset)<=0.5,JSON.stringify({engine,theme,device,layout}));
-    }
-    for(const score of layout.scores){assert.ok(score.width>=(isMobile?32:35)-0.5);assert.equal(score.text.length,2);}
-    assert.deepEqual(layout.scores.map(s=>s.align),['right','left']);
-    // Each abbreviation has exactly its 4px edge inset; no unneeded
-    // flexible whitespace remains between the name glyph and score track.
-    assert.ok(layout.nameScoreGaps.home>=3.5&&layout.nameScoreGaps.home<=4.5,JSON.stringify({engine,theme,device,layout}));
-    assert.equal(layout.homePadding,8,'Home track retains its 8px outer inset');
-    assert.equal(layout.awayPadding,8,'Away track mirrors the 8px Home outer inset');
-    assert.ok(Math.abs(layout.coreMid-layout.separatorMid)<=0.5,
-     'Central dash must align precisely with the midpoint of the five-track core');
-    assert.ok(Math.abs(layout.homeTrackWidth-layout.awayTrackWidth)<=0.5,
-     'Team name tracks must have identical widths');
-    assert.ok(layout.scoreTracksMirror<=0.5&&layout.teamTracksMirror<=0.5,
-     'Scores and team tracks must mirror around the central separator');
-    assert.ok(layout.ivoryToHome>=7.5,JSON.stringify({engine,theme,device,layout}));
-    assert.ok(layout.nameScoreGaps.away>=3.5&&layout.nameScoreGaps.away<=4.5,JSON.stringify({engine,theme,device,layout}));
-    assert.equal(layout.dashStyle.font,isMobile?19:21);
-    assert.equal(layout.dashStyle.opacity,'1');
-    if(theme==='dark')assert.equal(layout.dashStyle.color,'rgb(255, 255, 255)');
-    else assert.equal(layout.dashStyle.color,layout.teamColor);
-    assert.ok(layout.glyphGaps.home>=2&&layout.glyphGaps.away>=2,JSON.stringify({engine,theme,device,layout}));
-    assert.equal(layout.columnGap,'0px');
-    assert.ok(layout.separatorWidth>=(isMobile?18:20)-0.5,JSON.stringify({engine,theme,device,layout}));
-    assert.ok(Math.abs(layout.scoreToDash.left)<=0.5&&Math.abs(layout.scoreToDash.right)<=0.5,JSON.stringify({engine,theme,device,layout}));
-    assert.equal(layout.separator,'–');assert.equal(layout.height,48);
+    // Approved V7.2 geometry uses proportional scaling, not narrower tracks.
+    assert.ok(Math.abs(first.width-254*first.scale)<=1);
+    assert.ok(Math.abs(first.tile.w-48*first.scale)<=1&&Math.abs(first.tile.h-48*first.scale)<=1);
+    assert.ok(first.tile.x>=-0.5&&first.tile.right<=first.viewportWidth+0.5);
+    assert.ok(Math.abs(first.badgeToCore)<=0.5);
     assert.equal(first.badgeTheme,'competition');
-    // The image is intentionally absent until the authorized match payload
-    // arrives: the reserved badge itself must still be fully sized and centred.
     assert.equal(first.art,null);
-    const light=theme==='light';
-    assert.ok(first.barColour&&!['transparent','rgba(0, 0, 0, 0)'].includes(first.barColour));
-    if(!light){
-     assert.equal(first.barColour,'rgb(8, 112, 71)');
-     assert.equal(first.tile.borderColour,'rgb(36, 48, 57)');
-    }else{
-     assert.notEqual(first.barColour,'rgb(36, 48, 57)');
-     assert.equal(first.tile.borderColour,'rgb(8, 112, 71)');
-    }
+    assert.equal(await page.locator('[data-v7-status]').count(),1);
+    const geometry=await page.locator('.app-match-score-line').evaluate(row=>({
+     columns:getComputedStyle(row).gridTemplateColumns,
+     score:getComputedStyle(row.querySelector('[data-v7-score]')).gridTemplateColumns,
+     height:row.offsetHeight,
+     names:[...row.querySelectorAll('.app-match-team-link')].map(e=>getComputedStyle(e).fontSize)
+    }));
+    assert.deepEqual(geometry,{columns:'82px 90px 82px',score:'35px 20px 35px',height:48,names:['23px','23px']});
     // Render the real official SVG inside the reserved tile to verify the
     // final 44px artwork is precisely centred without changing box geometry.
     await page.evaluate(async()=>{
@@ -538,7 +423,7 @@ for(const [engine,driver] of Object.entries(engines)){
     });
     const withImage=await sample();
     assert.ok(withImage.art,JSON.stringify({engine,theme,device}));
-    assert.equal(withImage.art.w,44);assert.equal(withImage.art.h,44);
+    assert.ok(Math.abs(withImage.art.w-44*first.scale)<=1);assert.ok(Math.abs(withImage.art.h-44*first.scale)<=1);
     assert.ok(Math.abs(withImage.art.dx)<=0.5,JSON.stringify({engine,theme,device,withImage}));
     assert.ok(Math.abs(withImage.art.dy)<=0.5,JSON.stringify({engine,theme,device,withImage}));
     // A refresh must begin on the correct competition colour, too.

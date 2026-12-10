@@ -824,7 +824,9 @@ function projectDebugMatch(entry,progress){
  const score=played&&known?{homeGoals:rh+(eh??0),awayGoals:ra+(ea??0),
   regulation:{home:rh,away:ra},extraTime:eh===null?null:{home:eh,away:ea},
   penalties:ph===null?null:{home:ph,away:pa},winnerClubId,
-  resolution:ph!==null?'penalties':eh!==null?'extra-time':'regulation'}:null;
+  resolution:ph!==null?'penalties':eh!==null?'extra-time':'regulation',
+  ...(entry.context.mode==='second-leg'?{aggregate:{home:rh+(eh??0)+entry.context.firstLegAwayGoals,
+   away:ra+(ea??0)+entry.context.firstLegHomeGoals}}:{})}:null;
  const homeClubId=known?entry.homeClubId:null,awayClubId=known?entry.awayClubId:null;
  return {schemaVersion:1,providerId:'debug-match-dataset-v1',matchId:entry.matchId,
   season:entry.season,competitionId:entry.competitionId,day:entry.day,round:entry.round,

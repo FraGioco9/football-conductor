@@ -46,6 +46,7 @@
     "backend/tests/admin-operator-migration-runtime.test.ts",
     "backend/tests/http-contract-runtime.test.ts",
     "backend/tests/http-public-runtime.test.ts",
+    "backend/tests/match-page-first-paint-runtime.test.ts",
     "backend/tests/d1-integration.test.ts",
     "backend/tests/d1-repositories-runtime.test.ts",
     "backend/tests/economic-ledger-runtime.test.ts",

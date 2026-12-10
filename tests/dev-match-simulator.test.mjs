@@ -226,3 +226,28 @@ test('DS-07: every knockout score slot resolves the same match ID before and aft
  assert.equal(domestic,336);assert.equal(international,252);assert.equal(ids.size,588);
  console.log('DEBUG_KNOCKOUT_LINK_AUDIT '+JSON.stringify({domestic,international,slots:ids.size,masked:true}));
 });
+
+test('SB-V7.2: all 24,492 canonical Debug matches bind score, state and knockout context without leaking future results',async()=>{
+ const {readDebugMatchDay,readDebugMatch}=await import('../tools/dev-standings-preview-data.mjs');
+ const {broadcastEliteState,resolveBroadcastEliteTheme}=await import('../assets/match-scoreboard-themes.mjs');
+ const counts={matches:0,FT:0,AET:0,penalties:0,aggregate:0,masked:0};
+ const end={season:6,day:56,matchdays:33},identities=new Set();
+ for(let season=1;season<=6;season++)for(let day=1;day<=56;day++)for(const match of readDebugMatchDay(season,day,end)){
+  const state=broadcastEliteState(match,{debug:true});
+  assert.deepEqual(state.score,[match.result.homeGoals,match.result.awayGoals]);
+  assert.equal(state.status,match.result.resolution==='penalties'?'FT · PEN':match.result.resolution==='extra-time'?'AET':'FT');
+  assert.deepEqual(state.pen,match.result.penalties?[match.result.penalties.home,match.result.penalties.away]:null);
+  if(match.leg===2){assert.ok(state.agg);counts.aggregate++;}
+  else assert.equal(state.agg,null);
+  if(state.status==='FT · PEN')counts.penalties++;else counts[state.status]++;
+  identities.add(match.competitionId);
+  for(const theme of ['light','dark'])assert.equal(resolveBroadcastEliteTheme(match.competitionId,theme).kind,'competition');
+  const before=readDebugMatch(match.matchId,{season,day:1,matchdays:0});
+  const masked=broadcastEliteState(before,{debug:true});
+  assert.equal(masked.score,null);assert.equal(masked.pen,null);assert.equal(masked.agg,null);
+  counts.masked++;counts.matches++;
+ }
+ assert.deepEqual(counts,{matches:24492,FT:24427,AET:37,penalties:28,aggregate:264,masked:24492});
+ assert.equal(identities.size,18);
+ console.log('DEBUG_BROADCAST_ELITE_AUDIT '+JSON.stringify({...counts,identities:identities.size}));
+});

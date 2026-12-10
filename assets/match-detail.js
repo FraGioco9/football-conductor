@@ -1,4 +1,4 @@
-/* #577 — Scoreboard-first match detail. Results and participants are official-only. */
+/* #577 — V7.2 Broadcast Elite; verified official or isolated Debug match source. */
 (()=>{'use strict';
  if(window.fcMountMatchDetail)return;
  const mounted=new WeakMap();
@@ -84,7 +84,7 @@
   return '';
  };
  let matchStatistics=null;
- let data=null,clubs=null,competitions=null,themeResolver=null,errorKind=null,sideProjection=null;
+ let data=null,clubs=null,competitions=null,themeResolver=null,broadcastState=null,broadcastDismissals=null,errorKind=null,sideProjection=null;
  let publishedMatchIndex=null;
  let lastLineupStatistics=null,lastLineupData=null,lastLineupLanguage='';
 
@@ -126,15 +126,16 @@
     link.removeAttribute('href');link.removeAttribute('target');link.removeAttribute('rel');
    }
   }
-  const theme=themeResolver?.(comp)||{
-   backgroundHex:'#243039',foregroundHex:'#F5F1E8',accentHex:'#F5F1E8',logoAsset:null,kind:'neutral'
+  const mode=document.documentElement.getAttribute?.('data-theme')==='light'?'light':'dark';
+  const theme=themeResolver?.(data?.competitionId,mode)||{
+   lightBrand:'#243039',darkBrand:'#F5F1E8',logoAsset:null,kind:'neutral'
   };
   const board=find('.app-match-scoreboard');
   if(board){
-   board.style.setProperty('--app-match-surface',theme.backgroundHex);
-   board.style.setProperty('--app-match-ink',theme.foregroundHex);
-   board.style.setProperty('--app-match-accent',theme.accentHex);
+   board.style.setProperty('--fc-v7-brand-light',theme.lightBrand);
+   board.style.setProperty('--fc-v7-brand-dark',theme.darkBrand);
    board.dataset.scoreboardTheme=theme.kind;
+   board.dataset.v7Source=data?(debugAtMount?'debug':'authoritative'):'unavailable';
   }
   const slot=find('[data-match-competition-logo]');if(!slot)return;
   // Brand assets are keyed by immutable public competition IDs.
@@ -487,6 +488,45 @@
    else list.setAttribute('aria-hidden','true');
   }
  }
+ function renderBroadcastContext(tr){
+  const state=broadcastState?.(data,{debug:debugAtMount})||{status:data?.status==='completed'?'FT':'',score:null,pen:null,agg:null};
+  const status=find('[data-v7-status]');
+  if(status){
+   status.textContent=errorKind?'UNAVAILABLE':data?state.status:'';
+   const description=data?(tr.statusNames[data.status]||'')+(verifiedResolution(data,tr)?' · '+verifiedResolution(data,tr):''):errorKind?tr.error:'';
+   if(description)status.setAttribute('aria-label',description+(debugAtMount?' · Debug':''));
+   else status.removeAttribute('aria-label');
+  }
+  const score=find('[data-v7-score]');
+  score?.classList.toggle('two-digit',Boolean(state.score?.some(n=>n>=10)));
+  // Frozen official dismissals only; Debug and legacy missing counts stay hidden.
+  for(const side of ['home','away']){
+   const cards=find('[data-v7-dismissals="'+side+'"]');if(!cards)continue;
+   const count=errorKind||debugAtMount?null:broadcastDismissals?.(data,matchStatistics,side)??null;
+   const key=String(count)+':'+lang();
+   if(cards.dataset.v7Count===key)continue;
+   cards.dataset.v7Count=key;cards.replaceChildren();
+   if(count===null){cards.removeAttribute('role');cards.removeAttribute('aria-label');cards.setAttribute('aria-hidden','true');}
+   else{
+    cards.removeAttribute('aria-hidden');cards.setAttribute('role','img');
+    const label=({en:'Red cards',it:'Cartellini rossi',de:'Rote Karten',es:'Tarjetas rojas',fr:'Cartons rouges'}[lang()]);
+    cards.setAttribute('aria-label',tr[side]+': '+label+' '+count);
+    for(let i=0;i<count;i++){const card=document.createElement('span');card.className='fc-v7-red';card.setAttribute('aria-hidden','true');cards.append(card);}
+   }
+  }
+  const context=find('[data-v7-context]');
+  if(context){
+   const agg=errorKind?null:state.agg,pen=errorKind?null:state.pen;
+   for(const [kind,pair] of [['aggregate',agg],['penalties',pen]]){
+    const item=find('[data-v7-'+kind+']');
+    if(item)item.hidden=!pair;
+    write('[data-v7-'+kind+'-value]',pair?pair.join('–'):'');
+   }
+   context.classList.toggle('visible',Boolean(agg||pen));
+   context.classList.toggle('dual',Boolean(agg&&pen));
+   context.setAttribute('aria-hidden',String(!agg&&!pen));
+  }
+ }
  function render(){
   if(!active())return;
   const tr=text();
@@ -494,7 +534,7 @@
    root.dataset.matchLoad=errorKind==='missing'?'missing':'unavailable';
    const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:errorKind==='debug-not-yet'?
     ({it:'Partita non ancora disponibile nella stagione Debug selezionata.',en:'Match not yet available in the selected Debug season.',de:'Spiel in der gewählten Debug-Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada Debug seleccionada.',fr:'Match pas encore disponible dans la saison Debug sélectionnée.'}[lang()]):tr.error}
-   document.title=tr.match+' — Football Conductor';return;
+   renderBroadcastContext(tr);document.title=tr.match+' — Football Conductor';return;
   }
   const pitch=find('[data-match-pitch]');if(pitch)pitch.setAttribute('aria-label',tr.pitch);
   // Do not fill unknown participants or metadata before the verified match arrives.
@@ -509,6 +549,7 @@
    return;
   }
   renderOverview(tr);
+  renderBroadcastContext(tr);
   renderSides(tr);
   renderLineups(tr);
   root.dataset.matchLoad='ready';
@@ -631,8 +672,11 @@
    import('/assets/match-scoreboard-themes.mjs')
   ]);
   if(!active())return;
-  if(reads[2].status==='fulfilled'&&typeof reads[2].value?.resolveScoreboardTheme==='function')
-   themeResolver=reads[2].value.resolveScoreboardTheme;
+  if(reads[2].status==='fulfilled'){
+   themeResolver=reads[2].value.resolveBroadcastEliteTheme;
+   broadcastState=reads[2].value.broadcastEliteState;
+   broadcastDismissals=reads[2].value.broadcastEliteDismissals;
+  }
   if(reads[0].status!=='fulfilled'){errorKind=reads[0].reason?.message==='missing'?'missing':'error';render();return}
   const item=reads[0].value;
   if(!validMatch(item)){errorKind='error';render();return;}
@@ -685,7 +729,8 @@
    const context=contextModule.matchPublicContext(item);
    if(!validContext(context,item))throw Error('Invalid Debug context');
    clubs={clubs:context.clubs};competitions={competitions:context.competitions};
-   themeResolver=theme.resolveScoreboardTheme;data=item;errorKind=null;
+   themeResolver=theme.resolveBroadcastEliteTheme;broadcastState=theme.broadcastEliteState;
+   broadcastDismissals=theme.broadcastEliteDismissals;data=item;errorKind=null;
    const feedback=find('[data-match-feedback]');if(feedback)feedback.hidden=true;
    render();
   }catch{if(active()&&debugMode()&&ticket===debugEpoch){data=null;clearDebugPresentation();errorKind='error';render();}}
@@ -697,13 +742,13 @@
    // Rollback must not leave previous scores, teams or competition metadata
    // visible while the source reloads.
    data=null;clubs=competitions=null;errorKind=null;
-   clearDebugPresentation();applyCompetition();root.dataset.matchLoad='loading';void loadDebug();
+   clearDebugPresentation();applyCompetition();renderBroadcastContext(text());root.dataset.matchLoad='loading';void loadDebug();
   }
  }
  if(window.fcDevPreviewMode===true)for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','pageshow'])
   window.addEventListener(event,refreshSource,{signal});
  const observer=new MutationObserver(render);
- observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
  function dispose(){
   if(signal.aborted)return;
   lifetime.abort();observer.disconnect();portraitObserver?.disconnect();

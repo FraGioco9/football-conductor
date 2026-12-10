@@ -11,6 +11,7 @@ export const DEBUG_SEASONS=Object.freeze([1,2,3,4,5,6]); // Fictional Preview on
 export const DEBUG_SEASON_BOOTSTRAP='<script>'+'document.documentElement.dataset.fcDevDefaultSeason="1";document.documentElement.dataset.fcDevSeasons="'+DEBUG_SEASONS.join(",")+'";(()=>{let season=1,enabled=false;try{enabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on";const raw=sessionStorage.getItem("football-conductor:standings-dev-season"),value=raw===null||raw.trim()===""?NaN:Number(raw);if(Number.isInteger(value)&&value>=0&&value<=6)season=value}catch{}document.documentElement.dataset.fcDevCurrentSeason=String(season);document.documentElement.dataset.fcHistoryStatic=String(season===0&&enabled);try{if(enabled){const read=(key,min,max,fallback)=>{const raw=sessionStorage.getItem(key),n=raw===null||raw.trim()===""?NaN:Number(raw);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback};window.fcFixturesInitialProgress={currentSeason:season,day:read("football-conductor:calendar-dev-world-day",1,56,null),matchdays:read("football-conductor:standings-dev-matchdays",0,33,0)}}}catch{}})()</script>';
 // Loader is installed only by protected HTML; the public match pages have no Debug data URL.
 export const DEBUG_MATCH_BOOTSTRAP='<script>'+ 
+ 'if(window.fcDebugEnabled===true)document.documentElement.dataset.fcDebugMatch="true";'+
  'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");</script>';
 const MANIFEST="__fc_dev__/artifact-manifest.json";
 // Injected only into DEV responses/artifacts, before the body can paint.

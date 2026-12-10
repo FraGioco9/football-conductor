@@ -53,6 +53,31 @@ try{
    if(area==='admin')continue;
    await scenario(area,{debug:true},async page=>{await navigate(page,path);await verifyArea(page,area,config);});
   }
+  await scenario('scoreboard-v72-debug',{debug:true},async page=>{
+   await page.addInitScript(()=>{
+    sessionStorage.setItem('football-conductor:standings-dev-season','6');
+    sessionStorage.setItem('football-conductor:calendar-dev-world-day','56');
+    sessionStorage.setItem('football-conductor:standings-dev-matchdays','33');
+   });
+   await navigate(page,'/matches/1');
+   await page.waitForFunction(()=>document.querySelector('[data-match-detail]')?.dataset.matchLoad==='ready');
+   const expected=await page.evaluate(async()=>{
+    const source=await window.fcDevMatchLoader();
+    const progress=source.readDebugMatchProgress(sessionStorage);
+    return source.readDebugMatch('1',progress);
+   });
+   assert.equal(await page.locator('[data-scoreboard-version]').getAttribute('data-scoreboard-version'),'v7.2');
+   assert.equal(await page.locator('[data-v7-status]').textContent(),'FT');
+   assert.equal(await page.locator('[data-match-home-score]').textContent(),String(expected.result.homeGoals));
+   assert.equal(await page.locator('[data-match-away-score]').textContent(),String(expected.result.awayGoals));
+   const first=await page.locator('.app-match-scoreboard').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight,columns:getComputedStyle(el.querySelector('.app-match-score-line')).gridTemplateColumns,score:getComputedStyle(el.querySelector('[data-v7-score]')).backgroundColor}));
+   assert.deepEqual(first,{width:254,height:72,columns:'82px 90px 82px',score:'rgb(8, 112, 71)'});
+   await page.locator('[data-match-competition-logo] img').waitFor();
+   assert.match(await page.locator('[data-match-competition-logo] img').getAttribute('src'),/IT-1\/compact\.svg$/);
+   await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+   await page.waitForFunction(()=>document.querySelector('[data-match-competition-logo] img')?.getAttribute('src')?.endsWith('/compact-dark.svg'));
+   assert.equal(await page.locator('[data-v7-score]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(84, 209, 154)');
+  });
   for(const path of ['/dashboard','/players','/clubs','/competitions','/matches','/settings']){
    await scenario('route-'+path.slice(1),{debug:true},async page=>{
     await navigate(page,path);await page.locator('#main-content').waitFor({state:'visible'});
@@ -61,6 +86,23 @@ try{
   }
  });
  await preview(false,async()=>{
+  await scenario('scoreboard-v72-official',{},async page=>{
+   const match={schemaVersion:1,providerId:'authoritative-world',matchId:'123',competitionId:'int-1',season:1,day:54,
+    status:'completed',stageId:'final',homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'ENG-1'},
+    result:{homeGoals:1,awayGoals:1,regulation:{home:1,away:1},extraTime:{home:0,away:0},penalties:{home:5,away:4},resolution:'penalties'},
+    provenance:{kind:'authoritative',receiptHash:'a'.repeat(64)}};
+   await page.route('**/api/matches/123',route=>route.fulfill({status:200,json:match}));
+   await page.route('**/api/matches/123/stats',route=>route.fulfill({status:404,json:{}}));
+   await page.route('**/api/matches/123/context?*',route=>route.fulfill({status:404,json:{}}));
+   await navigate(page,'/matches/123');
+   await page.waitForFunction(()=>document.querySelector('[data-match-detail]')?.dataset.matchLoad==='ready');
+   assert.equal(await page.locator('[data-v7-status]').textContent(),'FT · PEN');
+   assert.equal(await page.locator('[data-v7-penalties-value]').textContent(),'5–4');
+   assert.equal(await page.locator('[data-v7-penalties]').isVisible(),true);
+   assert.equal(await page.locator('[data-v7-aggregate]').isVisible(),false);
+   assert.equal(await page.locator('[data-v7-score]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(128, 90, 21)');
+   assert.match(await page.locator('[data-match-competition-logo] img').getAttribute('src'),/int-1\/compact\.svg$/);
+  });
   await scenario('admin-denied',{},async page=>{
    await navigate(page,'/admin');await verifyArea(page,'admin',config);
   });
