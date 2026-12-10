@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore economico · Football Conductor</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17242d;--line:#354952;--text:#eff6f2;--muted:#a8bec2;--accent:#a9ef89}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:40px auto 64px}h1{font-size:clamp(2rem,4vw,3rem);margin:0;line-height:1.12}h2{font-size:1.15rem;margin:0 0 15px}
+header p,.hint{color:var(--muted)}header p{margin:8px 0 25px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:18px}
+.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px 18px}
+label{display:grid;gap:4px}input,button,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+input,select{width:100%;background:var(--bg);color:var(--text)}button{cursor:pointer;background:var(--bg);color:var(--text)}button.primary{background:var(--accent);color:#152414;font-weight:700;border-color:transparent}button:disabled{opacity:.5;cursor:default}
+.actions,.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.toolbar{justify-content:space-between;margin:0 0 8px}.toolbar select{width:auto}progress{accent-color:var(--accent);width:100%;margin-top:12px}
+.metrics p{margin:0;color:var(--muted)}.metrics strong{display:block;color:var(--text);font-size:1.65rem;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--line);padding:8px;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--muted)}
+summary{cursor:pointer;margin-top:12px}canvas{width:100%;height:230px;display:block}.error{color:#ffb5a9}a{color:var(--accent)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Simulatore economico</h1><p>Football Conductor · Premi, Academy, tesorerie e forza delle rose nelle stagioni</p></header>
+<form id="settings" class="panel">
+<h2>Scenario</h2>
+<div class="fields">
+<label>Stagioni<input name="seasons" type="number" min="1" max="100" value="50" required></label>
+<label>Repliche<input name="replicas" type="number" min="1" max="48" value="24" required></label>
+<label>Monte premi (M $CC)<input name="rewards" type="number" min="0" max="5000" step="0.000001" value="501.963052" required></label>
+<label>Budget iniziale (% del tier)<input name="budget" type="number" min="0" max="100" value="50" required></label>
+<label>Domanda di rivendita (%)<input name="resale" type="number" min="0" max="100" value="25" required></label>
+<label>Minimo obiettivo rosa<input name="minRoster" type="number" min="20" max="25" value="20" required></label>
+<label>Massimo rosa<input name="maxRoster" type="number" min="20" max="25" value="25" required></label>
+<label>Seme iniziale<input name="seed" type="number" min="1" max="4294900000" value="12441" required></label>
+</div>
+<details><summary>Prezzi Academy in euro</summary><div class="fields">
+<label>Tier 1<input name="price1" type="number" min="0.01" max="10000" step="0.01" value="99.99" required></label>
+<label>Tier 2<input name="price2" type="number" min="0.01" max="10000" step="0.01" value="49.99" required></label>
+<label>Tier 3<input name="price3" type="number" min="0.01" max="10000" step="0.01" value="19.99" required></label>
+<label>Tier 4<input name="price4" type="number" min="0.01" max="10000" step="0.01" value="7.99" required></label>
+<label>Tier 5<input name="price5" type="number" min="0.01" max="10000" step="0.01" value="2.99" required></label>
+</div></details>
+<div class="actions"><button id="run" class="primary">Esegui simulazione</button><button type="button" id="stop" disabled>Interrompi</button><span id="status" role="status"></span></div>
+<progress id="progress" hidden aria-label="Repliche completate"></progress>
+</form>
+<div id="results" hidden>
+<section class="panel"><h2>Risultato</h2><p id="run-description" class="hint"></p><div id="metrics" class="metrics"></div></section>
+<section class="panel"><div class="toolbar"><h2>Andamento per stagione</h2><label>Indicatore<select id="series"><option value="5">Tesorerie (M $CC)</option><option value="0">Ritiri</option><option value="2">Giocatori per club</option></select></label></div><canvas id="chart" aria-hidden="true"></canvas>
+<details><summary>Dati annuali</summary><div class="scroll"><table id="annual"></table></div></details></section>
+<section class="panel"><div class="toolbar"><h2>Forza delle rose</h2><label>Stagione<select id="season"></select></label></div><div class="scroll"><table id="rosters"></table></div><p class="hint">I migliori 11 sono scelti per Suitability, senza vincoli di ruolo. I tier indicano la fascia all’ingresso in Academy.</p>
+<div class="actions"><button type="button" id="csv">Dati annuali CSV</button><button type="button" id="json">Scenario e risultati JSON</button></div></section>
+</div>
+<details class="panel"><summary>Ipotesi del modello</summary><p>256 club attivi, età iniziali 16–39 e progressione già maturata all’avvio. Le carriere usano la griglia della <a href="https://github.com/FraGioco9/football-conductor/issues/1043">#1043</a> e la curva per età della #1045, con esposizione sportiva stimata. Le classifiche restano fisse. Sopra il minimo di rosa, i club cercano il proprio tier o uno migliore.</p><p>Il listino usa 100.000 $CC per euro. Il 10% del valore degli ingaggi diretti è un obiettivo di simulazione. La rivendita in euro si contabilizza a parte. Il modello non esegue operazioni di gioco o pagamenti.</p></details>
+</main>
+<script id="engine" type="text/plain">
+function simulate(config, progress = () => {}){
+const N=256,reward=config.rewards * 1e6, P=config.prices.map(price => Math.round(price * 100000)), limits=[16,48,112,208,256], seasons=config.seasons;
+const cohorts=[308,308,308,308,308,308,308,308,308,308,308,308,308,308,308,307,307,301,286,252,189,104,31,3];
+const pRet=[.02,.05,.12,.25,.45,.70,.90,1], matrix=[[.65,.35,0,0,0],[.05,.65,.30,0,0],[0,.08,.65,.27,0],[0,0,.12,.65,.23],[0,0,0,.18,.82]];
+const bands=[[82,85],[77,82],[70,77],[61,70],[50,61]];
+const table=[[4.12946,5.91429,9.37321,15.21429,26.49375],[3.50357,5.33482,8.80179,13.72857,23.01429],[2.55357,4.56964,7.63304,12.13929,18.78304],[1.32321,3.34375,5.71786,9.31250,15.44464],[.58929,2.56339,4.45893,7.89643,12.17500]];
+const aptitudeKnots=[1,25,47,75,99], sum=a=>a.reduce((x,y)=>x+y,0), avg=a=>a.length ? sum(a)/a.length : 0;
+const ageFactor=Array.from({length:41},(_,a)=>{const z=Math.max(0,Math.min(1,(a-26.2)/8.8));return 1.12*Math.exp(-.04498069916326133*(a-16))*(1-z)**4*(1+4*z+10*z*z);});
+const reference=sum(ageFactor.slice(16,36));
+function interp(base,ap){
+ let i=Math.min(3,Math.floor((base-45)/10)), j=aptitudeKnots.findIndex(x=>x>=ap)-1;j=Math.max(0,j);
+ let x=(base-45-i*10)/10,y=(ap-aptitudeKnots[j])/(aptitudeKnots[j+1]-aptitudeKnots[j]);
+ let a=table[i][j]*(1-y)+table[i][j+1]*y,b=table[i+1][j]*(1-y)+table[i+1][j+1]*y;
+ return (a*(1-x)+b*x)/reference;
+}
+let prize=Array(N).fill(0);
+function comp(ids,pot){
+ let w=ids.map((_,j)=>ids.length-j),z=w.map(x=>x**3),a=sum(w),b=sum(z);
+ ids.forEach((id,j)=>prize[id]+=pot*(.25/ids.length+.35*w[j]/a+.4*z[j]/b));
+}
+for(let n=0;n<8;n++)for(let d=0;d<2;d++)comp(Array.from({length:16},(_,i)=>(i+16*d)*8+n),reward*.75*(d===0?.8:.2)/8);
+comp(Array.from({length:24},(_,i)=>i),reward*.25*.75);comp(Array.from({length:24},(_,i)=>i+24),reward*.25*.25);
+if(Math.abs(sum(prize)-reward)>1e-5)throw Error("Premi");
+const lcg=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+function run(seed){
+ let rnd=lcg(seed), profiles=lcg(seed+10000), retirement=lcg(seed+20000), resaleRng=lcg(seed+30000);
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function tier(t){let x=rnd();for(let j=0;j<5;j++){x-=matrix[t][j];if(x<0)return j;}return t;}
+ function profile(t,age){
+  let [lo,hi]=bands[t],base=lo+(hi-lo)*profiles();
+  let ap=Math.max(1,Math.min(99,47+21*Math.sqrt(-2*Math.log(Math.max(Number.EPSILON,profiles())))*Math.cos(2*Math.PI*profiles())));
+  let per=interp(base,ap),s=Math.min(99,base+per*sum(ageFactor.slice(16,age)));
+  return {age,base,s,per,t};
+ }
+ let clubs=Array.from({length:N},(_,id)=>{let t=limits.findIndex(n=>id<n);return {id,t,cash:P[t]*config.budget/100,players:[]};});
+ 
+ let order=shuffle(clubs.slice()),old=[];
+ let slots=order.flatMap(c=>{
+   let count=Math.min(config.maxRoster, Math.max(config.minRoster, c.id<48?24+c.id%2:c.id<128?23+c.id%2:21+c.id%3));
+   return Array.from({length:count},(_,i)=>({c,position:(i+rnd())/count}));
+ }).sort((a,b)=>a.position-b.position);
+ let cumulative=0,ix=0;
+ cohorts.forEach((n,j)=>{
+   cumulative+=n;
+   const end=Math.round(cumulative*slots.length/6400);
+   while(ix<end){let c=slots[ix++].c,p=profile(tier(c.t),16+j);c.players.push(p);if(p.age===39)old.push(p.s-p.base);}
+ });
+ if(ix!==slots.length||clubs.some(c=>c.players.length<config.minRoster||c.players.length>config.maxRoster))throw Error("Opening");
+ function measures(){
+ return limits.map((end,t)=>{
+  let g=clubs.slice(t?limits[t-1]:0,end), all=g.flatMap(c=>c.players), means=g.map(c=>avg(c.players.map(p=>p.s)));
+  let xi=avg(g.map(c=>avg(c.players.map(p=>p.s).sort((a,b)=>b-a).slice(0,11))));
+  return [avg(means),Math.min(...means),Math.max(...means),xi,avg(g.map(c=>c.players.length)),...P.map((_,j)=>all.filter(p=>p.t===j).length/all.length)];
+ });
+ }
+ let snapshots={0:measures()},pool=[];
+ let annual=Array.from({length:seasons},(_,y)=>{
+   let opening=sum(clubs.map(c=>c.cash)),ret=0,direct=0,resale=0,eu=0,gross=0,spentResale=0;
+   for(let c of clubs){
+     c.cash+=prize[c.id];let prior=c.players.length;
+     c.players.sort((a,b)=>b.s-a.s);
+     for(const [i,p] of c.players.entries()){
+        p.s=Math.min(99,p.s+p.per*ageFactor[p.age]*(i<11?1:i<18?.90:.76));p.age++;
+     }
+     c.players=c.players.filter(p=>p.age<33||retirement()>=pRet[Math.min(p.age-33,7)]);
+     ret+=prior-c.players.length;
+     c.target=Math.min(config.maxRoster,Math.max(config.minRoster,(c.id<48?23:c.id<128?22:21)+Math.floor(c.players.filter(p=>p.age>=31).length/2)));
+   }
+   let cand=shuffle(clubs.flatMap(c=>Array.from({length:5},(_,i)=>({id:c.id,t:i===0?c.t:tier(c.t),sold:false}))));
+   pool=shuffle(pool).concat(cand);
+   const byTier=P.map(()=>[]),native=clubs.map(()=>[]);
+   for(let f of pool)byTier[f.t].push(f);
+   for(let f of cand)native[f.id].push(f);
+   const buyers=shuffle(clubs.slice());
+   function buy(c,f){
+    let price=P[f.t];
+    const euro=Math.abs(eu+price-.10*(gross+price))<Math.abs(eu-.10*(gross+price));
+    if(!euro&&c.cash<price)return false;
+    if(euro)eu+=price;else c.cash-=price;
+    gross+=price;direct++;f.sold=true;c.players.push(profile(f.t,16));return true;
+   }
+   for(let c of buyers)for(let f of native[c.id])if(c.players.length<config.minRoster&&!f.sold&&f.t===c.t)buy(c,f);
+   for(let c of buyers)for(let j=c.t;j<5&&c.players.length<config.minRoster;j++)for(let f of byTier[j]){if(c.players.length>=config.minRoster)break;if(!f.sold&&!buy(c,f))break;}
+   for(let c of buyers)for(let j=0;j<=c.t&&c.players.length<c.target;j++){
+    if(c.players.length<config.minRoster)break;
+    for(let f of byTier[j]){
+      if(c.players.length>=c.target)break;
+      if(!f.sold&&!buy(c,f))break;
+    }
+   }
+   for(let c of buyers){
+    let willing=resaleRng()<config.resale/100;if(!willing||c.players.length>=c.target)continue;
+    let f=byTier[c.t].find(x=>!x.sold&&x.id!==c.id);if(!f)continue;
+    let seller=clubs.reduce((best,a)=>a!==c&&a.players.length>=a.target&&a.id!==f.id&&a.cash>=P[f.t]&&(!best||a.cash>best.cash)?a:best,null);
+    if(!seller)continue;
+    seller.cash-=P[f.t];f.sold=true;c.players.push(profile(f.t,16));resale++;spentResale+=P[f.t];
+   }
+   pool=cand.filter(f=>!f.sold);
+   let ending=sum(clubs.map(c=>c.cash));
+   if(Math.abs(ending-opening-reward+gross-eu+spentResale)>.001||clubs.some(c=>c.players.length>config.maxRoster||c.cash<-.001))throw Error("Account");
+   snapshots[y+1]=measures();
+   return [ret,direct+resale,avg(clubs.map(c=>c.players.length)),clubs.filter(c=>c.players.length<config.minRoster).length,clubs.filter(c=>c.players.length===config.maxRoster).length,ending/1e6,(ending-opening)/1e6,resale,eu,gross,spentResale/1e5];
+ });
+ return {snapshots,annual,opening:slots.length,old:avg(old)};
+}
+let runs=Array.from({length:config.replicas},(_,i)=>{const result=run(config.seed+i);progress(i+1,config.replicas);return result;});
+let annual=runs[0].annual.map((row,i)=>row.map((_,j)=>avg(runs.map(r=>r.annual[i][j]))));
+let snapshots=Object.fromEntries(Object.keys(runs[0].snapshots).map(k=>[k,limits.map((_,i)=>runs[0].snapshots[k][i].map((_,j)=>j===1?Math.min(...runs.map(r=>r.snapshots[k][i][j])):j===2?Math.max(...runs.map(r=>r.snapshots[k][i][j])):avg(runs.map(r=>r.snapshots[k][i][j]))))]));
+return {annual,snapshots,opening:runs[0].opening,old:avg(runs.map(r=>r.old)),late:annual[0].map((_,j)=>avg(annual.slice(-11).map(row=>row[j])))};
+}
+
+</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const form=byId('settings'), runButton=byId('run'), stopButton=byId('stop'), status=byId('status');
+const fmt=(n,d=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const statuses=['Elite','High','Established','Developing','Modest'];
+const columns=['Stagione','Ritiri','Ingaggi','Giocatori/club','Club sotto il minimo','Club al massimo','Tesorerie (M $CC)','Variazione (M $CC)','Rivendite','Euro diretti (% valore)','Rivendite lorde (€)'];
+let active, latest;
+function setStatus(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
+function stop(){
+ if(active){active.terminate();active=null;}
+ runButton.disabled=false;stopButton.disabled=true;byId('progress').hidden=true;
+}
+function table(el,headers,rows){
+ const head=document.createElement('thead'), body=document.createElement('tbody');
+ el.replaceChildren(head,body);
+ const heading=head.insertRow();
+ headers.forEach(text=>{const cell=document.createElement('th');cell.scope='col';cell.textContent=text;heading.append(cell);});
+ rows.forEach(values=>{const row=body.insertRow();values.forEach((value,i)=>{
+   if(i){row.insertCell().textContent=value;return;}
+   const label=document.createElement('th');label.scope='row';label.textContent=value;row.append(label);
+ });});
+}
+function annual(result){return result.annual.map((v,i)=>[i+1,...v.slice(0,8),v[9]?100*v[8]/v[9]:0,v[10]]);}
+function draw(){
+ if(!latest)return;
+ const canvas=byId('chart'), rect=canvas.getBoundingClientRect(), scale=window.devicePixelRatio||1;
+ if(!rect.width)return;
+ canvas.width=rect.width*scale;canvas.height=rect.height*scale;
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ const values=latest.result.annual.map(r=>r[Number(byId('series').value)]);
+ const min=Math.min(...values),max=Math.max(...values), span=max-min||1;
+ const left=65,right=rect.width-16,top=18,bottom=rect.height-30;
+ const x=i=>left+(right-left)*i/Math.max(1,values.length-1);
+ const y=v=>bottom-(v-min)*(bottom-top)/span;
+ ctx.font='12px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+ for(let i=0;i<5;i++){
+   const height=bottom-i*(bottom-top)/4;
+   ctx.strokeStyle='#354952';ctx.beginPath();ctx.moveTo(left,height);ctx.lineTo(right,height);ctx.stroke();
+   ctx.fillStyle='#a8bec2';ctx.fillText(fmt(min+i*span/4),left-8,height);
+ }
+ ctx.strokeStyle='#a9ef89';ctx.lineWidth=2;ctx.beginPath();
+ values.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+ if(values.length===1){ctx.fillStyle='#a9ef89';ctx.beginPath();ctx.arc(left,y(values[0]),3,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#a8bec2';ctx.textAlign='left';ctx.fillText('S1',left,bottom+16);
+ if(values.length>1){ctx.textAlign='right';ctx.fillText('S'+values.length,right,bottom+16);}
+}
+function showRosters(){
+ const values=latest.result.snapshots[byId('season').value];
+ table(byId('rosters'),['Status','Suitability media','Min. rosa','Max. rosa','Migliori 11','Giocatori/club','T1','T2','T3','T4','T5'],
+ values.map((v,i)=>[statuses[i],...v.slice(0,5).map(x=>fmt(x)),...v.slice(5).map(x=>fmt(x*100)+'%')]));
+}
+function render(result,config){
+ latest={config,result};byId('results').hidden=false;
+ byId('run-description').textContent=config.seasons+' stagioni · '+config.replicas+' repliche · '+result.opening.toLocaleString('it-IT')+' giocatori iniziali';
+ const end=result.annual.at(-1), metrics=byId('metrics');
+ metrics.replaceChildren();
+ [['Tesorerie finali (M $CC)',end[5]],['Giocatori per club',end[2]],['Ritiri ultima stagione',end[0]],['Club sotto il minimo',end[3]]].forEach(([label,value])=>{
+   const item=document.createElement('p'), measure=document.createElement('strong');
+   measure.textContent=fmt(value);item.append(label,measure);metrics.append(item);
+ });
+ table(byId('annual'),columns,annual(result).map(row=>row.map((v,i)=>i?fmt(v):v)));
+ const season=byId('season');
+ season.replaceChildren(...Object.keys(result.snapshots).map(key=>new Option(Number(key)?'Stagione '+key:'Avvio',key)));
+ season.value=String(config.seasons);
+ showRosters();draw();
+}
+function download(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type})), a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const data=new FormData(form), config={};
+ for(const k of ['seasons','replicas','rewards','budget','resale','minRoster','maxRoster','seed'])config[k]=Number(data.get(k));
+ config.prices=Array.from({length:5},(_,i)=>Number(data.get('price'+(i+1))));
+ if(config.minRoster>config.maxRoster){setStatus('Il minimo deve essere minore o uguale al massimo.',true);return;}
+ if(config.prices.some((v,i)=>i>0&&v>config.prices[i-1])){setStatus('I prezzi devono essere in ordine decrescente dal Tier 1 al Tier 5.',true);return;}
+ stop();runButton.disabled=true;stopButton.disabled=false;
+ const progress=byId('progress');progress.hidden=false;progress.max=config.replicas;progress.value=0;
+ setStatus('Simulazione in corso…');
+ const task='onmessage = ({ data }) => { try { const result=simulate(data,(n)=>postMessage({n}));postMessage({result}); } catch (error) { postMessage({error:error.message}); } };';
+ const url=URL.createObjectURL(new Blob([byId('engine').textContent,task],{type:'text/javascript'}));
+ try{
+   active=new Worker(url);
+   active.onmessage=({data})=>{
+     if(data.n){progress.value=data.n;setStatus(data.n+' / '+config.replicas+' repliche');return;}
+     stop();
+     if(data.error){setStatus('Errore: '+data.error,true);return;}
+     render(data.result,config);setStatus('Simulazione completata.');
+   };
+   active.onerror=()=>{stop();setStatus('Impossibile eseguire il simulatore in questo browser.',true);};
+   active.postMessage(config);
+ }catch(error){stop();setStatus(error.message,true);}
+ finally{URL.revokeObjectURL(url);}
+});
+stopButton.addEventListener('click',()=>{stop();setStatus('Simulazione interrotta.');});
+byId('season').addEventListener('change',showRosters);byId('series').addEventListener('change',draw);
+window.addEventListener('resize',draw);
+byId('csv').addEventListener('click',()=>download('economia-stagioni.csv','\uFEFF'+[columns,...annual(latest.result).map(row=>row.map((v,i)=>i?String(v).replace('.',','):v))].map(row=>row.join(';')).join('\r\n'),'text/csv;charset=utf-8'));
+byId('json').addEventListener('click',()=>download('economia-scenario.json',JSON.stringify(latest,null,2),'application/json'));
+</script>
+</body>
+</html>
