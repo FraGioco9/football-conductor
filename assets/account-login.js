@@ -42,7 +42,6 @@ form.addEventListener('submit',async e=>{
   window.fcClubTrainingNavigation?.invalidate();
   try{
    for(const key of ['fc:admin:permissions:v1','fc:admin:nav-visible:v1','fc:player:anonymous:v1','fc:player:skip-login-session-probe:v1'])window.sessionStorage.removeItem(key);
-   for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1','fa:player:anonymous:v1','fa:player:skip-login-session-probe:v1','fa:player:account-entry:v1'])window.sessionStorage.removeItem(key);
   }catch{/* storage disabled */}
   // Keep the submitted state visible until navigation commits. Resetting the
   // form and re-enabling Sign in here caused an intermediate idle frame.

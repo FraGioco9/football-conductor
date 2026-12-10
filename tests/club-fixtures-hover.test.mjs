@@ -130,3 +130,16 @@ test('NAV-PERSIST-01 Club Fixtures owns its world subscription, cache, menus and
  assert.equal(dataset.fcFixtureHoverSuspended,undefined);assert.ok(events.every(e=>e.opts.signal.aborted));
  stale();first.mount();assert.equal(clears.length,1);
 });
+
+test('DS-05: Club Fixtures links only provenance-bound Debug IDs while Debug is ON',()=>{
+ const debug={...snapshot,source:'dev',coverage:'partial',linkAuthority:'debug-match-dataset-v1',
+  provenance:{kind:'fictional',approved:false},rows:[{...snapshot.rows[0],id:'dev:1:IT-1:1:1:2',matchId:'1'}]};
+ const html=s=>fixtures.render({manifest:{clubs:[club]},lang:'en',season:1,currentSeason:1,seasons:[1],snapshot:s});
+ try{
+  window.fcDevPreviewMode=true;window.fcDebugEnabled=true;
+  assert.match(html(debug),/class="club-fixture-native-link" href="\/matches\/1"/);
+  assert.doesNotMatch(html({...debug,linkAuthority:null}),/club-fixture-native-link/);
+  window.fcDebugEnabled=false;
+  assert.doesNotMatch(html(debug),/club-fixture-native-link/);
+ }finally{delete window.fcDevPreviewMode;delete window.fcDebugEnabled;}
+});

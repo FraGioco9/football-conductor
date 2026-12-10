@@ -192,8 +192,6 @@ function paint(){
 }
 // Admin menu visibility is a same-tab UI hint, not privileged authorization.
 function prepaintAdmin(){
- // Legacy permission and visibility hints are discarded, not transferred.
- for(const key of ['fa:admin:permissions:v1','fa:admin:nav-visible:v1']){try{sessionStorage.removeItem(key)}catch{}}
  let expected=false;
  try{
   expected=sessionStorage.getItem('fc:admin:nav-visible:v1')==='1';
@@ -218,8 +216,8 @@ const onClubs=path==='/clubs';
 const onPlayers=path==='/players'||/^\/players\/[1-9][0-9]*$/.test(path);
 const selected=path==='/transfers'?nav.querySelector('[data-shell-word="transfers"]'):path==='/history'?nav.querySelector('[data-nav01-history]'):onPlayers?nav.querySelector('[data-nav01-players]'):path==='/matches'?nav.querySelector('[data-nav01-matches]'):onClubs?nav.querySelector('[data-nav01-clubs]'):nav.querySelector('#app-nav-'+(onCompetition?'divisions':path==='/settings'?'settings':(path==='/admin'||path.startsWith('/admin/'))?'admin':path==='/dashboard'?'dashboard':''));
 for(const link of nav.querySelectorAll('.fc-shell-link')){const active=link===selected;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-let opened=false;try{const saved=sessionStorage.getItem('fc-nav01-expanded'),legacy=saved==='true'||saved==='false'?saved:sessionStorage.getItem('fa-nav01-expanded');opened=legacy==='true';}catch{}
-function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));sessionStorage.removeItem('fa-nav01-expanded');}catch{}paint();}
+let opened=false;try{opened=sessionStorage.getItem('fc-nav01-expanded')==='true';}catch{}
+function expand(state){button.setAttribute('aria-expanded',String(state));submenu.hidden=!state;try{sessionStorage.setItem('fc-nav01-expanded',String(state));}catch{}paint();}
 button.addEventListener('click',()=>expand(button.getAttribute('aria-expanded')!=='true'));
 button.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();expand(button.getAttribute('aria-expanded')!=='true');}});
 expand(opened);
@@ -267,7 +265,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
  clockFull?.removeAttribute('data-app-i18n');
  let clockHint=null;
  try{
-  const raw=sessionStorage.getItem(clockKey)??sessionStorage.getItem('fa:shell-clock-handoff:v1');sessionStorage.removeItem(clockKey);sessionStorage.removeItem('fa:shell-clock-handoff:v1');
+  const raw=sessionStorage.getItem(clockKey);sessionStorage.removeItem(clockKey);
   const hint=JSON.parse(raw||'null');
   if(hint&&hint.path===location.pathname&&hint.lang===doc.documentElement.lang&&Date.now()-hint.at>=0&&Date.now()-hint.at<10000&&
      typeof hint.full==='string'&&hint.full.length<=120&&typeof hint.short==='string'&&hint.short.length<=40&&

@@ -1,0 +1,2706 @@
+{
+  "code": "ITA",
+  "cities": [
+    {
+      "id": 3169070,
+      "city": "Roma",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 2318895,
+      "club_exception": false
+    },
+    {
+      "id": 3173435,
+      "city": "Milano",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 1371498,
+      "club_exception": false
+    },
+    {
+      "id": 3172394,
+      "city": "Napoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 909048,
+      "club_exception": false
+    },
+    {
+      "id": 3165524,
+      "city": "Torino",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 847287,
+      "club_exception": false
+    },
+    {
+      "id": 2523920,
+      "city": "Palermo",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 648260,
+      "club_exception": false
+    },
+    {
+      "id": 3176219,
+      "city": "Genova",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 580097,
+      "club_exception": false
+    },
+    {
+      "id": 3181928,
+      "city": "Bologna",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 394843,
+      "club_exception": false
+    },
+    {
+      "id": 3176959,
+      "city": "Firenze",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 367150,
+      "club_exception": false
+    },
+    {
+      "id": 3182351,
+      "city": "Bari",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 316491,
+      "club_exception": false
+    },
+    {
+      "id": 2525068,
+      "city": "Catania",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 311584,
+      "club_exception": false
+    },
+    {
+      "id": 3164527,
+      "city": "Verona",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 258031,
+      "club_exception": false
+    },
+    {
+      "id": 2524170,
+      "city": "Messina",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 219948,
+      "club_exception": false
+    },
+    {
+      "id": 3165185,
+      "city": "Trieste",
+      "region_id": "ITA-06",
+      "region": "Friuli-Venezia Giulia",
+      "country": "ITA",
+      "population": 204338,
+      "club_exception": false
+    },
+    {
+      "id": 3171728,
+      "city": "Padova",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 203725,
+      "club_exception": false
+    },
+    {
+      "id": 3181554,
+      "city": "Brescia",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 200423,
+      "club_exception": false
+    },
+    {
+      "id": 3165926,
+      "city": "Taranto",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 198585,
+      "club_exception": false
+    },
+    {
+      "id": 3171457,
+      "city": "Parma",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 198292,
+      "club_exception": false
+    },
+    {
+      "id": 3169921,
+      "city": "Prato",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 195089,
+      "club_exception": false
+    },
+    {
+      "id": 3173331,
+      "city": "Modena",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 184732,
+      "club_exception": false
+    },
+    {
+      "id": 2523630,
+      "city": "Reggio Calabria",
+      "region_id": "ITA-03",
+      "region": "Calabria",
+      "country": "ITA",
+      "population": 182455,
+      "club_exception": false
+    },
+    {
+      "id": 3169522,
+      "city": "Reggio nell'Emilia",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 171944,
+      "club_exception": false
+    },
+    {
+      "id": 3174659,
+      "city": "Livorno",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 157017,
+      "club_exception": false
+    },
+    {
+      "id": 2525473,
+      "city": "Cagliari",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 149257,
+      "club_exception": false
+    },
+    {
+      "id": 3169361,
+      "city": "Rimini",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 148688,
+      "club_exception": false
+    },
+    {
+      "id": 3173529,
+      "city": "Mestre",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 147662,
+      "club_exception": false
+    },
+    {
+      "id": 3176885,
+      "city": "Foggia",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 137032,
+      "club_exception": false
+    },
+    {
+      "id": 3177090,
+      "city": "Ferrara",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 132009,
+      "club_exception": false
+    },
+    {
+      "id": 3183539,
+      "city": "Acilia-Castel Fusano-Ostia Antica",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 129362,
+      "club_exception": false
+    },
+    {
+      "id": 3168673,
+      "city": "Salerno",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 125797,
+      "club_exception": false
+    },
+    {
+      "id": 3172629,
+      "city": "Monza",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 124398,
+      "club_exception": false
+    },
+    {
+      "id": 2523083,
+      "city": "Siracusa",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 121605,
+      "club_exception": false
+    },
+    {
+      "id": 3182164,
+      "city": "Bergamo",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 121200,
+      "club_exception": false
+    },
+    {
+      "id": 3165243,
+      "city": "Trento",
+      "region_id": "ITA-17",
+      "region": "Trentino-Alto Adige",
+      "country": "ITA",
+      "population": 120709,
+      "club_exception": false
+    },
+    {
+      "id": 3171180,
+      "city": "Perugia",
+      "region_id": "ITA-18",
+      "region": "Umbria",
+      "country": "ITA",
+      "population": 120137,
+      "club_exception": false
+    },
+    {
+      "id": 3171168,
+      "city": "Pescara",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 119554,
+      "club_exception": false
+    },
+    {
+      "id": 3176746,
+      "city": "Forlì",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 116696,
+      "club_exception": false
+    },
+    {
+      "id": 3164419,
+      "city": "Vicenza",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 111980,
+      "club_exception": false
+    },
+    {
+      "id": 3165771,
+      "city": "Terni",
+      "region_id": "ITA-18",
+      "region": "Umbria",
+      "country": "ITA",
+      "population": 111189,
+      "club_exception": false
+    },
+    {
+      "id": 3170647,
+      "city": "Pisa",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 109960,
+      "club_exception": false
+    },
+    {
+      "id": 3181913,
+      "city": "Bolzano",
+      "region_id": "ITA-17",
+      "region": "Trentino-Alto Adige",
+      "country": "ITA",
+      "population": 107436,
+      "club_exception": false
+    },
+    {
+      "id": 3171058,
+      "city": "Piacenza",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 103607,
+      "club_exception": false
+    },
+    {
+      "id": 3172189,
+      "city": "Novara",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 101916,
+      "club_exception": false
+    },
+    {
+      "id": 3182884,
+      "city": "Arezzo",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 100734,
+      "club_exception": false
+    },
+    {
+      "id": 3165072,
+      "city": "Udine",
+      "region_id": "ITA-06",
+      "region": "Friuli-Venezia Giulia",
+      "country": "ITA",
+      "population": 100170,
+      "club_exception": false
+    },
+    {
+      "id": 3183072,
+      "city": "Andria",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 99784,
+      "club_exception": false
+    },
+    {
+      "id": 3178957,
+      "city": "Cesena",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 97137,
+      "club_exception": false
+    },
+    {
+      "id": 3175081,
+      "city": "La Spezia",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 93288,
+      "club_exception": false
+    },
+    {
+      "id": 3182340,
+      "city": "Barletta",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 93279,
+      "club_exception": false
+    },
+    {
+      "id": 3183299,
+      "city": "Alessandria",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 92104,
+      "club_exception": false
+    },
+    {
+      "id": 3167096,
+      "city": "Sassari",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 91895,
+      "club_exception": false
+    },
+    {
+      "id": 3183089,
+      "city": "Ancona",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 89994,
+      "club_exception": false
+    },
+    {
+      "id": 6534228,
+      "city": "Guidonia Montecelio",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 89165,
+      "club_exception": false
+    },
+    {
+      "id": 3181528,
+      "city": "Brindisi",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 87141,
+      "club_exception": false
+    },
+    {
+      "id": 3165201,
+      "city": "Treviso",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 85760,
+      "club_exception": false
+    },
+    {
+      "id": 3165456,
+      "city": "Torre del Greco",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 85332,
+      "club_exception": false
+    },
+    {
+      "id": 3174741,
+      "city": "Lido di Ostia",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 85301,
+      "club_exception": false
+    },
+    {
+      "id": 3178229,
+      "city": "Como",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 84808,
+      "club_exception": false
+    },
+    {
+      "id": 3181355,
+      "city": "Busto Arsizio",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 82538,
+      "club_exception": false
+    },
+    {
+      "id": 3166598,
+      "city": "Sesto San Giovanni",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 81822,
+      "club_exception": false
+    },
+    {
+      "id": 3174530,
+      "city": "Lucca",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 81748,
+      "club_exception": false
+    },
+    {
+      "id": 3169984,
+      "city": "Pozzuoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 81231,
+      "club_exception": false
+    },
+    {
+      "id": 3169561,
+      "city": "Ravenna",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 80868,
+      "club_exception": false
+    },
+    {
+      "id": 3176923,
+      "city": "Fiumicino",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 80738,
+      "club_exception": false
+    },
+    {
+      "id": 3174953,
+      "city": "Lecce",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 80695,
+      "club_exception": false
+    },
+    {
+      "id": 3164699,
+      "city": "Varese",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 80588,
+      "club_exception": false
+    },
+    {
+      "id": 3176059,
+      "city": "Giugliano in Campania",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 80269,
+      "club_exception": false
+    },
+    {
+      "id": 2525059,
+      "city": "Catanzaro",
+      "region_id": "ITA-03",
+      "region": "Calabria",
+      "country": "ITA",
+      "population": 78970,
+      "club_exception": false
+    },
+    {
+      "id": 2524245,
+      "city": "Marsala",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 77915,
+      "club_exception": false
+    },
+    {
+      "id": 3171173,
+      "city": "Pesaro",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 77241,
+      "club_exception": false
+    },
+    {
+      "id": 3176477,
+      "city": "Fuorigrotta",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 76521,
+      "club_exception": false
+    },
+    {
+      "id": 3175058,
+      "city": "Latina",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 76305,
+      "club_exception": false
+    },
+    {
+      "id": 3178671,
+      "city": "Cinisello Balsamo",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 75943,
+      "club_exception": false
+    },
+    {
+      "id": 2524653,
+      "city": "Gela",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 75001,
+      "club_exception": false
+    },
+    {
+      "id": 3182957,
+      "city": "Aprilia",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 74977,
+      "club_exception": false
+    },
+    {
+      "id": 3182714,
+      "city": "Asti",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 74348,
+      "club_exception": false
+    },
+    {
+      "id": 2523650,
+      "city": "Ragusa",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 74251,
+      "club_exception": false
+    },
+    {
+      "id": 3179806,
+      "city": "Casoria",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 73918,
+      "club_exception": false
+    },
+    {
+      "id": 3170621,
+      "city": "Pistoia",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 73832,
+      "club_exception": false
+    },
+    {
+      "id": 3179866,
+      "city": "Caserta",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 72844,
+      "club_exception": false
+    },
+    {
+      "id": 3177838,
+      "city": "Cremona",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 71223,
+      "club_exception": false
+    },
+    {
+      "id": 3180445,
+      "city": "Carpi",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 71148,
+      "club_exception": false
+    },
+    {
+      "id": 3183178,
+      "city": "Altamura",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 70539,
+      "club_exception": false
+    },
+    {
+      "id": 6534232,
+      "city": "Lamezia Terme",
+      "region_id": "ITA-03",
+      "region": "Calabria",
+      "country": "ITA",
+      "population": 70501,
+      "club_exception": false
+    },
+    {
+      "id": 3175537,
+      "city": "Imola",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 69953,
+      "club_exception": false
+    },
+    {
+      "id": 2522876,
+      "city": "Trapani",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 67531,
+      "club_exception": false
+    },
+    {
+      "id": 2523665,
+      "city": "Quartu Sant'Elena",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 66620,
+      "club_exception": false
+    },
+    {
+      "id": 3179661,
+      "city": "Castellammare di Stabia",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 66164,
+      "club_exception": false
+    },
+    {
+      "id": 3171366,
+      "city": "Pavia",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 65734,
+      "club_exception": false
+    },
+    {
+      "id": 3173775,
+      "city": "Massa",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 64783,
+      "club_exception": false
+    },
+    {
+      "id": 2524881,
+      "city": "Crotone",
+      "region_id": "ITA-03",
+      "region": "Calabria",
+      "country": "ITA",
+      "population": 64603,
+      "club_exception": false
+    },
+    {
+      "id": 3183455,
+      "city": "Afragola",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 64470,
+      "club_exception": false
+    },
+    {
+      "id": 2524907,
+      "city": "Cosenza",
+      "region_id": "ITA-03",
+      "region": "Calabria",
+      "country": "ITA",
+      "population": 63852,
+      "club_exception": false
+    },
+    {
+      "id": 2525448,
+      "city": "Caltanissetta",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 62797,
+      "club_exception": false
+    },
+    {
+      "id": 3164433,
+      "city": "Viareggio",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 62169,
+      "club_exception": false
+    },
+    {
+      "id": 3167022,
+      "city": "Savona",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 61345,
+      "club_exception": false
+    },
+    {
+      "id": 3177219,
+      "city": "Fano",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 60978,
+      "club_exception": false
+    },
+    {
+      "id": 3175786,
+      "city": "Grosseto",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 60922,
+      "club_exception": false
+    },
+    {
+      "id": 3173721,
+      "city": "Matera",
+      "region_id": "ITA-02",
+      "region": "Basilicata",
+      "country": "ITA",
+      "population": 60403,
+      "club_exception": false
+    },
+    {
+      "id": 3172087,
+      "city": "Olbia",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 60345,
+      "club_exception": false
+    },
+    {
+      "id": 3183541,
+      "city": "Acerra",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 59910,
+      "club_exception": false
+    },
+    {
+      "id": 3173287,
+      "city": "Molfetta",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 59557,
+      "club_exception": false
+    },
+    {
+      "id": 3180423,
+      "city": "Carrara",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 58666,
+      "club_exception": false
+    },
+    {
+      "id": 3182179,
+      "city": "Benevento",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 58418,
+      "club_exception": false
+    },
+    {
+      "id": 3164376,
+      "city": "Vigevano",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 57970,
+      "club_exception": false
+    },
+    {
+      "id": 3170921,
+      "city": "Pianura",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 57821,
+      "club_exception": false
+    },
+    {
+      "id": 3174921,
+      "city": "Legnano",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 57589,
+      "club_exception": false
+    },
+    {
+      "id": 3174092,
+      "city": "Manfredonia",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 56932,
+      "club_exception": false
+    },
+    {
+      "id": 3176854,
+      "city": "Foligno",
+      "region_id": "ITA-18",
+      "region": "Umbria",
+      "country": "ITA",
+      "population": 56918,
+      "club_exception": false
+    },
+    {
+      "id": 3170027,
+      "city": "Potenza",
+      "region_id": "ITA-02",
+      "region": "Basilicata",
+      "country": "ITA",
+      "population": 56433,
+      "club_exception": false
+    },
+    {
+      "id": 3173180,
+      "city": "Moncalieri",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 56134,
+      "club_exception": false
+    },
+    {
+      "id": 3177700,
+      "city": "Cuneo",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 55980,
+      "club_exception": false
+    },
+    {
+      "id": 3182007,
+      "city": "Bisceglie",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 55385,
+      "club_exception": false
+    },
+    {
+      "id": 2524119,
+      "city": "Modica",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 54456,
+      "club_exception": false
+    },
+    {
+      "id": 3165803,
+      "city": "Teramo",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 54338,
+      "club_exception": false
+    },
+    {
+      "id": 3179075,
+      "city": "Cerignola",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 54056,
+      "club_exception": false
+    },
+    {
+      "id": 3165322,
+      "city": "Trani",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 53981,
+      "club_exception": false
+    },
+    {
+      "id": 3166548,
+      "city": "Siena",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 53901,
+      "club_exception": false
+    },
+    {
+      "id": 3170116,
+      "city": "Portici",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 53801,
+      "club_exception": false
+    },
+    {
+      "id": 3177363,
+      "city": "Ercolano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 53576,
+      "club_exception": false
+    },
+    {
+      "id": 3172729,
+      "city": "Montesilvano",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 53275,
+      "club_exception": false
+    },
+    {
+      "id": 2525628,
+      "city": "Bagheria",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 53149,
+      "club_exception": false
+    },
+    {
+      "id": 3179337,
+      "city": "Cava Dè Tirreni",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 53130,
+      "club_exception": false
+    },
+    {
+      "id": 3182640,
+      "city": "Aversa",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 52974,
+      "club_exception": false
+    },
+    {
+      "id": 3164630,
+      "city": "Velletri",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 52911,
+      "club_exception": false
+    },
+    {
+      "id": 3170206,
+      "city": "Ponticelli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 52284,
+      "club_exception": false
+    },
+    {
+      "id": 3167731,
+      "city": "San Severo",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 51919,
+      "club_exception": false
+    },
+    {
+      "id": 3166830,
+      "city": "Secondigliano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 51874,
+      "club_exception": false
+    },
+    {
+      "id": 3181995,
+      "city": "Bitonto",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 51661,
+      "club_exception": false
+    },
+    {
+      "id": 2524205,
+      "city": "Mazara del Vallo",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 51534,
+      "club_exception": false
+    },
+    {
+      "id": 3164603,
+      "city": "Venezia",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 51298,
+      "club_exception": false
+    },
+    {
+      "id": 2522713,
+      "city": "Vittoria",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 50852,
+      "club_exception": false
+    },
+    {
+      "id": 3176391,
+      "city": "Gallarate",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 50439,
+      "club_exception": false
+    },
+    {
+      "id": 3168843,
+      "city": "Rovigo",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 50279,
+      "club_exception": false
+    },
+    {
+      "id": 3174021,
+      "city": "Marano di Napoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 49920,
+      "club_exception": false
+    },
+    {
+      "id": 3170147,
+      "city": "Pordenone",
+      "region_id": "ITA-06",
+      "region": "Friuli-Venezia Giulia",
+      "country": "ITA",
+      "population": 49878,
+      "club_exception": false
+    },
+    {
+      "id": 3172287,
+      "city": "Nettuno",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 49873,
+      "club_exception": false
+    },
+    {
+      "id": 2525790,
+      "city": "Acireale",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 49477,
+      "club_exception": false
+    },
+    {
+      "id": 3180991,
+      "city": "Campobasso",
+      "region_id": "ITA-11",
+      "region": "Molise",
+      "country": "ITA",
+      "population": 49230,
+      "club_exception": false
+    },
+    {
+      "id": 3167010,
+      "city": "Scafati",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 48702,
+      "club_exception": false
+    },
+    {
+      "id": 3169231,
+      "city": "Rivoli",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 48629,
+      "club_exception": false
+    },
+    {
+      "id": 3182650,
+      "city": "Avellino",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 48104,
+      "club_exception": false
+    },
+    {
+      "id": 3172269,
+      "city": "Nichelino",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 47760,
+      "club_exception": false
+    },
+    {
+      "id": 3178587,
+      "city": "Civitavecchia",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 47543,
+      "club_exception": false
+    },
+    {
+      "id": 3166576,
+      "city": "Settimo Torinese",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 47485,
+      "club_exception": false
+    },
+    {
+      "id": 3164039,
+      "city": "Viterbo",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 47134,
+      "club_exception": false
+    },
+    {
+      "id": 3182272,
+      "city": "Battipaglia",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 47104,
+      "club_exception": false
+    },
+    {
+      "id": 3169447,
+      "city": "Rho",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 47086,
+      "club_exception": false
+    },
+    {
+      "id": 3167777,
+      "city": "Sanremo",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 47043,
+      "club_exception": false
+    },
+    {
+      "id": 3178784,
+      "city": "Chioggia",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 46951,
+      "club_exception": false
+    },
+    {
+      "id": 3174945,
+      "city": "Lecco",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 46580,
+      "club_exception": false
+    },
+    {
+      "id": 3178388,
+      "city": "Collegno",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 46524,
+      "club_exception": false
+    },
+    {
+      "id": 3178131,
+      "city": "Corato",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 46505,
+      "club_exception": false
+    },
+    {
+      "id": 3171737,
+      "city": "Paderno Dugnano",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 46235,
+      "club_exception": false
+    },
+    {
+      "id": 2523866,
+      "city": "Paternò",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 46030,
+      "club_exception": false
+    },
+    {
+      "id": 3164565,
+      "city": "Vercelli",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 45875,
+      "club_exception": false
+    },
+    {
+      "id": 3168550,
+      "city": "San Benedetto del Tronto",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 45873,
+      "club_exception": false
+    },
+    {
+      "id": 3180172,
+      "city": "Casalnuovo di Napoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 45796,
+      "club_exception": false
+    },
+    {
+      "id": 3178283,
+      "city": "Cologno Monzese",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 45786,
+      "club_exception": false
+    },
+    {
+      "id": 3166601,
+      "city": "Sesto Fiorentino",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 45656,
+      "club_exception": false
+    },
+    {
+      "id": 3172244,
+      "city": "Nocera Inferiore",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 45608,
+      "club_exception": false
+    },
+    {
+      "id": 2524123,
+      "city": "Misterbianco",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 45542,
+      "club_exception": false
+    },
+    {
+      "id": 3168309,
+      "city": "San Giorgio a Cremano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 45463,
+      "club_exception": false
+    },
+    {
+      "id": 3183005,
+      "city": "Anzio",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 45403,
+      "club_exception": false
+    },
+    {
+      "id": 3166465,
+      "city": "Soccavo",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 45314,
+      "club_exception": false
+    },
+    {
+      "id": 3166988,
+      "city": "Scandicci",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 44951,
+      "club_exception": false
+    },
+    {
+      "id": 3176515,
+      "city": "Frosinone",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 44505,
+      "club_exception": false
+    },
+    {
+      "id": 3178796,
+      "city": "Chieti",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 44444,
+      "club_exception": false
+    },
+    {
+      "id": 2525755,
+      "city": "Alcamo",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 44431,
+      "club_exception": false
+    },
+    {
+      "id": 3173914,
+      "city": "Marino",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 44142,
+      "club_exception": false
+    },
+    {
+      "id": 3165475,
+      "city": "Torre Annunziata",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 43521,
+      "club_exception": false
+    },
+    {
+      "id": 3182043,
+      "city": "Biella",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 43030,
+      "club_exception": false
+    },
+    {
+      "id": 3166711,
+      "city": "Seregno",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 42760,
+      "club_exception": false
+    },
+    {
+      "id": 3175532,
+      "city": "Imperia",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 42328,
+      "club_exception": false
+    },
+    {
+      "id": 3170102,
+      "city": "Civitanova Marche",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 42251,
+      "club_exception": false
+    },
+    {
+      "id": 3175860,
+      "city": "Gravina in Puglia",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 42210,
+      "club_exception": false
+    },
+    {
+      "id": 3177608,
+      "city": "Desio",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 41960,
+      "club_exception": false
+    },
+    {
+      "id": 3168429,
+      "city": "San Donà di Piave",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 41856,
+      "club_exception": false
+    },
+    {
+      "id": 3182749,
+      "city": "Ascoli Piceno",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 41741,
+      "club_exception": false
+    },
+    {
+      "id": 3177300,
+      "city": "Faenza",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 41714,
+      "club_exception": false
+    },
+    {
+      "id": 3164672,
+      "city": "Vasto",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 41409,
+      "club_exception": false
+    },
+    {
+      "id": 3180733,
+      "city": "Capannori",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 41116,
+      "club_exception": false
+    },
+    {
+      "id": 3173577,
+      "city": "Merano",
+      "region_id": "ITA-17",
+      "region": "Trentino-Alto Adige",
+      "country": "ITA",
+      "population": 41051,
+      "club_exception": false
+    },
+    {
+      "id": 3174638,
+      "city": "Lodi",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 40767,
+      "club_exception": false
+    },
+    {
+      "id": 2523194,
+      "city": "Sciacca",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 40569,
+      "club_exception": false
+    },
+    {
+      "id": 3179977,
+      "city": "Cascina",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 40512,
+      "club_exception": false
+    },
+    {
+      "id": 3173995,
+      "city": "Marcianise",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 40239,
+      "club_exception": false
+    },
+    {
+      "id": 3180758,
+      "city": "Cantù",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 39917,
+      "club_exception": false
+    },
+    {
+      "id": 3176843,
+      "city": "Fondi",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 39762,
+      "club_exception": false
+    },
+    {
+      "id": 3168837,
+      "city": "Rozzano",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 39731,
+      "club_exception": false
+    },
+    {
+      "id": 3174051,
+      "city": "Mantova",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 39260,
+      "club_exception": false
+    },
+    {
+      "id": 3169412,
+      "city": "Rieti",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 39068,
+      "club_exception": false
+    },
+    {
+      "id": 3170341,
+      "city": "Pomigliano d'Arco",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 38921,
+      "club_exception": false
+    },
+    {
+      "id": 3163995,
+      "city": "Voghera",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 38464,
+      "club_exception": false
+    },
+    {
+      "id": 2525450,
+      "city": "Caltagirone",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 38391,
+      "club_exception": false
+    },
+    {
+      "id": 3178738,
+      "city": "Ciampino",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 38277,
+      "club_exception": false
+    },
+    {
+      "id": 3182297,
+      "city": "Bassano del Grappa",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 38224,
+      "club_exception": false
+    },
+    {
+      "id": 3167113,
+      "city": "Saronno",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 38099,
+      "club_exception": false
+    },
+    {
+      "id": 3182636,
+      "city": "Avezzano",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 37808,
+      "club_exception": false
+    },
+    {
+      "id": 3173131,
+      "city": "Monopoli",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 37738,
+      "club_exception": false
+    },
+    {
+      "id": 3173841,
+      "city": "Martina Franca",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 37685,
+      "club_exception": false
+    },
+    {
+      "id": 6534256,
+      "city": "Quarto",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 37683,
+      "club_exception": false
+    },
+    {
+      "id": 3174679,
+      "city": "Lissone",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 37353,
+      "club_exception": false
+    },
+    {
+      "id": 3172768,
+      "city": "Monterotondo",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 37225,
+      "club_exception": false
+    },
+    {
+      "id": 3178972,
+      "city": "Cesano Maderno",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 36986,
+      "club_exception": false
+    },
+    {
+      "id": 3175628,
+      "city": "Jesi",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 36985,
+      "club_exception": false
+    },
+    {
+      "id": 3173614,
+      "city": "Melito di Napoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 36933,
+      "club_exception": false
+    },
+    {
+      "id": 3167053,
+      "city": "Sassuolo",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 36926,
+      "club_exception": false
+    },
+    {
+      "id": 3178818,
+      "city": "Chieri",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 36749,
+      "club_exception": false
+    },
+    {
+      "id": 3175755,
+      "city": "Grugliasco",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 36700,
+      "club_exception": false
+    },
+    {
+      "id": 3182336,
+      "city": "Barra",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 36642,
+      "club_exception": false
+    },
+    {
+      "id": 2524393,
+      "city": "Licata",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 36537,
+      "club_exception": false
+    },
+    {
+      "id": 3173326,
+      "city": "Modugno",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 36384,
+      "club_exception": false
+    },
+    {
+      "id": 3172154,
+      "city": "Nuoro",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 35948,
+      "club_exception": false
+    },
+    {
+      "id": 3182997,
+      "city": "Aosta",
+      "region_id": "ITA-19",
+      "region": "Valle d'Aosta",
+      "country": "ITA",
+      "population": 35261,
+      "club_exception": false
+    },
+    {
+      "id": 3181931,
+      "city": "Bollate",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 35235,
+      "club_exception": false
+    },
+    {
+      "id": 2525350,
+      "city": "Carini",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 35082,
+      "club_exception": false
+    },
+    {
+      "id": 3182765,
+      "city": "Arzano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 34933,
+      "club_exception": false
+    },
+    {
+      "id": 3175173,
+      "city": "Lanciano",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 34791,
+      "club_exception": false
+    },
+    {
+      "id": 3181258,
+      "city": "Caivano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 34604,
+      "club_exception": false
+    },
+    {
+      "id": 2525597,
+      "city": "Barcellona Pozzo di Gotto",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 34598,
+      "club_exception": false
+    },
+    {
+      "id": 3174358,
+      "city": "Maddaloni",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 34546,
+      "club_exception": false
+    },
+    {
+      "id": 2525769,
+      "city": "Adrano",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 34446,
+      "club_exception": false
+    },
+    {
+      "id": 3175986,
+      "city": "Gorizia",
+      "region_id": "ITA-06",
+      "region": "Friuli-Venezia Giulia",
+      "country": "ITA",
+      "population": 34428,
+      "club_exception": false
+    },
+    {
+      "id": 3177400,
+      "city": "Empoli",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 34394,
+      "club_exception": false
+    },
+    {
+      "id": 3176733,
+      "city": "Formigine",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 34328,
+      "club_exception": false
+    },
+    {
+      "id": 3183284,
+      "city": "Alghero",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 34261,
+      "club_exception": false
+    },
+    {
+      "id": 3172472,
+      "city": "Mugnano di Napoli",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 34231,
+      "club_exception": false
+    },
+    {
+      "id": 3175298,
+      "city": "Ladispoli",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 34204,
+      "club_exception": false
+    },
+    {
+      "id": 3170676,
+      "city": "Pioltello",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 34203,
+      "club_exception": false
+    },
+    {
+      "id": 3168854,
+      "city": "Rovereto",
+      "region_id": "ITA-17",
+      "region": "Trentino-Alto Adige",
+      "country": "ITA",
+      "population": 34152,
+      "club_exception": false
+    },
+    {
+      "id": 3170674,
+      "city": "Piombino",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 34041,
+      "club_exception": false
+    },
+    {
+      "id": 3180224,
+      "city": "Casalecchio di Reno",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 33789,
+      "club_exception": false
+    },
+    {
+      "id": 3166917,
+      "city": "Schio",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 33740,
+      "club_exception": false
+    },
+    {
+      "id": 3175121,
+      "city": "L'Aquila",
+      "region_id": "ITA-01",
+      "region": "Abruzzo",
+      "country": "ITA",
+      "population": 33691,
+      "club_exception": false
+    },
+    {
+      "id": 3178004,
+      "city": "Corsico",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 33669,
+      "club_exception": false
+    },
+    {
+      "id": 3167419,
+      "city": "Sant'Antimo",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 33561,
+      "club_exception": false
+    },
+    {
+      "id": 3164617,
+      "city": "Venaria Reale",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 33531,
+      "club_exception": false
+    },
+    {
+      "id": 3176603,
+      "city": "Francavilla Fontana",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 33415,
+      "club_exception": false
+    },
+    {
+      "id": 3180208,
+      "city": "Casale Monferrato",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 33213,
+      "club_exception": false
+    },
+    {
+      "id": 3181495,
+      "city": "Brugherio",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 33061,
+      "club_exception": false
+    },
+    {
+      "id": 2525405,
+      "city": "Canicattì",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 32918,
+      "club_exception": false
+    },
+    {
+      "id": 3173385,
+      "city": "Mira Taglio",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 32881,
+      "club_exception": false
+    },
+    {
+      "id": 3181018,
+      "city": "Campi Bisenzio",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 32871,
+      "club_exception": false
+    },
+    {
+      "id": 3171703,
+      "city": "Pagani",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 32835,
+      "club_exception": false
+    },
+    {
+      "id": 3183573,
+      "city": "Abbiategrasso",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 32784,
+      "club_exception": false
+    },
+    {
+      "id": 3169424,
+      "city": "Riccione",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 32744,
+      "club_exception": false
+    },
+    {
+      "id": 2525764,
+      "city": "Agrigento",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 32514,
+      "club_exception": false
+    },
+    {
+      "id": 3166404,
+      "city": "Somma Vesuviana",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 32484,
+      "club_exception": false
+    },
+    {
+      "id": 3174526,
+      "city": "Lucera",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 32222,
+      "club_exception": false
+    },
+    {
+      "id": 2524236,
+      "city": "Mascalucia",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 32179,
+      "club_exception": false
+    },
+    {
+      "id": 2524786,
+      "city": "Favara",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 32110,
+      "club_exception": false
+    },
+    {
+      "id": 3174719,
+      "city": "Limbiate",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 32062,
+      "club_exception": false
+    },
+    {
+      "id": 2524155,
+      "city": "Milazzo",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 31771,
+      "club_exception": false
+    },
+    {
+      "id": 3167561,
+      "city": "Santa Maria Capua Vetere",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 31743,
+      "club_exception": false
+    },
+    {
+      "id": 2525083,
+      "city": "Castelvetrano",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 31680,
+      "club_exception": false
+    },
+    {
+      "id": 2523964,
+      "city": "Oristano",
+      "region_id": "ITA-14",
+      "region": "Sardegna",
+      "country": "ITA",
+      "population": 31671,
+      "club_exception": false
+    },
+    {
+      "id": 3183063,
+      "city": "Angri",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 31632,
+      "club_exception": false
+    },
+    {
+      "id": 3177841,
+      "city": "Crema",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 31481,
+      "club_exception": false
+    },
+    {
+      "id": 3175773,
+      "city": "Grottaglie",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 31320,
+      "club_exception": false
+    },
+    {
+      "id": 6457398,
+      "city": "Verbania",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 31070,
+      "club_exception": false
+    },
+    {
+      "id": 3168222,
+      "city": "San Giuliano Milanese",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 31050,
+      "club_exception": false
+    },
+    {
+      "id": 3165773,
+      "city": "Termoli",
+      "region_id": "ITA-11",
+      "region": "Molise",
+      "country": "ITA",
+      "population": 31044,
+      "club_exception": false
+    },
+    {
+      "id": 3165762,
+      "city": "Terracina",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 30980,
+      "club_exception": false
+    },
+    {
+      "id": 3166740,
+      "city": "Senigallia",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 30882,
+      "club_exception": false
+    },
+    {
+      "id": 3173762,
+      "city": "Massafra",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 30875,
+      "club_exception": false
+    },
+    {
+      "id": 3170694,
+      "city": "Pinerolo",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 30866,
+      "club_exception": false
+    },
+    {
+      "id": 3174380,
+      "city": "Macerata",
+      "region_id": "ITA-10",
+      "region": "Marche",
+      "country": "ITA",
+      "population": 30842,
+      "club_exception": false
+    },
+    {
+      "id": 3178197,
+      "city": "Conegliano",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 30765,
+      "club_exception": false
+    },
+    {
+      "id": 2525646,
+      "city": "Augusta",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 30723,
+      "club_exception": false
+    },
+    {
+      "id": 3168931,
+      "city": "Rosignano Marittimo",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 30071,
+      "club_exception": false
+    },
+    {
+      "id": 3173945,
+      "city": "Marigliano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 29901,
+      "club_exception": false
+    },
+    {
+      "id": 3180792,
+      "city": "Canosa di Puglia",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 29847,
+      "club_exception": false
+    },
+    {
+      "id": 3176561,
+      "city": "Frattamaggiore",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 29822,
+      "club_exception": false
+    },
+    {
+      "id": 8948703,
+      "city": "San Paolo",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 29800,
+      "club_exception": false
+    },
+    {
+      "id": 3172379,
+      "city": "Nardò",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 29668,
+      "club_exception": false
+    },
+    {
+      "id": 8948704,
+      "city": "Monterusciello",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 29125,
+      "club_exception": false
+    },
+    {
+      "id": 3175952,
+      "city": "Gragnano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 29082,
+      "club_exception": false
+    },
+    {
+      "id": 3179066,
+      "city": "Cernusco sul Naviglio",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 29078,
+      "club_exception": false
+    },
+    {
+      "id": 3175500,
+      "city": "Pallanza-Intra-Suna",
+      "region_id": "ITA-12",
+      "region": "Piemonte",
+      "country": "ITA",
+      "population": 28911,
+      "club_exception": false
+    },
+    {
+      "id": 3167116,
+      "city": "Sarno",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 28837,
+      "club_exception": false
+    },
+    {
+      "id": 2523871,
+      "city": "Partinico",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 28708,
+      "club_exception": false
+    },
+    {
+      "id": 3178998,
+      "city": "Cervia",
+      "region_id": "ITA-05",
+      "region": "Emilia-Romagna",
+      "country": "ITA",
+      "population": 28700,
+      "club_exception": false
+    },
+    {
+      "id": 3173160,
+      "city": "Mondragone",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 28683,
+      "club_exception": false
+    },
+    {
+      "id": 2525643,
+      "city": "Avola",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 28666,
+      "club_exception": false
+    },
+    {
+      "id": 3173962,
+      "city": "Marghera",
+      "region_id": "ITA-20",
+      "region": "Veneto",
+      "country": "ITA",
+      "population": 28622,
+      "club_exception": false
+    },
+    {
+      "id": 3176738,
+      "city": "Formia",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 28521,
+      "club_exception": false
+    },
+    {
+      "id": 3168414,
+      "city": "San Donato Milanese",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 28351,
+      "club_exception": false
+    },
+    {
+      "id": 3166808,
+      "city": "Segrate",
+      "region_id": "ITA-09",
+      "region": "Lombardia",
+      "country": "ITA",
+      "population": 28296,
+      "club_exception": false
+    },
+    {
+      "id": 3170631,
+      "city": "Piscinola",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 27534,
+      "club_exception": false
+    },
+    {
+      "id": 3174096,
+      "city": "Manduria",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 27411,
+      "club_exception": false
+    },
+    {
+      "id": 3178631,
+      "city": "Cisterna di Latina",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 27362,
+      "club_exception": false
+    },
+    {
+      "id": 3168234,
+      "city": "San Giovanni Rotondo",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 27124,
+      "club_exception": false
+    },
+    {
+      "id": 3169602,
+      "city": "Rapallo",
+      "region_id": "ITA-08",
+      "region": "Liguria",
+      "country": "ITA",
+      "population": 26993,
+      "club_exception": false
+    },
+    {
+      "id": 2524006,
+      "city": "Niscemi",
+      "region_id": "ITA-15",
+      "region": "Sicilia",
+      "country": "ITA",
+      "population": 26893,
+      "club_exception": false
+    },
+    {
+      "id": 3168209,
+      "city": "San Giuseppe Vesuviano",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 26888,
+      "club_exception": false
+    },
+    {
+      "id": 3181683,
+      "city": "Boscoreale",
+      "region_id": "ITA-04",
+      "region": "Campania",
+      "country": "ITA",
+      "population": 26861,
+      "club_exception": false
+    },
+    {
+      "id": 3165178,
+      "city": "Triggiano",
+      "region_id": "ITA-13",
+      "region": "Puglia",
+      "country": "ITA",
+      "population": 26811,
+      "club_exception": false
+    },
+    {
+      "id": 3181125,
+      "city": "Camaiore",
+      "region_id": "ITA-16",
+      "region": "Toscana",
+      "country": "ITA",
+      "population": 26746,
+      "club_exception": false
+    },
+    {
+      "id": 3173153,
+      "city": "Monfalcone",
+      "region_id": "ITA-06",
+      "region": "Friuli-Venezia Giulia",
+      "country": "ITA",
+      "population": 26706,
+      "club_exception": false
+    },
+    {
+      "id": 3183356,
+      "city": "Albano Laziale",
+      "region_id": "ITA-07",
+      "region": "Lazio",
+      "country": "ITA",
+      "population": 26684,
+      "club_exception": false
+    }
+  ],
+  "rank": 15
+}

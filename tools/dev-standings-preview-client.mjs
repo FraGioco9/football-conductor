@@ -532,7 +532,8 @@ if(cupPath){
 }
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;
-const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players)(?:\/index\.html|\/)?$/.test(location.pathname)||(localProgressionDebug&&/^\/players\/[1-9]\d*\/?$/.test(location.pathname));
+const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches)(?:\/index\.html|\/)?$/.test(location.pathname)||
+ /^\/matches\/[1-9]\d*\/?$/.test(location.pathname)||(localProgressionDebug&&/^\/players\/[1-9]\d*\/?$/.test(location.pathname));
 if(validPath||indexPath||clubPath||sharedPath){
  if(debugSeason===0){try{sessionStorage.removeItem(FLAG)}catch{}}
  if(clubPath&&debugEnabled()&&debugSeason>0){try{sessionStorage.setItem(FLAG,'on')}catch{}window.dispatchEvent(new Event('fc:fictional-standings-change'))}
@@ -541,7 +542,7 @@ if(validPath||indexPath||clubPath||sharedPath){
   // The local server emits this marker only within the existing fixture boundary.
   // Hosted protected Debug retains its existing manifest.
   const progressionDebug=typeof localProgressionDebug!=="undefined"&&localProgressionDebug?
-   await import("./progression-preview.mjs").then(m=>m.createProgressionDebug({readClock:()=>devWorldClock.read(),syncControls:()=>widgetRoot?.syncVisibility?.()})).catch(error=>{console.error("DEV Progression preview unavailable",error);return null}):null;
+   await import("./progression-preview.mjs").then(m=>m.createProgressionDebug({readClock:()=>devWorldClock.read(),syncControls:()=>widgetRoot?.syncVisibility?.(),storage:sessionStorage})).catch(error=>{console.error("DEV Progression preview unavailable",error);return null}):null;
   registerDebugControls("general",[{
    type:'switch',id:'debug-enabled',label:'Debug',scope:'general',checked:debugEnabled,onChange:async enabled=>{
     if(!enabled&&validPath&&isPreviewEnabled()&&!await setPreviewEnabled(false))return false;
@@ -568,7 +569,9 @@ if(validPath||indexPath||clubPath||sharedPath){
    onChange:async n=>{if(debugSeason===0||!Number.isInteger(n)||n<1||n>56)return false;const target=matchdaysForWorldDay(n),previousMatchdays=matchdays;if(!await setMatchdays(target))return false;if(!devWorldClock.setDay(n)){if(target!==previousMatchdays)await setMatchdays(previousMatchdays);return false}syncDebugControls();return true}
   },{type:"button",id:"reset-global",label:"Reset all",scope:"general",onChange:async()=>{
    if(!await resetPreview())return false;
-   if(typeof progressionDebug!=="undefined")progressionDebug?.reset();
+   // Reset all also clears a saved local progression scenario on non-player pages.
+   if(progressionDebug){if(!progressionDebug.reset())return false;}
+   else{try{sessionStorage.removeItem('football-conductor:dev-progression-scenario')}catch{return false}}
    widgetRoot?.resetWidgetState();syncDebugControls();return true;
   }},...(typeof progressionDebug!=="undefined"&&progressionDebug?progressionDebug.controls:[])]);
   widgetRoot=createDebugWidget({page:validPath?"standings":clubPath?"clubs":/^\/players(?:\/index\.html|\/)?$/.test(location.pathname)?"players":"competitions"});
@@ -799,10 +802,13 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
     const postResults=createPreviewPostseason(division,previewSeasonProgress(season,progress),season);
     const postFixtures=[];
     for(const tie of postResults.ties)for(const leg of [0,1])postFixtures.push({
-      round:31+leg,homeId:tie.clubIds[leg===0?1:0],awayId:tie.clubIds[leg===0?0:1],
+      round:31+leg,phaseId:definition.rules.phases.find(p=>p.type==='knockout').id,
+      tieId:({'semi-one':'semi36','semi-two':'semi45'}[tie.id]??tie.id),leg:leg+1,
+      homeId:tie.clubIds[leg===0?1:0],awayId:tie.clubIds[leg===0?0:1],
       homeGoals:null,awayGoals:null,kickoff:null,afterExtraTime:false,penalties:null,...tie.legs[leg]
     });
-    if(postResults.final)postFixtures.push({round:33,kickoff:null,...postResults.final});
+    if(postResults.final)postFixtures.push({round:33,phaseId:definition.rules.phases.find(p=>p.type==='knockout').id,
+      tieId:'final',leg:1,kickoff:null,...postResults.final});
     const commitFixtures=typeof fixturesApi?.prepare==="function"
       ?fixturesApi.prepare(fixtureData,{currentMatchday:currentRound,postseason:postFixtures,definition,participants:division.clubs}):null;
     const restorePostseason=window.fcPostseason?.snapshot();

@@ -1,12 +1,14 @@
 import {projectCcEconomySummary,projectCcEconomyPeriods,projectCcEconomyReconciliation,projectCcEconomyClubs,projectCcEconomyLedger,projectCcContractList,projectCcContractQuote,projectCcDraft} from './cc-read-projection.mjs';
 import type {Database} from './database.ts';
-import {httpJson,httpError,routeMethod,readCompatibleSessionCookie,readJsonBody} from './http-contract.ts';
+import {httpJson,httpError,routeMethod,readSessionCookie,readJsonBody} from './http-contract.ts';
 import {resolveAccountConfiguration} from './environment-pool.ts';
 import {ApiError} from './errors.ts';
 import {requireDatabase} from './database.ts';
 import {requireMutationOrigin} from './origin-policy.ts';
 import type {AdminSession} from './auth.ts';
-import {playerCsrfForSession} from './player-auth.ts';
+import {playerCsrfForSession,playerRequireCsrf} from './player-auth.ts';
+import {handleAuthorizedSupport,type SupportAdminEnv} from './support-admin-bridge.ts';
+import {SUPPORT_ROUTE} from './support-wire.ts';
 import {authorizeUnifiedAdmin} from './unified-admin-authorization.ts';
 import {readWorld} from './world-repository.ts';
 import {parseAuditQuery,readAdminAudit} from './admin-audit.ts';
@@ -44,7 +46,7 @@ import {approveSeasonTwoSnapshot} from './season-two-approval-command.ts';
 function ccEconomyRead(project:(data:unknown)=>unknown,data:unknown){
  try{return project(data)}catch{throw new ApiError(503,'admin_inspection_unavailable')}
 }
-export interface AdminEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
+export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
@@ -60,7 +62,13 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   const config=await resolveAccountConfiguration(request,env,'admin_unavailable'),db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
   if(request.method==='POST'||request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),config.origin);
   const playerCookie=config.cookie;
-  const playerToken=readCompatibleSessionCookie(request,playerCookie,config.canonicalCookie).token;
+  const playerToken=readSessionCookie(request,playerCookie);
+  if(path===SUPPORT_ROUTE){
+   const support=await authorizeUnifiedAdmin(db,playerToken,now,'admin.access');
+   await playerRequireCsrf(support.csrfDigest,request.headers.get('X-CSRF-Token'));
+   if(new URL(request.url).search)throw new ApiError(422,'invalid_admin_query');
+   return handleAuthorizedSupport(request,env,support.actor.id,{db,digest:support.digest,now});
+  }
   const isWrite=request.method!=='GET';
   const player=await authorizeUnifiedAdmin(db,playerToken,now,
    isWrite?'admin.world.write':'admin.world.read',

@@ -68,6 +68,11 @@
   // A reference must belong to this exact selected season and world revision.
   function officialMatchId(game,expectedSeason=Number(navigation.get().season)){
     const source=window.fcWorldState?.get?.(),world=source?.world;
+    if(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true){
+      return source?.source==='dev'&&game&&active()&&expectedSeason===Number(navigation.get().season)&&
+       document.documentElement.dataset.fcStandingsLoading!=='true'
+       ?window.fcDevMatchIdForFixture?.(expectedSeason,definition.id,game)??null:null;
+    }
     if(!game||!matchLinksReady()||!Number.isSafeInteger(expectedSeason)||expectedSeason<1||
        source?.source!=='authoritative'||source.worldStatus!=='ready'||!world||
        expectedSeason!==Number(navigation.get().season)||
@@ -408,6 +413,7 @@
         const phase=definition.rules.phases.find(p=>p.id===selectedChoice.phaseId),legs=Math.max(...phase.ties.map(t=>t.legs));
         const publishedWorld=window.fcWorldState?.get?.();
         const reservedKey=publishedWorldKey(navigation.get().season,publishedWorld);
+        const showDebugReservations=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true&&publishedWorld?.source==='dev';
         const showPublishedReservations=publishedWorld?.source==='authoritative'&&
           publishedWorld.worldStatus==='ready'&&publishedSeason===navigation.get().season&&
           publishedKey===reservedKey&&!!publishedLookup;
@@ -415,8 +421,10 @@
           const games=postseason.filter(g=>g.phaseId===phase.id&&g.leg===leg);
           // DEV and unpublished international phases remain empty exactly as
           // before. An unresolved match row exists only for an official published slot.
-          const pending=games.length?games:showPublishedReservations?
-            phase.ties.filter(tie=>publishedLookup.bySlot[[phase.id,tie.id,leg].join(':')]).map(tie=>({
+          const pending=games.length?games:(showPublishedReservations||showDebugReservations)?
+            phase.ties.filter(tie=>showDebugReservations?
+             window.fcDevMatchIdForSlot?.(Number(navigation.get().season),definition.id,phase.id,tie.id,leg):
+             publishedLookup.bySlot[[phase.id,tie.id,leg].join(':')]).map(tie=>({
             phaseId:phase.id,tieId:tie.id,leg,round:phase.id+':'+leg,
             homeId:null,awayId:null,homeGoals:null,awayGoals:null,kickoff:null,
             fixtureSlot:tie.id
@@ -556,7 +564,10 @@
     if(!root?.querySelectorAll)return;
     const source=window.fcWorldState?.get?.(),world=source?.world,route=navigation.get();
     const liveKey=publishedWorldKey(route.season,source);
-    const authorized=matchLinksReady()&&source?.source==='authoritative'&&source.worldStatus==='ready'&&
+    const debug=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+    const debugAuthorized=debug&&active()&&source?.source==='dev'&&
+      document.documentElement.dataset.fcStandingsLoading!=='true';
+    const authorized=!debug&&matchLinksReady()&&source?.source==='authoritative'&&source.worldStatus==='ready'&&
       route.season===publishedSeason&&publishedKey===liveKey&&!!publishedLookup;
     const lang=bracketLabels[document.documentElement.lang]||bracketLabels.en;
     // One card represents up to two DIFFERENT matches. Give first and
@@ -569,9 +580,11 @@
       const tie=phase?.ties.find(t=>t.id===tieId);
       const existing=Array.from(card.querySelectorAll('.fc-bracket-match-link'));
       const expected=new Set();
-      if(authorized&&tie)for(let leg=1;leg<=tie.legs;leg++){
-        const match=publishedLookup.bySlot[[phase.id,tieId,leg].join(':')];
-        if(!match)continue;
+      if((authorized||debugAuthorized)&&tie)for(let leg=1;leg<=tie.legs;leg++){
+        const matchId=debugAuthorized
+          ?window.fcDevMatchIdForSlot?.(Number(route.season),definition.id,phase.id,tieId,leg)
+          :publishedLookup.bySlot[[phase.id,tieId,leg].join(':')]?.matchId;
+        if(!matchId)continue;
         // Safari does not reliably re-hit-test pseudo-element-only anchors
         // after Back/Forward restoration. Use two real native 26x28px anchors
         // per leg, precisely over the two visible score boxes (never the gap).
@@ -586,7 +599,7 @@
             anchor.dataset.fcMatchRow=String(row);
             card.append(anchor);
           }
-          anchor.href='/matches/'+match.matchId;
+          anchor.href='/matches/'+matchId;
           if(row===1){
             anchor.removeAttribute('tabindex');anchor.removeAttribute('aria-hidden');
             anchor.setAttribute('aria-label',lang[0]+': '+(tie.legs===1?lang[3]:lang[leg]));
@@ -616,6 +629,8 @@
   on(window,'fc:source-change',bracketAfterContext);
   on(window,'fc:published-match-links-change',syncKnockoutLinks);
   on(window,'fc:competition-route-change',bracketAfterContext);
+  for(const event of ['fc:dev-progress-change','fc:dev-world-day-change','fc:fictional-standings-change'])
+    on(window,event,bracketAfterContext);
   // Locale changes do not replace the bracket itself; update the link's
   // accessible leg label in place without fetching the match list again.
   observe(syncKnockoutLinks,{

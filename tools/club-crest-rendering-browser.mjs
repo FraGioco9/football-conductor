@@ -76,7 +76,65 @@ export async function verifyCrestRendering(browser){
    else if(compare){if(!result.mismatches.length&&!result.reverseMismatches.length&&!result.rawMismatches.length)parity++;if(previous===current)unchanged++;}
    else if(previous!==null)designChanges++;
   }
+  if(event?.number===1020||event?.pull_request?.number===1020||event?.pull_request?.head?.ref==='assets/brazilian-club-crests')await verifyBrazilianCrestMigration(page,failures);
  }finally{await context.close()}
  assert.deepEqual(failures,[],'club crest raster comparison failures (all applicable crests)');
  console.log('PASS club crest render: '+rendered+'; raw baseline parity '+parity+' ('+unchanged+' byte-identical); equal-intrinsic-size migrations '+dimensionMigrations+' (raw comparison disclosed; may overlap raw parity); approved neutral-only migrations '+neutralMigrations+'; other intentional/nonmetadata changes '+designChanges);
+}
+
+/** PR #1020: exact approved source reference, including assets not yet on main. */
+async function verifyBrazilianCrestMigration(page,failures){
+ const approved='ddc15ccfdc1c0f23c4947b95841a81e6875a27c9';
+ const migrated=new Set(['BR-1','BR-4','BR-15','BR-16']);
+ const sizes=[16,24,32,48,64,128,1024];
+ const records=[];
+ for(let n=1;n<=16;n++){
+  const id='BR-'+n,path='assets/clubs/BR/'+n+'/crest.svg',current=read(path);
+  const original=migrated.has(id)?execFileSync('git',['show',approved+':'+path],{encoding:'utf8',maxBuffer:8*1024*1024}):null;
+  const result=await page.evaluate(async({current,original,sizes})=>{
+   async function load(svg){
+    const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+    if(doc.querySelector('parsererror'))throw Error('Invalid SVG XML');
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    const image=new Image();
+    try{image.src=url;await image.decode();return {image,viewBox:doc.documentElement.getAttribute('viewBox')};}finally{URL.revokeObjectURL(url)}
+   }
+   function raster(image,size){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,size,size);
+    return ctx.getImageData(0,0,size,size).data;
+   }
+   function bounds(data,size){
+    let l=size,t=size,r=-1,b=-1,alpha=0;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=data[(y*size+x)*4+3];if(a){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);alpha+=a;}}
+    return {l,t,r,b,width:r-l+1,height:b-t+1,alphaCoverage:alpha/(255*size*size)};
+   }
+   function eq(a,i,b,j){return a[i]===b[j]&&a[i+1]===b[j+1]&&a[i+2]===b[j+2]&&a[i+3]===b[j+3];}
+   const a=await load(current),b=original?await load(original):null,rows=[];
+   for(const size of sizes){
+    const data=raster(a.image,size),prior=b?raster(b.image,size):null;
+    let delta=0,stableInteriorChanges=0;
+    if(prior)for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+     const i=(y*size+x)*4;if(eq(data,i,prior,i))continue;delta++;
+     if(size!==1024||x===0||y===0||x===size-1||y===size-1||![0,255].includes(prior[i+3]))continue;
+     let stable=true;
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(!eq(prior,i,prior,i+(dy*size+dx)*4))stable=false;
+     if(stable)stableInteriorChanges++;
+    }
+    const currentBounds=bounds(data,size),previousBounds=prior?bounds(prior,size):null;
+    const boundsEqual=previousBounds?['l','t','r','b'].every(k=>currentBounds[k]===previousBounds[k]):null;
+    rows.push({size,bounds:currentBounds,previousBounds,boundsEqual,rgbaChanged:prior?delta:null,stableInteriorChanges:prior&&size===1024?stableInteriorChanges:null});
+   }
+   return {viewBox:a.viewBox,width:a.image.naturalWidth,height:a.image.naturalHeight,rows};
+  },{current,original,sizes});
+  if(result.viewBox!=='0 0 1024 1024'||result.width!==1024||result.height!==1024)failures.push({id,reason:'Brazilian canonical framing'});
+  if(result.rows.some(r=>r.bounds.r<r.bounds.l||r.bounds.b<r.bounds.t))failures.push({id,reason:'empty Brazilian crest raster'});
+  if(original){
+   const full=result.rows.find(r=>r.size===1024);
+   if(full.stableInteriorChanges||!full.boundsEqual)failures.push({id,reason:'Brazilian migration changed stable interior or alpha bounds',full});
+   if(id!=='BR-4'&&result.rows.some(r=>r.rgbaChanged!==0))failures.push({id,reason:'Brazilian viewBox-only migration exact RGBA parity',rows:result.rows});
+  }
+  records.push({id,...result});
+ }
+ console.log('BR_CREST_NORMALIZATION_AUDIT '+JSON.stringify({approved,records}));
 }

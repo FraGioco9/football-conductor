@@ -1,4 +1,4 @@
-# Football Architect — Cloudflare environments and email activation blueprint
+# Football Conductor — Cloudflare environments and email activation blueprint
 
 > **Archived status — REPO-04 #358 (2026-11-06).** This document preserves the original proposal/acceptance record; its old status and activation statements do not supersede verified source, merge history or present independent provider checks.
 

@@ -32,15 +32,15 @@ test('rejects external destinations, unsafe paths, non-loopback clients and unap
 test('forwards bounded same-origin API requests, Origin and cookies, without redirects or forwarded source trust',async()=>{
  const upstream=createServer(async(req,res)=>{
   let body='';for await(const chunk of req)body+=chunk;
-  assert.equal(req.headers.origin,'http://app.localhost:2000');assert.equal(req.headers.cookie,'fa_admin_local=synthetic');
+  assert.equal(req.headers.origin,'http://app.localhost:2000');assert.equal(req.headers.cookie,'fc_player_local=synthetic');
   assert.equal(req.headers['x-forwarded-for'],undefined);
   assert.deepEqual(JSON.parse(body),{email:'synthetic@example.invalid',password:'test-only-password'});
-  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fa_admin_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});res.end('{"ok":true}');
+  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});res.end('{"ok":true}');
  });upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const bridge=createServer((req,res)=>proxyAdminApi(req,res,{target:'http://127.0.0.1:'+upstream.address().port}));bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  try{
   const result=await new Promise((resolve,reject)=>{
-   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/login',method:'POST',headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000','Content-Type':'application/json',Cookie:'fa_admin_local=synthetic','X-Forwarded-For':'evil'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body,cookie:res.headers['set-cookie']}))});r.on('error',reject);r.end(JSON.stringify({email:'synthetic@example.invalid',password:'test-only-password'}));
+   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/login',method:'POST',headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000','Content-Type':'application/json',Cookie:'fc_player_local=synthetic','X-Forwarded-For':'evil'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body,cookie:res.headers['set-cookie']}))});r.on('error',reject);r.end(JSON.stringify({email:'synthetic@example.invalid',password:'test-only-password'}));
   });assert.equal(result.status,200);assert.equal(result.body,'{"ok":true}');assert.match(result.cookie[0],/HttpOnly/);
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))])}
 });
@@ -210,13 +210,13 @@ test('Player bridge is app-only and enforces exact routes and methods',async()=>
 test('Player bridge preserves validated app host and session cookie for Worker origin checks',async()=>{
  const upstream=createServer(async(req,res)=>{
   assert.equal(req.url,'/api/account/session');assert.equal(req.headers.host,'app.localhost:2000');
-  assert.equal(req.headers.cookie,'fa_player_local=synthetic');assert.equal(req.headers['x-forwarded-host'],undefined);
+  assert.equal(req.headers.cookie,'fc_player_local=synthetic');assert.equal(req.headers['x-forwarded-host'],undefined);
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{"authenticated":true}');
  });upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const bridge=createServer((req,res)=>proxyAdminApi(req,res,{target:'http://127.0.0.1:'+upstream.address().port}));bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  try{
   const result=await new Promise((resolve,reject)=>{
-   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/session',headers:{Host:'app.localhost:2000',Cookie:'fa_player_local=synthetic','X-Forwarded-Host':'evil.invalid'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body}))});r.on('error',reject);r.end();
+   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path:'/api/account/session',headers:{Host:'app.localhost:2000',Cookie:'fc_player_local=synthetic','X-Forwarded-Host':'evil.invalid'}},res=>{let body='';res.on('data',c=>body+=c);res.on('end',()=>resolve({status:res.statusCode,body}))});r.on('error',reject);r.end();
   });assert.equal(result.status,200);assert.equal(JSON.parse(result.body).authenticated,true);
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))]);}
 });
@@ -231,7 +231,7 @@ test('Admin Players preview/commit/list bridge preserves authorization and accep
   observed.push({path:r.url,method:r.method,body:Buffer.concat(chunks).toString()});
   assert.equal(r.headers.host,'app.localhost:2000');
   assert.equal(r.headers.origin,'http://app.localhost:2000');
-  assert.equal(r.headers.cookie,'fa_player_local=synthetic');
+  assert.equal(r.headers.cookie,'fc_player_local=synthetic');
   assert.equal(r.headers['x-csrf-token'],'synthetic-csrf');
   res.writeHead(200,{'Content-Type':'application/json'});
   res.end(r.url==='/api/admin/players/preview'?preview:r.url==='/api/admin/players'?stored:'{"count":1,"alreadyCommitted":false}');
@@ -241,7 +241,7 @@ test('Admin Players preview/commit/list bridge preserves authorization and accep
  bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  const send=(path,method='GET',payload=null)=>new Promise((resolve,reject)=>{
   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,
-   headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000',Cookie:'fa_player_local=synthetic',
+   headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000',Cookie:'fc_player_local=synthetic',
     'X-CSRF-Token':'synthetic-csrf','Content-Type':'application/json'}},res=>{
    const parts=[];res.on('data',part=>parts.push(part));
    res.on('end',()=>resolve({status:res.statusCode,body:Buffer.concat(parts).toString()}));
@@ -337,7 +337,7 @@ test('Admin preview draft reload forwards a CSRF-protected POST only on the exac
   assert.equal(request.headers.host,'app.localhost:2000');
   assert.equal(request.headers.origin,'http://app.localhost:2000');
   assert.equal(request.headers['x-csrf-token'],'test-csrf');
-  assert.equal(request.headers.cookie,'fa_player_local=test-session');
+  assert.equal(request.headers.cookie,'fc_player_local=test-session');
   let body='';for await(const part of request)body+=part;
   assert.deepEqual(JSON.parse(body),{draftId});
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{"candidates":[]}');
@@ -349,7 +349,7 @@ test('Admin preview draft reload forwards a CSRF-protected POST only on the exac
   const send=(path,method,body)=>new Promise((resolve,reject)=>{
    const req2=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,
     headers:{Host:'app.localhost:2000',Origin:'http://app.localhost:2000',
-     'Content-Type':'application/json','X-CSRF-Token':'test-csrf',Cookie:'fa_player_local=test-session'}},
+     'Content-Type':'application/json','X-CSRF-Token':'test-csrf',Cookie:'fc_player_local=test-session'}},
     res=>{let responseBody='';res.on('data',c=>responseBody+=c);res.on('end',()=>resolve({status:res.statusCode,body:responseBody}))});
    req2.on('error',reject);req2.end(body?JSON.stringify(body):undefined);
   });
@@ -373,7 +373,7 @@ test('Admin Contracts bridge forwards only bounded authenticated list and mutati
  const bridge=createServer((request,res)=>proxyAdminApi(request,res,{target:'http://127.0.0.1:'+upstream.address().port}));
  bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  const send=(path,method='GET',body)=>new Promise((resolve,reject)=>{
-  const headers={Host:'app.localhost:2000',Cookie:'fa_player_local='+'f'.repeat(64)};
+  const headers={Host:'app.localhost:2000',Cookie:'fc_player_local='+'f'.repeat(64)};
   if(method==='POST'){headers.Origin='http://app.localhost:2000';headers['X-CSRF-Token']='csrf-for-tests';headers['Content-Type']='application/json'}
   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},response=>{
    let data='';response.on('data',part=>data+=part);response.on('end',()=>resolve({status:response.statusCode,body:data}));
@@ -394,7 +394,7 @@ test('Admin Contracts bridge forwards only bounded authenticated list and mutati
   assert.deepEqual(seen.map(x=>[x.path,x.method]),[
    ['/api/admin/contracts?page=1','GET'],['/api/admin/contracts?page=9999','GET'],
    ['/api/admin/contracts?playerId=23','GET'],['/api/admin/contracts?playerId=9007199254740991','GET'],['/api/admin/contracts','GET']]);
-  assert.ok(seen.every(x=>x.cookie==='fa_player_local='+'f'.repeat(64)));
+  assert.ok(seen.every(x=>x.cookie==='fc_player_local='+'f'.repeat(64)));
   assert.ok(seen.every(x=>x.csrf===undefined));
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();
   await Promise.all([new Promise(resolve=>bridge.close(resolve)),new Promise(resolve=>upstream.close(resolve))])}
@@ -510,7 +510,7 @@ test('club licenses proxy forwards only protected canonical reads, account looku
  const bridge=createServer((r,res)=>proxyAdminApi(r,res,{target:'http://127.0.0.1:'+upstream.address().port}));
  bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  const send=(path,method='GET')=>new Promise((resolve,reject)=>{
-  const headers={Host:'app.localhost:2000',Cookie:'fa_player_local=fixture'};
+  const headers={Host:'app.localhost:2000',Cookie:'fc_player_local=fixture'};
   if(method==='POST'){headers.Origin='http://app.localhost:2000';headers['Content-Type']='application/json';headers['X-CSRF-Token']='fixture-csrf'}
   const requestBody=method==='POST'?JSON.stringify({clubKey:'IT-1',accountId:'fixture-account',expectedAccountId:null,expectedVersion:0}):undefined;
   const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},res=>{
@@ -529,7 +529,7 @@ test('club licenses proxy forwards only protected canonical reads, account looku
   const write=await send('/api/admin/club-licenses','POST');
   assert.equal(write.status,200);
   assert.equal(seen.length,6);
-  assert.ok(seen.every(x=>x.cookie==='fa_player_local=fixture'),'all routes remain protected');
+  assert.ok(seen.every(x=>x.cookie==='fc_player_local=fixture'),'all routes remain protected');
   assert.equal(seen.at(-1).origin,'http://app.localhost:2000');
   assert.equal(seen.at(-1).csrf,'fixture-csrf');
   assert.deepEqual(JSON.parse(seen.at(-1).body),{clubKey:'IT-1',accountId:'fixture-account',expectedAccountId:null,expectedVersion:0});
@@ -615,7 +615,7 @@ test('Admin Matches proxy forwards bounded GET filters only on loopback',async()
  const target='http://127.0.0.1:'+upstream.address().port;
  try{
   for(const path of ['/api/admin/matches','/api/admin/matches?season=1&competition=IT-1&status=awaiting_participants','/api/admin/matches?status=evidence_unavailable','/api/admin/matches?season=0','/api/admin/matches?season=1&competition=int-2&status=completed']){
-   const request={...req(path),headers:{host:'localhost:2000',cookie:'fa_player_local=synthetic'},async *[Symbol.asyncIterator](){}};
+   const request={...req(path),headers:{host:'localhost:2000',cookie:'fc_player_local=synthetic'},async *[Symbol.asyncIterator](){}};
    const res=response();await proxyAdminApi(request,res,{target});assert.equal(res.status,200,path);
    assert.equal(JSON.parse(res.body.toString()).path,path);
   }
@@ -640,7 +640,7 @@ test('private Inbox bridge forwards only canonical list, detail and read-state p
  bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
  const id='00000000-0000-4000-8000-000000000001',base='/api/account/inbox';
  const send=(path,method='GET',host='app.localhost:2000')=>new Promise((resolve,reject)=>{
-  const headers={Host:host,Cookie:'fa_player_local=fixture'};
+  const headers={Host:host,Cookie:'fc_player_local=fixture'};
   if(method==='POST')Object.assign(headers,{Origin:'http://app.localhost:2000','Content-Type':'application/json','X-CSRF-Token':'fixture-csrf'});
   const q=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},res=>{
    res.resume();res.on('end',()=>resolve({status:res.statusCode,headers:res.headers}));
@@ -651,7 +651,7 @@ test('private Inbox bridge forwards only canonical list, detail and read-state p
    const result=await send(path);assert.equal(result.status,200);assert.equal(result.headers['cache-control'],'private, no-store, max-age=0');assert.equal(result.headers.vary,'Cookie');
   }
   assert.equal((await send(base+'/'+id+'/read','POST')).status,200);
-  assert.equal(seen.length,4);assert.ok(seen.every(x=>x.cookie==='fa_player_local=fixture'));assert.equal(seen.at(-1).csrf,'fixture-csrf');assert.deepEqual(JSON.parse(seen.at(-1).body),{read:true});
+  assert.equal(seen.length,4);assert.ok(seen.every(x=>x.cookie==='fc_player_local=fixture'));assert.equal(seen.at(-1).csrf,'fixture-csrf');assert.deepEqual(JSON.parse(seen.at(-1).body),{read:true});
   for(const path of [base+'?recipient=other',base+'?filter=all&filter=unread',base+'?limit=51',base+'/'+id+'/read?x=1',base+'/%2e%2e/session']){
    assert.ok([403,404].includes((await send(path)).status),path);
   }
@@ -681,7 +681,7 @@ test('#675 Season 0 confirmations use the exact protected POST through the local
  const upstream=createServer(async(r,res)=>{
   const chunks=[];for await(const chunk of r)chunks.push(chunk);
   seen.push({path:r.url,method:r.method,headers:r.headers,body:Buffer.concat(chunks).toString('utf8')});
-  const allowed=r.headers.cookie==='fa_player_local=fixture'&&r.headers['x-csrf-token']==='fixture-csrf';
+  const allowed=r.headers.cookie==='fc_player_local=fixture'&&r.headers['x-csrf-token']==='fixture-csrf';
   res.writeHead(allowed?200:401,{'Content-Type':'application/json'});
   res.end(allowed?'{"world":{"seasonNumber":0,"phase":"unstarted","day":0}}':'{"error":{"code":"unauthorized"}}');
  });
@@ -692,7 +692,7 @@ test('#675 Season 0 confirmations use the exact protected POST through the local
  const post=(body,headers={},url=path)=>({...req(url,'127.0.0.1','app.localhost:2000'),method:'POST',
   headers:{host:'app.localhost:2000',origin:'http://app.localhost:2000','content-type':'application/json',...headers},
   async *[Symbol.asyncIterator](){yield Buffer.from(body)}});
- const credentials={cookie:'fa_player_local=fixture','x-csrf-token':'fixture-csrf','idempotency-key':'fixture-confirmation','x-forwarded-for':'untrusted'};
+ const credentials={cookie:'fc_player_local=fixture','x-csrf-token':'fixture-csrf','idempotency-key':'fixture-confirmation','x-forwarded-for':'untrusted'};
  try{
   for(const [scope,revision] of [['domestic',0],['international',1]]){
    const body=bodyFor(scope,revision),res=response();
@@ -767,7 +767,7 @@ test('private Club Roles local routes forward only exact methods and same-origin
  const upstream=createServer(async(r,res)=>{
   let body='';for await(const chunk of r)body+=chunk;
   seen.push([r.url,r.method]);
-  assert.equal(r.headers.cookie,'fa_player_local=synthetic');
+  assert.equal(r.headers.cookie,'fc_player_local=synthetic');
   assert.equal(r.headers.origin,'http://app.localhost:2000');
   assert.equal(r.headers['x-csrf-token'],'csrf-test');
   assert.equal(r.headers['idempotency-key'],'idempotency-test');
@@ -777,7 +777,7 @@ test('private Club Roles local routes forward only exact methods and same-origin
  });
  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const opts={target:'http://127.0.0.1:'+upstream.address().port,lanEnabled:true,lanHosts:['192.168.1.10']};
- const make=(path,method,remote='127.0.0.1',host='app.localhost:2000',origin='http://app.localhost:2000',body=method==='POST'?'{}':'')=>({...req(path,remote,host),method,headers:{host,origin,cookie:'fa_player_local=synthetic','content-type':'application/json','x-csrf-token':'csrf-test','idempotency-key':'idempotency-test','x-forwarded-for':'untrusted'},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(body)}});
+ const make=(path,method,remote='127.0.0.1',host='app.localhost:2000',origin='http://app.localhost:2000',body=method==='POST'?'{}':'')=>({...req(path,remote,host),method,headers:{host,origin,cookie:'fc_player_local=synthetic','content-type':'application/json','x-csrf-token':'csrf-test','idempotency-key':'idempotency-test','x-forwarded-for':'untrusted'},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(body)}});
  try{
   for(const [path,method] of valid){
    const res=response();await proxyAdminApi(make(path,method),res,opts);
@@ -880,8 +880,8 @@ test('#1007 local proxy preserves valid denomination headers only on detail read
   for(const [values,canonical,legacy] of [
   [{},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2'},true,false],
-  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,true],
-  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},true,true],
+  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'bad','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'bad'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2, cc-denomination-v2'},false,false],

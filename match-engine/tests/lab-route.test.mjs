@@ -182,7 +182,7 @@ test('ME-01 lab is accessible on local DEV app host with strict headers and asse
   }
   const bootstrap = await fetchLocal(server,'/__fc_match_engine__/sidebar-first-paint.js');
   assert.match(bootstrap.body,/path==='\/dev\/match-engine'/);
-  assert.match(bootstrap.body,/fa-nav01-expanded/);
+  assert.match(bootstrap.body,/fc-nav01-expanded/);
   const app = await fetchLocal(server,'/dashboard');
   assert.equal(app.status,200);
   assert.match(app.body,/data-me-dev-link/);

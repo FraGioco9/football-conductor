@@ -1,5 +1,5 @@
 import {DEBUG_MAX_SEASON} from "./dev-world-clock.mjs";
-// Deterministic fictional league fixtures for isolated local DEV preview only.
+// Deterministic fictional fixtures with canonical simulated outcomes for isolated DEV only.
 // This module is NOT on the publication-guard allowlist. Never use as sports data.
 import "../assets/competition-model.js";
 import "../assets/world-calendar-model.js";
@@ -13,7 +13,8 @@ const {rounds}=competitionModel.schedule;
 // Fictional scoring only. Official rules remain undefined in the shared profile.
 export const PREVIEW_RULES=Object.freeze({win:3,draw:1,loss:0});
 export const comparePreviewRows=(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.club.clubId-b.club.clubId;
-export const PREVIEW_SCHEMA_VERSION = 1;
+// v3 replaces fictional score generation with the protected canonical simulator dataset.
+export const PREVIEW_SCHEMA_VERSION = 3;
 export const DEBUG_MAX_MATCHDAY = competitionModel.schedule.rounds + 3;
 const DIVISION_ID = /^(IT|ENG|ES|DE|FR|PT|NL|BR)-[12]$/;
 
@@ -49,7 +50,7 @@ function randomSource(key) {
   };
 }
 
-export function createPreviewStandings(division, matchdays = 15, season = 1) {
+function* previewStandingsPlan(division, matchdays = 15, season = 1) {
   if (!Number.isInteger(season) || season < 1 || season > DEBUG_MAX_SEASON) throw Error("Invalid DEV season");
   assertDivision(division);
   const definition=previewDefinition(division),phase=definition.rules.phases.find(p=>p.type==='roundRobin');
@@ -57,8 +58,6 @@ export function createPreviewStandings(division, matchdays = 15, season = 1) {
   const capacity=definition.capacity,roundsPerLeg=capacity-1,pairingCount=capacity*(capacity-1)/2;
   if (!Number.isInteger(matchdays) || matchdays < 0 || matchdays > rounds) throw Error("Invalid DEV matchday count");
   const clubs = [...division.clubs].sort((a, b) => a.clubId - b.clubId);
-  const random = randomSource("FA-STANDINGS-DEV-v" + PREVIEW_SCHEMA_VERSION + ":" +
-    division.id + (season === 1 ? ":" : ":season-" + season + ":") + clubs.map(c => c.clubId).join(","));
   const rotation = clubs.map(c => c.clubId);
   const fixtures = [];
   const byId = new Map(clubs.map(club => [club.clubId, {
@@ -75,16 +74,17 @@ export function createPreviewStandings(division, matchdays = 15, season = 1) {
       const pair = [a, b].sort((x, y) => x - y).join(":");
       if (a === b || pairings.has(pair)) throw Error("Invalid DEV schedule pairing");
       pairings.add(pair);
-      const homeGoals = Math.floor(random() * 5);
-      const awayGoals = Math.floor(random() * 5);
-      const fixture = { round, homeId, awayId, homeGoals, awayGoals };
-      fixtures.push(fixture);
-      fixtures.push({round:round+roundsPerLeg,homeId:awayId,awayId:homeId,
-        homeGoals:Math.floor(random()*5),awayGoals:Math.floor(random()*5)});
+      fixtures.push({round,homeId,awayId});
+      fixtures.push({round:round+roundsPerLeg,homeId:awayId,awayId:homeId});
     }
     rotation.splice(1, 0, rotation.pop());
   }
-  for (const fixture of fixtures.filter(game=>game.round<=matchdays)) {
+  const playedFixtures=fixtures.filter(game=>game.round<=matchdays);
+  const outcomes=yield playedFixtures.map(game=>matchRequest(season,division.id,'league:'+game.round,
+    division.countryId+'-'+game.homeId,division.countryId+'-'+game.awayId,{mode:'regulation'}));
+  for(const [index,fixture] of playedFixtures.entries()){
+    const score=outcomes[index];
+    Object.assign(fixture,{homeGoals:score.homeGoals,awayGoals:score.awayGoals});
       const {homeId,awayId,homeGoals,awayGoals}=fixture;
       const h = byId.get(homeId), v = byId.get(awayId);
       h.played++; v.played++;
@@ -171,44 +171,44 @@ export function previewSeasonMatchdays(season,progress) {
 }
 
 // Fictional post-season results are private, deterministic and revealed only at their played stage.
-export function createPreviewPostseason(division,matchday,season=1) {
+function* previewPostseasonPlan(division,matchday,season=1) {
   assertDivision(division);
   const definition=previewDefinition(division),phase=definition.rules.phases.find(p=>p.type==='knockout');
   previewSeasonProgress(season,{season,matchdays:matchday});
   const result={divisionId:division.id,season,matchday,ties:[],final:null,winnerId:null};
   if(matchday<rounds)return result;
-  const rows=createPreviewStandings(division,rounds,season).rows;
+  const rows=(yield* previewStandingsPlan(division,rounds,season)).rows;
   const clubAt=position=>rows[position-1].club.clubId;
-  const random=id=>randomSource("FA-POSTSEASON-DEV-v1:"+division.id+":"+season+":"+id);
-  const game=(homeId,awayId,rng)=>({homeId,awayId,homeGoals:Math.floor(rng()*5),awayGoals:Math.floor(rng()*5),afterExtraTime:false,penalties:null});
-  function resolve(game,rng,homeBase=0,awayBase=0) {
-    if(homeBase+game.homeGoals!==awayBase+game.awayGoals)return;
-    game.afterExtraTime=true;
-    game.homeGoals+=Math.floor(rng()*2);game.awayGoals+=Math.floor(rng()*2);
-    if(homeBase+game.homeGoals===awayBase+game.awayGoals){
-      const homeWins=rng()<.5,winnerGoals=3+Math.floor(rng()*3);
-      game.penalties={homeId:game.homeId,awayId:game.awayId,
-        homeGoals:homeWins?winnerGoals:winnerGoals-1,awayGoals:homeWins?winnerGoals-1:winnerGoals};
-    }
+  function* game(id,homeId,awayId,context){
+    const [score]=yield [matchRequest(season,division.id,id,division.countryId+'-'+homeId,
+      division.countryId+'-'+awayId,context)];
+    return {homeId,awayId,homeGoals:score.homeGoals,awayGoals:score.awayGoals,
+      afterExtraTime:score.afterExtraTime,penalties:score.penalties?{
+        homeId,awayId,homeGoals:score.penalties.homeGoals,awayGoals:score.penalties.awayGoals}:null,
+      winnerId:score.winnerClubId===division.countryId+'-'+homeId?homeId:
+        score.winnerClubId===division.countryId+'-'+awayId?awayId:null};
   }
-  function tie(id,betterPosition,lowerPosition) {
-    const better=clubAt(betterPosition),lower=clubAt(lowerPosition),rng=random(id);
-    const first=game(lower,better,rng),second=game(better,lower,rng);
-    resolve(second,rng,first.awayGoals,first.homeGoals);
-    const aggregate=[first.awayGoals+second.homeGoals,first.homeGoals+second.awayGoals];
-    const winner=aggregate[0]!==aggregate[1]?(aggregate[0]>aggregate[1]?better:lower):
-      second.penalties.homeGoals>second.penalties.awayGoals?better:lower;
+  function* tie(id,betterPosition,lowerPosition) {
+    const better=clubAt(betterPosition),lower=clubAt(lowerPosition);
+    const first=matchday>=31?yield* game('postseason:'+id+':1',lower,better,{mode:'regulation'}):null;
+    const second=matchday>=32?yield* game('postseason:'+id+':2',better,lower,{
+      mode:'second-leg',firstLegHomeGoals:first.homeGoals,firstLegAwayGoals:first.awayGoals}):null;
+    const aggregate=second?[first.awayGoals+second.homeGoals,first.homeGoals+second.awayGoals]:
+      first?[first.awayGoals,first.homeGoals]:null;
+    const leg=game=>{
+      if(!game)return null;
+      const {winnerId,...fixture}=game;
+      return fixture;
+    };
     return {id,seedPositions:[betterPosition,lowerPosition],clubIds:[better,lower],
-      legs:[matchday>=31?first:null,matchday>=32?second:null],
-      aggregate:matchday>=32?aggregate:matchday>=31?[first.awayGoals,first.homeGoals]:null,
-      winnerId:matchday>=32?winner:null};
+      legs:[leg(first),leg(second)],aggregate,winnerId:second?.winnerId??null};
   }
   const legacyTieId=id=>({semi36:'semi-one',semi45:'semi-two'}[id]||id);
-  result.ties=phase.ties.filter(t=>t.participants.every(ref=>ref.rank)).map(t=>{
+  for(const t of phase.ties.filter(t=>t.participants.every(ref=>ref.rank))){
     const homeFirst=configuredRules.homeOrder(definition,t.id,configuredRules.tieParticipants(definition,t.id,rows,[]),rows);
     const positions=[...homeFirst].reverse().map(club=>rows.findIndex(row=>row.club.clubId===club.clubId)+1);
-    return tie(legacyTieId(t.id),...positions);
-  });
+    result.ties.push(yield* tie(legacyTieId(t.id),...positions));
+  }
   const finalConfig=phase.ties.find(t=>t.legs===1);
   if(!finalConfig){
     result.winnerId=result.ties[0].winnerId;
@@ -217,11 +217,8 @@ export function createPreviewPostseason(division,matchday,season=1) {
   if(matchday>=32){
     const completed=result.ties.map(t=>({...t,id:phase.ties.find(config=>legacyTieId(config.id)===t.id).id}));
     const finalists=configuredRules.homeOrder(definition,finalConfig.id,configuredRules.tieParticipants(definition,finalConfig.id,rows,completed),rows).map(club=>club.clubId);
-    const rng=random("final"),final=game(finalists[0],finalists[1],rng);
-    resolve(final,rng);
-    const winner=final.homeGoals!==final.awayGoals?(final.homeGoals>final.awayGoals?final.homeId:final.awayId):
-      final.penalties.homeGoals>final.penalties.awayGoals?final.homeId:final.awayId;
-    result.final=matchday>=33?{...final,winnerId:winner}:{homeId:final.homeId,awayId:final.awayId,homeGoals:null,awayGoals:null,afterExtraTime:false,penalties:null,winnerId:null};
+    result.final=matchday>=33?yield* game('postseason:final:1',finalists[0],finalists[1],{mode:'single-knockout'}):
+      {homeId:finalists[0],awayId:finalists[1],homeGoals:null,awayGoals:null,afterExtraTime:false,penalties:null,winnerId:null};
     result.winnerId=result.final.winnerId;
   }
   return result;
@@ -384,22 +381,23 @@ export function createPreviewClubFixtures(division,clubId,progress,season,day){
   const sportingDay=national.find(e=>e.round===g.round)?.day;
   if(!sportingDay)throw Error('Missing canonical DEV sporting day');
   const home=g.homeId===clubId,played=sportingDay<=viewedDay&&g.homeGoals!==null;
-  return {id:'dev:'+season+':'+division.id+':'+g.round+':'+g.homeId+':'+g.awayId,competitionId:division.id,
+  return {id:'dev:'+season+':'+division.id+':'+g.round+':'+g.homeId+':'+g.awayId,
+   matchId:debugMatchIdForFixture(season,division.id,g),competitionId:division.id,
    season,day:sportingDay,round:g.round,phaseId:g.phaseId,tieId:g.tieId??null,leg:g.leg??null,
    opponentId:division.countryId+'-'+(home?g.awayId:g.homeId),venue:home?'home':'away',
    goalsFor:played?(home?g.homeGoals:g.awayGoals):null,goalsAgainst:played?(home?g.awayGoals:g.homeGoals):null,
    resolution:!played?null:g.penalties?'penalties':g.afterExtraTime?'extra-time':'regulation',
    penalties:played&&g.penalties?{for:home?g.penalties.homeGoals:g.penalties.awayGoals,against:home?g.penalties.awayGoals:g.penalties.homeGoals}:null};
  }).sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id,'en'));
- return {...base,rows,coverage:'partial',unavailable:['int-1','int-2']};
+ return {...base,rows,coverage:'partial',linkAuthority:'debug-match-dataset-v1',unavailable:['int-1','int-2']};
 }
 
 /**
  * Fictional international fixtures for Debug only. The canonical cup rules
- * supply the calendar, league cutoffs and knockout links. The draw and scores
- * are deterministic test data independent of the authoritative cup draws.
+ * supply the calendar, league cutoffs and knockout links. The draw stays
+ * isolated; scores are read exclusively from the canonical Debug dataset.
  */
-export function createPreviewInternationalCup(definition, entrants, season, throughDay) {
+function* previewInternationalCupPlan(definition, entrants, season, throughDay) {
  const days=new Map(globalThis.fcWorldCalendarModel.createSeason(season).days.flatMap(day=>
   day.events.filter(event=>event.competitionIds.includes(definition.id)).map(event=>[event.marker,day.day])));
  const random=randomSource('DEV-COEF:'+definition.id+':'+season);
@@ -418,15 +416,20 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
  const fixtures=[],schedule=[],results=[];
  const multiplier=definition.id==='int-1'?30:15;
  const [league,...knockouts]=definition.rules.phases;
- const play=(marker,home,away,phase,detail)=>{
-  const day=days.get(marker);
-  const score=randomSource('DEV-COEF-MATCH:'+definition.id+':'+season+':'+day+':'+home+':'+away);
-  const played=day<=throughDay;
-  const fixture={day,marker,home,away,phase,homeGoals:played?Math.floor(score()*4):null,awayGoals:played?Math.floor(score()*4):null,...detail};
+ function* play(marker,home,away,phase,detail,context){
+  const day=days.get(marker),played=day<=throughDay;
+  const fixture={day,marker,home,away,phase,homeGoals:null,awayGoals:null,...detail};
+  if(played){
+   const [score]=yield [matchRequest(season,definition.id,phase+':'+marker+':'+(detail.tieId??'league'),
+    home,away,context)];
+   Object.assign(fixture,{homeGoals:score.homeGoals,awayGoals:score.awayGoals,
+    afterExtraTime:score.afterExtraTime,penalties:score.penalties,winnerClubId:score.winnerClubId});
+   if(score.penalties)fixture.shootoutWinner=score.winnerClubId;
+   fixtures.push(fixture);
+  }
   schedule.push(fixture);
-  if(played)fixtures.push(fixture);
   return fixture;
- };
+ }
  const credit=({home,away,homeGoals,awayGoals})=>{
   ranks.get(home).matchUnits+=homeGoals>awayGoals?2:homeGoals===awayGoals?1:0;
   ranks.get(away).matchUnits+=awayGoals>homeGoals?2:homeGoals===awayGoals?1:0;
@@ -436,7 +439,7 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
   // distinct opponents. Alternate parity splits each offset into two rounds.
   const offset=2*Math.floor(round/2)+3;
   for(let i=round%2;i<ordered.length;i+=2){
-   const fixture=play(marker,ordered[i],ordered[(i+offset)%ordered.length],'league',{round:round+1});
+   const fixture=yield* play(marker,ordered[i],ordered[(i+offset)%ordered.length],'league',{round:round+1},{mode:'regulation'});
    if(fixture.homeGoals===null)continue;
    credit(fixture);
    const {home,away,homeGoals,awayGoals}=fixture,h=ranks.get(home),a=ranks.get(away);
@@ -469,18 +472,19 @@ export function createPreviewInternationalCup(definition, entrants, season, thro
     const clubs=tie.participants.map(source=>source.tieId?winners.get(source.tieId):table[source.rank-1]);
     if(clubs.some(id=>!id))continue;
     if(tie.homePolicy!=='neutral')clubs.sort((a,b)=>table.indexOf(a)-table.indexOf(b));
-    let balance=0,winnerId=null;
+    let winnerId=null;
     const legs=[];
     for(const [leg, marker] of phase.calendarEvents.entries()){
      const [home,away]=tie.legs===2&&leg===0?[clubs[1],clubs[0]]:clubs;
-     const fixture=play(marker,home,away,phase.id,{round:phase.id+':'+(leg+1),tieId:tie.id,leg:leg+1,neutral:tie.homePolicy==='neutral'});
+     const context=tie.legs===1?(tie.homePolicy==='neutral'?{mode:'single-knockout',neutral:true}:{mode:'single-knockout'}):
+       leg===0?{mode:'regulation'}:{mode:'second-leg',
+        firstLegHomeGoals:legs[0]?.homeGoals,firstLegAwayGoals:legs[0]?.awayGoals};
+     const fixture=yield* play(marker,home,away,phase.id,{round:phase.id+':'+(leg+1),tieId:tie.id,leg:leg+1,neutral:tie.homePolicy==='neutral'},context);
      legs.push(fixture.homeGoals===null?null:fixture);
      if(fixture.homeGoals===null)continue;
-     balance+=(fixture.homeGoals-fixture.awayGoals)*(home===clubs[0]?1:-1);
      if(leg===tie.legs-1){
-      const shootout=randomSource('DEV-COEF-SHOOTOUT:'+definition.id+':'+season+':'+tie.id);
-      const winner=balance===0?clubs[Math.floor(shootout()*2)]:clubs[balance>0?0:1];
-      if(balance===0)fixture.shootoutWinner=winner;
+      const winner=fixture.winnerClubId;
+      if(!clubs.includes(winner))throw Error('Missing canonical DEV knockout winner');
       winnerId=winner;
       winners.set(tie.id,winner);
       ranks.get(winner).bonus+=bonuses[phase.id];
@@ -511,9 +515,8 @@ export function createPreviewCupSeasonData(manifest, id, season, day){
  const fixture=g=>({
   day:g.day,marker:g.marker,round:g.round,phaseId:g.phase,tieId:g.tieId??null,leg:g.leg??null,neutral:g.neutral??false,
   homeId:g.home,awayId:g.away,homeGoals:g.homeGoals,awayGoals:g.awayGoals,kickoff:null,
-  afterExtraTime:!!g.shootoutWinner,
-  penalties:g.shootoutWinner?{homeId:g.home,awayId:g.away,
-   homeGoals:g.shootoutWinner===g.home?5:4,awayGoals:g.shootoutWinner===g.away?5:4}:null,
+  afterExtraTime:g.afterExtraTime??false,
+  penalties:g.penalties??null,
  });
  const standings=cup.table.map(id=>{
   const r=cup.ranks.get(id),played=r.opponents.length;
@@ -604,4 +607,257 @@ export function previewClubCups(manifest,clubKey,season,day){
   return [{competitionId,category:'international',name:manifest.competitions.find(c=>c.id===competitionId).name,
    season,position:row.played?position+1:null,points:row.pts,cupStatus,nextMatch,stats}];
  });
+}
+
+// DS-02/03: the same fixture planner is driven asynchronously by the canonical
+// simulator at build time and synchronously by the sealed lookup at read time.
+// No score RNG, alternate scoring formula or network access in the browser.
+const DATASET_SEED='FC-DEBUG-MATCH-DATASET-v1';
+const DATASET_VERSION='debug-match-dataset-v1';
+const SIMULATOR_VERSION='temporary-lineup-v1';
+const EMBEDDED_DEBUG_MATCH_DATASET = null; // replaced only in the protected artifact/local DEV response
+function matchRequest(season,competitionId,fixtureId,homeClubId,awayClubId,context){
+ return {season,competitionId,fixtureId,homeClubId,awayClubId,context};
+}
+function outcomeKey(request){
+ return JSON.stringify([request.season,request.competitionId,request.fixtureId,
+  request.homeClubId,request.awayClubId,request.context]);
+}
+function packOutcome(score){
+ if(score.simulatorVersion!==SIMULATOR_VERSION||score.datasetVersion!==DATASET_VERSION||
+    score.mode!=='fallback_vs_fallback')throw Error('Unexpected canonical Debug match provenance');
+ return [score.regulation.home,score.regulation.away,score.extraTime?.home??null,score.extraTime?.away??null,
+  score.penalties?.homeGoals??null,score.penalties?.awayGoals??null,score.winnerClubId];
+}
+function unpackOutcome(request,record){
+ if(!Array.isArray(record)||record.length!==7)throw Error('Missing canonical Debug match outcome: '+outcomeKey(request));
+ const [rh,ra,eh,ea,ph,pa,winnerClubId]=record;
+ if(![rh,ra].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    (eh===null)!==(ea===null)||(ph===null)!==(pa===null)||
+    [eh,ea,ph,pa].some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0))||
+    (ph!==null&&(eh===null||ph===pa))||
+    (winnerClubId!==null&&![request.homeClubId,request.awayClubId].includes(winnerClubId)))
+  throw Error('Invalid canonical Debug match outcome: '+outcomeKey(request));
+ const homeGoals=rh+(eh??0),awayGoals=ra+(ea??0);
+ const {context}=request;
+ const offset=context.mode==='second-leg'?context.firstLegAwayGoals-context.firstLegHomeGoals:0;
+ const regulationDifference=rh-ra+offset,finalDifference=homeGoals-awayGoals+offset;
+ if((context.mode==='regulation'&&eh!==null)||
+    (context.mode!=='regulation'&&((regulationDifference===0)!==(eh!==null)||
+      (finalDifference===0)!==(ph!==null)))||
+    winnerClubId!==((ph===null?finalDifference:ph-pa)>0?request.homeClubId:
+      (ph===null?finalDifference:ph-pa)<0?request.awayClubId:null))
+  throw Error('Inconsistent canonical Debug match resolution: '+outcomeKey(request));
+ return {homeGoals,awayGoals,afterExtraTime:eh!==null,
+  penalties:ph===null?null:{homeId:request.homeClubId,awayId:request.awayClubId,homeGoals:ph,awayGoals:pa},
+  winnerClubId};
+}
+function runPlan(plan,dataset){
+ let step=plan.next();
+ while(!step.done)step=plan.next(step.value.map(request=>unpackOutcome(request,dataset.outcomes[outcomeKey(request)])));
+ return step.value;
+}
+async function runPlanAsync(plan,resolve){
+ let step=plan.next();
+ while(!step.done)step=plan.next(await Promise.all(step.value.map(resolve)));
+ return step.value;
+}
+async function canonicalOutcomeResolver(outcomes){
+ const {simulateDebugMatch}=await import('./dev-match-simulator.mjs');
+ return async request=>{
+  const key=outcomeKey(request);
+  if(!Object.hasOwn(outcomes,key)){
+   // The existing fictional seasons have no isolated player roster snapshots.
+   // Use the simulator's explicit fallback, not invented players or live data.
+   outcomes[key]=packOutcome(await simulateDebugMatch({...request,datasetSeed:DATASET_SEED,homeRoster:[],awayRoster:[]}));
+  }
+  return unpackOutcome(request,outcomes[key]);
+ };
+}
+export async function generateDebugMatchDataset(manifest){
+ if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV dataset manifest');
+ const outcomes=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes);
+ const previousTables=new Map();
+ for(let season=1;season<=DEBUG_MAX_SEASON;season++){
+  const tables=new Map();
+  for(const division of manifest.divisions){
+   const table=await runPlanAsync(previewStandingsPlan(division,rounds,season),resolve);
+   tables.set(division.id,table.rows.map(row=>row.club));
+   await runPlanAsync(previewPostseasonPlan(division,DEBUG_MAX_MATCHDAY,season),resolve);
+  }
+  for(const [index,id] of ['int-1','int-2'].entries()){
+   const definition=manifest.competitions.find(competition=>competition.id===id);
+   if(!definition)throw Error('Missing DEV cup definition');
+   const entrants=manifest.divisions.filter(d=>d.tier===1).flatMap(d=>
+    (season===1?d.clubs:previousTables.get(d.id)).slice(index*3,index*3+3))
+    .map(club=>club.countryId+'-'+club.clubId);
+   await runPlanAsync(previewInternationalCupPlan(definition,entrants,season,56),resolve);
+  }
+  previousTables.clear();
+  for(const [id,table] of tables)previousTables.set(id,table);
+ }
+ // Canonical key ordering makes the corpus independent of async completion order.
+ return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,seed:DATASET_SEED,
+  rosterMode:'fallback_vs_fallback',seasons:DEBUG_MAX_SEASON,
+  outcomes:Object.fromEntries(Object.keys(outcomes).sort().map(key=>[key,outcomes[key]]))};
+}
+async function loadDebugDataset(){
+ if(EMBEDDED_DEBUG_MATCH_DATASET!==null)return EMBEDDED_DEBUG_MATCH_DATASET;
+ if(typeof process==='undefined'||!process.versions?.node)throw Error('Protected canonical Debug dataset missing');
+ const {readFile}=await import('node:fs/promises');
+ const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
+ return generateDebugMatchDataset(manifest);
+}
+export const debugMatchDataset=await loadDebugDataset();
+if(debugMatchDataset.version!==DATASET_VERSION||debugMatchDataset.simulator!==SIMULATOR_VERSION||
+ debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!=='fallback_vs_fallback'||
+ debugMatchDataset.seasons!==DEBUG_MAX_SEASON||!debugMatchDataset.outcomes||
+ Object.keys(debugMatchDataset.outcomes).length!==24492)
+ throw Error('Invalid protected canonical Debug dataset');
+for(const record of Object.values(debugMatchDataset.outcomes))Object.freeze(record);
+Object.freeze(debugMatchDataset.outcomes);
+Object.freeze(debugMatchDataset);
+
+export function createPreviewStandings(division,matchdays=15,season=1){
+ return runPlan(previewStandingsPlan(division,matchdays,season),debugMatchDataset);
+}
+export function createPreviewPostseason(division,matchday,season=1){
+ return runPlan(previewPostseasonPlan(division,matchday,season),debugMatchDataset);
+}
+export function createPreviewInternationalCup(definition,entrants,season,throughDay){
+ return runPlan(previewInternationalCupPlan(definition,entrants,season,throughDay),debugMatchDataset);
+}
+// Explicit isolated generation for rule-configuration tests, never a browser fallback.
+export async function generatePreviewPostseason(division,matchday,season=1){
+ return runPlanAsync(previewPostseasonPlan(division,matchday,season),await canonicalOutcomeResolver(Object.create(null)));
+}
+
+// DS-05: chronological Debug match IDs. This is a separate namespace from
+// published official match numbers; never send these IDs to the official API.
+const debugCompetitionOrder=['IT','ENG','ES','DE','FR','PT','NL','BR'].flatMap(c=>[c+'-1',c+'-2']).concat(['int-1','int-2']);
+const debugCalendars=new Map(Array.from({length:DEBUG_MAX_SEASON},(_,i)=>[i+1,
+ globalThis.fcWorldCalendarModel.createSeason(i+1).days]));
+const markerDay=(season,marker)=>debugCalendars.get(season)?.find(d=>d.events.some(e=>e.marker===marker))?.day;
+const nationalMarker=round=>'N'+String(round).padStart(2,'0');
+const cupMarker=round=>'I'+String(round).padStart(2,'0');
+const numericClub=id=>Number(id.split('-')[1]);
+const clubOrder=id=>debugCompetitionOrder.indexOf(id.split('-')[0]+'-1');
+const compareText=(a,b)=>a<b?-1:a>b?1:0;
+function describeDebugKey(key){
+ const [season,competitionId,fixtureId,homeClubId,awayClubId,context]=JSON.parse(key);
+ const [kind,part,last]=fixtureId.split(':');
+ const cup=competitionId.startsWith('int-');
+ const round=cup?(kind==='league'?Number(part.slice(1)):null):
+  kind==='league'?Number(part):part==='final'?33:30+Number(last);
+ const marker=cup?part:nationalMarker(round);
+ const day=markerDay(season,marker);
+ if(!day)throw Error('Missing Debug match calendar marker: '+key);
+ const phaseId=cup?kind:kind==='league'?'league':competitionId.endsWith('-1')?'playout':'promotionPlayoffs';
+ const tieId=kind==='league'?null:cup?last:({ 'semi-one':'semi36','semi-two':'semi45'}[part]??part);
+ const leg=kind==='league'?null:cup?(kind==='final'?1:(Number(part.slice(1))%2?1:2)):part==='final'?1:Number(last);
+ return {key,season,competitionId,fixtureId,homeClubId,awayClubId,context,round,marker,day,phaseId,tieId,leg};
+}
+const debugMatchRecords=Object.keys(debugMatchDataset.outcomes).map(describeDebugKey).sort((a,b)=>
+ a.season-b.season||a.day-b.day||debugCompetitionOrder.indexOf(a.competitionId)-debugCompetitionOrder.indexOf(b.competitionId)||
+ compareText(a.fixtureId,b.fixtureId)||clubOrder(a.homeClubId)-clubOrder(b.homeClubId)||
+ numericClub(a.homeClubId)-numericClub(b.homeClubId)||clubOrder(a.awayClubId)-clubOrder(b.awayClubId)||
+ numericClub(a.awayClubId)-numericClub(b.awayClubId));
+const debugFixtureIds=new Map(),debugSlotIds=new Map();
+const slotKey=(season,competitionId,phaseId,tieId,leg)=>JSON.stringify([season,competitionId,phaseId,tieId,leg]);
+const debugDayRecords=new Map();
+const fixtureLookupKey=(season,competitionId,marker,home,away)=>JSON.stringify([season,competitionId,marker,home,away]);
+for(const [index,entry] of debugMatchRecords.entries()){
+ entry.matchId=String(index+1);
+ Object.freeze(entry.context);Object.freeze(entry);
+ const key=fixtureLookupKey(entry.season,entry.competitionId,entry.marker,entry.homeClubId,entry.awayClubId);
+ if(debugFixtureIds.has(key))throw Error('Duplicate Debug fixture identity');
+ debugFixtureIds.set(key,entry.matchId);
+ if(entry.phaseId!=='league'){
+  const slot=slotKey(entry.season,entry.competitionId,entry.phaseId,entry.tieId,entry.leg);
+  if(debugSlotIds.has(slot))throw Error('Duplicate Debug knockout slot');
+  debugSlotIds.set(slot,entry.matchId);
+ }
+ const dayKey=entry.season+':'+entry.day;
+ if(!debugDayRecords.has(dayKey))debugDayRecords.set(dayKey,[]);
+ debugDayRecords.get(dayKey).push(entry);
+}
+Object.freeze(debugMatchRecords);
+export const DEBUG_MATCH_COUNT=debugMatchRecords.length;
+export function debugMatchIdForFixture(season,competitionId,game){
+ if(!game||!Number.isSafeInteger(season)||!game.homeId||!game.awayId)return null;
+ const cup=competitionId.startsWith('int-'),country=competitionId.split('-')[0];
+ const marker=cup?(game.marker??(Number.isInteger(game.round)?cupMarker(game.round):null)):nationalMarker(game.round);
+ if(!marker)return null;
+ return debugFixtureIds.get(fixtureLookupKey(season,competitionId,marker,
+  cup?game.homeId:country+'-'+game.homeId,cup?game.awayId:country+'-'+game.awayId))??null;
+}
+// A configured bracket slot is stable even while participants are unknown.
+export function debugMatchIdForSlot(season,competitionId,phaseId,tieId,leg,progress){
+ if(!Number.isInteger(season)||season<1||season>progress?.season||
+    !Number.isInteger(leg)||leg<1||leg>2||phaseId==='league')return null;
+ const id=debugSlotIds.get(slotKey(season,competitionId,phaseId,tieId,leg));
+ return id&&readDebugMatch(id,progress)?id:null;
+}
+export function readDebugMatchProgress(storage){
+ const progress=readPreviewClubProgress(storage);
+ let day=1;
+ try{const raw=Number(storage.getItem('football-conductor:calendar-dev-world-day'));
+  if(Number.isInteger(raw)&&raw>=1&&raw<=56)day=raw;
+  else if(progress.matchdays>0)day=markerDay(progress.season,nationalMarker(progress.matchdays))??1;
+ }catch{}
+ return {...progress,day};
+}
+function projectDebugMatch(entry,progress){
+ if(!entry||!progress||!Number.isSafeInteger(progress.season)||progress.season<entry.season||
+    progress.season>DEBUG_MAX_SEASON||!Number.isInteger(progress.day)||progress.day<1||progress.day>56||
+    !Number.isInteger(progress.matchdays)||progress.matchdays<0||progress.matchdays>DEBUG_MAX_MATCHDAY)return null;
+ const past=entry.season<progress.season,cup=entry.competitionId.startsWith('int-');
+ const day=past?56:progress.day,roundsPlayed=past?DEBUG_MAX_MATCHDAY:progress.matchdays;
+ const played=cup?entry.day<=day:entry.round<=roundsPlayed;
+ // Do not leak future qualifying clubs through an early numeric deep link.
+ const reveal=cup?entry.phaseId==='league'?0:entry.phaseId==='playoffs'?markerDay(entry.season,'I06'):
+   entry.phaseId==='quarterfinals'?markerDay(entry.season,'I08'):
+   entry.phaseId==='semifinals'?markerDay(entry.season,'I10'):markerDay(entry.season,'I12'):
+   entry.phaseId==='league'?0:entry.round===33?32:30;
+ const known=cup?day>=reveal:roundsPlayed>=reveal;
+ const [rh,ra,eh,ea,ph,pa,winnerClubId]=debugMatchDataset.outcomes[entry.key];
+ const score=played&&known?{homeGoals:rh+(eh??0),awayGoals:ra+(ea??0),
+  regulation:{home:rh,away:ra},extraTime:eh===null?null:{home:eh,away:ea},
+  penalties:ph===null?null:{home:ph,away:pa},winnerClubId,
+  resolution:ph!==null?'penalties':eh!==null?'extra-time':'regulation',
+  ...(entry.context.mode==='second-leg'?{aggregate:{home:rh+(eh??0)+entry.context.firstLegAwayGoals,
+   away:ra+(ea??0)+entry.context.firstLegHomeGoals}}:{})}:null;
+ const homeClubId=known?entry.homeClubId:null,awayClubId=known?entry.awayClubId:null;
+ return {schemaVersion:1,providerId:'debug-match-dataset-v1',matchId:entry.matchId,
+  season:entry.season,competitionId:entry.competitionId,day:entry.day,round:entry.round,
+  marker:entry.marker,stageId:entry.phaseId,phaseId:entry.phaseId,tieId:entry.tieId,leg:entry.leg,
+  neutral:entry.context.neutral===true,kickoff:null,venue:null,
+  homeClubId,awayClubId,homeParticipant:homeClubId?{clubId:homeClubId}:null,
+  awayParticipant:awayClubId?{clubId:awayClubId}:null,
+  status:!known?'awaiting_participants':score?'completed':'scheduled',result:score,
+  provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false,rosterMode:debugMatchDataset.rosterMode}};
+}
+export function readDebugMatch(matchId,progress){
+ if(typeof matchId!=='string'||!/^[1-9][0-9]*$/.test(matchId)||!Number.isSafeInteger(Number(matchId)))return null;
+ return projectDebugMatch(debugMatchRecords[Number(matchId)-1],progress);
+}
+export function readDebugMatchDay(season,day,progress){
+ if(!Number.isInteger(season)||!Number.isInteger(day)||day<1||day>56||season<1||season>progress.season)return [];
+ return (debugDayRecords.get(season+':'+day)??[]).map(entry=>projectDebugMatch(entry,progress)).filter(Boolean);
+}
+if(typeof window!=='undefined'&&window.fcDevPreviewMode===true){
+ window.fcDevMatchIdForFixture=(season,competitionId,game)=>{
+  if(window.fcDebugEnabled!==true)return null;
+  const progress=readDebugMatchProgress(sessionStorage);
+  const id=debugMatchIdForFixture(season,competitionId,game),match=id&&readDebugMatch(id,progress);
+  if(match?.homeClubId&&match?.awayClubId)return id;
+  // A reserved slot can be opened before qualification; do not authorize
+  // a mismatching resolved pairing just because its slot exists.
+  if(game?.homeId==null&&game?.awayId==null)
+   return debugMatchIdForSlot(season,competitionId,game.phaseId,game.tieId,game.leg,progress);
+  return null;
+ };
+ window.fcDevMatchIdForSlot=(season,competitionId,phaseId,tieId,leg)=>
+  window.fcDebugEnabled===true?debugMatchIdForSlot(season,competitionId,phaseId,tieId,leg,
+   readDebugMatchProgress(sessionStorage)):null;
 }

@@ -1,7 +1,7 @@
 /** D12 full-width chart renderer, independent of fetch, routing and page lifecycle.
  * Host supplies canonical localized attribute/group names and state callbacks.
  */
-import {PROGRESSION_GROUPS,PROGRESSION_KEYS,PROGRESSION_PERIODS,buildProgressionChart,progressionAttributeSummaries,selectedProgressionAttributes,toggleProgressionAttribute,toggleProgressionGroup} from './player-progression-model.mjs';
+import {PROGRESSION_GROUPS,PROGRESSION_KEYS,PROGRESSION_PERIODS,buildProgressionChart,progressionAttributeSummaries,selectedProgressionAttributes,toggleProgressionAttribute,toggleProgressionGroup,toggleProgressionSet} from './player-progression-model.mjs';
 
 const strings={
  en:['Progression','Period','Season','All Time','Last 7d','Last 28d','Last 24h','Default season','Attributes','All','Clear','Loading progression…','Select attributes','No covered career interval','Progression history unavailable','Incomplete coverage','Unable to load progression','Retry','No recorded increases','Previous event','Next event','Close','Day','Natural Development','Training','Training','Match Experience','Initial value','Event details','Use left and right arrows to inspect changes, Enter to pin, Escape to close.'],
@@ -256,7 +256,8 @@ export function createProgressionChartView({host,locale=()=> 'en',attributeLabel
  frame.append(plot,message,tip);
  const actions=node('div',{class:'app-progression-actions'}),heading=node('strong');
  const preset=(name,keys)=>button('',()=>change({...data.state,selection:keys()},'selection'),{class:'app-progression-text-action','data-progression-action':name});
- const keyFilter=preset('key',()=>data.keyAttributes),supportFilter=preset('supporting',()=>data.supportingAttributes);
+ const tier=(name,keys)=>button('',()=>change(toggleProgressionSet(data.state,keys(),data.keyAttributes),'selection'),{class:'app-progression-text-action','data-progression-action':name});
+ const keyFilter=tier('key',()=>data.keyAttributes),supportFilter=tier('supporting',()=>data.supportingAttributes);
  const bulk=node('span',{class:'app-progression-bulk'}),all=preset('all',()=>[...PROGRESSION_KEYS]),clear=preset('clear',()=>[]);
  bulk.append(all,clear);actions.append(heading,keyFilter,supportFilter,bulk);
  const groups=node('div',{class:'app-progression-groups'});
@@ -381,7 +382,7 @@ export function createProgressionChartView({host,locale=()=> 'en',attributeLabel
   if(bulkFocused&&!loading)(full?clear:all).focus({preventScroll:true});
   for(const [control,keys,label] of [[keyFilter,data.keyAttributes,w.keyAttributes],[supportFilter,data.supportingAttributes,w.supporting]]){
    control.textContent=label;control.disabled=loading||!keys.length;
-   control.setAttribute('aria-pressed',String(!loading&&keys.length>0&&keys.length===selected.length&&keys.every(k=>selected.includes(k))));
+   control.setAttribute('aria-pressed',!loading&&keys.length>0&&keys.every(k=>selected.includes(k))?'true':!loading&&keys.some(k=>selected.includes(k))?'mixed':'false');
   }
   const legendOffset=legend.scrollLeft;
   legend.replaceChildren(...selected.map(key=>{

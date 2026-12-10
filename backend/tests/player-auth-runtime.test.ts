@@ -130,24 +130,24 @@ describe('PLAYER-AUTH-01 Worker+D1 scoped login foundation',()=>{
  it('returns server-derived permissions and checks Admin read/write separately',async()=>{
   const {authorizeUnifiedAdmin}=await import('../src/unified-admin-authorization.ts');
   const signed=await login(),token=cookie(signed).split('=')[1],csrf=(await signed.json() as any).csrfToken;
-  expect((await request('/api/admin/world',undefined,{Cookie:'fa_player_local='+token})).status).toBe(403);
-  const empty=await request('/api/account/permissions',undefined,{Cookie:'fa_player_local='+token});
+  expect((await request('/api/admin/world',undefined,{Cookie:'fc_player_local='+token})).status).toBe(403);
+  const empty=await request('/api/account/permissions',undefined,{Cookie:'fc_player_local='+token});
   expect(await empty.json()).toEqual({permissions:[],inboxUnreadCount:0,clubAuthority:{status:'available',clubKey:null,formalPresident:false,formalCoach:false,effectivePresident:false,effectiveCoach:false,coachStatus:null,capabilities:[]}});
   await expect(authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.read')).rejects.toMatchObject({status:403});
   await db.prepare('INSERT INTO account_permissions(account_id,permission,granted_at) VALUES (?,?,?)').bind('player-1','admin.access',Math.floor(Date.now()/1000)).run();
   await expect(authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.read')).rejects.toMatchObject({status:403});
   await db.prepare('INSERT INTO account_permissions(account_id,permission,granted_at) VALUES (?,?,?)').bind('player-1','admin.world.read',Math.floor(Date.now()/1000)).run();
   // Permissions without an approved historical operator link are insufficient.
-  expect((await request('/api/admin/world',undefined,{Cookie:'fa_player_local='+token})).status).toBe(403);
+  expect((await request('/api/admin/world',undefined,{Cookie:'fc_player_local='+token})).status).toBe(403);
   const now=Math.floor(Date.now()/1000);
   await db.prepare("DELETE FROM admin_accounts WHERE email_normalized='player@example.invalid'").run();
   await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
    .bind('read-legacy','player@example.invalid','synthetic-audit-only',now).run();
   await db.prepare('INSERT INTO player_admin_operator_links(player_account_id,legacy_admin_account_id,linked_at) VALUES(?,?,?)')
    .bind('player-1','read-legacy',now).run();
-  expect((await request('/api/admin/world',undefined,{Cookie:'fa_player_local='+token})).status).toBe(200);
+  expect((await request('/api/admin/world',undefined,{Cookie:'fc_player_local='+token})).status).toBe(200);
   await db.prepare("UPDATE admin_accounts SET enabled=0 WHERE id='read-legacy'").run();
-  expect((await request('/api/admin/world',undefined,{Cookie:'fa_player_local='+token})).status).toBe(403);
+  expect((await request('/api/admin/world',undefined,{Cookie:'fc_player_local='+token})).status).toBe(403);
   await db.prepare("UPDATE admin_accounts SET enabled=1 WHERE id='read-legacy'").run();
   expect((await authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.read')).actor.id).toBe('player-1');
   await expect(authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.write',csrf)).rejects.toMatchObject({status:403});
@@ -155,13 +155,13 @@ describe('PLAYER-AUTH-01 Worker+D1 scoped login foundation',()=>{
   await expect(authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.write','0'.repeat(64))).rejects.toMatchObject({status:403});
   expect((await authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.write',csrf)).actor.id).toBe('player-1');
   await db.prepare("DELETE FROM account_permissions WHERE permission='admin.access'").run();
-  expect((await request('/api/admin/world',undefined,{Cookie:'fa_player_local='+token})).status).toBe(403);
+  expect((await request('/api/admin/world',undefined,{Cookie:'fc_player_local='+token})).status).toBe(403);
   await expect(authorizeUnifiedAdmin(db,token,Math.floor(Date.now()/1000),'admin.world.write',csrf)).rejects.toMatchObject({status:403});
  });
 
  it('logs in with a digest-only session and restores CSRF after reload, then revokes at logout',async()=>{
   const signed=await login();expect(signed.status).toBe(200);
-  expect(signed.headers.get('set-cookie')).toMatch(/^fa_player_local=[0-9a-f]{64};.*HttpOnly.*SameSite=Strict/);
+  expect(signed.headers.get('set-cookie')).toMatch(/^fc_player_local=[0-9a-f]{64};.*HttpOnly.*SameSite=Strict/);
   const data=await signed.json() as any,c=cookie(signed);
   const session=await request('/api/account/session',undefined,{Cookie:c});
   expect(session.status).toBe(200);expect((await session.json() as any).csrfToken).toBe(data.csrfToken);
@@ -355,40 +355,19 @@ describe('PLAYER-AUTH-01 Worker+D1 scoped login foundation',()=>{
  });
 });
 
-it('session cookie and digest-bound CSRF bridges preserve legacy login and fail closed',async()=>{
- const signed=await login(),legacy=cookie(signed),canonical=legacy.replace('fa_player_local=','fc_player_local=');
- const data=await signed.json() as any;
- const {hashText}=await import('../src/auth.ts');
- const {digestOpaqueToken}=await import('../src/session-tokens.ts');
- const {playerCsrfForSession}=await import('../src/player-auth.ts');
- const token=legacy.split('=')[1],next=await hashText('fc-player-csrf-v2:'+token);
- expect(legacy.startsWith('fa_player_local=')).toBe(true);
- expect(await playerCsrfForSession(token,await digestOpaqueToken(data.csrfToken))).toBe(data.csrfToken);
- expect(await playerCsrfForSession(token,await digestOpaqueToken(next))).toBe(next);
- await expect(playerCsrfForSession(token,'0'.repeat(64))).rejects.toMatchObject({status:403});
- const read=await request('/api/account/session',undefined,{Cookie:canonical});
- expect(read.status).toBe(200);
- expect((await read.json() as any).csrfToken).toBe(data.csrfToken);
- expect((await request('/api/account/session',undefined,{Cookie:legacy+'; '+canonical})).status).toBe(401);
- expect((await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':next})).status).toBe(403);
- const logout=await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':data.csrfToken});
- expect(logout.status).toBe(200);
- expect(logout.headers.get('set-cookie')).toContain('fc_player_local=;');
- expect((await request('/api/account/session',undefined,{Cookie:legacy})).status).toBe(401);
-});
-
-it('canonical digest sessions recover only their persisted CSRF and reject legacy mutation tokens',async()=>{
- const signed=await login(),legacy=cookie(signed),token=legacy.split('=')[1],canonical='fc_player_local='+token;
+it('canonical sessions reject retired cookie names and old CSRF digests',async()=>{
+ const signed=await login(),canonical=cookie(signed),token=canonical.split('=')[1];
  const {hashText}=await import('../src/auth.ts'),{digestOpaqueToken}=await import('../src/session-tokens.ts');
- const old=(await signed.json() as any).csrfToken,next=await hashText('fc-player-csrf-v2:'+token);
- await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(next),await digestOpaqueToken(token)).run();
- for(const Cookie of [legacy,canonical]){
-  const read=await request('/api/account/session',undefined,{Cookie});
-  expect(read.status).toBe(200);expect((await read.json() as any).csrfToken).toBe(next);
- }
+ const csrf=(await signed.json() as any).csrfToken,old=await hashText('fa-player-csrf-v1:'+token);
+ expect(canonical.startsWith('fc_player_local=')).toBe(true);
+ expect((await request('/api/account/session',undefined,{Cookie:'fa_player_local='+token})).status).toBe(401);
+ expect((await request('/api/account/session',undefined,{Cookie:canonical+'; '+canonical})).status).toBe(401);
  expect((await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':old})).status).toBe(403);
- expect((await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':next,Origin:'https://evil.invalid'})).status).toBe(403);
- const logout=await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':next});
+ expect((await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':csrf,Origin:'https://evil.invalid'})).status).toBe(403);
+ await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(old),await digestOpaqueToken(token)).run();
+ expect((await request('/api/account/session',undefined,{Cookie:canonical})).status).toBe(401);
+ await db.prepare('UPDATE player_sessions SET csrf_digest=? WHERE token_digest=?').bind(await digestOpaqueToken(csrf),await digestOpaqueToken(token)).run();
+ const logout=await request('/api/account/logout',{}, {Cookie:canonical,'X-CSRF-Token':csrf});
  expect(logout.status).toBe(200);expect(logout.headers.get('set-cookie')).toContain('fc_player_local=;');
- expect((await request('/api/account/session',undefined,{Cookie:legacy})).status).toBe(401);
+ expect((await request('/api/account/session',undefined,{Cookie:canonical})).status).toBe(401);
 });

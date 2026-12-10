@@ -508,7 +508,7 @@ test("Shell clock handoff uses the canonical FC document global and never hydrat
  const canonical=make("fc:shell-clock-handoff:v1",hint);
  assert.deepEqual(canonical.window.fcShellClockHint,hint);assert.equal(canonical.full.textContent,"Season 3");
  assert.equal(canonical.short.textContent,"S3");assert.equal(canonical.data.size,0);
- const legacy=make("fa:shell-clock-handoff:v1",hint);assert.deepEqual(legacy.window.fcShellClockHint,hint);assert.equal(legacy.data.size,0);
+ const legacy=make("fa:shell-clock-handoff:v1",hint);assert.equal(legacy.window.fcShellClockHint,null);assert.equal(legacy.full.textContent,"—");assert.equal(legacy.data.size,1);
  for(const invalid of [{...hint,at:0},{...hint,path:"/other"},{...hint,source:"unknown"},{...hint,lang:"it"}]){
   const rejected=make("fc:shell-clock-handoff:v1",invalid);
   assert.equal(rejected.window.fcShellClockHint,null);assert.equal(rejected.full.textContent,"—");assert.equal(rejected.data.size,0);

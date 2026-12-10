@@ -29,7 +29,7 @@ export async function playerLogin(db:Database,input:unknown,source:string,now:nu
  const good=await verifyPassword(obj.password as string,account?.status==='active'&&account.email_verified_at?account.password_verifier:DUMMY);
  if(!good||!account||account.status!=='active'||!account.email_verified_at)throw invalid();
  const token=createOpaqueToken(),digest=await digestOpaqueToken(token);
- const csrfToken=await hashText('fa-player-csrf-v1:'+token),csrfDigest=await digestOpaqueToken(csrfToken);
+ const csrfToken=await hashText('fc-player-csrf-v2:'+token),csrfDigest=await digestOpaqueToken(csrfToken);
  let previousDigest='';try{if(previous)previousDigest=await digestOpaqueToken(previous)}catch{/* malformed cookie ignored */}
  const result=await db.batch([
   db.prepare(`INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at)
@@ -47,7 +47,7 @@ export async function playerAuthenticate(db:Database,token:string,now:number){
  const row=await db.prepare(`SELECT s.account_id,a.email_normalized,a.username,a.nationality,a.city,s.credential_version,a.credential_version AS account_version,
  a.status,a.email_verified_at,s.csrf_digest,s.created_at,s.last_seen_at,s.expires_at
  FROM player_sessions s JOIN player_accounts a ON a.id=s.account_id WHERE s.token_digest=?`).bind(digest).first<Session & {username:string|null;nationality:string|null;city:string|null}>();
- if(!playerSessionValid(row,now))throw new ApiError(401,'unauthorized');
+ if(!playerSessionValid(row,now)||row!.csrf_digest!==await digestOpaqueToken(await playerCsrfFor(token)))throw new ApiError(401,'unauthorized');
  const result=await db.prepare(`UPDATE player_sessions SET last_seen_at=MAX(last_seen_at,?) WHERE token_digest=? AND expires_at>?
  AND last_seen_at>? AND last_seen_at<=? AND created_at>0 AND created_at<=?
  AND last_seen_at>=created_at AND expires_at<=created_at+2592000
@@ -65,12 +65,11 @@ export async function playerRequireCsrf(digest:string,token:string|null){
  await requireCsrfDigest(digest,token);
 }
 
-export const playerCsrfFor=async(token:string)=>hashText('fa-player-csrf-v1:'+token);
+export const playerCsrfFor=async(token:string)=>hashText('fc-player-csrf-v2:'+token);
 
-/** Reader bridge only: match the authenticated stored digest; login stays legacy. */
+/** Match the canonical authenticated session digest. */
 export async function playerCsrfForSession(token:string,storedDigest:string):Promise<string>{
- for(const candidate of [await playerCsrfFor(token),await hashText('fc-player-csrf-v2:'+token)]){
-  if(await digestOpaqueToken(candidate)===storedDigest)return candidate;
- }
+ const candidate=await playerCsrfFor(token);
+ if(await digestOpaqueToken(candidate)===storedDigest)return candidate;
  throw new ApiError(403,'csrf_forbidden');
 }

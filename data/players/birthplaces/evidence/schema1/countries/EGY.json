@@ -1,0 +1,1006 @@
+{
+  "code": "EGY",
+  "rank": 25,
+  "cities": [
+    {
+      "id": 360630,
+      "city": "Cairo",
+      "population": 9606916
+    },
+    {
+      "id": 361058,
+      "city": "Alexandria",
+      "population": 5263542
+    },
+    {
+      "id": 360995,
+      "city": "Giza",
+      "population": 4367343
+    },
+    {
+      "id": 349076,
+      "city": "Shubrā al Khaymah",
+      "population": 1240289
+    },
+    {
+      "id": 358619,
+      "city": "Port Said",
+      "population": 780515
+    },
+    {
+      "id": 359796,
+      "city": "Suez",
+      "population": 699541
+    },
+    {
+      "id": 360761,
+      "city": "Al Mansurah",
+      "population": 621953
+    },
+    {
+      "id": 360829,
+      "city": "Al Maḩallah al Kubrá",
+      "population": 592573
+    },
+    {
+      "id": 347497,
+      "city": "Tanta",
+      "population": 576648
+    },
+    {
+      "id": 359783,
+      "city": "Assiut",
+      "population": 528669
+    },
+    {
+      "id": 361320,
+      "city": "Al Fayyum",
+      "population": 519047
+    },
+    {
+      "id": 360890,
+      "city": "Al Khuşūş",
+      "population": 488904
+    },
+    {
+      "id": 355449,
+      "city": "Esna",
+      "population": 462787
+    },
+    {
+      "id": 359493,
+      "city": "Zagazig",
+      "population": 430445
+    },
+    {
+      "id": 361055,
+      "city": "Ismailia",
+      "population": 429465
+    },
+    {
+      "id": 360502,
+      "city": "Luxor",
+      "population": 422407
+    },
+    {
+      "id": 353802,
+      "city": "Kom Ombo",
+      "population": 409311
+    },
+    {
+      "id": 359792,
+      "city": "Aswān",
+      "population": 379774
+    },
+    {
+      "id": 353219,
+      "city": "6th of October City",
+      "population": 368650
+    },
+    {
+      "id": 358448,
+      "city": "Damanhur",
+      "population": 318207
+    },
+    {
+      "id": 7799991,
+      "city": "New Cairo",
+      "population": 313139
+    },
+    {
+      "id": 358048,
+      "city": "Damietta",
+      "population": 305920
+    },
+    {
+      "id": 350203,
+      "city": "Rosetta",
+      "population": 301795
+    },
+    {
+      "id": 360686,
+      "city": "Minya",
+      "population": 283605
+    },
+    {
+      "id": 359173,
+      "city": "Banī Suwayf",
+      "population": 273151
+    },
+    {
+      "id": 349158,
+      "city": "Shibīn al Kawm",
+      "population": 267945
+    },
+    {
+      "id": 347796,
+      "city": "Sohag",
+      "population": 266944
+    },
+    {
+      "id": 13680149,
+      "city": "Az-Zuhūr",
+      "population": 266381
+    },
+    {
+      "id": 350550,
+      "city": "Qina",
+      "population": 252883
+    },
+    {
+      "id": 353229,
+      "city": "Al ‘Āshir min Ramaḑān",
+      "population": 246148
+    },
+    {
+      "id": 355795,
+      "city": "Ḩalwān",
+      "population": 230000
+    },
+    {
+      "id": 352951,
+      "city": "Mallawī",
+      "population": 212628
+    },
+    {
+      "id": 361291,
+      "city": "Hurghada",
+      "population": 207132
+    },
+    {
+      "id": 361546,
+      "city": "Arīsh",
+      "population": 199243
+    },
+    {
+      "id": 354502,
+      "city": "Kafr ash Shaykh",
+      "population": 194569
+    },
+    {
+      "id": 358840,
+      "city": "Bilbeis",
+      "population": 185237
+    },
+    {
+      "id": 359280,
+      "city": "Banhā",
+      "population": 182254
+    },
+    {
+      "id": 355628,
+      "city": "Idkū",
+      "population": 177152
+    },
+    {
+      "id": 352733,
+      "city": "Marsá Maţrūḩ",
+      "population": 176498
+    },
+    {
+      "id": 360716,
+      "city": "Al Maţarīyah",
+      "population": 162045
+    },
+    {
+      "id": 350789,
+      "city": "Qalyub",
+      "population": 156363
+    },
+    {
+      "id": 361179,
+      "city": "Al Ḩawāmidīyah",
+      "population": 155055
+    },
+    {
+      "id": 362485,
+      "city": "Abū Kabīr",
+      "population": 154466
+    },
+    {
+      "id": 352181,
+      "city": "Mīt Ghamr",
+      "population": 153754
+    },
+    {
+      "id": 361661,
+      "city": "Akhmīm",
+      "population": 151430
+    },
+    {
+      "id": 355026,
+      "city": "Girga",
+      "population": 151256
+    },
+    {
+      "id": 358108,
+      "city": "Disūq",
+      "population": 149291
+    },
+    {
+      "id": 13680148,
+      "city": "Aḍ-Ḍawāḥy",
+      "population": 148624
+    },
+    {
+      "id": 349717,
+      "city": "Samālūţ",
+      "population": 142009
+    },
+    {
+      "id": 12451089,
+      "city": "Al-'Ubūr",
+      "population": 138987
+    },
+    {
+      "id": 353492,
+      "city": "Kirdāsah",
+      "population": 137588
+    },
+    {
+      "id": 358821,
+      "city": "Bilqās",
+      "population": 137080
+    },
+    {
+      "id": 358600,
+      "city": "Būsh",
+      "population": 136441
+    },
+    {
+      "id": 347634,
+      "city": "Ţahţā",
+      "population": 134314
+    },
+    {
+      "id": 347907,
+      "city": "Sinnūris",
+      "population": 133532
+    },
+    {
+      "id": 354775,
+      "city": "Kafr ad Dawwār",
+      "population": 128539
+    },
+    {
+      "id": 360754,
+      "city": "Al Manzalah",
+      "population": 127394
+    },
+    {
+      "id": 352354,
+      "city": "Munūf",
+      "population": 125707
+    },
+    {
+      "id": 360048,
+      "city": "Ashmūn",
+      "population": 124483
+    },
+    {
+      "id": 359815,
+      "city": "As Sinbillāwayn",
+      "population": 124020
+    },
+    {
+      "id": 353183,
+      "city": "Maghāghah",
+      "population": 118223
+    },
+    {
+      "id": 352913,
+      "city": "Manfalūţ",
+      "population": 117925
+    },
+    {
+      "id": 356989,
+      "city": "Fāqūs",
+      "population": 116945
+    },
+    {
+      "id": 359212,
+      "city": "Banī Mazār",
+      "population": 115759
+    },
+    {
+      "id": 361329,
+      "city": "Al Fashn",
+      "population": 112999
+    },
+    {
+      "id": 347591,
+      "city": "Ţalkhā",
+      "population": 112851
+    },
+    {
+      "id": 362973,
+      "city": "Abnūb",
+      "population": 111785
+    },
+    {
+      "id": 346030,
+      "city": "Zefta",
+      "population": 111700
+    },
+    {
+      "id": 362004,
+      "city": "Abū Tīj",
+      "population": 105418
+    },
+    {
+      "id": 358269,
+      "city": "Dayrūţ",
+      "population": 102570
+    },
+    {
+      "id": 347296,
+      "city": "Ţimā",
+      "population": 101130
+    },
+    {
+      "id": 358172,
+      "city": "Dikirnis",
+      "population": 101082
+    },
+    {
+      "id": 361029,
+      "city": "Al Jammālīyah",
+      "population": 99641
+    },
+    {
+      "id": 360526,
+      "city": "Al Qūşīyah",
+      "population": 99598
+    },
+    {
+      "id": 352352,
+      "city": "Minyā al Qamḩ",
+      "population": 99284
+    },
+    {
+      "id": 12640364,
+      "city": "Ash-Shaykh Zāyid",
+      "population": 95854
+    },
+    {
+      "id": 358870,
+      "city": "Bibā",
+      "population": 94677
+    },
+    {
+      "id": 360542,
+      "city": "Al Qurayn",
+      "population": 94632
+    },
+    {
+      "id": 359576,
+      "city": "Awsīm",
+      "population": 94174
+    },
+    {
+      "id": 356806,
+      "city": "Fuwwah",
+      "population": 93392
+    },
+    {
+      "id": 7799998,
+      "city": "El Shorouk",
+      "population": 91899
+    },
+    {
+      "id": 360773,
+      "city": "Al Minshāh",
+      "population": 91149
+    },
+    {
+      "id": 361473,
+      "city": "Al Badrashayn",
+      "population": 90833
+    },
+    {
+      "id": 362277,
+      "city": "Abū Qurqāş",
+      "population": 90266
+    },
+    {
+      "id": 358726,
+      "city": "Biyalā",
+      "population": 89068
+    },
+    {
+      "id": 349715,
+      "city": "Samannūd",
+      "population": 87921
+    },
+    {
+      "id": 362865,
+      "city": "Abū an Numrus",
+      "population": 86601
+    },
+    {
+      "id": 355648,
+      "city": "Ibshawāy",
+      "population": 86186
+    },
+    {
+      "id": 350422,
+      "city": "Qūş",
+      "population": 84386
+    },
+    {
+      "id": 360615,
+      "city": "Al Qanāţir al Khayrīyah",
+      "population": 83568
+    },
+    {
+      "id": 354365,
+      "city": "Kafr az Zayyāt",
+      "population": 83348
+    },
+    {
+      "id": 360923,
+      "city": "Al Khārjah",
+      "population": 83108
+    },
+    {
+      "id": 12640357,
+      "city": "Al-Khārijah",
+      "population": 83108
+    },
+    {
+      "id": 356000,
+      "city": "Ḩawsh ‘Īsá",
+      "population": 82999
+    },
+    {
+      "id": 352344,
+      "city": "Minyat an Naşr",
+      "population": 82429
+    },
+    {
+      "id": 352628,
+      "city": "Maţāy",
+      "population": 82328
+    },
+    {
+      "id": 360928,
+      "city": "Al Khānkah",
+      "population": 81646
+    },
+    {
+      "id": 9075170,
+      "city": "Būr Fu’ād",
+      "population": 81591
+    },
+    {
+      "id": 358095,
+      "city": "Diyarb Najm",
+      "population": 80954
+    },
+    {
+      "id": 355635,
+      "city": "Edfu",
+      "population": 79510
+    },
+    {
+      "id": 360170,
+      "city": "Armant",
+      "population": 78695
+    },
+    {
+      "id": 347883,
+      "city": "Sirs al Layyānah",
+      "population": 78168
+    },
+    {
+      "id": 355417,
+      "city": "Ītāy al Bārūd",
+      "population": 77606
+    },
+    {
+      "id": 354981,
+      "city": "Juhaynah",
+      "population": 76555
+    },
+    {
+      "id": 349114,
+      "city": "Shirbīn",
+      "population": 76081
+    },
+    {
+      "id": 359953,
+      "city": "Ash Shuhadā’",
+      "population": 76071
+    },
+    {
+      "id": 352679,
+      "city": "Mashtūl as Sūq",
+      "population": 75837
+    },
+    {
+      "id": 358970,
+      "city": "Basyūn",
+      "population": 75084
+    },
+    {
+      "id": 355939,
+      "city": "Hihyā",
+      "population": 74823
+    },
+    {
+      "id": 355420,
+      "city": "Iţsā",
+      "population": 74357
+    },
+    {
+      "id": 349156,
+      "city": "Shibīn al Qanāţir",
+      "population": 73711
+    },
+    {
+      "id": 347542,
+      "city": "Ţāmiyah",
+      "population": 73070
+    },
+    {
+      "id": 347612,
+      "city": "Talā",
+      "population": 72536
+    },
+    {
+      "id": 353223,
+      "city": "Madīnat as Sādāt",
+      "population": 71501
+    },
+    {
+      "id": 356933,
+      "city": "Farshūţ",
+      "population": 71013
+    },
+    {
+      "id": 361301,
+      "city": "Al Ghanāyim",
+      "population": 70884
+    },
+    {
+      "id": 360612,
+      "city": "Al Qanāyāt",
+      "population": 70687
+    },
+    {
+      "id": 355595,
+      "city": "Ihnāsyā al Madīnah",
+      "population": 68976
+    },
+    {
+      "id": 361827,
+      "city": "Ad Dilinjāt",
+      "population": 68901
+    },
+    {
+      "id": 361435,
+      "city": "Al Balyanā",
+      "population": 68413
+    },
+    {
+      "id": 362882,
+      "city": "Abū al Maţāmīr",
+      "population": 66946
+    },
+    {
+      "id": 350370,
+      "city": "Quwaysinā",
+      "population": 65690
+    },
+    {
+      "id": 347751,
+      "city": "Sumusţā al Waqf",
+      "population": 64965
+    },
+    {
+      "id": 358115,
+      "city": "Dishnā",
+      "population": 64744
+    },
+    {
+      "id": 355596,
+      "city": "Ihnāsīyah",
+      "population": 64058
+    },
+    {
+      "id": 361457,
+      "city": "Al Bājūr",
+      "population": 62961
+    },
+    {
+      "id": 358388,
+      "city": "Darāw",
+      "population": 61790
+    },
+    {
+      "id": 359900,
+      "city": "Aş Şaff",
+      "population": 61531
+    },
+    {
+      "id": 362552,
+      "city": "Abū Ḩummuş",
+      "population": 61388
+    },
+    {
+      "id": 358274,
+      "city": "Dayr Mawās",
+      "population": 60835
+    },
+    {
+      "id": 361360,
+      "city": "Al Burj",
+      "population": 60320
+    },
+    {
+      "id": 351434,
+      "city": "Nag Hammâdi",
+      "population": 59601
+    },
+    {
+      "id": 433774,
+      "city": "Aş Şāliḩīyah al Jadīdah",
+      "population": 59320
+    },
+    {
+      "id": 351708,
+      "city": "Nabarūh",
+      "population": 59202
+    },
+    {
+      "id": 361213,
+      "city": "Al Ḩāmūl",
+      "population": 58430
+    },
+    {
+      "id": 360464,
+      "city": "Al Wāsiţah",
+      "population": 57870
+    },
+    {
+      "id": 361478,
+      "city": "Al Badārī",
+      "population": 56033
+    },
+    {
+      "id": 353828,
+      "city": "Kawm Ḩamādah",
+      "population": 55652
+    },
+    {
+      "id": 421251,
+      "city": "Dumyāţ al Jadīdah",
+      "population": 54508
+    },
+    {
+      "id": 359892,
+      "city": "As Sāḩil",
+      "population": 54094
+    },
+    {
+      "id": 361103,
+      "city": "Al Ibrāhīmīyah",
+      "population": 53791
+    },
+    {
+      "id": 360748,
+      "city": "Al Marāghah",
+      "population": 53643
+    },
+    {
+      "id": 358620,
+      "city": "Safaga",
+      "population": 53639
+    },
+    {
+      "id": 361119,
+      "city": "‘Izbat ‘Alī as Sayyid",
+      "population": 53079
+    },
+    {
+      "id": 347236,
+      "city": "Ţūkh",
+      "population": 52593
+    },
+    {
+      "id": 359304,
+      "city": "Balţīm",
+      "population": 51280
+    },
+    {
+      "id": 358769,
+      "city": "Birkat as Sab‘",
+      "population": 50924
+    },
+    {
+      "id": 361125,
+      "city": "Al Ḩusaynīyah",
+      "population": 50651
+    },
+    {
+      "id": 350797,
+      "city": "Qillīn",
+      "population": 48233
+    },
+    {
+      "id": 352124,
+      "city": "Mīt Salsīl",
+      "population": 48166
+    },
+    {
+      "id": 354699,
+      "city": "Kafr al Baţţīkh",
+      "population": 47198
+    },
+    {
+      "id": 361702,
+      "city": "Aga",
+      "population": 47013
+    },
+    {
+      "id": 346201,
+      "city": "Zaafarana",
+      "population": 46993
+    },
+    {
+      "id": 359710,
+      "city": "At Tall al Kabīr",
+      "population": 46962
+    },
+    {
+      "id": 359169,
+      "city": "Banī ‘Ubayd",
+      "population": 46060
+    },
+    {
+      "id": 434129,
+      "city": "Burj al ‘Arab al Jadīdah",
+      "population": 45865
+    },
+    {
+      "id": 359849,
+      "city": "As Sanţah",
+      "population": 45813
+    },
+    {
+      "id": 361495,
+      "city": "Al ‘Ayyāţ",
+      "population": 45793
+    },
+    {
+      "id": 354440,
+      "city": "Aş Şalāḩāt",
+      "population": 45557
+    },
+    {
+      "id": 359541,
+      "city": "Al ‘Ayn as Sukhnah",
+      "population": 45552
+    },
+    {
+      "id": 7521348,
+      "city": "Ain Sukhna",
+      "population": 45552
+    },
+    {
+      "id": 354605,
+      "city": "Kafr al Kurdī",
+      "population": 44905
+    },
+    {
+      "id": 350207,
+      "city": "Ras Gharib",
+      "population": 44852
+    },
+    {
+      "id": 348112,
+      "city": "Sīdī Sālim",
+      "population": 44709
+    },
+    {
+      "id": 354105,
+      "city": "Kafr Şaqr",
+      "population": 44529
+    },
+    {
+      "id": 360150,
+      "city": "Ar Raḩmānīyah",
+      "population": 44482
+    },
+    {
+      "id": 350350,
+      "city": "Rafaḩ",
+      "population": 44215
+    },
+    {
+      "id": 351748,
+      "city": "Muţūbas",
+      "population": 43899
+    },
+    {
+      "id": 356945,
+      "city": "Fāraskūr",
+      "population": 43400
+    },
+    {
+      "id": 362615,
+      "city": "Abū Ḩammād",
+      "population": 43001
+    },
+    {
+      "id": 349058,
+      "city": "Shubrākhīt",
+      "population": 41233
+    },
+    {
+      "id": 434170,
+      "city": "Madīnat Wādī an Naţrūn",
+      "population": 41186
+    },
+    {
+      "id": 9073431,
+      "city": "Aţ Ţārif",
+      "population": 38871
+    },
+    {
+      "id": 349340,
+      "city": "Sharm el-Sheikh",
+      "population": 38478
+    },
+    {
+      "id": 359678,
+      "city": "El-Tor",
+      "population": 38285
+    },
+    {
+      "id": 348548,
+      "city": "Sīdī Barānī",
+      "population": 38253
+    },
+    {
+      "id": 444473,
+      "city": "Dār as Salām",
+      "population": 38008
+    },
+    {
+      "id": 362288,
+      "city": "Abū Qīr",
+      "population": 37997
+    },
+    {
+      "id": 355392,
+      "city": "‘Izbat al Burj",
+      "population": 37953
+    },
+    {
+      "id": 347749,
+      "city": "Sumusţā as Sulţānī",
+      "population": 37260
+    },
+    {
+      "id": 350831,
+      "city": "Qahā",
+      "population": 36225
+    },
+    {
+      "id": 357039,
+      "city": "Fāyīd",
+      "population": 35066
+    },
+    {
+      "id": 360471,
+      "city": "Al Waqf",
+      "population": 34723
+    },
+    {
+      "id": 360819,
+      "city": "Al Maḩmūdīyah",
+      "population": 34660
+    },
+    {
+      "id": 349600,
+      "city": "Sāqultah",
+      "population": 34273
+    },
+    {
+      "id": 415561,
+      "city": "Badr",
+      "population": 32940
+    },
+    {
+      "id": 361405,
+      "city": "Al Başalīyah Baḩrī",
+      "population": 32920
+    },
+    {
+      "id": 409361,
+      "city": "Awlād Şaqr",
+      "population": 32840
+    },
+    {
+      "id": 362028,
+      "city": "Abu Suweir-el-Mahatta",
+      "population": 32763
+    },
+    {
+      "id": 433441,
+      "city": "Banī Suwayf al Jadīdah",
+      "population": 32278
+    },
+    {
+      "id": 350376,
+      "city": "Quţūr",
+      "population": 32043
+    },
+    {
+      "id": 353136,
+      "city": "Maḩallat Damanah",
+      "population": 31921
+    },
+    {
+      "id": 360610,
+      "city": "Al Qanţarah",
+      "population": 31808
+    },
+    {
+      "id": 12640363,
+      "city": "Ar-Rawḍah",
+      "population": 31240
+    },
+    {
+      "id": 349653,
+      "city": "Şān al Ḩajar al Qiblīyah",
+      "population": 30969
+    },
+    {
+      "id": 354076,
+      "city": "Kafr Shukr",
+      "population": 30948
+    },
+    {
+      "id": 347422,
+      "city": "Ţūd",
+      "population": 30780
+    },
+    {
+      "id": 348962,
+      "city": "Şidfā",
+      "population": 30228
+    },
+    {
+      "id": 359841,
+      "city": "As Sarw",
+      "population": 29286
+    },
+    {
+      "id": 13118928,
+      "city": "New Bani Sewif City",
+      "population": 29117
+    }
+  ]
+}

@@ -1,0 +1,1806 @@
+{
+  "code": "CAN",
+  "cities": [
+    {
+      "id": 6167865,
+      "city": "Toronto",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 2794356,
+      "club_exception": false
+    },
+    {
+      "id": 6077243,
+      "city": "Montreal",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 1762949,
+      "club_exception": false
+    },
+    {
+      "id": 5913490,
+      "city": "Calgary",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 1306784,
+      "club_exception": false
+    },
+    {
+      "id": 6094817,
+      "city": "Ottawa",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 1017449,
+      "club_exception": false
+    },
+    {
+      "id": 5946768,
+      "city": "Edmonton",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 1010899,
+      "club_exception": false
+    },
+    {
+      "id": 6183235,
+      "city": "Winnipeg",
+      "region_id": "CAN-03",
+      "region": "Manitoba",
+      "country": "CAN",
+      "population": 749607,
+      "club_exception": false
+    },
+    {
+      "id": 6075357,
+      "city": "Mississauga",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 717961,
+      "club_exception": false
+    },
+    {
+      "id": 6173331,
+      "city": "Vancouver",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 662248,
+      "club_exception": false
+    },
+    {
+      "id": 5907364,
+      "city": "Brampton",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 656480,
+      "club_exception": false
+    },
+    {
+      "id": 5969782,
+      "city": "Hamilton",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 569353,
+      "club_exception": false
+    },
+    {
+      "id": 6159905,
+      "city": "Surrey",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 568322,
+      "club_exception": false
+    },
+    {
+      "id": 6325494,
+      "city": "Québec",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 531902,
+      "club_exception": false
+    },
+    {
+      "id": 6324729,
+      "city": "Halifax",
+      "region_id": "CAN-07",
+      "region": "Nova Scotia",
+      "country": "CAN",
+      "population": 471559,
+      "club_exception": false
+    },
+    {
+      "id": 6050610,
+      "city": "Laval",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 438366,
+      "club_exception": false
+    },
+    {
+      "id": 6058560,
+      "city": "London",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 422324,
+      "club_exception": false
+    },
+    {
+      "id": 5950268,
+      "city": "Etobicoke",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 365000,
+      "club_exception": false
+    },
+    {
+      "id": 6066513,
+      "city": "Markham",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 338503,
+      "club_exception": false
+    },
+    {
+      "id": 6173577,
+      "city": "Vaughan",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 323103,
+      "club_exception": false
+    },
+    {
+      "id": 5959974,
+      "city": "Gatineau",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 300045,
+      "club_exception": false
+    },
+    {
+      "id": 6174041,
+      "city": "Victoria",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 289625,
+      "club_exception": false
+    },
+    {
+      "id": 6141256,
+      "city": "Saskatoon",
+      "region_id": "CAN-11",
+      "region": "Saskatchewan",
+      "country": "CAN",
+      "population": 266141,
+      "club_exception": false
+    },
+    {
+      "id": 5992996,
+      "city": "Kitchener",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 256885,
+      "club_exception": false
+    },
+    {
+      "id": 5911606,
+      "city": "Burnaby",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 249125,
+      "club_exception": false
+    },
+    {
+      "id": 6182962,
+      "city": "Windsor",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 229660,
+      "club_exception": false
+    },
+    {
+      "id": 6059891,
+      "city": "Longueuil",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 229330,
+      "club_exception": false
+    },
+    {
+      "id": 6119109,
+      "city": "Regina",
+      "region_id": "CAN-11",
+      "region": "Saskatchewan",
+      "country": "CAN",
+      "population": 226404,
+      "club_exception": false
+    },
+    {
+      "id": 6092122,
+      "city": "Oakville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 213759,
+      "club_exception": false
+    },
+    {
+      "id": 6122085,
+      "city": "Richmond",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 209937,
+      "club_exception": false
+    },
+    {
+      "id": 6122091,
+      "city": "Richmond Hill",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 202022,
+      "club_exception": false
+    },
+    {
+      "id": 5911592,
+      "city": "Burlington",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 186948,
+      "club_exception": false
+    },
+    {
+      "id": 6087029,
+      "city": "Nepean",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 180000,
+      "club_exception": false
+    },
+    {
+      "id": 6094578,
+      "city": "Oshawa",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 175383,
+      "club_exception": false
+    },
+    {
+      "id": 5964700,
+      "city": "Greater Sudbury",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 166004,
+      "club_exception": false
+    },
+    {
+      "id": 5962204,
+      "city": "Gloucester",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 150012,
+      "club_exception": false
+    },
+    {
+      "id": 6137270,
+      "city": "Saguenay",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 148886,
+      "club_exception": false
+    },
+    {
+      "id": 5927690,
+      "city": "Coquitlam",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 148625,
+      "club_exception": false
+    },
+    {
+      "id": 5894171,
+      "city": "Barrie",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 147829,
+      "club_exception": false
+    },
+    {
+      "id": 13546323,
+      "city": "Rosemont–La Petite-Patrie",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 146501,
+      "club_exception": false
+    },
+    {
+      "id": 13546324,
+      "city": "Villeray–Saint-Michel–Parc-Extension",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 144814,
+      "club_exception": false
+    },
+    {
+      "id": 5990579,
+      "city": "Kelowna",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 144576,
+      "club_exception": false
+    },
+    {
+      "id": 6169141,
+      "city": "Trois-Rivières",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 144472,
+      "club_exception": false
+    },
+    {
+      "id": 5967629,
+      "city": "Guelph",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 143740,
+      "club_exception": false
+    },
+    {
+      "id": 6325521,
+      "city": "Lévis",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 143414,
+      "club_exception": false
+    },
+    {
+      "id": 13546319,
+      "city": "Mercier–Hochelaga-Maisonneuve",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 142753,
+      "club_exception": false
+    },
+    {
+      "id": 5881791,
+      "city": "Abbotsford",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 141397,
+      "club_exception": false
+    },
+    {
+      "id": 6180170,
+      "city": "Whitby",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 138501,
+      "club_exception": false
+    },
+    {
+      "id": 6155721,
+      "city": "St. Catharines",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 136803,
+      "club_exception": false
+    },
+    {
+      "id": 6074377,
+      "city": "Milton",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 132979,
+      "club_exception": false
+    },
+    {
+      "id": 6049429,
+      "city": "Langley",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 132603,
+      "club_exception": false
+    },
+    {
+      "id": 5992500,
+      "city": "Kingston",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 132485,
+      "club_exception": false
+    },
+    {
+      "id": 5913695,
+      "city": "Cambridge",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 129920,
+      "club_exception": false
+    },
+    {
+      "id": 6146143,
+      "city": "Sherbrooke",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 129447,
+      "club_exception": false
+    },
+    {
+      "id": 8556295,
+      "city": "Orléans",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 125937,
+      "club_exception": false
+    },
+    {
+      "id": 6094835,
+      "city": "Ottawa South",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 125090,
+      "club_exception": false
+    },
+    {
+      "id": 6138671,
+      "city": "Saint-Louis-de-Terrebonne",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 119944,
+      "club_exception": false
+    },
+    {
+      "id": 5882873,
+      "city": "Ajax",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 119677,
+      "club_exception": false
+    },
+    {
+      "id": 6136944,
+      "city": "Saanich",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 117735,
+      "club_exception": false
+    },
+    {
+      "id": 6165683,
+      "city": "Thornhill",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 115292,
+      "club_exception": false
+    },
+    {
+      "id": 13546322,
+      "city": "Rivière-des-Prairies–Pointe-aux-Trembles",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 113868,
+      "club_exception": false
+    },
+    {
+      "id": 6163012,
+      "city": "Terrebonne",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 111575,
+      "club_exception": false
+    },
+    {
+      "id": 6324733,
+      "city": "St. John's",
+      "region_id": "CAN-05",
+      "region": "Newfoundland and Labrador",
+      "country": "CAN",
+      "population": 110525,
+      "club_exception": false
+    },
+    {
+      "id": 6166142,
+      "city": "Thunder Bay",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 108843,
+      "club_exception": false
+    },
+    {
+      "id": 6354908,
+      "city": "Sydney",
+      "region_id": "CAN-07",
+      "region": "Nova Scotia",
+      "country": "CAN",
+      "population": 105968,
+      "club_exception": false
+    },
+    {
+      "id": 13546316,
+      "city": "Le Plateau-Mont-Royal",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 105813,
+      "club_exception": false
+    },
+    {
+      "id": 6176823,
+      "city": "Waterloo",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 104986,
+      "club_exception": false
+    },
+    {
+      "id": 13546317,
+      "city": "Ville-Marie",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 104944,
+      "club_exception": false
+    },
+    {
+      "id": 5907990,
+      "city": "Brantford",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 104688,
+      "club_exception": false
+    },
+    {
+      "id": 5989045,
+      "city": "Kamloops",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 104460,
+      "club_exception": false
+    },
+    {
+      "id": 6053154,
+      "city": "Lethbridge",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 103197,
+      "club_exception": false
+    },
+    {
+      "id": 5937615,
+      "city": "Delta",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 101668,
+      "club_exception": false
+    },
+    {
+      "id": 5921356,
+      "city": "Chilliwack",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 101491,
+      "club_exception": false
+    },
+    {
+      "id": 5935277,
+      "city": "Dartmouth",
+      "region_id": "CAN-07",
+      "region": "Nova Scotia",
+      "country": "CAN",
+      "population": 101343,
+      "club_exception": false
+    },
+    {
+      "id": 6118158,
+      "city": "Red Deer",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 100844,
+      "club_exception": false
+    },
+    {
+      "id": 6087892,
+      "city": "Niagara Falls",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 99818,
+      "club_exception": false
+    },
+    {
+      "id": 6138495,
+      "city": "Saint-Jean-sur-Richelieu",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 98036,
+      "club_exception": false
+    },
+    {
+      "id": 6104111,
+      "city": "Pickering",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 91771,
+      "club_exception": false
+    },
+    {
+      "id": 6087701,
+      "city": "Newmarket",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 91034,
+      "club_exception": false
+    },
+    {
+      "id": 6085772,
+      "city": "Nanaimo",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 90504,
+      "club_exception": false
+    },
+    {
+      "id": 5882799,
+      "city": "Airdrie",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 90044,
+      "club_exception": false
+    },
+    {
+      "id": 5989117,
+      "city": "Kanata",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 90000,
+      "club_exception": false
+    },
+    {
+      "id": 6090785,
+      "city": "North Vancouver",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 88168,
+      "club_exception": false
+    },
+    {
+      "id": 13546320,
+      "city": "Montréal-Nord",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 86857,
+      "club_exception": false
+    },
+    {
+      "id": 13546318,
+      "city": "Le Sud-Ouest",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 86347,
+      "club_exception": false
+    },
+    {
+      "id": 6076211,
+      "city": "Moncton",
+      "region_id": "CAN-04",
+      "region": "New Brunswick",
+      "country": "CAN",
+      "population": 86106,
+      "club_exception": false
+    },
+    {
+      "id": 6101645,
+      "city": "Peterborough",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 85807,
+      "club_exception": false
+    },
+    {
+      "id": 6119518,
+      "city": "Repentigny",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 84965,
+      "club_exception": false
+    },
+    {
+      "id": 6065686,
+      "city": "Maple Ridge",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 82256,
+      "club_exception": false
+    },
+    {
+      "id": 6113365,
+      "city": "Prince George",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 78943,
+      "club_exception": false
+    },
+    {
+      "id": 6087844,
+      "city": "New Westminster",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 78916,
+      "club_exception": false
+    },
+    {
+      "id": 5913414,
+      "city": "Caledon",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 76581,
+      "club_exception": false
+    },
+    {
+      "id": 6157390,
+      "city": "Stoney Creek",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 76382,
+      "club_exception": false
+    },
+    {
+      "id": 13546321,
+      "city": "Pierrefonds-Roxboro",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 73194,
+      "club_exception": false
+    },
+    {
+      "id": 6141190,
+      "city": "Sarnia",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 72125,
+      "club_exception": false
+    },
+    {
+      "id": 6141439,
+      "city": "Sault Ste. Marie",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 72051,
+      "club_exception": false
+    },
+    {
+      "id": 6138517,
+      "city": "Saint John",
+      "region_id": "CAN-04",
+      "region": "New Brunswick",
+      "country": "CAN",
+      "population": 71808,
+      "club_exception": false
+    },
+    {
+      "id": 6146279,
+      "city": "Sherwood Park",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 70618,
+      "club_exception": false
+    },
+    {
+      "id": 5964347,
+      "city": "Grande Prairie",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 70385,
+      "club_exception": false
+    },
+    {
+      "id": 5909629,
+      "city": "Brossard",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 69575,
+      "club_exception": false
+    },
+    {
+      "id": 5955895,
+      "city": "Fort McMurray",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 66573,
+      "club_exception": false
+    },
+    {
+      "id": 5964215,
+      "city": "Granby",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 66222,
+      "club_exception": false
+    },
+    {
+      "id": 5954556,
+      "city": "Fleetwood",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 65565,
+      "club_exception": false
+    },
+    {
+      "id": 6071618,
+      "city": "Medicine Hat",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 63138,
+      "club_exception": false
+    },
+    {
+      "id": 5957776,
+      "city": "Fredericton",
+      "region_id": "CAN-04",
+      "region": "New Brunswick",
+      "country": "CAN",
+      "population": 63116,
+      "club_exception": false
+    },
+    {
+      "id": 5969721,
+      "city": "Halton Hills",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 62951,
+      "club_exception": false
+    },
+    {
+      "id": 6089125,
+      "city": "Norfolk County",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 60847,
+      "club_exception": false
+    },
+    {
+      "id": 5942845,
+      "city": "Drummondville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 59489,
+      "club_exception": false
+    },
+    {
+      "id": 6104319,
+      "city": "Pierrefonds",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 59093,
+      "club_exception": false
+    },
+    {
+      "id": 6111706,
+      "city": "Port Coquitlam",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 58000,
+      "club_exception": false
+    },
+    {
+      "id": 6155033,
+      "city": "St. Albert",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 57719,
+      "club_exception": false
+    },
+    {
+      "id": 6354934,
+      "city": "Aylmer",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 56542,
+      "club_exception": false
+    },
+    {
+      "id": 6138791,
+      "city": "Saint-Michel",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 56420,
+      "club_exception": false
+    },
+    {
+      "id": 5888377,
+      "city": "Aurora",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 55445,
+      "club_exception": false
+    },
+    {
+      "id": 6138501,
+      "city": "Saint-Jérôme",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 54948,
+      "club_exception": false
+    },
+    {
+      "id": 6177869,
+      "city": "Welland",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 52293,
+      "club_exception": false
+    },
+    {
+      "id": 10287505,
+      "city": "Lower Sackville",
+      "region_id": "CAN-07",
+      "region": "Nova Scotia",
+      "country": "CAN",
+      "population": 51749,
+      "club_exception": false
+    },
+    {
+      "id": 5897884,
+      "city": "Belleville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 50716,
+      "club_exception": false
+    },
+    {
+      "id": 6089426,
+      "city": "North Bay",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 50396,
+      "club_exception": false
+    },
+    {
+      "id": 6138374,
+      "city": "Saint-Hyacinthe",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 50326,
+      "club_exception": false
+    },
+    {
+      "id": 6180176,
+      "city": "Whitchurch-Stouffville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 49864,
+      "club_exception": false
+    },
+    {
+      "id": 5940956,
+      "city": "Dollard-Des Ormeaux",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 48930,
+      "club_exception": false
+    },
+    {
+      "id": 5907896,
+      "city": "Brandon",
+      "region_id": "CAN-03",
+      "region": "Manitoba",
+      "country": "CAN",
+      "population": 48859,
+      "club_exception": false
+    },
+    {
+      "id": 5928065,
+      "city": "Cornwall",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 48821,
+      "club_exception": false
+    },
+    {
+      "id": 6049388,
+      "city": "Langford",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 46584,
+      "club_exception": false
+    },
+    {
+      "id": 5903510,
+      "city": "Blainville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 46493,
+      "club_exception": false
+    },
+    {
+      "id": 8533869,
+      "city": "West Vancouver",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 45487,
+      "club_exception": false
+    },
+    {
+      "id": 5960533,
+      "city": "Georgetown",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 44058,
+      "club_exception": false
+    },
+    {
+      "id": 6115355,
+      "city": "Quinte West",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 43577,
+      "club_exception": false
+    },
+    {
+      "id": 5920457,
+      "city": "Chatham",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 43550,
+      "club_exception": false
+    },
+    {
+      "id": 5983433,
+      "city": "Innisfil",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 43326,
+      "club_exception": false
+    },
+    {
+      "id": 6139289,
+      "city": "Salaberry-de-Valleyfield",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 42787,
+      "club_exception": false
+    },
+    {
+      "id": 5920433,
+      "city": "Châteauguay",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 42786,
+      "club_exception": false
+    },
+    {
+      "id": 6354895,
+      "city": "Rimouski",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 42240,
+      "club_exception": false
+    },
+    {
+      "id": 6138175,
+      "city": "Saint-Eustache",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 42062,
+      "club_exception": false
+    },
+    {
+      "id": 6166739,
+      "city": "Timmins",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 41788,
+      "club_exception": false
+    },
+    {
+      "id": 6151350,
+      "city": "Sorel-Tracy",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 41629,
+      "club_exception": false
+    },
+    {
+      "id": 6075292,
+      "city": "Mission",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 41519,
+      "club_exception": false
+    },
+    {
+      "id": 6158070,
+      "city": "Strawberry Hill",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 41000,
+      "club_exception": false
+    },
+    {
+      "id": 6173004,
+      "city": "Val-des-Arbres",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 40974,
+      "club_exception": false
+    },
+    {
+      "id": 6156855,
+      "city": "Stittsville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 40889,
+      "club_exception": false
+    },
+    {
+      "id": 8285452,
+      "city": "Ancaster",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 40557,
+      "club_exception": false
+    },
+    {
+      "id": 6184365,
+      "city": "Woodstock",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 40404,
+      "club_exception": false
+    },
+    {
+      "id": 6173864,
+      "city": "Vernon",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 40116,
+      "club_exception": false
+    },
+    {
+      "id": 5906831,
+      "city": "Bowmanville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 39371,
+      "club_exception": false
+    },
+    {
+      "id": 5906267,
+      "city": "Boucherville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 39062,
+      "club_exception": false
+    },
+    {
+      "id": 6154383,
+      "city": "Spruce Grove",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 38985,
+      "club_exception": false
+    },
+    {
+      "id": 6158357,
+      "city": "St. Thomas",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 38909,
+      "club_exception": false
+    },
+    {
+      "id": 5920288,
+      "city": "Charlottetown",
+      "region_id": "CAN-09",
+      "region": "Prince Edward Island",
+      "country": "CAN",
+      "population": 38809,
+      "club_exception": false
+    },
+    {
+      "id": 6145489,
+      "city": "Shawinigan",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 38211,
+      "club_exception": false
+    },
+    {
+      "id": 5907166,
+      "city": "Bradford",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 38128,
+      "club_exception": false
+    },
+    {
+      "id": 11838437,
+      "city": "Neufchâtel-Est–Lebourgneuf",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 37540,
+      "club_exception": false
+    },
+    {
+      "id": 6050619,
+      "city": "Laval-des-Rapides",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 36933,
+      "club_exception": false
+    },
+    {
+      "id": 6157718,
+      "city": "Stouffville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 36753,
+      "club_exception": false
+    },
+    {
+      "id": 6051122,
+      "city": "Leamington",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 35730,
+      "club_exception": false
+    },
+    {
+      "id": 6113335,
+      "city": "Prince Albert",
+      "region_id": "CAN-11",
+      "region": "Saskatchewan",
+      "country": "CAN",
+      "population": 35102,
+      "club_exception": false
+    },
+    {
+      "id": 5987650,
+      "city": "Joliette",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 34772,
+      "club_exception": false
+    },
+    {
+      "id": 5917781,
+      "city": "Cartierville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 34667,
+      "club_exception": false
+    },
+    {
+      "id": 6067494,
+      "city": "Mascouche",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 34626,
+      "club_exception": false
+    },
+    {
+      "id": 6075061,
+      "city": "Mirabel",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 34626,
+      "club_exception": false
+    },
+    {
+      "id": 6174151,
+      "city": "Victoriaville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 34426,
+      "club_exception": false
+    },
+    {
+      "id": 5907983,
+      "city": "Brant",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 34415,
+      "club_exception": false
+    },
+    {
+      "id": 6078112,
+      "city": "Moose Jaw",
+      "region_id": "CAN-11",
+      "region": "Saskatchewan",
+      "country": "CAN",
+      "population": 33890,
+      "club_exception": false
+    },
+    {
+      "id": 6101141,
+      "city": "Penticton",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 33761,
+      "club_exception": false
+    },
+    {
+      "id": 5914132,
+      "city": "Campbell River",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 33430,
+      "club_exception": false
+    },
+    {
+      "id": 6050177,
+      "city": "LaSalle",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 32721,
+      "club_exception": false
+    },
+    {
+      "id": 5921060,
+      "city": "Chestermere",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 32255,
+      "club_exception": false
+    },
+    {
+      "id": 5924618,
+      "city": "Cochrane",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 32199,
+      "club_exception": false
+    },
+    {
+      "id": 6058024,
+      "city": "Lloydminster",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 31582,
+      "club_exception": false
+    },
+    {
+      "id": 6157977,
+      "city": "Stratford",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 31465,
+      "club_exception": false
+    },
+    {
+      "id": 5928488,
+      "city": "Côte-Saint-Luc",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 31395,
+      "club_exception": false
+    },
+    {
+      "id": 6620953,
+      "city": "Saint-Georges",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 31173,
+      "club_exception": false
+    },
+    {
+      "id": 6094325,
+      "city": "Orillia",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 31166,
+      "club_exception": false
+    },
+    {
+      "id": 6174068,
+      "city": "Victoria-Fraserview",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 31065,
+      "club_exception": false
+    },
+    {
+      "id": 6094201,
+      "city": "Orangeville",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 30734,
+      "club_exception": false
+    },
+    {
+      "id": 5955815,
+      "city": "Fort Erie",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 30710,
+      "club_exception": false
+    },
+    {
+      "id": 6093010,
+      "city": "Okotoks",
+      "region_id": "CAN-01",
+      "region": "Alberta",
+      "country": "CAN",
+      "population": 30214,
+      "club_exception": false
+    },
+    {
+      "id": 6107325,
+      "city": "Pointe-Claire",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 30161,
+      "club_exception": false
+    },
+    {
+      "id": 6089661,
+      "city": "North Cowichan",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 29676,
+      "club_exception": false
+    },
+    {
+      "id": 5884083,
+      "city": "Alma",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 29526,
+      "club_exception": false
+    },
+    {
+      "id": 6137941,
+      "city": "Sainte-Julie",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 29019,
+      "club_exception": false
+    },
+    {
+      "id": 7281936,
+      "city": "West Kelowna",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 28793,
+      "club_exception": false
+    },
+    {
+      "id": 6144312,
+      "city": "Sept-Îles",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 28534,
+      "club_exception": false
+    },
+    {
+      "id": 5930890,
+      "city": "Courtenay",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 28420,
+      "club_exception": false
+    },
+    {
+      "id": 6180550,
+      "city": "Whitehorse",
+      "region_id": "CAN-12",
+      "region": "Yukon",
+      "country": "CAN",
+      "population": 28201,
+      "club_exception": false
+    },
+    {
+      "id": 6111962,
+      "city": "Port Moody",
+      "region_id": "CAN-02",
+      "region": "British Columbia",
+      "country": "CAN",
+      "population": 27512,
+      "club_exception": false
+    },
+    {
+      "id": 6137633,
+      "city": "Saint-Constant",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 27359,
+      "club_exception": false
+    },
+    {
+      "id": 5967149,
+      "city": "Grimsby",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 27314,
+      "club_exception": false
+    },
+    {
+      "id": 5939219,
+      "city": "Dieppe",
+      "region_id": "CAN-04",
+      "region": "New Brunswick",
+      "country": "CAN",
+      "population": 27304,
+      "club_exception": false
+    },
+    {
+      "id": 5926511,
+      "city": "Conception Bay South",
+      "region_id": "CAN-05",
+      "region": "Newfoundland and Labrador",
+      "country": "CAN",
+      "population": 27168,
+      "club_exception": false
+    },
+    {
+      "id": 5905308,
+      "city": "Bolton",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 26795,
+      "club_exception": false
+    },
+    {
+      "id": 5905132,
+      "city": "Boisbriand",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 26483,
+      "club_exception": false
+    },
+    {
+      "id": 6173570,
+      "city": "Vaudreuil-Dorion",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 25789,
+      "club_exception": false
+    },
+    {
+      "id": 6943827,
+      "city": "Thetford-Mines",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 25704,
+      "club_exception": false
+    },
+    {
+      "id": 6173017,
+      "city": "Val-d'Or",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 25541,
+      "club_exception": false
+    },
+    {
+      "id": 6113355,
+      "city": "Prince Edward",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 25496,
+      "club_exception": false
+    },
+    {
+      "id": 6138121,
+      "city": "Sainte-Thérèse",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 25224,
+      "club_exception": false
+    },
+    {
+      "id": 5909483,
+      "city": "Brooklin",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 25000,
+      "club_exception": false
+    },
+    {
+      "id": 12070742,
+      "city": "Fallingbrook",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 25000,
+      "club_exception": false
+    },
+    {
+      "id": 5908737,
+      "city": "Bridlewood",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 24400,
+      "club_exception": false
+    },
+    {
+      "id": 6176722,
+      "city": "Waterdown",
+      "region_id": "CAN-08",
+      "region": "Ontario",
+      "country": "CAN",
+      "population": 24400,
+      "club_exception": false
+    },
+    {
+      "id": 6137540,
+      "city": "Saint-Bruno-de-Montarville",
+      "region_id": "CAN-10",
+      "region": "Québec",
+      "country": "CAN",
+      "population": 24388,
+      "club_exception": false
+    }
+  ],
+  "rank": 27
+}

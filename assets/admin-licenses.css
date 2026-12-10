@@ -11,8 +11,8 @@
 .app-admin-view .admin-licenses-fields>.admin-licenses-field:first-child{grid-column:1/-1}
 .app-admin-view .admin-licenses-fields .admin-licenses-caption{line-height:1.4;pointer-events:none;cursor:default;color:var(--text)}
 .app-admin-view .admin-licenses-fields .admin-licenses-field:is(:hover,:focus-within)>.admin-licenses-caption{background:transparent;outline:0;box-shadow:none}
-.app-admin-view .admin-licenses :is(input,select){box-sizing:border-box;min-width:0;width:100%;height:var(--fc-control-height-regular);min-height:var(--fc-control-height-regular);margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:var(--fc-radius-control);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
-.app-admin-view .admin-licenses input::placeholder{color:var(--muted)}
+.app-admin-view .admin-licenses :is(input,select,textarea){box-sizing:border-box;min-width:0;width:100%;height:var(--fc-control-height-regular);min-height:var(--fc-control-height-regular);margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:var(--fc-radius-control);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.app-admin-view .admin-licenses :is(input,textarea)::placeholder{color:var(--muted)}
 .app-admin-view .admin-licenses :is(input,button,[role="option"]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-admin-view .admin-licenses :is(input,select):disabled{opacity:.55;cursor:default}
 .app-admin-view .admin-licenses-search{display:flex;align-items:stretch;gap:8px;min-width:0}

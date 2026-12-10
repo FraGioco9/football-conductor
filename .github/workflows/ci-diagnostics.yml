@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       diagnostic:
-        description: Fixed local diagnostic to execute
+        description: Fixed diagnostic to execute (preview-cutover is read-only HTTPS)
         type: choice
         required: true
         options:
@@ -14,6 +14,7 @@ on:
           - engine-contact
           - engine-pressure
           - progression-scale
+          - preview-cutover
       expected_sha:
         description: Exact SHA of the selected branch
         type: string
@@ -38,7 +39,7 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY_ID" == 1405554413 && "$GITHUB_REPOSITORY" == FraGioco9/football-conductor ]]
           [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
           [[ "$GITHUB_REF" == refs/heads/* && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
-          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale) ;; *) exit 1 ;; esac
+          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale|preview-cutover) ;; *) exit 1 ;; esac
   players:
     needs: verify
     if: ${{ inputs.diagnostic == 'players' }}
@@ -58,19 +59,19 @@ jobs:
           node-version: '22'
       - name: Generate and validate isolated test cohorts
         run: |
-          mkdir -p "$RUNNER_TEMP/fa-ci-artifacts"
+          mkdir -p "$RUNNER_TEMP/fc-ci-artifacts"
           node --check tools/players-name-pools.mjs
           node --test tests/players-name-pools.test.mjs
           node --check tools/players-generation-trial.mjs
           node --test tests/players-generator-runtime-parity.test.mjs
           node --check tools/players-generation-audit.mjs
-          node tools/players-generation-audit.mjs --self-test > "$RUNNER_TEMP/fa-ci-artifacts/players-role-audit-self-test.json"
-          node tools/players-generation-audit.mjs --count 1000 > "$RUNNER_TEMP/fa-ci-artifacts/players-role-audit-3000.json"
+          node tools/players-generation-audit.mjs --self-test > "$RUNNER_TEMP/fc-ci-artifacts/players-role-audit-self-test.json"
+          node tools/players-generation-audit.mjs --count 1000 > "$RUNNER_TEMP/fc-ci-artifacts/players-role-audit-3000.json"
           node --input-type=module <<'AUDIT'
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
           import {join} from 'node:path';
-          const report=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'fa-ci-artifacts','players-role-audit-3000.json'),'utf8'));
+          const report=JSON.parse(readFileSync(join(process.env.RUNNER_TEMP,'fc-ci-artifacts','players-role-audit-3000.json'),'utf8'));
           assert.equal(report.pooled.n,3000);
           assert.equal(Object.keys(report.pooled.roles).length,14);
           assert.equal(report.coherence_mix_proposed,.60);
@@ -143,17 +144,17 @@ jobs:
             proposed:report.pooled.contrasts[key]
           }));
           AUDIT
-          node tools/players-generation-trial.mjs --self-test > "$RUNNER_TEMP/fa-ci-artifacts/players-self-test.json"
+          node tools/players-generation-trial.mjs --self-test > "$RUNNER_TEMP/fc-ci-artifacts/players-self-test.json"
           node --check tools/players-suitability-extremes-qa.mjs
 
-          node tools/players-generation-trial.mjs --count 3 --seed fixed-75 --primary-suitability 75 --out "$RUNNER_TEMP/fa-ci-artifacts/players-fixed-75.json" > /dev/null
-          node tools/players-generation-trial.mjs --count 3 --seed range-65-80 --primary-suitability 65:80 --out "$RUNNER_TEMP/fa-ci-artifacts/players-range-65-80.json" > /dev/null
+          node tools/players-generation-trial.mjs --count 3 --seed fixed-75 --primary-suitability 75 --out "$RUNNER_TEMP/fc-ci-artifacts/players-fixed-75.json" > /dev/null
+          node tools/players-generation-trial.mjs --count 3 --seed range-65-80 --primary-suitability 65:80 --out "$RUNNER_TEMP/fc-ci-artifacts/players-range-65-80.json" > /dev/null
           node --input-type=module <<'SUITABILITY'
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
           import {join} from 'node:path';
           import {calculatePositionSuitability} from './tools/players-generation-trial.mjs';
-          const dir=join(process.env.RUNNER_TEMP,'fa-ci-artifacts');
+          const dir=join(process.env.RUNNER_TEMP,'fc-ci-artifacts');
           for(const [file,low,high] of [['players-fixed-75.json',75,75],
            ['players-range-65-80.json',65,80]]){
            const trial=JSON.parse(readFileSync(join(dir,file),'utf8'));
@@ -206,14 +207,14 @@ jobs:
           assert.equal(previous55sha,createHash('sha256').update(JSON.stringify(previous55Replay,null,2)+'\n').digest('hex'));
           console.log('Seeded previous-55% 1k replay SHA-256:',previous55sha);
           REPLAY
-          node tools/players-generation-trial.mjs --count 100 --seed fa-official-trial-01 --out "$RUNNER_TEMP/fa-ci-artifacts/players-trial-100.json" > "$RUNNER_TEMP/fa-ci-artifacts/players-100-summary.json"
-          node tools/players-generation-trial.mjs --count 1000 --seed fa-official-trial-01 --out "$RUNNER_TEMP/fa-ci-artifacts/players-trial-1000.json" > "$RUNNER_TEMP/fa-ci-artifacts/players-1000-summary.json"
-          node tools/players-suitability-extremes-qa.mjs --audit-path "$RUNNER_TEMP/fa-ci-artifacts/players-role-audit-3000.json" --trial-path "$RUNNER_TEMP/fa-ci-artifacts/players-trial-1000.json" --out "$RUNNER_TEMP/fa-ci-artifacts/players-extreme-role-qa.json"
+          node tools/players-generation-trial.mjs --count 100 --seed fa-official-trial-01 --out "$RUNNER_TEMP/fc-ci-artifacts/players-trial-100.json" > "$RUNNER_TEMP/fc-ci-artifacts/players-100-summary.json"
+          node tools/players-generation-trial.mjs --count 1000 --seed fa-official-trial-01 --out "$RUNNER_TEMP/fc-ci-artifacts/players-trial-1000.json" > "$RUNNER_TEMP/fc-ci-artifacts/players-1000-summary.json"
+          node tools/players-suitability-extremes-qa.mjs --audit-path "$RUNNER_TEMP/fc-ci-artifacts/players-role-audit-3000.json" --trial-path "$RUNNER_TEMP/fc-ci-artifacts/players-trial-1000.json" --out "$RUNNER_TEMP/fc-ci-artifacts/players-extreme-role-qa.json"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readFileSync,writeFileSync} from 'node:fs';
           import {join} from 'node:path';
-          const base=join(process.env.RUNNER_TEMP,'fa-ci-artifacts');
+          const base=join(process.env.RUNNER_TEMP,'fc-ci-artifacts');
           const small=JSON.parse(readFileSync(join(base,'players-trial-100.json'),'utf8'));
           const trial=JSON.parse(readFileSync(join(base,'players-trial-1000.json'),'utf8'));
           const self=JSON.parse(readFileSync(join(base,'players-self-test.json'),'utf8'));
@@ -279,13 +280,13 @@ jobs:
           # Phase-1 evidence: three independent 1k cohorts, four forced country
           # pairs and manual-name marginals. This is observational QA only.
           node --check tools/players-generation-phase1-qa.mjs
-          node tools/players-generation-phase1-qa.mjs --json "$RUNNER_TEMP/fa-ci-artifacts/players-phase1-qa.json" --markdown "$RUNNER_TEMP/fa-ci-artifacts/players-phase1-qa.md"
+          node tools/players-generation-phase1-qa.mjs --json "$RUNNER_TEMP/fc-ci-artifacts/players-phase1-qa.json" --markdown "$RUNNER_TEMP/fc-ci-artifacts/players-phase1-qa.md"
       - name: Retain trial evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: player-generation-trial-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fa-ci-artifacts/
+          path: ${{ runner.temp }}/fc-ci-artifacts/
           if-no-files-found: warn
           retention-days: 7
   engine-regulation:
@@ -506,3 +507,23 @@ jobs:
           path: ${{ runner.temp }}/d12-f4-scale.log
           if-no-files-found: warn
           retention-days: 7
+  preview-cutover:
+    name: BR-10C-03 read-only hosted Preview probe
+    needs: verify
+    if: ${{ inputs.diagnostic == 'preview-cutover' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact branch head
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute fixed anonymous HTTPS checks (no credentials or writes)
+        run: node tools/preview-cutover-readonly.mjs

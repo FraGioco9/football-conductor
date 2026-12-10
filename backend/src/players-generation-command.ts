@@ -1,3 +1,6 @@
+import {BIRTHPLACE_CATALOG,resolveClubGeography} from './player-birthplace-catalog.mjs';
+import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 // Admin-only two-phase player generation: server-owned preview, explicit atomic D1 commit.
 // All data belongs to the configured Worker DB pool, never browser storage or public account tables.
 import {ApiError} from './errors.ts';
@@ -7,7 +10,7 @@ import {readWorld} from './world-repository.ts';
 import {sessionGuard} from './command-guards.ts';
 import {expiredPlayerPreviewDelete} from './player-preview-retention.ts';
 import {abortUnless} from './atomic-guard.ts';
-import {COUNTRIES,ATTRIBUTES,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
@@ -16,7 +19,7 @@ import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} fr
 
 const nationalityCodes=new Set(COUNTRIES.map((c:{code:string})=>c.code));
 const roles=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
-const fields=new Set('count seed firstName lastName primaryNationality secondaryNationality age height preferredFoot primaryPosition allowedPositions secondaryCount secondaryPositions allowedSecondaries secondaryPositionPolicy attributeDispersion goalkeeperSuitability positionRelationship developmentAptitude primarySuitability attributes'.split(' '));
+const fields=new Set('count seed firstName lastName primaryNationality secondaryNationality age height preferredFoot primaryPosition allowedPositions secondaryCount secondaryPositions allowedSecondaries secondaryPositionPolicy attributeDispersion goalkeeperSuitability positionRelationship developmentAptitude primarySuitability attributes club birthplaceCountry birthplaceRegion birthplaceCity'.split(' '));
 const pattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DAY=86400;
 type Data=Record<string,unknown>;
@@ -26,6 +29,14 @@ function validateRange(x:unknown,min:number,max:number){
  if(Number.isSafeInteger(x))return (x as number)>=min&&(x as number)<=max;
  return Array.isArray(x)&&x.length===2&&x.every(Number.isSafeInteger)&&x[0]>=min&&x[1]<=max&&x[0]<=x[1];
 }
+// Committed history remains readable; pending previews must obey the new cap.
+function validGeneratedAttributes(candidate:unknown){
+ if(!candidate||typeof candidate!=='object'||!isFormationClubId((candidate as Data).formationClubId))return false;
+ const attributes=(candidate as Data).attributes;
+ if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
+ const values=attributes as Data;
+ return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=GENERATED_ATTRIBUTE_MAX);
+}
 function normalizeOptions(value:unknown){
  if(!value||typeof value!=='object'||Array.isArray(value))throw invalid();
  const src=value as Data;
@@ -33,6 +44,15 @@ function normalizeOptions(value:unknown){
  const options:Data={};
  for(const [k,v] of Object.entries(src)){
   if(k==='count'){if(!Number.isInteger(v)||Number(v)<1||Number(v)>1000)throw invalid();}
+  else if(k==='club'){
+   if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(',')!=='clubId,countryId')throw invalid();
+   const c=v as Data;
+   if(typeof c.countryId!=='string'||!Number.isSafeInteger(c.clubId))throw invalid();
+   try{resolveClubGeography(c.countryId,c.clubId as number);}catch{throw invalid();}
+  }
+  else if(k==='birthplaceCountry'){if(typeof v!=='string'||(v!=='auto'&&!BIRTHPLACE_CATALOG.some(b=>b.code===v)))throw invalid();}
+  else if(k==='birthplaceRegion'){if(typeof v!=='string'||!v.length)throw invalid();}
+  else if(k==='birthplaceCity'){if(v!=='auto'&&(!Number.isSafeInteger(v)||Number(v)<1))throw invalid();}
   else if(k==='seed'){if(typeof v!=='string'||v.length<1||v.length>64||/[\r\n]/.test(v))throw invalid();}
   else if(['firstName','lastName'].includes(k)){if(typeof v!=='string'||!v.trim()||v.length>100||/[\u0000-\u001f]/.test(v)||v!==v.normalize('NFC'))throw invalid();}
   else if(k==='primaryNationality'){if(typeof v!=='string'||!nationalityCodes.has(v))throw invalid();}
@@ -49,7 +69,7 @@ function normalizeOptions(value:unknown){
   else if(k==='secondaryCount'){if(!Number.isSafeInteger(v)||Number(v)<0||Number(v)>5)throw invalid();}
   else if(k==='attributes'){
    if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(a=>!ATTRIBUTES.includes(a)))throw invalid();
-   for(const val of Object.values(v))if(!validateRange(val,1,99))throw invalid();
+   for(const val of Object.values(v))if(!validateRange(val,1,GENERATED_ATTRIBUTE_MAX))throw invalid();
   }
   else if(['age','height','developmentAptitude','primarySuitability'].includes(k)){
    const bounds=k==='age'?[16,19]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
@@ -59,6 +79,13 @@ function normalizeOptions(value:unknown){
  }
  if(options.primaryNationality&&typeof options.secondaryNationality==='string'&&options.secondaryNationality===options.primaryNationality)throw invalid();
  if(Array.isArray(options.secondaryNationality)&&options.secondaryNationality.includes(options.primaryNationality))throw invalid();
+ const country=options.birthplaceCountry??'auto',region=options.birthplaceRegion??'auto',city=options.birthplaceCity??'auto';
+ if(country==='auto'){
+  if(region!=='auto'||city!=='auto')throw invalid();
+ }else{
+  const bank=BIRTHPLACE_CATALOG.find(b=>b.code===country);
+  if(!bank||!bank.cities.some(c=>(region==='auto'||c.region_id===region)&&(city==='auto'||c.id===city)))throw invalid();
+ }
  return options;
 }
 export function playerRecord(candidate:any){
@@ -66,6 +93,8 @@ export function playerRecord(candidate:any){
  return {
   first_name:candidate.first_name,last_name:candidate.last_name,display_name:candidate.display_name,
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
+  birthplace:projectFootballerBirthplace(candidate.birthplace),
+  formationClubId:candidate.formationClubId,
   initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
   secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude
@@ -80,7 +109,7 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
  const requested=safePlayerOptions(input);
  // Auto is a fresh cryptographically random seed per preview, not the CLI's fixed
  // reproducibility fixture. A manually provided seed remains fully deterministic.
- const options={...requested,seed:requested.seed??'fa-auto-'+crypto.randomUUID()};
+ const options={...requested,birthplaceEnabled:true,seed:requested.seed??'fc-auto-'+crypto.randomUUID()};
  const world=await readWorld(db);
  let trial:ReturnType<typeof generateTrialWithCatalog>;
  try{trial=generateTrialWithCatalog(options,catalog??(catalog=loadRuntimePlayerCatalog()));}
@@ -116,6 +145,7 @@ export async function readPlayerGenerationDraft(db:Database,session:AdminSession
   throw new ApiError(409,'stale_players_preview');
  const stored=JSON.parse(draft.candidates_json) as Data[];
  if(!Array.isArray(stored)||stored.length!==draft.count)throw new ApiError(503,'players_preview_unavailable');
+ if(draft.status==='preview'&&!stored.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
  // Snapshot intentionally omits ephemeral ids. Reconstruct them for authorized reads.
  const candidates:Data[]=stored.map((player,index)=>({...player,marketValueBaseCc:calculatePlayerMarketValueBaseCc(player as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')}));
  const countries:Record<string,number>={};
@@ -162,6 +192,8 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  if(draft.status!=='preview'||draft.expires_at<=now)throw new ApiError(409,'players_preview_expired');
 
  if(world.phase==='closed')throw new ApiError(409,'players_season_closed');
+ const pending=JSON.parse(draft.candidates_json) as unknown;
+ if(!Array.isArray(pending)||pending.length!==draft.count||!pending.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
 
  // Permanent IDs are assigned from SQLite AUTOINCREMENT high-water (not MAX(id));
  // explicit allocation lets us generate ID-dependent faces BEFORE the atomic batch.
@@ -190,8 +222,8 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   await db.batch([
    sessionGuard(db,session,now),
    abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND phase<>'closed'",[world.generation,world.seasonNumber]),
-   abortUnless(db,"SELECT 1 FROM player_generation_drafts WHERE id=? AND account_id=? AND status='preview' AND expires_at>? AND world_generation=? AND season_number=?",
-    [id,session.unified!.playerId,now,world.generation,world.seasonNumber]),
+   abortUnless(db,"SELECT 1 FROM player_generation_drafts WHERE id=? AND account_id=? AND status='preview' AND expires_at>? AND world_generation=? AND season_number=? AND candidates_json=?",
+    [id,session.unified!.playerId,now,world.generation,world.seasonNumber,draft.candidates_json]),
    abortUnless(db,"SELECT 1 WHERE COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0)=?",[lastId]),
    db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)
     SELECT ?+CAST(j.key AS INTEGER)+1, ?,?,?,

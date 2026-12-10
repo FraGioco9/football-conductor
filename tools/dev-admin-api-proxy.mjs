@@ -164,7 +164,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  if(method==='GET|POST'?!['GET','POST'].includes(req.method):req.method!==method)return reply(res,405,'method_not_allowed');
  if((clubRoleMethod||training)&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  const chunks=[];let length=0;
- try{for await(const chunk of req){length+=chunk.length;if(length>(devOperator?DEV_OPERATOR_MAX_BYTES:training?256*1024:4096))return reply(res,413,'request_too_large');chunks.push(chunk)}}catch{return reply(res,400,'invalid_request')}
+ try{for await(const chunk of req){length+=chunk.length;if(length>(devOperator?DEV_OPERATOR_MAX_BYTES:raw==='/api/admin/support'?800*1024:training?256*1024:4096))return reply(res,413,'request_too_large');chunks.push(chunk)}}catch{return reply(res,400,'invalid_request')}
  const headers={};for(const key of anonymousRead?[]:['origin','content-type','cookie','x-csrf-token','idempotency-key','accept'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
  // Preserve the validated external loopback host for the Worker's exact-origin check.
  if(!publicRead)headers.host=req.headers.host;
@@ -189,10 +189,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(singlePlayer){
      const canonical=response.headers['x-fc-cc-denomination'],legacy=response.headers['x-fa-cc-denomination'];
      const version='cc-denomination-v2';
-     if((canonical===undefined||canonical===version)&&(legacy===undefined||legacy===version)){
-      if(canonical===version)out['X-FC-CC-Denomination']=version;
-      if(legacy===version)out['X-FA-CC-Denomination']=version;
-     }
+     if(canonical===version&&legacy===undefined)out['X-FC-CC-Denomination']=version;
     }
     res.writeHead(response.statusCode||503,out);res.end(Buffer.concat(parts));resolve(true);
    });

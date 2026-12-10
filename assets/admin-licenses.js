@@ -121,8 +121,10 @@
     options[active].scrollIntoView({block:'nearest'});
     if(event.target!==search)options[active].focus();
    });
-   doc.addEventListener('pointerdown',event=>{if(!wrap.contains(event.target))close()});
+   const outside=event=>{if(!wrap.contains(event.target))close()};
+   doc.addEventListener('pointerdown',outside);
    select.addEventListener('change',sync);
+   sync.dispose=()=>{close();doc.removeEventListener('pointerdown',outside);select.removeEventListener('change',sync);const i=dropdownClosers.indexOf(close);if(i>=0)dropdownClosers.splice(i,1)};
    sync();return sync;
   }
   return mountDropdown;

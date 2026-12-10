@@ -26,7 +26,7 @@ let csrf='',accountId='',generation='',revision=0;
 const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 async function call(method:'GET'|'POST'|'PUT',path:string,payload?:unknown,csrfOverride?:string,key?:string){
  const response=await handleAdmin(new Request(origin+'/api/admin/contracts'+path,{
-  method,headers:{Cookie:'fa_player_local='+token,Origin:origin,
+  method,headers:{Cookie:'fc_player_local='+token,Origin:origin,
    ...(method==='POST'?{'Content-Type':'application/json','X-CSRF-Token':csrfOverride??csrf,...(key?{'Idempotency-Key':key}:{})}:{})},
   body:method==='POST'?JSON.stringify(payload):undefined
  }),service);

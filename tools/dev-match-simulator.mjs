@@ -1,0 +1,46 @@
+// Protected Debug only. This module never reads or writes the authoritative world.
+// The score/ET/penalty authority remains the existing official simulator.
+import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
+
+export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v1';
+const competitionPattern=/^(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])$/;
+const clubPattern=/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/;
+const fail=reason=>{throw new TypeError('Invalid Debug match: '+reason)};
+
+export function debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,homeClubId,awayClubId}){
+ if(typeof datasetSeed!=='string'||datasetSeed.length<16||
+    !Number.isSafeInteger(season)||season<1||season>6||
+    !competitionPattern.test(competitionId)||
+    typeof fixtureId!=='string'||!fixtureId.trim()||
+    !clubPattern.test(homeClubId)||!clubPattern.test(awayClubId)||homeClubId===awayClubId)
+  fail('identity');
+ return {
+  matchKey:JSON.stringify([DEBUG_MATCH_DATASET_VERSION,season,competitionId,fixtureId,homeClubId,awayClubId]),
+  seed:JSON.stringify([DEBUG_MATCH_DATASET_VERSION,datasetSeed,season])
+ };
+}
+
+/** The caller supplies the isolated roster snapshots and the fixture context.
+ * Empty rosters deliberately invoke the simulator's existing team fallback.
+ * Do not substitute fictional player IDs or invent goals, events or penalties.
+ */
+export async function simulateDebugMatch({datasetSeed,season,competitionId,fixtureId,
+ homeClubId,awayClubId,homeRoster,awayRoster,context}){
+ if(!Array.isArray(homeRoster)||!Array.isArray(awayRoster))fail('explicit roster snapshots required');
+ const {matchKey,seed}=debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,homeClubId,awayClubId});
+ const result=await simulateMatchV1({matchKey,seed,homeClubId,awayClubId,homeRoster,awayRoster,context});
+ return {
+  source:'debug',datasetVersion:DEBUG_MATCH_DATASET_VERSION,
+  simulatorVersion:LINEUP_SIMULATOR_VERSION,season,competitionId,fixtureId,
+  matchKey,sourceSeedHash:result.sourceSeedHash,homeClubId,awayClubId,
+  mode:result.mode,context:result.context,neutral:result.neutral,
+  homeGoals:result.homeGoals,awayGoals:result.awayGoals,
+  regulation:{...result.regulation},extraTime:result.extraTime?{...result.extraTime}:null,
+  afterExtraTime:result.extraTime!==null,
+  penalties:result.penalties?{
+   homeId:homeClubId,awayId:awayClubId,
+   homeGoals:result.penalties.home,awayGoals:result.penalties.away
+  }:null,
+  resolution:result.resolution,winnerClubId:result.winnerClubId
+ };
+}

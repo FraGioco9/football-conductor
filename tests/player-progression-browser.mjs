@@ -25,7 +25,7 @@ export async function verifyPlayerProgression(browser,{engine='chromium'}={}){
    },{theme,language});
    await page.route('**/api/world',r=>r.fulfill({json:{world}}));
    // Intercept the canonical profile URL only; the response denomination marker remains required.
-   await page.route('**/api/players/7',r=>{profileReads++;return r.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic Progression QA',first_name:'Synthetic',last_name:'QA',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:end}}});});
+   await page.route('**/api/players/7',r=>{profileReads++;return r.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic Progression QA',first_name:'Synthetic',last_name:'QA',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:end}}});});
    await page.route('**/api/players/7/progression*',async r=>{
     const u=new URL(r.request().url()),q=u.searchParams,view=q.get('view')??'chart',kind=view==='overview'?'last_28':q.get('period')??'season';
     assert.equal(r.request().method(),'GET');assert.equal(q.has('attributes'),false);requests.push(u.search);
@@ -408,10 +408,28 @@ export async function verifyPlayerProgression(browser,{engine='chromium'}={}){
    const actionStyle=await selectAll.evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,background:s.backgroundColor};});
    assert.equal(actionStyle.border,'0px');assert.match(actionStyle.background,/^(?:transparent|rgba\(0, 0, 0, 0\))$/);
    const keyFilter=panel.locator('[data-progression-action="key"]'),supportFilter=panel.locator('[data-progression-action="supporting"]');
+   const selectedAttributes=()=>panel.locator('.app-progression-attribute[aria-pressed="true"]').evaluateAll(rows=>rows.map(r=>r.dataset.progressionAttribute).sort());
+   const beforeTiers=requests.length;
+   assert.deepEqual(await selectedAttributes(),['passing','technique']);
+   assert.equal(await supportFilter.getAttribute('aria-pressed'),'mixed');
    await keyFilter.click();
-   assert.deepEqual((await panel.locator('.app-progression-attribute[aria-pressed="true"]').evaluateAll(rows=>rows.map(r=>r.dataset.progressionAttribute))).sort(),['composure','heading','positioning','shooting']);
+   assert.deepEqual(await selectedAttributes(),['composure','heading','passing','positioning','shooting','technique']);
+   assert.equal(await keyFilter.getAttribute('aria-pressed'),'true');
    await supportFilter.click();
-   assert.deepEqual((await panel.locator('.app-progression-attribute[aria-pressed="true"]').evaluateAll(rows=>rows.map(r=>r.dataset.progressionAttribute))).sort(),['agility','speed','strength','technique']);
+   const combined=['agility','composure','heading','passing','positioning','shooting','speed','strength','technique'];
+   assert.deepEqual(await selectedAttributes(),combined);
+   assert.equal(await keyFilter.getAttribute('aria-pressed'),'true');
+   assert.equal(await supportFilter.getAttribute('aria-pressed'),'true');
+   assert.equal(await plot.locator('.app-progression-series').count(),combined.length);
+   assert.deepEqual(new URL(page.url()).searchParams.get('attributes').split(',').sort(),combined);
+   await keyFilter.click();
+   assert.deepEqual(await selectedAttributes(),['agility','passing','speed','strength','technique']);
+   assert.equal(await keyFilter.getAttribute('aria-pressed'),'false');
+   assert.equal(await supportFilter.getAttribute('aria-pressed'),'true');
+   await supportFilter.click();
+   assert.deepEqual(await selectedAttributes(),['passing']);
+   assert.equal(await supportFilter.getAttribute('aria-pressed'),'false');
+   assert.equal(requests.length,beforeTiers,'tier toggles are presentation-only');
    await selectAll.click();
    await clearAll.waitFor({state:'visible'});
    await selectAll.waitFor({state:'hidden'});
