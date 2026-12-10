@@ -1,4 +1,5 @@
 import {nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
+import {resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown} from './native-team-movement.mjs';
 export {planNativeSupport,planNativeDefense,planNativeFootballMovement,planCollectiveSupport,planCollectiveDefense,planCollectiveApproaches,planNativeKeeperHighIntercept,planNativeKeeperCloseDown,NATIVE_HIGH_HAND_MAX_Z} from './native-team-movement.mjs';
@@ -696,8 +697,7 @@ export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interce
 export function resolveLabCarryReceiptPhase(fixture,{collective=false,openCarry,opposedCarry,soloPhase,observeDribblePhase}={}){
  if(openCarry?.carryIntent)return {carryPhase:openCarry.phase};
  if(!collective&&fixture.id==='carry-solo')return {carryPhase:soloPhase};
- if(openCarry)return {carryPhase:openCarry.phase};
- if(opposedCarry)return {carryPhase:opposedCarry.phase};
+ if(openCarry||opposedCarry)return resolveNativeCarryReceiptPhase({openCarry,opposedCarry});
  if(!collective&&fixture.id==='dribble-1v1'){
   const phase=observeDribblePhase();
   if(phase!==null)return {carryPhase:phase};
