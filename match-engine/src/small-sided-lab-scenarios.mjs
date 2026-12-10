@@ -838,6 +838,10 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
  // SE-04B.18: the fixture binds the original solo actor once. This is
  // only an identity, not ownership, a movement command or contact authority.
  const binding=freeze({fixture,soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
+  // SE-04B.19: only fixture eligibility; the mover still validates
+  // the live sample, phase, previous tick and original physical state.
+  exerciseCapabilities:freeze({block:!!fixture.blockStart,interception:!!fixture.interceptionStart,
+   directedDribble:fixture.id==='dribble-1v1',keeperDuel:fixture.id==='keeper-1v1'}),
   delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
