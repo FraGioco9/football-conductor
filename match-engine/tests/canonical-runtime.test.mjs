@@ -840,3 +840,45 @@ test('SE-04B.16 legacy kinematic duty classification stays in the bound session'
  assert.ok(!source.includes("const isolatedDuel=!collectiveApproaches"));
  console.log('SE_04B16_KINEMATIC_DUTY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.17: keep the two original keeper-facing fixture predicates
+// separate; collective native role/active checks and turn caps stay owned by the mover.
+test('SE-04B.17 legacy keeper facing and feedback duties stay separate in the bound session',async()=>{
+ const {createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0;
+ const selected={movement:0,feedback:0,blockMovementOnly:0};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const binding=createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture;
+   assert.ok(Object.isFrozen(binding));assert.equal(fixture.staged.length,22);bindings++;
+   for(const p of fixture.staged){
+    const movement=(fixture.id==='keeper-1v1'||fixture.blockStart)&&p.id===fixture.opponent+'-1';
+    const feedback=fixture.id==='keeper-1v1'&&p.id===fixture.opponent+'-1';
+    assert.equal(binding.keeperFacingDuty(p),movement);comparisons++;
+    assert.equal(binding.keeperFeedbackFacingDuty(p),feedback);comparisons++;
+    if(movement)selected.movement++;
+    if(feedback)selected.feedback++;
+    if(movement&&!feedback){assert.equal(fixture.blockStart,true);selected.blockMovementOnly++;}
+   }
+  }
+ }
+ assert.equal(bindings,80);assert.equal(comparisons,3520);
+ assert.deepEqual(selected,{movement:16,feedback:8,blockMovementOnly:8});
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes("collectiveApproaches?p.role==='goalkeeper'&&smallActive.has(p.id)"));
+ assert.ok(source.includes("options.researchCollectiveApproaches===true&&p.role==='goalkeeper'"));
+ assert.ok(source.includes('movementSession?.keeperFacingDuty(p)'));
+ assert.ok(source.includes('movementSession?.keeperFeedbackFacingDuty(p)'));
+ assert.ok(!source.includes("(smallSided?.id==='keeper-1v1'||smallSided?.blockStart)&&p.id===smallSided.opponent+'-1'"));
+ assert.ok(!source.includes("smallSided.id==='keeper-1v1'&&p.id===smallSided.opponent+'-1'"));
+ console.log('SE_04B17_KEEPER_FACING_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,independentWorldMatches:0,status:'PASS'}));
+});

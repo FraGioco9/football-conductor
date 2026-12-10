@@ -810,6 +810,16 @@ function createKinematicDutyProvider(fixture){
   interceptionChase:fixture.interceptionStart&&player.id===fixture.opponent+'-2'
  });
 }
+// SE-04B.17: translate only legacy fixture keeper orientation duties.
+ // The ordinary movement and post-solver feedback predicates differ:
+ // block-start faces the ball during movement, but only keeper-1v1
+ // preserves that turn through legacy measured body reconciliation.
+function createKeeperFacingDutyProvider(fixture){
+ return player=>(fixture.id==='keeper-1v1'||fixture.blockStart)&&player.id===fixture.opponent+'-1';
+}
+function createKeeperFeedbackFacingDutyProvider(fixture){
+ return player=>fixture.id==='keeper-1v1'&&player.id===fixture.opponent+'-1';
+}
 const movementSessionBindings=new WeakMap();
 function movementFixtureConfiguration(options){
  return options.researchSmallSidedSituation===undefined?null:{
@@ -829,6 +839,8 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
   kinematicDuty:createKinematicDutyProvider(fixture),
+  keeperFacingDuty:createKeeperFacingDutyProvider(fixture),
+  keeperFeedbackFacingDuty:createKeeperFeedbackFacingDutyProvider(fixture),
   advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
   receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
   keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),
