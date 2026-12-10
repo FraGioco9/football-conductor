@@ -835,7 +835,10 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
  const config=movementFixtureConfiguration(options);
  if(config===null)return null;
  const fixture=smallSidedSetup(config.id,config.side,canonicalPlayers,config.setup);
- const binding=freeze({fixture,delivery:createDeliveryDestinationIntentProvider(fixture),
+ // SE-04B.18: the fixture binds the original solo actor once. This is
+ // only an identity, not ownership, a movement command or contact authority.
+ const binding=freeze({fixture,soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
+  delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
   kinematicDuty:createKinematicDutyProvider(fixture),

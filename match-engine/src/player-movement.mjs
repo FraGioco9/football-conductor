@@ -1898,6 +1898,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  if(runningActor)runningLabIntent(options.researchRunningScenario,options.researchRunningSide,0);
  const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
  const smallSided=movementSession?.fixture??null;
+ const soloCarryActorId=movementSession?.soloCarryActorId??null;
  if(smallSided?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
@@ -2237,13 +2238,13 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   let requestedCarry=rawCarryRequest;
    if(researchCarryAttributes!==null&&options.researchSoloCarryLockedPhase===undefined&&!rawCarryRequest)
     throw new TypeError('Directional Carry profile requires explicit movement input');
-  if(requestedCarry&&(smallSided?.id!=='carry-solo'||
+  if(requestedCarry&&(soloCarryActorId===null||
      options.researchHistoricalCarryMotion===true||
      options.researchNativeFixedCarry===true||options.researchSoloCarryLockedPhase!==undefined))
    throw new TypeError('Explicit Carry movement requires current unlocked solo');
   // Exercise input addresses only its original attacker; never transfer
   // a requested movement to the defender if control changes hands.
-  const explicitCarryActorId=requestedCarry?smallSided.side+'-10':null;
+  const explicitCarryActorId=requestedCarry?soloCarryActorId:null;
   if(rawCarryRequest&&!rawCarryRequest.stop){
    const actor=players.find(p=>p.id===explicitCarryActorId);
    const resolved=resolveDirectionalCarryRequest({requested:rawCarryRequest,previous:lastCarryDirectionRequest,
@@ -2310,11 +2311,11 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
      priorKeeperRebound.reboundTick>tick||!realBallVelocity||
      ![realBallVelocity.x,realBallVelocity.y].every(finite)))
    throw new TypeError('Keeper rebound pursuit requires the prior original live sample');
-  if(smallSided?.id==='carry-solo'){
+  if(soloCarryActorId!==null){
    if(!realBallVelocity||
       ![realBallVelocity.x,realBallVelocity.y].every(finite))
     throw new TypeError('Solo phase requires the current original Rapier ball velocity');
-   const actor=players.find(p=>p.id===smallSided.side+'-10');
+   const actor=players.find(p=>p.id===soloCarryActorId);
    currentSoloCarryPhase=advanceSoloCarryPhase({
     previousPhase:currentSoloCarryPhase?.phase??
      options.researchSoloCarryLockedPhase??'control',tick:tick+1,
@@ -2575,8 +2576,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    // canonical runner target. As the player catches up, smoothly remove
    // that lookahead to avoid over-running and repeated shoe-ball impacts.
    // No direct player displacement, shoe event, ball impulse or ownership.
-   const sprintPursuitRunner=smallSided?.id==='carry-solo'?
-    players.find(p=>p.id===smallSided.side+'-10'):null;
+   const sprintPursuitRunner=soloCarryActorId!==null?
+    players.find(p=>p.id===soloCarryActorId):null;
    const nativeFixedOffset=options.researchHistoricalCarryMotion===true&&options.researchNativeFixedCarry===true?
     nativeCarryPursuitOffset({phase:currentSoloCarryPhase.phase,configuration:currentSoloCarryPhase,
      player:sprintPursuitRunner,ball,velocity:realBallVelocity,sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}):null;

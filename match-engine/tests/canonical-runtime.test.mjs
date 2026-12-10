@@ -882,3 +882,47 @@ test('SE-04B.17 legacy keeper facing and feedback duties stay separate in the bo
  assert.ok(!source.includes("smallSided.id==='keeper-1v1'&&p.id===smallSided.opponent+'-1'"));
  console.log('SE_04B17_KEEPER_FACING_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.18: bind the original solo exercise actor without transferring
+// movement/contact authority to the current ball controller.
+test('SE-04B.18 solo carry identity belongs to the authenticated movement session',async()=>{
+ const {createSmallSidedMovementSession,resolveSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0,selected=0,closed=0;
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra};
+   const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture;
+   assert.ok(Object.isFrozen(binding));assert.equal(fixture.staged.length,22);bindings++;
+   assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+   assert.throws(()=>resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,{...binding}),/Matching canonical movement session binding required/);
+   assert.throws(()=>resolveSmallSidedMovementSession({...options,researchSmallSidedSide:side==='home'?'away':'home'},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),/Matching canonical movement session binding required/);
+   const expected=fixture.id==='carry-solo'?fixture.side+'-10':null;
+   assert.equal(binding.soloCarryActorId,expected);
+   if(expected===null)closed++;
+   else assert.ok(fixture.activeIds.includes(expected));
+   for(const p of fixture.staged){
+    const legacySelected=fixture.id==='carry-solo'&&p.id===fixture.side+'-10';
+    assert.equal(p.id===binding.soloCarryActorId,legacySelected);comparisons++;
+    if(legacySelected)selected++;
+   }
+  }
+ }
+ assert.equal(bindings,80);assert.equal(comparisons,1760);assert.equal(selected,8);assert.equal(closed,72);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('const soloCarryActorId=movementSession?.soloCarryActorId??null;'));
+ assert.ok(source.includes('const explicitCarryActorId=requestedCarry?soloCarryActorId:null;'));
+ assert.ok(source.includes('const sprintPursuitRunner=soloCarryActorId!==null?'));
+ assert.ok(source.includes('if(soloCarryActorId!==null){'));
+ assert.ok(!source.includes("const explicitCarryActorId=requestedCarry?smallSided.side+'-10'"));
+ assert.ok(!source.includes("const sprintPursuitRunner=smallSided?.id==='carry-solo'"));
+ console.log('SE_04B18_SOLO_CARRY_ACTOR_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected:bindings,wrongSideBindingsRejected:bindings,independentWorldMatches:0,status:'PASS'}));
+});
