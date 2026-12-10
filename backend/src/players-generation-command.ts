@@ -105,6 +105,51 @@ export function safePlayerOptions(input:unknown){
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==1||!Object.prototype.hasOwnProperty.call(input,'options'))throw invalid();
  return normalizeOptions((input as Data).options);
 }
+type ReplayBlockedReason='unsupported_storage_version'|'invalid_replay_metadata'|'invalid_replay_options';
+type PlayerReplay=
+ | {version:1;seedMode:'automatic'|'manual';replayOptions:Data}
+ | {version:1;seedMode:'undetermined';replayOptions:Data;seedCandidate:string}
+ | {version:1;status:'blocked';reason:ReplayBlockedReason};
+const blockedReplay=(reason:ReplayBlockedReason):PlayerReplay=>({version:1,status:'blocked',reason});
+function objectRecord(value:unknown):value is Data{
+ return value!==null&&typeof value==='object'&&!Array.isArray(value);
+}
+// The preview response knows the current request's intent; this is NOT persisted
+// provenance. A subsequent read of the unchanged V0 row must remain conservative.
+function requestedReplay(requested:Data):PlayerReplay{
+ return {version:1,seedMode:Object.hasOwn(requested,'seed')?'manual':'automatic',replayOptions:requested};
+}
+// Strip only the private storage metadata from effective options. Reuse the
+// request validator for replay instead of maintaining a second field allowlist.
+function projectStoredReplay(stored:unknown,effectiveSeed:string):{options:unknown;replay:PlayerReplay}{
+ if(!objectRecord(stored))return {options:stored,replay:blockedReplay('invalid_replay_options')};
+ const {_fcReplay:metadata,...options}=stored;
+ const blocked=(reason:ReplayBlockedReason)=>({options,replay:blockedReplay(reason)});
+ const hasMetadata=Object.hasOwn(stored,'_fcReplay');
+ let mode:'automatic'|'manual'|'undetermined';
+ if(hasMetadata){
+  if(!objectRecord(metadata))return blocked('invalid_replay_metadata');
+  if(Number.isInteger(metadata.version)&&metadata.version!==1)return blocked('unsupported_storage_version');
+  if(Object.keys(metadata).sort().join(',')!=='seedMode,version'||metadata.version!==1||
+     (metadata.seedMode!=='automatic'&&metadata.seedMode!=='manual'))return blocked('invalid_replay_metadata');
+  mode=metadata.seedMode;
+ }else mode=Object.hasOwn(options,'seed')?'undetermined':'automatic';
+ // Opening World and any other internal/unknown option keys fail the same
+ // allowlist validation. The storage-only birthplace flag is never replayed.
+ const {birthplaceEnabled,...candidate}=options;
+ if(Object.hasOwn(options,'birthplaceEnabled')&&birthplaceEnabled!==true)return blocked('invalid_replay_options');
+ let validated:Data;
+ try{validated=safePlayerOptions({options:candidate});}catch{return blocked('invalid_replay_options');}
+ const hasSeed=Object.hasOwn(validated,'seed');
+ if((hasMetadata&&!hasSeed)||(hasSeed&&validated.seed!==effectiveSeed))return blocked('invalid_replay_options');
+ if(mode==='manual')return {options,replay:{version:1,seedMode:mode,replayOptions:validated}};
+ const {seed,...replayOptions}=validated;
+ if(mode==='undetermined'){
+  if(typeof seed!=='string')return blocked('invalid_replay_options');
+  return {options,replay:{version:1,seedMode:mode,replayOptions,seedCandidate:seed}};
+ }
+ return {options,replay:{version:1,seedMode:'automatic',replayOptions}};
+}
 export async function previewPlayerGeneration(db:Database,session:AdminSession,input:unknown,now:number){
  const requested=safePlayerOptions(input);
  // Auto is a fresh cryptographically random seed per preview, not the CLI's fixed
@@ -129,7 +174,7 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
   ]);
  }catch{throw new ApiError(503,'players_preview_unavailable');}
  return {draftId:batchId,worldGeneration:world.generation,seasonNumber:world.seasonNumber,
-  expiresAt,summary:summarize(trial),candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
+  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
 }
 
 /** Reload a server-owned preview for its original Admin actor. No public access or permanent IDs. */
@@ -152,7 +197,7 @@ export async function readPlayerGenerationDraft(db:Database,session:AdminSession
  for(const item of candidates){const code=String(item.nationality??'');countries[code]=(countries[code]??0)+1;}
  return {draftId:draft.id,worldGeneration:draft.world_generation,seasonNumber:draft.season_number,
   expiresAt:draft.expires_at,status:draft.status,summary:{count:draft.count,seed:draft.seed,countries},
-  options:JSON.parse(draft.options_json),candidates};
+  ...projectStoredReplay(JSON.parse(draft.options_json),draft.seed),candidates};
 }
 
 function parseApproval(input:unknown){
