@@ -203,3 +203,26 @@ test('DS-05: all Debug IDs are contiguous, chronological, reversible and progres
  assert.equal(extraTime,65);assert.equal(penalties,28);
  console.log('DEBUG_MATCH_ID_AUDIT '+JSON.stringify({ids:seen,first:'1',last:String(seen),seasons:6,chronological:true,masked:true,extraTime,penalties}));
 });
+
+test('DS-07: every knockout score slot resolves the same match ID before and after qualification',async()=>{
+ const {readDebugMatch,readDebugMatchDay,debugMatchIdForSlot}=await import('../tools/dev-standings-preview-data.mjs');
+ let domestic=0,international=0;
+ const ids=new Set();
+ for(let season=1;season<=6;season++)for(let day=1;day<=56;day++){
+  const end={season,day:56,matchdays:33},early={season,day:1,matchdays:0};
+  for(const game of readDebugMatchDay(season,day,end).filter(g=>g.phaseId!=='league')){
+   const args=[season,game.competitionId,game.phaseId,game.tieId,game.leg];
+   const id=debugMatchIdForSlot(...args,end);
+   assert.equal(id,game.matchId);assert.ok(!ids.has(id));ids.add(id);
+   assert.equal(debugMatchIdForSlot(...args,early),id);
+   const before=readDebugMatch(id,early);
+   assert.equal(before.status,'awaiting_participants');assert.equal(before.result,null);
+   assert.equal(before.homeClubId,null);assert.equal(before.awayClubId,null);
+   assert.deepEqual(readDebugMatch(id,end),game);
+   assert.equal(debugMatchIdForSlot(...args,{season:season-1,day:56,matchdays:33}),null);
+   if(game.competitionId.startsWith('int-'))international++;else domestic++;
+  }
+ }
+ assert.equal(domestic,336);assert.equal(international,252);assert.equal(ids.size,588);
+ console.log('DEBUG_KNOCKOUT_LINK_AUDIT '+JSON.stringify({domestic,international,slots:ids.size,masked:true}));
+});

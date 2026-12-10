@@ -143,7 +143,8 @@
    const played=row.goalsFor!==null,score=played?row.goalsFor+'–'+row.goalsAgainst:'—';
    const status=!played?t.scheduled:row.resolution==='penalties'?t.penalties:row.resolution==='extra-time'?t.extra:t.fulltime;
    const venueLabel=row.venue==='neutral'&&t===copy.en?'Neutral':t[row.venue];
-   const activeDebug=globalThis.fcDevPreviewMode===true&&globalThis.fcDebugEnabled===true;
+   const browser=typeof window!=='undefined'?window:globalThis;
+   const activeDebug=browser.fcDevPreviewMode===true&&browser.fcDebugEnabled===true;
    const officialLink=!activeDebug&&snapshot.source==='authoritative'&&
     (snapshot.coverage==='partial'&&row.matchId===row.id||
      snapshot.coverage==='complete'&&snapshot.linkAuthority==='club-fixtures-v1');

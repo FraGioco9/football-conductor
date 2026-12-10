@@ -21,7 +21,7 @@
  const text=()=>copies[lang()];
  const find=s=>root.querySelector(s);
  const write=(s,value)=>{const node=find(s);if(node)node.textContent=String(value)};
- const matchId=(/^\/matches\/([1-9][0-9]*)$/.exec(mountedPath)||[])[1];
+ const matchId=(/^\/matches\/([1-9][0-9]*)\/?$/.exec(mountedPath)||[])[1];
  const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
  const debugAtMount=debugMode();
  let debugEpoch=0;
@@ -492,7 +492,8 @@
   const tr=text();
   if(errorKind){
    root.dataset.matchLoad=errorKind==='missing'?'missing':'unavailable';
-   const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:tr.error}
+   const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:errorKind==='debug-not-yet'?
+    ({it:'Partita non ancora disponibile nella stagione Debug selezionata.',en:'Match not yet available in the selected Debug season.',de:'Spiel in der gewählten Debug-Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada Debug seleccionada.',fr:'Match pas encore disponible dans la saison Debug sélectionnée.'}[lang()]):tr.error}
    document.title=tr.match+' — Football Conductor';return;
   }
   const pitch=find('[data-match-pitch]');if(pitch)pitch.setAttribute('aria-label',tr.pitch);
@@ -675,7 +676,11 @@
     import('/assets/match-public-context.mjs'),import('/assets/match-scoreboard-themes.mjs')]);
    if(!active()||!debugMode()||ticket!==debugEpoch)return;
    const item=source.readDebugMatch(matchId,source.readDebugMatchProgress(sessionStorage));
-   if(item===null){data=null;clearDebugPresentation();errorKind='missing';render();return;}
+   if(item===null){
+    data=null;clubs=competitions=null;clearDebugPresentation();applyCompetition();
+    errorKind=Number(matchId)<=source.DEBUG_MATCH_COUNT?'debug-not-yet':'missing';
+    render();return;
+   }
    if(!validDebugMatch(item))throw Error('Invalid Debug match');
    const context=contextModule.matchPublicContext(item);
    if(!validContext(context,item))throw Error('Invalid Debug context');
@@ -689,8 +694,10 @@
   if(!active())return;
   if(debugMode()!==debugAtMount){lifetime.abort();location.reload();return;}
   if(debugAtMount){
-   // Rollback must not leave the previous result visible while the source reloads.
-   clearDebugPresentation();void loadDebug();
+   // Rollback must not leave previous scores, teams or competition metadata
+   // visible while the source reloads.
+   data=null;clubs=competitions=null;errorKind=null;
+   clearDebugPresentation();applyCompetition();root.dataset.matchLoad='loading';void loadDebug();
   }
  }
  if(window.fcDevPreviewMode===true)for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','pageshow'])

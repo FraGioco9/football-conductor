@@ -591,6 +591,7 @@ test('UI-DATE-01 published match date is DD/MM/YYYY without changing the source 
 test('DS-05: protected Debug match loads its own score without any official API reads',async()=>{
  const source=read('assets/match-detail.js').replace(/\bimport\(/g,'loadModule(');
  const requests=[],handlers=new Map();
+ let available=true;
  const location={pathname:'/matches/1',reload:()=>{}};
  const document={documentElement:{lang:'en'},title:'Match',querySelector:()=>null};
  const item={schemaVersion:1,providerId:'debug-match-dataset-v1',matchId:'1',competitionId:'IT-1',season:1,day:13,
@@ -598,7 +599,7 @@ test('DS-05: protected Debug match loads its own score without any official API 
   result:{homeGoals:2,awayGoals:1,resolution:'regulation'},provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false}};
  const club=(clubId)=>({countryId:'IT',clubId,primaryName:'Club '+clubId,abbr:'FC'+clubId,stadiumName:'Stadium'});
  const window={fcDevPreviewMode:true,fcDebugEnabled:true,addEventListener:(event,fn)=>handlers.set(event,fn),
-  fcDevMatchLoader:async()=>({readDebugMatch:(id)=>id==='1'?item:null,readDebugMatchProgress:()=>({season:1,day:13,matchdays:1})})};
+  fcDevMatchLoader:async()=>({DEBUG_MATCH_COUNT:24492,readDebugMatch:(id)=>id==='1'&&available?item:null,readDebugMatchProgress:()=>({season:1,day:13,matchdays:1})})};
  const node=()=>({textContent:'',setAttribute(){},removeAttribute(){}});
  const score=node(),root={dataset:{},querySelector:s=>s==='[data-match-home-score]'?score:null,querySelectorAll:()=>[]};
  const scope={document,window,location,sessionStorage:{},AbortController,URLSearchParams,Intl,
@@ -616,6 +617,17 @@ test('DS-05: protected Debug match loads its own score without any official API 
   handlers.get('fc:dev-progress-change')();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(score.textContent,'');
+  assert.deepEqual(requests,[]);
+  available=false;
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'unavailable','valid Debug ID retains scoreboard outside selected season');
+  assert.equal(score.textContent,'');
+  available=true;item.status='completed';item.result={homeGoals:2,awayGoals:1,resolution:'regulation'};
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'ready');
+  assert.equal(score.textContent,'2');
   assert.deepEqual(requests,[]);
  }finally{dispose();}
 });

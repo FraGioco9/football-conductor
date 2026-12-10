@@ -802,10 +802,13 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
     const postResults=createPreviewPostseason(division,previewSeasonProgress(season,progress),season);
     const postFixtures=[];
     for(const tie of postResults.ties)for(const leg of [0,1])postFixtures.push({
-      round:31+leg,homeId:tie.clubIds[leg===0?1:0],awayId:tie.clubIds[leg===0?0:1],
+      round:31+leg,phaseId:definition.rules.phases.find(p=>p.type==='knockout').id,
+      tieId:({'semi-one':'semi36','semi-two':'semi45'}[tie.id]??tie.id),leg:leg+1,
+      homeId:tie.clubIds[leg===0?1:0],awayId:tie.clubIds[leg===0?0:1],
       homeGoals:null,awayGoals:null,kickoff:null,afterExtraTime:false,penalties:null,...tie.legs[leg]
     });
-    if(postResults.final)postFixtures.push({round:33,kickoff:null,...postResults.final});
+    if(postResults.final)postFixtures.push({round:33,phaseId:definition.rules.phases.find(p=>p.type==='knockout').id,
+      tieId:'final',leg:1,kickoff:null,...postResults.final});
     const commitFixtures=typeof fixturesApi?.prepare==="function"
       ?fixturesApi.prepare(fixtureData,{currentMatchday:currentRound,postseason:postFixtures,definition,participants:division.clubs}):null;
     const restorePostseason=window.fcPostseason?.snapshot();

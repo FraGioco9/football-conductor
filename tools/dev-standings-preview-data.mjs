@@ -762,7 +762,8 @@ const debugMatchRecords=Object.keys(debugMatchDataset.outcomes).map(describeDebu
  compareText(a.fixtureId,b.fixtureId)||clubOrder(a.homeClubId)-clubOrder(b.homeClubId)||
  numericClub(a.homeClubId)-numericClub(b.homeClubId)||clubOrder(a.awayClubId)-clubOrder(b.awayClubId)||
  numericClub(a.awayClubId)-numericClub(b.awayClubId));
-const debugFixtureIds=new Map();
+const debugFixtureIds=new Map(),debugSlotIds=new Map();
+const slotKey=(season,competitionId,phaseId,tieId,leg)=>JSON.stringify([season,competitionId,phaseId,tieId,leg]);
 const debugDayRecords=new Map();
 const fixtureLookupKey=(season,competitionId,marker,home,away)=>JSON.stringify([season,competitionId,marker,home,away]);
 for(const [index,entry] of debugMatchRecords.entries()){
@@ -771,6 +772,11 @@ for(const [index,entry] of debugMatchRecords.entries()){
  const key=fixtureLookupKey(entry.season,entry.competitionId,entry.marker,entry.homeClubId,entry.awayClubId);
  if(debugFixtureIds.has(key))throw Error('Duplicate Debug fixture identity');
  debugFixtureIds.set(key,entry.matchId);
+ if(entry.phaseId!=='league'){
+  const slot=slotKey(entry.season,entry.competitionId,entry.phaseId,entry.tieId,entry.leg);
+  if(debugSlotIds.has(slot))throw Error('Duplicate Debug knockout slot');
+  debugSlotIds.set(slot,entry.matchId);
+ }
  const dayKey=entry.season+':'+entry.day;
  if(!debugDayRecords.has(dayKey))debugDayRecords.set(dayKey,[]);
  debugDayRecords.get(dayKey).push(entry);
@@ -784,6 +790,13 @@ export function debugMatchIdForFixture(season,competitionId,game){
  if(!marker)return null;
  return debugFixtureIds.get(fixtureLookupKey(season,competitionId,marker,
   cup?game.homeId:country+'-'+game.homeId,cup?game.awayId:country+'-'+game.awayId))??null;
+}
+// A configured bracket slot is stable even while participants are unknown.
+export function debugMatchIdForSlot(season,competitionId,phaseId,tieId,leg,progress){
+ if(!Number.isInteger(season)||season<1||season>progress?.season||
+    !Number.isInteger(leg)||leg<1||leg>2||phaseId==='league')return null;
+ const id=debugSlotIds.get(slotKey(season,competitionId,phaseId,tieId,leg));
+ return id&&readDebugMatch(id,progress)?id:null;
 }
 export function readDebugMatchProgress(storage){
  const progress=readPreviewClubProgress(storage);
@@ -835,6 +848,14 @@ if(typeof window!=='undefined'&&window.fcDevPreviewMode===true){
   if(window.fcDebugEnabled!==true)return null;
   const progress=readDebugMatchProgress(sessionStorage);
   const id=debugMatchIdForFixture(season,competitionId,game),match=id&&readDebugMatch(id,progress);
-  return match?.homeClubId&&match?.awayClubId?id:null;
+  if(match?.homeClubId&&match?.awayClubId)return id;
+  // A reserved slot can be opened before qualification; do not authorize
+  // a mismatching resolved pairing just because its slot exists.
+  if(game?.homeId==null&&game?.awayId==null)
+   return debugMatchIdForSlot(season,competitionId,game.phaseId,game.tieId,game.leg,progress);
+  return null;
  };
+ window.fcDevMatchIdForSlot=(season,competitionId,phaseId,tieId,leg)=>
+  window.fcDebugEnabled===true?debugMatchIdForSlot(season,competitionId,phaseId,tieId,leg,
+   readDebugMatchProgress(sessionStorage)):null;
 }
