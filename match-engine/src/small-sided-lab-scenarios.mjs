@@ -783,6 +783,20 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases){
      (options.researchSmallSidedBodyFeedback!==true||
       options.researchSmallSidedSituation===undefined));
 }
+// SE-04B.15: bind only the original fixture's participant/phase request.
+// The native selector still owns the intervention geometry, capability checks
+// and proposal. This adapter cannot choose, apply or certify an action.
+function createDefensiveDeliveryRequestProvider(fixture){
+ return ({players,interceptionState,blockState,ballPosition,ballVelocity,attackPolarity,allowedFundamentals})=>{
+  if(!((fixture?.interceptionStart&&interceptionState?.phase==='flight')||
+       (fixture?.blockStart&&blockState?.phase==='flight')))return null;
+  const defender=players.find(p=>p.id===fixture.opponent+'-2');
+  const attacker=players.find(p=>p.id===fixture.side+'-10');
+  const recipient=players.find(p=>p.id===fixture.side+'-9');
+  return {attacker,recipient,defender,ballPosition,ballVelocity,
+   context:fixture.blockStart?'shot':'pass',attackPolarity,allowedFundamentals};
+ };
+}
 const movementSessionBindings=new WeakMap();
 function movementFixtureConfiguration(options){
  return options.researchSmallSidedSituation===undefined?null:{
@@ -800,6 +814,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
  const fixture=smallSidedSetup(config.id,config.side,canonicalPlayers,config.setup);
  const binding=freeze({fixture,delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
+  defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
   advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
   receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
   keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),

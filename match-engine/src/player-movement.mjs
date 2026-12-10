@@ -2590,13 +2590,10 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   defensiveDecision=null;duelShoulder=null;duelInterception=null;blockApproach=null;
   // Delivery scenarios provide the witnessed trajectory and participants,
   // not their own interception or block geometry.
-  if((smallSided?.interceptionStart&&interceptionState?.phase==='flight')||
-     (smallSided?.blockStart&&blockState?.phase==='flight')){
-   const defender=players.find(p=>p.id===smallSided.opponent+'-2');
-   const attacker=players.find(p=>p.id===smallSided.side+'-10');
-   const recipient=players.find(p=>p.id===smallSided.side+'-9');
-   const planned=planNativeDefensiveIntervention({attacker,recipient,defender,ballPosition,ballVelocity:realBallVelocity,
-    context:smallSided.blockStart?'shot':'pass',attackPolarity,allowedFundamentals:defensiveMask});
+  const defensiveDeliveryRequest=movementSession?.defensiveDeliveryRequest({players,interceptionState,blockState,
+   ballPosition,ballVelocity:realBallVelocity,attackPolarity,allowedFundamentals:defensiveMask})??null;
+  if(defensiveDeliveryRequest!==null){
+   const planned=planNativeDefensiveIntervention(defensiveDeliveryRequest);
    defensiveDecision=planned?.decision??null;
    duelInterception=defensiveDecision?.kind==='interception'?planned.interception:null;
    blockApproach=defensiveDecision?.kind==='block'?planned.block:null;
