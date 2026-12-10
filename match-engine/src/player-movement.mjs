@@ -1897,7 +1897,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  const runningActor=options.researchRunningScenario===undefined?null:options.researchRunningSide+'-10';
  if(runningActor)runningLabIntent(options.researchRunningScenario,options.researchRunningSide,0);
  const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
- const smallSided=movementSession?.fixture??null;
+ // SE-04B.22: the mover consumes only the authenticated participant roster and initial staging.
+ const smallSided=movementSession?.participantContext??null;
  const soloCarryActorId=movementSession?.soloCarryActorId??null;
  const exerciseCapabilities=movementSession?.exerciseCapabilities??null;
  const directedDuelContext=movementSession?.directedDuelContext??null;
