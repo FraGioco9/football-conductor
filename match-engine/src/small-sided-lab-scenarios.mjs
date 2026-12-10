@@ -1,4 +1,4 @@
-import {NATIVE_AERIAL_APPROACH_HEIGHTS} from './native-fundamental-mask.mjs';
+import {NATIVE_AERIAL_APPROACH_HEIGHTS,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 // #628 LAB-SMALL-01: bounded small-sided exercises, never a 11v11 match.
 // Twenty-two canonical mover identities stay available to the existing
@@ -849,6 +849,36 @@ export function advanceMovingReceiverRelease(fixture,released,action,tick){
 }
 export function isMovingReceiverApproach(fixture,playerId,released){
  return playerId===fixture?.movingGroundReceiver?.receiverId&&!released;
+}
+
+// SE-04B.6: fixture classification belongs at the LAB boundary. A
+// pre-bound engine mask always wins, exactly as in the direct mover.
+export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,collective=false,directedDribble=false,duelTackleProfile='mixed'}={}){
+ const defensiveMask=boundNativeFundamentals??nativeLabFundamentalMask({
+  id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,
+  blockStart:fixture?.blockStart,directedDribble,duelTackleProfile});
+ return freeze({defensiveMask,
+  aerialSurfaces:nativePermittedAerialSurfaces(defensiveMask,fixture?.aerialSurface??'all',collective),
+  crossSurface:nativeLabAerialSequence(fixture??{})?.surface??null});
+}
+
+// Legacy fallback receipt labels are compatibility metadata only. Live
+// intent selection and target identity have already been resolved upstream.
+export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
+ duelActors,gettingUp=false,duelShoulder,duelInterception,duelProfile,duelBallKind,
+ carrying=false,receivingApproach=false}={}){
+ if(fixture.blockStart&&player.id===fixture.opponent+'-2')return blockPhase==='blocked'?'press-ball':'block-shot';
+ if(fixture.interceptionStart&&player.id===fixture.opponent+'-2')
+  return interceptionPhase==='flight'?'intercept-ball':['intercepted','collected'].includes(interceptionPhase)?'carry-ball':'press-ball';
+ if(duelActors)return gettingUp?'getting-up':
+  duelShoulder?.actorId===player.id&&duelShoulder.sideOn?'shoulder-challenge':
+  duelInterception?.actorId===player.id?'intercept-ball':
+  duelProfile==='mixed'&&duelBallKind==='loose'?'press-ball':
+  player.id===duelActors.attacker.id?'carry-ball':'press-ball';
+ if(player.id===fixture.opponent+'-1')return 'goalkeeping';
+ if(player.team!==fixture.side)return 'press-ball';
+ if(player.id===fixture.side+'-10')return fixture.id==='dribble-1v1'||fixture.id==='carry-solo'||carrying?'carry-ball':'approach-ball';
+ return receivingApproach?'support-run':['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?'hold-pass-target':'support-run';
 }
 
 // SE-04B.5: a session owns its immutable LAB request providers. Only a

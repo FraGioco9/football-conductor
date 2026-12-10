@@ -149,3 +149,47 @@ test('SE-03A all 50 modern entries and default 11v11 preserve exact native const
  assert.deepEqual(failures,[]);
  assert.equal(count,102);
 });
+
+// Actual independent native worlds, not a second invocation of a geometry
+// helper. Compare matched state and permissions within each adapter pair.
+// Different active rosters are not claimed to have identical live states.
+test('SE-04B.6 matched native adapter intent traces across isolated and collective contexts',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ const keys=['action:pass-pair:moving','action:header-pair','action:aerial-foot-control','action:overload-2v1','action:duel-2v2','action:duel-3v3','full-field-native'];
+ let pairs=0,states=0,ground=0,aerial=0;
+ for(const key of keys)for(const side of ['home','away']){
+  const variantIndex=key==='full-field-native'?5:0;
+  let a,b;
+  try{
+   a=previousInline(R,key,side,variantIndex,null);
+   b=createCanonicalScenarioSession(R,describeModernScenario(key,{side,variantIndex}));
+   const counts={states:0,ground:0,aerial:0};
+   assert.notEqual(a.canonicalActionJournalSnapshot().sessionId,b.canonicalActionJournalSnapshot().sessionId);
+   for(let i=0;i<360;i++){
+    const x=a.snapshot(),y=b.snapshot();
+    assert.deepEqual(x.ball,y.ball);
+    assert.deepEqual(x.observedMovementPlayers??x.players,y.observedMovementPlayers??y.players);
+    assert.deepEqual(x.allowedFundamentals,y.allowedFundamentals);
+    assert.deepEqual(x.permittedAerialSurfaces,y.permittedAerialSurfaces);
+    const dx=x.smallSidedMovementDecisions??x.decisions??[],dy=y.smallSidedMovementDecisions??y.decisions??[];
+    assert.deepEqual(dx,dy,key+' '+side+' live intent '+i);
+    assert.deepEqual(x.action,y.action);
+    assert.deepEqual(x.starts,y.starts);
+    counts.states++;
+    for(const d of dx){
+     if(d.kind==='ground-receive-approach'){assert.ok(d.groundLeadApproach);counts.ground++;}
+     if(d.kind==='aerial-approach')counts.aerial++;
+    }
+    if(key==='full-field-native'&&!['first-half','second-half'].includes(x.phase))break;
+    const ax=a.step(),by=b.step();
+    assert.equal(ax.physicsTick??ax.tick,by.physicsTick??by.tick);
+    if((ax.physicsTick??ax.tick)===(x.physicsTick??x.tick))break;
+   }
+   assert.ok(counts.states>1);
+   pairs++;states+=counts.states;ground+=counts.ground;aerial+=counts.aerial;
+   console.log('SE_04B_NATIVE_INTENT_PAIR '+JSON.stringify({key,side,variantIndex,...counts,status:'PASS'}));
+  }finally{a?.dispose();b?.dispose();}
+ }
+ console.log('SE_04B_NATIVE_INTENT_TOTALS '+JSON.stringify({pairs,states,ground,aerial,status:ground>0&&aerial>0?'PASS':'FAIL'}));
+ assert.equal(pairs,14);assert.ok(ground>0,'actual native ground intent witness required');assert.ok(aerial>0,'actual native aerial intent witness required');
+});
