@@ -1,4 +1,6 @@
-# PLAYER-AUTH-01 — #12 transactional email provider decision (PROPOSED / NOT APPROVED)
+# PLAYER-AUTH-01 — #12 transactional email provider decision (historical proposal)
+
+> Superseded for Preview by BR-10A (#1017): native Cloudflare sender accepted; candidate source no longer implements Gmail. See [current domain email contract](docs-domain-email-preview.md). The following original decision record is not an active configuration guide.
 
 Date: 30 October 2026. Scope: registration verification and password recovery only. This document is a decision proposal, not approval for real delivery, secrets, DNS changes, remote D1 or deployment.
 

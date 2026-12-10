@@ -3,6 +3,7 @@
 import {PROGRESSION_KEYS,PROGRESSION_PERIODS} from '../assets/player-progression-model.mjs';
 import {createProgressionChartView} from '../assets/player-progression-view.mjs';
 import {createProgressionOverview} from '../assets/player-progression-host.mjs';
+import {DEBUG_PROGRESSION_HISTORY} from './dev-progression-history.mjs';
 export const PROGRESSION_DEBUG_SCENARIOS=Object.freeze(['growth','flat','partial','empty','unavailable','error','loading']);
 const SCENARIO_KEY='football-conductor:dev-progression-scenario';
 export function readProgressionDebugScenario(storage){
@@ -15,16 +16,16 @@ export function writeProgressionDebugScenario(storage,value){
 export function resetProgressionDebugScenario(storage){
  try{storage.removeItem(SCENARIO_KEY);return true}catch{return false}
 }
-const DAY=86400000,BASE=Date.UTC(2026,0,1),sources=['natural_development','group_training','individual_training','sporting_experience'];
-const initial=()=>Object.fromEntries(PROGRESSION_KEYS.map((key,i)=>[key,45+i%12]));
+const DAY=86400000,BASE=Date.UTC(2026,0,1);
+const initial=()=>({...DEBUG_PROGRESSION_HISTORY.initialAttributes});
 const point=tick=>tick===0?{season:0,day:0}:{season:Math.ceil(tick/56),day:(tick-1)%56+1};
 const time=tick=>BASE+tick*DAY+12*3600000;
 const iso=ms=>new Date(ms).toISOString();
 const safeInt=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
-// Fixture chronology is deterministic and deliberately fictional; it is not
-// a calibration model or a reconstruction of any actual player's history.
+// Synthetic career inputs; the canonical backend engine supplies every increase.
+// This projection never admits official events or reconstructs a real player's history.
 export function buildProgressionDebugFixture({season,day},state,scenario='growth'){
- if(!safeInt(season,0,4)||!safeInt(day,season===0?0:1,56)||!PROGRESSION_DEBUG_SCENARIOS.includes(scenario)||!PROGRESSION_PERIODS.includes(state.period))throw Error('invalid_progression_debug');
+ if(!safeInt(season,0,DEBUG_PROGRESSION_HISTORY.maxSeason)||!safeInt(day,season===0?0:1,56)||!PROGRESSION_DEBUG_SCENARIOS.includes(scenario)||!PROGRESSION_PERIODS.includes(state.period))throw Error('invalid_progression_debug');
  const current=season===0?0:(season-1)*56+day,availableSeasons=Array.from({length:season+1},(_,i)=>i);
  if(scenario==='error'||scenario==='loading')return {status:scenario,response:null,availableSeasons};
  const kind=state.period,selected=kind==='season'&&availableSeasons.includes(state.season)?state.season:season;
@@ -41,20 +42,14 @@ export function buildProgressionDebugFixture({season,day},state,scenario='growth
  const covered=partial&&!utc?Math.ceil((first+last)/2):first;
  const coveredUtc=partial&&utc?fromUtc+DAY/2:fromUtc;
  const vector=initial();
- const history=[];
- if(scenario!=='flat')for(let tick=1;tick<=last;tick++){
-  const keys=[...new Set([PROGRESSION_KEYS[(tick-1)%PROGRESSION_KEYS.length],PROGRESSION_KEYS[(tick-1)%3]])];
-  const changes=keys.flatMap(attribute=>{
-   const before=vector[attribute],after=Math.min(99,before+(tick%7===0?2:1));
-   if(after===before)return [];
-   vector[attribute]=after;return [{attribute,before,after,delta:after-before,sources:[sources[(tick-1)%sources.length]]}];
-  });
-  if(changes.length)history.push({tick,event:{...point(tick),eventRef:'debug-'+tick,committedAt:iso(time(tick)),changes}});
- }
+ const history=scenario==='flat'?[]:DEBUG_PROGRESSION_HISTORY.events.filter(e=>e.tick<=last).map(({tick,phase,changes})=>({
+  tick,event:{...point(tick),eventRef:'debug-'+tick+'-'+phase,committedAt:iso(time(tick)+(phase==='sporting'?2*3600000:0)),changes:changes.map(c=>({...c,sources:[...c.sources]}))}
+ }));
+ for(const {event} of history)for(const c of event.changes)vector[c.attribute]=c.after;
  const start=initial();
  for(const {tick,event} of history){
   // Season begins after the prior season's day 56 at the same sporting coordinate.
-  const before=utc?time(tick)<=coveredUtc:tick<covered||(kind==='season'&&tick===first);
+  const before=utc?Date.parse(event.committedAt)<=coveredUtc:tick<covered||(kind==='season'&&tick===first);
   if(before){for(const c of event.changes)start[c.attribute]=c.after;}
   else response.events.push(event);
  }

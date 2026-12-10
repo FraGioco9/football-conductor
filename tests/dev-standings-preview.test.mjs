@@ -1133,9 +1133,10 @@ test("DEV shell events use the canonical FC namespace consistently",()=>{
 });
 
 import {buildProgressionDebugFixture,buildProgressionDebugOverview,progressionDebugDefaultAttributes,PROGRESSION_DEBUG_SCENARIOS,readProgressionDebugScenario,writeProgressionDebugScenario,resetProgressionDebugScenario} from '../tools/dev-progression-preview.mjs';
+import {DEBUG_PROGRESSION_HISTORY,generateDebugProgressionHistory} from '../tools/dev-progression-history.mjs';
 import {buildProgressionChart,PROGRESSION_KEYS,PROGRESSION_PERIODS} from '../assets/player-progression-model.mjs';
 test('D12 local Debug fixture has bounded deterministic chart chronology for every period and scenario',()=>{
- for(const season of [0,1,2,4])for(const day of season===0?[0]:[1,7,28,56])for(const period of PROGRESSION_PERIODS)for(const scenario of PROGRESSION_DEBUG_SCENARIOS){
+ for(const season of [0,1,2,3,4,5,6])for(const day of season===0?[0]:[1,7,28,56])for(const period of PROGRESSION_PERIODS)for(const scenario of PROGRESSION_DEBUG_SCENARIOS){
   const clock={season,day};const state={period,season:null,selection:null};
   const result=buildProgressionDebugFixture(clock,state,scenario);
   assert.deepEqual(result,buildProgressionDebugFixture(clock,state,scenario));
@@ -1158,6 +1159,38 @@ test('D12 local Debug fixture has bounded deterministic chart chronology for eve
  assert.match(serverSource,/file==="players\/_shared\/index\.html"&&allowsNavigationPreview\(/);
 });
 
+test('DEBUG-PRG #1053: engine-generated history, six seasons, exact replay and projection parity',async()=>{
+ const h=DEBUG_PROGRESSION_HISTORY;
+ assert.equal(h.version,'player-progression-v1');assert.equal(h.target,47);assert.equal(h.aptitude,65);
+ assert.equal(h.age,16);assert.equal(h.primaryPosition,'ST');assert.equal(h.maxSeason,DEBUG_CONTROL_LIMITS.season.max);
+ assert.ok(Math.abs(h.initialSuitability-47)<=.500001);
+ assert.ok(PROGRESSION_KEYS.every(k=>Number.isInteger(h.initialAttributes[k])&&h.initialAttributes[k]>=1&&h.initialAttributes[k]<=95));
+ assert.ok(h.events.length>0);
+ assert.ok(h.events.some(e=>e.phase==='daily'));assert.ok(h.events.some(e=>e.phase==='sporting'));
+ const validSources=new Set(['natural_development','group_training','individual_training','sporting_experience']);
+ const state={period:'all_time',season:null,selection:null};
+ const zero=buildProgressionDebugFixture({season:0,day:0},state).response;
+ assert.deepEqual(zero.startAttributes,h.initialAttributes);assert.deepEqual(zero.endAttributes,h.initialAttributes);assert.equal(zero.events.length,0);
+ for(const seasonEnd of h.seasonEnds){
+  const {season,age,attributes,appearances}=seasonEnd;
+  assert.equal(age,15+season);assert.equal(appearances,25);
+  const response=buildProgressionDebugFixture({season,day:56},state).response;
+  assert.deepEqual(response.endAttributes,attributes);
+  const expected=h.events.filter(e=>e.tick<=season*56);
+  assert.equal(response.events.length,expected.length);
+  response.events.forEach((e,i)=>{
+   const source=expected[i];assert.equal((e.season-1)*56+e.day,source.tick);
+   assert.deepEqual(e.changes,source.changes);
+   for(const c of e.changes){assert.ok(c.sources.every(s=>validSources.has(s)));assert.equal(c.delta,c.after-c.before);}
+  });
+  buildProgressionChart(response,PROGRESSION_KEYS);
+ }
+ assert.equal(h.seasonEnds.length,6);
+ assert.deepEqual(await generateDebugProgressionHistory(),h);
+ for(const p of ['tools/dev-progression-history.mjs','tools/dev-progression-history-engine.mjs']){
+  assert.equal(isAllowlistedPublicPath(p),false);assert.equal(planPublicFiles().includes(p),false);
+ }
+});
 test('D12 Debug module and player shell injection are isolated to the local app host',async()=>{
  const host='app.localhost:2000',asset='/__fc_dev__/progression-preview.mjs';
  await withServer(async get=>{
@@ -1167,11 +1200,18 @@ test('D12 Debug module and player shell injection are isolated to the local app 
   assert.equal(overview.status,200);assert.match(overview.body,/src="\/__fc_dev__\/debug-settings\.mjs"/);
   const module=await get(asset,{host});assert.equal(module.status,200);assert.match(module.body,/buildProgressionDebugFixture/);
   assert.equal((await get(asset,{host:'localhost:2000'})).status,404);
+  const history='/__fc_dev__/dev-progression-history.mjs';
+  const projected=await get(history,{host});assert.equal(projected.status,200);assert.match(projected.body,/^export const DEBUG_PROGRESSION_HISTORY=/);
+  assert.doesNotMatch(projected.body,/node:child_process|crypto\.subtle|drawKeyVersion|residualUnits/);
+  assert.deepEqual(JSON.parse(projected.body.slice('export const DEBUG_PROGRESSION_HISTORY='.length).trim().slice(0,-1)),DEBUG_PROGRESSION_HISTORY);
+  assert.equal((await get(history,{host:'localhost:2000'})).status,404);
+  assert.equal((await get('/__fc_dev__/dev-progression-history-engine.mjs',{host})).status,404);
   const preview=await get('/admin/players/preview/player?player=42',{host});
   assert.doesNotMatch(preview.body,/src="\/__fc_dev__\/debug-settings\.mjs"/);
  },{subdomains:true});
  await withServer(async get=>{
   assert.equal((await get(asset,{host})).status,404);
+  assert.equal((await get('/__fc_dev__/dev-progression-history.mjs',{host})).status,404);
   const page=await get('/players/42?view=progression',{host});
   assert.equal(page.status,200);assert.doesNotMatch(page.body,/src="\/__fc_dev__\/debug-settings\.mjs"/);
  },{subdomains:true,devPreview:false});
@@ -1186,7 +1226,7 @@ test('D12 local debug renders the simulated chart without a visible banner',()=>
 });
 
 test('D12 local Overview uses the same fictional Last 28 vector and suppresses unverified gains',()=>{
- for(const season of [0,1,2,4])for(const day of season===0?[0]:[1,7,28,56])for(const scenario of PROGRESSION_DEBUG_SCENARIOS){
+ for(const season of [0,1,2,3,4,5,6])for(const day of season===0?[0]:[1,7,28,56])for(const scenario of PROGRESSION_DEBUG_SCENARIOS){
   const clock={season,day},state={period:'last_28',season:null,selection:null};
   const fixture=buildProgressionDebugFixture(clock,state,scenario),overview=buildProgressionDebugOverview(clock,scenario);
   assert.ok(PROGRESSION_KEYS.every(k=>Number.isSafeInteger(overview.attributes[k])&&overview.attributes[k]>=1&&overview.attributes[k]<=99));
@@ -1196,8 +1236,10 @@ test('D12 local Overview uses the same fictional Last 28 vector and suppresses u
    if(scenario==='flat')assert.ok(Object.values(overview.deltas).every(x=>x===0));
   }else assert.equal(overview.deltas,null);
  }
- const {deltas}=buildProgressionDebugOverview({season:1,day:28},'growth');
- assert.ok(Object.values(deltas).includes(1));assert.ok(Object.values(deltas).some(x=>x===2||x===3));assert.ok(Object.values(deltas).some(x=>x>=4));
+ // Do not force artificial high gains to exercise arrow styling. Independent
+ // chart and browser fixtures already cover all three visual bands.
+ const actual=buildProgressionDebugFixture({season:1,day:28},{period:'last_28',season:null,selection:null},'growth').response;
+ assert.deepEqual(buildProgressionDebugOverview({season:1,day:28},'growth').deltas,Object.fromEntries(PROGRESSION_KEYS.map(k=>[k,actual.endAttributes[k]-actual.startAttributes[k]])));
 });
 test('D12 Debug Overview owns distinct selectors and restores original columns',()=>{
  const source=read('tools/dev-progression-preview.mjs').toString();

@@ -182,7 +182,7 @@ function analyze(candidates){
   assert.equal(Object.keys(p.attributes).length,20);
   assert.equal(p.career_status,'active');
   for(const v of Object.values(p.attributes))
-   assert.ok(Number.isInteger(v)&&v>=1&&v<=99,'All attributes must be integers 1..99');
+   assert.ok(Number.isInteger(v)&&v>=1&&v<=95,'All generated attributes must be integers 1..95');
   if(p.primary_position!=='GK')for(const a of KEEPER){
    outfieldGKMax=Math.max(outfieldGKMax,p.attributes[a]);
    assert.ok(p.attributes[a]<=15,'Outfield automatic goalkeeper hard cap');
@@ -477,8 +477,8 @@ function selfTest(){
  // Removing alias-name draws changes the deterministic sample sequence.
  // Keep the invariant: role core-floor balancing never lowers shooting.
  const shot=result.comparison.trial_0143_before_after;
- assert.ok(Number.isInteger(shot.shooting_before)&&shot.shooting_before>=1&&shot.shooting_before<=99);
- assert.ok(Number.isInteger(shot.shooting_after)&&shot.shooting_after>=shot.shooting_before&&shot.shooting_after<=99);
+ assert.ok(Number.isInteger(shot.shooting_before)&&shot.shooting_before>=1&&shot.shooting_before<=95);
+ assert.ok(Number.isInteger(shot.shooting_after)&&shot.shooting_after>=shot.shooting_before&&shot.shooting_after<=95);
  assert.ok(result.pooled.contrasts.ST__CB__shooting.pairwise_win_probability<1);
  assert.throws(()=>audit(1001),/Count must be/);
  return {passed:true,count_per_scenario:2000,seed_count:2,

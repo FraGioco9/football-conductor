@@ -288,6 +288,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/ci-opt-01-workflow-events.test.mjs","synthetic workflow harness",[]],
   ["tests/backend-test-discovery.test.mjs","synthetic temporary directories",[]],
   ["tests/ci-diagnostics.test.mjs","synthetic temporary directories",[]],
+  ["tests/ci-general-contract.test.mjs","BR-10C negative hosted pool header assertions",[["X-~U-Expected-Pool",2]]],
   ["tests/ci-impact-planner.test.mjs","synthetic temporary directories",[]],
   ["tests/ci-active-plan.test.mjs","synthetic temporary directories",[]]
  ];
@@ -415,6 +416,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tools/players-secondary-frequency-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",1]]],
   ["tools/players-suitability-extremes-qa.mjs","Phase 3 reproducibility seed assertion",[["~L-official-trial-01",1]]],
   ["tools/publication-guard.mjs","negative fixture exposure guard",[["__~LFixtureHooks",1]]],
+  ["tools/preview-cutover-readonly.mjs","BR-10C negative hosted pool header probes",[["X-~U-Expected-Pool",2]]],
   ["tools/shared-nonproduction-proxy.mjs","Phase 4 cookie/pool header and currency transport",[["X-~U-CC-Denomination",1],["~L_player",2],["~L_player_local",2],["x-~L-cc-denomination",1],["x-~L-expected-pool",4]]],
   ["tools/validate-division-assets.mjs","hexadecimal regex, not a namespace",[["~N-F",1]]],
   ["tools/validate-provisional-allocations.mjs","hexadecimal regex, not a namespace",[["~M-f",1]]]

@@ -28,6 +28,7 @@ const PORT = 2000;
 const VIRTUAL = Object.freeze({
   "/__fc_dev__/debug-settings.mjs": "dev-debug-settings.mjs",
   "/__fc_dev__/progression-preview.mjs": "dev-progression-preview.mjs",
+  "/__fc_dev__/dev-progression-history.mjs": "dev-progression-history.mjs",
   "/__fc_dev__/navigation-preview.js": "dev-navigation-preview.js",
   "/__fc_dev__/debug-widget.mjs": "dev-debug-widget.mjs",
   "/__fc_dev__/training-preview.mjs": "dev-training-preview.mjs",
@@ -404,7 +405,12 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         if(raw==="/__fc_dev__/training-preview.mjs"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
         if(raw==="/__fc_dev__/progression-preview.mjs"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
         if(raw==="/__fc_dev__/navigation-preview.js"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
-        body = await safeFile(HERE, virtual);
+        if(raw==="/__fc_dev__/dev-progression-history.mjs"){
+          if(!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
+          // Serve only the synthetic projection, never the Node adapter, key or backend modules.
+          const {DEBUG_PROGRESSION_HISTORY}=await import("./dev-progression-history.mjs");
+          body=Buffer.from("export const DEBUG_PROGRESSION_HISTORY="+JSON.stringify(DEBUG_PROGRESSION_HISTORY)+";\n","utf8");
+        }else body = await safeFile(HERE, virtual);
         if(virtual==='dev-standings-preview-data.mjs')body=embedCanonicalDebugDataset(body,ROOT);
         if(raw==="/__fc_dev__/navigation-preview.js"){
           const clubs=JSON.parse((await safeFile(root,"data/clubs.json")).toString("utf8"));

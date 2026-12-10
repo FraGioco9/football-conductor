@@ -42,8 +42,8 @@ test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflo
  assert.doesNotMatch(source,/^  (?:pull_request|pull_request_target|push|schedule|workflow_run):/m);
  assert.match(source,/\$EXPECTED_SHA.*\$GITHUB_SHA/);
  assert.match(source,/GITHUB_ACTOR.*FraGioco9/);
- assert.equal(source.split('needs: verify').length-1,7);
- assert.equal(source.split('persist-credentials: false').length-1,7);
+ assert.equal(source.split('needs: verify').length-1,8);
+ assert.equal(source.split('persist-credentials: false').length-1,8);
  for(const command of ['players-generation-phase1-qa.mjs','players-generation-audit.mjs','players-suitability-extremes-qa.mjs','audit:regulation-90','audit:natural-concurrent-pairs','audit:expanded-native-pairs','audit:contact-dynamics','audit:secondary-press','audit:role-continuity','tests/daily-progression-full-rehearsal.mts'])assert.ok(source.includes(command),command);
  for(const name of ['players-generation-trial','match-engine-b06b-long','match-engine-m17','match-engine-m18','match-engine-m19','match-engine-m20','d12-f4-progression-scale'])assert.throws(()=>readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url)),{code:'ENOENT'});
  assert.doesNotMatch(source,/continue-on-error|wrangler deploy|--remote/);
@@ -221,4 +221,34 @@ test('ECON-SIM isolated smoke validates role coverage and aggregation',async()=>
   assert.equal(summary.calibration_approved,false);
   assert.ok(summary.prices.every(p=>!p.sample_gate && p.illustrative_price_eur===null));
  }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+
+test('BR-10C hosted diagnostic is manual, exact-head and anonymous GET only',async()=>{
+ const source=readFileSync(new URL('../.github/workflows/ci-diagnostics.yml',import.meta.url),'utf8');
+ const lane=source.split('\n  preview-cutover:\n')[1];
+ assert.ok(lane);assert.match(lane,/needs: verify/);assert.match(lane,/inputs.diagnostic == 'preview-cutover'/);
+ assert.match(lane,/persist-credentials: false/);assert.match(lane,/node tools\/preview-cutover-readonly\.mjs/);
+ assert.doesNotMatch(lane,/secrets\.|CLOUDFLARE_API_TOKEN|wrangler|npm ci/);
+ const {probePreview}=await import('../tools/preview-cutover-readonly.mjs');
+ const origin='https://app.preview.footballconductor.com';
+ const cases=[
+  ['/api/dev/environment',{'X-FC-Expected-Pool':'dev-preview'},200,{schemaVersion:1,pool:'dev-preview',origin,sharedWorld:true,separateSignIn:true}],
+  ['/api/dev/environment',{'X-FA-Expected-Pool':'dev-preview'},503,{error:{code:'environment_unavailable'}}],
+  ['/api/dev/environment',{'X-FC-Expected-Pool':'dev-preview','X-FA-Expected-Pool':'dev-preview'},503,{error:{code:'environment_unavailable'}}],
+  ['/api/dev/environment',{'X-FC-Expected-Pool':'production'},503,{error:{code:'environment_unavailable'}}],
+  ['/api/account/session',{},401,{error:{code:'unauthorized'}}]
+ ];
+ for(const fault of [null,'status','body','cookie','redirect','network']){
+  let calls=0;
+  const result=await probePreview(async(url,options)=>{
+   const n=calls++, [path,headers,status,body]=cases[n];
+   assert.equal(url,origin+path);assert.equal(options.method,'GET');assert.equal(options.redirect,'manual');assert.equal(options.credentials,'omit');
+   assert.deepEqual(options.headers,{Accept:'application/json',...headers});
+   if(n===0&&fault==='network')throw Error('simulated failure');
+   const actual=n===0&&fault==='status'?503:n===0&&fault==='redirect'?302:status;
+   return new Response(JSON.stringify(n===0&&fault==='body'?{pool:'production'}:body),{status:actual,headers:{'Content-Type':'application/json',...(n===0&&fault==='cookie'?{'Set-Cookie':'fake=synthetic'}:{})}});
+  });
+  assert.equal(calls,5);assert.equal(result.passed,fault===null);assert.equal(result.checks.filter(r=>r.passed).length,fault===null?5:4);
+ }
 });
