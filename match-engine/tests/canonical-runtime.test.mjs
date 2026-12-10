@@ -1069,3 +1069,45 @@ test('SE-04B.21 world shape capabilities belong to the authenticated session',as
  assert.ok(!source.includes('smallSided?.fullField'));
  console.log('SE_04B21_WORLD_CAPABILITY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected,wrongSideBindingsRejected,fullFieldGuardRejected,fullFieldSnapshots,soloSnapshots,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.22: the mover receives only the authenticated original roster and
+// staging, not a fixture descriptor. Physical feedback gates remain intact.
+test('SE-04B.22 participant context belongs to the authenticated session',async()=>{
+ const {createSmallSidedMovementSession,resolveSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,rosterComparisons=0,stagingComparisons=0,snapshotComparisons=0;
+ let forgedBindingsRejected=0,wrongSideBindingsRejected=0,wrongVariantBindingsRejected=0;
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra};
+   const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,context=binding.participantContext;
+   assert.ok(Object.isFrozen(context));assert.ok(Object.isFrozen(context.activeIds));
+   assert.ok(Object.isFrozen(context.staged));bindings++;
+   assert.deepEqual(Object.keys(context),['activeIds','staged']);
+   assert.equal(context.activeIds,fixture.activeIds);rosterComparisons++;
+   assert.equal(context.staged,fixture.staged);stagingComparisons++;
+   assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+   const moverOptions=fixture.fullField?{...options,researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true}:options;
+   const snapshot=createPlayerMovement(moverOptions,binding).snapshot();
+   assert.deepEqual(snapshot.players.map(p=>[p.id,p.x,p.y]),fixture.staged.map(p=>[p.id,p.x,p.y]));
+   snapshotComparisons++;
+   assert.throws(()=>resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,{...binding,participantContext:{activeIds:[...context.activeIds].reverse(),staged:context.staged}}),/Matching canonical movement session binding required/);forgedBindingsRejected++;
+   assert.throws(()=>resolveSmallSidedMovementSession({...options,researchSmallSidedSide:side==='home'?'away':'home'},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),/Matching canonical movement session binding required/);wrongSideBindingsRejected++;
+   assert.throws(()=>resolveSmallSidedMovementSession({...options,researchSmallSidedVariantIndex:(variantIndex+1)%30},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),/Matching canonical movement session binding required/);wrongVariantBindingsRejected++;
+  }
+ }
+ assert.equal(bindings,88);assert.equal(rosterComparisons,88);assert.equal(stagingComparisons,88);assert.equal(snapshotComparisons,88);
+ assert.equal(forgedBindingsRejected,88);assert.equal(wrongSideBindingsRejected,88);assert.equal(wrongVariantBindingsRejected,88);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ assert.ok(!Object.hasOwn(createPlayerMovement().snapshot(),'smallSidedMovementDecisions'));
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('const smallSided=movementSession?.participantContext??null;'));
+ assert.ok(!source.includes('movementSession?.fixture'));
+ console.log('SE_04B22_PARTICIPANT_CONTEXT_BOUNDARY '+JSON.stringify({bindings,rosterComparisons,stagingComparisons,snapshotComparisons,forgedBindingsRejected,wrongSideBindingsRejected,wrongVariantBindingsRejected,independentWorldMatches:0,status:'PASS'}));
+});

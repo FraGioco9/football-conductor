@@ -849,6 +849,9 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   // SE-04B.21: world shape and legacy solo presentation/obstacle eligibility.
   // Neither flag supplies a restart, physical sample or movement authority.
   worldCapabilities:freeze({fullField:!!fixture.fullField,soloCarry:fixture.id==='carry-solo'}),
+  // SE-04B.22: preserve canonical participant order and initial staging;
+  // the roster alone grants no live contact, action or solver authority.
+  participantContext:freeze({activeIds:fixture.activeIds,staged:fixture.staged}),
   delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
