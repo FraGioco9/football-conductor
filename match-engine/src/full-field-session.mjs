@@ -264,6 +264,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   }
   function dispose(){if(!disposed){disposed=true;runtime.dispose();}}
   return Object.freeze({snapshot,step,placeRestart,placeSecondHalf,advanceRestart,dispose,
+   groundLeadDeliverySnapshot:engine.groundLeadDeliverySnapshot,
    canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
    canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
    ...(nativeOpeningRequired?{placeOpening}:{})});
