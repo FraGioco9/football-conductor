@@ -102,9 +102,18 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
   averageDispersions.push(spread(marked.candidates));
  }
  assert.ok(averageDispersions.at(-1)<averageDispersions[0]);
- const override=generateTrialWithCatalog({count:8,seed:'c01-marked-override',primaryPosition:'CM',
-  primarySuitability:90,attributeDispersion:'marked',attributes:{stamina:51}},pools);
- assert.ok(override.candidates.every(player=>player.attributes.stamina===51));
+ // With stamina fixed at 51, CM's 65% core group gives an absolute
+ // maximum of 95-(95-51)*.65/4=87.85 under the generation cap.
+ const options={count:8,seed:'c01-marked-override',primaryPosition:'CM',
+  primarySuitability:85,attributeDispersion:'marked',attributes:{stamina:51}};
+ const override=generateTrialWithCatalog(options,pools);
+ assert.deepEqual(override,generateTrial(options));
+ assert.ok(override.candidates.every(player=>player.attributes.stamina===51&&
+  Object.values(player.attributes).every(v=>v>=1&&v<=95)&&
+  Math.abs(calculatePositionSuitability(player.attributes,'CM')-85)<=.500001));
+ const impossible={...options,primarySuitability:90};
+ assert.throws(()=>generateTrialWithCatalog(impossible,pools),/Unattainable primary suitability 90 for CM/);
+ assert.throws(()=>generateTrial(impossible),/Unattainable primary suitability 90 for CM/);
  const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
  assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
 });
