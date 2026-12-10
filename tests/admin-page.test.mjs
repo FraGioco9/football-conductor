@@ -60,9 +60,9 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  }
  const home=readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');
  assert.match(home,/data-admin-directory/);
- assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,10,'Ten separate Admin boxes');
- assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|app-i18n|audit-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,10,'Each directory card retains its localized description');
- assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,10,'Each Admin box has a clear navigation button');
+ assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,11,'Eleven separate Admin boxes');
+ assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|app-i18n|audit-copy|support-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,11,'Each directory card retains its localized description');
+ assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,11,'Each Admin box has a clear navigation button');
  assert.match(home,/href="\/admin\/calendar"/);
  assert.match(home,/href="\/admin\/players"/);
  assert.match(home,/href="\/admin\/contracts"/);
@@ -150,10 +150,10 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  assert.match(css,/\.app-admin-view \.admin-players-fields :is\(input\[data-players-option\],\.language-trigger\):hover:not\(:disabled\):not\(:focus\)/,'Hover highlight belongs only to unfocused inputs and dropdown boxes');
  const generatorForm=players.match(/<form data-admin-players-form novalidate>([\s\S]*?)<\/form>/)?.[1]||'';
  assert.doesNotMatch(generatorForm,/<label(?:\s|>)/,'Captions must not wrap the interactive controls');
- assert.equal((generatorForm.match(/class="admin-players-field"/g)||[]).length,39);
+ assert.equal((generatorForm.match(/class="admin-players-field"/g)||[]).length,43);
  const ariaCaptions=[...generatorForm.matchAll(/<span id="(admin-players-caption-[^"]+)" data-admin-players-label="([^"]+)">/g)];
- assert.equal(ariaCaptions.length,39);
- assert.equal(new Set(ariaCaptions.map(item=>item[1])).size,39,'Caption ids must be unique');
+ assert.equal(ariaCaptions.length,43);
+ assert.equal(new Set(ariaCaptions.map(item=>item[1])).size,43,'Caption ids must be unique');
  for(const [,id,key] of ariaCaptions)assert.ok(
   generatorForm.includes('<input aria-labelledby="'+id+'" data-players-option="'+key+'"')||
   generatorForm.includes('<select aria-labelledby="'+id+'" data-players-option="'+key+'"'),
@@ -161,7 +161,7 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  assert.match(css,/pointer-events:none/,'Captions must not forward pointer interactions');
  assert.match(playersScript,/select\.closest\('\.admin-players-field'\)/);
  assert.match(playersScript,/\.closest\('\.admin-players-field'\)\.hidden/);
-  for(const name of 'count seed primarySuitabilityMin primarySuitabilityMax primaryNationality secondaryMode secondaryCountry secondaryAllowed firstName lastName primaryPosition allowedPositions preferredFoot secondaryCount secondaryPositions allowedSecondaries age height developmentAptitude'.split(' '))
+  for(const name of 'count seed primarySuitabilityMin primarySuitabilityMax club primaryNationality secondaryMode secondaryCountry secondaryAllowed firstName lastName birthplaceCountry birthplaceRegion birthplaceCity primaryPosition allowedPositions preferredFoot secondaryCount secondaryPositions allowedSecondaries age height developmentAptitude'.split(' '))
   assert.ok(players.includes('data-players-option="'+name+'"'),name);
  for(const a of 'speed strength stamina agility passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure gk_reflexes gk_handling gk_positioning gk_aerial'.split(' '))
   assert.ok(players.includes('data-players-option="attribute.'+a+'"'),a);
@@ -454,7 +454,7 @@ test('#915 S0-55 reset caption distinguishes permanent economic records from spo
  assert.ok(html.includes(renderAdminReset()));
 });
 
-test('Admin Matches uses the FC request stamp and preserves legacy reload throttling without caching private data',()=>{
+test('Admin Matches uses only the FC request stamp and ignores legacy reload stamps without caching private data',()=>{
  const source=readFileSync(new URL('../assets/admin-matches.mjs',import.meta.url),'utf8');
  const start=source.indexOf(" const requestStamp="),end=source.indexOf(" const node=",start);
  assert.ok(start>=0&&end>start);
@@ -466,7 +466,9 @@ test('Admin Matches uses the FC request stamp and preserves legacy reload thrott
   const api=make({getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(blocked)throw Error('blocked');values.set(key,value)},removeItem:key=>values.delete(key)}, {getEntriesByType:()=>[{type}]},{now:()=>now});
   return {values,...api};
  };
- const migrated=scenario([[legacy,'9500']]);assert.equal(migrated.initialDelay(),1500);migrated.recordRequest();assert.deepEqual([...migrated.values],[[canonical,'10000']]);
+ const legacyOnly=scenario([[legacy,'9500']]);assert.equal(legacyOnly.initialDelay(),900);legacyOnly.recordRequest();assert.deepEqual([...legacyOnly.values],[[legacy,'9500'],[canonical,'10000']]);
+  const recent=scenario([[canonical,'9500']]);assert.equal(recent.initialDelay(),1500);recent.recordRequest();assert.deepEqual([...recent.values],[[canonical,'10000']]);
+  assert.ok(!source.includes(legacy),'Production must not read or write the legacy stamp');
  const both=scenario([[canonical,'7000'],[legacy,'9900']]);assert.equal(both.initialDelay(),900);
  const invalid=scenario([[canonical,'invalid'],[legacy,'9900']]);assert.equal(invalid.initialDelay(),900);
  const blocked=scenario([[legacy,'9500']],true);blocked.recordRequest();assert.deepEqual([...blocked.values],[[legacy,'9500']]);
@@ -511,3 +513,59 @@ test('Admin document globals and access notifications use one canonical FC contr
  assert.ok(licenses.includes("gate.textContent='';gate.hidden=true;"));
  assert.ok(read('admin/licenses/index.html').includes('<p data-licenses-gate role="status" aria-live="polite" hidden></p>'));
  });
+
+
+test('Rewards directory augmentation preserves Support Inbox and remains idempotent',async()=>{
+ const {augmentRewardsShell}=await import('../tools/render-rewards-shell.mjs');
+ const licenses='<div data-admin-directory><section>Club Licenses</a></section>';
+ const support='<section data-admin-panel="support"><button data-support-open>Support Inbox</button></section>';
+ for(const prefix of [licenses,licenses+support]){
+  const result=augmentRewardsShell('admin/index.html',prefix+'</div>',[],String);
+  assert.ok(result.startsWith(prefix));
+  assert.equal((result.match(/data-admin-panel="rewards"/g)||[]).length,1);
+  assert.equal(augmentRewardsShell('admin/index.html',result,[],String),result);
+ }
+ assert.throws(()=>augmentRewardsShell('admin/index.html','<div data-admin-panel="support"></div>',[],String),/anchor missing or ambiguous/);
+});
+
+
+test('Support confidential review validates exact projection scope and explicit 500-row boundary',async()=>{
+ const {validateSupportExportPage,SUPPORT_EXPORT_BYTES}=await import('../assets/admin-support.mjs');
+ assert.equal(SUPPORT_EXPORT_BYTES,8*1024*1024);
+ const conversation={id:'a'.repeat(8)+'-aaaa-aaaa-aaaa-'+'a'.repeat(12),version:7,correspondent:'synthetic@example.invalid',subject:'Synthetic',status:'OPEN'};
+ const {correspondent,subject,status}=conversation;
+ const item={direction:'INBOUND',state:'RECEIVED',subject:'Synthetic',body:'<script>literal synthetic text</script>',eventAt:1000,omittedAttachmentCount:0};
+ const page={ok:true,reviewRequired:true,conversationId:conversation.id,version:7,conversation:{correspondent,subject,status},offset:0,items:[item,item,item],nextOffset:3,scopeLimitReached:false};
+ assert.equal(validateSupportExportPage(page,conversation,0),true);
+ assert.equal(validateSupportExportPage({...page,version:8},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,nextOffset:6},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,conversation:{...page.conversation,correspondent:'other@example.invalid'}},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,items:[{...item,state:'UNKNOWN'}]},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,items:[{...item,body:'x'.repeat(131073)}]},conversation,0),false);
+ assert.equal(validateSupportExportPage({...page,offset:498,items:[item,item],nextOffset:null},conversation,498),true);
+ assert.equal(validateSupportExportPage({...page,offset:498,items:[item,item],nextOffset:null,scopeLimitReached:true},conversation,498),true);
+ assert.equal(validateSupportExportPage({...page,offset:498,nextOffset:null,scopeLimitReached:true},conversation,498),false);
+ assert.equal(validateSupportExportPage({...page,offset:3,items:[],nextOffset:null},conversation,3),false);
+ assert.equal(validateSupportExportPage({...page,scopeLimitReached:true,nextOffset:null},conversation,0),false);
+});
+
+
+test('Support export enforces exact UTF-8 byte budget and rejects oversized multibyte projection rows',async()=>{
+ const {fitsSupportExportBytes,validateSupportExportPage,SUPPORT_EXPORT_BYTES:cap}=await import('../assets/admin-support.mjs');
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap-1)),true);
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap)),true);
+ assert.equal(fitsSupportExportBytes(0,'a'.repeat(cap+1)),false);
+ assert.equal(fitsSupportExportBytes(cap-4,'😀'),true);
+ assert.equal(fitsSupportExportBytes(cap-3,'😀'),false);
+ assert.equal(fitsSupportExportBytes(0,'é'.repeat(cap/2)),true);
+ assert.equal(fitsSupportExportBytes(0,'é'.repeat(cap/2+1)),false);
+ for(const used of [-1,0.5,NaN,cap+1])assert.equal(fitsSupportExportBytes(used,''),false);
+ const c={id:'00000000-0000-4000-8000-000000000001',version:501,correspondent:'synthetic@example.invalid',subject:'Synthetic',status:'OPEN'};
+ const {correspondent,subject,status}=c;
+ const item={direction:'INBOUND',state:'RECEIVED',subject,body:'é'.repeat(65536),eventAt:1000,omittedAttachmentCount:0};
+ const data={ok:true,reviewRequired:true,conversationId:c.id,version:c.version,conversation:{correspondent,subject,status},offset:498,items:[item],nextOffset:null,scopeLimitReached:false};
+ assert.equal(validateSupportExportPage(data,c,498),true);
+ assert.equal(validateSupportExportPage({...data,items:[{...item,body:item.body+'é'}]},c,498),false);
+ assert.equal(validateSupportExportPage({...data,items:[item,item]},c,498),true);
+ assert.equal(validateSupportExportPage({...data,items:[item,item],scopeLimitReached:true},c,498),true);
+});
