@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PROGRESSION_KEYS,PROGRESSION_GROUPS,parseProgressionState,selectedProgressionAttributes,writeProgressionState,progressionChartQuery,toggleProgressionAttribute,toggleProgressionGroup,progressionYAxis,buildProgressionChart,progressionSeriesSummary,progressionAttributeSummaries} from '../assets/player-progression-model.mjs';
+import {PROGRESSION_KEYS,PROGRESSION_GROUPS,parseProgressionState,selectedProgressionAttributes,writeProgressionState,progressionChartQuery,toggleProgressionAttribute,toggleProgressionGroup,toggleProgressionSet,progressionYAxis,buildProgressionChart,progressionSeriesSummary,progressionAttributeSummaries} from '../assets/player-progression-model.mjs';
 const vector=v=>Object.fromEntries(PROGRESSION_KEYS.map(k=>[k,v]));
 const time='2026-12-03T14:32:18.000Z';
 const day=d=>({season:1,day:d});
@@ -47,6 +47,24 @@ test('D12 local group and attribute toggles preserve explicit empty state',()=>{
  state=toggleProgressionGroup(state,'mental');
  assert.deepEqual(state.selection,[]);
  assert.equal(state.period,'all_time');
+});
+test('Key and Supporting toggle independently, preserving unrelated attributes and temporal state',()=>{
+ const key=['shooting','positioning','composure','heading'],support=['speed','strength','technique','agility'];
+ const state={period:'last_28',season:null,selection:null};
+ const both=toggleProgressionSet(state,support,key);
+ assert.deepEqual(both.selection,PROGRESSION_KEYS.filter(k=>[...key,...support].includes(k)));
+ const onlySupport=toggleProgressionSet(both,key,key);
+ assert.deepEqual(onlySupport.selection,PROGRESSION_KEYS.filter(k=>support.includes(k)));
+ assert.deepEqual(toggleProgressionSet(onlySupport,support,key).selection,[]);
+ assert.deepEqual(toggleProgressionSet(state,key,key).selection,[]);
+ const partial={...state,selection:['passing','technique','shooting']};
+ const complete=toggleProgressionSet(partial,support,key);
+ assert.deepEqual(complete.selection,PROGRESSION_KEYS.filter(k=>['passing','shooting',...support].includes(k)));
+ assert.deepEqual(toggleProgressionSet(complete,support,key).selection,['passing','shooting']);
+ assert.equal(complete.period,state.period);assert.equal(complete.season,state.season);
+ assert.deepEqual(parseProgressionState(writeProgressionState('',both).toString()),both);
+ assert.equal(progressionChartQuery(both).toString(),progressionChartQuery(state).toString());
+ assert.equal(toggleProgressionSet(state,[],key),state);
 });
 test('D12 shared absolute integer axis stays within 1–99 with minimum span',()=>{
  for(const values of [[1],[99],[60],[43,45],[1,99],[17,94]]){
