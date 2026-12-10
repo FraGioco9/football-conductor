@@ -212,6 +212,13 @@ test('SI-06C Draft route stages only, with owner/exact CI gate and no automatic 
  assert.doesNotMatch(stage,/wrangler["']?\s+deploy|versions deploy|d1 execute|secret put|--remote/);
  const general=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
  assert.match(general,/support-app-preview-offline-package/);
+ assert.match(general,/support-worker-preview-offline-package/);
+ const workerPackage=general.split('      - name: Prepare immutable dedicated Support Preview package (offline)')[1]?.split('      - name: Prepare immutable Support application Preview package (offline)')[0];
+ assert.ok(workerPackage);
+ assert.equal(workerPackage.split("github.event.pull_request.number == 1025").length-1,2);
+ assert.equal(workerPackage.split("github.event.pull_request.head.repo.full_name == github.repository").length-1,2);
+ assert.ok(workerPackage.includes('node backend/tools/prepare-support-preview.mjs --source-sha "$EXPECTED_SHA" --output "$RUNNER_TEMP/fc-support-worker-preview"'));
+ assert.doesNotMatch(workerPackage,/wrangler|versions upload|--remote/);
  assert.doesNotMatch(general,/connector-handoff|CLOUDFLARE_API_TOKEN|secrets\./);
 });
 

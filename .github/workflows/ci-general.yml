@@ -61,6 +61,17 @@ jobs:
       - run: npm --prefix backend run test:contracts
       - run: node --test backend/tests/import-graph.test.mjs
       - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
+      - name: Prepare immutable dedicated Support Preview package (offline)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          node backend/tools/prepare-support-preview.mjs --source-sha "$EXPECTED_SHA" --output "$RUNNER_TEMP/fc-support-worker-preview"
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: support-worker-preview-offline-package
+          path: ${{ runner.temp }}/fc-support-worker-preview/
+          if-no-files-found: error
+          retention-days: 1
       - name: Prepare immutable Support application Preview package (offline)
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |

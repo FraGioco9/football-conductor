@@ -25,12 +25,12 @@ assert.ok(!a.bindings.some(b=>b.name.startsWith('GMAIL_')),'Retired Gmail bindin
 assert.equal(binding('DB').database_id??binding('DB').id,'49fd05a0-47c1-4861-a9ca-1852e2ab11a7');
 assert.equal(binding('PLAYER_MODE').text,'preview');assert.equal(binding('PLAYER_ORIGIN').text,'https://app.preview.footballconductor.com');assert.equal(binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db');assert.equal(binding('SUPPORT_ENABLED').text,'true');assert.equal(binding('SUPPORT_SERVICE').service,'football-conductor-support-preview');
 const sv=await get('/workers/'+supportId+'/versions/latest');
-assert.equal(sv.id,'65c366d5-3ff0-4895-bc3d-2a66c2120a68');
+assert.equal(sv.id,'91e7d5be-6474-43b3-b34e-d47555ef0cf0');
 const sd=await get('/scripts/football-conductor-support-preview/deployments');
 assert.deepEqual(sd.deployments[0].versions,[{version_id:sv.id,percentage:100}]);
 const supportVar=name=>sv.bindings.find(b=>b.name===name)?.text;
 assert.equal(supportVar('SUPPORT_ENABLED'),'true');
-for(const name of ['SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED'])assert.equal(supportVar(name),'false');
+for(const name of ['SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED','SUPPORT_INGRESS_CERTIFIED'])assert.equal(supportVar(name),'false');
 assert.equal(sv.bindings.some(b=>b.name==='SUPPORT_EMAIL'),false);
 // BR-10A final native-only staging: preserve the approved sender, recipient and 14-binding inventory.
 // No address is checked into source, copied to artifacts or logged unmasked.

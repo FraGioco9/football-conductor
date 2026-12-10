@@ -234,12 +234,17 @@ test('Support Preview staging preserves read-only Inbox while every operational 
   "binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db'",
   "binding('SUPPORT_ENABLED').text,'true'",
   "SUPPORT_ENABLED:'true'",
-  "sv.id,'65c366d5-3ff0-4895-bc3d-2a66c2120a68'",
+  "sv.id,'91e7d5be-6474-43b3-b34e-d47555ef0cf0'",
   "SUPPORT_EMAIL'),false",
   "SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED",
   "SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED",
   'versions upload'
  ])assert.ok(block.includes(expected),expected);
+ assert.ok(block.includes("version_id:'91e7d5be-6474-43b3-b34e-d47555ef0cf0',percentage:100"),'postflight must pin the same closed Support version');
+ assert.ok(block.includes("'SUPPORT_INGRESS_CERTIFIED'])assert.equal(supportVar(name),'false')"));
+ const standalone=readFileSync(new URL('../backend/tools/preflight-support-app-stage.mjs',import.meta.url),'utf8');
+ assert.ok(standalone.includes("sv.id,'91e7d5be-6474-43b3-b34e-d47555ef0cf0'"));
+ assert.ok(standalone.includes("'SUPPORT_INGRESS_CERTIFIED'])assert.equal(supportVar(name),'false')"));
  assert.doesNotMatch(block,/wrangler["']? deploy/);
 });
 
