@@ -103,3 +103,19 @@ export function findActivePlayerBlocker(player,candidate,players,activeIds,minSe
 export function activePhysicalPair(a,b,activeIds){
  return activeIds===null||(activeIds.has(a.id)&&activeIds.has(b.id));
 }
+
+// Resolve an externally requested destination from the real current player.
+// No fixture identity, physical outcome or kinematic override is accepted.
+export function resolvePlayerDestinationIntent(player,intent){
+ if(intent===null)return null;
+ if(!player||!intent)throw new TypeError('Player and destination intent required');
+ if(intent.kind==='destination'){
+  if(!intent.target||![intent.target.x,intent.target.y].every(finite))
+   throw new TypeError('Finite destination required');
+  return intent.target;
+ }
+ const xy=intent.kind==='hold-base'?[player.baseX,player.baseY]:
+  intent.kind==='hold-current'?[player.x,player.y]:null;
+ if(!xy||!xy.every(finite))throw new TypeError('Invalid destination intent');
+ return Object.freeze({x:xy[0],y:xy[1]});
+}

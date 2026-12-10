@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
-import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair} from '../src/individual-kinematics.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent} from '../src/individual-kinematics.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider} from '../src/small-sided-lab-scenarios.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
- PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S} from '../src/player-movement.mjs';
+ PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S,INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from '../src/sliding-tackle.mjs';
 const limits=Object.freeze({
  dt:PLAYER_DT,maxSpeed:PLAYER_MAX_SPEED_MPS,
@@ -382,4 +383,38 @@ test('SE-04A all physical duty envelopes preserve original priority, parameters 
  }
  assert.equal(cases,768);assert.equal(steps,18432);
  console.log('SE_04A_DUTY_CAPACITY_TOTALS '+JSON.stringify({cases,steps,status:'PASS'}));
+});
+
+test('SE-04B.1 isolated delivery requests preserve former destination priority for every mirrored variant',()=>{
+ let cases=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const [id,extra] of [['pass-pair',{}],['pass-pair',{movingGroundReceiver:true}],['cross-pair',{}],['shot-solo',{}],['shot-solo',{firstTimeShot:true}]]){
+  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra});
+  const provider=createIsolatedDeliveryIntentProvider(fixture);
+  for(const initial of fixture.staged.filter(p=>fixture.activeIds.includes(p.id))){
+   const p={...initial,x:initial.x+0.07,y:initial.y-0.09};
+   const liveTarget=Object.freeze({x:p.x+2,y:p.y+1});
+   for(const released of [false,true])for(const liveDelivery of [null,{kind:'aerial-approach',plan:{target:liveTarget}},{kind:'ground-receive-approach',plan:{target:liveTarget}}]){
+    const expected=fixture.firstTimeShot?{x:p.baseX,y:p.baseY}:
+     id==='pass-pair'&&liveDelivery?.kind==='ground-receive-approach'?liveTarget:
+     p.id===fixture.movingGroundReceiver?.receiverId?(released?{x:p.x,y:p.y}:fixture.movingGroundReceiver.target):
+     p.id===side+'-10'?{x:fixture.ball.x+(side==='home'?0.10:-0.10),y:fixture.ball.y}:{x:p.baseX,y:p.baseY};
+    const before={...p};
+    const actual=resolvePlayerDestinationIntent(p,provider(p,{released,liveDelivery}));
+    assert.deepEqual(actual,expected);
+    if(expected===liveTarget)assert.equal(actual,liveTarget);
+    assert.deepEqual(p,before);cases++;
+   }
+  }
+ }
+ assert.equal(cases,2880);
+ for(const side of ['home','away']){
+  const f=smallSidedSetup('pass-pair',side,INITIAL_PLAYERS,{interceptionStart:true});
+  assert.equal(createIsolatedDeliveryIntentProvider(f)(f.staged[0]),null);
+ }
+ assert.equal(createIsolatedDeliveryIntentProvider(null)({}),null);
+ assert.equal(resolvePlayerDestinationIntent({},null),null);
+ assert.throws(()=>resolvePlayerDestinationIntent({},{kind:'unknown'}),TypeError);
+ assert.throws(()=>resolvePlayerDestinationIntent({},{kind:'destination',target:{x:NaN,y:0}}),TypeError);
+ console.log('SE_04B_ISOLATED_DESTINATION_TOTALS '+JSON.stringify({cases,status:'PASS'}));
 });
