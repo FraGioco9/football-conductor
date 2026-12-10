@@ -1216,7 +1216,7 @@ test('DS-06: local player reload preserves every Debug setting without storage w
  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{writes.push(k);data.set(k,v)},removeItem:k=>{writes.push(k);data.delete(k)}};
  const literal=serverSource.match(/const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='([^']+)'/);
  assert.ok(literal,'local player bootstrap');
- const source=literal[1].match(/<script[^>]*>([\\s\\S]*?)<\\/script>/)[1];
+ const source=literal[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
  for(const type of ['navigate','reload','back_forward','reload']){
   const window={};
   runInNewContext(source,{window,sessionStorage:storage,performance:{getEntriesByType:()=>[{type}]}});
@@ -1225,7 +1225,7 @@ test('DS-06: local player reload preserves every Debug setting without storage w
   assert.deepEqual(writes,[]);
  }
  assert.doesNotMatch(serverSource,/resetPlayerProgressionDebugOnReload/);
- assert.match(client,/id:"reset-global"[\\s\\S]*?await resetPreview\\(\\)/);
+ assert.match(client,/id:"reset-global"[\s\S]*?await resetPreview\(\)/);
 });
 test('DS-06: progression Debug scenario is restored on refresh and cleared only by explicit reset',()=>{
  const data=new Map(),storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
