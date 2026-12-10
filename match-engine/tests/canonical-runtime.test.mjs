@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,createEngine} from '../src/core.mjs';
-import {advanceFreePlayerKinematics,advancePlayerOrientation} from '../src/individual-kinematics.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,observeActiveMovementParticipants} from '../src/individual-kinematics.mjs';
+import {observeNativeDeliveryMovement} from '../src/native-delivery-movement.mjs';
 import {referenceRunningLimits,runningLabIntent} from '../src/running-capacity.mjs';
 import {carryMovementLabIntent} from '../src/lab-exercise-policy.mjs';
 import {createPlayerMovement,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS} from '../src/player-movement.mjs';
-import {smallSidedSetup,SMALL_SIDED_VARIANT_COUNT} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,SMALL_SIDED_VARIANT_COUNT,resolveLabMovementPolicy} from '../src/small-sided-lab-scenarios.mjs';
 import {B06_HALF_TICKS} from '../src/basic-match-clock-score-b06.mjs';
 import {createCanonicalRuntime} from '../src/canonical-runtime.mjs';
 import {createNativeFullFieldSession} from '../src/full-field-session.mjs';
-import {createNativeFullFieldSession as compatibilityFullField} from '../src/action-labs.mjs';
+import {createNativeFullFieldSession as compatibilityFullField,createControlledActionLab} from '../src/action-labs.mjs';
 import {MODERN_LAB_SELECTIONS,describeModernScenario,createCanonicalScenarioSession} from '../src/canonical-scenario.mjs';
 
 test('SE-03D one construction owner and one private full-field lifecycle implementation',()=>{
@@ -204,4 +205,80 @@ test('SE-04A native modern and full-field active separation and ordinary locomot
  assert.deepEqual(failures,[]);assert.equal(passed,102);
  for(const family of Object.keys(counts))assert.ok(counts[family]>0,'Actual ordinary locomotion witness required for '+family);
  assert.deepEqual([...intensities].sort(),['moderate','slow','sprint']);
+});
+
+// Replay original, read-only native observations through the actual shared
+// delivery planner on different active-roster projections. No fabricated
+// delivery, impulse, player placement, or equivalence claim for physics.
+test('SE-04B.7 original native ground and named aerial delivery intents are roster-invariant under matched observations and permissions',{timeout:120000},async()=>{
+ const R=await initializeRapier(rapier),sizes=[2,4,6,22],totals={ground:0,aerial:0,negative:0},rows=[];
+ const cases=[...['home','away'].flatMap(side=>[{id:'pass-pair',side,kind:'ground',collective:false},{id:'header-pair',side,kind:'aerial',collective:true}]),
+  {id:'overload-2v1',side:'away',kind:'ground',collective:true}];
+ for(const {id,side,kind,collective} of cases){
+  const moving=id==='pass-pair';
+  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex:0,movingGroundReceiver:moving,
+   bodyGuardEnabled:collective,collectiveApproaches:collective,groundLeadEnabled:kind==='ground'});
+  try{
+   const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{movingGroundReceiver:moving});
+   const counts={native:0,ground:0,aerial:0,negative:0,bySize:Object.fromEntries(sizes.map(n=>[n,0]))};
+   const actualIds=new Set(fixture.activeIds);
+   let prior=lab.snapshot();
+   for(let i=0;i<520;i++){
+    const players=prior.observedMovementPlayers;
+    const groundReceipt=lab.groundLeadDeliverySnapshot();
+    const control=prior.collectiveControl??null;
+    const delivery=kind==='ground'?groundReceipt:control?.delivery;
+    const sourceId=kind==='ground'?delivery?.actorId:delivery?.playerId;
+    const recipientId=delivery?.recipientId;
+    const {defensiveMask,aerialSurfaces,crossSurface}=resolveLabMovementPolicy(fixture,{boundNativeFundamentals:prior.allowedFundamentals,collective});
+    const bp=prior.ball.position;
+    const input={collective,collectiveControl:control,priorGroundLeadDelivery:groundReceipt,tick:prior.physicsTick,
+     ball:{x:Math.max(-52.5,Math.min(52.5,bp.x)),y:Math.max(-34,Math.min(34,bp.y))},
+     ballPosition:bp,realBallVelocity:prior.ball.velocity,defensiveMask,aerialSurfaces,crossSurface,attackPolarity:1,limits:PLAYER_KINEMATIC_LIMITS};
+    const original=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,actualIds)});
+    const next=lab.step();
+    const observed=next.smallSidedMovementDecisions?.find(d=>d.id===recipientId);
+    const plan=original.plans[recipientId];
+    const expectedKind=kind==='ground'?'ground-receive-approach':'aerial-approach';
+    const namedAerial=kind==='aerial'&&control?.kind==='loose'&&delivery?.kind==='cross'&&plan?.plan?.etaS===undefined;
+    if(sourceId&&recipientId&&sourceId!==recipientId&&actualIds.has(sourceId)&&actualIds.has(recipientId)&&
+       (kind==='ground'&&groundReceipt?.actualPhysicsImpulseApplied===true||namedAerial)&&
+       plan?.kind===expectedKind&&observed?.kind===expectedKind&&
+       plan.plan.target.x===observed.target.x&&plan.plan.target.y===observed.target.y){
+     assert.equal(next.physicsTick,prior.physicsTick+1);
+     if(kind==='ground')assert.deepEqual(observed.groundLeadApproach,plan.plan);
+     const required=[sourceId,recipientId];
+     const extras=players.map(p=>p.id).filter(k=>!required.includes(k));
+     // These are alternative projections of the actual canonical slot
+     // observations, not claims that inactive bodies were physically live.
+     for(const size of sizes){
+      const ids=new Set([...required,...extras.slice(0,size-2)]);
+      assert.equal(ids.size,size);
+      const replay=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,ids)});
+      assert.deepEqual(replay.plans[recipientId],plan,id+' '+side+' '+size+' '+prior.physicsTick);
+      if(kind==='ground')assert.deepEqual(replay.facing.get(recipientId),original.facing.get(recipientId));
+      counts[kind]++;counts.bySize[size]++;
+     }
+     if(kind==='ground'){
+      const excluded=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,new Set([recipientId]))});
+      assert.notEqual(excluded.plans[recipientId]?.kind,'ground-receive-approach');
+      assert.equal(excluded.facing.has(recipientId),false);counts.negative++;
+     }else{
+      const excluded=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,new Set([sourceId]))});
+      assert.equal(excluded.plans[recipientId],undefined);counts.negative++;
+     }
+     counts.native++;
+    }
+    prior=next;
+    if(next.refereeEvidence?.lastEvent)break;
+   }
+   assert.ok(counts.native>0,id+' '+side+' requires observed live selected intent');
+   assert.ok(sizes.every(n=>counts.bySize[n]===counts.native));
+   rows.push({id,side,kind,...counts,status:'PASS'});
+   for(const k of Object.keys(totals))totals[k]+=counts[k];
+   console.log('SE_04B_NATIVE_ROSTER_PAIR '+JSON.stringify(rows.at(-1)));
+  }finally{lab.dispose();}
+ }
+ assert.equal(rows.length,5);assert.ok(totals.ground>0&&totals.aerial>0&&totals.negative>0);
+ console.log('SE_04B_NATIVE_ROSTER_TOTALS '+JSON.stringify({pairs:rows.length,...totals,sizes,status:'PASS'}));
 });
