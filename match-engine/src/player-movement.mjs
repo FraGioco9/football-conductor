@@ -18,7 +18,7 @@ import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
 import {smallSidedSetup,keeperDuelAttackerTarget,keeperDuelReboundTarget,
- keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay,createIsolatedDeliveryIntentProvider} from './small-sided-lab-scenarios.mjs';
+ keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay,createDeliveryDestinationIntentProvider} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -1973,7 +1973,7 @@ export function createPlayerMovement(options={}){
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
- const isolatedDeliveryIntent=createIsolatedDeliveryIntentProvider(smallSided);
+ const deliveryDestinationIntent=createDeliveryDestinationIntentProvider(smallSided);
  // Modern reduced worlds retain inactive canonical IDs only as schema slots.
  // Explicit Archive comparators preserve their previous obstacle behavior.
  const archiveObstacleCompatibility=options.researchArchiveObstacleCompatibility===true;
@@ -2984,21 +2984,12 @@ export function createPlayerMovement(options={}){
      if(duelSlide.phase==='slide')return duelSlide.plan.target;
      if(!duelSlide.canPursueDuringRecovery)return Object.freeze({x:p.x,y:p.y});
     }
-    if(smallSided.blockStart){
-     if(p.id===smallSided.side+'-10')return blockState?.phase==='ready'?Object.freeze({x:smallSided.ball.x+(smallSided.side==='home'?0.10:-0.10),y:smallSided.ball.y}):Object.freeze({x:p.x,y:p.y});
-     if(p.id===smallSided.opponent+'-2')return (defensiveDecision?.kind==='block'?blockApproach?.target:null)??(blockState?.phase==='blocked'?planDuelRecoveryApproach(p,ball,realBallVelocity):Object.freeze({x:p.x,y:p.y}));
-    }
-    if(smallSided.interceptionStart){
-     if(p.id===smallSided.opponent+'-2'){
-      if(['intercepted','collected'].includes(interceptionState?.phase))return planDuelRecoveryApproach(p,ball,realBallVelocity);
-      if(interceptionState?.phase==='flight')return (defensiveDecision?.kind==='interception'?duelInterception?.target:null)??planDuelRecoveryApproach(p,ball,realBallVelocity);
-      return Object.freeze({x:p.baseX,y:p.baseY});
-     }
-     if(p.id===smallSided.side+'-10'&&interceptionState?.phase==='ready')return Object.freeze({x:smallSided.ball.x+(smallSided.side==='home'?0.10:-0.10),y:smallSided.ball.y});
-     return Object.freeze({x:p.baseX,y:p.baseY});
-    }
-    const requestedDestination=resolvePlayerDestinationIntent(p,isolatedDeliveryIntent(p,{
-     released:movingGroundPassReleased,liveDelivery:nativeDeliveryPlans[p.id]}));
+    const requestedDestination=resolvePlayerDestinationIntent(p,deliveryDestinationIntent(p,{
+     released:movingGroundPassReleased,liveDelivery:nativeDeliveryPlans[p.id],
+     blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
+     defensiveKind:defensiveDecision?.kind,blockTarget:blockApproach?.target,
+     interceptionTarget:duelInterception?.target,
+     recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity)}));
     if(requestedDestination!==null)return requestedDestination;
     if(collectiveApproaches&&p.role==='goalkeeper'){
      if(collectiveControl?.keeperHold?.keeperId===p.id)return Object.freeze({x:p.x,y:p.y});

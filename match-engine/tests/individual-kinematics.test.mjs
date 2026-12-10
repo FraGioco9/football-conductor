@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider} from '../src/small-sided-lab-scenarios.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
  PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S,INITIAL_PLAYERS} from '../src/player-movement.mjs';
@@ -417,4 +417,52 @@ test('SE-04B.1 isolated delivery requests preserve former destination priority f
  assert.throws(()=>resolvePlayerDestinationIntent({},{kind:'unknown'}),TypeError);
  assert.throws(()=>resolvePlayerDestinationIntent({},{kind:'destination',target:{x:NaN,y:0}}),TypeError);
  console.log('SE_04B_ISOLATED_DESTINATION_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+
+test('SE-04B.2 contested delivery destination requests preserve live intervention and lazy recovery precedence',()=>{
+ let cases=0,recoveries=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const [id,extra,phases] of [
+  ['defender-1v1',{blockStart:true},[undefined,'ready','flight','blocked']],
+  ['pass-pair',{interceptionStart:true},[undefined,'ready','flight','intercepted','collected','received']]
+ ]){
+  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra});
+  const provider=createDeliveryDestinationIntentProvider(fixture);
+  const initiator=side+'-10',defender=fixture.opponent+'-2';
+  for(const initial of fixture.staged.filter(p=>fixture.activeIds.includes(p.id))){
+   const p={...initial,x:initial.x+0.07,y:initial.y-0.09};
+   const before={...p},live=Object.freeze({x:p.x+2,y:p.y+1}),recovery=Object.freeze({x:p.x-1,y:p.y+2});
+   const base={x:p.baseX,y:p.baseY},hold={x:p.x,y:p.y},start={x:fixture.ball.x+(side==='home'?0.10:-0.10),y:fixture.ball.y};
+   for(const phase of phases)for(const defensiveKind of [undefined,'block','interception'])for(const target of [undefined,live]){
+    let expected=null,expectedCalls=0,calls=0;
+    const recover=()=>{calls++;return recovery;};
+    if(extra.blockStart){
+     if(p.id===initiator)expected=phase==='ready'?start:hold;
+     if(p.id===defender){
+      expected=(defensiveKind==='block'?target:null)??(phase==='blocked'?(expectedCalls++,recovery):hold);
+     }
+    }else if(p.id===defender){
+     if(['intercepted','collected'].includes(phase)){expectedCalls++;expected=recovery;}
+     else if(phase==='flight')expected=(defensiveKind==='interception'?target:null)??(expectedCalls++,recovery);
+     else expected=base;
+    }else expected=p.id===initiator&&phase==='ready'?start:base;
+    const actual=resolvePlayerDestinationIntent(p,provider(p,{
+     blockPhase:extra.blockStart?phase:undefined,interceptionPhase:extra.interceptionStart?phase:undefined,
+     defensiveKind,blockTarget:target,interceptionTarget:target,recover}));
+    assert.deepEqual(actual,expected);
+    if(expected===live||expected===recovery)assert.equal(actual,expected);
+    assert.equal(calls,expectedCalls);
+    assert.deepEqual(p,before);
+    recoveries+=calls;cases++;
+   }
+  }
+ }
+ assert.equal(cases,10800);
+ assert.equal(recoveries,1320);
+ // Ordinary isolated delivery goes through exactly the prior provider.
+ const ordinary=smallSidedSetup('pass-pair','home',INITIAL_PLAYERS,{movingGroundReceiver:true});
+ const a=createDeliveryDestinationIntentProvider(ordinary),b=createIsolatedDeliveryIntentProvider(ordinary);
+ for(const p of ordinary.staged)assert.deepEqual(a(p),b(p));
+ assert.equal(createDeliveryDestinationIntentProvider(null)({}),null);
+ console.log('SE_04B_CONTESTED_DESTINATION_TOTALS '+JSON.stringify({cases,recoveries,status:'PASS'}));
 });
