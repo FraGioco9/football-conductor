@@ -82,3 +82,24 @@ export function advanceGoalkeeperBallOrientation(keeper,ball,limits){
  return advancePlayerOrientation(keeper.facingRad,
   forward*Math.max(0.75,forward*dx),dy,limits);
 }
+
+
+// SE-04A: explicit live facing intent, with the original angular cap.
+export function advanceContextPlayerOrientation(player,ball,limits,mode='velocity'){
+ if(mode==='keeper-ball')return advanceGoalkeeperBallOrientation(player,ball,limits);
+ if(mode==='ball')return advancePlayerOrientation(player.facingRad,ball.x-player.x,ball.y-player.y,limits);
+ if(mode==='velocity')return advancePlayerOrientation(player.facingRad,player.vx,player.vy,limits);
+ throw new TypeError('Unknown canonical facing intent');
+}
+
+// Active physical participants alone may reject a proposed displacement.
+// Preserve canonical iteration order and the original squared-gap tolerance.
+// A null set is the explicit legacy/full-roster comparison context.
+export function findActivePlayerBlocker(player,candidate,players,activeIds,minSeparationM){
+ return players.find(other=>other!==player&&
+  (activeIds===null||activeIds.has(other.id))&&
+  (candidate.x-other.x)**2+(candidate.y-other.y)**2<minSeparationM**2-1e-9);
+}
+export function activePhysicalPair(a,b,activeIds){
+ return activeIds===null||(activeIds.has(a.id)&&activeIds.has(b.id));
+}

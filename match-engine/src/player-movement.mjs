@@ -6,8 +6,8 @@ import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_M
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
-import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation} from './individual-kinematics.mjs';
-import {runningLabIntent,referenceRunningLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,REFERENCE_RUNNING_PHYSICS} from './running-capacity.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair} from './individual-kinematics.mjs';
+import {runningLabIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,REFERENCE_RUNNING_PHYSICS} from './running-capacity.mjs';
 import {validateCarryMovementIntent,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
@@ -1729,7 +1729,7 @@ export function createPlayerMovement(options={}){
      k!=='researchB06bNativeShotSide'&&
      k!=='researchSmallSidedSituation'&&k!=='researchSmallSidedSide'&&
      k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
-     k!=='researchNativeFundamentals'&&k!=='researchCarryRunwayStart'&&
+     k!=='researchNativeFundamentals'&&k!=='researchArchiveObstacleCompatibility'&&k!=='researchCarryRunwayStart'&&
      k!=='researchNativeFixedCarry'&&k!=='researchHistoricalCarryMotion'&&
      k!=='researchNativeSoleBrakeTrial'&&
      k!=='researchSoloSprintPursuitLeadM'&&
@@ -1897,6 +1897,7 @@ export function createPlayerMovement(options={}){
         (options.researchSoloCarryLockedPhase===undefined?0:1)+
         (options.researchSoloCarryPlayerAttributes===undefined?0:1)+
         (options.researchNativeFundamentals===undefined?0:1)+
+        (options.researchArchiveObstacleCompatibility===true?1:0)+
         (options.researchCarryRunwayStart===true?1:0)+
         (options.researchNativeFixedCarry===true?1:0)+
         (options.researchHistoricalCarryMotion===true?1:0)+
@@ -1925,6 +1926,7 @@ export function createPlayerMovement(options={}){
     (options.researchShoulderStart!==undefined&&(options.researchShoulderStart!==true||options.researchSmallSidedSituation!=='dribble-1v1'||options.researchSmallSidedBodyFeedback!==true))||
     (options.researchFirstTimeShot!==undefined&&(options.researchFirstTimeShot!==true||options.researchSmallSidedSituation!=='shot-solo'))||
     (options.researchTapInStart!==undefined&&(options.researchTapInStart!==true||options.researchSmallSidedSituation!=='shot-solo'))||
+    (options.researchArchiveObstacleCompatibility!==undefined&&(options.researchArchiveObstacleCompatibility!==true||options.researchSmallSidedSituation===undefined))||
     (options.researchSmallSidedVariantIndex!==undefined&&
      options.researchSmallSidedSituation===undefined)||
     (options.researchCarryRunwayStart!==undefined&&
@@ -1992,6 +1994,11 @@ export function createPlayerMovement(options={}){
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
+ // Modern reduced worlds retain inactive canonical IDs only as schema slots.
+ // Explicit Archive comparators preserve their previous obstacle behavior.
+ const archiveObstacleCompatibility=options.researchArchiveObstacleCompatibility===true;
+ const activeObstacleIds=runningActor?new Set([runningActor]):
+  smallActive&&(!archiveObstacleCompatibility||smallSided.id==='carry-solo')?smallActive:null;
  const initial=runningActor?INITIAL_PLAYERS.map(p=>p.id===runningActor?Object.freeze({...p,
    x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?smallSided.staged:
   options.researchB06bOpeningKickoffEnabled===true?
@@ -3245,7 +3252,7 @@ export function createPlayerMovement(options={}){
   const selectedShieldingWaypoints=new Map();
   for(let i=0;i<players.length;i++){
    const p=players[i],target=targets[i];
-    if(runningActor&&p.id!==runningActor)continue;
+    if(runningActor&&p.id!==runningActor||smallActive&&!archiveObstacleCompatibility&&!smallActive.has(p.id))continue;
    const recoveringDribbleBall=!collectiveApproaches&&(smallSided?.id==='dribble-1v1'||smallSided?.id==='carry-solo')&&
      (duelActors?p.id===duelActors.attacker.id:p.id===smallSided.side+'-10')&&
      Math.hypot(ball.x-p.x,ball.y-p.y)>1.5;
@@ -3280,7 +3287,9 @@ export function createPlayerMovement(options={}){
      !isNativeRecoveryLocked(collectiveControl,p.id,tick+1)?
      ordinaryOffBallRunningIntensity(collectiveApproaches[p.id]?.kind,Math.hypot(target.x-p.x,target.y-p.y)):null;
     if(ordinaryIntensity)ordinaryRunningIntensities.set(p.id,ordinaryIntensity);
-    const baseLimits=runningIntent?referenceRunningLimits(runningIntent.intensity,PLAYER_KINEMATIC_LIMITS):restartPlacement?PLAYER_KINEMATIC_LIMITS:ordinaryIntensity?referenceRunningLimits(ordinaryIntensity,limits):p.id===smallSided?.movingGroundReceiver?.receiverId&&!movingGroundPassReleased?referenceRunningLimits('slow',limits):limits;
+    const baseLimits=resolveRunningKinematicLimits({baseLimits:PLAYER_KINEMATIC_LIMITS,selectedLimits:limits,
+      runningIntensity:runningIntent?.intensity??null,restart:!!restartPlacement,ordinaryIntensity,
+      receivingApproach:p.id===smallSided?.movingGroundReceiver?.receiverId&&!movingGroundPassReleased});
     const maxX=smallSided&&smallActive.has(p.id)?
      nativeCarryBodyMaxX({player:p,ball,target,polarity:attackPolarity,
       carryActive:!restartPlacement&&!!openCarryMotion[p.id]?.cycle}):baseLimits.maxX;
@@ -3298,15 +3307,9 @@ export function createPlayerMovement(options={}){
     dt:PLAYER_DT,maxSpeed:Math.max(PLAYER_KINEMATIC_LIMITS.maxSpeed,baseLimits.maxSpeed,Math.hypot(p.vx,p.vy))
    }):free;
    if(shoe&&candidate.clippedM>1e-10)shoePositionClamps++;
-   // Solo Carry physically has ONE actor. Inactive canonical identities
-   // preserve schema/ordered IDs but are not obstacles on this pitch.
-   // Every other LAB keeps the canonical 22-body separation unchanged.
-   const findBlocker=()=>players.find(other=>other!==p&&
-     (!runningActor||other.id===runningActor)&&
-      (smallSided?.id!=='carry-solo'||smallActive.has(other.id))&&
-     (candidate.x-other.x)**2+(candidate.y-other.y)**2<
-      PLAYER_MIN_SEPARATION_M**2-1e-9);
-   const commitMovement=blocker=>{
+   // Common physical separation for every active participant set.
+    const findBlocker=()=>findActivePlayerBlocker(p,candidate,players,activeObstacleIds,PLAYER_MIN_SEPARATION_M);
+    const commitMovement=blocker=>{
    // Genuine selected actors still reject same-world physical overlaps.
    p.blockedBy=blocker?.id??null;
    if(blocker){p.vx=0;p.vy=0;}
@@ -3320,20 +3323,14 @@ export function createPlayerMovement(options={}){
    const faceIncomingGroundBall=!!receivingFacing&&!restartPlacement&&!gettingUp&&!balance&&!sliding&&!nativeShoulders[p.id]&&!shoulderCollection&&!openCarryMotion[p.id]&&!opposedCarryMotion[p.id]&&duelBallGap>1e-6&&
     (!nativeDeliveryPlans[p.id]||nativeDeliveryPlans[p.id].kind==='ground-receive-approach'&&target===nativeDeliveryPlans[p.id].plan.target);
    if(faceIncomingGroundBall)selectedGroundReceivingFacing.set(p.id,Object.freeze({...receivingFacing,ball:Object.freeze({x:ball.x,y:ball.y}),source:'native-ground-receiver-face-live-ball'}));
-   const wantedFacing=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?
-    advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):keeperDuel?
-    advanceGoalkeeperBallOrientation(p,ball,PLAYER_KINEMATIC_LIMITS):
-    // A close rear recovery may require a short backward/side step.
-    // Keep eyes and the shoe approach toward the actual sphere, not
-    // the retreat direction. Carry can retain that same orientation
-    // through a strike against the live roll; normal running is unchanged.
-    (openCarryMotion[p.id]?.cycle?.rearRecovery===true||
-     openCarryMotion[p.id]?.cycle?.faceBall===true||
-     openCarryMotion[p.id]?.cycle?.turnContactHandoff===true)&&duelBallGap>.12?
-     advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):
-    (faceIncomingGroundBall||faceDuelBall)?advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,PLAYER_KINEMATIC_LIMITS):
-    advancePlayerOrientation(p.facingRad,p.vx,p.vy,PLAYER_KINEMATIC_LIMITS);
-   if(shoe){
+   // Preserve restart, keeper, recovery and receiving facing priority.
+    const facingIntent=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?'ball':keeperDuel?'keeper-ball':
+     ((openCarryMotion[p.id]?.cycle?.rearRecovery===true||
+       openCarryMotion[p.id]?.cycle?.faceBall===true||
+       openCarryMotion[p.id]?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
+       faceIncomingGroundBall||faceDuelBall)?'ball':'velocity';
+    const wantedFacing=advanceContextPlayerOrientation(p,ball,PLAYER_KINEMATIC_LIMITS,facingIntent);
+    if(shoe){
     const facing=projectNativeShoeBodyFacing(
      p.facingRad,shoe.facingRad,wantedFacing,
      PLAYER_TURN_RAD_PER_S*PLAYER_DT);
@@ -3677,8 +3674,7 @@ export function createPlayerMovement(options={}){
      return reject('original-shoe-handoff');
    }
    for(let j=i+1;j<players.length;j++)
-    if((smallSided.id!=='carry-solo'||
-      (smallActive.has(p.id)&&smallActive.has(players[j].id)))&&
+    if(activePhysicalPair(p,players[j],activeObstacleIds)&&
        Math.hypot(n.x-candidate[j].x,n.y-candidate[j].y)<
        PLAYER_MIN_SEPARATION_M-1e-8)
      return reject('original-22-player-separation');

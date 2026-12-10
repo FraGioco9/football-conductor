@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
+import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
-import {advanceFreePlayerKinematics,advancePlayerOrientation} from '../src/individual-kinematics.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair} from '../src/individual-kinematics.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_ACCEL_MPS2,
  PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S} from '../src/player-movement.mjs';
@@ -300,4 +300,47 @@ test('F1-B3 live receiving approach requires current authenticated delivery prov
  }
  assert.equal(planPendingNativeGroundLeadReception({...input,ball:{...input.ball,z:1}}).status,'unavailable');
  assert.equal(planPendingNativeGroundLeadReception({...input,velocity:{x:0,y:0,z:0}}).status,'unavailable');
+});
+
+
+test('SE-04A same physical running intent resolves identical capacity and free trace',()=>{
+ const duty={...limits,maxSpeed:4,acceleration:6,braking:9};
+ for(const intensity of RUNNING_INTENSITIES){
+  const a=resolveRunningKinematicLimits({baseLimits:limits,selectedLimits:limits,runningIntensity:intensity});
+  const b=resolveRunningKinematicLimits({baseLimits:limits,selectedLimits:limits,ordinaryIntensity:intensity});
+  assert.deepEqual(a,referenceRunningLimits(intensity,limits));
+  assert.deepEqual(a,b);
+  let p={x:-8,y:0,vx:0,vy:0},q={...p};
+  for(let t=0;t<240;t++){
+   p=advanceFreePlayerKinematics(p,{x:8,y:4},a);
+   q=advanceFreePlayerKinematics(q,{x:8,y:4},b);
+   assert.deepEqual(p,q);
+  }
+ }
+ assert.equal(resolveRunningKinematicLimits({baseLimits:limits,selectedLimits:duty}),duty);
+ assert.equal(resolveRunningKinematicLimits({baseLimits:limits,selectedLimits:duty,restart:true,ordinaryIntensity:'sprint'}),limits);
+ assert.deepEqual(resolveRunningKinematicLimits({baseLimits:limits,selectedLimits:duty,receivingApproach:true}),referenceRunningLimits('slow',duty));
+});
+test('SE-04A facing modes share original capped orientation without fixture metadata',()=>{
+ for(const team of ['home','away']){
+  const p={id:team+'-1',team,x:team==='home'?-2:2,y:1,vx:0.3,vy:-0.8,facingRad:team==='home'?0:Math.PI};
+  const ball={x:0,y:3};
+  assert.equal(advanceContextPlayerOrientation(p,ball,limits,'velocity'),advancePlayerOrientation(p.facingRad,p.vx,p.vy,limits));
+  assert.equal(advanceContextPlayerOrientation(p,ball,limits,'ball'),advancePlayerOrientation(p.facingRad,ball.x-p.x,ball.y-p.y,limits));
+  assert.equal(advanceContextPlayerOrientation(p,ball,limits,'keeper-ball'),advanceGoalkeeperBallOrientation(p,ball,limits));
+  assert.throws(()=>advanceContextPlayerOrientation(p,ball,limits,'lab'),TypeError);
+ }
+});
+test('SE-04A inactive IDs and ordering cannot block active displacement or feedback pair',()=>{
+ const p={id:'home-10',x:0,y:0},real={id:'away-2',x:1.9,y:0},ghost={id:'home-3',x:0.9,y:0},ghost2={id:'away-9',x:1,y:0};
+ const active=new Set([p.id,real.id]),alone=new Set([p.id]);
+ const candidate={x:1,y:0};
+ for(const order of [[p,ghost,ghost2,real],[ghost2,real,ghost,p],[ghost,p,real,ghost2]]){
+  assert.equal(findActivePlayerBlocker(p,candidate,order,active,PLAYER_MIN_SEPARATION_M),real);
+  assert.equal(findActivePlayerBlocker(p,candidate,order,alone,PLAYER_MIN_SEPARATION_M),undefined);
+  assert.equal(activePhysicalPair(p,ghost,active),false);
+  assert.equal(activePhysicalPair(p,real,active),true);
+ }
+ assert.equal(findActivePlayerBlocker(p,candidate,[p,ghost,real],null,PLAYER_MIN_SEPARATION_M),ghost);
+ assert.equal(activePhysicalPair(p,ghost,null),true);
 });

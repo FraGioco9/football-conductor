@@ -55,7 +55,8 @@ export function resolveInlineActionLabOptions(id,{archiveMode=false,duelTacklePr
   directedDribble:!archiveMode&&id==='dribble-1v1'&&!collectiveApproaches,
   duelTackleProfile,
   historicalCarryPhysics:false,
-  historicalEvidenceBaseline:false
+  historicalEvidenceBaseline:false,
+  ...(archiveMode?{archiveObstacleCompatibility:true}:{})
  });
 }
 
@@ -175,10 +176,11 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy'
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
+ if(typeof archiveObstacleCompatibility!=='boolean')throw new TypeError('Known Archive obstacle compatibility required');
  const aerialLab=['header-pair','chest-control','aerial-foot-control','aerial-duel','lofted-pass','volley-solo','keeper-high-cross','keeper-high-intercept','lofted-short','lofted-switch'].includes(id);
  if(aerialLab){bodyGuardEnabled=true;collectiveApproaches=true;}
  if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id)||!bodyGuardEnabled||keeperSingleShot||directedDribble||duelTackleProfile!=='mixed')))
@@ -431,6 +433,7 @@ export function createControlledActionLab(RAPIER,id,{
  },engine=>smallSided?{
    researchSmallSidedSituation:id,researchSmallSidedSide:shotSide,
    researchNativeFundamentals:engine.nativeFundamentalsSnapshot(),
+   ...(archiveObstacleCompatibility?{researchArchiveObstacleCompatibility:true}:{}),
    ...(duelTackleProfile==='shoulder'?{researchShoulderStart:true}:{}),
    ...(duelTackleProfile==='interception'?{researchInterceptionStart:true}:{}),
    ...(duelTackleProfile==='block'?{researchBlockStart:true}:{}),
