@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -821,33 +821,16 @@ export function createEngine(RAPIER, input = {}, {
     createPrivatePhysicalActionExecutor({
       ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,
       physicalBodyGuardEnabled:diagnosticSmallSidedBodyGuardEnabled,
-      keeperSingleShotSide:diagnosticKeeperSingleShot?smallSided.side:null,
-      blockShotSide:smallSided?.blockStart?smallSided.side:null,
+      ...resolveLabExecutorContext(smallSided,{
+       keeperSingleShot:diagnosticKeeperSingleShot,autonomousCarry:diagnosticAutonomousCarryEnabled,
+       isolatedCarry,collective:diagnosticCollectiveActions,directedDribble:diagnosticDirectedDribble,
+       isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot}),
       intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled,
       nativeFixedCarryResearch:diagnosticNativeFixedCarryResearchEnabled,
       nativeFixedSprintLongStride:diagnosticNativeFixedSprintLongStrideEnabled,
-      allowPhysicalCarry:diagnosticAutonomousCarryEnabled||
-       isolatedCarry||diagnosticCollectiveActions||diagnosticKeeperSingleShot||(smallSided?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)),
-      ...(smallSided?.id==='pass-pair'?(smallSided.interceptionStart?{interceptionPassSide:smallSided.side}:{isolatedPassSide:smallSided.side}):{}),
-       ...(smallSided?.id==='cross-pair'?{isolatedCrossSide:smallSided.side}:{}),
-      ...(smallSided?.id==='shot-solo'?{isolatedShotSide:smallSided.side,isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot}:{}),
-      ...(smallSided?{activePlayerIds:smallSided.activeIds}:{}),
-      ...(isolatedCarry?{
-       isolatedDribbleContext:Object.freeze({
-        situationId:smallSided.id,attackingSide:smallSided.side,
-        variantIndex:smallSided.variantIndex,...(diagnosticDirectedDribble?{directed:true}:{})
-       })
-      }:{}),
       nativeActionPolicy:diagnosticCollectiveActions,
       groundLeadDecelerationMps2:diagnosticGroundLeadEnabled?diagnosticGrassRollDecelerationMps2:null,
       groundControlMode:diagnosticGroundControlMode,
-      ...(!diagnosticCollectiveActions&&smallSided?.variantIndex>0&&!smallSided.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?{
-       smallSidedDecisionContext:Object.freeze({
-        situationId:smallSided.id,
-        variantIndex:smallSided.variantIndex,
-        attackingSide:smallSided.side
-       })
-      }:{}),
       researchReceivingCushionSide:diagnosticResearchReceivingCushionEnabled?
        diagnosticResearchControlSide:null,
       researchReceivingDecisionSide:diagnosticResearchReceivingDecisionEnabled?

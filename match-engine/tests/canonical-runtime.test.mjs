@@ -1153,3 +1153,54 @@ test('SE-04B.23 physical action policy is translated at the LAB boundary',async(
  for(const name of ['nativeLabFundamentalMask','nativeLabAerialSequence','nativePermittedAerialSurfaces'])assert.ok(!core.includes(name));
  console.log('SE_04B23_PHYSICAL_ACTION_POLICY_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.24: preserve the entire original isolated executor configuration,
+// including absence of optional fields and the original ordered identities.
+test('SE-04B.24 isolated executor context is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabExecutorContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures){
+  const policies=[{}, {collective:true}, {autonomousCarry:true}, {directedDribble:true},
+   {keeperSingleShot:fixture?.id==='keeper-1v1'}, {isolatedShotProfile:'tap-in'}, {firstTimeShot:true},
+   {collective:true,autonomousCarry:true,directedDribble:true}];
+  for(const policy of policies){
+   const {keeperSingleShot=false,autonomousCarry=false,collective=false,directedDribble=false,
+    isolatedShotProfile='power',firstTimeShot=false}=policy;
+   const isolatedCarry=!collective&&(fixture?.id==='dribble-1v1'||fixture?.id==='carry-solo');
+   const expected={
+    keeperSingleShotSide:keeperSingleShot?fixture.side:null,blockShotSide:fixture?.blockStart?fixture.side:null,
+    allowPhysicalCarry:autonomousCarry||isolatedCarry||collective||keeperSingleShot||
+     (fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
+    ...(fixture?.id==='pass-pair'?(fixture.interceptionStart?{interceptionPassSide:fixture.side}:{isolatedPassSide:fixture.side}):{}),
+    ...(fixture?.id==='cross-pair'?{isolatedCrossSide:fixture.side}:{}),
+    ...(fixture?.id==='shot-solo'?{isolatedShotSide:fixture.side,isolatedShotProfile,firstTimeShot}:{}),
+    ...(fixture?{activePlayerIds:fixture.activeIds}:{}),
+    ...(isolatedCarry?{isolatedDribbleContext:{situationId:fixture.id,attackingSide:fixture.side,variantIndex:fixture.variantIndex,...(directedDribble?{directed:true}:{})}}:{}),
+    ...(!collective&&fixture?.variantIndex>0&&!fixture.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?{
+     smallSidedDecisionContext:{situationId:fixture.id,variantIndex:fixture.variantIndex,attackingSide:fixture.side}}:{})
+   };
+   const actual=resolveLabExecutorContext(fixture,{...policy,isolatedCarry});
+   assert.ok(Object.isFrozen(actual));
+   assert.deepEqual(actual,expected);comparisons++;
+   assert.deepEqual(Object.keys(actual),Object.keys(expected));comparisons++;
+   assert.equal(actual.activePlayerIds,expected.activePlayerIds);comparisons++;
+   assert.equal(actual.allowPhysicalCarry,expected.allowPhysicalCarry);comparisons++;
+   for(const key of ['isolatedDribbleContext','smallSidedDecisionContext'])if(Object.hasOwn(actual,key))assert.ok(Object.isFrozen(actual[key]));
+   configurations++;if(fixture===null)ordinaryConfigurations++;
+  }
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,1416);assert.equal(comparisons,5664);assert.equal(ordinaryConfigurations,8);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('...resolveLabExecutorContext(smallSided,{'));
+ for(const key of ['keeperSingleShotSide:diagnosticKeeperSingleShot','allowPhysicalCarry:diagnosticAutonomousCarryEnabled','isolatedDribbleContext:Object.freeze','smallSidedDecisionContext:Object.freeze'])assert.ok(!core.includes(key));
+ console.log('SE_04B24_EXECUTOR_CONTEXT_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});

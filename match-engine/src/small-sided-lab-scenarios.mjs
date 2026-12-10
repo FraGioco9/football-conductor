@@ -686,6 +686,27 @@ export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperS
   nativeAerialEnabled:aerialSurfaces.length>0,keeperSequence:aerialSequence?.surface==='glove'?aerialSequence:null});
 }
 
+// SE-04B.24: isolated executor configuration belongs to the LAB adapter.
+// The physical executor still owns validation, contact, action and result gates.
+export function resolveLabExecutorContext(fixture,{keeperSingleShot=false,autonomousCarry=false,
+ isolatedCarry=false,collective=false,directedDribble=false,isolatedShotProfile='power',firstTimeShot=false}={}){
+ return freeze({
+  keeperSingleShotSide:keeperSingleShot?fixture.side:null,
+  blockShotSide:fixture?.blockStart?fixture.side:null,
+  allowPhysicalCarry:autonomousCarry||isolatedCarry||collective||keeperSingleShot||
+   (fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
+  ...(fixture?.id==='pass-pair'?(fixture.interceptionStart?{interceptionPassSide:fixture.side}:{isolatedPassSide:fixture.side}):{}),
+  ...(fixture?.id==='cross-pair'?{isolatedCrossSide:fixture.side}:{}),
+  ...(fixture?.id==='shot-solo'?{isolatedShotSide:fixture.side,isolatedShotProfile,firstTimeShot}:{}),
+  ...(fixture?{activePlayerIds:fixture.activeIds}:{}),
+  ...(isolatedCarry?{isolatedDribbleContext:freeze({
+   situationId:fixture.id,attackingSide:fixture.side,variantIndex:fixture.variantIndex,
+   ...(directedDribble?{directed:true}:{})})}:{}),
+  ...(!collective&&fixture?.variantIndex>0&&!fixture.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?{
+   smallSidedDecisionContext:freeze({situationId:fixture.id,variantIndex:fixture.variantIndex,attackingSide:fixture.side})}:{})
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
