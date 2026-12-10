@@ -1,5 +1,7 @@
 # G10-PUBLIC-01 — Public Preview and public Debug decision
 
+> **Historical deployment proposal (BR-11 / #1017).** The Vercel deployment model and workflow described below are preserved as historical evidence, not current operational instructions. Use [Manual Cloudflare DEV Preview](manual-cloudflare-dev-preview.md) for the canonical release procedure. This notice does not change the recorded product decision, authorize a deployment, weaken publication guards or extend public access.
+
 **Status: APPROVED PRODUCT DIRECTION; IMPLEMENTATION AND DEPLOYMENT NOT AUTHORIZED.**
 
 ## Owner decision
