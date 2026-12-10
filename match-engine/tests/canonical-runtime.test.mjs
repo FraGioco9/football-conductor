@@ -970,3 +970,48 @@ test('SE-04B.19 fixture exercise eligibility belongs to the authenticated sessio
  assert.ok(!source.includes('interceptionState!==null&&(!smallSided?.interceptionStart||'));
  console.log('SE_04B19_EXERCISE_CAPABILITY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected:bindings,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.20: retain the original directed exercise inputs and keeper runner
+// identity without giving a session authority over live movement or ownership.
+test('SE-04B.20 directed exercise context belongs to the authenticated session',async()=>{
+ const {createSmallSidedMovementSession,resolveSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0,closed=0,forgedBindingsRejected=0,wrongSideBindingsRejected=0;
+ const selected={directedDuel:0,keeperRunner:0};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra};
+   const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,context=binding.directedDuelContext;
+   const directed=fixture.id==='dribble-1v1',keeper=fixture.id==='keeper-1v1';
+   bindings++;
+   assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+   assert.equal(context?.side??null,directed?fixture.side:null);comparisons++;
+   assert.deepEqual(context?.activeIds??null,directed?fixture.activeIds:null);comparisons++;
+   assert.equal(context?.variantIndex??null,directed?fixture.variantIndex:null);comparisons++;
+   assert.equal(binding.keeperDuelRunnerId,keeper?fixture.side+'-10':null);comparisons++;
+   if(directed){assert.ok(Object.isFrozen(context));assert.ok(Object.isFrozen(context.activeIds));selected.directedDuel++;}
+   else{assert.equal(context,null);closed++;}
+   if(keeper)selected.keeperRunner++;else closed++;
+   assert.throws(()=>resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,{...binding,directedDuelContext:{side,activeIds:[],variantIndex},keeperDuelRunnerId:side+'-10'}),/Matching canonical movement session binding required/);forgedBindingsRejected++;
+   assert.throws(()=>resolveSmallSidedMovementSession({...options,researchSmallSidedSide:side==='home'?'away':'home'},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),/Matching canonical movement session binding required/);wrongSideBindingsRejected++;
+  }
+ }
+ assert.equal(bindings,80);assert.equal(comparisons,320);assert.equal(closed,144);
+ assert.deepEqual(selected,{directedDuel:8,keeperRunner:8});
+ assert.equal(forgedBindingsRejected,80);assert.equal(wrongSideBindingsRejected,80);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('resolveDuelActors(players,directedDuelContext.side,duelTransition,ball)'));
+ for(const name of ['isDuelGettingUp','isShoulderCollecting','isSlideCollecting'])assert.ok(source.includes('directedDuelContext.activeIds.some(id=>'+name+'(duelTransition,id,tick+1))'));
+ assert.ok(source.includes("phase:'attack',variantIndex:directedDuelContext.variantIndex"));
+ assert.ok(source.includes('const runner=players.find(p=>p.id===keeperDuelRunnerId)'));
+ assert.ok(source.includes('if(keeperCloseDown&&realBallVelocity&&!priorKeeperRebound&&!restartPlacement)'));
+ assert.ok(!source.includes('resolveDuelActors(players,smallSided.side,duelTransition,ball)'));
+ console.log('SE_04B20_DIRECTED_EXERCISE_CONTEXT_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected,wrongSideBindingsRejected,independentWorldMatches:0,status:'PASS'}));
+});
