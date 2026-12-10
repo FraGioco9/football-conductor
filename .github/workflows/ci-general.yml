@@ -37,7 +37,7 @@ jobs:
           node tools/ci-general.mjs syntax
           node tools/generate-app-pages.mjs --check
       - name: General site contracts
-        run: node tools/ci-general.mjs site
+        run: node tools/ci-general.mjs site source
   backend:
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
@@ -61,6 +61,8 @@ jobs:
       - run: npm --prefix backend run test:contracts
       - run: node --test backend/tests/import-graph.test.mjs
       - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
+      - name: General site contracts — publication
+        run: node tools/ci-general.mjs site backend
   runtime:
     name: General local Worker and data integrity
     runs-on: ubuntu-24.04
@@ -84,6 +86,8 @@ jobs:
         run: node tools/ci-general.mjs runtime
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
+      - name: General site contracts — environment isolation
+        run: node tools/ci-general.mjs site runtime
   engine:
     name: General match engine
     runs-on: ubuntu-24.04
@@ -104,6 +108,8 @@ jobs:
           cache-dependency-path: match-engine/package-lock.json
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix match-engine test
+      - name: General site contracts — match presentation and simulation
+        run: node tools/ci-general.mjs site engine
   browser:
     name: General desktop browser
     runs-on: ubuntu-24.04
@@ -129,6 +135,8 @@ jobs:
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
       - name: Local navigation, rendering and account access
         run: node tools/ci-general-browser.mjs
+      - name: General site contracts — protected presentation
+        run: node tools/ci-general.mjs site browser
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

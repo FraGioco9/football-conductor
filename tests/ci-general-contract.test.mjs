@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {validateGeneral} from '../tools/ci-general.mjs';
+import {validateGeneral,partitionSite,siteLanes} from '../tools/ci-general.mjs';
 const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
@@ -34,6 +34,27 @@ test('general test inventory references canonical owners, not issue changes',()=
  assert.throws(()=>validateGeneral({...policy,site:[policy.runtime[0]]}));
  for(const required of ['auth-boundaries-runtime','http-contract-runtime','economic-ledger-runtime','d1-integration','match-page-first-paint-runtime'])assert.ok(policy.runtime.includes('backend/tests/'+required+'.test.ts'));
  for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','branding','dev-standings-preview','dev-match-simulator','postseason-preview','dev-preview-artifact','match-detail','club-fixtures-hover','published-match-links'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
+});
+
+test('General site partition executes every contract once on the five fixed isolated jobs',()=>{
+ const policy=validateGeneral(),groups=partitionSite(policy.site);
+ assert.deepEqual(Object.keys(groups),siteLanes);
+ assert.deepEqual(Object.values(groups).flat().sort(),[...policy.site].sort());
+ assert.equal(new Set(Object.values(groups).flat()).size,policy.site.length);
+ for(const lane of siteLanes){
+  const block=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+  assert.ok(block,lane);
+  assert.equal((block.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,1,lane);
+  assert.ok(block.includes('run: node tools/ci-general.mjs site '+lane+'\n'),lane);
+ }
+ assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
+ const fresh='tests/new-general-contract.test.mjs';
+ assert.ok(partitionSite([...policy.site,fresh]).source.includes(fresh));
+ assert.throws(()=>partitionSite([...policy.site,policy.site[0]]));
+ assert.throws(()=>partitionSite(policy.site,{backend:[policy.site[0]],runtime:[policy.site[0]]}));
+ assert.throws(()=>partitionSite(policy.site,{backend:['tests/missing.test.mjs']}));
+ assert.throws(()=>partitionSite(policy.site,{unexpected:[policy.site[0]]}));
+ assert.throws(()=>partitionSite(policy.site,{}));
 });
 
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{

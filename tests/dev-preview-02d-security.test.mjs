@@ -12,50 +12,44 @@ function sandbox(fn) {
  const root=mkdtempSync(join(tmpdir(),"fc-02d-"));
  try {fn(root);} finally {rmSync(root,{recursive:true,force:true});}
 }
-test("02D: public artifact rejects injected DEV-only content and extra files",()=>{
+// Each family builds one real artifact. Restore the exact bytes/paths after
+// every mutation, so the subsequent negative case is independent without
+// regenerating an identical full world package.
+function rejectPublicVariants(namespace){
  sandbox(root=>{
   const out=join(root,"public");
   stagePublicArtifact(repositoryRoot,out);
-  const target=join(out,"index.html");
-  writeFileSync(target,readFileSync(target,"utf8")+"\n<script src='/__fc_dev__/debug-settings.mjs'></script>");
-  assert.throws(()=>assertPublicArtifact(out),/mismatch|Private development fixture/);
+  const target=join(out,"index.html"),original=readFileSync(target);
+  try{
+   writeFileSync(target,Buffer.concat([original,Buffer.from("\n<script src='/"+namespace+"/debug-settings.mjs'></script>")]));
+   assert.throws(()=>assertPublicArtifact(out),/mismatch|Private development fixture/);
+  }finally{writeFileSync(target,original);}
+  assert.deepEqual(readFileSync(target),original);
+  const extra=join(out,namespace);
+  mkdirSync(extra);
+  try{
+   writeFileSync(join(extra,"secret.js"),"secret");
+   assert.throws(()=>assertPublicArtifact(out),/Not allowlisted/);
+  }finally{rmSync(extra,{recursive:true,force:true});}
  });
- sandbox(root=>{
-  const out=join(root,"public");
-  stagePublicArtifact(repositoryRoot,out);
-  mkdirSync(join(out,"__fc_dev__"),{recursive:true});
-  writeFileSync(join(out,"__fc_dev__","secret.js"),"secret");
-  assert.throws(()=>assertPublicArtifact(out),/Not allowlisted/);
- });
-});
-test("02D: public artifact rejects retired DEV paths and extra files",()=>{
- sandbox(root=>{
-  const out=join(root,"public");
-  stagePublicArtifact(repositoryRoot,out);
-  const target=join(out,"index.html");
-  writeFileSync(target,readFileSync(target,"utf8")+"\n<script src='/__fa_dev__/debug-settings.mjs'></script>");
-  assert.throws(()=>assertPublicArtifact(out),/mismatch|Private development fixture/);
- });
- sandbox(root=>{
-  const out=join(root,"public");
-  stagePublicArtifact(repositoryRoot,out);
-  mkdirSync(join(out,"__fa_dev__"),{recursive:true});
-  writeFileSync(join(out,"__fa_dev__","secret.js"),"secret");
-  assert.throws(()=>assertPublicArtifact(out),/Not allowlisted/);
- });
-});
+}
+test("02D: public artifact rejects injected DEV-only content and extra files",()=>rejectPublicVariants("__fc_dev__"));
+test("02D: public artifact rejects retired DEV paths and extra files",()=>rejectPublicVariants("__fa_dev__"));
 test("02D: protected artifact fails closed for unexpected assets and missing files",()=>{
  sandbox(root=>{
   const out=join(root,"debug");
   stageProtectedDebugArtifact(repositoryRoot,out);
-  writeFileSync(join(out,"unexpected.txt"),"unexpected");
-  assert.throws(()=>assertProtectedDebugArtifact(out),/Not allowlisted/);
- });
- sandbox(root=>{
-  const out=join(root,"debug");
-  stageProtectedDebugArtifact(repositoryRoot,out);
-  rmSync(join(out,"__fc_dev__","debug-settings.mjs"));
-  assert.throws(()=>assertProtectedDebugArtifact(out),/manifest|mismatch/);
+  const extra=join(out,"unexpected.txt");
+  try{
+   writeFileSync(extra,"unexpected");
+   assert.throws(()=>assertProtectedDebugArtifact(out),/Not allowlisted/);
+  }finally{rmSync(extra,{force:true});}
+  const target=join(out,"__fc_dev__","debug-settings.mjs");
+  const original=readFileSync(target);
+  try{
+   rmSync(target);
+   assert.throws(()=>assertProtectedDebugArtifact(out),/manifest|mismatch/);
+  }finally{writeFileSync(target,original);}
  });
 });
 test("02D: protected source symlinks and absent sources fail before artifact creation",()=>{
