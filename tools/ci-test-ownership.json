@@ -484,6 +484,13 @@
     "tests/world-divisions.test.mjs": "site-node",
     "tests/world-history-page.test.mjs": "site-node",
     "tests/ci-general-contract.test.mjs": "site-node",
-    "tests/club-crest-metadata.test.mjs": "site-node"
+    "tests/club-crest-metadata.test.mjs": "site-node",
+    "backend/tests/daily-event-admission-calibrated-runtime.test.ts": "backend-runtime",
+    "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts": "backend-runtime",
+    "backend/tests/progression-numerical.test.ts": "backend-contract",
+    "backend/tests/progression-career.test.ts": "backend-contract",
+    "backend/tests/training-career.test.ts": "backend-contract",
+    "backend/tests/fixtures/daily-admission-scenario.ts": "support",
+    "backend/tests/fixtures/daily-lifecycle-scenario.ts": "support"
   }
 }

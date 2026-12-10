@@ -6,9 +6,10 @@ import {createPrivateProgressionContext} from '../../src/domain/progression/priv
 import {initializePrivateProgression} from '../../src/domain/progression/private-progression-repository.ts';
 import {createNaturalAllocationRules} from '../../src/domain/progression/position-allocation.ts';
 import {createNaturalNumericalRules} from '../../src/domain/progression/natural-development.ts';
+import {createNumericalProgressionRuleset} from '../../src/domain/progression/numerical-rules.ts';
 import clubs from '../../../data/clubs.json' with {type:'json'};
 /** Disposable fixture only, shared by native D1 and closed-file recovery tests. */
-export async function setupDailyProgressionFixture(db:Database){
+export async function setupDailyProgressionFixture(db:Database,calibrated=false){
  const initial=await readWorld(db),snapshot=await loadApprovedSnapshot(),batch=crypto.randomUUID();
  const active=new Set(snapshot.bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>b.clubIds));
  const club=[...active][0],inactive=clubs.map(c=>c.countryId+'-'+c.clubId).find(c=>!active.has(c))!;
@@ -23,7 +24,7 @@ export async function setupDailyProgressionFixture(db:Database){
  await sign(1,club,7); // becomes effective at destination Day 8, not current Day 7
  await sign(3,inactive,0);
  await sign(6,club,8); // pending until Day 9
- const core=createProgressionRuleset('isolated-f4-core',Array.from({length:98},(_,i)=>100+(i+1)**2),0);
+ const core=calibrated?createNumericalProgressionRuleset():createProgressionRuleset('isolated-f4-core',Array.from({length:98},(_,i)=>100+(i+1)**2),0);
  const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(19),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const context=await createPrivateProgressionContext(core,'isolated-f4-key',key);
  await initializePrivateProgression(db,1,initial,context,1800000000000);
