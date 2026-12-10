@@ -1,7 +1,7 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
 import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
-import {createNativeFundamentalMask,nativeLabFundamentalMask,nativeDefensiveInterventionAllowed,nativePermittedAerialSurfaces,NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
+import {createNativeFundamentalMask,nativeDefensiveInterventionAllowed,NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
@@ -17,7 +17,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {resolveSmallSidedMovementSession,resolveNativeKeeperDestinationIntent,planNativeDescendingDeliveryTarget,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveNativeKeeperDestinationIntent,planNativeDescendingDeliveryTarget,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -2648,9 +2648,10 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
     nativeCarryPursuitOffset({phase:currentSoloCarryPhase.phase,configuration:currentSoloCarryPhase,
      player:sprintPursuitRunner,ball,velocity:realBallVelocity,sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}):null;
   const duelActors=directedDribble?resolveDuelActors(players,smallSided.side,duelTransition,ball):null;
-  const defensiveMask=boundNativeFundamentals??nativeLabFundamentalMask({id:smallSided?.id,collective:options.researchCollectiveApproaches===true,interceptionStart:smallSided?.interceptionStart,blockStart:smallSided?.blockStart,directedDribble,duelTackleProfile:duelTransition?.profile??'mixed'});
+  const {defensiveMask,aerialSurfaces,crossSurface}=resolveLabMovementPolicy(smallSided,{
+   boundNativeFundamentals,collective:options.researchCollectiveApproaches===true,
+   directedDribble,duelTackleProfile:duelTransition?.profile??'mixed'});
   const permitsDefense=kind=>nativeDefensiveInterventionAllowed(defensiveMask,kind);
-  const aerialSurfaces=nativePermittedAerialSurfaces(defensiveMask,smallSided?.aerialSurface??'all',options.researchCollectiveApproaches===true);
   defensiveDecision=null;duelShoulder=null;duelInterception=null;blockApproach=null;
   // Delivery scenarios provide the witnessed trajectory and participants,
   // not their own interception or block geometry.
@@ -2747,7 +2748,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    // fixture. The receiving player runs there using normal acceleration.
    if((delivery.kind==='cross'||delivery.lofted===true)&&recipient&&[ballPosition.z,realBallVelocity.z].every(Number.isFinite)){
     const preferred=delivery.lofted===true&&aerialSurfaces.includes('foot')?'foot':aerialSurfaces[0];
-    const crossProfile=delivery.kind==='cross'?selectNativeCrossProfile(defensiveMask,nativeLabAerialSequence(smallSided)?.surface??null):null;
+    const crossProfile=delivery.kind==='cross'?selectNativeCrossProfile(defensiveMask,crossSurface):null;
     const h=crossProfile&&crossProfile!=='landing'?nativeCrossTargetHeight(crossProfile,ballPosition.z):NATIVE_AERIAL_APPROACH_HEIGHTS[preferred]??(delivery.lofted===true?0.85:1.95);
     const target=planNativeDescendingDeliveryTarget(ball,ballPosition,realBallVelocity,h);
     if(target)nativeDeliveryPlans[recipient.id]=Object.freeze({kind:'aerial-approach',plan:Object.freeze({target})});
@@ -3344,11 +3345,13 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   if(smallSided)lastSmallSidedMovementDecisions=Object.freeze(players
    .filter(p=>smallActive.has(p.id)).map(p=>{
     const target=targets[players.indexOf(p)];
-    const kind=(collectiveApproaches&&p.role==='goalkeeper'?'goalkeeping':null)??(collectiveApproaches?.[p.id]&&(isDuelGettingUp(collectiveControl,p.id,tick+1)?'getting-up':nativeShoulders[p.id]?'shoulder-challenge':nativeSlides[p.id]?.phase==='slide'?'press-ball':null)||null)??(nativeDeliveryPlans[p.id]?.kind==='block'?'block-shot':nativeDeliveryPlans[p.id]?.kind==='interception'?'intercept-ball':nativeDeliveryPlans[p.id]?.kind==='aerial-approach'?'aerial-approach':nativeDeliveryPlans[p.id]?.kind==='ground-receive-approach'&&target===nativeDeliveryPlans[p.id].plan.target?'ground-receive-approach':null)??(openCarryMotion[p.id]||opposedCarryMotion[p.id]?'carry-ball':null)??collectiveApproaches?.[p.id]?.kind??(smallSided.blockStart&&p.id===smallSided.opponent+'-2'?(blockState?.phase==='blocked'?'press-ball':'block-shot'):smallSided.interceptionStart&&p.id===smallSided.opponent+'-2'?(interceptionState?.phase==='flight'?'intercept-ball':['intercepted','collected'].includes(interceptionState?.phase)?'carry-ball':'press-ball'):duelActors?(isDuelGettingUp(duelTransition,p.id,tick+1)?'getting-up':duelShoulder?.actorId===p.id&&duelShoulder.sideOn?'shoulder-challenge':duelInterception?.actorId===p.id?'intercept-ball':duelTransition?.profile==='mixed'&&duelTransition.ballControl?.kind==='loose'?'press-ball':p.id===duelActors.attacker.id?'carry-ball':'press-ball'):p.id===smallSided.opponent+'-1'?'goalkeeping':
-     p.team!==smallSided.side?'press-ball':
-     p.id===smallSided.side+'-10'?
-      ((smallSided.id==='dribble-1v1'||smallSided.id==='carry-solo'||openCarryMotion[p.id]||opposedCarryMotion[p.id])?'carry-ball':'approach-ball'):
-      movementSession.receivingApproach(p.id,movingGroundPassReleased)?'support-run':['pass-pair','cross-pair','shot-solo'].includes(smallSided.id)?'hold-pass-target':'support-run');
+    const kind=(collectiveApproaches&&p.role==='goalkeeper'?'goalkeeping':null)??(collectiveApproaches?.[p.id]&&(isDuelGettingUp(collectiveControl,p.id,tick+1)?'getting-up':nativeShoulders[p.id]?'shoulder-challenge':nativeSlides[p.id]?.phase==='slide'?'press-ball':null)||null)??(nativeDeliveryPlans[p.id]?.kind==='block'?'block-shot':nativeDeliveryPlans[p.id]?.kind==='interception'?'intercept-ball':nativeDeliveryPlans[p.id]?.kind==='aerial-approach'?'aerial-approach':nativeDeliveryPlans[p.id]?.kind==='ground-receive-approach'&&target===nativeDeliveryPlans[p.id].plan.target?'ground-receive-approach':null)??(openCarryMotion[p.id]||opposedCarryMotion[p.id]?'carry-ball':null)??collectiveApproaches?.[p.id]?.kind??resolveLabMovementReceiptKind(smallSided,p,{
+     blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
+     duelActors,gettingUp:duelActors?isDuelGettingUp(duelTransition,p.id,tick+1):false,
+     duelShoulder,duelInterception,duelProfile:duelTransition?.profile,
+     duelBallKind:duelTransition?.ballControl?.kind,
+     carrying:!!(openCarryMotion[p.id]||opposedCarryMotion[p.id]),
+     receivingApproach:movementSession.receivingApproach(p.id,movingGroundPassReleased)});
     return Object.freeze({
      tick:tick+1,id:p.id,team:p.team,kind,
      ...(kind==='ground-receive-approach'?{groundLeadApproach:nativeDeliveryPlans[p.id].plan}:{}),

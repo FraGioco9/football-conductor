@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind} from '../src/small-sided-lab-scenarios.mjs';
+import {createNativeFundamentalMask,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from '../src/native-fundamental-mask.mjs';
 import {observePendingNativeGroundReception,planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
 import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
@@ -692,4 +693,54 @@ test('SE-04B.5 shared ground observation matches original gates across active ro
  }
  assert.equal(cases,768);assert.ok(candidates>0&&facingOnly>0&&excluded>0);
  console.log('SE_04B_GROUND_CONTEXT_TOTALS '+JSON.stringify({cases,candidates,facingOnly,excluded,status:'PASS'}));
+});
+
+test('SE-04B.6 LAB capability and surface translation preserves prior movement policy',()=>{
+ let cases=0;
+ const ids=['pass-pair','cross-pair','shot-solo','carry-solo','dribble-1v1','defender-1v1','keeper-1v1','header-pair','chest-control','aerial-foot-control','aerial-duel','volley-solo','lofted-pass','lofted-short','lofted-switch','keeper-high-cross','keeper-high-intercept','overload-2v1','duel-2v2','duel-3v3','full-field-native',null];
+ for(const id of ids)for(const side of ['home','away']){
+  const f=id===null?null:smallSidedSetup(id,side,INITIAL_PLAYERS);
+  for(const collective of [false,true])for(const directedDribble of [false,true])
+   for(const duelTackleProfile of ['mixed','standing','sliding','shoulder','interception'])
+    for(const boundNativeFundamentals of [null,createNativeFundamentalMask(['pass','reception']),createNativeFundamentalMask(['cross','header','aerial-control','volley'])]){
+     const mask=boundNativeFundamentals??nativeLabFundamentalMask({id:f?.id,collective,interceptionStart:f?.interceptionStart,blockStart:f?.blockStart,directedDribble,duelTackleProfile});
+     const actual=resolveLabMovementPolicy(f,{boundNativeFundamentals,collective,directedDribble,duelTackleProfile});
+     assert.equal(actual.defensiveMask,boundNativeFundamentals??actual.defensiveMask);
+     assert.deepEqual(actual.defensiveMask,mask);
+     assert.deepEqual(actual.aerialSurfaces,nativePermittedAerialSurfaces(mask,f?.aerialSurface??'all',collective));
+     assert.equal(actual.crossSurface,nativeLabAerialSequence(f??{})?.surface??null);
+     assert.ok(Object.isFrozen(actual));cases++;
+    }
+ }
+ assert.equal(cases,2640);
+ console.log('SE_04B_LAB_POLICY_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+
+test('SE-04B.6 residual receipt role routing preserves the prior independent classification',()=>{
+ let cases=0;
+ for(const side of ['home','away']){
+  const opponent=side==='home'?'away':'home';
+  const profiles=[['pass-pair',{}],['pass-pair',{movingGroundReceiver:true}],['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],['cross-pair',{}],['shot-solo',{}],['carry-solo',{}],['dribble-1v1',{}],['duel-3v3',{}],['full-field-native',{}]];
+  for(const [id,setup] of profiles){
+   const f=smallSidedSetup(id,side,INITIAL_PLAYERS,setup);
+   for(const p of f.staged.filter(p=>f.activeIds.includes(p.id)))
+    for(const blockPhase of ['ready','flight','blocked'])for(const interceptionPhase of ['ready','flight','intercepted','collected'])
+     for(const carrying of [false,true])for(const receivingApproach of [false,true])
+      for(const duelMode of ['none','attack','loose','getting-up','shoulder','interception']){
+       const duelActors=duelMode==='none'?null:{attacker:{id:side+'-10'}};
+       const gettingUp=duelMode==='getting-up',duelShoulder=duelMode==='shoulder'?{actorId:p.id,sideOn:true}:null,
+        duelInterception=duelMode==='interception'?{actorId:p.id}:null,duelProfile='mixed',duelBallKind=duelMode==='loose'?'loose':'controlled';
+       const old=f.blockStart&&p.id===opponent+'-2'?(blockPhase==='blocked'?'press-ball':'block-shot'):
+        f.interceptionStart&&p.id===opponent+'-2'?(interceptionPhase==='flight'?'intercept-ball':['intercepted','collected'].includes(interceptionPhase)?'carry-ball':'press-ball'):
+        duelActors?(gettingUp?'getting-up':duelShoulder?.actorId===p.id&&duelShoulder.sideOn?'shoulder-challenge':duelInterception?.actorId===p.id?'intercept-ball':duelProfile==='mixed'&&duelBallKind==='loose'?'press-ball':p.id===duelActors.attacker.id?'carry-ball':'press-ball'):
+        p.id===opponent+'-1'?'goalkeeping':p.team!==side?'press-ball':p.id===side+'-10'?
+         ((id==='dribble-1v1'||id==='carry-solo'||carrying)?'carry-ball':'approach-ball'):
+         receivingApproach?'support-run':['pass-pair','cross-pair','shot-solo'].includes(id)?'hold-pass-target':'support-run';
+       assert.equal(resolveLabMovementReceiptKind(f,p,{blockPhase,interceptionPhase,duelActors,gettingUp,duelShoulder,duelInterception,duelProfile,duelBallKind,carrying,receivingApproach}),old);
+       cases++;
+      }
+  }
+ }
+ assert.ok(cases>0);
+ console.log('SE_04B_LAB_RECEIPT_TOTALS '+JSON.stringify({cases,status:'PASS'}));
 });
