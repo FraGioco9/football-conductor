@@ -290,7 +290,6 @@ test('F1-B1 reactive receiving prediction follows measured rolling trajectory, r
   assert.equal(planNativeGroundReceiverApproach({...sample,...overrides}).status,'unavailable');
 });
 
-import {planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
 test('F1-B3 live receiving approach requires current authenticated delivery provenance and measured grounded trajectory',()=>{
  const receiver={id:'home-9',team:'home',role:'forward',x:6,y:1,vx:0,vy:0};
  const delivery={source:'native-executor-pending-ground-lead',observationTick:24,tick:20,kind:'pass',lofted:false,airborne:false,
