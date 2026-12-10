@@ -9,7 +9,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('#733 Player Detail derives published club crests from stable IDs',()=>{
  const source=read('assets/player-detail.js');
- const begin=source.indexOf(' function verifiedClubCrest('),end=source.indexOf('\n function renderClub()',begin);
+ const begin=source.indexOf(' function verifiedClubCrest('),end=source.indexOf('\n function renderYouthClub()',begin);
  assert.ok(begin>0&&end>begin,'shared Player Overview/Stats/Matches crest verifier');
  const resolve=runInNewContext('('+source.slice(begin,end).trim()+')',{});
  const canonical='assets/clubs/IT/1/crest.svg';
@@ -100,7 +100,8 @@ test('#502 both generated detail shells match canonical renderer and reserve fir
   assert.match(html,/src="\/assets\/player-detail.js" defer/);
   assert.match(html,/href="\/assets\/player-detail.css"/);
   assert.match(html,/class="app-skeleton-bar app-player-detail-name-skeleton"/);
-  assert.equal((html.match(/data-detail-value="/g)||[]).length,5);
+  assert.equal((html.match(/data-detail-value="/g)||[]).length,6);
+  assert.match(html,/data-detail-value="formationClubId"><span class="app-skeleton-bar" aria-hidden="true"><\/span>/);
   assert.equal((html.match(/data-career-value="/g)||[]).length,mode==='public'?2:0);
   if(mode==='public')assert.match(html,/data-career-row="retired" hidden/);
   assert.equal((html.match(/data-detail-attr-value="/g)||[]).length,20);
@@ -943,8 +944,8 @@ test('#822 signing timestamp includes local time and Representation has a balanc
  }
  assert.match(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
  assert.match(css,/\[data-contract-value="signed"\] \.app-skeleton-bar\{width:170px\}/);
- assert.match(css,/\.app-player-contract-grid>\.app-panel\{min-width:0;padding-bottom:12px\}/);
- assert.match(css,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{min-height:34px;padding-bottom:0\}/);
+ assert.match(css,/\.app-player-contract-grid>\.app-panel,\.app-player-detail-info-view\{min-width:0;padding:24px 24px 12px\}/);
+ assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{/,'no asymmetric final-row exception');
 });
 
 test('#822 Contract displays the verified club crest and uses the independent History tab',()=>{
@@ -988,7 +989,7 @@ test('#822 mobile Contract uses fixed breakpoint for all canonical compact club 
  assert.match(js,/contractMedia\.addEventListener\('change',renderContract,\{signal\}\)/);
  assert.match(css,/\.app-player-detail-contract \.app-player-detail-info-line dt,\.app-player-detail-contract \.app-player-detail-info-line dd\{min-width:0;white-space:nowrap\}/);
  assert.match(css,/\.app-player-contract-text,\.app-player-contract-date-trigger\{[^}]*white-space:nowrap/);
- assert.match(css,/\.app-player-contract-grid>\.app-panel\{padding-inline:12px\}/);
+ assert.match(css,/\.app-player-contract-grid>\.app-panel,\.app-player-detail-info-view\{padding:12px\}/);
  assert.match(css,/@media\(max-width:620px\)\{\s*\.app-player-detail-contract \.app-player-detail-info-line \[data-contract-value="signed"\] \.app-skeleton-bar\{width:94px\}/);
 });
 
@@ -1010,7 +1011,7 @@ test('#822 mobile Signed on tooltip button cannot enlarge the row compared with 
  assert.match(css,/\.app-player-contract-date-trigger\.app-player-stats-header-trigger\{[^}]*width:auto;min-width:0;max-width:100%;height:24px;min-height:24px;max-height:24px;padding:0;margin:0;border:0/);
  assert.match(mobile,/\.app-player-detail-contract \.app-player-detail-info-line\{height:48px;min-height:48px;max-height:48px\}/);
  assert.match(mobile,/\.app-player-detail-contract \.app-player-detail-info-line dd\{height:24px;min-height:24px;max-height:24px;font-size:13px\}/);
- assert.match(mobile,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{height:34px;min-height:34px;max-height:34px\}/);
+ assert.doesNotMatch(mobile,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{/,'final row keeps the standard 48px');
 });
 
 
@@ -1268,4 +1269,22 @@ test('#1007 denomination reader tolerates mixed versions but rejects conflicting
   const run=()=>runInNewContext(source.slice(start,end),{res:{headers:new Headers(values)}});
   if(canonical||legacy)assert.doesNotThrow(run);else assert.throws(run,/error/);
  }
+});
+
+
+test('#1058 stable Info first-paint rows and Youth Club catalogue skeleton',()=>{
+ const js=read('assets/player-detail.js'),css=read('assets/player-detail.css');
+ const youth=js.slice(js.indexOf(' function renderYouthClub(){'),js.indexOf('\n function renderClub()',js.indexOf(' function renderYouthClub(){')));
+ assert.doesNotMatch(youth,/\.after\(|createElement\('div'\)/,'no late row insertion');
+ assert.ok(youth.includes("state==='loading'||(typeof key==='string'&&!clubCatalogResolved)"));
+ assert.match(youth,/querySelector\('\.app-skeleton-bar'\)/);
+ assert.ok(css.includes('height:48px;min-height:48px;max-height:48px;padding:5px 0'));
+ assert.ok(css.includes('.app-player-contract-grid>.app-panel>h2,.app-player-detail-info-view>h2{margin:0}'));
+ assert.ok(css.includes('.app-player-contract-grid .app-player-detail-info-list,.app-player-detail-info-view>.app-player-detail-info-list{margin:8px 0 0}'));
+ assert.ok(css.includes('.app-player-detail-info-view .app-player-detail-career-line .app-player-detail-career-value{min-height:37px}'));
+ assert.ok(youth.includes("crestSlot.className='app-player-contract-crest'"));
+ assert.ok(youth.includes('img.width=24;img.height=24'));
+ assert.ok(css.includes('.app-player-contract-crest{display:block;flex:0 0 24px;width:24px;height:24px}'));
+ assert.ok(css.includes('min-height:36px;line-height:18px'));
+ assert.ok(css.includes('.app-player-detail-info-view .app-player-detail-nationalities{display:flex;flex-wrap:wrap;align-items:center'));
 });

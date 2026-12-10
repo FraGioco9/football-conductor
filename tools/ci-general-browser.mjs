@@ -115,6 +115,77 @@ try{
   }
  });
  await preview(false,async()=>{
+  for(const [name,secondary] of [['single',null],['dual','NED']]){
+   await scenario('player-info-first-paint-'+name,{},async page=>{
+    let release;const gate=new Promise(resolve=>{release=resolve});
+    const profile={id:123,display_name:'Synthetic Player',first_name:'Synthetic',last_name:'Player',nationality:'COD',secondary_nationality:secondary,birthplace:{city:'San Cristobal de la Laguna',region:'Canarias',country:'ESP'},formationClubId:'IT-1',age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
+    const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
+    await page.route('**/api/players/123',async route=>{
+     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}});
+    });
+    const dimensions=()=>page.locator('.app-player-detail-info-view [data-detail-value],.app-player-detail-info-view [data-career-row]:not([hidden]) [data-career-value]').evaluateAll(nodes=>nodes.map(node=>{
+     const row=node.closest('.app-player-detail-info-line'),rect=row.getBoundingClientRect(),list=row.parentElement.getBoundingClientRect();
+     return {key:node.dataset.detailValue||node.dataset.careerValue,height:rect.height,offset:rect.top-list.top};
+    }));
+    try{
+     await navigate(page,'/players/123?view=info');
+     await page.locator('.app-player-detail-info-view').waitFor({state:'visible'});
+     await page.locator('[data-detail-value="formationClubId"] .app-skeleton-bar').waitFor({state:'visible'});
+     const titleGap=locator=>locator.evaluate(panel=>panel.querySelector('dl').getBoundingClientRect().top-panel.querySelector('h2').getBoundingClientRect().bottom);
+     const panelInsets=locator=>locator.evaluate(panel=>{
+      const style=getComputedStyle(panel),box=panel.getBoundingClientRect();
+      const heading=panel.querySelector('h2').getBoundingClientRect(),list=panel.querySelector('dl').getBoundingClientRect();
+      const rows=[...panel.querySelectorAll('.app-player-detail-info-line')].filter(row=>!row.hidden&&row.getClientRects().length);
+      const last=rows.at(-1).getBoundingClientRect();
+      const round=n=>Math.round(n*100)/100;
+      return {padding:['Top','Right','Bottom','Left'].map(side=>parseFloat(style['padding'+side])),
+       edges:[heading.top-box.top-parseFloat(style.borderTopWidth),box.right-list.right-parseFloat(style.borderRightWidth),box.bottom-last.bottom-parseFloat(style.borderBottomWidth),list.left-box.left-parseFloat(style.borderLeftWidth)].map(round),
+       lastRowHeight:last.height};
+     });
+     const infoPanel=page.locator('.app-player-detail-info-view');
+     const expectedInsets={padding:[24,24,12,24],edges:[24,24,12,24],lastRowHeight:48};
+     const beforeInsets=await panelInsets(infoPanel);
+     assert.deepEqual(beforeInsets,expectedInsets,'approved panel insets on first paint');
+     const beforeGap=await titleGap(infoPanel);
+     assert.equal(beforeGap,8);
+     const before=await dimensions();
+     assert.equal(before.length,7);
+     assert.ok(before.every(row=>row.height===48),JSON.stringify(before));
+     release();
+     await page.locator('[data-detail-value="nationality"] .app-player-detail-country').first().waitFor({state:'visible'});
+     await page.locator('[data-detail-value="formationClubId"] a').waitFor({state:'visible'});
+     await page.locator('.app-player-detail-info-view img').evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode()));});
+     const after=await dimensions();
+     assert.equal(await titleGap(infoPanel),beforeGap,'Info heading gap must survive loading');
+     assert.deepEqual(await panelInsets(infoPanel),beforeInsets,'Info panel bottom and side insets must survive loading');
+     assert.deepEqual(after,before,'Info row heights and relative offsets must survive loading');
+     assert.equal(await page.locator('[data-detail-value="nationality"] .app-player-detail-country').count(),secondary?2:1);
+     assert.match(await page.locator('[data-detail-value="birthplace"]').textContent(),/San Cristobal de la Laguna/);
+     const crestSize=locator=>locator.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
+     const youthCrest=page.locator('[data-detail-value="formationClubId"] .app-player-contract-crest');
+     const youthSize=await crestSize(youthCrest);
+     assert.deepEqual(youthSize,{width:24,height:24});
+     await page.locator('[data-detail-view="contract"]').click();
+     const contractCrest=page.locator('[data-contract-value="club"] .app-player-contract-crest');
+     await contractCrest.waitFor({state:'visible'});
+     const contractSize=await crestSize(contractCrest);
+     const contractPanels=page.locator('.app-player-contract-grid>.app-panel');
+     assert.equal(await contractPanels.count(),2);
+     const contractInsets=[];
+     for(const contractPanel of await contractPanels.all()){
+      const insets=await panelInsets(contractPanel);
+      assert.deepEqual(insets,beforeInsets,'Contract and Salary/Representation panels must match all Info insets');
+      contractInsets.push(insets);
+     }
+     const contractGap=await titleGap(contractPanels.first());
+     assert.equal(contractGap,beforeGap,'Info and Contract title-to-table gap must match');
+     const contractHeight=await page.locator('[data-contract-value="club"]').evaluate(el=>el.closest('.app-player-detail-info-line').getBoundingClientRect().height);
+     assert.deepEqual(youthSize,contractSize);
+     assert.ok(after.every(row=>row.height===contractHeight),JSON.stringify({after,contractHeight}));
+     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after,contractHeight,youthSize,contractSize,beforeGap,contractGap,beforeInsets,contractInsets}));
+    }finally{release()}
+   });
+  }
   await scenario('scoreboard-v72-official',{},async page=>{
    const match={schemaVersion:1,providerId:'authoritative-world',matchId:'123',competitionId:'int-1',season:1,day:54,
     status:'completed',stageId:'final',homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'ENG-1'},

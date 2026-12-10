@@ -61,35 +61,62 @@ test('GEN-04 Player Info renders the exact formation identity, published crest a
  assert.ok(start>=0&&end>start,'formation render source markers');
  const setContent=ui.match(/^ function setContent\(node,value\)\{[^\n]*\}$/m)?.[0];
  assert.ok(setContent,'real setContent helper');
- const node=(tag)=>({tag,children:[],dataset:{},append(...parts){this.children.push(...parts)},replaceChildren(...parts){this.children=parts;}});
- const rows=[];
+ const node=(tag)=>({
+  tag,children:[],dataset:{},className:'',events:{},attributes:{},
+  append(...parts){for(const part of parts){part.parent=this;this.children.push(part)}},
+  replaceChildren(...parts){this.children=[];this.append(...parts)},
+  querySelector(selector){return this.children.find(child=>'.'+child.className===selector)??null},
+  setAttribute(name,value){this.attributes[name]=value},
+  addEventListener(name,fn){this.events[name]=fn},
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(child=>child!==this)},
+  classList:{add(name){this.owner.className+=' '+name},owner:null}
+ });
+ const makeNode=tag=>{const el=node(tag);el.classList.owner=el;return el;};
+ // Both generated shells must reserve the same row before any JS or profile load.
+ for(const path of ['players/_shared/index.html','admin/players/preview/player/index.html']){
+  const html=readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  assert.equal((html.match(/data-detail-value="formationClubId"/g)||[]).length,1);
+  assert.match(html,/<dt data-detail-label="formationClubId">Youth Club<\/dt><dd data-detail-value="formationClubId"><span class="app-skeleton-bar" aria-hidden="true"><\/span><\/dd>/);
+ }
+ const row=makeNode('div'),label=makeNode('dt'),value=makeNode('dd'),skeleton=makeNode('span');
+ skeleton.className='app-skeleton-bar';value.append(skeleton);row.append(label,value);
+ const rows=[row];
  const panel={querySelector(selector){
-  if(selector==='[data-detail-value="preferred_foot"]')return {closest(){return {after(row){rows.push(row)}}}};
-  const label=selector==='[data-detail-label="formationClubId"]',value=selector==='[data-detail-value="formationClubId"]';
-  if(label||value)return rows[0]?.children[label?0:1]??null;
+  if(selector==='[data-detail-label="formationClubId"]')return label;
+  if(selector==='[data-detail-value="formationClubId"]')return value;
   throw Error('Unexpected selector '+selector);
  }};
- const context={document:{createElement:node,createTextNode:text=>({tag:'text',textContent:text})},panel,player:{formationClubId:'BR-1',clubKey:'IT-1'},clubCatalog:catalog,language:()=> 'en'};
+ const context={document:{createElement:makeNode,createTextNode:text=>({tag:'text',textContent:text})},panel,player:null,state:'loading',clubCatalog:null,clubCatalogResolved:false,language:()=> 'en'};
  const render=runInNewContext(ui.slice(start,end)+'\n'+setContent+'\nrenderYouthClub',context);
  const clubName=key=>catalog.clubs.find(c=>c.countryId+'-'+c.clubId===key).primaryName;
  render();
- assert.equal(rows.length,1);
- assert.equal(rows[0].children[0].textContent,'Youth Club');
- let link=rows[0].children[1].children[0];
+ assert.equal(rows.length,1);assert.equal(label.textContent,'Youth Club');assert.equal(value.children[0],skeleton,'keep first-paint skeleton');
+ context.state='ready';context.player={formationClubId:'BR-1',clubKey:'IT-1'};render();
+ assert.equal(value.children[0],skeleton,'keep skeleton during catalog request');
+ context.clubCatalog=catalog;context.clubCatalogResolved=true;render();
+ let link=value.children[0];
  assert.equal(link.href,'/clubs/br/1/overview');
- assert.equal(link.children[0].src,'/assets/clubs/BR/1/crest.svg');
+ const crest=link.children[0],image=crest.children[0];
+ assert.equal(crest.className,'app-player-contract-crest');
+ assert.equal(crest.attributes['aria-hidden'],'true');
+ assert.equal(image.src,'/assets/clubs/BR/1/crest.svg');
+ assert.equal(image.width,24);assert.equal(image.height,24);
  assert.equal(link.children[1].textContent,clubName('BR-1'));
+ image.events.error();assert.equal(crest.children.length,0);
+ assert.match(crest.className,/app-world-club-crest-placeholder/);
  context.player.clubKey='PT-1';render();
  assert.equal(rows.length,1);
- assert.equal(rows[0].children[1].children[0].href,'/clubs/br/1/overview');
+ assert.equal(value.children[0].href,'/clubs/br/1/overview');
  context.player={formationClubId:'BR-40',clubKey:null};render();
- link=rows[0].children[1].children[0];
+ link=value.children[0];
  assert.equal(link.href,'/clubs/br/40/overview');
- assert.equal(link.children.length,1);
- assert.equal(link.children[0].textContent,clubName('BR-40'));
+ assert.equal(link.children.length,2);
+ assert.match(link.children[0].className,/app-world-club-crest-placeholder/);
+ assert.equal(link.children[0].children.length,0);
+ assert.equal(link.children[1].textContent,clubName('BR-40'));
  context.player={formationClubId:'https://invalid.example'};render();
- assert.equal(rows[0].children[1].children[0].textContent,'—');
+ assert.equal(value.children[0].textContent,'—');
  context.player=null;render();
- assert.equal(rows[0].children[1].children[0].textContent,'—');
+ assert.equal(value.children[0].textContent,'—');
  assert.equal(rows.length,1);
 });
