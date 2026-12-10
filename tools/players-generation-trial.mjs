@@ -17,6 +17,7 @@ import {selectContextNationality} from '../backend/src/player-context-nationalit
 
 import {selectBirthplace} from '../backend/src/player-birthplace-selection.mjs';
 import {BIRTHPLACE_CATALOG,resolveClubGeography} from '../backend/src/player-birthplace-catalog.mjs';
+import {selectFormationClub} from '../backend/src/player-formation-club.mjs';
 
 const rawCountries = `
 ESP|Spain|García,Ruiz,Fernández
@@ -800,6 +801,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
   first_name:first,last_name:last,display_name:`${first} ${last}`,
   initial_age:age,nationality:country,secondary_nationality:secondary,
+  formationClubId:selectFormationClub({primaryNationality:country,secondaryNationality:secondary,selectedClubId:options.club?options.club.countryId+'-'+options.club.clubId:options.formationClubId},seededRandom('formation-club:'+trialSeed+':'+index)),
   ...(birthplace===undefined?{}:{birthplace}),
   height_cm:height,preferred_foot:foot,primary_position:position,secondary_positions:secondaries,
   attributes,development_aptitude:aptitude,career_status:'active'
@@ -878,7 +880,9 @@ export function generateOpeningCandidate(slot){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true,
+  // Canonical opening slots are CLUB/NNN; preserve all other generator draws.
+  formationClubId:slot.clubKey??(typeof slot.slotKey==='string'&&/^(BR|DE|ENG|ES|FR|IT|NL|PT)-([1-9]|[1-3][0-9]|40)\/[0-9]{3}$/.test(slot.slotKey)?slot.slotKey.split('/')[0]:undefined)};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,age);
 }
 export function summarize(trial){
