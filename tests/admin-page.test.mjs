@@ -150,10 +150,10 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  assert.match(css,/\.app-admin-view \.admin-players-fields :is\(input\[data-players-option\],\.language-trigger\):hover:not\(:disabled\):not\(:focus\)/,'Hover highlight belongs only to unfocused inputs and dropdown boxes');
  const generatorForm=players.match(/<form data-admin-players-form novalidate>([\s\S]*?)<\/form>/)?.[1]||'';
  assert.doesNotMatch(generatorForm,/<label(?:\s|>)/,'Captions must not wrap the interactive controls');
- assert.equal((generatorForm.match(/class="admin-players-field"/g)||[]).length,39);
+ assert.equal((generatorForm.match(/class="admin-players-field"/g)||[]).length,43);
  const ariaCaptions=[...generatorForm.matchAll(/<span id="(admin-players-caption-[^"]+)" data-admin-players-label="([^"]+)">/g)];
- assert.equal(ariaCaptions.length,39);
- assert.equal(new Set(ariaCaptions.map(item=>item[1])).size,39,'Caption ids must be unique');
+ assert.equal(ariaCaptions.length,43);
+ assert.equal(new Set(ariaCaptions.map(item=>item[1])).size,43,'Caption ids must be unique');
  for(const [,id,key] of ariaCaptions)assert.ok(
   generatorForm.includes('<input aria-labelledby="'+id+'" data-players-option="'+key+'"')||
   generatorForm.includes('<select aria-labelledby="'+id+'" data-players-option="'+key+'"'),
@@ -161,7 +161,7 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  assert.match(css,/pointer-events:none/,'Captions must not forward pointer interactions');
  assert.match(playersScript,/select\.closest\('\.admin-players-field'\)/);
  assert.match(playersScript,/\.closest\('\.admin-players-field'\)\.hidden/);
-  for(const name of 'count seed primarySuitabilityMin primarySuitabilityMax primaryNationality secondaryMode secondaryCountry secondaryAllowed firstName lastName primaryPosition allowedPositions preferredFoot secondaryCount secondaryPositions allowedSecondaries age height developmentAptitude'.split(' '))
+  for(const name of 'count seed primarySuitabilityMin primarySuitabilityMax club primaryNationality secondaryMode secondaryCountry secondaryAllowed firstName lastName birthplaceCountry birthplaceRegion birthplaceCity primaryPosition allowedPositions preferredFoot secondaryCount secondaryPositions allowedSecondaries age height developmentAptitude'.split(' '))
   assert.ok(players.includes('data-players-option="'+name+'"'),name);
  for(const a of 'speed strength stamina agility passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure gk_reflexes gk_handling gk_positioning gk_aerial'.split(' '))
   assert.ok(players.includes('data-players-option="attribute.'+a+'"'),a);
@@ -454,7 +454,7 @@ test('#915 S0-55 reset caption distinguishes permanent economic records from spo
  assert.ok(html.includes(renderAdminReset()));
 });
 
-test('Admin Matches uses the FC request stamp and preserves legacy reload throttling without caching private data',()=>{
+test('Admin Matches uses only the FC request stamp and ignores legacy reload stamps without caching private data',()=>{
  const source=readFileSync(new URL('../assets/admin-matches.mjs',import.meta.url),'utf8');
  const start=source.indexOf(" const requestStamp="),end=source.indexOf(" const node=",start);
  assert.ok(start>=0&&end>start);
@@ -466,7 +466,9 @@ test('Admin Matches uses the FC request stamp and preserves legacy reload thrott
   const api=make({getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(blocked)throw Error('blocked');values.set(key,value)},removeItem:key=>values.delete(key)}, {getEntriesByType:()=>[{type}]},{now:()=>now});
   return {values,...api};
  };
- const migrated=scenario([[legacy,'9500']]);assert.equal(migrated.initialDelay(),1500);migrated.recordRequest();assert.deepEqual([...migrated.values],[[canonical,'10000']]);
+ const legacyOnly=scenario([[legacy,'9500']]);assert.equal(legacyOnly.initialDelay(),900);legacyOnly.recordRequest();assert.deepEqual([...legacyOnly.values],[[legacy,'9500'],[canonical,'10000']]);
+  const recent=scenario([[canonical,'9500']]);assert.equal(recent.initialDelay(),1500);recent.recordRequest();assert.deepEqual([...recent.values],[[canonical,'10000']]);
+  assert.ok(!source.includes(legacy),'Production must not read or write the legacy stamp');
  const both=scenario([[canonical,'7000'],[legacy,'9900']]);assert.equal(both.initialDelay(),900);
  const invalid=scenario([[canonical,'invalid'],[legacy,'9900']]);assert.equal(invalid.initialDelay(),900);
  const blocked=scenario([[legacy,'9500']],true);blocked.recordRequest();assert.deepEqual([...blocked.values],[[legacy,'9500']]);
