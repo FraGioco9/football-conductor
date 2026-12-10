@@ -45,7 +45,10 @@ test('General site partition executes every contract once on the five fixed isol
   const block=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
   assert.ok(block,lane);
   assert.equal((block.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,1,lane);
-  assert.ok(block.includes('run: node tools/ci-general.mjs site '+lane+'\n'),lane);
+  const siteStep='run: node tools/ci-general.mjs site '+lane+'\n';
+  assert.ok(block.includes(siteStep),lane);
+  const install=block.search(/run: npm (?:--prefix \S+ ci|install)\b/);
+  if(lane!=='source')assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
  }
  assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
  const fresh='tests/new-general-contract.test.mjs';
