@@ -26,6 +26,7 @@ const keys='title season day current country competition search all internationa
 const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
 let dayCache=new Map(),cacheWorld=null;
+const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
 function node(tag,text,className){
  const element=document.createElement(tag);
  if(text!=null)element.textContent=text;
@@ -166,7 +167,7 @@ function render(){
  const s=selection(),list=el('list'),status=el('status');
  locale=Object.hasOwn(vocabulary,document.documentElement.lang)?document.documentElement.lang:'en';
  words=Object.fromEntries(vocabulary[locale].split('|').map((v,i)=>[keys[i],v]));
- el('title').textContent=words.title;document.title=words.title+' — Football Conductor';
+ el('title').textContent=words.title+(debugMode()?' · Debug':'');document.title=el('title').textContent+' — Football Conductor';
  root.querySelectorAll('[data-word]').forEach(n=>n.textContent=words[n.dataset.word]);
  el('current').textContent=words.current;
  for(const k of ['prev','next'])el(k).setAttribute('aria-label',words[k]);
@@ -272,6 +273,19 @@ async function refresh(){
   if(s[key])params.set(key,String(s[key]));else params.delete(key);
  }
  if(params.toString()!==location.search.slice(1))history.replaceState(null,'','/matches'+(params.size?'?'+params:''));
+ if(debugMode()){
+  const ticket=++epoch;
+  try{
+   if(typeof window.fcDevMatchLoader!=='function')throw Error('Missing protected match source');
+   const source=await window.fcDevMatchLoader();
+   if(ticket!==epoch||!active()||!debugMode())return;
+   const progress=source.readDebugMatchProgress(sessionStorage);
+   const fixtures=source.readDebugMatchDay(s.season,s.day,progress);
+   if(fixtures.some(f=>!validDirectoryFixture(f)))throw Error('Invalid Debug fixtures');
+   rows=fixtures;state='published';render();
+  }catch{if(ticket===epoch&&active()&&debugMode()){rows=[];state='error';render();}}
+  return;
+ }
  const id=[world.generation,world.revision,s.season,s.day].join('/');
  if(id===loaded||id===pending){render();return}
  const ticket=++epoch;
@@ -307,7 +321,16 @@ async function start(){
  if(!active())return;
  const ticket=++epoch;world=null;pending=loaded='';state='loading';render();
  try{
-  // Reuse the shell's canonical world GET in authoritative mode, keep Debug fallback.
+  if(debugMode()){
+   if(typeof window.fcDevMatchLoader!=='function')throw Error('Missing protected match source');
+   const source=await window.fcDevMatchLoader();
+   if(ticket!==epoch||!active()||!debugMode())return;
+   const progress=source.readDebugMatchProgress(sessionStorage);
+   // Internal directory filter state, not an authoritative world object.
+   world={seasonNumber:progress.season,day:progress.day};
+   rows=[];state=progress.season?'loading':'zero';await refresh();return;
+  }
+  // Reuse the shell's canonical world GET in authoritative mode.
   const snapshot=window.fcWorldState?.get?.();
   const nextWorld=snapshot?.source==='dev'
    ?(await get('/api/world')).world
@@ -340,6 +363,8 @@ el('current').onclick=()=>updateURL({season:'',day:''});
 window.addEventListener('popstate',refresh,{signal});
 window.addEventListener('fc:source-change',()=>{dayCache=new Map();queueMicrotask(start)},{signal});
 window.addEventListener('fc:world-invalidated',()=>{dayCache=new Map();queueMicrotask(start)},{signal});
+for(const event of ['fc:dev-progress-change','fc:dev-world-day-change'])
+ window.addEventListener(event,()=>{if(debugMode())queueMicrotask(start)},{signal});
 window.addEventListener('pageshow',e=>{if(e.persisted)queueMicrotask(start)},{signal});
 const observer=new MutationObserver(render);
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

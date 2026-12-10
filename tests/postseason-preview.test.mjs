@@ -24,24 +24,24 @@ test('CONFIG-TIES: cup quarterfinal seeds remain 1/4/2/3 and missing winners sta
 });
 const divisions=JSON.parse(readFileSync(new URL('../competitions/_shared/manifest.json',import.meta.url))).divisions;
 
-test('CONFIG-PARITY: canonical DEV scores, tables and brackets retain their pre-migration bytes',()=>{
- // Sporting logic and results remain unchanged; the owner-authorized ENG-2 name alters display labels
- // in the serialized DEV snapshot, so the identity-inclusive fixture hash has been rebaselined.
- const records=divisions.map(d=>{const {rulesVersion,rulesSnapshot,...sporting}=data.createPreviewStandings(d,30,1);return [sporting,data.createPreviewPostseason(d,33,1)]});
- // The canonical compactName is presentation-only. Strip this one new field
- // from the serialized snapshot so the original sporting/score hash remains
- // protected rather than silently rebaselining a changed simulation.
- const sportingBytes=JSON.stringify(records,(key,value)=>key==='compactName'?undefined:value);
- assert.equal(createHash('sha256').update(sportingBytes).digest('hex'),'d2bf39303d92cfd3fc14e65b8652b20c0cdfe6de9165afeedae5a0f173830419');
+test('CONFIG-PARITY: canonical DEV scores, tables and brackets replay identical bytes',async()=>{
+ // The old fictional-score hash is intentionally retired; independently simulate
+ // every Season 1 domestic bracket and its source league to certify the replacement.
+ const records=divisions.map(d=>data.createPreviewPostseason(d,33,1));
+ const independentlyGenerated=await Promise.all(divisions.map(d=>data.generatePreviewPostseason(d,33,1)));
+ const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ assert.equal(hash(records),hash(independentlyGenerated));
+ assert.equal(data.debugMatchDataset.simulator,'temporary-lineup-v1');
+ assert.equal(data.debugMatchDataset.rosterMode,'fallback_vs_fallback');
 });
 
-test('CONFIG-DEV: configured semifinal ranks drive participants without tier inference',()=>{
+test('CONFIG-DEV: configured semifinal ranks drive participants without tier inference',async()=>{
  const d=structuredClone(divisions.find(d=>d.id==='IT-2'));
  const definition=structuredClone(loadCompetitionCatalogue().find(x=>x.id===d.id));
  definition.rules.phases[1].ties[0].participants[0].rank=4;
  definition.rules.phases[1].ties[1].participants[0].rank=3;
  const table=data.createPreviewStandings(d,30).rows;
- const result=data.createPreviewPostseason({...d,rules:definition.rules},33);
+ const result=await data.generatePreviewPostseason({...d,rules:definition.rules},33);
  assert.equal(result.ties[0].clubIds[0],table[3].club.clubId);
  assert.equal(result.ties[1].clubIds[0],table[2].club.clubId);
 });

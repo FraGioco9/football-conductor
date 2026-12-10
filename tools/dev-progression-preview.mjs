@@ -3,17 +3,29 @@
 import {PROGRESSION_KEYS,PROGRESSION_PERIODS} from '../assets/player-progression-model.mjs';
 import {createProgressionChartView} from '../assets/player-progression-view.mjs';
 import {createProgressionOverview} from '../assets/player-progression-host.mjs';
+import {DEBUG_PROGRESSION_HISTORY} from './dev-progression-history.mjs';
 export const PROGRESSION_DEBUG_SCENARIOS=Object.freeze(['growth','flat','partial','empty','unavailable','error','loading']);
-const DAY=86400000,BASE=Date.UTC(2026,0,1),sources=['natural_development','group_training','individual_training','sporting_experience'];
-const initial=()=>Object.fromEntries(PROGRESSION_KEYS.map((key,i)=>[key,45+i%12]));
+const SCENARIO_KEY='football-conductor:dev-progression-scenario';
+export function readProgressionDebugScenario(storage){
+ try{const value=storage.getItem(SCENARIO_KEY);return PROGRESSION_DEBUG_SCENARIOS.includes(value)?value:'growth'}catch{return 'growth'}
+}
+export function writeProgressionDebugScenario(storage,value){
+ if(!PROGRESSION_DEBUG_SCENARIOS.includes(value))return false;
+ try{storage.setItem(SCENARIO_KEY,value);return true}catch{return false}
+}
+export function resetProgressionDebugScenario(storage){
+ try{storage.removeItem(SCENARIO_KEY);return true}catch{return false}
+}
+const DAY=86400000,BASE=Date.UTC(2026,0,1);
+const initial=()=>({...DEBUG_PROGRESSION_HISTORY.initialAttributes});
 const point=tick=>tick===0?{season:0,day:0}:{season:Math.ceil(tick/56),day:(tick-1)%56+1};
 const time=tick=>BASE+tick*DAY+12*3600000;
 const iso=ms=>new Date(ms).toISOString();
 const safeInt=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
-// Fixture chronology is deterministic and deliberately fictional; it is not
-// a calibration model or a reconstruction of any actual player's history.
+// Synthetic career inputs; the canonical backend engine supplies every increase.
+// This projection never admits official events or reconstructs a real player's history.
 export function buildProgressionDebugFixture({season,day},state,scenario='growth'){
- if(!safeInt(season,0,4)||!safeInt(day,season===0?0:1,56)||!PROGRESSION_DEBUG_SCENARIOS.includes(scenario)||!PROGRESSION_PERIODS.includes(state.period))throw Error('invalid_progression_debug');
+ if(!safeInt(season,0,DEBUG_PROGRESSION_HISTORY.maxSeason)||!safeInt(day,season===0?0:1,56)||!PROGRESSION_DEBUG_SCENARIOS.includes(scenario)||!PROGRESSION_PERIODS.includes(state.period))throw Error('invalid_progression_debug');
  const current=season===0?0:(season-1)*56+day,availableSeasons=Array.from({length:season+1},(_,i)=>i);
  if(scenario==='error'||scenario==='loading')return {status:scenario,response:null,availableSeasons};
  const kind=state.period,selected=kind==='season'&&availableSeasons.includes(state.season)?state.season:season;
@@ -30,20 +42,14 @@ export function buildProgressionDebugFixture({season,day},state,scenario='growth
  const covered=partial&&!utc?Math.ceil((first+last)/2):first;
  const coveredUtc=partial&&utc?fromUtc+DAY/2:fromUtc;
  const vector=initial();
- const history=[];
- if(scenario!=='flat')for(let tick=1;tick<=last;tick++){
-  const keys=[...new Set([PROGRESSION_KEYS[(tick-1)%PROGRESSION_KEYS.length],PROGRESSION_KEYS[(tick-1)%3]])];
-  const changes=keys.flatMap(attribute=>{
-   const before=vector[attribute],after=Math.min(99,before+(tick%7===0?2:1));
-   if(after===before)return [];
-   vector[attribute]=after;return [{attribute,before,after,delta:after-before,sources:[sources[(tick-1)%sources.length]]}];
-  });
-  if(changes.length)history.push({tick,event:{...point(tick),eventRef:'debug-'+tick,committedAt:iso(time(tick)),changes}});
- }
+ const history=scenario==='flat'?[]:DEBUG_PROGRESSION_HISTORY.events.filter(e=>e.tick<=last).map(({tick,phase,changes})=>({
+  tick,event:{...point(tick),eventRef:'debug-'+tick+'-'+phase,committedAt:iso(time(tick)+(phase==='sporting'?2*3600000:0)),changes:changes.map(c=>({...c,sources:[...c.sources]}))}
+ }));
+ for(const {event} of history)for(const c of event.changes)vector[c.attribute]=c.after;
  const start=initial();
  for(const {tick,event} of history){
   // Season begins after the prior season's day 56 at the same sporting coordinate.
-  const before=utc?time(tick)<=coveredUtc:tick<covered||(kind==='season'&&tick===first);
+  const before=utc?Date.parse(event.committedAt)<=coveredUtc:tick<covered||(kind==='season'&&tick===first);
   if(before){for(const c of event.changes)start[c.attribute]=c.after;}
   else response.events.push(event);
  }
@@ -80,8 +86,12 @@ export function progressionDebugDefaultAttributes(raw,profileState){
  const keys=typeof raw==='string'?raw.split(' ').filter(k=>PROGRESSION_KEYS.includes(k)):[];
  return keys.length?{keys:[...new Set(keys)],source:'player-role'}:{keys:[...fictionalDefaultKeys],source:'fictional-st'};
 }
-export function createProgressionDebug({readClock,syncControls=()=>{}}){
- let scenario='growth',state={period:'season',season:null,selection:null},mounted=null,overview=null,started=false;
+export function createProgressionDebug({readClock,syncControls=()=>{},storage}){
+ let scenario=readProgressionDebugScenario(storage),state={period:'season',season:null,selection:null},mounted=null,overview=null,started=false;
+ const setScenario=value=>{
+  if(!writeProgressionDebugScenario(storage,value))return false;
+  scenario=value;return true;
+ };
  const root=()=>document.querySelector('[data-player-detail-mode="public"]');
  const visible=()=>/^\/players\/[1-9]\d*\/?$/.test(location.pathname)&&['overview','progression'].includes(document.documentElement.dataset.playerDetailView)&&!!root();
  const active=()=>window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true&&window.fcDebugEnabled===true&&visible();
@@ -166,7 +176,7 @@ export function createProgressionDebug({readClock,syncControls=()=>{}}){
    view=createProgressionChartView({host:panel,locale,
     attributeLabel:key=>player.querySelector('[data-detail-attr-label="'+key+'"]')?.textContent||key,
     groupLabel:key=>player.querySelector('[data-detail-group-title="'+key+'"]')?.textContent||key,
-    onStateChange:next=>{state=next;sync();},onRetry:()=>{scenario='growth';sync();syncControls();}});
+    onStateChange:next=>{state=next;sync();},onRetry:()=>{if(setScenario('growth')){sync();syncControls();}}});
    real.after(wrapper);real.style.display='none';mounted={real,oldDisplay,wrapper,view,panel};
   }catch(error){view?.dispose();wrapper.remove();real.style.display=oldDisplay;throw error;}
  }
@@ -196,8 +206,8 @@ export function createProgressionDebug({readClock,syncControls=()=>{}}){
  }
  const controls=[{type:'select',id:'progression-scenario',label:'Progression scenario',scope:'general',
   stringValue:true,syncValue:true,options:PROGRESSION_DEBUG_SCENARIOS,optionLabel:value=>({growth:'Growth',flat:'No increases',partial:'Partial history',empty:'No covered interval',unavailable:'Unavailable',error:'Read error',loading:'Loading'})[value],
-  value:()=>scenario,visible,disabled:()=>!window.fcDebugEnabled,onChange:value=>{if(!PROGRESSION_DEBUG_SCENARIOS.includes(value))return false;scenario=value;sync();return true;}}];
- return {controls,reset(){scenario='growth';state={period:'season',season:null,selection:null};sync();},start(){
+  value:()=>scenario,visible,disabled:()=>!window.fcDebugEnabled,onChange:value=>{if(!setScenario(value))return false;sync();return true;}}];
+ return {controls,reset(){if(!resetProgressionDebugScenario(storage))return false;scenario='growth';state={period:'season',season:null,selection:null};sync();return true;},start(){
   if(started)return;started=true;
   const refresh=()=>queueMicrotask(sync);
   for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:navigation-change','popstate','pageshow'])window.addEventListener(event,refresh);
