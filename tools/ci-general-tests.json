@@ -49,6 +49,7 @@
     "backend/tests/support-inbound-runtime.test.ts",
     "backend/tests/support-admin-runtime.test.ts",
     "backend/tests/admin-operator-migration-runtime.test.ts",
+    "backend/tests/admin-signed-contract-inspection-runtime.test.ts",
     "backend/tests/http-contract-runtime.test.ts",
     "backend/tests/http-public-runtime.test.ts",
     "backend/tests/match-page-first-paint-runtime.test.ts",
