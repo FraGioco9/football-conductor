@@ -28,15 +28,22 @@ export function formationWireQuery(sql:string,values:unknown[]):WireQuery{
  return {sql:rewritten,params};
 }
 class RemoteStatement implements Statement{
- constructor(readonly db:FormationRemoteDatabase,readonly sql:string,readonly values:unknown[]=[]){}
- bind(...values:unknown[]){return new RemoteStatement(this.db,this.sql,values)}
- async first<T=Record<string,unknown>>(){return (await this.all<T>()).results[0]??null}
- async all<T=Record<string,unknown>>(){return (await this.db.send([this]))[0] as SqlResult<T>}
- async run<T=Record<string,unknown>>(){return this.all<T>()}
+ readonly db:FormationRemoteDatabase;
+ readonly sql:string;
+ readonly values:unknown[];
+ constructor(db:FormationRemoteDatabase,sql:string,values:unknown[]=[]){this.db=db;this.sql=sql;this.values=values}
+ bind(...values:unknown[]):Statement{return new RemoteStatement(this.db,this.sql,values)}
+ async first<T=Record<string,unknown>>():Promise<T|null>{return (await this.all<T>()).results[0]??null}
+ async all<T=Record<string,unknown>>():Promise<SqlResult<T>>{return (await this.db.send([this]))[0] as SqlResult<T>}
+ async run<T=Record<string,unknown>>():Promise<SqlResult<T>>{return this.all<T>()}
 }
 export class FormationRemoteDatabase implements Database{
  private readonly url:string;
- constructor(account:string,private readonly token:string,private readonly allowWrites=false,private readonly request:Fetcher=fetch){
+ private readonly token:string;
+ private readonly allowWrites:boolean;
+ private readonly request:Fetcher;
+ constructor(account:string,token:string,allowWrites=false,request:Fetcher=fetch){
+  this.token=token;this.allowWrites=allowWrites;this.request=request;
   check(/^[a-f0-9]{32}$/i.test(account)&&typeof token==='string'&&token.trim().length>0,'formation_remote_credentials_required');
   this.url='https://api.cloudflare.com/client/v4/accounts/'+account+'/d1/database/'+FORMATION_DEV_ID;
  }
@@ -47,7 +54,7 @@ export class FormationRemoteDatabase implements Database{
   check(data.success===true&&data.result?.uuid===FORMATION_DEV_ID&&data.result?.name===FORMATION_DEV_NAME,'formation_remote_wrong_target');
  }
  prepare(sql:string):Statement{return new RemoteStatement(this,sql)}
- async batch(statements:Statement[]){return this.send(statements)}
+ async batch(statements:Statement[]):Promise<SqlResult[]>{return this.send(statements)}
  async send(statements:Statement[]):Promise<SqlResult[]>{
   check(statements.length>0&&statements.every(s=>s instanceof RemoteStatement&&s.db===this),'formation_remote_invalid_batch');
   const batch=(statements as RemoteStatement[]).map(s=>formationWireQuery(s.sql,s.values));
