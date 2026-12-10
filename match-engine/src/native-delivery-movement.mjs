@@ -3,7 +3,7 @@
 import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
-import {planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './small-sided-lab-scenarios.mjs';
+import {planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './native-aerial-movement.mjs';
 
 export function observeNativeDeliveryMovement({perception,collective=false,collectiveControl=null,
  priorGroundLeadDelivery=null,tick,ball,ballPosition,realBallVelocity,defensiveMask,aerialSurfaces,

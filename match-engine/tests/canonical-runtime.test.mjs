@@ -282,3 +282,94 @@ test('SE-04B.7 original native ground and named aerial delivery intents are rost
  assert.equal(rows.length,5);assert.ok(totals.ground>0&&totals.aerial>0&&totals.negative>0);
  console.log('SE_04B_NATIVE_ROSTER_TOTALS '+JSON.stringify({pairs:rows.length,...totals,sizes,status:'PASS'}));
 });
+
+ 
+test('SE-04B.8 native aerial movement has one fixture-free geometry owner',()=>{
+ const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+ const aerial=read('native-aerial-movement.mjs'),delivery=read('native-delivery-movement.mjs'),lab=read('small-sided-lab-scenarios.mjs');
+ for(const name of ['planNativeAerialContest','planNativePermittedAerialContest','planNativeDescendingDeliveryTarget']){
+  assert.ok(aerial.includes('export function '+name+'('));
+  assert.ok(!lab.includes('function '+name+'('));
+ }
+ assert.ok(delivery.includes("from './native-aerial-movement.mjs'"));
+ assert.ok(!delivery.includes('small-sided-lab-scenarios.mjs'));
+ assert.ok(!aerial.includes('small-sided-lab-scenarios.mjs'));
+});
+
+// Two independently constructed, simultaneously live worlds per comparison.
+// Use only each world's own pre-step ball, provenance, active bodies and mask.
+// This checks the same proposal law at native observations, not equality
+// of trajectories when physical inputs differ. Unmatched observations and
+// missing witness categories remain explicit; no injected receipt or pose.
+test('SE-04B.8 independent native delivery contexts preserve their own observed proposal law',{timeout:120000},async()=>{
+ const R=await initializeRapier(rapier);
+ const specs=[
+  {id:'pass-pair',side:'away',kind:'ground',collective:false,required:true},
+  {id:'overload-2v1',side:'away',kind:'ground',collective:true,required:true},
+  {id:'header-pair',side:'home',kind:'aerial',collective:true,required:true},
+  {id:'keeper-high-cross',side:'home',kind:'aerial',collective:true,required:false}
+ ];
+ const contexts=[];
+ try{
+  for(const spec of specs){
+   const moving=spec.id==='pass-pair';
+   const fixture=smallSidedSetup(spec.id,spec.side,INITIAL_PLAYERS,{movingGroundReceiver:moving});
+   const lab=createControlledActionLab(R,spec.id,{shotSide:spec.side,variantIndex:0,movingGroundReceiver:moving,
+    bodyGuardEnabled:spec.collective,collectiveApproaches:spec.collective,groundLeadEnabled:spec.kind==='ground'});
+   contexts.push({...spec,lab,fixture,active:new Set(fixture.activeIds),prior:lab.snapshot(),ticks:0,witnesses:0,negative:0,done:false});
+  }
+  assert.equal(new Set(contexts.map(c=>c.lab)).size,4);
+  assert.notEqual(contexts[0].active.size,contexts[1].active.size);
+  assert.notEqual(contexts[2].active.size,contexts[3].active.size);
+  const seen=new Map(),matches={ground:0,aerial:0};
+  for(let n=0;n<520;n++)for(const c of contexts){
+   if(c.done)continue;
+   const {prior,lab,fixture,active,collective,kind}=c,players=prior.observedMovementPlayers;
+   const ground=lab.groundLeadDeliverySnapshot(),control=prior.collectiveControl??null;
+   const receipt=kind==='ground'?ground:control?.delivery;
+   const actor=kind==='ground'?receipt?.actorId:receipt?.playerId,recipient=receipt?.recipientId;
+   const bp=prior.ball.position,v=prior.ball.velocity;
+   const policy=resolveLabMovementPolicy(fixture,{boundNativeFundamentals:prior.allowedFundamentals,collective});
+   const input={collective,collectiveControl:control,priorGroundLeadDelivery:ground,tick:prior.physicsTick,
+    ball:{x:Math.max(-52.5,Math.min(52.5,bp.x)),y:Math.max(-34,Math.min(34,bp.y))},
+    ballPosition:bp,realBallVelocity:v,...policy,attackPolarity:1,limits:PLAYER_KINEMATIC_LIMITS};
+   const perception=observeActiveMovementParticipants(players,active);
+   const plans=observeNativeDeliveryMovement({...input,perception});
+   const next=lab.step();
+   assert.equal(next.physicsTick,prior.physicsTick+1);
+   c.ticks++;c.prior=next;c.done=!!next.refereeEvidence?.lastEvent;
+   const decision=next.smallSidedMovementDecisions?.find(d=>d.id===recipient);
+   const selected=plans.plans[recipient];
+   const expectedKind=kind==='ground'?'ground-receive-approach':'aerial-approach';
+   if(!actor||!recipient||actor===recipient||!active.has(actor)||!active.has(recipient)||
+      !(kind==='ground'?ground?.actualPhysicsImpulseApplied===true:control?.kind==='loose'&&receipt?.kind==='cross'&&selected?.plan?.etaS===undefined)||
+      selected?.kind!==expectedKind||decision?.kind!==expectedKind)continue;
+   assert.deepEqual(decision.target,selected.plan.target);
+   if(kind==='ground')assert.deepEqual(decision.groundLeadApproach,selected.plan);
+   c.witnesses++;
+   const excluded=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,new Set([kind==='ground'?recipient:actor]))});
+   assert.notEqual(excluded.plans[recipient]?.kind,expectedKind);
+   c.negative++;
+   // Match only the inputs consumed by the selected named proposal,
+   // AFTER the real-world permission, recovery and recipient gates pass.
+   // Free aerial contests and defensive competition are not included.
+   // The ground observer's source is an identity/team gate; its recipient
+   // state and authenticated delivery are actual planner inputs.
+   const key=JSON.stringify(kind==='ground'?
+    {kind,delivery:ground,tick:prior.physicsTick,ball:bp,velocity:v,receiver:perception.find(recipient,receipt.team),limits:PLAYER_KINEMATIC_LIMITS}:
+    {kind,ball:input.ball,z:bp.z,velocity:v,mask:policy.defensiveMask,surfaces:policy.aerialSurfaces,crossSurface:policy.crossSurface});
+   const priorWitness=seen.get(key);
+   if(priorWitness&&priorWitness.id!==c.id){
+    assert.deepEqual(selected,priorWitness.selected);matches[kind]++;
+   }else if(!priorWitness)seen.set(key,{id:c.id,selected});
+  }
+  const rows=contexts.map(({id,side,kind,active,ticks,witnesses,negative,required})=>({id,side,kind,active:active.size,ticks,witnesses,negative,required,status:'PASS'}));
+  for(const row of rows){
+   assert.ok(row.ticks>0);
+   if(row.required)assert.ok(row.witnesses>0,row.id+' requires genuine native selected delivery');
+   assert.equal(row.negative,row.witnesses);
+   console.log('SE_04B_INDEPENDENT_CONTEXT '+JSON.stringify(row));
+  }
+  console.log('SE_04B_INDEPENDENT_TOTALS '+JSON.stringify({worlds:rows.length,ground:rows.filter(r=>r.kind==='ground').reduce((n,r)=>n+r.witnesses,0),aerial:rows.filter(r=>r.kind==='aerial').reduce((n,r)=>n+r.witnesses,0),negative:rows.reduce((n,r)=>n+r.negative,0),matchedInputs:matches,status:'PASS'}));
+ }finally{for(const c of contexts)c.lab.dispose();}
+});
