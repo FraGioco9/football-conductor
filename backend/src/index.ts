@@ -8,7 +8,6 @@ import {handleAdmin,type AdminEnv} from './http-admin.ts';
 import {handlePlayer,type PlayerEnv} from './http-player.ts';
 import {trainingRoute} from './api-route-inventory.mjs';
 import {cloudflareEmailDeliveries,type CloudflareDeliveryEnv} from './cloudflare-email-delivery.ts';
-import {gmailEmailDeliveries,type GmailDeliveryEnv} from './gmail-email-delivery.ts';
 import {localInboxDeliveries,handleLocalInbox,type LocalInboxEnv} from './local-dev-inbox.ts';
 import { ApiError } from './errors.ts';
 import {requireDatabase} from './database.ts';
@@ -28,7 +27,7 @@ import {parsePublicPlayerQuery} from './public-players-filters.mjs';
 import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery} from './public-match-query.mjs';
 import { readWorld, type WorldDatabase } from './world-repository.ts';
 
-export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, GmailDeliveryEnv, LocalInboxEnv {
+export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, LocalInboxEnv {
   DB?: WorldDatabase;
 }
 
@@ -339,7 +338,7 @@ export default {
       }
     }
     if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/')) {
-      const delivery=env.PLAYER_MODE==='local'?localInboxDeliveries(env):env.PLAYER_EMAIL_DELIVERY_ENABLED==='gmail-preview'?gmailEmailDeliveries(env):cloudflareEmailDeliveries(env);
+      const delivery=env.PLAYER_MODE==='local'?localInboxDeliveries(env):cloudflareEmailDeliveries(env);
       return handlePlayer(request,{
         ...env,
         PLAYER_VERIFICATION_DELIVERY:env.PLAYER_VERIFICATION_DELIVERY??delivery.verification,

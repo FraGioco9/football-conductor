@@ -2,6 +2,7 @@ import {beforeAll,beforeEach,afterEach,it,expect,vi} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import worker from '../src/index.ts';
+import {nativeSupportReplyTransport} from '../src/support-reply-transport.ts';
 import type {Database} from '../src/database.ts';
 const binding=env as any,db=binding.DB as Database,origin='https://app.preview.footballconductor.com';
 const config={...binding,PLAYER_LOCAL_INBOX_ENABLED:'false',PLAYER_MODE:'preview',PLAYER_TRUSTED_SOURCE:'cloudflare',PLAYER_ORIGIN:origin,
@@ -60,4 +61,52 @@ it('never activates Cloudflare Preview from local or Production configurations o
   expect((await call('/api/account/register',{email:'blocked@example.invalid',password,username:'Blocked_CF'},{...config,...extra})).status).toBe(503);
  }
  expect(transport).not.toHaveBeenCalled();expect(config.EMAIL.send).not.toHaveBeenCalled();
+});
+
+it('isolates transactional and support senders even when both bindings are present',async()=>{
+ const transport=vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('no_external_calls'));
+ const supportSend=vi.fn(async(_message:unknown)=>({messageId:'synthetic-support'}));
+ const both={...config,SUPPORT_SEND_ENABLED:'true',SUPPORT_SEND_CERTIFIED:'true',
+  SUPPORT_SEND_FROM:'support@footballconductor.com',SUPPORT_SEND_PREVIEW_RECIPIENTS:'tester@example.invalid',
+  SUPPORT_EMAIL:{send:supportSend}};
+ const registered=await call('/api/account/register',{email:'tester@example.invalid',password,username:'Separate_Mail'},both);
+ expect(registered.status).toBe(202);
+ expect(config.EMAIL.send).toHaveBeenCalledTimes(1);
+ expect(config.EMAIL.send.mock.calls[0][0].from).toBe('notifications@footballconductor.com');
+ expect(supportSend).not.toHaveBeenCalled();
+ const support=nativeSupportReplyTransport(both,'preview')!;
+ expect(await support.send({from:'support@footballconductor.com',to:'tester@example.invalid',subject:'Re: Help',text:'Hi',inReplyTo:null})).toEqual({state:'ACCEPTED',providerId:'synthetic-support'});
+ expect(supportSend).toHaveBeenCalledTimes(1);
+ expect(supportSend.mock.calls[0][0]).toMatchObject({from:'support@footballconductor.com',to:'tester@example.invalid'});
+ expect(config.EMAIL.send).toHaveBeenCalledTimes(1);
+ expect(transport).not.toHaveBeenCalled();
+});
+
+it('never substitutes the other email binding when the intended binding is absent',async()=>{
+ const transport=vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('no_external_calls'));
+ const supportSend=vi.fn(async(_message:unknown)=>({messageId:'synthetic-support'}));
+ const both={...config,SUPPORT_SEND_ENABLED:'true',SUPPORT_SEND_CERTIFIED:'true',
+  SUPPORT_SEND_FROM:'support@footballconductor.com',SUPPORT_SEND_PREVIEW_RECIPIENTS:'tester@example.invalid',
+  SUPPORT_EMAIL:{send:supportSend}};
+ const failed=await call('/api/account/register',{email:'tester@example.invalid',password,username:'Wrong_Mail_Binding'},{...both,EMAIL:undefined});
+ expect(failed.status).toBe(503);
+ expect(await failed.json()).toEqual({error:{code:'verification_unavailable'}});
+ expect(nativeSupportReplyTransport({...both,SUPPORT_EMAIL:undefined},'preview')).toBeUndefined();
+ expect(config.EMAIL.send).not.toHaveBeenCalled();
+ expect(supportSend).not.toHaveBeenCalled();
+ expect(transport).not.toHaveBeenCalled();
+});
+
+
+it('rejects retired Gmail mode even with legacy credentials and native binding present',async()=>{
+ const transport=vi.spyOn(globalThis,'fetch').mockRejectedValue(Error('no_external_calls'));
+ const retired={...config,PLAYER_EMAIL_DELIVERY_ENABLED:'gmail-preview',PLAYER_EMAIL_FROM:'notifications@gmail.com'};
+ const created=await call('/api/account/register',{email:'tester@example.invalid',password,username:'Retired_Mail_Mode'},retired);
+ expect(created.status).toBe(503);
+ expect(await created.json()).toEqual({error:{code:'verification_unavailable'}});
+ const reset=await call('/api/account/password-reset/request',{email:'tester@example.invalid'},retired);
+ expect(reset.status).toBe(503);
+ expect(await reset.json()).toEqual({error:{code:'reset_unavailable'}});
+ expect((await db.prepare("SELECT count(*) AS n FROM player_accounts WHERE username='Retired_Mail_Mode'").first<{n:number}>())?.n).toBe(0);
+ expect(config.EMAIL.send).not.toHaveBeenCalled();expect(transport).not.toHaveBeenCalled();
 });
