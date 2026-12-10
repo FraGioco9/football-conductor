@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,createEngine} from '../src/core.mjs';
-import {createPlayerMovement,INITIAL_PLAYERS} from '../src/player-movement.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation} from '../src/individual-kinematics.mjs';
+import {referenceRunningLimits,runningLabIntent} from '../src/running-capacity.mjs';
+import {carryMovementLabIntent} from '../src/lab-exercise-policy.mjs';
+import {createPlayerMovement,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS} from '../src/player-movement.mjs';
 import {smallSidedSetup,SMALL_SIDED_VARIANT_COUNT} from '../src/small-sided-lab-scenarios.mjs';
 import {B06_HALF_TICKS} from '../src/basic-match-clock-score-b06.mjs';
 import {createCanonicalRuntime} from '../src/canonical-runtime.mjs';
 import {createNativeFullFieldSession} from '../src/full-field-session.mjs';
 import {createNativeFullFieldSession as compatibilityFullField} from '../src/action-labs.mjs';
-import {describeModernScenario,createCanonicalScenarioSession} from '../src/canonical-scenario.mjs';
+import {MODERN_LAB_SELECTIONS,describeModernScenario,createCanonicalScenarioSession} from '../src/canonical-scenario.mjs';
 
 test('SE-03D one construction owner and one private full-field lifecycle implementation',()=>{
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
@@ -127,4 +130,78 @@ test('SE-03D full-field lifecycle keeps authenticated opening and restart gates 
    assert.equal(first.officialMatchResult,null);
   }finally{session.dispose();}
  }
+});
+
+
+// Native observed frames, not two copies of a pure helper. Different
+// contexts are permitted different targets, contacts and accepted intents;
+// compare the same law at their actual pre-step state, and retain all
+// physical separation assertions even when the intent is not ordinary running.
+test('SE-04A native modern and full-field active separation and ordinary locomotion law',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier),failures=[],counts={movement:0,reduced:0,fullField:0},intensities=new Set();
+ const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1e-7,label+': '+a+' vs '+b);
+ const frames=s=>s.observedMovementPlayers??s.players;
+ const touched=(s,id)=>{
+  const body=s.smallSidedNativeBodyGuard??s.body;
+  return !!body&&(body.lowerLegBallContacts?.includes(id)||body.nativeOpposingTorsoPairs?.some(pair=>pair.split('|').includes(id)));
+ };
+ let passed=0;
+ for(const key of [...MODERN_LAB_SELECTIONS,'full-field-native'])for(const side of ['home','away']){
+  let session;
+  const isMovement=key.startsWith('movement:'),fullField=key==='full-field-native';
+  const family=isMovement?'movement':fullField?'fullField':'reduced';
+  let ticks=0,lawSamples=0;
+  try{
+   const variantIndex=isMovement?0:side==='home'?0:1;
+   const d=describeModernScenario(key,{side,variantIndex});
+   session=createCanonicalScenarioSession(R,d);
+   let prior=session.snapshot();
+   const active=new Set(isMovement?[prior.focusId]:fullField?prior.activeIds:prior.smallSidedParticipants);
+   assert.ok(active.size>0);
+   if(fullField)assert.equal(active.size,22);
+   for(let n=0;n<60;n++){
+    if(fullField&&!['first-half','second-half'].includes(prior.phase))break;
+    const intent=d.intent.carryMovement===null?null:carryMovementLabIntent(d.intent.carryMovement,side,n);
+    const current=intent?session.step(intent):session.step();
+    const previousPlayers=frames(prior),players=frames(current),actors=players.filter(p=>active.has(p.id));
+    assert.equal(actors.length,active.size);
+    assert.equal(current.physicsTick??current.tick,n+1);
+    for(const p of players){
+     const old=previousPlayers.find(q=>q.id===p.id);
+     assert.ok(old);
+     if(!active.has(p.id)){
+      for(const field of ['x','y','vx','vy','facingRad'])assert.equal(p[field],old[field],key+' inactive '+p.id+' '+field);
+      continue;
+     }
+     assert.ok([p.x,p.y,p.vx,p.vy,p.facingRad].every(Number.isFinite));
+     assert.ok(Math.hypot(p.vx,p.vy)<=PLAYER_MAX_SPEED_MPS+1e-5);
+     assert.ok(p.blockedBy==null||active.has(p.blockedBy),key+' phantom blocker '+p.blockedBy);
+     for(const q of actors)if(q.id>p.id)
+      assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=PLAYER_MIN_SEPARATION_M-1e-5,key+' active pair '+p.id+' '+q.id);
+     const decision=(current.smallSidedMovementDecisions??current.decisions??[]).find(q=>q.id===p.id);
+     const running=isMovement?runningLabIntent(d.fixtureId,side,n):
+      decision?.runningIntensity&&!decision.goalMouthBodyLimitM?{intensity:decision.runningIntensity,target:decision.target}:null;
+     // Shoe/solver correction is legitimate, but is NOT free locomotion.
+     if(!running||p.blockedBy!=null||touched(prior,p.id)||touched(current,p.id))continue;
+     const limits=referenceRunningLimits(running.intensity,PLAYER_KINEMATIC_LIMITS);
+     const expected=advanceFreePlayerKinematics(old,running.target,limits);
+     for(const field of ['x','y','vx','vy'])near(p[field],expected[field],key+' '+side+' '+p.id+' tick '+(n+1)+' '+field);
+     if(isMovement)near(p.facingRad,advancePlayerOrientation(old.facingRad,expected.vx,expected.vy,limits),key+' facing');
+     else assert.ok(Math.abs(Math.atan2(Math.sin(p.facingRad-old.facingRad),Math.cos(p.facingRad-old.facingRad)))<=limits.turnRate*limits.dt+1e-7);
+     counts[family]++;lawSamples++;intensities.add(running.intensity);
+    }
+    ticks++;prior=current;
+   }
+   assert.ok(ticks>0);
+   passed++;
+   console.log('SE_04A_NATIVE_PAIR '+JSON.stringify({key,side,ticks,lawSamples,active:active.size,status:'PASS'}));
+  }catch(error){
+   const row={key,side,ticks,lawSamples,error:String(error.message).slice(0,1000)};failures.push(row);
+   console.log('SE_04A_NATIVE_PAIR '+JSON.stringify({...row,status:'FAIL'}));
+  }finally{session?.dispose();}
+ }
+ console.log('SE_04A_NATIVE_TOTALS '+JSON.stringify({expected:102,passed,failed:failures.length,counts,intensities:[...intensities].sort()}));
+ assert.deepEqual(failures,[]);assert.equal(passed,102);
+ for(const family of Object.keys(counts))assert.ok(counts[family]>0,'Actual ordinary locomotion witness required for '+family);
+ assert.deepEqual([...intensities].sort(),['moderate','slow','sprint']);
 });
