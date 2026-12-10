@@ -9,7 +9,9 @@ import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import worker from '../src/index.ts';
 import {readWorld} from '../src/world-repository.ts';
-import {commitPlayerGeneration} from '../src/players-generation-command.ts';
+import {commitPlayerGeneration,safePlayerOptions} from '../src/players-generation-command.ts';
+import {resolveClubGeography} from '../src/player-birthplace-catalog.mjs';
+import {ATTRIBUTES} from '../src/players-generator-core.mjs';
 import hostedPreview from '../src/preview.ts';
 import {pruneExpiredPlayerPreviews} from '../src/player-preview-retention.ts';
 import {digestOpaqueToken} from '../src/session-tokens.ts';
@@ -189,6 +191,132 @@ it('Auto seeds are fresh per preview; manually supplied seeds remain reproducibl
  expect(withoutIdentifiers(manual1.candidates)).toEqual(withoutIdentifiers(manual2.candidates));
  expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
 },30000);
+
+const rf02Row=async(id:string)=>db.prepare('SELECT * FROM player_generation_drafts WHERE id=?').bind(id).first<Record<string,unknown>>();
+const rf02FixtureOptions=async(id:string,options:unknown)=>{
+ // Test-owned synthetic rows only; production reader never writes options_json.
+ await db.prepare('UPDATE player_generation_drafts SET options_json=? WHERE id=?').bind(JSON.stringify(options),id).run();
+ return rf02Row(id);
+};
+const rf02Read=async(id:string)=>{
+ const response=await request('/draft',{draftId:id});
+ expect(response.status).toBe(200);
+ return response.json() as Promise<any>;
+};
+it('RF-02 V0 writer and preview intent stay distinct; replay projection fixes the storage-only birthplace flag',async()=>{
+ const requested={count:1,primaryNationality:'ITA',primaryPosition:'ST'};
+ const first=await createPreview(requested);
+ expect(first.replay).toEqual({version:1,seedMode:'automatic',replayOptions:requested});
+ const original=await rf02Row(first.draftId);
+ expect(JSON.parse(String(original!.options_json))).toEqual({...requested,birthplaceEnabled:true,seed:first.summary.seed});
+ const read=await rf02Read(first.draftId);
+ expect(read.replay).toEqual({version:1,seedMode:'undetermined',replayOptions:requested,seedCandidate:first.summary.seed});
+ expect(read.options).toEqual({...requested,birthplaceEnabled:true,seed:first.summary.seed});
+ expect(read.candidates).toEqual(first.candidates);
+ expect(read.summary.seed).toBe(first.summary.seed);
+ expect(read.ccDenomination).toBe(first.ccDenomination);
+ expect(await rf02Row(first.draftId)).toEqual(original);
+ expect((await request('/preview',{options:read.options})).status).toBe(422);
+ const replay=await createPreview(read.replay.replayOptions);
+ expect(replay.summary.seed).not.toBe(first.summary.seed);
+ expect(await rf02Row(first.draftId)).toEqual(original);
+ for(const key of ['_fcReplay','replay','seedMode','replayOptions','birthplaceEnabled'])
+  expect((await request('/preview',{options:{...requested,[key]:true}})).status).toBe(422);
+ const manual={...requested,seed:'  auto  '};
+ const p=await createPreview(manual);
+ expect(p.replay).toEqual({version:1,seedMode:'manual',replayOptions:manual});
+ expect(p.summary.seed).toBe(manual.seed);
+ expect((await rf02Read(p.draftId)).replay).toEqual({version:1,seedMode:'undetermined',replayOptions:requested,seedCandidate:manual.seed});
+ expect(JSON.parse(String((await rf02Row(p.draftId))!.options_json))).not.toHaveProperty('_fcReplay');
+ expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
+ console.log('RF02_V0_WRITER_PROJECTION PASS');
+},30000);
+it('RF-02 isolated D1 round-trip V0 without seed and V1 auto/manual, exact allowlist and unchanged rows',async()=>{
+ const seed='fc-auto-12345678-1234-4234-8234-123456789abc';
+ const p=await createPreview({count:1,seed});
+ const legacy=await createPreview({count:1,seed:'historical-seed'});
+ const legacyRow=await rf02FixtureOptions(legacy.draftId,{count:1});
+ expect((await rf02Read(legacy.draftId)).replay).toEqual({version:1,seedMode:'automatic',replayOptions:{count:1}});
+ expect(await rf02Row(legacy.draftId)).toEqual(legacyRow);
+ const city=resolveClubGeography('IT',1);
+ const fields={count:1,seed,firstName:'Mario',lastName:'Rossi',primaryNationality:'ITA',secondaryNationality:'none',
+  age:[16,19],height:[170,185],preferredFoot:'right',primaryPosition:'ST',allowedPositions:['ST','RW'],
+  secondaryCount:1,secondaryPositions:['AM'],allowedSecondaries:['AM','RW'],
+  secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',
+  developmentAptitude:[1,99],primarySuitability:[45,85],attributes:{[ATTRIBUTES[0]]:[1,95]},
+  club:{countryId:'IT',clubId:1},birthplaceCountry:city.country,birthplaceRegion:city.region_id,birthplaceCity:city.id};
+ expect(Object.keys(fields)).toHaveLength(25);
+ expect(safePlayerOptions({options:fields})).toEqual(fields);
+ for(const seedMode of ['automatic','manual'] as const){
+  const stored={...fields,birthplaceEnabled:true,_fcReplay:{version:1,seedMode}};
+  const row=await rf02FixtureOptions(p.draftId,stored);
+  const read=await rf02Read(p.draftId);
+  const {seed:ignored,...automatic}=fields;
+  expect(read.replay).toEqual({version:1,seedMode,replayOptions:seedMode==='manual'?fields:automatic});
+  expect(safePlayerOptions({options:read.replay.replayOptions})).toEqual(read.replay.replayOptions);
+  expect(read.options).toEqual({...fields,birthplaceEnabled:true});
+  expect(read.options).not.toHaveProperty('_fcReplay');
+  expect(read.summary.seed).toBe(seed);
+  expect(read.candidates).toEqual(p.candidates);
+  expect(read.ccDenomination).toBe(p.ccDenomination);
+  expect(await rf02Row(p.draftId)).toEqual(row);
+  expect(await rf02Row(legacy.draftId)).toEqual(legacyRow);
+ }
+ console.log('RF02_D1_V0_V1_ROUNDTRIP PASS');
+},30000);
+it('RF-02 blocks unsupported or malformed replay without fallback, preserves authorized reads and commit',async()=>{
+ const p=await createPreview({count:1,seed:'rf02-commit-seed'});
+ const seed=p.summary.seed;
+ const base={count:1,seed,birthplaceEnabled:true};
+ const cases:Array<[unknown,string]>=[
+  [{...base,_fcReplay:{version:2,seedMode:'manual'}},'unsupported_storage_version'],
+  [{...base,_fcReplay:null},'invalid_replay_metadata'],
+  [{...base,_fcReplay:[]},'invalid_replay_metadata'],
+  [{...base,_fcReplay:{version:'1',seedMode:'manual'}},'invalid_replay_metadata'],
+  [{...base,_fcReplay:{version:1,seedMode:'unknown'}},'invalid_replay_metadata'],
+  [{...base,_fcReplay:{version:1,seedMode:'manual',extra:true}},'invalid_replay_metadata'],
+  [{count:1,_fcReplay:{version:1,seedMode:'automatic'}},'invalid_replay_options'],
+  [{...base,seed:'mismatch',_fcReplay:{version:1,seedMode:'manual'}},'invalid_replay_options'],
+  [{...base,seed:'mismatch'},'invalid_replay_options'],
+  [{...base,age:[19,16]},'invalid_replay_options'],
+  [{...base,birthplaceEnabled:false},'invalid_replay_options'],
+  [{...base,replayOptions:{count:1}},'invalid_replay_options'],
+  [{mode:'opening-world-internal',runKey:'synthetic-run',index:0},'invalid_replay_options'],
+  [null,'invalid_replay_options']
+ ];
+ for(const [fixture,reason] of cases){
+  const row=await rf02FixtureOptions(p.draftId,fixture);
+  const read=await rf02Read(p.draftId);
+  expect(read.replay).toEqual({version:1,status:'blocked',reason});
+  expect(read.candidates).toEqual(p.candidates);
+  expect(read.summary.seed).toBe(seed);
+  if(read.options&&typeof read.options==='object')expect(read.options).not.toHaveProperty('_fcReplay');
+  expect(await rf02Row(p.draftId)).toEqual(row);
+ }
+ const row=await rf02FixtureOptions(p.draftId,{...base,_fcReplay:{version:999,seedMode:'manual'}});
+ expect((await request('/draft',{draftId:p.draftId},{'X-CSRF-Token':''})).status).toBe(403);
+ const approval={draftId:p.draftId,confirmation:'GENERATE PLAYERS'};
+ const committed=await request('/commit',approval);
+ expect(committed.status).toBe(200);
+ expect(await committed.json()).toMatchObject({batchId:p.draftId,count:1,alreadyCommitted:false});
+ const read=await rf02Read(p.draftId);
+ expect(read.status).toBe('committed');
+ expect(read.replay).toEqual({version:1,status:'blocked',reason:'unsupported_storage_version'});
+ expect(read.candidates).toEqual(p.candidates);
+ const after=await rf02Row(p.draftId);
+ expect(after!.options_json).toBe(row!.options_json);
+ expect(after!.candidates_json).toBe(row!.candidates_json);
+ expect(after!.seed).toBe(row!.seed);
+ expect(await (await request('/commit',approval)).json()).toMatchObject({batchId:p.draftId,count:1,alreadyCommitted:true});
+ expect(await rf02Row(p.draftId)).toEqual(after);
+ const publicResponse=await worker.fetch(new Request(origin+'/api/players'),service);
+ expect(publicResponse.status).toBe(200);
+ const listing=await publicResponse.json() as any;
+ expect(listing.count).toBe(1);
+ for(const key of ['_fcReplay','replay','replayOptions','seedCandidate','seedMode','seed'])expect(listing.players[0]).not.toHaveProperty(key);
+ console.log('RF02_BLOCKED_READ_COMMIT PASS');
+},30000);
+
 it('fails closed on missing/invalid approval, invalid options, missing CSRF and revoked grants',async()=>{
  const bad=await request('/preview',{options:{count:2,experimentalLegacySecondaryModel:true}});
  expect(bad.status).toBe(422);

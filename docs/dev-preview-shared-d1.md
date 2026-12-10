@@ -1,5 +1,7 @@
 # Shared DEV/Preview D1 — read-only preparation and activation gate
 
+> **Historical commands only (BR-11 / #1017).** Do not execute the old shared launcher, backup, import or migration commands below or retarget them to the replacement D1. The current application origin is `https://app.preview.footballconductor.com`; consult [Manual Cloudflare DEV Preview](manual-cloudflare-dev-preview.md) for the approved procedure and separate authorization requirements. No historical operation is authorized by this notice.
+
 > **Historical Preview snapshot (November 11, 2026):** `https://preview.football-architect.workers.dev` on Cloudflare Worker `preview`. This document retains historical migration plans; the nonproduction D1 is already migrated through `0021_player_numeric_ids.sql` and holds 11 numeric-ID players. No migration or import is required for a code/asset Preview deployment. Manual Cloudflare DEV Preview is the only Preview publication workflow.
 
 For current canonical hosts and the separately approved replacement D1 cutover, see [Manual Cloudflare DEV Preview](manual-cloudflare-dev-preview.md). The following inventory and commands are historical evidence, not current operational instructions.

@@ -1,3 +1,5 @@
+-- ARCHIVED / DO NOT EXECUTE (BR-11 / #1017). Historical ledger evidence only.
+-- Do not retarget this script to the replacement D1 or add it to automatic migrations.
 -- MANUAL registry name reconciliation for football-architect-dev only.
 -- Do NOT put this in migrations/ or run it before all clients use the renamed files.
 -- Requires the exact historical six-row ledger verified on 2026-11-24.
