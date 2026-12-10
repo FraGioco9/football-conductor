@@ -60,10 +60,14 @@ test('SE-03B invalid contexts fail closed and mismatched native ticks are not ac
 test('SE-03B modern action, full-field live/restart and ball-free movement use the same tick owner',()=>{
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const action=read('action-labs.mjs'),movement=read('movement-labs.mjs'),tick=read('canonical-tick.mjs');
- assert.equal([...action.matchAll(/stepCanonicalTick\(engine,mover,prior,/g)].length,3);
+ const full=read('full-field-session.mjs'),runtime=read('canonical-runtime.mjs');
+ assert.equal([...action.matchAll(/runtime\.step\(prior,/g)].length,1);
+ assert.equal([...full.matchAll(/runtime\.step\(prior,/g)].length,2);
+ assert.match(runtime,/return stepCanonicalTick\(engine,mover,prior,options\)/);
+ assert.doesNotMatch(full,/\b(?:engine|mover)\.step\(/);
  assert.doesNotMatch(action,/\b(?:engine|mover)\.step\(/);
  const ballFree=movement.slice(movement.indexOf('function createBallFreeMovementLab'));
- assert.match(ballFree,/stepCanonicalTick\(engine,mover,engine\.snapshot\(\),\{physicalFrame:false\}\)/);
+ assert.match(ballFree,/runtime\.step\(engine\.snapshot\(\),\{physicalFrame:false\}\)/);
  assert.doesNotMatch(ballFree,/\b(?:engine|mover)\.step\(/);
  assert.doesNotMatch(tick,/\.applyImpulse\(|\.setTranslation\(|\.setLinvel\(|new .*World/);
 });

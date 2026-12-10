@@ -65,6 +65,8 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/action-labs.mjs': 'match-engine/src/action-labs.mjs',
   '/__fc_match_engine__/canonical-scenario.mjs': 'match-engine/src/canonical-scenario.mjs',
   '/__fc_match_engine__/canonical-tick.mjs': 'match-engine/src/canonical-tick.mjs',
+  '/__fc_match_engine__/full-field-session.mjs': 'match-engine/src/full-field-session.mjs',
+  '/__fc_match_engine__/canonical-runtime.mjs': 'match-engine/src/canonical-runtime.mjs',
   '/__fc_match_engine__/lab-observation.mjs': 'match-engine/src/lab-observation.mjs',
   '/__fc_match_engine__/lab-exercise-policy.mjs': 'match-engine/src/lab-exercise-policy.mjs',
   '/__fc_match_engine__/archive-lab-ui.mjs': 'match-engine/src/archive-lab-ui.mjs',

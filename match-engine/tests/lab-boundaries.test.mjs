@@ -31,7 +31,7 @@ test('SE-03C modern selection is projected only from validated scenario intent; 
 
 test('SE-03C presentation and archived dialogs are not imported by runtime or modern scenario modules',()=>{
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
- for(const name of ['core.mjs','player-movement.mjs','canonical-tick.mjs','canonical-scenario.mjs','action-labs.mjs','movement-labs.mjs']){
+ for(const name of ['core.mjs','player-movement.mjs','canonical-tick.mjs','canonical-runtime.mjs','full-field-session.mjs','canonical-scenario.mjs','action-labs.mjs','movement-labs.mjs']){
   const source=read(name);
   assert.doesNotMatch(source,/['"](?:\.\/|\/__fc_match_engine__\/)archive-lab-ui\.mjs['"]/);
   assert.doesNotMatch(source,/\bdocument\.getElementById\(|\brequestAnimationFrame\(|\.showModal\(/);

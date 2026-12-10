@@ -1,7 +1,7 @@
 // SE-03A: one validated modern scenario boundary, not a new physics engine.
 // Existing adapters are transitional until SE-03B/D and SE-04.
-import {createControlledActionLab,createNativeFullFieldSession,
- resolveInlineActionLabOptions} from './action-labs.mjs';
+import {createControlledActionLab,resolveInlineActionLabOptions} from './action-labs.mjs';
+import {createNativeFullFieldSession} from './full-field-session.mjs';
 import {CARRY_MOVEMENT_LABS} from './lab-exercise-policy.mjs';
 import {createControlledMovementLab} from './movement-labs.mjs';
 import {RUNNING_LAB_SCENARIOS} from './running-capacity.mjs';
