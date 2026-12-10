@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {matchPublicContext,publicClubIdentityCatalog} from '../assets/match-public-context.mjs';
 import {parseRoute,buildRoute} from '../assets/routes-registry.mjs';
 import {publicRequestFile,isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
-import {scoreboardThemes,resolveScoreboardTheme,resolveFirstPaintMatchTheme,contrastRatio} from '../assets/match-scoreboard-themes.mjs';
+import {scoreboardThemes,resolveScoreboardTheme,resolveFirstPaintMatchTheme,contrastRatio,broadcastElitePalette,resolveBroadcastEliteTheme,broadcastEliteState,broadcastEliteDismissals} from '../assets/match-scoreboard-themes.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const catalog=JSON.parse(read('competitions/_shared/manifest.json')).competitions;
 
@@ -61,7 +61,8 @@ test('#577 scoreboard is the first independently reusable match section',()=>{
   assert.match(section,/<div class="app-match-team-slot app-match-team-away"><a class="app-match-team-link" data-match-away-name target="_blank" rel="noopener noreferrer">/);
   assert.match(section,/data-match-home-score/);
   assert.match(section,/data-match-away-score/);
-  assert.doesNotMatch(section,/data-match-status|data-match-extra|app-match-scoreboard-meta/);
+  assert.match(section,/data-scoreboard-version="v7.2"/);
+  assert.match(section,/data-v7-status/);assert.match(section,/data-v7-context/);
   assert.doesNotMatch(section,/app-match-scoreboard-topline/);
   assert.match(section,/<\/section>\s*<section class="app-match-stage"/);
   assert.match(section,/<\/section>\s*<p class="app-match-feedback"/);
@@ -209,10 +210,10 @@ test('#577 never fabricates scores, lineups, competition branding or match outco
  assert.match(js,/const intended=theme\.logoAsset\?'\/'\+theme\.logoAsset:''/);
  assert.match(js,/const img=document\.createElement\('img'\)/);
  assert.match(js,/img\.src=intended/);
- assert.match(js,/img\.width=44;img\.height=44/);
+ assert.match(js,/img\.width=50;img\.height=50/);
  assert.match(js,/slot\.append\(img\)/);
  assert.match(js,/const intended=theme\.logoAsset\?'\/'\+theme\.logoAsset:''/);
- assert.match(js,/attributeFilter:\['lang'\]/);
+ assert.match(js,/attributeFilter:\['lang','data-theme'\]/);
  assert.doesNotMatch(js,/loadLogoPaths|DOMParser|setAttribute\('fill'|feMorphology|fa-match-logo-union-outline|\.dataset\.theme|\.matchLogoPath===intendedKey/);
  assert.doesNotMatch(js,/symbol-mono-white\.svg|data-match-logo-fallback/);
  assert.match(js,/data\.status==='completed'\?data\.result:null/);
@@ -309,71 +310,24 @@ test('#577 never fabricates scores, lineups, competition branding or match outco
  assert.doesNotMatch(css,/app-match-context|app-match-visual-title|match-emphasis/);
  assert.doesNotMatch(css,/\.app-match-scoreboard-meta|\.app-match-status|\.app-match-extra/);
  assert.doesNotMatch(css,/\.app-match-page\{padding-top:(?:4|6)px\}/);
- assert.match(css,/left:50%;transform:translateX\(-50%\)/);
- assert.match(css,/width:min\(254px,calc\(100vw - 116px\)\);height:48px/);
- assert.doesNotMatch(css,/left:-20px|width:min\(100%,284px\)/);
- assert.doesNotMatch(css,/@media\(max-width:308px\)/);
- assert.ok(css.includes("width:min(254px,calc(100vw - 116px));height:48px;"));
- assert.ok(css.includes("top:0;left:-48px"));
- assert.match(css,/\.app-match-scoreboard::before\{[^}]*inset:0 0 0 -36px/s);
- assert.doesNotMatch(css,/.app-match-scoreboard{[^}]*left:-20px/s);
- assert.ok(css.includes("left:50%;transform:translateX(-50%);"));
- assert.match(css,/grid-template-columns:minmax\(0,1fr\) 35px 20px 35px minmax\(0,1fr\)/);
- assert.doesNotMatch(css,/grid-template-columns:48px minmax\(0,1fr\) 35px/);
- assert.match(css,/grid-template-columns:minmax\(0,1fr\) 32px 18px 32px minmax\(0,1fr\)/);
- assert.match(css,/\.app-match-score-line\{[^}]*column-gap:0;align-items:center/s);
- assert.match(css,/@media\(max-width:480px\)\{[\s\S]*?\.app-match-score-line\{[^}]*column-gap:0;padding:0/s);
- assert.match(css,/\.app-match-side-score\[data-match-home-score\]\{box-sizing:border-box;text-align:right;padding-right:3px\}/);
- assert.match(css,/\.app-match-side-score\[data-match-away-score\]\{box-sizing:border-box;text-align:left;padding-left:3px\}/);
- assert.match(css,/\.app-match-score-separator\{[^}]*text-align:center;color:#FFFFFF;[^}]*font-size:21px;line-height:1;font-weight:700;opacity:1/s);
- assert.match(css,/@media\(max-width:480px\)\{[\s\S]*?\.app-match-score-separator\{font-size:19px\}/);
- assert.match(css,/html\[data-theme="light"\] \.app-match-score-separator\{color:var\(--app-match-text\)\}/);
- assert.match(css,/\.app-match-scoreboard::before\{[^}]*inset:0 0 0 -36px;/s);
- assert.doesNotMatch(css,/\.app-match-scoreboard::before\{[^}]*inset:0 0 0 12px/s);
- assert.match(css,/\.app-match-scoreboard::before\{[^}]*border:1px solid var\(--app-match-edge\)/s);
- assert.match(css,/\.app-match-scoreboard::before\{[^}]*background:var\(--app-match-surface\)/s);
- assert.match(css,/\.app-match-competition-logo\{[^}]*width:48px;height:48px;overflow:hidden/s);
- assert.match(css,/\.app-match-competition-logo>span\{[^}]*display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0/s);
- assert.doesNotMatch(css,/\.app-match-competition-logo>span\{[^}]*width:48px;height:48px/s);
- assert.match(css,/\.app-match-competition-logo\{[^}]*border:1px solid var\(--app-match-edge\);border-radius:var\(--app-match-radius\)/s);
- assert.match(css,/\.app-match-competition-logo img\{[^}]*width:44px;height:44px/s);
- assert.match(css,/--app-match-logo-surface:#F5F1E8/);
- assert.match(css,/--app-match-radius:6px/);
- assert.match(css,/\.app-match-side-score\{[^}]*font-size:24px/s);
- assert.match(css,/\.app-match-team-slot\{[^}]*display:flex;align-items:center;align-self:stretch/s);
- assert.match(css,/\.app-match-team-link\{[^}]*display:inline-block;flex:0 1 auto;width:max-content/s);
- assert.match(css,/\.app-match-team-link\{[^}]*overflow:visible;white-space:nowrap/s);
- assert.doesNotMatch(css,/\.app-match-team-link\{[^}]*overflow:hidden/s);
- assert.match(css,/\.app-match-team-link:not\(\[href\]\)\{cursor:default;overflow:hidden;text-overflow:ellipsis\}/);
- assert.match(css,/\.app-match-team-link\{[^}]*text-align:center;font-size:26px;line-height:1;font-weight:800;letter-spacing:0/s);
- assert.match(css,/\.app-match-team-home\{justify-content:flex-end;padding:0 4px 0 8px\}/);
+ // The old baseline geometry is superseded by the owner-approved V7.2.
+ assert.match(css,/grid-template-rows:48px 24px/);
+ assert.match(css,/grid-template-columns:82px 90px 82px/);
+ assert.match(css,/grid-template-columns:35px 20px 35px/);
+ assert.match(css,/\.fc-v7-status\{[^}]*width:112px/);
+ assert.match(css,/\.fc-v7-context\{[^}]*width:60px;height:48px/);
+ assert.match(css,/\.app-match-competition-logo\{[^}]*top:-6px;left:-64px;width:60px;height:60px[^}]*border-radius:8px/);
+ assert.match(css,/\.app-match-score-line\{[^}]*grid-template-columns:82px 90px 82px[^}]*border-radius:6px/);
+ assert.match(css,/\.app-match-competition-logo img\{[^}]*width:50px;height:50px/);
+ assert.match(css,/\.app-match-team-link\{[^}]*font-size:23px;font-weight:750/);
+ assert.match(css,/\.fc-v7-score\{[^}]*background:var\(--brand\);color:var\(--surface\);font-size:29px/);
+ assert.match(css,/\.fc-v7-score\.two-digit\{font-size:26px\}/);
  assert.match(css,/\.app-match-overview-heading\{[^}]*font-size:18px/s);
  assert.match(css,/\.app-match-info-label\{[^}]*font-size:12px/s);
  assert.match(css,/\.app-match-info-value\{[^}]*font-size:clamp\(13px,1\.15vw,17px\)/s);
  assert.match(css,/@media\(max-width:620px\)\{[\s\S]*?\.app-match-overview-heading\{font-size:15px/s);
  assert.match(css,/@media\(max-width:620px\)\{[\s\S]*?\.app-match-info-value\{font-size:12px/s);
- assert.match(css,/\.app-match-team-away\{justify-content:flex-start;padding:0 8px 0 4px\}/);
- assert.match(css,/\.app-match-team-slot\{[^}]*box-sizing:border-box;min-width:0/s);
- assert.match(css,/@media\(max-width:480px\)\{[\s\S]*?\.app-match-team-link\{font-size:24px;letter-spacing:0\}/);
- assert.match(css,/\.app-match-team-link \.app-skeleton-bar\{[^}]*display:block;width:54px;max-width:100%;height:20px/s);
- assert.match(css,/@media\(max-width:480px\)\{[\s\S]*?\.app-match-team-link \.app-skeleton-bar\{width:50px;height:18px\}/);
- assert.match(css,/\.app-match-team-link \.app-skeleton-bar\{[^}]*margin:0;border-radius:4px/s);
- assert.match(css,/\.app-match-team-link\{[^}]*width:max-content;min-width:0;max-width:100%/);
- assert.doesNotMatch(css,/\.app-match-team-link\{[^}]*overflow:hidden;text-overflow:ellipsis/s);
- assert.match(css,/--app-match-text:var\(--app-match-accent\)/);
- assert.match(css,/--app-match-edge:var\(--app-match-surface\)/);
- assert.match(css,/--app-match-logo-surface:color-mix\(in srgb,var\(--app-match-surface\) 5%,#F5F1E8 95%\)/);
- assert.match(css,/background:color-mix\(in srgb,var\(--app-match-surface\) 16%,#F5F1E8 84%\)/);
- assert.match(css,/html\[data-theme="light"\] \.app-match-scoreboard\[data-scoreboard-theme="neutral"\]/);
- assert.match(css,/\.app-match-scoreboard,\.app-match-scoreboard \*\{transition:none!important;animation:none!important\}/);
- assert.match(css,/\.app-match-team-link\[href\]\{cursor:pointer\}/);
- assert.match(css,/\.app-match-team-link\[href\]:hover\{[^}]*text-decoration-line:underline;text-decoration-thickness:\.1em;[^}]*text-underline-offset:3px/s);
- assert.doesNotMatch(css,/\.app-match-team-link\[href\]\{[^}]*text-decoration-line:underline/s);
- assert.doesNotMatch(css,/\.app-match-team-link\[href\](?::hover)?\{[^}]*padding|\.app-match-team-link\[href\](?::hover)?\{[^}]*margin/s);
- assert.match(css,/\.app-match-competition-logo\[href\]:hover\{opacity:1\}/);
- assert.doesNotMatch(css,/gradient\(|\.app-match-scoreboard::after|\.app-match-competition-logo::after|app-match-score-group|app-match-score-surface|app-match-score-text/);
- assert.doesNotMatch(css,/\.app-match-side-score\{[^}]*border:|\.app-match-side-score\{[^}]*background:/s);
- assert.doesNotMatch(css,/drop-shadow\(|filter:url\(|\.app-match-logo-art/);
+ assert.match(css,/\.app-match-team-link\[href\]:hover\{[^}]*text-decoration-line:underline/);
  // Disallow hover tooltips on scoreboard elements; document.title is the legitimate page title.
  assert.doesNotMatch(js,/(?:name|link|slot|img|board)\.title\s*=/);
  assert.match(js,/document\.title=tr\.match/);
@@ -586,4 +540,96 @@ test('UI-DATE-01 published match date is DD/MM/YYYY without changing the source 
  assert.equal(format('2026-03-04T23:59:00-05:00'),'04/03/2026');
  assert.equal(format('2026-02-30'),'');
  assert.equal(format(null),'');
+});
+
+test('DS-05: protected Debug match loads its own score without any official API reads',async()=>{
+ const source=read('assets/match-detail.js').replace(/\bimport\(/g,'loadModule(');
+ const requests=[],handlers=new Map();
+ let available=true;
+ const location={pathname:'/matches/1',reload:()=>{}};
+ const document={documentElement:{lang:'en'},title:'Match',querySelector:()=>null};
+ const item={schemaVersion:1,providerId:'debug-match-dataset-v1',matchId:'1',competitionId:'IT-1',season:1,day:13,
+  status:'completed',homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'IT-2'},
+  result:{homeGoals:2,awayGoals:1,resolution:'regulation'},provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false}};
+ const club=(clubId)=>({countryId:'IT',clubId,primaryName:'Club '+clubId,abbr:'FC'+clubId,stadiumName:'Stadium'});
+ const window={fcDevPreviewMode:true,fcDebugEnabled:true,addEventListener:(event,fn)=>handlers.set(event,fn),
+  fcDevMatchLoader:async()=>({DEBUG_MATCH_COUNT:24492,readDebugMatch:(id)=>id==='1'&&available?item:null,readDebugMatchProgress:()=>({season:1,day:13,matchdays:1})})};
+ const node=()=>({textContent:'',setAttribute(){},removeAttribute(){}});
+ const score=node(),root={dataset:{},querySelector:s=>s==='[data-match-home-score]'?score:null,querySelectorAll:()=>[]};
+ const scope={document,window,location,sessionStorage:{},AbortController,URLSearchParams,Intl,
+  MutationObserver:class{observe(){}disconnect(){}},
+  fetch:async url=>{requests.push(url);throw Error('Debug must not fetch official match data')},
+  loadModule:async path=>path.includes('match-public-context')?{matchPublicContext:()=>({clubs:[club(1),club(2)],competitions:[{id:'IT-1',name:'League'}]})}:{}};
+ runInNewContext(source,scope);
+ const dispose=window.fcMountMatchDetail(root);
+ try{
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'ready');
+  assert.equal(score.textContent,'2');
+  assert.deepEqual(requests,[]);
+  item.status='scheduled';item.result=null;
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(score.textContent,'');
+  assert.deepEqual(requests,[]);
+  available=false;
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'unavailable','valid Debug ID retains scoreboard outside selected season');
+  assert.equal(score.textContent,'');
+  available=true;item.status='completed';item.result={homeGoals:2,awayGoals:1,resolution:'regulation'};
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'ready');
+  assert.equal(score.textContent,'2');
+  assert.deepEqual(requests,[]);
+ }finally{dispose();}
+});
+
+test('SB-V7.2: all 18 palettes and both compact logo bytes equal the approved gallery',()=>{
+ const gallery=read('docs/matches/scoreboard-pilot-v1.html');
+ const pilots=JSON.parse(gallery.split('\n').find(line=>line.startsWith('const PILOTS=')).slice(13,-1));
+ assert.equal(pilots.length,18);
+ for(const p of pilots){
+  assert.deepEqual(broadcastElitePalette[p.id],{light:p.light,dark:p.dark});
+  for(const mode of ['light','dark']){
+   const theme=resolveBroadcastEliteTheme(p.id,mode);
+   assert.equal(theme.kind,'competition');
+   assert.equal(isAllowlistedPublicPath(theme.logoAsset),true);
+   assert.equal(read(theme.logoAsset),decodeURIComponent(p.logos[mode].uri.split(',').slice(1).join(',')));
+  }
+ }
+ assert.equal(resolveBroadcastEliteTheme('unknown').logoAsset,null);
+});
+test('SB-V7.2: only certified results populate FT/AET/PEN, no inferred live score or clock',()=>{
+ const base={schemaVersion:1,providerId:'authoritative-world',status:'completed',provenance:{kind:'authoritative',receiptHash:'a'.repeat(64)}};
+ const reg={homeGoals:2,awayGoals:1,regulation:{home:2,away:1},extraTime:null,penalties:null,resolution:'regulation'};
+ const et={homeGoals:2,awayGoals:1,regulation:{home:1,away:1},extraTime:{home:1,away:0},penalties:null,resolution:'extra-time'};
+ const pen={homeGoals:1,awayGoals:1,regulation:{home:1,away:1},extraTime:{home:0,away:0},penalties:{home:5,away:4},resolution:'penalties'};
+ assert.deepEqual(broadcastEliteState({...base,result:reg}),{status:'FT',score:[2,1],pen:null,agg:null});
+ assert.deepEqual(broadcastEliteState({...base,result:et}),{status:'AET',score:[2,1],pen:null,agg:null});
+ assert.deepEqual(broadcastEliteState({...base,result:pen}),{status:'FT · PEN',score:[1,1],pen:[5,4],agg:null});
+ assert.equal(broadcastEliteState({...base,provenance:{kind:'authoritative'},result:pen}).pen,null);
+ for(const status of ['scheduled','awaiting_participants','in_progress','postponed','cancelled'])
+  assert.equal(broadcastEliteState({...base,status,result:pen}).score,null,status);
+ assert.equal(broadcastEliteState({...base,status:'in_progress',result:pen}).status,'IN PROGRESS');
+ assert.equal(broadcastEliteState({...base,status:'scheduled',kickoff:null}).status,'SCHEDULED');
+ assert.equal(broadcastEliteState({...base,status:'scheduled',kickoff:'2026-12-10T20:45:00+01:00'}).status,'20:45');
+ const debug={...base,providerId:'debug-match-dataset-v1',provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false},
+  result:{...pen,aggregate:{home:3,away:3}}};
+ assert.deepEqual(broadcastEliteState(debug,{debug:true}),{status:'FT · PEN',score:[1,1],pen:[5,4],agg:[3,3]});
+ assert.equal(broadcastEliteState(debug).score,null);
+ assert.equal(broadcastEliteState(base,{debug:true}).score,null);
+});
+
+test('SB-V7.2: recorded dismissal counts are receipt-bound, fallback and legacy are unavailable',()=>{
+ const proof={kind:'authoritative',receiptHash:'a'.repeat(64)};
+ const match={schemaVersion:1,providerId:'authoritative-world',matchId:'1',season:1,competitionId:'IT-1',status:'completed',provenance:proof};
+ const players=Array.from({length:11},(_,i)=>({playerId:i+1,started:true,redCards:i<2?1:0}));
+ const stats={...match,statistics:{home:{kind:'real_xi',players}}};
+ assert.equal(broadcastEliteDismissals(match,stats,'home'),2);
+ assert.equal(broadcastEliteDismissals(match,{...stats,provenance:{...proof,receiptHash:'b'.repeat(64)}},'home'),null);
+ assert.equal(broadcastEliteDismissals({...match,providerId:'debug-match-dataset-v1'},stats,'home'),null);
+ assert.equal(broadcastEliteDismissals(match,{...stats,statistics:{home:{kind:'real_xi',players:players.map(p=>({...p,redCards:0}))}}},'home'),0);
+ assert.equal(broadcastEliteDismissals(match,{...stats,statistics:{home:{kind:'real_xi',players:players.map(p=>({...p,redCards:null}))}}},'home'),null);
 });

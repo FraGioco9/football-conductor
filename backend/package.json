@@ -9,7 +9,7 @@
     "dev": "wrangler dev --local",
     "dev:shared": "wrangler dev --config wrangler.shared-dev.toml",
     "test:contracts": "node tools/run-contracts.mjs",
-    "test:operator": "node --experimental-strip-types --test tests/operator-local.test.mts tests/worker-restart.test.mts tests/prepare-persistence.test.mts tests/production-bundle.test.mts tests/season-one-candidate.test.mts tests/owner-permissions-local.test.mts tests/preview-package.test.mts",
+    "test:operator": "node --experimental-strip-types --test tests/operator-local.test.mts tests/formation-backfill-world.test.mts tests/worker-restart.test.mts tests/prepare-persistence.test.mts tests/production-bundle.test.mts tests/season-one-candidate.test.mts tests/owner-permissions-local.test.mts tests/preview-package.test.mts",
     "admin:account": "node --experimental-strip-types tools/admin-account.mts",
     "catalogue:check": "node --experimental-strip-types tools/season-one-candidate.mts --check",
     "test:auth-local": "vitest run tests/player-auth-runtime.test.ts tests/player-registration-runtime.test.ts tests/player-password-reset-runtime.test.ts tests/admin-operator-migration-runtime.test.ts",

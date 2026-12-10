@@ -143,7 +143,12 @@ test('GEN-03 opening generation to canonical progression, all roles, ages and di
   const manifest=planApprovedReference({seed,versions,clubs});
   assert.equal(manifest.slots.length,6400);
   for(const slot of manifest.slots){
-   const p=generateOpeningCandidateWithCatalog(slot,fixtures);
+   // Historical audit slots use FIFA-code synthetic IDs to freeze seeds and cohort ranks.
+   const prefixes:Record<string,string>={BRA:'BR',GER:'DE',ENG:'ENG',ESP:'ES',FRA:'FR',ITA:'IT',NED:'NL',POR:'PT'};
+   const [prefix,number]=slot.clubKey.split('-');
+   const formationClubId=prefixes[prefix]+'-'+number;
+   const p=generateOpeningCandidateWithCatalog({...slot,clubKey:formationClubId},fixtures);
+   assert.equal(p.formationClubId,formationClubId);
    const id=1+sourceCount++;
    const values=PROGRESSION_ATTRIBUTES.map(a=>p.attributes[a]);
    assert.equal(Object.keys(p.attributes).length,20);

@@ -1,4 +1,5 @@
 import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 /**
  * Persistable fictional-footballer data projection. No direct public API.
  *
@@ -19,6 +20,7 @@ export interface InternalFootballerRecord {
  readonly nationality: string;
  readonly secondary_nationality: string|null;
  readonly birthplace: ReturnType<typeof projectFootballerBirthplace>;
+ readonly formationClubId?:string;
  readonly initial_age: number;
  readonly height_cm: number;
  readonly preferred_foot: 'left' | 'right' | 'both';
@@ -71,6 +73,7 @@ export function projectInternalFootballerRecord(player:unknown):InternalFootball
   secondary_nationality:p.secondary_nationality===null||p.secondary_nationality===undefined?
    null:text(p.secondary_nationality,'secondary_nationality'),
   birthplace:projectFootballerBirthplace(p.birthplace),
+  ...(isFormationClubId(p.formationClubId)?{formationClubId:p.formationClubId}:{}),
   initial_age:count(p.initial_age,'initial_age',0,120),
   height_cm:count(p.height_cm,'height_cm',1,300),
   preferred_foot:preferred,

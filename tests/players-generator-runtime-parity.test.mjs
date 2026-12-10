@@ -222,3 +222,15 @@ test('GEN-02 opening population audit uses real catalogues and matches the 19,20
  assert.equal(report.playersAtLeast[96],0);
  assert.ok(report.maxError<=.500001);
 });
+
+ test('GEN-04 formation club is identical in canonical and Worker generation; opening destination wins',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const options={count:3,seed:'formation-club-qa',primaryNationality:'ITA',primaryPosition:'ST',club:{countryId:'BR',clubId:40}};
+ const trial=generateTrialWithCatalog(options,pools);
+ assert.deepEqual(trial,generateTrial(options));
+ assert.ok(trial.candidates.every(p=>p.formationClubId==='BR-40'));
+ const slot={slotKey:'ENG-32/001',clubKey:'ENG-32',age:19,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'formation-opening-qa'};
+ const opening=generateOpeningCandidateWithCatalog(slot,pools);
+ assert.deepEqual(opening,generateOpeningCandidate(slot));
+ assert.equal(opening.formationClubId,'ENG-32');
+ });

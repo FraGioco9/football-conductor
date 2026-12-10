@@ -1,14 +1,23 @@
 <section id="app-divisions" class="app-view app-match-page" aria-label="Match" data-match-detail data-match-load="loading">
-  <section class="app-match-scoreboard" data-scoreboard-theme="neutral" aria-label="Match scoreboard">
+  <section class="app-match-scoreboard" data-scoreboard-theme="neutral" data-scoreboard-version="v7.2" aria-label="Match scoreboard">
     <a class="app-match-competition-logo" data-match-competition-link aria-label="Competition" target="_blank" rel="noopener noreferrer">
       <span data-match-competition-logo aria-hidden="true"></span>
     </a>
+    <div class="fc-v7-cards fc-v7-cards-home" data-v7-dismissals="home" aria-hidden="true"></div>
+    <div class="fc-v7-cards fc-v7-cards-away" data-v7-dismissals="away" aria-hidden="true"></div>
     <div class="app-match-score-line">
       <div class="app-match-team-slot app-match-team-home"><a class="app-match-team-link" data-match-home-name target="_blank" rel="noopener noreferrer"><span class="app-skeleton-bar" aria-hidden="true"></span></a></div>
-      <strong class="app-match-side-score" data-match-home-score aria-label="Home score" aria-hidden="true"></strong>
-      <span class="app-match-score-separator" aria-hidden="true">–</span>
-      <strong class="app-match-side-score" data-match-away-score aria-label="Away score" aria-hidden="true"></strong>
+      <div class="fc-v7-score" data-v7-score>
+        <strong class="app-match-side-score" data-match-home-score aria-label="Home score" aria-hidden="true"></strong>
+        <span class="app-match-score-separator" aria-hidden="true">–</span>
+        <strong class="app-match-side-score" data-match-away-score aria-label="Away score" aria-hidden="true"></strong>
+      </div>
       <div class="app-match-team-slot app-match-team-away"><a class="app-match-team-link" data-match-away-name target="_blank" rel="noopener noreferrer"><span class="app-skeleton-bar" aria-hidden="true"></span></a></div>
+    </div>
+    <div class="fc-v7-status" data-v7-status aria-live="off"></div>
+    <div class="fc-v7-context" data-v7-context aria-hidden="true">
+      <div class="fc-v7-context-item" data-v7-aggregate hidden><span class="fc-v7-context-label">AGG</span><strong class="fc-v7-context-value" data-v7-aggregate-value></strong></div>
+      <div class="fc-v7-context-item" data-v7-penalties hidden><span class="fc-v7-context-label">PEN</span><strong class="fc-v7-context-value" data-v7-penalties-value></strong></div>
     </div>
   </section>
   <section class="app-match-stage" aria-label="Teams and match field">

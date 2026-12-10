@@ -40,11 +40,11 @@ it('local opening journal preserves existing player, atomically rolls back and r
  expect(certified.players[0]).not.toHaveProperty('retirement_age');
  expect(certified.players[0]).not.toHaveProperty('attributes');
  expect(certified.players[0]).not.toHaveProperty('development_aptitude');
- const intents:Parameters<typeof commitLocalOpeningBatch>[5]=[{slotKey:'fixture/001',kind:'reuse',playerId:initial.rows[0].id},
-  ...Array.from({length:24},(_,i)=>{const slotKey='fixture/'+String(i+2).padStart(3,'0');return {slotKey,kind:'generate' as const,slot:{slotKey,age:39,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'opening-test-'+i},privateRetirementAge:40}})];
+ const intents:Parameters<typeof commitLocalOpeningBatch>[5]=[{slotKey:'IT-1/001',kind:'reuse',playerId:initial.rows[0].id},
+  ...Array.from({length:24},(_,i)=>{const slotKey='IT-1/'+String(i+2).padStart(3,'0');return {slotKey,kind:'generate' as const,slot:{slotKey,age:39,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'opening-test-'+i},privateRetirementAge:40}})];
  const intentHash=await openingDigest(intents);
  // Only one synthetic batch is committed in this fixture. Remaining commitments are deliberately unusable.
- const identity={schema:'opening-persistence-v2',worldGeneration:initial.world.generation,worldRevision:0,manifestHash:'a'.repeat(64),inventoryHash:'b'.repeat(64),assignmentHash:'c'.repeat(64),batchSize:25,slotCount:6400,initialHighWater:initial.idHighWater,batchIntentHashes:[intentHash,...Array(255).fill('0'.repeat(64))],contractClubs:['fixture',...Array.from({length:255},(_,i)=>'fixture-'+i)],contractTerms:Array(6400).fill(1)};
+ const identity={schema:'opening-persistence-v2',worldGeneration:initial.world.generation,worldRevision:0,manifestHash:'a'.repeat(64),inventoryHash:'b'.repeat(64),assignmentHash:'c'.repeat(64),batchSize:25,slotCount:6400,initialHighWater:initial.idHighWater,batchIntentHashes:[intentHash,...Array(255).fill('0'.repeat(64))],contractClubs:['IT-1',...Array.from({length:255},(_,i)=>'fixture-'+i)],contractTerms:Array(6400).fill(1)};
  const root={...identity,runKey:await openingDigest(identity),baseline:initial.rows};
  await expect(beginLocalOpeningRun(db,session,root,now)).rejects.toThrow();
  await fundOpeningFixture(db,now);
@@ -76,6 +76,7 @@ it('local opening journal preserves existing player, atomically rolls back and r
  const after=await readOpeningObservation(db);
  expect(after.rows).toHaveLength(25);
  expect(after.rows[0]).toEqual(initial.rows[0]);
+ expect(JSON.parse(after.rawRows[0].payload_json).formationClubId).toBe(JSON.parse(original.payload_json).formationClubId);
  for(const id of [initial.rows[0].id,after.rows[1].id]){
   await expect(db.prepare("UPDATE player_portrait_profiles SET status='rejected' WHERE player_id=?").bind(id).run()).rejects.toThrow();
   await expect(db.prepare('DELETE FROM player_portrait_profiles WHERE player_id=?').bind(id).run()).rejects.toThrow();
@@ -93,6 +94,8 @@ it('local opening journal preserves existing player, atomically rolls back and r
   if(intent.kind!=='generate')throw Error('expected fresh opening slot');
   const generated=generateOpeningCandidateWithCatalog(intent.slot,catalog);
   expect(adults[i].attributes).toEqual(generated.attributes);
+  expect(adults[i].formationClubId).toBe('IT-1');
+  expect(adults[i].formationClubId).toBe(generated.formationClubId);
   expect(adults[i].development_aptitude).toBe(generated.development_aptitude);
   expect(Object.values(adults[i].attributes).every(v=>typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=95)).toBe(true);
  }

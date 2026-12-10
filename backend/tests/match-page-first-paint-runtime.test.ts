@@ -26,7 +26,7 @@ it('unpublished, bad IDs, mismatched scopes and malformed HTML remain neutral',(
   {...published,season:0},
   {...published,day:57}
  ])expect(applyPublishedMatchFirstPaint(template,invalid,'128')).toBe(template);
- expect(applyPublishedMatchFirstPaint(template,{...published,competitionId:'int-1'},'128')).toBe(template);
+ expect(applyPublishedMatchFirstPaint(template,{...published,competitionId:'int-1'},'128')).toContain('--fc-v7-brand-light:#805A15');
  expect(applyPublishedMatchFirstPaint('<html>missing scoreboard</html>',published,'128')).toBe('<html>missing scoreboard</html>');
 });
 
@@ -47,12 +47,13 @@ it('reuses one authorised public match read without executable inline scripts',(
  expect(html).not.toContain('id="'+'fa'+'-match-initial-data"');
  expect(html).not.toContain('data-'+'fa'+'-match-first-paint');
 });
-it('keeps the neutral theme for international matches but still reuses their read',()=>{
+it('uses the approved V7.2 international theme and still reuses their read',()=>{
  const match={...published,competitionId:'int-1',status:'awaiting_participants',
   homeParticipant:null,awayParticipant:null};
  const html=applyPublishedMatchDocument(template,match,'128');
- expect(html).not.toContain('data-fc-match-first-paint');
- expect(html).toContain('data-scoreboard-theme="neutral"');
+ expect(html).toContain('data-fc-match-first-paint');
+ expect(html).toContain('data-scoreboard-theme="competition"');
+ expect(html).toContain('--fc-v7-brand-dark:#E5B94F');
  expect(html).toContain('id="fc-match-initial-data"');
 });
 it('falls back to API for missing, invalid or oversized boot data',()=>{
