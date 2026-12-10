@@ -14,6 +14,7 @@ import hostedPreview from '../src/preview.ts';
 import {pruneExpiredPlayerPreviews} from '../src/player-preview-retention.ts';
 import {digestOpaqueToken} from '../src/session-tokens.ts';
 import type {Database} from '../src/database.ts';
+import {prepareFormationBackfillPlan} from '../tools/formation-backfill-plan.mts';
 const bindings=env as any,db=bindings.DB as Database;
 const origin='http://app.localhost:2000';
 const actor='players-generation-operator',email='players-generation@example.invalid',token='a'.repeat(64);
@@ -452,4 +453,31 @@ it('GEN-02 rejects new 96–99 overrides and blocks pre-cap pending drafts',asyn
  expect((await request('/draft',{draftId:preview.draftId})).status).toBe(409);
  expect((await request('/commit',{draftId:preview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(409);
  expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
+});
+
+
+it('GEN-04 local plan exports legacy payloads without database writes and preserves assigned formation club',async()=>{
+ const preview=await createPreview({count:3,seed:'formation-local-plan',primaryNationality:'ITA',primaryPosition:'ST'});
+ expect((await request('/commit',{draftId:preview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(200);
+ const ids=(await db.prepare('SELECT id FROM generated_players ORDER BY id').all<{id:number}>()).results.map(r=>r.id);
+ // Synthetic legacy rows only, not a real player backfill.
+ await db.prepare("UPDATE generated_players SET payload_json=json_remove(payload_json,'$.formationClubId') WHERE id=?").bind(ids[0]).run();
+ await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.formationClubId',NULL) WHERE id=?").bind(ids[1]).run();
+ const read=async()=>(await db.prepare('SELECT * FROM generated_players ORDER BY id').all()).results;
+ const before=await read(),world=await readWorld(db);
+ const plan=await prepareFormationBackfillPlan(db,()=>0.5);
+ expect(plan).toMatchObject({localOnly:true,applied:false,total:3,counts:{preserved:1,currentClub:0,random:2,withoutCurrentClub:2},unrelatedFieldsUnchanged:true,sourceUnchanged:true,world});
+ expect(plan.records.map(r=>r.id)).toEqual(ids);
+ for(const [i,row] of plan.records.entries()){
+  expect(row.beforePayloadJson).toBe(before[i].payload_json);
+  expect(row.currentClubKey).toBeNull();
+  const {formationClubId:old,...original}=JSON.parse(row.beforePayloadJson);
+  const {formationClubId:next,...updated}=JSON.parse(row.afterPayloadJson);
+  expect(updated).toEqual(original);
+  expect(next).toMatch(/^IT-([1-9]|[1-3][0-9]|40)$/);
+  if(i===2){expect(next).toBe(old);expect(row.afterPayloadJson).toBe(row.beforePayloadJson);}
+ }
+ expect(await read()).toEqual(before);
+ expect(await readWorld(db)).toEqual(world);
+ console.log('GEN04_LOCAL_PREPARATION '+JSON.stringify({total:plan.total,...plan.counts,unrelatedFieldsUnchanged:plan.unrelatedFieldsUnchanged,sourceUnchanged:plan.sourceUnchanged,applied:plan.applied}));
 });
