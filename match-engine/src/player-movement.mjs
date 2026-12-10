@@ -3038,9 +3038,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   for(let i=0;i<players.length;i++){
    const p=players[i],target=targets[i];
     if(runningActor&&p.id!==runningActor||smallActive&&!archiveObstacleCompatibility&&!smallActive.has(p.id))continue;
-   const recoveringDribbleBall=!collectiveApproaches&&(smallSided?.id==='dribble-1v1'||smallSided?.id==='carry-solo')&&
-     (duelActors?p.id===duelActors.attacker.id:p.id===smallSided.side+'-10')&&
-     Math.hypot(ball.x-p.x,ball.y-p.y)>1.5;
+   const {recoveringDribbleBall,isolatedCarry,isolatedDuel,interceptionChase}=
+    movementSession?.kinematicDuty(p,{collective:collectiveApproaches,duelActors,ball})??
+     {recoveringDribbleBall:false,isolatedCarry:false,isolatedDuel:false};
    const sliding=nativeSlides[p.id]?.phase==='slide'||directedDribble&&!directedContactRelease&&duelSlide?.actorId===p.id&&duelSlide.phase==='slide';
    const shoulderPursuit=duelShoulder?.actorId===p.id&&Math.hypot(ball.x-p.x,ball.y-p.y)>1.25;
    const recoveringEffective=directedDribble&&!directedContactRelease&&duelActors.candidateId===p.id&&
@@ -3055,8 +3055,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    // Compatibility adapter: convert the still-existing fixture target
    // policies to physical duties. The numerical resolver does not receive
    // a LAB ID, player identity, cardinality, UI or historical mode.
-   const isolatedCarry=!collectiveApproaches&&smallSided?.id==='carry-solo'&&smallActive.has(p.id);
-   const isolatedDuel=!collectiveApproaches&&smallSided?.id==='dribble-1v1'&&smallActive.has(p.id);
    const openCarry=openCarryMotion[p.id],looseCarry=explicitLooseRecovery[p.id];
    const carry=openCarry?{configuration:openCarry.configuration,runningPhysics:!!openCarry.cycle}:
     looseCarry?{configuration:looseCarry.configuration,runningPhysics:true}:
@@ -3065,7 +3063,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    const limits=resolveDutyKinematicLimits({
     gettingUp,balance,collecting:shoulderCollection,sliding,
     recovering:recoveringEffective||loosePursuit,
-    chasing:shoulderPursuit||blockApproach?.actorId===p.id||duelInterception?.actorId===p.id||smallSided?.interceptionStart&&p.id===smallSided.opponent+'-2',
+    chasing:shoulderPursuit||blockApproach?.actorId===p.id||duelInterception?.actorId===p.id||interceptionChase,
     carry,looseBallChase:(isolatedCarry||isolatedDuel)&&recoveringDribbleBall,closeControl:isolatedDuel
    });
     // Ordinary native support/cover/press only. Contact approach, carry,

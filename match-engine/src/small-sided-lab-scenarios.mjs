@@ -797,6 +797,19 @@ function createDefensiveDeliveryRequestProvider(fixture){
    context:fixture.blockStart?'shot':'pass',attackPolarity,allowedFundamentals};
  };
 }
+// SE-04B.16: fixture-only duty classification. The native kinematic
+// resolver still owns numerical limits and priority; no action is selected.
+function createKinematicDutyProvider(fixture){
+ const activeIds=new Set(fixture.activeIds);
+ return (player,{collective,duelActors,ball})=>({
+  recoveringDribbleBall:!collective&&(fixture.id==='dribble-1v1'||fixture.id==='carry-solo')&&
+   (duelActors?player.id===duelActors.attacker.id:player.id===fixture.side+'-10')&&
+   Math.hypot(ball.x-player.x,ball.y-player.y)>1.5,
+  isolatedCarry:!collective&&fixture.id==='carry-solo'&&activeIds.has(player.id),
+  isolatedDuel:!collective&&fixture.id==='dribble-1v1'&&activeIds.has(player.id),
+  interceptionChase:fixture.interceptionStart&&player.id===fixture.opponent+'-2'
+ });
+}
 const movementSessionBindings=new WeakMap();
 function movementFixtureConfiguration(options){
  return options.researchSmallSidedSituation===undefined?null:{
@@ -815,6 +828,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
  const binding=freeze({fixture,delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
+  kinematicDuty:createKinematicDutyProvider(fixture),
   advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
   receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
   keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),
