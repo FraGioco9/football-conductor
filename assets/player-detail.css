@@ -694,7 +694,7 @@ html[data-player-detail-view="contract"] .app-player-detail-overview{display:non
 html:not([data-player-detail-view="contract"]) .app-player-detail-contract{display:none}
 .app-player-detail-contract{margin-top:14px;min-width:0}
 .app-player-contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.app-player-contract-grid>.app-panel{min-width:0;padding-bottom:12px}
+.app-player-contract-grid>.app-panel,.app-player-detail-info-view{min-width:0;padding:clamp(17px,2.4vw,26px)}
 .app-player-contract-grid>.app-panel>h2,.app-player-detail-info-view>h2{margin:0}
 .app-player-contract-grid .app-player-detail-info-list,.app-player-detail-info-view>.app-player-detail-info-list{margin:8px 0 0}
 .app-player-detail-contract .app-player-detail-info-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:48px}
@@ -706,7 +706,6 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
 .app-player-detail-contract .app-player-detail-info-line dd .app-skeleton-bar{width:100px;max-width:100%}
 .app-player-detail-contract .app-player-detail-info-line [data-contract-value="signed"] .app-skeleton-bar{width:170px}
 .app-player-contract-grid>.app-panel>.app-player-contract-representation{margin:12px 0 0;padding-top:12px;border-top:3px solid var(--line)}
-.app-player-contract-grid>.app-panel>dl:last-child>.app-player-detail-info-line:last-child{min-height:34px;padding-bottom:0}
 .app-player-contract-club{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;width:100%;max-width:100%;height:24px}
 .app-player-contract-club .app-player-history-link{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:23px}
 .app-player-contract-crest{display:block;flex:0 0 24px;width:24px;height:24px}
@@ -722,14 +721,13 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
   box-sizing:border-box;width:100%;min-width:0;max-width:100%;justify-self:stretch
  }
  .app-player-contract-grid{grid-template-columns:minmax(0,1fr);justify-items:stretch}
- .app-player-contract-grid>.app-panel{padding-inline:12px}
+ .app-player-contract-grid>.app-panel,.app-player-detail-info-view{padding:12px}
  .app-player-contract-grid .app-player-detail-info-list{grid-template-columns:minmax(0,1fr)}
  .app-player-detail-contract .app-player-detail-info-line{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:6px}
  .app-player-detail-contract .app-player-detail-info-line dt,.app-player-detail-contract .app-player-detail-info-line dd{
   box-sizing:border-box;width:100%;min-width:0;max-width:100%;justify-self:stretch
  }
  .app-player-detail-contract .app-player-detail-info-line{height:48px;min-height:48px;max-height:48px}
- .app-player-contract-grid>.app-panel>dl:last-child>.app-player-detail-info-line:last-child{height:34px;min-height:34px;max-height:34px}
  .app-player-detail-contract .app-player-detail-info-line dt{font-size:12px}
  .app-player-detail-contract .app-player-detail-info-line dd{height:24px;min-height:24px;max-height:24px;font-size:13px}
  .app-player-detail-contract .app-player-detail-info-line dd .app-skeleton-bar{flex:0 1 auto;min-width:0;max-width:100%}
