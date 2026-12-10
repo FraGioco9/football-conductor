@@ -38,3 +38,39 @@ node --experimental-strip-types backend/tools/apply-formation-backfill-local.mts
 ```
 
 The command requires the reviewed hash, existing local state, private plan/backup outside the repository, and explicit local apply flag. It syncs the logical backup, independently checks its SHA-256, rejects existing mismatching backup, and rechecks every source row, authoritative club, world coordinate, population, opening/progression fence inside one atomic D1 batch. It writes only the exact proposed payloads of previously unassigned players. All rows and the world are checked again inside the transaction before commit; a failed guard or trigger rolls back all updates. Same plan on exact post-state is a zero-update replay; mixed state, changed world or stale payload is rejected, never rerolled. No automatic restore, no migrations or remote routes. Keep backup and plan private. If interrupted after commit, repeat only with the same reviewed plan/hash/backup; if the world has since changed, stop and investigate. Do not restart the Worker until reviewing the aggregate result. The stopped-Worker flag is operator attestation, not automatic process detection.
+
+## Cloudflare DEV extension (explicit target, certification required)
+
+The separate remote operator is pinned to `football-conductor-dev` and its D1 UUID in
+`wrangler.shared-dev.toml`. No support database, Preview, production, schema migration,
+Worker deployment, reset, or generic remote SQL console is provided. Local commands
+reject remote plans and vice versa. The owner waived the independent full-state backup
+for DEV; the reviewed plan still contains exact before-images and must be retained
+with its verified logical copy. No full export is performed.
+
+Use an account ID and an appropriately scoped API token in the operator environment
+(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`); never put a token in a command, plan,
+repository, or chat. For preparation use read-only D1 permission; use write permission
+only for the explicitly authorized DEV application. Stop any shared DEV writers during
+the operation. In particular do not start progression or opening-world operations.
+
+```powershell
+$out = Join-Path $privateDir 'GEN-FORMATION-01.dev.private.json'
+node --experimental-strip-types backend/tools/formation-backfill-remote-dev.mts prepare --target football-conductor-dev --out $out
+# Review the entire private plan and retain its original SHA-256.
+$sha = '<reviewed SHA-256>'
+$backup = Join-Path $privateDir 'GEN-FORMATION-01.dev.backup.private.json'
+node --experimental-strip-types backend/tools/formation-backfill-remote-dev.mts apply --target football-conductor-dev --plan $out --sha256 $sha --backup $backup --apply-dev
+```
+
+The same canonical preparation and exact-state validation are used, with explicitly
+scoped plan schema and target envelope. REST numeric values are cast to INTEGER
+using string parameters; do not rely on SQLite comparing aggregate expressions to
+text. The adapter sends one API batch for the entire write, with all population,
+world, contract, exact payload and postcondition guards. It rejects oversized requests
+rather than splitting; the 48 MiB client ceiling is not a Cloudflare guarantee.
+No automatic retry; an ambiguous response requires inspecting the same reviewed plan
+against exact pre/post state. A failed/mixed state must stop. D1 has a provider-wide
+30-second API request duration, so actual scale and rollback behavior must be certified
+before real DEV apply. Local mocked-REST tests are not proof of provider capacity.
+No actual DEV writes are authorized by merely running preparation or CI.

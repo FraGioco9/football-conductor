@@ -10,10 +10,28 @@ import {createHash} from 'node:crypto';
 import {openLocalDatabase} from '../tools/operator-local.mts';
 import {runLocalFormationPreparation} from '../tools/prepare-formation-backfill-local.mts';
 import {runLocalFormationApplication} from '../tools/apply-formation-backfill-local.mts';
-import {validateFormationPlan} from '../tools/formation-backfill-apply.mts';
+import {validateFormationPlan,applyFormationBackfillPlan} from '../tools/formation-backfill-apply.mts';
+import {formationPlanSchema,prepareFormationBackfillPlan} from '../tools/formation-backfill-plan.mts';
+import {FormationRemoteDatabase,FORMATION_DEV_ID,FORMATION_DEV_NAME,formationWireQuery} from '../tools/formation-backfill-remote-db.mts';
 import {isFormationClubId} from '../src/player-formation-club.mjs';
 import type {Database} from '../src/database.ts';
 
+// The REST wire adapter is driven against real disposable Miniflare SQL.
+// No network or credentials; only the transport envelope is simulated.
+function remoteFixture(db:Database,writes:boolean,trace:number[]){
+ const request:typeof fetch=async (input,init)=>{
+  const url=String(input);assert.ok(url.includes('/d1/database/'+FORMATION_DEV_ID));
+  assert.equal(init?.redirect,'error');
+  if(init?.method==='GET')return Response.json({success:true,result:{uuid:FORMATION_DEV_ID,name:FORMATION_DEV_NAME}});
+  const batch=JSON.parse(String(init?.body)).batch as {sql:string;params:string[]}[];
+  trace.push(batch.length);
+  try{
+   const result=await db.batch(batch.map(q=>db.prepare(q.sql).bind(...q.params)));
+   return Response.json({success:true,result:result.map(x=>({...x,success:true,meta:{...x.meta,changed_db:x.meta.changes!==0,rows_written:x.meta.changes}}))});
+  }catch{return Response.json({success:false,errors:[{message:'fixture aborted'}]},{status:400})}
+ };
+ return new FormationRemoteDatabase('a'.repeat(32),'synthetic-token',writes,request);
+}
 const digest=(bytes:string|Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 type PlayerRow={id:number;batch_id:string;world_generation:string;entry_season:number;created_at:number;payload_json:string};
 async function rows<T extends {id:number}>(db:Database,sql:string){
@@ -99,6 +117,13 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   assert.deepEqual(await readFile(backup),bytes);
   handle=await openLocalDatabase(state,{requireExisting:true,migrate:false});
   assert.equal(digest(JSON.stringify(await capture(handle.db))),beforeHash);
+  const remotePlan={...plan,schema:formationPlanSchema('remote-dev'),localOnly:false};
+  assert.throws(()=>validateFormationPlan(remotePlan),/invalid formation plan/);
+  const trace:number[]=[],remote=remoteFixture(handle.db,true,trace);
+  await remote.verifyTarget();
+  await assert.rejects(applyFormationBackfillPlan(remote,remotePlan,'remote-dev'),/formation_remote_request_failed/);
+  assert.ok(trace.includes(3*Math.ceil(6400/16)+2),'one complete remote atomic request expected');
+  assert.equal(digest(JSON.stringify(await capture(handle.db))),beforeHash);
   await handle.db.prepare('DROP TRIGGER formation_world_fixture_abort').run();
   await handle.close();handle=undefined;
   const result=await runLocalFormationApplication(args);
@@ -107,6 +132,10 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   const after=await capture(handle.db);
   const expected={...before,players:before.players.map((row,i)=>({...row,payload_json:plan.records[i].afterPayloadJson}))};
   assert.deepEqual(after,expected);
+  const remoteReplay=await applyFormationBackfillPlan(remoteFixture(handle.db,true,trace),remotePlan,'remote-dev');
+  assert.deepEqual(remoteReplay,{total:6400,updated:0,alreadyApplied:true,unrelatedFieldsUnchanged:true});
+  assert.deepEqual(await capture(handle.db),expected);
+  console.log('GEN04_REMOTE_WIRE_WORLD_6400 '+JSON.stringify({total:6400,oneBatch:trace.includes(1202),lateRollback:true,replayUpdated:0,transport:'mock-rest-real-local-d1',remoteLive:false}));
   const afterHash=digest(JSON.stringify(after));
   await handle.close();handle=undefined;
   const replay=await runLocalFormationApplication(args);
@@ -115,5 +144,40 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   handle=await openLocalDatabase(state,{requireExisting:true,migrate:false});
   assert.equal(digest(JSON.stringify(await capture(handle.db))),afterHash);
   console.log('GEN04_LOCAL_WORLD_6400 '+JSON.stringify({total:6400,contracted:4800,retired:400,preserved:400,currentClub:2200,random:3800,withoutCurrentClub:1600,updated:6000,groups:400,lateRollback:true,backupSha256:sha,beforeSha256:beforeHash,afterSha256:afterHash,unchangedAuxiliaryTables:true,unrelatedFieldsUnchanged:true,reopenedState:true,replayUpdated:0,localOnly:true}));
+ }finally{await handle?.close();await rm(root,{recursive:true,force:true})}
+});
+
+test('GEN-04 remote DEV scope, REST typed parameters, read-only preparation and successful transaction',{timeout:120000},async()=>{
+ assert.deepEqual(formationWireQuery('SELECT ? AS n,? AS text',[6401,'6401']),{sql:'SELECT CAST(? AS INTEGER) AS n,? AS text',params:['6401','6401']});
+ assert.throws(()=>formationWireQuery('SELECT ?',[1.5]),/invalid_integer/);
+ const root=await mkdtemp(join(await realpath(tmpdir()),'fc-formation-remote-'));
+ let handle:Awaited<ReturnType<typeof openLocalDatabase>>|undefined;
+ try{
+  handle=await openLocalDatabase(join(root,'state'));
+  const db=handle.db;
+  const w=await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:string}>();
+  assert.ok(w);
+  const id=crypto.randomUUID();
+  await db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,0,'fixture','{}','[]',2,'remote-fixture','committed',1,2,1)").bind(id,w.generation).run();
+  for(let i=1;i<=2;i++)await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)').bind(i,id,w.generation,JSON.stringify({id:i,nationality:'ITA',career_status:'active',nested:{unchanged:true}})).run();
+  const trace:number[]=[],read=remoteFixture(db,false,trace);
+  await read.verifyTarget();
+  await assert.rejects(read.prepare('UPDATE generated_players SET payload_json=payload_json').run(),/read_only/);
+  const before=await capture(db);
+  const plan=await prepareFormationBackfillPlan(read,()=>0.5,'remote-dev');
+  assert.deepEqual(await capture(db),before);
+  assert.equal(plan.localOnly,false);assert.equal(plan.total,2);
+  assert.throws(()=>validateFormationPlan(plan),/invalid formation plan/);
+  const wrong=new FormationRemoteDatabase('a'.repeat(32),'synthetic-token',false,async()=>Response.json({success:true,result:{uuid:'wrong',name:FORMATION_DEV_NAME}}));
+  await assert.rejects(wrong.verifyTarget(),/wrong_target/);
+  const partial=new FormationRemoteDatabase('a'.repeat(32),'synthetic-token',true,async()=>Response.json({success:true,result:[]}));
+  await assert.rejects(partial.prepare('SELECT 1').all(),/invalid_result/);
+  const write=remoteFixture(db,true,trace);await write.verifyTarget();
+  assert.equal((await applyFormationBackfillPlan(write,plan,'remote-dev')).updated,2);
+  const expected={...before,players:before.players.map((row,i)=>({...row,payload_json:plan.records[i].afterPayloadJson}))};
+  assert.deepEqual(await capture(db),expected);
+  assert.equal((await applyFormationBackfillPlan(write,plan,'remote-dev')).updated,0);
+  assert.deepEqual(await capture(db),expected);
+  console.log('GEN04_REMOTE_WIRE_CONTRACT '+JSON.stringify({typedInteger:true,scopeIsolation:true,wrongTargetRejected:true,partialResponseRejected:true,readOnly:true,updated:2,replayUpdated:0,remoteLive:false}));
  }finally{await handle?.close();await rm(root,{recursive:true,force:true})}
 });

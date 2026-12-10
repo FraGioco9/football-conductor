@@ -1,10 +1,10 @@
-/** Explicit local operator only. A single atomic D1 batch, never a remote API. */
+/** Shared guarded transaction; local is the default, remote DEV is explicit. */
 import type {Database} from '../src/database.ts';
 import {abortUnless} from '../src/atomic-guard.ts';
 import {parseWorldV1} from '../src/types.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from '../src/effective-player-contracts.mjs';
 import {isFormationClubId,selectFormationClub} from '../src/player-formation-club.mjs';
-import {prepareFormationBackfillPlan} from './formation-backfill-plan.mts';
+import {prepareFormationBackfillPlan,formationPlanSchema,type FormationScope} from './formation-backfill-plan.mts';
 import {readWorld} from '../src/world-repository.ts';
 import {isDeepStrictEqual} from 'node:util';
 
@@ -12,9 +12,9 @@ type Plan=Awaited<ReturnType<typeof prepareFormationBackfillPlan>>;
 type Row=Plan['records'][number];
 const insist=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
 const CHUNK=16;
-export function validateFormationPlan(value:unknown):Plan{
+export function validateFormationPlan(value:unknown,scope:FormationScope='local'):Plan{
  const p=value as Plan;
- insist(p&&p.schema==='gen-formation-backfill-local-plan-v1'&&p.localOnly===true&&p.applied===false&&p.sourceUnchanged===true&&p.unrelatedFieldsUnchanged===true,'invalid formation plan');
+ insist(p&&p.schema===formationPlanSchema(scope)&&p.localOnly===(scope==='local')&&p.applied===false&&p.sourceUnchanged===true&&p.unrelatedFieldsUnchanged===true,'invalid formation plan');
  parseWorldV1(p.world);
  insist(Array.isArray(p.records)&&p.records.length>0&&p.total===p.records.length,'invalid plan population');
  let last=0,preserved=0,withoutCurrentClub=0,eligible=0,canCurrent=0,mustCurrent=0;
@@ -70,24 +70,32 @@ function matchCondition(which:'before'|'after'){
  )`;
 }
 function chunks(rows:Row[]){const result:string[]=[];for(let i=0;i<rows.length;i+=CHUNK)result.push(JSON.stringify(rows.slice(i,i+CHUNK)));return result}
-async function matches(db:Database,p:Plan,which:'before'|'after'){
+async function matches(db:Database,p:Plan,which:'before'|'after',scope:FormationScope){
+ if(scope==='remote-dev'){
+  // One read-only request for the entire exact-state comparison. It is not
+  // the write fence: all these guards are repeated inside the atomic batch.
+  const statements=[db.prepare(stateCondition).bind(...stateArgs(p)),
+   ...chunks(p.records).map(g=>db.prepare(matchCondition(which)).bind(g))];
+  const results=await db.batch(statements);
+  return results.length===statements.length&&results.every(r=>r.results.length===1);
+ }
  if(!await db.prepare(stateCondition).bind(...stateArgs(p)).first())return false;
  for(const group of chunks(p.records))if(!await db.prepare(matchCondition(which)).bind(group).first())return false;
  return true;
 }
-export async function inspectFormationApplication(db:Database,value:unknown){
- const p=validateFormationPlan(value);
+export async function inspectFormationApplication(db:Database,value:unknown,scope:FormationScope='local'){
+ const p=validateFormationPlan(value,scope);
  insist(isDeepStrictEqual(await readWorld(db),p.world),'stale formation world');
  // Replay is exact, not a permissive partial update. A mixed state is rejected.
- if(await matches(db,p,'after'))return 'alreadyApplied' as const;
- insist(await matches(db,p,'before'),'stale or partially applied formation plan');
+ if(await matches(db,p,'after',scope))return 'alreadyApplied' as const;
+ insist(await matches(db,p,'before',scope),'stale or partially applied formation plan');
  return 'ready' as const;
 }
 /** Called only after an operator has verified a durable local backup.
  * Every precondition, update and postcondition is part of ONE atomic batch.
  */
-export async function applyFormationBackfillPlan(db:Database,value:unknown){
- const p=validateFormationPlan(value),status=await inspectFormationApplication(db,p);
+export async function applyFormationBackfillPlan(db:Database,value:unknown,scope:FormationScope='local'){
+ const p=validateFormationPlan(value,scope),status=await inspectFormationApplication(db,p,scope);
  const groups=chunks(p.records);
  if(status==='alreadyApplied'){
   await db.batch([abortUnless(db,stateCondition,stateArgs(p)),...groups.map(g=>abortUnless(db,matchCondition('after'),[g]))]);

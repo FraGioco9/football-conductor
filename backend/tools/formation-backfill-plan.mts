@@ -1,4 +1,4 @@
-/** GEN-FORMATION-01: read-only local export and one-time JSON plan. No write API. */
+/** GEN-FORMATION-01: read-only export and one-time JSON plan. No write API. */
 import type {Database} from '../src/database.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from '../src/effective-player-contracts.mjs';
@@ -8,6 +8,8 @@ type SourceRow={id:number;batch_id:string;world_generation:string;entry_season:n
 type Payload={id:number;nationality:string;secondary_nationality?:string|null;formationClubId?:string|null};
 type Projection={id:number;after_json:string;unchanged:number};
 const insist=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
+export type FormationScope='local'|'remote-dev';
+export const formationPlanSchema=(scope:FormationScope)=>scope==='local'?'gen-formation-backfill-local-plan-v1':'gen-formation-backfill-remote-dev-plan-v1';
 const PAGE=100;
 async function snapshot(db:Database){
  const world=await readWorld(db);
@@ -38,7 +40,7 @@ function sourcePlayer(row:SourceRow){
  insist(row.clubKey===null||isFormationClubId(row.clubKey),'invalid effective contract club');
  return {id:row.id,nationality:p.nationality,secondary_nationality:p.secondary_nationality,formationClubId:p.formationClubId,clubKey:row.clubKey};
 }
-export async function prepareFormationBackfillPlan(db:Database,rng:()=>number=Math.random){
+export async function prepareFormationBackfillPlan(db:Database,rng:()=>number=Math.random,scope:FormationScope='local'){
  const before=await snapshot(db);
  insist(before.rows.length>0,'no local players to export');
  const inputs=before.rows.map(sourcePlayer);
@@ -68,5 +70,5 @@ export async function prepareFormationBackfillPlan(db:Database,rng:()=>number=Ma
  }
  const after=await snapshot(db);
  insist(JSON.stringify(before)===JSON.stringify(after),'local source changed during planning');
- return {schema:'gen-formation-backfill-local-plan-v1',localOnly:true,applied:false,world:before.world,total:records.length,counts:assigned.counts,unrelatedFieldsUnchanged:true,sourceUnchanged:true,records};
+ return {schema:formationPlanSchema(scope),localOnly:scope==='local',applied:false,world:before.world,total:records.length,counts:assigned.counts,unrelatedFieldsUnchanged:true,sourceUnchanged:true,records};
 }
