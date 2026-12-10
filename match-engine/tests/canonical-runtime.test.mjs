@@ -373,3 +373,133 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
   console.log('SE_04B_INDEPENDENT_TOTALS '+JSON.stringify({worlds:rows.length,ground:rows.filter(r=>r.kind==='ground').reduce((n,r)=>n+r.witnesses,0),aerial:rows.filter(r=>r.kind==='aerial').reduce((n,r)=>n+r.witnesses,0),negative:rows.reduce((n,r)=>n+r.negative,0),matchedInputs:matches,status:'PASS'}));
  }finally{for(const c of contexts)c.lab.dispose();}
 });
+
+
+// SE-04B.9: independent native collective/full-field discovery.
+// The 11v11 variant mapping is the existing full-field setup's 3v3 seed,
+// NOT a new fixture, placement override or restriction of its live policy.
+// Separate worlds may legitimately choose different actions and routes.
+// Compare only actual, matched inputs and explicitly count missing evidence.
+test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomotion discovery',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
+ const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
+ const matchPairs=new Map();
+ const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1e-7,label+': '+a+' vs '+b);
+ const touched=(frame,id)=>{
+  const body=frame.smallSidedNativeBodyGuard??frame.body;
+  return !!body&&(body.lowerLegBallContacts?.includes(id)||body.nativeOpposingTorsoPairs?.some(pair=>pair.split('|').includes(id)));
+ };
+ const recordMatch=(map,key,candidate,kind,compare)=>{
+  const old=map.get(key);
+  if(!old){map.set(key,candidate);return false;}
+  if(old.family===candidate.family)return false;
+  compare(old.value,candidate.value);
+  matches[kind]++;
+  const pair=[old.family,candidate.family].sort().join('/')+' '+kind;
+  matchPairs.set(pair,(matchPairs.get(pair)??0)+1);
+  return true;
+ };
+ for(const side of ['home','away'])for(const seed of [0,1,2]){
+  const specs=[{id:'duel-2v2',family:'2v2',variantIndex:seed},{id:'duel-3v3',family:'3v3',variantIndex:seed},{id:'full-field-native',family:'11v11',variantIndex:2+3*seed}];
+  const contexts=[];
+  try{
+   for(const spec of specs){
+    const {id,family,variantIndex}=spec,full=family==='11v11';
+    const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
+    const lab=full?createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
+     createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,collectiveApproaches:true,groundLeadEnabled:true});
+    const prior=lab.snapshot(),active=new Set(full?prior.activeIds:prior.smallSidedParticipants);
+    assert.deepEqual([...active].sort(),[...fixture.activeIds].sort());
+    assert.equal(active.size,full?22:family==='3v3'?7:5);
+    contexts.push({...spec,full,fixture,lab,prior,active,done:false,ticks:0,actions:0,passes:0,crosses:0,ground:0,namedAerial:0,freeAerial:0,negative:0,nonSelected:0,otherAerial:0,motion:0,matched:0});
+   }
+   assert.equal(new Set(contexts.map(c=>c.lab)).size,3);
+   // Observe the actual independently constructed local states at tick zero.
+   // Shared fixture geometry does not imply shared subsequent physics.
+   const reduced=contexts[1],larger=contexts[2];
+   const p0=reduced.prior.observedMovementPlayers,p1=larger.prior.players;
+   const state=p=>[p.x,p.y,p.vx,p.vy,p.facingRad];
+   const equalInitial=[...reduced.active].filter(id=>JSON.stringify(state(p0.find(p=>p.id===id)))===JSON.stringify(state(p1.find(p=>p.id===id)))).length;
+   const ballInitial=JSON.stringify([reduced.prior.ball.position,reduced.prior.ball.velocity])===JSON.stringify([larger.prior.ball.position,larger.prior.ball.velocity]);
+   console.log('SE_04B_SHARED_GEOMETRY '+JSON.stringify({side,seed,reducedVariant:seed,fullVariant:2+3*seed,commonActors:reduced.active.size,equalInitial,ballInitial}));
+   for(let n=0;n<600;n++)for(const c of contexts){
+    if(c.done)continue;
+    const {prior,full,lab,fixture,active,family}=c;
+    const tick=full?prior.tick:prior.physicsTick;
+    const players=full?prior.players:prior.observedMovementPlayers;
+    const ground=lab.groundLeadDeliverySnapshot(),control=full?prior.control:prior.collectiveControl;
+    const bp=prior.ball.position,v=prior.ball.velocity;
+    const policy=resolveLabMovementPolicy(fixture,{boundNativeFundamentals:prior.allowedFundamentals,collective:true});
+    const perception=observeActiveMovementParticipants(players,active);
+    const input={collective:true,collectiveControl:control,priorGroundLeadDelivery:ground,tick,
+     ball:{x:Math.max(-52.5,Math.min(52.5,bp.x)),y:Math.max(-34,Math.min(34,bp.y))},
+     ballPosition:bp,realBallVelocity:v,...policy,attackPolarity:full?prior.attackPolarity:1,limits:PLAYER_KINEMATIC_LIMITS};
+    const proposed=observeNativeDeliveryMovement({...input,perception});
+    const next=lab.step(),current=full?next.players:next.observedMovementPlayers;
+    const decisions=(full?next.decisions:next.smallSidedMovementDecisions)??[];
+    assert.equal(full?next.tick:next.physicsTick,tick+1);
+    assert.equal(full?next.officialPossession:next.officialMatchPossession,false);
+    const action=next.action;
+    if(action?.tick===tick+1&&action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true){
+     c.actions++;if(action.action==='pass')c.passes++;if(action.action==='cross')c.crosses++;
+    }
+    for(const d of decisions){
+     assert.ok(active.has(d.id),'decision for inactive participant');
+     const p=players.find(p=>p.id===d.id),q=current.find(p=>p.id===d.id);
+     assert.ok(p&&q);
+     const proposal=proposed.plans[d.id];
+     if(d.kind==='ground-receive-approach'){
+      assert.equal(proposal?.kind,'ground-receive-approach');
+      assert.deepEqual(d.groundLeadApproach,proposal.plan);
+      assert.deepEqual(d.target,proposal.plan.target);
+      assert.equal(ground?.actualPhysicsImpulseApplied,true);
+      assert.ok(active.has(ground.actorId)&&ground.recipientId===d.id);
+      const negative=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,new Set([...active].filter(id=>id!==ground.actorId)))});
+      assert.notEqual(negative.plans[d.id]?.kind,'ground-receive-approach');
+      c.ground++;c.negative++;
+      const key=JSON.stringify({kind:'ground',delivery:ground,tick,ball:bp,velocity:v,receiver:perception.find(d.id,ground.team),limits:PLAYER_KINEMATIC_LIMITS});
+      if(recordMatch(seenDelivery,key,{family,value:proposal},'ground',assert.deepEqual))c.matched++;
+     }else if(d.kind==='aerial-approach'&&proposal?.kind==='aerial-approach'){
+      // An earlier native recovery/duel destination can override a label.
+      // Do not call that an equivalent selected target.
+      if(d.target.x!==proposal.plan.target.x||d.target.y!==proposal.plan.target.y)c.otherAerial++;
+      else{
+       const delivery=control?.delivery;
+       const named=control?.kind==='loose'&&delivery?.recipientId===d.id&&(delivery.kind==='cross'||delivery.lofted===true)&&proposal.plan.etaS===undefined;
+       const kind=named?'namedAerial':'freeAerial';
+       const negative=observeNativeDeliveryMovement({...input,perception:observeActiveMovementParticipants(players,new Set([...active].filter(id=>id!==d.id)))});
+       assert.equal(negative.plans[d.id],undefined);
+       c[kind]++;c.negative++;
+       const key=JSON.stringify(named?
+        {kind,ball:input.ball,z:bp.z,velocity:v,mask:policy.defensiveMask,surfaces:policy.aerialSurfaces,crossSurface:policy.crossSurface,deliveryKind:delivery.kind,lofted:delivery.lofted===true}:
+        {kind,id:d.id,ball:bp,velocity:v,surfaces:policy.aerialSurfaces,control,players:perception.active});
+       if(recordMatch(seenDelivery,key,{family,value:proposal},kind,assert.deepEqual))c.matched++;
+      }
+     }else if(proposal?.kind==='ground-receive-approach'||proposal?.kind==='aerial-approach')c.nonSelected++;
+     // Independent local locomotion witness, not a delivery witness.
+     // Compare only unblocked ordinary running on identical observed
+     // actor state, target and capacity, excluding solver/body corrections.
+     if(!d.runningIntensity||d.goalMouthBodyLimitM||q.blockedBy!=null||touched(prior,d.id)||touched(next,d.id))continue;
+     const limits=referenceRunningLimits(d.runningIntensity,PLAYER_KINEMATIC_LIMITS);
+     const expected=advanceFreePlayerKinematics(p,d.target,limits);
+     for(const field of ['x','y','vx','vy'])near(q[field],expected[field],family+' '+side+' '+tick+' '+d.id+' '+field);
+     c.motion++;
+     const key=JSON.stringify({side,seed,tick,id:d.id,state:state(p),target:d.target,intensity:d.runningIntensity});
+     const value=[q.x,q.y,q.vx,q.vy];
+     if(recordMatch(seenMotion,key,{family,value},'motion',(a,b)=>a.forEach((v,i)=>near(v,b[i],'matched independent ordinary motion'))))c.matched++;
+    }
+    c.ticks++;c.prior=next;c.done=full?next.phase!=='first-half':!!next.refereeEvidence?.lastEvent;
+   }
+   for(const {id,family,variantIndex,active,ticks,actions,passes,crosses,ground,namedAerial,freeAerial,negative,nonSelected,otherAerial,motion,matched} of contexts){
+    assert.ok(ticks>0);assert.equal(negative,ground+namedAerial+freeAerial);
+    const row={id,family,side,seed,variantIndex,active:active.size,ticks,actions,passes,crosses,ground,namedAerial,freeAerial,negative,nonSelected,otherAerial,motion,matched,status:'PASS'};
+    rows.push(row);console.log('SE_04B_LARGE_CONTEXT '+JSON.stringify(row));
+   }
+  }finally{for(const c of contexts)c.lab.dispose();}
+ }
+ assert.equal(rows.length,18);
+ for(const family of ['2v2','3v3','11v11'])assert.ok(rows.some(r=>r.family===family&&r.motion>0),'native ordinary movement witness required: '+family);
+ const totals=Object.fromEntries(['ticks','actions','passes','crosses','ground','namedAerial','freeAerial','negative','nonSelected','otherAerial','motion'].map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
+ const byFamily=Object.fromEntries(['2v2','3v3','11v11'].map(f=>[f,Object.fromEntries(['ground','namedAerial','freeAerial','motion'].map(k=>[k,rows.filter(r=>r.family===f).reduce((n,r)=>n+r[k],0)]))]));
+ console.log('SE_04B_LARGE_TOTALS '+JSON.stringify({worlds:rows.length,...totals,byFamily,matchedInputs:matches,matchedPairs:Object.fromEntries(matchPairs),status:'PASS'}));
+});
