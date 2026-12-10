@@ -241,7 +241,7 @@ it('anonymous /api/players lists approved records only, with safe fields and pag
   expect(player.last_name).toEqual(expect.any(String));
   expect(player.secondary_nationality===null||typeof player.secondary_nationality==='string').toBe(true);
   expect(Object.keys(player.attributes)).toHaveLength(20);
-  for(const value of Object.values(player.attributes) as number[])expect(Number.isInteger(value)&&value>=1&&value<=99).toBe(true);
+  for(const value of Object.values(player.attributes) as number[])expect(Number.isInteger(value)&&value>=1&&value<=95).toBe(true);
   for(const privateField of ['initial_age','development_aptitude','retirement_seed','retirement_age','batch_id','seed','preview_id','identity_sources']){
    expect(player).not.toHaveProperty(privateField);
   }
@@ -438,3 +438,16 @@ it('measures maximum Admin preview cohort and draft response within existing DEV
  expect((await draft.json() as any).candidates).toHaveLength(1000);
  expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
 },60000);
+
+it('GEN-02 rejects new 96–99 overrides and blocks pre-cap pending drafts',async()=>{
+ for(const spec of [96,97,98,99,[95,96],[1,99]]){
+  expect((await request('/preview',{options:{count:1,primaryPosition:'CM',attributes:{speed:spec}}})).status).toBe(422);
+ }
+ const preview=await createPreview({count:1,seed:'gen1046-cap',primaryPosition:'CM',attributes:{speed:95},developmentAptitude:99});
+ expect(preview.candidates[0].attributes.speed).toBe(95);
+ expect(preview.candidates[0].development_aptitude).toBe(99);
+ await db.prepare("UPDATE player_generation_drafts SET candidates_json=json_set(candidates_json,'$[0].attributes.speed',99) WHERE id=?").bind(preview.draftId).run();
+ expect((await request('/draft',{draftId:preview.draftId})).status).toBe(409);
+ expect((await request('/commit',{draftId:preview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(409);
+ expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
+});
