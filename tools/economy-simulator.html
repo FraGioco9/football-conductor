@@ -26,19 +26,30 @@ summary{cursor:pointer;margin-top:12px}canvas{width:100%;height:230px;display:bl
 <div class="fields">
 <label>Stagioni<input name="seasons" type="number" min="1" max="100" value="50" required></label>
 <label>Repliche<input name="replicas" type="number" min="1" max="48" value="24" required></label>
-<label>Monte premi (M $CC)<input name="rewards" type="number" min="0" max="5000" step="0.000001" value="501.963052" required></label>
+
 <label>Budget iniziale (% del tier)<input name="budget" type="number" min="0" max="100" value="50" required></label>
 <label>Domanda di rivendita (%)<input name="resale" type="number" min="0" max="100" value="25" required></label>
 <label>Minimo obiettivo rosa<input name="minRoster" type="number" min="20" max="25" value="20" required></label>
 <label>Massimo rosa<input name="maxRoster" type="number" min="20" max="25" value="25" required></label>
 <label>Seme iniziale<input name="seed" type="number" min="1" max="4294900000" value="12441" required></label>
 </div>
-<details><summary>Prezzi Academy in euro</summary><div class="fields">
-<label>Tier 1<input name="price1" type="number" min="0.01" max="10000" step="0.01" value="99.99" required></label>
-<label>Tier 2<input name="price2" type="number" min="0.01" max="10000" step="0.01" value="49.99" required></label>
-<label>Tier 3<input name="price3" type="number" min="0.01" max="10000" step="0.01" value="19.99" required></label>
-<label>Tier 4<input name="price4" type="number" min="0.01" max="10000" step="0.01" value="7.99" required></label>
-<label>Tier 5<input name="price5" type="number" min="0.01" max="10000" step="0.01" value="2.99" required></label>
+<details open><summary>Premi per competizione (M $CC)</summary><div class="fields">
+<label>Division 1<input name="d1" type="number" min="0" max="5000" step="0.000001" value="100" required></label>
+<label>Division 2<input name="d2" type="number" min="0" max="5000" step="0.000001" value="10" required></label>
+<label>Sovereign<input name="sovereign" type="number" min="0" max="5000" step="0.000001" value="270" required></label>
+<label>Federation<input name="federation" type="number" min="0" max="5000" step="0.000001" value="90" required></label>
+</div><p class="hint">8 D1 e 8 D2. Partecipazione / punti / piazzamento: D1 40/40/20, D2 80/15/5. Coppe: solo turno finale (60/36/24/15/7,5/3 M per Sovereign; un terzo per Federation ai valori predefiniti).</p></details>
+<details><summary>Prezzi Academy in euro e $CC</summary><p class="hint">Rapporto nominale: 300.000 $CC/€. I due listini sono autonomi.</p><div class="fields">
+<label>Tier 1 (€)<input name="price1" type="number" min="0.01" max="10000" step="0.01" value="99.99" required></label>
+<label>Tier 1 ($CC)<input name="cc1" type="number" min="1" max="3000000000" step="1" value="29999999" required></label>
+<label>Tier 2 (€)<input name="price2" type="number" min="0.01" max="10000" step="0.01" value="49.99" required></label>
+<label>Tier 2 ($CC)<input name="cc2" type="number" min="1" max="3000000000" step="1" value="14999999" required></label>
+<label>Tier 3 (€)<input name="price3" type="number" min="0.01" max="10000" step="0.01" value="19.99" required></label>
+<label>Tier 3 ($CC)<input name="cc3" type="number" min="1" max="3000000000" step="1" value="5999999" required></label>
+<label>Tier 4 (€)<input name="price4" type="number" min="0.01" max="10000" step="0.01" value="7.99" required></label>
+<label>Tier 4 ($CC)<input name="cc4" type="number" min="1" max="3000000000" step="1" value="2399999" required></label>
+<label>Tier 5 (€)<input name="price5" type="number" min="0.01" max="10000" step="0.01" value="2.99" required></label>
+<label>Tier 5 ($CC)<input name="cc5" type="number" min="1" max="3000000000" step="1" value="899999" required></label>
 </div></details>
 <div class="actions"><button id="run" class="primary">Esegui simulazione</button><button type="button" id="stop" disabled>Interrompi</button><span id="status" role="status"></span></div>
 <progress id="progress" hidden aria-label="Repliche completate"></progress>
@@ -50,11 +61,13 @@ summary{cursor:pointer;margin-top:12px}canvas{width:100%;height:230px;display:bl
 <section class="panel"><div class="toolbar"><h2>Forza delle rose</h2><label>Stagione<select id="season"></select></label></div><div class="scroll"><table id="rosters"></table></div><p class="hint">I migliori 11 sono scelti per Suitability, senza vincoli di ruolo. I tier indicano la fascia all’ingresso in Academy.</p>
 <div class="actions"><button type="button" id="csv">Dati annuali CSV</button><button type="button" id="json">Scenario e risultati JSON</button></div></section>
 </div>
-<details class="panel"><summary>Ipotesi del modello</summary><p>256 club attivi, età iniziali 16–39 e progressione già maturata all’avvio. Le carriere usano la griglia della <a href="https://github.com/FraGioco9/football-conductor/issues/1043">#1043</a> e la curva per età della #1045, con esposizione sportiva stimata. Le classifiche restano fisse. Sopra il minimo di rosa, i club cercano il proprio tier o uno migliore.</p><p>Il listino usa 100.000 $CC per euro. Il 10% del valore degli ingaggi diretti è un obiettivo di simulazione. La rivendita in euro si contabilizza a parte. Il modello non esegue operazioni di gioco o pagamenti.</p></details>
+<details class="panel"><summary>Ipotesi del modello</summary><p>256 club attivi, età iniziali 16–39 e progressione già maturata all’avvio. Le carriere usano la griglia della <a href="https://github.com/FraGioco9/football-conductor/issues/1043">#1043</a> e la curva per età della #1045, con esposizione sportiva stimata. Le classifiche restano fisse. La politica adattiva privilegia la sostenibilità: Elite T1/T2 (T3 solo in emergenza), High T2/T1/T3, Established T3/T2/T4, Developing T4/T5 (T3 con risorse), Modest T5 (T4 con surplus). Sono preferenze simulate, non vincoli del mercato. Obiettivo flessibile: normalmente fino a 23 giocatori (24 per Modest), fino al massimo configurato se le risorse lo consentono. I punti nazionali sono stimati dal piazzamento; le coppe premiano solo il turno finale.</p><p>Il rapporto nominale è 300.000 $CC/€, con listini autonomi. Il 10% del valore degli ingaggi diretti è un obiettivo di simulazione. La rivendita in euro si contabilizza a parte e richiede una rosa del venditore al massimo configurato (25 per default). Il valore lordo in euro usa il listino in euro, senza commissione. Il modello non esegue operazioni di gioco o pagamenti.</p></details>
 </main>
 <script id="engine" type="text/plain">
 function simulate(config, progress = () => {}){
-const N=256,reward=config.rewards * 1e6, P=config.prices.map(price => Math.round(price * 100000)), limits=[16,48,112,208,256], seasons=config.seasons;
+const N=256,P=config.pricesCC, limits=[16,48,112,208,256], seasons=config.seasons;
+const pots=[config.d1,config.d2,config.sovereign,config.federation].map(v=>v*1e6);
+const reward=8*(pots[0]+pots[1])+pots[2]+pots[3];
 const cohorts=[308,308,308,308,308,308,308,308,308,308,308,308,308,308,308,307,307,301,286,252,189,104,31,3];
 const pRet=[.02,.05,.12,.25,.45,.70,.90,1], matrix=[[.65,.35,0,0,0],[.05,.65,.30,0,0],[0,.08,.65,.27,0],[0,0,.12,.65,.23],[0,0,0,.18,.82]];
 const bands=[[82,85],[77,82],[70,77],[61,70],[50,61]];
@@ -69,13 +82,15 @@ function interp(base,ap){
  return (a*(1-x)+b*x)/reference;
 }
 let prize=Array(N).fill(0);
-function comp(ids,pot){
+function comp(ids,pot,shares){
  let w=ids.map((_,j)=>ids.length-j),z=w.map(x=>x**3),a=sum(w),b=sum(z);
- ids.forEach((id,j)=>prize[id]+=pot*(.25/ids.length+.35*w[j]/a+.4*z[j]/b));
+ ids.forEach((id,j)=>prize[id]+=pot*(shares[0]/ids.length+shares[1]*w[j]/a+shares[2]*z[j]/b));
 }
-for(let n=0;n<8;n++)for(let d=0;d<2;d++)comp(Array.from({length:16},(_,i)=>(i+16*d)*8+n),reward*.75*(d===0?.8:.2)/8);
-comp(Array.from({length:24},(_,i)=>i),reward*.25*.75);comp(Array.from({length:24},(_,i)=>i+24),reward*.25*.25);
-if(Math.abs(sum(prize)-reward)>1e-5)throw Error("Premi");
+for(let n=0;n<8;n++)for(let d=0;d<2;d++)comp(Array.from({length:16},(_,i)=>(i+16*d)*8+n),pots[d],d===0?[.4,.4,.2]:[.8,.15,.05]);
+// Non-cumulative stage awards; equal awards for clubs eliminated in the same round.
+const cup=[60,36,24,24,...Array(4).fill(15),...Array(4).fill(7.5),...Array(12).fill(3)];
+cup.forEach((v,i)=>{prize[i]+=v*1e6*(pots[2]/270e6);prize[i+24]+=v*1e6/3*(pots[3]/90e6);});
+if(Math.abs(sum(prize)-reward)>Math.max(1e-5,reward*1e-12))throw Error("Premi");
 const lcg=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 function run(seed){
  let rnd=lcg(seed), profiles=lcg(seed+10000), retirement=lcg(seed+20000), resaleRng=lcg(seed+30000);
@@ -87,7 +102,7 @@ function run(seed){
   let per=interp(base,ap),s=Math.min(99,base+per*sum(ageFactor.slice(16,age)));
   return {age,base,s,per,t};
  }
- let clubs=Array.from({length:N},(_,id)=>{let t=limits.findIndex(n=>id<n);return {id,t,cash:P[t]*config.budget/100,players:[]};});
+ let clubs=Array.from({length:N},(_,id)=>{let t=limits.findIndex(n=>id<n);return {id,t,cash:Math.ceil(P[t]*config.budget/100),players:[]};});
  
  let order=shuffle(clubs.slice()),old=[];
  let slots=order.flatMap(c=>{
@@ -105,12 +120,12 @@ function run(seed){
  return limits.map((end,t)=>{
   let g=clubs.slice(t?limits[t-1]:0,end), all=g.flatMap(c=>c.players), means=g.map(c=>avg(c.players.map(p=>p.s)));
   let xi=avg(g.map(c=>avg(c.players.map(p=>p.s).sort((a,b)=>b-a).slice(0,11))));
-  return [avg(means),Math.min(...means),Math.max(...means),xi,avg(g.map(c=>c.players.length)),...P.map((_,j)=>all.filter(p=>p.t===j).length/all.length)];
+  return [avg(means),Math.min(...means),Math.max(...means),xi,avg(g.map(c=>c.players.length)),...P.map((_,j)=>all.length?all.filter(p=>p.t===j).length/all.length:0),avg(g.map(c=>c.cash))/1e6,g.filter(c=>c.players.length<config.minRoster).length,avg(g.map(c=>Math.max(0,config.minRoster-c.players.length)))];
  });
  }
  let snapshots={0:measures()},pool=[];
  let annual=Array.from({length:seasons},(_,y)=>{
-   let opening=sum(clubs.map(c=>c.cash)),ret=0,direct=0,resale=0,eu=0,gross=0,spentResale=0;
+   let opening=sum(clubs.map(c=>c.cash)),ret=0,direct=0,resale=0,eu=0,gross=0,spentResale=0,resaleEuroCents=0;
    for(let c of clubs){
      c.cash+=prize[c.id];let prior=c.players.length;
      c.players.sort((a,b)=>b.s-a.s);
@@ -120,6 +135,13 @@ function run(seed){
      c.players=c.players.filter(p=>p.age<33||retirement()>=pRet[Math.min(p.age-33,7)]);
      ret+=prior-c.players.length;
      c.target=Math.min(config.maxRoster,Math.max(config.minRoster,(c.id<48?23:c.id<128?22:21)+Math.floor(c.players.filter(p=>p.age>=31).length/2)));
+   }
+   // Preserve the retirement-sensitive target, with an adaptive cap and a surplus test.
+   const normalCap=[23,23,23,23,24], affordableTier=[1,2,3,4,4];
+   for(let c of clubs){
+     let cap=Math.max(config.minRoster,normalCap[c.t]);
+     if(c.cash>=P[c.t]+Math.max(0,config.maxRoster-c.players.length)*P[affordableTier[c.t]])cap=config.maxRoster;
+     c.target=Math.min(c.target,cap);
    }
    let cand=shuffle(clubs.flatMap(c=>Array.from({length:5},(_,i)=>({id:c.id,t:i===0?c.t:tier(c.t),sold:false}))));
    pool=shuffle(pool).concat(cand);
@@ -134,27 +156,54 @@ function run(seed){
     if(euro)eu+=price;else c.cash-=price;
     gross+=price;direct++;f.sold=true;c.players.push(profile(f.t,16));return true;
    }
-   for(let c of buyers)for(let f of native[c.id])if(c.players.length<config.minRoster&&!f.sold&&f.t===c.t)buy(c,f);
-   for(let c of buyers)for(let j=c.t;j<5&&c.players.length<config.minRoster;j++)for(let f of byTier[j]){if(c.players.length>=config.minRoster)break;if(!f.sold&&!buy(c,f))break;}
-   for(let c of buyers)for(let j=0;j<=c.t&&c.players.length<c.target;j++){
-    if(c.players.length<config.minRoster)break;
-    for(let f of byTier[j]){
-      if(c.players.length>=c.target)break;
-      if(!f.sold&&!buy(c,f))break;
-    }
+   // Calibrated adaptive policy: reach the minimum before optional purchases.
+   const normal=[[0,1],[1,0,2],[2,1,3],[3,4,2],[4,3]], emergency=[[1,0,2],[2,1,0],[3,2,1],[4,3,2],[4,3]];
+   const euroFor=f=>Math.abs(eu+P[f.t]-.10*(gross+P[f.t]))<Math.abs(eu-.10*(gross+P[f.t]));
+   function get(c,j,own){
+     let f=(own?native[c.id]:byTier[j]).find(x=>x.t===j&&!x.sold);
+     if(!f||(!euroFor(f)&&c.cash<P[j]))return false;
+     return buy(c,f);
+   }
+   function pick(c,own,extra){
+     const t=c.t,cost=P[affordableTier[t]];
+     let list=extra?normal[t]:normal[t].concat(emergency[t].filter(j=>!normal[t].includes(j)));
+     if(t===3&&c.cash<P[3])list=[4,3,2];
+     if(t===4)list=[4,3];
+     if(t===1&&c.cash>=P[0]+cost)list=[0,1,2];
+     if(t===2&&c.cash>=P[1]+cost)list=[1,2,3];
+     if(t===3&&c.cash>=P[2]+cost)list=[2,3,4];
+     if(t===4&&c.cash>=P[3]+3*cost)list=[3,4];
+     for(let j of list){
+       if(t===0&&j===2&&(extra||own))continue;
+       if(extra&&t===4&&j===3&&c.cash<P[3]+2*cost)continue;
+       if(extra&&t===3&&j===2&&c.cash<P[2]+2*cost)continue;
+       if(get(c,j,own))return true;
+     }
+     return false;
+   }
+   for(let c of buyers)if(c.players.length<config.minRoster)pick(c,true,false);
+   for(let round=0;round<config.minRoster;round++){
+     let changed=false;
+     for(let c of buyers)if(c.players.length<config.minRoster)changed=pick(c,false,false)||changed;
+     if(!changed)break;
+   }
+   for(let round=0;round<config.maxRoster-config.minRoster;round++){
+     let changed=false;
+     for(let c of buyers)if(c.players.length>=config.minRoster&&c.players.length<c.target)changed=pick(c,false,true)||changed;
+     if(!changed)break;
    }
    for(let c of buyers){
     let willing=resaleRng()<config.resale/100;if(!willing||c.players.length>=c.target)continue;
     let f=byTier[c.t].find(x=>!x.sold&&x.id!==c.id);if(!f)continue;
-    let seller=clubs.reduce((best,a)=>a!==c&&a.players.length>=a.target&&a.id!==f.id&&a.cash>=P[f.t]&&(!best||a.cash>best.cash)?a:best,null);
+    let seller=clubs.reduce((best,a)=>a!==c&&a.players.length>=config.maxRoster&&a.id!==f.id&&a.cash>=P[f.t]&&(!best||a.cash>best.cash)?a:best,null);
     if(!seller)continue;
-    seller.cash-=P[f.t];f.sold=true;c.players.push(profile(f.t,16));resale++;spentResale+=P[f.t];
+    seller.cash-=P[f.t];f.sold=true;c.players.push(profile(f.t,16));resale++;spentResale+=P[f.t];resaleEuroCents+=Math.round(config.prices[f.t]*100);
    }
    pool=cand.filter(f=>!f.sold);
    let ending=sum(clubs.map(c=>c.cash));
-   if(Math.abs(ending-opening-reward+gross-eu+spentResale)>.001||clubs.some(c=>c.players.length>config.maxRoster||c.cash<-.001))throw Error("Account");
+   if(Math.abs(ending-opening-reward+gross-eu+spentResale)>Math.max(.01,reward*1e-12)||clubs.some(c=>c.players.length>config.maxRoster||c.cash<-.001))throw Error("Account");
    snapshots[y+1]=measures();
-   return [ret,direct+resale,avg(clubs.map(c=>c.players.length)),clubs.filter(c=>c.players.length<config.minRoster).length,clubs.filter(c=>c.players.length===config.maxRoster).length,ending/1e6,(ending-opening)/1e6,resale,eu,gross,spentResale/1e5];
+   return [ret,direct+resale,avg(clubs.map(c=>c.players.length)),clubs.filter(c=>c.players.length<config.minRoster).length,clubs.filter(c=>c.players.length===config.maxRoster).length,ending/1e6,(ending-opening)/1e6,resale,eu,gross,resaleEuroCents/100,spentResale];
  });
  return {snapshots,annual,opening:slots.length,old:avg(old)};
 }
@@ -171,7 +220,7 @@ const byId=id=>document.getElementById(id);
 const form=byId('settings'), runButton=byId('run'), stopButton=byId('stop'), status=byId('status');
 const fmt=(n,d=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const statuses=['Elite','High','Established','Developing','Modest'];
-const columns=['Stagione','Ritiri','Ingaggi','Giocatori/club','Club sotto il minimo','Club al massimo','Tesorerie (M $CC)','Variazione (M $CC)','Rivendite','Euro diretti (% valore)','Rivendite lorde (€)'];
+const columns=['Stagione','Ritiri','Ingaggi','Giocatori/club','Club sotto il minimo','Club al massimo','Tesorerie (M $CC)','Variazione (M $CC)','Rivendite','Euro diretti (% valore)','Rivendite lorde (€)','Riscatti per rivendita ($CC)'];
 let active, latest;
 function setStatus(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
 function stop(){
@@ -188,7 +237,7 @@ function table(el,headers,rows){
    const label=document.createElement('th');label.scope='row';label.textContent=value;row.append(label);
  });});
 }
-function annual(result){return result.annual.map((v,i)=>[i+1,...v.slice(0,8),v[9]?100*v[8]/v[9]:0,v[10]]);}
+function annual(result){return result.annual.map((v,i)=>[i+1,...v.slice(0,8),v[9]?100*v[8]/v[9]:0,v[10],v[11]]);}
 function draw(){
  if(!latest)return;
  const canvas=byId('chart'), rect=canvas.getBoundingClientRect(), scale=window.devicePixelRatio||1;
@@ -214,15 +263,15 @@ function draw(){
 }
 function showRosters(){
  const values=latest.result.snapshots[byId('season').value];
- table(byId('rosters'),['Status','Suitability media','Min. rosa','Max. rosa','Migliori 11','Giocatori/club','T1','T2','T3','T4','T5'],
- values.map((v,i)=>[statuses[i],...v.slice(0,5).map(x=>fmt(x)),...v.slice(5).map(x=>fmt(x*100)+'%')]));
+ table(byId('rosters'),['Status','Suitability media','Min. rosa','Max. rosa','Migliori 11','Giocatori/club','T1','T2','T3','T4','T5','Tesoreria media (M $CC)','Club sotto il minimo','Carenza media'],
+ values.map((v,i)=>[statuses[i],...v.slice(0,5).map(x=>fmt(x)),...v.slice(5,10).map(x=>fmt(x*100)+'%'),...v.slice(10).map(x=>fmt(x,2))]));
 }
 function render(result,config){
  latest={config,result};byId('results').hidden=false;
  byId('run-description').textContent=config.seasons+' stagioni · '+config.replicas+' repliche · '+result.opening.toLocaleString('it-IT')+' giocatori iniziali';
  const end=result.annual.at(-1), metrics=byId('metrics');
  metrics.replaceChildren();
- [['Tesorerie finali (M $CC)',end[5]],['Giocatori per club',end[2]],['Ritiri ultima stagione',end[0]],['Club sotto il minimo',end[3]]].forEach(([label,value])=>{
+ [['Tesorerie finali (M $CC)',end[5]],['Giocatori per club',end[2]],['Ritiri ultima stagione',end[0]],['Club sotto il minimo',end[3]],['Club sotto il minimo (media ultime 11 stagioni)',result.late[3]]].forEach(([label,value])=>{
    const item=document.createElement('p'), measure=document.createElement('strong');
    measure.textContent=fmt(value);item.append(label,measure);metrics.append(item);
  });
@@ -243,10 +292,11 @@ form.addEventListener('invalid',e=>{
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const data=new FormData(form), config={};
- for(const k of ['seasons','replicas','rewards','budget','resale','minRoster','maxRoster','seed'])config[k]=Number(data.get(k));
+ for(const k of ['seasons','replicas','d1','d2','sovereign','federation','budget','resale','minRoster','maxRoster','seed'])config[k]=Number(data.get(k));
  config.prices=Array.from({length:5},(_,i)=>Number(data.get('price'+(i+1))));
+ config.pricesCC=Array.from({length:5},(_,i)=>Number(data.get('cc'+(i+1))));
  if(config.minRoster>config.maxRoster){setStatus('Il minimo deve essere minore o uguale al massimo.',true);return;}
- if(config.prices.some((v,i)=>i>0&&v>config.prices[i-1])){setStatus('I prezzi devono essere in ordine decrescente dal Tier 1 al Tier 5.',true);return;}
+ if([config.prices,config.pricesCC].some(prices=>prices.some((v,i)=>i>0&&v>prices[i-1]))){setStatus('I prezzi devono essere in ordine decrescente dal Tier 1 al Tier 5.',true);return;}
  stop();runButton.disabled=true;stopButton.disabled=false;
  const progress=byId('progress');progress.hidden=false;progress.max=config.replicas;progress.value=0;
  setStatus('Simulazione in corso…');
