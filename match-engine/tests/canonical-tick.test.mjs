@@ -62,7 +62,7 @@ test('SE-03B modern action, full-field live/restart and ball-free movement use t
  const action=read('action-labs.mjs'),movement=read('movement-labs.mjs'),tick=read('canonical-tick.mjs');
  assert.equal([...action.matchAll(/stepCanonicalTick\(engine,mover,prior,/g)].length,3);
  assert.doesNotMatch(action,/\b(?:engine|mover)\.step\(/);
- const ballFree=movement.slice(movement.indexOf('function createBallFreeMovementLab'),movement.indexOf('export function mountControlledMovementLabs'));
+ const ballFree=movement.slice(movement.indexOf('function createBallFreeMovementLab'));
  assert.match(ballFree,/stepCanonicalTick\(engine,mover,engine\.snapshot\(\),\{physicalFrame:false\}\)/);
  assert.doesNotMatch(ballFree,/\b(?:engine|mover)\.step\(/);
  assert.doesNotMatch(tick,/\.applyImpulse\(|\.setTranslation\(|\.setLinvel\(|new .*World/);
