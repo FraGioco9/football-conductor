@@ -274,6 +274,26 @@
   const expected='assets/clubs/'+match[1]+'/'+match[2]+'/crest.svg';
   return registry[key]===expected?expected:null;
  }
+ function renderYouthClub(){
+  let value=panel.querySelector('[data-detail-value="formationClubId"]');
+  if(!value){
+   const last=panel.querySelector('[data-detail-value="preferred_foot"]')?.closest('.app-player-detail-info-line');
+   if(!last)return;
+   const row=document.createElement('div');row.className='app-player-detail-info-line';
+   const label=document.createElement('dt');label.dataset.detailLabel='formationClubId';
+   value=document.createElement('dd');value.dataset.detailValue='formationClubId';row.append(label,value);last.after(row);
+  }
+  const label=panel.querySelector('[data-detail-label="formationClubId"]');
+  label.textContent=({it:'Vivaio',de:'Jugendverein',es:'Club de formación',fr:'Club formateur',en:'Youth Club'})[language()]||'Youth Club';
+  const key=player?.formationClubId;
+  const club=typeof key==='string'&&clubCatalog?.clubs?.find(c=>c.countryId+'-'+c.clubId===key);
+  if(!club){setContent(value,'—');return;}
+  const [country,number]=key.split('-');
+  const link=document.createElement('a');link.className='app-player-detail-youth-club-link';link.href='/clubs/'+country.toLowerCase()+'/'+number+'/overview';
+  const crest=verifiedClubCrest(key,clubCatalog.clubCrests);
+  if(crest){const img=document.createElement('img');img.src='/'+crest;img.alt='';img.width=20;img.height=20;link.append(img);}
+  link.append(document.createTextNode(club.primaryName));setContent(value,link);
+ }
  function renderClub(){
   if(!player)return;
   if(preview){setContent(clubNode,'Free Agent');return;}
@@ -313,7 +333,7 @@
   clubNode.replaceChildren(stack);
  }
  async function resolveClubCatalog(ticket,contract=false){
-  if(!player||(!player.clubKey&&!contract))return;
+  if(!player||(!player.clubKey&&!player.formationClubId&&!contract))return;
   if(!clubCatalogPromise)clubCatalogPromise=import('/assets/match-public-context.mjs')
    .then(module=>module.publicClubIdentityCatalog())
    .then(manifest=>Array.isArray(manifest.clubs)&&manifest.clubs.length===320?manifest:null)
@@ -321,7 +341,7 @@
   const manifest=await clubCatalogPromise;
   if(!active()||ticket!==request)return;
   clubCatalog=manifest;clubCatalogResolved=true;renderContract();historyController?.render();
-  renderClub();
+  renderClub();renderYouthClub();
  }
  function syncStatsScoreLabel(){
   // A shared static player shell cannot know whether its owner is a goalkeeper.
@@ -675,6 +695,7 @@
   // Show the separator and age only when a player is loaded.
   panel.querySelector('.app-player-detail-header-separator').hidden=!player;
   ageNode.hidden=!player;
+  renderYouthClub();
   if(!player){
    if(state!=='loading'){
     setContent(nameNode,state==='not-found'?copy.notFound:copy.player);roleNode.textContent='—';
@@ -721,7 +742,7 @@
   if(!p||(p.preview_id!==undefined&&p.preview_id!=='trial-'+String(context.index).padStart(4,'0')))throw Error('expired');
   previewCommitted=draft.status==='committed';
   // Explicit public/detail projection. Never retain internal options or metadata.
-  const permitted=['first_name','last_name','display_name','nationality','secondary_nationality','birthplace','age','height_cm','preferred_foot','primary_position','secondary_positions','career_status','market_value_cc'];
+  const permitted=['first_name','last_name','display_name','nationality','secondary_nationality','birthplace','formationClubId','age','height_cm','preferred_foot','primary_position','secondary_positions','career_status','market_value_cc'];
   const projected=Object.fromEntries(permitted.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
   projected.attributes=Object.fromEntries(attrKeys.filter(k=>Number.isSafeInteger(p.attributes?.[k])).map(k=>[k,p.attributes[k]]));
   return projected;
@@ -794,7 +815,7 @@
    window.dispatchEvent(new CustomEvent('fc:admin-access',{detail:allowed}));
   }
   if(preview)root.hidden=false;render();resolvePortrait();
-  if(!preview&&(player?.clubKey||contractData?.contract?.clubKey))void resolveClubCatalog(ticket,!!contractData?.contract?.clubKey);
+  if(player?.formationClubId||(!preview&&(player?.clubKey||contractData?.contract?.clubKey)))void resolveClubCatalog(ticket,!!contractData?.contract?.clubKey);
  }
  if(contractHost){
   const contractMedia=window.matchMedia('(max-width:620px)');

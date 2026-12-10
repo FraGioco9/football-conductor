@@ -1,5 +1,6 @@
 import {BIRTHPLACE_CATALOG,resolveClubGeography} from './player-birthplace-catalog.mjs';
 import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 // Admin-only two-phase player generation: server-owned preview, explicit atomic D1 commit.
 // All data belongs to the configured Worker DB pool, never browser storage or public account tables.
 import {ApiError} from './errors.ts';
@@ -30,7 +31,7 @@ function validateRange(x:unknown,min:number,max:number){
 }
 // Committed history remains readable; pending previews must obey the new cap.
 function validGeneratedAttributes(candidate:unknown){
- if(!candidate||typeof candidate!=='object')return false;
+ if(!candidate||typeof candidate!=='object'||!isFormationClubId((candidate as Data).formationClubId))return false;
  const attributes=(candidate as Data).attributes;
  if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
  const values=attributes as Data;
@@ -93,6 +94,7 @@ export function playerRecord(candidate:any){
   first_name:candidate.first_name,last_name:candidate.last_name,display_name:candidate.display_name,
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
   birthplace:projectFootballerBirthplace(candidate.birthplace),
+  formationClubId:candidate.formationClubId,
   initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
   secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude

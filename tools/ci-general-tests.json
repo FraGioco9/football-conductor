@@ -35,7 +35,8 @@
     "tests/cloudflare-preview-package-workflow.test.mjs",
     "tests/g10-access-03.test.mjs",
     "tests/club-crest-metadata.test.mjs",
-    "tests/players-generator-runtime-parity.test.mjs"
+    "tests/players-generator-runtime-parity.test.mjs",
+    "tests/player-formation-club.test.mjs"
   ],
   "runtime": [
     "backend/tests/auth-boundaries-runtime.test.ts",
@@ -55,6 +56,7 @@
     "backend/tests/d1-repositories-runtime.test.ts",
     "backend/tests/economic-ledger-runtime.test.ts",
     "backend/tests/footballer-public-projection-runtime.test.ts",
+    "backend/tests/public-player-detail-runtime.test.ts",
     "backend/tests/private-progression-runtime.test.ts",
     "backend/tests/shared-nonproduction-runtime.test.ts",
     "backend/tests/shared-nonproduction-pool-runtime.test.ts",

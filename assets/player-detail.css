@@ -758,3 +758,8 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
 
 html[data-player-detail-view="progression"] .app-player-detail-overview{display:none}
 html:not([data-player-detail-view="progression"]) .app-player-detail-progression{display:none}
+
+/* GEN-FORMATION-01: compact linked youth-club identity in Player Info. */
+.app-player-detail-youth-club-link{display:inline-flex;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit}
+.app-player-detail-youth-club-link:hover{text-decoration:underline}
+.app-player-detail-youth-club-link img{width:20px;height:20px;object-fit:contain;flex-shrink:0}

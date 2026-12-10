@@ -82,6 +82,8 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: Local API, authorization and data contracts
         run: node tools/ci-general.mjs runtime
+      - name: GEN-04 full local formation backfill rehearsal
+        run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
   engine:
     name: General match engine
     runs-on: ubuntu-24.04

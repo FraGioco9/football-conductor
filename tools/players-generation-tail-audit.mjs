@@ -13,7 +13,12 @@ for(const seed of ['gen1046-a','gen1046-b','gen1046-c']){
  const {slots}=planApprovedReference({seed,versions,clubs});
  assert.equal(slots.length,6400);
  for(const slot of slots){
-  const p=generateOpeningCandidateWithCatalog(slot,catalog);
+  // Keep the historical synthetic manifest and its generator seeds unchanged.
+  const prefixes={BRA:'BR',GER:'DE',ENG:'ENG',ESP:'ES',FRA:'FR',ITA:'IT',NED:'NL',POR:'PT'};
+  const [prefix,number]=slot.clubKey.split('-');
+  const formationClubId=prefixes[prefix]+'-'+number;
+  const p=generateOpeningCandidateWithCatalog({...slot,clubKey:formationClubId},catalog);
+  assert.equal(p.formationClubId,formationClubId);
   const values=ATTRIBUTES.map(k=>p.attributes[k]);
   assert.ok(values.every(v=>Number.isInteger(v)&&v>=1&&v<=95));
   values.forEach(v=>histogram[v]++);
