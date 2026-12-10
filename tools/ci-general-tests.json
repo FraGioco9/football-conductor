@@ -45,6 +45,11 @@
     "backend/tests/economic-ledger-runtime.test.ts",
     "backend/tests/footballer-public-projection-runtime.test.ts",
     "backend/tests/private-progression-runtime.test.ts",
+    "backend/tests/natural-event-runtime.test.ts",
+    "backend/tests/daily-event-admission-runtime.test.ts",
+    "backend/tests/daily-event-admission-calibrated-runtime.test.ts",
+    "backend/tests/daily-lifecycle-progression-runtime.test.ts",
+    "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/shared-nonproduction-runtime.test.ts",
     "backend/tests/shared-nonproduction-pool-runtime.test.ts"
   ]
