@@ -23,6 +23,8 @@
     "tests/fe-04-accessibility-i18n.test.mjs",
     "tests/backend-test-discovery.test.mjs",
     "tests/ci-general-contract.test.mjs",
+    "tests/branding.test.mjs",
+    "tests/dev-standings-preview.test.mjs",
     "tests/cloudflare-preview-package-workflow.test.mjs",
     "tests/g10-access-03.test.mjs",
     "tests/club-crest-metadata.test.mjs"
@@ -43,6 +45,11 @@
     "backend/tests/economic-ledger-runtime.test.ts",
     "backend/tests/footballer-public-projection-runtime.test.ts",
     "backend/tests/private-progression-runtime.test.ts",
+    "backend/tests/natural-event-runtime.test.ts",
+    "backend/tests/daily-event-admission-runtime.test.ts",
+    "backend/tests/daily-event-admission-calibrated-runtime.test.ts",
+    "backend/tests/daily-lifecycle-progression-runtime.test.ts",
+    "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/shared-nonproduction-runtime.test.ts",
     "backend/tests/shared-nonproduction-pool-runtime.test.ts"
   ]

@@ -1,0 +1,2706 @@
+{
+  "code": "SUI",
+  "cities": [
+    {
+      "id": 2657896,
+      "city": "Zürich",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 415367,
+      "club_exception": false
+    },
+    {
+      "id": 2660646,
+      "city": "Geneva",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 201741,
+      "club_exception": false
+    },
+    {
+      "id": 2661604,
+      "city": "Basel",
+      "region_id": "SUI-BS",
+      "region": "Basel-Stadt",
+      "country": "SUI",
+      "population": 177595,
+      "club_exception": false
+    },
+    {
+      "id": 2659994,
+      "city": "Lausanne",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 139111,
+      "club_exception": false
+    },
+    {
+      "id": 2661552,
+      "city": "Bern",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 121631,
+      "club_exception": false
+    },
+    {
+      "id": 2657970,
+      "city": "Winterthur",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 111840,
+      "club_exception": false
+    },
+    {
+      "id": 2659811,
+      "city": "Luzern",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 81691,
+      "club_exception": false
+    },
+    {
+      "id": 2658822,
+      "city": "Sankt Gallen",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 75833,
+      "club_exception": false
+    },
+    {
+      "id": 2659836,
+      "city": "Lugano",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 63185,
+      "club_exception": false
+    },
+    {
+      "id": 2661513,
+      "city": "Biel/Bienne",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 55120,
+      "club_exception": false
+    },
+    {
+      "id": 2658377,
+      "city": "Thun",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 43723,
+      "club_exception": false
+    },
+    {
+      "id": 2661567,
+      "city": "Bellinzona",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 43220,
+      "club_exception": false
+    },
+    {
+      "id": 2660119,
+      "city": "Köniz",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 41784,
+      "club_exception": false
+    },
+    {
+      "id": 2660718,
+      "city": "Fribourg",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 38365,
+      "club_exception": false
+    },
+    {
+      "id": 2660076,
+      "city": "La Chaux-de-Fonds",
+      "region_id": "SUI-NE",
+      "region": "Neuchâtel",
+      "country": "SUI",
+      "population": 37942,
+      "club_exception": false
+    },
+    {
+      "id": 2658761,
+      "city": "Schaffhausen",
+      "region_id": "SUI-SH",
+      "region": "Schaffhausen",
+      "country": "SUI",
+      "population": 36587,
+      "club_exception": false
+    },
+    {
+      "id": 2661169,
+      "city": "Cuira",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 35373,
+      "club_exception": false
+    },
+    {
+      "id": 2659099,
+      "city": "Rapperswil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 34776,
+      "club_exception": false
+    },
+    {
+      "id": 2658216,
+      "city": "Uster",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 34715,
+      "club_exception": false
+    },
+    {
+      "id": 2658576,
+      "city": "Sitten",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 34708,
+      "club_exception": false
+    },
+    {
+      "id": 2659496,
+      "city": "Neuchâtel",
+      "region_id": "SUI-NE",
+      "region": "Neuchâtel",
+      "country": "SUI",
+      "population": 33475,
+      "club_exception": false
+    },
+    {
+      "id": 2660911,
+      "city": "Emmen",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 30926,
+      "club_exception": false
+    },
+    {
+      "id": 2657908,
+      "city": "Zug",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 30542,
+      "club_exception": false
+    },
+    {
+      "id": 2657941,
+      "city": "Yverdon-les-Bains",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 30157,
+      "club_exception": false
+    },
+    {
+      "id": 2658154,
+      "city": "Vernier",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 30086,
+      "club_exception": false
+    },
+    {
+      "id": 2659601,
+      "city": "Montreux",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 25984,
+      "club_exception": false
+    },
+    {
+      "id": 2660727,
+      "city": "Frauenfeld",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 25607,
+      "club_exception": false
+    },
+    {
+      "id": 2660104,
+      "city": "Kriens",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 25010,
+      "club_exception": false
+    },
+    {
+      "id": 2658010,
+      "city": "Wetzikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 24764,
+      "club_exception": false
+    },
+    {
+      "id": 2657996,
+      "city": "Wil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 23955,
+      "club_exception": false
+    },
+    {
+      "id": 2661337,
+      "city": "Bulle",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 23438,
+      "club_exception": false
+    },
+    {
+      "id": 2660305,
+      "city": "Horgen",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 22662,
+      "club_exception": false
+    },
+    {
+      "id": 2660108,
+      "city": "Kreuzlingen",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 21997,
+      "club_exception": false
+    },
+    {
+      "id": 2659292,
+      "city": "Opfikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 21554,
+      "club_exception": false
+    },
+    {
+      "id": 2661881,
+      "city": "Aarau",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 21503,
+      "club_exception": false
+    },
+    {
+      "id": 2659070,
+      "city": "Renens",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 20927,
+      "club_exception": false
+    },
+    {
+      "id": 2661015,
+      "city": "Dietikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 20893,
+      "club_exception": false
+    },
+    {
+      "id": 2661653,
+      "city": "Baar",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 20546,
+      "club_exception": false
+    },
+    {
+      "id": 2661338,
+      "city": "Bülach",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 20443,
+      "club_exception": false
+    },
+    {
+      "id": 3206590,
+      "city": "Riehen",
+      "region_id": "SUI-BS",
+      "region": "Basel-Stadt",
+      "country": "SUI",
+      "population": 20000,
+      "club_exception": false
+    },
+    {
+      "id": 2658145,
+      "city": "Vevey",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 19891,
+      "club_exception": false
+    },
+    {
+      "id": 2660971,
+      "city": "Dübendorf",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 19882,
+      "club_exception": false
+    },
+    {
+      "id": 2659667,
+      "city": "Meyrin",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 19772,
+      "club_exception": false
+    },
+    {
+      "id": 2661265,
+      "city": "Carouge",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 19344,
+      "club_exception": false
+    },
+    {
+      "id": 2661646,
+      "city": "Baden",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 19340,
+      "club_exception": false
+    },
+    {
+      "id": 6698588,
+      "city": "Reinach",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 19216,
+      "club_exception": false
+    },
+    {
+      "id": 2659297,
+      "city": "Olten",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 18362,
+      "club_exception": false
+    },
+    {
+      "id": 2659748,
+      "city": "Martigny-Ville",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 18301,
+      "club_exception": false
+    },
+    {
+      "id": 2658011,
+      "city": "Wettingen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 18191,
+      "club_exception": false
+    },
+    {
+      "id": 2661810,
+      "city": "Allschwil",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 18189,
+      "club_exception": false
+    },
+    {
+      "id": 2659613,
+      "city": "Monthey",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 17777,
+      "club_exception": false
+    },
+    {
+      "id": 2660221,
+      "city": "Jona",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 17655,
+      "club_exception": false
+    },
+    {
+      "id": 2659296,
+      "city": "Onex",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 17302,
+      "club_exception": false
+    },
+    {
+      "id": 2660549,
+      "city": "Gossau",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 17043,
+      "club_exception": false
+    },
+    {
+      "id": 2659522,
+      "city": "Muttenz",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 16927,
+      "club_exception": false
+    },
+    {
+      "id": 2659422,
+      "city": "Nyon",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 16797,
+      "club_exception": false
+    },
+    {
+      "id": 2658606,
+      "city": "Sierre",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 16790,
+      "club_exception": false
+    },
+    {
+      "id": 2658564,
+      "city": "Solothurn",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 16777,
+      "club_exception": false
+    },
+    {
+      "id": 2661228,
+      "city": "Cham",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 16719,
+      "club_exception": false
+    },
+    {
+      "id": 2661321,
+      "city": "Burgdorf",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 16420,
+      "club_exception": false
+    },
+    {
+      "id": 2660127,
+      "city": "Kloten",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 16289,
+      "club_exception": false
+    },
+    {
+      "id": 2659127,
+      "city": "Pully",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 16263,
+      "club_exception": false
+    },
+    {
+      "id": 2659873,
+      "city": "Littau",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 16121,
+      "club_exception": false
+    },
+    {
+      "id": 2660512,
+      "city": "Grenchen",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 15927,
+      "club_exception": false
+    },
+    {
+      "id": 2660925,
+      "city": "Einsiedeln",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 15867,
+      "club_exception": false
+    },
+    {
+      "id": 2659869,
+      "city": "Locarno",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 15824,
+      "club_exception": false
+    },
+    {
+      "id": 2660365,
+      "city": "Herisau",
+      "region_id": "SUI-AR",
+      "region": "Appenzell Ausserrhoden",
+      "country": "SUI",
+      "population": 15744,
+      "club_exception": false
+    },
+    {
+      "id": 2658494,
+      "city": "Steffisburg",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 15709,
+      "club_exception": false
+    },
+    {
+      "id": 2659587,
+      "city": "Morges",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 15705,
+      "club_exception": false
+    },
+    {
+      "id": 2661861,
+      "city": "Adliswil",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 15230,
+      "club_exception": false
+    },
+    {
+      "id": 2658665,
+      "city": "Schwyz",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 15181,
+      "club_exception": false
+    },
+    {
+      "id": 2659689,
+      "city": "Mendrisio",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 14942,
+      "club_exception": false
+    },
+    {
+      "id": 2659147,
+      "city": "Pratteln",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 14877,
+      "club_exception": false
+    },
+    {
+      "id": 2661731,
+      "city": "Arbon",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 14631,
+      "club_exception": false
+    },
+    {
+      "id": 2660721,
+      "city": "Freienbach",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 14302,
+      "club_exception": false
+    },
+    {
+      "id": 2659703,
+      "city": "Meilen",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 14207,
+      "club_exception": false
+    },
+    {
+      "id": 2660034,
+      "city": "Langenthal",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 14184,
+      "club_exception": false
+    },
+    {
+      "id": 2661499,
+      "city": "Binningen",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 14130,
+      "club_exception": false
+    },
+    {
+      "id": 2657963,
+      "city": "Wohlen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 13875,
+      "club_exception": false
+    },
+    {
+      "id": 2658388,
+      "city": "Thalwil",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 13296,
+      "club_exception": false
+    },
+    {
+      "id": 2658082,
+      "city": "Wädenswil",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 13269,
+      "club_exception": false
+    },
+    {
+      "id": 2660088,
+      "city": "Küssnacht",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 13084,
+      "club_exception": false
+    },
+    {
+      "id": 3209505,
+      "city": "Thônex",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 13057,
+      "club_exception": false
+    },
+    {
+      "id": 2659532,
+      "city": "Muri",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 13054,
+      "club_exception": false
+    },
+    {
+      "id": 2658209,
+      "city": "Uzwil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 12885,
+      "club_exception": false
+    },
+    {
+      "id": 2659891,
+      "city": "Liestal",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 12832,
+      "club_exception": false
+    },
+    {
+      "id": 2658724,
+      "city": "Schlieren",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 12695,
+      "club_exception": false
+    },
+    {
+      "id": 2661035,
+      "city": "Delémont",
+      "region_id": "SUI-JU",
+      "region": "Jura",
+      "country": "SUI",
+      "population": 12682,
+      "club_exception": false
+    },
+    {
+      "id": 2658536,
+      "city": "Spiez",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 12594,
+      "club_exception": false
+    },
+    {
+      "id": 2660594,
+      "city": "Glarus",
+      "region_id": "SUI-GL",
+      "region": "Glarus",
+      "country": "SUI",
+      "population": 12425,
+      "club_exception": false
+    },
+    {
+      "id": 2660298,
+      "city": "Horw",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 12348,
+      "club_exception": false
+    },
+    {
+      "id": 2661842,
+      "city": "Affoltern am Albis",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 12226,
+      "club_exception": false
+    },
+    {
+      "id": 2659219,
+      "city": "Pfäffikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 11931,
+      "club_exception": false
+    },
+    {
+      "id": 2658524,
+      "city": "Spreitenbach",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 11875,
+      "club_exception": false
+    },
+    {
+      "id": 2658060,
+      "city": "Wallisellen",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 11705,
+      "club_exception": false
+    },
+    {
+      "id": 2657915,
+      "city": "Zofingen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 11655,
+      "club_exception": false
+    },
+    {
+      "id": 2659551,
+      "city": "Münchenstein",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 11644,
+      "club_exception": false
+    },
+    {
+      "id": 6424338,
+      "city": "Ittigen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 11546,
+      "club_exception": false
+    },
+    {
+      "id": 2660089,
+      "city": "Küsnacht",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 11525,
+      "club_exception": false
+    },
+    {
+      "id": 2660953,
+      "city": "Ebikon",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 11471,
+      "club_exception": false
+    },
+    {
+      "id": 2658151,
+      "city": "Versoix",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 11467,
+      "club_exception": false
+    },
+    {
+      "id": 2661756,
+      "city": "Amriswil",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 11351,
+      "club_exception": false
+    },
+    {
+      "id": 2661374,
+      "city": "Brugg",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 11177,
+      "club_exception": false
+    },
+    {
+      "id": 2660338,
+      "city": "Hinwil",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 11135,
+      "club_exception": false
+    },
+    {
+      "id": 2657954,
+      "city": "Worb",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 11053,
+      "club_exception": false
+    },
+    {
+      "id": 2659808,
+      "city": "Lyss",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 10937,
+      "club_exception": false
+    },
+    {
+      "id": 2659546,
+      "city": "Münsingen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 10928,
+      "club_exception": false
+    },
+    {
+      "id": 2661039,
+      "city": "Davos",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 10898,
+      "club_exception": false
+    },
+    {
+      "id": 2659060,
+      "city": "Rheinfelden",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 10733,
+      "club_exception": false
+    },
+    {
+      "id": 2660600,
+      "city": "Gland",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 10641,
+      "club_exception": false
+    },
+    {
+      "id": 2661766,
+      "city": "Altstätten",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 10574,
+      "club_exception": false
+    },
+    {
+      "id": 2659952,
+      "city": "Lenzburg",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 10569,
+      "club_exception": false
+    },
+    {
+      "id": 2659190,
+      "city": "Plan-les-Ouates",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 10540,
+      "club_exception": false
+    },
+    {
+      "id": 2659136,
+      "city": "Prilly",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 10524,
+      "club_exception": false
+    },
+    {
+      "id": 2660008,
+      "city": "La Tour-de-Peilz",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 10522,
+      "club_exception": false
+    },
+    {
+      "id": 3209498,
+      "city": "Chêne-Bougeries",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 10487,
+      "club_exception": false
+    },
+    {
+      "id": 2658950,
+      "city": "Rotkreuz",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 10439,
+      "club_exception": false
+    },
+    {
+      "id": 2661349,
+      "city": "Buchs",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 10418,
+      "club_exception": false
+    },
+    {
+      "id": 2659303,
+      "city": "Oftringen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 10390,
+      "club_exception": false
+    },
+    {
+      "id": 2658786,
+      "city": "Sarnen",
+      "region_id": "SUI-OW",
+      "region": "Obwalden",
+      "country": "SUI",
+      "population": 10368,
+      "club_exception": false
+    },
+    {
+      "id": 6285791,
+      "city": "Ecublens",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 10262,
+      "club_exception": false
+    },
+    {
+      "id": 2661490,
+      "city": "Birsfelden",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 10232,
+      "club_exception": false
+    },
+    {
+      "id": 6559506,
+      "city": "Crans-Montana",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 10218,
+      "club_exception": false
+    },
+    {
+      "id": 2659960,
+      "city": "Le Locle",
+      "region_id": "SUI-NE",
+      "region": "Neuchâtel",
+      "country": "SUI",
+      "population": 10216,
+      "club_exception": false
+    },
+    {
+      "id": 2659050,
+      "city": "Richterswil",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 10189,
+      "club_exception": false
+    },
+    {
+      "id": 2659321,
+      "city": "Oberwil",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 10187,
+      "club_exception": false
+    },
+    {
+      "id": 2661852,
+      "city": "Aesch",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 10138,
+      "club_exception": false
+    },
+    {
+      "id": 2661834,
+      "city": "Aigle",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 10134,
+      "club_exception": false
+    },
+    {
+      "id": 2658128,
+      "city": "Villars-sur-Glâne",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 10021,
+      "club_exception": false
+    },
+    {
+      "id": 2659485,
+      "city": "Neuhausen",
+      "region_id": "SUI-SH",
+      "region": "Schaffhausen",
+      "country": "SUI",
+      "population": 10019,
+      "club_exception": false
+    },
+    {
+      "id": 2658440,
+      "city": "Sursee",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 9953,
+      "club_exception": false
+    },
+    {
+      "id": 2659243,
+      "city": "Payerne",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 9943,
+      "club_exception": false
+    },
+    {
+      "id": 2661708,
+      "city": "Arth",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 9850,
+      "club_exception": false
+    },
+    {
+      "id": 2659552,
+      "city": "Münchenbuchsee",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 9801,
+      "club_exception": false
+    },
+    {
+      "id": 2658143,
+      "city": "Veyrier",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 9800,
+      "club_exception": false
+    },
+    {
+      "id": 2660532,
+      "city": "Le Grand-Saconnex",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 9781,
+      "club_exception": false
+    },
+    {
+      "id": 2661547,
+      "city": "Bernex",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 9759,
+      "club_exception": false
+    },
+    {
+      "id": 2660762,
+      "city": "Flawil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 9739,
+      "club_exception": false
+    },
+    {
+      "id": 2658386,
+      "city": "Therwil",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 9595,
+      "club_exception": false
+    },
+    {
+      "id": 2658909,
+      "city": "Rüti",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 9576,
+      "club_exception": false
+    },
+    {
+      "id": 2658036,
+      "city": "Weinfelden",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 9414,
+      "club_exception": false
+    },
+    {
+      "id": 2661780,
+      "city": "Altdorf",
+      "region_id": "SUI-UR",
+      "region": "Uri",
+      "country": "SUI",
+      "population": 9401,
+      "club_exception": false
+    },
+    {
+      "id": 2659645,
+      "city": "Möhlin",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 9382,
+      "club_exception": false
+    },
+    {
+      "id": 2658457,
+      "city": "Suhr",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 9374,
+      "club_exception": false
+    },
+    {
+      "id": 2661563,
+      "city": "Belp",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 9307,
+      "club_exception": false
+    },
+    {
+      "id": 2661719,
+      "city": "Arlesheim",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 9301,
+      "club_exception": false
+    },
+    {
+      "id": 2657910,
+      "city": "Zuchwil",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 9268,
+      "club_exception": false
+    },
+    {
+      "id": 2660309,
+      "city": "Hombrechtikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 9212,
+      "club_exception": false
+    },
+    {
+      "id": 2659332,
+      "city": "Urdorf",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 9205,
+      "club_exception": false
+    },
+    {
+      "id": 2660461,
+      "city": "Gstaad",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 9200,
+      "club_exception": false
+    },
+    {
+      "id": 2660860,
+      "city": "Eschenbach",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 9175,
+      "club_exception": false
+    },
+    {
+      "id": 2657964,
+      "city": "Wohlen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 9159,
+      "club_exception": false
+    },
+    {
+      "id": 2657913,
+      "city": "Zollikofen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 9121,
+      "club_exception": false
+    },
+    {
+      "id": 2660575,
+      "city": "Goldach",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 9094,
+      "club_exception": false
+    },
+    {
+      "id": 2660292,
+      "city": "Hünenberg",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 9032,
+      "club_exception": false
+    },
+    {
+      "id": 2658969,
+      "city": "Rorschach",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 9000,
+      "club_exception": false
+    },
+    {
+      "id": 2658985,
+      "city": "Romanshorn",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 8956,
+      "club_exception": false
+    },
+    {
+      "id": 2660042,
+      "city": "Landquart",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 8886,
+      "club_exception": false
+    },
+    {
+      "id": 2660942,
+      "city": "Egg",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 8829,
+      "club_exception": false
+    },
+    {
+      "id": 2661129,
+      "city": "Conthey",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 8792,
+      "club_exception": false
+    },
+    {
+      "id": 2660032,
+      "city": "Langnau im Emmental",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 8784,
+      "club_exception": false
+    },
+    {
+      "id": 2659819,
+      "city": "Lutry",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 8774,
+      "club_exception": false
+    },
+    {
+      "id": 2660075,
+      "city": "Lachen",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 8754,
+      "club_exception": false
+    },
+    {
+      "id": 2657968,
+      "city": "Wittenbach",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 8542,
+      "club_exception": false
+    },
+    {
+      "id": 2658483,
+      "city": "Steinhausen",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 8509,
+      "club_exception": false
+    },
+    {
+      "id": 2658504,
+      "city": "Stans",
+      "region_id": "SUI-NW",
+      "region": "Nidwalden",
+      "country": "SUI",
+      "population": 8393,
+      "club_exception": false
+    },
+    {
+      "id": 2660332,
+      "city": "Hochdorf",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 8192,
+      "club_exception": false
+    },
+    {
+      "id": 2660155,
+      "city": "Kirchberg",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 8127,
+      "club_exception": false
+    },
+    {
+      "id": 2658042,
+      "city": "Wattwil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 8089,
+      "club_exception": false
+    },
+    {
+      "id": 2661176,
+      "city": "Chiasso",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 8060,
+      "club_exception": false
+    },
+    {
+      "id": 2659344,
+      "city": "Obersiggenthal",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 7990,
+      "club_exception": false
+    },
+    {
+      "id": 2658264,
+      "city": "Unterägeri",
+      "region_id": "SUI-ZG",
+      "region": "Zug",
+      "country": "SUI",
+      "population": 7973,
+      "club_exception": false
+    },
+    {
+      "id": 2660261,
+      "city": "Ingenbohl",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 7967,
+      "club_exception": false
+    },
+    {
+      "id": 2661191,
+      "city": "Chêne-Bourg",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 7959,
+      "club_exception": false
+    },
+    {
+      "id": 2659490,
+      "city": "Neuenhof",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 7957,
+      "club_exception": false
+    },
+    {
+      "id": 2659772,
+      "city": "Männedorf",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 7951,
+      "club_exception": false
+    },
+    {
+      "id": 2658112,
+      "city": "Viège",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 7948,
+      "club_exception": false
+    },
+    {
+      "id": 2661519,
+      "city": "Biberist",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 7889,
+      "club_exception": false
+    },
+    {
+      "id": 2659076,
+      "city": "Reinach",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 7845,
+      "club_exception": false
+    },
+    {
+      "id": 2657978,
+      "city": "Willisau",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 7780,
+      "club_exception": false
+    },
+    {
+      "id": 2660603,
+      "city": "Giubiasco",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 7752,
+      "club_exception": false
+    },
+    {
+      "id": 2658696,
+      "city": "Schübelbach",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 7745,
+      "club_exception": false
+    },
+    {
+      "id": 2659568,
+      "city": "Moutier",
+      "region_id": "SUI-JU",
+      "region": "Jura",
+      "country": "SUI",
+      "population": 7721,
+      "club_exception": false
+    },
+    {
+      "id": 2660884,
+      "city": "Epalinges",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 7706,
+      "club_exception": false
+    },
+    {
+      "id": 2659357,
+      "city": "Oberriet",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 7675,
+      "club_exception": false
+    },
+    {
+      "id": 2659758,
+      "city": "Marly",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 7653,
+      "club_exception": false
+    },
+    {
+      "id": 2661882,
+      "city": "Aadorf",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 7620,
+      "club_exception": false
+    },
+    {
+      "id": 2659391,
+      "city": "Oberentfelden",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 7553,
+      "club_exception": false
+    },
+    {
+      "id": 2659510,
+      "city": "Naters",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 7552,
+      "club_exception": false
+    },
+    {
+      "id": 2659083,
+      "city": "Regensdorf",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 7531,
+      "club_exception": false
+    },
+    {
+      "id": 2658952,
+      "city": "Rothrist",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 7423,
+      "club_exception": false
+    },
+    {
+      "id": 2661305,
+      "city": "Bussigny",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 7408,
+      "club_exception": false
+    },
+    {
+      "id": 2659957,
+      "city": "Lengnau",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 7336,
+      "club_exception": false
+    },
+    {
+      "id": 2659220,
+      "city": "Pfäffikon",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 7310,
+      "club_exception": false
+    },
+    {
+      "id": 2660970,
+      "city": "Düdingen",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 7155,
+      "club_exception": false
+    },
+    {
+      "id": 2658608,
+      "city": "Siebnen",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 7104,
+      "club_exception": false
+    },
+    {
+      "id": 2660913,
+      "city": "Embrach",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 7088,
+      "club_exception": false
+    },
+    {
+      "id": 2661599,
+      "city": "Bassersdorf",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 7010,
+      "club_exception": false
+    },
+    {
+      "id": 6640317,
+      "city": "Langnau am Albis",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 7000,
+      "club_exception": false
+    },
+    {
+      "id": 2657955,
+      "city": "Wollerau",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 6883,
+      "club_exception": false
+    },
+    {
+      "id": 2660277,
+      "city": "Igis",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 6828,
+      "club_exception": false
+    },
+    {
+      "id": 2661879,
+      "city": "Aarburg",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6828,
+      "club_exception": false
+    },
+    {
+      "id": 2661001,
+      "city": "Domat",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 6817,
+      "club_exception": false
+    },
+    {
+      "id": 2659474,
+      "city": "Nidau",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 6696,
+      "club_exception": false
+    },
+    {
+      "id": 2657976,
+      "city": "Windisch",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6689,
+      "club_exception": false
+    },
+    {
+      "id": 2659171,
+      "city": "Porrentruy",
+      "region_id": "SUI-JU",
+      "region": "Jura",
+      "country": "SUI",
+      "population": 6675,
+      "club_exception": false
+    },
+    {
+      "id": 2661689,
+      "city": "Au",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 6673,
+      "club_exception": false
+    },
+    {
+      "id": 2660707,
+      "city": "Frutigen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 6671,
+      "club_exception": false
+    },
+    {
+      "id": 2659298,
+      "city": "Ollon",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 6665,
+      "club_exception": false
+    },
+    {
+      "id": 2659658,
+      "city": "Minusio",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 6653,
+      "club_exception": false
+    },
+    {
+      "id": 2657928,
+      "city": "Zermatt",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 6629,
+      "club_exception": false
+    },
+    {
+      "id": 2661641,
+      "city": "Bagnes",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 6626,
+      "club_exception": false
+    },
+    {
+      "id": 2658904,
+      "city": "Saanen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 6621,
+      "club_exception": false
+    },
+    {
+      "id": 6691492,
+      "city": "Cologny",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 6617,
+      "club_exception": false
+    },
+    {
+      "id": 2661072,
+      "city": "Crissier",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 6612,
+      "club_exception": false
+    },
+    {
+      "id": 2661348,
+      "city": "Buchs",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6599,
+      "club_exception": false
+    },
+    {
+      "id": 2660523,
+      "city": "Gränichen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6557,
+      "club_exception": false
+    },
+    {
+      "id": 2661407,
+      "city": "Bremgarten",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6543,
+      "club_exception": false
+    },
+    {
+      "id": 2659708,
+      "city": "Meggen",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 6533,
+      "club_exception": false
+    },
+    {
+      "id": 2660161,
+      "city": "Kilchberg",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 6511,
+      "club_exception": false
+    },
+    {
+      "id": 2658575,
+      "city": "Sirnach",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 6463,
+      "club_exception": false
+    },
+    {
+      "id": 2659531,
+      "city": "Muri",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6463,
+      "club_exception": false
+    },
+    {
+      "id": 2660989,
+      "city": "Dornach",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 6449,
+      "club_exception": false
+    },
+    {
+      "id": 6620245,
+      "city": "Thal",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 6433,
+      "club_exception": false
+    },
+    {
+      "id": 2658914,
+      "city": "Ruswil",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 6432,
+      "club_exception": false
+    },
+    {
+      "id": 2660543,
+      "city": "Grabs",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 6384,
+      "club_exception": false
+    },
+    {
+      "id": 2658237,
+      "city": "Untersiggenthal",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 6344,
+      "club_exception": false
+    },
+    {
+      "id": 2658312,
+      "city": "Trimbach",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 6220,
+      "club_exception": false
+    },
+    {
+      "id": 2659776,
+      "city": "Malters",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 6181,
+      "club_exception": false
+    },
+    {
+      "id": 2660719,
+      "city": "Frenkendorf",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 6180,
+      "club_exception": false
+    },
+    {
+      "id": 2661014,
+      "city": "Dietlikon / Dietlikon (Dorf)",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 6149,
+      "club_exception": false
+    },
+    {
+      "id": 2658793,
+      "city": "Sargans",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 6134,
+      "club_exception": false
+    },
+    {
+      "id": 2661030,
+      "city": "Derendingen",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 6093,
+      "club_exception": false
+    },
+    {
+      "id": 2661456,
+      "city": "Bolligen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 6086,
+      "club_exception": false
+    },
+    {
+      "id": 2659853,
+      "city": "Losone",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 6070,
+      "club_exception": false
+    },
+    {
+      "id": 2659489,
+      "city": "Neuenkirch",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 5963,
+      "club_exception": false
+    },
+    {
+      "id": 2661527,
+      "city": "Bex",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5956,
+      "club_exception": false
+    },
+    {
+      "id": 2661148,
+      "city": "Collombey",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 5926,
+      "club_exception": false
+    },
+    {
+      "id": 2660700,
+      "city": "Fully",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 5922,
+      "club_exception": false
+    },
+    {
+      "id": 2661432,
+      "city": "Bottmingen",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 5912,
+      "club_exception": false
+    },
+    {
+      "id": 2661524,
+      "city": "Biasca",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 5885,
+      "club_exception": false
+    },
+    {
+      "id": 2658572,
+      "city": "Sissach",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 5873,
+      "club_exception": false
+    },
+    {
+      "id": 2661626,
+      "city": "Balsthal",
+      "region_id": "SUI-SO",
+      "region": "Solothurn",
+      "country": "SUI",
+      "population": 5863,
+      "club_exception": false
+    },
+    {
+      "id": 2657912,
+      "city": "Zollikon",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5812,
+      "club_exception": false
+    },
+    {
+      "id": 2659392,
+      "city": "Oberengstringen",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5805,
+      "club_exception": false
+    },
+    {
+      "id": 2659529,
+      "city": "Morat",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 5800,
+      "club_exception": false
+    },
+    {
+      "id": 2659739,
+      "city": "Massagno",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 5774,
+      "club_exception": false
+    },
+    {
+      "id": 2660950,
+      "city": "Echallens",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5740,
+      "club_exception": false
+    },
+    {
+      "id": 2658518,
+      "city": "Stäfa",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5737,
+      "club_exception": false
+    },
+    {
+      "id": 7779000,
+      "city": "Les Avanchets",
+      "region_id": "SUI-GE",
+      "region": "Genève",
+      "country": "SUI",
+      "population": 5730,
+      "club_exception": false
+    },
+    {
+      "id": 2659227,
+      "city": "Peseux",
+      "region_id": "SUI-NE",
+      "region": "Neuchâtel",
+      "country": "SUI",
+      "population": 5716,
+      "club_exception": false
+    },
+    {
+      "id": 2660656,
+      "city": "Gelterkinden",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 5709,
+      "club_exception": false
+    },
+    {
+      "id": 2658397,
+      "city": "Teufen",
+      "region_id": "SUI-AR",
+      "region": "Appenzell Ausserrhoden",
+      "country": "SUI",
+      "population": 5683,
+      "club_exception": false
+    },
+    {
+      "id": 2658277,
+      "city": "Uetendorf",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5654,
+      "club_exception": false
+    },
+    {
+      "id": 2661740,
+      "city": "Appenzell",
+      "region_id": "SUI-AI",
+      "region": "Appenzell Innerrhoden",
+      "country": "SUI",
+      "population": 5649,
+      "club_exception": false
+    },
+    {
+      "id": 2659550,
+      "city": "Münchwilen",
+      "region_id": "SUI-TG",
+      "region": "Thurgau",
+      "country": "SUI",
+      "population": 5623,
+      "club_exception": false
+    },
+    {
+      "id": 2660001,
+      "city": "Laufen",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 5618,
+      "club_exception": false
+    },
+    {
+      "id": 2659331,
+      "city": "Oberuzwil",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5616,
+      "club_exception": false
+    },
+    {
+      "id": 2661862,
+      "city": "Adligenswil",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 5576,
+      "club_exception": false
+    },
+    {
+      "id": 2658775,
+      "city": "Savièse",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 5575,
+      "club_exception": false
+    },
+    {
+      "id": 2658210,
+      "city": "Uznach",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5561,
+      "club_exception": false
+    },
+    {
+      "id": 2661328,
+      "city": "Buochs",
+      "region_id": "SUI-NW",
+      "region": "Nidwalden",
+      "country": "SUI",
+      "population": 5524,
+      "club_exception": false
+    },
+    {
+      "id": 2660355,
+      "city": "Herzogenbuchsee",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5522,
+      "club_exception": false
+    },
+    {
+      "id": 2660390,
+      "city": "Heimberg",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5501,
+      "club_exception": false
+    },
+    {
+      "id": 2657947,
+      "city": "Würenlos",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 5497,
+      "club_exception": false
+    },
+    {
+      "id": 2658119,
+      "city": "Villmergen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 5489,
+      "club_exception": false
+    },
+    {
+      "id": 2661197,
+      "city": "Chavannes",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5454,
+      "club_exception": false
+    },
+    {
+      "id": 2660367,
+      "city": "Hergiswil",
+      "region_id": "SUI-NW",
+      "region": "Nidwalden",
+      "country": "SUI",
+      "population": 5437,
+      "club_exception": false
+    },
+    {
+      "id": 2659687,
+      "city": "Menziken",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 5415,
+      "club_exception": false
+    },
+    {
+      "id": 2661600,
+      "city": "Basse-Nendaz",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 5410,
+      "club_exception": false
+    },
+    {
+      "id": 2661021,
+      "city": "Diepoldsau",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5401,
+      "club_exception": false
+    },
+    {
+      "id": 2658816,
+      "city": "Sankt Margrethen",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5395,
+      "club_exception": false
+    },
+    {
+      "id": 2661350,
+      "city": "Buchrain",
+      "region_id": "SUI-LU",
+      "region": "Luzern",
+      "country": "SUI",
+      "population": 5341,
+      "club_exception": false
+    },
+    {
+      "id": 2660156,
+      "city": "Kirchberg",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5335,
+      "club_exception": false
+    },
+    {
+      "id": 2660573,
+      "city": "Goldau",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 5285,
+      "club_exception": false
+    },
+    {
+      "id": 2661776,
+      "city": "Altendorf",
+      "region_id": "SUI-SZ",
+      "region": "Schwyz",
+      "country": "SUI",
+      "population": 5280,
+      "club_exception": false
+    },
+    {
+      "id": 2658982,
+      "city": "Romont",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 5276,
+      "club_exception": false
+    },
+    {
+      "id": 2659959,
+      "city": "Le Mont-sur-Lausanne",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5270,
+      "club_exception": false
+    },
+    {
+      "id": 2658217,
+      "city": "Urtenen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5258,
+      "club_exception": false
+    },
+    {
+      "id": 2661468,
+      "city": "Blonay",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5244,
+      "club_exception": false
+    },
+    {
+      "id": 2660086,
+      "city": "Küttigen",
+      "region_id": "SUI-AG",
+      "region": "Aargau",
+      "country": "SUI",
+      "population": 5234,
+      "club_exception": false
+    },
+    {
+      "id": 2658871,
+      "city": "Sankt Immer",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5220,
+      "club_exception": false
+    },
+    {
+      "id": 2661789,
+      "city": "Alpnach",
+      "region_id": "SUI-OW",
+      "region": "Obwalden",
+      "country": "SUI",
+      "population": 5218,
+      "club_exception": false
+    },
+    {
+      "id": 2660171,
+      "city": "Kerns",
+      "region_id": "SUI-OW",
+      "region": "Obwalden",
+      "country": "SUI",
+      "population": 5217,
+      "club_exception": false
+    },
+    {
+      "id": 2658449,
+      "city": "Sumiswald",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5159,
+      "club_exception": false
+    },
+    {
+      "id": 2658240,
+      "city": "Unterseen",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5150,
+      "club_exception": false
+    },
+    {
+      "id": 2658927,
+      "city": "Rümlang",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5144,
+      "club_exception": false
+    },
+    {
+      "id": 2659289,
+      "city": "Orbe",
+      "region_id": "SUI-VD",
+      "region": "Vaud",
+      "country": "SUI",
+      "population": 5132,
+      "club_exception": false
+    },
+    {
+      "id": 2661202,
+      "city": "Châtel-Saint-Denis",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 5094,
+      "club_exception": false
+    },
+    {
+      "id": 2661698,
+      "city": "Ascona",
+      "region_id": "SUI-TI",
+      "region": "Ticino",
+      "country": "SUI",
+      "population": 5084,
+      "club_exception": false
+    },
+    {
+      "id": 2660253,
+      "city": "Interlaken",
+      "region_id": "SUI-BE",
+      "region": "Bern",
+      "country": "SUI",
+      "population": 5067,
+      "club_exception": false
+    },
+    {
+      "id": 2661644,
+      "city": "Bad Ragaz",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5063,
+      "club_exception": false
+    },
+    {
+      "id": 2660851,
+      "city": "Estavayer-le-Lac",
+      "region_id": "SUI-FR",
+      "region": "Fribourg",
+      "country": "SUI",
+      "population": 5061,
+      "club_exception": false
+    },
+    {
+      "id": 2660515,
+      "city": "Greifensee",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5032,
+      "club_exception": false
+    },
+    {
+      "id": 2660359,
+      "city": "Herrliberg",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 5025,
+      "club_exception": false
+    },
+    {
+      "id": 2658061,
+      "city": "Walenstadt",
+      "region_id": "SUI-SG",
+      "region": "St. Gallen",
+      "country": "SUI",
+      "population": 5000,
+      "club_exception": false
+    },
+    {
+      "id": 2661394,
+      "city": "Brig",
+      "region_id": "SUI-VS",
+      "region": "Valais",
+      "country": "SUI",
+      "population": 5000,
+      "club_exception": false
+    },
+    {
+      "id": 2660849,
+      "city": "Ettingen",
+      "region_id": "SUI-BL",
+      "region": "Basel-Landschaft",
+      "country": "SUI",
+      "population": 4980,
+      "club_exception": false
+    },
+    {
+      "id": 2658813,
+      "city": "St. Moritz",
+      "region_id": "SUI-GR",
+      "region": "Graubünden",
+      "country": "SUI",
+      "population": 4952,
+      "club_exception": false
+    },
+    {
+      "id": 2659307,
+      "city": "Oetwil am See",
+      "region_id": "SUI-ZH",
+      "region": "Zürich",
+      "country": "SUI",
+      "population": 4925,
+      "club_exception": false
+    }
+  ],
+  "rank": 12
+}

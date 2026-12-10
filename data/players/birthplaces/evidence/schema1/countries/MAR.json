@@ -1,0 +1,1506 @@
+{
+  "code": "MAR",
+  "rank": 7,
+  "cities": [
+    {
+      "id": 2553604,
+      "city": "Casablanca",
+      "population": 3665954
+    },
+    {
+      "id": 2538475,
+      "city": "Rabat",
+      "population": 1655753
+    },
+    {
+      "id": 2548885,
+      "city": "Fes",
+      "population": 1191905
+    },
+    {
+      "id": 2530335,
+      "city": "Tangier",
+      "population": 1035141
+    },
+    {
+      "id": 2542997,
+      "city": "Marrakesh",
+      "population": 995871
+    },
+    {
+      "id": 2537763,
+      "city": "Salé",
+      "population": 972299
+    },
+    {
+      "id": 2561668,
+      "city": "Agadir",
+      "population": 698310
+    },
+    {
+      "id": 2542715,
+      "city": "Meknes",
+      "population": 568295
+    },
+    {
+      "id": 2540483,
+      "city": "Oujda",
+      "population": 539711
+    },
+    {
+      "id": 2544571,
+      "city": "Kenitra",
+      "population": 470949
+    },
+    {
+      "id": 2528910,
+      "city": "Tétouan",
+      "population": 415810
+    },
+    {
+      "id": 2558545,
+      "city": "Al Hoceïma",
+      "population": 395644
+    },
+    {
+      "id": 2529013,
+      "city": "Temara",
+      "population": 342345
+    },
+    {
+      "id": 2537881,
+      "city": "Safi",
+      "population": 336883
+    },
+    {
+      "id": 2542051,
+      "city": "Mohammedia",
+      "population": 227799
+    },
+    {
+      "id": 2544248,
+      "city": "Khouribga",
+      "population": 214241
+    },
+    {
+      "id": 2550078,
+      "city": "El Jadida",
+      "population": 212863
+    },
+    {
+      "id": 2555745,
+      "city": "Beni Mellal",
+      "population": 210397
+    },
+    {
+      "id": 10920963,
+      "city": "Salé Al Jadida",
+      "population": 200000
+    },
+    {
+      "id": 10374934,
+      "city": "Ait Melloul",
+      "population": 187652
+    },
+    {
+      "id": 2541479,
+      "city": "Nador",
+      "population": 176600
+    },
+    {
+      "id": 2552615,
+      "city": "Dar Bouazza",
+      "population": 165295
+    },
+    {
+      "id": 2529317,
+      "city": "Taza",
+      "population": 162110
+    },
+    {
+      "id": 2537406,
+      "city": "Settat",
+      "population": 155333
+    },
+    {
+      "id": 2556272,
+      "city": "Berrechid",
+      "population": 149201
+    },
+    {
+      "id": 2558470,
+      "city": "Khemisset",
+      "population": 143640
+    },
+    {
+      "id": 2545957,
+      "city": "Inezgane",
+      "population": 142320
+    },
+    {
+      "id": 2544001,
+      "city": "Ksar El Kebir",
+      "population": 138262
+    },
+    {
+      "id": 2543549,
+      "city": "Larache",
+      "population": 136505
+    },
+    {
+      "id": 2548526,
+      "city": "Guelmim",
+      "population": 129200
+    },
+    {
+      "id": 2544333,
+      "city": "Khenifra",
+      "population": 128318
+    },
+    {
+      "id": 2555467,
+      "city": "Berkane",
+      "population": 119284
+    },
+    {
+      "id": 2530048,
+      "city": "Taourirt",
+      "population": 112908
+    },
+    {
+      "id": 2554006,
+      "city": "Bouskoura",
+      "population": 112501
+    },
+    {
+      "id": 2548830,
+      "city": "Al Fqih Ben Çalah",
+      "population": 111402
+    },
+    {
+      "id": 2540689,
+      "city": "Oued Zem",
+      "population": 104029
+    },
+    {
+      "id": 2549979,
+      "city": "El Kelaa des Srarhna",
+      "population": 103982
+    },
+    {
+      "id": 2532945,
+      "city": "Sidi Slimane",
+      "population": 101541
+    },
+    {
+      "id": 7280528,
+      "city": "Errachidia",
+      "population": 100870
+    },
+    {
+      "id": 2548489,
+      "city": "Guercif",
+      "population": 99238
+    },
+    {
+      "id": 2539134,
+      "city": "Oulad Teïma",
+      "population": 97608
+    },
+    {
+      "id": 2556018,
+      "city": "Ben Guerir",
+      "population": 96777
+    },
+    {
+      "id": 12718669,
+      "city": "Ouislane",
+      "population": 95995
+    },
+    {
+      "id": 2528659,
+      "city": "Tiflet",
+      "population": 94684
+    },
+    {
+      "id": 10375044,
+      "city": "Lqoliaa",
+      "population": 90890
+    },
+    {
+      "id": 2529649,
+      "city": "Taroudant",
+      "population": 87520
+    },
+    {
+      "id": 2537545,
+      "city": "Sefrou",
+      "population": 87234
+    },
+    {
+      "id": 2549263,
+      "city": "Essaouira",
+      "population": 85137
+    },
+    {
+      "id": 2548818,
+      "city": "Fnidek",
+      "population": 84558
+    },
+    {
+      "id": 2533191,
+      "city": "Sidi Kacem",
+      "population": 82632
+    },
+    {
+      "id": 2527089,
+      "city": "Tiznit",
+      "population": 81569
+    },
+    {
+      "id": 2530241,
+      "city": "Tan-Tan",
+      "population": 79942
+    },
+    {
+      "id": 2540850,
+      "city": "Ouarzazate",
+      "population": 77603
+    },
+    {
+      "id": 12718688,
+      "city": "Souk El Arbaa",
+      "population": 75635
+    },
+    {
+      "id": 2526488,
+      "city": "Youssoufia",
+      "population": 73848
+    },
+    {
+      "id": 2546917,
+      "city": "Ifrane",
+      "population": 73782
+    },
+    {
+      "id": 12718676,
+      "city": "Lahraouyine",
+      "population": 70783
+    },
+    {
+      "id": 2542987,
+      "city": "Martil",
+      "population": 70274
+    },
+    {
+      "id": 2560841,
+      "city": "Aïn Harrouda",
+      "population": 68161
+    },
+    {
+      "id": 2532412,
+      "city": "Souq Sebt Oulad Nemma",
+      "population": 65601
+    },
+    {
+      "id": 2562055,
+      "city": "Skhirate",
+      "population": 65272
+    },
+    {
+      "id": 2540810,
+      "city": "Ouezzane",
+      "population": 65088
+    },
+    {
+      "id": 2555519,
+      "city": "Benslimane",
+      "population": 62352
+    },
+    {
+      "id": 2555882,
+      "city": "Beni Enzar",
+      "population": 61786
+    },
+    {
+      "id": 2542898,
+      "city": "Mdiq",
+      "population": 61398
+    },
+    {
+      "id": 2536074,
+      "city": "Sidi Bennour",
+      "population": 60948
+    },
+    {
+      "id": 2542227,
+      "city": "Midelt",
+      "population": 60390
+    },
+    {
+      "id": 2556464,
+      "city": "Azrou",
+      "population": 59348
+    },
+    {
+      "id": 2527645,
+      "city": "Tirhanimîne",
+      "population": 55827
+    },
+    {
+      "id": 10375207,
+      "city": "My Drarga",
+      "population": 55631
+    },
+    {
+      "id": 2560939,
+      "city": "Ain El Aouda",
+      "population": 54397
+    },
+    {
+      "id": 2555567,
+      "city": "Ben Jerrar",
+      "population": 53026
+    },
+    {
+      "id": 2552292,
+      "city": "Ad Darwa",
+      "population": 52108
+    },
+    {
+      "id": 2542013,
+      "city": "Al Aaroui",
+      "population": 51976
+    },
+    {
+      "id": 2544720,
+      "city": "Kasba Tadla",
+      "population": 51697
+    },
+    {
+      "id": 12718663,
+      "city": "Bejaâd",
+      "population": 51206
+    },
+    {
+      "id": 10797349,
+      "city": "Sidi Taibi",
+      "population": 51050
+    },
+    {
+      "id": 2545017,
+      "city": "Jerada",
+      "population": 47507
+    },
+    {
+      "id": 2553455,
+      "city": "Chefchaouen",
+      "population": 46721
+    },
+    {
+      "id": 2545069,
+      "city": "Mrirt",
+      "population": 46660
+    },
+    {
+      "id": 2527915,
+      "city": "Tinghir",
+      "population": 45911
+    },
+    {
+      "id": 2550806,
+      "city": "El Aïoun",
+      "population": 45679
+    },
+    {
+      "id": 2556657,
+      "city": "Azemmour",
+      "population": 44683
+    },
+    {
+      "id": 2532394,
+      "city": "Souq Larb’a al Gharb",
+      "population": 44059
+    },
+    {
+      "id": 2526452,
+      "city": "Zagora",
+      "population": 43752
+    },
+    {
+      "id": 2559217,
+      "city": "Ait Ourir",
+      "population": 42705
+    },
+    {
+      "id": 2556570,
+      "city": "Azilal",
+      "population": 42062
+    },
+    {
+      "id": 2461874,
+      "city": "Smara",
+      "population": 42056
+    },
+    {
+      "id": 2532822,
+      "city": "Sidi Yahia El Gharb",
+      "population": 41472
+    },
+    {
+      "id": 10374981,
+      "city": "Tine Biougra",
+      "population": 41421
+    },
+    {
+      "id": 2530155,
+      "city": "Taounate",
+      "population": 41075
+    },
+    {
+      "id": 2553751,
+      "city": "Bouznika",
+      "population": 40663
+    },
+    {
+      "id": 12718675,
+      "city": "Had Soualem",
+      "population": 40146
+    },
+    {
+      "id": 2550898,
+      "city": "Imzouren",
+      "population": 40000
+    },
+    {
+      "id": 2526435,
+      "city": "Zaïo",
+      "population": 39099
+    },
+    {
+      "id": 2557500,
+      "city": "Aourir",
+      "population": 38617
+    },
+    {
+      "id": 2550252,
+      "city": "El Hajeb",
+      "population": 38527
+    },
+    {
+      "id": 2537538,
+      "city": "Zeghanghane",
+      "population": 37154
+    },
+    {
+      "id": 2556076,
+      "city": "Ben Ahmed",
+      "population": 36149
+    },
+    {
+      "id": 2527271,
+      "city": "Tit Mellil",
+      "population": 35797
+    },
+    {
+      "id": 2542866,
+      "city": "Mechraa Bel Ksiri",
+      "population": 34393
+    },
+    {
+      "id": 2557055,
+      "city": "Asilah",
+      "population": 34011
+    },
+    {
+      "id": 2532171,
+      "city": "Tabount",
+      "population": 33929
+    },
+    {
+      "id": 12718681,
+      "city": "Laâttaouia",
+      "population": 33103
+    },
+    {
+      "id": 12718684,
+      "city": "Sidi Slimane Echcharaa",
+      "population": 32979
+    },
+    {
+      "id": 2552317,
+      "city": "Demnate",
+      "population": 32217
+    },
+    {
+      "id": 2549356,
+      "city": "Arfoud",
+      "population": 31971
+    },
+    {
+      "id": 2555157,
+      "city": "Bouarfa",
+      "population": 31499
+    },
+    {
+      "id": 2532421,
+      "city": "Souk et Tnine Jorf el Mellah",
+      "population": 31318
+    },
+    {
+      "id": 2542768,
+      "city": "Mehdya",
+      "population": 31269
+    },
+    {
+      "id": 2560774,
+      "city": "Aïn Taoujdat",
+      "population": 30889
+    },
+    {
+      "id": 8299790,
+      "city": "Tamesna",
+      "population": 30705
+    },
+    {
+      "id": 10375138,
+      "city": "Oadar Temsia",
+      "population": 30526
+    },
+    {
+      "id": 2553303,
+      "city": "Chichaoua",
+      "population": 30432
+    },
+    {
+      "id": 2531480,
+      "city": "Tahla",
+      "population": 30279
+    },
+    {
+      "id": 11025266,
+      "city": "Sabaa Aiyoun",
+      "population": 28693
+    },
+    {
+      "id": 2538059,
+      "city": "Rich",
+      "population": 28382
+    },
+    {
+      "id": 2542147,
+      "city": "Missour",
+      "population": 27937
+    },
+    {
+      "id": 2526359,
+      "city": "Zawyat ech Cheïkh",
+      "population": 27723
+    },
+    {
+      "id": 2535530,
+      "city": "Bouknadel",
+      "population": 27577
+    },
+    {
+      "id": 12718687,
+      "city": "Aïn Attig",
+      "population": 27384
+    },
+    {
+      "id": 8504943,
+      "city": "Tamansourt",
+      "population": 27383
+    },
+    {
+      "id": 2553382,
+      "city": "Echemmaia Est",
+      "population": 26538
+    },
+    {
+      "id": 2540180,
+      "city": "Oulad Barhil",
+      "population": 26521
+    },
+    {
+      "id": 2555342,
+      "city": "Bir Jdid",
+      "population": 26355
+    },
+    {
+      "id": 2540207,
+      "city": "Oulad Ayad",
+      "population": 26008
+    },
+    {
+      "id": 2541210,
+      "city": "Zawyat an Nwaçer",
+      "population": 25991
+    },
+    {
+      "id": 2537368,
+      "city": "Gueznaia",
+      "population": 25771
+    },
+    {
+      "id": 2542826,
+      "city": "Mediouna",
+      "population": 24506
+    },
+    {
+      "id": 12718664,
+      "city": "Moulay Ali Cherif",
+      "population": 24251
+    },
+    {
+      "id": 2534515,
+      "city": "Sidi Ifni",
+      "population": 23606
+    },
+    {
+      "id": 2537469,
+      "city": "Selouane",
+      "population": 23553
+    },
+    {
+      "id": 2571932,
+      "city": "Azla",
+      "population": 22985
+    },
+    {
+      "id": 2550419,
+      "city": "El Gara",
+      "population": 22773
+    },
+    {
+      "id": 2546128,
+      "city": "Imi-n-Tanout",
+      "population": 22753
+    },
+    {
+      "id": 2533182,
+      "city": "Sidi Rahal",
+      "population": 22525
+    },
+    {
+      "id": 2538401,
+      "city": "Ras el Ma",
+      "population": 22345
+    },
+    {
+      "id": 2526239,
+      "city": "Setti Fatma",
+      "population": 22283
+    },
+    {
+      "id": 2549750,
+      "city": "El Ksiba",
+      "population": 21840
+    },
+    {
+      "id": 2558428,
+      "city": "El Mansouria",
+      "population": 21679
+    },
+    {
+      "id": 2561124,
+      "city": "Ahfir",
+      "population": 21435
+    },
+    {
+      "id": 2550547,
+      "city": "Al Brouj",
+      "population": 21004
+    },
+    {
+      "id": 2546028,
+      "city": "Imouzzer Kandar",
+      "population": 20884
+    },
+    {
+      "id": 2551147,
+      "city": "Douar Toulal",
+      "population": 20831
+    },
+    {
+      "id": 2544821,
+      "city": "Karia Ba Mohamed",
+      "population": 20487
+    },
+    {
+      "id": 2538027,
+      "city": "Reçani",
+      "population": 20469
+    },
+    {
+      "id": 2529362,
+      "city": "Tata",
+      "population": 20322
+    },
+    {
+      "id": 2537610,
+      "city": "Sebt Gzoula",
+      "population": 20248
+    },
+    {
+      "id": 10958491,
+      "city": "Bni Bouayach",
+      "population": 19951
+    },
+    {
+      "id": 2558436,
+      "city": "Beni Yakhlef",
+      "population": 19622
+    },
+    {
+      "id": 2538898,
+      "city": "Oulmes",
+      "population": 19014
+    },
+    {
+      "id": 2557533,
+      "city": "Aoulouz",
+      "population": 19010
+    },
+    {
+      "id": 2557019,
+      "city": "Asni",
+      "population": 18674
+    },
+    {
+      "id": 2549981,
+      "city": "Kelaat Mgouna",
+      "population": 18515
+    },
+    {
+      "id": 12718680,
+      "city": "Méchouar-Kasba",
+      "population": 18410
+    },
+    {
+      "id": 2596460,
+      "city": "Ribat Al Khayr",
+      "population": 18278
+    },
+    {
+      "id": 2561358,
+      "city": "Agouraï",
+      "population": 18182
+    },
+    {
+      "id": 2530704,
+      "city": "Tamallalt",
+      "population": 18060
+    },
+    {
+      "id": 2548623,
+      "city": "Goulmima",
+      "population": 17929
+    },
+    {
+      "id": 2538573,
+      "city": "Outat Oulad Al Haj",
+      "population": 17895
+    },
+    {
+      "id": 2560922,
+      "city": "Aïn Beni Mathar",
+      "population": 17787
+    },
+    {
+      "id": 6546693,
+      "city": "Boujniba",
+      "population": 17504
+    },
+    {
+      "id": 12718686,
+      "city": "Mers El Kheir",
+      "population": 17352
+    },
+    {
+      "id": 2536392,
+      "city": "Sidi Allal El Bahraoui",
+      "population": 17325
+    },
+    {
+      "id": 2543667,
+      "city": "Lalla Mimouna",
+      "population": 17217
+    },
+    {
+      "id": 2554281,
+      "city": "Boumia",
+      "population": 17091
+    },
+    {
+      "id": 2550162,
+      "city": "El Harhoura",
+      "population": 16773
+    },
+    {
+      "id": 2542230,
+      "city": "Midar",
+      "population": 16402
+    },
+    {
+      "id": 2550985,
+      "city": "Driouch",
+      "population": 16096
+    },
+    {
+      "id": 2556996,
+      "city": "Assa",
+      "population": 15910
+    },
+    {
+      "id": 2558052,
+      "city": "Amizmiz",
+      "population": 15685
+    },
+    {
+      "id": 2558844,
+      "city": "Ait Yazza",
+      "population": 15570
+    },
+    {
+      "id": 2555504,
+      "city": "Ben Taieb",
+      "population": 15568
+    },
+    {
+      "id": 2554594,
+      "city": "Bou Izakarn",
+      "population": 15536
+    },
+    {
+      "id": 2539139,
+      "city": "Oulad Tayeb",
+      "population": 15491
+    },
+    {
+      "id": 2561290,
+      "city": "Aguelmous",
+      "population": 15480
+    },
+    {
+      "id": 2533481,
+      "city": "Sidi Lmokhtar",
+      "population": 14803
+    },
+    {
+      "id": 2529872,
+      "city": "Targuist",
+      "population": 14621
+    },
+    {
+      "id": 2549888,
+      "city": "Zemamra",
+      "population": 14500
+    },
+    {
+      "id": 2548343,
+      "city": "Oulad Frej",
+      "population": 14492
+    },
+    {
+      "id": 2561737,
+      "city": "Afourer",
+      "population": 14397
+    },
+    {
+      "id": 12718683,
+      "city": "Bouizazarene Ihaddadene",
+      "population": 14326
+    },
+    {
+      "id": 2555395,
+      "city": "Bhalil",
+      "population": 14192
+    },
+    {
+      "id": 2554943,
+      "city": "Bou Fekrane",
+      "population": 14131
+    },
+    {
+      "id": 2532707,
+      "city": "Sidi Zouine",
+      "population": 14017
+    },
+    {
+      "id": 2526459,
+      "city": "Zag",
+      "population": 13936
+    },
+    {
+      "id": 2535619,
+      "city": "Sidi Bou Lanouar",
+      "population": 13929
+    },
+    {
+      "id": 2549623,
+      "city": "El Menzel",
+      "population": 13803
+    },
+    {
+      "id": 10904142,
+      "city": "Loudaya",
+      "population": 13775
+    },
+    {
+      "id": 2541906,
+      "city": "Moulay Abdallah",
+      "population": 13601
+    },
+    {
+      "id": 2554322,
+      "city": "Boumalne Dades",
+      "population": 13461
+    },
+    {
+      "id": 12718690,
+      "city": "El Guerdane",
+      "population": 13445
+    },
+    {
+      "id": 2544968,
+      "city": "Jorf",
+      "population": 13433
+    },
+    {
+      "id": 2557134,
+      "city": "Ar Rommani",
+      "population": 13428
+    },
+    {
+      "id": 2526389,
+      "city": "Zaouïa Aït Ishak",
+      "population": 13299
+    },
+    {
+      "id": 2531432,
+      "city": "Tahannout",
+      "population": 13215
+    },
+    {
+      "id": 2543394,
+      "city": "Ifrane",
+      "population": 13000
+    },
+    {
+      "id": 2541805,
+      "city": "Moulay Driss Zerhoun",
+      "population": 12683
+    },
+    {
+      "id": 2552545,
+      "city": "Dar Ould Zidouh",
+      "population": 12547
+    },
+    {
+      "id": 2548851,
+      "city": "Figuig",
+      "population": 12516
+    },
+    {
+      "id": 2555009,
+      "city": "Boudenib",
+      "population": 12419
+    },
+    {
+      "id": 2532420,
+      "city": "Jem’at Oulad ’Abbou",
+      "population": 12338
+    },
+    {
+      "id": 2545051,
+      "city": "Jamaat Shaim",
+      "population": 12285
+    },
+    {
+      "id": 2527366,
+      "city": "Tissa",
+      "population": 12224
+    },
+    {
+      "id": 2555885,
+      "city": "Bni Drar",
+      "population": 11939
+    },
+    {
+      "id": 2539829,
+      "city": "Oulad Embarek",
+      "population": 11840
+    },
+    {
+      "id": 2561539,
+      "city": "Agdz",
+      "population": 11663
+    },
+    {
+      "id": 12718662,
+      "city": "Hattane",
+      "population": 11594
+    },
+    {
+      "id": 2530843,
+      "city": "Tamanar",
+      "population": 11557
+    },
+    {
+      "id": 2529411,
+      "city": "Tassila",
+      "population": 11419
+    },
+    {
+      "id": 2540716,
+      "city": "Oued Amlil",
+      "population": 11362
+    },
+    {
+      "id": 2537611,
+      "city": "Sebt Bni Garfett",
+      "population": 11311
+    },
+    {
+      "id": 2544334,
+      "city": "Khenichet-sur Ouerrha",
+      "population": 11241
+    },
+    {
+      "id": 2558414,
+      "city": "Almis du Guigou",
+      "population": 11060
+    },
+    {
+      "id": 2560905,
+      "city": "Aïn Cheggag",
+      "population": 11055
+    },
+    {
+      "id": 12718668,
+      "city": "Zoualet",
+      "population": 10985
+    },
+    {
+      "id": 2532821,
+      "city": "Sidi Yahya Zaer",
+      "population": 10926
+    },
+    {
+      "id": 2533178,
+      "city": "Sidi Rahhal",
+      "population": 10817
+    },
+    {
+      "id": 2564788,
+      "city": "Aklim",
+      "population": 10586
+    },
+    {
+      "id": 2539114,
+      "city": "Oulad Yaïch",
+      "population": 10560
+    },
+    {
+      "id": 2540698,
+      "city": "Oued Laou",
+      "population": 10553
+    },
+    {
+      "id": 12718661,
+      "city": "Ouaouizeght",
+      "population": 10318
+    },
+    {
+      "id": 12718678,
+      "city": "El Ouatia",
+      "population": 10149
+    },
+    {
+      "id": 2535534,
+      "city": "Sidi Bou Othmane",
+      "population": 10025
+    },
+    {
+      "id": 2565267,
+      "city": "Mhamid",
+      "population": 10000
+    },
+    {
+      "id": 10955770,
+      "city": "Cap Negro II",
+      "population": 10000
+    },
+    {
+      "id": 2530641,
+      "city": "Tameslouht",
+      "population": 9929
+    },
+    {
+      "id": 2530923,
+      "city": "Talsint",
+      "population": 9914
+    },
+    {
+      "id": 2548769,
+      "city": "Foum Zguid",
+      "population": 9812
+    },
+    {
+      "id": 2527925,
+      "city": "Tinajdad",
+      "population": 9764
+    },
+    {
+      "id": 2558424,
+      "city": "Al M’aziz",
+      "population": 9719
+    },
+    {
+      "id": 2527641,
+      "city": "Tirhassaline",
+      "population": 9620
+    },
+    {
+      "id": 2537802,
+      "city": "Saidia",
+      "population": 9587
+    },
+    {
+      "id": 12718674,
+      "city": "Oulad M'Rah",
+      "population": 9496
+    },
+    {
+      "id": 12718660,
+      "city": "Ighram Laalam",
+      "population": 9467
+    },
+    {
+      "id": 12718673,
+      "city": "Sidi Ali Ben Hamdouche",
+      "population": 9463
+    },
+    {
+      "id": 2528981,
+      "city": "Tendrara",
+      "population": 9289
+    },
+    {
+      "id": 2555610,
+      "city": "Bni Tajjit",
+      "population": 9269
+    },
+    {
+      "id": 2550016,
+      "city": "Al Qbab",
+      "population": 9112
+    },
+    {
+      "id": 2532434,
+      "city": "Souq Al Had Bradya",
+      "population": 9080
+    },
+    {
+      "id": 2526710,
+      "city": "Tounfit",
+      "population": 8920
+    },
+    {
+      "id": 12718685,
+      "city": "Zirara",
+      "population": 8735
+    },
+    {
+      "id": 11024543,
+      "city": "Bouderbala",
+      "population": 8634
+    },
+    {
+      "id": 2548320,
+      "city": "Had Kourt",
+      "population": 8564
+    },
+    {
+      "id": 2550749,
+      "city": "Laouamra",
+      "population": 8509
+    },
+    {
+      "id": 2541068,
+      "city": "Oualidia",
+      "population": 8484
+    },
+    {
+      "id": 2538392,
+      "city": "Ras Kebdana",
+      "population": 8277
+    },
+    {
+      "id": 2541833,
+      "city": "Moulay Bousselham",
+      "population": 8050
+    },
+    {
+      "id": 2542616,
+      "city": "Melqa el Ouidane",
+      "population": 8009
+    },
+    {
+      "id": 2529245,
+      "city": "Taznakht",
+      "population": 7950
+    },
+    {
+      "id": 10965229,
+      "city": "Souq Khmis Aït Yadine",
+      "population": 7908
+    },
+    {
+      "id": 2526104,
+      "city": "Zayda",
+      "population": 7831
+    },
+    {
+      "id": 12718659,
+      "city": "Kahf Nssar",
+      "population": 7821
+    },
+    {
+      "id": 10640347,
+      "city": "Sidi Ahmed",
+      "population": 7781
+    },
+    {
+      "id": 2560940,
+      "city": "Ain Aicha",
+      "population": 7759
+    },
+    {
+      "id": 2554389,
+      "city": "Boulemane",
+      "population": 7757
+    },
+    {
+      "id": 2531171,
+      "city": "Talat-n-Ya’qoub",
+      "population": 7702
+    },
+    {
+      "id": 2558667,
+      "city": "Akka",
+      "population": 7501
+    },
+    {
+      "id": 2557310,
+      "city": "Aghbala",
+      "population": 7365
+    },
+    {
+      "id": 2531014,
+      "city": "Taliouine",
+      "population": 7345
+    },
+    {
+      "id": 2529777,
+      "city": "Tarhjicht",
+      "population": 7316
+    },
+    {
+      "id": 2551836,
+      "city": "Douar el Caïd el Gueddari",
+      "population": 7254
+    },
+    {
+      "id": 2548196,
+      "city": "Haj Kaddour",
+      "population": 7106
+    },
+    {
+      "id": 2552975,
+      "city": "Ben Qarrich",
+      "population": 7021
+    },
+    {
+      "id": 2548676,
+      "city": "Ghafsaï",
+      "population": 6946
+    },
+    {
+      "id": 12718689,
+      "city": "Fam El Hisn",
+      "population": 6937
+    },
+    {
+      "id": 2531877,
+      "city": "Tafraout",
+      "population": 6928
+    },
+    {
+      "id": 2544367,
+      "city": "Khemis Sahel",
+      "population": 6816
+    },
+    {
+      "id": 8556357,
+      "city": "Sidi Bouzid",
+      "population": 6741
+    },
+    {
+      "id": 9645313,
+      "city": "Gueltat Zemmour",
+      "population": 6740
+    },
+    {
+      "id": 2536047,
+      "city": "Sidi Bibi",
+      "population": 6728
+    },
+    {
+      "id": 11471726,
+      "city": "Oulad El Rhadabne",
+      "population": 6717
+    },
+    {
+      "id": 2532405,
+      "city": "Souq at Tlata des Loulad",
+      "population": 6614
+    },
+    {
+      "id": 2556377,
+      "city": "Bab Taza",
+      "population": 6448
+    },
+    {
+      "id": 2545346,
+      "city": "Itzer",
+      "population": 6438
+    },
+    {
+      "id": 2532440,
+      "city": "Foum Jam’a",
+      "population": 6359
+    },
+    {
+      "id": 11025160,
+      "city": "Lemhaya",
+      "population": 6354
+    },
+    {
+      "id": 11131249,
+      "city": "Souk El Arba Des Aït Baha",
+      "population": 6189
+    },
+    {
+      "id": 2548601,
+      "city": "Gourrama",
+      "population": 6129
+    },
+    {
+      "id": 10933159,
+      "city": "Had Oulad Zbair",
+      "population": 6099
+    },
+    {
+      "id": 2532918,
+      "city": "Sidi Smai’il",
+      "population": 6076
+    },
+    {
+      "id": 2540953,
+      "city": "Aït Ouaoumana",
+      "population": 6001
+    },
+    {
+      "id": 2544815,
+      "city": "Kariat Arkmane",
+      "population": 5882
+    },
+    {
+      "id": 2532646,
+      "city": "Skhour Rehamna",
+      "population": 5835
+    },
+    {
+      "id": 2463161,
+      "city": "Aousserd",
+      "population": 5832
+    },
+    {
+      "id": 2558766,
+      "city": "Ajdir",
+      "population": 5802
+    },
+    {
+      "id": 2541843,
+      "city": "Moulay Bou ’azza",
+      "population": 5753
+    },
+    {
+      "id": 2550681,
+      "city": "Arbaa Laaounate",
+      "population": 5661
+    },
+    {
+      "id": 2531453,
+      "city": "Dhar Souk",
+      "population": 5658
+    },
+    {
+      "id": 2529923,
+      "city": "Tarfaya",
+      "population": 5615
+    },
+    {
+      "id": 2554130,
+      "city": "Boureït",
+      "population": 5434
+    },
+    {
+      "id": 2560813,
+      "city": "Aïn Leuh",
+      "population": 5426
+    },
+    {
+      "id": 2549150,
+      "city": "Tlet El Hanchane",
+      "population": 5421
+    },
+    {
+      "id": 2552407,
+      "city": "Debdou",
+      "population": 5416
+    },
+    {
+      "id": 10984425,
+      "city": "Ain Karma",
+      "population": 5372
+    },
+    {
+      "id": 2536383,
+      "city": "Sidi Allal Tazi",
+      "population": 5317
+    },
+    {
+      "id": 2568012,
+      "city": "Taghazout",
+      "population": 5233
+    },
+    {
+      "id": 2527055,
+      "city": "Tiztoutine",
+      "population": 5224
+    },
+    {
+      "id": 10869575,
+      "city": "Bellaa",
+      "population": 5186
+    },
+    {
+      "id": 12718677,
+      "city": "Lakhsas",
+      "population": 5163
+    }
+  ]
+}

@@ -695,7 +695,7 @@ test('#931 Info exposes canonical representation after market value, with stable
  assert.equal(model.rosterSortProjection(new URLSearchParams('?view=stats&sort=agent')),'info');
 });
 
-test('Roster accepts FC and legacy contract invalidation nonces without duplicate reads',()=>{
+test('Roster accepts FC contract invalidation nonces without duplicate reads',()=>{
  const source=read('assets/club-page.js');
  const start=source.indexOf('  const rosterSignalKey='),end=source.indexOf("  document.addEventListener('visibilitychange'",start);
  assert.ok(start>=0&&end>start);
@@ -708,13 +708,13 @@ test('Roster accepts FC and legacy contract invalidation nonces without duplicat
  let invalidations=0;
  const mount=new Function('localStorage','window','clearRosterReads','rosterCacheClubKey','selected','refreshClubRoster','paintRoster','lifetimeSignal','isActive','let rosterSnapshot;'+fragment);
  mount(localStorage,window,()=>{invalidations++},null,{view:'roster'},()=>{},()=>{},lifetimeSignal,()=>active);
- assert.equal(signals.size,3);for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
- const canonical='fc:roster-contracts:v1',legacy='fa:roster-contracts:v1',storage=key=>listeners.get('storage')({key});
- values.set(legacy,'legacy-1');storage(legacy);assert.equal(invalidations,1);
- values.set(canonical,'legacy-1');storage(canonical);assert.equal(invalidations,1);
+ assert.equal(signals.size,2);for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
+ const canonical='fc:roster-contracts:v1',storage=key=>listeners.get('storage')({key});
+ values.set(canonical,'new-1');storage(canonical);assert.equal(invalidations,1);
+ storage(canonical);assert.equal(invalidations,1);
  values.set(canonical,'new-2');listeners.get('fc:roster-contracts-changed')();assert.equal(invalidations,2);
- listeners.get('fa:roster-contracts-changed')();storage(canonical);assert.equal(invalidations,2);
- values.set(legacy,'legacy-3');listeners.get('fa:roster-contracts-changed')();assert.equal(invalidations,3);
+ listeners.get('fc:roster-contracts-changed')();storage(canonical);assert.equal(invalidations,2);
+ values.set(canonical,'new-3');listeners.get('fc:roster-contracts-changed')();assert.equal(invalidations,3);
  values.set(canonical,'new-4');storage('unrelated');assert.equal(invalidations,3);
  storage(canonical);assert.equal(invalidations,4);
  values.delete(canonical);storage(canonical);assert.equal(invalidations,4);

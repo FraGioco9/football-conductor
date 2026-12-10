@@ -109,30 +109,31 @@ test('Preview Back restores only normalized generator options through transient 
  assert.match(preview,/history\.back\(\)/);
  assert.doesNotMatch(preview,/history\.replaceState\(\{[^}]*candidates/);
  assert.match(preview,/location\.reload\(\)/);
- assert.match(generator,/win\.history\.state\?\.fcAdminGeneratorOptions\?\?win\.history\.state\?\.faAdminGeneratorOptions/);
+ assert.match(generator,/win\.history\.state\?\.fcAdminGeneratorOptions;/);
  assert.match(generator,/win\.history\.replaceState\(null/);
  assert.match(generator,/if\(key==='attributes'/);
  assert.doesNotMatch(generator,/nextSeed/);
  assert.doesNotMatch(preview,/back\.href='\/admin\/players\?nextSeed='/);
  assert.match(preview,/saved=info\.status==='committed'/);
- assert.match(preview,/if\(\/\^fa-auto-/);
+ assert.match(preview,/if\(\/\^\(\?:fc-auto-\|fa-auto-\)/);
 });
 
 test('Returning from an automatic preview does not pin the one-time auto seed',()=>{
  const generator=read('assets/admin-players.js');
- assert.match(generator,/if\(key==='seed'&&typeof value==='string'&&\/\^fa-auto-/);
+ assert.match(generator,/if\(key==='seed'&&typeof value==='string'&&\/\^\(\?:fc-auto-\|fa-auto-\)/);
  assert.match(generator,/\)continue;\s+if\(key==='attributes'/);
 });
 
 test('Generator Primary suitability min/max inputs reuse the existing inclusive API contract',()=>{
  const require=createRequire(import.meta.url);
  const {makeOptions}=require('../assets/admin-players.js');
- assert.deepEqual(makeOptions({}),{});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'65',primarySuitabilityMax:'80'}),{primarySuitability:[65,80]});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'70'}),{primarySuitability:[70,90]});
- assert.deepEqual(makeOptions({primarySuitabilityMax:'80'}),{primarySuitability:[1,80]});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'75',primarySuitabilityMax:'75'}),{primarySuitability:75});
- assert.deepEqual(makeOptions({primarySuitabilityMin:'1',primarySuitabilityMax:'90'}),{primarySuitability:[1,90]});
+ assert.deepEqual(makeOptions({}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'});
+ assert.equal(makeOptions({preferredFoot:'both'}).preferredFoot,'both');
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'65',primarySuitabilityMax:'80'}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',primarySuitability:[65,80]});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'70'}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',primarySuitability:[70,90]});
+ assert.deepEqual(makeOptions({primarySuitabilityMax:'80'}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',primarySuitability:[1,80]});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'75',primarySuitabilityMax:'75'}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',primarySuitability:75});
+ assert.deepEqual(makeOptions({primarySuitabilityMin:'1',primarySuitabilityMax:'90'}),{secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01',primarySuitability:[1,90]});
  for(const raw of [
   {primarySuitabilityMin:'0'},{primarySuitabilityMax:'91'},
   {primarySuitabilityMin:'80',primarySuitabilityMax:'70'},
@@ -151,7 +152,7 @@ test('Committed drafts remain inspectable while automatic seeds stay unpinned',(
  assert.match(backend,/const candidates(?::Data\[\])?=stored\.map\(\(player,index\)=>\(\{\.\.\.player,marketValueBaseCc:calculatePlayerMarketValueBaseCc\(player as unknown as MarketValueInput\),preview_id:'trial-'/);
  assert.match(backend,/status:draft\.status/);
  assert.match(preview,/saved=info\.status==='committed'/);
- assert.doesNotMatch(preview,/options\.seed='fa-next-'/);
+ assert.doesNotMatch(preview,/options\.seed='fc-next-'/);
  assert.match(detail,/previewCommitted=draft\.status==='committed'/);
  assert.match(detail,/p\.preview_id!==undefined/);
 });
@@ -229,13 +230,13 @@ test('#915 S0-54 preview action failures use localized retry feedback',()=>{
  assert.ok(!source.includes("tr().error+': '+e.message"));
 });
 
-test('Generator history handoff prefers FC options and consumes legacy entries without storing candidate data',()=>{
+test('Generator history handoff restores FC options only, rejecting legacy entries',()=>{
  const generator=read('assets/admin-players.js');
  const expression=generator.match(/const restored=([^;]+);/)?.[1];
  assert.ok(expression);
  const restore=new Function('win','return '+expression);
  const legacy={seed:'old'},canonical={seed:'new'};
- assert.equal(restore({history:{state:{faAdminGeneratorOptions:legacy}}}),legacy);
+ assert.equal(restore({history:{state:{faAdminGeneratorOptions:legacy}}}),undefined);
  assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical,faAdminGeneratorOptions:legacy}}}),canonical);
  assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical}}}),canonical);
  assert.equal(restore({history:{state:null}}),undefined);

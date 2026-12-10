@@ -1,0 +1,506 @@
+{
+  "code": "TUR",
+  "rank": 31,
+  "cities": [
+    {
+      "id": 745044,
+      "city": "Istanbul",
+      "population": 15701602
+    },
+    {
+      "id": 323786,
+      "city": "Ankara",
+      "population": 3517182
+    },
+    {
+      "id": 750269,
+      "city": "Bursa",
+      "population": 3101833
+    },
+    {
+      "id": 311046,
+      "city": "İzmir",
+      "population": 2938292
+    },
+    {
+      "id": 314830,
+      "city": "Gaziantep",
+      "population": 2222415
+    },
+    {
+      "id": 316541,
+      "city": "Diyarbakır",
+      "population": 1833684
+    },
+    {
+      "id": 325363,
+      "city": "Adana",
+      "population": 1816750
+    },
+    {
+      "id": 308464,
+      "city": "Kayseri",
+      "population": 1452458
+    },
+    {
+      "id": 306571,
+      "city": "Konya",
+      "population": 1433861
+    },
+    {
+      "id": 323777,
+      "city": "Antalya",
+      "population": 1335002
+    },
+    {
+      "id": 747323,
+      "city": "Esenyurt",
+      "population": 983571
+    },
+    {
+      "id": 315202,
+      "city": "Eskişehir",
+      "population": 921630
+    },
+    {
+      "id": 6955677,
+      "city": "Çankaya",
+      "population": 792189
+    },
+    {
+      "id": 742394,
+      "city": "Küçükçekmece",
+      "population": 792030
+    },
+    {
+      "id": 315368,
+      "city": "Erzurum",
+      "population": 767848
+    },
+    {
+      "id": 304922,
+      "city": "Malatya",
+      "population": 750491
+    },
+    {
+      "id": 751324,
+      "city": "Bağcılar",
+      "population": 740069
+    },
+    {
+      "id": 7627067,
+      "city": "Bahçelievler",
+      "population": 576799
+    },
+    {
+      "id": 738377,
+      "city": "Ümraniye",
+      "population": 573265
+    },
+    {
+      "id": 304531,
+      "city": "Mersin",
+      "population": 537842
+    },
+    {
+      "id": 10346824,
+      "city": "Nilüfer",
+      "population": 536365
+    },
+    {
+      "id": 298117,
+      "city": "Van",
+      "population": 525016
+    },
+    {
+      "id": 738329,
+      "city": "Üsküdar",
+      "population": 524452
+    },
+    {
+      "id": 747340,
+      "city": "Esenler",
+      "population": 520235
+    },
+    {
+      "id": 7628420,
+      "city": "Sancaktepe",
+      "population": 489848
+    },
+    {
+      "id": 7701384,
+      "city": "Karabağlar",
+      "population": 479338
+    },
+    {
+      "id": 320857,
+      "city": "Bornova",
+      "population": 452479
+    },
+    {
+      "id": 321836,
+      "city": "Batman",
+      "population": 452157
+    },
+    {
+      "id": 8074174,
+      "city": "Muratpaşa",
+      "population": 450000
+    },
+    {
+      "id": 298333,
+      "city": "Şanlıurfa",
+      "population": 449549
+    },
+    {
+      "id": 315808,
+      "city": "Elazığ",
+      "population": 443363
+    },
+    {
+      "id": 7628416,
+      "city": "Sultangazi",
+      "population": 436935
+    },
+    {
+      "id": 741763,
+      "city": "Maltepe",
+      "population": 427040
+    },
+    {
+      "id": 6947640,
+      "city": "Beylikdüzü",
+      "population": 415290
+    },
+    {
+      "id": 323779,
+      "city": "Antakya",
+      "population": 399045
+    },
+    {
+      "id": 740264,
+      "city": "Samsun",
+      "population": 394050
+    },
+    {
+      "id": 310859,
+      "city": "Kahramanmaraş",
+      "population": 384953
+    },
+    {
+      "id": 298299,
+      "city": "Uşak",
+      "population": 369433
+    },
+    {
+      "id": 324190,
+      "city": "Alanya",
+      "population": 364180
+    },
+    {
+      "id": 6947637,
+      "city": "Ataşehir",
+      "population": 361615
+    },
+    {
+      "id": 7628419,
+      "city": "Sultanbeyli",
+      "population": 358201
+    },
+    {
+      "id": 747158,
+      "city": "Fatih",
+      "population": 356025
+    },
+    {
+      "id": 299817,
+      "city": "Tarsus",
+      "population": 350732
+    },
+    {
+      "id": 308988,
+      "city": "Karşıyaka",
+      "population": 339624
+    },
+    {
+      "id": 306641,
+      "city": "Konak",
+      "population": 332277
+    },
+    {
+      "id": 324496,
+      "city": "Aksaray",
+      "population": 327575
+    },
+    {
+      "id": 739549,
+      "city": "Şişli",
+      "population": 314684
+    },
+    {
+      "id": 317109,
+      "city": "Denizli",
+      "population": 313238
+    },
+    {
+      "id": 325330,
+      "city": "Adıyaman",
+      "population": 290883
+    },
+    {
+      "id": 752850,
+      "city": "Adapazarı",
+      "population": 286787
+    },
+    {
+      "id": 747014,
+      "city": "Gebze",
+      "population": 281436
+    },
+    {
+      "id": 737071,
+      "city": "Zeytinburnu",
+      "population": 280896
+    },
+    {
+      "id": 11238838,
+      "city": "Merkezefendi",
+      "population": 280341
+    },
+    {
+      "id": 748879,
+      "city": "Çorum",
+      "population": 269595
+    },
+    {
+      "id": 300619,
+      "city": "Sivas",
+      "population": 264022
+    },
+    {
+      "id": 325303,
+      "city": "Afyonkarahisar",
+      "population": 251799
+    },
+    {
+      "id": 311111,
+      "city": "İskenderun",
+      "population": 251682
+    },
+    {
+      "id": 750662,
+      "city": "Beykoz",
+      "population": 246833
+    },
+    {
+      "id": 738648,
+      "city": "Trabzon",
+      "population": 244083
+    },
+    {
+      "id": 304827,
+      "city": "Manisa",
+      "population": 243971
+    },
+    {
+      "id": 322165,
+      "city": "Balıkesir",
+      "population": 238151
+    },
+    {
+      "id": 741100,
+      "city": "Ordu",
+      "population": 229214
+    },
+    {
+      "id": 320257,
+      "city": "Çiğli",
+      "population": 214065
+    },
+    {
+      "id": 303195,
+      "city": "Osmaniye",
+      "population": 202837
+    },
+    {
+      "id": 748893,
+      "city": "Çorlu",
+      "population": 202578
+    },
+    {
+      "id": 751868,
+      "city": "Arnavutköy",
+      "population": 198165
+    },
+    {
+      "id": 745028,
+      "city": "İzmit",
+      "population": 196571
+    },
+    {
+      "id": 747764,
+      "city": "Düzce",
+      "population": 194097
+    },
+    {
+      "id": 6947639,
+      "city": "Başakşehir",
+      "population": 193750
+    },
+    {
+      "id": 307654,
+      "city": "Kırıkkale",
+      "population": 186960
+    },
+    {
+      "id": 305268,
+      "city": "Kütahya",
+      "population": 185008
+    },
+    {
+      "id": 750516,
+      "city": "Bolu",
+      "population": 184682
+    },
+    {
+      "id": 747712,
+      "city": "Edirne",
+      "population": 180002
+    },
+    {
+      "id": 309527,
+      "city": "Karaman",
+      "population": 175390
+    },
+    {
+      "id": 300614,
+      "city": "Siverek",
+      "population": 175341
+    },
+    {
+      "id": 311073,
+      "city": "Isparta",
+      "population": 172334
+    },
+    {
+      "id": 314133,
+      "city": "Gölbaşı",
+      "population": 165201
+    },
+    {
+      "id": 6947641,
+      "city": "Büyükçekmece",
+      "population": 163140
+    },
+    {
+      "id": 322830,
+      "city": "Aydın",
+      "population": 163022
+    },
+    {
+      "id": 315498,
+      "city": "Ereğli",
+      "population": 156253
+    },
+    {
+      "id": 298033,
+      "city": "Viranşehir",
+      "population": 154163
+    },
+    {
+      "id": 315373,
+      "city": "Erzincan",
+      "population": 150714
+    },
+    {
+      "id": 307515,
+      "city": "Kırşehir",
+      "population": 150700
+    },
+    {
+      "id": 307084,
+      "city": "Kızıltepe",
+      "population": 150174
+    },
+    {
+      "id": 749780,
+      "city": "Çanakkale",
+      "population": 143622
+    },
+    {
+      "id": 318253,
+      "city": "Cizre",
+      "population": 134041
+    },
+    {
+      "id": 745169,
+      "city": "İnegol",
+      "population": 133959
+    },
+    {
+      "id": 300808,
+      "city": "Silifke",
+      "population": 132665
+    },
+    {
+      "id": 304797,
+      "city": "Mardin",
+      "population": 129864
+    },
+    {
+      "id": 738743,
+      "city": "Tokat",
+      "population": 129702
+    },
+    {
+      "id": 321082,
+      "city": "Bingöl",
+      "population": 128935
+    },
+    {
+      "id": 746881,
+      "city": "Giresun",
+      "population": 125682
+    },
+    {
+      "id": 743882,
+      "city": "Kastamonu",
+      "population": 125622
+    },
+    {
+      "id": 748208,
+      "city": "Derince",
+      "population": 125485
+    },
+    {
+      "id": 744562,
+      "city": "Karabük",
+      "population": 125403
+    },
+    {
+      "id": 309647,
+      "city": "Ağrı",
+      "population": 124483
+    },
+    {
+      "id": 301975,
+      "city": "Samandağ",
+      "population": 123447
+    },
+    {
+      "id": 738927,
+      "city": "Tekirdağ",
+      "population": 122287
+    },
+    {
+      "id": 740483,
+      "city": "Rize",
+      "population": 119828
+    },
+    {
+      "id": 303873,
+      "city": "Nazilli",
+      "population": 119370
+    }
+  ]
+}

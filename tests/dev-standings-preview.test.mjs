@@ -13,7 +13,7 @@ import { once } from "node:events";
 import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
 import { fileURLToPath } from "node:url";
-import { createPreviewStandings, createPreviewClubHistory } from "../tools/dev-standings-preview-data.mjs";
+import { createPreviewStandings, createPreviewClubHistory, createPreviewPostseason, PREVIEW_SCHEMA_VERSION } from "../tools/dev-standings-preview-data.mjs";
 import { createPreviewServer, allowsNavigationPreview, resetPlayerProgressionDebugOnReload } from "../tools/dev-standings-preview.mjs";
 import { createTrainingDebugTransport, normalizeTrainingDebugSettings } from "../tools/dev-training-preview.mjs";
 import { resolveDebugWidgetPosition } from "../tools/dev-debug-widget.mjs";
@@ -92,13 +92,13 @@ test("DEBUG-SEASON-CONTROL: Debug seasons persist without changing the viewed ro
  const source=client.slice(client.indexOf('async function setDebugProgress('),client.indexOf('async function resetPreview('));
  assert.ok(source,'Season control must update the shared competition route');
  const changes=[],stored=new Map();
- const context={devWorldClock:{publish(){}},debugSeason:1,matchdays:0,progressRevision:0,SEASON_KEY:'season',DAY_KEY:'world-day',ROUNDS_KEY:'days',sessionStorage:{getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,value)},
+ const context={DEBUG_MAX_SEASON:6,devWorldClock:{publish(){}},debugSeason:1,matchdays:0,progressRevision:0,SEASON_KEY:'season',DAY_KEY:'world-day',ROUNDS_KEY:'days',sessionStorage:{getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,value)},
   refreshProgress:async()=>true,window:{fcCompetitionRoute:{set:next=>changes.push(next)}}};
  const setSeason=runWithModel(source+';setSeason',context);
- for(const season of [0,1,2,3,4])assert.equal(await setSeason(season),true);
- for(const season of [-1,5,1.5,NaN])assert.equal(await setSeason(season),false);
+ for(const season of [0,1,2,3,4,5,6])assert.equal(await setSeason(season),true);
+ for(const season of [-1,7,1.5,NaN])assert.equal(await setSeason(season),false);
  assert.deepEqual(changes,[]);
- assert.equal(context.debugSeason,4);assert.equal(stored.get('season'),'4');
+ assert.equal(context.debugSeason,6);assert.equal(stored.get('season'),'6');
 });
 
 test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset preview",async()=>{
@@ -123,6 +123,16 @@ test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset previe
  context.previewState='ON';finishBoot(undefined);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(context.previewState,'ON');
+});
+
+test("DEV fictional result seed schema v2 is canonical and replayable",()=>{
+ assert.equal(PREVIEW_SCHEMA_VERSION,2);
+ const source=read("tools/dev-standings-preview-data.mjs").toString();
+ assert.ok(source.includes("FC-STANDINGS-DEV-v"));
+ assert.ok(source.includes("FC-POSTSEASON-DEV-v"));
+ const division=manifest.divisions[0];
+ assert.deepEqual(createPreviewStandings(division,30,1),createPreviewStandings(division,30,1));
+ assert.deepEqual(createPreviewPostseason(division,33,1),createPreviewPostseason(division,33,1));
 });
 
 test("DEV-LEAGUES: deterministic complete 16x16 standings and 1,920 DEV fixture objects", () => {
@@ -194,9 +204,9 @@ test("DEV-LEAGUES: deterministic complete 16x16 standings and 1,920 DEV fixture 
   assert.equal(snapshots.length, 16);
 });
 
-test("DEV-SEASONS: seasons 1–4 generate deterministic, distinct fictional schedules", () => {
+test("DEV-SEASONS: seasons 1–6 generate deterministic, distinct fictional schedules", () => {
   const division = manifest.divisions[0];
-  const seasons = [1, 2, 3, 4].map(season => createPreviewStandings(division, 30, season));
+  const seasons = [1, 2, 3, 4, 5, 6].map(season => createPreviewStandings(division, 30, season));
   for (let index = 0; index < seasons.length; index++) {
     const season = index + 1;
     const first = seasons[index];
@@ -205,9 +215,9 @@ test("DEV-SEASONS: seasons 1–4 generate deterministic, distinct fictional sche
     assert.equal(first.fixtures.length, 240);
     assert.deepEqual(createPreviewStandings(division, 30, season), first);
   }
-  assert.equal(new Set(seasons.map(model => JSON.stringify(model.fixtures))).size, 4,
+  assert.equal(new Set(seasons.map(model => JSON.stringify(model.fixtures))).size, 6,
     "each season must have a distinct deterministic schedule");
-  assert.throws(() => createPreviewStandings(division, 30, 5), /Invalid DEV season/);
+  assert.throws(() => createPreviewStandings(division, 30, 7), /Invalid DEV season/);
 });
 
 test("DEV-GATE-01: published artifact excludes all preview sources and private fixtures", () => {
@@ -1018,7 +1028,7 @@ test("CLUB-HISTORY-09: protected DEV History uses real preview match totals for 
  assert.equal(postseason.seasons[1].ongoing,false);
  assert.ok(postseason.seasons[1].memberships[0].stats.played>=30);
  assert.equal(postseason.seasons[0].memberships[0].stats.played,live.seasons[0].memberships[0].stats.played);
- assert.throws(()=>createPreviewClubHistory(division,id,{season:5,matchdays:0}),/Invalid DEV/);
+ assert.throws(()=>createPreviewClubHistory(division,id,{season:7,matchdays:0}),/Invalid DEV/);
  const devClient=read("tools/dev-competition-stats-client.mjs").toString();
  const publicClient=read("assets/club-page.js").toString();
  assert.match(devClient,/fc:club-history-preview/,'the protected DEV client publishes this History view');

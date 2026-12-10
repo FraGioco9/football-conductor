@@ -129,11 +129,14 @@ async function readExitReplay(db:Database,session:ClubSessionIdentity,input:Exit
  if(prior[1].results.length){
   const row=prior[1].results[0];
   if(row.actor_id!==actor||row.request_hash!==hash||row.contract_id!==input.contractId||row.kind!==input.action)throw new ApiError(409,'coach_request_conflict');
-  if(input.action!=='license_acquired'){
-   const evidence=await db.batch([clubSessionGuard(db,session,now),
-    financialExitProof(db,eventId,input.contractId,input.action,actor,input.expectedVersion)]);
-   if(evidence[1].results.length!==1)throw new ApiError(409,'coach_termination_evidence_invalid');
-  }
+  // Acquisition has no canonical coupled custody-fulfillment receipt yet.
+  // Neither an isolated exit event nor a closed term proves a fulfilled
+  // commercial right. Do not report replay success until #781 supplies
+  // immutable, linked fulfillment evidence and its authenticated verifier.
+  if(input.action==='license_acquired')throw new ApiError(409,'coach_termination_evidence_invalid');
+  const evidence=await db.batch([clubSessionGuard(db,session,now),
+   financialExitProof(db,eventId,input.contractId,input.action,actor,input.expectedVersion)]);
+  if(evidence[1].results.length!==1)throw new ApiError(409,'coach_termination_evidence_invalid');
   return true;
  }
  return false;

@@ -84,7 +84,7 @@ test('#502 both generated detail shells match canonical renderer and reserve fir
   assert.ok(style.includes('.app-player-stats-table .app-player-stats-loading .app-player-stats-skeleton-label{min-height:34px}'));
   assert.doesNotMatch(script,/localStorage|innerHTML/);
   assert.match(bootstrap,/const viewScrollKey=preview\?null:'football-conductor:player-views-scroll:'\+location\.pathname;/);
-  assert.match(bootstrap,/let raw=sessionStorage\.getItem\(viewScrollKey\)/);
+  assert.match(bootstrap,/const raw=sessionStorage\.getItem\(viewScrollKey\)/);
   assert.doesNotMatch(bootstrap,/football-architect:player-views-scroll:/);
   assert.doesNotMatch(script,/restoreViewScroll|viewScrollKey|saveViewScroll/);
   assert.match(bootstrap,/sessionStorage\.setItem\(viewScrollKey,String\(viewBar\.scrollLeft\)\)/);
@@ -116,7 +116,8 @@ test('#502 both generated detail shells match canonical renderer and reserve fir
   }else assert.doesNotMatch(html,/data-detail-view="matches"|data-detail-panel="matches"/);
   assert.doesNotMatch(html,/data-detail-view="attributes"|data-detail-group="technical"/);
   assert.match(html,/data-detail-value="nationality"/);
-  assert.match(html,/data-detail-value="secondary_nationality"/);
+  assert.match(html,/data-detail-value="birthplace"/);
+  assert.doesNotMatch(html,/data-detail-value="secondary_nationality"/);
   assert.doesNotMatch(html,/data-detail-position-value|data-detail-position-label|app-player-detail-position-line/);
   assert.match(html,/data-detail-panel="overview" role="tabpanel"/);
   assert.match(html,/data-detail-panel="info" role="tabpanel"/);
@@ -816,7 +817,7 @@ test('#634 canonical nationality is compact only in the mobile header and remain
   }
  }
  assert.match(js,/setContent\(nationalityNode,countryNode\(player\.nationality,true\)\)/);
- assert.match(js,/if\(key==='nationality'\|\|key==='secondary_nationality'\)return countryNode\(player\[key\]\)/);
+ assert.match(js,/if\(key==='nationality'\)\{[\s\S]*?wrapper\.append\(countryNode\(player\.nationality\)\);[\s\S]*?if\(player\.secondary_nationality\)wrapper\.append\(document\.createTextNode\(', '\),countryNode\(player\.secondary_nationality\)\);[\s\S]*?return wrapper;/);
  assert.match(css,/\.app-player-detail-nationality-compact,\.app-player-detail-nationality-accessible\{display:none\}/);
  assert.match(css,/@media\(max-width:620px\)[\s\S]*?\.app-player-detail-nationality-full\{display:none\}/);
  assert.match(css,/\.app-player-detail-nationality-compact,\.app-player-detail-nationality-accessible\{display:inline\}/);
@@ -1185,7 +1186,7 @@ test('NAV-PERSIST-01 Player Detail owns its public request and refuses stale cro
  assert.equal(doc.documentElement.dataset.playerDetailView,undefined);
  const next=makeRoot(),disposeNext=window.fcMountPlayerDetail(next);
  assert.equal(requests.length,2);assert.equal(requests[1].url,'/api/players/43');
- const reply=id=>({ok:true,headers:{get:()=> 'cc-denomination-v2'},json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
+ const reply=id=>({ok:true,headers:{get:name=>name.toLowerCase()==='x-fc-cc-denomination'?'cc-denomination-v2':null},json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
  requests[1].resolve(reply(43));await new Promise(resolve=>setImmediate(resolve));
  assert.equal(doc.title,'Player 43 — Football Conductor');
  requests[0].resolve(reply(42));await new Promise(resolve=>setImmediate(resolve));
@@ -1258,8 +1259,8 @@ test('#1007 denomination reader tolerates mixed versions but rejects conflicting
  for(const [values,canonical,legacy] of [
   [{},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2'},true,false],
-  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,true],
-  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},true,true],
+  [{'x-fa-cc-denomination':'cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'bad','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'bad'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2, cc-denomination-v2'},false,false],

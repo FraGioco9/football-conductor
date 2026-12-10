@@ -2,7 +2,7 @@
 
 > **Archived status — REPO-04 #358 (2026-11-06).** This document preserves the original proposal/acceptance record; its old status and activation statements do not supersede verified source, merge history or present independent provider checks.
 
-**Historical acceptance snapshot (30–31 October 2026).** The original 13/15 and PR #329 Draft/HOLD wording below is superseded by the actual merged [PR #329](https://github.com/FraGioco9/football-architect/pull/329) and closed #170 implementation/Preview technical acceptance. Preserve its previous HEAD/run evidence, but **do not claim the account feature is still unmerged**. Production activation, external delivery and operator cutover require their own approvals. [Current Auth/security](docs-auth-security-be-05.md).
+**Historical acceptance snapshot (30–31 October 2026).** The original 13/15 and PR #329 Draft/HOLD wording below is superseded by the actual merged [PR #329](https://github.com/FraGioco9/football-conductor/pull/329) and closed #170 implementation/Preview technical acceptance. Preserve its previous HEAD/run evidence, but **do not claim the account feature is still unmerged**. Production activation, external delivery and operator cutover require their own approvals. [Current Auth/security](docs-auth-security-be-05.md).
 
 ## Original implementation record (historical)
 

@@ -1,3 +1,4 @@
+import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
 import {calculatePlayerMarketValueBaseCc} from './player-market-value.mjs';
 /**
  * Server-only footballer wire projections.
@@ -18,6 +19,7 @@ export interface InternalFootballer {
   career_status?: string;
   secondary_nationality?: string | null;
   attributes?: unknown;
+  birthplace?: unknown;
 }
 export interface FootballerPublicContext {
   /** Authoritative persistent identifier (never a preview_id). */
@@ -33,10 +35,16 @@ export interface PublicFootballerCard {
   age?: number;
   career_status?: string;
 }
+export type PublicBirthplace = Readonly<{city:string;region:string;country:string}>;
+function publicBirthplace(value:unknown):PublicBirthplace|null {
+ const p=projectFootballerBirthplace(value);
+ return p===null?null:Object.freeze({city:p.city,region:p.region,country:p.country});
+}
 export interface PublicFootballerProfile extends PublicFootballerCard {
+  birthplace: PublicBirthplace|null;
   secondary_positions: readonly string[];
   height_cm?: number;
-  preferred_foot?: 'left' | 'right';
+  preferred_foot?: 'left' | 'right' | 'both';
 }
 function record(value: unknown): Record<string, unknown> {
   if (typeof value!=='object'||value===null||Array.isArray(value))
@@ -96,6 +104,7 @@ export function projectPublicFootballerProfile(
     throw new TypeError('invalid_footballer_secondary_positions');
   const out: PublicFootballerProfile={
     ...base,
+    birthplace:publicBirthplace(p.birthplace),
     secondary_positions:[...(positions as string[])]
   };
   if(p.height_cm!==undefined&&p.height_cm!==null){
@@ -104,7 +113,7 @@ export function projectPublicFootballerProfile(
     out.height_cm=p.height_cm as number;
   }
   if(p.preferred_foot!==undefined&&p.preferred_foot!==null){
-    if(p.preferred_foot!=='left'&&p.preferred_foot!=='right')
+    if(p.preferred_foot!=='left'&&p.preferred_foot!=='right'&&p.preferred_foot!=='both')
       throw new TypeError('invalid_footballer_preferred_foot');
     out.preferred_foot=p.preferred_foot;
   }
@@ -129,10 +138,11 @@ export interface PublicFootballerDirectoryRecord {
  readonly display_name:string;
  readonly nationality:string;
  readonly secondary_nationality:string|null;
+ readonly birthplace:PublicBirthplace|null;
  readonly age:number;
  readonly career_status:string;
  readonly height_cm:number;
- readonly preferred_foot:'left'|'right';
+ readonly preferred_foot:'left' | 'right' | 'both';
  readonly primary_position:string;
  readonly secondary_positions:readonly string[];
  readonly attributes:Readonly<Record<PublicFootballerAttribute,number>>;
@@ -159,6 +169,7 @@ export function projectPublicFootballerDirectoryRecord(
   display_name:base.display_name,
   nationality:base.nationality,
   secondary_nationality:optionalText(raw.secondary_nationality,'secondary_nationality')??null,
+  birthplace:base.birthplace,
   age:base.age,
   career_status:base.career_status,
   height_cm:base.height_cm,

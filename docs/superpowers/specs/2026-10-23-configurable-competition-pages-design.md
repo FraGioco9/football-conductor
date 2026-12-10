@@ -76,7 +76,7 @@ Migration preserves these sporting outcomes and current DEV result semantics; it
 
 ### Sovereign and Federation cups
 
-Use the governing decisions in [issue #234](https://github.com/FraGioco9/football-architect/issues/234): 24 clubs, three per country, three pots, six distinct league opponents, three home and three away, no domestic opponents in the league phase, 12 games per round and 72 league-phase games.
+Use the governing decisions in [issue #234](https://github.com/FraGioco9/football-conductor/issues/234): 24 clubs, three per country, three pots, six distinct league opponents, three home and three away, no domestic opponents in the league phase, 12 games per round and 72 league-phase games.
 
 Use the approved table ordering: points, goal difference, goals for, wins, away goals, away wins, opponents' points sum, opponents' goal-difference sum, opponents' goals-for sum, stable composite club ID. Ranks 1–4 advance directly to quarterfinals; 5–12 enter playoffs; 13–24 are eliminated.
 

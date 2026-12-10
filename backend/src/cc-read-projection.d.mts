@@ -1,4 +1,4 @@
-export const CC_DETAIL_HEADERS:Readonly<{'X-FC-CC-Denomination':'cc-denomination-v2','X-FA-CC-Denomination':'cc-denomination-v2'}>;
+export const CC_DETAIL_HEADERS:Readonly<{'X-FC-CC-Denomination':'cc-denomination-v2'}>;
 
 export function projectCcPlayers(data:unknown):unknown;
 export function projectCcDetail(data:unknown):unknown;

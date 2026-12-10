@@ -13,7 +13,9 @@ Owner-approved product name (issue #606). The kit was approved and activated in 
 
 Favicons: [SVG](favicon.svg), [32px PNG](favicon-32.png), [ICO](favicon.ico) (16/24/32/48/64px). The compact icon intentionally uses a graphite rounded tile and thicker simplified pitch markings, for contrast on both browser themes. At 16px details are reduced; the recognizable silhouette is the priority. Monochrome field markings are transparent knockouts via an SVG luminance mask (white/black mask values are not artwork colors). SVG variants use only the existing brand color values. Owner approved the full vector kit on 2026-11-30. Domain and commercial trademark clearance are still open.
 
-## Activation (separate stable implementation, no partial public rename)
+## Original activation procedure (historical)
+
+> Superseded for current source by the merged #1036 and its exact-main certification in #1017. The historical instructions below document the original display-name-only activation, not the current browser storage, currency, cookie or protocol contract. For present release/rollback authority use #1017 and [Manual Cloudflare DEV Preview](../../manual-cloudflare-dev-preview.md).
 
 1. Review the eight staged wordmarks against the active variants at actual desktop and mobile sizes, dark/light and mono. Review the approved baton/pitch concept in its reconstructed symbol, wordmarks and compact favicon.
 2. Search the exact checkout for case-insensitive display-name occurrences, including `Football Architect`, `FOOTBALL ARCHITECT`, localized accessible names, metadata, title suffixes, email subjects and tests. Classify technical identifiers, historical evidence, economy references and user-facing strings before replacement. Preserve ARC/$ARC, existing persistent IDs, storage keys, cookies, API routes and resource names; any credit rename needs a distinct decision.

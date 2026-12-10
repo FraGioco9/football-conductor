@@ -64,7 +64,7 @@ it('HTTP enforces unified Player origin, CSRF and read/write privileges',async()
  await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
   .bind(playerDigest,playerId,1,playerCsrfDigest,now-100,now-1,now+1000).run();
  const req=(headers:Record<string,string>={},value:unknown=command())=>new Request('http://localhost:2000/api/admin/seasons/events/reschedule',{
-  method:'POST',headers:{'Content-Type':'application/json',Origin:env.PLAYER_ORIGIN,Cookie:'fa_player_local='+playerToken,
+  method:'POST',headers:{'Content-Type':'application/json',Origin:env.PLAYER_ORIGIN,Cookie:'fc_player_local='+playerToken,
   'X-CSRF-Token':playerCsrf,'Idempotency-Key':'event-http-reschedule-0001',...headers},body:JSON.stringify(value)});
  for(const headers of [{Cookie:''},{Origin:'https://evil.example'},{'X-CSRF-Token':''}] as Record<string,string>[])
   expect((await handleAdmin(req(headers),env)).status).toBeGreaterThanOrEqual(400);

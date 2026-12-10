@@ -126,7 +126,7 @@ try{
    route,scenario,requestCount,observedRequestCount,incomplete:!!incomplete,errorResponses,repeatedRequestCandidates,skipped:!!skipped
   }));
   const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  const directory=join(process.env.RUNNER_TEMP||state,'fa-ci-artifacts');
+  const directory=join(process.env.RUNNER_TEMP||state,'fc-ci-artifacts');
   await mkdir(directory,{recursive:true});
   const artifact={schemaVersion:1,head,environment:'disposable local Worker/D1; anonymous Chromium; world reset to synthetic Season 0',
    syntheticPopulation:{players:250,affiliations:{'IT-1':73,'IT-2':37},persistent:false},

@@ -56,6 +56,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/intent-driven-solo-carry.mjs': 'match-engine/src/intent-driven-solo-carry.mjs',
   '/__fc_match_engine__/native-fixed-carry-impulse.mjs': 'match-engine/src/native-fixed-carry-impulse.mjs',
   '/__fc_match_engine__/native-carry-contact-events.mjs': 'match-engine/src/native-carry-contact-events.mjs',
+  '/__fc_match_engine__/canonical-action-recorder.mjs': 'match-engine/src/canonical-action-recorder.mjs',
   '/__fc_match_engine__/native-open-carry-cycle.mjs': 'match-engine/src/native-open-carry-cycle.mjs',
   '/__fc_match_engine__/native-sole-brake-policy.mjs': 'match-engine/src/native-sole-brake-policy.mjs',
   '/__fc_match_engine__/physical-receiving-cushion-m25.mjs': 'match-engine/src/physical-receiving-cushion-m25.mjs',
@@ -500,7 +501,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       }
       // A match navigation always returns the already reserved static shell.
       // Official identity/theme are fetched by match-detail.js after first paint.
-      if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+      if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       // The local Training fixture is an isolated browser transport, not a
       // private API override. Public/hosted Preview keep the original shell.
       const privateTraining= parseRoute(raw)?.kind==='club-training'||raw==='/clubs/_training/index.html';

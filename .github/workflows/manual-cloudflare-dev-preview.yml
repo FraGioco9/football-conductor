@@ -124,7 +124,7 @@ jobs:
       - name: Compile and verify fixed nonproduction package (no Cloudflare credentials)
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
-          PACKAGE_DIR: ${{ runner.temp }}/fa-cloudflare-preview-package
+          PACKAGE_DIR: ${{ runner.temp }}/fc-cloudflare-preview-package
           PREVIEW_ORIGIN: https://app.preview.footballconductor.com
         run: |
           set -euo pipefail
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: approved-cloudflare-dev-preview
-          path: ${{ runner.temp }}/fa-cloudflare-preview-package/
+          path: ${{ runner.temp }}/fc-cloudflare-preview-package/
           if-no-files-found: error
           retention-days: 1
 
@@ -203,32 +203,32 @@ jobs:
           console.log('Verified immutable package, nonproduction Worker, D1 and frontend');
           NODE
       - name: Install pinned Wrangler outside public artifact
-        run: npm install --prefix "$RUNNER_TEMP/fa-wrangler" wrangler@4.153.0 --no-audit --no-fund
+        run: npm install --prefix "$RUNNER_TEMP/fc-wrangler" wrangler@4.153.0 --no-audit --no-fund
       - name: Deploy only to existing DEV/Preview Worker (never execute migrations)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
         run: |
           set -euo pipefail
           [[ -n "$CLOUDFLARE_API_TOKEN" ]] || { echo "Configure secret CLOUDFLARE_PREVIEW_API_TOKEN"; exit 1; }
-          "$RUNNER_TEMP/fa-wrangler/node_modules/.bin/wrangler" deploy \
+          "$RUNNER_TEMP/fc-wrangler/node_modules/.bin/wrangler" deploy \
             --config "$GITHUB_WORKSPACE/cloudflare-package/wrangler.json" --no-autoconfig --keep-vars
       - name: Read-only same-origin smoke checks
         run: |
           set -euo pipefail
           for path in /api/dev/environment /api/world /api/players /account/login /players /players/44; do
-            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fa-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
+            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fc-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
             [[ "$status" == 200 ]] || { echo "Unhealthy Preview $path: HTTP $status"; exit 1; }
             if [[ "$path" == /api/dev/environment ]]; then
-              jq -e --arg o "$PREVIEW_ORIGIN" '.pool=="dev-preview" and .origin==$o and .sharedWorld==true and .separateSignIn==true' "$RUNNER_TEMP/fa-response.json" >/dev/null
+              jq -e --arg o "$PREVIEW_ORIGIN" '.pool=="dev-preview" and .origin==$o and .sharedWorld==true and .separateSignIn==true' "$RUNNER_TEMP/fc-response.json" >/dev/null
             elif [[ "$path" == /api/world ]]; then
-              jq -e '.world.schemaVersion==1 and (.world.generation|type=="string")' "$RUNNER_TEMP/fa-response.json" >/dev/null
+              jq -e '.world.schemaVersion==1 and (.world.generation|type=="string")' "$RUNNER_TEMP/fc-response.json" >/dev/null
             elif [[ "$path" == /api/players ]]; then
-              jq -e '.count>=11 and .page==1 and (.players|type=="array")' "$RUNNER_TEMP/fa-response.json" >/dev/null
+              jq -e '.count>=11 and .page==1 and (.players|type=="array")' "$RUNNER_TEMP/fc-response.json" >/dev/null
             fi
             echo "PASS $path"
           done
           for path in /api/account/session /api/account/permissions; do
-            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fa-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
+            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fc-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
             [[ "$status" == 401 ]] || { echo "Expected native auth 401 (no cookie): $path, got $status"; exit 1; }
             echo "PASS $path (unauthenticated)"
           done

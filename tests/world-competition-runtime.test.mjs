@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {createPreviewStandings,createPreviewPostseason} from "../tools/dev-standings-preview-data.mjs";
+import {createPreviewStandings,createPreviewPostseason,createPreviewCoefficientRankings,createPreviewInternationalCup,createPreviewCupSeasonData} from "../tools/dev-standings-preview-data.mjs";
 import {it1Demo} from "./fixtures/it-1-demo.mjs";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -17,7 +17,7 @@ const source=read("assets/competition-page.js");
 const marker="  const handle={dispose,ready:null};";
 assert.equal(source.split(marker).length,2);
 const demoSource=source.replace(marker,
-  "  window.__faFixtureHooks = { createStandingsRow, attachFormTooltips };\n"+marker);
+  "  window.__fcFixtureHooks = { createStandingsRow, attachFormTooltips };\n"+marker);
 const manifest=JSON.parse(read("competitions/_shared/manifest.json"));
 
 function compactForVM(manifest){
@@ -282,13 +282,13 @@ async function simulate({division,ending="/",data=manifest,shell=null,fetchFailu
  await new Promise(resolve=>setImmediate(resolve));
  if(demo){
   assert.equal(selected,"IT-1");
-  assert.ok(window.__faFixtureHooks,"VM-only hooks must be present");
+  assert.ok(window.__fcFixtureHooks,"VM-only hooks must be present");
   const clubs=new Map(division.clubs.map(club=>[club.clubId,club]));
   assert.equal(it1Demo.length,16);
   const rows=it1Demo.map((sample,index)=>
-   window.__faFixtureHooks.createStandingsRow(clubs.get(sample[0]),sample,index+1));
+   window.__fcFixtureHooks.createStandingsRow(clubs.get(sample[0]),sample,index+1));
   fields.get("app-standings-body").replaceChildren(...rows);
-  window.__faFixtureHooks.attachFormTooltips(clubs);
+  window.__fcFixtureHooks.attachFormTooltips(clubs);
   const caption=fields.get("app-standings-caption");
   caption.dataset.appI18n="standingsFilledCaption";
   caption.textContent="League standings and recent form.";
@@ -584,7 +584,7 @@ test("STANDINGS-OUTCOMES: all divisions share rank bands across desktop and mobi
   const ranked=division.clubs.map((club,index)=>({club,position:index+1,played:0,won:0,drawn:0,lost:0,gf:0,ga:0,gd:0,pts:0,recent:[]}));
   r.window.fcStandingsMobile.prepare(ranked)();
   for(let i=0;i<16;i++){
-   const row=r.window.__faFixtureHooks.createStandingsRow(division.clubs[i],it1Demo[0],i+1);
+   const row=r.window.__fcFixtureHooks.createStandingsRow(division.clubs[i],it1Demo[0],i+1);
    assert.equal(row.dataset.standingOutcome||'',expected[i],division.id+' desktop '+(i+1));
    const item=r.fields.get('app-standings-compact-list').children[i];
    assert.equal(item.dataset.standingOutcome||'',expected[i],division.id+' mobile '+(i+1));
@@ -904,4 +904,53 @@ test('NAV-PERSIST-01 Competition page ignores obsolete manifest and dependency c
  releaseDependency();await second.ready;
  assert.equal(events.length,count);assert.equal(JSON.stringify(readStates),after);assert.deepEqual(loads,['world-calendar-model.js']);
  assert.equal(window.fcCompetitionContext,undefined);assert.equal(window.fcStandingsMobile,undefined);
+});
+
+test('DEV coefficient preview follows current domestic progress and retains completed seasonal values',()=>{
+ assert.equal(createPreviewCoefficientRankings(manifest,{season:0,day:1,matchdays:0}),null);
+ const preseason=createPreviewCoefficientRankings(manifest,{season:1,day:12,matchdays:0});
+ assert.equal(preseason.clubs.length,256);
+ assert.ok(preseason.clubs.every(row=>row.seasonPoints[0].numerator==='0'));
+ assert.ok(preseason.countries.every(row=>row.seasonPoints[0].numerator==='0'));
+ const first=createPreviewCoefficientRankings(manifest,{season:2,day:13,matchdays:1});
+ const later=createPreviewCoefficientRankings(manifest,{season:2,day:16,matchdays:4});
+ assert.deepEqual(later.seasons,[2,1]);
+ assert.equal(later.countries.length,8);
+ assert.equal(later.clubs.length,256);
+ const earlier=new Map(first.clubs.map(row=>[row.id,row.seasonPoints]));
+ assert.ok(later.clubs.some(row=>row.seasonPoints[0].numerator!==earlier.get(row.id)[0].numerator));
+ for(const row of later.clubs)assert.deepEqual(row.seasonPoints[1],earlier.get(row.id)[1]);
+});
+
+test('DEV season 6 coefficients use both international cups without changing completed fixtures',()=>{
+ const end=createPreviewCoefficientRankings(manifest,{season:6,day:56,matchdays:33});
+ const early=createPreviewCoefficientRankings(manifest,{season:6,day:13,matchdays:1});
+ assert.deepEqual(end.seasons,[6,5,4,3,2]);
+ assert.equal(end.clubs.length,256);
+ assert.equal(end.countries.length,8);
+ assert.ok(end.countries.every(row=>Number(row.seasonPoints[0].numerator)>0));
+ assert.ok(early.countries.every(row=>row.seasonPoints[0].numerator==='0'));
+ const entrants=manifest.divisions.filter(d=>d.tier===1)
+  .flatMap(d=>d.clubs.slice(0,3).map(c=>c.countryId+'-'+c.clubId));
+ for(const definition of manifest.competitions.filter(c=>c.category==='international')){
+  const final=createPreviewInternationalCup(definition,entrants,6,56);
+  assert.equal(final.fixtures.length,93);
+  assert.equal(final.fixtures.filter(fixture=>fixture.phase==='final').length,1);
+  const mid=createPreviewInternationalCup(definition,entrants,6,45);
+  assert.deepEqual(mid.fixtures,final.fixtures.filter(fixture=>fixture.day<=45));
+ }
+});
+
+test('DEV Cup page projects both cups from the same clock, including future fixtures without scores',()=>{
+ for(const id of ['int-1','int-2']){
+  const early=createPreviewCupSeasonData(manifest,id,6,1);
+  const late=createPreviewCupSeasonData(manifest,id,6,56);
+  assert.equal(early.participants.length,24);
+  assert.equal(early.fixtures.length,72);
+  assert.ok(early.fixtures.every(f=>f.homeGoals===null&&f.homeId.split('-')[0]!==f.awayId.split('-')[0]));
+  assert.equal(late.statistics.overview.matchesPlayed,93);
+  assert.equal(late.statistics.standings.length,24);
+  assert.ok(late.statistics.standings.every(row=>row.played===6));
+  assert.equal(late.results.filter(row=>row.winnerId).length,11);
+ }
 });

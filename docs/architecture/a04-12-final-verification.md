@@ -4,8 +4,8 @@ Issue: #268. Baseline: `main` at `853a6da7b740df00131ecbe79ae9b38d98a6b759`.
 
 ## Reused regression evidence
 
-- Exact-main post-merge Site checks: [run #40208198513](https://github.com/FraGioco9/football-architect/actions/runs/40208198513), SUCCESS. Its `head-exact` and `landing` jobs succeeded; the full sequential Node suite reported **540 passed / 540 tests, zero failed**.
-- Exact-main post-merge INT-24 Chromium: [run #40208198485](https://github.com/FraGioco9/football-architect/actions/runs/40208198485), SUCCESS.
+- Exact-main post-merge Site checks: [run #40208198513](https://github.com/FraGioco9/football-conductor/actions/runs/40208198513), SUCCESS. Its `head-exact` and `landing` jobs succeeded; the full sequential Node suite reported **540 passed / 540 tests, zero failed**.
+- Exact-main post-merge INT-24 Chromium: [run #40208198485](https://github.com/FraGioco9/football-conductor/actions/runs/40208198485), SUCCESS.
 - Generator verification is included within the full Node suite through `tests/generator-windows.test.mjs` and checked-in output integrity tests; **no separate generator invocation is claimed**. Running the generator against `main` and committing outputs is not part of this evidence-only checkpoint.
 - The merged A04-11 scope adds explicit tests for DEV isolation, Calendar event-state authorization and public staging. Browser runtime and public routing regressions run in the same full Node/Chromium workflows.
 

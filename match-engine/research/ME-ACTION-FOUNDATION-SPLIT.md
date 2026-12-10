@@ -1,6 +1,6 @@
 # Action foundation extraction from PR #481
 
-**Scope:** safe first slice of the action-first roadmap in [#620](https://github.com/FraGioco9/football-architect/issues/620), tracked from [#480](https://github.com/FraGioco9/football-architect/issues/480).
+**Scope:** safe first slice of the action-first roadmap in [#620](https://github.com/FraGioco9/football-conductor/issues/620), tracked from [#480](https://github.com/FraGioco9/football-conductor/issues/480).
 
 This **does not merge #481** or replace its physical 22-player Rapier runtime. PR #481 remains Draft/HOLD, and action-LAB PR #621 remains stacked on it for now. The goal is to land small, testable foundation pieces before reviewing the wider, mixed physical/tactical implementation.
 

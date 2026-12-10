@@ -12,7 +12,7 @@ interface StoredSession extends SessionRow {email_normalized:string;csrf_digest:
 export async function hashText(value:string):Promise<string>{
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
 }
-export const csrfFor=async(token:string)=>hashText('fa-admin-csrf-v1:'+token);
+export const csrfFor=async(token:string)=>hashText('fc-admin-csrf-v2:'+token);
 // Fixed synthetic verifier, never an account. Unknown/disabled users pay the same Argon2 cost.
 // The tag is deliberately unrelated to any provisioned operator credential.
 const DUMMY='$argon2id$v=19$m=19456,t=2,p=1$MDEyMzQ1Njc4OWFiY2RlZg$'+ 'A'.repeat(43);
@@ -69,6 +69,7 @@ export async function authenticate(db:Database,token:string,now:number):Promise<
  s.created_at,s.last_seen_at,s.expires_at FROM admin_sessions s JOIN admin_accounts a ON a.id=s.account_id WHERE s.token_digest=?`;
  const row=await db.prepare(sql).bind(digest).first<StoredSession>();
  requireActiveSession(row,now);
+ if(row!.csrf_digest!==await digestOpaqueToken(await csrfFor(token)))throw new ApiError(401,'unauthorized');
  const touched=await db.prepare(`UPDATE admin_sessions SET last_seen_at=MAX(last_seen_at,?) WHERE token_digest=?
  AND expires_at>? AND last_seen_at>? AND created_at<=? AND EXISTS(SELECT 1 FROM admin_accounts a
  WHERE a.id=admin_sessions.account_id AND a.enabled=1 AND a.credential_version=admin_sessions.credential_version)`).bind(now,digest,now,now-1800,now).run();

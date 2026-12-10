@@ -18,7 +18,7 @@ export async function verifyPlayerMatchesNetwork(browser,{engine='chromium'}={})
   const initialGate=new Promise(resolve=>{releaseInitial=resolve;});
   try{
    await page.route('**/api/world',route=>route.fulfill({json:{world}}));
-   await page.route('**/api/players/7',route=>route.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic QA Player',first_name:'Synthetic',last_name:'Player',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:{}}}}));
+   await page.route('**/api/players/7',route=>route.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic QA Player',first_name:'Synthetic',last_name:'Player',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:{}}}}));
    await page.route('**/api/players/7/matches?*',async route=>{
     const url=new URL(route.request().url()),query=url.searchParams;
     assert.equal(query.get('limit'),'20','the real frontend requests only one visible batch');
@@ -92,7 +92,7 @@ export async function verifyPlayerMatchesNetwork(browser,{engine='chromium'}={})
   const zero={...world,revision:0,seasonNumber:0,day:0,phase:'unstarted'};
   try{
    await page.route('**/api/world',route=>route.fulfill({json:{world:zero}}));
-   await page.route('**/api/players/7',route=>route.fulfill({headers:{'X-FA-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic QA Player',first_name:'Synthetic',last_name:'Player',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:{}}}}));
+   await page.route('**/api/players/7',route=>route.fulfill({headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:{id:7,display_name:'Synthetic QA Player',first_name:'Synthetic',last_name:'Player',nationality:'ITA',age:24,primary_position:'ST',secondary_positions:[],attributes:{}}}}));
    await page.route('**/api/players/7/stats',route=>route.fulfill({json:{schemaVersion:1,providerId:'authoritative-world',playerId:7,world:zero,status:'empty',reason:'season-zero',seasons:[]}}));
    await page.route('**/api/players/7/matches?*',route=>route.fulfill({json:{schemaVersion:1,providerId:'authoritative-world',playerId:7,world:zero,status:'empty',reason:'season-zero',total:0,filters:{seasons:[],competitions:[]},items:[],nextCursor:null}}));
    await page.route('**/api/players/7/contracts',route=>route.fulfill({json:{schemaVersion:1,playerId:7,status:'empty',contracts:[]}}));

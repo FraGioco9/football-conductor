@@ -46,6 +46,17 @@
 .club-overview-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px;margin-top:14px;align-items:start}
 .club-overview-main{display:grid;gap:16px;min-width:0}
 .club-overview-layout .app-panel{min-width:0;overflow-wrap:anywhere}
+.club-overview-layout>.club-coefficient{grid-column:1/-1;padding:12px 18px}
+.club-coefficient [data-coefficient-status]{color:var(--muted)}
+.club-coefficient-scroll{overflow-x:auto}
+.club-coefficient-table{width:100%;min-width:450px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.club-coefficient-table th,.club-coefficient-table td{padding:4px;text-align:center;white-space:nowrap}
+.club-coefficient-table th{color:var(--muted);font-size:.85rem;font-weight:400}
+.club-coefficient-table td{font-size:.9rem}
+.club-coefficient-table tr>:last-child{background:#26473e;color:#e6ffed;font-weight:800}
+.club-coefficient-table thead tr>:last-child{background:#305c4c;color:#effff4}
+html[data-theme="light"] .club-coefficient-table tr>:last-child{background:#D4EBDD;color:#174936}
+html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background:#B7DCC7;color:#173F30}
 .club-overview-layout h2{margin-top:0}
 .club-colors{display:flex;flex-wrap:wrap;column-gap:16px;row-gap:8px}
 /* A fixed, shared footprint keeps both color swatches at their final coordinates

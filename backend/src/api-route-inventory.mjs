@@ -204,6 +204,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/competitions/coefficients",
+    "example": "/api/competitions/coefficients",
+    "method": "GET",
+    "access": "public",
+    "query": "mode, scope, club (optional)"
+  },
+  {
     "path": "/api/competitions/:competition/seasons/:season",
     "example": "/api/competitions/IT-1/seasons/1",
     "method": "GET",

@@ -1,6 +1,6 @@
 # #613 — Single V2 lineup-aware match authority
 
-`temporary-lineup-v1` replaces score-only simulation for **all officially finalized fixtures**. This is a clean break: no dual-mode reader, historical score migration, scoring-version selection, or legacy scoring fallback. The implementation is tracked in [Draft/HOLD PR #642](https://github.com/FraGioco9/football-architect/pull/642).
+`temporary-lineup-v1` replaces score-only simulation for **all officially finalized fixtures**. This is a clean break: no dual-mode reader, historical score migration, scoring-version selection, or legacy scoring fallback. The implementation is tracked in [Draft/HOLD PR #642](https://github.com/FraGioco9/football-conductor/pull/642).
 
 ## Match input and frozen results
 
@@ -25,5 +25,5 @@
 
 - Core Worker D1 tests cover real-XI, fallback and mixed teams, 56 sporting days, knockout ET/PK, archive/close, Season 2, replay, future-result protection, and guarded reset. The official current-head CI evidence is maintained in PR #642, **not pinned in this source document**.
 - Verify Site, Admin, Browser and FULL CI on the **exact final branch HEAD**. Check public/Admin HTTP contracts, production-disabled behaviors, and manual mobile/desktop behavior before release. Automated WebKit emulation does not imply a physical iPhone Safari test was completed.
-- Competition player-statistics UI is deferred to [#643](https://github.com/FraGioco9/football-architect/issues/643); Player Detail Stats remains tracked by [#578](https://github.com/FraGioco9/football-architect/issues/578). Neither changes frozen recorded match results.
+- Competition player-statistics UI is deferred to [#643](https://github.com/FraGioco9/football-conductor/issues/643); Player Detail Stats remains tracked by [#578](https://github.com/FraGioco9/football-conductor/issues/578). Neither changes frozen recorded match results.
 - Keep PR **Draft/HOLD** until separate owner review/approval. **No automatic merge, remote D1 migration, remote data mutation, reset, or deployment.** Sequence any authorized rollout deliberately: reviewed migrations, compatible application deployment, then authorized functional QA.

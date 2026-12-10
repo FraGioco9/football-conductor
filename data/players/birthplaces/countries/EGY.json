@@ -1,0 +1,1806 @@
+{
+  "code": "EGY",
+  "cities": [
+    {
+      "id": 360630,
+      "city": "Cairo",
+      "region_id": "EGY-11",
+      "region": "Al Qāhirah",
+      "country": "EGY",
+      "population": 9606916,
+      "club_exception": false
+    },
+    {
+      "id": 361058,
+      "city": "Alexandria",
+      "region_id": "EGY-06",
+      "region": "Al Iskandariyyah",
+      "country": "EGY",
+      "population": 5263542,
+      "club_exception": false
+    },
+    {
+      "id": 360995,
+      "city": "Giza",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 4367343,
+      "club_exception": false
+    },
+    {
+      "id": 349076,
+      "city": "Shubrā al Khaymah",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 1240289,
+      "club_exception": false
+    },
+    {
+      "id": 358619,
+      "city": "Port Said",
+      "region_id": "EGY-19",
+      "region": "Būr Sa'īd",
+      "country": "EGY",
+      "population": 780515,
+      "club_exception": false
+    },
+    {
+      "id": 359796,
+      "city": "Suez",
+      "region_id": "EGY-15",
+      "region": "As Suways",
+      "country": "EGY",
+      "population": 699541,
+      "club_exception": false
+    },
+    {
+      "id": 360761,
+      "city": "Al Mansurah",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 621953,
+      "club_exception": false
+    },
+    {
+      "id": 360829,
+      "city": "Al Maḩallah al Kubrá",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 592573,
+      "club_exception": false
+    },
+    {
+      "id": 347497,
+      "city": "Tanta",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 576648,
+      "club_exception": false
+    },
+    {
+      "id": 359783,
+      "city": "Assiut",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 528669,
+      "club_exception": false
+    },
+    {
+      "id": 361320,
+      "city": "Al Fayyum",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 519047,
+      "club_exception": false
+    },
+    {
+      "id": 360890,
+      "city": "Al Khuşūş",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 488904,
+      "club_exception": false
+    },
+    {
+      "id": 355449,
+      "city": "Esna",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 462787,
+      "club_exception": false
+    },
+    {
+      "id": 359493,
+      "city": "Zagazig",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 430445,
+      "club_exception": false
+    },
+    {
+      "id": 361055,
+      "city": "Ismailia",
+      "region_id": "EGY-07",
+      "region": "Al Ismā'īliyyah",
+      "country": "EGY",
+      "population": 429465,
+      "club_exception": false
+    },
+    {
+      "id": 360502,
+      "city": "Al Uqṣur",
+      "region_id": "EGY-28",
+      "region": "Al Uqṣur",
+      "country": "EGY",
+      "population": 422407,
+      "club_exception": false
+    },
+    {
+      "id": 353802,
+      "city": "Kom Ombo",
+      "region_id": "EGY-16",
+      "region": "Aswān",
+      "country": "EGY",
+      "population": 409311,
+      "club_exception": false
+    },
+    {
+      "id": 359792,
+      "city": "Aswān",
+      "region_id": "EGY-16",
+      "region": "Aswān",
+      "country": "EGY",
+      "population": 379774,
+      "club_exception": false
+    },
+    {
+      "id": 353219,
+      "city": "6th of October City",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 368650,
+      "club_exception": false
+    },
+    {
+      "id": 358448,
+      "city": "Damanhur",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 318207,
+      "club_exception": false
+    },
+    {
+      "id": 7799991,
+      "city": "New Cairo",
+      "region_id": "EGY-11",
+      "region": "Al Qāhirah",
+      "country": "EGY",
+      "population": 313139,
+      "club_exception": false
+    },
+    {
+      "id": 358048,
+      "city": "Damietta",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 305920,
+      "club_exception": false
+    },
+    {
+      "id": 350203,
+      "city": "Rosetta",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 301795,
+      "club_exception": false
+    },
+    {
+      "id": 360686,
+      "city": "Minya",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 283605,
+      "club_exception": false
+    },
+    {
+      "id": 359173,
+      "city": "Banī Suwayf",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 273151,
+      "club_exception": false
+    },
+    {
+      "id": 349158,
+      "city": "Shibīn al Kawm",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 267945,
+      "club_exception": false
+    },
+    {
+      "id": 347796,
+      "city": "Sohag",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 266944,
+      "club_exception": false
+    },
+    {
+      "id": 13680149,
+      "city": "Az-Zuhūr",
+      "region_id": "EGY-19",
+      "region": "Būr Sa'īd",
+      "country": "EGY",
+      "population": 266381,
+      "club_exception": false
+    },
+    {
+      "id": 350550,
+      "city": "Qina",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 252883,
+      "club_exception": false
+    },
+    {
+      "id": 353229,
+      "city": "Al ‘Āshir min Ramaḑān",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 246148,
+      "club_exception": false
+    },
+    {
+      "id": 355795,
+      "city": "Ḩalwān",
+      "region_id": "EGY-11",
+      "region": "Al Qāhirah",
+      "country": "EGY",
+      "population": 230000,
+      "club_exception": false
+    },
+    {
+      "id": 352951,
+      "city": "Mallawī",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 212628,
+      "club_exception": false
+    },
+    {
+      "id": 361291,
+      "city": "Hurghada",
+      "region_id": "EGY-02",
+      "region": "Al Baḥr al Aḥmar",
+      "country": "EGY",
+      "population": 207132,
+      "club_exception": false
+    },
+    {
+      "id": 361546,
+      "city": "Arīsh",
+      "region_id": "EGY-27",
+      "region": "Shamāl Sīnā'",
+      "country": "EGY",
+      "population": 199243,
+      "club_exception": false
+    },
+    {
+      "id": 354502,
+      "city": "Kafr ash Shaykh",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 194569,
+      "club_exception": false
+    },
+    {
+      "id": 358840,
+      "city": "Bilbeis",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 185237,
+      "club_exception": false
+    },
+    {
+      "id": 359280,
+      "city": "Banhā",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 182254,
+      "club_exception": false
+    },
+    {
+      "id": 355628,
+      "city": "Idkū",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 177152,
+      "club_exception": false
+    },
+    {
+      "id": 352733,
+      "city": "Marsá Maţrūḩ",
+      "region_id": "EGY-22",
+      "region": "Maṭrūḥ",
+      "country": "EGY",
+      "population": 176498,
+      "club_exception": false
+    },
+    {
+      "id": 360716,
+      "city": "Al Maţarīyah",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 162045,
+      "club_exception": false
+    },
+    {
+      "id": 350789,
+      "city": "Qalyub",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 156363,
+      "club_exception": false
+    },
+    {
+      "id": 361179,
+      "city": "Al Ḩawāmidīyah",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 155055,
+      "club_exception": false
+    },
+    {
+      "id": 362485,
+      "city": "Abū Kabīr",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 154466,
+      "club_exception": false
+    },
+    {
+      "id": 352181,
+      "city": "Mīt Ghamr",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 153754,
+      "club_exception": false
+    },
+    {
+      "id": 361661,
+      "city": "Akhmīm",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 151430,
+      "club_exception": false
+    },
+    {
+      "id": 355026,
+      "city": "Girga",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 151256,
+      "club_exception": false
+    },
+    {
+      "id": 358108,
+      "city": "Disūq",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 149291,
+      "club_exception": false
+    },
+    {
+      "id": 13680148,
+      "city": "Aḍ-Ḍawāḥy",
+      "region_id": "EGY-19",
+      "region": "Būr Sa'īd",
+      "country": "EGY",
+      "population": 148624,
+      "club_exception": false
+    },
+    {
+      "id": 349717,
+      "city": "Samālūţ",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 142009,
+      "club_exception": false
+    },
+    {
+      "id": 12451089,
+      "city": "Al-'Ubūr",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 138987,
+      "club_exception": false
+    },
+    {
+      "id": 353492,
+      "city": "Kirdāsah",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 137588,
+      "club_exception": false
+    },
+    {
+      "id": 358821,
+      "city": "Bilqās",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 137080,
+      "club_exception": false
+    },
+    {
+      "id": 358600,
+      "city": "Būsh",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 136441,
+      "club_exception": false
+    },
+    {
+      "id": 347634,
+      "city": "Ţahţā",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 134314,
+      "club_exception": false
+    },
+    {
+      "id": 347907,
+      "city": "Sinnūris",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 133532,
+      "club_exception": false
+    },
+    {
+      "id": 354775,
+      "city": "Kafr ad Dawwār",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 128539,
+      "club_exception": false
+    },
+    {
+      "id": 360754,
+      "city": "Al Manzalah",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 127394,
+      "club_exception": false
+    },
+    {
+      "id": 352354,
+      "city": "Munūf",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 125707,
+      "club_exception": false
+    },
+    {
+      "id": 360048,
+      "city": "Ashmūn",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 124483,
+      "club_exception": false
+    },
+    {
+      "id": 359815,
+      "city": "As Sinbillāwayn",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 124020,
+      "club_exception": false
+    },
+    {
+      "id": 353183,
+      "city": "Maghāghah",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 118223,
+      "club_exception": false
+    },
+    {
+      "id": 352913,
+      "city": "Manfalūţ",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 117925,
+      "club_exception": false
+    },
+    {
+      "id": 356989,
+      "city": "Fāqūs",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 116945,
+      "club_exception": false
+    },
+    {
+      "id": 359212,
+      "city": "Banī Mazār",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 115759,
+      "club_exception": false
+    },
+    {
+      "id": 361329,
+      "city": "Al Fashn",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 112999,
+      "club_exception": false
+    },
+    {
+      "id": 347591,
+      "city": "Ţalkhā",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 112851,
+      "club_exception": false
+    },
+    {
+      "id": 362973,
+      "city": "Abnūb",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 111785,
+      "club_exception": false
+    },
+    {
+      "id": 346030,
+      "city": "Zefta",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 111700,
+      "club_exception": false
+    },
+    {
+      "id": 362004,
+      "city": "Abū Tīj",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 105418,
+      "club_exception": false
+    },
+    {
+      "id": 358269,
+      "city": "Dayrūţ",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 102570,
+      "club_exception": false
+    },
+    {
+      "id": 347296,
+      "city": "Ţimā",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 101130,
+      "club_exception": false
+    },
+    {
+      "id": 358172,
+      "city": "Dikirnis",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 101082,
+      "club_exception": false
+    },
+    {
+      "id": 361029,
+      "city": "Al Jammālīyah",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 99641,
+      "club_exception": false
+    },
+    {
+      "id": 360526,
+      "city": "Al Qūşīyah",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 99598,
+      "club_exception": false
+    },
+    {
+      "id": 352352,
+      "city": "Minyā al Qamḩ",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 99284,
+      "club_exception": false
+    },
+    {
+      "id": 12640364,
+      "city": "Ash-Shaykh Zāyid",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 95854,
+      "club_exception": false
+    },
+    {
+      "id": 358870,
+      "city": "Bibā",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 94677,
+      "club_exception": false
+    },
+    {
+      "id": 360542,
+      "city": "Al Qurayn",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 94632,
+      "club_exception": false
+    },
+    {
+      "id": 359576,
+      "city": "Awsīm",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 94174,
+      "club_exception": false
+    },
+    {
+      "id": 356806,
+      "city": "Fuwwah",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 93392,
+      "club_exception": false
+    },
+    {
+      "id": 7799998,
+      "city": "El Shorouk",
+      "region_id": "EGY-11",
+      "region": "Al Qāhirah",
+      "country": "EGY",
+      "population": 91899,
+      "club_exception": false
+    },
+    {
+      "id": 360773,
+      "city": "Al Minshāh",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 91149,
+      "club_exception": false
+    },
+    {
+      "id": 361473,
+      "city": "Al Badrashayn",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 90833,
+      "club_exception": false
+    },
+    {
+      "id": 362277,
+      "city": "Abū Qurqāş",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 90266,
+      "club_exception": false
+    },
+    {
+      "id": 358726,
+      "city": "Biyalā",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 89068,
+      "club_exception": false
+    },
+    {
+      "id": 349715,
+      "city": "Samannūd",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 87921,
+      "club_exception": false
+    },
+    {
+      "id": 362865,
+      "city": "Abū an Numrus",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 86601,
+      "club_exception": false
+    },
+    {
+      "id": 355648,
+      "city": "Ibshawāy",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 86186,
+      "club_exception": false
+    },
+    {
+      "id": 350422,
+      "city": "Qūş",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 84386,
+      "club_exception": false
+    },
+    {
+      "id": 360615,
+      "city": "Al Qanāţir al Khayrīyah",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 83568,
+      "club_exception": false
+    },
+    {
+      "id": 354365,
+      "city": "Kafr az Zayyāt",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 83348,
+      "club_exception": false
+    },
+    {
+      "id": 360923,
+      "city": "Al Khārjah",
+      "region_id": "EGY-13",
+      "region": "Al Wādī al Jadīd",
+      "country": "EGY",
+      "population": 83108,
+      "club_exception": false
+    },
+    {
+      "id": 12640357,
+      "city": "Al-Khārijah",
+      "region_id": "EGY-13",
+      "region": "Al Wādī al Jadīd",
+      "country": "EGY",
+      "population": 83108,
+      "club_exception": false
+    },
+    {
+      "id": 356000,
+      "city": "Ḩawsh ‘Īsá",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 82999,
+      "club_exception": false
+    },
+    {
+      "id": 352344,
+      "city": "Minyat an Naşr",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 82429,
+      "club_exception": false
+    },
+    {
+      "id": 352628,
+      "city": "Maţāy",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 82328,
+      "club_exception": false
+    },
+    {
+      "id": 360928,
+      "city": "Al Khānkah",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 81646,
+      "club_exception": false
+    },
+    {
+      "id": 9075170,
+      "city": "Būr Fu’ād",
+      "region_id": "EGY-19",
+      "region": "Būr Sa'īd",
+      "country": "EGY",
+      "population": 81591,
+      "club_exception": false
+    },
+    {
+      "id": 358095,
+      "city": "Diyarb Najm",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 80954,
+      "club_exception": false
+    },
+    {
+      "id": 355635,
+      "city": "Edfu",
+      "region_id": "EGY-16",
+      "region": "Aswān",
+      "country": "EGY",
+      "population": 79510,
+      "club_exception": false
+    },
+    {
+      "id": 360170,
+      "city": "Armant",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 78695,
+      "club_exception": false
+    },
+    {
+      "id": 347883,
+      "city": "Sirs al Layyānah",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 78168,
+      "club_exception": false
+    },
+    {
+      "id": 355417,
+      "city": "Ītāy al Bārūd",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 77606,
+      "club_exception": false
+    },
+    {
+      "id": 354981,
+      "city": "Juhaynah",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 76555,
+      "club_exception": false
+    },
+    {
+      "id": 349114,
+      "city": "Shirbīn",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 76081,
+      "club_exception": false
+    },
+    {
+      "id": 359953,
+      "city": "Ash Shuhadā’",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 76071,
+      "club_exception": false
+    },
+    {
+      "id": 352679,
+      "city": "Mashtūl as Sūq",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 75837,
+      "club_exception": false
+    },
+    {
+      "id": 358970,
+      "city": "Basyūn",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 75084,
+      "club_exception": false
+    },
+    {
+      "id": 355939,
+      "city": "Hihyā",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 74823,
+      "club_exception": false
+    },
+    {
+      "id": 355420,
+      "city": "Iţsā",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 74357,
+      "club_exception": false
+    },
+    {
+      "id": 349156,
+      "city": "Shibīn al Qanāţir",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 73711,
+      "club_exception": false
+    },
+    {
+      "id": 347542,
+      "city": "Ţāmiyah",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 73070,
+      "club_exception": false
+    },
+    {
+      "id": 347612,
+      "city": "Talā",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 72536,
+      "club_exception": false
+    },
+    {
+      "id": 353223,
+      "city": "Madīnat as Sādāt",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 71501,
+      "club_exception": false
+    },
+    {
+      "id": 356933,
+      "city": "Farshūţ",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 71013,
+      "club_exception": false
+    },
+    {
+      "id": 361301,
+      "city": "Al Ghanāyim",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 70884,
+      "club_exception": false
+    },
+    {
+      "id": 360612,
+      "city": "Al Qanāyāt",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 70687,
+      "club_exception": false
+    },
+    {
+      "id": 355595,
+      "city": "Ihnāsyā al Madīnah",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 68976,
+      "club_exception": false
+    },
+    {
+      "id": 361827,
+      "city": "Ad Dilinjāt",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 68901,
+      "club_exception": false
+    },
+    {
+      "id": 361435,
+      "city": "Al Balyanā",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 68413,
+      "club_exception": false
+    },
+    {
+      "id": 362882,
+      "city": "Abū al Maţāmīr",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 66946,
+      "club_exception": false
+    },
+    {
+      "id": 350370,
+      "city": "Quwaysinā",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 65690,
+      "club_exception": false
+    },
+    {
+      "id": 347751,
+      "city": "Sumusţā al Waqf",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 64965,
+      "club_exception": false
+    },
+    {
+      "id": 358115,
+      "city": "Dishnā",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 64744,
+      "club_exception": false
+    },
+    {
+      "id": 355596,
+      "city": "Ihnāsīyah",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 64058,
+      "club_exception": false
+    },
+    {
+      "id": 361457,
+      "city": "Al Bājūr",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 62961,
+      "club_exception": false
+    },
+    {
+      "id": 358388,
+      "city": "Darāw",
+      "region_id": "EGY-16",
+      "region": "Aswān",
+      "country": "EGY",
+      "population": 61790,
+      "club_exception": false
+    },
+    {
+      "id": 359900,
+      "city": "Aş Şaff",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 61531,
+      "club_exception": false
+    },
+    {
+      "id": 362552,
+      "city": "Abū Ḩummuş",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 61388,
+      "club_exception": false
+    },
+    {
+      "id": 358274,
+      "city": "Dayr Mawās",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 60835,
+      "club_exception": false
+    },
+    {
+      "id": 361360,
+      "city": "Al Burj",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 60320,
+      "club_exception": false
+    },
+    {
+      "id": 351434,
+      "city": "Nag Hammâdi",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 59601,
+      "club_exception": false
+    },
+    {
+      "id": 433774,
+      "city": "Aş Şāliḩīyah al Jadīdah",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 59320,
+      "club_exception": false
+    },
+    {
+      "id": 351708,
+      "city": "Nabarūh",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 59202,
+      "club_exception": false
+    },
+    {
+      "id": 361213,
+      "city": "Al Ḩāmūl",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 58430,
+      "club_exception": false
+    },
+    {
+      "id": 360464,
+      "city": "Al Wāsiţah",
+      "region_id": "EGY-04",
+      "region": "Al Fayyūm",
+      "country": "EGY",
+      "population": 57870,
+      "club_exception": false
+    },
+    {
+      "id": 361478,
+      "city": "Al Badārī",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 56033,
+      "club_exception": false
+    },
+    {
+      "id": 353828,
+      "city": "Kawm Ḩamādah",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 55652,
+      "club_exception": false
+    },
+    {
+      "id": 421251,
+      "city": "Dumyāţ al Jadīdah",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 54508,
+      "club_exception": false
+    },
+    {
+      "id": 359892,
+      "city": "As Sāḩil",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 54094,
+      "club_exception": false
+    },
+    {
+      "id": 361103,
+      "city": "Al Ibrāhīmīyah",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 53791,
+      "club_exception": false
+    },
+    {
+      "id": 360748,
+      "city": "Al Marāghah",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 53643,
+      "club_exception": false
+    },
+    {
+      "id": 358620,
+      "city": "Safaga",
+      "region_id": "EGY-02",
+      "region": "Al Baḥr al Aḥmar",
+      "country": "EGY",
+      "population": 53639,
+      "club_exception": false
+    },
+    {
+      "id": 361119,
+      "city": "‘Izbat ‘Alī as Sayyid",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 53079,
+      "club_exception": false
+    },
+    {
+      "id": 347236,
+      "city": "Ţūkh",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 52593,
+      "club_exception": false
+    },
+    {
+      "id": 359304,
+      "city": "Balţīm",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 51280,
+      "club_exception": false
+    },
+    {
+      "id": 358769,
+      "city": "Birkat as Sab‘",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 50924,
+      "club_exception": false
+    },
+    {
+      "id": 361125,
+      "city": "Al Ḩusaynīyah",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 50651,
+      "club_exception": false
+    },
+    {
+      "id": 350797,
+      "city": "Qillīn",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 48233,
+      "club_exception": false
+    },
+    {
+      "id": 352124,
+      "city": "Mīt Salsīl",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 48166,
+      "club_exception": false
+    },
+    {
+      "id": 354699,
+      "city": "Kafr al Baţţīkh",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 47198,
+      "club_exception": false
+    },
+    {
+      "id": 361702,
+      "city": "Aga",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 47013,
+      "club_exception": false
+    },
+    {
+      "id": 346201,
+      "city": "Zaafarana",
+      "region_id": "EGY-02",
+      "region": "Al Baḥr al Aḥmar",
+      "country": "EGY",
+      "population": 46993,
+      "club_exception": false
+    },
+    {
+      "id": 359710,
+      "city": "At Tall al Kabīr",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 46962,
+      "club_exception": false
+    },
+    {
+      "id": 359169,
+      "city": "Banī ‘Ubayd",
+      "region_id": "EGY-10",
+      "region": "Al Minyā",
+      "country": "EGY",
+      "population": 46060,
+      "club_exception": false
+    },
+    {
+      "id": 434129,
+      "city": "Burj al ‘Arab al Jadīdah",
+      "region_id": "EGY-06",
+      "region": "Al Iskandariyyah",
+      "country": "EGY",
+      "population": 45865,
+      "club_exception": false
+    },
+    {
+      "id": 359849,
+      "city": "As Sanţah",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 45813,
+      "club_exception": false
+    },
+    {
+      "id": 361495,
+      "city": "Al ‘Ayyāţ",
+      "region_id": "EGY-08",
+      "region": "Al Jīzah",
+      "country": "EGY",
+      "population": 45793,
+      "club_exception": false
+    },
+    {
+      "id": 354440,
+      "city": "Aş Şalāḩāt",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 45557,
+      "club_exception": false
+    },
+    {
+      "id": 359541,
+      "city": "Al ‘Ayn as Sukhnah",
+      "region_id": "EGY-15",
+      "region": "As Suways",
+      "country": "EGY",
+      "population": 45552,
+      "club_exception": false
+    },
+    {
+      "id": 7521348,
+      "city": "Ain Sukhna",
+      "region_id": "EGY-15",
+      "region": "As Suways",
+      "country": "EGY",
+      "population": 45552,
+      "club_exception": false
+    },
+    {
+      "id": 354605,
+      "city": "Kafr al Kurdī",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 44905,
+      "club_exception": false
+    },
+    {
+      "id": 350207,
+      "city": "Ras Gharib",
+      "region_id": "EGY-02",
+      "region": "Al Baḥr al Aḥmar",
+      "country": "EGY",
+      "population": 44852,
+      "club_exception": false
+    },
+    {
+      "id": 348112,
+      "city": "Sīdī Sālim",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 44709,
+      "club_exception": false
+    },
+    {
+      "id": 354105,
+      "city": "Kafr Şaqr",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 44529,
+      "club_exception": false
+    },
+    {
+      "id": 360150,
+      "city": "Ar Raḩmānīyah",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 44482,
+      "club_exception": false
+    },
+    {
+      "id": 350350,
+      "city": "Rafaḩ",
+      "region_id": "EGY-27",
+      "region": "Shamāl Sīnā'",
+      "country": "EGY",
+      "population": 44215,
+      "club_exception": false
+    },
+    {
+      "id": 351748,
+      "city": "Muţūbas",
+      "region_id": "EGY-21",
+      "region": "Kafr ash Shaykh",
+      "country": "EGY",
+      "population": 43899,
+      "club_exception": false
+    },
+    {
+      "id": 356945,
+      "city": "Fāraskūr",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 43400,
+      "club_exception": false
+    },
+    {
+      "id": 362615,
+      "city": "Abū Ḩammād",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 43001,
+      "club_exception": false
+    },
+    {
+      "id": 349058,
+      "city": "Shubrākhīt",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 41233,
+      "club_exception": false
+    },
+    {
+      "id": 434170,
+      "city": "Madīnat Wādī an Naţrūn",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 41186,
+      "club_exception": false
+    },
+    {
+      "id": 9073431,
+      "city": "Aţ Ţārif",
+      "region_id": "EGY-13",
+      "region": "Al Wādī al Jadīd",
+      "country": "EGY",
+      "population": 38871,
+      "club_exception": false
+    },
+    {
+      "id": 349340,
+      "city": "Sharm ash Shaykh",
+      "region_id": "EGY-26",
+      "region": "Janūb Sīnā'",
+      "country": "EGY",
+      "population": 38478,
+      "club_exception": false
+    },
+    {
+      "id": 359678,
+      "city": "El-Tor",
+      "region_id": "EGY-26",
+      "region": "Janūb Sīnā'",
+      "country": "EGY",
+      "population": 38285,
+      "club_exception": false
+    },
+    {
+      "id": 348548,
+      "city": "Sīdī Barānī",
+      "region_id": "EGY-22",
+      "region": "Maṭrūḥ",
+      "country": "EGY",
+      "population": 38253,
+      "club_exception": false
+    },
+    {
+      "id": 444473,
+      "city": "Dār as Salām",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 38008,
+      "club_exception": false
+    },
+    {
+      "id": 362288,
+      "city": "Abū Qīr",
+      "region_id": "EGY-06",
+      "region": "Al Iskandariyyah",
+      "country": "EGY",
+      "population": 37997,
+      "club_exception": false
+    },
+    {
+      "id": 355392,
+      "city": "‘Izbat al Burj",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 37953,
+      "club_exception": false
+    },
+    {
+      "id": 347749,
+      "city": "Sumusţā as Sulţānī",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 37260,
+      "club_exception": false
+    },
+    {
+      "id": 350831,
+      "city": "Qahā",
+      "region_id": "EGY-12",
+      "region": "Al Qalyūbīyah",
+      "country": "EGY",
+      "population": 36225,
+      "club_exception": false
+    },
+    {
+      "id": 357039,
+      "city": "Fāyīd",
+      "region_id": "EGY-07",
+      "region": "Al Ismā'īliyyah",
+      "country": "EGY",
+      "population": 35066,
+      "club_exception": false
+    },
+    {
+      "id": 360471,
+      "city": "Al Waqf",
+      "region_id": "EGY-23",
+      "region": "Qinā",
+      "country": "EGY",
+      "population": 34723,
+      "club_exception": false
+    },
+    {
+      "id": 360819,
+      "city": "Al Maḩmūdīyah",
+      "region_id": "EGY-03",
+      "region": "Al Biḥīrah",
+      "country": "EGY",
+      "population": 34660,
+      "club_exception": false
+    },
+    {
+      "id": 349600,
+      "city": "Sāqultah",
+      "region_id": "EGY-24",
+      "region": "Sūhaj",
+      "country": "EGY",
+      "population": 34273,
+      "club_exception": false
+    },
+    {
+      "id": 415561,
+      "city": "Badr",
+      "region_id": "EGY-11",
+      "region": "Al Qāhirah",
+      "country": "EGY",
+      "population": 32940,
+      "club_exception": false
+    },
+    {
+      "id": 361405,
+      "city": "Al Başalīyah Baḩrī",
+      "region_id": "EGY-16",
+      "region": "Aswān",
+      "country": "EGY",
+      "population": 32920,
+      "club_exception": false
+    },
+    {
+      "id": 409361,
+      "city": "Awlād Şaqr",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 32840,
+      "club_exception": false
+    },
+    {
+      "id": 362028,
+      "city": "Abu Suweir-el-Mahatta",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 32763,
+      "club_exception": false
+    },
+    {
+      "id": 433441,
+      "city": "Banī Suwayf al Jadīdah",
+      "region_id": "EGY-02",
+      "region": "Al Baḥr al Aḥmar",
+      "country": "EGY",
+      "population": 32278,
+      "club_exception": false
+    },
+    {
+      "id": 350376,
+      "city": "Quţūr",
+      "region_id": "EGY-05",
+      "region": "Al Gharbīyah",
+      "country": "EGY",
+      "population": 32043,
+      "club_exception": false
+    },
+    {
+      "id": 353136,
+      "city": "Maḩallat Damanah",
+      "region_id": "EGY-01",
+      "region": "Ad Daqahliyyah",
+      "country": "EGY",
+      "population": 31921,
+      "club_exception": false
+    },
+    {
+      "id": 360610,
+      "city": "Al Qanţarah",
+      "region_id": "EGY-07",
+      "region": "Al Ismā'īliyyah",
+      "country": "EGY",
+      "population": 31808,
+      "club_exception": false
+    },
+    {
+      "id": 12640363,
+      "city": "Ar-Rawḍah",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 31240,
+      "club_exception": false
+    },
+    {
+      "id": 349653,
+      "city": "Şān al Ḩajar al Qiblīyah",
+      "region_id": "EGY-14",
+      "region": "Ash Sharqiyyah",
+      "country": "EGY",
+      "population": 30969,
+      "club_exception": false
+    },
+    {
+      "id": 354076,
+      "city": "Kafr Shukr",
+      "region_id": "EGY-09",
+      "region": "Al Munūfīyah",
+      "country": "EGY",
+      "population": 30948,
+      "club_exception": false
+    },
+    {
+      "id": 347422,
+      "city": "Ţūd",
+      "region_id": "EGY-28",
+      "region": "Al Uqṣur",
+      "country": "EGY",
+      "population": 30780,
+      "club_exception": false
+    },
+    {
+      "id": 348962,
+      "city": "Şidfā",
+      "region_id": "EGY-17",
+      "region": "Asyūṭ",
+      "country": "EGY",
+      "population": 30228,
+      "club_exception": false
+    },
+    {
+      "id": 359841,
+      "city": "As Sarw",
+      "region_id": "EGY-20",
+      "region": "Dumyāṭ",
+      "country": "EGY",
+      "population": 29286,
+      "club_exception": false
+    },
+    {
+      "id": 13118928,
+      "city": "New Bani Sewif City",
+      "region_id": "EGY-18",
+      "region": "Banī Suwayf",
+      "country": "EGY",
+      "population": 29117,
+      "club_exception": false
+    }
+  ],
+  "rank": 25
+}

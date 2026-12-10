@@ -278,15 +278,22 @@ export function planNativeCarryTouch({attacker=null,attackingSide,defender=null,
  return Object.freeze({version:'me-628-native-carry-geometry-v1',
   dx,dy,magnitudeNs,desiredVelocity:Object.freeze(desired),targetY,
   bypassSide:threatening?side:0,defenderAheadM:defender?ahead:null,pressure,shieldingIntent:shield!==null,
-  fromLiveOpponent:defender!==null,soloCarry:false,fromLiveBallVelocity:true,
+  fromLiveOpponent:defender!==null,opponentId:defender?.id??null,soloCarry:false,fromLiveBallVelocity:true,
   genuineRapierShoeStartRequired:true,decisionOnly:true,officialPossession:false,officialMatchAction:false});
 }
 // Keep the original mover aligned with the real rolling ball so the next
 // authentic shoe contact can follow a lateral touch; do not chase a fixed
 // world-X offset after an evasion.
+// Diagnostic identity of the actual selected shielding waypoint. Keep the
+// target shape and all movement calculations unchanged.
+const shieldingWaypoints=new WeakMap();
+export const nativeShieldingWaypointWitness=target=>shieldingWaypoints.get(target)??null;
 export function directedDribbleApproachTarget(attacker,b,v,attackingSide,defender=null,attackPolarity=1){
  const shield=planDribbleShield(attacker,defender,b,v,attackingSide,attackPolarity);
- if(shield)return shield.target;
+ if(shield){
+  shieldingWaypoints.set(shield.target,Object.freeze({actorId:attacker.id,opponentId:defender.id}));
+  return shield.target;
+ }
  const dir=attackDirection(attackingSide,attackPolarity);
  const gap=Math.hypot(b.x-attacker.x,b.y-attacker.y);
  const lead=clamp(gap/12,0,0.20);

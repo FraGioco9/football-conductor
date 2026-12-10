@@ -7,7 +7,7 @@
  clockFull?.removeAttribute('data-app-i18n');
  let clockHint=null;
  try{
-  const raw=sessionStorage.getItem(clockKey)??sessionStorage.getItem('fa:shell-clock-handoff:v1');sessionStorage.removeItem(clockKey);sessionStorage.removeItem('fa:shell-clock-handoff:v1');
+  const raw=sessionStorage.getItem(clockKey);sessionStorage.removeItem(clockKey);
   const hint=JSON.parse(raw||'null');
   if(hint&&hint.path===location.pathname&&hint.lang===doc.documentElement.lang&&Date.now()-hint.at>=0&&Date.now()-hint.at<10000&&
      typeof hint.full==='string'&&hint.full.length<=120&&typeof hint.short==='string'&&hint.short.length<=40&&

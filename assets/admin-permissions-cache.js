@@ -10,7 +10,6 @@
   let storage=null;
   try{storage=win.sessionStorage}catch{/* storage disabled: no cache */}
   // Re-fetch permissions; do not promote an old cached authorization hint.
-  try{storage?.removeItem('fa:admin:permissions:v1')}catch{}
   const clear=()=>{try{storage?.removeItem(KEY)}catch{/* fail closed */}};
   try{
    const kind=win.performance?.getEntriesByType?.('navigation')?.[0]?.type;

@@ -51,7 +51,7 @@ let csrf='',accountId='';
 const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 async function call(method:'GET'|'POST'|'PUT',path='',body?:unknown,csrfOverride?:string){
  const response=await handleAdmin(new Request(origin+'/api/admin/club-licenses'+path,{
-  method,headers:{Cookie:'fa_player_local='+token,Origin:origin,...(method==='POST'
+  method,headers:{Cookie:'fc_player_local='+token,Origin:origin,...(method==='POST'
    ?{'Content-Type':'application/json','X-CSRF-Token':csrfOverride??csrf}:{})},
   body:method==='POST'?JSON.stringify(body):undefined
  }),service);
@@ -95,7 +95,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  const inbox=async(path='',body?:unknown,authToken=token,csrfToken=csrf)=>{
   const response=await handlePlayer(new Request(origin+'/api/account/inbox'+path,{
    method:body===undefined?'GET':'POST',
-   headers:{Origin:origin,Cookie:'fa_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken})},
+   headers:{Origin:origin,Cookie:'fc_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken})},
    body:body===undefined?undefined:JSON.stringify(body)
   }),service);
   return {status:response.status,data:await response.json() as any,cache:response.headers.get('Cache-Control')};
@@ -105,7 +105,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  expect(initial.status).toBe(200);
  expect(initial.cache).toContain('no-store');
  expect(initial.data.unreadCount).toBe(2);
- const projection=async(path:string,authToken=token)=>handlePlayer(new Request(origin+path,{headers:{Cookie:'fa_player_local='+authToken}}),service);
+ const projection=async(path:string,authToken=token)=>handlePlayer(new Request(origin+path,{headers:{Cookie:'fc_player_local='+authToken}}),service);
  expect(await (await projection('/api/account/permissions')).json()).toMatchObject({inboxUnreadCount:2});
  expect(await (await projection('/api/account/session')).json()).toMatchObject({inboxUnreadCount:2});
  expect(initial.data.messages).toHaveLength(1);
@@ -157,7 +157,7 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  const offerCall=async(path:string,body?:unknown,authToken=token,csrfToken=csrf,key=crypto.randomUUID())=>{
   const failures:string[]=[];
   const response=await handlePlayer(new Request(origin+'/api/account/club-roles/invitations'+path,{method:body===undefined?'GET':'POST',
-   headers:{Origin:origin,Cookie:'fa_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken,'Idempotency-Key':key})},
+   headers:{Origin:origin,Cookie:'fc_player_local='+authToken,...(body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':csrfToken,'Idempotency-Key':key})},
    body:body===undefined?undefined:JSON.stringify(body)}),{...service,DB:traceFixtureDatabase(db,failures)});
   return {status:response.status,data:await response.json() as any,diagnostics:failures};
  };
@@ -201,6 +201,30 @@ it('protects license list, validates commands, and logs assign/revoke with optim
  expect(otherMessages.filter((m:any)=>m.templateKey==='coach.invitation_cancelled')).toHaveLength(1);
  expect((await inbox()).data.messages.filter((m:any)=>m.templateKey==='coach.invitation_cancelled')).toHaveLength(1);
  expect(JSON.stringify(otherMessages)).not.toContain(accountId);
+
+ // CRA-03: expiry takes precedence over custody cancellation. Seed a
+ // historical pending offer in disposable D1; use the actual Admin route.
+ expect((await call('POST','',{clubKey:'IT-1',accountId,expectedAccountId:null,expectedVersion:7})).status).toBe(200);
+ const expiredId=crypto.randomUUID();
+ await db.prepare(`INSERT INTO club_coach_invitations
+  (id,club_key,inviter_id,candidate_id,license_version,generation,kind,initial_seasons,annual_salary_base,auto_renew,created_at,expires_at)
+  VALUES(?,'IT-1',?,?,8,?,'appointment',1,0,0,?,?)`).bind(expiredId,accountId,other,generation,now-604800,now).run();
+ const expiredRevoke={clubKey:'IT-1',accountId:null,expectedAccountId:accountId,expectedVersion:8};
+ const expiryResult=await call('POST','',expiredRevoke);
+ expect(expiryResult.status).toBe(200);
+ expect(expiryResult.data).toMatchObject({action:'revoke',version:9});
+ const expiryEventId='coach-invitation-terminal:'+expiredId;
+ const expiryReceipt=await db.prepare("SELECT id FROM club_license_events WHERE club_key='IT-1' AND version=9").first<{id:string}>();
+ expect(expiryReceipt).not.toBeNull();
+ expect(await db.prepare('SELECT status,resolved_at FROM club_coach_invitations WHERE id=?').bind(expiredId).first()).toEqual({status:'expired',resolved_at:expiryResult.data.occurredAt});
+ expect(await db.prepare("SELECT kind,json_extract(payload_json,'$.reason') AS reason,json_extract(payload_json,'$.licenseEventId') AS licenseEventId FROM club_coach_events WHERE id=?").bind(expiryEventId).first()).toEqual({kind:'expired',reason:'timeout',licenseEventId:expiryReceipt!.id});
+ const expiryNotices=async()=>db.prepare("SELECT recipient_account_id,template_key FROM inbox_messages WHERE source_type='club_coach_event' AND source_id=? ORDER BY recipient_account_id").bind(expiryEventId).all().then(r=>r.results);
+ const notices=await expiryNotices();
+ expect(notices).toEqual([accountId,other].sort().map(id=>({recipient_account_id:id,template_key:'coach.invitation_expired'})));
+ expect((await offerCall('/'+expiredId,undefined,otherToken,otherCsrf)).data).toMatchObject({status:'expired',actions:[]});
+ expect((await call('POST','',expiredRevoke)).status).toBe(409);
+ expect(await expiryNotices()).toEqual(notices);
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM club_coach_events WHERE invitation_id=?').bind(expiredId).first()).toEqual({n:1});
  await db.prepare('DELETE FROM player_accounts WHERE id=?').bind(other).run();
  expect((await db.prepare('SELECT COUNT(*) AS count FROM inbox_messages WHERE recipient_account_id=?').bind(other).first<{count:number}>())?.count).toBe(0);
 

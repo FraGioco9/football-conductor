@@ -1,0 +1,256 @@
+{
+  "code": "GRE",
+  "rank": 41,
+  "cities": [
+    {
+      "id": 264371,
+      "city": "Athens",
+      "population": 664046
+    },
+    {
+      "id": 734077,
+      "city": "Thessaloníki",
+      "population": 317778
+    },
+    {
+      "id": 255683,
+      "city": "Pátra",
+      "population": 168034
+    },
+    {
+      "id": 255274,
+      "city": "Piraeus",
+      "population": 163688
+    },
+    {
+      "id": 258576,
+      "city": "Lárisa",
+      "population": 146926
+    },
+    {
+      "id": 255524,
+      "city": "Peristéri",
+      "population": 139981
+    },
+    {
+      "id": 261745,
+      "city": "Irákleion",
+      "population": 137154
+    },
+    {
+      "id": 261414,
+      "city": "Kallithéa",
+      "population": 100641
+    },
+    {
+      "id": 265488,
+      "city": "Acharnés",
+      "population": 99346
+    },
+    {
+      "id": 736083,
+      "city": "Kalamariá",
+      "population": 91518
+    },
+    {
+      "id": 256429,
+      "city": "Níkaia",
+      "population": 89380
+    },
+    {
+      "id": 262036,
+      "city": "Glyfáda",
+      "population": 87305
+    },
+    {
+      "id": 251833,
+      "city": "Volos",
+      "population": 86048
+    },
+    {
+      "id": 256601,
+      "city": "Ílion",
+      "population": 84793
+    },
+    {
+      "id": 8310138,
+      "city": "Ilioúpoli",
+      "population": 78153
+    },
+    {
+      "id": 260204,
+      "city": "Keratsíni",
+      "population": 77077
+    },
+    {
+      "id": 736291,
+      "city": "Évosmos",
+      "population": 74686
+    },
+    {
+      "id": 260172,
+      "city": "Khalándrion",
+      "population": 74192
+    },
+    {
+      "id": 256575,
+      "city": "Néa Smýrni",
+      "population": 73076
+    },
+    {
+      "id": 265243,
+      "city": "Maroúsi",
+      "population": 72333
+    },
+    {
+      "id": 263986,
+      "city": "Agios Dimitrios",
+      "population": 71294
+    },
+    {
+      "id": 8358544,
+      "city": "Zográfos",
+      "population": 71026
+    },
+    {
+      "id": 265533,
+      "city": "Aigáleo",
+      "population": 69946
+    },
+    {
+      "id": 256614,
+      "city": "Néa Ionía",
+      "population": 67134
+    },
+    {
+      "id": 261779,
+      "city": "Ioánnina",
+      "population": 65574
+    },
+    {
+      "id": 256075,
+      "city": "Palaió Fáliro",
+      "population": 64021
+    },
+    {
+      "id": 8310183,
+      "city": "Korydallós",
+      "population": 63445
+    },
+    {
+      "id": 252664,
+      "city": "Tríkala",
+      "population": 61653
+    },
+    {
+      "id": 251948,
+      "city": "Výronas",
+      "population": 61308
+    },
+    {
+      "id": 264194,
+      "city": "Agía Paraskeví",
+      "population": 59704
+    },
+    {
+      "id": 262135,
+      "city": "Galátsi",
+      "population": 59345
+    },
+    {
+      "id": 260133,
+      "city": "Chalkída",
+      "population": 59125
+    },
+    {
+      "id": 255377,
+      "city": "Petroúpolis",
+      "population": 58979
+    },
+    {
+      "id": 734330,
+      "city": "Sérres",
+      "population": 58287
+    },
+    {
+      "id": 400666,
+      "city": "Rhodes",
+      "population": 56128
+    },
+    {
+      "id": 261604,
+      "city": "Kalamata",
+      "population": 54100
+    },
+    {
+      "id": 735861,
+      "city": "Kavála",
+      "population": 54027
+    },
+    {
+      "id": 260114,
+      "city": "Chaniá",
+      "population": 53910
+    },
+    {
+      "id": 735914,
+      "city": "Kateríni",
+      "population": 53293
+    },
+    {
+      "id": 736928,
+      "city": "Alexandroupoli",
+      "population": 52979
+    },
+    {
+      "id": 258620,
+      "city": "Lamía",
+      "population": 52006
+    },
+    {
+      "id": 261743,
+      "city": "Irákleio",
+      "population": 49642
+    },
+    {
+      "id": 733840,
+      "city": "Xánthi",
+      "population": 48221
+    },
+    {
+      "id": 262426,
+      "city": "Fylí",
+      "population": 48157
+    },
+    {
+      "id": 259824,
+      "city": "Kifisiá",
+      "population": 47332
+    },
+    {
+      "id": 265560,
+      "city": "Agrínio",
+      "population": 46899
+    },
+    {
+      "id": 734150,
+      "city": "Stavroúpoli",
+      "population": 46008
+    },
+    {
+      "id": 260183,
+      "city": "Chaïdári",
+      "population": 45642
+    },
+    {
+      "id": 735640,
+      "city": "Komotiní",
+      "population": 45631
+    },
+    {
+      "id": 734301,
+      "city": "Sykiés",
+      "population": 44955
+    }
+  ]
+}

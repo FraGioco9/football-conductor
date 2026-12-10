@@ -4,7 +4,7 @@
 
 ## Existing automated evidence
 
-The existing [ME-01 exact-head run](https://github.com/FraGioco9/football-architect/actions/runs/44449324435) passed native Rapier tests, routing/security, Chrome LAB interaction and Play/Pause/Step/Reset. This is **functional evidence**, not an owner-confirmed **visual quality** pass; no suitable LAB screenshots were attached to this run.
+The existing [ME-01 exact-head run](https://github.com/FraGioco9/football-conductor/actions/runs/44449324435) passed native Rapier tests, routing/security, Chrome LAB interaction and Play/Pause/Step/Reset. This is **functional evidence**, not an owner-confirmed **visual quality** pass; no suitable LAB screenshots were attached to this run.
 
 Deep 10-arm toe/recovery and seven-arm Sprint cadence/track research suites are now **opt-in** via `FC_MATCH_ENGINE_DEEP_RESEARCH=1` and no longer run on every commit. The 60-seed safety/regression checks and Chrome functional QA remain part of ordinary ME-01. Dedicated M17/M18/M19/M20 and 90-minute research workflows now trigger on their **own analysis sources** rather than unrelated Match Engine changes. The mandatory FULL evidence gate and ordinary site/security checks are unchanged.
 
