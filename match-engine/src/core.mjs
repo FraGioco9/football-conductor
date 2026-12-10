@@ -13,11 +13,11 @@ import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNat
 import {createPrivateRapier22BodyBridge} from './rapier-22-body-bridge.mjs';
 import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
-import {nativeLabFundamentalMask,nativeLabAerialSequence,nativeKeeperSequenceInterrupted,nativePermittedAerialSurfaces,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
+import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -789,15 +789,15 @@ export function createEngine(RAPIER, input = {}, {
      unstagedFeedback:diagnosticUnstagedBodyFeedbackEnabled,
      ...(sharedContactQueue?{sharedQueue:sharedContactQueue}:{})
     }):null;
-  const nativeFundamentals=nativeLabFundamentalMask({id:smallSided?.id,collective:diagnosticCollectiveActions,interceptionStart:smallSided?.interceptionStart,blockStart:smallSided?.blockStart,keeperSingleShot:diagnosticKeeperSingleShot,directedDribble:diagnosticDirectedDribble,duelTackleProfile:diagnosticDuelTackleProfile});
-  const aerialSequence=nativeLabAerialSequence(smallSided??{});
-  const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,smallSided?.aerialSurface??'all',diagnosticCollectiveActions);
-  const nativeAerialEnabled=aerialSurfaces.length>0;
-  const keeperSequence=aerialSequence?.surface==='glove'?aerialSequence:null;
+  // SE-04B.23: configuration translates the fixture, native contacts and
+  // action execution still require their original independent physical gates.
+  const {nativeFundamentals,aerialSequence,aerialRestriction,aerialSurfaces,nativeAerialEnabled,keeperSequence}=resolveLabPhysicalActionPolicy(smallSided,{
+   collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot,
+   directedDribble:diagnosticDirectedDribble,duelTackleProfile:diagnosticDuelTackleProfile});
   const smallBodyGuard=diagnosticSmallSidedBodyGuardEnabled?
    createSmallSidedNativeBodyGuard(RAPIER,world,ballCollider,
      stagedShoes,smallSided.activeIds,{
-      feedbackEnabled:diagnosticSmallSidedBodyFeedbackEnabled,fullFieldNative:smallSided.fullField===true,aerialEnabled:nativeAerialEnabled,aerialSurface:smallSided.aerialSurface??'all',allowedFundamentals:nativeFundamentals,
+      feedbackEnabled:diagnosticSmallSidedBodyFeedbackEnabled,fullFieldNative:smallSided.fullField===true,aerialEnabled:nativeAerialEnabled,aerialSurface:aerialRestriction,allowedFundamentals:nativeFundamentals,
       ...(historicalCarryPhysics?{
        dribbleGroundBallCentreZ:BALL_RADIUS
       }:{})

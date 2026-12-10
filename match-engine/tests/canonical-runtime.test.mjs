@@ -1111,3 +1111,45 @@ test('SE-04B.22 participant context belongs to the authenticated session',async(
  assert.ok(!source.includes('movementSession?.fixture'));
  console.log('SE_04B22_PARTICIPANT_CONTEXT_BOUNDARY '+JSON.stringify({bindings,rosterComparisons,stagingComparisons,snapshotComparisons,forgedBindingsRejected,wrongSideBindingsRejected,wrongVariantBindingsRejected,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.23: compare the physical construction policy to the original core
+// expressions across grounded/aerial fixtures and ordinary unbound input.
+// Configuration comparisons are not independent physical-world matches.
+test('SE-04B.23 physical action policy is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabPhysicalActionPolicy,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {nativeLabFundamentalMask,nativeLabAerialSequence,nativePermittedAerialSurfaces}=await import('../src/native-fundamental-mask.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ const policies=[{}, {collective:true}, {keeperSingleShot:true},
+  ...['mixed','standing','sliding','shoulder','interception'].map(duelTackleProfile=>({directedDribble:true,duelTackleProfile}))];
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const policy of policies){
+  const {collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}=policy;
+  const mask=nativeLabFundamentalMask({id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,
+   blockStart:fixture?.blockStart,keeperSingleShot,directedDribble,duelTackleProfile});
+  const sequence=nativeLabAerialSequence(fixture??{});
+  const restriction=fixture?.aerialSurface??'all';
+  const surfaces=nativePermittedAerialSurfaces(mask,restriction,collective);
+  const expected={nativeFundamentals:mask,aerialSequence:sequence,aerialRestriction:restriction,
+   aerialSurfaces:surfaces,nativeAerialEnabled:surfaces.length>0,keeperSequence:sequence?.surface==='glove'?sequence:null};
+  const actual=resolveLabPhysicalActionPolicy(fixture,policy);
+  assert.ok(Object.isFrozen(actual));assert.ok(Object.isFrozen(actual.nativeFundamentals));assert.ok(Object.isFrozen(actual.aerialSurfaces));
+  if(actual.aerialSequence!==null)assert.ok(Object.isFrozen(actual.aerialSequence));
+  assert.deepEqual(Object.keys(actual),Object.keys(expected));
+  for(const key of Object.keys(expected)){assert.deepEqual(actual[key],expected[key]);comparisons++;}
+  configurations++;if(fixture===null)ordinaryConfigurations++;
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,1416);assert.equal(comparisons,8496);assert.equal(ordinaryConfigurations,8);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabPhysicalActionPolicy(smallSided,{'));
+ assert.ok(core.includes('aerialEnabled:nativeAerialEnabled,aerialSurface:aerialRestriction,allowedFundamentals:nativeFundamentals'));
+ for(const name of ['nativeLabFundamentalMask','nativeLabAerialSequence','nativePermittedAerialSurfaces'])assert.ok(!core.includes(name));
+ console.log('SE_04B23_PHYSICAL_ACTION_POLICY_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});
