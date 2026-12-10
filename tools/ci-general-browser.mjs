@@ -348,7 +348,8 @@ try{
   // RF-03: C1 against old V0 responses and reader-compatible responses, without
   // a real Worker mutation. Actual DOM/history/permission/CSRF paths are exercised.
   await scenario('RF03_BROWSER_REPLAY_HISTORY',{authenticated:true},async page=>{
-   const id='11111111-1111-4111-8111-111111111111',csrf='fixture-csrf';
+   const csrf='fixture-csrf',idFor=n=>'11111111-1111-4111-8111-'+String(n).padStart(12,'0');
+   let id=idFor(0);
    const candidate={preview_id:'trial-0001',display_name:'Luca Rossi',nationality:'ITA',age:18,initial_age:18,primary_position:'ST',secondary_positions:[],preferred_foot:'right',height_cm:180,attributes:{shooting:70},market_value_cc:1000};
    let mode='old',committed=false,previewCalls=[],draftReads=0,commitCalls=0,seedCounter=0;
    let options={count:1,primaryNationality:'ITA',seed:'historical-seed',birthplaceEnabled:true};
@@ -364,6 +365,7 @@ try{
     for(const key of ['_fcReplay','birthplaceEnabled','replay','seedMode','seedCandidate','replayOptions'])assert.equal(Object.hasOwn(requested,key),false,key);
     if(mode==='upgrade-preview')return r.fulfill({status:409,json:{error:{code:'players_replay_upgrade_required'}}});
     if(mode==='freeze-preview')return r.fulfill({status:503,json:{error:{code:'players_replay_temporarily_unavailable'}}});
+    id=idFor(previewCalls.length);
     options={...requested,birthplaceEnabled:true,seed:requested.seed??'fresh-'+(++seedCounter)};committed=false;
     const result={draftId:id,summary:{count:1,seed:effectiveSeed(),countries:{ITA:1}},candidates:[candidate]};
     if(mode==='reader')result.replay={version:1,seedMode:Object.hasOwn(requested,'seed')?'manual':'automatic',replayOptions:requested};
@@ -388,11 +390,20 @@ try{
     assert.deepEqual(r.request().postDataJSON(),{draftId:id,confirmation:'GENERATE PLAYERS'});
     commitCalls++;committed=true;return r.fulfill({json:{batchId:id,count:1,alreadyCommitted:false}});
    });
-   const generator='/admin/players',previewPath=generator+'/preview?draftId='+id;
+   const generator='/admin/players',previewPath=()=>generator+'/preview?draftId='+id;
    const previewButton=page.locator('[data-admin-players-preview]'),regen=page.locator('[data-admin-preview-regenerate]'),seedField=page.locator('[data-players-option="seed"]');
    const choiceButton=page.locator('[data-admin-replay-choose]'),dialog=page.locator('[data-player-replay-choice]');
    const waitGenerator=async()=>{await page.waitForURL(u=>u.pathname===generator);await seedField.waitFor({state:'visible'});};
-   const waitPreview=async()=>{await page.waitForURL(u=>u.pathname===generator+'/preview');await page.locator('[data-admin-preview-rows] tr:not(.app-players-loading-row) a').first().waitFor({state:'visible'});};
+   const waitPreview=async()=>{await page.waitForURL(u=>u.pathname===generator+'/preview'&&u.searchParams.get('draftId')===id);await page.locator('[data-admin-preview-rows] tr:not(.app-players-loading-row) a').first().waitFor({state:'visible'});};
+   // Observe the actual HTTP response and the new server-issued draft ID, not
+   // arbitrary navigation events (including same-document history changes).
+   const regenerateAndWait=async action=>{
+    const previous=id,expected=idFor(previewCalls.length+1);
+    const [response]=await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/players/preview'&&r.request().method()==='POST'),action()]);
+    assert.equal(response.status(),200);assert.equal((await response.json()).draftId,expected);
+    assert.notEqual(expected,previous);assert.equal(id,expected);
+    await waitPreview();
+   };
    const waitEnabled=async selector=>page.waitForFunction(s=>{const el=document.querySelector(s);return el&&!el.disabled;},selector);
    await navigate(page,generator);await waitGenerator();
    await page.locator('[data-players-option="count"]').fill('1');await seedField.fill('manual-first');
@@ -406,7 +417,7 @@ try{
    assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'fcAdminGeneratorReplay')),false);
    assert.equal(previewCalls.length,1);
    // Direct entry has no trusted request intent. The old server row is ambiguous.
-   await navigate(page,previewPath);await waitPreview();
+   await navigate(page,previewPath());await waitPreview();
    await page.evaluate(()=>history.replaceState({...history.state,rf03Unrelated:{page:4}},''));
    await page.locator('[data-admin-preview-back]').click();await waitGenerator();await choiceButton.waitFor({state:'visible'});
    assert.equal(await previewButton.isDisabled(),true);
@@ -439,12 +450,12 @@ try{
    await dialog.locator('[data-player-replay-mode="cancel"]').click();await dialog.waitFor({state:'detached'});
    assert.equal(previewCalls.length,2);
    await regen.click();await dialog.waitFor();
-   await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),dialog.locator('[data-player-replay-mode="automatic"]').click()]);
-   await waitPreview();assert.equal(previewCalls.length,3);assert.equal(Object.hasOwn(previewCalls[2],'seed'),false);
+   await regenerateAndWait(()=>dialog.locator('[data-player-replay-mode="automatic"]').click());
+   assert.equal(previewCalls.length,3);assert.equal(Object.hasOwn(previewCalls[2],'seed'),false);
    // Reader-first response is accepted, known auto never pins the effective seed.
    mode='known-auto';await page.reload();await waitPreview();
-   await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),regen.click()]);
-   await waitPreview();assert.equal(previewCalls.length,4);assert.equal(Object.hasOwn(previewCalls[3],'seed'),false);
+   await regenerateAndWait(()=>regen.click());
+   assert.equal(previewCalls.length,4);assert.equal(Object.hasOwn(previewCalls[3],'seed'),false);
    assert.equal(await dialog.count(),0);
    // Unknown V1 (even alongside valid V0 options) blocks replay, not valid commit.
    mode='blocked';await page.reload();await waitPreview();
