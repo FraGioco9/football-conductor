@@ -178,7 +178,7 @@
  function displayValue(key){
   const copy=tr();
   if(key==='nationality'){
-   const wrapper=document.createElement('span');
+   const wrapper=document.createElement('span');wrapper.className='app-player-detail-nationalities';
    wrapper.append(countryNode(player.nationality));
    if(player.secondary_nationality)wrapper.append(document.createTextNode(', '),countryNode(player.secondary_nationality));
    return wrapper;
@@ -275,17 +275,18 @@
   return registry[key]===expected?expected:null;
  }
  function renderYouthClub(){
-  let value=panel.querySelector('[data-detail-value="formationClubId"]');
-  if(!value){
-   const last=panel.querySelector('[data-detail-value="preferred_foot"]')?.closest('.app-player-detail-info-line');
-   if(!last)return;
-   const row=document.createElement('div');row.className='app-player-detail-info-line';
-   const label=document.createElement('dt');label.dataset.detailLabel='formationClubId';
-   value=document.createElement('dd');value.dataset.detailValue='formationClubId';row.append(label,value);last.after(row);
-  }
-  const label=panel.querySelector('[data-detail-label="formationClubId"]');
+  const value=panel.querySelector('[data-detail-value="formationClubId"]'),label=panel.querySelector('[data-detail-label="formationClubId"]');
+  if(!value||!label)return;
   label.textContent=({it:'Vivaio',de:'Jugendverein',es:'Club de formación',fr:'Club formateur',en:'Youth Club'})[language()]||'Youth Club';
   const key=player?.formationClubId;
+  // The static row exists on first paint; retain its skeleton through the
+  // profile request and the independent asynchronous club catalogue request.
+  if(state==='loading'||(typeof key==='string'&&!clubCatalogResolved)){
+   if(!value.querySelector('.app-skeleton-bar')){
+    const bar=document.createElement('span');bar.className='app-skeleton-bar';bar.setAttribute('aria-hidden','true');value.replaceChildren(bar);
+   }
+   return;
+  }
   const club=typeof key==='string'&&clubCatalog?.clubs?.find(c=>c.countryId+'-'+c.clubId===key);
   if(!club){setContent(value,'—');return;}
   const [country,number]=key.split('-');
