@@ -22,6 +22,20 @@
  const find=s=>root.querySelector(s);
  const write=(s,value)=>{const node=find(s);if(node)node.textContent=String(value)};
  const matchId=(/^\/matches\/([1-9][0-9]*)$/.exec(mountedPath)||[])[1];
+ const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+ const debugAtMount=debugMode();
+ let debugEpoch=0;
+ const validDebugMatch=item=>item?.schemaVersion===1&&item.providerId==='debug-match-dataset-v1'&&
+  item.provenance?.kind==='fictional'&&item.provenance.sourceRef==='debug-match-dataset-v1'&&
+  item.provenance.approved===false&&item.matchId===matchId&&
+  /^(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])$/.test(item.competitionId||'')&&
+  Number.isSafeInteger(item.season)&&item.season>=1&&item.season<=6&&
+  Number.isSafeInteger(item.day)&&item.day>=1&&item.day<=56&&
+  ['awaiting_participants','scheduled','completed'].includes(item.status)&&
+  (item.status==='awaiting_participants'?item.homeParticipant===null&&item.awayParticipant===null:
+    clubKey(item.homeParticipant?.clubId)&&clubKey(item.awayParticipant?.clubId)&&
+    item.homeParticipant.clubId!==item.awayParticipant.clubId)&&
+  (item.status==='completed'?verifiedScorePair({home:item.result?.homeGoals,away:item.result?.awayGoals}):item.result===null);
  const clubKey=value=>{const m=/^(IT|ENG|ES|DE|FR|PT|NL|BR)-([1-9]|[1-3][0-9]|40)$/.exec(value||'');return m?m[1]+'-'+Number(m[2]):null};
  const href=path=>typeof window.fcAppHref==='function'?window.fcAppHref(path):path;
  // Bracket slots expose typed, immutable dependencies before clubs exist.
@@ -59,7 +73,8 @@
   Number.isSafeInteger(pair?.away)&&pair.away>=0;
  // Receipt-only outcome context; the scoreboard result is never altered.
  const verifiedResolution=(match,tr)=>{
-  if(match?.status!=='completed'||!/^[a-f0-9]{64}$/.test(match?.provenance?.receiptHash||''))return '';
+  if(match?.status!=='completed'||!(debugAtMount&&validDebugMatch(match))&&
+     !/^[a-f0-9]{64}$/.test(match?.provenance?.receiptHash||''))return '';
   const result=match.result;
   if(result?.resolution==='extra-time'&&verifiedScorePair(result.extraTime))
    return tr.afterExtraTime;
@@ -302,7 +317,7 @@
   write('[data-match-overview="stadium"]',data?(publishedStadium(data.venue)||homeStadium):'');
   const resolution=data?verifiedResolution(data,tr):'';
   write('[data-match-overview="status"]',data?(tr.statusNames[data.status]||'')+
-   (resolution?' · '+resolution:''):'');
+   (resolution?' · '+resolution:'')+(debugAtMount?' · Debug':''):'');
   const awardSlot=find('[data-match-overview="mvp"]');
   if(awardSlot){
    awardSlot.replaceChildren();
@@ -606,6 +621,7 @@
  async function load(){
   if(!active())return;
   if(!numeric(matchId)){errorKind='missing';render();return}
+  if(debugAtMount){await loadDebug();return;}
   const preloaded=embeddedMatch();
   const reads=await Promise.allSettled([
    preloaded?Promise.resolve(preloaded.match):
@@ -643,6 +659,42 @@
     void loadCompactContext(item);
   else loadLegacyContext(item);
  }
+ function clearDebugPresentation(){
+  for(const node of root.querySelectorAll('[data-match-home-score],[data-match-away-score],[data-match-home-name],[data-match-away-name],[data-match-side-name],[data-match-overview]')){
+   node.textContent='';node.removeAttribute('href');node.removeAttribute('target');node.removeAttribute('rel');
+  }
+  for(const node of root.querySelectorAll('[data-match-side-crest][data-club-crest]'))delete node.dataset.clubCrest;
+ }
+ async function loadDebug(){
+  const ticket=++debugEpoch;
+  if(!active()||!debugMode())return;
+  // No authoritative match, context, player or receipt API in this branch.
+  try{
+   if(typeof window.fcDevMatchLoader!=='function')throw Error('Missing protected match source');
+   const [source,contextModule,theme]=await Promise.all([window.fcDevMatchLoader(),
+    import('/assets/match-public-context.mjs'),import('/assets/match-scoreboard-themes.mjs')]);
+   if(!active()||!debugMode()||ticket!==debugEpoch)return;
+   const item=source.readDebugMatch(matchId,source.readDebugMatchProgress(sessionStorage));
+   if(item===null){data=null;clearDebugPresentation();errorKind='missing';render();return;}
+   if(!validDebugMatch(item))throw Error('Invalid Debug match');
+   const context=contextModule.matchPublicContext(item);
+   if(!validContext(context,item))throw Error('Invalid Debug context');
+   clubs={clubs:context.clubs};competitions={competitions:context.competitions};
+   themeResolver=theme.resolveScoreboardTheme;data=item;errorKind=null;
+   const feedback=find('[data-match-feedback]');if(feedback)feedback.hidden=true;
+   render();
+  }catch{if(active()&&debugMode()&&ticket===debugEpoch){data=null;clearDebugPresentation();errorKind='error';render();}}
+ }
+ function refreshSource(){
+  if(!active())return;
+  if(debugMode()!==debugAtMount){lifetime.abort();location.reload();return;}
+  if(debugAtMount){
+   // Rollback must not leave the previous result visible while the source reloads.
+   clearDebugPresentation();void loadDebug();
+  }
+ }
+ if(window.fcDevPreviewMode===true)for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','pageshow'])
+  window.addEventListener(event,refreshSource,{signal});
  const observer=new MutationObserver(render);
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  function dispose(){

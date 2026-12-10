@@ -143,9 +143,14 @@
    const played=row.goalsFor!==null,score=played?row.goalsFor+'–'+row.goalsAgainst:'—';
    const status=!played?t.scheduled:row.resolution==='penalties'?t.penalties:row.resolution==='extra-time'?t.extra:t.fulltime;
    const venueLabel=row.venue==='neutral'&&t===copy.en?'Neutral':t[row.venue];
-   const canOpenMatch=snapshot.source==='authoritative'&&
+   const activeDebug=globalThis.fcDevPreviewMode===true&&globalThis.fcDebugEnabled===true;
+   const officialLink=!activeDebug&&snapshot.source==='authoritative'&&
     (snapshot.coverage==='partial'&&row.matchId===row.id||
-     snapshot.coverage==='complete'&&snapshot.linkAuthority==='club-fixtures-v1')&&
+     snapshot.coverage==='complete'&&snapshot.linkAuthority==='club-fixtures-v1');
+   const debugLink=activeDebug&&
+    snapshot.source==='dev'&&snapshot.coverage==='partial'&&snapshot.linkAuthority==='debug-match-dataset-v1'&&
+    snapshot.provenance?.kind==='fictional'&&snapshot.provenance.approved===false;
+   const canOpenMatch=(officialLink||debugLink)&&
     typeof row.matchId==='string'&&/^[1-9][0-9]*$/.test(row.matchId)&&
     Number.isSafeInteger(Number(row.matchId));
    const scoreText='<strong aria-label="'+esc(t.result+': '+score)+'">'+esc(score)+'</strong>';

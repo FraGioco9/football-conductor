@@ -170,3 +170,36 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  assert.equal(counts.cupCutoffs,672);assert.equal(counts.coefficientSeasons,6);
  console.log('DEBUG_CANONICAL_DATASET_AUDIT '+JSON.stringify({...counts,seasonCounts,deterministicReplay:true}));
 });
+
+test('DS-05: all Debug IDs are contiguous, chronological, reversible and progress-masked',async()=>{
+ const {DEBUG_MATCH_COUNT,readDebugMatch,readDebugMatchDay,debugMatchIdForFixture}=await import('../tools/dev-standings-preview-data.mjs');
+ assert.equal(DEBUG_MATCH_COUNT,24492);
+ const end={season:6,day:56,matchdays:33};
+ let previous=null,seen=0,extraTime=0,penalties=0;
+ for(let season=1;season<=6;season++)for(let day=1;day<=56;day++){
+  const games=readDebugMatchDay(season,day,end);
+  for(const game of games){
+   seen++;assert.equal(game.matchId,String(seen));
+   assert.equal(game.season,season);assert.equal(game.day,day);
+   assert.equal(game.status,'completed');assert.deepEqual(readDebugMatch(game.matchId,end),game);
+   if(game.result.extraTime)extraTime++;
+   if(game.result.penalties)penalties++;
+   const cup=game.competitionId.startsWith('int-');
+   assert.equal(debugMatchIdForFixture(season,game.competitionId,{round:game.round,marker:game.marker,
+    homeId:cup?game.homeClubId:Number(game.homeClubId.split('-')[1]),
+    awayId:cup?game.awayClubId:Number(game.awayClubId.split('-')[1])}),game.matchId);
+   if(previous)assert.ok(previous.season<season||previous.day<=day);
+   const early=readDebugMatch(game.matchId,{season,day:1,matchdays:0});
+   assert.equal(early.result,null);
+   assert.equal(early.status,game.phaseId==='league'?'scheduled':'awaiting_participants');
+   if(game.phaseId!=='league'){assert.equal(early.homeClubId,null);assert.equal(early.awayClubId,null);}
+   assert.equal(readDebugMatch(game.matchId,{season:season-1,day:56,matchdays:33}),null);
+   previous=game;
+  }
+ }
+ assert.equal(seen,DEBUG_MATCH_COUNT);
+ for(const id of ['0','01','24493','-1','9007199254740992','x'])assert.equal(readDebugMatch(id,end),null);
+ assert.deepEqual(readDebugMatchDay(1,13,{season:0,day:1,matchdays:0}),[]);
+ assert.equal(extraTime,65);assert.equal(penalties,28);
+ console.log('DEBUG_MATCH_ID_AUDIT '+JSON.stringify({ids:seen,first:'1',last:String(seen),seasons:6,chronological:true,masked:true,extraTime,penalties}));
+});

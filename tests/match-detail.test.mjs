@@ -587,3 +587,35 @@ test('UI-DATE-01 published match date is DD/MM/YYYY without changing the source 
  assert.equal(format('2026-02-30'),'');
  assert.equal(format(null),'');
 });
+
+test('DS-05: protected Debug match loads its own score without any official API reads',async()=>{
+ const source=read('assets/match-detail.js').replace(/\bimport\(/g,'loadModule(');
+ const requests=[],handlers=new Map();
+ const location={pathname:'/matches/1',reload:()=>{}};
+ const document={documentElement:{lang:'en'},title:'Match',querySelector:()=>null};
+ const item={schemaVersion:1,providerId:'debug-match-dataset-v1',matchId:'1',competitionId:'IT-1',season:1,day:13,
+  status:'completed',homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'IT-2'},
+  result:{homeGoals:2,awayGoals:1,resolution:'regulation'},provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false}};
+ const club=(clubId)=>({countryId:'IT',clubId,primaryName:'Club '+clubId,abbr:'FC'+clubId,stadiumName:'Stadium'});
+ const window={fcDevPreviewMode:true,fcDebugEnabled:true,addEventListener:(event,fn)=>handlers.set(event,fn),
+  fcDevMatchLoader:async()=>({readDebugMatch:(id)=>id==='1'?item:null,readDebugMatchProgress:()=>({season:1,day:13,matchdays:1})})};
+ const node=()=>({textContent:'',setAttribute(){},removeAttribute(){}});
+ const score=node(),root={dataset:{},querySelector:s=>s==='[data-match-home-score]'?score:null,querySelectorAll:()=>[]};
+ const scope={document,window,location,sessionStorage:{},AbortController,URLSearchParams,Intl,
+  MutationObserver:class{observe(){}disconnect(){}},
+  fetch:async url=>{requests.push(url);throw Error('Debug must not fetch official match data')},
+  loadModule:async path=>path.includes('match-public-context')?{matchPublicContext:()=>({clubs:[club(1),club(2)],competitions:[{id:'IT-1',name:'League'}]})}:{}};
+ runInNewContext(source,scope);
+ const dispose=window.fcMountMatchDetail(root);
+ try{
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(root.dataset.matchLoad,'ready');
+  assert.equal(score.textContent,'2');
+  assert.deepEqual(requests,[]);
+  item.status='scheduled';item.result=null;
+  handlers.get('fc:dev-progress-change')();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(score.textContent,'');
+  assert.deepEqual(requests,[]);
+ }finally{dispose();}
+});

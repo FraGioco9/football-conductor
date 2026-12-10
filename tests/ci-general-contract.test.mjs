@@ -33,7 +33,7 @@ test('general test inventory references canonical owners, not issue changes',()=
  assert.throws(()=>validateGeneral({...policy,runtime:[...policy.runtime,policy.runtime[0]]}));
  assert.throws(()=>validateGeneral({...policy,site:[policy.runtime[0]]}));
  for(const required of ['auth-boundaries-runtime','http-contract-runtime','economic-ledger-runtime','d1-integration'])assert.ok(policy.runtime.includes('backend/tests/'+required+'.test.ts'));
- for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','branding','dev-standings-preview','dev-match-simulator','postseason-preview','dev-preview-artifact'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
+ for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','branding','dev-standings-preview','dev-match-simulator','postseason-preview','dev-preview-artifact','match-detail','club-fixtures-hover','published-match-links'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
 });
 
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{

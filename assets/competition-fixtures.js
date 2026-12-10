@@ -68,6 +68,11 @@
   // A reference must belong to this exact selected season and world revision.
   function officialMatchId(game,expectedSeason=Number(navigation.get().season)){
     const source=window.fcWorldState?.get?.(),world=source?.world;
+    if(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true){
+      return source?.source==='dev'&&game&&active()&&expectedSeason===Number(navigation.get().season)&&
+       document.documentElement.dataset.fcStandingsLoading!=='true'
+       ?window.fcDevMatchIdForFixture?.(expectedSeason,definition.id,game)??null:null;
+    }
     if(!game||!matchLinksReady()||!Number.isSafeInteger(expectedSeason)||expectedSeason<1||
        source?.source!=='authoritative'||source.worldStatus!=='ready'||!world||
        expectedSeason!==Number(navigation.get().season)||

@@ -17,7 +17,7 @@ import { networkInterfaces } from "node:os";
 import { isAllowlistedPublicPath, publicRequestFile } from "./publication-guard.mjs";
 import { approvedPortraitPaths } from "./portrait-release-gate.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
-import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION } from "./dev-preview-artifact.mjs";
+import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION, DEBUG_MATCH_BOOTSTRAP } from "./dev-preview-artifact.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -501,8 +501,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         }
         body=Buffer.from(html,'utf8');
       }
-      // A match navigation always returns the already reserved static shell.
-      // Official identity/theme are fetched by match-detail.js after first paint.
+      // Match pages use the same static shell, with a protected-only source loader.
+      if(devPreview&&['matches/_shared/index.html','matches/index.html'].includes(publicRequestFile(raw)))
+        body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
+          '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       // The local Training fixture is an isolated browser transport, not a
       // private API override. Public/hosted Preview keep the original shell.
