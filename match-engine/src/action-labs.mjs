@@ -280,6 +280,8 @@ export function createControlledActionLab(RAPIER,id,{
  if(typeof historicalEvidenceBaseline!=='boolean'||(historicalEvidenceBaseline&&smallSided))
   throw new TypeError('Historical evidence only for original archived action fixtures');
  if(typeof historicalCarryPhysics!=='boolean'||historicalCarryPhysics&&(!['carry-solo','dribble-1v1'].includes(id)||collectiveApproaches))throw new TypeError('Historical carry physics requires isolated research');
+ // Historical D-01 comparators retain the old all-roster obstacle policy.
+ const preserveHistoricalObstacles=archiveObstacleCompatibility||historicalCarryPhysics;
  const currentDynamics=!refereeMode&&!historicalEvidenceBaseline;
  const sourceRestart=['throw-in','corner','goal-kick'].includes(id);
  const basicFootwork=['trap','dribble'].includes(id);
@@ -433,7 +435,7 @@ export function createControlledActionLab(RAPIER,id,{
  },engine=>smallSided?{
    researchSmallSidedSituation:id,researchSmallSidedSide:shotSide,
    researchNativeFundamentals:engine.nativeFundamentalsSnapshot(),
-   ...(archiveObstacleCompatibility?{researchArchiveObstacleCompatibility:true}:{}),
+   ...(preserveHistoricalObstacles?{researchArchiveObstacleCompatibility:true}:{}),
    ...(duelTackleProfile==='shoulder'?{researchShoulderStart:true}:{}),
    ...(duelTackleProfile==='interception'?{researchInterceptionStart:true}:{}),
    ...(duelTackleProfile==='block'?{researchBlockStart:true}:{}),
@@ -536,7 +538,8 @@ export function createControlledActionLab(RAPIER,id,{
   createBasicMatchTimelineB06():null;
  const isolatedDribbleAudit=(!collectiveApproaches&&!intentDrivenSoloCarry&&
   ['dribble-1v1','carry-solo'].includes(id))?
-  createIsolatedDribbleNativeAudit({side:shotSide,variantIndex,solo:id==='carry-solo',directed:directedDribble}):null;
+  createIsolatedDribbleNativeAudit({side:shotSide,variantIndex,solo:id==='carry-solo',directed:directedDribble,
+   activeIds:smallSided.activeIds,legacyObstacleCompatibility:preserveHistoricalObstacles}):null;
  const baseFootworkObserver=basicFootwork?
   createBasicReceiveDribbleObserverB04({side:selectedControlSide,kind:id}):null;
  const collectiveCounts=collectiveApproaches?{carry:0,pass:0,shot:0,tackle:0,interception:0,save:0,other:0}:null;

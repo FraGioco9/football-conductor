@@ -2,6 +2,7 @@ import {hasExclusiveNativeShoeStart} from './rapier-foot-contact-bridge.mjs';
 // #628 LAB-DRIBBLE-FIRST: read-only current-tick evidence. Never writes Rapier,
 // changes player intent, awards possession or infers successful dribbling.
 // Receives only the original closed Action LAB shoe/ball/current mover frames.
+import {activePhysicalPair} from './individual-kinematics.mjs';
 import {FOOT_CONTACT_VERSION} from './player-foot-contact.mjs';
 import {BALL_RADIUS} from './core.mjs';
 import {PLAYER_VERSION,PLAYER_MAX_SPEED_MPS,PLAYER_MIN_SEPARATION_M}
@@ -28,11 +29,18 @@ const zeroHandoffs=()=>Object.fromEntries(
  singleFootHandoffKinds.map(k=>[k,0]));
 const zeroReasons=()=>Object.fromEntries(soloNoActionReasons.map(k=>[k,0]));
 const zeroPhase=()=>({nativeShoeStarts:0,appliedCarry:0,withoutCarry:0});
-export function createIsolatedDribbleNativeAudit({side,variantIndex,solo=false,directed=false}={}){
+export function createIsolatedDribbleNativeAudit({side,variantIndex,solo=false,directed=false,activeIds=null,legacyObstacleCompatibility=false}={}){
  if(!['home','away'].includes(side)||!Number.isSafeInteger(variantIndex)||
     variantIndex<0||variantIndex>29||typeof solo!=='boolean')
   throw new TypeError('Only D-01 paired HOME/AWAY variant may audit Rapier');
  const actor=side+'-10',opponent=solo?null:(side==='home'?'away':'home')+'-2';
+ // The closed D-01 fixture already owns exactly one/two physical actors.
+ // Verify that source rather than treating its schema-only slots as bodies.
+ const physicalIds=new Set([actor,opponent].filter(Boolean));
+ if(typeof legacyObstacleCompatibility!=='boolean'||activeIds!==null&&
+    (!Array.isArray(activeIds)||activeIds.length!==physicalIds.size||new Set(activeIds).size!==physicalIds.size||activeIds.some(id=>!physicalIds.has(id))))
+  throw new TypeError('D-01 audit requires its original physical participant set');
+ const obstacleIds=legacyObstacleCompatibility&&!solo?null:physicalIds;
  const validCarrySource=(a,foot,tick)=>foot.nativePairedFeet!==undefined?
   hasExclusiveNativeShoeStart(foot,a.playerId)&&a.decisionContext?.nativeCarryTouch?.version==='me-628-native-carry-geometry-v1'&&a.decisionContext.nativeCarryTouch.tick===tick&&a.decisionContext.nativeCarryTouch.actorId===a.playerId&&a.decisionContext.nativeCarryTouch.genuineRapierShoeStartRequired===true:
   a.decisionContext?.isolatedDribbleTouch?.tick===tick;
@@ -272,12 +280,12 @@ export function createIsolatedDribbleNativeAudit({side,variantIndex,solo=false,d
    const speed=Math.hypot(a.vx,a.vy);
    maxActualPlayerSpeed=Math.max(maxActualPlayerSpeed,speed);
    if(speed>PLAYER_MAX_SPEED_MPS+1e-6)
-    throw new TypeError('Original 7m/s speed guard was violated');
+    throw new TypeError('Original canonical speed guard was violated');
    for(let j=i+1;j<22;j++){
     const b=playerFrame.players[j];
-    // In solo research only the real selected actor can collide; no
-    // phantom "22-player" overlap is meaningful with zero other bodies.
-    if(!solo)minPlayerGap=Math.min(minPlayerGap,
+    // Same active-pair predicate as displacement and native feedback.
+    // Historical comparators retain their previous all-roster measurement.
+    if(activePhysicalPair(a,b,obstacleIds))minPlayerGap=Math.min(minPlayerGap,
      Math.hypot(a.x-b.x,a.y-b.y));
    }
   }
