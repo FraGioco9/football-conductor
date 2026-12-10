@@ -1015,3 +1015,57 @@ test('SE-04B.20 directed exercise context belongs to the authenticated session',
  assert.ok(!source.includes('resolveDuelActors(players,smallSided.side,duelTransition,ball)'));
  console.log('SE_04B20_DIRECTED_EXERCISE_CONTEXT_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected,wrongSideBindingsRejected,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.21: preserve world shape and solo compatibility independently of
+// the original fixture identity, with all native restart guards retained.
+test('SE-04B.21 world shape capabilities belong to the authenticated session',async()=>{
+ const {createSmallSidedMovementSession,resolveSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0,closed=0,forgedBindingsRejected=0,wrongSideBindingsRejected=0;
+ let fullFieldGuardRejected=0,fullFieldSnapshots=0,soloSnapshots=0;
+ const selected={fullField:0,soloCarry:0};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra};
+   const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,actual=binding.worldCapabilities;
+   const expected={fullField:!!fixture.fullField,soloCarry:fixture.id==='carry-solo'};
+   assert.ok(Object.isFrozen(actual));bindings++;
+   assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+   for(const key of Object.keys(expected)){
+    assert.equal(actual[key],expected[key]);comparisons++;
+    if(actual[key])selected[key]++;else closed++;
+   }
+   assert.throws(()=>resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,{...binding,worldCapabilities:{fullField:true,soloCarry:true}}),/Matching canonical movement session binding required/);forgedBindingsRejected++;
+   assert.throws(()=>resolveSmallSidedMovementSession({...options,researchSmallSidedSide:side==='home'?'away':'home'},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),/Matching canonical movement session binding required/);wrongSideBindingsRejected++;
+   if(expected.fullField){
+    assert.throws(()=>createPlayerMovement(options,binding),/Full field requires native open play movement/);fullFieldGuardRejected++;
+    const snap=createPlayerMovement({...options,researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true},binding).snapshot();
+    assert.equal(snap.attackPolarity,1);assert.ok(Object.hasOwn(snap,'nativeHalfFormationPhase'));
+    assert.ok(!Object.hasOwn(snap,'soloCarryPhase'));fullFieldSnapshots++;
+   }
+   if(expected.soloCarry){
+    const snap=createPlayerMovement(options,binding).snapshot();
+    assert.ok(Object.hasOwn(snap,'soloCarryPhase'));assert.ok(!Object.hasOwn(snap,'attackPolarity'));soloSnapshots++;
+   }
+  }
+ }
+ assert.equal(bindings,88);assert.equal(comparisons,176);assert.equal(closed,160);
+ assert.deepEqual(selected,{fullField:8,soloCarry:8});
+ assert.equal(forgedBindingsRejected,88);assert.equal(wrongSideBindingsRejected,88);
+ assert.equal(fullFieldGuardRejected,8);assert.equal(fullFieldSnapshots,8);assert.equal(soloSnapshots,8);
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const ordinary=createPlayerMovement().snapshot();
+ assert.ok(!Object.hasOwn(ordinary,'soloCarryPhase'));assert.ok(!Object.hasOwn(ordinary,'attackPolarity'));
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes('smallActive&&(!archiveObstacleCompatibility||worldCapabilities?.soloCarry)?smallActive:null'));
+ assert.ok(source.includes('attackPolarity!==1&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||'));
+ assert.ok(source.includes('restartPlacement!==null&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||'));
+ assert.ok(!source.includes('smallSided?.fullField'));
+ console.log('SE_04B21_WORLD_CAPABILITY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected,wrongSideBindingsRejected,fullFieldGuardRejected,fullFieldSnapshots,soloSnapshots,independentWorldMatches:0,status:'PASS'}));
+});
