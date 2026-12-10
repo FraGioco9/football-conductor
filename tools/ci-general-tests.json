@@ -29,7 +29,8 @@
     "tests/cloudflare-preview-package-workflow.test.mjs",
     "tests/g10-access-03.test.mjs",
     "tests/club-crest-metadata.test.mjs",
-    "tests/players-generator-runtime-parity.test.mjs"
+    "tests/players-generator-runtime-parity.test.mjs",
+    "tests/player-formation-club.test.mjs"
   ],
   "runtime": [
     "backend/tests/auth-boundaries-runtime.test.ts",

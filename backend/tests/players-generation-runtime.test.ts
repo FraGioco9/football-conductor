@@ -106,6 +106,8 @@ it('shows a server-generated preview but creates zero permanent players until ex
   expect(row).toMatchObject({id:records[i].id,first_name:item.first_name,last_name:item.last_name,
    age:item.initial_age,career_status:'active',primary_position:'ST',nationality:'ITA'});
   expect(typeof row.id).toBe('number');
+  expect(row.formationClubId).toBe(item.formationClubId);
+  expect(row.formationClubId).toMatch(/^IT-([1-9]|[1-3][0-9]|40)$/);
   expect(Number.isInteger(row.retirement_age)).toBe(true);
   expect(row.retirement_age).toBeGreaterThanOrEqual(33);
   expect(row.retirement_age).toBeLessThanOrEqual(40);

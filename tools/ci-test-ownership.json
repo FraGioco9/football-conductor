@@ -395,6 +395,7 @@
     "tests/perf-api-01-real-contract-roster.mjs": "support",
     "tests/perf-api-01-requests.test.mjs": "site-node",
     "tests/player-detail.test.mjs": "site-node",
+    "tests/player-formation-club.test.mjs": "site-node",
     "tests/player-history-view.test.mjs": "site-node",
     "tests/player-market-value-rounding.test.mjs": "site-node",
     "tests/player-market-value.test.mjs": "site-node",
