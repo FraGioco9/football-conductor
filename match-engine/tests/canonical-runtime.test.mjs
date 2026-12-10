@@ -767,7 +767,7 @@ test('SE-04B.15 real contested flight proposals use the same native selector',as
   const binding=createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side,
    researchSmallSidedVariantIndex:variantIndex,[key]:true},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
   const counts=byKind[block?'shot':'pass'],lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
-   bodyGuardEnabled:true,duelTackleProfile:profile});
+   bodyGuardEnabled:block,duelTackleProfile:profile});
   counts.worlds++;
   try{
    let prior=lab.snapshot();
