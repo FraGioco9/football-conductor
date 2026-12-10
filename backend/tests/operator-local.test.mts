@@ -171,10 +171,10 @@ test('#791 actual PowerShell client pins four paydays, confirmation and resume b
  const scriptPath=new URL('../../tools/dev-operator.ps1',import.meta.url);
  const command=String.raw`
 $ErrorActionPreference='Stop'
-$global:FA791TestState=@{HeadSha=(git rev-parse HEAD).Trim();SourceSha='';Gen='00000000-0000-4000-8000-000000000001';Season=1;Day=28;Posts=0;Ready=$true;Confirm=$true;Fail=$false;DoneAfter=2;FirstBody='';Gets=0}
-$global:FA791TestState.SourceSha=$global:FA791TestState.HeadSha
+$global:FC791TestState=@{HeadSha=(git rev-parse HEAD).Trim();SourceSha='';Gen='00000000-0000-4000-8000-000000000001';Season=1;Day=28;Posts=0;Ready=$true;Confirm=$true;Fail=$false;DoneAfter=2;FirstBody='';Gets=0}
+$global:FC791TestState.SourceSha=$global:FC791TestState.HeadSha
 function global:Read-Host([string]$Prompt){
- if(-not $global:FA791TestState.Confirm){return 'wrong confirmation'}
+ if(-not $global:FC791TestState.Confirm){return 'wrong confirmation'}
  return $Prompt.Substring('Type exactly: '.Length)
 }
 function global:Invoke-RestMethod {
@@ -183,49 +183,49 @@ function global:Invoke-RestMethod {
  if($Uri -cne 'http://app.localhost:2000/api/dev/operator'){throw 'unexpected target'}
  if($Headers['Origin'] -cne 'http://app.localhost:2000' -or $Headers['X-CSRF-Token'] -cne 'synthetic-csrf' -or $MaximumRedirection -ne 0){throw 'unexpected headers'}
  if($Method -ne 'Post'){
-  $global:FA791TestState.Gets++
-  return @{pool='dev-preview';database='football-conductor-dev';source=$global:FA791TestState.SourceSha;schema=@{ready=$global:FA791TestState.Ready};foreignKeyViolations=0;world=@{generation=$global:FA791TestState.Gen;seasonNumber=$global:FA791TestState.Season;day=$global:FA791TestState.Day}}
+  $global:FC791TestState.Gets++
+  return @{pool='dev-preview';database='football-conductor-dev';source=$global:FC791TestState.SourceSha;schema=@{ready=$global:FC791TestState.Ready};foreignKeyViolations=0;world=@{generation=$global:FC791TestState.Gen;seasonNumber=$global:FC791TestState.Season;day=$global:FC791TestState.Day}}
  }
- $global:FA791TestState.Posts++
+ $global:FC791TestState.Posts++
  $request=$Body|ConvertFrom-Json
- $expected="DEV settle $($global:FA791TestState.Gen) $($global:FA791TestState.Season):$($global:FA791TestState.Day)"
- if($request.action -cne 'settle' -or $request.expectedGeneration -cne $global:FA791TestState.Gen -or $request.expectedSeason -ne $global:FA791TestState.Season -or $request.expectedDay -ne $global:FA791TestState.Day -or $request.confirmation -cne $expected){throw 'wrong scope'}
- if($global:FA791TestState.Posts -eq 1){$global:FA791TestState.FirstBody=$Body}
- elseif($Body -cne $global:FA791TestState.FirstBody){throw 'retry changed approved request'}
- if($global:FA791TestState.Fail){throw 'simulated lost response'}
- return @{done=($global:FA791TestState.Posts -ge $global:FA791TestState.DoneAfter);stage='payroll'}
+ $expected="DEV settle $($global:FC791TestState.Gen) $($global:FC791TestState.Season):$($global:FC791TestState.Day)"
+ if($request.action -cne 'settle' -or $request.expectedGeneration -cne $global:FC791TestState.Gen -or $request.expectedSeason -ne $global:FC791TestState.Season -or $request.expectedDay -ne $global:FC791TestState.Day -or $request.confirmation -cne $expected){throw 'wrong scope'}
+ if($global:FC791TestState.Posts -eq 1){$global:FC791TestState.FirstBody=$Body}
+ elseif($Body -cne $global:FC791TestState.FirstBody){throw 'retry changed approved request'}
+ if($global:FC791TestState.Fail){throw 'simulated lost response'}
+ return @{done=($global:FC791TestState.Posts -ge $global:FC791TestState.DoneAfter);stage='payroll'}
 }
 function Check([bool]$Condition,[string]$Message){if(-not $Condition){throw $Message}}
 $session=New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $path=$env:FC_TEST_OPERATOR_SCRIPT
-& $path -Action status -Session $session -ApprovedCommit $global:FA791TestState.HeadSha | Out-Null
-Check ($global:FA791TestState.Posts -eq 0 -and $global:FA791TestState.Gets -eq 1) 'status did not use only read transport'
+& $path -Action status -Session $session -ApprovedCommit $global:FC791TestState.HeadSha | Out-Null
+Check ($global:FC791TestState.Posts -eq 0 -and $global:FC791TestState.Gets -eq 1) 'status did not use only read transport'
 foreach($season in @(1,2)){foreach($day in @(28,56)){
- $global:FA791TestState.Season=$season;$global:FA791TestState.Day=$day;$global:FA791TestState.Posts=0
- & $path -Action settle -Session $session -ApprovedCommit $global:FA791TestState.HeadSha -MaxRequests 2 | Out-Null
- Check ($global:FA791TestState.Posts -eq 2) 'four payday loop did not finish'
+ $global:FC791TestState.Season=$season;$global:FC791TestState.Day=$day;$global:FC791TestState.Posts=0
+ & $path -Action settle -Session $session -ApprovedCommit $global:FC791TestState.HeadSha -MaxRequests 2 | Out-Null
+ Check ($global:FC791TestState.Posts -eq 2) 'four payday loop did not finish'
 }}
 foreach($block in @('schema','source','confirmation','transport')){
- $global:FA791TestState.Ready=$true;$global:FA791TestState.SourceSha=$global:FA791TestState.HeadSha;$global:FA791TestState.Confirm=$true;$global:FA791TestState.Fail=$false;$global:FA791TestState.Posts=0
+ $global:FC791TestState.Ready=$true;$global:FC791TestState.SourceSha=$global:FC791TestState.HeadSha;$global:FC791TestState.Confirm=$true;$global:FC791TestState.Fail=$false;$global:FC791TestState.Posts=0
  switch($block){
-  schema{$global:FA791TestState.Ready=$false}
-  source{$global:FA791TestState.SourceSha=if($global:FA791TestState.HeadSha -ceq ('a'*40)){'b'*40}else{'a'*40}}
-  confirmation{$global:FA791TestState.Confirm=$false}
-  transport{$global:FA791TestState.Fail=$true}
+  schema{$global:FC791TestState.Ready=$false}
+  source{$global:FC791TestState.SourceSha=if($global:FC791TestState.HeadSha -ceq ('a'*40)){'b'*40}else{'a'*40}}
+  confirmation{$global:FC791TestState.Confirm=$false}
+  transport{$global:FC791TestState.Fail=$true}
  }
  $rejected=$false
- try{& $path -Action settle -Session $session -ApprovedCommit $global:FA791TestState.HeadSha -MaxRequests 2 | Out-Null}catch{
+ try{& $path -Action settle -Session $session -ApprovedCommit $global:FC791TestState.HeadSha -MaxRequests 2 | Out-Null}catch{
   $expectedError=switch($block){schema{'Preflight blocked'} source{'Unverified DEV operator target'} confirmation{'Not authorized'} transport{'simulated lost response'}}
   Check ($_.Exception.Message.Contains($expectedError)) "wrong failure for $block"
   $rejected=$true
  }
  Check $rejected "failure not propagated: $block"
- Check ($global:FA791TestState.Posts -eq $(if($block -eq 'transport'){1}else{0})) "unexpected mutation/retry: $block"
+ Check ($global:FC791TestState.Posts -eq $(if($block -eq 'transport'){1}else{0})) "unexpected mutation/retry: $block"
 }
-$global:FA791TestState.Ready=$true;$global:FA791TestState.SourceSha=$global:FA791TestState.HeadSha;$global:FA791TestState.Confirm=$true;$global:FA791TestState.Fail=$false;$global:FA791TestState.Posts=0;$global:FA791TestState.DoneAfter=9
-& $path -Action settle -Session $session -ApprovedCommit $global:FA791TestState.HeadSha -MaxRequests 2 | Out-Null
-Check ($global:FA791TestState.Posts -eq 2) 'request limit ignored'
-Remove-Variable -Name FA791TestState -Scope Global
+$global:FC791TestState.Ready=$true;$global:FC791TestState.SourceSha=$global:FC791TestState.HeadSha;$global:FC791TestState.Confirm=$true;$global:FC791TestState.Fail=$false;$global:FC791TestState.Posts=0;$global:FC791TestState.DoneAfter=9
+& $path -Action settle -Session $session -ApprovedCommit $global:FC791TestState.HeadSha -MaxRequests 2 | Out-Null
+Check ($global:FC791TestState.Posts -eq 2) 'request limit ignored'
+Remove-Variable -Name FC791TestState -Scope Global
 Write-Output 'PowerShell client contract PASS'
 `;
  const result=spawnSync('pwsh',['-NoLogo','-NoProfile','-NonInteractive','-Command',command],{

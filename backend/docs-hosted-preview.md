@@ -1,5 +1,7 @@
 # Hosted Preview package — preparation only
 
+> **Superseded operational procedure (BR-11 / #1017).** Do not execute the historical preparation commands or use the old Worker name, origin or example output directory below as current configuration. For the canonical, owner-approved release procedure, see [Manual Cloudflare DEV Preview](../docs/manual-cloudflare-dev-preview.md). This notice does not authorize publication or database operations.
+
 > **Archived status — REPO-04 #358 (2026-11-06).** This document preserves the original proposal/acceptance record; its old status and activation statements do not supersede verified source, merge history or present independent provider checks.
 
 **Historical hosted Preview preparation and migration record.** The opening assertion of "no Worker published" and #170 "13/15" is a dated plan, **not verified current remote status**: #170 technical acceptance is closed and [PR #329](https://github.com/FraGioco9/football-conductor/pull/329) was merged. Preparation commands, immutable artifact checks and hostname/cookie migration hazards remain useful evidence, **never approval to deploy** or touch remote D1. Current environment authority: [shared nonproduction](docs-shared-nonproduction.md).
