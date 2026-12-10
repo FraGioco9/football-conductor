@@ -384,6 +384,7 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
  const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
  const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
  const matchPairs=new Map();
+ const observedReplay={ground:0,namedAerial:0,freeAerial:0};
  const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1e-7,label+': '+a+' vs '+b);
  const touched=(frame,id)=>{
   const body=frame.smallSidedNativeBodyGuard??frame.body;
@@ -450,6 +451,7 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
      const p=players.find(p=>p.id===d.id),q=current.find(p=>p.id===d.id);
      assert.ok(p&&q);
      const proposal=proposed.plans[d.id];
+     const beforeNegative=c.negative,beforeGround=c.ground,beforeNamed=c.namedAerial;
      if(d.kind==='ground-receive-approach'){
       assert.equal(proposal?.kind,'ground-receive-approach');
       assert.deepEqual(d.groundLeadApproach,proposal.plan);
@@ -478,6 +480,13 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
        if(recordMatch(seenDelivery,key,{family,value:proposal},kind,assert.deepEqual))c.matched++;
       }
      }else if(proposal?.kind==='ground-receive-approach'||proposal?.kind==='aerial-approach')c.nonSelected++;
+     // Replay only actual selected native delivery inputs from B.11 worlds.
+     // Compacting the same active actor observations is not a second physical world.
+     if(fullVariants&&c.negative>beforeNegative){
+      const compact=observeActiveMovementParticipants(perception.active,active);
+      assert.deepEqual(observeNativeDeliveryMovement({...input,perception:compact}),proposed);
+      observedReplay[c.ground>beforeGround?'ground':c.namedAerial>beforeNamed?'namedAerial':'freeAerial']++;
+     }
      // Independent local locomotion witness, not a delivery witness.
      // Compare only unblocked ordinary running on identical observed
      // actor state, target and capacity, excluding solver/body corrections.
@@ -511,6 +520,10 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   assert.equal(matches.motion,8337,'preserve certified B.10 independent motion matches');
   assert.equal(matches.ground,0);assert.equal(matches.namedAerial,0);assert.equal(matches.freeAerial,0);
   assert.equal(totals.motion,115776);assert.equal(totals.negative,363);
+ }
+ if(fullVariants){
+  assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
+  console.log('SE_04B12_OBSERVED_REPLAY '+JSON.stringify({source:receiptPrefix,...observedReplay,independentWorldMatches:0,status:'PASS'}));
  }
  console.log(receiptPrefix+'_LARGE_TOTALS '+JSON.stringify({worlds:rows.length,...totals,byFamily,matchedInputs:matches,matchedPairs:Object.fromEntries(matchPairs),status:'PASS'}));
 }
@@ -569,4 +582,35 @@ test('SE-04B.11 native receipt priority and carry metadata are independent of fi
  assert.ok(!read('native-movement-receipts.mjs').includes('small-sided-lab-scenarios.mjs'));
  assert.ok(read('player-movement.mjs').includes("import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs'"));
  console.log('SE_04B11_NATIVE_RECEIPT_BOUNDARY '+JSON.stringify({receipts,carry,status:'PASS'}));
+});
+
+// SE-04B.12: the mover keeps native selection, while legacy fallback
+// classification and fixture keeper geometry are session-owned callbacks.
+test('SE-04B.12 legacy fallback callbacks are bound to an authenticated movement session',async()=>{
+ const compatibility=await import('../src/small-sided-lab-scenarios.mjs');
+ const {createSmallSidedMovementSession,resolveNativeKeeperDestinationIntent,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase}=compatibility;
+ let bindings=0,receipts=0,carry=0,keepers=0;
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29])for(const id of ['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo']){
+  const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,researchSmallSidedVariantIndex:variantIndex};
+  const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+  const fixture=binding.fixture,players=fixture.staged;
+  assert.ok(Object.isFrozen(binding));bindings++;
+  for(const p of players.filter(p=>fixture.activeIds.includes(p.id))){
+   for(const carrying of [false,true])for(const receivingApproach of [false,true]){
+    const context={carrying,receivingApproach};
+    assert.equal(binding.receiptKind(p,context),resolveLabMovementReceiptKind(fixture,p,context));receipts++;
+   }
+   const context={collective:false,players,ball:fixture.ball,ballPosition:fixture.ball,velocity:{x:0,y:0,z:0},baseline:()=>({x:0,y:0}),closeDown:false};
+   assert.deepEqual(binding.keeperDestination(p,context),resolveNativeKeeperDestinationIntent(p,{...context,fixture}));keepers++;
+  }
+  for(const openCarry of [null,{phase:'approach'},{phase:'carry',carryIntent:{}}])for(const opposedCarry of [null,{phase:'opposed'}]){
+   const context={collective:false,openCarry,opposedCarry,soloPhase:'approach',observeDribblePhase:()=>null};
+   assert.deepEqual(binding.carryReceiptPhase(context),resolveLabCarryReceiptPhase(fixture,context));carry++;
+  }
+ }
+ assert.equal(bindings,64);assert.equal(carry,384);assert.ok(receipts>0&&keepers>0);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ for(const name of ['resolveNativeKeeperDestinationIntent','resolveLabMovementReceiptKind','resolveLabCarryReceiptPhase'])assert.ok(!source.includes(name));
+ for(const name of ['keeperDestination','receiptKind','carryReceiptPhase'])assert.ok(source.includes('movementSession.'+name+'('));
+ console.log('SE_04B12_SESSION_FALLBACK_BOUNDARY '+JSON.stringify({bindings,receipts,carry,keepers,status:'PASS'}));
 });

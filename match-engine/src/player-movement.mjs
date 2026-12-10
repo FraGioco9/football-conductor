@@ -19,7 +19,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase,resolveNativeKeeperDestinationIntent,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -2930,7 +2930,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
      ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition};
     const keeperDestination=resolvePlayerDestinationIntent(p,collectiveApproaches&&p.role==='goalkeeper'?
      resolveNativeCollectiveKeeperIntent(p,keeperContext):
-     resolveNativeKeeperDestinationIntent(p,{...keeperContext,fixture:smallSided,collective:collectiveApproaches,closeDown:keeperCloseDown}));
+     movementSession.keeperDestination(p,{...keeperContext,collective:collectiveApproaches,closeDown:keeperCloseDown}));
     if(keeperDestination!==null)return keeperDestination;
     if(collectiveApproaches?.[p.id]){
      const collectivePriority=resolvePlayerDestinationIntent(p,resolveNativeDuelPriorityIntent({
@@ -3308,7 +3308,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
     const kind=selectNativeMovementReceiptKind({player:p,collective:collectiveApproaches,
      gettingUp:!!collectiveApproaches?.[p.id]&&isDuelGettingUp(collectiveControl,p.id,tick+1),
      shoulder:nativeShoulders[p.id],slide:nativeSlides[p.id],delivery:nativeDeliveryPlans[p.id],
-     target,openCarry:openCarryMotion[p.id],opposedCarry:opposedCarryMotion[p.id]})??resolveLabMovementReceiptKind(smallSided,p,{
+     target,openCarry:openCarryMotion[p.id],opposedCarry:opposedCarryMotion[p.id]})??movementSession.receiptKind(p,{
      blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
      duelActors,gettingUp:duelActors?isDuelGettingUp(duelTransition,p.id,tick+1):false,
      duelShoulder,duelInterception,duelProfile:duelTransition?.profile,
@@ -3324,7 +3324,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
      ...(isShoulderCollecting(duelTransition,p.id,tick+1)?{shoulderCollection:true}:{}),
      ...(defensiveDecision?.actorId===p.id?{defensiveIntervention: defensiveDecision.kind}:{}),
      ...(duelAlignment?{postContactAlignment:true,alignmentDetour:duelAlignment[p.id].detour&&!directedContactRelease&&duelSlide?.actorId!==p.id}:{}),
-     ...(collectiveApproaches?resolveNativeCarryReceiptPhase({openCarry:openCarryMotion[p.id],opposedCarry:opposedCarryMotion[p.id]}):resolveLabCarryReceiptPhase(smallSided,{collective:false,
+     ...(collectiveApproaches?resolveNativeCarryReceiptPhase({openCarry:openCarryMotion[p.id],opposedCarry:opposedCarryMotion[p.id]}):movementSession.carryReceiptPhase({collective:false,
       openCarry:openCarryMotion[p.id],opposedCarry:opposedCarryMotion[p.id],soloPhase:currentSoloCarryPhase?.phase,
       observeDribblePhase:()=>realBallVelocity&&nativeCarryMotionHasPriority({movementKind:kind,recoveryLocked:isDuelGettingUp(duelTransition,p.id,tick+1),balance:shoulderBalance[p.id],slide:duelSlide?.actorId===p.id?duelSlide:null,shoulder:duelShoulder?.actorId===p.id?duelShoulder:null,deliveryPlan:duelInterception?.actorId===p.id?duelInterception:null})?
        selectNativeOpenCarryPhase({playerSpeedMps:Math.hypot(p.vx,p.vy),ballSpeedMps:Math.hypot(realBallVelocity.x,realBallVelocity.y),ballGapM:Math.hypot(p.x-ball.x,p.y-ball.y)}):null})),

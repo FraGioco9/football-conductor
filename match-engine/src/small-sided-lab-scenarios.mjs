@@ -727,7 +727,10 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
  const binding=freeze({fixture,delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
-  receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released)});
+  receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
+  keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),
+  receiptKind:(player,context)=>resolveLabMovementReceiptKind(fixture,player,context),
+  carryReceiptPhase:context=>resolveLabCarryReceiptPhase(fixture,context)});
  movementSessionBindings.set(binding,{key:JSON.stringify(config),canonicalPlayers,limits});
  return binding;
 }
