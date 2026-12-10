@@ -4,7 +4,7 @@ import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,reso
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
 import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase} from '../src/small-sided-lab-scenarios.mjs';
-import {createNativeFundamentalMask,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence} from '../src/native-fundamental-mask.mjs';
+import {createNativeFundamentalMask,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence,resolveNativeMovementPolicy} from '../src/native-fundamental-mask.mjs';
 import {observePendingNativeGroundReception,planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
 import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
@@ -696,10 +696,11 @@ test('SE-04B.5 shared ground observation matches original gates across active ro
 });
 
 test('SE-04B.6 LAB capability and surface translation preserves prior movement policy',()=>{
- let cases=0;
+ let cases=0,boundCases=0,nativeCases=0;
  const ids=['pass-pair','cross-pair','shot-solo','carry-solo','dribble-1v1','defender-1v1','keeper-1v1','header-pair','chest-control','aerial-foot-control','aerial-duel','volley-solo','lofted-pass','lofted-short','lofted-switch','keeper-high-cross','keeper-high-intercept','overload-2v1','duel-2v2','duel-3v3','full-field-native',null];
  for(const id of ids)for(const side of ['home','away']){
   const f=id===null?null:smallSidedSetup(id,side,INITIAL_PLAYERS);
+  const binding=id===null?null:createSmallSidedMovementSession({researchSmallSidedSituation:id,researchSmallSidedSide:side},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
   for(const collective of [false,true])for(const directedDribble of [false,true])
    for(const duelTackleProfile of ['mixed','standing','sliding','shoulder','interception'])
     for(const boundNativeFundamentals of [null,createNativeFundamentalMask(['pass','reception']),createNativeFundamentalMask(['cross','header','aerial-control','volley'])]){
@@ -710,9 +711,13 @@ test('SE-04B.6 LAB capability and surface translation preserves prior movement p
      assert.deepEqual(actual.aerialSurfaces,nativePermittedAerialSurfaces(mask,f?.aerialSurface??'all',collective));
      assert.equal(actual.crossSurface,nativeLabAerialSequence(f??{})?.surface??null);
      assert.ok(Object.isFrozen(actual));cases++;
+     const native=resolveNativeMovementPolicy({defensiveMask:mask,collective,aerialRestriction:f?.aerialSurface??'all',crossSurface:nativeLabAerialSequence(f??{})?.surface??null});
+     assert.deepEqual(native,actual);assert.equal(native.defensiveMask,mask);nativeCases++;
+     if(binding){assert.deepEqual(binding.movementPolicy({boundNativeFundamentals,collective,directedDribble,duelTackleProfile}),actual);boundCases++;}
     }
  }
- assert.equal(cases,2640);
+ assert.equal(cases,2640);assert.equal(boundCases,2520);assert.equal(nativeCases,2640);
+ console.log('SE_04B13_POLICY_BOUNDARY '+JSON.stringify({boundCases,nativeCases,fixtureFreeCases:nativeCases-boundCases,status:'PASS'}));
  console.log('SE_04B_LAB_POLICY_TOTALS '+JSON.stringify({cases,status:'PASS'}));
 });
 

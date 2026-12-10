@@ -380,6 +380,7 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
 // NOT a new fixture, placement override or restriction of its live policy.
 // Separate worlds may legitimately choose different actions and routes.
 // Compare only actual, matched inputs and explicitly count missing evidence.
+const crossBatchDeliveryWitnesses=[];
 async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBaseline=false,certifiedExtended=false,fullVariants=null}={}){
  const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
  const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
@@ -462,6 +463,7 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
       assert.notEqual(negative.plans[d.id]?.kind,'ground-receive-approach');
       c.ground++;c.negative++;
       const key=JSON.stringify({kind:'ground',delivery:ground,tick,ball:bp,velocity:v,receiver:perception.find(d.id,ground.team),limits:PLAYER_KINEMATIC_LIMITS});
+      crossBatchDeliveryWitnesses.push({batch:receiptPrefix,family,kind:'ground',key,value:proposal});
       if(recordMatch(seenDelivery,key,{family,value:proposal},'ground',assert.deepEqual))c.matched++;
      }else if(d.kind==='aerial-approach'&&proposal?.kind==='aerial-approach'){
       // An earlier native recovery/duel destination can override a label.
@@ -477,6 +479,7 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
        const key=JSON.stringify(named?
         {kind,ball:input.ball,z:bp.z,velocity:v,mask:policy.defensiveMask,surfaces:policy.aerialSurfaces,crossSurface:policy.crossSurface,deliveryKind:delivery.kind,lofted:delivery.lofted===true}:
         {kind,id:d.id,ball:bp,velocity:v,surfaces:policy.aerialSurfaces,control,players:perception.active});
+       crossBatchDeliveryWitnesses.push({batch:receiptPrefix,family,kind,key,value:proposal});
        if(recordMatch(seenDelivery,key,{family,value:proposal},kind,assert.deepEqual))c.matched++;
       }
      }else if(proposal?.kind==='ground-receive-approach'||proposal?.kind==='aerial-approach')c.nonSelected++;
@@ -613,4 +616,32 @@ test('SE-04B.12 legacy fallback callbacks are bound to an authenticated movement
  for(const name of ['resolveNativeKeeperDestinationIntent','resolveLabMovementReceiptKind','resolveLabCarryReceiptPhase'])assert.ok(!source.includes(name));
  for(const name of ['keeperDestination','receiptKind','carryReceiptPhase'])assert.ok(source.includes('movementSession.'+name+'('));
  console.log('SE_04B12_SESSION_FALLBACK_BOUNDARY '+JSON.stringify({bindings,receipts,carry,keepers,status:'PASS'}));
+});
+
+// SE-04B.13: search across previously separate independent-world audit
+// batches without relaxing the original exact consumed-input keys.
+test('SE-04B.13 cross-batch independent delivery matching and native policy boundary',()=>{
+ const byKind={ground:0,namedAerial:0,freeAerial:0},matched={ground:0,namedAerial:0,freeAerial:0};
+ const pairs=new Map(),seen=new Map();
+ for(const row of crossBatchDeliveryWitnesses){
+  byKind[row.kind]++;
+  const old=seen.get(row.key)??[];
+  const other=old.find(w=>w.batch!==row.batch&&w.family!==row.family);
+  if(other){
+   assert.deepEqual(row.value,other.value);matched[row.kind]++;
+   const pair=[row.family,other.family].sort().join('/')+' '+row.kind;
+   pairs.set(pair,(pairs.get(pair)??0)+1);
+  }
+  if(!old.some(w=>w.batch===row.batch&&w.family===row.family))old.push(row);
+  seen.set(row.key,old);
+ }
+ assert.deepEqual(byKind,{ground:557,namedAerial:710,freeAerial:207});
+ assert.equal(crossBatchDeliveryWitnesses.length,1474);
+ const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+ const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
+ assert.ok(!mover.includes('resolveLabMovementPolicy'));
+ assert.ok(mover.includes('movementSession.movementPolicy('));
+ assert.ok(mover.includes('resolveNativeMovementPolicy('));
+ assert.ok(!mask.includes('small-sided-lab-scenarios.mjs'));
+ console.log('SE_04B13_CROSS_BATCH_DELIVERY '+JSON.stringify({observations:crossBatchDeliveryWitnesses.length,byKind,matched,pairs:Object.fromEntries(pairs),status:'PASS'}));
 });
