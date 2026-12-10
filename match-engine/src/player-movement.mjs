@@ -1,5 +1,6 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
 import {observeNativeDeliveryMovement} from './native-delivery-movement.mjs';
+import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {createNativeFundamentalMask,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
@@ -17,7 +18,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase,resolveNativeKeeperDestinationIntent,planNativeFootballMovement,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase,resolveNativeKeeperDestinationIntent,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -2924,9 +2925,11 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
      interceptionTarget:duelInterception?.target,
      recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity)}));
     if(requestedDestination!==null)return requestedDestination;
-    const keeperDestination=resolvePlayerDestinationIntent(p,resolveNativeKeeperDestinationIntent(p,{
-     fixture:smallSided,collective:collectiveApproaches,control:collectiveControl,players,activeIds:smallActive,
-     ball,ballPosition,velocity:realBallVelocity,attackPolarity,closeDown:keeperCloseDown,baseline:goalkeeperPosition}));
+    const keeperContext={control:collectiveControl,players,activeIds:smallActive,
+     ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition};
+    const keeperDestination=resolvePlayerDestinationIntent(p,collectiveApproaches&&p.role==='goalkeeper'?
+     resolveNativeCollectiveKeeperIntent(p,keeperContext):
+     resolveNativeKeeperDestinationIntent(p,{...keeperContext,fixture:smallSided,collective:collectiveApproaches,closeDown:keeperCloseDown}));
     if(keeperDestination!==null)return keeperDestination;
     if(collectiveApproaches?.[p.id]){
      const collectivePriority=resolvePlayerDestinationIntent(p,resolveNativeDuelPriorityIntent({

@@ -380,7 +380,7 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
 // NOT a new fixture, placement override or restriction of its live policy.
 // Separate worlds may legitimately choose different actions and routes.
 // Compare only actual, matched inputs and explicitly count missing evidence.
-test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomotion discovery',{timeout:240000},async()=>{
+async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBaseline=false}={}){
  const R=await initializeRapier(rapier),rows=[],seenDelivery=new Map(),seenMotion=new Map();
  const matches={ground:0,namedAerial:0,freeAerial:0,motion:0};
  const matchPairs=new Map();
@@ -399,7 +399,7 @@ test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomot
   matchPairs.set(pair,(matchPairs.get(pair)??0)+1);
   return true;
  };
- for(const side of ['home','away'])for(const seed of [0,1,2]){
+ for(const side of ['home','away'])for(const seed of seeds){
   const specs=[{id:'duel-2v2',family:'2v2',variantIndex:seed},{id:'duel-3v3',family:'3v3',variantIndex:seed},{id:'full-field-native',family:'11v11',variantIndex:2+3*seed}];
   const contexts=[];
   try{
@@ -421,7 +421,7 @@ test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomot
    const state=p=>[p.x,p.y,p.vx,p.vy,p.facingRad];
    const equalInitial=[...reduced.active].filter(id=>JSON.stringify(state(p0.find(p=>p.id===id)))===JSON.stringify(state(p1.find(p=>p.id===id)))).length;
    const ballInitial=JSON.stringify([reduced.prior.ball.position,reduced.prior.ball.velocity])===JSON.stringify([larger.prior.ball.position,larger.prior.ball.velocity]);
-   console.log('SE_04B_SHARED_GEOMETRY '+JSON.stringify({side,seed,reducedVariant:seed,fullVariant:2+3*seed,commonActors:reduced.active.size,equalInitial,ballInitial}));
+   console.log(receiptPrefix+'_SHARED_GEOMETRY '+JSON.stringify({side,seed,reducedVariant:seed,fullVariant:2+3*seed,commonActors:reduced.active.size,equalInitial,ballInitial}));
    for(let n=0;n<600;n++)for(const c of contexts){
     if(c.done)continue;
     const {prior,full,lab,fixture,active,family}=c;
@@ -493,13 +493,40 @@ test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomot
    for(const {id,family,variantIndex,active,ticks,actions,passes,crosses,ground,namedAerial,freeAerial,negative,nonSelected,otherAerial,motion,matched} of contexts){
     assert.ok(ticks>0);assert.equal(negative,ground+namedAerial+freeAerial);
     const row={id,family,side,seed,variantIndex,active:active.size,ticks,actions,passes,crosses,ground,namedAerial,freeAerial,negative,nonSelected,otherAerial,motion,matched,status:'PASS'};
-    rows.push(row);console.log('SE_04B_LARGE_CONTEXT '+JSON.stringify(row));
+    rows.push(row);console.log(receiptPrefix+'_LARGE_CONTEXT '+JSON.stringify(row));
    }
   }finally{for(const c of contexts)c.lab.dispose();}
  }
- assert.equal(rows.length,18);
+ assert.equal(rows.length,seeds.length*6);
  for(const family of ['2v2','3v3','11v11'])assert.ok(rows.some(r=>r.family===family&&r.motion>0),'native ordinary movement witness required: '+family);
  const totals=Object.fromEntries(['ticks','actions','passes','crosses','ground','namedAerial','freeAerial','negative','nonSelected','otherAerial','motion'].map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
  const byFamily=Object.fromEntries(['2v2','3v3','11v11'].map(f=>[f,Object.fromEntries(['ground','namedAerial','freeAerial','motion'].map(k=>[k,rows.filter(r=>r.family===f).reduce((n,r)=>n+r[k],0)]))]));
- console.log('SE_04B_LARGE_TOTALS '+JSON.stringify({worlds:rows.length,...totals,byFamily,matchedInputs:matches,matchedPairs:Object.fromEntries(matchPairs),status:'PASS'}));
+ if(certifiedBaseline){
+  assert.equal(matches.ground,28,'preserve certified independent ground matches');
+  assert.equal(matches.motion,4259,'preserve certified independent motion matches');
+ }
+ console.log(receiptPrefix+'_LARGE_TOTALS '+JSON.stringify({worlds:rows.length,...totals,byFamily,matchedInputs:matches,matchedPairs:Object.fromEntries(matchPairs),status:'PASS'}));
+}
+
+test('SE-04B.9 independent 2v2 3v3 and 11v11 native delivery and matched locomotion discovery',{timeout:240000},async()=>{
+ await auditIndependentLargeContexts([0,1,2],'SE_04B',{certifiedBaseline:true});
+});
+test('SE-04B.10 remaining existing 2v2 3v3 and 11v11 shared-seed geometries',{timeout:240000},async()=>{
+ await auditIndependentLargeContexts([3,4,5,6,7,8,9],'SE_04B10');
+});
+test('SE-04B.10 live team and collective goalkeeper geometry has no fixture dependency',async()=>{
+ const native=await import('../src/native-team-movement.mjs');
+ const compatibility=await import('../src/small-sided-lab-scenarios.mjs');
+ for(const name of ['planNativeSupport','planNativeDefense','planNativeFootballMovement','planCollectiveSupport','planCollectiveDefense','planCollectiveApproaches','planNativeKeeperHighIntercept','planNativeKeeperCloseDown','NATIVE_HIGH_HAND_MAX_Z'])
+  assert.equal(compatibility[name],native[name]);
+ const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+ const leaf=read('native-team-movement.mjs'),mover=read('player-movement.mjs'),lab=read('small-sided-lab-scenarios.mjs');
+ assert.ok(!leaf.includes('small-sided-lab-scenarios.mjs'));
+ assert.ok(!leaf.includes('fixture.')&&!leaf.includes('fixture?.'));
+ for(const name of ['planNativeSupport','planNativeDefense','planNativeFootballMovement','planNativeKeeperHighIntercept','planNativeKeeperCloseDown']){
+  assert.ok(leaf.includes('export function '+name+'('));
+  assert.ok(!lab.includes('function '+name+'('));
+ }
+ assert.ok(mover.includes("import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs'"));
+ console.log('SE_04B10_NATIVE_TEAM_BOUNDARY '+JSON.stringify({geometryOwners:5,collectiveKeeperOwner:1,compatibilityExports:9,status:'PASS'}));
 });
