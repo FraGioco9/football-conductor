@@ -762,15 +762,16 @@ html:not([data-player-detail-view="progression"]) .app-player-detail-progression
 /* GEN-FORMATION-01: compact linked youth-club identity in Player Info. */
 .app-player-detail-youth-club-link{display:inline-flex;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit}
 .app-player-detail-youth-club-link:hover{text-decoration:underline}
-.app-player-detail-youth-club-link img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+/* Youth Club uses the same 24px crest slot as Player Contract. */
 
 /* #1058: Info geometry is independent of skeleton, flag/crest decoding and
    the asynchronous formation-club catalogue. Reserve two compact text lines
-   on desktop without changing Contract, Career, header or mobile geometry. */
+   on desktop using the standard 48px Player Contract row height. */
 @media(min-width:901px){
- .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line){grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);min-height:48px;padding:5px 0}
- .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line) dt{min-width:0;line-height:18px}
- .app-player-detail-info-view .app-player-detail-info-line:not(.app-player-detail-career-line) dd{min-height:36px;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-info-line{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);height:48px;min-height:48px;max-height:48px;padding:5px 0}
+ .app-player-detail-info-view .app-player-detail-info-line dt{min-width:0;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-info-line dd{min-height:36px;line-height:18px}
+ .app-player-detail-info-view .app-player-detail-career-line .app-player-detail-career-value{min-height:37px}
  .app-player-detail-info-view .app-player-detail-nationalities{display:flex;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;line-height:18px}
  .app-player-detail-info-view .app-player-detail-nationalities .app-player-detail-country+.app-player-detail-country{margin-left:4px}
  .app-player-detail-info-view .app-player-detail-country,.app-player-detail-info-view .app-player-detail-youth-club-link{min-width:0;max-width:100%;line-height:18px}
