@@ -744,3 +744,35 @@ export function createIsolatedDeliveryIntentProvider(fixture){
   return player.id===initiator?start:holdBase;
  };
 }
+
+// SE-04B.2: contested delivery fixtures supply destination requests through
+// the same boundary. Live intervention and recovery geometry remain owned
+// by the original shared planners. No new phase or contact is inferred.
+export function createDeliveryDestinationIntentProvider(fixture){
+ const isolated=createIsolatedDeliveryIntentProvider(fixture);
+ if(!fixture||!fixture.blockStart&&!fixture.interceptionStart)return isolated;
+ const holdBase=freeze({kind:'hold-base'}),holdCurrent=freeze({kind:'hold-current'});
+ const initiator=fixture.side+'-10',defender=fixture.opponent+'-2';
+ const destination=target=>freeze({kind:'destination',target});
+ const start=destination(freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y}));
+ return (player,{blockPhase,interceptionPhase,defensiveKind,blockTarget,interceptionTarget,recover}={})=>{
+  if(fixture.blockStart){
+   if(player.id===initiator)return blockPhase==='ready'?start:holdCurrent;
+   if(player.id===defender){
+    const live=defensiveKind==='block'?blockTarget:null;
+    return live!=null?destination(live):blockPhase==='blocked'?destination(recover()):holdCurrent;
+   }
+   // The goalkeeper still uses its ordinary downstream planner.
+   return null;
+  }
+  if(player.id===defender){
+   if(['intercepted','collected'].includes(interceptionPhase))return destination(recover());
+   if(interceptionPhase==='flight'){
+    const live=defensiveKind==='interception'?interceptionTarget:null;
+    return destination(live??recover());
+   }
+   return holdBase;
+  }
+  return player.id===initiator&&interceptionPhase==='ready'?start:holdBase;
+ };
+}
