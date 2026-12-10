@@ -40,15 +40,9 @@ const VIRTUAL = Object.freeze({
   "/__fc_dev__/stats-client.mjs": "dev-competition-stats-client.mjs"
 });
 // ME-01: explicit loopback + app-host only. Never listed in public artifacts.
-// Local player Debug uses fresh preview values after an explicit refresh.
-export function resetPlayerProgressionDebugOnReload(storage,type){
- if(type!=='reload')return false;
- for(const suffix of ['standings-dev-preview','standings-dev-season','standings-dev-matchdays','calendar-dev-world-day','dev-debug-widget-position','dev-debug-sections']){
-  try{storage.removeItem("football-conductor:"+suffix)}catch{}
- }
- return true;
-}
-const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='<script data-fc-local-player-progression>window.fcDevPlayerProgression=true;try{('+resetPlayerProgressionDebugOnReload.toString().replace(/^function /,'function ')+')(sessionStorage,performance.getEntriesByType("navigation")[0]?.type)}catch{}</script>';
+// Local player Debug must restore the same session preferences as every other
+// protected page. Only the explicit Reset all control resets Debug settings.
+const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='<script data-fc-local-player-progression>window.fcDevPlayerProgression=true;</script>';
 const MATCH_ENGINE_LAB = Object.freeze({
   '/dev/match-engine': 'match-engine/lab/index.html',
   '/__fc_match_engine__/core.mjs': 'match-engine/src/core.mjs',

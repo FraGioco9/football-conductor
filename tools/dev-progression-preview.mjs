@@ -4,6 +4,17 @@ import {PROGRESSION_KEYS,PROGRESSION_PERIODS} from '../assets/player-progression
 import {createProgressionChartView} from '../assets/player-progression-view.mjs';
 import {createProgressionOverview} from '../assets/player-progression-host.mjs';
 export const PROGRESSION_DEBUG_SCENARIOS=Object.freeze(['growth','flat','partial','empty','unavailable','error','loading']);
+const SCENARIO_KEY='football-conductor:dev-progression-scenario';
+export function readProgressionDebugScenario(storage){
+ try{const value=storage.getItem(SCENARIO_KEY);return PROGRESSION_DEBUG_SCENARIOS.includes(value)?value:'growth'}catch{return 'growth'}
+}
+export function writeProgressionDebugScenario(storage,value){
+ if(!PROGRESSION_DEBUG_SCENARIOS.includes(value))return false;
+ try{storage.setItem(SCENARIO_KEY,value);return true}catch{return false}
+}
+export function resetProgressionDebugScenario(storage){
+ try{storage.removeItem(SCENARIO_KEY);return true}catch{return false}
+}
 const DAY=86400000,BASE=Date.UTC(2026,0,1),sources=['natural_development','group_training','individual_training','sporting_experience'];
 const initial=()=>Object.fromEntries(PROGRESSION_KEYS.map((key,i)=>[key,45+i%12]));
 const point=tick=>tick===0?{season:0,day:0}:{season:Math.ceil(tick/56),day:(tick-1)%56+1};
@@ -80,8 +91,12 @@ export function progressionDebugDefaultAttributes(raw,profileState){
  const keys=typeof raw==='string'?raw.split(' ').filter(k=>PROGRESSION_KEYS.includes(k)):[];
  return keys.length?{keys:[...new Set(keys)],source:'player-role'}:{keys:[...fictionalDefaultKeys],source:'fictional-st'};
 }
-export function createProgressionDebug({readClock,syncControls=()=>{}}){
- let scenario='growth',state={period:'season',season:null,selection:null},mounted=null,overview=null,started=false;
+export function createProgressionDebug({readClock,syncControls=()=>{},storage}){
+ let scenario=readProgressionDebugScenario(storage),state={period:'season',season:null,selection:null},mounted=null,overview=null,started=false;
+ const setScenario=value=>{
+  if(!writeProgressionDebugScenario(storage,value))return false;
+  scenario=value;return true;
+ };
  const root=()=>document.querySelector('[data-player-detail-mode="public"]');
  const visible=()=>/^\/players\/[1-9]\d*\/?$/.test(location.pathname)&&['overview','progression'].includes(document.documentElement.dataset.playerDetailView)&&!!root();
  const active=()=>window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true&&window.fcDebugEnabled===true&&visible();
@@ -166,7 +181,7 @@ export function createProgressionDebug({readClock,syncControls=()=>{}}){
    view=createProgressionChartView({host:panel,locale,
     attributeLabel:key=>player.querySelector('[data-detail-attr-label="'+key+'"]')?.textContent||key,
     groupLabel:key=>player.querySelector('[data-detail-group-title="'+key+'"]')?.textContent||key,
-    onStateChange:next=>{state=next;sync();},onRetry:()=>{scenario='growth';sync();syncControls();}});
+    onStateChange:next=>{state=next;sync();},onRetry:()=>{if(setScenario('growth')){sync();syncControls();}}});
    real.after(wrapper);real.style.display='none';mounted={real,oldDisplay,wrapper,view,panel};
   }catch(error){view?.dispose();wrapper.remove();real.style.display=oldDisplay;throw error;}
  }
@@ -196,8 +211,8 @@ export function createProgressionDebug({readClock,syncControls=()=>{}}){
  }
  const controls=[{type:'select',id:'progression-scenario',label:'Progression scenario',scope:'general',
   stringValue:true,syncValue:true,options:PROGRESSION_DEBUG_SCENARIOS,optionLabel:value=>({growth:'Growth',flat:'No increases',partial:'Partial history',empty:'No covered interval',unavailable:'Unavailable',error:'Read error',loading:'Loading'})[value],
-  value:()=>scenario,visible,disabled:()=>!window.fcDebugEnabled,onChange:value=>{if(!PROGRESSION_DEBUG_SCENARIOS.includes(value))return false;scenario=value;sync();return true;}}];
- return {controls,reset(){scenario='growth';state={period:'season',season:null,selection:null};sync();},start(){
+  value:()=>scenario,visible,disabled:()=>!window.fcDebugEnabled,onChange:value=>{if(!setScenario(value))return false;sync();return true;}}];
+ return {controls,reset(){if(!resetProgressionDebugScenario(storage))return false;scenario='growth';state={period:'season',season:null,selection:null};sync();return true;},start(){
   if(started)return;started=true;
   const refresh=()=>queueMicrotask(sync);
   for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:navigation-change','popstate','pageshow'])window.addEventListener(event,refresh);

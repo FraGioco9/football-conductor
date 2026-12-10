@@ -542,7 +542,7 @@ if(validPath||indexPath||clubPath||sharedPath){
   // The local server emits this marker only within the existing fixture boundary.
   // Hosted protected Debug retains its existing manifest.
   const progressionDebug=typeof localProgressionDebug!=="undefined"&&localProgressionDebug?
-   await import("./progression-preview.mjs").then(m=>m.createProgressionDebug({readClock:()=>devWorldClock.read(),syncControls:()=>widgetRoot?.syncVisibility?.()})).catch(error=>{console.error("DEV Progression preview unavailable",error);return null}):null;
+   await import("./progression-preview.mjs").then(m=>m.createProgressionDebug({readClock:()=>devWorldClock.read(),syncControls:()=>widgetRoot?.syncVisibility?.(),storage:sessionStorage})).catch(error=>{console.error("DEV Progression preview unavailable",error);return null}):null;
   registerDebugControls("general",[{
    type:'switch',id:'debug-enabled',label:'Debug',scope:'general',checked:debugEnabled,onChange:async enabled=>{
     if(!enabled&&validPath&&isPreviewEnabled()&&!await setPreviewEnabled(false))return false;
@@ -569,7 +569,9 @@ if(validPath||indexPath||clubPath||sharedPath){
    onChange:async n=>{if(debugSeason===0||!Number.isInteger(n)||n<1||n>56)return false;const target=matchdaysForWorldDay(n),previousMatchdays=matchdays;if(!await setMatchdays(target))return false;if(!devWorldClock.setDay(n)){if(target!==previousMatchdays)await setMatchdays(previousMatchdays);return false}syncDebugControls();return true}
   },{type:"button",id:"reset-global",label:"Reset all",scope:"general",onChange:async()=>{
    if(!await resetPreview())return false;
-   if(typeof progressionDebug!=="undefined")progressionDebug?.reset();
+   // Reset all also clears a saved local progression scenario on non-player pages.
+   if(progressionDebug){if(!progressionDebug.reset())return false;}
+   else{try{sessionStorage.removeItem('football-conductor:dev-progression-scenario')}catch{return false}}
    widgetRoot?.resetWidgetState();syncDebugControls();return true;
   }},...(typeof progressionDebug!=="undefined"&&progressionDebug?progressionDebug.controls:[])]);
   widgetRoot=createDebugWidget({page:validPath?"standings":clubPath?"clubs":/^\/players(?:\/index\.html|\/)?$/.test(location.pathname)?"players":"competitions"});
