@@ -39,7 +39,13 @@ test('internal opening candidates preserve youth replay and generate older ages 
   const slot={age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'opening-'+age};
   const local=generateOpeningCandidate(slot),worker=generateOpeningCandidateWithCatalog(slot,pools);
   assert.deepEqual(worker,local);assert.equal(worker.initial_age,age);
-  if(age<=19)assert.deepEqual(worker,generateTrial({count:1,age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitability:65,seed:slot.generatorSeed}).candidates[0]);
+  // Opening generation always enables birthplace; compare the same policy on both paths.
+  assert.ok(worker.birthplace);
+  if(age<=19){
+   const options={count:1,age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitability:65,seed:slot.generatorSeed,birthplaceEnabled:true};
+   assert.deepEqual(worker,generateTrial(options).candidates[0]);
+   assert.deepEqual(worker,generateTrialWithCatalog(options,pools).candidates[0]);
+  }
  }
  assert.throws(()=>generateTrialWithCatalog({count:1,age:20},pools));
  assert.throws(()=>generateOpeningCandidateWithCatalog({age:40},pools));
@@ -86,7 +92,10 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
   const options={...opts,attributeDispersion:'marked'};
   const marked=generateTrialWithCatalog(options,pools);
   assert.deepEqual(marked,generateTrial(options));
-  assert.ok(spread(marked.candidates)<spread(base.candidates));
+  // At 45 the approved marked and baseline curves both equal 11.2 (ratio 1).
+  // Require exact identity at this endpoint and strict reduction above it.
+  if(target===45)assert.deepEqual(marked.candidates,base.candidates);
+  else assert.ok(spread(marked.candidates)<spread(base.candidates));
   for(const [i,player] of marked.candidates.entries()){
    assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
   }
