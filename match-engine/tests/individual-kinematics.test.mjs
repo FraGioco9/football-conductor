@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
+import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair} from '../src/individual-kinematics.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
- PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_ACCEL_MPS2,
+ PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
  PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S} from '../src/player-movement.mjs';
+import {SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from '../src/sliding-tackle.mjs';
 const limits=Object.freeze({
  dt:PLAYER_DT,maxSpeed:PLAYER_MAX_SPEED_MPS,
  acceleration:PLAYER_ACCEL_MPS2,braking:PLAYER_BRAKE_MPS2,
@@ -343,4 +344,42 @@ test('SE-04A inactive IDs and ordering cannot block active displacement or feedb
  }
  assert.equal(findActivePlayerBlocker(p,candidate,[p,ghost,real],null,PLAYER_MIN_SEPARATION_M),ghost);
  assert.equal(activePhysicalPair(p,ghost,null),true);
+});
+
+test('SE-04A all physical duty envelopes preserve original priority, parameters and integration',()=>{
+ const base=PLAYER_KINEMATIC_LIMITS;
+ const slideBounds={maxSpeed:SLIDE_MAX_SPEED_MPS,acceleration:SLIDE_ACCEL_MPS2,braking:SLIDE_BRAKE_MPS2};
+ const resolve=createPlayerDutyKinematicResolver(base,slideBounds);
+ // Independently reproduce the former mover envelopes and order.
+ const closeBounds={...base,maxSpeed:4,acceleration:6,braking:9};
+ const chase={...closeBounds,maxSpeed:6,acceleration:9,braking:12};
+ const recovery={...chase,maxSpeed:6.5,acceleration:15,braking:15};
+ const slide={...closeBounds,...slideBounds};
+ assert.equal(base.maxSpeed,7);
+ assert.deepEqual(RUNNING_INTENSITIES.map(p=>referenceRunningCapacity(p).maxSpeedMps),[3,4.7,8]);
+ const phase={maxSpeedMps:5.2,accelerationMps2:4.1,brakingMps2:5.4};
+ let cases=0,steps=0;
+ for(let mask=0;mask<256;mask++)for(const carry of [null,{configuration:phase,runningPhysics:false},{configuration:phase,runningPhysics:true}]){
+  const flags=Array.from({length:8},(_,bit)=>Boolean(mask&(1<<bit)));
+  const [gettingUp,balanced,collecting,sliding,recovering,chasing,looseBallChase,closeControl]=flags;
+  const balance=balanced?{maxSpeed:2.1}:null;
+  const expected=gettingUp?{...closeBounds,braking:15}:balance?{...closeBounds,maxSpeed:balance.maxSpeed,acceleration:12,braking:32}:
+   collecting?recovery:sliding?slide:recovering?recovery:chasing?chase:carry?
+    {...closeBounds,maxSpeed:phase.maxSpeedMps,acceleration:phase.accelerationMps2,braking:phase.brakingMps2,
+     ...(carry.runningPhysics?REFERENCE_RUNNING_PHYSICS:{})}:looseBallChase?chase:closeControl?closeBounds:base;
+  const observed=resolve({gettingUp,balance,collecting,sliding,recovering,chasing,carry,looseBallChase,closeControl});
+  assert.deepEqual(observed,expected);
+  if(expected===base)assert.equal(observed,base,'Keep reference identity for ordinary/restart dispatch');
+  for(const sign of [-1,1]){
+   let a={x:-8*sign,y:1,vx:sign*0.9,vy:0},b={...a};
+   for(let tick=0;tick<12;tick++){
+    a=advanceFreePlayerKinematics(a,{x:8*sign,y:4},observed);
+    b=advanceFreePlayerKinematics(b,{x:8*sign,y:4},expected);
+    assert.deepEqual(a,b);steps++;
+   }
+  }
+  cases++;
+ }
+ assert.equal(cases,768);assert.equal(steps,18432);
+ console.log('SE_04A_DUTY_CAPACITY_TOTALS '+JSON.stringify({cases,steps,status:'PASS'}));
 });
