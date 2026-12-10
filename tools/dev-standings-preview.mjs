@@ -1,6 +1,7 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
 import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap} from '../match-engine/src/sidebar-shell.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
+import {embedCanonicalDebugDataset} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -16,7 +17,7 @@ import { networkInterfaces } from "node:os";
 import { isAllowlistedPublicPath, publicRequestFile } from "./publication-guard.mjs";
 import { approvedPortraitPaths } from "./portrait-release-gate.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
-import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION } from "./dev-preview-artifact.mjs";
+import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION, DEBUG_MATCH_BOOTSTRAP } from "./dev-preview-artifact.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -27,6 +28,7 @@ const PORT = 2000;
 const VIRTUAL = Object.freeze({
   "/__fc_dev__/debug-settings.mjs": "dev-debug-settings.mjs",
   "/__fc_dev__/progression-preview.mjs": "dev-progression-preview.mjs",
+  "/__fc_dev__/dev-progression-history.mjs": "dev-progression-history.mjs",
   "/__fc_dev__/navigation-preview.js": "dev-navigation-preview.js",
   "/__fc_dev__/debug-widget.mjs": "dev-debug-widget.mjs",
   "/__fc_dev__/training-preview.mjs": "dev-training-preview.mjs",
@@ -39,15 +41,9 @@ const VIRTUAL = Object.freeze({
   "/__fc_dev__/stats-client.mjs": "dev-competition-stats-client.mjs"
 });
 // ME-01: explicit loopback + app-host only. Never listed in public artifacts.
-// Local player Debug uses fresh preview values after an explicit refresh.
-export function resetPlayerProgressionDebugOnReload(storage,type){
- if(type!=='reload')return false;
- for(const suffix of ['standings-dev-preview','standings-dev-season','standings-dev-matchdays','calendar-dev-world-day','dev-debug-widget-position','dev-debug-sections']){
-  try{storage.removeItem("football-conductor:"+suffix)}catch{}
- }
- return true;
-}
-const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='<script data-fc-local-player-progression>window.fcDevPlayerProgression=true;try{('+resetPlayerProgressionDebugOnReload.toString().replace(/^function /,'function ')+')(sessionStorage,performance.getEntriesByType("navigation")[0]?.type)}catch{}</script>';
+// Local player Debug must restore the same session preferences as every other
+// protected page. Only the explicit Reset all control resets Debug settings.
+const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='<script data-fc-local-player-progression>window.fcDevPlayerProgression=true;</script>';
 const MATCH_ENGINE_LAB = Object.freeze({
   '/dev/match-engine': 'match-engine/lab/index.html',
   '/__fc_match_engine__/core.mjs': 'match-engine/src/core.mjs',
@@ -421,7 +417,13 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         if(raw==="/__fc_dev__/training-preview.mjs"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
         if(raw==="/__fc_dev__/progression-preview.mjs"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
         if(raw==="/__fc_dev__/navigation-preview.js"&&!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
-        body = await safeFile(HERE, virtual);
+        if(raw==="/__fc_dev__/dev-progression-history.mjs"){
+          if(!allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))return reject(res,404);
+          // Serve only the synthetic projection, never the Node adapter, key or backend modules.
+          const {DEBUG_PROGRESSION_HISTORY}=await import("./dev-progression-history.mjs");
+          body=Buffer.from("export const DEBUG_PROGRESSION_HISTORY="+JSON.stringify(DEBUG_PROGRESSION_HISTORY)+";\n","utf8");
+        }else body = await safeFile(HERE, virtual);
+        if(virtual==='dev-standings-preview-data.mjs')body=embedCanonicalDebugDataset(body,ROOT);
         if(raw==="/__fc_dev__/navigation-preview.js"){
           const clubs=JSON.parse((await safeFile(root,"data/clubs.json")).toString("utf8"));
           const {catalog:crests}=clubCrestAssets(root);
@@ -511,8 +513,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         }
         body=Buffer.from(html,'utf8');
       }
-      // A match navigation always returns the already reserved static shell.
-      // Official identity/theme are fetched by match-detail.js after first paint.
+      // Match pages use the same static shell, with a protected-only source loader.
+      if(devPreview&&['matches/_shared/index.html','matches/index.html'].includes(publicRequestFile(raw)))
+        body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
+          '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       // The local Training fixture is an isolated browser transport, not a
       // private API override. Public/hosted Preview keep the original shell.

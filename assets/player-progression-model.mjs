@@ -76,10 +76,17 @@ export function toggleProgressionAttribute(state,key,keyAttributes=[]){
  const current=selectedProgressionAttributes(state,keyAttributes);
  return {...state,selection:canonicalSelection(current.includes(key)?current.filter(x=>x!==key):[...current,key])};
 }
+/** Role tiers and attribute groups toggle only their own members.
+ * A partially selected set is completed; a fully selected set is removed. */
+export function toggleProgressionSet(state,attributes,keyAttributes=[]){
+ const keys=canonicalSelection(attributes);
+ if(!keys.length)return state;
+ const current=selectedProgressionAttributes(state,keyAttributes);
+ return {...state,selection:canonicalSelection(keys.every(k=>current.includes(k))?current.filter(k=>!keys.includes(k)):[...current,...keys])};
+}
 export function toggleProgressionGroup(state,group,keyAttributes=[]){
  if(!Object.hasOwn(PROGRESSION_GROUPS,group))return state;
- const keys=PROGRESSION_GROUPS[group],current=selectedProgressionAttributes(state,keyAttributes);
- return {...state,selection:canonicalSelection(keys.every(k=>current.includes(k))?current.filter(k=>!keys.includes(k)):[...current,...keys])};
+ return toggleProgressionSet(state,PROGRESSION_GROUPS[group],keyAttributes);
 }
 /** Shared absolute integer Y axis, at least ten points wide within 1–99. */
 export function progressionYAxis(values){

@@ -1,5 +1,6 @@
 import {BIRTHPLACE_CATALOG,resolveClubGeography} from './player-birthplace-catalog.mjs';
 import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 // Admin-only two-phase player generation: server-owned preview, explicit atomic D1 commit.
 // All data belongs to the configured Worker DB pool, never browser storage or public account tables.
 import {ApiError} from './errors.ts';
@@ -9,7 +10,7 @@ import {readWorld} from './world-repository.ts';
 import {sessionGuard} from './command-guards.ts';
 import {expiredPlayerPreviewDelete} from './player-preview-retention.ts';
 import {abortUnless} from './atomic-guard.ts';
-import {COUNTRIES,ATTRIBUTES,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
@@ -27,6 +28,14 @@ const invalid=()=>new ApiError(422,'invalid_players_generation');
 function validateRange(x:unknown,min:number,max:number){
  if(Number.isSafeInteger(x))return (x as number)>=min&&(x as number)<=max;
  return Array.isArray(x)&&x.length===2&&x.every(Number.isSafeInteger)&&x[0]>=min&&x[1]<=max&&x[0]<=x[1];
+}
+// Committed history remains readable; pending previews must obey the new cap.
+function validGeneratedAttributes(candidate:unknown){
+ if(!candidate||typeof candidate!=='object'||!isFormationClubId((candidate as Data).formationClubId))return false;
+ const attributes=(candidate as Data).attributes;
+ if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
+ const values=attributes as Data;
+ return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=GENERATED_ATTRIBUTE_MAX);
 }
 function normalizeOptions(value:unknown){
  if(!value||typeof value!=='object'||Array.isArray(value))throw invalid();
@@ -60,7 +69,7 @@ function normalizeOptions(value:unknown){
   else if(k==='secondaryCount'){if(!Number.isSafeInteger(v)||Number(v)<0||Number(v)>5)throw invalid();}
   else if(k==='attributes'){
    if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(a=>!ATTRIBUTES.includes(a)))throw invalid();
-   for(const val of Object.values(v))if(!validateRange(val,1,99))throw invalid();
+   for(const val of Object.values(v))if(!validateRange(val,1,GENERATED_ATTRIBUTE_MAX))throw invalid();
   }
   else if(['age','height','developmentAptitude','primarySuitability'].includes(k)){
    const bounds=k==='age'?[16,19]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
@@ -85,6 +94,7 @@ export function playerRecord(candidate:any){
   first_name:candidate.first_name,last_name:candidate.last_name,display_name:candidate.display_name,
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
   birthplace:projectFootballerBirthplace(candidate.birthplace),
+  formationClubId:candidate.formationClubId,
   initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
   secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude
@@ -135,6 +145,7 @@ export async function readPlayerGenerationDraft(db:Database,session:AdminSession
   throw new ApiError(409,'stale_players_preview');
  const stored=JSON.parse(draft.candidates_json) as Data[];
  if(!Array.isArray(stored)||stored.length!==draft.count)throw new ApiError(503,'players_preview_unavailable');
+ if(draft.status==='preview'&&!stored.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
  // Snapshot intentionally omits ephemeral ids. Reconstruct them for authorized reads.
  const candidates:Data[]=stored.map((player,index)=>({...player,marketValueBaseCc:calculatePlayerMarketValueBaseCc(player as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')}));
  const countries:Record<string,number>={};
@@ -181,6 +192,8 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  if(draft.status!=='preview'||draft.expires_at<=now)throw new ApiError(409,'players_preview_expired');
 
  if(world.phase==='closed')throw new ApiError(409,'players_season_closed');
+ const pending=JSON.parse(draft.candidates_json) as unknown;
+ if(!Array.isArray(pending)||pending.length!==draft.count||!pending.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
 
  // Permanent IDs are assigned from SQLite AUTOINCREMENT high-water (not MAX(id));
  // explicit allocation lets us generate ID-dependent faces BEFORE the atomic batch.
@@ -209,8 +222,8 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   await db.batch([
    sessionGuard(db,session,now),
    abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND phase<>'closed'",[world.generation,world.seasonNumber]),
-   abortUnless(db,"SELECT 1 FROM player_generation_drafts WHERE id=? AND account_id=? AND status='preview' AND expires_at>? AND world_generation=? AND season_number=?",
-    [id,session.unified!.playerId,now,world.generation,world.seasonNumber]),
+   abortUnless(db,"SELECT 1 FROM player_generation_drafts WHERE id=? AND account_id=? AND status='preview' AND expires_at>? AND world_generation=? AND season_number=? AND candidates_json=?",
+    [id,session.unified!.playerId,now,world.generation,world.seasonNumber,draft.candidates_json]),
    abortUnless(db,"SELECT 1 WHERE COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0)=?",[lastId]),
    db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)
     SELECT ?+CAST(j.key AS INTEGER)+1, ?,?,?,

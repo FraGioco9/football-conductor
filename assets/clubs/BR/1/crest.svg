@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 1394 1394" data-symmetry-axis="x=627" data-symmetry-protected="lettering-bixiga; lettering-esporte-clube" data-structural-cleanup="mirrored parts merged as editable cubic vector paths" version="1.1" width="1024" height="1024" id="br-1-crest" role="img" aria-labelledby="crest-title crest-description" preserveAspectRatio="xMidYMid meet" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" data-symmetry-axis="x=512" data-symmetry-protected="lettering-bixiga; lettering-esporte-clube" data-structural-cleanup="mirrored parts merged as editable cubic vector paths" version="1.1" width="1024" height="1024" id="br-1-crest" role="img" aria-labelledby="crest-title crest-description" preserveAspectRatio="xMidYMid meet" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
   <title id="crest-title">EC Bixiga</title>
   <desc id="crest-description">BR-1 — Esporte Clube Bixiga, São Paulo, Brazil. Heraldic shield, bridge, stripes, waves and São Paulo cross. Official colors: #9B2E35 and #181818; additional published paint #FFFFFF. Football Conductor. Transparent 1024 × 1024 canvas; editable English-named vector layers.</desc>
+  <svg id="source-coordinate-viewport" x="0" y="0" width="1024" height="1024" viewBox="-70 -70 1394 1394" preserveAspectRatio="xMidYMid meet">
 	
 	
 	<style>
@@ -51,4 +52,5 @@
 	<g xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="cross-emblem" inkscape:groupmode="layer" inkscape:label="04 - São Paulo Cross">
 		<path id="cross-symbol" class="s1" d="M598,1141 C598,1140.5 598.5,1140 599,1140 C601.4,1140 609.9,1130.7 612.1,1125.7 C614.1,1121.1 614.3,1118.8 614.4,1105.1 L614.5,1089.8 L601,1089.9 C589.3,1090.1 586.8,1090.4 582.5,1092.4 C577.4,1094.7 572.1,1099.2 568.2,1104.5 L566.1,1107.5 L566,1077.3 C566,1060.6 566.3,1047 566.8,1047.1 C567.2,1047.1 568.9,1049 570.5,1051.3 C577.4,1060.8 587.7,1064.5 605.5,1063.8 L614.5,1063.5 L614.2,1049.5 C613.9,1038.2 613.4,1034.6 611.8,1030.8 C609.9,1026.3 601.3,1017 599,1017 C598.4,1017 598.1,1016.6 598.4,1016.2 C598.60177,1015.89734 612.77295,1015.67102 627,1015.59804 L627,1142 C608.3,1142 598,1141.6 598,1141 L598,1141 Z M656.0 1141.0C656.0 1140.5 655.5 1140.0 655.0 1140.0C652.6 1140.0 644.1 1130.7 641.9 1125.7C639.9 1121.1 639.7 1118.8 639.6 1105.1L639.5 1089.8L653.0 1089.9C664.7 1090.1 667.2 1090.4 671.5 1092.4C676.6 1094.7 681.9 1099.2 685.8 1104.5L687.9 1107.5L688.0 1077.3C688.0 1060.6 687.7 1047.0 687.2 1047.1C686.8 1047.1 685.1 1049.0 683.5 1051.3C676.6 1060.8 666.3 1064.5 648.5 1063.8L639.5 1063.5L639.8 1049.5C640.1 1038.2 640.6 1034.6 642.2 1030.8C644.1 1026.3 652.7 1017.0 655.0 1017.0C655.6 1017.0 655.9 1016.6 655.6 1016.2C655.39823 1015.89734 641.22705 1015.67102 627.0 1015.59804V1142.0C645.7 1142.0 656.0 1141.6 656.0 1141.0Z" inkscape:label="São Paulo cross"/>
 	</g>
+  </svg>
 </svg>

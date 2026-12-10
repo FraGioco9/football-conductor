@@ -7,7 +7,7 @@ import {PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS} from '../src/footballer-public-project
 
 const generation='550e8400-e29b-41d4-a716-446655440000';
 const payload={first_name:'Andrea',last_name:'Rossi',nationality:'ITA',secondary_nationality:'FRA',
- age:18,initial_age:16,career_status:'active',height_cm:180,preferred_foot:'right',primary_position:'CM',
+ formationClubId:'BR-40',age:18,initial_age:16,career_status:'active',height_cm:180,preferred_foot:'right',primary_position:'CM',
  secondary_positions:['DM'],attributes:Object.fromEntries(PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS.map((k,i)=>[k,i+1])),
  development_aptitude:99,seed:'never-public',preview_id:'not-persisted'};
 function fixture(found=true,changed=false,clubKey:string|null=null,portraitApproved=false,contractRow:Record<string,unknown>|null={career_status:'active',contract_id:null,mandate_id:null,agent_username:null},contractError=false){
@@ -43,6 +43,7 @@ test('GET player profile projects the same permitted fields as the directory and
  assert.equal(result.player.display_name,'Andrea Rossi');
  assert.equal(result.player.age,18);
  assert.equal(result.player.clubKey,null);
+ assert.equal(result.player.formationClubId,'BR-40');
  assert.equal(result.player.portraitApproved,false);
  assert.equal(Object.hasOwn(result.player,'portraitAssetKey'),false);
  assert.equal(result.player.nationality,'ITA');
@@ -81,6 +82,7 @@ test('public player detail exposes only verified current contract club key, neve
  const {db,calls}=fixture(true,false,'IT-1');
  const output=await readPublicPlayer(db,42);
  assert.equal(output.player.clubKey,'IT-1');
+ assert.equal(output.player.formationClubId,'BR-40');
  assert.equal(output.player.display_name,'Andrea Rossi');
  assert.ok(!('club_name' in output.player)&&!('crest' in output.player));
  assert.deepEqual(calls.find(x=>x.sql.includes('FROM generated_players p'))?.args,[42]);
@@ -132,6 +134,8 @@ test('#830 detail projection preserves three-field response, representation and 
  assert.equal(legacy.contract.salaryPerSeasonBaseCc,40);
  assert.deepEqual(modern.representation,legacy.representation);
  assert.equal(modern.player.market_value_cc,legacy.player.marketValueBaseCc===null?null:legacy.player.marketValueBaseCc*1000);
+ assert.equal(legacy.player.formationClubId,'BR-40');
+ assert.equal((modern.player as {formationClubId?:string}).formationClubId,'BR-40');
  assert.deepEqual(CC_DETAIL_HEADERS,{'X-FC-CC-Denomination':'cc-denomination-v2'});
  const free=await readPublicPlayer(fixture().db,42);
  assert.deepEqual((projectCcDetail(free) as {contract:unknown}).contract,free.contract);

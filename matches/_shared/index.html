@@ -22,7 +22,7 @@
   <script src="/assets/sidebar-evolution.js" defer></script>
   <script src="/assets/profile-navigation.js" defer></script>
   <script src="/assets/match-detail.js" defer></script>
-  <script>window.fcClubCrests=["BR-1","BR-2","BR-3","BR-4","BR-6","DE-1","DE-10","DE-11","DE-12","DE-13","DE-14","DE-15","DE-16","DE-2","DE-3","DE-4","DE-5","DE-6","DE-7","DE-8","DE-9","ENG-1","ENG-10","ENG-11","ENG-12","ENG-13","ENG-14","ENG-15","ENG-16","ENG-2","ENG-3","ENG-4","ENG-5","ENG-6","ENG-7","ENG-8","ENG-9","ES-1","ES-10","ES-11","ES-12","ES-13","ES-14","ES-15","ES-16","ES-2","ES-3","ES-4","ES-5","ES-6","ES-7","ES-8","ES-9","FR-1","FR-10","FR-11","FR-12","FR-13","FR-14","FR-15","FR-16","FR-2","FR-3","FR-4","FR-5","FR-6","FR-7","FR-8","FR-9","IT-1","IT-10","IT-11","IT-12","IT-13","IT-14","IT-15","IT-16","IT-2","IT-3","IT-4","IT-5","IT-6","IT-7","IT-8","IT-9","NL-1","NL-10","NL-11","NL-12","NL-13","NL-14","NL-15","NL-16","NL-2","NL-3","NL-4","NL-5","NL-6","NL-7","NL-8","NL-9","PT-1","PT-2","PT-3","PT-4","PT-5","PT-6"];</script>
+  <script>window.fcClubCrests=["BR-1","BR-10","BR-11","BR-12","BR-13","BR-14","BR-15","BR-16","BR-2","BR-3","BR-4","BR-5","BR-6","BR-7","BR-8","BR-9","DE-1","DE-10","DE-11","DE-12","DE-13","DE-14","DE-15","DE-16","DE-2","DE-3","DE-4","DE-5","DE-6","DE-7","DE-8","DE-9","ENG-1","ENG-10","ENG-11","ENG-12","ENG-13","ENG-14","ENG-15","ENG-16","ENG-2","ENG-3","ENG-4","ENG-5","ENG-6","ENG-7","ENG-8","ENG-9","ES-1","ES-10","ES-11","ES-12","ES-13","ES-14","ES-15","ES-16","ES-2","ES-3","ES-4","ES-5","ES-6","ES-7","ES-8","ES-9","FR-1","FR-10","FR-11","FR-12","FR-13","FR-14","FR-15","FR-16","FR-2","FR-3","FR-4","FR-5","FR-6","FR-7","FR-8","FR-9","IT-1","IT-10","IT-11","IT-12","IT-13","IT-14","IT-15","IT-16","IT-2","IT-3","IT-4","IT-5","IT-6","IT-7","IT-8","IT-9","NL-1","NL-10","NL-11","NL-12","NL-13","NL-14","NL-15","NL-16","NL-2","NL-3","NL-4","NL-5","NL-6","NL-7","NL-8","NL-9","PT-1","PT-10","PT-11","PT-12","PT-13","PT-14","PT-15","PT-16","PT-2","PT-3","PT-4","PT-5","PT-6","PT-7","PT-8","PT-9"];</script>
   <script src="/assets/club-crests.js" defer></script>
   <link rel="stylesheet" href="/assets/match-detail.css">
 </head>
@@ -392,16 +392,25 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           </div>
         </section>
                 <section id="app-divisions" class="app-view app-match-page" aria-label="Match" data-match-detail data-match-load="loading">
-          <section class="app-match-scoreboard" data-scoreboard-theme="neutral" aria-label="Match scoreboard">
+          <section class="app-match-scoreboard" data-scoreboard-theme="neutral" data-scoreboard-version="v7.2" aria-label="Match scoreboard">
             <a class="app-match-competition-logo" data-match-competition-link aria-label="Competition" target="_blank" rel="noopener noreferrer">
               <span data-match-competition-logo aria-hidden="true"></span>
             </a>
+            <div class="fc-v7-cards fc-v7-cards-home" data-v7-dismissals="home" aria-hidden="true"></div>
+            <div class="fc-v7-cards fc-v7-cards-away" data-v7-dismissals="away" aria-hidden="true"></div>
             <div class="app-match-score-line">
               <div class="app-match-team-slot app-match-team-home"><a class="app-match-team-link" data-match-home-name target="_blank" rel="noopener noreferrer"><span class="app-skeleton-bar" aria-hidden="true"></span></a></div>
-              <strong class="app-match-side-score" data-match-home-score aria-label="Home score" aria-hidden="true"></strong>
-              <span class="app-match-score-separator" aria-hidden="true">–</span>
-              <strong class="app-match-side-score" data-match-away-score aria-label="Away score" aria-hidden="true"></strong>
+              <div class="fc-v7-score" data-v7-score>
+                <strong class="app-match-side-score" data-match-home-score aria-label="Home score" aria-hidden="true"></strong>
+                <span class="app-match-score-separator" aria-hidden="true">–</span>
+                <strong class="app-match-side-score" data-match-away-score aria-label="Away score" aria-hidden="true"></strong>
+              </div>
               <div class="app-match-team-slot app-match-team-away"><a class="app-match-team-link" data-match-away-name target="_blank" rel="noopener noreferrer"><span class="app-skeleton-bar" aria-hidden="true"></span></a></div>
+            </div>
+            <div class="fc-v7-status" data-v7-status aria-live="off"></div>
+            <div class="fc-v7-context" data-v7-context aria-hidden="true">
+              <div class="fc-v7-context-item" data-v7-aggregate hidden><span class="fc-v7-context-label">AGG</span><strong class="fc-v7-context-value" data-v7-aggregate-value></strong></div>
+              <div class="fc-v7-context-item" data-v7-penalties hidden><span class="fc-v7-context-label">PEN</span><strong class="fc-v7-context-value" data-v7-penalties-value></strong></div>
             </div>
           </section>
           <section class="app-match-stage" aria-label="Teams and match field">

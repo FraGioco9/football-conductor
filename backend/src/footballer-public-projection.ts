@@ -1,4 +1,5 @@
 import {projectFootballerBirthplace} from './footballer-birthplace-projection.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 import {calculatePlayerMarketValueBaseCc} from './player-market-value.mjs';
 /**
  * Server-only footballer wire projections.
@@ -20,6 +21,7 @@ export interface InternalFootballer {
   secondary_nationality?: string | null;
   attributes?: unknown;
   birthplace?: unknown;
+  formationClubId?: unknown;
 }
 export interface FootballerPublicContext {
   /** Authoritative persistent identifier (never a preview_id). */
@@ -42,6 +44,7 @@ function publicBirthplace(value:unknown):PublicBirthplace|null {
 }
 export interface PublicFootballerProfile extends PublicFootballerCard {
   birthplace: PublicBirthplace|null;
+  formationClubId?: string;
   secondary_positions: readonly string[];
   height_cm?: number;
   preferred_foot?: 'left' | 'right' | 'both';
@@ -105,6 +108,7 @@ export function projectPublicFootballerProfile(
   const out: PublicFootballerProfile={
     ...base,
     birthplace:publicBirthplace(p.birthplace),
+    ...(isFormationClubId(p.formationClubId)?{formationClubId:p.formationClubId}:{}),
     secondary_positions:[...(positions as string[])]
   };
   if(p.height_cm!==undefined&&p.height_cm!==null){
@@ -139,6 +143,7 @@ export interface PublicFootballerDirectoryRecord {
  readonly nationality:string;
  readonly secondary_nationality:string|null;
  readonly birthplace:PublicBirthplace|null;
+ readonly formationClubId?:string;
  readonly age:number;
  readonly career_status:string;
  readonly height_cm:number;
@@ -170,6 +175,7 @@ export function projectPublicFootballerDirectoryRecord(
   nationality:base.nationality,
   secondary_nationality:optionalText(raw.secondary_nationality,'secondary_nationality')??null,
   birthplace:base.birthplace,
+  ...(base.formationClubId===undefined?{}:{formationClubId:base.formationClubId}),
   age:base.age,
   career_status:base.career_status,
   height_cm:base.height_cm,

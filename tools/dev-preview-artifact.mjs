@@ -3,11 +3,16 @@ import {createHash} from "node:crypto";
 import {existsSync,lstatSync,realpathSync,readFileSync,mkdirSync,writeFileSync} from "node:fs";
 import {join,resolve,dirname,sep} from "node:path";
 import {repositoryRoot,planPublicFiles,listFiles} from "./publication-guard.mjs";
+import {embedCanonicalDebugDataset} from "./dev-match-dataset-build.mjs";
 
 export const ARTIFACT_CONTRACTS=Object.freeze(["public","protected_debug"]);
 export const DEBUG_MODE_BOOTSTRAP='<script>'+'window.fcDevPreviewMode=true;try{window.fcDebugEnabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on"}catch{window.fcDebugEnabled=false}</script>';
 export const DEBUG_SEASONS=Object.freeze([1,2,3,4,5,6]); // Fictional Preview only, never official competition history.
 export const DEBUG_SEASON_BOOTSTRAP='<script>'+'document.documentElement.dataset.fcDevDefaultSeason="1";document.documentElement.dataset.fcDevSeasons="'+DEBUG_SEASONS.join(",")+'";(()=>{let season=1,enabled=false;try{enabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on";const raw=sessionStorage.getItem("football-conductor:standings-dev-season"),value=raw===null||raw.trim()===""?NaN:Number(raw);if(Number.isInteger(value)&&value>=0&&value<=6)season=value}catch{}document.documentElement.dataset.fcDevCurrentSeason=String(season);document.documentElement.dataset.fcHistoryStatic=String(season===0&&enabled);try{if(enabled){const read=(key,min,max,fallback)=>{const raw=sessionStorage.getItem(key),n=raw===null||raw.trim()===""?NaN:Number(raw);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback};window.fcFixturesInitialProgress={currentSeason:season,day:read("football-conductor:calendar-dev-world-day",1,56,null),matchdays:read("football-conductor:standings-dev-matchdays",0,33,0)}}}catch{}})()</script>';
+// Loader is installed only by protected HTML; the public match pages have no Debug data URL.
+export const DEBUG_MATCH_BOOTSTRAP='<script>'+ 
+ 'if(window.fcDebugEnabled===true)document.documentElement.dataset.fcDebugMatch="true";'+
+ 'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");</script>';
 const MANIFEST="__fc_dev__/artifact-manifest.json";
 // Injected only into DEV responses/artifacts, before the body can paint.
 export const DEBUG_FIRST_PAINT="<style>html[data-fc-debug-pending=\"true\"] .app-world-standings{visibility:hidden}</style><script>"+"(()=>{let timer;const release=()=>{delete document.documentElement.dataset.fcDebugPending;clearTimeout(timer)};window.fcDebugFirstPaintRelease=release;try{if(sessionStorage.getItem('football-conductor:debug-enabled')==='on'&&/^\\/competitions\\/(?:it|eng|es|de|fr|pt|nl|br)-[12](?:\\/(?:index\\.html)?)?$/.test(location.pathname)){document.documentElement.dataset.fcDebugPending=\"true\";timer=setTimeout(release,10000)}}catch{release()}})();</script>";
@@ -56,6 +61,12 @@ function debugHtml(bytes,path) {
   if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected club HTML');
   return Buffer.from(html.replace('</head>',CLUB_SUMMARY_INJECTION+'\n</head>'),'utf8');
  }
+ if(path==='matches/_shared/index.html'||path==='matches/index.html'){
+  const html=bytes.toString('utf8');
+  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected match HTML');
+  return Buffer.from(html.replace('</head>',DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
+   '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+ }
  if(!/^(?:dashboard|calendar|settings|admin|competitions|clubs|players|history)\//.test(path)||!path.endsWith("/index.html"))return bytes;
  let html=bytes.toString("utf8");
  if(html.split("</head>").length!==2||/\/__f[ac]_dev__\//.test(html))
@@ -86,6 +97,7 @@ function expectedBytes(sourceRoot,debugRoot) {
  for(const [destination,source] of DEBUG_ASSETS){
   if(result.has(destination))throw Error("Debug path collides with public artifact");
   let bytes=safeDebugBytes(debugRoot,source);
+  if(source==='tools/dev-standings-preview-data.mjs')bytes=embedCanonicalDebugDataset(bytes,sourceRoot);
   if(source==='tools/dev-standings-preview-client.mjs'){
    // Bundle only this dependency into the existing protected client. The independent
    // download verifier's exact module allowlist stays unchanged; public bytes never use it.

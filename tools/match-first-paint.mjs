@@ -3,13 +3,14 @@
  * No client request, user preference, untrusted HEX or guessed competition.
  */
 import {referenceFromPublicMatch} from '../assets/match-references.mjs';
-import {resolveFirstPaintMatchTheme} from '../assets/match-scoreboard-themes.mjs';
+import {resolveFirstPaintMatchTheme,resolveBroadcastEliteTheme} from '../assets/match-scoreboard-themes.mjs';
 import {matchPublicContext} from '../assets/match-public-context.mjs';
 export function applyPublishedMatchFirstPaint(html,payload,expectedId){
  const reference=referenceFromPublicMatch(payload,expectedId);
  if(!reference)return html;
  const theme=resolveFirstPaintMatchTheme(reference.competitionId);
- if(!theme)return html;
+ const broadcast=resolveBroadcastEliteTheme(reference.competitionId);
+ if(broadcast.kind!=='competition')return html;
  // Only the approved, generated match HTML is eligible. Do not modify API
  // responses, arbitrary documents, or malformed/fallback content.
  if(!html.startsWith('<!doctype html>')||!html.includes('<head>')||
@@ -18,9 +19,8 @@ export function applyPublishedMatchFirstPaint(html,payload,expectedId){
  // These are closed-over versioned HEX literals; never embed a request value.
  // Executed by the HTML parser before the scoreboard exists or any defer JS.
  const css='html .app-match-scoreboard{'+
-  '--app-match-surface:'+theme.backgroundHex+';'+
-  '--app-match-ink:'+theme.foregroundHex+';'+
-  '--app-match-accent:'+theme.accentHex+'}';
+  (theme?'--app-match-surface:'+theme.backgroundHex+';--app-match-ink:'+theme.foregroundHex+';--app-match-accent:'+theme.accentHex+';':'')+
+  '--fc-v7-brand-light:'+broadcast.lightBrand+';--fc-v7-brand-dark:'+broadcast.darkBrand+'}';
  // Also remove the neutral-state CSS override before paint. In Light mode
  // that override otherwise keeps the logo tile border grey until hydration.
  const branded=html.replace('data-scoreboard-theme="neutral"',

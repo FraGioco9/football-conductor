@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       diagnostic:
-        description: Fixed local diagnostic to execute
+        description: Fixed diagnostic to execute (preview-cutover is read-only HTTPS)
         type: choice
         required: true
         options:
@@ -14,6 +14,7 @@ on:
           - engine-contact
           - engine-pressure
           - progression-scale
+          - preview-cutover
       expected_sha:
         description: Exact SHA of the selected branch
         type: string
@@ -38,7 +39,7 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY_ID" == 1405554413 && "$GITHUB_REPOSITORY" == FraGioco9/football-conductor ]]
           [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
           [[ "$GITHUB_REF" == refs/heads/* && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
-          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale) ;; *) exit 1 ;; esac
+          case "$DIAGNOSTIC" in players|engine-regulation|engine-pairs|engine-expanded-pairs|engine-contact|engine-pressure|progression-scale|preview-cutover) ;; *) exit 1 ;; esac
   players:
     needs: verify
     if: ${{ inputs.diagnostic == 'players' }}
@@ -506,3 +507,23 @@ jobs:
           path: ${{ runner.temp }}/d12-f4-scale.log
           if-no-files-found: warn
           retention-days: 7
+  preview-cutover:
+    name: BR-10C-03 read-only hosted Preview probe
+    needs: verify
+    if: ${{ inputs.diagnostic == 'preview-cutover' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact branch head
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute fixed anonymous HTTPS checks (no credentials or writes)
+        run: node tools/preview-cutover-readonly.mjs

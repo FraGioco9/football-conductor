@@ -10,6 +10,7 @@ import {readWorld} from './world-repository.ts';
 import {requireEconomicGenesisGuard} from './economic-genesis.ts';
 import {economicReconciliationGuard} from './economic-ledger.ts';
 import {playerRecord} from './players-generation-command.ts';
+import {isFormationClubId} from './player-formation-club.mjs';
 import {generateOpeningCandidateWithCatalog} from './players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
@@ -124,7 +125,11 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
  for(const e of intents){
   if(e.kind==='reuse'){entries.push({slotKey:e.slotKey,kind:e.kind,playerId:e.playerId,fingerprint:baseline.get(e.playerId)!});continue}
   insist(e.kind==='generate'&&e.slot.slotKey===e.slotKey&&Number.isInteger(e.privateRetirementAge)&&e.privateRetirementAge>e.slot.age&&e.privateRetirementAge>=33&&e.privateRetirementAge<=40,'invalid opening candidate');
-  const candidate=playerRecord(generateOpeningCandidateWithCatalog(e.slot,catalog!)),id=++seq;
+  // The committed manifest determines the destination. Never assign a random
+  // formation club when persisting a real Opening World slot.
+  const destination=root.contractClubs[index];
+  insist(isFormationClubId(destination)&&e.slotKey.startsWith(destination+'/'),'invalid opening formation club');
+  const candidate=playerRecord(generateOpeningCandidateWithCatalog({...e.slot,clubKey:destination},catalog!)),id=++seq;
   insist(Number.isSafeInteger(id),'player sequence overflow');
   const payload=Object.fromEntries(Object.entries(candidate).flatMap(([key,value])=>key==='age'?[[key,value],['retirement_age',e.privateRetirementAge]]:[[key,value]]));
   payload.id=id;

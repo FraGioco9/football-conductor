@@ -39,7 +39,13 @@ test('internal opening candidates preserve youth replay and generate older ages 
   const slot={age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'opening-'+age};
   const local=generateOpeningCandidate(slot),worker=generateOpeningCandidateWithCatalog(slot,pools);
   assert.deepEqual(worker,local);assert.equal(worker.initial_age,age);
-  if(age<=19)assert.deepEqual(worker,generateTrial({count:1,age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitability:65,seed:slot.generatorSeed}).candidates[0]);
+  // Opening generation always enables birthplace; compare the same policy on both paths.
+  assert.ok(worker.birthplace);
+  if(age<=19){
+   const options={count:1,age,primaryNationality:'ITA',primaryPosition:'ST',primarySuitability:65,seed:slot.generatorSeed,birthplaceEnabled:true};
+   assert.deepEqual(worker,generateTrial(options).candidates[0]);
+   assert.deepEqual(worker,generateTrialWithCatalog(options,pools).candidates[0]);
+  }
  }
  assert.throws(()=>generateTrialWithCatalog({count:1,age:20},pools));
  assert.throws(()=>generateOpeningCandidateWithCatalog({age:40},pools));
@@ -86,16 +92,28 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
   const options={...opts,attributeDispersion:'marked'};
   const marked=generateTrialWithCatalog(options,pools);
   assert.deepEqual(marked,generateTrial(options));
-  assert.ok(spread(marked.candidates)<spread(base.candidates));
+  // At 45 the approved marked and baseline curves both equal 11.2 (ratio 1).
+  // Require exact identity at this endpoint and strict reduction above it.
+  if(target===45)assert.deepEqual(marked.candidates,base.candidates);
+  else assert.ok(spread(marked.candidates)<spread(base.candidates));
   for(const [i,player] of marked.candidates.entries()){
    assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
   }
   averageDispersions.push(spread(marked.candidates));
  }
  assert.ok(averageDispersions.at(-1)<averageDispersions[0]);
- const override=generateTrialWithCatalog({count:8,seed:'c01-marked-override',primaryPosition:'CM',
-  primarySuitability:90,attributeDispersion:'marked',attributes:{stamina:51}},pools);
- assert.ok(override.candidates.every(player=>player.attributes.stamina===51));
+ // With stamina fixed at 51, CM's 65% core group gives an absolute
+ // maximum of 95-(95-51)*.65/4=87.85 under the generation cap.
+ const options={count:8,seed:'c01-marked-override',primaryPosition:'CM',
+  primarySuitability:85,attributeDispersion:'marked',attributes:{stamina:51}};
+ const override=generateTrialWithCatalog(options,pools);
+ assert.deepEqual(override,generateTrial(options));
+ assert.ok(override.candidates.every(player=>player.attributes.stamina===51&&
+  Object.values(player.attributes).every(v=>v>=1&&v<=95)&&
+  Math.abs(calculatePositionSuitability(player.attributes,'CM')-85)<=.500001));
+ const impossible={...options,primarySuitability:90};
+ assert.throws(()=>generateTrialWithCatalog(impossible,pools),/Unattainable primary suitability 90 for CM/);
+ assert.throws(()=>generateTrial(impossible),/Unattainable primary suitability 90 for CM/);
  const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
  assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
 });
@@ -160,3 +178,59 @@ test('The Admin draws attainable position relationships and anchors suitability 
  const mirror=generateTrialWithCatalog({...opts,count:12,primaryPosition:'RB',secondaryPositions:['LB']},pools);
  assert.ok(mirror.candidates.every(player=>player.trial_position_relationship==='equivalent'&&player.trial_suitability_reference==='RB'));
 });
+
+test('GEN-02 limits new sporting attributes to 95 without limiting aptitude or the score function',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
+ for(const role of 'GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ')){
+  for(const target of [45,85,90]){
+   const options={...opts,count:12,seed:'gen1046-grid-'+role+'-'+target,primaryPosition:role,primarySuitability:target,developmentAptitude:99};
+   const actual=generateTrialWithCatalog(options,pools);
+   assert.deepEqual(actual,generateTrial(options));
+   for(const p of actual.candidates){
+    assert.ok(Object.values(p.attributes).every(v=>Number.isInteger(v)&&v>=1&&v<=95));
+    assert.equal(p.development_aptitude,99);
+    assert.ok(Math.abs(calculatePositionSuitability(p.attributes,p.trial_suitability_reference??role,'70-30')-target)<=.500001);
+   }
+  }
+  const slot={age:27,primaryNationality:'ITA',primaryPosition:role,primarySuitabilityTarget:90,generatorSeed:'gen1046-opening-'+role};
+  const p=generateOpeningCandidateWithCatalog(slot,pools);
+  assert.deepEqual(p,generateOpeningCandidate(slot));
+  assert.ok(Object.values(p.attributes).every(v=>Number.isInteger(v)&&v>=1&&v<=95));
+  assert.ok(Math.abs(calculatePositionSuitability(p.attributes,role)-90)<=.500001);
+ }
+ for(const spec of [96,97,98,99,[95,96],[1,99]]){
+  const options={count:1,primaryPosition:'CM',attributes:{speed:spec}};
+  assert.throws(()=>generateTrial(options),/Invalid fixed value/);
+  assert.throws(()=>generateTrialWithCatalog(options,pools),/Invalid fixed value/);
+ }
+ const manual=generateTrialWithCatalog({count:1,primaryPosition:'CM',attributes:{speed:95},developmentAptitude:99},pools).candidates[0];
+ assert.equal(manual.attributes.speed,95);
+ assert.equal(manual.development_aptitude,99);
+ assert.ok(Math.abs(calculatePositionSuitability(Object.fromEntries(Object.keys(manual.attributes).map(k=>[k,99])),'CM')-99)<1e-9);
+});
+
+test('GEN-02 opening population audit uses real catalogues and matches the 19,200-player reference', {timeout:180000},()=>{
+ const output=execFileSync(process.execPath,['tools/players-generation-tail-audit.mjs'],{encoding:'utf8',timeout:170000});
+ const report=JSON.parse(output);
+ console.log('GEN02_OPENING_AUDIT '+JSON.stringify(report));
+ assert.equal(report.count,19200);
+ assert.equal(report.attributes,384000);
+ assert.deepEqual(report.bands,{'1-84':378210,'85-89':3921,'90-94':1858,'95':11,'96-99':0});
+ assert.deepEqual(report.tail,[696,477,366,221,98,11,0,0,0,0]);
+ assert.equal(report.playersAtLeast[95],8);
+ assert.equal(report.playersAtLeast[96],0);
+ assert.ok(report.maxError<=.500001);
+});
+
+ test('GEN-04 formation club is identical in canonical and Worker generation; opening destination wins',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const options={count:3,seed:'formation-club-qa',primaryNationality:'ITA',primaryPosition:'ST',club:{countryId:'BR',clubId:40}};
+ const trial=generateTrialWithCatalog(options,pools);
+ assert.deepEqual(trial,generateTrial(options));
+ assert.ok(trial.candidates.every(p=>p.formationClubId==='BR-40'));
+ const slot={slotKey:'ENG-32/001',clubKey:'ENG-32',age:19,primaryNationality:'ITA',primaryPosition:'ST',primarySuitabilityTarget:65,generatorSeed:'formation-opening-qa'};
+ const opening=generateOpeningCandidateWithCatalog(slot,pools);
+ assert.deepEqual(opening,generateOpeningCandidate(slot));
+ assert.equal(opening.formationClubId,'ENG-32');
+ });

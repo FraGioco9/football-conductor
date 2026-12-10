@@ -1,133 +1,64 @@
-/* #577 — Five-track symmetric scoreboard, independent ivory badge. */
+/* #577 — V7.2 Broadcast Elite, port of the approved #956 gallery.
+   Owner-directed logo tile refinement: 60px tile, 50px artwork, 4px gap.
+   The 254px core, centre axis, status and sporting data authority are unchanged. */
 .app-match-page{box-sizing:border-box;width:100%;min-width:0;padding-top:0;overflow:visible}
-.app-match-scoreboard,.app-match-scoreboard *{transition:none!important;animation:none!important}
+.app-match-page{container-type:inline-size}
+.app-match-scoreboard{position:relative;z-index:1;width:254px;margin-left:0;transform-origin:center;display:grid;grid-template-rows:48px 24px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;isolation:isolate}
+.app-match-competition-logo{position:absolute;top:-6px;left:-64px;width:60px;height:60px;display:grid;place-items:center;border:0;border-radius:8px;background:var(--surface)}
+.app-match-competition-logo img{width:50px;height:50px;display:block;object-fit:contain}
+.app-match-score-line{display:grid;grid-template-columns:82px 90px 82px;position:relative;z-index:1;border-radius:6px;overflow:visible;background:var(--surface);outline:none}
+.app-match-team-slot{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px;place-items:center;padding:0 3px;height:48px}
+.app-match-team-link{grid-column:1;grid-row:1;align-self:center;justify-self:center;display:block;min-width:0;max-width:100%;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:23px;font-weight:750;letter-spacing:-.02em}
+.fc-v7-score{display:grid;grid-template-columns:35px 20px 35px;align-items:center;justify-items:center;background:var(--brand);color:var(--surface);font-size:29px;font-weight:850;letter-spacing:-.045em}
+.fc-v7-score.two-digit{font-size:26px}
+.fc-v7-status{position:relative;justify-self:center;display:flex;justify-content:center;align-items:center;background:var(--surface);border:0;border-radius:0 0 5px 5px;width:112px;padding:0 10px;white-space:nowrap;font-size:11px;font-weight:750}
+.fc-v7-context{position:absolute;left:calc(100% + 4px);top:0;width:60px;height:48px;display:grid;grid-auto-rows:1fr;align-items:stretch;background:var(--surface);border:0;border-radius:5px;visibility:hidden;overflow:hidden;font-variant-numeric:tabular-nums}
+.fc-v7-context.visible{visibility:visible}
+.fc-v7-context-item{display:grid;place-content:center;justify-items:center;gap:3px;white-space:nowrap}
+.fc-v7-context-item:not([hidden])+.fc-v7-context-item:not([hidden]){border-top:1px solid var(--brand)}
+.fc-v7-context-label{font-size:9px;font-weight:700;letter-spacing:.04em}
+.fc-v7-context-value{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.fc-v7-context.dual .fc-v7-context-item{gap:1px}
+.fc-v7-context.dual .fc-v7-context-label{font-size:8px}
+.fc-v7-context.dual .fc-v7-context-value{font-size:12px}
+.fc-v7-cards{position:absolute;z-index:0;top:-13px;width:72px;height:20px;display:flex;gap:3px;align-items:center;pointer-events:none}
+.fc-v7-cards-home{left:5px;justify-content:flex-start}
+.fc-v7-cards-away{right:5px;justify-content:flex-end}
+.fc-v7-red{display:inline-block;flex:0 0 12px;width:12px;height:20px;border-radius:3px;background:#d7263d;border:1px solid #a91528}
 .app-match-scoreboard{
- --app-match-surface:#243039;--app-match-ink:#F5F1E8;--app-match-accent:#243039;
- --app-match-text:var(--app-match-ink);
- --app-match-edge:var(--app-match-accent);
- --app-match-logo-surface:#F5F1E8;
- --app-match-radius:6px;
- position:relative;isolation:isolate;box-sizing:border-box;overflow:visible;
- /* Keep the five-track core on the main content axis, regardless of the
-    independently positioned competition badge. The viewport guard makes
-    the 48px badge visible even at 320px. */
- left:50%;transform:translateX(-50%);
- width:min(254px,calc(100vw - 116px));height:48px;margin:0;padding:0;
+ --surface:#243039;--ink:#F5F1E8;--brand:var(--fc-v7-brand-dark,#F5F1E8);
+ --fc-v7-scale:1;--app-match-text:var(--ink);
+ left:50%;transform:translateX(-50%) scale(var(--fc-v7-scale));transform-origin:center top;
+ box-sizing:border-box;height:72px;margin:13px 0 0;padding:0;overflow:visible;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-/* Visually reattach the independent badge as in the earlier scoreboard:
-   the 48px ivory tile projects 12px beyond the painted strip and covers
-   its first 36px. The five-track scoreboard core remains centered. */
-.app-match-scoreboard::before{
- content:"";position:absolute;inset:0 0 0 -36px;box-sizing:border-box;
- border:1px solid var(--app-match-edge);
- border-radius:var(--app-match-radius);
- background:var(--app-match-surface);
- pointer-events:none;
+html[data-theme="light"] .app-match-scoreboard{
+ --surface:#F5F1E8;--ink:#243039;--brand:var(--fc-v7-brand-light,#243039);
 }
-.app-match-score-line{
- position:relative;z-index:1;box-sizing:border-box;display:grid;
- /* Equal name/score tracks mirror around the dash, with no badge column. */
- grid-template-columns:minmax(0,1fr) 35px 20px 35px minmax(0,1fr);
- column-gap:0;align-items:center;min-width:0;
- width:100%;height:100%;padding:0;
+html[data-fc-debug-match="true"] .app-match-scoreboard:not([data-v7-source="debug"]){
+ --fc-v7-brand-light:#243039!important;--fc-v7-brand-dark:#F5F1E8!important;
 }
-.app-match-competition-logo{
- position:absolute;z-index:2;top:0;left:-48px;box-sizing:border-box;
- display:grid;place-items:center;width:48px;height:48px;overflow:hidden;
- background:var(--app-match-logo-surface);
- border:1px solid var(--app-match-edge);border-radius:var(--app-match-radius);
- color:var(--app-match-text);text-decoration:none;
-}
-/* The 1px border leaves a 46px content area. Fill that area, not
-   another 48px box: the 44px SVG then has an equal 2px outer inset. */
-.app-match-competition-logo>span{
- display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;
-}
-.app-match-competition-logo img{
- display:block;width:44px;height:44px;max-width:none;
- object-fit:contain;background:none;border:0;filter:none;
-}
+.app-match-scoreboard,.app-match-scoreboard *{box-sizing:border-box;transition:none!important;animation:none!important}
+.app-match-competition-logo{z-index:2;color:var(--ink);text-decoration:none}
+.app-match-competition-logo>span{display:grid;place-items:center;width:100%;height:100%}
 .app-match-competition-logo[href]:hover{opacity:1}
 .app-match-competition-logo:not([href]){cursor:default}
-.app-match-team-slot{
- /* A non-interactive grid cell owns all 48px of vertical alignment.
-    Its child link only covers the actual abbreviation text. */
- display:flex;align-items:center;align-self:stretch;
- box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden;
-}
-.app-match-team-home{justify-content:flex-end;padding:0 4px 0 8px}
-.app-match-team-away{justify-content:flex-start;padding:0 8px 0 4px}
-.app-match-team-link{
- display:inline-block;flex:0 1 auto;width:max-content;min-width:0;max-width:100%;
- /* Do not clip the underline: it paints below the 1em text line box.
-    The parent slot still bounds the label horizontally and vertically. */
- overflow:visible;white-space:nowrap;
- color:var(--app-match-text)!important;text-decoration:none;
- text-align:center;font-size:26px;line-height:1;font-weight:800;letter-spacing:0;
- font-variant-numeric:tabular-nums;
-}
-/* Decoration is painted under the glyphs only on text hover. It never
-   changes the inline link's bounding box or shifts its baseline. */
+.app-match-team-link{color:var(--ink)!important;text-decoration:none;text-align:center}
 .app-match-team-link[href]{cursor:pointer}
-.app-match-team-link[href]:hover{
- text-decoration-line:underline;text-decoration-thickness:.1em;
- text-underline-offset:3px;text-decoration-skip-ink:auto;opacity:1;
-}
-.app-match-team-link:not([href]){cursor:default;overflow:hidden;text-overflow:ellipsis}
-/* Skeletons sit at the same 4px inward edge, but never behave as links. */
-.app-match-team-link .app-skeleton-bar{
- display:block;width:54px;max-width:100%;height:20px;
- margin:0;border-radius:4px;
- background:color-mix(in srgb,var(--app-match-text) 27%,transparent);
-}
-.app-match-side-score{
- min-width:0;text-align:center;font-size:24px;line-height:1;
- font-weight:850;letter-spacing:-.045em;font-variant-numeric:tabular-nums;
- color:var(--app-match-text);
-}
-/* Scores align inward with a 3px inset to leave breathing room at the dash. */
-.app-match-side-score[data-match-home-score]{box-sizing:border-box;text-align:right;padding-right:3px}
-.app-match-side-score[data-match-away-score]{box-sizing:border-box;text-align:left;padding-left:3px}
-.app-match-score-separator{
- text-align:center;color:#FFFFFF;
- font-size:21px;line-height:1;font-weight:700;opacity:1;
-}
-.app-match-feedback{
- max-width:340px;margin:12px auto 0!important;padding:12px 14px;
- border:1px solid var(--border);border-radius:var(--fc-radius-control,10px);
- color:var(--muted);
-}
+.app-match-team-link[href]:hover{text-decoration-line:underline;text-decoration-thickness:.1em;text-underline-offset:3px;text-decoration-skip-ink:auto;opacity:1}
+.app-match-team-link:not([href]){cursor:default}
+.app-match-team-link .app-skeleton-bar{display:block;width:54px;max-width:100%;height:20px;margin:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 27%,transparent)}
+.app-match-scoreboard a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app-match-side-score{font:inherit;color:inherit;text-align:center;justify-self:center;white-space:nowrap;letter-spacing:-.055em}
+.app-match-score-separator{font-size:18px;font-weight:600;letter-spacing:0}
+.fc-v7-context-item[hidden]{display:none}
+.fc-v7-status{overflow:hidden;text-overflow:ellipsis}
+.app-match-feedback{max-width:340px;margin:12px auto 0!important;padding:12px 14px;border:1px solid var(--border);border-radius:var(--fc-radius-control,10px);color:var(--muted)}
 .app-match-page[data-match-load="missing"] .app-match-scoreboard{display:none}
-.app-match-page .app-match-scoreboard a:focus-visible{
- outline:2px solid var(--app-match-text);outline-offset:3px;
-}
-/* Light: flat primary/ivory tint, original crest colours, graphite type.
-   Both perimeters use the competition's original approved primary. */
-html[data-theme="light"] .app-match-scoreboard{
- --app-match-text:var(--app-match-accent);
- --app-match-edge:var(--app-match-surface);
- --app-match-logo-surface:color-mix(in srgb,var(--app-match-surface) 5%,#F5F1E8 95%);
-}
-html[data-theme="light"] .app-match-scoreboard::before{
- background:color-mix(in srgb,var(--app-match-surface) 16%,#F5F1E8 84%);
-}
-/* In Light, the dash shares exactly the same text colour as both teams. */
-html[data-theme="light"] .app-match-score-separator{color:var(--app-match-text)}
-.app-match-scoreboard[data-scoreboard-theme="neutral"]{--app-match-edge:#243039}
-html[data-theme="light"] .app-match-scoreboard[data-scoreboard-theme="neutral"]{
- --app-match-text:#243039;--app-match-edge:#243039;
-}
-@media(max-width:480px){
- /* Compact scoreboard, still perfectly mirrored around the dash. */
- .app-match-score-line{
-  grid-template-columns:minmax(0,1fr) 32px 18px 32px minmax(0,1fr);
-  column-gap:0;padding:0;
- }
- .app-match-team-link{font-size:24px;letter-spacing:0}
- .app-match-team-link .app-skeleton-bar{width:50px;height:18px}
- .app-match-side-score{font-size:22px}
- .app-match-score-separator{font-size:19px}
-}
+@container(max-width:440px){.app-match-scoreboard{--fc-v7-scale:.85}}
+@container(max-width:365px){.app-match-scoreboard{--fc-v7-scale:.75}}
+@container(max-width:320px){.app-match-scoreboard{--fc-v7-scale:.66}}
+@container(max-width:280px){.app-match-scoreboard{--fc-v7-scale:.58}}
 
 /* Match stage: two translucent team panels flank the slightly smaller field.
    Only position, form and 11 reserved lineup slots belong in the panels. */

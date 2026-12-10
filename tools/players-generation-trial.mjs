@@ -17,6 +17,7 @@ import {selectContextNationality} from '../backend/src/player-context-nationalit
 
 import {selectBirthplace} from '../backend/src/player-birthplace-selection.mjs';
 import {BIRTHPLACE_CATALOG,resolveClubGeography} from '../backend/src/player-birthplace-catalog.mjs';
+import {selectFormationClub} from '../backend/src/player-formation-club.mjs';
 
 const rawCountries = `
 ESP|Spain|García,Ruiz,Fernández
@@ -136,7 +137,9 @@ const positionWeights={GK:9,RB:7,CB:15,LB:7,RWB:3,LWB:3,DM:9,CM:10,AM:7,RM:5,LM:
 // #518 owner-approved automatic count weights for outfield players only (0..5).
 // Manual secondaryPositions and explicit secondaryCount bypass this distribution.
 export const AUTO_SECONDARY_COUNT_WEIGHTS=Object.freeze([45,35,15,4,.9,.1]);
-const bands=[[1,29],[30,49],[50,69],[70,84],[85,99]];
+// Initial sporting attributes only; career progression and aptitude retain their own 99 limit.
+export const GENERATED_ATTRIBUTE_MAX=95;
+const bands=[[1,29],[30,49],[50,69],[70,84],[85,GENERATED_ATTRIBUTE_MAX]];
 const bandPercents={A:[4,16,42,30,8],B:[10,28,42,17,3],C:[22,39,30,8,1],D:[50,36,13,1,0]};
 // Experimental V2 smoothing of output distributions; no persisted overall/ability field.
 // Keep original role-conditioned draws but reduce same-player attribute scatter.
@@ -198,7 +201,7 @@ function validRange(spec,lo,hi){
 }
 function discrete(rng,lo,hi,weights){return weighted(Array.from({length:hi-lo+1},(_,i)=>lo+i),weights,rng)}
 function bandValue(priority,u,restriction){
- const [lo,hi]=validRange(restriction,1,99);
+ const [lo,hi]=validRange(restriction,1,GENERATED_ATTRIBUTE_MAX);
  const perValue=[];for(let x=lo;x<=hi;x++){
   const i=bands.findIndex(([a,b])=>x>=a&&x<=b);
   perValue.push(bandPercents[priority][i]/(bands[i][1]-bands[i][0]+1));
@@ -211,7 +214,7 @@ function bandValue(priority,u,restriction){
 // A player's 70/30 or 50/50 specialization applies consistently to all skills.
 // Do not average generated attribute values.
 function mixedRoleBandValue(primary,secondaries,primaryWeight,attr,u,restriction){
- const [lo,hi]=validRange(restriction,1,99);
+ const [lo,hi]=validRange(restriction,1,GENERATED_ATTRIBUTE_MAX);
  if(lo===hi)return lo;
  if(restriction!==undefined)
   return Math.min(hi,lo+Math.floor(u*(hi-lo+1))); // manual ranges uniformly sampled
@@ -303,7 +306,7 @@ function roundedGroup(values,total){
   let best=-1,cost=Infinity;
   for(let i=0;i<values.length;i++){
    const next=result[i]+step;
-   if(next<1||next>99)continue;
+   if(next<1||next>GENERATED_ATTRIBUTE_MAX)continue;
    const increase=(next-values[i])**2-(result[i]-values[i])**2;
    if(increase<cost){best=i;cost=increase;}
   }
@@ -347,13 +350,13 @@ function applyMarkedAttributeDispersion(attributes,role,suitability,overrides,go
  const freeWeight=weights.reduce((acc,w,i)=>acc+w*groups[i].length,0);
  const correction=freeWeight?(score-weights.reduce((acc,w,i)=>acc+w*sum(values[i]),0))/freeWeight:0;
  for(const xs of values){
-  for(let i=0;i<xs.length;i++)xs[i]=Math.max(1,Math.min(99,xs[i]+correction));
+  for(let i=0;i<xs.length;i++)xs[i]=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,xs[i]+correction));
  }
  const roundedTargets=values.slice(0,weights.length).map(xs=>Math.round(sum(xs)));
  // Search nearby group totals before rounding individual skills. Keeping the
  // weighted score exact also preserves the existing suitability tolerance.
  const min=groups.slice(0,weights.length).map(keys=>keys.length);
- const max=min.map(count=>99*count);
+ const max=min.map(count=>GENERATED_ATTRIBUTE_MAX*count);
  let best=oldTotals;
  const loss=totals=>totals.reduce((acc,total,i)=>acc+(total-roundedTargets[i])**2,0);
  let bestLoss=loss(best);
@@ -406,7 +409,7 @@ function positionRelationCandidate(attributes,primary,secondaries,reference,mode
  const all=[...anchorRules,...rules];
  const valid=values=>all.every(({row,limit})=>dotProduct(row,values)<=limit+1e-8);
  if(valid(base))return attributes;
- const clamp=value=>Math.max(1,Math.min(99,value));
+ const clamp=value=>Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,value));
  // Project the shaped profile onto the scoring constraints, then check the
  // rounded attributes against the original thresholds. Margin gives rounding
  // room without changing the contractual score limits.
@@ -416,8 +419,9 @@ function positionRelationCandidate(attributes,primary,secondaries,reference,mode
    for(const {row,limit,margin} of all){
     let excess=dotProduct(row,values)-limit+margin*marginScale;
     if(excess<=1e-8)continue;
-    const adjustable=row.map((w,i)=>free[i]&&((w>0&&values[i]>1)||(w<0&&values[i]<99))?w:0);
-    const norm=dotProduct(adjustable,adjustable);
+    // Distribute upward corrections away from near-ceiling attributes.
+    const adjustable=row.map((w,i)=>free[i]&&((w>0&&values[i]>1)||(w<0&&values[i]<GENERATED_ATTRIBUTE_MAX))?w*(w<0?Math.max(.05,Math.min(1,(GENERATED_ATTRIBUTE_MAX-values[i])/8)):1):0);
+    const norm=dotProduct(row,adjustable);
     if(!norm)continue;
     for(let i=0;i<values.length;i++)values[i]=clamp(values[i]-excess*adjustable[i]/norm);
    }
@@ -455,7 +459,9 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
   !Object.prototype.hasOwnProperty.call(overrides??{},a)&&
   // GK heading is intentionally independent of height and of GK suitability.
   (role==='GK'?a!=='heading':!keeperAttributes.includes(a)));
- const clamp=x=>Math.max(1,Math.min(99,x));
+ // Continuous upper-tail shoulder: retain ordinary offsets through 87, then
+ // compress towards 95 before rounding, while still fitting the role score.
+ const clamp=x=>Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,Math.round(x<=87?x:GENERATED_ATTRIBUTE_MAX-8*Math.exp(-(x-87)/8))));
  let best=null;
  for(let delta=-99;delta<=99;delta++){
   const trial={...original};
@@ -513,7 +519,7 @@ function applyRoleExpression(role,roleMix,attributes,overrides){
  for(const a of automatic){
   const shift=Math.max(-roleExpression.maxAttributeShift,
    Math.min(roleExpression.maxAttributeShift,latent*delta[a]/norm));
-  temporary[a]=Math.max(1,Math.min(99,attributes[a]+shift));
+  temporary[a]=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,attributes[a]+shift));
  }
  const newField=field.map(a=>temporary[a]??attributes[a]);
  const currentSpread=Math.max(...newField)-Math.min(...newField);
@@ -521,7 +527,7 @@ function applyRoleExpression(role,roleMix,attributes,overrides){
   originalSpread/currentSpread:1;
  const mean=automatic.reduce((sum,a)=>sum+temporary[a],0)/automatic.length;
  for(const a of automatic)
-  attributes[a]=Math.max(1,Math.min(99,Math.round(mean+scale*(temporary[a]-mean))));
+  attributes[a]=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,Math.round(mean+scale*(temporary[a]-mean))));
 }
 // A-tier skills should rank among a footballer's strongest skills, relative to
 // their own A+B values, not an absolute skill minimum or a suitability quota.
@@ -536,7 +542,7 @@ function reinforceEssentialRoleAttributes(role,attributes,overrides,roleMix){
  const median=(sorted[3]+sorted[4])/2;
  const profile=roleMix.secondaries.length?
   (roleMix.primaryWeight>.5?'specialist':'versatile'):'primary_only';
- const minimum=Math.max(1,Math.min(99,Math.round(median-roleCoreFloorMargins[profile])));
+ const minimum=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,Math.round(median-roleCoreFloorMargins[profile])));
  for(const attribute of essential){
   if(Object.prototype.hasOwnProperty.call(overrides??{},attribute))continue;
   attributes[attribute]=Math.max(attributes[attribute],minimum);
@@ -553,12 +559,12 @@ function smoothAutomaticAttributes(role,attributes,overrides,heightCm,trialCoher
   if(keeperAttributes.includes(a)){
    if(role!=='GK'){
     // Outfield footballers receive strictly low auto-generated keeper attributes (1–15).
-    attributes[a]=1+Math.floor((raw-1)*14/98);
+    attributes[a]=1+Math.floor((raw-1)*14/(GENERATED_ATTRIBUTE_MAX-1));
    }else{
     // GK specialties are A-tier too; keep old V6/prior-60% replay unchanged
     // and add only the proposed A-tier increase for newly generated keepers.
     const goalkeeperTierDelta=trialCoherenceMix*(roleOffsets.A-previousCoherenceOffsets.A);
-    attributes[a]=Math.max(1,Math.min(99,
+    attributes[a]=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,
      Math.round((1-trialCoherenceMix)*raw+trialCoherenceMix*keeperMean+goalkeeperTierDelta)));
    }
   }else{
@@ -568,7 +574,7 @@ function smoothAutomaticAttributes(role,attributes,overrides,heightCm,trialCoher
      roleMix.secondaries.length:primaryOffset;
    const center=fieldMean+(roleMix?roleMix.primaryWeight*primaryOffset+
     (1-roleMix.primaryWeight)*secondaryOffset:primaryOffset);
-   attributes[a]=Math.max(1,Math.min(99,Math.round((1-trialCoherenceMix)*raw+trialCoherenceMix*center)));
+   attributes[a]=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,Math.round((1-trialCoherenceMix)*raw+trialCoherenceMix*center)));
   }
  }
  applyRoleExpression(role,roleMix,attributes,overrides);
@@ -578,16 +584,16 @@ function smoothAutomaticAttributes(role,attributes,overrides,heightCm,trialCoher
  // the position-conditioned draw. GK heading is deliberately unaffected.
  if(role!=='GK'&&!Object.prototype.hasOwnProperty.call(overrides??{},'heading')){
   const modifier=heightDelta(heightCm,180,.4,10);
-  attributes.heading=Math.max(1,Math.min(99,attributes.heading+modifier));
+  attributes.heading=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,attributes.heading+modifier));
  }
  // Moderate height-to-aerial-reach influence only for actual goalkeepers.
  if(role==='GK'&&!Object.prototype.hasOwnProperty.call(overrides??{},'gk_aerial')){
-  attributes.gk_aerial=Math.max(1,Math.min(99,
+  attributes.gk_aerial=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,
    attributes.gk_aerial+heightDelta(heightCm,189,.5,10)));
  }
  // Weak height-to-strength influence for all positions.
  if(!Object.prototype.hasOwnProperty.call(overrides??{},'strength')){
-  attributes.strength=Math.max(1,Math.min(99,
+  attributes.strength=Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,
    attributes.strength+heightDelta(heightCm,180,.15,4)));
  }
  return attributes;
@@ -779,6 +785,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const relation=drawRelationship?
   fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
  if(relation)Object.assign(attributes,relation.attributes);
+ if(ATTRIBUTES.some(a=>!Number.isInteger(attributes[a])||attributes[a]<1||attributes[a]>GENERATED_ATTRIBUTE_MAX))throw Error('Generated attribute outside permitted range');
  const secondary=context?context.secondary:secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);
  const firstManual=options.firstName!=null,lastManual=options.lastName!=null;
@@ -794,6 +801,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
   // Permanent id and authoritative entry_season exist only after final confirmation; this tool never persists.
   first_name:first,last_name:last,display_name:`${first} ${last}`,
   initial_age:age,nationality:country,secondary_nationality:secondary,
+  formationClubId:selectFormationClub({primaryNationality:country,secondaryNationality:secondary,selectedClubId:options.club?options.club.countryId+'-'+options.club.clubId:options.formationClubId},seededRandom('formation-club:'+trialSeed+':'+index)),
   ...(birthplace===undefined?{}:{birthplace}),
   height_cm:height,preferred_foot:foot,primary_position:position,secondary_positions:secondaries,
   attributes,development_aptitude:aptitude,career_status:'active'
@@ -822,6 +830,7 @@ export function generateTrial(options={}){
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
  if(typeof seed!=='string'||!seed.length)throw Error('Seed must be a nonempty string');
  if(options.attributes&&(typeof options.attributes!=='object'||Object.keys(options.attributes).some(k=>!ATTRIBUTES.includes(k))))throw Error('Invalid attribute override');
+ if(options.attributes)for(const value of Object.values(options.attributes))validRange(value,1,GENERATED_ATTRIBUTE_MAX);
  if(options.primarySuitability!==undefined&&options.primarySuitability!=='auto'&&
   options.primarySuitability!=='automatic')validRange(options.primarySuitability,1,PRIMARY_SUITABILITY_MAX);
  if(options.experimentalPrimarySuitabilityModel!==undefined&&
@@ -871,7 +880,9 @@ export function generateOpeningCandidate(slot){
   !Number.isInteger(primarySuitabilityTarget)||primarySuitabilityTarget<1||primarySuitabilityTarget>PRIMARY_SUITABILITY_MAX||
   typeof generatorSeed!=='string'||generatorSeed.length<1||generatorSeed.length>64||!/^[A-Za-z0-9_.:-]+$/.test(generatorSeed))
   throw Error('Invalid opening-world slot');
- const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true};
+ const options={age,primaryNationality,primaryPosition,primarySuitability:primarySuitabilityTarget,birthplaceEnabled:true,
+  // Canonical opening slots are CLUB/NNN; preserve all other generator draws.
+  formationClubId:slot.clubKey??(typeof slot.slotKey==='string'&&/^(BR|DE|ENG|ES|FR|IT|NL|PT)-([1-9]|[1-3][0-9]|40)\/[0-9]{3}$/.test(slot.slotKey)?slot.slotKey.split('/')[0]:undefined)};
  return generateCandidate(seededRandom(generatorSeed),0,options,generatorSeed,age);
 }
 export function summarize(trial){
@@ -937,7 +948,7 @@ export function selfTest(){
   assert.deepEqual(newIdentity,olderTierIdentity,'Old role-tier trial has matching nonattribute data');
   assert.ok(newIdentity.secondary_positions.length?
    ['specialist','versatile'].includes(trial_role_profile):trial_role_profile==='primary_only');
-  assert.ok(Object.values(newAttributes).every(v=>Number.isInteger(v)&&v>=1&&v<=99));
+  assert.ok(Object.values(newAttributes).every(v=>Number.isInteger(v)&&v>=1&&v<=GENERATED_ATTRIBUTE_MAX));
   if(newIdentity.primary_position!=='GK')
    for(const k of keeperAttributes)assert.ok(newAttributes[k]<=15);
  }
@@ -1076,7 +1087,7 @@ export function selfTest(){
   assert.ok(p.height_cm>=160&&p.height_cm<=205);
   assert.ok(p.development_aptitude>=1&&p.development_aptitude<=99);
   assert.equal(Object.keys(p.attributes).length,20);
-  for(const a of ATTRIBUTES)assert.ok(Number.isInteger(p.attributes[a])&&p.attributes[a]>=1&&p.attributes[a]<=99);
+  for(const a of ATTRIBUTES)assert.ok(Number.isInteger(p.attributes[a])&&p.attributes[a]>=1&&p.attributes[a]<=GENERATED_ATTRIBUTE_MAX);
   assert.ok(p.secondary_positions.length<=5);
   assert.equal(new Set(p.secondary_positions).size,p.secondary_positions.length);
   for(const q of p.secondary_positions)assert.ok(secondaryWeight(p.primary_position,q,p.preferred_foot)>0);
