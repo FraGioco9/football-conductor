@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
-import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept} from '../src/small-sided-lab-scenarios.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget} from '../src/small-sided-lab-scenarios.mjs';
 import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
@@ -550,4 +550,88 @@ test('SE-04B.3 keeper destination preserves isolated variants and collective liv
  }
  assert.equal(isolated,1440);assert.equal(collective,120);
  console.log('SE_04B_KEEPER_DESTINATION_TOTALS '+JSON.stringify({isolated,collective,status:'PASS'}));
+});
+
+test('SE-04B.4 active perception preserves original actor order and excludes inactive slots',()=>{
+ let cases=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const id of ['carry-solo','dribble-1v1','keeper-1v1','overload-2v1','duel-3v3','full-field-native']){
+  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
+  const activeIds=new Set(fixture.activeIds);
+  for(const players of [fixture.staged,[...fixture.staged].reverse()]){
+   const observed=observeActiveMovementParticipants(players,activeIds);
+   const expected=players.filter(p=>activeIds.has(p.id));
+   assert.deepEqual(observed.active,expected);
+   assert.deepEqual(observed.outfield,players.filter(p=>activeIds.has(p.id)&&p.role!=='goalkeeper'));
+   assert.deepEqual(observed.goalkeepers,players.filter(p=>activeIds.has(p.id)&&p.role==='goalkeeper'));
+   for(const p of players){
+    assert.equal(observed.find(p.id,p.team),activeIds.has(p.id)?p:undefined);
+    assert.equal(observed.find(p.id,p.team==='home'?'away':'home'),undefined);
+   }
+   cases++;
+  }
+ }
+ assert.equal(cases,720);
+ console.log('SE_04B_ACTIVE_PERCEPTION_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+test('SE-04B.4 live destination priority preserves selected proposal identity',()=>{
+ let cases=0;
+ for(const sign of [-1,1])for(let mask=0;mask<32;mask++){
+  const pts=Array.from({length:5},(_,i)=>Object.freeze({x:sign*(i+1),y:i+2}));
+  const plans=pts.map((target,i)=>mask&(1<<i)?{target}:null);
+  const [delivery,openCarry,opposedCarry,looseRecovery,collective]=plans;
+  const expected=delivery?.target??openCarry?.target??opposedCarry?.target??looseRecovery?.target??collective?.target??null;
+  assert.equal(selectLiveMovementDestination({delivery:delivery?{plan:delivery}:null,openCarry,opposedCarry,looseRecovery,collective}),expected);
+  cases++;
+ }
+ assert.equal(cases,64);
+ assert.equal(selectLiveMovementDestination({delivery:{plan:{}},collective:{target:limits}}),limits);
+ console.log('SE_04B_LIVE_DESTINATION_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+test('SE-04B.4 descending arrival reuses original height, timing and foot offset',()=>{
+ let cases=0,reachable=0;
+ const bound=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ for(const sign of [-1,1])for(const height of [0.85,1.95,2.4,0.2])for(const z of [0,0.85,1.6,3,9])
+ for(const vz of [-3,-1,0,2,8])for(const vx of [0,0.15,0.16,4]){
+  const ball={x:sign*50.8,y:32.9},ballPosition={...ball,z},velocity={x:sign*vx,y:0,z:vz};
+  const disc=vz*vz+19.62*(z-height);let expected=null;
+  if(disc>=0){const t=(vz+Math.sqrt(disc))/9.81;if(t>0&&t<=3){
+   const px=ball.x+velocity.x*t,py=ball.y+velocity.y*t,speed=Math.hypot(velocity.x,velocity.y);
+   const offset=height===0.85&&speed>0.15?0.42/speed:0;
+   expected={x:bound(px+velocity.x*offset,-51.99,51.99),y:bound(py+velocity.y*offset,-33.49,33.49)};reachable++;
+  }}
+  assert.deepEqual(planNativeDescendingDeliveryTarget(ball,ballPosition,velocity,height),expected);cases++;
+ }
+ assert.equal(cases,800);assert.ok(reachable>0&&reachable<cases);
+ assert.equal(planNativeDescendingDeliveryTarget({x:0,y:0},{z:NaN},{x:0,y:0,z:0},0.85),null);
+ console.log('SE_04B_DESCENDING_ARRIVAL_TOTALS '+JSON.stringify({cases,reachable,status:'PASS'}));
+});
+test('SE-04B.4 fixture fallback and moving receiver release preserve former requests',()=>{
+ let fallback=0,releases=0;
+ const bound=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const id of ['carry-solo','dribble-1v1','keeper-1v1','overload-2v1','duel-3v3']){
+  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
+  const provider=createFallbackMovementIntentProvider(fixture,PLAYER_KINEMATIC_LIMITS);
+  const attack=side==='home'?1:-1,ball=fixture.ball,velocity={x:attack*1,y:0.2};
+  for(const p of fixture.staged.filter(p=>fixture.activeIds.includes(p.id)))for(const rebound of [false,true]){
+   const carryOffset=rebound?0.42:-0.31;let expected;
+   if(p.team===side){
+    if(p.id===side+'-10')expected=id==='keeper-1v1'?(rebound?keeperDuelReboundTarget(side,variantIndex,p,ball,velocity):keeperDuelAttackerTarget(side,variantIndex,p,ball)):
+     {x:ball.x+attack*(id==='carry-solo'?carryOffset:id==='dribble-1v1'?-0.40:-0.08),y:ball.y};
+    else expected={x:bound(ball.x-attack*3,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:bound(ball.y+(p.id.endsWith('-9')?-1:1)*5,-PLAYER_KINEMATIC_LIMITS.maxY,PLAYER_KINEMATIC_LIMITS.maxY)};
+   }else expected={x:bound(ball.x+attack*1.2,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:bound(ball.y+(p.id.endsWith('-3')?-3:p.id.endsWith('-4')?4:0),-PLAYER_KINEMATIC_LIMITS.maxY,PLAYER_KINEMATIC_LIMITS.maxY)};
+   assert.deepEqual(resolvePlayerDestinationIntent(p,provider(p,{ball,velocity,rebound,carryOffset})),expected);fallback++;
+  }
+ }
+ for(const side of ['home','away'])for(const movingGroundReceiver of [false,true])for(const released of [false,true])for(let mask=0;mask<32;mask++){
+  const fixture=smallSidedSetup('pass-pair',side,INITIAL_PLAYERS,{movingGroundReceiver});
+  const tick=5,action={tick:mask&1?tick:tick-1,action:mask&2?'pass':'shot',playerId:mask&4?side+'-10':side+'-9',appliedByRapier:!!(mask&8),actualPhysicsImpulseApplied:!!(mask&16)};
+  const expected=released||movingGroundReceiver&&mask===31;
+  assert.equal(advanceMovingReceiverRelease(fixture,released,action,tick),expected);
+  assert.equal(isMovingReceiverApproach(fixture,side+'-9',expected),movingGroundReceiver&&!expected);
+  assert.equal(isMovingReceiverApproach(fixture,side+'-10',expected),false);releases++;
+ }
+ assert.equal(fallback,1920);assert.equal(releases,256);
+ console.log('SE_04B_FIXTURE_REQUEST_TOTALS '+JSON.stringify({fallback,releases,status:'PASS'}));
 });

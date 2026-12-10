@@ -807,3 +807,46 @@ export function resolveKeeperDuelAttackerIntent(fixture,player,{rebound,ball,vel
   keeperDuelReboundTarget(fixture.side,fixture.variantIndex,player,ball,velocity):
   keeperDuelAttackerTarget(fixture.side,fixture.variantIndex,player,ball)});
 }
+
+// SE-04B.4: the original live descending delivery geometry. The caller
+// supplies the accepted surface height; no LAB ID or result authority.
+export function planNativeDescendingDeliveryTarget(ball,ballPosition,velocity,height){
+ if(![ball?.x,ball?.y,ballPosition?.z,velocity?.x,velocity?.y,velocity?.z,height].every(Number.isFinite))return null;
+ const discriminant=velocity.z*velocity.z+19.62*(ballPosition.z-height);
+ if(discriminant<0)return null;
+ const t=(velocity.z+Math.sqrt(discriminant))/9.81;
+ if(!(t>0&&t<=3))return null;
+ const px=ball.x+velocity.x*t,py=ball.y+velocity.y*t;
+ const speed=Math.hypot(velocity.x,velocity.y);
+ const offset=height===0.85&&speed>0.15?0.42/speed:0;
+ return freeze({x:bounded(px+velocity.x*offset,-51.99,51.99),
+  y:bounded(py+velocity.y*offset,-33.49,33.49)});
+}
+// Remaining fixed fallback requests belong to the fixture boundary, not
+// the mover. Retain the old explicit slot assignment and offsets until
+// their separate replacement is validated; never synthesize an action.
+export function createFallbackMovementIntentProvider(fixture,limits){
+ if(!fixture)return ()=>null;
+ const attack=fixture.side==='home'?1:-1,initiator=fixture.side+'-10';
+ const destination=target=>freeze({kind:'destination',target});
+ const boundedTarget=(x,y)=>freeze({x:bounded(x,-limits.maxX,limits.maxX),y:bounded(y,-limits.maxY,limits.maxY)});
+ return (player,{ball,velocity,rebound,carryOffset}={})=>{
+  if(player.team===fixture.side){
+   if(player.id===initiator)return resolveKeeperDuelAttackerIntent(fixture,player,{rebound,ball,velocity})??
+    destination(freeze({x:ball.x+attack*(fixture.id==='carry-solo'?carryOffset:fixture.id==='dribble-1v1'?-0.40:-0.08),y:ball.y}));
+   const wing=player.id.endsWith('-9')?-1:1;
+   return destination(boundedTarget(ball.x-attack*3,ball.y+wing*5));
+  }
+  const lane=player.id.endsWith('-3')?-3:player.id.endsWith('-4')?4:0;
+  return destination(boundedTarget(ball.x+attack*1.2,ball.y+lane));
+ };
+}
+// A moving receiver request may end only after the same authentic prior
+// pass receipt. Share its approach classification with pace and journal.
+export function advanceMovingReceiverRelease(fixture,released,action,tick){
+ return released||!!(fixture?.movingGroundReceiver&&action?.tick===tick&&action.action==='pass'&&
+  action.playerId===fixture.side+'-10'&&action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true);
+}
+export function isMovingReceiverApproach(fixture,playerId,released){
+ return playerId===fixture?.movingGroundReceiver?.receiverId&&!released;
+}
