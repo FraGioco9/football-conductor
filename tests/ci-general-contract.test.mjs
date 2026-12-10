@@ -224,30 +224,6 @@ test('ECON-SIM isolated smoke validates role coverage and aggregation',async()=>
 });
 
 
-test('Support Preview staging preserves read-only Inbox while every operational gate stays closed',()=>{
- const source=readFileSync(new URL('../.github/workflows/manual-cloudflare-dev-preview.yml',import.meta.url),'utf8');
- const block=source.split('  support_stage:')[1]?.split('\n  package:')[0];
- assert.ok(block,'owner-only staging job');
- for(const expected of [
-  "prior='27b019dc-ca94-43ef-b48a-8351979fa9a0'",
-  "SUPPORT_ADMIN_ACTOR_ID:'plain_text'",
-  "binding('SUPPORT_ADMIN_ACTOR_ID').text,'869947cb-8223-42ea-924e-0de1fe21f4db'",
-  "binding('SUPPORT_ENABLED').text,'true'",
-  "SUPPORT_ENABLED:'true'",
-  "sv.id,'91e7d5be-6474-43b3-b34e-d47555ef0cf0'",
-  "SUPPORT_EMAIL'),false",
-  "SUPPORT_SEND_ENABLED','SUPPORT_SEND_CERTIFIED','SUPPORT_MAINTENANCE_ENABLED','SUPPORT_MAINTENANCE_CERTIFIED",
-  "SUPPORT_INGRESS_ENABLED','SUPPORT_PREVIEW_INGRESS_ENABLED','SUPPORT_SEND_ENABLED",
-  'versions upload'
- ])assert.ok(block.includes(expected),expected);
- assert.ok(block.includes("version_id:'91e7d5be-6474-43b3-b34e-d47555ef0cf0',percentage:100"),'postflight must pin the same closed Support version');
- assert.ok(block.includes("'SUPPORT_INGRESS_CERTIFIED'])assert.equal(supportVar(name),'false')"));
- const standalone=readFileSync(new URL('../backend/tools/preflight-support-app-stage.mjs',import.meta.url),'utf8');
- assert.ok(standalone.includes("sv.id,'91e7d5be-6474-43b3-b34e-d47555ef0cf0'"));
- assert.ok(standalone.includes("'SUPPORT_INGRESS_CERTIFIED'])assert.equal(supportVar(name),'false')"));
- assert.doesNotMatch(block,/wrangler["']? deploy/);
-});
-
 test('BR-10C hosted diagnostic is manual, exact-head and anonymous GET only',async()=>{
  const source=readFileSync(new URL('../.github/workflows/ci-diagnostics.yml',import.meta.url),'utf8');
  const lane=source.split('\n  preview-cutover:\n')[1];

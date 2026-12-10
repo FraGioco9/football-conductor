@@ -1,5 +1,7 @@
 # Support Inbox #1021 — source-only foundation (Draft/HOLD)
 
+> **Current acceptance — 10 December 2026, #1021.** Owner accepted the functional V1 separately from operational activation. Certified Preview-only code remains active with ingress, send and maintenance gates closed; literal support forwarding unchanged. Historical staging sections below are evidence, not executable instructions. The branch-only staging jobs, PR-only package upload and connector log handoff are retired; the dedicated offline builder remains available without publication authority. Before real mail: authenticated hosted desktop QA, approved confidential delivery channel, bounded maintenance execution/scheduler/failure notification and retry, verified provider plan/cost/backup horizon and remaining provider MIME/SMTP boundary evidence, plus explicit cutover approval. The existing main-only Preview publisher is not a certified replacement for the retired stage path: do not invoke it until a separate reviewed release configuration preserves the current private Support service, inherited secret, exact restricted native notification binding and rollback. No remote action or merge is authorized by this source cleanup.
+
 Owner approved lean text-only V1 on 2026-12-06. The first three implementation slices introduce pure inbound/outbound policy, bounded raw/MIME parsing, isolated SQL/store contracts and an internal ingestion function, not an active mailbox. No Worker handler, database binding, provider call, public route or UI is enabled.
 
 ## Source audit and boundaries

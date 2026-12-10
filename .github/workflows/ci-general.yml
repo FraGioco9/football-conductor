@@ -61,34 +61,6 @@ jobs:
       - run: npm --prefix backend run test:contracts
       - run: node --test backend/tests/import-graph.test.mjs
       - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
-      - name: Prepare immutable dedicated Support Preview package (offline)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          node backend/tools/prepare-support-preview.mjs --source-sha "$EXPECTED_SHA" --output "$RUNNER_TEMP/fc-support-worker-preview"
-      - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
-        with:
-          name: support-worker-preview-offline-package
-          path: ${{ runner.temp }}/fc-support-worker-preview/
-          if-no-files-found: error
-          retention-days: 1
-      - name: Prepare immutable Support application Preview package (offline)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          node --experimental-strip-types backend/tools/prepare-preview.mts \
-            --source-sha "$EXPECTED_SHA" \
-            --output "$RUNNER_TEMP/fc-support-app-preview" \
-            --account-id e20c88bb42826f59efea469af0f82f96 \
-            --database-id 49fd05a0-47c1-4861-a9ca-1852e2ab11a7 \
-            --origin https://app.preview.footballconductor.com
-          node --experimental-strip-types backend/tools/prepare-support-app-stage.mjs "$RUNNER_TEMP/fc-support-app-preview" "$EXPECTED_SHA" "$(git rev-parse HEAD^{tree})" --verify-only
-      - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 1025 && github.repository == 'FraGioco9/football-conductor' && github.event.pull_request.head.repo.full_name == github.repository }}
-        with:
-          name: support-app-preview-offline-package
-          path: ${{ runner.temp }}/fc-support-app-preview/
-          if-no-files-found: error
-          retention-days: 1
   runtime:
     name: General local Worker and data integrity
     runs-on: ubuntu-24.04

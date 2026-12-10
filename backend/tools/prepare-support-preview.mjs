@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdtemp,mkdir,readFile,writeFile,readdir,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {fileURLToPath,pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 import {resolve,join,isAbsolute} from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -17,11 +17,10 @@ const dbs=[
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const args=process.argv.slice(2);
-if(args.length!==4&&args.length!==5||args[0]!=='--source-sha'||args[2]!=='--output'||args.length===5&&args[4]!=='--connector-handoff')throw Error('Required: --source-sha <exact checkout> --output <new absolute path> [--connector-handoff]');
-const sourceSha=args[1],output=args[3],handoff=args[4]==='--connector-handoff';
+if(args.length!==4||args[0]!=='--source-sha'||args[2]!=='--output')throw Error('Required: --source-sha <exact checkout> --output <new absolute path>');
+const sourceSha=args[1],output=args[3];
 if(!/^[a-f0-9]{40}$/.test(sourceSha)||git('rev-parse','HEAD')!==sourceSha||git('status','--porcelain','--untracked-files=no'))throw Error('Exact clean tracked checkout required');
 if(!isAbsolute(output)||resolve(output).startsWith(root+'/')||resolve(output).startsWith(root+'\\')||resolve(output)===root)throw Error('New absolute output outside repo required');
-if(handoff&&(process.env.GITHUB_REPOSITORY!=='FraGioco9/football-conductor'||process.env.GITHUB_REPOSITORY_ID!=='1405554413'||process.env.GITHUB_EVENT_NAME!=='pull_request'||process.env.GITHUB_HEAD_REF!=='support-inbox-1021'||process.env.EXPECTED_SHA!==sourceSha))throw Error('Handoff restricted to canonical Support PR build');
 try{await stat(output);throw Error('Output already exists')}catch(e){if(e.code!=='ENOENT')throw e}
 const config={
  name,account_id:'e20c88bb42826f59efea469af0f82f96',compatibility_date:'2026-10-26',
@@ -67,12 +66,4 @@ try{
  await writeFile(join(output,'wrangler.json'),JSON.stringify(final,null,2)+'\n');
  await writeFile(join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
  console.log('Support offline package '+JSON.stringify(manifest));
- // Temporary same-repository CI handoff for the connector, not a public release.
- // Only the compiled credential-free Support module; never source maps or env.
- if(handoff){
-  const payload=bytes.toString('base64'),chunks=payload.match(/.{1,4096}/g);
-  console.log('FC_SUPPORT_BUNDLE_BEGIN '+JSON.stringify({sourceSha,sha256:manifest.bundle.sha256,bytes:bytes.length,chunks:chunks.length}));
-  for(let i=0;i<chunks.length;i++)console.log('FC_SUPPORT_BUNDLE_CHUNK '+i+' '+chunks[i]);
-  console.log('FC_SUPPORT_BUNDLE_END '+manifest.bundle.sha256);
- }
 }finally{await rm(temp,{recursive:true,force:true})}
