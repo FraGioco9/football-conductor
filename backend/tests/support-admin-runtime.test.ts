@@ -347,8 +347,8 @@ describe('Restricted Support manual operations',()=>{
   // Synthetic deterministic rows, inserted in bounded SQL statements.
   const append=async(from:number,to:number)=>{
    await sdb.batch([
-    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT ? UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT INTO support_receipts(fingerprint,attempt_id,disposition,conversation_id,received_at) SELECT printf('%064x',i),'fixture-receipt-'||i,'ACCEPTED',?,? FROM n").bind(from,to,id,t),
-    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT ? UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT INTO support_inbound_messages(id,conversation_id,fingerprint,sequence,received_at,subject,body,omitted_attachment_count) SELECT 'fixture-message-'||i,?,printf('%064x',i),i,?,'Synthetic','row-'||i,0 FROM n").bind(from,to,id,t),
+    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT CAST(? AS INTEGER) UNION ALL SELECT i+1 FROM n WHERE i<CAST(? AS INTEGER)) INSERT INTO support_receipts(fingerprint,attempt_id,disposition,conversation_id,received_at) SELECT printf('%064x',i),'fixture-receipt-'||i,'ACCEPTED',?,? FROM n").bind(from,to,id,t),
+    sdb.prepare("WITH RECURSIVE n(i) AS (SELECT CAST(? AS INTEGER) UNION ALL SELECT i+1 FROM n WHERE i<CAST(? AS INTEGER)) INSERT INTO support_inbound_messages(id,conversation_id,fingerprint,sequence,received_at,subject,body,omitted_attachment_count) SELECT 'fixture-message-'||i,?,printf('%064x',i),i,?,'Synthetic','row-'||i,0 FROM n").bind(from,to,id,t),
     sdb.prepare('UPDATE support_conversations SET version=? WHERE id=?').bind(to,id)
    ]);
   };
