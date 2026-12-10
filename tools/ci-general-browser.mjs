@@ -115,6 +115,36 @@ try{
   }
  });
  await preview(false,async()=>{
+  for(const [name,secondary] of [['single',null],['dual','NED']]){
+   await scenario('player-info-first-paint-'+name,{},async page=>{
+    let release;const gate=new Promise(resolve=>{release=resolve});
+    const profile={id:123,display_name:'Synthetic Player',first_name:'Synthetic',last_name:'Player',nationality:'COD',secondary_nationality:secondary,birthplace:{city:'San Cristobal de la Laguna',region:'Canarias',country:'ESP'},formationClubId:'IT-1',age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
+    await page.route('**/api/players/123',async route=>{
+     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile}});
+    });
+    const dimensions=()=>page.locator('.app-player-detail-info-view [data-detail-value]').evaluateAll(nodes=>nodes.map(node=>{
+     const row=node.closest('.app-player-detail-info-line'),rect=row.getBoundingClientRect(),list=row.parentElement.getBoundingClientRect();
+     return {key:node.dataset.detailValue,height:rect.height,offset:rect.top-list.top};
+    }));
+    try{
+     await navigate(page,'/players/123?view=info');
+     await page.locator('.app-player-detail-info-view').waitFor({state:'visible'});
+     await page.locator('[data-detail-value="formationClubId"] .app-skeleton-bar').waitFor({state:'visible'});
+     const before=await dimensions();
+     assert.equal(before.length,6);
+     assert.ok(before.every(row=>row.height>=48),JSON.stringify(before));
+     release();
+     await page.locator('[data-detail-value="nationality"] .app-player-detail-country').first().waitFor({state:'visible'});
+     await page.locator('[data-detail-value="formationClubId"] a').waitFor({state:'visible'});
+     await page.locator('.app-player-detail-info-view img').evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode()));});
+     const after=await dimensions();
+     assert.deepEqual(after,before,'Info row heights and relative offsets must survive loading');
+     assert.equal(await page.locator('[data-detail-value="nationality"] .app-player-detail-country').count(),secondary?2:1);
+     assert.match(await page.locator('[data-detail-value="birthplace"]').textContent(),/San Cristobal de la Laguna/);
+     console.log('PLAYER_INFO_FIRST_PAINT '+JSON.stringify({name,before,after}));
+    }finally{release()}
+   });
+  }
   await scenario('scoreboard-v72-official',{},async page=>{
    const match={schemaVersion:1,providerId:'authoritative-world',matchId:'123',competitionId:'int-1',season:1,day:54,
     status:'completed',stageId:'final',homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'ENG-1'},
