@@ -68,3 +68,14 @@ export function ordinaryOffBallRunningIntensity(kind,distanceM){
  const shortDistance=jog.maxSpeedMps**2/jog.accelerationMps2*(-Math.log1p(-k)-k)/k**2+jog.maxSpeedMps**2/(2*jog.brakingMps2);
  return distanceM<=shortDistance?'slow':kind==='press-ball'?'sprint':'moderate';
 }
+
+
+// SE-04A: common capacity dispatch, retaining approved priority and values.
+export function resolveRunningKinematicLimits({baseLimits,selectedLimits,
+ runningIntensity=null,restart=false,ordinaryIntensity=null,receivingApproach=false}){
+ if(runningIntensity!==null)return referenceRunningLimits(runningIntensity,baseLimits);
+ if(restart)return baseLimits;
+ if(ordinaryIntensity!==null)return referenceRunningLimits(ordinaryIntensity,selectedLimits);
+ if(receivingApproach)return referenceRunningLimits('slow',selectedLimits);
+ return selectedLimits;
+}
