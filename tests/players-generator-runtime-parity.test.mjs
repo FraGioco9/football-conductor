@@ -160,3 +160,34 @@ test('The Admin draws attainable position relationships and anchors suitability 
  const mirror=generateTrialWithCatalog({...opts,count:12,primaryPosition:'RB',secondaryPositions:['LB']},pools);
  assert.ok(mirror.candidates.every(player=>player.trial_position_relationship==='equivalent'&&player.trial_suitability_reference==='RB'));
 });
+
+test('GEN-02 limits new sporting attributes to 95 without limiting aptitude or the score function',()=>{
+ const pools=loadRuntimePlayerCatalog();
+ const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
+ for(const role of 'GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ')){
+  for(const target of [45,85,90]){
+   const options={...opts,count:12,seed:'gen1046-grid-'+role+'-'+target,primaryPosition:role,primarySuitability:target,developmentAptitude:99};
+   const actual=generateTrialWithCatalog(options,pools);
+   assert.deepEqual(actual,generateTrial(options));
+   for(const p of actual.candidates){
+    assert.ok(Object.values(p.attributes).every(v=>Number.isInteger(v)&&v>=1&&v<=95));
+    assert.equal(p.development_aptitude,99);
+    assert.ok(Math.abs(calculatePositionSuitability(p.attributes,p.trial_suitability_reference??role,'70-30')-target)<=.500001);
+   }
+  }
+  const slot={age:27,primaryNationality:'ITA',primaryPosition:role,primarySuitabilityTarget:90,generatorSeed:'gen1046-opening-'+role};
+  const p=generateOpeningCandidateWithCatalog(slot,pools);
+  assert.deepEqual(p,generateOpeningCandidate(slot));
+  assert.ok(Object.values(p.attributes).every(v=>Number.isInteger(v)&&v>=1&&v<=95));
+  assert.ok(Math.abs(calculatePositionSuitability(p.attributes,role)-90)<=.500001);
+ }
+ for(const spec of [96,97,98,99,[95,96],[1,99]]){
+  const options={count:1,primaryPosition:'CM',attributes:{speed:spec}};
+  assert.throws(()=>generateTrial(options),/Invalid fixed value/);
+  assert.throws(()=>generateTrialWithCatalog(options,pools),/Invalid fixed value/);
+ }
+ const manual=generateTrialWithCatalog({count:1,primaryPosition:'CM',attributes:{speed:95},developmentAptitude:99},pools).candidates[0];
+ assert.equal(manual.attributes.speed,95);
+ assert.equal(manual.development_aptitude,99);
+ assert.ok(Math.abs(calculatePositionSuitability(Object.fromEntries(Object.keys(manual.attributes).map(k=>[k,99])),'CM')-99)<1e-9);
+});
