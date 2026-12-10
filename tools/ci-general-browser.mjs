@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {verifyCrestRendering} from './club-crest-rendering-browser.mjs';
+import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
 import {verifyScoreboardSB23} from './scoreboard-sb23-browser.mjs';
 import {createPreviewServer} from './dev-standings-preview.mjs';
 import {areaRoutes,verifyArea} from '../tests/ci-opt-01-browser-cases.mjs';
@@ -204,5 +205,6 @@ try{
   });
  });
  await verifyCrestRendering(browser);
+ await verifyCrestUniformity(browser);
  await verifyScoreboardSB23(browser);
 }finally{await browser.close();}

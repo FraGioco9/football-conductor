@@ -134,6 +134,13 @@ jobs:
           path: general-browser-artifacts/
           if-no-files-found: ignore
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('general-browser-artifacts/crest-uniformity/report.json') != '' }}
+        with:
+          name: club-crest-uniformity
+          path: general-browser-artifacts/crest-uniformity/
+          if-no-files-found: error
+          retention-days: 7
   result:
     name: CI Result
     needs: [source, backend, runtime, engine, browser]
