@@ -896,3 +896,41 @@ test('#1007 local proxy preserves valid denomination headers only on detail read
   }
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))])}
 });
+
+test('RF03 local replay negotiation is exact-route only, preserves invalid or absent values and upstream errors',async()=>{
+ const header='x-fc-player-replay-version',seen=[];
+ const upstream=createServer(async(r,res)=>{
+  const chunks=[];for await(const chunk of r)chunks.push(chunk);
+  seen.push({path:r.url,method:r.method,version:r.headers[header],csrf:r.headers['x-csrf-token'],cookie:r.headers.cookie,body:Buffer.concat(chunks).toString()});
+  const replay=r.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(r.url);
+  res.writeHead(replay?409:200,{'Content-Type':'application/json'});
+  res.end(replay?'{"error":{"code":"players_replay_upgrade_required"}}':'{}');
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const bridge=createServer((r,res)=>proxyAdminApi(r,res,{target:'http://127.0.0.1:'+upstream.address().port}));
+ bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
+ const send=(path,method,value)=>new Promise((resolve,reject)=>{
+  const headers={Host:'app.localhost:2000',Origin:'http://app.localhost:2000',Cookie:'fc_player_local=synthetic','X-CSRF-Token':'synthetic-csrf','Content-Type':'application/json'};
+  if(value!==undefined)headers[header]=value;
+  const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},res=>{
+   const chunks=[];res.on('data',x=>chunks.push(x));res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks).toString()}));
+  });r.on('error',reject);r.end(method==='POST'?'{}':undefined);
+ });
+ try{
+  for(const path of ['/api/admin/players/preview','/api/admin/players/draft'])for(const value of [undefined,'1','','01','1.0','+1','0','2','text',['1','1'],'1, 2']){
+   const result=await send(path,'POST',value);
+   assert.equal(result.status,409);
+   assert.deepEqual(JSON.parse(result.body),{error:{code:'players_replay_upgrade_required'}});
+   assert.match(result.headers['cache-control'],/private, no-store/);
+   assert.deepEqual(seen.at(-1),{path,method:'POST',version:Array.isArray(value)?value.join(', '):value,csrf:'synthetic-csrf',cookie:'fc_player_local=synthetic',body:'{}'});
+  }
+  for(const [path,method] of [['/api/admin/players/commit','POST'],['/api/admin/session','GET'],['/api/world','GET']]){
+   const result=await send(path,method,'1');assert.equal(result.status,200);assert.equal(seen.at(-1).version,undefined);
+  }
+  const count=seen.length;
+  assert.equal((await send('/api/admin/players/draft?unsafe=1','POST','1')).status,403);
+  assert.equal((await send('/api/admin/players/preview','GET','1')).status,405);
+  assert.equal(seen.length,count);
+  console.log('RF03_LOCAL_PROXY PASS');
+ }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))]);}
+});

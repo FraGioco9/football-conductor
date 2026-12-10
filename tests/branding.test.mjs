@@ -387,7 +387,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Limits are upper bounds: approved future retirement is always allowed.
  const phase2bAllowed=new Map([
   ["X-FA-CC-Denomination","currency #891/#894",[["assets/player-detail.js",1]]],
-  ["fa-auto-","Phase 3 generation seed compatibility",[["assets/admin-players-preview.js",1],["assets/admin-players.js",1]]],
+  ["fa-auto-","RF-03: historical seed fixture only, no active frontend reader",[]],
  ].map(([identifier,owner,records])=>[identifier,{owner,paths:new Map(records)}]));
  // The inventory's own test contains the scoped frontend allowlist and
  // three intentionally synthetic parser tokens. Do not blanket-exempt it.

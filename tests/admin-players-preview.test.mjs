@@ -102,26 +102,61 @@ test('Shared nationality tooltip prefers above and respects site animation and r
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.app-players-nationality-tooltip,\.app-players-nationality-tooltip\.is-closing\{animation:none!important\}/);
 });
 
-test('Preview Back restores only normalized generator options through transient history, not candidates',()=>{
+test('Preview Back restores only versioned replay options through transient history, not candidates',()=>{
  const generator=read('assets/admin-players.js'),preview=read('assets/admin-players-preview.js');
- assert.match(preview,/history\.replaceState\(\{fcAdminGeneratorOptions:draft\.options\}/);
- assert.match(generator,/win\.history\.replaceState\(\{fcAdminGeneratorOptions:selected\}/);
+ assert.match(preview,/history\.replaceState\(replay\.historyState\(history\.state,draftReplay\)/);
+ assert.match(generator,/win\.history\.replaceState\(replay\.historyState\(win\.history\.state,replay\.response\(data,selected\)\)/);
  assert.match(preview,/history\.back\(\)/);
  assert.doesNotMatch(preview,/history\.replaceState\(\{[^}]*candidates/);
  assert.match(preview,/location\.reload\(\)/);
- assert.match(generator,/win\.history\.state\?\.fcAdminGeneratorOptions;/);
- assert.match(generator,/win\.history\.replaceState\(null/);
+ assert.match(generator,/replay\.handoff\(win\.history\.state\)/);
+ assert.match(generator,/envelope\.seedMode==='undetermined'\?envelope:null/);
  assert.match(generator,/if\(key==='attributes'/);
  assert.doesNotMatch(generator,/nextSeed/);
  assert.doesNotMatch(preview,/back\.href='\/admin\/players\?nextSeed='/);
  assert.match(preview,/saved=info\.status==='committed'/);
- assert.match(preview,/if\(\/\^\(\?:fc-auto-\|fa-auto-\)/);
+ assert.match(preview,/options:selected\.replayOptions/);
+ assert.doesNotMatch(generator+preview,/fa-auto-/);
 });
 
-test('Returning from an automatic preview does not pin the one-time auto seed',()=>{
- const generator=read('assets/admin-players.js');
- assert.match(generator,/if\(key==='seed'&&typeof value==='string'&&\/\^\(\?:fc-auto-\|fa-auto-\)/);
- assert.match(generator,/\)continue;\s+if\(key==='attributes'/);
+test('RF03 mixed-version replay uses explicit intent, not seed prefixes',()=>{
+ const require=createRequire(import.meta.url),replay=require('../assets/admin-player-replay.js'),{makeOptions}=require('../assets/admin-players.js');
+ const manualSeeds=['auto','  auto  ','fc-auto-12345678-1234-4234-8234-123456789abc','fa-auto-'+'12345678-1234-4234-8234-123456789abc',' ','a','a'.repeat(64)];
+ const base={count:2,age:[16,19],attributes:{shooting:[65,80]},club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:'ITA-01',birthplaceCity:123};
+ for(const seed of manualSeeds){
+  const legacy={options:{...base,seed,birthplaceEnabled:true},summary:{seed}};
+  const pending=replay.response(legacy);
+  assert.deepEqual(pending,{version:1,seedMode:'undetermined',replayOptions:base,seedCandidate:seed});
+  assert.deepEqual(replay.choose(pending,'automatic'),{version:1,seedMode:'automatic',replayOptions:base});
+  assert.deepEqual(replay.choose(pending,'manual',seed),{version:1,seedMode:'manual',replayOptions:{...base,seed}});
+  assert.equal(replay.choose(pending,'cancel',seed),null);
+  const known=replay.fromRequest({...base,seed});
+  assert.deepEqual(replay.response({summary:{seed}},known.replayOptions),known,'C1/S0 request intent is locally known');
+  assert.deepEqual(replay.response({...legacy,replay:known}),known,'C1/reader envelope');
+  assert.equal(makeOptions({seed},true).seed,seed);
+ }
+ assert.equal(makeOptions({seed:'AUTO'}).seed,undefined,'Ordinary form sentinel remains automatic');
+ assert.equal(makeOptions({seed:'  old  '}).seed,'old');
+ for(const seed of ['',null,1,'a'.repeat(65),'line\nbreak']){
+  const pending=replay.v0({...base,seed:'candidate'});
+  assert.equal(replay.choose(pending,'manual',seed),null);
+ }
+ const auto=replay.fromRequest(base);
+ assert.deepEqual(replay.response({summary:{seed:'fresh-server-seed'}},base),auto);
+ assert.deepEqual(replay.response({options:{...base,birthplaceEnabled:true}}),auto);
+ assert.deepEqual(replay.response({options:{...base,seed:'fresh-server-seed',birthplaceEnabled:true},replay:auto}),auto);
+ for(const invalid of [
+  null,{...auto,version:2},{...auto,extra:1},{...auto,replayOptions:{...base,seed:'unexpected'}},
+  {...auto,seedMode:'manual'},{...auto,seedMode:'undetermined',seedCandidate:''},
+  {...auto,replayOptions:{...base,birthplaceEnabled:true}},
+  {...auto,replayOptions:{...base,club:{countryId:'IT',clubId:1,extra:true}}},
+  {...auto,replayOptions:{...base,attributes:{unexpected:99}}}
+ ])assert.equal(replay.response({options:{...base},replay:invalid}).status,'blocked','invalid envelope must never fall back');
+ assert.equal(replay.response({options:{...base,_fcReplay:{version:1,seedMode:'manual'}}}).status,'blocked');
+ assert.equal(replay.response({options:{mode:'opening-world-internal'}}).status,'blocked');
+ assert.equal(replay.response({options:{...base,seed:'other'},summary:{seed:'real'}}).status,'blocked');
+ assert.equal(replay.response({summary:{seed:'real'},replay:replay.fromRequest({...base,seed:'other'})}).status,'blocked');
+ console.log('RF03_CLIENT_MIXED_REPLAY PASS');
 });
 
 test('Generator Primary suitability min/max inputs reuse the existing inclusive API contract',()=>{
@@ -230,15 +265,40 @@ test('#915 S0-54 preview action failures use localized retry feedback',()=>{
  assert.ok(!source.includes("tr().error+': '+e.message"));
 });
 
-test('Generator history handoff restores FC options only, rejecting legacy entries',()=>{
- const generator=read('assets/admin-players.js');
- const expression=generator.match(/const restored=([^;]+);/)?.[1];
- assert.ok(expression);
- const restore=new Function('win','return '+expression);
- const legacy={seed:'old'},canonical={seed:'new'};
- assert.equal(restore({history:{state:{faAdminGeneratorOptions:legacy}}}),undefined);
- assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical,faAdminGeneratorOptions:legacy}}}),canonical);
- assert.equal(restore({history:{state:{fcAdminGeneratorOptions:canonical}}}),canonical);
- assert.equal(restore({history:{state:null}}),undefined);
- assert.match(generator,/win\.history\.replaceState\(null/);
+test('Generator history handoff preserves unrelated state and rejects retired entries',()=>{
+ const require=createRequire(import.meta.url),replay=require('../assets/admin-player-replay.js');
+ const legacy={seed:'old'},canonical={seed:'new',count:2},expected={version:1,seedMode:'undetermined',replayOptions:{count:2},seedCandidate:'new'};
+ assert.equal(replay.handoff({faAdminGeneratorOptions:legacy}),null);
+ assert.deepEqual(replay.handoff({fcAdminGeneratorOptions:canonical,faAdminGeneratorOptions:legacy}),expected);
+ assert.deepEqual(replay.handoff({fcAdminGeneratorOptions:canonical}),expected);
+ assert.equal(replay.handoff(null),null);
+ const unrelated={table:{page:3},navigation:'keep'};
+ const pending=replay.historyState({...unrelated,fcAdminGeneratorOptions:canonical},expected);
+ assert.deepEqual(pending,{...unrelated,fcAdminGeneratorReplay:expected});
+ assert.deepEqual(replay.handoff(structuredClone(pending)),expected,'pending survives reload');
+ assert.deepEqual(replay.historyState(pending,null),unrelated,'consume only generator-owned entries');
+ assert.equal(replay.handoff(replay.historyState(pending,null)),null,'no repeated restore');
+ assert.equal(replay.handoff({...pending,fcAdminGeneratorReplay:{version:99},fcAdminGeneratorOptions:canonical}).status,'blocked');
+ assert.deepEqual(replay.handoff({...pending,fcAdminGeneratorOptions:{seed:'wrong'}}),expected,'V1 wins');
+ const confirmed=replay.choose(expected,'manual','  auto  ');
+ const confirmedState=replay.historyState(unrelated,confirmed);
+ assert.deepEqual(replay.resumeChoice(expected,confirmedState),confirmed,'confirmed choice survives a failed request and reload');
+ assert.deepEqual(replay.resumeChoice({...expected,replayOptions:{count:3}},confirmedState),{...expected,replayOptions:{count:3}},'stale choice cannot replace another draft');
+ const authoritative=replay.choose(expected,'automatic');
+ assert.deepEqual(replay.resumeChoice(authoritative,confirmedState),authoritative,'server provenance wins');
+ assert.equal(replay.resumeChoice(expected,{fcAdminGeneratorReplay:{version:99}}).status,'blocked');
+ assert.deepEqual(replay.mergeOptions({age:[18,18],attributes:{shooting:[70,70],passing:60}}, {age:18,attributes:{shooting:70,passing:60},count:100},{age:18,attributes:{shooting:70,passing:80},count:100}),{age:[18,18],attributes:{shooting:[70,70],passing:80}});
+ assert.deepEqual(replay.mergeOptions({count:2},{count:2,seed:'old'},{count:3}),{count:3});
+ for(const path of ['/api/admin/players/preview','/api/admin/players/draft','/api/admin/players/commit','/api/admin/session','/api/world','/api/admin/players/draft?x=1']){
+  assert.deepEqual(replay.requestHeaders(path,'csrf'),{'Content-Type':'application/json','X-CSRF-Token':'csrf',...(['/api/admin/players/preview','/api/admin/players/draft'].includes(path)?{'X-FC-Player-Replay-Version':'1'}:{})});
+ }
+ for(const lang of ['en','it','de','es','fr'])for(const key of ['title','automatic','manual','seed','cancel','unavailable','upgrade','freeze'])assert.ok(replay.messages(lang)[key]);
+ assert.equal(replay.errorKind('players_replay_upgrade_required',409),'upgrade');
+ assert.equal(replay.errorKind('players_replay_upgrade_required',403),null);
+ assert.equal(replay.errorKind('players_replay_temporarily_unavailable',503),'freeze');
+ assert.equal(replay.errorKind('players_replay_temporarily_unavailable',409),null);
+ assert.equal(replay.errorKind('stale_players_preview',409),null);
+ for(const path of ['admin/players/index.html','admin/players/preview/index.html','admin/players/preview/player/index.html'])assert.match(read(path),/src="\/assets\/admin-player-replay.js" defer/);
+ assert.equal(isAllowlistedPublicPath('assets/admin-player-replay.js'),true);
+ console.log('RF03_HISTORY_CONTRACT PASS');
 });

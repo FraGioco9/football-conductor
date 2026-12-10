@@ -168,10 +168,15 @@ try{
    // An isolated API fixture; the real Worker/D1 transactions are tested separately.
    await page.route('**/api/admin/inspection/access',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({reset:permissionSet.includes('admin.world.write'),economy:false,monitoring:true,audit:true})}));
    await page.route('**/api/admin/session',route=>{sessionReads++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({actor:{id:'admin'},csrfToken:'fixture-csrf'})})});
-   let currentOptions=null,draftCommitted=false;
+   let currentOptions=null,draftCommitted=false,restoredGrants=0;
+   await page.exposeFunction('recordReplayRestore',()=>{restoredGrants++;});
+   await page.addInitScript(()=>addEventListener('pageshow',event=>{
+    if(event.persisted&&['/admin/players','/admin/players/preview'].includes(location.pathname))void window.recordReplayRestore();
+   }));
    await page.route('**/api/admin/players/preview',route=>{
     previewCalls++;
     assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],'1');
     const {options}=route.request().postDataJSON();
     currentOptions=options;draftCommitted=false;
     assert.equal(options.count,2);
@@ -189,6 +194,7 @@ try{
    });
    await page.route('**/api/admin/players/draft',route=>{
     assert.equal(route.request().method(),'POST','Admin draft read must be CSRF-protected');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],'1');
     assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
     assert.deepEqual(route.request().postDataJSON(),{draftId:'11111111-1111-4111-8111-111111111111'});
     assert.ok(currentOptions,'Preview must have been generated before it can be read');
@@ -204,6 +210,7 @@ try{
    });
    await page.route('**/api/admin/players/commit',route=>{
     commitCalls++;draftCommitted=true;assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],undefined);
     assert.deepEqual(route.request().postDataJSON(),{draftId:'11111111-1111-4111-8111-111111111111',confirmation:'GENERATE PLAYERS'});
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({batchId:'11111111-1111-4111-8111-111111111111',count:2,alreadyCommitted:false})});
    });
@@ -454,6 +461,13 @@ try{
     await page.locator('[data-admin-preview-back]').click();
     await page.waitForURL(url=>new URL(url).pathname==='/admin/players');
     await page.locator('[data-players-option="age"]').waitFor({state:'visible'});
+    if(await page.locator('[data-admin-replay-choose]').isVisible()&&await page.locator('[data-admin-players-preview]').isDisabled()){
+     await page.locator('[data-admin-replay-choose]').click();
+     const choice=page.locator('[data-player-replay-choice]');await choice.waitFor();
+     assert.equal(await choice.locator('input').inputValue(),'admin-trial');
+     await choice.locator('[data-player-replay-mode="manual"]').click();
+     await choice.waitFor({state:'detached'});
+    }
     assert.equal(await page.locator('[data-players-option="count"]').inputValue(),'2','Back restores all generator options');
     assert.equal(await page.locator('[data-players-option="seed"]').inputValue(),'admin-trial');
     assert.equal(await page.locator('[data-players-option="primaryNationality"]').inputValue(),'ITA');
@@ -494,7 +508,7 @@ try{
     assert.equal(previewCalls,3);assert.equal(commitCalls,1);
     assert.ok(sessionReads>=7,'All preview/draft/commit requests use signed Admin session+CSRF');
    }else assert.equal(await page.locator('#main-content').innerText(),'');
-   assert.equal(permissionReads,writer?2:1,'Preview Back reuses the existing page history without redundant permission reads');
+   assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Only actual BFCache restores add live permission checks');
    assert.equal(adminCalls,0,'Directory and Players cannot invoke World Admin endpoints');
    assert.deepEqual(errors,[]);checks++;
   }finally{await context.close()}

@@ -694,7 +694,7 @@
   renderRoleHighlights();
   // A missing player is already reported in the heading; no duplicate footer.
   statusNode.hidden=state==='loading'||state==='ready'||state==='not-found';
-  statusNode.textContent=statusNode.hidden?'':state==='expired'?copy.expired:state==='denied'?copy.denied:copy.error;
+  statusNode.textContent=statusNode.hidden?'':state==='upgrade'?(window.fcPlayerReplay?.messages(document.documentElement.lang).upgrade||copy.error):state==='expired'?copy.expired:state==='denied'?copy.denied:copy.error;
   // Show the separator and age only when a player is loaded.
   panel.querySelector('.app-player-detail-header-separator').hidden=!player;
   ageNode.hidden=!player;
@@ -736,8 +736,12 @@
   if(!session.ok){permissionCache?.clear();throw Error('denied');}
   const csrf=(await session.json()).csrfToken;
   if(typeof csrf!=='string'||!csrf)throw Error('denied');
-  const resp=await fetch('/api/admin/players/draft',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({draftId:context.draftId})});
-  if(!resp.ok){if(resp.status===401||resp.status===403)permissionCache?.clear();throw Error(resp.status===401||resp.status===403?'denied':'expired');}
+  const resp=await fetch('/api/admin/players/draft',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'X-FC-Player-Replay-Version':'1'},body:JSON.stringify({draftId:context.draftId})});
+  if(!resp.ok){
+   if(resp.status===401||resp.status===403)permissionCache?.clear();
+   if(resp.status===409){const body=await resp.json().catch(()=>null);if(body?.error?.code==='players_replay_upgrade_required')throw Error('upgrade');}
+   throw Error(resp.status===401||resp.status===403?'denied':'expired');
+  }
   const draft=await resp.json();
   if(draft.ccDenomination!=='cc-denomination-v2'||draft.draftId!==context.draftId||!['preview','committed'].includes(draft.status)||!Array.isArray(draft.candidates)||draft.summary?.count!==draft.candidates.length)throw Error('expired');
   const p=draft.candidates[Number(context.index)-1];
@@ -810,7 +814,7 @@
     contractData=validContract(response)?response:null;
     contractState=contractData?'ready':'error';
    }
-  }catch(error){if(!active()||ticket!==request)return;player=null;state=['denied','expired','not-found'].includes(error.message)?error.message:'error';}
+  }catch(error){if(!active()||ticket!==request)return;player=null;state=['denied','expired','not-found','upgrade'].includes(error.message)?error.message:'error';}
   // Protected preview details confirm Admin only after their live draft read.
   if(preview&&(state==='ready'||state==='denied')){
    const allowed=state==='ready';
