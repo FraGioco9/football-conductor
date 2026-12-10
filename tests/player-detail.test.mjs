@@ -1278,7 +1278,11 @@ test('#1058 stable Info first-paint rows and Youth Club catalogue skeleton',()=>
  assert.doesNotMatch(youth,/\.after\(|createElement\('div'\)/,'no late row insertion');
  assert.ok(youth.includes("state==='loading'||(typeof key==='string'&&!clubCatalogResolved)"));
  assert.match(youth,/querySelector\('\.app-skeleton-bar'\)/);
- assert.ok(css.includes('min-height:48px;padding:5px 0'));
+ assert.ok(css.includes('height:48px;min-height:48px;max-height:48px;padding:5px 0'));
+ assert.ok(css.includes('.app-player-detail-info-view .app-player-detail-career-line .app-player-detail-career-value{min-height:37px}'));
+ assert.ok(youth.includes("crestSlot.className='app-player-contract-crest'"));
+ assert.ok(youth.includes('img.width=24;img.height=24'));
+ assert.ok(css.includes('.app-player-contract-crest{display:block;flex:0 0 24px;width:24px;height:24px}'));
  assert.ok(css.includes('min-height:36px;line-height:18px'));
  assert.ok(css.includes('.app-player-detail-info-view .app-player-detail-nationalities{display:flex;flex-wrap:wrap;align-items:center'));
 });
