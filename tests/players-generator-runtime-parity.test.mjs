@@ -191,3 +191,16 @@ test('GEN-02 limits new sporting attributes to 95 without limiting aptitude or t
  assert.equal(manual.development_aptitude,99);
  assert.ok(Math.abs(calculatePositionSuitability(Object.fromEntries(Object.keys(manual.attributes).map(k=>[k,99])),'CM')-99)<1e-9);
 });
+
+test('GEN-02 opening population audit uses real catalogues and matches the 19,200-player reference', {timeout:180000},()=>{
+ const output=execFileSync(process.execPath,['tools/players-generation-tail-audit.mjs'],{encoding:'utf8',timeout:170000});
+ const report=JSON.parse(output);
+ console.log('GEN02_OPENING_AUDIT '+JSON.stringify(report));
+ assert.equal(report.count,19200);
+ assert.equal(report.attributes,384000);
+ assert.deepEqual(report.bands,{'1-84':378210,'85-89':3921,'90-94':1858,'95':11,'96-99':0});
+ assert.deepEqual(report.tail,[696,477,366,221,98,11,0,0,0,0]);
+ assert.equal(report.playersAtLeast[95],8);
+ assert.equal(report.playersAtLeast[96],0);
+ assert.ok(report.maxError<=.500001);
+});

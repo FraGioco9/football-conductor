@@ -49,11 +49,16 @@ export function dailyProgressionEventId(boundary:DailyBoundary){
  return JSON.stringify(['progression-daily-v1',boundary.generation,boundary.season,boundary.day]);
 }
 export type HistoryBaseline=Readonly<{playerId:number;generation:string;season:number;day:number;attributes:Attributes;observedAtMs:number}>;
+/** Stable existing digest contract, reused by initialization fixtures.
+ * Preserve the persisted domain separator and canonical attribute order. */
+export async function introductionAttributeHash(attributes:Attributes){
+ validateProgressionAttributes(attributes);
+ return progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]])]);
+}
 /** Reconstruct only the actual introduction vector when its F1 hash matches.
  * Never use current attributes to fabricate an older baseline after changes. */
 export async function verifiedIntroductionBaseline(stored:StoredProgression,attributes:Attributes):Promise<HistoryBaseline>{
- validateProgressionAttributes(attributes);
- const actual=await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]])]);
+ const actual=await introductionAttributeHash(attributes);
  check(actual===stored.baseline.attributeHash,'unverified introduction baseline');
  return Object.freeze({playerId:stored.state.identity.playerId,generation:stored.baseline.generation,season:stored.baseline.season,day:stored.baseline.day,attributes:Object.freeze({...attributes}),observedAtMs:stored.initializedAtMs});
 }

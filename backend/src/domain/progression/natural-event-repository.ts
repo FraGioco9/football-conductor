@@ -11,6 +11,8 @@ import {readPrivateProgressionSnapshot} from './private-progression-repository.t
 import {affectedWorldUpdates,dailyProgressionEventId,naturalNumericalRulesHash,prepareNaturalDevelopment,verifiedIntroductionBaseline,type DailyBoundary,type NaturalNumericalRules,type NaturalPlayer} from './natural-development.ts';
 import {validateProgressionAttributes} from './position-allocation.ts';
 import {prepareJointDailyDevelopment,type TrainingNumericalRules} from './training-daily.ts';
+import {prepareCalibratedDailyEvent,calibratedDailyRulesHash} from './daily-allocation.ts';
+import {PROGRESSION_RULESET_VERSION} from './numerical-rules.ts';
 import {readFrozenTrainingInput,prepareDestinationTrainingInput,prepareDestinationTrainingClub,destinationTrainingMember} from './training-configuration-repository.ts';
 import {prepareNaturalOnlyEligibilityGuards} from './training-authority.ts';
 import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
@@ -67,7 +69,16 @@ export async function commitIsolatedJointEvent(db:Database,playerId:number,bound
 type Joint={freeze:Awaited<ReturnType<typeof readFrozenTrainingInput>>;training:TrainingNumericalRules};
 /** One planner shared by the existing isolated writer and the prospective
  * destination-day path. No second application of thresholds. */
-async function prepareDailyPlan(player:NaturalPlayer,stored:StoredProgression,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:{input:FrozenTrainingInput;training:TrainingNumericalRules}){
+async function dailyPlanRulesHash(context:ProgressionContext,rules:NaturalNumericalRules){
+ const legacyHash=await naturalNumericalRulesHash(rules);
+ return requirePrivateProgressionContext(context).rules.version===PROGRESSION_RULESET_VERSION?calibratedDailyRulesHash(context,legacyHash):legacyHash;
+}
+async function prepareDailyPlan(player:NaturalPlayer,baseline:Attributes,stored:StoredProgression,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:{input:FrozenTrainingInput;training:TrainingNumericalRules}){
+ // Explicit private ruleset selection only; no default or calendar activation.
+ if(requirePrivateProgressionContext(context).rules.version===PROGRESSION_RULESET_VERSION){
+  const plan=await prepareCalibratedDailyEvent(player,baseline,stored,boundary,context,joint?.input??{kind:'ineligible'});
+  return {...plan,naturalRulesHash:await dailyPlanRulesHash(context,rules)};
+ }
  return joint?prepareJointDailyDevelopment(player,stored,boundary,context,rules,joint.training,joint.input):prepareNaturalDevelopment(player,stored,boundary,context,rules);
 }
 function naturalPlayer(playerId:number,payload:CanonicalPlayer):NaturalPlayer{
@@ -92,19 +103,20 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  const baseline=reads[0].results[0] as unknown as BaselineRow|undefined;
  const last=reads[1].results[0] as unknown as ReceiptRow|undefined;
  if(!baseline)throw Error('missing introduction baseline');
- await verifiedIntroductionBaseline(stored,JSON.parse(baseline.attributes_json) as Attributes);
+ const baselineVector=JSON.parse(baseline.attributes_json) as Attributes;
+ await verifiedIntroductionBaseline(stored,baselineVector);
  const beforeHash=await stateHash(player.attributes,stored.state);
  if(last)check(last.after_hash===beforeHash&&last.world_generation===boundary.generation&&(last.season<boundary.season||(last.season===boundary.season&&last.day<boundary.day)),'progression history continuity conflict');
  else await verifiedIntroductionBaseline(stored,player.attributes);
  const cutoff=member.trainingClub===null?null:shared?await destinationTrainingMember(shared.cutoffs.get(member.trainingClub)!,playerId):await prepareDestinationTrainingInput(db,member.trainingClub,playerId,next.source);
  if(cutoff)check(cutoff.member.contractId===member.contractId&&cutoff.member.payloadHash===member.payloadHash,'destination cutoff changed');
- const plan=await prepareDailyPlan(player,stored,boundary,context,rules,cutoff?{input:cutoff.input,training}:undefined);
+ const plan=await prepareDailyPlan(player,baselineVector,stored,boundary,context,rules,cutoff?{input:cutoff.input,training}:undefined);
  const afterHash=await stateHash(plan.attributes,plan.state);
  const history=plan.changes.map(c=>[c.attribute,c.before,c.after,c.sources.reduce((m,s)=>m|(1<<labels.indexOf(s)),0)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
  const historyHash=await progressionDigest(['fa-daily-history-v1',history]);
  const projectedDerivedHash=await progressionDigest(['fa-daily-projected-derived-v1',plan.worldUpdates]);
  const bound=requirePrivateProgressionContext(context);
- const requestHash=await destinationRequestHash(next.eventId,source.revision,playerId,admission.scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await naturalNumericalRulesHash(rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
+ const requestHash=await destinationRequestHash(next.eventId,source.revision,playerId,admission.scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await dailyPlanRulesHash(context,rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
  // Recheck the exact XP and payload rows; admission is reread to detect
  // affiliation/canonical scope drift. This is still not an atomic world freeze.
  const guards=[abortUnless(db,'SELECT 1 FROM generated_players p JOIN world_state w ON w.id=1 WHERE p.id=? AND p.payload_json=? AND w.generation=? AND w.revision=? AND w.season_number=? AND w.day=? AND w.phase=?',[playerId,snapshot.first.payload_json,source.generation,source.revision,source.seasonNumber,source.day,source.phase]),exactXpGuard(db,playerId,stored.state),...(cutoff?.guards??[]),
@@ -212,7 +224,7 @@ export async function commitIsolatedDestinationMember(db:Database,playerId:numbe
 async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:Joint,destination?:DestinationCommit){
  check(whole(playerId,1)&&whole(boundary.revision),'invalid progression request');
  const eventId=dailyProgressionEventId(boundary),bound=requirePrivateProgressionContext(context);
- const naturalHash=await naturalNumericalRulesHash(rules);
+ const naturalHash=await dailyPlanRulesHash(context,rules);
  const dm=destination?.member;
  const requestHash=dm?await destinationRequestHash(eventId,boundary.revision,playerId,dm.scope_hash,await progressionDigest(['fa-training-player-v1',dm.frozen_payload_json]),dm.contract_id,bound.rulesetHash,naturalHash,dm.training_freeze_hash,dm.training_input_json,destination!.training,dm.before_hash,dm.after_hash,dm.history_hash,dm.derived_hash):await progressionDigest(joint?
   ['fa-isolated-joint-event-v1',playerId,eventId,boundary.revision,bound.keyVersion,bound.keyCheck,bound.rulesetHash,naturalHash,joint.freeze.freezeHash,joint.training.version,joint.training.mode,joint.training.baseDailyUnits]:
@@ -256,7 +268,7 @@ async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,co
   abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM progression_stale_daily_episode WHERE event_id=? AND player_id=?)',[eventId,playerId]),
   abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM progression_stale_daily_config WHERE event_id=? AND player_id=?)',[eventId,playerId])]:joint?joint.freeze.guards:await prepareNaturalOnlyEligibilityGuards(db,playerId,boundary);
  const jointPlan=joint?{input:joint.freeze.input,training:joint.training}:frozenInput?{input:frozenInput,training:destination!.training}:undefined;
- const plan=await prepareDailyPlan(player,stored,boundary,context,rules,jointPlan);
+ const plan=await prepareDailyPlan(player,baselineVector,stored,boundary,context,rules,jointPlan);
  if(!jointPlan)check('naturalRulesHash' in plan&&plan.naturalRulesHash===naturalHash,'natural rules changed');
  const afterHash=await stateHash(plan.attributes,plan.state);
  if(dm){
