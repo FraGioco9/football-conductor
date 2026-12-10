@@ -18,6 +18,7 @@ export function validateFormationPlan(value:unknown):Plan{
  parseWorldV1(p.world);
  insist(Array.isArray(p.records)&&p.records.length>0&&p.total===p.records.length,'invalid plan population');
  let last=0,preserved=0,withoutCurrentClub=0,eligible=0,canCurrent=0,mustCurrent=0;
+ const fallbackCache=new Map<string,Set<string>>();
  for(const r of p.records){
   insist(r&&Number.isSafeInteger(r.id)&&r.id>last&&typeof r.batch_id==='string'&&typeof r.world_generation==='string'&&Number.isSafeInteger(r.entry_season)&&Number.isSafeInteger(r.created_at)&&typeof r.beforePayloadJson==='string'&&typeof r.afterPayloadJson==='string'&&isFormationClubId(r.formationClubId)&&(r.currentClubKey===null||isFormationClubId(r.currentClubKey)),'invalid plan row');
   last=r.id;
@@ -30,7 +31,9 @@ export function validateFormationPlan(value:unknown):Plan{
    preserved++;continue;
   }
   // Check fallback membership without consuming randomness or reassigning.
-  const possible=new Set(Array.from({length:320},(_,i)=>selectFormationClub({primaryNationality:before.nationality,secondaryNationality:before.secondary_nationality},()=> (i+0.5)/320)));
+  const key=JSON.stringify([before.nationality,before.secondary_nationality??null]);
+  let possible=fallbackCache.get(key);
+  if(!possible){possible=new Set(Array.from({length:320},(_,i)=>selectFormationClub({primaryNationality:before.nationality,secondaryNationality:before.secondary_nationality},()=> (i+0.5)/320)));fallbackCache.set(key,possible)}
   const fallback=possible.has(next);
   if(r.currentClubKey===null){withoutCurrentClub++;insist(fallback,'invalid free-agent fallback');continue}
   eligible++;

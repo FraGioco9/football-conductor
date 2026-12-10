@@ -88,6 +88,7 @@
     "backend/tests/fixtures/unified-admin-http.ts": "support",
     "backend/tests/fixtures/unified-operator.ts": "support",
     "backend/tests/footballer-internal-projection-runtime.test.ts": "backend-runtime",
+    "backend/tests/formation-backfill-files.test.ts": "backend-contract",
     "backend/tests/footballer-public-projection-runtime.test.ts": "backend-runtime",
     "backend/tests/frozen-rating-projection-runtime.test.ts": "backend-runtime",
     "backend/tests/hosted-preview-runtime.test.ts": "backend-runtime",

@@ -485,35 +485,46 @@ it('GEN-04 local plan exports legacy payloads without database writes and preser
 
 
 it('GEN-04 atomic local application rejects stale/tampered plans and rolls back then replays exactly',async()=>{
- const preview=await createPreview({count:3,seed:'formation-local-apply',primaryNationality:'ITA',primaryPosition:'ST'});
+ const preview=await createPreview({count:35,seed:'formation-local-apply',primaryNationality:'ITA',primaryPosition:'ST'});
  expect((await request('/commit',{draftId:preview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(200);
  const ids=(await db.prepare('SELECT id FROM generated_players ORDER BY id').all<{id:number}>()).results.map(r=>r.id);
- await db.prepare("UPDATE generated_players SET payload_json=json_remove(payload_json,'$.formationClubId') WHERE id IN (?,?)").bind(ids[0],ids[1]).run();
+ await db.prepare("UPDATE generated_players SET payload_json=json_remove(payload_json,'$.formationClubId') WHERE id<>?").bind(ids[34]).run();
  const read=async()=>(await db.prepare('SELECT * FROM generated_players ORDER BY id').all()).results;
  const before=await read(),world=await readWorld(db),plan=await prepareFormationBackfillPlan(db,()=>0.5);
  expect(await inspectFormationApplication(db,plan)).toBe('ready');
  const tampered=structuredClone(plan);
  tampered.records[0].afterPayloadJson=JSON.stringify({...JSON.parse(tampered.records[0].afterPayloadJson),age:99});
  await expect(applyFormationBackfillPlan(db,tampered)).rejects.toThrow('unrelated payload changed');
- await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',30) WHERE id=?").bind(ids[1]).run();
+ await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',30) WHERE id=?").bind(ids[17]).run();
  const stale=await read();
  await expect(applyFormationBackfillPlan(db,plan)).rejects.toThrow('stale or partially applied');
  expect(await read()).toEqual(stale);
- await db.prepare('UPDATE generated_players SET payload_json=? WHERE id=?').bind(before[1].payload_json,ids[1]).run();
- await db.prepare("CREATE TRIGGER formation_fixture_abort BEFORE UPDATE OF payload_json ON generated_players WHEN NEW.id="+ids[1]+" BEGIN SELECT RAISE(ABORT,'forced formation rollback'); END").run();
+ await db.prepare('UPDATE generated_players SET payload_json=? WHERE id=?').bind(before[17].payload_json,ids[17]).run();
+ // Simulate a competing writer after all read-only preflight checks but before batch.
+ const competing:Database={prepare:sql=>db.prepare(sql),async batch(statements){
+  await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',31) WHERE id=?").bind(ids[17]).run();
+  return db.batch(statements);
+ }};
+ await expect(applyFormationBackfillPlan(competing,plan)).rejects.toThrow();
+ const concurrent=await read();
+ expect(concurrent[0]).toEqual(before[0]);
+ expect(JSON.parse(String(concurrent[17].payload_json)).age).toBe(31);
+ await db.prepare('UPDATE generated_players SET payload_json=? WHERE id=?').bind(before[17].payload_json,ids[17]).run();
+ expect(await read()).toEqual(before);
+ await db.prepare("CREATE TRIGGER formation_fixture_abort BEFORE UPDATE OF payload_json ON generated_players WHEN NEW.id="+ids[17]+" BEGIN SELECT RAISE(ABORT,'forced formation rollback'); END").run();
  await expect(applyFormationBackfillPlan(db,plan)).rejects.toThrow();
  expect(await read()).toEqual(before);
  await db.prepare('DROP TRIGGER formation_fixture_abort').run();
  // The postcondition must also abort a successful UPDATE that is changed by a trigger.
- await db.prepare("CREATE TRIGGER formation_fixture_corrupt AFTER UPDATE OF payload_json ON generated_players WHEN NEW.id="+ids[1]+" AND json_extract(NEW.payload_json,'$.formationClubId') IS NOT NULL AND json_extract(NEW.payload_json,'$.age')<>99 BEGIN UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',99) WHERE id=NEW.id; END").run();
+ await db.prepare("CREATE TRIGGER formation_fixture_corrupt AFTER UPDATE OF payload_json ON generated_players WHEN NEW.id="+ids[17]+" AND json_extract(NEW.payload_json,'$.formationClubId') IS NOT NULL AND json_extract(NEW.payload_json,'$.age')<>99 BEGIN UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',99) WHERE id=NEW.id; END").run();
  await expect(applyFormationBackfillPlan(db,plan)).rejects.toThrow();
  expect(await read()).toEqual(before);
  await db.prepare('DROP TRIGGER formation_fixture_corrupt').run();
- expect(await applyFormationBackfillPlan(db,plan)).toEqual({total:3,updated:2,alreadyApplied:false,unrelatedFieldsUnchanged:true});
+ expect(await applyFormationBackfillPlan(db,plan)).toEqual({total:35,updated:34,alreadyApplied:false,unrelatedFieldsUnchanged:true});
  const after=await read();
  expect(after).toEqual(before.map((r,i)=>({...r,payload_json:plan.records[i].afterPayloadJson})));
  expect(await readWorld(db)).toEqual(world);
- expect(await applyFormationBackfillPlan(db,plan)).toEqual({total:3,updated:0,alreadyApplied:true,unrelatedFieldsUnchanged:true});
+ expect(await applyFormationBackfillPlan(db,plan)).toEqual({total:35,updated:0,alreadyApplied:true,unrelatedFieldsUnchanged:true});
  expect(await read()).toEqual(after);
- console.log('GEN04_LOCAL_APPLICATION '+JSON.stringify({total:3,updated:2,preserved:1,staleRejected:true,tamperedRejected:true,rollback:true,postconditionRollback:true,replay:true,unrelatedFieldsUnchanged:true,worldUnchanged:true}));
+ console.log('GEN04_LOCAL_APPLICATION '+JSON.stringify({total:35,updated:34,preserved:1,staleRejected:true,tamperedRejected:true,concurrentRejected:true,multiChunkRollback:true,rollback:true,postconditionRollback:true,replay:true,unrelatedFieldsUnchanged:true,worldUnchanged:true}));
 });
