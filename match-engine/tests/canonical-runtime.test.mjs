@@ -926,3 +926,47 @@ test('SE-04B.18 solo carry identity belongs to the authenticated movement sessio
  assert.ok(!source.includes("const sprintPursuitRunner=smallSided?.id==='carry-solo'"));
  console.log('SE_04B18_SOLO_CARRY_ACTOR_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected:bindings,wrongSideBindingsRejected:bindings,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.19: fixture eligibility is not physical authority; keep the
+// original live-ball and phase guards in the native mover.
+test('SE-04B.19 fixture exercise eligibility belongs to the authenticated session',async()=>{
+ const {createSmallSidedMovementSession,resolveSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ let bindings=0,comparisons=0,closed=0;
+ const selected={block:0,interception:0,directedDribble:0,keeperDuel:0};
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const fixtures=[
+   ...['keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo'].map(id=>[id,{}]),
+   ['pass-pair',{researchInterceptionStart:true}],
+   ['defender-1v1',{researchBlockStart:true,researchSmallSidedBodyFeedback:true}]
+  ];
+  for(const [id,extra] of fixtures){
+   const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
+    researchSmallSidedVariantIndex:variantIndex,...extra};
+   const binding=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+   const fixture=binding.fixture,actual=binding.exerciseCapabilities;
+   assert.ok(Object.isFrozen(binding));assert.ok(Object.isFrozen(actual));bindings++;
+   assert.equal(resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,binding),binding);
+   assert.throws(()=>resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,{...binding,exerciseCapabilities:{block:true,interception:true,directedDribble:true,keeperDuel:true}}),/Matching canonical movement session binding required/);
+   const expected={block:!!fixture.blockStart,interception:!!fixture.interceptionStart,
+    directedDribble:fixture.id==='dribble-1v1',keeperDuel:fixture.id==='keeper-1v1'};
+   for(const key of Object.keys(expected)){
+    assert.equal(actual[key],expected[key]);comparisons++;
+    if(actual[key])selected[key]++;else closed++;
+   }
+  }
+ }
+ assert.equal(bindings,80);assert.equal(comparisons,320);assert.equal(closed,288);
+ assert.deepEqual(selected,{block:8,interception:8,directedDribble:8,keeperDuel:8});
+ assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
+ const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes("!exerciseCapabilities?.block||!realBallVelocity||!['ready','flight','blocked'].includes(blockState.phase)"));
+ assert.ok(source.includes("!exerciseCapabilities?.interception||!realBallVelocity||!['ready','flight','intercepted','collected','received'].includes(interceptionState.phase)"));
+ assert.ok(source.includes('directedDribble&&(!exerciseCapabilities?.directedDribble||'));
+ assert.ok(source.includes('keeperCloseDown&&(!exerciseCapabilities?.keeperDuel||'));
+ assert.ok(source.includes('priorKeeperRebound!==null&&(!exerciseCapabilities?.keeperDuel||'));
+ assert.ok(source.includes('priorKeeperRebound.tick!==tick||priorKeeperRebound.reboundTick==null||'));
+ assert.ok(!source.includes('blockState!==null&&(!smallSided?.blockStart||'));
+ assert.ok(!source.includes('interceptionState!==null&&(!smallSided?.interceptionStart||'));
+ console.log('SE_04B19_EXERCISE_CAPABILITY_BOUNDARY '+JSON.stringify({bindings,comparisons,selected,closed,forgedBindingsRejected:bindings,independentWorldMatches:0,status:'PASS'}));
+});

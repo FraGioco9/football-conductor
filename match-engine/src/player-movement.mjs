@@ -1899,6 +1899,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
  const smallSided=movementSession?.fixture??null;
  const soloCarryActorId=movementSession?.soloCarryActorId??null;
+ const exerciseCapabilities=movementSession?.exerciseCapabilities??null;
  if(smallSided?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
@@ -2296,17 +2297,17 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    }
   }
   if(collectiveControl!==null&&(options.researchCollectiveApproaches!==true||collectiveControl.tick!==tick||!['controlled','loose'].includes(collectiveControl.kind)||collectiveControl.officialPossession!==false))throw new TypeError('Previous native collective control required');
-  if(blockState!==null&&(!smallSided?.blockStart||!realBallVelocity||!['ready','flight','blocked'].includes(blockState.phase)))throw new TypeError('Original shot-block state required');
-  if(interceptionState!==null&&(!smallSided?.interceptionStart||!realBallVelocity||!['ready','flight','intercepted','collected','received'].includes(interceptionState.phase)))throw new TypeError('Original pass interception state required');
-  if(typeof directedDribble!=='boolean'||(directedDribble&&(smallSided?.id!=='dribble-1v1'||
+  if(blockState!==null&&(!exerciseCapabilities?.block||!realBallVelocity||!['ready','flight','blocked'].includes(blockState.phase)))throw new TypeError('Original shot-block state required');
+  if(interceptionState!==null&&(!exerciseCapabilities?.interception||!realBallVelocity||!['ready','flight','intercepted','collected','received'].includes(interceptionState.phase)))throw new TypeError('Original pass interception state required');
+  if(typeof directedDribble!=='boolean'||(directedDribble&&(!exerciseCapabilities?.directedDribble||
      !realBallVelocity||!['x','y'].every(k=>finite(realBallVelocity[k])))))
    throw new TypeError('Directed dribble requires live physical velocity');
   if(duelTransition!==null&&(!directedDribble||duelTransition.tick!==tick||!['attack','recover','counter'].includes(duelTransition.phase)))
    throw new TypeError('Original previous-tick directed transition required');
-  if(typeof keeperCloseDown!=='boolean'||(keeperCloseDown&&(smallSided?.id!=='keeper-1v1'||
+  if(typeof keeperCloseDown!=='boolean'||(keeperCloseDown&&(!exerciseCapabilities?.keeperDuel||
      !realBallVelocity||!['x','y','z'].every(k=>finite(realBallVelocity[k]))||!finite(ballPosition.z))))
    throw new TypeError('Close-down requires original keeper duel and current physical ball');
-  if(priorKeeperRebound!==null&&(!smallSided||smallSided.id!=='keeper-1v1'||
+  if(priorKeeperRebound!==null&&(!exerciseCapabilities?.keeperDuel||
      priorKeeperRebound.tick!==tick||priorKeeperRebound.reboundTick==null||
      priorKeeperRebound.reboundTick>tick||!realBallVelocity||
      ![realBallVelocity.x,realBallVelocity.y].every(finite)))
