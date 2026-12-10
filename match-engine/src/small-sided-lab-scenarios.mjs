@@ -842,6 +842,10 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   // the live sample, phase, previous tick and original physical state.
   exerciseCapabilities:freeze({block:!!fixture.blockStart,interception:!!fixture.interceptionStart,
    directedDribble:fixture.id==='dribble-1v1',keeperDuel:fixture.id==='keeper-1v1'}),
+  // SE-04B.20: immutable original exercise inputs, not live decisions or authority.
+  directedDuelContext:fixture.id==='dribble-1v1'?freeze({side:fixture.side,
+   activeIds:freeze([...fixture.activeIds]),variantIndex:fixture.variantIndex}):null,
+  keeperDuelRunnerId:fixture.id==='keeper-1v1'?fixture.side+'-10':null,
   delivery:createDeliveryDestinationIntentProvider(fixture),
   fallback:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),

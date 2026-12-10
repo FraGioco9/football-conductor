@@ -1900,6 +1900,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
  const smallSided=movementSession?.fixture??null;
  const soloCarryActorId=movementSession?.soloCarryActorId??null;
  const exerciseCapabilities=movementSession?.exerciseCapabilities??null;
+ const directedDuelContext=movementSession?.directedDuelContext??null;
+ const keeperDuelRunnerId=movementSession?.keeperDuelRunnerId??null;
  if(smallSided?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
@@ -2582,7 +2584,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    const nativeFixedOffset=options.researchHistoricalCarryMotion===true&&options.researchNativeFixedCarry===true?
     nativeCarryPursuitOffset({phase:currentSoloCarryPhase.phase,configuration:currentSoloCarryPhase,
      player:sprintPursuitRunner,ball,velocity:realBallVelocity,sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}):null;
-  const duelActors=directedDribble?resolveDuelActors(players,smallSided.side,duelTransition,ball):null;
+  const duelActors=directedDribble?resolveDuelActors(players,directedDuelContext.side,duelTransition,ball):null;
   const collectivePolicy=options.researchCollectiveApproaches===true;
   const {defensiveMask,aerialSurfaces,crossSurface}=movementSession?
    movementSession.movementPolicy({boundNativeFundamentals,collective:collectivePolicy,
@@ -2625,14 +2627,14 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    const mutualBlock=attacker.blockedBy===defender.id&&defender.blockedBy===attacker.id;
    if(!directedContactRelease&&gap<1.6&&(mutualBlock||closeBall&&blocked))directedBlockedTicks++;
    else directedBlockedTicks=0;
-   const gettingUp=smallSided.activeIds.some(id=>isDuelGettingUp(duelTransition,id,tick+1));
-   const shoulderCollecting=smallSided.activeIds.some(id=>isShoulderCollecting(duelTransition,id,tick+1));
-   const slideCollecting=smallSided.activeIds.some(id=>isSlideCollecting(duelTransition,id,tick+1));
+   const gettingUp=directedDuelContext.activeIds.some(id=>isDuelGettingUp(duelTransition,id,tick+1));
+   const shoulderCollecting=directedDuelContext.activeIds.some(id=>isShoulderCollecting(duelTransition,id,tick+1));
+   const slideCollecting=directedDuelContext.activeIds.some(id=>isSlideCollecting(duelTransition,id,tick+1));
    if(gettingUp||shoulderCollecting||slideCollecting){directedContactRelease=null;directedStallTicks=0;directedBlockedTicks=0;directedBallAnchor={...ball};directedAnchorTick=tick;}
    if(!gettingUp&&!shoulderCollecting&&!slideCollecting&&!directedContactRelease&&(directedStallTicks>=24||directedBlockedTicks>=18||
       closeBall&&gap<1.6&&tick-directedAnchorTick>=60)){
     directedContactRelease={...planDribbleContactRelease({attackingSide,attacker,defender,ball,
-     phase:'attack',variantIndex:smallSided.variantIndex}),approachAt:tick+30,until:tick+100};
+     phase:'attack',variantIndex:directedDuelContext.variantIndex}),approachAt:tick+30,until:tick+100};
     directedStallTicks=0;directedBlockedTicks=0;
    }
    if(directedContactRelease){duelShoulder=null;duelInterception=null;}
@@ -2781,7 +2783,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   // same pursuit and stride as ordinary open play, not a through-ball
   // target that can keep a shoe pushing without independent contacts.
   if(keeperCloseDown&&realBallVelocity&&!priorKeeperRebound&&!restartPlacement){
-   const runner=players.find(p=>p.id===smallSided.side+'-10');
+   const runner=players.find(p=>p.id===keeperDuelRunnerId);
    if(runner&&Math.hypot(runner.x-ball.x,runner.y-ball.y)<=1.15&&
     Math.hypot(realBallVelocity.x,realBallVelocity.y)>=0.35&&
     realBallVelocity.x*attackDirection(runner.team,attackPolarity)>0.15&&
