@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent} from '../src/individual-kinematics.mjs';
-import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider} from '../src/small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept} from '../src/small-sided-lab-scenarios.mjs';
+import {resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planDuelRecoveryApproach,directedDribbleApproachTarget,planDribbleDefender} from '../src/isolated-dribble-touches.mjs';
 import {createPlayerMovement,PLAYER_DT,PLAYER_PITCH,PLAYER_RADIUS_M,
  PLAYER_MIN_SEPARATION_M,PLAYER_MAX_SPEED_MPS,PLAYER_KINEMATIC_LIMITS,PLAYER_ACCEL_MPS2,
  PLAYER_BRAKE_MPS2,PLAYER_TURN_RAD_PER_S,INITIAL_PLAYERS} from '../src/player-movement.mjs';
@@ -465,4 +466,88 @@ test('SE-04B.2 contested delivery destination requests preserve live interventio
  for(const p of ordinary.staged)assert.deepEqual(a(p),b(p));
  assert.equal(createDeliveryDestinationIntentProvider(null)({}),null);
  console.log('SE_04B_CONTESTED_DESTINATION_TOTALS '+JSON.stringify({cases,recoveries,status:'PASS'}));
+});
+
+test('SE-04B.3 duel intervention destination priority preserves explicit directed and collective order',()=>{
+ let cases=0;
+ const pts=Array.from({length:5},(_,i)=>Object.freeze({x:i+1,y:i+2}));
+ for(const side of ['home','away'])for(const balanceFirst of [false,true])for(let mask=0;mask<32;mask++)
+ for(const slide of [null,{phase:'slide',plan:{target:pts[3]}},{phase:'recovery',canPursueDuringRecovery:false},{phase:'recovery',canPursueDuringRecovery:true}]){
+  const [gettingUp,balanced,collecting,releasing,shouldering]=Array.from({length:5},(_,i)=>Boolean(mask&(1<<i)));
+  const p={id:side+'-10',x:side==='home'?2:-2,y:1};const before={...p},hold={x:p.x,y:p.y};
+  let calls=0,expectedCalls=0;
+  const expected=balanceFirst&&balanced?pts[0]:gettingUp?hold:balanced?pts[0]:
+   collecting?(expectedCalls++,pts[1]):releasing?(expectedCalls++,pts[2]):slide?.phase==='slide'?pts[3]:
+   slide?.phase==='recovery'&&!slide.canPursueDuringRecovery?hold:shouldering?pts[4]:null;
+  const actual=resolvePlayerDestinationIntent(p,resolveNativeDuelPriorityIntent({gettingUp,balanceFirst,
+   balance:balanced?{target:pts[0]}:null,collect:collecting?()=>{calls++;return pts[1];}:null,
+   release:releasing?()=>{calls++;return pts[2];}:null,slide,shoulder:shouldering?{target:pts[4]}:null}));
+  assert.deepEqual(actual,expected);if(pts.includes(expected))assert.equal(actual,expected);
+  assert.equal(calls,expectedCalls);assert.deepEqual(p,before);cases++;
+ }
+ assert.equal(cases,512);
+ console.log('SE_04B_DUEL_PRIORITY_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+test('SE-04B.3 duel pursuit preserves live planner and selected target identity',()=>{
+ let cases=0;
+ const targets=Array.from({length:4},(_,i)=>Object.freeze({x:i+2,y:i+3}));
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++){
+  const fixture=smallSidedSetup('dribble-1v1',side,INITIAL_PLAYERS,{variantIndex});
+  const attacker=fixture.staged.find(p=>p.id===side+'-10'),defender=fixture.staged.find(p=>p.id===fixture.opponent+'-2');
+  const ball=fixture.ball,velocity={x:side==='home'?1:-1,y:0.2};
+  for(const p of [attacker,defender])for(const candidateId of [null,attacker.id])for(let mask=0;mask<16;mask++){
+   const shoulder=mask&1?{actorId:p.id,target:targets[0]}:null,interception=mask&2?{actorId:p.id,target:targets[1]}:null;
+   const alignment=mask&4?{[p.id]:{target:targets[2]}}:null,looseApproaches=mask&8?{[p.id]:{target:targets[3]}}:null;
+   const before={...p};
+   const expected=shoulder?.target??interception?.target??alignment?.[p.id].target??looseApproaches?.[p.id].target??
+    (p.id===attacker.id?(candidateId===p.id?planDuelRecoveryApproach(p,ball,velocity):
+     directedDribbleApproachTarget(p,ball,velocity,side,defender)):
+     planDribbleDefender({attackingSide:side,attacker,defender,ballPosition:ball,ballVelocity:velocity}).target);
+   const actual=resolvePlayerDestinationIntent(p,resolveNativeDuelChaseIntent(p,{actors:{attacker,defender,attackingSide:side,candidateId},shoulder,interception,alignment,looseApproaches,ball,velocity}));
+   assert.deepEqual(actual,expected);if(targets.includes(expected))assert.equal(actual,expected);
+   assert.deepEqual(p,before);cases++;
+  }
+ }
+ assert.equal(cases,3840);
+ assert.equal(resolveNativeDuelChaseIntent({},{}),null);
+ console.log('SE_04B_DUEL_CHASE_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+test('SE-04B.3 keeper destination preserves isolated variants and collective live priorities',()=>{
+ let isolated=0,collective=0;
+ const base=(team,ball,polarity=1)=>Object.freeze({x:(team==='home'?-1:1)*polarity*49,y:ball.y*0.2});
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++){
+  const fixture=smallSidedSetup('keeper-1v1',side,INITIAL_PLAYERS,{variantIndex});
+  const players=fixture.staged,activeIds=new Set(fixture.activeIds);
+  const attacker=players.find(p=>p.id===side+'-10'),keeper=players.find(p=>p.id===fixture.opponent+'-1');
+  const dir=side==='home'?1:-1;
+  for(const ball of [fixture.ball,{x:dir*44,y:1,z:0.1},{x:dir*47,y:0,z:3}])
+  for(const closeDown of [false,true])for(const rebound of [false,true]){
+   const velocity={x:dir*1,y:0,z:-1},b=base(keeper.team,ball);
+   const expected=(closeDown?keeperDuelCloseDownTarget(side,keeper,attacker,ball,velocity):null)??keeperDuelGoalkeeperTarget(side,variantIndex,attacker,ball,b);
+   const actual=resolvePlayerDestinationIntent(keeper,resolveNativeKeeperDestinationIntent(keeper,{fixture,collective:false,players,activeIds,ball,ballPosition:ball,velocity,closeDown,baseline:base}));
+   assert.deepEqual(actual,expected);
+   assert.deepEqual(resolvePlayerDestinationIntent(attacker,resolveKeeperDuelAttackerIntent(fixture,attacker,{rebound,ball,velocity})),
+    rebound?keeperDuelReboundTarget(side,variantIndex,attacker,ball,velocity):keeperDuelAttackerTarget(side,variantIndex,attacker,ball));
+   isolated+=2;
+  }
+ }
+ for(const team of ['home','away'])for(const attackPolarity of [-1,1]){
+  const dir=(team==='home'?-1:1)*attackPolarity,opponent=team==='home'?'away':'home';
+  const keeper={id:team+'-1',team,role:'goalkeeper',x:dir*47,y:0,vx:0,vy:0};
+  const rival={id:opponent+'-10',team:opponent,x:dir*45,y:0};
+  const ghost={id:opponent+'-9',team:opponent,x:dir*46,y:0};
+  const players=[ghost,rival,keeper],activeIds=new Set([keeper.id,rival.id]);
+  for(const held of [false,true])for(const delivery of [null,{team:opponent,kind:'cross'},{team:opponent,kind:'shot'},{team:opponent,kind:'pass',lofted:true},{team,kind:'cross'}])
+  for(const [ball,velocity] of [[{x:dir*45,y:0,z:0.1},{x:0,y:0,z:0}],[{x:dir*47,y:0,z:3},{x:0,y:0,z:-2}],[{x:0,y:0,z:0.1},{x:0,y:0,z:0}]]){
+   const control={delivery,keeperHold:held?{keeperId:keeper.id}:null};
+   const high=!held&&delivery?.team!==team&&(delivery?.kind==='cross'||delivery?.lofted===true)?planNativeKeeperHighIntercept(keeper,ball,velocity,attackPolarity):null;
+   const close=!held&&!high&&delivery?.kind!=='shot'?planNativeKeeperCloseDown(keeper,rival,ball,velocity,attackPolarity):null;
+   const expected=held?{x:keeper.x,y:keeper.y}:high?.target??close??base(team,ball,attackPolarity);
+   const before={...keeper};
+   assert.deepEqual(resolvePlayerDestinationIntent(keeper,resolveNativeKeeperDestinationIntent(keeper,{collective:true,control,players,activeIds,ball,ballPosition:ball,velocity,attackPolarity,baseline:base})),expected);
+   assert.deepEqual(keeper,before);collective++;
+  }
+ }
+ assert.equal(isolated,1440);assert.equal(collective,120);
+ console.log('SE_04B_KEEPER_DESTINATION_TOTALS '+JSON.stringify({isolated,collective,status:'PASS'}));
 });
