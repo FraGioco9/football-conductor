@@ -93,14 +93,14 @@ try{
    deny=true;await page.locator('[data-support-refresh]').click();await page.getByText('Access denied.',{exact:true}).waitFor();assert.equal(await page.locator('.support-body').count(),0);
   });
   // Real desktop Chromium, exclusively synthetic routed Support responses.
-  for(const mode of ['no-grant','approve','revoke','session-change','stale-version','expire','cancel','navigate','invalidate','inflight','byte-overflow']){
+  for(const mode of ['no-grant','approve','revoke','session-change','stale-version','expire','cancel','navigate','invalidate','hidden','inflight','byte-overflow','byte-collection']){
    await scenario('support-export-'+mode,{authenticated:true},async page=>{
     const id='00000000-0000-4000-8000-000000000011',otherId='00000000-0000-4000-8000-000000000012',evidence='00000000-0000-4000-8000-000000000013',csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
     const item={id,correspondent:'sender@example.invalid',subject:'Synthetic review',status:'OPEN',latest_at:1796500000,version:4,read_revision:0,unread:1},other={...item,id:otherId,subject:'Other synthetic case'};
     let prepares=0,executes=0,deny=false,release,started=false;
     const pending=new Promise(resolve=>{release=resolve});
     const marker='<script>synthetic review literal</script>';
-    const row={direction:'INBOUND',state:'RECEIVED',subject:'Synthetic',body:marker,eventAt:item.latest_at,omittedAttachmentCount:1};
+    const row={direction:'INBOUND',state:'RECEIVED',subject:'Synthetic',body:mode==='byte-collection'?marker+'é'.repeat(65500):marker,eventAt:item.latest_at,omittedAttachmentCount:1};
     const twoPages=['approve','revoke','session-change','stale-version','inflight'].includes(mode);
     await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read']}}));
     await page.route('**/api/admin/inspection/access',r=>r.fulfill({json:{monitoring:true,audit:true}}));
@@ -113,7 +113,7 @@ try{
      if(p.op==='detail')return r.fulfill({json:{conversation:p.id===otherId?other:item,messages:[],nextBefore:null,reply:{canReply:false,state:null},privacy:{canExport:mode!=='no-grant'}}});
      assert.ok(['sensitive_prepare','sensitive_execute'].includes(p.op),'No delivery or unrelated operation');
      assert.deepEqual(p.command,{operation:'EXPORT_PAGE',id,version:4,evidenceRef:evidence,offset:p.command.offset});
-     assert.ok([0,3].includes(p.command.offset));
+     assert.ok(mode==='byte-collection'?Number.isSafeInteger(p.command.offset)&&p.command.offset>=0&&p.command.offset<=63&&p.command.offset%3===0:[0,3].includes(p.command.offset));
      if(p.op==='sensitive_prepare'){
       prepares++;
       if(deny)return r.fulfill({status:403,json:{}});
@@ -123,8 +123,8 @@ try{
      if(mode==='stale-version'&&executes===2)return r.fulfill({status:409,json:{}});
      if(mode==='inflight'&&executes===2){started=true;await pending;try{return await r.fulfill({json:{}})}catch{return}}
      assert.equal(p.confirmationId,evidence);
-     const offset=p.command.offset,more=twoPages&&offset===0;
-     return r.fulfill({json:{ok:true,reviewRequired:true,conversationId:id,version:4,conversation:{correspondent:item.correspondent,subject:item.subject,status:item.status},offset,items:more?[row,row,row]:[row],nextOffset:more?3:null,scopeLimitReached:false}});
+     const offset=p.command.offset,more=mode==='byte-collection'||twoPages&&offset===0;
+     return r.fulfill({json:{ok:true,reviewRequired:true,conversationId:id,version:4,conversation:{correspondent:item.correspondent,subject:item.subject,status:item.status},offset,items:more?[row,row,row]:[row],nextOffset:more?offset+3:null,scopeLimitReached:false}});
     });
     try{
      await navigate(page,'/admin');await page.locator('[data-support-open]').click();await page.locator('[data-support-conversation="'+id+'"]').click();
@@ -147,6 +147,23 @@ try{
      if(mode==='expire'){await panel.waitFor({state:'detached',timeout:8000});assert.equal(await handle.evaluate(e=>e.value),'');return}
      if(mode==='navigate'){await page.locator('[data-support-conversation="'+otherId+'"]').click();await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');return}
      if(mode==='invalidate'){await page.evaluate(()=>dispatchEvent(new Event('fc:inbox-session-invalidated')));await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');return}
+     if(mode==='hidden'){
+      await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
+      await panel.waitFor({state:'detached'});assert.equal(await handle.evaluate(e=>e.value),'');return
+     }
+     if(mode==='byte-collection'){
+      // 21 accepted synthetic pages fit; page 22 exceeds the aggregate cap.
+      for(let i=1;i<22;i++){
+       assert.equal(await next.isEnabled(),true);
+       page.once('dialog',d=>d.accept());await next.click();
+       await page.waitForFunction(()=>document.querySelector('[data-support-workspace]')?.getAttribute('aria-busy')==='false');
+      }
+      assert.equal(executes,22);assert.equal(await approve.isDisabled(),true);assert.equal(await next.isDisabled(),true);
+      assert.match(await panel.innerText(),/8 MiB/);
+      const bytes=await text.evaluate(e=>new TextEncoder().encode(e.value).length);
+      assert.ok(bytes>8*1024*1024-3*131072&&bytes<=8*1024*1024,'The oversized last page is not retained');
+      return
+     }
      if(mode==='byte-overflow'){
       await text.evaluate(e=>{e.value='é'.repeat(4*1024*1024+1);e.dispatchEvent(new Event('input',{bubbles:true}))});
       assert.equal(await text.inputValue(),'');assert.equal(await approve.isDisabled(),true);assert.equal(await next.isDisabled(),true);
