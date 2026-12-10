@@ -4,7 +4,7 @@
 
 - **General CI** (`ci-general.yml`): every PR to main (including drafts) and main push, independent of changed paths or PR body. Five fixed lanes and native `CI Result`; every lane must actually succeed. Strict up-to-date branch protection remains.
 - **FULL Regression** (`ci-periodic-full.yml`): Sunday 02:17 UTC or manual dispatch on exact SHA; all exhaustive local suites, both browser engines, optional explicit ancestor CSS/visual parity. It is not a PR gate.
-- **Diagnostics** (`ci-diagnostics.yml`): fixed owner-only manual specialist choices, exact source.
+- **Diagnostics** (`ci-diagnostics.yml`): fixed owner-only manual specialist choices, exact source. `preview-cutover` is an explicitly selected read-only HTTPS exception: five fixed anonymous GETs against the approved Preview app (canonical/retired/mixed/wrong pool and anonymous session), no credentials, redirects, retries, deployment or DB writes. It logs only status and contract-match results, not response bodies; no automatic CI calls it. This is hosted protocol smoke, not authenticated browser QA.
 - **Manual Cloudflare DEV Preview**, **Debug manifest hash**, **public Debug audit**: unchanged owner/exact-source boundaries. Preview now requires the latest successful exact-main General push and all six actual job records.
 - No automatic deploy or remote database action. General smoke is not a substitute for FULL regression. For risky changes use the manual FULL or appropriate explicit diagnostic.
 
