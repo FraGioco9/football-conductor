@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {existsSync,lstatSync,realpathSync,readFileSync,mkdirSync,writeFileSync} from "node:fs";
 import {join,resolve,dirname,sep} from "node:path";
 import {repositoryRoot,planPublicFiles,listFiles} from "./publication-guard.mjs";
+import {embedCanonicalDebugDataset} from "./dev-match-dataset-build.mjs";
 
 export const ARTIFACT_CONTRACTS=Object.freeze(["public","protected_debug"]);
 export const DEBUG_MODE_BOOTSTRAP='<script>'+'window.fcDevPreviewMode=true;try{window.fcDebugEnabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on"}catch{window.fcDebugEnabled=false}</script>';
@@ -86,6 +87,7 @@ function expectedBytes(sourceRoot,debugRoot) {
  for(const [destination,source] of DEBUG_ASSETS){
   if(result.has(destination))throw Error("Debug path collides with public artifact");
   let bytes=safeDebugBytes(debugRoot,source);
+  if(source==='tools/dev-standings-preview-data.mjs')bytes=embedCanonicalDebugDataset(bytes,sourceRoot);
   if(source==='tools/dev-standings-preview-client.mjs'){
    // Bundle only this dependency into the existing protected client. The independent
    // download verifier's exact module allowlist stays unchanged; public bytes never use it.

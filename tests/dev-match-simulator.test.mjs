@@ -68,3 +68,69 @@ test('Debug preserves actual extra time and penalty scores and excludes shootout
  }
  assert.ok(extra&&penalties,'deterministic sample must cover both paths');
 });
+
+test('DS-02/03: all six seasons share one canonical corpus and every projection reuses it',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
+ const {debugMatchDataset,generateDebugMatchDataset,createPreviewStandings,createPreviewPostseason,
+  createPreviewCupSeasonData,createPreviewCoefficientRankings}=await import('../tools/dev-standings-preview-data.mjs');
+ assert.equal(debugMatchDataset.version,'debug-match-dataset-v1');
+ assert.equal(debugMatchDataset.simulator,LINEUP_SIMULATOR_VERSION);
+ assert.equal(debugMatchDataset.rosterMode,'fallback_vs_fallback');
+ assert.equal(Object.keys(debugMatchDataset.outcomes).length,24492);
+ const counts={league:0,postseason:0,cup:0,extraTime:0,penalties:0};
+ const entries=Object.entries(debugMatchDataset.outcomes);
+ for(let start=0;start<entries.length;start+=240)await Promise.all(entries.slice(start,start+240).map(async ([key,record])=>{
+  const [season,competitionId,fixtureId,homeClubId,awayClubId,context]=JSON.parse(key);
+  assert.ok(season>=1&&season<=6);
+  counts[competitionId.startsWith('int-')?'cup':fixtureId.startsWith('league:')?'league':'postseason']++;
+  const [rh,ra,eh,ea,ph,pa,winner]=record;
+  if(eh!==null)counts.extraTime++;
+  if(ph!==null)counts.penalties++;
+  // Re-run the exact authority for every outcome, including aggregate and neutral cases.
+  const actual=await simulateDebugMatch({datasetSeed:debugMatchDataset.seed,season,competitionId,
+   fixtureId,homeClubId,awayClubId,context,homeRoster:[],awayRoster:[]});
+  assert.deepEqual(record,[actual.regulation.home,actual.regulation.away,actual.extraTime?.home??null,
+   actual.extraTime?.away??null,actual.penalties?.homeGoals??null,actual.penalties?.awayGoals??null,actual.winnerClubId],key);
+  assert.equal(actual.homeGoals,rh+(eh??0));assert.equal(actual.awayGoals,ra+(ea??0));
+  assert.equal(actual.winnerClubId,winner);assert.equal(actual.penalties?.awayGoals??null,pa);
+ }));
+ assert.equal(counts.league,23040);assert.equal(counts.postseason,336);assert.equal(counts.cup,1116);
+ assert.ok(counts.extraTime>0&&counts.penalties>0);
+ assert.deepEqual(await generateDebugMatchDataset(manifest),debugMatchDataset);
+ for(let season=1;season<=6;season++){
+  for(const division of manifest.divisions){
+   const full=createPreviewStandings(division,30,season);
+   assert.equal(full.fixtures.length,240);
+   for(const day of [0,1,15,29,30]){
+    const view=createPreviewStandings(division,day,season);
+    assert.deepEqual(view.fixtures,full.fixtures.filter(game=>game.round<=day));
+   }
+   const postseason=createPreviewPostseason(division,33,season);
+   assert.ok(postseason.winnerId);
+   for(const day of [30,31,32]){
+    const cut=createPreviewPostseason(division,day,season);
+    for(const [index,tie] of cut.ties.entries())for(const [leg,game] of tie.legs.entries())
+     if(game)assert.deepEqual(game,postseason.ties[index].legs[leg]);
+   }
+  }
+  for(const id of ['int-1','int-2']){
+   const full=createPreviewCupSeasonData(manifest,id,season,56);
+   assert.equal(full.fixtures.length,93);
+   assert.equal(full.fixtures.filter(game=>game.homeGoals!==null).length,93);
+   for(const day of [1,15,28,40,55,56]){
+    const view=createPreviewCupSeasonData(manifest,id,season,day);
+    for(const game of view.fixtures){
+     if(game.day>day)assert.equal(game.homeGoals,null);
+     else{
+      const corresponding=full.fixtures.find(g=>g.marker===game.marker&&g.homeId===game.homeId&&g.awayId===game.awayId);
+      assert.deepEqual(game,corresponding);
+     }
+    }
+   }
+  }
+  const ranks=createPreviewCoefficientRankings(manifest,{season,day:56,matchdays:33});
+  assert.equal(ranks.clubs.length,256);assert.equal(ranks.countries.length,8);
+ }
+ console.log('DEBUG_CANONICAL_DATASET_AUDIT '+JSON.stringify(counts));
+});
