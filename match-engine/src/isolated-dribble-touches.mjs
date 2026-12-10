@@ -989,3 +989,35 @@ export function dribbleReleaseApproach(player,ball,release){
  return Object.freeze({x:clamp(ball.x-0.20*ux,-51.99,51.99),
   y:clamp(ball.y-0.20*uy,-33.49,33.49)});
 }
+
+// SE-04B.3: destination-only priority for observed duel interventions.
+// The old directed and collective callers differ in balance precedence;
+// preserve that explicit ordering, without depending on fixture identity.
+export function resolveNativeDuelPriorityIntent({gettingUp=false,balance=null,balanceFirst=false,collect=null,release=null,slide=null,shoulder=null}={}){
+ const hold=()=>Object.freeze({kind:'hold-current'});
+ const destination=target=>Object.freeze({kind:'destination',target});
+ if(balanceFirst&&balance)return destination(balance.target);
+ if(gettingUp)return hold();
+ if(balance)return destination(balance.target);
+ if(collect)return destination(collect());
+ if(release)return destination(release());
+ if(slide?.phase==='slide')return destination(slide.plan.target);
+ if(slide?.phase==='recovery'&&!slide.canPursueDuringRecovery)return hold();
+ if(shoulder)return destination(shoulder.target);
+ return null;
+}
+// Lower-priority pursuit uses the original live recovery, shielding and
+// defending geometry. Preserve selected target identity for witnesses.
+export function resolveNativeDuelChaseIntent(player,{actors,shoulder,interception,alignment,looseApproaches,ball,velocity}={}){
+ if(!actors)return null;
+ const destination=target=>Object.freeze({kind:'destination',target});
+ if(shoulder?.actorId===player.id)return destination(shoulder.target);
+ if(interception?.actorId===player.id)return destination(interception.target);
+ if(alignment)return destination(alignment[player.id].target);
+ if(looseApproaches)return destination(looseApproaches[player.id].target);
+ const {attacker,defender,attackingSide}=actors;
+ return destination(player.id===attacker.id?
+  (actors.candidateId===player.id?planDuelRecoveryApproach(player,ball,velocity):
+   directedDribbleApproachTarget(player,ball,velocity,attackingSide,defender)):
+  planDribbleDefender({attackingSide,attacker,defender,ballPosition:ball,ballVelocity:velocity}).target);
+}

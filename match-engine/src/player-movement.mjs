@@ -1,6 +1,6 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
 import {planPendingNativeGroundLeadReception} from './native-ground-lead-pass.mjs';
-import {nativeShieldingWaypointWitness,directedDribbleApproachTarget,planNativeOpposedCarryMotion,planDribbleDefender,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
+import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {createNativeFundamentalMask,nativeLabFundamentalMask,nativeDefensiveInterventionAllowed,nativePermittedAerialSurfaces,NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight,nativeLabAerialSequence} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
@@ -17,8 +17,7 @@ import {validateSoloCarryAttributes}
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
 import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
-import {smallSidedSetup,keeperDuelAttackerTarget,keeperDuelReboundTarget,
- keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay,createDeliveryDestinationIntentProvider} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,planNativeFootballMovement,planNativePermittedAerialContest,supportsNativeOpenPlay,createDeliveryDestinationIntentProvider} from './small-sided-lab-scenarios.mjs';
 import {basicSourcePositiveRestartSetup}
  from './basic-restart-source-lineup-b05b.mjs';
 import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
@@ -2969,21 +2968,19 @@ export function createPlayerMovement(options={}){
     // touch the ball; all others retain their own base positions.
     if(!smallActive.has(p.id))
      return Object.freeze({x:p.baseX,y:p.baseY});
-    if(directedDribble&&isDuelGettingUp(duelTransition,p.id,tick+1))return Object.freeze({x:p.x,y:p.y});
-    if(shoulderBalance[p.id])return shoulderBalance[p.id].target;
-    if(directedDribble&&(isShoulderCollecting(duelTransition,p.id,tick+1)||isSlideCollecting(duelTransition,p.id,tick+1))){
-     const rival=players.find(q=>smallActive.has(q.id)&&q.id!==p.id);
-     return routeDuelAroundOpponent(p,rival,planDuelRecoveryApproach(p,ball,realBallVelocity)).target;
-    }
-    if(directedDribble&&directedContactRelease?.targets[p.id]){
-     if(p.id===directedContactRelease.primaryId&&tick>=directedContactRelease.approachAt)
-      return dribbleReleaseApproach(p,ball,directedContactRelease);
-     return directedContactRelease.targets[p.id];
-    }
-    if(directedDribble&&duelSlide?.actorId===p.id){
-     if(duelSlide.phase==='slide')return duelSlide.plan.target;
-     if(!duelSlide.canPursueDuringRecovery)return Object.freeze({x:p.x,y:p.y});
-    }
+    const directedPriority=resolvePlayerDestinationIntent(p,resolveNativeDuelPriorityIntent({
+     gettingUp:directedDribble&&isDuelGettingUp(duelTransition,p.id,tick+1),
+     balance:shoulderBalance[p.id],
+     collect:directedDribble&&(isShoulderCollecting(duelTransition,p.id,tick+1)||isSlideCollecting(duelTransition,p.id,tick+1))?()=>{
+      const rival=players.find(q=>smallActive.has(q.id)&&q.id!==p.id);
+      return routeDuelAroundOpponent(p,rival,planDuelRecoveryApproach(p,ball,realBallVelocity)).target;
+     }:null,
+     release:directedDribble&&directedContactRelease?.targets[p.id]?()=>
+      p.id===directedContactRelease.primaryId&&tick>=directedContactRelease.approachAt?
+       dribbleReleaseApproach(p,ball,directedContactRelease):directedContactRelease.targets[p.id]:null,
+     slide:directedDribble&&duelSlide?.actorId===p.id?
+      (duelSlide.phase==='slide'?duelSlide:{...duelSlide,phase:'recovery'}):null}));
+    if(directedPriority!==null)return directedPriority;
     const requestedDestination=resolvePlayerDestinationIntent(p,deliveryDestinationIntent(p,{
      released:movingGroundPassReleased,liveDelivery:nativeDeliveryPlans[p.id],
      blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
@@ -2991,35 +2988,15 @@ export function createPlayerMovement(options={}){
      interceptionTarget:duelInterception?.target,
      recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity)}));
     if(requestedDestination!==null)return requestedDestination;
-    if(collectiveApproaches&&p.role==='goalkeeper'){
-     if(collectiveControl?.keeperHold?.keeperId===p.id)return Object.freeze({x:p.x,y:p.y});
-     const rival=players.filter(q=>smallActive.has(q.id)&&q.team!==p.team).sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)||a.id.localeCompare(b.id))[0];
-     const delivery=collectiveControl?.delivery;
-     const high=delivery?.team!==p.team&&(delivery?.kind==='cross'||delivery?.lofted===true)?planNativeKeeperHighIntercept(p,ballPosition,realBallVelocity,attackPolarity):null;
-     if(high)return high.target;
-     const close=delivery?.kind!=='shot'?planNativeKeeperCloseDown(p,rival,ballPosition,realBallVelocity,attackPolarity):null;
-     return close??goalkeeperPosition(p.team,ball,attackPolarity);
-    }
-    if(p.id===smallSided.opponent+'-1'){
-     const baseline=goalkeeperPosition(p.team,ball);
-     if(collectiveApproaches)return baseline;
-     const attacker=players.find(a=>a.id===smallSided.side+'-10');
-     if(keeperCloseDown){
-      const challenge=keeperDuelCloseDownTarget(smallSided.side,p,attacker,
-       ballPosition,realBallVelocity);
-      if(challenge)return challenge;
-     }
-     return smallSided.id==='keeper-1v1'?
-      keeperDuelGoalkeeperTarget(smallSided.side,smallSided.variantIndex,
-       attacker,ball,baseline):baseline;
-    }
+    const keeperDestination=resolvePlayerDestinationIntent(p,resolveNativeKeeperDestinationIntent(p,{
+     fixture:smallSided,collective:collectiveApproaches,control:collectiveControl,players,activeIds:smallActive,
+     ball,ballPosition,velocity:realBallVelocity,attackPolarity,closeDown:keeperCloseDown,baseline:goalkeeperPosition}));
+    if(keeperDestination!==null)return keeperDestination;
     if(collectiveApproaches?.[p.id]){
-     if(nativeBalance[p.id])return nativeBalance[p.id].target;
-     if(isDuelGettingUp(collectiveControl,p.id,tick+1))return Object.freeze({x:p.x,y:p.y});
-     const slide=nativeSlides[p.id];
-     if(slide?.phase==='slide')return slide.plan.target;
-     if(slide?.phase==='recovery'&&!slide.canPursueDuringRecovery)return Object.freeze({x:p.x,y:p.y});
-     if(nativeShoulders[p.id])return nativeShoulders[p.id].target;
+     const collectivePriority=resolvePlayerDestinationIntent(p,resolveNativeDuelPriorityIntent({
+      balanceFirst:true,balance:nativeBalance[p.id],gettingUp:isDuelGettingUp(collectiveControl,p.id,tick+1),
+      slide:nativeSlides[p.id],shoulder:nativeShoulders[p.id]}));
+     if(collectivePriority!==null)return collectivePriority;
     }
     if(nativeDeliveryPlans[p.id]?.plan?.target)return nativeDeliveryPlans[p.id].plan.target;
     if(openCarryMotion[p.id])return openCarryMotion[p.id].target;
@@ -3027,21 +3004,14 @@ export function createPlayerMovement(options={}){
     if(explicitLooseRecovery[p.id])return explicitLooseRecovery[p.id].target;
     if(collectiveApproaches?.[p.id])return collectiveApproaches[p.id].target;
     const attack=smallSided.side==='home'?1:-1;
-    if(duelActors){
-     if(duelShoulder?.actorId===p.id)return duelShoulder.target;
-     if(duelInterception?.actorId===p.id)return duelInterception.target;
-     if(duelAlignment)return duelAlignment[p.id].target;
-     if(looseApproaches)return looseApproaches[p.id].target;
-     const {attacker,defender,attackingSide}=duelActors;
-     return p.id===attacker.id?(duelActors.candidateId===p.id?planDuelRecoveryApproach(p,ball,realBallVelocity):
-      directedDribbleApproachTarget(p,ball,realBallVelocity,attackingSide,defender)):
-      planDribbleDefender({attackingSide,attacker,defender,ballPosition:ball,ballVelocity:realBallVelocity}).target;
-    }
+    const duelChase=resolvePlayerDestinationIntent(p,resolveNativeDuelChaseIntent(p,{
+     actors:duelActors,shoulder:duelShoulder,interception:duelInterception,alignment:duelAlignment,
+     looseApproaches,ball,velocity:realBallVelocity}));
+    if(duelChase!==null)return duelChase;
     if(p.team===smallSided.side){
      if(p.id===smallSided.side+'-10')
-      return smallSided.id==='keeper-1v1'?
-       (priorKeeperRebound?keeperDuelReboundTarget(smallSided.side,smallSided.variantIndex,p,ball,realBallVelocity):
-        keeperDuelAttackerTarget(smallSided.side,smallSided.variantIndex,p,ball)):
+      return resolvePlayerDestinationIntent(p,resolveKeeperDuelAttackerIntent(smallSided,p,{
+       rebound:priorKeeperRebound,ball,velocity:realBallVelocity}))??
        Object.freeze({x:ball.x+attack*(smallSided.id==='carry-solo'?
         nativeFixedOffset??currentSoloCarryPhase.ballTargetOffsetM:
         smallSided.id==='dribble-1v1'?-0.40:-0.08),y:ball.y});

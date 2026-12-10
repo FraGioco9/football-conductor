@@ -776,3 +776,34 @@ export function createDeliveryDestinationIntentProvider(fixture){
   return player.id===initiator&&interceptionPhase==='ready'?start:holdBase;
  };
 }
+
+// SE-04B.3: keeper destination intent shares the established live
+// interception/close-down geometry. Isolated variant positioning and
+// default polarity remain explicit compatibility at this boundary.
+export function resolveNativeKeeperDestinationIntent(player,{fixture,collective,control,players,activeIds,ball,ballPosition,velocity,attackPolarity,closeDown,baseline}={}){
+ const destination=target=>freeze({kind:'destination',target});
+ if(collective&&player.role==='goalkeeper'){
+  if(control?.keeperHold?.keeperId===player.id)return freeze({kind:'hold-current'});
+  const rival=players.filter(q=>activeIds.has(q.id)&&q.team!==player.team).sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)||a.id.localeCompare(b.id))[0];
+  const delivery=control?.delivery;
+  const high=delivery?.team!==player.team&&(delivery?.kind==='cross'||delivery?.lofted===true)?planNativeKeeperHighIntercept(player,ballPosition,velocity,attackPolarity):null;
+  if(high)return destination(high.target);
+  const close=delivery?.kind!=='shot'?planNativeKeeperCloseDown(player,rival,ballPosition,velocity,attackPolarity):null;
+  return destination(close??baseline(player.team,ball,attackPolarity));
+ }
+ if(!fixture||player.id!==fixture.opponent+'-1')return null;
+ const base=baseline(player.team,ball);
+ if(collective)return destination(base);
+ const attacker=players.find(a=>a.id===fixture.side+'-10');
+ if(closeDown){
+  const challenge=keeperDuelCloseDownTarget(fixture.side,player,attacker,ballPosition,velocity);
+  if(challenge)return destination(challenge);
+ }
+ return destination(fixture.id==='keeper-1v1'?keeperDuelGoalkeeperTarget(fixture.side,fixture.variantIndex,attacker,ball,base):base);
+}
+export function resolveKeeperDuelAttackerIntent(fixture,player,{rebound,ball,velocity}={}){
+ if(fixture?.id!=='keeper-1v1'||player.id!==fixture.side+'-10')return null;
+ return freeze({kind:'destination',target:rebound?
+  keeperDuelReboundTarget(fixture.side,fixture.variantIndex,player,ball,velocity):
+  keeperDuelAttackerTarget(fixture.side,fixture.variantIndex,player,ball)});
+}
