@@ -41,10 +41,9 @@ beforeAll(async()=>{
    (id,batch_id,world_generation,entry_season,payload_json,created_at)
    VALUES(?,?,?,?,?,?)`).bind(id,draftId,generation,0,JSON.stringify(payload),now-10).run();
  }
+ await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
 });
 it('returns protected, paginated signed-term inspection and canonical club labels',async()=>{
- // All immutable fixture terms are scoped to this isolated test.
- await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
  const res=await call('GET','?page=1');
  expect(res.status).toBe(200);
  expect(res.data).toMatchObject({count:3,page:1,pageSize:50,totalPages:1,worldGeneration:generation,worldRevision:revision});
@@ -63,4 +62,52 @@ it('returns protected, paginated signed-term inspection and canonical club label
  expect(res.headers.get('cache-control')).toContain('private');
  expect((await call('GET','?playerId=2')).data.players[0].contract).toBeNull();
  expect((await call('GET','?playerId=99')).status).toBe(404);
+});
+
+it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contracts, with atomic rollback',async()=>{
+ const reset=async(payload:unknown={confirmation:'RESET PLAYERS'},csrfOverride=csrf,mode='local',cookie=token)=>{
+  const response=await handleAdmin(new Request(origin+'/api/admin/players/reset',{
+   method:'POST',headers:{Cookie:'fc_player_local='+cookie,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrfOverride},
+   body:JSON.stringify(payload)
+  }),{...service,PLAYER_MODE:mode});
+  return {status:response.status,data:await response.json() as any};
+ };
+ const preview=async()=>{
+  const response=await handleAdmin(new Request(origin+'/api/admin/reset/preview',{
+   method:'POST',headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},
+   body:JSON.stringify({scopes:['players']})
+  }),service);
+  expect(response.status).toBe(200);
+  return await response.json() as any;
+ };
+ const tables=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
+ const snapshot=async(names:string[])=>Object.fromEntries(await Promise.all(names.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
+ // Use the shared beforeAll fixture, independent of test execution order.
+ const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
+ const before=await snapshot(owned),retained=await snapshot(tables);
+ expect(before.generated_players).toHaveLength(3);
+ expect(before.player_signed_contracts).toHaveLength(1);
+ expect(await preview()).toMatchObject({scopes:['players'],executable:true,confirmation:'RESET PLAYERS',counts:{generated_players:3,player_signed_contracts:1}});
+ expect((await reset({confirmation:'wrong'})).status).toBe(422);
+ expect((await reset(undefined,'invalid')).status).toBeGreaterThanOrEqual(400);
+ expect((await reset(undefined,csrf,'production')).status).toBeGreaterThanOrEqual(400);
+ expect((await reset(undefined,csrf,'local','0'.repeat(64))).status).toBeGreaterThanOrEqual(400);
+ expect(await snapshot(owned)).toEqual(before);
+ // Synthetic external restrictive FK: failure after the signed contract delete.
+ await db.prepare('CREATE TABLE rp_runtime_protected(player_id INTEGER REFERENCES generated_players(id) ON DELETE RESTRICT)').run();
+ await db.prepare('INSERT INTO rp_runtime_protected VALUES(1)').run();
+ expect(await reset()).toMatchObject({status:409,data:{error:{code:'player_reset_blocked'}}});
+ expect(await snapshot(owned)).toEqual(before);
+ expect(await snapshot(tables)).toEqual(retained);
+ expect((await db.prepare('SELECT * FROM player_reset_permit').all()).results).toEqual([]);
+ expect((await db.prepare('SELECT * FROM rp_runtime_protected').all()).results).toEqual([{player_id:1}]);
+ await db.prepare('DROP TABLE rp_runtime_protected').run();
+ expect(await reset()).toEqual({status:200,data:{reset:true}});
+ const after=await snapshot(owned);
+ for(const rows of Object.values(after))expect(rows).toEqual([]);
+ expect(await snapshot(tables)).toEqual(retained);
+ expect((await db.prepare('SELECT * FROM player_reset_permit').all()).results).toEqual([]);
+ expect(await preview()).toMatchObject({counts:{generated_players:0,player_signed_contracts:0}});
+ expect(await reset()).toEqual({status:200,data:{reset:true}});
+ console.log('RP_RUNTIME_RESET',JSON.stringify({players:3,contracts:1,rollback:true,retainedTables:tables.length,emptyRepeat:true,localOnly:true}));
 });

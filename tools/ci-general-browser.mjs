@@ -211,6 +211,56 @@ try{
   await scenario('admin-denied',{},async page=>{
    await navigate(page,'/admin');await verifyArea(page,'admin',config);
   });
+  await scenario('reset-players-desktop',{authenticated:true},async page=>{
+   const csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
+   const world={schemaVersion:1,generation:'00000000-0000-4000-8000-000000000001',revision:0,seasonNumber:0,day:0,phase:'unstarted'};
+   let players=3,contracts=1,posts=0,blocked=true,enabled=true,otherPosts=0;
+   await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read','admin.world.write']}}));
+   await page.route('**/api/admin/inspection/access',r=>r.fulfill({json:{reset:true,monitoring:true,audit:true,economy:true}}));
+   await page.route('**/api/admin/session',r=>r.fulfill({json:{actor,csrfToken:csrf}}));
+   await page.route('**/api/admin/world',r=>r.fulfill({json:{world}}));
+   await page.route('**/api/world',r=>r.fulfill({json:{world}}));
+   await page.route('**/api/admin/reset/options',r=>r.fulfill({json:{scopes:['sporting','players','contracts','economy'],mode:'sporting_and_players',executable:true}}));
+   await page.route('**/api/admin/reset/preview',r=>{
+    assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    const {scopes}=r.request().postDataJSON(),executable=enabled&&scopes.length===1&&scopes[0]==='players';
+    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts,player_agent_mandates:0},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:['preview_only']}});
+   });
+   await page.route('**/api/admin/world/reset',r=>{otherPosts++;return r.fulfill({status:403,json:{}})});
+   await page.route('**/api/admin/players/reset',r=>{
+    posts++;assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    assert.deepEqual(r.request().postDataJSON(),{confirmation:'RESET PLAYERS'});
+    if(blocked)return r.fulfill({status:409,json:{error:{code:'player_reset_blocked'}}});
+    players=0;contracts=0;return r.fulfill({json:{reset:true}});
+   });
+   await navigate(page,'/admin/reset');
+   const root=page.locator('[data-admin-inspection="reset"]'),select=page.locator('[data-inspection-scope][value="players"]'),sporting=page.locator('[data-inspection-scope][value="sporting"]'),preview=page.locator('[data-inspection-preview]'),confirm=page.locator('[data-inspection-copy="confirm"]'),summary=page.locator('[data-inspection-summary]');
+   const idle=()=>page.waitForFunction(()=>document.querySelector('[data-admin-inspection="reset"]')?.getAttribute('aria-busy')==='false');
+   const inspect=async()=>{await preview.click();await idle()};
+   await root.waitFor({state:'visible'});await idle();
+   assert.equal(await confirm.isDisabled(),true);assert.equal(await preview.isDisabled(),true);
+   await select.check();await sporting.check();await inspect();assert.equal(await confirm.isDisabled(),true);
+   await sporting.uncheck();enabled=false;await inspect();assert.equal(await confirm.isDisabled(),true);
+   enabled=true;await inspect();assert.equal(await confirm.isEnabled(),true);
+   assert.equal(await page.locator('[data-inspection-count="players"]').textContent(),'7');
+   let prompt='';
+   page.once('dialog',async d=>{prompt=d.message();await d.dismiss()});await confirm.click();
+   assert.match(prompt,/Players: 3 · Contracts: 1/);assert.match(prompt,/RESET PLAYERS/);assert.equal(posts,0);
+   page.once('dialog',d=>d.accept('WRONG'));await confirm.click();assert.equal(posts,0);
+   page.once('dialog',d=>d.accept('RESET PLAYERS'));await confirm.click();
+   await summary.filter({hasText:'Player reset blocked by protected records.'}).waitFor();await idle();
+   assert.equal(posts,1);assert.equal(players,3);assert.equal(contracts,1);assert.equal(await confirm.isDisabled(),true);
+   blocked=false;await inspect();
+   await page.evaluate(()=>{window.__rpInvalidations=0;window.addEventListener('fc:world-invalidated',()=>window.__rpInvalidations++)});
+   page.once('dialog',d=>d.accept('RESET PLAYERS'));await confirm.click();
+   await summary.filter({hasText:'Players deleted.'}).waitFor();await idle();
+   assert.equal(posts,2);assert.equal(otherPosts,0);assert.equal(await confirm.isDisabled(),true);
+   assert.ok(await page.evaluate(()=>window.__rpInvalidations>=1));
+   await inspect();
+   page.once('dialog',async d=>{prompt=d.message();await d.dismiss()});await confirm.click();
+   assert.match(prompt,/Players: 0 · Contracts: 0/);assert.equal(posts,2);
+   console.log('RP_DESKTOP_RESET '+JSON.stringify({viewport:1440,mixedScopeBlocked:true,previewOnlyBlocked:true,cancel:true,wrongConfirmation:true,protected409:true,success:true,emptyPreview:true,resetPosts:posts,sportingPosts:otherPosts,syntheticApi:true}));
+  });
   await scenario('support-admin-desktop',{authenticated:true},async page=>{
    const id='00000000-0000-4000-8000-000000000001',csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
    const item={id,correspondent:'sender@example.invalid',subject:'Support test',status:'OPEN',latest_at:1796500000,version:1,read_revision:0,unread:1};

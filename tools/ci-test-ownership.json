@@ -195,6 +195,7 @@
     "backend/tests/test_match_slot_stadium_migration.py": "migration",
     "backend/tests/test_match_slots_migration.py": "migration",
     "backend/tests/test_opening_world_migration.py": "migration",
+    "backend/tests/test_player_reset_migration.py": "migration",
     "backend/tests/test_owner_permissions_migration.py": "migration",
     "backend/tests/test_payroll_obligations_migration.py": "migration",
     "backend/tests/test_player_auth_migration.py": "migration",
