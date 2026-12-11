@@ -777,6 +777,16 @@ export function resolveLabInitialContext(fixture,{collective=false}={}){
  });
 }
 
+// SE-04B.31: translate diagnostic fixture options at the LAB boundary.
+ // Keep both original setup calls, their order, and all validation in core.
+ // This mapping does not validate a request, select a mechanic or grant authority.
+export function resolveLabSetupOptions(situation,{variantIndex,carryRunwayStart,bodyRelativeCarryStance,
+ isolatedShotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}){
+ return {variantIndex,carryRunwayStart,rotatedCarryDuel:bodyRelativeCarryStance&&situation==='dribble-1v1',
+  tapInStart:isolatedShotProfile==='tap-in',firstTimeShot,shoulderStart:duelTackleProfile==='shoulder',
+  interceptionStart:duelTackleProfile==='interception',blockStart:duelTackleProfile==='block',movingGroundReceiver};
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
