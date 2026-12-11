@@ -727,6 +727,12 @@ export function resolveLabObserverConstructionContext(fixture,stagedPlayers,{col
  return freeze({collectiveContext,directedDuelSide:directedDribble?fixture.side:null});
 }
 
+// SE-04B.27: only resolve the prevalidated LAB body-guard construction scope.
+// Native collider creation, masks, feedback and physical witnesses remain native.
+export function resolveLabBodyGuardConstructionContext(fixture,{bodyGuardEnabled=false}={}){
+ return bodyGuardEnabled?freeze({activeIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}):null;
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

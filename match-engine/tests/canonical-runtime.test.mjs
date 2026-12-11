@@ -1283,3 +1283,36 @@ test('SE-04B.26 observer construction context is translated at the LAB boundary'
  assert.ok(!core.includes('createDribbleTransitionObserver(smallSided.side'));
  console.log('SE_04B26_OBSERVER_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.27: compare the previous body guard constructor scope, not physics.
+test('SE-04B.27 body guard construction scope is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabBodyGuardConstructionContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const bodyGuardEnabled of [false,true]){
+  if(!fixture&&bodyGuardEnabled)continue;
+  const expected=bodyGuardEnabled?{activeIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}:null;
+  const actual=resolveLabBodyGuardConstructionContext(fixture,{bodyGuardEnabled});
+  assert.deepEqual(actual,expected);comparisons++;
+  assert.equal(actual?.activeIds,expected?.activeIds);comparisons++;
+  assert.equal(actual?.fullFieldNative,expected?.fullFieldNative);comparisons++;
+  if(actual)assert.ok(Object.isFrozen(actual));
+  configurations++;if(fixture===null)ordinaryConfigurations++;
+ }
+ assert.throws(()=>resolveLabBodyGuardConstructionContext(null,{bodyGuardEnabled:true}),TypeError);
+ assert.equal(fixtures.length,177);assert.equal(configurations,353);assert.equal(comparisons,1059);assert.equal(ordinaryConfigurations,1);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabBodyGuardConstructionContext(smallSided,'));
+ assert.ok(core.includes('stagedShoes,bodyGuardContext.activeIds,{'));
+ assert.ok(core.includes('fullFieldNative:bodyGuardContext.fullFieldNative'));
+ assert.ok(!core.includes('stagedShoes,smallSided.activeIds,{'));
+ console.log('SE_04B27_BODY_GUARD_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});
