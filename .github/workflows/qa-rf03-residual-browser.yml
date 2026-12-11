@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        suite: [admin-settings, native-bfcache, no-store-history]
+        suite: [admin-settings, native-bfcache, no-store-history-candidate]
     env:
       EXPECTED_SHA: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -40,7 +40,43 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/fc-player-browser" --no-package-lock --no-audit --no-fund playwright@1.58.2
           "$RUNNER_TEMP/fc-player-browser/node_modules/.bin/playwright" install "$FC_ADMIN_ENGINE"
           echo "FC_ADMIN_PLAYWRIGHT=$RUNNER_TEMP/fc-player-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
-      - name: Dedicated Admin Settings (explicit test-only stale inventory correction)
+      - name: Stage and unit-test candidate history cache correction (not certified PR source)
+        if: matrix.suite != 'native-bfcache'
+        run: |
+          node --input-type=module <<'RF03_CACHE_EOF'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const path='assets/admin-permissions-cache.js';
+          const source=readFileSync(path,'utf8');
+          const old="kind==='reload'||(!kind&&win.performance?.navigation?.type===1)";
+          const replacement="kind==='reload'||kind==='back_forward'||(!kind&&[1,2].includes(win.performance?.navigation?.type))";
+          assert.equal(source.split(old).length,2);
+          const candidate=source.replace(old,replacement);
+          assert.equal(candidate.replace(replacement,old),source);
+          writeFileSync(path,candidate);
+          const hash=s=>createHash('sha256').update(s).digest('hex');
+          console.log('RF03_CACHE_CANDIDATE '+JSON.stringify({original:hash(source),candidate:hash(candidate),changes:1}));
+          RF03_CACHE_EOF
+          node --test tests/admin-permissions-cache.test.mjs
+          node --input-type=module <<'RF03_UNIT_EOF'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          const {create}=createRequire(import.meta.url)('./assets/admin-permissions-cache.js');
+          const map=new Map(),sessionStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+          const grants=['admin.access','admin.world.read','admin.world.write'];
+          const modern=type=>({sessionStorage,performance:{getEntriesByType:()=>[{type}]}});
+          const legacy=type=>({sessionStorage,performance:{navigation:{type}}});
+          for(const [name,win,expected] of [
+           ['navigate',modern('navigate'),grants],['reload',modern('reload'),null],['back_forward',modern('back_forward'),null],
+           ['legacy navigate',legacy(0),grants],['legacy reload',legacy(1),null],['legacy back_forward',legacy(2),null]
+          ]){
+           create(modern('navigate')).write(grants);
+           assert.deepEqual(create(win).read(),expected,name);
+          }
+          console.log('RF03_CACHE_HISTORY_UNIT PASS 6/6');
+          RF03_UNIT_EOF
+      - name: Dedicated Admin Settings (two explicit test-only inventory corrections)
         if: matrix.suite == 'admin-settings'
         run: |
           node --input-type=module <<'RF03_ADMIN_EOF'
@@ -54,10 +90,17 @@ jobs:
           const old="assert.equal(await page.locator('.admin-directory-card').count(),10);";
           assert.equal(source.split(old).length,2);
           const replacement="assert.deepEqual(await page.locator('.admin-directory-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.adminPanel)), "+JSON.stringify(expected)+");";
-          const corrected=source.replace(old,replacement);
-          assert.equal(corrected.replace(replacement,old),source);
+          const fields=['nationality','birthplace','age','height_cm','preferred_foot','formationClubId'];
+          const renderer=readFileSync('tools/render-player-detail.mjs','utf8');
+          const declared=renderer.match(/const infoFields=(\[[^\n]+?\]);/);
+          assert.deepEqual(JSON.parse(declared[1]),fields);
+          const oldInfo="assert.equal(await page.locator('[data-detail-value]').count(),5,'Info contains five personal facts');";
+          const newInfo="assert.deepEqual(await page.locator('[data-detail-value]').evaluateAll(nodes=>nodes.map(node=>node.dataset.detailValue)), "+JSON.stringify(fields)+");";
+          assert.equal(source.split(oldInfo).length,2);
+          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo);
+          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo),source);
           writeFileSync('tests/.rf03-admin-settings-qa.mjs',corrected);
-          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,changes:1}));
+          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:2}));
           RF03_ADMIN_EOF
           trap 'rm -f tests/.rf03-admin-settings-qa.mjs' EXIT
           node tools/ci-run.mjs admin-settings -- node --experimental-strip-types tests/.rf03-admin-settings-qa.mjs
@@ -73,7 +116,7 @@ jobs:
           import {pathToFileURL} from 'node:url';
           const engine=process.env.FC_ADMIN_ENGINE;
           const eligible=process.env.RF03_MODE==='native-bfcache';
-          const mode=eligible?'eligible-fixture':'original-no-store';
+          const mode=eligible?'eligible-fixture-original-source':'original-no-store-headers-cache-candidate';
           const fixtureCache=eligible?'private, max-age=0, must-revalidate':'private, no-store';
           const pw=await import(pathToFileURL(process.env.FC_ADMIN_PLAYWRIGHT).href);
           const origin='http://app.localhost:2000';
@@ -91,6 +134,11 @@ jobs:
            const path=new URL(req.url,origin).pathname;
            const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':fixtureCache});res.end(JSON.stringify(data));};
            try{
+            if(path==='/rf03-control-a'||path==='/rf03-control-b'){
+             const next=path.endsWith('-a')?'/rf03-control-b':'/rf03-control-a';
+             res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'private, max-age=60'});
+             res.end('<!doctype html><title>BFCache positive control</title><a href="'+next+'">Next</a>');return;
+            }
             if(path==='/rf03-bfcache-away'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':eligible?'private, max-age=0, must-revalidate':'no-store'});res.end('<!doctype html><title>Local test destination</title><p>Local test destination</p>');return;}
             if(!path.startsWith('/api/')){
              if(eligible&&[gen,preview].includes(path)){
@@ -145,6 +193,11 @@ jobs:
              addEventListener('pageshow',event=>window.__rf03Events.push({persisted:event.persisted,trusted:event.isTrusted}));
             });
             const page=await context.newPage();const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
+            if(engine==='chromium'&&eligible){
+             const cdp=await context.newCDPSession(page);
+             await cdp.send('Page.enable');
+             cdp.on('Page.backForwardCacheNotUsed',data=>console.log('RF03_CDP_BFCACHE_NOT_USED '+JSON.stringify({name,...data})));
+            }
             const open=async path=>{const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(response?.status(),200);console.log('RF03_HTTP '+JSON.stringify({name,path,cache:response.headers()['cache-control']}));};
             const restore=async(before,direction,path)=>{
              const count=permissionReads;
@@ -156,8 +209,9 @@ jobs:
              observations.push({name,direction,native});
              console.log('RF03_NATIVE_OBSERVATION '+JSON.stringify({engine,mode,name,direction,native,before,after}));
              if(eligible)assert.ok(native,'Native BFCache not demonstrated in eligible fixture');
-             if(native)await expectPoll(()=>permissionReads>count,'fresh permission check');
-             else assert.notEqual(after.id,before.id,'Unexpected same document without trusted persisted event');
+             if(!native)assert.notEqual(after.id,before.id,'Unexpected same document without trusted persisted event');
+             await expectPoll(()=>permissionReads>count,'fresh permission check on every history return');
+             console.log('RF03_FRESH_PERMISSION '+JSON.stringify({mode,engine,name,direction,before:count,after:permissionReads}));
             };
             await fn({page,open,restore});
             assert.equal(commitCalls,0);assert.deepEqual(fixtureErrors,[]);assert.deepEqual(pageErrors,[]);
@@ -168,6 +222,24 @@ jobs:
           async function expectPoll(fn,label){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,25));}throw Error('Timeout: '+label);}
           const readyGenerator=page=>page.waitForFunction(s=>{const el=document.querySelector(s);return el&&!el.disabled&&!el.closest('[hidden]');},generate);
           try{
+           if(eligible){
+            const control=await browser.newContext();
+            try{
+             await control.addInitScript(()=>{window.__rf03Document=Math.random().toString(36);window.__rf03Events=[];addEventListener('pageshow',event=>window.__rf03Events.push({persisted:event.persisted,trusted:event.isTrusted}));});
+             const p=await control.newPage();
+             if(engine==='chromium'){
+              const cdp=await control.newCDPSession(p);await cdp.send('Page.enable');
+              cdp.on('Page.backForwardCacheNotUsed',data=>console.log('RF03_CDP_BFCACHE_CONTROL '+JSON.stringify(data)));
+             }
+             await p.goto(origin+'/rf03-control-a');await p.waitForFunction(()=>window.__rf03Events.length>0);
+             const before=await p.evaluate(marker);
+             await p.locator('a').click();await p.waitForURL('**/rf03-control-b');await p.waitForLoadState('load');
+             await p.goBack({waitUntil:'commit'});await p.waitForURL('**/rf03-control-a');
+             await p.waitForFunction(previous=>window.__rf03Events?.length>0&&(window.__rf03Document!==previous.id||window.__rf03Events.length>previous.events.length),before);
+             const after=await p.evaluate(marker);
+             console.log('RF03_NATIVE_POSITIVE_CONTROL '+JSON.stringify({engine,before,after,native:after.id===before.id&&after.events.slice(before.events.length).some(e=>e.persisted&&e.trusted)}));
+            }finally{await control.close();}
+           }
            await contextRun('generator-preview-native-back-forward',async({page,open,restore})=>{
             await open(gen);await readyGenerator(page);
             await page.locator('[data-players-option="count"]').fill('1');await page.locator(seed).fill('manual-native');
@@ -206,12 +278,16 @@ jobs:
            });
            console.log('RF03_NATIVE_REPORT '+JSON.stringify({engine,mode,records,observations,errors}));
            assert.deepEqual(errors,[]);
-           console.log((eligible?'RF03_NATIVE_BFCACHE_ELIGIBLE_FIXTURE PASS ':'RF03_ORIGINAL_HISTORY_SAFETY PASS ')+engine);
+           console.log((eligible?'RF03_NATIVE_BFCACHE_ELIGIBLE_FIXTURE PASS ':'RF03_CACHE_CANDIDATE_NO_STORE_HISTORY PASS ')+engine);
           }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
           RF03_NATIVE_EOF
-      - name: Verify tracked PR source still unchanged
+      - name: Restore candidate overlay and verify original tracked PR source
         if: always()
         run: |
+          if [ "${{ matrix.suite }}" != native-bfcache ]; then
+            git diff -- assets/admin-permissions-cache.js
+            git restore --source="$EXPECTED_SHA" -- assets/admin-permissions-cache.js
+          fi
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Upload dedicated diagnostics
