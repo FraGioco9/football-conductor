@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -752,33 +752,18 @@ export function createEngine(RAPIER, input = {}, {
     createPrivateRapierFootContactBridge(RAPIER,world,ballCollider,stagedShoes,
      {...(sharedContactQueue?{sharedQueue:sharedContactQueue}:{}),
       ...(pairedShoeBridge?{nativeCarryStride:true,currentCarryCycle:!diagnosticNativeFixedCarryResearchEnabled,bodyRelativeCarryStance:diagnosticBodyRelativeCarryStance}:{}),
-      ...(pairedShoeBridge&&smallSided.id==='carry-solo'?{
-       pairedCarryReadoutId:smallSided.side+'-10',
-       soloShoeWidthScale:diagnosticSoloShoeWidthScale,
-       soloShoeLengthScale:diagnosticSoloShoeLengthScale,
-       soloRecoveryStepScale:diagnosticSoloRecoveryStepScale,
-       soloSprintCadenceScale:diagnosticSoloSprintCadenceScale,
-       soloSprintLateralTrackScale:diagnosticSoloSprintLateralTrackScale,
-       soloSprintActiveFootReleaseM:diagnosticSoloSprintActiveFootReleaseM
-      }:{}),
-      ...(smallSided?{activePlayerIds:smallSided.activeIds,fullFieldNative:smallSided.fullField===true}:{}),
-      ...(diagnosticFirstTimeShot&&diagnosticIsolatedShotProfile!=='tap-in'?
-       {firstTimeShotReleaseId:smallSided.side+'-10'}:{}),
-      ...(isolatedCarry&&!pairedShoeBridge?{
-       isolatedGroundDribbleBallCentreZ:BALL_RADIUS,historicalCarryMaterial:historicalCarryPhysics,
-       dribbleAttackerId:smallSided.side+'-10',
-       ...(diagnosticDirectedDribble?{sharedDuelStride:true}:{}),
-       soloCarry:smallSided.id==='carry-solo',
-       ...(smallSided.id==='carry-solo'?{
+      ...resolveLabShoeConstructionContext(smallSided,{
+       pairedShoeBridge,isolatedCarry,firstTimeShot:diagnosticFirstTimeShot,
+       isolatedShotProfile:diagnosticIsolatedShotProfile,directedDribble:diagnosticDirectedDribble,
+       ballRadius:BALL_RADIUS,historicalCarryPhysics,
+       soloTuning:{
         soloShoeWidthScale:diagnosticSoloShoeWidthScale,
         soloShoeLengthScale:diagnosticSoloShoeLengthScale,
         soloRecoveryStepScale:diagnosticSoloRecoveryStepScale,
         soloSprintCadenceScale:diagnosticSoloSprintCadenceScale,
         soloSprintLateralTrackScale:diagnosticSoloSprintLateralTrackScale,
-        soloSprintActiveFootReleaseM:diagnosticSoloSprintActiveFootReleaseM,
-        intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled
-       }:{})
-      }:{}),
+        soloSprintActiveFootReleaseM:diagnosticSoloSprintActiveFootReleaseM
+       },intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled}),
       ...(diagnosticSmallSidedBodyGuardEnabled?{
        isolatedPhysicalBodies:true
       }:{})}):null;

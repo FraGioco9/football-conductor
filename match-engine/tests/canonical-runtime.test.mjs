@@ -1316,3 +1316,57 @@ test('SE-04B.27 body guard construction scope is translated at the LAB boundary'
  assert.ok(!core.includes('stagedShoes,smallSided.activeIds,{'));
  console.log('SE_04B27_BODY_GUARD_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.28: compare the previous shoe constructor arguments, not physics.
+test('SE-04B.28 shoe construction options are translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabShoeConstructionContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ const soloTuning={soloShoeWidthScale:1.1,soloShoeLengthScale:1.2,soloRecoveryStepScale:0.9,
+  soloSprintCadenceScale:1.3,soloSprintLateralTrackScale:0.8,soloSprintActiveFootReleaseM:0.12};
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const pairedShoeBridge of [false,true])for(const isolatedCarry of [false,true])
+ for(const firstTimeShot of [false,true])for(const isolatedShotProfile of ['power','tap-in'])for(const directedDribble of [false,true]){
+  const ballRadius=0.11,historicalCarryPhysics=directedDribble,intentDrivenSoloCarry=firstTimeShot;
+  const options={pairedShoeBridge,isolatedCarry,firstTimeShot,isolatedShotProfile,directedDribble,
+   ballRadius,historicalCarryPhysics,soloTuning,intentDrivenSoloCarry};
+  if(!fixture&&(pairedShoeBridge||isolatedCarry||(firstTimeShot&&isolatedShotProfile!=='tap-in'))){
+   assert.throws(()=>resolveLabShoeConstructionContext(fixture,options),TypeError);continue;
+  }
+  const expected={
+   ...(pairedShoeBridge&&fixture.id==='carry-solo'?{pairedCarryReadoutId:fixture.side+'-10',
+    soloShoeWidthScale:soloTuning.soloShoeWidthScale,soloShoeLengthScale:soloTuning.soloShoeLengthScale,
+    soloRecoveryStepScale:soloTuning.soloRecoveryStepScale,soloSprintCadenceScale:soloTuning.soloSprintCadenceScale,
+    soloSprintLateralTrackScale:soloTuning.soloSprintLateralTrackScale,soloSprintActiveFootReleaseM:soloTuning.soloSprintActiveFootReleaseM}:{}),
+   ...(fixture?{activePlayerIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}:{}),
+   ...(firstTimeShot&&isolatedShotProfile!=='tap-in'?{firstTimeShotReleaseId:fixture.side+'-10'}:{}),
+   ...(isolatedCarry&&!pairedShoeBridge?{
+    isolatedGroundDribbleBallCentreZ:ballRadius,historicalCarryMaterial:historicalCarryPhysics,
+    dribbleAttackerId:fixture.side+'-10',...(directedDribble?{sharedDuelStride:true}:{}),soloCarry:fixture.id==='carry-solo',
+    ...(fixture.id==='carry-solo'?{soloShoeWidthScale:soloTuning.soloShoeWidthScale,soloShoeLengthScale:soloTuning.soloShoeLengthScale,
+     soloRecoveryStepScale:soloTuning.soloRecoveryStepScale,soloSprintCadenceScale:soloTuning.soloSprintCadenceScale,
+     soloSprintLateralTrackScale:soloTuning.soloSprintLateralTrackScale,soloSprintActiveFootReleaseM:soloTuning.soloSprintActiveFootReleaseM,
+     intentDrivenSoloCarry}:{})}:{} )};
+  const actual=resolveLabShoeConstructionContext(fixture,options);
+  assert.deepEqual(actual,expected);comparisons++;
+  assert.equal(actual.activePlayerIds,expected.activePlayerIds);comparisons++;
+  assert.deepEqual(Object.keys(actual),Object.keys(expected));comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+  configurations++;if(fixture===null)ordinaryConfigurations++;
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,5638);assert.equal(comparisons,22552);assert.equal(ordinaryConfigurations,6);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('...resolveLabShoeConstructionContext(smallSided,{'));
+ assert.ok(core.includes('const shoeBridge=diagnosticPlayerFootContactsEnabled?'));
+ assert.ok(!core.includes('pairedCarryReadoutId:smallSided.side'));
+ assert.ok(!core.includes('firstTimeShotReleaseId:smallSided.side'));
+ assert.ok(!core.includes('dribbleAttackerId:smallSided.side'));
+ console.log('SE_04B28_SHOE_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});

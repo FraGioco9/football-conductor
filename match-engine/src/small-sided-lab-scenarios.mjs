@@ -733,6 +733,26 @@ export function resolveLabBodyGuardConstructionContext(fixture,{bodyGuardEnabled
  return bodyGuardEnabled?freeze({activeIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}):null;
 }
 
+// SE-04B.28: translate only the prevalidated fixture-specific shoe options.
+// Physical constants, research tuning and the shared Rapier queue are still
+// supplied by the existing core; contact creation and authority stay native.
+export function resolveLabShoeConstructionContext(fixture,{pairedShoeBridge=false,isolatedCarry=false,
+ firstTimeShot=false,isolatedShotProfile='power',directedDribble=false,ballRadius,
+ historicalCarryPhysics,soloTuning,intentDrivenSoloCarry}={}){
+ return freeze({
+  ...(pairedShoeBridge&&fixture.id==='carry-solo'?{pairedCarryReadoutId:fixture.side+'-10',...soloTuning}:{}),
+  ...(fixture?{activePlayerIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}:{}),
+  ...(firstTimeShot&&isolatedShotProfile!=='tap-in'?{firstTimeShotReleaseId:fixture.side+'-10'}:{}),
+  ...(isolatedCarry&&!pairedShoeBridge?{
+   isolatedGroundDribbleBallCentreZ:ballRadius,historicalCarryMaterial:historicalCarryPhysics,
+   dribbleAttackerId:fixture.side+'-10',
+   ...(directedDribble?{sharedDuelStride:true}:{}),
+   soloCarry:fixture.id==='carry-solo',
+   ...(fixture.id==='carry-solo'?{...soloTuning,intentDrivenSoloCarry}:{})
+  }:{})
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
