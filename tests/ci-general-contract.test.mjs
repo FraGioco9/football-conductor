@@ -61,6 +61,31 @@ test('General site partition executes every contract once on the five fixed isol
  assert.throws(()=>partitionSite(policy.site,{}));
 });
 
+test('General site partition executes every contract once on the five fixed isolated jobs',()=>{
+ const policy=validateGeneral(),groups=partitionSite(policy.site);
+ assert.deepEqual(Object.keys(groups),siteLanes);
+ assert.deepEqual(Object.values(groups).flat().sort(),[...policy.site].sort());
+ assert.equal(new Set(Object.values(groups).flat()).size,policy.site.length);
+ for(const lane of siteLanes){
+  const job=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+  assert.ok(job,lane);
+  const block=job+'\n'; // split consumes the terminal newline before the next job
+  assert.equal((block.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,1,lane);
+  const siteStep='run: node tools/ci-general.mjs site '+lane+'\n';
+  assert.ok(block.includes(siteStep),lane);
+  const install=block.search(/run: npm (?:--prefix \S+ ci|install)\b/);
+  if(lane!=='source')assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
+ }
+ assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
+ const fresh='tests/new-general-contract.test.mjs';
+ assert.ok(partitionSite([...policy.site,fresh]).source.includes(fresh));
+ assert.throws(()=>partitionSite([...policy.site,policy.site[0]]));
+ assert.throws(()=>partitionSite(policy.site,{backend:[policy.site[0]],runtime:[policy.site[0]]}));
+ assert.throws(()=>partitionSite(policy.site,{backend:['tests/missing.test.mjs']}));
+ assert.throws(()=>partitionSite(policy.site,{unexpected:[policy.site[0]]}));
+ assert.throws(()=>partitionSite(policy.site,{}));
+});
+
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{
  const source=readFileSync(new URL('../.github/workflows/ci-diagnostics.yml',import.meta.url),'utf8');
  assert.match(source,/^  workflow_dispatch:$/m);
