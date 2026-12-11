@@ -1407,3 +1407,38 @@ test('SE-04B.29 runtime fixture scope is translated at the LAB boundary',async()
  assert.ok(!core.includes('smallSided?.id===\'cross-pair\''));
  console.log('SE_04B29_RUNTIME_SCOPE_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.30: prior construction scope and diagnostic presence, not physical equivalences.
+test('SE-04B.30 initial fixture scope is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabInitialContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const collective of [false,true]){
+  const actual=resolveLabInitialContext(fixture,{collective});
+  assert.equal(actual.fixturePresent,Boolean(fixture));comparisons++;
+  assert.equal(actual.isolatedCarry,!collective&&(fixture?.id==='dribble-1v1'||fixture?.id==='carry-solo'));comparisons++;
+  assert.equal(actual.activePlayerIds,fixture?.activeIds);comparisons++;
+  assert.equal(actual.stagedPlayers,fixture?fixture.staged:null);comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+  configurations++;if(fixture===null)ordinaryConfigurations++;
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,354);assert.equal(comparisons,1770);assert.equal(ordinaryConfigurations,2);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions})'));
+ assert.ok(core.includes('const isolatedCarry=labInitialContext.isolatedCarry'));
+ assert.ok(core.includes('usesNativePairedShoeBridge({activePlayerIds:labInitialContext.activePlayerIds,legacyGroundCarry:historicalCarryPhysics})'));
+ assert.ok(core.includes('const stagedShoes=labInitialContext.fixturePresent?labInitialContext.stagedPlayers:'));
+ assert.ok(core.includes('...(labInitialContext.fixturePresent?{'));
+ assert.ok(!core.includes('smallSided?.activeIds'));
+ assert.ok(!core.includes('smallSided.staged'));
+ assert.ok(!core.includes('smallSided?.id'));
+ console.log('SE_04B30_INITIAL_SCOPE_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});
