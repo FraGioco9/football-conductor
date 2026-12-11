@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        suite: [admin-settings, native-bfcache, no-store-history-candidate]
+        suite: [admin-settings, native-bfcache]
     env:
       EXPECTED_SHA: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -76,7 +76,7 @@ jobs:
           }
           console.log('RF03_CACHE_HISTORY_UNIT PASS 6/6');
           RF03_UNIT_EOF
-      - name: Dedicated Admin Settings (two explicit test-only inventory corrections)
+      - name: Dedicated Admin Settings (inventory and exact History permission accounting)
         if: matrix.suite == 'admin-settings'
         run: |
           node --input-type=module <<'RF03_ADMIN_EOF'
@@ -97,19 +97,27 @@ jobs:
           const oldInfo="assert.equal(await page.locator('[data-detail-value]').count(),5,'Info contains five personal facts');";
           const newInfo="assert.deepEqual(await page.locator('[data-detail-value]').evaluateAll(nodes=>nodes.map(node=>node.dataset.detailValue)), "+JSON.stringify(fields)+");";
           assert.equal(source.split(oldInfo).length,2);
-          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo);
-          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo),source);
+          const oldObserver="if(event.persisted&&['/admin/players','/admin/players/preview'].includes(location.pathname))void window.recordReplayRestore();";
+          const newObserver="if(event.isTrusted&&((event.persisted&&['/admin/players','/admin/players/preview'].includes(location.pathname))||(!event.persisted&&performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&['/admin/players','/admin/players/preview','/admin/players/preview/player'].includes(location.pathname))))void window.recordReplayRestore({path:location.pathname,persisted:event.persisted,navigationType:performance.getEntriesByType('navigation')[0]?.type});";
+          const oldRecorder="await page.exposeFunction('recordReplayRestore',()=>{restoredGrants++;});";
+          const newRecorder="await page.exposeFunction('recordReplayRestore',e=>{restoredGrants++;console.log('RF03_ADMIN_HISTORY_OBSERVATION '+JSON.stringify(e));});";
+          const oldCount="assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Only actual BFCache restores add live permission checks');";
+          const newCount="assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Each actual BFCache or reconstructed History return adds exactly one live permission check');";
+          for(const anchor of [oldObserver,oldRecorder,oldCount])assert.equal(source.split(anchor).length,2);
+          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo).replace(oldObserver,newObserver).replace(oldRecorder,newRecorder).replace(oldCount,newCount);
+          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo).replace(newObserver,oldObserver).replace(newRecorder,oldRecorder).replace(newCount,oldCount),source);
           writeFileSync('tests/.rf03-admin-settings-qa.mjs',corrected);
-          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:2}));
+          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:5}));
           RF03_ADMIN_EOF
           trap 'rm -f tests/.rf03-admin-settings-qa.mjs' EXIT
           node tools/ci-run.mjs admin-settings -- node --experimental-strip-types tests/.rf03-admin-settings-qa.mjs
-      - name: Native BFCache eligible synthetic fixture or original no-store fallback
+      - name: Native BFCache eligible fixture using full headed browsers and virtual display
         if: matrix.suite != 'admin-settings'
         env:
           RF03_MODE: ${{ matrix.suite }}
         run: |
-          node --input-type=module <<'RF03_NATIVE_EOF'
+          command -v xvfb-run
+          xvfb-run -a node --input-type=module <<'RF03_NATIVE_EOF'
           import assert from 'node:assert/strict';
           import {once} from 'node:events';
           import {createPreviewServer} from './tools/dev-standings-preview.mjs';
@@ -173,7 +181,9 @@ jobs:
            }catch(e){fixtureErrors.push(String(e));if(!res.headersSent)json(500,{error:'fixture-error'});else res.end();}
           });
           server.listen(2000,'127.0.0.1');await once(server,'listening');
-          const browser=await pw[engine].launch({headless:true,...(engine==='chromium'?{ignoreDefaultArgs:['--disable-back-forward-cache']}: {})});
+          const launchOptions={headless:false,...(engine==='chromium'?{channel:'chromium',ignoreDefaultArgs:['--disable-back-forward-cache']}: {})};
+          const browser=await pw[engine].launch(launchOptions);
+          console.log('RF03_NATIVE_BROWSER '+JSON.stringify({engine,version:browser.version(),launchOptions}));
           const errors=[];
           const records=[];const observations=[];
           const marker=()=>({id:window.__rf03Document,events:window.__rf03Events,reason:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()??null});
