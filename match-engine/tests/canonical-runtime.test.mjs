@@ -1483,3 +1483,45 @@ test('SE-04B.31 LAB setup option mapping preserves both original fixture constru
  assert.ok(!core.includes('rotatedCarryDuel:diagnosticBodyRelativeCarryStance'));
  console.log('SE_04B31_SETUP_OPTIONS_BOUNDARY '+JSON.stringify({situations:situations.length,configurations,comparisons,fixtureComparisons,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.32: classification only, with unchanged admission errors before world construction.
+test('SE-04B.32 admission scope isolates exercise classification without granting authority',async()=>{
+ const {resolveLabAdmissionScope,supportsNativeOpenPlay,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const inputs=[...situations,null,undefined,'','forged-fixture',0,{}];
+ let comparisons=0;
+ for(const id of inputs){
+  const actual=resolveLabAdmissionScope(id);
+  assert.equal(actual.bodyGuardEligible,!(id===null||['pass-pair','cross-pair','shot-solo'].includes(id)));comparisons++;
+  assert.equal(actual.collectiveEligible,supportsNativeOpenPlay(id));comparisons++;
+  assert.equal(actual.fullField,id==='full-field-native');comparisons++;
+  assert.equal(actual.directedDribble,id==='dribble-1v1');comparisons++;
+  assert.equal(actual.block,id==='defender-1v1');comparisons++;
+  assert.equal(actual.interception,id==='pass-pair');comparisons++;
+  assert.equal(actual.keeperSingleShot,id==='keeper-1v1');comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+ }
+ const cases=[
+  [{diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',diagnosticSmallSidedBodyGuardEnabled:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true},'LAB body collision requires a small-sided exercise with actual shoe source'],
+  [{diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',diagnosticCollectiveActions:true},'Native open play requires guarded participants without isolated overrides'],
+  [{diagnosticNativeHalfTicks:120},'Native match half requires guarded full-field physical clock'],
+  [{diagnosticDirectedDribble:true},'Directed dribble requires original guarded 1v1'],
+  [{diagnosticDuelTackleProfile:'block'},'Tackle profile requires original guarded directed duel'],
+  [{diagnosticDuelTackleProfile:'interception'},'Tackle profile requires original guarded directed duel'],
+  [{diagnosticKeeperSingleShot:true},'Single-shot exercise requires the native keeper duel'],
+  [{diagnosticSmallSidedSituation:'full-field-native',diagnosticSmallSidedSide:'home'},'Full field requires guarded native open play']
+ ];
+ let worldConstructions=0,guardRejections=0;
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(inputs.length,26);assert.equal(comparisons,208);
+ assert.equal(guardRejections,8);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabAdmissionScope(diagnosticSmallSidedSituation)'));
+ for(const key of ['bodyGuardEligible','collectiveEligible','fullField','directedDribble','block','interception','keeperSingleShot'])assert.ok(core.includes('labAdmissionScope.'+key));
+ assert.ok(!core.includes('supportsNativeOpenPlay(diagnosticSmallSidedSituation)'));
+ console.log('SE_04B32_ADMISSION_SCOPE_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:inputs.length,comparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
