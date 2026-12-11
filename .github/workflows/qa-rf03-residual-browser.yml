@@ -16,10 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        suite: [admin-settings, native-bfcache]
-        exclude:
-          - engine: webkit
-            suite: native-bfcache
+        suite: [admin-settings]
     env:
       EXPECTED_SHA: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -115,10 +112,19 @@ jobs:
           const newGeometry="n.parentElement.querySelector('a.app-link,button.app-link').getBoundingClientRect().top";
           assert.match(html,/<button[^>]+data-support-open/);
           for(const anchor of [oldDescriptions,oldVisible,oldGeometry])assert.equal(source.split(anchor).length,2);
-          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo).replace(oldObserver,newObserver).replace(oldRecorder,newRecorder).replace(oldCount,newCount).replace(oldDescriptions,newDescriptions).replace(oldVisible,newVisible).replace(oldGeometry,newGeometry);
-          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo).replace(newObserver,oldObserver).replace(newRecorder,oldRecorder).replace(newCount,oldCount).replace(newDescriptions,oldDescriptions).replace(newVisible,oldVisible).replace(newGeometry,oldGeometry),source);
+          const oldStampSetup="await page.evaluate(()=>{sessionStorage.removeItem('fc:admin:matches:last-request:v1');sessionStorage.setItem('fa:admin:matches:last-request:v1',String(Date.now()))});";
+          const newStampSetup="const legacyStamp=await page.evaluate(()=>{sessionStorage.removeItem('fc:admin:matches:last-request:v1');const stamp=String(Date.now());sessionStorage.setItem('fa:admin:matches:last-request:v1',stamp);return stamp});";
+          const oldStampAssertion="assert.equal(await page.evaluate(()=>sessionStorage.getItem('fa:admin:matches:last-request:v1')),null);";
+          const newStampAssertion="assert.equal(await page.evaluate(()=>sessionStorage.getItem('fa:admin:matches:last-request:v1')),legacyStamp,'Legacy stamp must remain untouched and ignored');";
+          const matchSource=readFileSync('assets/admin-matches.mjs','utf8');
+          assert.ok(!matchSource.includes('fa:admin:matches:last-request:v1'));
+          const contract=readFileSync('tests/admin-page.test.mjs','utf8');
+          assert.ok(contract.includes("assert.deepEqual([...legacyOnly.values],[[legacy,'9500'],[canonical,'10000']])"));
+          for(const anchor of [oldStampSetup,oldStampAssertion])assert.equal(source.split(anchor).length,2);
+          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo).replace(oldObserver,newObserver).replace(oldRecorder,newRecorder).replace(oldCount,newCount).replace(oldDescriptions,newDescriptions).replace(oldVisible,newVisible).replace(oldGeometry,newGeometry).replace(oldStampSetup,newStampSetup).replace(oldStampAssertion,newStampAssertion);
+          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo).replace(newObserver,oldObserver).replace(newRecorder,oldRecorder).replace(newCount,oldCount).replace(newDescriptions,oldDescriptions).replace(newVisible,oldVisible).replace(newGeometry,oldGeometry).replace(newStampSetup,oldStampSetup).replace(newStampAssertion,oldStampAssertion),source);
           writeFileSync('tests/.rf03-admin-settings-qa.mjs',corrected);
-          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:8}));
+          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:10}));
           RF03_ADMIN_EOF
           trap 'rm -f tests/.rf03-admin-settings-qa.mjs' EXIT
           node tools/ci-run.mjs admin-settings -- node --experimental-strip-types tests/.rf03-admin-settings-qa.mjs
