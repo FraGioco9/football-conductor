@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabSetupOptions} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabSetupOptions} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -286,37 +286,38 @@ export function createEngine(RAPIER, input = {}, {
           diagnosticSoloSprintCadenceScale===0.9&&
           diagnosticSoloSprintLateralTrackScale===1)))))
    throw new TypeError('Sprint gait research requires original guarded solo Carry');
+  const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation);
   if(typeof diagnosticSmallSidedBodyFeedbackEnabled!=='boolean'||
       (diagnosticSmallSidedBodyFeedbackEnabled&&
        diagnosticSmallSidedBodyGuardEnabled!==true))
     throw new TypeError('Small-sided feedback needs selected physical bodies');
    if(typeof diagnosticSmallSidedBodyGuardEnabled!=='boolean'||
      (diagnosticSmallSidedBodyGuardEnabled&&(
-      (diagnosticSmallSidedSituation===null||['pass-pair','cross-pair','shot-solo'].includes(diagnosticSmallSidedSituation))||
+      !labAdmissionScope.bodyGuardEligible||
       !diagnosticPlayerFootContactsEnabled||
       !diagnosticAutonomousFixtureActionEnabled||
       diagnosticPlayerBodyCollidersEnabled||
       diagnosticSharedContactEventsEnabled)))
    throw new TypeError('LAB body collision requires a small-sided exercise with actual shoe source');
-  if(typeof diagnosticCollectiveActions!=='boolean'||(diagnosticCollectiveActions&&(!supportsNativeOpenPlay(diagnosticSmallSidedSituation)||!diagnosticSmallSidedBodyGuardEnabled||!diagnosticSmallSidedBodyFeedbackEnabled||diagnosticKeeperSingleShot||diagnosticDirectedDribble||diagnosticDuelTackleProfile!=='mixed')))throw new TypeError('Native open play requires guarded participants without isolated overrides');
+  if(typeof diagnosticCollectiveActions!=='boolean'||(diagnosticCollectiveActions&&(!labAdmissionScope.collectiveEligible||!diagnosticSmallSidedBodyGuardEnabled||!diagnosticSmallSidedBodyFeedbackEnabled||diagnosticKeeperSingleShot||diagnosticDirectedDribble||diagnosticDuelTackleProfile!=='mixed')))throw new TypeError('Native open play requires guarded participants without isolated overrides');
   if(typeof diagnosticNativeAerialEnabled!=='boolean'||diagnosticNativeAerialEnabled&&(!diagnosticCollectiveActions||!diagnosticSmallSidedBodyFeedbackEnabled))
    throw new TypeError('Native aerial research requires guarded collective action source');
   if(diagnosticNativeHalfTicks!==null&&(!Number.isSafeInteger(diagnosticNativeHalfTicks)||diagnosticNativeHalfTicks<120||
-     diagnosticNativeHalfTicks>162000||diagnosticSmallSidedSituation!=='full-field-native'||!diagnosticCollectiveActions))
+     diagnosticNativeHalfTicks>162000||!labAdmissionScope.fullField||!diagnosticCollectiveActions))
    throw new TypeError('Native match half requires guarded full-field physical clock');
   if(typeof diagnosticNativeOpeningRequired!=='boolean'||diagnosticNativeOpeningRequired&&diagnosticNativeHalfTicks===null)
    throw new TypeError('Native opening requires guarded full-field period clock');
   if(diagnosticPeriodAuthority!==null&&(typeof diagnosticPeriodAuthority!=='function'||!diagnosticNativeOpeningRequired))
    throw new TypeError('A3 diagnostic authority requires original native opening');
   if(typeof diagnosticDirectedDribble!=='boolean'||(diagnosticDirectedDribble&&
-     (diagnosticSmallSidedSituation!=='dribble-1v1'||!diagnosticSmallSidedBodyGuardEnabled)))
+     (!labAdmissionScope.directedDribble||!diagnosticSmallSidedBodyGuardEnabled)))
    throw new TypeError('Directed dribble requires original guarded 1v1');
-  if(!['mixed','standing','sliding','shoulder','interception','block'].includes(diagnosticDuelTackleProfile)||(diagnosticDuelTackleProfile==='block'?(diagnosticSmallSidedSituation!=='defender-1v1'||!diagnosticSmallSidedBodyGuardEnabled||diagnosticDirectedDribble):diagnosticDuelTackleProfile==='interception'?(diagnosticSmallSidedSituation!=='pass-pair'||diagnosticDirectedDribble):diagnosticDuelTackleProfile!=='mixed'&&!diagnosticDirectedDribble))
+  if(!['mixed','standing','sliding','shoulder','interception','block'].includes(diagnosticDuelTackleProfile)||(diagnosticDuelTackleProfile==='block'?(!labAdmissionScope.block||!diagnosticSmallSidedBodyGuardEnabled||diagnosticDirectedDribble):diagnosticDuelTackleProfile==='interception'?(!labAdmissionScope.interception||diagnosticDirectedDribble):diagnosticDuelTackleProfile!=='mixed'&&!diagnosticDirectedDribble))
    throw new TypeError('Tackle profile requires original guarded directed duel');
   if(typeof diagnosticKeeperSingleShot!=='boolean'||(diagnosticKeeperSingleShot&&
-     (diagnosticSmallSidedSituation!=='keeper-1v1'||!diagnosticSmallSidedBodyGuardEnabled)))
+     (!labAdmissionScope.keeperSingleShot||!diagnosticSmallSidedBodyGuardEnabled)))
    throw new TypeError('Single-shot exercise requires the native keeper duel');
-  if(diagnosticSmallSidedSituation==='full-field-native'&&!diagnosticCollectiveActions)throw new TypeError('Full field requires guarded native open play');
+  if(labAdmissionScope.fullField&&!diagnosticCollectiveActions)throw new TypeError('Full field requires guarded native open play');
   if(diagnosticSmallSidedSituation!==null){
    smallSidedSetup(diagnosticSmallSidedSituation,
     diagnosticSmallSidedSide,INITIAL_PLAYERS,

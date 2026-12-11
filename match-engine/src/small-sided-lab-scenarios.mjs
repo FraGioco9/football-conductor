@@ -777,6 +777,21 @@ export function resolveLabInitialContext(fixture,{collective=false}={}){
  });
 }
 
+// SE-04B.32: exercise classification for existing admission guards only.
+ // Preserve exact legacy predicates, including unknown IDs; this is not a
+ // validation result. Core still validates flags, authority, and fixture setup.
+export function resolveLabAdmissionScope(situation){
+ return freeze({
+  bodyGuardEligible:!(situation===null||['pass-pair','cross-pair','shot-solo'].includes(situation)),
+  collectiveEligible:supportsNativeOpenPlay(situation),
+  fullField:situation==='full-field-native',
+  directedDribble:situation==='dribble-1v1',
+  block:situation==='defender-1v1',
+  interception:situation==='pass-pair',
+  keeperSingleShot:situation==='keeper-1v1'
+ });
+}
+
 // SE-04B.31: translate diagnostic fixture options at the LAB boundary.
  // Keep both original setup calls, their order, and all validation in core.
  // This mapping does not validate a request, select a mechanic or grant authority.
