@@ -1442,3 +1442,44 @@ test('SE-04B.30 initial fixture scope is translated at the LAB boundary',async()
  assert.ok(!core.includes('smallSided?.id'));
  console.log('SE_04B30_INITIAL_SCOPE_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.31: diagnostic request option mapping only; no physical equivalence claim.
+test('SE-04B.31 LAB setup option mapping preserves both original fixture constructions',async()=>{
+ const {smallSidedSetup,resolveLabSetupOptions,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const legacy=(id,o)=>({variantIndex:o.variantIndex,carryRunwayStart:o.carryRunwayStart,
+  rotatedCarryDuel:o.bodyRelativeCarryStance&&id==='dribble-1v1',tapInStart:o.isolatedShotProfile==='tap-in',
+  firstTimeShot:o.firstTimeShot,shoulderStart:o.duelTackleProfile==='shoulder',
+  interceptionStart:o.duelTackleProfile==='interception',blockStart:o.duelTackleProfile==='block',movingGroundReceiver:o.movingGroundReceiver});
+ let configurations=0,comparisons=0,fixtureComparisons=0;
+ for(const id of situations)for(const variantIndex of [0,9,19,29])
+ for(const carryRunwayStart of [false,true])for(const bodyRelativeCarryStance of [false,true])
+ for(const isolatedShotProfile of ['power','tap-in'])for(const firstTimeShot of [false,true])
+ for(const duelTackleProfile of ['mixed','standing','sliding','shoulder','interception','block'])
+ for(const movingGroundReceiver of [false,true]){
+  const o={variantIndex,carryRunwayStart,bodyRelativeCarryStance,isolatedShotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver};
+  const actual=resolveLabSetupOptions(id,o),expected=legacy(id,o);
+  assert.deepEqual(Object.keys(actual),Object.keys(expected));
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  configurations++;
+ }
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[...situations.map(id=>[id,'mixed']),['pass-pair','interception'],['defender-1v1','block']];
+  for(const [id,duelTackleProfile] of specs){
+   const o={variantIndex,carryRunwayStart:false,bodyRelativeCarryStance:false,isolatedShotProfile:'power',firstTimeShot:false,duelTackleProfile,movingGroundReceiver:false};
+   assert.deepEqual(smallSidedSetup(id,side,INITIAL_PLAYERS,resolveLabSetupOptions(id,o)),
+    smallSidedSetup(id,side,INITIAL_PLAYERS,legacy(id,o)));
+   fixtureComparisons++;
+  }
+ }
+ assert.equal(situations.length,20);assert.equal(configurations,15360);
+ assert.equal(comparisons,138240);assert.equal(fixtureComparisons,176);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.equal(core.split('resolveLabSetupOptions(diagnosticSmallSidedSituation,').length-1,2);
+ assert.equal(core.split('smallSidedSetup(diagnosticSmallSidedSituation,').length-1,2);
+ assert.ok(core.includes('if(diagnosticSmallSidedSituation!==null){'));
+ assert.ok(core.includes('const smallSided=diagnosticSmallSidedSituation===null?null:'));
+ assert.ok(!core.includes('rotatedCarryDuel:diagnosticBodyRelativeCarryStance'));
+ console.log('SE_04B31_SETUP_OPTIONS_BOUNDARY '+JSON.stringify({situations:situations.length,configurations,comparisons,fixtureComparisons,independentWorldMatches:0,status:'PASS'}));
+});
