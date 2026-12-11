@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -806,12 +806,10 @@ export function createEngine(RAPIER, input = {}, {
   // controller. Isolated one-shot fixtures retain their additional challenge
   // constraint. Each keeper has separate dive state; own penalty-area grip
   // geometry excludes simultaneous legal holds by opposing keepers.
-  const nativeKeeperActors=smallBodyGuard?(diagnosticCollectiveActions?
-   stagedShoes.filter(p=>smallSided.activeIds.includes(p.id)&&p.role==='goalkeeper'):
-   (smallSided?.id==='keeper-1v1'||smallSided?.blockStart)?
-    stagedShoes.filter(p=>p.id===smallSided.opponent+'-1'):[]):[];
+  const {nativeKeeperActors,nativeOpenPlayIds:keeperOpenPlayIds}=resolveLabKeeperConstructionContext(
+   smallSided,stagedShoes,{bodyGuardEnabled:!!smallBodyGuard,collective:diagnosticCollectiveActions});
   const keeperDives=nativeKeeperActors.map(p=>createNativeKeeperDive(RAPIER,world,ballCollider,p,body,
-    {closeChallengeEnabled:diagnosticKeeperSingleShot,nativeOpenPlayIds:diagnosticCollectiveActions?smallSided.activeIds:null,allowedFundamentals:nativeFundamentals,keeperSequence}));
+    {closeChallengeEnabled:diagnosticKeeperSingleShot,nativeOpenPlayIds:keeperOpenPlayIds,allowedFundamentals:nativeFundamentals,keeperSequence}));
   const keeperDive=!diagnosticCollectiveActions?(keeperDives[0]??null):null;
   const keeperSnapshots=()=>Object.freeze(keeperDives.map(controller=>controller.snapshot()));
   const collectiveObserver=diagnosticCollectiveActions?createNativeBallControlObserver(smallSided.activeIds,stagedShoes.filter(p=>smallSided.activeIds.includes(p.id)&&p.role!=='goalkeeper').map(p=>p.id),nativeFundamentals):null;

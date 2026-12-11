@@ -1204,3 +1204,41 @@ test('SE-04B.24 isolated executor context is translated at the LAB boundary',asy
  for(const key of ['keeperSingleShotSide:diagnosticKeeperSingleShot','allowPhysicalCarry:diagnosticAutonomousCarryEnabled','isolatedDribbleContext:Object.freeze','smallSidedDecisionContext:Object.freeze'])assert.ok(!core.includes(key));
  console.log('SE_04B24_EXECUTOR_CONTEXT_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+ // SE-04B.25: compare the original physical keeper construction roster and
+ // per-controller scope, without treating construction as a contact witness.
+test('SE-04B.25 keeper construction context is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabKeeperConstructionContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const stagedPlayers of [INITIAL_PLAYERS,[...INITIAL_PLAYERS].reverse(),[]]){
+  for(const bodyGuardEnabled of [false,true])for(const collective of [false,true]){
+   if(!fixture&&bodyGuardEnabled)continue;
+   const expected=bodyGuardEnabled?(collective?
+    stagedPlayers.filter(p=>fixture.activeIds.includes(p.id)&&p.role==='goalkeeper'):
+    (fixture?.id==='keeper-1v1'||fixture?.blockStart)?
+     stagedPlayers.filter(p=>p.id===fixture.opponent+'-1'):[]):[];
+   const expectedScope=expected.length&&collective?fixture.activeIds:null;
+   const actual=resolveLabKeeperConstructionContext(fixture,stagedPlayers,{bodyGuardEnabled,collective});
+   assert.ok(Object.isFrozen(actual));
+   assert.deepEqual(actual.nativeKeeperActors,expected);comparisons++;
+   assert.equal(actual.nativeKeeperActors.length,expected.length);comparisons++;
+   assert.ok(actual.nativeKeeperActors.every((actor,index)=>actor===expected[index]));comparisons++;
+   assert.equal(actual.nativeOpenPlayIds,expectedScope);comparisons++;
+   configurations++;if(fixture===null)ordinaryConfigurations++;
+  }
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,2118);assert.equal(comparisons,8472);assert.equal(ordinaryConfigurations,6);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabKeeperConstructionContext('));
+ assert.ok(!core.includes('const nativeKeeperActors=smallBodyGuard?'));
+ console.log('SE_04B25_KEEPER_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});
