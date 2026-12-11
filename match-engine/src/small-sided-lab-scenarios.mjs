@@ -777,6 +777,19 @@ export function resolveLabInitialContext(fixture,{collective=false}={}){
  });
 }
 
+// SE-04B.33: classify early research admission predicates, without authority.
+ // Keep strict equality (including null versus unknown IDs); all error order,
+ // opt-in validation and native world construction remain in core.
+export function resolveLabResearchAdmissionScope(situation){
+ return freeze({
+  ordinary:situation===null,
+  isolatedShot:situation==='shot-solo',
+  passPair:situation==='pass-pair',
+  soloCarry:situation==='carry-solo',
+  dribbleDuel:situation==='dribble-1v1'
+ });
+}
+
 // SE-04B.32: exercise classification for existing admission guards only.
  // Preserve exact legacy predicates, including unknown IDs; this is not a
  // validation result. Core still validates flags, authority, and fixture setup.
