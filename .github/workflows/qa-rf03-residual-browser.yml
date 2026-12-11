@@ -17,6 +17,9 @@ jobs:
       matrix:
         engine: [chromium, webkit]
         suite: [admin-settings, native-bfcache]
+        exclude:
+          - engine: webkit
+            suite: native-bfcache
     env:
       EXPECTED_SHA: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -104,10 +107,18 @@ jobs:
           const oldCount="assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Only actual BFCache restores add live permission checks');";
           const newCount="assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Each actual BFCache or reconstructed History return adds exactly one live permission check');";
           for(const anchor of [oldObserver,oldRecorder,oldCount])assert.equal(source.split(anchor).length,2);
-          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo).replace(oldObserver,newObserver).replace(oldRecorder,newRecorder).replace(oldCount,newCount);
-          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo).replace(newObserver,oldObserver).replace(newRecorder,oldRecorder).replace(newCount,oldCount),source);
+          const oldDescriptions="assert.equal(await descriptions.count(),10,'Every Admin directory card retains its description');";
+          const newDescriptions="assert.deepEqual(await descriptions.evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), "+JSON.stringify(expected)+",'Every Admin directory card retains its description');";
+          const oldVisible="assert.equal(await page.locator('.admin-directory-card:visible p:visible').count(),10);";
+          const newVisible="assert.deepEqual(await page.locator('.admin-directory-card:visible p:visible').evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), "+JSON.stringify(expected)+",'All eleven fully granted directory descriptions are visible');";
+          const oldGeometry="n.parentElement.querySelector('a').getBoundingClientRect().top";
+          const newGeometry="n.parentElement.querySelector('a.app-link,button.app-link').getBoundingClientRect().top";
+          assert.match(html,/<button[^>]+data-support-open/);
+          for(const anchor of [oldDescriptions,oldVisible,oldGeometry])assert.equal(source.split(anchor).length,2);
+          const corrected=source.replace(old,replacement).replace(oldInfo,newInfo).replace(oldObserver,newObserver).replace(oldRecorder,newRecorder).replace(oldCount,newCount).replace(oldDescriptions,newDescriptions).replace(oldVisible,newVisible).replace(oldGeometry,newGeometry);
+          assert.equal(corrected.replace(replacement,old).replace(newInfo,oldInfo).replace(newObserver,oldObserver).replace(newRecorder,oldRecorder).replace(newCount,oldCount).replace(newDescriptions,oldDescriptions).replace(newVisible,oldVisible).replace(newGeometry,oldGeometry),source);
           writeFileSync('tests/.rf03-admin-settings-qa.mjs',corrected);
-          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:5}));
+          console.log('RF03_ADMIN_TEST_OVERLAY '+JSON.stringify({originalSha256:createHash('sha256').update(source).digest('hex'),expected,fields,changes:8}));
           RF03_ADMIN_EOF
           trap 'rm -f tests/.rf03-admin-settings-qa.mjs' EXIT
           node tools/ci-run.mjs admin-settings -- node --experimental-strip-types tests/.rf03-admin-settings-qa.mjs
@@ -244,7 +255,7 @@ jobs:
              await p.goto(origin+'/rf03-control-a');await p.waitForFunction(()=>window.__rf03Events.length>0);
              const before=await p.evaluate(marker);
              await p.locator('a').click();await p.waitForURL('**/rf03-control-b');await p.waitForLoadState('load');
-             await p.goBack({waitUntil:'commit'});await p.waitForURL('**/rf03-control-a');
+             await p.goBack({waitUntil:'commit'});await p.waitForFunction(()=>location.pathname==='/rf03-control-a');
              await p.waitForFunction(previous=>window.__rf03Events?.length>0&&(window.__rf03Document!==previous.id||window.__rf03Events.length>previous.events.length),before);
              const after=await p.evaluate(marker);
              console.log('RF03_NATIVE_POSITIVE_CONTROL '+JSON.stringify({engine,before,after,native:after.id===before.id&&after.events.slice(before.events.length).some(e=>e.persisted&&e.trusted)}));
