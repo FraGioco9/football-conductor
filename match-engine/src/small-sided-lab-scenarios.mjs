@@ -718,6 +718,15 @@ export function resolveLabKeeperConstructionContext(fixture,stagedPlayers,{bodyG
  return freeze({nativeKeeperActors,nativeOpenPlayIds:collective&&nativeKeeperActors.length?fixture.activeIds:null});
 }
 
+// SE-04B.26: only translate the prevalidated LAB observer construction scope.
+// Native observers retain participant validation, tick sequencing, physical
+// contact witnesses, action policy and all transition/state ownership.
+export function resolveLabObserverConstructionContext(fixture,stagedPlayers,{collective=false,directedDribble=false}={}){
+ const collectiveContext=collective?freeze({activeIds:fixture.activeIds,
+  outfieldIds:stagedPlayers.filter(p=>fixture.activeIds.includes(p.id)&&p.role!=='goalkeeper').map(p=>p.id)}):null;
+ return freeze({collectiveContext,directedDuelSide:directedDribble?fixture.side:null});
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
