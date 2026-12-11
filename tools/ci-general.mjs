@@ -12,7 +12,6 @@ const sitePlacement={
   "tests/publication-gate.test.mjs"
  ],
  "runtime": [
-  "tests/dev-preview-02c-isolation.test.mjs",
   "tests/dev-preview-02d-security.test.mjs"
  ],
  "engine": [

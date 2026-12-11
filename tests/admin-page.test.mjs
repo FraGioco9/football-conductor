@@ -45,13 +45,14 @@ test('Admin removes Details and retains inline protected reset with a next-day p
 
 
 test('Admin directory and child pages have isolated, protected markup',async()=>{
+ const publicFiles=new Set(planPublicFiles());
  for(const id of ['admin','admin/calendar','admin/players','admin/contracts','admin/licenses','admin/rewards','admin/economy','admin/reset','admin/monitoring','admin/matches','admin/audit']){
   const path='/'+id,file=id+'/index.html';
   assert.equal(parseRoute(path)?.canonical,path);
   assert.equal(buildRoute({kind:'page',id}),path);
   assert.equal(publicRequestFile(path),file);
   assert.ok(isAllowlistedPublicPath(file),file);
-  assert.ok(planPublicFiles().includes(file));
+  assert.ok(publicFiles.has(file),file);
   const initial=readFileSync(new URL('../'+file,import.meta.url),'utf8');
   if(id==='admin/contracts'||id==='admin/rewards'||id==='admin/economy'||id==='admin/reset'||id==='admin/monitoring'||id==='admin/matches'||id==='admin/audit'){
    assert.match(initial,/<section\b[^>]*id="app-admin"[^>]*data-admin-access="pending"/);
@@ -297,7 +298,8 @@ test('Audit uses generated protected skeleton, refresh and localized read-only c
  assert.ok(page.includes(renderAdminAudit()));assert.match(page,/data-audit-refresh/);assert.match(page,/aria-sort="descending"/);
  assert.equal((renderAdminAudit().match(/inspection-skeleton/g)||[]).length,10);
  assert.doesNotMatch(renderAdminAudit(),/data-admin-reset-confirm|data-inspection-preview/);
- assert.ok(planPublicFiles().includes('assets/admin-audit.js'));assert.ok(planPublicFiles().includes('assets/admin-audit.css'));
+ const publicFiles=new Set(planPublicFiles());
+ assert.ok(publicFiles.has('assets/admin-audit.js'));assert.ok(publicFiles.has('assets/admin-audit.css'));
 });
 
 test('Audit reuses Admin dropdowns and non-activating captions',async()=>{
