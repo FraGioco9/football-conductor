@@ -72,10 +72,10 @@ it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contrac
   }),{...service,PLAYER_MODE:mode});
   return {status:response.status,data:await response.json() as any};
  };
- const preview=async()=>{
+ const preview=async(scopes=['players'])=>{
   const response=await handleAdmin(new Request(origin+'/api/admin/reset/preview',{
    method:'POST',headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},
-   body:JSON.stringify({scopes:['players']})
+   body:JSON.stringify({scopes})
   }),service);
   expect(response.status).toBe(200);
   return await response.json() as any;
@@ -88,6 +88,16 @@ it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contrac
  expect(before.generated_players).toHaveLength(3);
  expect(before.player_signed_contracts).toHaveLength(1);
  expect(await preview()).toMatchObject({scopes:['players'],executable:true,confirmation:'RESET PLAYERS',counts:{generated_players:3,player_signed_contracts:1}});
+ expect(await preview(['players','contracts'])).toMatchObject({executable:false,confirmation:null,blockers:['player_reset_select_players_only']});
+ // Reproduce the actual shared DEV symptom in disposable D1 only.
+ await db.prepare('DROP TABLE player_reset_permit').run();
+ expect(await preview()).toMatchObject({executable:false,confirmation:null,blockers:['player_reset_migration_0065_missing']});
+ expect(await reset()).toEqual({status:409,data:{error:{code:'player_reset_migration_0065_missing'}}});
+ expect(await snapshot(owned)).toEqual(before);
+ expect(await snapshot(tables)).toEqual(retained);
+ await db.prepare('CREATE TABLE player_reset_permit (id INTEGER PRIMARY KEY CHECK(id=1))').run();
+ expect(await preview()).toMatchObject({executable:true,confirmation:'RESET PLAYERS'});
+ console.log('RP_DEV_DIAGNOSTICS '+JSON.stringify({mixedScope:true,missing0065:true,missing0065DirectPost:true,unchanged:true}));
  expect((await reset({confirmation:'wrong'})).status).toBe(422);
  expect((await reset(undefined,'invalid')).status).toBeGreaterThanOrEqual(400);
  expect((await reset(undefined,csrf,'production')).status).toBeGreaterThanOrEqual(400);
