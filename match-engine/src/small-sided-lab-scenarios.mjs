@@ -765,6 +765,18 @@ export function resolveLabRuntimeContext(fixture,{collective=false,keeperSingleS
  });
 }
 
+// SE-04B.30: only translate fixture construction scope and diagnostic presence.
+// Native material selection, paired-shoe policy, ordinary lineup fallback and
+// actual snapshot producers stay with their existing core owners.
+export function resolveLabInitialContext(fixture,{collective=false}={}){
+ return freeze({
+  fixturePresent:!!fixture,
+  isolatedCarry:!collective&&(fixture?.id==='dribble-1v1'||fixture?.id==='carry-solo'),
+  activePlayerIds:fixture?.activeIds,
+  stagedPlayers:fixture?fixture.staged:null
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -551,12 +551,13 @@ export function createEngine(RAPIER, input = {}, {
      carryRunwayStart:diagnosticCarryRunwayStart,rotatedCarryDuel:diagnosticBodyRelativeCarryStance&&diagnosticSmallSidedSituation==='dribble-1v1',tapInStart:diagnosticIsolatedShotProfile==='tap-in',firstTimeShot:diagnosticFirstTimeShot,shoulderStart:diagnosticDuelTackleProfile==='shoulder',interceptionStart:diagnosticDuelTackleProfile==='interception',blockStart:diagnosticDuelTackleProfile==='block',movingGroundReceiver:diagnosticMovingGroundReceiver});
  // Locked carry exercises keep their experimental physical setup. Open
  // play uses the same ordinary ball and shoe physics for every fixture.
- const isolatedCarry=!diagnosticCollectiveActions&&(smallSided?.id==='dribble-1v1'||smallSided?.id==='carry-solo');
+ const labInitialContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
+ const isolatedCarry=labInitialContext.isolatedCarry;
  if(typeof diagnosticHistoricalCarryPhysics!=='boolean'||diagnosticHistoricalCarryPhysics&&!isolatedCarry)throw new TypeError('Historical carry materials require isolated carry research');
  const historicalCarryPhysics=isolatedCarry&&(diagnosticHistoricalCarryPhysics||diagnosticIntentDrivenSoloCarryEnabled);
  const contactMaterial=nativeBallGroundContactProfile(historicalCarryPhysics);
- const pairedShoeBridge=usesNativePairedShoeBridge({activePlayerIds:smallSided?.activeIds,legacyGroundCarry:historicalCarryPhysics});
- const stagedShoes=smallSided?smallSided.staged:
+ const pairedShoeBridge=usesNativePairedShoeBridge({activePlayerIds:labInitialContext.activePlayerIds,legacyGroundCarry:historicalCarryPhysics});
+ const stagedShoes=labInitialContext.fixturePresent?labInitialContext.stagedPlayers:
   diagnosticB06bOpeningKickoffEnabled?
    initialB06bOpeningLineup(INITIAL_PLAYERS):
   diagnosticBasicRestartSource!==null?
@@ -1746,7 +1747,7 @@ export function createEngine(RAPIER, input = {}, {
     ...(diagnosticCollectiveActions?{nativeKeeperSnapshots:keeperSnapshots}:{}),
     ...(duelTransition?{duelTransitionSnapshot:()=>duelTransition.snapshot()}:{}),
     ...(collectiveObserver?{collectiveControlSnapshot:()=>collectiveObserver.snapshot()}:{}),
-    ...(smallSided?{
+    ...(labInitialContext.fixturePresent?{
       originalSmallSidedPhysicalShoeIds:()=>shoeBridge.physicalColliderIds,
       originalSmallSidedPhysicalShoeColliderCount:()=>shoeBridge.physicalShoeColliderCount,
       nativeContactMaterialSnapshot:()=>Object.freeze({historicalCarryPhysics,...contactMaterial,shoe:shoeBridge.contactMaterialProfile}),
