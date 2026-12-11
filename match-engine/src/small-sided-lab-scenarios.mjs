@@ -753,6 +753,18 @@ export function resolveLabShoeConstructionContext(fixture,{pairedShoeBridge=fals
  });
 }
 
+// SE-04B.29: translate prevalidated fixture scope used during native execution.
+// No authority is granted here: referee construction, genuine contact/shot
+// witnesses, restart suppression and canonical shielding gates remain in core.
+export function resolveLabRuntimeContext(fixture,{collective=false,keeperSingleShot=false}={}){
+ return freeze({
+  refereeEnabled:!!(fixture?.fullField&&collective),
+  crossGroundContactEnabled:fixture?.id==='cross-pair',
+  keeperSingleShotActorId:keeperSingleShot?fixture.side+'-10':null,
+  shieldParticipantIds:fixture?fixture.activeIds:null
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

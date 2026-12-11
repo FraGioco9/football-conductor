@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext} from './small-sided-lab-scenarios.mjs';
+import {smallSidedSetup,supportsNativeOpenPlay,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -843,7 +843,9 @@ export function createEngine(RAPIER, input = {}, {
   let basicRestartTick = -1;
   // Only the private full-field native session exposes its own original
   // referee ticket; an externally assembled boundary object is not authority.
-  const nativeMatchReferee=smallSided?.fullField&&diagnosticCollectiveActions?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority}):null;
+  const labRuntimeContext=resolveLabRuntimeContext(smallSided,{
+   collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot});
+  const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority}):null;
   const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,boundaryEnabled:diagnosticBasicRestartEnabled,boundaryType:diagnosticBasicRestartSource,kickoffEnabled:diagnosticB06bHalftimeTick!==null});
   let nativeRestartPending=null,nativeRestartTake=null,nativeMatchFrame=null,nativeThrowHands=null;
   let nativePlayedTicks=0,nativeOpeningPlacement=null,nativeOpeningTake=null,nativeHalfPlacement=null,nativeHalfTake=null,nativeAttackPolarity=1;
@@ -875,7 +877,7 @@ export function createEngine(RAPIER, input = {}, {
   // CROSS-01 read-only observation of the original post-step Rapier
   // ground/ball pair. No collider, event queue, solver or force change.
   function crossGroundContactSnapshot(){
-   if(disposed||smallSided?.id!=='cross-pair')
+   if(disposed||!labRuntimeContext.crossGroundContactEnabled)
     throw new TypeError('Original isolated cross ground contact required');
    let geometricContacts=0,solverContacts=0;
    world.contactPair(ballCollider,groundCollider,m=>{
@@ -1067,7 +1069,7 @@ export function createEngine(RAPIER, input = {}, {
        b06bGoalPending!==null||
        (b06bHalftimePlacement!==null&&b06bKickoff===null)))||
        (diagnosticKeeperSingleShot&&keeperSingleShotTick!==null&&
-        shoeBridge.snapshot().started.includes(smallSided.side+'-10')),
+        shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)),
       suppressPhysicalBodyContact:smallBodyGuard?.snapshot()
        .lowerLegBallContacts.length>0||(smallBodyGuard?.snapshot().headBallContacts?.length??0)>0||(smallBodyGuard?.snapshot().aerialControlContacts?.length??0)>0||keeperDives.some(controller=>controller.snapshot().contact===true||controller.snapshot().catchState?.active===true||controller.snapshot().distribution?.tick===tick||controller.snapshot().boundedRelease?.tick===tick)
     });
@@ -1102,7 +1104,7 @@ export function createEngine(RAPIER, input = {}, {
     }
     if(diagnosticKeeperSingleShot&&keeperSingleShotTick===null){
      const shot=actionExecutor?.actionSnapshot();
-     if(shot?.tick===tick&&shot.action==='shot'&&shot.playerId===smallSided.side+'-10'&&
+     if(shot?.tick===tick&&shot.action==='shot'&&shot.playerId===labRuntimeContext.keeperSingleShotActorId&&
        shot.appliedByRapier===true&&shot.actualPhysicsImpulseApplied===true)keeperSingleShotTick=tick;
     }
     if(diagnosticIsolatedShotProfile==='curled'){
@@ -1205,8 +1207,8 @@ export function createEngine(RAPIER, input = {}, {
     const shieldGeometry=[];
     // Record actual post-step shielding geometry only for a current
     // canonical carrier decision, never from fixture or UI labels.
-    if(!restarting&&!otherSurface&&playerFrame&&recorderBody&&smallSided){
-     const participants=playerFrame.players.filter(p=>smallSided.activeIds.includes(p.id));
+    if(!restarting&&!otherSurface&&playerFrame&&recorderBody&&labRuntimeContext.shieldParticipantIds!==null){
+     const participants=playerFrame.players.filter(p=>labRuntimeContext.shieldParticipantIds.includes(p.id));
      const at=body.translation();
      for(const d of playerFrame.smallSidedMovementDecisions??[]){
       if(d.tick!==tick||d.kind!=='carry-ball'||d.originalCanonicalMover!==true||d.readOnly!==true)continue;
@@ -1739,7 +1741,7 @@ export function createEngine(RAPIER, input = {}, {
         bodyBridge.acknowledgeCanonicalResponse(frame)
       }:{})
     }:{}),
-    ...(smallSided?.id==='cross-pair'?{crossGroundContactSnapshot}:{}),
+    ...(labRuntimeContext.crossGroundContactEnabled?{crossGroundContactSnapshot}:{}),
     ...(keeperDive?{keeperDiveSnapshot:()=>keeperDive.snapshot()}:{}),
     ...(diagnosticCollectiveActions?{nativeKeeperSnapshots:keeperSnapshots}:{}),
     ...(duelTransition?{duelTransitionSnapshot:()=>duelTransition.snapshot()}:{}),

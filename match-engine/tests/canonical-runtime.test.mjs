@@ -1370,3 +1370,40 @@ test('SE-04B.28 shoe construction options are translated at the LAB boundary',as
  assert.ok(!core.includes('dribbleAttackerId:smallSided.side'));
  console.log('SE_04B28_SHOE_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
 });
+
+// SE-04B.29: previous runtime scope expressions, not new physical equivalences.
+test('SE-04B.29 runtime fixture scope is translated at the LAB boundary',async()=>{
+ const {smallSidedSetup,resolveLabRuntimeContext,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fixtures=[null];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[
+   ...['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1'].map(id=>[id,{}]),
+   ['pass-pair',{interceptionStart:true}],['defender-1v1',{blockStart:true}],
+   ...AERIAL_LAB_SCENARIOS.map(d=>[d.id,{}])
+  ];
+  for(const [id,extra] of specs)fixtures.push(smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,...extra}));
+ }
+ let configurations=0,comparisons=0,ordinaryConfigurations=0;
+ for(const fixture of fixtures)for(const collective of [false,true])for(const keeperSingleShot of [false,true]){
+  if(!fixture&&keeperSingleShot){assert.throws(()=>resolveLabRuntimeContext(fixture,{collective,keeperSingleShot}),TypeError);continue;}
+  const actual=resolveLabRuntimeContext(fixture,{collective,keeperSingleShot});
+  assert.equal(actual.refereeEnabled,Boolean(fixture?.fullField&&collective));comparisons++;
+  assert.equal(actual.crossGroundContactEnabled,fixture?.id==='cross-pair');comparisons++;
+  assert.equal(actual.keeperSingleShotActorId,keeperSingleShot?fixture.side+'-10':null);comparisons++;
+  assert.equal(actual.shieldParticipantIds,fixture?fixture.activeIds:null);comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+  configurations++;if(fixture===null)ordinaryConfigurations++;
+ }
+ assert.equal(fixtures.length,177);assert.equal(configurations,706);assert.equal(comparisons,3530);assert.equal(ordinaryConfigurations,2);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.ok(core.includes('resolveLabRuntimeContext(smallSided,{'));
+ assert.ok(core.includes('labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05'));
+ assert.ok(core.includes('if(disposed||!labRuntimeContext.crossGroundContactEnabled)'));
+ assert.ok(core.includes('labRuntimeContext.crossGroundContactEnabled?{crossGroundContactSnapshot}'));
+ assert.ok(core.includes('shot.playerId===labRuntimeContext.keeperSingleShotActorId'));
+ assert.ok(core.includes('started.includes(labRuntimeContext.keeperSingleShotActorId)'));
+ assert.ok(core.includes('labRuntimeContext.shieldParticipantIds.includes(p.id)'));
+ assert.ok(!core.includes('smallSided.side+\'-10\''));
+ assert.ok(!core.includes('smallSided?.id===\'cross-pair\''));
+ console.log('SE_04B29_RUNTIME_SCOPE_BOUNDARY '+JSON.stringify({fixtures:fixtures.length-1,configurations,comparisons,ordinaryConfigurations,independentWorldMatches:0,status:'PASS'}));
+});
