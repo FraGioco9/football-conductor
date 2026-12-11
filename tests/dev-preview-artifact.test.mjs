@@ -7,7 +7,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,unlin
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
 import {tmpdir} from "node:os";
-import {repositoryRoot,planPublicFiles,stagePublicArtifact,assertPublicArtifact,isAllowlistedPublicPath} from "../tools/publication-guard.mjs";
+import {repositoryRoot,planPublicFiles,stagePublicArtifact,assertPublicArtifact,isAllowlistedPublicPath,listFiles} from "../tools/publication-guard.mjs";
 import {ARTIFACT_CONTRACTS,DEBUG_SEASONS,assertArtifactContract,planProtectedDebugFiles,
  assertProtectedDebugArtifact,stageProtectedDebugArtifact} from "../tools/dev-preview-artifact.mjs";
 
@@ -31,22 +31,40 @@ function sandbox() {
 // Only these three read-only synthetic consumers share the same verified pair.
 // Real-source staging, mutation, missing-source and overwrite cases stay isolated.
 let sharedPair;
+function artifactFingerprint(root){
+ // The verifier runs independently once, then every reuse proves the exact same
+ // manifest and bytes (including absence of symlinks) rather than replanning.
+ const hash=createHash('sha256');
+ for(const path of listFiles(root)){
+  const bytes=readFileSync(join(root,path));
+  hash.update(JSON.stringify([path,bytes.length]));hash.update(bytes);
+ }
+ return hash.digest('hex');
+}
+function assertReadOnlyPair(pair){
+ assert.equal(artifactFingerprint(pair.protectedPath),pair.protectedFingerprint,'protected fixture changed');
+ assert.equal(artifactFingerprint(pair.publicPath),pair.publicFingerprint,'public fixture changed');
+}
 function readOnlyArtifactPair(){
- if(sharedPair)return sharedPair;
+ if(sharedPair){assertReadOnlyPair(sharedPair);return sharedPair;}
  const fixture=sandbox();
  const {root,debugRoot,protectedPath,publicPath}=fixture;
  try{
   const planned=planProtectedDebugFiles(repositoryRoot,{debugRoot});
   const files=stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
   assert.deepEqual(files,planned);
-  assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),planned);
+  const verifiedProtected=assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot});
+  assert.deepEqual(verifiedProtected,planned);
   const publicFiles=stagePublicArtifact(repositoryRoot,publicPath);
-  assert.deepEqual(assertPublicArtifact(publicPath),publicFiles);
-  sharedPair={...fixture,planned,files,publicFiles};
+  const verifiedPublic=assertPublicArtifact(publicPath);
+  assert.deepEqual(verifiedPublic,publicFiles);
+  sharedPair=Object.freeze({...fixture,planned:Object.freeze(planned),files:Object.freeze(files),publicFiles:Object.freeze(publicFiles),
+   verifiedProtected:Object.freeze(verifiedProtected),verifiedPublic:Object.freeze(verifiedPublic),
+   protectedFingerprint:artifactFingerprint(protectedPath),publicFingerprint:artifactFingerprint(publicPath)});
   return sharedPair;
  }catch(error){rmSync(root,{recursive:true,force:true});throw error;}
 }
-test.after(()=>{if(sharedPair)rmSync(sharedPair.root,{recursive:true,force:true});});
+test.after(()=>{if(sharedPair)try{assertReadOnlyPair(sharedPair);}finally{rmSync(sharedPair.root,{recursive:true,force:true});}});
 
 test("DEBUG-INFRA-01: contracts are explicit; protected files are never public",()=>{
  assert.deepEqual(ARTIFACT_CONTRACTS,["public","protected_debug"]);
@@ -62,9 +80,9 @@ test("DEBUG-INFRA-01: contracts are explicit; protected files are never public",
 });
 
 test("DEBUG-INFRA-02: protected contract is a separately verified, nonpublic artifact",()=>{
- const {debugRoot,protectedPath,publicPath,planned,files,publicFiles}=readOnlyArtifactPair();
+ const {protectedPath,publicPath,planned,files,publicFiles,verifiedProtected,verifiedPublic}=readOnlyArtifactPair();
  assert.deepEqual(files,planned);
- assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),planned);
+ assert.deepEqual(verifiedProtected,planned);
  const manifest=JSON.parse(readFileSync(join(protectedPath,"__fc_dev__","artifact-manifest.json"),"utf8"));
  assert.equal(manifest.schemaVersion,1);
  assert.equal(manifest.contract,"protected_debug");
@@ -99,7 +117,7 @@ test("DEBUG-INFRA-02: protected contract is a separately verified, nonpublic art
  const landing=readFileSync(join(protectedPath,"index.html"));
  assert.ok(landing.equals(readFileSync(join(repositoryRoot,"index.html"))));
  assert.throws(()=>assertPublicArtifact(protectedPath),/Not allowlisted/);
- assert.deepEqual(assertPublicArtifact(publicPath),publicFiles);
+ assert.deepEqual(verifiedPublic,publicFiles);
  for(const prefix of ["__fa_dev__","__fc_dev__"])assert.equal(existsSync(join(publicPath,prefix)),false);
 });
 
@@ -210,10 +228,10 @@ test('DEBUG-FIRST-PAINT: DEV defaults are gated synchronously and failure cannot
 });
 
 test("DEBUG-SEASONS-01: protected Preview supports six fictional seasons without changing public bytes",()=>{
- const {debugRoot,protectedPath,publicPath,files:staged}=readOnlyArtifactPair();
+ const {protectedPath,publicPath,files:staged,publicFiles,verifiedProtected,verifiedPublic}=readOnlyArtifactPair();
  assert.deepEqual(DEBUG_SEASONS,[1,2,3,4,5,6]);
- assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),staged);
- assertPublicArtifact(publicPath);
+ assert.deepEqual(verifiedProtected,staged);
+ assert.deepEqual(verifiedPublic,publicFiles);
  const directory="competitions";
  const index=readFileSync(join(protectedPath,directory,"index.html"),"utf8");
  assert.doesNotMatch(index,/data-dev-latest-season/);
@@ -288,8 +306,9 @@ test("PUBLIC-03: canonical Cloudflare staging uses guarded public assets, never 
  try{
   stagePublicArtifact(repositoryRoot,publicPath);
   stageProtectedDebugArtifact(repositoryRoot,protectedPath);
-  assert.deepEqual(assertPublicArtifact(publicPath),planPublicFiles());
-  assert.ok(planPublicFiles().includes('404.html'));
+  const plannedPublic=planPublicFiles();
+  assert.deepEqual(assertPublicArtifact(publicPath),plannedPublic);
+  assert.ok(plannedPublic.includes('404.html'));
   assert.ok(existsSync(join(publicPath,'404.html')));
   assert.ok(existsSync(join(protectedPath,'404.html')));
   assert.deepEqual(assertProtectedDebugArtifact(protectedPath),planProtectedDebugFiles());

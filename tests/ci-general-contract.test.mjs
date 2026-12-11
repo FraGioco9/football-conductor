@@ -49,7 +49,7 @@ test('General site partition executes every contract once on the five fixed isol
   const siteStep='run: node tools/ci-general.mjs site '+lane+'\n';
   assert.ok(block.includes(siteStep),lane);
   const install=block.search(/run: npm (?:--prefix \S+ ci|install)\b/);
-  if(lane!=='source')assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
+  if(lane!=='source'||install>=0)assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
  }
  assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
  const fresh='tests/new-general-contract.test.mjs';
@@ -59,6 +59,20 @@ test('General site partition executes every contract once on the five fixed isol
  assert.throws(()=>partitionSite(policy.site,{backend:['tests/missing.test.mjs']}));
  assert.throws(()=>partitionSite(policy.site,{unexpected:[policy.site[0]]}));
  assert.throws(()=>partitionSite(policy.site,{}));
+});
+
+test('General pure backend contracts use both deterministic partitions; FULL keeps the unpartitioned runner',()=>{
+ for(const lane of ['source','backend']){
+  const job=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+  assert.ok(job,lane);
+  assert.equal((job.match(/npm --prefix backend run test:contracts -- general-(?:source|backend)/g)||[]).length,1);
+  assert.ok(job.includes('npm --prefix backend run test:contracts -- general-'+lane));
+  assert.ok(job.indexOf('npm --prefix backend ci')<job.indexOf('npm --prefix backend run test:contracts'));
+ }
+ assert.equal((workflow.match(/npm --prefix backend run test:contracts/g)||[]).length,2);
+ const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
+ assert.match(full,/npm --prefix backend run test:contracts(?:\s|$)/);
+ assert.doesNotMatch(full,/test:contracts -- general-/);
 });
 
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{
