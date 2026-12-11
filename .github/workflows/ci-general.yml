@@ -37,7 +37,7 @@ jobs:
           node tools/ci-general.mjs syntax
           node tools/generate-app-pages.mjs --check
       - name: General site contracts
-        run: node tools/ci-general.mjs site
+        run: node tools/ci-general.mjs site source
   backend:
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
@@ -56,6 +56,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: General site contracts — publication
+        run: node tools/ci-general.mjs site backend
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix backend run typecheck
       - run: npm --prefix backend run test:contracts
@@ -79,6 +81,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: General site contracts — environment isolation
+        run: node tools/ci-general.mjs site runtime
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: Local API, authorization and data contracts
         run: node tools/ci-general.mjs runtime
@@ -102,6 +106,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: match-engine/package-lock.json
+      - name: General site contracts — match presentation and simulation
+        run: node tools/ci-general.mjs site engine
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix match-engine test
   browser:
@@ -126,6 +132,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: General site contracts — protected presentation
+        run: node tools/ci-general.mjs site browser
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
       - name: Local navigation, rendering and account access
         run: node tools/ci-general-browser.mjs

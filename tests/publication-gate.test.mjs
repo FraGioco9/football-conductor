@@ -7,6 +7,22 @@ import {approvedPortraitPaths,PORTRAIT_RELEASE_SCHEMA} from "../tools/portrait-r
 import {tmpdir} from "node:os";
 import {repositoryRoot,planPublicFiles,assertPublicArtifact,stagePublicArtifact,isAllowlistedPublicPath,publicRequestFile} from "../tools/publication-guard.mjs";
 
+// One verified, read-only dependency fixture; destructive and target-specific
+// cases below still build their own independent artifacts.
+let dependencyArtifact;
+function stagedDependencies(){
+ if(dependencyArtifact)return dependencyArtifact.target;
+ const root=mkdtempSync(join(tmpdir(),"fc-public-dependencies-"));
+ const target=join(root,"public");
+ try{
+  const staged=stagePublicArtifact(repositoryRoot,target);
+  assert.deepEqual(assertPublicArtifact(target),staged);
+  dependencyArtifact={root,target};
+  return target;
+ }catch(error){rmSync(root,{recursive:true,force:true});throw error;}
+}
+test.after(()=>{if(dependencyArtifact)rmSync(dependencyArtifact.root,{recursive:true,force:true});});
+
 test("PLAYER-AUTH public artifact includes only the approved account pages and scripts",()=>{
  const files=planPublicFiles();
  const pages=["account/index.html","account/login/index.html","account/recover/index.html","account/register/index.html","account/verify-email/index.html"];
@@ -83,15 +99,10 @@ test("INT24-PUBLIC: shared rules and stats are self-contained public dependencie
  for(const path of ["tools/competition-catalogue.mjs","data/international-competitions.json","backend/catalogues/season-1.participants.json","backend/catalogues/season-1.candidate.json","backend/catalogues/season-1.approval.json","backend/src/approved-season-one.ts","backend/tools/season-one-candidate.mts","tools/dev-competition-stats-data.mjs"]){
   assert.ok(!publicFiles.includes(path),"private source must not publish: "+path);
  }
- const root=mkdtempSync(join(tmpdir(),"int24-public-contract-"));
- try{
-  const target=join(root,"public");
-  const staged=stagePublicArtifact(repositoryRoot,target);
-  assert.deepEqual(assertPublicArtifact(target),staged);
-  for(const name of assets)assert.ok(existsSync(join(target,"assets",name)));
-  for(const prefix of ["__fa_dev__","__fc_dev__"])assert.ok(!existsSync(join(target,prefix)));
-  assert.ok(!existsSync(join(target,"tools")));
- }finally{rmSync(root,{recursive:true,force:true})}
+ const target=stagedDependencies();
+ for(const name of assets)assert.ok(existsSync(join(target,"assets",name)));
+ for(const prefix of ["__fa_dev__","__fc_dev__"])assert.ok(!existsSync(join(target,prefix)));
+ assert.ok(!existsSync(join(target,"tools")));
 });
 
 test("#605: shipped Club Fixtures includes the published match-reference module and its imports",()=>{
@@ -99,13 +110,9 @@ test("#605: shipped Club Fixtures includes the published match-reference module 
  for(const path of ["assets/club-fixtures-source.mjs","assets/published-match-links.mjs","assets/match-references.mjs","assets/club-competition-catalogue.mjs"]){
   assert.ok(files.includes(path),"required browser import missing from public artifact: "+path);
  }
- const root=mkdtempSync(join(tmpdir(),"fc-605-fixtures-artifact-"));
- try{
-  const destination=join(root,"public");
-  stagePublicArtifact(repositoryRoot,destination);
-  for(const path of ["assets/club-fixtures-source.mjs","assets/published-match-links.mjs","assets/match-references.mjs","assets/club-competition-catalogue.mjs"])
-   assert.ok(existsSync(join(destination,path)),"missing staged fixture dependency: "+path);
- }finally{rmSync(root,{recursive:true,force:true})}
+ const destination=stagedDependencies();
+ for(const path of ["assets/club-fixtures-source.mjs","assets/published-match-links.mjs","assets/match-references.mjs","assets/club-competition-catalogue.mjs"])
+  assert.ok(existsSync(join(destination,path)),"missing staged fixture dependency: "+path);
 });
 
 test("PUBLIC-01: only explicit public assets are eligible; demo fixture is excluded",()=>{
