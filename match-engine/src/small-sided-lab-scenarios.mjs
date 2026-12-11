@@ -707,6 +707,17 @@ export function resolveLabExecutorContext(fixture,{keeperSingleShot=false,autono
  });
 }
 
+// SE-04B.25: translate the fixture's keeper construction scope only.
+ // Actor objects and roster ordering are retained; physical dives, grip,
+ // contact and per-tick authority stay in their existing native owners.
+export function resolveLabKeeperConstructionContext(fixture,stagedPlayers,{bodyGuardEnabled=false,collective=false}={}){
+ const nativeKeeperActors=bodyGuardEnabled?(collective?
+  stagedPlayers.filter(p=>fixture.activeIds.includes(p.id)&&p.role==='goalkeeper'):
+  (fixture?.id==='keeper-1v1'||fixture?.blockStart)?
+   stagedPlayers.filter(p=>p.id===fixture.opponent+'-1'):[]):[];
+ return freeze({nativeKeeperActors,nativeOpenPlayIds:collective&&nativeKeeperActors.length?fixture.activeIds:null});
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
