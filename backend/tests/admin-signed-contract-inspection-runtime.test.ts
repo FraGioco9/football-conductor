@@ -64,6 +64,63 @@ it('returns protected, paginated signed-term inspection and canonical club label
  expect((await call('GET','?playerId=99')).status).toBe(404);
 });
 
+
+it('RC_RUNTIME_RESET: standalone contracts reset preserves unrelated rows and fails closed',async()=>{
+ const send=async(path:string,payload:unknown,csrfOverride=csrf,mode='local',cookie=token,requestOrigin=origin)=>{
+  const response=await handleAdmin(new Request(origin+path,{
+   method:'POST',headers:{Cookie:'fc_player_local='+cookie,Origin:requestOrigin,'Content-Type':'application/json','X-CSRF-Token':csrfOverride},
+   body:JSON.stringify(payload)
+  }),{...service,PLAYER_MODE:mode});
+  return {status:response.status,data:await response.json() as any};
+ };
+ const preview=async(scopes=['contracts'])=>(await send('/api/admin/reset/preview',{scopes})).data;
+ const input=(p:any)=>({confirmation:p.confirmation,expectedGeneration:p.world.generation,expectedRevision:p.world.revision,expiresAt:p.expiresAt,previewToken:p.previewToken});
+ const reset=(p:any,csrfOverride=csrf,mode='local',cookie=token,requestOrigin=origin)=>send('/api/admin/contracts/reset',p,csrfOverride,mode,cookie,requestOrigin);
+ const schema=(await db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").all<{name:string}>()).results;
+ const retained=schema.map(x=>x.name).filter(n=>n!=='player_signed_contracts');
+ const snapshot=async(names:string[])=>Object.fromEntries(await Promise.all(names.map(async name=>[name,(await db.prepare('SELECT * FROM "'+name+'"').all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
+ const all=()=>snapshot([...retained,'player_signed_contracts']);
+ const before=await all();
+ expect(before.generated_players).toHaveLength(3);
+ expect(before.player_signed_contracts).toHaveLength(1);
+ expect(await preview(['contracts','sporting'])).toMatchObject({executable:false,blockers:['contract_reset_select_contracts_only']});
+ expect(await preview(['contracts','players'])).toMatchObject({executable:false,blockers:['player_reset_select_players_only']});
+ expect(await preview(['contracts','economy'])).toMatchObject({executable:false});
+ const first=await preview();
+ expect(first).toMatchObject({executable:true,confirmation:'RESET CONTRACTS',counts:{player_signed_contracts:1,generated_players:3}});
+ expect((await reset({confirmation:'RESET CONTRACTS'})).status).toBe(422);
+ for(const res of [await reset({...input(first),confirmation:'wrong'}),await reset({...input(first),previewToken:'0'.repeat(64)}),
+  await reset({...input(first),expiresAt:1}),await reset(input(first),'invalid'),await reset(input(first),csrf,'production'),
+  await reset(input(first),csrf,'local','0'.repeat(64)),await reset(input(first),csrf,'local',token,'https://example.invalid')])
+  expect(res.status).toBeGreaterThanOrEqual(400);
+ expect(await all()).toEqual(before);
+ // A second test term changes the signed inventory without changing the world.
+ await seedSignedTestTerm(db,generation,2,'IT-2',0,now,'rc-second-fixture');
+ expect((await reset(input(first))).data).toEqual({error:{code:'stale_reset_preview'}});
+ const latest=await preview();
+ expect(latest.counts.player_signed_contracts).toBe(2);
+ // A restrictive FK on the last row aborts the entire batch, including permit.
+ await db.prepare('CREATE TABLE rc_runtime_protected(contract_id INTEGER REFERENCES player_signed_contracts(id) ON DELETE RESTRICT)').run();
+ await db.prepare('INSERT INTO rc_runtime_protected SELECT MAX(id) FROM player_signed_contracts').run();
+ const beforeFailure=await all();
+ expect(await reset(input(latest))).toEqual({status:409,data:{error:{code:'contract_reset_blocked'}}});
+ expect(await all()).toEqual(beforeFailure);
+ expect((await db.prepare('SELECT * FROM player_reset_permit').all()).results).toEqual([]);
+ await db.prepare('DROP TABLE rc_runtime_protected').run();
+ const keep=await snapshot(retained);
+ // The financial/contract dependencies must remain guarded at execution as well.
+ const receipt=await reset(input(latest));
+ expect(receipt).toEqual({status:200,data:{reset:true,deletedContracts:2}});
+ expect(await snapshot(retained)).toEqual(keep);
+ expect((await db.prepare('SELECT * FROM player_signed_contracts').all()).results).toEqual([]);
+ expect((await db.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
+ expect((await reset(input(latest))).data).toEqual({error:{code:'stale_reset_preview'}});
+ expect(await preview()).toMatchObject({executable:true,counts:{generated_players:3,player_signed_contracts:0}});
+ // Restore the pre-existing runtime fixture for the independent RP regression.
+ await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
+ console.log('RC_RUNTIME_RESET '+JSON.stringify({contracts:2,playersPreserved:3,retainedTables:retained.length,rollback:true,stalePreview:true,localOnly:true}));
+});
+
 it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contracts, with atomic rollback',async()=>{
  const reset=async(payload:unknown={confirmation:'RESET PLAYERS'},csrfOverride=csrf,mode='local',cookie=token)=>{
   const response=await handleAdmin(new Request(origin+'/api/admin/players/reset',{

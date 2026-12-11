@@ -31,6 +31,7 @@ import {closeSeasonLineupV1 as closeSeason} from './season-close-command-lineup-
 import {archiveSeasonLineupV1 as archiveSeason} from './season-archive-command-lineup-v1.ts';
 import {resetPlayers,playerResetSchemaBlockers} from './reset-players-command.ts';
 import {prepareSportingReset,executeSportingReset} from './sporting-reset-preview.ts';
+import {prepareContractsReset,executeContractsReset} from './reset-contracts-command.ts';
 import {resetScopes,parseResetScopes,previewAdminReset,readAdminEconomySummary,readAdminEconomyReconciliation,readAdminEconomyPeriods,parseEconomySummaryQuery,parseEconomyPage,readAdminEconomyClubs,readAdminEconomyLedger} from './admin-inspection.ts';
 import {economicAssert,financeSessionGuard} from './economic-ledger.ts';
 import {sessionGuard} from './command-guards.ts';
@@ -120,6 +121,15 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
      if(blockers.length)return json(200,{...preview,blockers});
      return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
     }
+    if(scopes.includes('contracts')&&!scopes.includes('economy')){
+     if(scopes.length!==1)return json(200,{...preview,blockers:['contract_reset_select_contracts_only']});
+     if(!['local','preview'].includes(env.PLAYER_MODE??''))return json(200,{...preview,blockers:['contract_reset_environment']});
+     try{return json(200,await prepareContractsReset(db,session,now,preview))}
+     catch(error){
+      if(error instanceof ApiError&&(error.status===401||error.status===403))throw error;
+      return json(200,{...preview,blockers:[error instanceof ApiError&&error.status===409?error.code:'contract_reset_unavailable']});
+     }
+    }
     if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.world.seasonNumber===0||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
     try{return json(200,await prepareSportingReset(db,session,now))}
     catch(error){
@@ -200,6 +210,10 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(new URL(request.url).search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));
+  }
+  if(path==='/api/admin/contracts/reset'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   return json(200,await executeContractsReset(db,session,await readJsonBody(request),now));
   }
   if(path==='/api/admin/players/reset'){
    if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
