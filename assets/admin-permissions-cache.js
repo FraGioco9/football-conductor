@@ -13,7 +13,7 @@
   const clear=()=>{try{storage?.removeItem(KEY)}catch{/* fail closed */}};
   try{
    const kind=win.performance?.getEntriesByType?.('navigation')?.[0]?.type;
-   if(kind==='reload'||(!kind&&win.performance?.navigation?.type===1))clear();
+   if(kind==='reload'||kind==='back_forward'||(!kind&&[1,2].includes(win.performance?.navigation?.type)))clear();
   }catch{/* unsupported navigation API */}
   return {
    read(){
