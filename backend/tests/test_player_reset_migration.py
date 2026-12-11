@@ -167,9 +167,14 @@ class PlayerResetMigrationTest(unittest.TestCase):
             post,schema_after,ledger_after=capture()
             self.assertEqual(ledger_after,ledger_before+[(name,)])
             self.assertEqual(post.pop('player_reset_permit'),[])
-            new_ledger=post.pop('d1_migrations')
-            old_ledger=pre.pop('d1_migrations')
+            # Snapshot rows use repr ordering for mixed SQLite value types.
+            # Ledger IDs are numeric: compare by ID, including all columns.
+            new_ledger=sorted(post.pop('d1_migrations'),key=lambda row:row[0])
+            old_ledger=sorted(pre.pop('d1_migrations'),key=lambda row:row[0])
+            self.assertEqual(len(new_ledger),len(old_ledger)+1)
             self.assertEqual(new_ledger[:-1],old_ledger)
+            self.assertEqual(new_ledger[-1][1],name)
+            self.assertGreater(new_ledger[-1][0],old_ledger[-1][0])
             self.assertEqual(pre,post)
             self.assertEqual(len(post['generated_players']),1)
             self.assertEqual(len(post['player_signed_contracts']),1)
