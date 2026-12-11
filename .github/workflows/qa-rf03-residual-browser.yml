@@ -1,0 +1,193 @@
+name: RF-03 residual browser QA (isolated exact source)
+on:
+  push:
+    branches: [qa/rf03-residual-browser-c3de300]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: RF03 ${{ matrix.suite }} (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --add-host=app.localhost:127.0.0.1
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        suite: [admin-settings, native-bfcache]
+    env:
+      EXPECTED_SHA: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      FC_ADMIN_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c3de300cb66e0bcd012e80bcb6e6d35592ce853b
+          persist-credentials: false
+      - name: Verify original PR source (not harness commit)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          echo "RF03_EXACT_SOURCE $EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install same pinned engine as Periodic Full
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fc-player-browser" --no-package-lock --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/fc-player-browser/node_modules/.bin/playwright" install "$FC_ADMIN_ENGINE"
+          echo "FC_ADMIN_PLAYWRIGHT=$RUNNER_TEMP/fc-player-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Dedicated Admin Settings original suite
+        if: matrix.suite == 'admin-settings'
+        run: node tools/ci-run.mjs admin-settings -- node --experimental-strip-types tests/admin-settings-browser.mjs
+      - name: Native BFCache only (real loopback HTTP, unmodified headers)
+        if: matrix.suite == 'native-bfcache'
+        run: |
+          node --input-type=module <<'RF03_NATIVE_EOF'
+          import assert from 'node:assert/strict';
+          import {once} from 'node:events';
+          import {createPreviewServer} from './tools/dev-standings-preview.mjs';
+          import {pathToFileURL} from 'node:url';
+          const engine=process.env.FC_ADMIN_ENGINE;
+          const pw=await import(pathToFileURL(process.env.FC_ADMIN_PLAYWRIGHT).href);
+          const origin='http://app.localhost:2000';
+          const gen='/admin/players',preview='/admin/players/preview';
+          const csrf='fixture-csrf', id='11111111-1111-4111-8111-111111111111';
+          const candidate={preview_id:'trial-0001',display_name:'Luca Rossi',nationality:'ITA',age:18,initial_age:18,primary_position:'ST',secondary_positions:[],preferred_foot:'right',height_cm:180,attributes:{shooting:70},market_value_cc:1000};
+          const granted=['admin.access','admin.world.read','admin.world.write'];
+          let options,allow,permissionReads,draftReads,previewCalls,commitCalls,fixtureErrors;
+          const reset=()=>{options={count:1,primaryNationality:'ITA',seed:'historical-seed',birthplaceEnabled:true};allow=true;permissionReads=draftReads=previewCalls=commitCalls=0;fixtureErrors=[];};
+          reset();
+          const server=createPreviewServer({subdomains:true,devPreview:false});
+          const serve=server.listeners('request')[0];
+          server.removeAllListeners('request');
+          server.on('request',async(req,res)=>{
+           const path=new URL(req.url,origin).pathname;
+           const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'private, no-store'});res.end(JSON.stringify(data));};
+           try{
+            if(path==='/rf03-bfcache-away'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><title>Local test destination</title><p>Local test destination</p>');return;}
+            if(!path.startsWith('/api/'))return await serve(req,res);
+            if(path==='/api/account/permissions'){permissionReads++;return json(200,{permissions:allow?granted:[]});}
+            if(path==='/api/account/session')return json(200,{authenticated:true,actor:{id:'fixture-player'},csrfToken:csrf,permissions:allow?granted:[],profile:{username:'synthetic_player'}});
+            if(path==='/api/admin/session')return json(allow?200:403,allow?{actor:{id:'fixture-admin'},csrfToken:csrf}:{});
+            if(path==='/api/world')return json(503,{});
+            if(path==='/api/admin/players/commit'){commitCalls++;throw Error('Unexpected commit');}
+            if(path==='/api/admin/players/preview'||path==='/api/admin/players/draft'){
+             assert.equal(req.method,'POST');
+             assert.equal(req.headers['x-csrf-token'],csrf);
+             assert.equal(req.headers['x-fc-player-replay-version'],'1');
+             assert.ok(allow,'protected POST after revocation');
+             const chunks=[];for await(const chunk of req)chunks.push(chunk);
+             const payload=JSON.parse(Buffer.concat(chunks).toString());
+             if(path.endsWith('/preview')){
+              previewCalls++;
+              assert.deepEqual(Object.keys(payload),['options']);
+              assert.equal(payload.options.seed,'manual-native');
+              options={...payload.options,birthplaceEnabled:true};
+              return json(200,{draftId:id,summary:{count:1,seed:options.seed,countries:{ITA:1}},candidates:[candidate]});
+             }
+             draftReads++;assert.deepEqual(payload,{draftId:id});
+             return json(200,{ccDenomination:'cc-denomination-v2',draftId:id,status:'preview',summary:{count:1,seed:options.seed,countries:{ITA:1}},options,candidates:[candidate]});
+            }
+            return json(404,{});
+           }catch(e){fixtureErrors.push(String(e));if(!res.headersSent)json(500,{error:'fixture-error'});else res.end();}
+          });
+          server.listen(2000,'127.0.0.1');await once(server,'listening');
+          const browser=await pw[engine].launch({headless:true,...(engine==='chromium'?{ignoreDefaultArgs:['--disable-back-forward-cache']}: {})});
+          const errors=[];
+          const records=[];
+          const marker=()=>({id:window.__rf03Document,events:window.__rf03Events,reason:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()??null});
+          const previewPath=preview+'?draftId='+id;
+          const row='[data-admin-preview-rows] tr:not(.app-players-loading-row) a';
+          const generate='[data-admin-players-preview]';
+          const seed='[data-players-option="seed"]';
+          async function contextRun(name,fn){
+           reset();
+           const context=await browser.newContext({viewport:{width:1440,height:900},locale:'en'});
+           try{
+            await context.addInitScript(()=>{
+             localStorage.setItem('football-conductor:language','en');
+             localStorage.setItem('football-conductor:theme','light');
+             window.__rf03Document=Math.random().toString(36);
+             window.__rf03Events=[];
+             addEventListener('pageshow',event=>window.__rf03Events.push({persisted:event.persisted,trusted:event.isTrusted}));
+            });
+            const page=await context.newPage();const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
+            const open=async path=>{const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(response?.status(),200);console.log('RF03_HTTP '+JSON.stringify({name,path,cache:response.headers()['cache-control']}));};
+            const restore=async(before,direction,path)=>{
+             const count=permissionReads;
+             if(direction==='back')await page.goBack({waitUntil:'commit'});else await page.goForward({waitUntil:'commit'});
+             await page.waitForFunction(p=>location.pathname===p,path);
+             await page.waitForFunction(()=>window.__rf03Events?.length>0);
+             const after=await page.evaluate(marker);
+             console.log('RF03_NATIVE_OBSERVATION '+JSON.stringify({engine,name,direction,before,after}));
+             assert.equal(after.id,before.id,'Document was reloaded; native BFCache not demonstrated');
+             assert.ok(after.events.some(e=>e.persisted&&e.trusted),'No trusted persisted pageshow');
+             await expectPoll(()=>permissionReads>count,'fresh permission check');
+            };
+            await fn({page,open,restore});
+            assert.equal(commitCalls,0);assert.deepEqual(fixtureErrors,[]);assert.deepEqual(pageErrors,[]);
+            records.push({name,permissionReads,draftReads,previewCalls,commitCalls});console.log('RF03_NATIVE_CASE PASS '+name);
+           }catch(e){errors.push({name,error:String(e),fixtureErrors});console.error('RF03_NATIVE_CASE FAIL '+name,e);}
+           finally{await context.close();}
+          }
+          async function expectPoll(fn,label){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,25));}throw Error('Timeout: '+label);}
+          const readyGenerator=page=>page.waitForFunction(s=>{const el=document.querySelector(s);return el&&!el.disabled&&!el.closest('[hidden]');},generate);
+          try{
+           await contextRun('generator-preview-native-back-forward',async({page,open,restore})=>{
+            await open(gen);await readyGenerator(page);
+            await page.locator('[data-players-option="count"]').fill('1');await page.locator(seed).fill('manual-native');
+            await page.evaluate(()=>history.replaceState({...history.state,rf03NativeUnrelated:'preserved'},''));
+            const original=await page.evaluate(marker);
+            await page.locator(generate).click();await page.locator(row).waitFor({state:'visible'});
+            assert.equal(new URL(page.url()).pathname,preview);assert.equal(previewCalls,1);assert.equal(draftReads,1);
+            const draftDoc=await page.evaluate(marker);
+            await restore(original,'back',gen);await readyGenerator(page);
+            assert.equal(await page.locator(seed).inputValue(),'manual-native');
+            assert.equal(await page.evaluate(()=>history.state.rf03NativeUnrelated),'preserved');
+            assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'fcAdminGeneratorReplay')),false);
+            assert.equal(previewCalls,1);
+            const reads=draftReads;
+            await restore(draftDoc,'forward',preview);await page.locator(row).waitFor({state:'visible'});
+            assert.ok(draftReads>reads,'Draft must be reauthorized and read on restore');assert.equal(previewCalls,1);
+           });
+           for(const target of [gen,previewPath])await contextRun('revoke-'+(target===gen?'generator':'preview'),async({page,open,restore})=>{
+            await open(target);
+            if(target===gen)await readyGenerator(page);else await page.locator(row).waitFor({state:'visible'});
+            const before=await page.evaluate(marker),reads=draftReads;
+            await open('/rf03-bfcache-away');
+            allow=false;
+            await restore(before,'back',target===gen?gen:preview);
+            if(target===gen){
+             await page.locator('#app-admin[data-admin-access="denied"]').waitFor({state:'attached'});
+             assert.equal(await page.locator('#app-admin').isVisible(),false);
+             assert.equal(await page.locator(generate).isDisabled(),true);
+            }else{
+             await page.waitForFunction(()=>window.fcAdminAccess===false);
+             assert.equal(await page.locator(row).count(),0);
+             assert.equal(await page.locator('[data-admin-players-commit]').isDisabled(),true);
+             assert.equal(await page.locator('[data-admin-preview-regenerate]').isDisabled(),true);
+            }
+            assert.equal(draftReads,reads);assert.equal(previewCalls,0);
+           });
+           console.log('RF03_NATIVE_REPORT '+JSON.stringify({engine,records,errors}));
+           assert.deepEqual(errors,[]);
+           console.log('RF03_NATIVE_BFCACHE PASS '+engine);
+          }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+          RF03_NATIVE_EOF
+      - name: Verify tracked PR source still unchanged
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Upload dedicated diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rf03-${{ matrix.suite }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/fc-ci-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
