@@ -144,9 +144,17 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   // Restore ONLY the synthetic fixture's exact payloads to exercise a second,
   // full successful application via the REST adapter. All other data stay put.
   const restore=before.players.map(row=>({id:row.id,payload:row.payload_json}));
-  for(let i=0;i<restore.length;i+=128)await handle.db.prepare(`WITH input AS MATERIALIZED(SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.payload') AS payload FROM json_each(?))
-   UPDATE generated_players SET payload_json=(SELECT payload FROM input WHERE input.id=generated_players.id) WHERE id IN (SELECT id FROM input)`).bind(JSON.stringify(restore.slice(i,i+128))).run();
+  // Test fixture restoration only: identical 128-row SQL chunks, submitted
+  // together to disposable Miniflare instead of 50 separate transport calls.
+  // Never change production REMOTE_FORMATION_CHUNK or operator transactions.
+  const restoreChunks=Array.from({length:Math.ceil(restore.length/128)},(_,i)=>restore.slice(i*128,(i+1)*128));
+  const restoreResults=await handle.db.batch(restoreChunks.map(chunk=>handle!.db.prepare(`WITH input AS MATERIALIZED(SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.payload') AS payload FROM json_each(?))
+   UPDATE generated_players SET payload_json=(SELECT payload FROM input WHERE input.id=generated_players.id) WHERE id IN (SELECT id FROM input)`).bind(JSON.stringify(chunk))));
+  assert.equal(restoreResults.length,restoreChunks.length);
+  for(const [i,result] of restoreResults.entries())assert.equal(result.meta.changes,restoreChunks[i].length);
+  assert.equal(restoreResults.reduce((total,result)=>total+result.meta.changes,0),6400);
   assert.deepEqual(await capture(handle.db),before);
+  console.log('CI_OPT_GEN04_FIXTURE_RESTORE '+JSON.stringify({rows:6400,chunks:restoreChunks.length,chunkSize:128,transportCalls:1,exactSnapshot:true,localOnly:true}));
   const remoteWrite=remoteFixture(handle.db,true,trace);await remoteWrite.verifyTarget();
   const remoteResult=await applyFormationBackfillPlan(remoteWrite,remotePlan,'remote-dev');
   assert.deepEqual(remoteResult,{total:6400,updated:6000,alreadyApplied:false,unrelatedFieldsUnchanged:true});
