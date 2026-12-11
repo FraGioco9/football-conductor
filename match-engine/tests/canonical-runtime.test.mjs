@@ -1525,3 +1525,54 @@ test('SE-04B.32 admission scope isolates exercise classification without grantin
  assert.ok(!core.includes('supportsNativeOpenPlay(diagnosticSmallSidedSituation)'));
  console.log('SE_04B32_ADMISSION_SCOPE_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:inputs.length,comparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.33: early research admission classification; no native authority.
+test('SE-04B.33 early research scope preserves strict predicates and pre-world error order',async()=>{
+ const {resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const inputs=[...situations,null,undefined,'','forged-fixture',0,{}];
+ let comparisons=0;
+ for(const id of inputs){
+  const actual=resolveLabResearchAdmissionScope(id);
+  assert.equal(actual.ordinary,id===null);comparisons++;
+  assert.equal(actual.isolatedShot,id==='shot-solo');comparisons++;
+  assert.equal(actual.passPair,id==='pass-pair');comparisons++;
+  assert.equal(actual.soloCarry,id==='carry-solo');comparisons++;
+  assert.equal(actual.dribbleDuel,id==='dribble-1v1');comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+ }
+ const native={diagnosticLatestLabDynamics:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const cases=[
+  [{diagnosticFirstTimeShot:true,diagnosticIsolatedShotProfile:'tap-in'},'First-time shot requires canonical rolling-ball isolated shooter'],
+  [{...native,diagnosticIsolatedShotProfile:'tap-in'},'Shot profile is available only in current isolated shot LAB'],
+  [{...native,diagnosticGroundLeadEnabled:true},'Ground lead requires current native pass or collective session'],
+  [{diagnosticMovingGroundReceiver:true},'Moving ground receiver requires original native pass pair'],
+  [{diagnosticSmallSidedSituation:'carry-solo',diagnosticCarryRunwayStart:true},'Small-sided situation and attacking side must be paired'],
+  [{diagnosticCarryRunwayStart:true},'Pre-kickoff runway only for solo native/intent research'],
+  [{diagnosticBodyRelativeCarryStance:true},'Body-relative stance requires current native Carry movement'],
+  [{diagnosticSmallSidedVariantIndex:1},'Small-sided variant requires a paired physical exercise'],
+  [{diagnosticSoloSprintActiveFootReleaseM:0.06},'Active-foot release only in isolated genuine Sprint experiment'],
+  [{diagnosticNativeFixedSprintLongStrideEnabled:true},'Long-stride trial requires isolated fixed native Carry'],
+  [{diagnosticNativeFixedCarryResearchEnabled:true},'Native fixed Carry only in interior isolated DEV research'],
+  [{diagnosticIntentDrivenSoloCarryEnabled:true},'Intent SOLO gameplay is DEV-only and cannot alter native modes'],
+  [{diagnosticSoloShoeWidthScale:0.9},'Only isolated solo Carry counterfactual shoe widths 0.9/1/1.1'],
+  [{diagnosticSoloShoeLengthScale:0.9},'Longitudinal solo shoe experiments require guarded native Carry'],
+  [{diagnosticSoloSprintCadenceScale:0.9},'Sprint gait research requires original guarded solo Carry']
+ ];
+ let worldConstructions=0,guardRejections=0;
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(inputs.length,26);assert.equal(comparisons,156);
+ assert.equal(guardRejections,15);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('const labResearchAdmissionScope=resolveLabResearchAdmissionScope(diagnosticSmallSidedSituation)');
+ const end=core.indexOf('const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation)');
+ assert.ok(start>=0&&end>start);
+ const early=core.slice(start,end);
+ for(const key of ['ordinary','isolatedShot','passPair','soloCarry','dribbleDuel'])assert.ok(early.includes('labResearchAdmissionScope.'+key));
+ assert.ok(!/diagnosticSmallSidedSituation\s*(?:===|!==)/.test(early));
+ console.log('SE_04B33_RESEARCH_ADMISSION_SCOPE_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:inputs.length,comparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
