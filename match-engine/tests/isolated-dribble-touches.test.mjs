@@ -723,16 +723,75 @@ function assertCurrentNativeCarry(frame,action){
    assert.equal(chooseDribbleDefensiveTouch({...source,defender:{...defender,x:dir*29.25}}),null);
   }
  });
- test('D-05 active mirrored 1v1 defensive actions require native exclusive shoe contact',{timeout:120000},async()=>{
-  const R=await initializeRapier(rapier);
+// CI-OPT V2.3-A1: native equivalence witness #48904253000 (60 configurations,
+// 56,243 full frame comparisons, 24,498 prefix comparisons). Only these two
+// observers share a real world; all other cases, including U-03d replays,
+// retain independent creation/disposal. No production cache or trace replay.
+let sharedD05D07Promise;
+function sharedD05D07(){
+ if(!sharedD05D07Promise)sharedD05D07Promise=runSharedD05D07();
+ return sharedD05D07Promise;
+}
+async function runSharedD05D07(){
+ const R=await initializeRapier(rapier);
+ const labels=['D05','D07'],limits=[420,600];
+ const states=[d05,d07].map((observer,i)=>{
+  const markers=[],gen=observer(x=>markers.push(x));
+  return {i,gen,request:gen.next(),markers,ticks:0,refereeStops:0,worlds:0};
+ });
+ let worlds=0,ticks=0;
+ while(states.some(x=>!x.request.done)){
+  assert.ok(states.every(x=>!x.request.done&&x.request.value.op==='create'));
+  const opts=states[0].request.value.options;
+  for(const x of states)assert.deepEqual(x.request.value.options,opts);
+  const scene=createControlledActionLab(R,'dribble-1v1',opts);
+  worlds++;
+  try{
+   const initial=scene.snapshot();
+   const facade=Object.freeze({focus:scene.focus,snapshot:()=>scene.snapshot()});
+   for(const x of states){
+    x.worlds++;
+    x.request=x.gen.next(facade);
+    assert.equal(x.request.value.op,'step');
+   }
+   for(let k=1;states.some(x=>x.request.value?.op==='step');k++){
+    assert.ok(k<=600);
+    const f=scene.step();ticks++;
+    assert.equal(f.physicsTick,initial.physicsTick+k);
+    const event=f.refereeEvidence?.lastEvent;
+    for(const x of states){
+     if(x.request.value.op!=='step')continue;
+     x.ticks++;
+     x.request=x.gen.next(f);
+     assert.ok(['step','dispose'].includes(x.request.value.op));
+     const stop=!!event||k===limits[x.i];
+     assert.equal(x.request.value.op==='dispose',stop,labels[x.i]+' terminal mismatch '+opts.shotSide+'/'+opts.variantIndex+'/'+k);
+     if(event)x.refereeStops++;
+    }
+   }
+   assert.ok(states.every(x=>x.request.value.op==='dispose'));
+  }finally{scene.dispose();}
+  for(const x of states)x.request=x.gen.next();
+ }
+ assert.equal(worlds,60);
+ for(const x of states)assert.equal(x.worlds,60);
+ assert.equal(ticks,states[1].ticks);
+ // Each named test emits its original markers in its original TAP position.
+ // A shared-world or observer failure rejects the shared promise (fail closed).
+ process.stdout.write('CI_OPT_V23_A1_SHARED_NATIVE '+JSON.stringify({worlds,ticks,observers:states.map(x=>({name:labels[x.i],worlds:x.worlds,ticks:x.ticks,refereeStops:x.refereeStops}))})+'\n');
+ return states.map(x=>Object.freeze(x.markers));
+}
+
+function* d05(emitMarker){
+  
   for(const side of ['home','away']){
    let attempts=0,contacts=0;
    const defender=(side==='home'?'away':'home')+'-2';
    for(let variantIndex=0;variantIndex<30;variantIndex++){
-    const scene=createControlledActionLab(R,'dribble-1v1',{shotSide:side,variantIndex,bodyGuardEnabled:true,directedDribble:true});
+    const scene=yield {op:'create',options:{shotSide:side,variantIndex,bodyGuardEnabled:true,directedDribble:true}};
     try{
      for(let tick=0;tick<420;tick++){
-      const f=scene.step(),a=f.action;
+      const f=(yield {op:'step'}),a=f.action;
       if(f.starts.includes(defender))contacts++;
       if(a?.playerId===defender){
        assert.ok(['tackle','interception','carry'].includes(a.action));
@@ -744,11 +803,16 @@ function assertCurrentNativeCarry(frame,action){
       }
       if(f.refereeEvidence?.lastEvent)break;
      }
-    }finally{scene.dispose();}
+    }finally{(yield {op:'dispose'});}
    }
-   process.stdout.write('ME_628_D05_DEFENSE '+JSON.stringify({side,contacts,attempts})+'\n');
+   emitMarker('ME_628_D05_DEFENSE '+JSON.stringify({side,contacts,attempts})+'\n');
    assert.ok(attempts>0,'each side needs a genuine executed defensive attempt');
   }
+}
+
+ test('D-05 active mirrored 1v1 defensive actions require native exclusive shoe contact',{timeout:120000},async()=>{
+  const markers=await sharedD05D07();
+  for(const marker of markers[0])process.stdout.write(marker);
  });
 
  test('D-06 recovery needs subsequent authentic touch and is invalidated by opponent contact',()=>{
@@ -811,11 +875,11 @@ function assertCurrentNativeCarry(frame,action){
    assert.equal(planDribbleContactRelease({attackingSide:side,attacker,defender,ball,phase:'counter'}).primaryId,defender.id);
   }
  });
- test('D-07 all 60 active duels measure stationary contact rather than counting touches alone',{timeout:180000},async()=>{
-  const R=await initializeRapier(rapier);
+function* d07(emitMarker){
+  
   const results=[];
   for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++){
-   const scene=createControlledActionLab(R,'dribble-1v1',{shotSide:side,variantIndex,bodyGuardEnabled:true,directedDribble:true});
+   const scene=yield {op:'create',options:{shotSide:side,variantIndex,bodyGuardEnabled:true,directedDribble:true}};
    let stagnant=0,maxStagnant=0,blocked=0,blockedRun=0,maxBlockedRun=0,ballPath=0,prior=scene.snapshot().ball.position;
    let anchor=prior,anchorTick=0,maxCloseBallStall=0,slideStarts=0,slideContacts=0,recoveryTicks=0,peakSlideSpeed=0;
    let previousControl=scene.snapshot().duelTransition.ballControl;
@@ -824,7 +888,7 @@ function assertCurrentNativeCarry(frame,action){
    const finish=(reason)=>{if(!pending)return;if(pending.available)available++;if(reason==='carry')recoveredCarry++;else if(reason==='rival')rivalCarry++;else if(reason==='expired')expired++;else censored++;pending=null;};
    try{
     for(let k=0;k<600;k++){
-     const f=scene.step(),b=f.ball.position,v=f.ball.velocity;
+     const f=(yield {op:'step'}),b=f.ball.position,v=f.ball.velocity;
      if(f.defensiveSlide?.started){slideStarts++;assert.equal(f.defensiveDecision.kind,'sliding-tackle');}
      if(f.defensiveDecision){assert.equal(f.defensiveDecision.decisionOnly,true);assert.equal(f.defensiveDecision.officialPossession,false);assert.ok(['standing-tackle','sliding-tackle','shoulder-challenge','interception','recover','none'].includes(f.defensiveDecision.kind));}
      if(scene.focus.some(id=>isDuelGettingUp(f.duelTransition,id,f.physicsTick))&&f.duelTransition.lastIntervention?.tick!==f.physicsTick){
@@ -895,11 +959,11 @@ function assertCurrentNativeCarry(frame,action){
     results.push({side,variant:variantIndex+1,maxStagnant,blocked,maxBlockedRun,maxCloseBallStall,ballPath,slideStarts,slideContacts,recoveryTicks,peakSlideSpeed,defensiveTouches,available,recoveredCarry,rivalCarry,expired,censored,alignmentTicks,detourTicks,effectiveContacts,strikeSamples,releaseSamples,attackerTouches:f.nativeDribbleAudit.appliedCarryActions,
      defenderAttempts:f.nativeDribbleAudit.defensiveTackleAttempts+f.nativeDribbleAudit.defensiveInterceptionAttempts,
      recoveryTouches:f.nativeDribbleAudit.defensiveRecoveryTouches,actionsByPlayer:f.nativeDribbleAudit.actionsByPlayer,roleChanges:f.duelTransition.changes});
-   }finally{scene.dispose();}
+   }finally{(yield {op:'dispose'});}
   }
-  process.stdout.write('ME_628_D07_LIVENESS '+JSON.stringify(results)+'\n');
+  emitMarker('ME_628_D07_LIVENESS '+JSON.stringify(results)+'\n');
   const totals=Object.fromEntries(['defensiveTouches','available','recoveredCarry','rivalCarry','expired','censored'].map(key=>[key,results.reduce((sum,x)=>sum+x[key],0)]));
-  process.stdout.write('ME_628_D09_RELEASE '+JSON.stringify(totals)+'\n');
+  emitMarker('ME_628_D09_RELEASE '+JSON.stringify(totals)+'\n');
   const strikes=results.flatMap(x=>x.strikeSamples),releases=results.flatMap(x=>x.releaseSamples);
   const report=['standing-tackle','sliding-tackle'].map(kind=>{
    const s=strikes.filter(x=>x.kind===kind),r=releases.filter(x=>x.kind===kind);
@@ -907,7 +971,7 @@ function assertCurrentNativeCarry(frame,action){
     meanImpulseNs:s.length?s.reduce((sum,x)=>sum+x.impulseNs,0)/s.length:null,
     observed12TickSamples:r.length,meanTravelM:r.length?r.reduce((sum,x)=>sum+x.travelM,0)/r.length:null};
   });
-  process.stdout.write('ME_628_D09_REACTION '+JSON.stringify({effectiveContacts:results.reduce((s,x)=>s+x.effectiveContacts,0),report})+'\n');
+  emitMarker('ME_628_D09_REACTION '+JSON.stringify({effectiveContacts:results.reduce((s,x)=>s+x.effectiveContacts,0),report})+'\n');
   assert.ok(report[1].count>0,'must exercise actual sliding strike');
   assert.ok(totals.defensiveTouches>0&&totals.available>0,'must observe actual post-contact recovery opportunities');
   assert.ok(totals.recoveredCarry>0,'must observe real post-contact carry by the tackler');
@@ -921,6 +985,11 @@ function assertCurrentNativeCarry(frame,action){
   assert.ok(results.every(x=>x.maxStagnant<150),'no continuous stationary close duel lasting 2.5 seconds');
   assert.ok(results.every(x=>x.maxBlockedRun<120),'no mutual movement rejection lasting two seconds');
   assert.ok(results.every(x=>x.maxCloseBallStall<180),'no close contest with net ball displacement under 0.30m lasting three seconds');
+}
+
+ test('D-07 all 60 active duels measure stationary contact rather than counting touches alone',{timeout:180000},async()=>{
+  const markers=await sharedD05D07();
+  for(const marker of markers[1])process.stdout.write(marker);
  });
 
  test('D-08 shared duel selection does not depend on shirt number or original tactical role',()=>{
