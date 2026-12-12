@@ -30,7 +30,9 @@ async function error(response:Response,status:number,code:string){
 }
 const rows=async(table:string)=>(await db.prepare('SELECT * FROM '+table+' ORDER BY rowid').all()).results;
 const snapshot=async()=>Promise.all(['player_generation_drafts','generated_players','player_portrait_profiles','world_state'].map(rows));
-const seed=async(value='rf04-exact-seed')=>previewPlayerGeneration(db,actor.session,{options:{count:1,seed:value}},now);
+// HTTP requests advance last_seen_at; direct fixture calls must use the current clock
+// rather than the module-load timestamp (the atomic session guard rejects future last_seen_at).
+const seed=async(value='rf04-exact-seed')=>previewPlayerGeneration(db,actor.session,{options:{count:1,seed:value}},Math.floor(Date.now()/1000));
 const read=async(id:string,value:string|null='1')=>handleAdmin(req('/draft',value,JSON.stringify({draftId:id})),service);
 it('R1 version gate, precedence, freeze and unread body leave domain state untouched',async()=>{
  const expired=await seed('expired-fixture');await db.prepare('UPDATE player_generation_drafts SET created_at=created_at-7200,expires_at=expires_at-7200 WHERE id=?').bind(expired.draftId).run();

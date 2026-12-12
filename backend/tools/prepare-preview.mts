@@ -30,14 +30,20 @@ export async function verifyPreviewPackage(output:string):Promise<PreviewManifes
  if(!/^[a-f0-9]{40}$/.test(manifest.sourceTree)||!isDeepStrictEqual(config,finalConfig(target)))throw Error('Preview configuration/target policy mismatch');
  return manifest;
 }
-export async function preparePreview(t:PreviewTarget&{repository?:string;output:string}):Promise<PreviewManifest>{
+export async function preparePreview(t:PreviewTarget&{repository?:string;output:string;freshBuildWorkspace?:string}):Promise<PreviewManifest>{
  validatePreviewTarget(t);
  const repository=resolve(t.repository??fileURLToPath(new URL('../../',import.meta.url)));
  if(!isAbsolute(t.output)||/^[\\/]{2}/.test(t.output))throw Error('Absolute local output required');
  const output=resolve(t.output);try{await stat(output);throw Error('Refusing to overwrite existing package')}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e}
  const git=(...args:string[])=>execFileSync('git',args,{cwd:repository,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  if(git('cat-file','-t',t.sourceSha)!=='commit'||git('rev-parse',t.sourceSha)!==t.sourceSha)throw Error('Exact source commit required');
- const temp=await mkdtemp(join(tmpdir(),'fc-preview-source-'));
+ // Optional caller-owned, absent workspace for independent builds at the same logical paths.
+ // mkdir is exclusive: never reuse an existing extraction or delete a pre-existing directory.
+ const temp=t.freshBuildWorkspace===undefined?await mkdtemp(join(tmpdir(),'fc-preview-source-')):resolve(t.freshBuildWorkspace);
+ if(t.freshBuildWorkspace!==undefined){
+  if(!isAbsolute(t.freshBuildWorkspace)||temp===output)throw Error('Distinct absolute fresh build workspace required');
+  await mkdir(temp);
+ }
  try{
   const source=join(temp,'source');await mkdir(source);
   const archive=join(temp,'source.tar');git('archive',t.sourceSha,'--format=tar','--output',archive);execFileSync('tar',['-xf',archive,'-C',source]);
