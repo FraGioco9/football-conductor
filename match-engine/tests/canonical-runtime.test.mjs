@@ -2656,3 +2656,32 @@ test('SE-04B.52 native deliberate block witness retains collective and isolated 
  assert.equal(core.split('resolveLabBlockWitnessMode(').length-1,1);
  console.log('SE_04B52_BLOCK_WITNESS_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,witnessComparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.53: preserve the executor's original option translation exactly.
+// This is an argument comparison, not an independent physical-world match.
+test('SE-04B.53 LAB delivery and receiving executor options preserve raw values and disabled nulls',async()=>{
+ const {resolveLabExecutorDeliveryContext}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const lead of [false,true])for(const cushion of [false,true])
+ for(const decision of [false,true])for(const tap of [false,true])
+ for(const side of [null,'home','away'])for(const deceleration of [0,0.8,1.5,undefined])
+ for(const control of ['legacy','graded',undefined]){
+  const expected={groundLeadDecelerationMps2:lead?deceleration:null,groundControlMode:control,
+   researchReceivingCushionSide:cushion?side:null,researchReceivingDecisionSide:decision?side:null,
+   researchReceiverTapSide:tap?side:null};
+  const actual=resolveLabExecutorDeliveryContext({lead,deceleration,control,cushion,decision,tap,side});
+  assert.ok(Object.isFrozen(actual));assert.deepEqual(Object.keys(actual),Object.keys(expected));
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  configurations++;
+ }
+ assert.equal(configurations,576);assert.equal(comparisons,2880);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const admission=core.indexOf('const labGroundDeliveryAdmission=resolveLabGroundDeliveryAdmission(');
+ const executor=core.indexOf('const actionExecutor=diagnosticAutonomousFixtureActionEnabled?',admission);
+ const context=core.indexOf('...resolveLabExecutorDeliveryContext({',executor);
+ assert.ok(admission>=0&&executor>admission&&context>executor);
+ assert.equal(core.split('resolveLabExecutorDeliveryContext(').length-1,1);
+ for(const key of ['groundLeadDecelerationMps2:diagnosticGroundLeadEnabled','researchReceivingCushionSide:diagnosticResearchReceivingCushionEnabled','researchReceivingDecisionSide:diagnosticResearchReceivingDecisionEnabled','researchReceiverTapSide:diagnosticResearchReceiverTapEnabled'])assert.ok(!core.includes(key));
+ console.log('SE_04B53_EXECUTOR_DELIVERY_CONTEXT_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});

@@ -1028,6 +1028,19 @@ export function resolveLabBlockWitnessMode(collective){
  return collective?'collective':'isolated';
 }
 
+// SE-04B.53: translate prevalidated legacy delivery/receiving options only.
+// Retain raw values and disabled nulls; the native executor owns validation,
+// motion, action selection, actual contact and impulse application.
+export function resolveLabExecutorDeliveryContext({lead,deceleration,control,cushion,decision,tap,side}){
+ return freeze({
+  groundLeadDecelerationMps2:lead?deceleration:null,
+  groundControlMode:control,
+  researchReceivingCushionSide:cushion?side:null,
+  researchReceivingDecisionSide:decision?side:null,
+  researchReceiverTapSide:tap?side:null
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
