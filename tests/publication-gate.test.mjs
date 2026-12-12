@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {existsSync,mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,readdirSync,unlinkSync} from "node:fs";
+import {existsSync,mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,readdirSync,unlinkSync,cpSync} from "node:fs";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {approvedPortraitPaths,PORTRAIT_RELEASE_SCHEMA} from "../tools/portrait-release-gate.mjs";
@@ -10,12 +10,17 @@ import {repositoryRoot,planPublicFiles,assertPublicArtifact,stagePublicArtifact,
 // One verified, read-only dependency fixture; destructive and target-specific
 // cases below still build their own independent artifacts.
 let dependencyArtifact;
+// The source checkout is read-only throughout this file; target-specific and
+// mutated destination plans are deliberately never cached.
+let unreleasedInventory;
+function unreleasedFiles(){return unreleasedInventory??=Object.freeze(planPublicFiles());}
 function stagedDependencies(){
  if(dependencyArtifact)return dependencyArtifact.target;
  const root=mkdtempSync(join(tmpdir(),"fc-public-dependencies-"));
  const target=join(root,"public");
  try{
   const staged=stagePublicArtifact(repositoryRoot,target);
+  assert.deepEqual(staged,unreleasedFiles());
   assert.deepEqual(assertPublicArtifact(target),staged);
   dependencyArtifact={root,target};
   return target;
@@ -24,7 +29,7 @@ function stagedDependencies(){
 test.after(()=>{if(dependencyArtifact)rmSync(dependencyArtifact.root,{recursive:true,force:true});});
 
 test("PLAYER-AUTH public artifact includes only the approved account pages and scripts",()=>{
- const files=planPublicFiles();
+ const files=unreleasedFiles();
  const pages=["account/index.html","account/login/index.html","account/recover/index.html","account/register/index.html","account/verify-email/index.html"];
  const scripts=["account-login.js","account-onboarding.js","account-recovery.js","account-settings.js","account-verification.js"].map(name=>"assets/"+name);
  for(const path of [...pages,...scripts])assert.ok(files.includes(path),"missing approved account asset: "+path);
@@ -86,7 +91,7 @@ test("#733: replaceable ID-based images use bounded, revalidating Vercel cache p
 });
 
 test("INT24-PUBLIC: shared rules and stats are self-contained public dependencies",()=>{
- const publicFiles=planPublicFiles();
+ const publicFiles=unreleasedFiles();
  const assets=["competition-model.js","competition-rules.js","competition-rules-view.js","competition-stats.js","competition-history.js","competition-page.js","competition-first-paint.mjs","competition-detail-dependencies.mjs"];
  for(const name of assets){
   const path="assets/"+name;
@@ -106,7 +111,7 @@ test("INT24-PUBLIC: shared rules and stats are self-contained public dependencie
 });
 
 test("#605: shipped Club Fixtures includes the published match-reference module and its imports",()=>{
- const files=planPublicFiles();
+ const files=unreleasedFiles();
  for(const path of ["assets/club-fixtures-source.mjs","assets/published-match-links.mjs","assets/match-references.mjs","assets/club-competition-catalogue.mjs"]){
   assert.ok(files.includes(path),"required browser import missing from public artifact: "+path);
  }
@@ -116,7 +121,7 @@ test("#605: shipped Club Fixtures includes the published match-reference module 
 });
 
 test("PUBLIC-01: only explicit public assets are eligible; demo fixture is excluded",()=>{
- const files=planPublicFiles();
+ const files=unreleasedFiles();
   const divisionAssets=files.filter(p=>p.startsWith("assets/competitions/"));
   const competitionIds=[...["IT","ENG","ES","DE","FR","PT","NL","BR"].flatMap(c=>[c+"-1",c+"-2"]),"int-1","int-2"];
   const expected=competitionIds.flatMap(id=>["primary.svg","primary-dark.svg","compact.svg","compact-dark.svg"].map(file=>"assets/competitions/"+id+"/"+file));
@@ -287,7 +292,10 @@ test("PUBLIC-03: same-origin Worker serves native login, world and public assets
 test('A03-04D: public staging includes only the pure classic route core, never its Node facade',()=>{
  const root=mkdtempSync(join(tmpdir(),'fc-routes-public-'));
  try{
-  const target=join(root,'public'),files=stagePublicArtifact(repositoryRoot,target);
+  const target=join(root,'public'),files=unreleasedFiles();
+  // Copy, never hardlink: the negative case deletes its own route module.
+  // Verify exact manifest and all bytes against the original source before mutation.
+  cpSync(stagedDependencies(),target,{recursive:true,force:false,errorOnExist:true});
   assert.ok(files.includes('assets/routes-registry.js'));
   for(const path of ['assets/routes-registry.mjs','assets/subpage-routes.mjs','tools/dev-standings-preview.mjs'])assert.ok(!files.includes(path),path);
   assert.deepEqual(assertPublicArtifact(target),files);
@@ -295,6 +303,7 @@ test('A03-04D: public staging includes only the pure classic route core, never i
   assert.deepEqual(readFileSync(core),readFileSync(join(repositoryRoot,'assets/routes-registry.js')));
   unlinkSync(core);
   assert.throws(()=>assertPublicArtifact(target),/manifest|missing/i);
+  assert.deepEqual(readFileSync(join(stagedDependencies(),'assets/routes-registry.js')),readFileSync(join(repositoryRoot,'assets/routes-registry.js')),'destructive copy must not affect the shared artifact');
  }finally{rmSync(root,{recursive:true,force:true})}
 });
 
@@ -302,7 +311,7 @@ test('PERF-API-657: compact manifest is a required public asset at its canonical
  const path='competitions/_shared/compact.json';
  assert.equal(isAllowlistedPublicPath(path),true);
  assert.equal(publicRequestFile('/'+path),path);
- assert.ok(planPublicFiles().includes(path));
+ assert.ok(unreleasedFiles().includes(path));
  assert.equal(isAllowlistedPublicPath('competitions/_shared/compact-broken.json'),false);
  assert.equal(isAllowlistedPublicPath('competitions/_shared/not-allowed.json'),false);
 });
@@ -312,7 +321,7 @@ test('#733: DEV reuses exactly the 26 already approved V4.2 WebPs; Production st
  const path='assets/players/portraits/44.webp';
  assert.ok(existsSync(join(repositoryRoot,path)),'accepted DEV WebP exists');
  assert.equal(isAllowlistedPublicPath(path),false,'file existence alone is never approval');
- assert.equal(planPublicFiles().some(p=>p.startsWith('assets/players/portraits/')),false);
+ assert.equal(unreleasedFiles().some(p=>p.startsWith('assets/players/portraits/')),false);
  assert.equal(planPublicFiles(repositoryRoot,{target:'production'}).includes(path),false);
  assert.throws(()=>planPublicFiles(repositoryRoot,{target:'production',portraitReleaseSha256:'0'.repeat(64)}),
   /manifest missing or unsafe/,'DEV approval never authorizes Production');
@@ -378,7 +387,7 @@ test('#733: independently pinned V4.2 manifests are target-bound and hash-verifi
 });
 
 test('#858 stages a neutral public Profile shell, not private account data',()=>{
- const files=planPublicFiles();
+ const files=unreleasedFiles();
  for(const path of ['profile/_shared/index.html','assets/public-user-profile.js'])assert.ok(files.includes(path),path);
  const html=readFileSync(join(repositoryRoot,'profile/_shared/index.html'),'utf8');
  assert.match(html,/data-user-profile/);
