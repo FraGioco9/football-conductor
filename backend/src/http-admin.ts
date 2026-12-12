@@ -31,6 +31,7 @@ import {closeSeasonLineupV1 as closeSeason} from './season-close-command-lineup-
 import {archiveSeasonLineupV1 as archiveSeason} from './season-archive-command-lineup-v1.ts';
 import {resetPlayers,playerResetSchemaBlockers} from './reset-players-command.ts';
 import {prepareSportingReset,executeSportingReset} from './sporting-reset-preview.ts';
+import {prepareContractsReset,executeContractsReset} from './reset-contracts-command.ts';
 import {resetScopes,parseResetScopes,previewAdminReset,readAdminEconomySummary,readAdminEconomyReconciliation,readAdminEconomyPeriods,parseEconomySummaryQuery,parseEconomyPage,readAdminEconomyClubs,readAdminEconomyLedger} from './admin-inspection.ts';
 import {economicAssert,financeSessionGuard} from './economic-ledger.ts';
 import {sessionGuard} from './command-guards.ts';
@@ -50,6 +51,8 @@ export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:stri
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
+// R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
+const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const path=new URL(request.url).pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);
@@ -81,6 +84,15 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    unified:{playerId:player.actor.id,sessionDigest:player.digest,csrfDigest:player.csrfDigest}};
   // Authorization and write CSRF above must run before rejecting malformed queries.
   if(requiresGenericAdminQueryGuard(path)&&new URL(request.url).search)throw new ApiError(422,'invalid_admin_query');
+  // Draft has its own existing query error contract; reject before reading a body.
+  if(path==='/api/admin/players/draft'&&new URL(request.url).searchParams.size!==0)
+   throw new ApiError(422,'invalid_players_generation');
+  if(path==='/api/admin/players/preview'||path==='/api/admin/players/draft'){
+   if(request.headers.get('X-FC-Player-Replay-Version')!=='1')
+    throw new ApiError(409,'players_replay_upgrade_required');
+   if(path==='/api/admin/players/preview'&&playerReplayCreationFrozen)
+    throw new ApiError(503,'players_replay_temporarily_unavailable');
+  }
   if(devOperator&&path==='/api/dev/operator')return json(200,await devOperator(request,db,session,now));
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(new URL(request.url).searchParams)));
@@ -119,6 +131,15 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
      if(scopes.length===1)blockers.push(...await playerResetSchemaBlockers(db));
      if(blockers.length)return json(200,{...preview,blockers});
      return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
+    }
+    if(scopes.includes('contracts')&&!scopes.includes('economy')){
+     if(scopes.length!==1)return json(200,{...preview,blockers:['contract_reset_select_contracts_only']});
+     if(!['local','preview'].includes(env.PLAYER_MODE??''))return json(200,{...preview,blockers:['contract_reset_environment']});
+     try{return json(200,await prepareContractsReset(db,session,now,preview))}
+     catch(error){
+      if(error instanceof ApiError&&(error.status===401||error.status===403))throw error;
+      return json(200,{...preview,blockers:[error instanceof ApiError&&error.status===409?error.code:'contract_reset_unavailable']});
+     }
     }
     if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
     try{return json(200,await prepareSportingReset(db,session,now))}
@@ -178,8 +199,8 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/club-licenses/accounts')
    return json(200,await findLicenseAccounts(db,new URL(request.url).search));
   if(path==='/api/admin/players/draft'){
-   const params=new URL(request.url).searchParams,body=await readJsonBody(request);
-   if(params.size!==0||!body||typeof body!=='object'||Array.isArray(body))
+   const body=await readJsonBody(request);
+   if(!body||typeof body!=='object'||Array.isArray(body))
     throw new ApiError(422,'invalid_players_generation');
    const input=body as Record<string,unknown>,keys=Object.keys(input).sort().join(',');
    if(keys!=='draftId'||typeof input.draftId!=='string')throw new ApiError(422,'invalid_players_generation');
@@ -200,6 +221,10 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(new URL(request.url).search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));
+  }
+  if(path==='/api/admin/contracts/reset'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   return json(200,await executeContractsReset(db,session,await readJsonBody(request),now));
   }
   if(path==='/api/admin/players/reset'){
    if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');

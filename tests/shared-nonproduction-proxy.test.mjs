@@ -472,4 +472,13 @@ test('RF03 Shared DEV replay version passes only exact private POSTs, never hand
   assert.equal(result.status,status);assert.equal(count,0);
  }
  console.log('RF03_SHARED_PROXY PASS');
+ const seen=[];
+ const frozen=await run(req({path:'/api/admin/players/preview',method:'POST',headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'csrf','content-type':'application/json',[header]:'1'},body:'{}'}),async(url,options)=>{
+  seen.push({url,options});if(seen.length===1)return context();
+  return {status:503,headers:{},body:Buffer.from('{"error":{"code":"players_replay_temporarily_unavailable"}}')};
+ });
+ assert.equal(frozen.status,503);assert.deepEqual(JSON.parse(frozen.body),{error:{code:'players_replay_temporarily_unavailable'}});
+ assert.match(frozen.headers['Cache-Control'],/private, no-store/);assert.equal(seen.length,2);
+ assert.equal(seen[0].options.headers[header],undefined);assert.equal(seen[1].options.headers[header],'1');
+ console.log('RF04_SHARED_FREEZE_TRANSPORT PASS');
 });

@@ -6,6 +6,7 @@ import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {generateOpeningCandidateWithCatalog} from '../src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../src/players-catalog.mjs';
 import {previewPlayerGeneration,commitPlayerGeneration} from '../src/players-generation-command.ts';
+import {handleAdmin} from '../src/http-admin.ts';
 import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal} from '../src/opening-world-store.ts';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
@@ -106,7 +107,14 @@ it('local opening journal preserves existing player, atomically rolls back and r
  expect((await readOpeningObservation(db)).rows).toEqual(after.rows);
  expect((await readLocalOpeningJournal(db,root.runKey)).receipts).toEqual([result.receipt]);
  await expect(db.prepare('DELETE FROM opening_world_runs').run()).rejects.toThrow();
- const privateDraft=await db.prepare("SELECT candidates_json FROM player_generation_drafts WHERE seed='opening-0'").first<{candidates_json:string}>();
+ const privateDraft=await db.prepare("SELECT id,options_json,candidates_json,status,seed FROM player_generation_drafts WHERE seed='opening-0'").first<{id:string;options_json:string;candidates_json:string;status:string;seed:string}>();
  expect(JSON.parse(privateDraft!.candidates_json).every((p:any)=>!Object.hasOwn(p,'retirement_age'))).toBe(true);
+ expect(privateDraft!.status).toBe('committed');
+ const origin='http://app.localhost:2000';
+ const response=await handleAdmin(new Request(origin+'/api/admin/players/draft',{method:'POST',headers:{Origin:origin,Cookie:'fc_player_local='+token,'X-CSRF-Token':csrf,'Content-Type':'application/json','X-FC-Player-Replay-Version':'1'},body:JSON.stringify({draftId:privateDraft!.id})}),{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin});
+ expect(response.status).toBe(200);
+ expect(await response.json()).toMatchObject({status:'committed',summary:{seed:'opening-0'},replay:{version:1,status:'blocked',reason:'invalid_replay_options'}});
+ expect(await db.prepare("SELECT id,options_json,candidates_json,status,seed FROM player_generation_drafts WHERE seed='opening-0'").first()).toEqual(privateDraft);
+ console.log('RF04_OPENING_WORLD_NON_REPLAYABLE PASS');
 },180000);
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
+    "test": "node tools/run-rf04-runtime-profiles.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "wrangler dev --local",
     "dev:shared": "wrangler dev --config wrangler.shared-dev.toml",

@@ -136,6 +136,7 @@
     "backend/tests/player-sporting-latency-runtime.test.ts": "backend-runtime",
     "backend/tests/player-career-milestones-runtime.test.ts": "backend-runtime",
     "backend/tests/players-generation-runtime.test.ts": "backend-runtime",
+    "backend/tests/rf04-rollback-floor-runtime.test.ts": "backend-runtime",
     "backend/tests/daily-progression-full-rehearsal.mts": "manual",
     "backend/tests/opening-world-full-rehearsal.mts": "manual",
     "backend/tests/prepare-persistence.test.mts": "backend-operator",

@@ -28,6 +28,8 @@ const playerResetReasons={
  fr:{player_reset_select_players_only:'Sélectionnez uniquement Joueurs ; les contrats sont supprimés automatiquement.',player_reset_environment:'La réinitialisation des joueurs est disponible uniquement en DEV ou Preview.',player_reset_migration_0065_missing:'La migration 0065 de la base de données est absente. Une migration autorisée est requise.',player_reset_contract_schema_missing:'Le schéma des contrats est absent ou incomplet.',population_rebuild_not_implemented:'Ce Worker ne propose pas la réinitialisation par suppression seule. Vérifiez sa version et le schéma de la base.'}
 };
 for(const lang of Object.keys(resetCopy))Object.assign(resetCopy[lang],playerResetReasons[lang]);
+const contractsResetCopy={"en":{"contractsResetPrompt":"Delete disposable test contracts only. Players and mandates are retained. Type RESET CONTRACTS.","contractsResetDone":"Test contracts deleted.","contract_reset_select_contracts_only":"Select Contracts only.","contract_reset_environment":"Contract reset is available only in DEV or Preview.","contract_reset_world":"Contract reset requires an unstarted Season 0.","contract_reset_evidence":"Opening, sporting, financial or signing evidence blocks contract reset.","contract_reset_unavailable":"Contract reset prerequisites unavailable.","contract_reset_blocked":"Contract reset blocked by protected records.","stale_reset_preview":"Reset preview expired or changed. Preview again."},"it":{"contractsResetPrompt":"Elimina solo i contratti di test. Giocatori e mandati vengono conservati. Digita RESET CONTRACTS.","contractsResetDone":"Contratti di test eliminati.","contract_reset_select_contracts_only":"Seleziona solo Contratti.","contract_reset_environment":"Il reset contratti è disponibile solo in DEV o Preview.","contract_reset_world":"Il reset contratti richiede la Stagione 0 non avviata.","contract_reset_evidence":"Evidenze di apertura, sportive, finanziarie o di firma bloccano il reset contratti.","contract_reset_unavailable":"Prerequisiti del reset contratti non disponibili.","contract_reset_blocked":"Reset contratti bloccato da record protetti.","stale_reset_preview":"Anteprima scaduta o modificata. Ripeti l’anteprima."},"de":{"contractsResetPrompt":"Nur Testverträge löschen. Spieler und Mandate bleiben erhalten. RESET CONTRACTS eingeben.","contractsResetDone":"Testverträge gelöscht.","contract_reset_select_contracts_only":"Nur Verträge auswählen.","contract_reset_environment":"Vertrags-Reset nur in DEV oder Preview verfügbar.","contract_reset_world":"Vertrags-Reset erfordert eine nicht gestartete Saison 0.","contract_reset_evidence":"Eröffnungs-, Sport-, Finanz- oder Signaturnachweise blockieren den Vertrags-Reset.","contract_reset_unavailable":"Voraussetzungen für den Vertrags-Reset fehlen.","contract_reset_blocked":"Vertrags-Reset durch geschützte Datensätze blockiert.","stale_reset_preview":"Vorschau abgelaufen oder geändert. Erneut prüfen."},"es":{"contractsResetPrompt":"Elimina solo contratos de prueba. Se conservan jugadores y mandatos. Escribe RESET CONTRACTS.","contractsResetDone":"Contratos de prueba eliminados.","contract_reset_select_contracts_only":"Selecciona solo Contratos.","contract_reset_environment":"Reinicio de contratos disponible solo en DEV o Preview.","contract_reset_world":"El reinicio requiere una temporada 0 sin iniciar.","contract_reset_evidence":"Las evidencias iniciales, deportivas, financieras o de firma bloquean el reinicio.","contract_reset_unavailable":"Requisitos del reinicio de contratos no disponibles.","contract_reset_blocked":"Reinicio de contratos bloqueado por registros protegidos.","stale_reset_preview":"Vista previa caducada o modificada. Previsualiza de nuevo."},"fr":{"contractsResetPrompt":"Supprime uniquement les contrats de test. Les joueurs et mandats sont conservés. Saisis RESET CONTRACTS.","contractsResetDone":"Contrats de test supprimés.","contract_reset_select_contracts_only":"Sélectionnez uniquement Contrats.","contract_reset_environment":"Réinitialisation des contrats uniquement en DEV ou Preview.","contract_reset_world":"La réinitialisation exige une saison 0 non démarrée.","contract_reset_evidence":"Les preuves d’ouverture, sportives, financières ou de signature bloquent la réinitialisation.","contract_reset_unavailable":"Prérequis de réinitialisation indisponibles.","contract_reset_blocked":"Réinitialisation bloquée par des données protégées.","stale_reset_preview":"Aperçu expiré ou modifié. Recommencez l’aperçu."}};
+for(const lang of Object.keys(resetCopy))Object.assign(resetCopy[lang],contractsResetCopy[lang]);
 translate();if(!root){
  // Directory visibility is painted atomically by the shared Admin controller.
  new MutationObserver(translate).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});return
@@ -39,7 +41,7 @@ const dropdowns=[];
 let displayedWorld=null;
 const paydayControls=new Map();
 let periodData=null,periodStart=null,periodGeneration=null,periodStatus='',periodLoading=false;
-const paintSummary=()=>{status.dataset.inspectionState=statusKey||'world';status.textContent=statusKey==='checking'?'':statusKey?text(statusKey):preview?.scopes.includes('players')&&!preview.executable&&preview.blockers.length?preview.blockers.map(text).join(' · '):displayedWorld?text('season')+' '+displayedWorld.seasonNumber+' · '+text('day')+' '+displayedWorld.day:'—';status.removeAttribute('data-inspection-copy')};
+const paintSummary=()=>{status.dataset.inspectionState=statusKey||'world';status.textContent=statusKey==='checking'?'':statusKey?text(statusKey):(preview?.scopes.includes('players')||preview?.scopes.includes('contracts'))&&!preview.executable&&preview.blockers.length?preview.blockers.map(text).join(' · '):displayedWorld?text('season')+' '+displayedWorld.seasonNumber+' · '+text('day')+' '+displayedWorld.day:'—';status.removeAttribute('data-inspection-copy')};
 const setStatus=k=>{statusKey=k;paintSummary()};
 const number=v=>v===null||v===undefined?'—':new Intl.NumberFormat(doc.documentElement.lang||'en').format(BigInt(v));
 // Accounting inspection deliberately retains exact localized values (not compact estimates).
@@ -58,7 +60,7 @@ function matchingEconomySnapshots(a,b){
 const staleEconomy=()=>Object.assign(Error('stale_economy_snapshot'),{status:409});
 const world=w=>{displayedWorld=w;paintSummary()};
 const setValue=(key,value)=>all('[data-inspection-value="'+key+'"]').forEach(n=>{n.textContent=value;n.title=value});
-const request=async(path,options={})=>{const res=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});if(!res.ok){if(res.status===401)window.fcInboxNavigation?.clear();const e=Error('request');e.status=res.status;if(path==='/api/admin/players/reset'&&res.status===409)e.code=(await res.json().catch(()=>null))?.error?.code;throw e}const data=await res.json();window.fcInboxNavigation?.accept(data);return data};
+const request=async(path,options={})=>{const res=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});if(!res.ok){if(res.status===401)window.fcInboxNavigation?.clear();const e=Error('request');e.status=res.status;if(['/api/admin/players/reset','/api/admin/contracts/reset'].includes(path)&&res.status===409)e.code=(await res.json().catch(()=>null))?.error?.code;throw e}const data=await res.json();window.fcInboxNavigation?.accept(data);return data};
 const economyRequest=async path=>{
  const data=await request(path);
  if(data?.ccDenomination!=='cc-denomination-v2')throw Error('invalid_economy_denomination');
@@ -237,7 +239,8 @@ function renderPreview(){
  const blockers=el('[data-inspection-blockers]'),dialog=el('[data-inspection-blockers-dialog]'),button=el('[data-inspection-show-blockers]');blockers.replaceChildren();
  for(const [scope,tables] of Object.entries(tableGroups)){
   const populationOnly=preview?.scopes.length===1&&preview.scopes[0]==='players';
-  const values=tables.map(t=>preview?.counts[t]);el('[data-inspection-count="'+scope+'"]').textContent=populationOnly&&scope==='players'?number(preview.counts.generated_players):populationOnly&&scope==='contracts'?number(preview.counts.player_signed_contracts):preview?.scopes.includes(scope)&&values.every(v=>typeof v==='number')?number(values.reduce((sum,v)=>sum+v,0)):'—';
+  const contractsOnly=preview?.scopes.length===1&&preview.scopes[0]==='contracts';
+  const values=tables.map(t=>preview?.counts[t]);el('[data-inspection-count="'+scope+'"]').textContent=populationOnly&&scope==='players'?number(preview.counts.generated_players):(populationOnly||contractsOnly)&&scope==='contracts'?number(preview.counts.player_signed_contracts):preview?.scopes.includes(scope)&&values.every(v=>typeof v==='number')?number(values.reduce((sum,v)=>sum+v,0)):'—';
  }
  for(const key of preview?.blockers||[]){const li=doc.createElement('li');li.textContent=text(key);blockers.append(li)}
  button.disabled=!blockers.children.length;
@@ -300,8 +303,23 @@ async function confirmPlayersReset(){
  }catch(e){if(current===token){preview=null;renderPreview();setStatus(e.status===409?['player_reset_migration_0065_missing','player_reset_contract_schema_missing'].includes(e.code)?e.code:'player_reset_blocked':e.status===401||e.status===403?'denied':'failed');if(e.status===401||e.status===403){allowed=false;clear();content.hidden=true;showAccess(e.status!==401,false)}}}
  finally{if(current===token){busy=false;sync()}}
 }
+async function confirmContractsReset(){
+ if(!allowed||busy||preview?.executable!==true||preview.confirmation!=='RESET CONTRACTS')return;
+ const p=preview;
+ if(window.prompt(text('contractsResetPrompt')+'\n'+text('contracts')+': '+number(p.counts.player_signed_contracts))!==p.confirmation)return;
+ const current=++token;busy=true;sync();setStatus('checking');
+ try{
+  const session=await request('/api/admin/session');if(current!==token)return;
+  const result=await request('/api/admin/contracts/reset',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:JSON.stringify({confirmation:p.confirmation,expectedGeneration:p.world.generation,expectedRevision:p.world.revision,expiresAt:p.expiresAt,previewToken:p.previewToken})});
+  if(current!==token)return;
+  if(result.reset!==true||result.deletedContracts!==p.counts.player_signed_contracts)throw Error('invalid reset receipt');
+  preview=null;renderPreview();setStatus('contractsResetDone');window.dispatchEvent(new Event('fc:world-invalidated'));
+ }catch(e){if(current===token){preview=null;renderPreview();setStatus(e.status===409?(Object.hasOwn(resetCopy.en,e.code)?e.code:'contract_reset_blocked'):e.status===401||e.status===403?'denied':'failed');if(e.status===401||e.status===403){allowed=false;clear();content.hidden=true;showAccess(e.status!==401,false)}}}
+ finally{if(current===token){busy=false;sync()}}
+}
 async function confirmSportingReset(){
  if(preview?.confirmation==='RESET PLAYERS')return confirmPlayersReset();
+ if(preview?.confirmation==='RESET CONTRACTS')return confirmContractsReset();
  if(!allowed||busy||preview?.executable!==true||!preview.retainedEvidence)return;
  const p=preview;
  if(!evidenceExported){exportEvidence(p.retainedEvidence,'retained-before-reset-'+p.world.generation+'.json');evidenceExported=true;setStatus('saveEvidence');sync();return}

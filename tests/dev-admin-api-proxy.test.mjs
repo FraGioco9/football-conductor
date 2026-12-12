@@ -898,13 +898,13 @@ test('#1007 local proxy preserves valid denomination headers only on detail read
 });
 
 test('RF03 local replay negotiation is exact-route only, preserves invalid or absent values and upstream errors',async()=>{
- const header='x-fc-player-replay-version',seen=[];
+ const header='x-fc-player-replay-version',seen=[];let freeze=false;
  const upstream=createServer(async(r,res)=>{
   const chunks=[];for await(const chunk of r)chunks.push(chunk);
   seen.push({path:r.url,method:r.method,version:r.headers[header],csrf:r.headers['x-csrf-token'],cookie:r.headers.cookie,body:Buffer.concat(chunks).toString()});
   const replay=r.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(r.url);
-  res.writeHead(replay?409:200,{'Content-Type':'application/json'});
-  res.end(replay?'{"error":{"code":"players_replay_upgrade_required"}}':'{}');
+  res.writeHead(replay?(freeze?503:409):200,{'Content-Type':'application/json'});
+  res.end(replay?(freeze?'{"error":{"code":"players_replay_temporarily_unavailable"}}':'{"error":{"code":"players_replay_upgrade_required"}}'):'{}');
  });
  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const bridge=createServer((r,res)=>proxyAdminApi(r,res,{target:'http://127.0.0.1:'+upstream.address().port}));
@@ -932,5 +932,11 @@ test('RF03 local replay negotiation is exact-route only, preserves invalid or ab
   assert.equal((await send('/api/admin/players/preview','GET','1')).status,405);
   assert.equal(seen.length,count);
   console.log('RF03_LOCAL_PROXY PASS');
+  freeze=true;
+  const frozen=await send('/api/admin/players/preview','POST','1');
+  assert.equal(frozen.status,503);assert.deepEqual(JSON.parse(frozen.body),{error:{code:'players_replay_temporarily_unavailable'}});
+  assert.match(frozen.headers['cache-control'],/private, no-store/);
+  assert.equal(seen.length,count+1);assert.equal(seen.at(-1).version,'1');
+  console.log('RF04_LOCAL_FREEZE_TRANSPORT PASS');
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))]);}
 });
