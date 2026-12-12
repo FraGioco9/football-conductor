@@ -2475,3 +2475,53 @@ test('SE-04B.48 solo scale admission preserves exact sets, Sprint exception and 
  assert.equal(core.split('resolveLabSoloScaleAdmission(').length-1,1);
  console.log('SE_04B48_SOLO_SCALE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.49: isolate the remaining dynamics/full-field admission predicates.
+test('SE-04B.49 LAB dynamics and full-field admission preserve raw source gates and error priority',async()=>{
+ const {labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const keys=['latest','actions','collective'];
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ const check=(id,o)=>{
+  assert.equal(labLatestDynamicsInvalid(o),typeof o.latest!=='boolean'||(o.latest&&!o.actions));
+  assert.equal(labFullFieldCollectiveInvalid(resolveLabAdmissionScope(id),o),id==='full-field-native'&&!o.collective);
+ };
+ for(const id of ids)for(let mask=0;mask<8;mask++){
+  const o={};keys.forEach((key,i)=>{o[key]=Boolean(mask&(1<<i));});
+  check(id,o);configurations++;comparisons+=2;
+ }
+ for(const id of ['full-field-native','carry-solo',null,'forged-fixture'])
+ for(const key of keys)for(const value of [undefined,null,0,1,'',false,true,'truthy',Infinity,{}]){
+  check(id,{latest:true,actions:true,collective:true,[key]:value});edgeComparisons+=2;
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const dynamicsError='Current LAB dynamics require original native action authority',fullFieldError='Full field requires guarded native open play';
+ const full={diagnosticSmallSidedSituation:'full-field-native',diagnosticSmallSidedSide:'home'};
+ const cases=[
+  [{diagnosticLatestLabDynamics:null},dynamicsError],
+  [{diagnosticLatestLabDynamics:true},dynamicsError],
+  [{diagnosticLatestLabDynamics:true,diagnosticGroundControlMode:'forged'},dynamicsError],
+  [{diagnosticLatestLabDynamics:null,diagnosticIsolatedShotProfile:'forged'},'Shot profile is available only in current isolated shot LAB'],
+  [full,fullFieldError],
+  [{...full,diagnosticLatestLabDynamics:true},dynamicsError],
+  [{...full,diagnosticCollectiveActions:null},'Native open play requires guarded participants without isolated overrides'],
+  [{...full,diagnosticKeeperSingleShot:true},'Single-shot exercise requires the native keeper duel']
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,208);
+ assert.equal(comparisons,416);assert.equal(edgeComparisons,240);assert.equal(guardRejections,8);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const shot=core.indexOf('if(labShotAdmission.invalidProfile)');
+ const dynamics=core.indexOf('if(labLatestDynamicsInvalid(',shot);
+ const ground=core.indexOf('const labGroundDeliveryAdmission=',dynamics);
+ const keeper=core.indexOf('if(labIsolatedExerciseAdmission.invalidKeeper)',ground);
+ const fullField=core.indexOf('if(labFullFieldCollectiveInvalid(',keeper);
+ const fixture=core.indexOf('const labFixtureRequest=',fullField);
+ const world=core.indexOf('const world = new RAPIER.World(',fixture);
+ assert.ok(shot>=0&&dynamics>shot&&ground>dynamics&&keeper>ground&&fullField>keeper&&fixture>fullField&&world>fixture);
+ assert.equal(core.split('labLatestDynamicsInvalid(').length-1,1);
+ assert.equal(core.split('labFullFieldCollectiveInvalid(').length-1,1);
+ console.log('SE_04B49_DYNAMICS_FULL_FIELD_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

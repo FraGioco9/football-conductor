@@ -998,6 +998,17 @@ export function resolveLabSoloScaleAdmission({soloCarry},{width,length,recovery,
  });
 }
 
+// SE-04B.49: remaining small-sided dynamics/full-field admission predicates.
+// Keep independent call sites in the original rejection order. These
+// predicates do not grant action authority or select a physical mechanic.
+export function labLatestDynamicsInvalid({latest,actions}){
+ return typeof latest!=='boolean'||(latest&&!actions);
+}
+
+export function labFullFieldCollectiveInvalid({fullField},{collective}){
+ return fullField&&!collective;
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
