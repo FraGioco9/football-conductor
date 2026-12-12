@@ -2,6 +2,10 @@
 
 This feature extends `/admin/players` with server-owned previews and explicit approval.
 
+## Replay provenance (RF05)
+
+S1 stores private version-1 provenance in `options_json._fcReplay` after generation. The mode is determined only by the validated request. Auto replay omits the seed; Manual preserves it exactly. V0 rows are not rewritten; an ambiguous stored seed requires an explicit choice. The existing replay reader and commit remain unchanged. The two private Preview/Draft POSTs require the version header; the immutable R1 source freezes Preview while continuing authorized V0/V1 reads and valid Commit. S0 is not a supported rollback after V1 writes. RF06 certification and RF07 activation are separate approvals.
+
 ## Execution
 1. An Admin with `admin.access`, `admin.world.read` and `admin.world.write` configures the generation fields (Auto means canonical defaults except for Seed, which receives a fresh cryptographically random value for each preview; explicit seeds stay reproducible). The page sends `POST /api/admin/players/preview` with an authenticated session, same-origin header and CSRF token. The Worker runs a **generated pure mirror of the Node player generator** against the pinned 50-country first-name and surname catalogs.
 2. The preview response shows the entire proposed cohort in paginated rows. A private, time-limited preview is saved in `player_generation_drafts`, but **`generated_players` remains unchanged**. The browser never supplies an unverified player payload to the commit endpoint.

@@ -203,14 +203,14 @@ const rf02Read=async(id:string)=>{
  expect(response.status).toBe(200);
  return response.json() as Promise<any>;
 };
-it('RF-02 V0 writer and preview intent stay distinct; replay projection fixes the storage-only birthplace flag',async()=>{
+it('RF-05 S1 V1 writer persists preview intent; replay projection fixes the storage-only birthplace flag',async()=>{
  const requested={count:1,primaryNationality:'ITA',primaryPosition:'ST'};
  const first=await createPreview(requested);
  expect(first.replay).toEqual({version:1,seedMode:'automatic',replayOptions:requested});
  const original=await rf02Row(first.draftId);
- expect(JSON.parse(String(original!.options_json))).toEqual({...requested,birthplaceEnabled:true,seed:first.summary.seed});
+ expect(JSON.parse(String(original!.options_json))).toEqual({...requested,birthplaceEnabled:true,seed:first.summary.seed,_fcReplay:{version:1,seedMode:'automatic'}});
  const read=await rf02Read(first.draftId);
- expect(read.replay).toEqual({version:1,seedMode:'undetermined',replayOptions:requested,seedCandidate:first.summary.seed});
+ expect(read.replay).toEqual({version:1,seedMode:'automatic',replayOptions:requested});
  expect(read.options).toEqual({...requested,birthplaceEnabled:true,seed:first.summary.seed});
  expect(read.candidates).toEqual(first.candidates);
  expect(read.summary.seed).toBe(first.summary.seed);
@@ -226,10 +226,10 @@ it('RF-02 V0 writer and preview intent stay distinct; replay projection fixes th
  const p=await createPreview(manual);
  expect(p.replay).toEqual({version:1,seedMode:'manual',replayOptions:manual});
  expect(p.summary.seed).toBe(manual.seed);
- expect((await rf02Read(p.draftId)).replay).toEqual({version:1,seedMode:'undetermined',replayOptions:requested,seedCandidate:manual.seed});
- expect(JSON.parse(String((await rf02Row(p.draftId))!.options_json))).not.toHaveProperty('_fcReplay');
+ expect((await rf02Read(p.draftId)).replay).toEqual({version:1,seedMode:'manual',replayOptions:manual});
+ expect(JSON.parse(String((await rf02Row(p.draftId))!.options_json))).toHaveProperty('_fcReplay',{version:1,seedMode:'manual'});
  expect((await db.prepare('SELECT COUNT(*) AS n FROM generated_players').first<{n:number}>())?.n).toBe(0);
- console.log('RF02_V0_WRITER_PROJECTION PASS');
+ console.log('RF05_S1_WRITER_PROJECTION PASS');
 },30000);
 it('RF-02 isolated D1 round-trip V0 without seed and V1 auto/manual, exact allowlist and unchanged rows',async()=>{
  const seed='fc-auto-12345678-1234-4234-8234-123456789abc';
