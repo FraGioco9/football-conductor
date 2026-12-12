@@ -8,6 +8,7 @@ import {sessionGuard,abortUnless} from './command-guards.ts';
 import type {Database} from './database.ts';
 import {openingDigest,readOpeningObservation,fingerprint} from './opening-world-store.ts';
 import type {WorldV1} from './types.ts';
+import {readSeasonZeroAuthority,type ZeroReceipt,type SeasonZeroScope} from './season-zero-entrants.ts';
 
 const insist=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
@@ -29,15 +30,19 @@ function records(observed:Awaited<ReturnType<typeof readOpeningObservation>>){
   originalGeneration:r.world_generation,originalEntrySeason:r.entry_season}));
 }
 type RetainedPayload={schema:'opening-retained-before-reset-v1';world:WorldV1;idHighWater:number;
- players:ReturnType<typeof records>;history:Awaited<ReturnType<typeof readHistory>>};
+ players:ReturnType<typeof records>;history:Awaited<ReturnType<typeof readHistory>>;
+ seasonZeroApprovals?:Partial<Record<SeasonZeroScope,ZeroReceipt>>};
 export type RetainedEvidence=RetainedPayload&{digest:string};
 
-export async function captureRetainedOpeningEvidence(db:Database):Promise<RetainedEvidence>{
+export async function captureRetainedOpeningEvidence(db:Database,allowApprovedSeasonZero=false):Promise<RetainedEvidence>{
  const before=await readOpeningObservation(db);
- insist(before.world.seasonNumber>0,'retained evidence requires pre-reset sporting world');
+ const approvals=allowApprovedSeasonZero&&before.world.seasonNumber===0&&before.world.phase==='unstarted'&&before.world.day===0
+  ?(await readSeasonZeroAuthority(db,before.world)).approved:undefined;
+ insist(before.world.seasonNumber>0||approvals&&Object.keys(approvals).length>0,'retained evidence requires pre-reset sporting world');
  const history=await readHistory(db),after=await readOpeningObservation(db),historyAfter=await readHistory(db);
  insist(same(before.world,after.world)&&before.idHighWater===after.idHighWater&&same(records(before),records(after))&&same(history,historyAfter),'retained evidence changed');
- const payload:RetainedPayload={schema:'opening-retained-before-reset-v1',world:before.world,idHighWater:before.idHighWater,players:records(before),history};
+ if(approvals)insist(same(approvals,(await readSeasonZeroAuthority(db,after.world)).approved),'season zero approvals changed');
+ const payload:RetainedPayload={schema:'opening-retained-before-reset-v1',world:before.world,idHighWater:before.idHighWater,players:records(before),history,...(approvals?{seasonZeroApprovals:approvals}:{})};
  return {...payload,digest:await openingDigest(payload)};
 }
 
@@ -47,7 +52,10 @@ export async function captureRetainedOpeningEvidence(db:Database):Promise<Retain
  */
 export async function verifyRetainedOpeningEvidence(db:Database,evidence:RetainedEvidence,resetOperationId:string){
  const {digest,...payload}=evidence;
- insist(payload.schema==='opening-retained-before-reset-v1'&&payload.world.seasonNumber>0&&await openingDigest(payload)===digest,'invalid retained evidence digest');
+ const approvals=Object.entries(payload.seasonZeroApprovals??{});
+ const approvedS0=payload.world.seasonNumber===0&&payload.world.phase==='unstarted'&&payload.world.day===0&&payload.world.revision>0&&
+  approvals.length>0&&approvals.length<=2&&approvals.every(([scope,row])=>row&&['domestic','international'].includes(scope)&&row.scope===scope&&row.generation===payload.world.generation&&row.approved_revision>0&&row.approved_revision<=payload.world.revision);
+ insist(payload.schema==='opening-retained-before-reset-v1'&&(payload.world.seasonNumber>0||approvedS0)&&await openingDigest(payload)===digest,'invalid retained evidence digest');
  const observed=await readOpeningObservation(db),w=observed.world;
  insist(w.generation!==payload.world.generation&&w.seasonNumber===0&&w.day===0&&w.revision===0&&w.phase==='unstarted','retained reconciliation requires fresh reset world');
  const audit=await db.prepare(`SELECT generation,expected_revision,resulting_revision,outcome_json
