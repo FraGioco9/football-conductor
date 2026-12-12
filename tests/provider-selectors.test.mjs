@@ -35,7 +35,8 @@ test('A04-10: never cross season, competition, scope or source',()=>{
  }
 });
 test('A04-10: public selectors are explicitly allowlisted, adapters stay protected',()=>{
- assert.equal(planPublicFiles().includes('assets/provider-selectors.mjs'),true);
+ const publicFiles=new Set(planPublicFiles());
+ assert.equal(publicFiles.has('assets/provider-selectors.mjs'),true);
  for(const path of ['assets/provider-contract.mjs','assets/static-provider.mjs','assets/verified-history-provider.mjs'])
-  assert.equal(planPublicFiles().includes(path),false);
+  assert.equal(publicFiles.has(path),false);
 });
