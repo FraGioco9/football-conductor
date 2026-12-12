@@ -85,7 +85,7 @@ function runWorld(states){
   assert.equal(inputs[1].soloSprintPursuitLeadM,0);
  }
  const lab=createControlledActionLab(R,'carry-solo',options);
- const initial=lab.snapshot(), initialHash=sha(initial);
+ const initial=lab.snapshot(), initialHash=sha(initial),initialRaw=serialize(initial);
  const frames=[],checkpoints=[];
  try{
   const facade=Object.freeze({snapshot:()=>lab.snapshot()});
@@ -111,7 +111,7 @@ function runWorld(states){
   assert.ok(states.every(s=>s.request.value?.op==='dispose'));
   const finalHash=sha(lab.snapshot());
   assert.equal(finalHash,before);
-  states.forEach((s,i)=>s.traces.push({options:inputs[i],initialHash,initialRaw:serialize(initial),frames,checkpoints,finalHash}));
+  states.forEach((s,i)=>s.traces.push({options:inputs[i],initialHash,initialRaw,frames,checkpoints,finalHash}));
  }finally{lab.dispose();}
  for(const s of states)advance(s);
 }
@@ -135,17 +135,17 @@ for(let n=0;n<32;n++){
 assert.ok(rel.request.done&&pur.request.done);
 assert.equal(sharedWorlds,32);assert.equal(uniqueWorlds,64);
 let commonTicks=0,fullTraceComparisons=0,initialComparisons=0,checkpointComparisons=0,rawEncodingDifferences=0;
-function compare(a,b,normalize=false){
+function compare(a,b,normalize=false,count=true){
  assert.deepStrictEqual(normalize?normalized(a.options):a.options,normalize?normalized(b.options):b.options);
  assert.deepStrictEqual(deserialize(a.initialRaw),deserialize(b.initialRaw));
- if(rawSha(a.initialRaw)!==rawSha(b.initialRaw))rawEncodingDifferences++;
- assert.equal(a.initialHash,b.initialHash);initialComparisons++;
+ if(count&&rawSha(a.initialRaw)!==rawSha(b.initialRaw))rawEncodingDifferences++;
+ assert.equal(a.initialHash,b.initialHash);if(count)initialComparisons++;
  assert.equal(a.frames.length,600);assert.equal(b.frames.length,600);
  for(let k=0;k<600;k++)assert.deepStrictEqual(a.frames[k],b.frames[k],'native full before/after '+key(a.options)+' tick '+(k+1));
  assert.equal(a.checkpoints.length,3);
- assert.deepStrictEqual(a.checkpoints,b.checkpoints);checkpointComparisons+=3;
+ assert.deepStrictEqual(a.checkpoints,b.checkpoints);if(count)checkpointComparisons+=3;
  assert.equal(a.finalHash,b.finalHash);
- fullTraceComparisons+=600;
+ if(count)fullTraceComparisons+=600;
 }
 for(let n=0;n<32;n++){
  const a=oldRelease.traces[2*n+1],b=oldPursuit.traces[2*n];
@@ -165,11 +165,12 @@ const actual=tap.filter(x=>expectedMarkers.some(m=>x.startsWith('# '+m+' '))).ma
 assert.deepStrictEqual(actual,markers,'original uninstrumented four markers');
 const a=oldRelease.traces[1];
 const wrong={...a,frames:[{...a.frames[0],after:'0'.repeat(64)},...a.frames.slice(1)]};
-assert.throws(()=>compare(a,wrong),{code:'ERR_ASSERTION'});
-assert.throws(()=>compare(a,{...a,finalHash:'0'.repeat(64)}),{code:'ERR_ASSERTION'});
+assert.throws(()=>compare(a,wrong,false,false),{code:'ERR_ASSERTION'});
+assert.throws(()=>compare(a,{...a,finalHash:'0'.repeat(64)},false,false),{code:'ERR_ASSERTION'});
 assert.equal(commonTicks,19200);
 assert.equal(fullTraceComparisons,96000);
+assert.equal(initialComparisons,160);assert.equal(checkpointComparisons,480);
 const reportState=s=>({markers:s.markers,traces:s.traces.map(({initialRaw,...t})=>({...t,rawInitialHash:rawSha(initialRaw)}))});
 const report={baseline:'e942b94a000ca755b94c464aa45072dbca6c188c',commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,initialComparisons,checkpointComparisons,rawEncodingDifferences,oldRelease:reportState(oldRelease),oldPursuit:reportState(oldPursuit),sharedRelease:reportState(rel),sharedPursuit:reportState(pur),observers:observers.map(({original,body})=>({original,body,assertions:(original.match(/assert\./g)||[]).length}))};
 writeFileSync(process.argv[3],JSON.stringify(report));
-console.log('CI_OPT_V23_A2_NATIVE_EQUIVALENCE '+JSON.stringify({baseline:report.baseline,commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,markers:4,checkpointsPerCommonConfiguration:3,independentOriginalWorlds:128,negativeChecks:2,assertions:report.observers.map(x=>x.assertions)}));
+console.log('CI_OPT_V23_A2_NATIVE_EQUIVALENCE '+JSON.stringify({baseline:report.baseline,commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,initialComparisons,checkpointComparisons,rawEncodingDifferences,markers:4,checkpointsPerCommonConfiguration:3,independentOriginalWorlds:128,negativeChecks:2,assertions:report.observers.map(x=>x.assertions)}));
