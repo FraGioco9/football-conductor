@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -1058,9 +1058,7 @@ export function createEngine(RAPIER, input = {}, {
        aerialConflict:smallBodyGuard.snapshot().lowerLegBallContacts.length>0||hands.some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick)}:{}),
       priorNativeBall:preStepBall,
       ...(labRuntimeDeliveryEvidence.priorVelocity?{priorNativeBallVelocity:preStepBall.velocity}:{}),
-      suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||(diagnosticB06bNativeShotSide!==null&&(
-       b06bGoalPending!==null||
-       (b06bHalftimePlacement!==null&&b06bKickoff===null)))||
+      suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||labB06bOriginalActionSuppressed(diagnosticB06bNativeShotSide,b06bGoalPending,b06bHalftimePlacement,b06bKickoff)||
        (labKeeperSingleShotPhase==='recorded'&&
         shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)),
       suppressPhysicalBodyContact:smallBodyGuard?.snapshot()

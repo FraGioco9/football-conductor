@@ -2747,3 +2747,31 @@ test('SE-04B.55 isolated keeper single-shot phase preserves original native witn
  assert.ok(core.includes('shot.appliedByRapier===true&&shot.actualPhysicsImpulseApplied===true)keeperSingleShotTick=tick;'));
  console.log('SE_04B55_KEEPER_SINGLE_SHOT_PHASE_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.56: legacy interruption predicate, not independent physics worlds.
+test('SE-04B.56 B06b exercise interruption preserves original action suppression',async()=>{
+ const {labB06bOriginalActionSuppressed}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const side of [null,'home','away'])
+  for(const pending of [null,{}])for(const half of [null,{}])for(const kickoff of [null,{}]){
+   const original=side!==null&&(pending!==null||(half!==null&&kickoff===null));
+   const actual=labB06bOriginalActionSuppressed(side,pending,half,kickoff);
+   assert.equal(actual,original);comparisons++;
+   for(const restarting of [false,true])for(const soleBrake of [false,true]){
+    assert.equal(restarting||soleBrake||actual,restarting||soleBrake||original);comparisons++;
+   }
+   configurations++;
+  }
+ assert.equal(configurations,24);assert.equal(comparisons,120);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const step=core.indexOf('function step(playerFrame,restartPlacement=null)');
+ const apply=core.indexOf('if(actionExecutor)actionExecutor.apply(',step);
+ const suppression=core.indexOf('suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||labB06bOriginalActionSuppressed(diagnosticB06bNativeShotSide,b06bGoalPending,b06bHalftimePlacement,b06bKickoff)||',apply);
+ const keeper=core.indexOf("(labKeeperSingleShotPhase==='recorded'&&",suppression);
+ const body=core.indexOf('suppressPhysicalBodyContact:',keeper);
+ assert.ok(step>=0&&apply>step&&suppression>apply&&keeper>suppression&&body>keeper);
+ assert.equal(core.split('labB06bOriginalActionSuppressed(').length-1,1);
+ assert.ok(core.includes('shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)'));
+ console.log('SE_04B56_B06B_ACTION_SUPPRESSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});

@@ -1059,6 +1059,12 @@ export function resolveLabKeeperSingleShotPhase(enabled,recordedTick){
  return !enabled?'disabled':recordedTick===null?'pending':'recorded';
 }
 
+// SE-04B.56: legacy B06b exercise interruption predicate only.
+// Native restart, sole-brake and keeper shoe-start gates remain in core.
+export function labB06bOriginalActionSuppressed(nativeShotSide,goalPending,halftimePlacement,kickoff){
+ return nativeShotSide!==null&&(goalPending!==null||(halftimePlacement!==null&&kickoff===null));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
