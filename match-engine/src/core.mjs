@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -293,17 +293,13 @@ export function createEngine(RAPIER, input = {}, {
           diagnosticSoloSprintLateralTrackScale===1)))))
    throw new TypeError('Sprint gait research requires original guarded solo Carry');
   const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation);
-  if(typeof diagnosticSmallSidedBodyFeedbackEnabled!=='boolean'||
-      (diagnosticSmallSidedBodyFeedbackEnabled&&
-       diagnosticSmallSidedBodyGuardEnabled!==true))
+  const labBodyAdmission=resolveLabBodyAdmission({bodyGuardEligible:labAdmissionScope.bodyGuardEligible},{
+     feedback:diagnosticSmallSidedBodyFeedbackEnabled,guard:diagnosticSmallSidedBodyGuardEnabled,
+     feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,
+     bodyColliders:diagnosticPlayerBodyCollidersEnabled,sharedContact:diagnosticSharedContactEventsEnabled});
+  if(labBodyAdmission.invalidFeedback)
     throw new TypeError('Small-sided feedback needs selected physical bodies');
-   if(typeof diagnosticSmallSidedBodyGuardEnabled!=='boolean'||
-     (diagnosticSmallSidedBodyGuardEnabled&&(
-      !labAdmissionScope.bodyGuardEligible||
-      !diagnosticPlayerFootContactsEnabled||
-      !diagnosticAutonomousFixtureActionEnabled||
-      diagnosticPlayerBodyCollidersEnabled||
-      diagnosticSharedContactEventsEnabled)))
+  if(labBodyAdmission.invalidGuard)
    throw new TypeError('LAB body collision requires a small-sided exercise with actual shoe source');
   if(typeof diagnosticCollectiveActions!=='boolean'||(diagnosticCollectiveActions&&(!labAdmissionScope.collectiveEligible||!diagnosticSmallSidedBodyGuardEnabled||!diagnosticSmallSidedBodyFeedbackEnabled||diagnosticKeeperSingleShot||diagnosticDirectedDribble||diagnosticDuelTackleProfile!=='mixed')))throw new TypeError('Native open play requires guarded participants without isolated overrides');
   if(typeof diagnosticNativeAerialEnabled!=='boolean'||diagnosticNativeAerialEnabled&&(!diagnosticCollectiveActions||!diagnosticSmallSidedBodyFeedbackEnabled))
