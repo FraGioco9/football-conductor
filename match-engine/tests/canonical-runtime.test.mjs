@@ -1980,3 +1980,58 @@ test('SE-04B.40 isolated exercise admission preserves independent predicates and
  assert.equal(core.split('resolveLabIsolatedExerciseAdmission(').length-1,1);
  console.log('SE_04B40_ISOLATED_EXERCISE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.41: isolated LAB body guard and feedback admission only.
+test('SE-04B.41 body admission preserves legacy predicates and pre-world error priority',async()=>{
+ const {resolveLabBodyAdmission,resolveLabAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidFeedback:typeof o.feedback!=='boolean'||(o.feedback&&o.guard!==true),
+  invalidGuard:typeof o.guard!=='boolean'||(o.guard&&(id===null||['pass-pair','cross-pair','shot-solo'].includes(id)||!o.feet||!o.actions||o.bodyColliders||o.sharedContact))
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const feedback of [false,true])for(const guard of [false,true])for(const feet of [false,true])
+ for(const actions of [false,true])for(const bodyColliders of [false,true])for(const sharedContact of [false,true]){
+  const o={feedback,guard,feet,actions,bodyColliders,sharedContact};
+  const actual=resolveLabBodyAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={feedback:true,guard:true,feet:true,actions:true,bodyColliders:false,sharedContact:false};
+ for(const id of ['dribble-1v1','pass-pair',null,'forged-fixture'])for(const key of Object.keys(base))for(const value of [undefined,null,0,1,'',false,'truthy']){
+  const o={...base,[key]:value},actual=resolveLabBodyAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const feedbackError='Small-sided feedback needs selected physical bodies',guardError='LAB body collision requires a small-sided exercise with actual shoe source';
+ const pair={diagnosticSmallSidedSituation:'dribble-1v1',diagnosticSmallSidedSide:'home'};
+ const native={diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const cases=[
+  [{diagnosticSmallSidedBodyFeedbackEnabled:null},feedbackError],
+  [{diagnosticSmallSidedBodyFeedbackEnabled:true},feedbackError],
+  [{diagnosticSmallSidedBodyFeedbackEnabled:true,diagnosticSmallSidedBodyGuardEnabled:1},feedbackError],
+  [{diagnosticSmallSidedBodyGuardEnabled:null},guardError],
+  [{...native,diagnosticSmallSidedBodyGuardEnabled:true},guardError],
+  [{...native,diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',diagnosticSmallSidedBodyGuardEnabled:true},guardError],
+  [{...pair,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticAutonomousFixtureActionEnabled:true},guardError],
+  [{...pair,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticPlayerFootContactsEnabled:true},guardError],
+  [{...pair,diagnosticSmallSidedBodyGuardEnabled:null,diagnosticSmallSidedBodyFeedbackEnabled:true,diagnosticCollectiveActions:true},feedbackError],
+  [{...pair,...native,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:null,diagnosticPlayerBodyCollidersEnabled:true},'Shared contact events require both native bridges without football action authority'],
+  [{...pair,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,diagnosticCollectiveActions:true},guardError]
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,1664);
+ assert.equal(comparisons,4992);assert.equal(edgeComparisons,336);assert.equal(guardRejections,11);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('Sprint gait research requires original guarded solo Carry')");
+ const bind=core.indexOf('const labBodyAdmission=resolveLabBodyAdmission({',before);
+ const feedback=core.indexOf('if(labBodyAdmission.invalidFeedback)',bind);
+ const guard=core.indexOf('if(labBodyAdmission.invalidGuard)',feedback);
+ const after=core.indexOf("throw new TypeError('Native open play requires guarded participants without isolated overrides')",guard);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&feedback>bind&&guard>feedback&&after>guard&&world>after);
+ assert.equal(core.split('resolveLabBodyAdmission(').length-1,1);
+ console.log('SE_04B41_BODY_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

@@ -892,6 +892,15 @@ export function resolveLabIsolatedExerciseAdmission({directedDribble,keeperSingl
  });
 }
 
+// SE-04B.41: LAB body/feedback admission metadata only. Preserve strict
+// feedback guard identity and raw source truthiness; no collision authority.
+export function resolveLabBodyAdmission({bodyGuardEligible},{feedback,guard,feet,actions,bodyColliders,sharedContact}){
+ return freeze({
+  invalidFeedback:typeof feedback!=='boolean'||(feedback&&guard!==true),
+  invalidGuard:typeof guard!=='boolean'||(guard&&(!bodyGuardEligible||!feet||!actions||bodyColliders||sharedContact))
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
