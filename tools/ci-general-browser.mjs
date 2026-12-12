@@ -497,6 +497,148 @@ try{
     }finally{release()}
    });
   }
+  // RF-03: C1 against old V0 responses and reader-compatible responses, without
+  // a real Worker mutation. Actual DOM/history/permission/CSRF paths are exercised.
+  await scenario('RF03_BROWSER_REPLAY_HISTORY',{authenticated:true},async page=>{
+   const csrf='fixture-csrf',idFor=n=>'11111111-1111-4111-8111-'+String(n).padStart(12,'0');
+   let id=idFor(0);
+   const candidate={preview_id:'trial-0001',display_name:'Luca Rossi',nationality:'ITA',age:18,initial_age:18,primary_position:'ST',secondary_positions:[],preferred_foot:'right',height_cm:180,attributes:{shooting:70},market_value_cc:1000};
+   let mode='old',committed=false,previewCalls=[],draftReads=0,commitCalls=0,seedCounter=0;
+   let options={count:1,primaryNationality:'ITA',seed:'historical-seed',birthplaceEnabled:true};
+   const effectiveSeed=()=>options.seed;
+   const pending=()=>{const {seed,birthplaceEnabled,...replayOptions}=options;return {version:1,seedMode:'undetermined',replayOptions,seedCandidate:seed};};
+   await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read','admin.world.write']}}));
+   await page.route('**/api/admin/session',r=>r.fulfill({json:{actor:{id:'fixture-admin'},csrfToken:csrf}}));
+   await page.route('**/api/admin/players/preview',async r=>{
+    assert.equal(r.request().method(),'POST');
+    assert.equal(r.request().headers()['x-fc-player-replay-version'],'1');
+    assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    const payload=r.request().postDataJSON();assert.deepEqual(Object.keys(payload),['options']);
+    const requested=payload.options;previewCalls.push(requested);
+    for(const key of ['_fcReplay','birthplaceEnabled','replay','seedMode','seedCandidate','replayOptions'])assert.equal(Object.hasOwn(requested,key),false,key);
+    if(mode==='upgrade-preview')return r.fulfill({status:409,json:{error:{code:'players_replay_upgrade_required'}}});
+    if(mode==='freeze-preview')return r.fulfill({status:503,json:{error:{code:'players_replay_temporarily_unavailable'}}});
+    id=idFor(previewCalls.length);
+    options={...requested,birthplaceEnabled:true,seed:requested.seed??'fresh-'+(++seedCounter)};committed=false;
+    const result={draftId:id,summary:{count:1,seed:effectiveSeed(),countries:{ITA:1}},candidates:[candidate]};
+    if(mode==='reader')result.replay={version:1,seedMode:Object.hasOwn(requested,'seed')?'manual':'automatic',replayOptions:requested};
+    return r.fulfill({headers:{'x-rf03-fixture-draft-id':result.draftId},json:result});
+   });
+   await page.route('**/api/admin/players/draft',async r=>{
+    assert.equal(r.request().method(),'POST');
+    draftReads++;
+    assert.equal(r.request().headers()['x-fc-player-replay-version'],'1');
+    assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    assert.deepEqual(r.request().postDataJSON(),{draftId:id});
+    if(mode==='upgrade-draft')return r.fulfill({status:409,json:{error:{code:'players_replay_upgrade_required'}}});
+    const result={ccDenomination:'cc-denomination-v2',draftId:id,status:committed?'committed':'preview',summary:{count:1,seed:effectiveSeed(),countries:{ITA:1}},options,candidates:[candidate]};
+    if(mode==='reader')result.replay=pending();
+    if(mode==='known-auto')result.replay={version:1,seedMode:'automatic',replayOptions:pending().replayOptions};
+    if(mode==='blocked')result.replay={version:99,seedMode:'manual',replayOptions:{count:1,seed:effectiveSeed()}};
+    if(mode==='raw-metadata')result.options={...options,_fcReplay:{version:1,seedMode:'manual'}};
+    return r.fulfill({json:result});
+   });
+   await page.route('**/api/admin/players/commit',r=>{
+    assert.equal(r.request().headers()['x-fc-player-replay-version'],undefined);
+    assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    assert.deepEqual(r.request().postDataJSON(),{draftId:id,confirmation:'GENERATE PLAYERS'});
+    commitCalls++;committed=true;return r.fulfill({json:{batchId:id,count:1,alreadyCommitted:false}});
+   });
+   const generator='/admin/players',previewPath=()=>generator+'/preview?draftId='+id;
+   const previewButton=page.locator('[data-admin-players-preview]'),regen=page.locator('[data-admin-preview-regenerate]'),seedField=page.locator('[data-players-option="seed"]');
+   const choiceButton=page.locator('[data-admin-replay-choose]'),dialog=page.locator('[data-player-replay-choice]');
+   const waitGenerator=async()=>{await page.waitForURL(u=>u.pathname===generator);await seedField.waitFor({state:'visible'});};
+   const waitPreview=async()=>{await page.waitForURL(u=>u.pathname===generator+'/preview'&&u.searchParams.get('draftId')===id);await page.locator('[data-admin-preview-rows] tr:not(.app-players-loading-row) a').first().waitFor({state:'visible'});};
+   // Observe the actual HTTP response and the new server-issued draft ID, not
+   // arbitrary navigation events (including same-document history changes).
+   const regenerateAndWait=async action=>{
+    const previous=id,expected=idFor(previewCalls.length+1),previousReads=draftReads;
+    // Chromium can discard a response body as soon as the consuming page navigates.
+    // Verify the HTTP status and fixture ID header, then independently require the
+    // browser to use the JSON draftId in its new URL and actual detail POST.
+    const [response,detailRequest]=await Promise.all([
+     page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/players/preview'&&r.request().method()==='POST'),
+     page.waitForRequest(r=>new URL(r.url()).pathname==='/api/admin/players/draft'&&r.method()==='POST'&&r.postDataJSON()?.draftId===expected),
+     action()
+    ]);
+    assert.equal(response.status(),200);assert.equal(response.headers()['x-rf03-fixture-draft-id'],expected);
+    assert.deepEqual(detailRequest.postDataJSON(),{draftId:expected});
+    assert.notEqual(expected,previous);assert.equal(id,expected);
+    await waitPreview();assert.ok(draftReads>previousReads);
+   };
+   const waitEnabled=async selector=>page.waitForFunction(s=>{const el=document.querySelector(s);return el&&!el.disabled;},selector);
+   await navigate(page,generator);await waitGenerator();
+   await page.locator('[data-players-option="count"]').fill('1');await seedField.fill('manual-first');
+   await page.evaluate(()=>history.replaceState({...history.state,rf03Unrelated:{page:3}},''));
+   await previewButton.click();await waitPreview();
+   assert.equal(previewCalls.length,1);assert.equal(previewCalls[0].seed,'manual-first');
+   // Normal browser history return restores the known local request intent.
+   await page.goBack();await waitGenerator();await waitEnabled('[data-admin-players-preview]');
+   assert.equal(await seedField.inputValue(),'manual-first');
+   assert.equal(await page.evaluate(()=>history.state?.rf03Unrelated?.page),3);
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'fcAdminGeneratorReplay')),false);
+   assert.equal(previewCalls.length,1);
+   // Direct entry has no trusted request intent. The old server row is ambiguous.
+   await navigate(page,previewPath());await waitPreview();
+   await page.evaluate(()=>history.replaceState({...history.state,rf03Unrelated:{page:4}},''));
+   await page.locator('[data-admin-preview-back]').click();await waitGenerator();await choiceButton.waitFor({state:'visible'});
+   assert.equal(await previewButton.isDisabled(),true);
+   assert.equal(await seedField.inputValue(),'manual-first');
+   assert.equal(await page.evaluate(()=>history.state?.fcAdminGeneratorReplay?.seedMode),'undetermined');
+   assert.equal(await page.evaluate(()=>history.state?.rf03Unrelated?.page),4);
+   assert.equal(previewCalls.length,1);
+   await page.reload();await waitGenerator();await choiceButton.waitFor({state:'visible'});
+   assert.equal(await previewButton.isDisabled(),true);
+   await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+   await waitEnabled('[data-admin-replay-choose]');
+   assert.equal(await previewButton.isDisabled(),true);assert.equal(previewCalls.length,1);
+   await choiceButton.click();await dialog.waitFor();
+   assert.equal(await dialog.locator('input').inputValue(),'manual-first');
+   await dialog.locator('[data-player-replay-mode="cancel"]').click();await dialog.waitFor({state:'detached'});
+   assert.equal(await previewButton.isDisabled(),true);assert.equal(previewCalls.length,1);
+   assert.equal(await page.evaluate(()=>history.state?.fcAdminGeneratorReplay?.seedMode),'undetermined');
+   await choiceButton.click();await dialog.waitFor();
+   await dialog.locator('input').fill('  auto  ');
+   await dialog.locator('[data-player-replay-mode="manual"]').click();await dialog.waitFor({state:'detached'});
+   await waitEnabled('[data-admin-players-preview]');assert.equal(await seedField.inputValue(),'  auto  ');
+   assert.equal(await page.evaluate(()=>Object.hasOwn(history.state||{},'fcAdminGeneratorReplay')),false);
+   assert.equal(await page.evaluate(()=>history.state?.rf03Unrelated?.page),4);
+   assert.equal(previewCalls.length,1);
+   mode='reader';await previewButton.click();await waitPreview();assert.equal(previewCalls.length,2);
+   assert.equal(previewCalls[1].seed,'  auto  ');
+   // Regenerate from a V0 draft must also obtain explicit intent, and Cancel is inert.
+   await regen.click();await dialog.waitFor();
+   assert.equal(await dialog.locator('input').inputValue(),'  auto  ');
+   await dialog.locator('[data-player-replay-mode="cancel"]').click();await dialog.waitFor({state:'detached'});
+   assert.equal(previewCalls.length,2);
+   await regen.click();await dialog.waitFor();
+   await regenerateAndWait(()=>dialog.locator('[data-player-replay-mode="automatic"]').click());
+   assert.equal(previewCalls.length,3);assert.equal(Object.hasOwn(previewCalls[2],'seed'),false);
+   // Reader-first response is accepted, known auto never pins the effective seed.
+   mode='known-auto';await page.reload();await waitPreview();
+   await regenerateAndWait(()=>regen.click());
+   assert.equal(previewCalls.length,4);assert.equal(Object.hasOwn(previewCalls[3],'seed'),false);
+   assert.equal(await dialog.count(),0);
+   // Unknown V1 (even alongside valid V0 options) blocks replay, not valid commit.
+   mode='blocked';await page.reload();await waitPreview();
+   assert.equal(await regen.isDisabled(),true);assert.equal(await page.locator('[data-admin-players-commit]').isEnabled(),true);
+   await page.locator('[data-admin-players-commit]').click();
+   await page.locator('[data-admin-players-confirmation]').fill('GENERATE PLAYERS');
+   await page.locator('[data-admin-preview-confirm-action]').click();
+   await page.locator('[data-admin-players-commit-status]').waitFor({state:'visible'});
+   assert.equal(commitCalls,1);assert.equal(previewCalls.length,4);
+   mode='raw-metadata';await page.reload();await waitPreview();assert.equal(await regen.isDisabled(),true);
+   mode='upgrade-draft';await page.reload();
+   await page.getByText('Update required. Reload this page before generating again.',{exact:true}).waitFor();
+   assert.equal(await regen.isDisabled(),true);assert.equal(previewCalls.length,4);
+   // A gated response on Preview is never retried; form and explicit choice remain intact.
+   mode='upgrade-preview';await navigate(page,generator);await waitGenerator();
+   await page.locator('[data-players-option="count"]').fill('1');await seedField.fill('upgrade-seed');await previewButton.click();
+   await page.getByText('Update required. Reload this page before generating again.',{exact:true}).waitFor();
+   assert.equal(await previewButton.isDisabled(),true);assert.equal(await seedField.inputValue(),'upgrade-seed');assert.equal(previewCalls.length,5);
+   assert.ok(draftReads>=5);
+   console.log('RF03_BROWSER_HISTORY_MIXED PASS');
+  });
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');

@@ -105,10 +105,10 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
  assert.doesNotMatch(players,/data-admin-players-label="intro"|Configure a local generator trial/,'Remove obsolete generator introduction');
  assert.doesNotMatch(players,/data-players-seed-help|admin-players-seed-help|Same seed and options/,'Remove seed explanation');
  const playersScript=readFileSync(new URL('../assets/admin-players.js',import.meta.url),'utf8');
- // Players reuse the existing cache; the directory alone revalidates live grants after BFCache restore.
+ // RF-03: both directory and generator revalidate on BFCache restore.
  assert.match(playersScript,/update\(\);void check\(\);/);
- assert.match(playersScript,/if\(!isPlayers\)\{\s*win\.addEventListener\('pagehide',[^\n]*\n\s*win\.addEventListener\('pageshow',event=>\{if\(event\.persisted\)\{permissionCache\?\.clear\(\);void check\(\)/);
- assert.equal((playersScript.match(/pageshow[^\n]*check\(/g)||[]).length,1,'Only the directory BFCache path rechecks grants');
+ assert.match(playersScript,/win\.addEventListener\('pagehide',[^\n]*\n\s*win\.addEventListener\('pageshow',event=>\{if\(event\.persisted\)\{if\(isPlayers\)restoreHandoff\(\);permissionCache\?\.clear\(\);void check\(\)/);
+ assert.equal((playersScript.match(/pageshow[^\n]*check\(/g)||[]).length,1,'One BFCache authorization recheck handler');
  const calendarScript=readFileSync(new URL('../assets/admin-settings.js',import.meta.url),'utf8');
  assert.match(calendarScript,/render\(\);void controller\.refresh\(\);/);
  assert.doesNotMatch(calendarScript,/pageshow[^\n]*controller\.refresh\(/);

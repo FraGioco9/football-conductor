@@ -13,6 +13,8 @@
     "tests/dev-preview-02d-security.test.mjs",
     "tests/dev-preview-02c-isolation.test.mjs",
     "tests/shared-nonproduction-proxy.test.mjs",
+    "tests/dev-admin-api-proxy.test.mjs",
+    "tests/admin-players-preview.test.mjs",
     "tests/admin-world-isolation.test.mjs",
     "tests/admin-permissions-cache.test.mjs",
     "tests/admin-page.test.mjs",

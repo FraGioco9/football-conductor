@@ -4,6 +4,7 @@
  const host=document.querySelector('#app-admin'),root=host?.querySelector('[data-admin-players-preview-page]');
  if(!root)return;
  const permissionCache=window.fcAdminPermissionsCache?.create(window);
+ const replay=window.fcPlayerReplay;
  const groups=Object.freeze({
   technical:['passing','technique','dribbling','shooting','crossing','tackling','marking','heading'],
   mental:['vision','positioning','decisions','composure'],
@@ -64,6 +65,7 @@
  const confirmCancel=root.querySelector('[data-admin-preview-cancel]');
  const receipt=root.querySelector('[data-admin-players-commit-status]');
  let draft=null,view='overview',group='technical',sort='',order='',page=0,busy=false,saved=false,status='loading';
+ let draftReplay=null,replayStop=null,loadTicket=0;
  // Restore the preview table presentation without putting draft content in URLs.
  const restored=new URLSearchParams(location.hash.slice(1));
  if(['overview','attributes'].includes(restored.get('view')))view=restored.get('view');
@@ -218,7 +220,7 @@
    prev.textContent=t.prev;next.textContent=t.next;prev.disabled=page===0;next.disabled=page===total-1;
    pagination.hidden=total<=1;
   }
-  regen.disabled=!draft||busy;commit.disabled=!draft||busy||saved;
+  regen.disabled=!draft||busy||!draftReplay||draftReplay.status==='blocked'||!!replayStop;commit.disabled=!draft||busy||saved;
   confirmAction.disabled=!draft||busy||saved||confirmation.value!=='GENERATE PLAYERS';
   feedback.hidden=!feedback.textContent;receipt.hidden=!saved;
  }
@@ -228,12 +230,14 @@
   const auth=await session.json();
   if(typeof auth.csrfToken!=='string'||!auth.csrfToken)throw new Error('csrf_unavailable');
   const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',
-   headers:{'Content-Type':'application/json','X-CSRF-Token':auth.csrfToken},body:JSON.stringify(payload)});
+   headers:replay.requestHeaders(path,auth.csrfToken),body:JSON.stringify(payload)});
   const data=await response.json();
-  if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw new Error(data?.error?.code||'http_'+response.status);}
+  if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Object.assign(new Error(data?.error?.code||'http_'+response.status),{status:response.status});}
   return data;
  }
  async function load(){
+  const ticket=++loadTicket;
+  draft=null;draftReplay=null;saved=false;busy=false;status='loading';
   host.hidden=false;root.hidden=false;render();
   if(!validId()){status='error';feedback.textContent=tr().error;render();return;}
   try{
@@ -247,33 +251,45 @@
    // Cached UI permissions never replace backend authorization below.
    if(!['admin.access','admin.world.read','admin.world.write'].every(x=>p.includes(x)))throw new Error('permission_denied');
    const info=await authorizedPost('/api/admin/players/draft',{draftId:id});
-   if(info?.ccDenomination!=='cc-denomination-v2'||info.draftId!==id||!Array.isArray(info.candidates)||info.candidates.length!==info.summary?.count||!info.options||!['preview','committed'].includes(info.status))
+   if(ticket!==loadTicket)return;
+   if(info?.ccDenomination!=='cc-denomination-v2'||info.draftId!==id||!Array.isArray(info.candidates)||info.candidates.length!==info.summary?.count||!Object.hasOwn(info,'options')||!['preview','committed'].includes(info.status))
     throw new Error('invalid_draft');
    // Announce access only after the protected draft API has confirmed it.
    window.fcAdminAccess=true;window.dispatchEvent(new CustomEvent('fc:admin-access',{detail:true}));
-   draft=info;saved=info.status==='committed';
+   draft=info;saved=info.status==='committed';draftReplay=replay.resumeChoice(replay.response(info),history.state);
    if(saved)receipt.textContent=info.summary.count+' '+tr().saved+' · '+info.draftId;
-   status='ready';feedback.textContent='';
+   status='ready';feedback.textContent=draftReplay.status==='blocked'?replay.messages(language()).unavailable:'';
   }catch(e){
+   if(ticket!==loadTicket)return;
    if(e.message==='permission_denied'||/^authorization_(401|403)$/.test(e.message)){
     window.fcAdminAccess=false;window.dispatchEvent(new CustomEvent('fc:admin-access',{detail:false}));
    }
-   status=e.message==='permission_denied'?'denied':'error';feedback.textContent=tr().error;
+   status=e.message==='permission_denied'?'denied':'error';replayStop=replay.errorKind(e.message,e.status);feedback.textContent=replayStop?replay.messages(language())[replayStop]:tr().error;
   }
   render();
   if(draft&&restoreScroll)requestAnimationFrame(()=>{scroll.scrollLeft=restoreScroll;});
  }
  async function regenerate(){
-  if(!draft||busy)return;
-  busy=true;feedback.textContent=tr().regenerating;render();
+  if(regen.disabled||!draft||busy||!draftReplay)return;
+  const ticket=loadTicket;
+  busy=true;render();
   try{
-   const options={...draft.options};
-   // Auto is always server-selected; an explicit manual seed remains reproducible.
-   if(/^(?:fc-auto-|fa-auto-)[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(options.seed||''))delete options.seed;
-   const nextDraft=await authorizedPost('/api/admin/players/preview',{options});
+   const selected=draftReplay.seedMode==='undetermined'?await replay.chooseDialog(root,draftReplay):draftReplay;
+   if(!selected||ticket!==loadTicket)return;
+   draftReplay=selected;
+   history.replaceState(replay.historyState(history.state,selected),'',location.pathname+location.search+location.hash);
+   feedback.textContent=tr().regenerating;render();
+   const nextDraft=await authorizedPost('/api/admin/players/preview',{options:selected.replayOptions});
+   if(ticket!==loadTicket)return;
    if(!nextDraft||!nextDraft.draftId)throw new Error('invalid_preview');
+   history.replaceState(replay.historyState(history.state,null),'',location.pathname+location.search+location.hash);
    location.replace('/admin/players/preview?draftId='+encodeURIComponent(nextDraft.draftId));
-  }catch(e){busy=false;feedback.textContent=tr().regenerateError;render();}
+  }catch(e){
+   if(ticket!==loadTicket)return;
+   replayStop=replay.errorKind(e.message,e.status);
+   feedback.textContent=tr().regenerateError;render();
+   if(replayStop)feedback.textContent=replay.messages(language())[replayStop];
+  }finally{if(ticket===loadTicket){busy=false;render();}}
  }
  async function save(){
   if(!draft||busy||saved||confirmation.value!=='GENERATE PLAYERS')return;
@@ -321,7 +337,7 @@
   try{const ref=new URL(document.referrer);fromGenerator=ref.origin===location.origin&&ref.pathname==='/admin/players';}catch{}
   if(fromGenerator&&history.length>1){history.back();return;}
   // Direct/replaced previews: use an ephemeral history-state handoff, no storage.
-  history.replaceState({fcAdminGeneratorOptions:draft.options},'',destination.pathname+destination.search+destination.hash);
+  history.replaceState(replay.historyState(history.state,draftReplay),'',destination.pathname+destination.search+destination.hash);
   location.reload();
  });
  regen.addEventListener('click',()=>{void regenerate();});
@@ -338,5 +354,7 @@
  confirmationDialog.addEventListener('close',()=>{confirmation.value='';render();commit.focus();});
  confirmationDialog.addEventListener('click',event=>{if(event.target===confirmationDialog)confirmationDialog.close();});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ window.addEventListener('pagehide',()=>{++loadTicket;root.hidden=true;root.querySelector('[data-player-replay-choice]')?.close();});
+ window.addEventListener('pageshow',event=>{if(event.persisted){permissionCache?.clear();void load();}});
  void load();
 })();
