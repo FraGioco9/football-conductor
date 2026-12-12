@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -184,12 +184,17 @@ export function createEngine(RAPIER, input = {}, {
     throw new TypeError('Shot profile is available only in current isolated shot LAB');
   if(typeof diagnosticLatestLabDynamics!=='boolean'||(diagnosticLatestLabDynamics&&!diagnosticAutonomousFixtureActionEnabled))
     throw new TypeError('Current LAB dynamics require original native action authority');
-  if(typeof diagnosticGroundLeadEnabled!=='boolean'||(diagnosticGroundLeadEnabled&&(!diagnosticLatestLabDynamics||!diagnosticPlayerFootContactsEnabled||(!diagnosticCollectiveActions||labResearchAdmissionScope.ordinary)&&!labResearchAdmissionScope.passPair)))
+  const labGroundDeliveryAdmission=resolveLabGroundDeliveryAdmission({
+     ordinary:labResearchAdmissionScope.ordinary,passPair:labResearchAdmissionScope.passPair},{
+     latest:diagnosticLatestLabDynamics,feet:diagnosticPlayerFootContactsEnabled,collective:diagnosticCollectiveActions,
+     lead:diagnosticGroundLeadEnabled,control:diagnosticGroundControlMode,moving:diagnosticMovingGroundReceiver,
+     tackle:diagnosticDuelTackleProfile});
+  if(labGroundDeliveryAdmission.invalidLead)
     throw new TypeError('Ground lead requires current native pass or collective session');
-  if(!['legacy','motion','cushion'].includes(diagnosticGroundControlMode)||
-     diagnosticGroundControlMode!=='legacy'&&!diagnosticGroundLeadEnabled)
+  if(labGroundDeliveryAdmission.invalidControl)
     throw new TypeError('Graded ground control requires current native ground lead');
-  if(typeof diagnosticMovingGroundReceiver!=='boolean'||diagnosticMovingGroundReceiver&&(!diagnosticGroundLeadEnabled||!labResearchAdmissionScope.passPair||diagnosticDuelTackleProfile!=='mixed'||diagnosticCollectiveActions))throw new TypeError('Moving ground receiver requires original native pass pair');
+  if(labGroundDeliveryAdmission.invalidMoving)
+    throw new TypeError('Moving ground receiver requires original native pass pair');
   if(typeof diagnosticPlayerFootContactsEnabled!=='boolean')
     throw new TypeError('Boolean opt-in required for private shoe physics');
   // M9: the only permitted dual-source mode is explicitly research-only,
