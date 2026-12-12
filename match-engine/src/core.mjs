@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -245,35 +245,17 @@ export function createEngine(RAPIER, input = {}, {
    throw new TypeError('Native fixed Carry only in interior isolated DEV research');
   if(labSoloCarryResearchAdmission.invalidIntent)
    throw new TypeError('Intent SOLO gameplay is DEV-only and cannot alter native modes');
-  // STRICT opt-in: only the isolated one-actor DEV experiment may vary
-  // actual Rapier shoe collider width. No general match or 1v1 override.
-  if(![0.9,1,1.1].includes(diagnosticSoloShoeWidthScale)||
-     (diagnosticSoloShoeWidthScale!==1&&
-      (!labResearchAdmissionScope.soloCarry||
-       !diagnosticPlayerFootContactsEnabled||
-       !diagnosticAutonomousFixtureActionEnabled||
-       !diagnosticSmallSidedBodyGuardEnabled)))
+  const labSoloScaleAdmission=resolveLabSoloScaleAdmission({soloCarry:labResearchAdmissionScope.soloCarry},{
+     width:diagnosticSoloShoeWidthScale,length:diagnosticSoloShoeLengthScale,
+     recovery:diagnosticSoloRecoveryStepScale,cadence:diagnosticSoloSprintCadenceScale,
+     lateral:diagnosticSoloSprintLateralTrackScale,feet:diagnosticPlayerFootContactsEnabled,
+     actions:diagnosticAutonomousFixtureActionEnabled,guard:diagnosticSmallSidedBodyGuardEnabled,
+     longStride:diagnosticNativeFixedSprintLongStrideEnabled});
+  if(labSoloScaleAdmission.invalidWidth)
    throw new TypeError('Only isolated solo Carry counterfactual shoe widths 0.9/1/1.1');
-  if(![0.9,1,1.05,1.075,1.1].includes(diagnosticSoloShoeLengthScale)||
-     ![0.85,0.925,1,1.15].includes(diagnosticSoloRecoveryStepScale)||
-     ((diagnosticSoloShoeLengthScale!==1||
-       diagnosticSoloRecoveryStepScale!==1)&&
-      (!labResearchAdmissionScope.soloCarry||
-       !diagnosticPlayerFootContactsEnabled||
-       !diagnosticAutonomousFixtureActionEnabled||
-       !diagnosticSmallSidedBodyGuardEnabled)))
+  if(labSoloScaleAdmission.invalidLongitudinal)
    throw new TypeError('Longitudinal solo shoe experiments require guarded native Carry');
-  if(![0.9,1,1.1].includes(diagnosticSoloSprintCadenceScale)||
-     ![0.9,1,1.1].includes(diagnosticSoloSprintLateralTrackScale)||
-     ((diagnosticSoloSprintCadenceScale!==1||
-       diagnosticSoloSprintLateralTrackScale!==1)&&
-      (!labResearchAdmissionScope.soloCarry||
-       !diagnosticPlayerFootContactsEnabled||
-       !diagnosticAutonomousFixtureActionEnabled||
-       !(diagnosticSmallSidedBodyGuardEnabled||
-         (diagnosticNativeFixedSprintLongStrideEnabled&&
-          diagnosticSoloSprintCadenceScale===0.9&&
-          diagnosticSoloSprintLateralTrackScale===1)))))
+  if(labSoloScaleAdmission.invalidGait)
    throw new TypeError('Sprint gait research requires original guarded solo Carry');
   const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation);
   const labBodyAdmission=resolveLabBodyAdmission({bodyGuardEligible:labAdmissionScope.bodyGuardEligible},{

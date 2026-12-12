@@ -966,6 +966,38 @@ export function resolveLabSoloCarryResearchAdmission({soloCarry},{
  });
 }
 
+// SE-04B.48: scale admission only; no collider, gait or recovery tuning.
+// Preserve all exact values, original truthiness and the long-stride exception.
+export function resolveLabSoloScaleAdmission({soloCarry},{width,length,recovery,cadence,lateral,feet,actions,guard,longStride}){
+ return freeze({
+  invalidWidth:![0.9,1,1.1].includes(width)||
+   (width!==1&&
+   (!soloCarry||
+   !feet||
+   !actions||
+   !guard)),
+  invalidLongitudinal:![0.9,1,1.05,1.075,1.1].includes(length)||
+   ![0.85,0.925,1,1.15].includes(recovery)||
+   ((length!==1||
+   recovery!==1)&&
+   (!soloCarry||
+   !feet||
+   !actions||
+   !guard)),
+  invalidGait:![0.9,1,1.1].includes(cadence)||
+   ![0.9,1,1.1].includes(lateral)||
+   ((cadence!==1||
+   lateral!==1)&&
+   (!soloCarry||
+   !feet||
+   !actions||
+   !(guard||
+   (longStride&&
+   cadence===0.9&&
+   lateral===1))))
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

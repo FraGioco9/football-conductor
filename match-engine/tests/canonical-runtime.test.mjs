@@ -2412,3 +2412,66 @@ test('SE-04B.47 solo Carry research admission preserves exact opt-ins and pre-wo
  assert.equal(core.split('resolveLabSoloCarryResearchAdmission(').length-1,1);
  console.log('SE_04B47_SOLO_CARRY_RESEARCH_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.48: admission of the original solo scale counterfactuals only.
+test('SE-04B.48 solo scale admission preserves exact sets, Sprint exception and pre-world error priority',async()=>{
+ const {resolveLabSoloScaleAdmission,resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidWidth:![0.9,1,1.1].includes(o.width)||(o.width!==1&&(id!=='carry-solo'||!o.feet||!o.actions||!o.guard)),
+  invalidLongitudinal:![0.9,1,1.05,1.075,1.1].includes(o.length)||![0.85,0.925,1,1.15].includes(o.recovery)||
+   ((o.length!==1||o.recovery!==1)&&(id!=='carry-solo'||!o.feet||!o.actions||!o.guard)),
+  invalidGait:![0.9,1,1.1].includes(o.cadence)||![0.9,1,1.1].includes(o.lateral)||
+   ((o.cadence!==1||o.lateral!==1)&&(id!=='carry-solo'||!o.feet||!o.actions||!(o.guard||(o.longStride&&o.cadence===0.9&&o.lateral===1))))
+ });
+ const flags=['feet','actions','guard','longStride'];
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(let mask=0;mask<16;mask++)
+ for(const width of [1,0.9,0.8])for(const length of [1,1.075,0.8])for(const recovery of [1,0.925,0.8])
+ for(const cadence of [1,0.9,0.8])for(const lateral of [1,0.9,0.8]){
+  const o={width,length,recovery,cadence,lateral};flags.forEach((key,i)=>{o[key]=Boolean(mask&(1<<i));});
+  const actual=resolveLabSoloScaleAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ for(const id of ['carry-solo','dribble-1v1',null,'forged-fixture'])for(const guard of [true,false]){
+  const base={width:1,length:1,recovery:1,cadence:0.9,lateral:1,feet:true,actions:true,guard,longStride:true};
+  for(const key of Object.keys(base))for(const value of [undefined,null,0,1,'',false,true,'truthy',Infinity,0.9,1.075,0.925,1.15,1.1,0.85,1.05,NaN]){
+   const o={...base,[key]:value},actual=resolveLabSoloScaleAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+   for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+  }
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const widthError='Only isolated solo Carry counterfactual shoe widths 0.9/1/1.1',lengthError='Longitudinal solo shoe experiments require guarded native Carry',gaitError='Sprint gait research requires original guarded solo Carry';
+ const carry={diagnosticSmallSidedSituation:'carry-solo',diagnosticSmallSidedSide:'home',diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,diagnosticSmallSidedBodyGuardEnabled:true};
+ const cases=[
+  [{diagnosticSoloShoeWidthScale:0.9},widthError],
+  [{diagnosticSoloShoeWidthScale:null},widthError],
+  [{...carry,diagnosticSoloShoeWidthScale:0.8,diagnosticSoloShoeLengthScale:0.8},widthError],
+  [{...carry,diagnosticSoloShoeWidthScale:1.1,diagnosticSoloShoeLengthScale:0.8},lengthError],
+  [{diagnosticSoloShoeLengthScale:1.05},lengthError],
+  [{...carry,diagnosticSoloRecoveryStepScale:0.9},lengthError],
+  [{...carry,diagnosticSoloShoeLengthScale:0.8,diagnosticSoloSprintCadenceScale:0.8},lengthError],
+  [{diagnosticSoloSprintCadenceScale:0.9},gaitError],
+  [{...carry,diagnosticSoloSprintCadenceScale:0.8},gaitError],
+  [{...carry,diagnosticSoloSprintLateralTrackScale:null},gaitError],
+  [{diagnosticNativeFixedCarryResearchEnabled:null,diagnosticSoloShoeWidthScale:0.8},'Native fixed Carry only in interior isolated DEV research'],
+  [{diagnosticNativeFixedSprintLongStrideEnabled:true,diagnosticSoloSprintCadenceScale:0.8},'Long-stride trial requires isolated fixed native Carry']
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,101088);
+ assert.equal(comparisons,404352);assert.equal(edgeComparisons,3672);assert.equal(guardRejections,12);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf('if(labSoloCarryResearchAdmission.invalidIntent)');
+ const bind=core.indexOf('const labSoloScaleAdmission=resolveLabSoloScaleAdmission({',before);
+ const width=core.indexOf('if(labSoloScaleAdmission.invalidWidth)',bind);
+ const longitudinal=core.indexOf('if(labSoloScaleAdmission.invalidLongitudinal)',width);
+ const gait=core.indexOf('if(labSoloScaleAdmission.invalidGait)',longitudinal);
+ const after=core.indexOf('const labAdmissionScope=resolveLabAdmissionScope',gait);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&width>bind&&longitudinal>width&&gait>longitudinal&&after>gait&&world>after);
+ assert.equal(core.split('resolveLabSoloScaleAdmission(').length-1,1);
+ console.log('SE_04B48_SOLO_SCALE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
