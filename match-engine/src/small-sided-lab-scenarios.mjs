@@ -1096,6 +1096,26 @@ export function labB06bGoalRestartAdmissionInvalid(goalRestart,halftimeTick,open
  return typeof goalRestart!=='boolean'||(goalRestart&&(halftimeTick===null||openingKickoff));
 }
 
+// SE-04B.60: private B06b halftime option admission only; no clock or native authority.
+export function labB06bHalftimeAdmissionInvalid({halftimeTick,feet,actions,nativeShotSide,carry,basicRestart,bodies,shared,shotAttacker,controlReceiver,defensiveSide,keeperSide}){
+ return (
+    !Number.isSafeInteger(halftimeTick)||
+    halftimeTick<120||
+    halftimeTick>162000||
+    !feet||
+    (actions&&
+     nativeShotSide===null)||
+    carry||
+    basicRestart||
+    bodies||
+    shared||
+    (shotAttacker!==null&&
+     shotAttacker!==nativeShotSide)||
+    controlReceiver||
+    defensiveSide!==null||
+    keeperSide!==null);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

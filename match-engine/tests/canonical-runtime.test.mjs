@@ -2865,3 +2865,46 @@ test('SE-04B.59 B06b opening and goal restart admission preserve original ordere
  assert.equal(core.split('labB06bGoalRestartAdmissionInvalid(').length-1,1);
  console.log('SE_04B59_B06B_RESTART_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.60: original B06b private halftime admission, no world construction.
+test('SE-04B.60 B06b private halftime admission preserves original ordered guard',async()=>{
+ const {labB06bHalftimeAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const ticks=[null,undefined,0,119,120,121,161999,162000,162001,120.5,NaN,'120'];
+ const sides=[null,'home','away',undefined];
+ for(const halftimeTick of ticks)for(let mask=0;mask<128;mask++){
+  const [feet,actions,carry,basicRestart,bodies,shared,controlReceiver]=Array.from({length:7},(_,i)=>Boolean(mask&(1<<i)));
+  for(const nativeShotSide of sides)for(const shotAttacker of sides)
+   for(const defensiveSide of [null,'home'])for(const keeperSide of [null,'away']){
+    const original=halftimeTick!==null&&(
+    !Number.isSafeInteger(halftimeTick)||
+    halftimeTick<120||
+    halftimeTick>162000||
+    !feet||
+    (actions&&
+     nativeShotSide===null)||
+    carry||
+    basicRestart||
+    bodies||
+    shared||
+    (shotAttacker!==null&&
+     shotAttacker!==nativeShotSide)||
+    controlReceiver||
+    defensiveSide!==null||
+    keeperSide!==null);
+    assert.equal(halftimeTick!==null&&(labB06bHalftimeAdmissionInvalid({halftimeTick,feet,actions,nativeShotSide,carry,basicRestart,bodies,shared,shotAttacker,controlReceiver,defensiveSide,keeperSide})),original);
+    configurations++;comparisons++;
+   }
+ }
+ assert.equal(configurations,98304);assert.equal(comparisons,98304);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const shot=core.indexOf('if(labB06bNativeShotAdmissionInvalid({');
+ const shotError=core.indexOf("throw new TypeError('B06b native shot must use isolated original mini-match Rapier action source');");
+ const halftime=core.indexOf('if(diagnosticB06bHalftimeTick!==null&&(labB06bHalftimeAdmissionInvalid({halftimeTick:diagnosticB06bHalftimeTick,feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,nativeShotSide:diagnosticB06bNativeShotSide,carry:diagnosticAutonomousCarryEnabled,basicRestart:diagnosticBasicRestartEnabled,bodies:diagnosticPlayerBodyCollidersEnabled,shared:diagnosticSharedContactEventsEnabled,shotAttacker:diagnosticResearchShotAttacker,controlReceiver:diagnosticResearchControlReceiver,defensiveSide:diagnosticResearchDefensiveSide,keeperSide:diagnosticResearchGoalkeeperSaveSide})))');
+ const halftimeError=core.indexOf("throw new TypeError('B06b isolated source-only native 60Hz halftime required');");
+ const scenario=core.indexOf('let scenario;',halftimeError);
+ assert.ok(shot>=0&&shotError>shot&&halftime>shotError&&halftimeError>halftime&&scenario>halftimeError);
+ assert.equal(core.split('labB06bHalftimeAdmissionInvalid(').length-1,1);
+ console.log('SE_04B60_B06B_HALFTIME_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
