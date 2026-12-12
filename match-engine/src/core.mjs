@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -325,19 +325,22 @@ export function createEngine(RAPIER, input = {}, {
      carryRunwayStart:diagnosticCarryRunwayStart,bodyRelativeCarryStance:diagnosticBodyRelativeCarryStance,
      isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot,
      duelTackleProfile:diagnosticDuelTackleProfile,movingGroundReceiver:diagnosticMovingGroundReceiver});
-   if(!diagnosticPlayerFootContactsEnabled||
-      !diagnosticAutonomousFixtureActionEnabled||
-      diagnosticPlayerBodyCollidersEnabled||diagnosticSharedContactEventsEnabled||
-      diagnosticB06bHalftimeTick!==null||
-      diagnosticB06bNativeShotSide!==null||
-      diagnosticB06bOpeningKickoffEnabled||
-      diagnosticB06bGoalRestartEnabled||
-      diagnosticBasicRestartEnabled||diagnosticBasicRestartSource!==null||
-      diagnosticResearchShotAttacker!==null||
-      diagnosticResearchDefensiveSide!==null||
-      diagnosticResearchControlReceiver||
-      diagnosticResearchCarrySide!==null||
-      diagnosticResearchGoalkeeperSaveSide!==null)
+   if(!labFixtureExclusiveSourceAllowed({
+      feet:diagnosticPlayerFootContactsEnabled,
+      actions:diagnosticAutonomousFixtureActionEnabled,
+      bodyColliders:diagnosticPlayerBodyCollidersEnabled,
+      sharedContact:diagnosticSharedContactEventsEnabled,
+      halftimeTick:diagnosticB06bHalftimeTick,
+      nativeShotSide:diagnosticB06bNativeShotSide,
+      openingKickoff:diagnosticB06bOpeningKickoffEnabled,
+      goalRestart:diagnosticB06bGoalRestartEnabled,
+      basicRestart:diagnosticBasicRestartEnabled,
+      basicRestartSource:diagnosticBasicRestartSource,
+      researchShotAttacker:diagnosticResearchShotAttacker,
+      researchDefensiveSide:diagnosticResearchDefensiveSide,
+      researchControlReceiver:diagnosticResearchControlReceiver,
+      researchCarrySide:diagnosticResearchCarrySide,
+      researchKeeperSide:diagnosticResearchGoalkeeperSaveSide}))
     throw new TypeError('Small-sided exercise exclusively requires original Rapier feet and uniform AI');
   }
   if(typeof diagnosticAutonomousFixtureActionEnabled!=='boolean'||

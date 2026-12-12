@@ -1633,3 +1633,49 @@ test('SE-04B.34 fixture construction adapters preserve both phases and exact sho
  assert.ok(core.includes("['preset','seed',...FIELDS].some(key=>candidate[key]!==expected[key])"));
  console.log('SE_04B34_FIXTURE_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures,fixtureComparisons,shotComparisons,ordinaryConfigurations,rejections,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.35: exhaustive source compatibility, exact rejection precedence.
+test('SE-04B.35 exclusive fixture source preserves original guards and fails before Rapier construction',async()=>{
+ const {labFixtureExclusiveSourceAllowed}=await import('../src/small-sided-lab-scenarios.mjs');
+ const fields=[["feet","diagnosticPlayerFootContactsEnabled",true,false],["actions","diagnosticAutonomousFixtureActionEnabled",true,false],["bodyColliders","diagnosticPlayerBodyCollidersEnabled",false,true],["sharedContact","diagnosticSharedContactEventsEnabled",false,true],["halftimeTick","diagnosticB06bHalftimeTick",null,120],["nativeShotSide","diagnosticB06bNativeShotSide",null,"home"],["openingKickoff","diagnosticB06bOpeningKickoffEnabled",false,true],["goalRestart","diagnosticB06bGoalRestartEnabled",false,true],["basicRestart","diagnosticBasicRestartEnabled",false,true],["basicRestartSource","diagnosticBasicRestartSource",null,"throw-in"],["researchShotAttacker","diagnosticResearchShotAttacker",null,"home"],["researchDefensiveSide","diagnosticResearchDefensiveSide",null,"home"],["researchControlReceiver","diagnosticResearchControlReceiver",false,true],["researchCarrySide","diagnosticResearchCarrySide",null,"home"],["researchKeeperSide","diagnosticResearchGoalkeeperSaveSide",null,"home"]];
+ const baseline=Object.fromEntries(fields.map(([key,,good])=>[key,good]));
+ const legacy=o=>!(!o.feet||!o.actions||o.bodyColliders||o.sharedContact||
+  o.halftimeTick!==null||o.nativeShotSide!==null||o.openingKickoff||o.goalRestart||
+  o.basicRestart||o.basicRestartSource!==null||o.researchShotAttacker!==null||
+  o.researchDefensiveSide!==null||o.researchControlReceiver||o.researchCarrySide!==null||
+  o.researchKeeperSide!==null);
+ let configurations=0,comparisons=0,allowed=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(let mask=0;mask<2**fields.length;mask++){
+  const o=Object.fromEntries(fields.map(([key,,good,bad],i)=>[key,mask&(1<<i)?bad:good]));
+  const actual=labFixtureExclusiveSourceAllowed(o);
+  assert.equal(actual,legacy(o));comparisons++;
+  assert.equal(actual,mask===0);comparisons++;
+  configurations++;if(actual)allowed++;
+ }
+ for(const [key] of fields)for(const value of [undefined,null,0,'',false,true,'unexpected']){
+  const o={...baseline,[key]:value};
+  assert.equal(labFixtureExclusiveSourceAllowed(o),legacy(o));edgeComparisons++;
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const opts={diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',
+  ...Object.fromEntries(fields.map(([,diag,good])=>[diag,good]))};
+ for(const [key,diag,,bad] of fields){
+  const message=key==='bodyColliders'||key==='sharedContact'?
+   'Shared contact events require both native bridges without football action authority':
+   'Small-sided exercise exclusively requires original Rapier feet and uniform AI';
+  assert.throws(()=>createEngine(R,{}, {...opts,[diag]:bad}),{name:'TypeError',message});guardRejections++;
+ }
+ assert.throws(()=>createEngine(R,{}, {...opts,diagnosticSmallSidedVariantIndex:30,diagnosticAutonomousFixtureActionEnabled:false}),
+  {name:'RangeError',message:'Small-sided variant index must be 0–29'});guardRejections++;
+ assert.equal(fields.length,15);assert.equal(configurations,32768);assert.equal(comparisons,65536);
+ assert.equal(allowed,1);assert.equal(edgeComparisons,105);assert.equal(guardRejections,16);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('if(diagnosticSmallSidedSituation!==null){');
+ const end=core.indexOf("throw new TypeError('Small-sided exercise exclusively requires original Rapier feet and uniform AI')",start);
+ const block=core.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(block.indexOf('resolveLabFixture(')>=0&&block.indexOf('resolveLabFixture(')<block.indexOf('labFixtureExclusiveSourceAllowed('));
+ for(const [key,diag] of fields)assert.ok(block.includes(key+':'+diag));
+ console.log('SE_04B35_EXCLUSIVE_SOURCE_BOUNDARY '+JSON.stringify({fields:fields.length,configurations,comparisons,allowed,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
