@@ -828,6 +828,19 @@ export function resolveLabShotStart(side,canonicalPlayers,{variantIndex,isolated
  }).ball;
 }
 
+// SE-04B.35: exclusive source compatibility, not permission to construct a world.
+ // Preserve truthiness and strict null semantics; core still owns admission
+ // order, the exact error, and all prior and subsequent authority checks.
+export function labFixtureExclusiveSourceAllowed({feet,actions,bodyColliders,sharedContact,
+ halftimeTick,nativeShotSide,openingKickoff,goalRestart,basicRestart,basicRestartSource,
+ researchShotAttacker,researchDefensiveSide,researchControlReceiver,researchCarrySide,researchKeeperSide}){
+ return !( !feet||!actions||bodyColliders||sharedContact||
+  halftimeTick!==null||nativeShotSide!==null||openingKickoff||goalRestart||
+  basicRestart||basicRestartSource!==null||researchShotAttacker!==null||
+  researchDefensiveSide!==null||researchControlReceiver||researchCarrySide!==null||
+  researchKeeperSide!==null);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
