@@ -1,5 +1,12 @@
 # CI and QA — current operating guide
 
+## CI-OPT V2.2 — benchmark candidate (2026-12-11)
+
+- Preserve certified V2.1 exact-head `a0799a71aaa3505589e4243d33abdcff06afc4a4` as functional and benchmark reference. Move Preview 02C from engine to backend, DEV Match Simulator from engine to source; all inventories and native simulations remain unchanged. The lane contract explicitly checks the new placements; General workflow and FULL Regression workflow unchanged.
+- Preview 02D: one real public stage (including production guard verification), independently copied into each namespace sandbox. Exact sorted manifest and length-delimited SHA-256 fingerprint before mutation, after restoration and on canonical baseline; original negative verifier calls, protected source/symlink and canonical Cloudflare tampering cases unchanged. No hardlinks or persistent cache. Evidence `CI_OPT_02D_ISOLATED_COPY` for both namespaces.
+- GEN-04: only disposable synthetic fixture restoration batches the same 50 SQL chunks of 128 rows into one local D1 call. Assert each result's changed rows, total 6400, and exact original full snapshot before the successful mocked REST application. Production chunk sizes, transaction boundaries, late rollback, backup, restart, replay, and existing three GEN-04 evidence markers unchanged. Evidence `CI_OPT_GEN04_FIXTURE_RESTORE`; no remote DB access.
+- Candidate pending new exact-head 6/6 PASS, complete inventories, all original cases/branding/security, both 02D markers and GEN-04 fixture marker. Measure wall time and sum of six job durations against 240–300s and <22.83 runner-minutes; no performance claim until measured. Draft/HOLD; no merge, deploy, paid upgrade or retuning.
+
 ## CI-OPT V2.1 — critical-path candidate (2026-12-11)
 
 Certified predecessor `7e0edeeef6b42ccf0950922c165158bcce5583ee`, General run 48801503975, 6/6 PASS. Administrative Actions timestamps: 405s elapsed (14:21:42–14:28:27 UTC), 1385 job-seconds (23.08 runner-minutes); previous log-only estimate 399s / 22.83. Target remains 240–300s and below 22.83 runner-minutes. Lane seconds source/backend/runtime/engine/browser/result: 182/395/240/251/314/3. Publication 194.2s, backend Node contracts 162.2s, protected presentation 209.4s; Worker 29/29 and GEN-04 2/2 unchanged.

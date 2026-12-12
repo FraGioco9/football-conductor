@@ -39,6 +39,10 @@ test('general test inventory references canonical owners, not issue changes',()=
 test('General site partition executes every contract once on the five fixed isolated jobs',()=>{
  const policy=validateGeneral(),groups=partitionSite(policy.site);
  assert.deepEqual(Object.keys(groups),siteLanes);
+ assert.ok(groups.backend.includes('tests/dev-preview-02c-isolation.test.mjs'));
+ assert.ok(groups.source.includes('tests/dev-match-simulator.test.mjs'));
+ assert.ok(groups.runtime.includes('tests/dev-preview-02d-security.test.mjs'));
+ assert.ok(groups.engine.includes('tests/match-detail.test.mjs'));
  assert.deepEqual(Object.values(groups).flat().sort(),[...policy.site].sort());
  assert.equal(new Set(Object.values(groups).flat()).size,policy.site.length);
  for(const lane of siteLanes){
