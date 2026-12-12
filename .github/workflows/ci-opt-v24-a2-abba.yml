@@ -1,0 +1,129 @@
+name: CI-OPT V2.4-A2 isolated ABBA
+on:
+  push:
+    branches: [ci/diagnostic-v24-a2-abba]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    name: ABBA ${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [engine, source, backend]
+    env:
+      CANDIDATE: 03064954c7d2b596ec124eeb6c0c1591a6fa0eed
+      LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 03064954c7d2b596ec124eeb6c0c1591a6fa0eed
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - if: matrix.lane == 'engine'
+        run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+      - name: Controlled ABBA, same source and toolchain
+        run: |
+          cat > "$RUNNER_TEMP/v24-a2-abba.mjs" <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync,existsSync} from 'node:fs';
+          import {resolve,join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {spawnSync,execFileSync} from 'node:child_process';
+          import {availableParallelism,cpus} from 'node:os';
+          import {createHash} from 'node:crypto';
+          const root=process.cwd(),out=join(process.env.RUNNER_TEMP,'v24-a2-evidence'),lane=process.env.LANE;
+          assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),process.env.CANDIDATE);
+          assert.equal(execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim(),'');
+          mkdirSync(out,{recursive:true});
+          const {engineSchedule,partitionSite,validateGeneral}=await import(pathToFileURL(join(root,'tools/ci-general.mjs')));
+          const policy=validateGeneral(),groups=partitionSite(policy.site),engine=engineSchedule();
+          const canonical=JSON.parse(readFileSync('match-engine/package.json','utf8')).scripts.test.split(/\s+/).slice(2);
+          assert.equal(canonical.length,66);assert.deepEqual([...canonical].sort(),[...engine].sort());
+          const moved='tests/dev-preview-02c-isolation.test.mjs';
+          assert.ok(groups.source.includes(moved)&&!groups.backend.includes(moved));
+          const previous={...groups,source:groups.source.filter(f=>f!==moved),backend:policy.site.filter(f=>groups.backend.includes(f)||f===moved)};
+          assert.deepEqual(Object.values(previous).flat().sort(),[...policy.site].sort());
+          const sha=s=>createHash('sha256').update(s).digest('hex');
+          const trace=join(out,'trace-preload.mjs');
+          writeFileSync(trace,String.raw`import {appendFileSync} from 'node:fs';import {resolve} from 'node:path';const f=process.argv[1]&&resolve(process.argv[1]);const files=JSON.parse(process.env.TRACE_FILES);if(files.includes(f)){const event=kind=>appendFileSync(process.env.TRACE_PATH,JSON.stringify({kind,file:f,pid:process.pid,ms:Date.now(),context:process.env.NODE_TEST_CONTEXT})+'\n');event('start');process.on('exit',()=>event('end'));}`);
+          const execute=(label,command,args,files,cwd=root)=>{
+           const stdout=join(out,label+'.tap'),stderr=join(out,label+'.stderr'),tracePath=join(out,label+'.ndjson');
+           const env={...process.env,NODE_OPTIONS:[process.env.NODE_OPTIONS,'--import='+trace].filter(Boolean).join(' '),TRACE_FILES:JSON.stringify(files.map(f=>resolve(cwd,f))),TRACE_PATH:tracePath};
+           const a=openSync(stdout,'w'),b=openSync(stderr,'w');
+           const start=Date.now();let result;
+           try{result=spawnSync(command,args,{cwd,env,stdio:['ignore',a,b]});}finally{closeSync(a);closeSync(b);}
+           const end=Date.now();assert.ifError(result.error);assert.equal(result.status,0,label+' failed: '+readFileSync(stderr,'utf8').slice(-4000)+' '+readFileSync(stdout,'utf8').slice(-4000));
+           const raw=readFileSync(stdout,'utf8'),events=readFileSync(tracePath,'utf8').trim().split('\n').map(JSON.parse);
+           const starts=events.filter(e=>e.kind==='start'),ends=events.filter(e=>e.kind==='end');
+           const expected=files.map(f=>resolve(cwd,f)).sort();
+           for(const actual of [starts,ends]){assert.deepEqual(actual.map(e=>e.file).sort(),expected,label+' process inventory');assert.ok(actual.every(e=>e.context==='child-v8'||e.context==='child'));}
+           assert.deepEqual(starts.map(e=>e.file+':'+e.pid).sort(),ends.map(e=>e.file+':'+e.pid).sort());
+           const counts=Object.fromEntries([...raw.matchAll(/^# (tests|suites|pass|fail|cancelled|skipped|todo) (\d+)$/gm)].map(m=>[m[1],Number(m[2])]));
+           assert.equal(counts.fail,0);assert.equal(counts.cancelled,0);assert.equal(counts.todo,0);assert.equal(counts.pass+counts.skipped,counts.tests);
+           const cases=[...raw.matchAll(/^(\s*)(ok|not ok) \d+ - (.+)$/gm)].map(m=>m[1].length+' '+m[2]+' '+m[3]).sort();
+           const markerNames=[...raw.matchAll(/^# ([A-Z][A-Z0-9_]{3,})(?:\s|$)/gm)].map(m=>m[1]).sort();
+           const preserved=raw.split('\n').filter(l=>/^# (?:CI_OPT_V23_A[12]_SHARED_NATIVE|ME02_A[123]_)/.test(l)).sort();
+           const inventory={counts,cases,markerNames,preserved};
+           writeFileSync(join(out,label+'.inventory.json'),JSON.stringify(inventory,null,2));
+           const concurrency=Math.max(1,availableParallelism()-1);
+           const first=starts.slice(0,concurrency).map(e=>e.file.replace(root+'/',''));
+           const row={label,seconds:(end-start)/1000,start,end,counts,files:files.length,first,inventorySha:sha(JSON.stringify(inventory)),tapSha:sha(raw),traceSha:sha(readFileSync(tracePath)),stderrBytes:readFileSync(stderr).length};
+           console.log('V24_A2_TRIAL '+JSON.stringify(row));return {row,inventory,starts,ends};
+          };
+          const probe=()=>{
+           const dir=join(out,'probe');mkdirSync(dir);
+           const list=['z','m','a','b'].map(n=>join(dir,n+'.test.mjs'));
+           for(const f of list)writeFileSync(f,"import test from 'node:test';test('probe',()=>{});\n");
+           const helper=join(dir,'run.mjs');
+           writeFileSync(helper,"import {run} from 'node:test';import {tap} from 'node:test/reporters';import {pipeline} from 'node:stream/promises';const s=run({files:process.argv.slice(2),concurrency:1,isolation:'process'});s.on('test:summary',d=>{if(!d.success)process.exitCode=1;});await pipeline(s.compose(tap),process.stdout,{end:false});\n");
+           const a=execute('probe-cli',process.execPath,['--test','--test-concurrency=1',...list],list);
+           const b=execute('probe-api',process.execPath,[helper,...list],list);
+           assert.deepEqual(a.starts.map(e=>e.file),[...list].sort());
+           assert.deepEqual(b.starts.map(e=>e.file),list);
+           console.log('V24_A2_HOSTED_ORDER_PROBE PASS '+process.version);
+          };
+          const results=[];
+          if(lane==='engine'){
+           probe();
+           for(const [i,mode] of ['A','B','B','A'].entries()){
+            const label=mode+(i+1);
+            const x=mode==='A'?execute(label,'npm',['test'],canonical,join(root,'match-engine')):execute(label,process.execPath,[join(root,'tools/ci-general.mjs'),'engine'],engine.map(f=>join(root,'match-engine',f)),root);
+            assert.deepEqual(x.inventory.counts,{tests:870,suites:0,pass:868,fail:0,cancelled:0,skipped:2,todo:0});
+            assert.equal(x.inventory.cases.length,870);
+            const heavy=join(root,'match-engine','tests','small-sided-lab.test.mjs');
+            if(mode==='B')assert.ok(x.starts.slice(0,Math.max(1,availableParallelism()-1)).some(e=>e.file===heavy),'heavy file not in initial cohort');
+            results.push(x);
+           }
+          }else{
+           assert.ok(['source','backend'].includes(lane));
+           for(const [i,mode] of ['A','B','B','A'].entries()){
+            const files=(mode==='A'?previous:groups)[lane];
+            const label=mode+(i+1);
+            const x=execute(label,process.execPath,['--test','--test-concurrency=1',...files],files);
+            assert.equal(x.inventory.counts.skipped,0);results.push(x);
+           }
+          }
+          if(lane==='engine')for(const x of results.slice(1))assert.deepEqual(x.inventory,results[0].inventory,'Engine TAP/marker mismatch');
+          else{
+           assert.deepEqual(results[0].inventory,results[3].inventory,'A repeated inventory mismatch');
+           assert.deepEqual(results[1].inventory,results[2].inventory,'B repeated inventory mismatch');
+          }
+          const rows=results.map(x=>x.row),mean=mode=>rows.filter(r=>r.label.startsWith(mode)).reduce((n,r)=>n+r.seconds,0)/2;
+          const report={candidate:process.env.CANDIDATE,tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),lane,node:process.version,cpus:availableParallelism(),model:cpus()[0]?.model,rows,meanA:mean('A'),meanB:mean('B'),delta:mean('B')-mean('A'),scope:'affected commands only; not whole General wall or billed minutes'};
+          writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));console.log('V24_A2_ABBA '+JSON.stringify(report));
+          assert.equal(execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim(),'');
+          NODE
+          node "$RUNNER_TEMP/v24-a2-abba.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v24-a2-abba-${{ matrix.lane }}
+          path: ${{ runner.temp }}/v24-a2-evidence/
+          if-no-files-found: error
+          retention-days: 7
