@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled,labB06bNativeShotAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -365,16 +365,12 @@ export function createEngine(RAPIER, input = {}, {
   // H2b2b1: only this coupled, private research option may reuse the
   // EXISTING original uniform 22-player shot selector during a mini match.
   // An unrelated SHOT LAB, ordinary engine, or 90-minute audit cannot opt in.
-  if(diagnosticB06bNativeShotSide!==null&&(
-     !['home','away'].includes(diagnosticB06bNativeShotSide)||
-     diagnosticB06bHalftimeTick===null||
-     diagnosticB06bHalftimeTick===162000||
-     !diagnosticB06bGoalRestartEnabled||
-     diagnosticB06bOpeningKickoffEnabled||
-     !diagnosticAutonomousFixtureActionEnabled||
-     diagnosticAutonomousCarryEnabled||
-     diagnosticResearchShotAttacker!==diagnosticB06bNativeShotSide||
-     diagnosticResearchShotBlockedLane||diagnosticResearchShotWideCross))
+  if(labB06bNativeShotAdmissionInvalid({
+      nativeShotSide:diagnosticB06bNativeShotSide,halftimeTick:diagnosticB06bHalftimeTick,
+      goalRestart:diagnosticB06bGoalRestartEnabled,openingKickoff:diagnosticB06bOpeningKickoffEnabled,
+      actions:diagnosticAutonomousFixtureActionEnabled,carry:diagnosticAutonomousCarryEnabled,
+      shotAttacker:diagnosticResearchShotAttacker,blockedLane:diagnosticResearchShotBlockedLane,
+      wideCross:diagnosticResearchShotWideCross}))
    throw new TypeError('B06b native shot must use isolated original mini-match Rapier action source');
   if(diagnosticB06bHalftimeTick!==null&&(
     !Number.isSafeInteger(diagnosticB06bHalftimeTick)||

@@ -1071,6 +1071,22 @@ export function labCurledShotFlightEnabled(shotProfile){
  return shotProfile==='curled';
 }
 
+// SE-04B.58: translate only the original private mini-match shot admission.
+// Native opening, restart, halftime validation and execution stay at their original call sites.
+export function labB06bNativeShotAdmissionInvalid({nativeShotSide,halftimeTick,goalRestart,openingKickoff,
+ actions,carry,shotAttacker,blockedLane,wideCross}){
+ return nativeShotSide!==null&&(
+     !['home','away'].includes(nativeShotSide)||
+     halftimeTick===null||
+     halftimeTick===162000||
+     !goalRestart||
+     openingKickoff||
+     !actions||
+     carry||
+     shotAttacker!==nativeShotSide||
+     blockedLane||wideCross);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

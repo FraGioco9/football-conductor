@@ -2805,3 +2805,36 @@ test('SE-04B.57 curled-shot flight admission preserves force and native witness 
  assert.ok(core.includes("if(shot?.labShotCalibration?.profile==='curled'&&shot.labShotSpin?.nativeContactOnly)curledShotFlight=true;"));
  console.log('SE_04B57_CURLED_SHOT_FLIGHT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.58: compare the original coupled admission independently of native world construction.
+test('SE-04B.58 B06b private native shot admission preserves exact original guard',async()=>{
+ const {labB06bNativeShotAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const nativeShotSide of [null,'home','away','invalid',undefined])
+  for(const halftimeTick of [null,119,120,162000,162001,undefined])
+   for(const shotAttacker of [null,'home','away','invalid',undefined])
+    for(const goalRestart of [false,true])for(const openingKickoff of [false,true])
+     for(const actions of [false,true])for(const carry of [false,true])
+      for(const blockedLane of [false,true])for(const wideCross of [false,true]){
+       const original=nativeShotSide!==null&&(
+        !['home','away'].includes(nativeShotSide)||halftimeTick===null||halftimeTick===162000||
+        !goalRestart||openingKickoff||!actions||carry||shotAttacker!==nativeShotSide||blockedLane||wideCross);
+       const actual=labB06bNativeShotAdmissionInvalid({nativeShotSide,halftimeTick,goalRestart,
+        openingKickoff,actions,carry,shotAttacker,blockedLane,wideCross});
+       assert.equal(actual,original);comparisons++;configurations++;
+      }
+ assert.equal(configurations,9600);assert.equal(comparisons,9600);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const opening=core.indexOf("throw new TypeError('B06b opening requires original private regulation opt-in');");
+ const restart=core.indexOf("throw new TypeError('B06b goal restart needs isolated non-opening regulation source');");
+ const admission=core.indexOf('if(labB06bNativeShotAdmissionInvalid({');
+ const shotError=core.indexOf("throw new TypeError('B06b native shot must use isolated original mini-match Rapier action source');");
+ const halftime=core.indexOf('if(diagnosticB06bHalftimeTick!==null&&(',shotError);
+ const scenario=core.indexOf('let scenario;',halftime);
+ assert.ok(opening>=0&&restart>opening&&admission>restart&&shotError>admission&&halftime>shotError&&scenario>halftime);
+ assert.equal(core.split('labB06bNativeShotAdmissionInvalid(').length-1,1);
+ assert.ok(core.includes('nativeShotSide:diagnosticB06bNativeShotSide,halftimeTick:diagnosticB06bHalftimeTick,'));
+ assert.ok(core.includes('wideCross:diagnosticResearchShotWideCross}))'));
+ console.log('SE_04B58_B06B_NATIVE_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
