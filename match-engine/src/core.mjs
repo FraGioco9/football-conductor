@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled,labB06bNativeShotAdmissionInvalid,labB06bOpeningAdmissionInvalid,labB06bGoalRestartAdmissionInvalid,labB06bHalftimeAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled,labB06bNativeShotAdmissionInvalid,labB06bOpeningAdmissionInvalid,labB06bGoalRestartAdmissionInvalid,labB06bHalftimeAdmissionInvalid,labB05bRestartSourceAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -348,12 +348,7 @@ export function createEngine(RAPIER, input = {}, {
        diagnosticResearchDefensiveSide!==null||
        diagnosticResearchGoalkeeperSaveSide!==null)))
     throw new TypeError('B05 restart may only use isolated source-bound DEV ball/feet without kick authority');
-  if((diagnosticBasicRestartSource===null)!==
-     (diagnosticBasicRestartAttackSide===null)||
-     (diagnosticBasicRestartSource!==null&&(
-      !diagnosticBasicRestartEnabled||
-      !['throw-in','corner','goal-kick'].includes(diagnosticBasicRestartSource)||
-      !['home','away'].includes(diagnosticBasicRestartAttackSide))))
+  if(labB05bRestartSourceAdmissionInvalid(diagnosticBasicRestartSource,diagnosticBasicRestartAttackSide,diagnosticBasicRestartEnabled))
    throw new TypeError('B05b authentic source must be tied to bounded DEV restart');
   if(labB06bOpeningAdmissionInvalid(diagnosticB06bOpeningKickoffEnabled,diagnosticB06bHalftimeTick))
     throw new TypeError('B06b opening requires original private regulation opt-in');

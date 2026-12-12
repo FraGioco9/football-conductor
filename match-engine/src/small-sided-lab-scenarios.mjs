@@ -1116,6 +1116,17 @@ export function labB06bHalftimeAdmissionInvalid({halftimeTick,feet,actions,nativ
     keeperSide!==null);
 }
 
+// SE-04B.61: private B05b authentic restart option binding only.
+// This neither grants a restart nor changes referee or physical execution.
+export function labB05bRestartSourceAdmissionInvalid(source,attackSide,enabled){
+ return (source===null)!==
+     (attackSide===null)||
+     (source!==null&&(
+      !enabled||
+      !['throw-in','corner','goal-kick'].includes(source)||
+      !['home','away'].includes(attackSide)));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

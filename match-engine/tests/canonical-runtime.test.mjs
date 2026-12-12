@@ -2908,3 +2908,31 @@ test('SE-04B.60 B06b private halftime admission preserves original ordered guard
  assert.equal(core.split('labB06bHalftimeAdmissionInvalid(').length-1,1);
  console.log('SE_04B60_B06B_HALFTIME_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.61: compare B05b private restart-source option admission without worlds.
+test('SE-04B.61 B05b private restart source admission preserves exact original guard',async()=>{
+ const {labB05bRestartSourceAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const source of [null,undefined,'throw-in','corner','goal-kick','free-kick',false])
+  for(const attackSide of [null,undefined,'home','away','neutral',false,0])
+   for(const enabled of [true,false,null,undefined,0,1,'true']){
+    const original=(source===null)!==
+     (attackSide===null)||
+     (source!==null&&(
+      !enabled||
+      !['throw-in','corner','goal-kick'].includes(source)||
+      !['home','away'].includes(attackSide)));
+    assert.equal(labB05bRestartSourceAdmissionInvalid(source,attackSide,enabled),original);
+    configurations++;comparisons++;
+   }
+ assert.equal(configurations,343);assert.equal(comparisons,343);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const basicError=core.indexOf("throw new TypeError('B05 restart may only use isolated source-bound DEV ball/feet without kick authority');");
+ const guard=core.indexOf('if(labB05bRestartSourceAdmissionInvalid(diagnosticBasicRestartSource,diagnosticBasicRestartAttackSide,diagnosticBasicRestartEnabled))');
+ const error=core.indexOf("throw new TypeError('B05b authentic source must be tied to bounded DEV restart');");
+ const opening=core.indexOf('if(labB06bOpeningAdmissionInvalid(');
+ assert.ok(basicError>=0&&guard>basicError&&error>guard&&opening>error);
+ assert.equal(core.split('labB05bRestartSourceAdmissionInvalid(').length-1,1);
+ console.log('SE_04B61_B05B_RESTART_SOURCE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
