@@ -68,6 +68,26 @@ jobs:
             set -e
           done
           [[ "$rc" == 0 ]]
+          # Only the independently observed byte-identical duplicate may be corrected.
+          if [[ "$(git rev-parse HEAD^{tree})" != "$expected" ]]; then
+            [[ "$(git rev-parse HEAD^{tree})" == "$(git rev-parse "$synthetic^{tree}")" ]]
+            git show "$main:tests/ci-general-contract.test.mjs" > /tmp/partition-main.mjs
+            python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/ci-general-contract.test.mjs')
+          s=p.read_bytes()
+          prefix=b"test('General site partition executes every contract once on the five fixed isolated jobs',()=>{"
+          assert s.count(prefix)==2
+          a=s.index(prefix); b=s.index(prefix,a+1)
+          end=s.index(b'\n});',b)+4
+          assert s[a:b].rstrip()==s[b:end].rstrip()
+          out=s[:b]+s[end+2:]
+          assert out==Path('/tmp/partition-main.mjs').read_bytes()
+          p.write_bytes(out)
+          PY
+            git add tests/ci-general-contract.test.mjs
+            git commit -m 'CI: remove byte-identical partition test duplicate after rebase'
+          fi
           # Reject any unexpected result rather than overwriting it.
           candidate=$(git rev-parse HEAD)
           tree=$(git rev-parse HEAD^{tree})
