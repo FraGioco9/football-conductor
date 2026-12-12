@@ -118,7 +118,8 @@ jobs:
       - name: General site contracts — match presentation and simulation
         run: node tools/ci-general.mjs site engine
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
-      - run: npm --prefix match-engine test
+      - name: General match engine — canonical priority scheduling
+        run: node tools/ci-general.mjs engine
   browser:
     name: General desktop browser
     runs-on: ubuntu-24.04
