@@ -17,7 +17,7 @@ async function req(path:string,payload?:unknown,auth=true){
  const method=payload===undefined?'GET':'POST';
  return handleAdmin(new Request(origin+'/api/admin/players'+path,{
   method,headers:{...(auth?{Cookie:'fc_player_local='+token}:{}),Origin:origin,
-   ...(payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':csrf}: {})},
+   ...(payload!==undefined?{'Content-Type':'application/json','X-CSRF-Token':csrf}: {}),...(['/preview','/draft'].includes(path)?{'X-FC-Player-Replay-Version':'1'}:{})},
   body:payload===undefined?undefined:JSON.stringify(payload)
  }),service);
 }
