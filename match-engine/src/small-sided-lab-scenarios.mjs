@@ -841,6 +841,18 @@ export function labFixtureExclusiveSourceAllowed({feet,actions,bodyColliders,sha
   researchKeeperSide!==null);
 }
 
+// SE-04B.36: one immutable raw fixture request, shared by admission and
+// construction; no fixture caching, normalization, permission or physical state.
+// Keep the original exact-shot selector truthiness and raw option values.
+export function bindLabFixtureRequest({variantIndex,carryRunwayStart,bodyRelativeCarryStance,
+ isolatedShotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}){
+ return freeze({
+  options:freeze({variantIndex,carryRunwayStart,bodyRelativeCarryStance,
+   isolatedShotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}),
+  requiresExactShotStart:isolatedShotProfile==='tap-in'||firstTimeShot
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
