@@ -170,10 +170,41 @@ function* d07(emitMarker){
 }
 
 import {createHash} from 'node:crypto';
-import {serialize} from 'node:v8';
+import {serialize,deserialize} from 'node:v8';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-const sha=x=>createHash('sha256').update(serialize(x)).digest('hex');
+// Compare values rather than V8's noncanonical internal numeric/reference encoding.
+// Every own field, array length, type, special number and descriptor is included;
+// no field whitelist, rounding, numeric tolerance or referee normalization.
+function canonical(x,stack=new Set()){
+ if(x===null)return ['null'];
+ switch(typeof x){
+ case 'undefined':return ['undefined'];
+ case 'string':return ['string',x];
+ case 'boolean':return ['boolean',x];
+ case 'number':return ['number',Object.is(x,-0)?'-0':String(x)];
+ case 'bigint':return ['bigint',String(x)];
+ case 'object':break;
+ default:throw Error('Unsupported evidence type: '+typeof x);
+ }
+ if(stack.has(x))throw Error('Cyclic native snapshot not supported by value comparator');
+ const proto=Object.getPrototypeOf(x);
+ const kind=Array.isArray(x)?'array':proto===Object.prototype?'object':proto===null?'null-prototype':null;
+ assert.ok(kind,'Unexpected native evidence prototype');
+ if(kind==='array')assert.equal(proto,Array.prototype);
+ stack.add(x);
+ const keys=Reflect.ownKeys(x);
+ assert.ok(keys.every(k=>typeof k==='string'),'Unsupported symbol key in native evidence');
+ const fields=keys.sort().map(k=>{
+  const d=Object.getOwnPropertyDescriptor(x,k);
+  assert.ok(Object.hasOwn(d,'value'),'Unexpected evidence accessor');
+  return [k,d.enumerable,d.writable,d.configurable,canonical(d.value,stack)];
+ });
+ stack.delete(x);
+ return [kind,fields];
+}
+const sha=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
+const rawSha=x=>createHash('sha256').update(x).digest('hex');
 const labels=['D05','D07'];
 const nameOf=opts=>opts.shotSide+'/'+opts.variantIndex;
 const runners=[d05,d07];
@@ -181,9 +212,9 @@ const limits=[420,600];
 async function trial(indices){
  const start=performance.now(),R=await initializeRapier(rapier);
  const states=indices.map(i=>{
-  const markers=[],traces=[];
+  const markers=[],traces=[],rawInitials=[];
   const gen=runners[i](x=>markers.push(x));
-  return {i,gen,request:gen.next(),markers,traces};
+  return {i,gen,request:gen.next(),markers,traces,rawInitials};
  });
  let worlds=0,ticks=0;
  while(states.some(x=>!x.request.done)){
@@ -196,6 +227,7 @@ async function trial(indices){
    const initial=scene.snapshot(),initialHash=sha(initial);
    const facade=Object.freeze({focus:scene.focus,snapshot:()=>scene.snapshot()});
    for(const x of states){
+    x.rawInitials.push(serialize(initial));
     x.trace={options:opts,focusHash:sha(scene.focus),initialHash,frames:[]};
     x.request=x.gen.next(facade);
     assert.equal(x.request.value.op,'step');
@@ -229,16 +261,22 @@ async function trial(indices){
  }
  assert.equal(worlds,60);
  for(const x of states)assert.equal(x.traces.length,60);
- return {worlds,ticks,ms:performance.now()-start,cases:states.map(({i,markers,traces})=>({label:labels[i],markers,traces}))};
+ return {worlds,ticks,ms:performance.now()-start,cases:states.map(({i,markers,traces})=>({label:labels[i],markers,traces})),rawInitials:states.map(x=>x.rawInitials)};
 }
 const old05=await trial([0]),old07=await trial([1]),shared=await trial([0,1]);
-let comparisons=0;
+let comparisons=0,rawEncodingDifferences=0;
+function compareInitial(a,b,label){
+ assert.deepStrictEqual(deserialize(a),deserialize(b),label+' actual initial values differ');
+ if(rawSha(a)!==rawSha(b))rawEncodingDifferences++;
+}
 for(let i=0;i<60;i++){
  const a=old05.cases[0].traces[i],b=old07.cases[0].traces[i];
  assert.deepEqual(a.options,b.options);
  assert.equal(a.focusHash,b.focusHash);
- assert.equal(a.initialHash,b.initialHash);
- assert.deepEqual(a.frames,b.frames.slice(0,a.frames.length),'independent native prefix mismatch '+nameOf(a.options));
+ compareInitial(old05.rawInitials[0][i],old07.rawInitials[0][i],nameOf(a.options));
+ assert.equal(a.initialHash,b.initialHash,'complete canonical initial state '+nameOf(a.options));
+ assert.ok(a.frames.length<=b.frames.length);
+ for(let k=0;k<a.frames.length;k++)assert.deepEqual(a.frames[k],b.frames[k],'independent native prefix '+nameOf(a.options)+' tick '+(k+1));
  comparisons+=a.frames.length;
  if(a.reason==='referee'){
   assert.equal(b.reason,'referee');
@@ -247,7 +285,14 @@ for(let i=0;i<60;i++){
  }
 }
 for(const [i,old] of [old05,old07].entries()){
- assert.deepEqual(shared.cases[i],old.cases[0],labels[i]+' shared full native trace or original marker mismatch');
+ assert.deepEqual(shared.cases[i].markers,old.cases[0].markers,labels[i]+' original markers');
+ for(let n=0;n<60;n++){
+  const a=old.cases[0].traces[n],b=shared.cases[i].traces[n];
+  compareInitial(old.rawInitials[0][n],shared.rawInitials[i][n],labels[i]+' '+nameOf(a.options));
+  assert.deepEqual({...a,frames:[]},{...b,frames:[]},labels[i]+' initial/terminal '+nameOf(a.options));
+  assert.equal(a.frames.length,b.frames.length);
+  for(let k=0;k<a.frames.length;k++)assert.deepEqual(a.frames[k],b.frames[k],labels[i]+' shared trace '+nameOf(a.options)+' tick '+(k+1));
+ }
 }
 // Validate sensitivity of comparator to a corrupted frame and corrupted terminal reason.
 const good=shared.cases[0].traces[0];
@@ -257,7 +302,8 @@ const uninstrumented=readFileSync(process.argv[2],'utf8').split(/\r?\n/).filter(
 const oldMarkers=[...old05.cases[0].markers,...old07.cases[0].markers];
 assert.equal(oldMarkers.length,5);
 assert.deepEqual(uninstrumented,oldMarkers,'actual uninstrumented marker mismatch');
-const report={baseline:'76745b5f5cd0bbc0ee5e6b0473082e485309f5b8',configurations:60,prefixComparisons:comparisons,old05,old07,shared};
+const proofRecord=x=>({...x,rawInitials:x.rawInitials.map(row=>row.map(rawSha))});
+const report={rawEncodingDifferences,baseline:'76745b5f5cd0bbc0ee5e6b0473082e485309f5b8',configurations:60,prefixComparisons:comparisons,old05:proofRecord(old05),old07:proofRecord(old07),shared:proofRecord(shared)};
 writeFileSync(process.argv[3],JSON.stringify(report));
-const summary={configurations:60,worldsBefore:120,worldsShared:60,ticksBefore:old05.ticks+old07.ticks,ticksShared:shared.ticks,prefixComparisons:comparisons,fullTraceComparisons:old05.ticks+old07.ticks,refereeD05:old05.cases[0].traces.filter(x=>x.reason==='referee').length,refereeD07:old07.cases[0].traces.filter(x=>x.reason==='referee').length,markers:oldMarkers.map(x=>({name:x.split(' ')[0],hash:sha(x)})),negativeChecks:2,instrumentedTimingsMs:[old05.ms,old07.ms,shared.ms]};
+const summary={configurations:60,worldsBefore:120,worldsShared:60,ticksBefore:old05.ticks+old07.ticks,ticksShared:shared.ticks,prefixComparisons:comparisons,fullTraceComparisons:old05.ticks+old07.ticks,refereeD05:old05.cases[0].traces.filter(x=>x.reason==='referee').length,refereeD07:old07.cases[0].traces.filter(x=>x.reason==='referee').length,markers:oldMarkers.map(x=>({name:x.split(' ')[0],hash:sha(x)})),negativeChecks:2,rawEncodingDifferences,initialDirectValueComparisons:180,instrumentedTimingsMs:[old05.ms,old07.ms,shared.ms]};
 console.log('CI_OPT_V23_A1_NATIVE_EQUIVALENCE '+JSON.stringify(summary));
