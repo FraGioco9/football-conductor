@@ -2219,3 +2219,68 @@ test('SE-04B.44 shot admission preserves exact profiles, rolling fraction and pr
  assert.equal(core.split('resolveLabShotAdmission(').length-1,1);
  console.log('SE_04B44_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.45: separate only pairing and Carry staging admission metadata.
+test('SE-04B.45 Carry staging admission preserves raw legacy predicates and pre-world error priority',async()=>{
+ const {resolveLabCarryStagingAdmission,resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidPair:(id===null)!==(o.side===null),
+  invalidRunway:typeof o.runway!=='boolean'||(o.runway&&id!=='carry-solo'),
+  invalidStance:typeof o.stance!=='boolean'||o.stance&&
+   (!(id==='carry-solo'&&o.runway||id==='dribble-1v1'&&o.collective&&o.guard&&!o.directed)||
+    !o.feet||!o.actions||o.historical||o.intent||o.fixed),
+  invalidVariant:id===null&&o.variant!==0
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ const flags=['runway','stance','collective','guard','directed','feet','actions','historical','intent','fixed'];
+ for(const id of ids)for(const side of [null,'home'])for(const variant of [0,1])for(let mask=0;mask<2**flags.length;mask++){
+  const o={side,variant};
+  flags.forEach((key,i)=>{o[key]=Boolean(mask&(1<<i));});
+  const actual=resolveLabCarryStagingAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={side:'home',variant:0,runway:true,stance:true,collective:true,guard:true,directed:false,feet:true,actions:true,historical:false,intent:false,fixed:false};
+ for(const id of ['carry-solo','dribble-1v1',null,'forged-fixture'])for(const key of Object.keys(base))
+ for(const value of [undefined,null,0,1,'',false,'truthy',Infinity]){
+  const o={...base,[key]:value},actual=resolveLabCarryStagingAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const pairError='Small-sided situation and attacking side must be paired',runwayError='Pre-kickoff runway only for solo native/intent research',stanceError='Body-relative stance requires current native Carry movement',variantError='Small-sided variant requires a paired physical exercise';
+ const carry={diagnosticSmallSidedSituation:'carry-solo',diagnosticSmallSidedSide:'home',diagnosticCarryRunwayStart:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const cases=[
+  [{diagnosticSmallSidedSide:'home'},pairError],
+  [{diagnosticSmallSidedSituation:'carry-solo',diagnosticCarryRunwayStart:null},pairError],
+  [{diagnosticCarryRunwayStart:null,diagnosticBodyRelativeCarryStance:null},runwayError],
+  [{diagnosticCarryRunwayStart:true},runwayError],
+  [{diagnosticSmallSidedSituation:'dribble-1v1',diagnosticSmallSidedSide:'home',diagnosticCarryRunwayStart:true},runwayError],
+  [{diagnosticBodyRelativeCarryStance:null,diagnosticSmallSidedVariantIndex:1},stanceError],
+  [{diagnosticBodyRelativeCarryStance:true},stanceError],
+  [{...carry,diagnosticBodyRelativeCarryStance:true,diagnosticPlayerFootContactsEnabled:false},stanceError],
+  [{...carry,diagnosticBodyRelativeCarryStance:true,diagnosticHistoricalCarryPhysics:true},stanceError],
+  [{...carry,diagnosticBodyRelativeCarryStance:true,diagnosticNativeFixedCarryResearchEnabled:true},stanceError],
+  [{diagnosticSmallSidedVariantIndex:1,diagnosticSoloSprintActiveFootReleaseM:1},variantError],
+  [{diagnosticSmallSidedVariantIndex:'0'},variantError],
+  [{...carry,diagnosticBodyRelativeCarryStance:true,diagnosticSoloSprintActiveFootReleaseM:1},'Active-foot release only in isolated genuine Sprint experiment'],
+  [{diagnosticPlayerBodyCollidersEnabled:true,diagnosticPlayerFootContactsEnabled:true,diagnosticSmallSidedSide:'home'},'Shared contact events require both native bridges without football action authority']
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,106496);
+ assert.equal(comparisons,532480);assert.equal(edgeComparisons,1536);assert.equal(guardRejections,14);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('Shared contact events require both native bridges without football action authority')");
+ const bind=core.indexOf('const labCarryStagingAdmission=resolveLabCarryStagingAdmission({',before);
+ const pair=core.indexOf('if(labCarryStagingAdmission.invalidPair)',bind);
+ const runway=core.indexOf('if(labCarryStagingAdmission.invalidRunway)',pair);
+ const stance=core.indexOf('if(labCarryStagingAdmission.invalidStance)',runway);
+ const variant=core.indexOf('if(labCarryStagingAdmission.invalidVariant)',stance);
+ const after=core.indexOf("throw new TypeError('Active-foot release only in isolated genuine Sprint experiment')",variant);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&pair>bind&&runway>pair&&stance>runway&&variant>stance&&after>variant&&world>after);
+ assert.equal(core.split('resolveLabCarryStagingAdmission(').length-1,1);
+ console.log('SE_04B45_CARRY_STAGING_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -210,19 +210,22 @@ export function createEngine(RAPIER, input = {}, {
        diagnosticAutonomousFixtureActionEnabled||
        diagnosticAutonomousCarryEnabled)))
     throw new TypeError('Shared contact events require both native bridges without football action authority');
-  if((labResearchAdmissionScope.ordinary)!==(diagnosticSmallSidedSide===null))
+  const labCarryStagingAdmission=resolveLabCarryStagingAdmission({
+     ordinary:labResearchAdmissionScope.ordinary,soloCarry:labResearchAdmissionScope.soloCarry,
+     dribbleDuel:labResearchAdmissionScope.dribbleDuel},{
+     side:diagnosticSmallSidedSide,runway:diagnosticCarryRunwayStart,stance:diagnosticBodyRelativeCarryStance,
+     variant:diagnosticSmallSidedVariantIndex,collective:diagnosticCollectiveActions,
+     guard:diagnosticSmallSidedBodyGuardEnabled,directed:diagnosticDirectedDribble,
+     feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,
+     historical:diagnosticHistoricalCarryPhysics,intent:diagnosticIntentDrivenSoloCarryEnabled,
+     fixed:diagnosticNativeFixedCarryResearchEnabled});
+  if(labCarryStagingAdmission.invalidPair)
    throw new TypeError('Small-sided situation and attacking side must be paired');
-  if(typeof diagnosticCarryRunwayStart!=='boolean'||
-     (diagnosticCarryRunwayStart&&
-      !labResearchAdmissionScope.soloCarry))
+  if(labCarryStagingAdmission.invalidRunway)
    throw new TypeError('Pre-kickoff runway only for solo native/intent research');
-  if(typeof diagnosticBodyRelativeCarryStance!=='boolean'||diagnosticBodyRelativeCarryStance&&
-     (!(labResearchAdmissionScope.soloCarry&&diagnosticCarryRunwayStart||labResearchAdmissionScope.dribbleDuel&&diagnosticCollectiveActions&&diagnosticSmallSidedBodyGuardEnabled&&!diagnosticDirectedDribble)||
-      !diagnosticPlayerFootContactsEnabled||!diagnosticAutonomousFixtureActionEnabled||
-      diagnosticHistoricalCarryPhysics||diagnosticIntentDrivenSoloCarryEnabled||
-      diagnosticNativeFixedCarryResearchEnabled))
+  if(labCarryStagingAdmission.invalidStance)
    throw new TypeError('Body-relative stance requires current native Carry movement');
-  if(labResearchAdmissionScope.ordinary&&diagnosticSmallSidedVariantIndex!==0)
+  if(labCarryStagingAdmission.invalidVariant)
    throw new TypeError('Small-sided variant requires a paired physical exercise');
   if(![0,0.06,0.1].includes(diagnosticSoloSprintActiveFootReleaseM)||
      (diagnosticSoloSprintActiveFootReleaseM!==0&&(

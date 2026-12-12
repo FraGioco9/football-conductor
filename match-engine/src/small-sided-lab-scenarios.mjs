@@ -930,6 +930,20 @@ export function resolveLabShotAdmission({isolatedShot},{firstTime,latest,profile
  });
 }
 
+// SE-04B.45: legacy pairing and Carry staging admission only. No movement,
+// fixture construction, contact authority or numerical policy is selected.
+export function resolveLabCarryStagingAdmission({ordinary,soloCarry,dribbleDuel},{
+ side,runway,stance,variant,collective,guard,directed,feet,actions,historical,intent,fixed}){
+ return freeze({
+  invalidPair:ordinary!==(side===null),
+  invalidRunway:typeof runway!=='boolean'||(runway&&!soloCarry),
+  invalidStance:typeof stance!=='boolean'||stance&&
+   (!(soloCarry&&runway||dribbleDuel&&collective&&guard&&!directed)||
+    !feet||!actions||historical||intent||fixed),
+  invalidVariant:ordinary&&variant!==0
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
