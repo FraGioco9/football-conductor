@@ -1041,6 +1041,17 @@ export function resolveLabExecutorDeliveryContext({lead,deceleration,control,cus
  });
 }
 
+// SE-04B.54: translate immutable legacy delivery options into evidence
+// admission flags only. Native tick/restart gates, snapshots and physical
+// decisions remain at the original call sites and retain lazy evaluation.
+export function resolveLabRuntimeDeliveryEvidenceContext({firstTimeShot,shotProfile,groundControlMode}){
+ return freeze({
+  previousStrike:!!firstTimeShot&&shotProfile!=='tap-in',
+  priorVelocity:!!firstTimeShot,
+  reception:groundControlMode!=='legacy'
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

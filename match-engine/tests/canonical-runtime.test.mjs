@@ -2685,3 +2685,35 @@ test('SE-04B.53 LAB delivery and receiving executor options preserve raw values 
  for(const key of ['groundLeadDecelerationMps2:diagnosticGroundLeadEnabled','researchReceivingCushionSide:diagnosticResearchReceivingCushionEnabled','researchReceivingDecisionSide:diagnosticResearchReceivingDecisionEnabled','researchReceiverTapSide:diagnosticResearchReceiverTapEnabled'])assert.ok(!core.includes(key));
  console.log('SE_04B53_EXECUTOR_DELIVERY_CONTEXT_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.54: evidence admission only, not a physical-world comparison.
+test('SE-04B.54 LAB runtime delivery evidence flags preserve original native snapshot gates',async()=>{
+ const {resolveLabRuntimeDeliveryEvidenceContext}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const firstTimeShot of [false,true])
+ for(const shotProfile of ['power','low','placed','chip','curled','tap-in',null,undefined])
+ for(const groundControlMode of ['legacy','graded',undefined]){
+  const flags=resolveLabRuntimeDeliveryEvidenceContext({firstTimeShot,shotProfile,groundControlMode});
+  assert.ok(Object.isFrozen(flags));
+  assert.equal(flags.previousStrike,firstTimeShot&&shotProfile!=='tap-in');comparisons++;
+  assert.equal(flags.priorVelocity,firstTimeShot);comparisons++;
+  assert.equal(flags.reception,groundControlMode!=='legacy');comparisons++;
+  for(const restarting of [false,true])for(const pairedShoeBridge of [false,true]){
+   assert.equal(!restarting&&pairedShoeBridge&&flags.reception,!restarting&&pairedShoeBridge&&groundControlMode!=='legacy');comparisons++;
+  }
+  configurations++;
+ }
+ assert.equal(configurations,48);assert.equal(comparisons,336);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const admission=core.indexOf('const labGroundDeliveryAdmission=resolveLabGroundDeliveryAdmission(');
+ const binding=core.indexOf('const labRuntimeDeliveryEvidence=resolveLabRuntimeDeliveryEvidenceContext(');
+ const step=core.indexOf('function step(playerFrame,restartPlacement=null)');
+ assert.ok(admission>=0&&binding>admission&&step>binding);
+ assert.equal(core.split('resolveLabRuntimeDeliveryEvidenceContext(').length-1,1);
+ assert.ok(core.includes('const previousStrike=labRuntimeDeliveryEvidence.previousStrike?'));
+ assert.ok(core.includes('const previousReception=!restarting&&pairedShoeBridge&&labRuntimeDeliveryEvidence.reception?'));
+ assert.ok(core.includes('...(labRuntimeDeliveryEvidence.priorVelocity?{priorNativeBallVelocity:preStepBall.velocity}:{})'));
+ assert.ok(core.includes('...(labRuntimeDeliveryEvidence.reception?{reception:actionExecutor?.latestReceptionSnapshot()??null}:{})'));
+ console.log('SE_04B54_RUNTIME_DELIVERY_EVIDENCE_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
