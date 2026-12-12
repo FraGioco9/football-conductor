@@ -955,6 +955,17 @@ export function resolveLabSprintResearchAdmission({soloCarry},{release,longStrid
  });
 }
 
+// SE-04B.47: isolated fixed Carry and intent SOLO admission metadata only.
+// Preserve raw opt-ins and unit-scale constraints without selecting movement.
+export function resolveLabSoloCarryResearchAdmission({soloCarry},{
+ fixed,runway,intent,feet,actions,guard,width,length,recovery,cadence,lateral}){
+ return freeze({
+  invalidFixed:typeof fixed!=='boolean'||(fixed&&(!soloCarry||!runway||intent||!feet||!actions||guard)),
+  invalidIntent:typeof intent!=='boolean'||(intent&&(!soloCarry||!feet||!actions||guard||
+   width!==1||length!==1||recovery!==1||cadence!==1||lateral!==1))
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

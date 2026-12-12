@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -235,26 +235,15 @@ export function createEngine(RAPIER, input = {}, {
    throw new TypeError('Active-foot release only in isolated genuine Sprint experiment');
   if(labSprintResearchAdmission.invalidLongStride)
    throw new TypeError('Long-stride trial requires isolated fixed native Carry');
-  if(typeof diagnosticNativeFixedCarryResearchEnabled!=='boolean'||
-     (diagnosticNativeFixedCarryResearchEnabled&&(
-      !labResearchAdmissionScope.soloCarry||
-      !diagnosticCarryRunwayStart||
-      diagnosticIntentDrivenSoloCarryEnabled||
-      !diagnosticPlayerFootContactsEnabled||
-      !diagnosticAutonomousFixtureActionEnabled||
-      diagnosticSmallSidedBodyGuardEnabled)))
+  const labSoloCarryResearchAdmission=resolveLabSoloCarryResearchAdmission({soloCarry:labResearchAdmissionScope.soloCarry},{
+     fixed:diagnosticNativeFixedCarryResearchEnabled,runway:diagnosticCarryRunwayStart,
+     intent:diagnosticIntentDrivenSoloCarryEnabled,feet:diagnosticPlayerFootContactsEnabled,
+     actions:diagnosticAutonomousFixtureActionEnabled,guard:diagnosticSmallSidedBodyGuardEnabled,
+     width:diagnosticSoloShoeWidthScale,length:diagnosticSoloShoeLengthScale,
+     recovery:diagnosticSoloRecoveryStepScale,cadence:diagnosticSoloSprintCadenceScale,lateral:diagnosticSoloSprintLateralTrackScale});
+  if(labSoloCarryResearchAdmission.invalidFixed)
    throw new TypeError('Native fixed Carry only in interior isolated DEV research');
-  if(typeof diagnosticIntentDrivenSoloCarryEnabled!=='boolean'||
-     (diagnosticIntentDrivenSoloCarryEnabled&&(
-      !labResearchAdmissionScope.soloCarry||
-      !diagnosticPlayerFootContactsEnabled||
-      !diagnosticAutonomousFixtureActionEnabled||
-      diagnosticSmallSidedBodyGuardEnabled||
-      diagnosticSoloShoeWidthScale!==1||
-      diagnosticSoloShoeLengthScale!==1||
-      diagnosticSoloRecoveryStepScale!==1||
-      diagnosticSoloSprintCadenceScale!==1||
-      diagnosticSoloSprintLateralTrackScale!==1)))
+  if(labSoloCarryResearchAdmission.invalidIntent)
    throw new TypeError('Intent SOLO gameplay is DEV-only and cannot alter native modes');
   // STRICT opt-in: only the isolated one-actor DEV experiment may vary
   // actual Rapier shoe collider width. No general match or 1v1 override.

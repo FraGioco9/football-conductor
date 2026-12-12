@@ -2345,3 +2345,70 @@ test('SE-04B.46 Sprint research admission preserves exact values and pre-world e
  assert.equal(core.split('resolveLabSprintResearchAdmission(').length-1,1);
  console.log('SE_04B46_SPRINT_RESEARCH_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.47: isolate fixed Carry and intent SOLO admission, not execution.
+test('SE-04B.47 solo Carry research admission preserves exact opt-ins and pre-world error priority',async()=>{
+ const {resolveLabSoloCarryResearchAdmission,resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidFixed:typeof o.fixed!=='boolean'||(o.fixed&&(
+   id!=='carry-solo'||!o.runway||o.intent||!o.feet||!o.actions||o.guard)),
+  invalidIntent:typeof o.intent!=='boolean'||(o.intent&&(
+   id!=='carry-solo'||!o.feet||!o.actions||o.guard||
+   o.width!==1||o.length!==1||o.recovery!==1||o.cadence!==1||o.lateral!==1))
+ });
+ const flags=['fixed','runway','intent','feet','actions','guard'];
+ const scales=['width','length','recovery','cadence','lateral'];
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(let mask=0;mask<2**flags.length;mask++)for(let sm=0;sm<2**scales.length;sm++){
+  const o={};
+  flags.forEach((key,i)=>{o[key]=Boolean(mask&(1<<i));});
+  scales.forEach((key,i)=>{o[key]=sm&(1<<i)?0.9:1;});
+  const actual=resolveLabSoloCarryResearchAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={fixed:false,runway:true,intent:true,feet:true,actions:true,guard:false,width:1,length:1,recovery:1,cadence:1,lateral:1};
+ for(const id of ['carry-solo','dribble-1v1',null,'forged-fixture'])for(const key of Object.keys(base))
+ for(const value of [undefined,null,0,1,'',false,'truthy',Infinity]){
+  const o={...base,[key]:value},actual=resolveLabSoloCarryResearchAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const fixedError='Native fixed Carry only in interior isolated DEV research',intentError='Intent SOLO gameplay is DEV-only and cannot alter native modes';
+ const carry={diagnosticSmallSidedSituation:'carry-solo',diagnosticSmallSidedSide:'home'};
+ const fixed={...carry,diagnosticNativeFixedCarryResearchEnabled:true,diagnosticCarryRunwayStart:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const intent={...carry,diagnosticIntentDrivenSoloCarryEnabled:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const cases=[
+  [{diagnosticNativeFixedCarryResearchEnabled:null},fixedError],
+  [{diagnosticNativeFixedCarryResearchEnabled:true},fixedError],
+  [{...fixed,diagnosticCarryRunwayStart:false},fixedError],
+  [{...fixed,diagnosticIntentDrivenSoloCarryEnabled:true},fixedError],
+  [{...fixed,diagnosticPlayerFootContactsEnabled:false},fixedError],
+  [{...fixed,diagnosticAutonomousFixtureActionEnabled:false},fixedError],
+  [{...fixed,diagnosticSmallSidedBodyGuardEnabled:true},fixedError],
+  [{diagnosticIntentDrivenSoloCarryEnabled:null},intentError],
+  [{diagnosticIntentDrivenSoloCarryEnabled:true},intentError],
+  [{...intent,diagnosticPlayerFootContactsEnabled:false},intentError],
+  [{...intent,diagnosticAutonomousFixtureActionEnabled:false},intentError],
+  [{...intent,diagnosticSmallSidedBodyGuardEnabled:true},intentError],
+  ...['diagnosticSoloShoeWidthScale','diagnosticSoloShoeLengthScale','diagnosticSoloRecoveryStepScale','diagnosticSoloSprintCadenceScale','diagnosticSoloSprintLateralTrackScale'].map(key=>[{...intent,[key]:0.9},intentError]),
+  [{diagnosticNativeFixedCarryResearchEnabled:null,diagnosticNativeFixedSprintLongStrideEnabled:null},'Long-stride trial requires isolated fixed native Carry'],
+  [{diagnosticSoloShoeWidthScale:0.9},'Only isolated solo Carry counterfactual shoe widths 0.9/1/1.1']
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,53248);
+ assert.equal(comparisons,159744);assert.equal(edgeComparisons,704);assert.equal(guardRejections,19);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('Long-stride trial requires isolated fixed native Carry')");
+ const bind=core.indexOf('const labSoloCarryResearchAdmission=resolveLabSoloCarryResearchAdmission({',before);
+ const fixedGuard=core.indexOf('if(labSoloCarryResearchAdmission.invalidFixed)',bind);
+ const intentGuard=core.indexOf('if(labSoloCarryResearchAdmission.invalidIntent)',fixedGuard);
+ const after=core.indexOf("throw new TypeError('Only isolated solo Carry counterfactual shoe widths 0.9/1/1.1')",intentGuard);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&fixedGuard>bind&&intentGuard>fixedGuard&&after>intentGuard&&world>after);
+ assert.equal(core.split('resolveLabSoloCarryResearchAdmission(').length-1,1);
+ console.log('SE_04B47_SOLO_CARRY_RESEARCH_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
