@@ -2092,3 +2092,67 @@ test('SE-04B.42 collective admission preserves legacy predicates and pre-world e
  assert.equal(core.split('resolveLabCollectiveAdmission(').length-1,1);
  console.log('SE_04B42_COLLECTIVE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.43: native period admission metadata only, not clock authority.
+test('SE-04B.43 period admission preserves legacy predicates and pre-world error priority',async()=>{
+ const {resolveLabPeriodAdmission,resolveLabAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidHalf:o.halfTicks!==null&&(!Number.isSafeInteger(o.halfTicks)||o.halfTicks<120||o.halfTicks>162000||id!=='full-field-native'||!o.collective),
+  invalidOpening:typeof o.opening!=='boolean'||o.opening&&o.halfTicks===null,
+  invalidAuthority:o.authority!==null&&(typeof o.authority!=='function'||!o.opening)
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0,authorityCalls=0;
+ const authoritySpy=()=>{authorityCalls++;throw new Error('unexpected authority invocation');};
+ for(const id of ids)for(const halfTicks of [null,119,120,121,161999,162000,162001,120.5,NaN,'120'])
+ for(const collective of [false,true])for(const opening of [false,true])for(const authority of [null,authoritySpy,{}]){
+  const o={halfTicks,collective,opening,authority};
+  const actual=resolveLabPeriodAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={halfTicks:120,collective:true,opening:true,authority:authoritySpy};
+ for(const id of ['full-field-native','dribble-1v1',null,'forged-fixture'])for(const key of Object.keys(base))
+ for(const value of [undefined,null,0,1,'',false,'truthy',Infinity]){
+  const o={...base,[key]:value},actual=resolveLabPeriodAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const halfError='Native match half requires guarded full-field physical clock',openingError='Native opening requires guarded full-field period clock',authorityError='A3 diagnostic authority requires original native opening';
+ const guarded={diagnosticSmallSidedSituation:'full-field-native',diagnosticSmallSidedSide:'home',diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,diagnosticCollectiveActions:true};
+ const cases=[
+  [{diagnosticNativeHalfTicks:120},halfError],
+  [{...guarded,diagnosticNativeHalfTicks:119},halfError],
+  [{...guarded,diagnosticNativeHalfTicks:162001},halfError],
+  [{...guarded,diagnosticNativeHalfTicks:120.5},halfError],
+  [{...guarded,diagnosticNativeHalfTicks:'120'},halfError],
+  [{...guarded,diagnosticCollectiveActions:false,diagnosticNativeHalfTicks:120},halfError],
+  [{...guarded,diagnosticNativeOpeningRequired:true},openingError],
+  [{...guarded,diagnosticNativeHalfTicks:120,diagnosticNativeOpeningRequired:null},openingError],
+  [{...guarded,diagnosticNativeHalfTicks:120,diagnosticPeriodAuthority:authoritySpy},authorityError],
+  [{...guarded,diagnosticNativeHalfTicks:162000,diagnosticNativeOpeningRequired:true,diagnosticPeriodAuthority:{}},authorityError],
+  [{...guarded,diagnosticNativeHalfTicks:119,diagnosticNativeOpeningRequired:null,diagnosticPeriodAuthority:{}},halfError],
+  [{...guarded,diagnosticNativeHalfTicks:120,diagnosticNativeOpeningRequired:null,diagnosticPeriodAuthority:{}},openingError],
+  [{...guarded,diagnosticNativeAerialEnabled:null,diagnosticNativeHalfTicks:119},'Native aerial research requires guarded collective action source'],
+  [{...guarded,diagnosticNativeHalfTicks:120,diagnosticNativeOpeningRequired:true,diagnosticPeriodAuthority:authoritySpy,diagnosticDirectedDribble:null},'Directed dribble requires original guarded 1v1']
+ ];
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});
+  guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,3120);
+ assert.equal(comparisons,12480);assert.equal(edgeComparisons,384);assert.equal(guardRejections,14);assert.equal(worldConstructions,0);assert.equal(authorityCalls,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('Native aerial research requires guarded collective action source')");
+ const bind=core.indexOf('const labPeriodAdmission=resolveLabPeriodAdmission({',before);
+ const half=core.indexOf('if(labPeriodAdmission.invalidHalf)',bind);
+ const opening=core.indexOf('if(labPeriodAdmission.invalidOpening)',half);
+ const authority=core.indexOf('if(labPeriodAdmission.invalidAuthority)',opening);
+ const after=core.indexOf('const labIsolatedExerciseAdmission=resolveLabIsolatedExerciseAdmission(',authority);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&half>bind&&opening>half&&authority>opening&&after>authority&&world>after);
+ assert.equal(core.split('resolveLabPeriodAdmission(').length-1,1);
+ console.log('SE_04B43_PERIOD_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,authorityCalls,independentWorldMatches:0,status:'PASS'}));
+});

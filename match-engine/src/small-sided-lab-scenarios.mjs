@@ -910,6 +910,16 @@ export function resolveLabCollectiveAdmission({collectiveEligible},{collective,a
  });
 }
 
+// SE-04B.43: private full-field period admission metadata only. Never
+// invoke the authority or change clock, opening, referee or restart execution.
+export function resolveLabPeriodAdmission({fullField},{halfTicks,collective,opening,authority}){
+ return freeze({
+  invalidHalf:halfTicks!==null&&(!Number.isSafeInteger(halfTicks)||halfTicks<120||halfTicks>162000||!fullField||!collective),
+  invalidOpening:typeof opening!=='boolean'||opening&&halfTicks===null,
+  invalidAuthority:authority!==null&&(typeof authority!=='function'||!opening)
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
