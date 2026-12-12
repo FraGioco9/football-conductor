@@ -1,0 +1,111 @@
+name: CI-OPT V2.4-A1 isolated site placement proof
+on:
+  push:
+    branches: [ci/proof-v24-a1-site-placement]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d168f5ec09edd2cefdd561ee20bf7700cfd0bc90
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify baseline and run original versus proposed site placement
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "d168f5ec09edd2cefdd561ee20bf7700cfd0bc90"
+          cat > "$RUNNER_TEMP/v24-site-proof.mjs" <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync,spawnSync} from 'node:child_process';
+          import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,openSync,closeSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {createHash} from 'node:crypto';
+          import {performance} from 'node:perf_hooks';
+          const root=process.cwd(), head='d168f5ec09edd2cefdd561ee20bf7700cfd0bc90', out=join(process.env.RUNNER_TEMP,'v24-site-proof');
+          mkdirSync(out,{recursive:true});
+          const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:64*1024*1024});
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          assert.equal(git('rev-parse','HEAD').trim(),head);
+          const status=()=>git('status','--porcelain','--untracked-files=all','--ignored');
+          const clean=status();assert.equal(clean,'','checkout must begin clean');
+          const {partitionSite,validateGeneral,siteLanes}=await import(pathToFileURL(join(root,'tools/ci-general.mjs')));
+          const {verifyAuditLog}=await import(pathToFileURL(join(root,'tools/brand-namespace-audit.mjs')));
+          const policy=validateGeneral(), owners=JSON.parse(readFileSync('tools/ci-test-ownership.json','utf8')).tests;
+          assert.equal(policy.site.length,36);assert.equal(policy.runtime.length,29);assert.equal(Object.keys(owners).length,486);
+          const before=partitionSite(policy.site),placement=Object.fromEntries(siteLanes.filter(x=>x!=='source').map(x=>[x,[...before[x]]]));
+          placement.backend.push('tests/admin-page.test.mjs');
+          placement.runtime.push('tests/branding.test.mjs','tests/players-generator-runtime-parity.test.mjs');
+          const after=partitionSite(policy.site,placement);
+          assert.deepEqual(siteLanes.map(x=>before[x].length),[31,2,1,1,1]);
+          assert.deepEqual(siteLanes.map(x=>after[x].length),[28,3,3,1,1]);
+          for(const p of [before,after]){assert.deepEqual(Object.values(p).flat().sort(),[...policy.site].sort());assert.equal(new Set(Object.values(p).flat()).size,36);}
+          const moved=policy.site.filter(f=>siteLanes.find(l=>before[l].includes(f))!==siteLanes.find(l=>after[l].includes(f)));
+          assert.deepEqual(moved.sort(),['tests/admin-page.test.mjs','tests/branding.test.mjs','tests/players-generator-runtime-parity.test.mjs']);
+          for(const f of moved)assert.equal(owners[f],'site-node');
+          const blobs=Object.fromEntries(policy.site.map(f=>[f,git('rev-parse','HEAD:'+f).trim()]));
+          const inventory={head,policy:git('rev-parse','HEAD:tools/ci-general-tests.json').trim(),ownership:git('rev-parse','HEAD:tools/ci-test-ownership.json').trim(),owners:Object.keys(owners).length,files:blobs,before,after};
+          writeFileSync(join(out,'inventory.json'),JSON.stringify(inventory,null,2));
+          const grep=spawnSync('git',['grep','-n','-I','-E','BRAND_AUDIT_V2|GENERAL_SITE_PARTITION|GEN02_OPENING_AUDIT|General source and site|General site contracts|branding\\.test\\.mjs|players-generator-runtime-parity\\.test\\.mjs|admin-page\\.test\\.mjs|verifyAuditLog|gh run view|actions/jobs|workflow job logs','HEAD','--','.'],{cwd:root,encoding:'utf8',maxBuffer:64*1024*1024});
+          assert.equal(grep.status,0);writeFileSync(join(out,'log-consumers.txt'),grep.stdout);
+          const baselineNamesHash='f25da7ce546d987d386da4c12cd63820212f52145cc1d47a716345bb40f123da';
+          const baselineMarkersHash='a46430fd272a9f8744a84f5aa096a992edf9de3f8d363511b749d9fefcd61db2';
+          const namesAndMarkers=(raw,count)=>{
+           const lines=raw.split(/\r?\n/);const cases=lines.map(x=>x.match(/^ok \d+ - (.+)$/)?.[1]).filter(Boolean);
+           assert.equal(cases.length,count);assert.ok(!lines.some(x=>/^not ok /.test(x)||/^ok \d+ - .* # (?:SKIP|TODO)/i.test(x)));
+           for(const [k,v] of [['tests',count],['pass',count],['fail',0],['skipped',0],['todo',0]])assert.ok(lines.includes('# '+k+' '+v),'missing TAP count '+k);
+           const markers=[];
+           for(let i=0;i<lines.length;i++){
+            const m=lines[i].match(/^# ((?:BRAND_AUDIT_V2_(?:BEGIN|ITEM|END)|DEBUG_[A-Z_]+_AUDIT|GEN04_OFFLINE_BACKFILL|GEN02_OPENING_AUDIT|CI_OPT_02D_ISOLATED_COPY) )(\{.*)$/);
+            if(!m)continue;
+            let payload=m[2];
+            for(let j=0;;j++){try{JSON.parse(payload);break}catch(e){if(j>=5||!lines[i+1]?.startsWith('# ')||/^# [A-Z][A-Z0-9_]+ \{/.test(lines[i+1]))throw e;payload+=lines[++i].slice(2);}}
+            markers.push(m[1]+payload);
+           }
+           return {cases,markers};
+          };
+          const results={}, data={};
+          for(const [arm,groups,counts] of [['A',before,[335,17,5,21,14]],['B',after,[272,47,38,21,14]]]){
+           const all=[],markers=[],lanes={};let brand;
+           for(const [i,lane] of siteLanes.entries()){
+            assert.equal(git('rev-parse','HEAD').trim(),head);assert.equal(status(),clean);
+            const tmp=mkdtempSync(join(out,arm+'-'+lane+'-tmp-'));
+            const log=join(out,arm+'-'+lane+'.tap'),err=join(out,arm+'-'+lane+'.stderr');
+            const f=openSync(log,'w'),e=openSync(err,'w');
+            const t=performance.now();
+            let r;try{r=spawnSync(process.execPath,['--test','--test-concurrency=1',...groups[lane]],{cwd:root,env:{...process.env,TMPDIR:tmp},stdio:['ignore',f,e],timeout:900000});}finally{closeSync(f);closeSync(e);}
+            const seconds=(performance.now()-t)/1000;
+            assert.equal(r.status,0,arm+' '+lane+' '+String(r.error??r.signal??''));assert.equal(status(),clean,arm+' '+lane+' changed checkout');
+            assert.equal(readdirSync(tmp).length,0,arm+' '+lane+' leaked temporary fixtures');
+            const parsed=namesAndMarkers(readFileSync(log,'utf8'),counts[i]);
+            if(lane===(arm==='A'?'source':'runtime')){
+             const frames=parsed.markers.filter(x=>x.startsWith('BRAND_AUDIT_V2_'));
+             assert.equal(frames.length,369);brand=verifyAuditLog(frames.join('\n'),head);assert.equal(brand.groups,289);assert.equal(brand.chunks,367);assert.equal(brand.records,2736);
+            }
+            all.push(...parsed.cases);markers.push(...parsed.markers);lanes[lane]={seconds,files:groups[lane].length,cases:parsed.cases.length,markers:parsed.markers.length};
+            console.log('V24_SITE_LANE '+JSON.stringify({arm,lane,...lanes[lane]}));
+           }
+           all.sort();markers.sort();assert.equal(all.length,392);assert.equal(markers.length,377);
+           assert.equal(hash(JSON.stringify(all)),baselineNamesHash);assert.equal(hash(JSON.stringify(markers)),baselineMarkersHash);
+           data[arm]={names:all,markers};writeFileSync(join(out,arm+'-canonical.json'),JSON.stringify(data[arm],null,2));
+           results[arm]={lanes,cases:all.length,namesSHA256:hash(JSON.stringify(all)),markersSHA256:hash(JSON.stringify(markers)),brand,seconds:Object.values(lanes).reduce((s,l)=>s+l.seconds,0)};
+          }
+          assert.deepEqual(data.A,data.B);
+          const report={head,ownership:486,files:36,cases:392,results,method:'same standard runner, exact unchanged source, original and proposed static grouping, fresh Node processes and temporary dirs, no install; sequential lane timings are not General CI wall time'};
+          writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));console.log('CI_OPT_V24_A1_SITE_EQUIVALENCE '+JSON.stringify(report));
+          NODE
+          node "$RUNNER_TEMP/v24-site-proof.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v24-a1-site-placement-proof
+          path: ${{ runner.temp }}/v24-site-proof/
+          if-no-files-found: error
+          retention-days: 7
