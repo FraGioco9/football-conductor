@@ -1,0 +1,99 @@
+name: CI-OPT V2.4-A1 comparative ABBA
+on:
+  push:
+    branches: [ci/bench-v24-a1-site-placement]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 71f509d5171e8f2c04ad1644525849c7af8a97ef
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Alternate exact A2 and V2.4-A1 workloads
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cat > "$RUNNER_TEMP/v24-abba.mjs" <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync,spawnSync} from 'node:child_process';
+          import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,readdirSync,openSync,closeSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {performance} from 'node:perf_hooks';
+          const base='d168f5ec09edd2cefdd561ee20bf7700cfd0bc90',candidate='71f509d5171e8f2c04ad1644525849c7af8a97ef';
+          const out=join(process.env.RUNNER_TEMP,'v24-site-abba');
+          mkdirSync(out,{recursive:true});
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:64*1024*1024}).trim();
+          const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          assert.equal(git('rev-parse','HEAD'),candidate);
+          assert.equal(git('rev-parse',candidate+'^'),base);
+          assert.equal(git('diff','--name-only',base,candidate),'tools/ci-general.mjs');
+          const clean=()=>assert.equal(git('status','--porcelain','--untracked-files=all','--ignored'),'');
+          const policy=JSON.parse(readFileSync('tools/ci-general-tests.json','utf8')),owners=JSON.parse(readFileSync('tools/ci-test-ownership.json','utf8')).tests;
+          assert.equal(policy.site.length,36);assert.equal(Object.keys(owners).length,486);
+          for(const f of [...policy.site,'tools/ci-general-tests.json','tools/ci-test-ownership.json'])assert.equal(git('rev-parse',base+':'+f),git('rev-parse',candidate+':'+f));
+          const parse=(raw,count,head,lane,brandLane)=>{
+           const lines=raw.split(/\r?\n/);
+           const names=lines.map(x=>x.match(/^ok \d+ - (.+)$/)?.[1]).filter(Boolean);
+           assert.equal(names.length,count);
+           assert.ok(!lines.some(x=>/^not ok /.test(x)||/^ok \d+ - .* # (?:SKIP|TODO)/i.test(x)));
+           for(const [k,v] of [['tests',count],['pass',count],['fail',0],['skipped',0],['todo',0]])assert.ok(lines.includes('# '+k+' '+v),k);
+           const partition=lines.filter(x=>x.startsWith('GENERAL_SITE_PARTITION '));assert.equal(partition.length,1);
+           const manifest=JSON.parse(partition[0].slice('GENERAL_SITE_PARTITION '.length));assert.equal(manifest.lane,lane);
+           const markers=[];
+           for(let i=0;i<lines.length;i++){
+            const m=lines[i].match(/^# ((?:BRAND_AUDIT_V2_(?:BEGIN|ITEM|END)|DEBUG_[A-Z_]+_AUDIT|GEN04_OFFLINE_BACKFILL|GEN02_OPENING_AUDIT|CI_OPT_02D_ISOLATED_COPY) )(\{.*)$/);if(!m)continue;
+            let payload=m[2],data;
+            for(let j=0;;j++){try{data=JSON.parse(payload);break}catch(e){if(j>=5||!lines[i+1]?.startsWith('# ')||/^# [A-Z][A-Z0-9_]+ \{/.test(lines[i+1]))throw e;payload+=lines[++i].slice(2);}}
+            if(m[1].startsWith('BRAND_AUDIT_V2_'))assert.equal(lane,brandLane);
+            if(/^BRAND_AUDIT_V2_(BEGIN|END) /.test(m[1])){assert.equal(data.head,head);assert.equal(payload.includes('"head":"'+head+'"'),true);payload=payload.replace('"head":"'+head+'"','"head":"'+base+'"');}
+            markers.push(m[1]+payload);
+           }
+           return {names,markers,files:manifest.files};
+          };
+          const reports=[],data=[];
+          for(const [sample,arm] of ['A','B','B','A'].entries()){
+           const head=arm==='A'?base:candidate;
+           clean();git('checkout','--detach',head);clean();assert.equal(git('rev-parse','HEAD'),head);
+           const counts=arm==='A'?[335,17,5]:[272,47,38],fileCounts=arm==='A'?[31,2,1]:[28,3,3];
+           const lanes={},names=[],markers=[],files=[];
+           for(const [i,lane] of ['source','backend','runtime'].entries()){
+            const label=String(sample+1)+arm+'-'+lane,tmp=mkdtempSync(join(out,label+'-tmp-'));
+            const log=join(out,label+'.tap'),err=join(out,label+'.stderr'),f=openSync(log,'w'),e=openSync(err,'w');
+            clean();const start=performance.now();let r;
+            try{r=spawnSync(process.execPath,['tools/ci-general.mjs','site',lane],{env:{...process.env,TMPDIR:tmp},stdio:['ignore',f,e],timeout:900000});}finally{closeSync(f);closeSync(e);}
+            const seconds=(performance.now()-start)/1000;
+            assert.equal(r.status,0,label+' '+String(r.error??r.signal??''));clean();assert.equal(readdirSync(tmp).length,0);
+            const x=parse(readFileSync(log,'utf8'),counts[i],head,lane,arm==='A'?'source':'runtime');
+            assert.equal(x.files.length,fileCounts[i]);names.push(...x.names);markers.push(...x.markers);files.push(...x.files);
+            lanes[lane]={seconds,cases:x.names.length,files:x.files.length,markers:x.markers.length};
+            console.log('V24_ABBA_LANE '+JSON.stringify({sample:sample+1,arm,head,lane,...lanes[lane]}));
+           }
+           names.sort();markers.sort();files.sort();
+           assert.equal(names.length,357);assert.equal(markers.length,377);assert.equal(files.length,34);assert.equal(new Set(files).size,34);
+           assert.deepEqual(files,policy.site.filter(f=>!['tests/match-detail.test.mjs','tests/dev-preview-artifact.test.mjs'].includes(f)).sort());
+           assert.equal(hash(markers),'a46430fd272a9f8744a84f5aa096a992edf9de3f8d363511b749d9fefcd61db2');
+           const record={names,markers,files};if(data.length)assert.deepEqual(record,data[0]);data.push(record);
+           const report={sample:sample+1,arm,head,lanes,namesSHA256:hash(names),markersSHA256:hash(markers),filesSHA256:hash(files),seconds:Object.values(lanes).reduce((sum,x)=>sum+x.seconds,0)};
+           reports.push(report);writeFileSync(join(out,String(sample+1)+arm+'-canonical.json'),JSON.stringify(record,null,2));
+          }
+          const means=Object.fromEntries(['A','B'].map(arm=>[arm,Object.fromEntries(['source','backend','runtime','total'].map(lane=>[lane,reports.filter(x=>x.arm===arm).reduce((s,x)=>s+(lane==='total'?x.seconds:x.lanes[lane].seconds),0)/2]))]));
+          const report={base,candidate,order:'ABBA',reports,means,method:'Affected Site stages only, same standard runner, exact checkouts, fresh processes, no npm install, only branding BEGIN/END exact-head field reconciled; General wall and runner minutes assessed separately'};
+          writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));console.log('CI_OPT_V24_A1_ABBA '+JSON.stringify(report));
+          NODE
+          node "$RUNNER_TEMP/v24-abba.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v24-a1-abba
+          path: ${{ runner.temp }}/v24-site-abba/
+          if-no-files-found: error
+          retention-days: 7
