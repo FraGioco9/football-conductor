@@ -120,7 +120,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
      if(blockers.length)return json(200,{...preview,blockers});
      return json(200,{...preview,blockers:[],executable:true,confirmation:'RESET PLAYERS'});
     }
-    if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.world.seasonNumber===0||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
+    if(!['local','preview'].includes(env.PLAYER_MODE??'')||scopes.length!==1||scopes[0]!=='sporting'||preview.blockers.some(b=>!['preview_only','sporting_history_protected'].includes(b)))return json(200,preview);
     try{return json(200,await prepareSportingReset(db,session,now))}
     catch(error){
      if(error instanceof ApiError&&(error.status===401||error.status===403))throw error;

@@ -69,6 +69,9 @@
     "backend/tests/daily-lifecycle-progression-runtime.test.ts",
     "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/players-generation-runtime.test.ts",
-    "backend/tests/opening-world-store-runtime.test.ts"
+    "backend/tests/opening-world-store-runtime.test.ts",
+    "backend/tests/reset-world-runtime.test.ts",
+    "backend/tests/season-zero-entrants-runtime.test.ts",
+    "backend/tests/sporting-reset-retained-runtime.test.ts"
   ]
 }
