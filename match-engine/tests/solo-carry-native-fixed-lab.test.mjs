@@ -414,26 +414,103 @@ test('#628 accepted native Sprint source recontact guard: 4 ratings x 4 starts x
 });
 
 
-test('#628 native active-shoe release on full 32-seed paired 10s Rapier matrix',
- {timeout:120000},async()=>{
- const R=await initializeRapier(rapier),rows=[];
+// CI-OPT V2.3-A2: isolated native witness #48909782635.
+// 32 common worlds, 64 distinct worlds, 96,000 exact frame comparisons.
+// Only these two historical observers share the native zero-pursuit arm.
+// Keep original observer assertions and marker strings, not replayed traces.
+let sharedSprintReleasePursuitA2Promise;
+function sharedSprintReleasePursuitA2(){
+ if(!sharedSprintReleasePursuitA2Promise)
+  sharedSprintReleasePursuitA2Promise=runSharedSprintReleasePursuitA2();
+ return sharedSprintReleasePursuitA2Promise;
+}
+async function runSharedSprintReleasePursuitA2(){
+ const R=await initializeRapier(rapier);
+ const state=(observer)=>{
+  const markers=[],gen=observer(x=>markers.push(x));
+  return {gen,markers,request:gen.next(),worlds:0,ticks:0};
+ };
+ const rel=state(observeSprintReleaseA2),pur=state(observeAdaptivePursuitA2);
+ const advance=(s,x)=>{s.request=s.gen.next(x);};
+ const normalized=o=>({soloSprintPursuitLeadM:0,...o});
+ const common=o=>o.soloSprintActiveFootReleaseM===.06&&(o.soloSprintPursuitLeadM??0)===0;
+ let worlds=0,ticks=0,commonWorlds=0,distinctWorlds=0;
+ function runWorld(states){
+  assert.ok(states.every(s=>s.request.value?.op==='create'));
+  const options=states[0].request.value.options;
+  const inputs=states.map(s=>s.request.value.options);
+  if(states.length===2){
+   assert.ok(inputs.every(common));
+   assert.deepStrictEqual(normalized(inputs[0]),normalized(inputs[1]));
+   assert.equal(Object.hasOwn(inputs[0],'soloSprintPursuitLeadM'),false);
+   assert.equal(inputs[1].soloSprintPursuitLeadM,0);
+   commonWorlds++;
+  }else{
+   assert.equal(states.length,1);
+   distinctWorlds++;
+  }
+  const lab=createControlledActionLab(R,'carry-solo',options);
+  worlds++;
+  try{
+   const initial=lab.snapshot();
+   const facade=Object.freeze({snapshot:()=>lab.snapshot()});
+   for(const s of states){
+    s.worlds++;
+    advance(s,facade);
+    assert.equal(s.request.value.op,'step');
+   }
+   for(let k=1;k<=600;k++){
+    assert.ok(states.every(s=>s.request.value?.op==='step'));
+    const f=lab.step();ticks++;
+    assert.equal(f.physicsTick,initial.physicsTick+k);
+    assert.equal(lab.snapshot(),f);
+    for(const s of states){s.ticks++;advance(s,f);}
+   }
+   assert.ok(states.every(s=>s.request.value?.op==='dispose'));
+  }finally{lab.dispose();}
+  for(const s of states)advance(s);
+ }
+ for(let n=0;n<32;n++){
+  assert.equal(rel.request.value.options.soloSprintActiveFootReleaseM,0);
+  runWorld([rel]);
+  runWorld([rel,pur]);
+  assert.equal(pur.request.value.options.soloSprintPursuitLeadM,.25);
+  runWorld([pur]);
+ }
+ assert.ok(rel.request.done&&pur.request.done);
+ assert.equal(worlds,96);assert.equal(ticks,57600);
+ assert.equal(commonWorlds,32);assert.equal(distinctWorlds,64);
+ for(const s of [rel,pur]){
+  assert.equal(s.worlds,64);assert.equal(s.ticks,38400);
+  assert.equal(s.markers.length,2);
+ }
+ process.stdout.write('CI_OPT_V23_A2_SHARED_NATIVE '+JSON.stringify({
+  worlds,ticks,commonWorlds,distinctWorlds,
+  observers:[{name:'Sprint Release',worlds:rel.worlds,ticks:rel.ticks},
+   {name:'Adaptive Pursuit',worlds:pur.worlds,ticks:pur.ticks}]
+ })+'\n');
+ return [Object.freeze(rel.markers),Object.freeze(pur.markers)];
+}
+
+function* observeSprintReleaseA2(emit){
+ const rows=[];
  for(const rating of [25,50,75,90])
  for(const variantIndex of [0,3,17,29])
  for(const side of ['home','away']){
   const arms=[];
   for(const releaseM of [0,0.06]){
-   const lab=createControlledActionLab(R,'carry-solo',{
+   const lab=(yield {op:"create",options:{
     shotSide:side,variantIndex,carryRunwayStart:true,
     historicalCarryPhysics:true,nativeFixedCarryResearch:true,soloCarryLockedPhase:'sprint',
     soloSprintActiveFootReleaseM:releaseM,
     soloCarryPlayerAttributes:uniformSoloCarryAttributes(rating)
-   });
+   }});
    try{
     let frame=null,starts=0,actions=0,lostTicks=0;
     const startX=lab.snapshot().ball.position.x,checkpoints=[];
     assert.equal(lab.snapshot().nativeContactMaterial.historicalCarryPhysics,true);
     for(let tick=1;tick<=600;tick++){
-     frame=lab.step();
+     frame=(yield {op:"step"});
      const shoes=frame.soloNativeFeet;
      assert.equal(shoes.source,'rapier-physical-collider-events');
      assert.equal(shoes.independentColliders,2);
@@ -471,7 +548,7 @@ test('#628 native active-shoe release on full 32-seed paired 10s Rapier matrix',
      }
     }
     arms.push({releaseM,checkpoints});
-   }finally{lab.dispose();}
+   }finally{(yield {op:"dispose"});}
   }
   assert.equal(arms.length,2);
   // Keep all negative evidence; no auto-approval just because both arms ran.
@@ -487,7 +564,7 @@ test('#628 native active-shoe release on full 32-seed paired 10s Rapier matrix',
  // All paired simulations must preserve valid native Carry impulses,
  // remove—not merely reclassify—false STARTs, and keep the real ball
  // physically reachable. A green test alone must not hide poor arms.
- process.stdout.write('ME_628_SPRINT_RELEASE_AB_PRE_GATE '+JSON.stringify(rows)+'\n');
+ emit('ME_628_SPRINT_RELEASE_AB_PRE_GATE '+JSON.stringify(rows)+'\n');
  let removedUnconverted=0,removedHandoffs=0;
  for(const row of rows){
   const old=row.baseline[2],tuned=row.release6cm[2];
@@ -515,32 +592,31 @@ test('#628 native active-shoe release on full 32-seed paired 10s Rapier matrix',
  }
  assert.ok(removedUnconverted>=20,'no material reduction in native non-action STARTs');
  assert.ok(removedHandoffs>=10,'no material reduction in same-tick handoffs');
- process.stdout.write('ME_628_NATIVE_ACTIVE_RELEASE_FULL_32_AB '+
+ emit('ME_628_NATIVE_ACTIVE_RELEASE_FULL_32_AB '+
   JSON.stringify(rows)+'\\n');
-});
+}
 
-test('#628 adaptive Sprint pursuit A/B 32 seeded physical source episodes',
- {timeout:180000},async()=>{
- const R=await initializeRapier(rapier),rows=[];
+function* observeAdaptivePursuitA2(emit){
+ const rows=[];
  for(const rating of [25,50,75,90])
  for(const variantIndex of [0,3,17,29])
  for(const side of ['home','away']){
   const arms=[];
   for(const adaptive of [false,true]){
-   const lab=createControlledActionLab(R,'carry-solo',{
+   const lab=(yield {op:"create",options:{
     shotSide:side,variantIndex,carryRunwayStart:true,
     historicalCarryPhysics:true,nativeFixedCarryResearch:true,soloCarryLockedPhase:'sprint',
     soloSprintActiveFootReleaseM:0.06,
     soloSprintPursuitLeadM:adaptive?0.25:0,
     
     soloCarryPlayerAttributes:uniformSoloCarryAttributes(rating)
-   });
+   }});
    try{
     let frame=null,actions=0,starts=0,lost=0;
     const firstX=lab.snapshot().ball.position.x,checkpoints=[];
     assert.equal(lab.snapshot().nativeContactMaterial.historicalCarryPhysics,true);
     for(let tick=1;tick<=600;tick++){
-     frame=lab.step();
+     frame=(yield {op:"step"});
      starts+=frame.soloNativeFeet.started.length;
      const p=frame.observedMovementPlayers.find(x=>x.id===side+'-10');
      if(Math.hypot(frame.ball.position.x-p.x,
@@ -573,7 +649,7 @@ test('#628 adaptive Sprint pursuit A/B 32 seeded physical source episodes',
      }
     }
     arms.push({adaptive,checkpoints});
-   }finally{lab.dispose();}
+   }finally{(yield {op:"dispose"});}
   }
   rows.push({rating,variantIndex,side,baseline:arms[0].checkpoints,
    adaptive:arms[1].checkpoints});
@@ -582,7 +658,7 @@ test('#628 adaptive Sprint pursuit A/B 32 seeded physical source episodes',
  // This is an acceptance gate, not just a printed A/B. All actions must
  // remain authenticated original Rapier START impulses and the football
  // cannot be lost. Limit native contacts to avoid a step-by-step tap burst.
- process.stdout.write('ME_628_SPRINT_PURSUIT_AB_PRE_GATE '+JSON.stringify(rows)+'\n');
+ emit('ME_628_SPRINT_PURSUIT_AB_PRE_GATE '+JSON.stringify(rows)+'\n');
  for(const r of rows){
   const a=r.baseline[2],b=r.adaptive[2];
   const context=`${r.rating}/V${r.variantIndex+1}/${r.side}`;
@@ -602,8 +678,20 @@ test('#628 adaptive Sprint pursuit A/B 32 seeded physical source episodes',
   assert.ok(b.meanImpulseGapS>=0.5,
    context+' native Carry touches too frequent');
  }
- process.stdout.write('ME_628_NATIVE_ADAPTIVE_PURSUIT_FULL32_AB '+
+ emit('ME_628_NATIVE_ADAPTIVE_PURSUIT_FULL32_AB '+
   JSON.stringify(rows)+'\\n');
+}
+
+test('#628 native active-shoe release on full 32-seed paired 10s Rapier matrix',
+ {timeout:120000},async()=>{
+ const markers=await sharedSprintReleasePursuitA2();
+ for(const marker of markers[0])process.stdout.write(marker);
+});
+
+test('#628 adaptive Sprint pursuit A/B 32 seeded physical source episodes',
+ {timeout:180000},async()=>{
+ const markers=await sharedSprintReleasePursuitA2();
+ for(const marker of markers[1])process.stdout.write(marker);
 });
 
 test('ME-01-QA U-01B: same selected open carry phase has the same physical impulse proposal',()=>{
