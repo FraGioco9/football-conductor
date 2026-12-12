@@ -1,0 +1,86 @@
+name: CI-OPT V2.3-A1 isolated paired benchmark
+on:
+  push:
+    branches: [ci/bench-v23-a1-d05-d07]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify immutable baseline and candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "e942b94a000ca755b94c464aa45072dbca6c188c"
+          test "$(git rev-parse HEAD^^)" = "76745b5f5cd0bbc0ee5e6b0473082e485309f5b8"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/ci-opt-v23-a1-benchmark.yml"
+          test "$(git diff --name-only HEAD^^ HEAD^)" = "match-engine/tests/isolated-dribble-touches.test.mjs"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: match-engine/package-lock.json
+      - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+      - name: Same runner paired ABBA native timing and exact marker parity
+        run: |
+          node --input-type=module <<'BENCH'
+          import assert from 'node:assert/strict';
+          import {execFileSync,spawnSync} from 'node:child_process';
+          import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+          import {performance} from 'node:perf_hooks';
+          import {join} from 'node:path';
+          const path='match-engine/tests/isolated-dribble-touches.test.mjs';
+          const original=execFileSync('git',['show','76745b5f5cd0bbc0ee5e6b0473082e485309f5b8:'+path]);
+          const candidate=execFileSync('git',['show','e942b94a000ca755b94c464aa45072dbca6c188c:'+path]);
+          assert.deepEqual(readFileSync(path),candidate);
+          const dir=join(process.env.RUNNER_TEMP,'a1-benchmark');
+          mkdirSync(dir,{recursive:true});
+          let reference;
+          const rows=[];
+          try{
+            for(const [index,arm] of ['before','after','after','before'].entries()){
+              writeFileSync(path,arm==='before'?original:candidate);
+              const start=performance.now();
+              const child=spawnSync(process.execPath,['--test','--test-name-pattern=D-05 active mirrored|D-07 all 60',path],{encoding:'utf8',maxBuffer:16*1024*1024});
+              const wallMs=performance.now()-start;
+              writeFileSync(join(dir,index+'-'+arm+'.tap'),child.stdout+'\n'+child.stderr);
+              if(child.status!==0)console.error(child.stdout,child.stderr);
+              assert.equal(child.status,0);
+              assert.match(child.stdout,/# tests 2\s/);
+              assert.match(child.stdout,/# pass 2\s/);
+              assert.match(child.stdout,/# fail 0\s/);
+              assert.match(child.stdout,/# skipped 0\s/);
+              const lines=child.stdout.split(/\r?\n/);
+              const markers=lines.filter(x=>/^# ME_628_D0(?:5_DEFENSE|7_LIVENESS|9_RELEASE|9_REACTION) /.test(x));
+              assert.equal(markers.length,5);
+              if(!reference)reference=markers;
+              else assert.deepEqual(markers,reference);
+              const durations=lines.filter(x=>/^\s+duration_ms: /.test(x)).map(x=>Number(x.trim().split(': ')[1]));
+              assert.equal(durations.length,2);
+              const shared=lines.filter(x=>/^# CI_OPT_V23_A1_SHARED_NATIVE /.test(x));
+              assert.equal(shared.length,arm==='after'?1:0);
+              const native=shared.length?JSON.parse(shared[0].slice('# CI_OPT_V23_A1_SHARED_NATIVE '.length)):null;
+              if(native)assert.deepEqual(native,{worlds:60,ticks:31745,observers:[{name:'D05',worlds:60,ticks:24498,refereeStops:8},{name:'D07',worlds:60,ticks:31745,refereeStops:28}]});
+              const row={index,arm,wallMs,durations,native};
+              rows.push(row);
+              console.log('CI_OPT_V23_A1_BENCH_SAMPLE '+JSON.stringify(row));
+            }
+          }finally{writeFileSync(path,candidate);}
+          assert.deepEqual(readFileSync(path),candidate);
+          const mean=arm=>rows.filter(x=>x.arm===arm).reduce((sum,x)=>sum+x.wallMs,0)/2;
+          const before=mean('before'),after=mean('after');
+          const report={baseline:'76745b5f5cd0bbc0ee5e6b0473082e485309f5b8',candidate:'e942b94a000ca755b94c464aa45072dbca6c188c',order:'ABBA',samples:rows,markerParity:true,beforeMeanMs:before,afterMeanMs:after,savedMs:before-after,savedPct:100*(before-after)/before};
+          writeFileSync(join(dir,'report.json'),JSON.stringify(report,null,2));
+          console.log('CI_OPT_V23_A1_BENCH_RESULT '+JSON.stringify(report));
+          BENCH
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-opt-v23-a1-paired-benchmark
+          path: ${{ runner.temp }}/a1-benchmark
+          retention-days: 7
