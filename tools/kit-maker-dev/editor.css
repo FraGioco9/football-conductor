@@ -1,0 +1,58 @@
+/* Local layout only: canonical site palette, typography and component
+   styles are loaded directly from landing.css and app.css. No parallel theme. */
+.kit-dev{--app-page-section-gap:28px;--app-page-title-size:clamp(28px,3vw,40px)}
+.kit-dev main{max-width:1120px;padding:24px clamp(12px,3vw,28px);margin:auto}
+.kit-dev header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.kit-dev .app-page-title{margin:0;color:var(--text);font-size:var(--app-page-title-size);font-weight:780;letter-spacing:-.035em;line-height:1.2}
+.kit-dev p{margin:4px 0;color:var(--muted)}
+.kit-dev .preferences,.kit-dev footer>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kit-dev .preferences label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.kit-dev #slots{margin:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.kit-dev #slots .app-competition-tab{width:100%;min-width:0;max-width:none;min-height:var(--fc-control-height-regular)}
+.kit-dev button:disabled{opacity:.55;cursor:default}
+.kit-dev :is(button,select,input,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.kit-dev .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--fc-space-4);align-items:start}
+.kit-dev .preview,.kit-dev .controls{min-width:0;padding:16px}
+.kit-dev .preview{position:sticky;top:12px}
+.kit-dev .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--fc-space-3)}
+.kit-dev figure{margin:0;text-align:center;min-width:0}
+.kit-dev .garment{width:100%;aspect-ratio:160/270;display:grid;place-items:center}
+.kit-dev .garment svg{display:block;width:100%;height:auto}
+.kit-dev figcaption{color:var(--muted);margin:8px 0;font-size:12px}
+.kit-dev #empty{text-align:center}.kit-dev #warnings{min-height:42px}
+.kit-dev #sections details{border-bottom:1px solid var(--line);padding:4px 0}
+.kit-dev #sections details:last-child{border-bottom:0}
+.kit-dev #sections summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:var(--fc-text-control);font-weight:650;min-height:var(--fc-control-height-regular);padding:8px 10px;border-radius:var(--fc-radius-control);color:var(--text)}
+.kit-dev #sections summary::-webkit-details-marker{display:none}
+.kit-dev #sections summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;flex:none}
+.kit-dev #sections details[open] summary::after{transform:rotate(225deg)}
+@media(hover:hover){.kit-dev #sections summary:hover{background:var(--fc-field-hover-bg)}}
+.kit-dev .fields{display:grid;gap:var(--fc-space-3);padding:8px 4px 12px}
+.kit-dev .field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px;font-size:var(--fc-text-control)}
+.kit-dev .field input[type=range]{width:100%;accent-color:var(--primary)}
+.kit-dev .field input[type=checkbox]{justify-self:end;width:24px;height:24px;accent-color:var(--primary)}
+.kit-dev .range-row{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;font-variant-numeric:tabular-nums}
+.kit-dev footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:66px;margin-top:16px;padding:8px 0}
+.kit-dev footer>div{margin-left:auto}.kit-dev [hidden]{display:none!important}
+@media(max-width:720px){.kit-dev main{padding:12px}.kit-dev .layout{grid-template-columns:1fr;gap:12px}.kit-dev .preview{position:static;padding:10px}.kit-dev .pair{max-width:420px;margin:auto}.kit-dev #slots .app-competition-tab{padding:5px;font-size:12px;white-space:normal;overflow-wrap:anywhere}.kit-dev .controls{padding:10px}.kit-dev footer{min-height:85px}.kit-dev .field{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kit-dev .app-link{width:auto}}
+
+/* Canonical combobox popup, not the operating-system select menu. */
+.kit-dev .preference-field{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.kit-dev .kit-dropdown{position:relative;min-width:0;width:100%;z-index:auto}
+.kit-dev .kit-dropdown:has([aria-expanded=true]){z-index:45}
+.kit-dev .kit-dropdown .language-trigger{width:100%;min-width:0;font:inherit;font-size:var(--fc-text-control);gap:8px;min-height:var(--fc-control-height-regular)}
+.kit-dev .kit-dropdown .language-menu{min-width:0;max-width:100%;inset-inline:0;overscroll-behavior:contain}
+.kit-dev .kit-dropdown.opens-up .language-menu{top:auto;bottom:calc(100% + 6px)}
+.kit-dev .kit-dropdown-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kit-dev .kit-dropdown .language-option{overflow-wrap:anywhere;min-height:44px}
+.kit-dev #language-host{min-width:150px}
+/* Direct palette swatches: no raw HEX dropdown or arbitrary color entry. */
+.kit-dev .palette-field{grid-template-columns:1fr;gap:5px}
+.kit-dev .kit-palette{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kit-dev .kit-color-choice{position:relative;display:grid;place-items:center;inline-size:42px;block-size:42px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--fc-radius-control)}
+.kit-dev .kit-color-sample{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:6px}
+.kit-dev .kit-color-choice[aria-pressed=true]{border:2px solid var(--focus);padding:3px}
+.kit-dev .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700}
+.kit-dev .kit-color-choice[aria-pressed=true] .kit-color-tick{display:block}
+@media(hover:hover){.kit-dev .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
+@media(max-width:720px){.kit-dev .palette-field{grid-template-columns:1fr}.kit-dev .kit-color-choice{inline-size:40px;block-size:44px}.kit-dev .kit-palette{gap:4px}.kit-dev .kit-dropdown .language-trigger{padding-inline:9px}}
