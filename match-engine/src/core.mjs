@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -50,6 +50,13 @@ export const BALL_RESTITUTION = 0.62;
 export function nativeBallGroundContactProfile(historicalCarryPhysics=false){
  if(typeof historicalCarryPhysics!=='boolean')throw new TypeError('Boolean historical carry material mode required');
  return Object.freeze({groundRestitution:historicalCarryPhysics?0:GROUND_RESTITUTION,ballRestitution:historicalCarryPhysics?0:BALL_RESTITUTION,groundFriction:0.65,ballFriction:0.45});
+}
+// Native ground support geometry, not painted field or goal-line authority.
+// Keep both accepted extents; only the compatibility adapter selects the mode.
+export function nativeBallGroundSurfaceHalfExtents(mode){
+ if(mode==='extended')return Object.freeze([53.5,35,0.2]);
+ if(mode==='legacy')return Object.freeze([52.5,34,0.2]);
+ throw new TypeError('Unknown native ground surface mode');
 }
 // Public scenario Z is clearance from grass to the ball's underside; Rapier Z is center height.
 export const toCenterHeight = clearance => clearance + BALL_RADIUS;
@@ -688,9 +695,8 @@ export function createEngine(RAPIER, input = {}, {
   // rolling goal into a below-ground goal-line exit. Keep the B05 full-ball
   // crossing geometry, in-field rolling resistance and old diagnostics
   // unchanged. This is surface geometry, not a goal-specific correction.
-  const groundDesc = diagnosticLatestLabDynamics?
-    RAPIER.ColliderDesc.cuboid(53.5, 35, 0.2):
-    RAPIER.ColliderDesc.cuboid(52.5, 34, 0.2);
+  const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics);
+  const groundDesc = RAPIER.ColliderDesc.cuboid(...nativeBallGroundSurfaceHalfExtents(groundSurfaceMode));
   const ground = groundDesc
     .setTranslation(0, 0, -0.2).setFriction(contactMaterial.groundFriction).setRestitution(contactMaterial.groundRestitution);
   const groundCollider=world.createCollider(ground);

@@ -2525,3 +2525,55 @@ test('SE-04B.49 LAB dynamics and full-field admission preserve raw source gates 
  assert.equal(core.split('labFullFieldCollectiveInvalid(').length-1,1);
  console.log('SE_04B49_DYNAMICS_FULL_FIELD_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.50: separate the LAB surface selection from native ground geometry.
+// Observe the actual first Rapier cuboid constructor for both accepted modes.
+test('SE-04B.50 native ground surface retains legacy and extended physical extents',async()=>{
+ const {nativeBallGroundSurfaceHalfExtents}=await import('../src/core.mjs');
+ const {resolveLabGroundSurfaceMode}=await import('../src/small-sided-lab-scenarios.mjs');
+ let modeComparisons=0,geometryComparisons=0,worldConstructions=0;
+ for(const latest of [false,true]){
+  const expected=latest?[53.5,35,0.2]:[52.5,34,0.2];
+  const mode=resolveLabGroundSurfaceMode(latest);
+  assert.equal(mode,latest?'extended':'legacy');modeComparisons++;
+  const actual=nativeBallGroundSurfaceHalfExtents(mode);
+  assert.deepEqual(actual,expected);assert.ok(Object.isFrozen(actual));geometryComparisons++;
+ }
+ assert.throws(()=>nativeBallGroundSurfaceHalfExtents('forged'),{name:'TypeError',message:'Unknown native ground surface mode'});
+ const R=await initializeRapier(rapier);
+ const cases=[{latest:false,input:{preset:'roll'},options:{}}];
+ for(const side of ['home','away']){
+  const id='full-field-native',fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex:0});
+  cases.push({latest:true,input:fixture.ball,options:{
+   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:0,
+   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
+   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
+   diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,diagnosticGroundLeadEnabled:false,
+   diagnosticGroundControlMode:'legacy',diagnosticNativeHalfTicks:B06_HALF_TICKS,
+   diagnosticNativeOpeningRequired:false,diagnosticPeriodAuthority:null
+  }});
+ }
+ for(const {latest,input,options} of cases){
+  const calls=[];
+  class ObservedColliderDesc extends R.ColliderDesc{
+   static cuboid(...args){calls.push(args);return R.ColliderDesc.cuboid(...args);}
+  }
+  const engine=createEngine({...R,ColliderDesc:ObservedColliderDesc},input,options);
+  worldConstructions++;
+  try{
+   assert.deepEqual(calls[0],latest?[53.5,35,0.2]:[52.5,34,0.2]);
+   geometryComparisons++;
+   assert.equal(engine.snapshot().tick,0);
+  }finally{engine.dispose();}
+ }
+ assert.equal(worldConstructions,3);assert.equal(modeComparisons,2);assert.equal(geometryComparisons,5);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const gate=core.indexOf('if(labLatestDynamicsInvalid(');
+ const world=core.indexOf('const world = new RAPIER.World(',gate);
+ const mode=core.indexOf('const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics)',world);
+ const cuboid=core.indexOf('RAPIER.ColliderDesc.cuboid(...nativeBallGroundSurfaceHalfExtents(groundSurfaceMode))',mode);
+ assert.ok(gate>=0&&world>gate&&mode>world&&cuboid>mode);
+ assert.equal(core.split('resolveLabGroundSurfaceMode(').length-1,1);
+ console.log('SE_04B50_NATIVE_GROUND_SURFACE_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,geometryComparisons,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

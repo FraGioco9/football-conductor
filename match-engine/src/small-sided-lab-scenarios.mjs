@@ -1009,6 +1009,13 @@ export function labFullFieldCollectiveInvalid({fullField},{collective}){
  return fullField&&!collective;
 }
 
+// SE-04B.50: the legacy LAB flag selects an existing native surface mode.
+// This is called after the original strict dynamics admission, never grants
+// action authority and does not own any physical dimensions.
+export function resolveLabGroundSurfaceMode(latest){
+ return latest?'extended':'legacy';
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
