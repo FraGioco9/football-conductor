@@ -1022,6 +1022,12 @@ export function resolveLabKeeperReceiptMode(collective){
  return collective?'collective':'isolated';
 }
 
+// SE-04B.52: translate only the prevalidated block witness context.
+// The native recorder still requires canonical decisions and actual contact.
+export function resolveLabBlockWitnessMode(collective){
+ return collective?'collective':'isolated';
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

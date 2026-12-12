@@ -2623,3 +2623,36 @@ test('SE-04B.51 keeper receipt modes preserve isolated and collective native rea
  assert.ok(core.includes("...(keeperReceiptMode==='collective'?{nativeKeeperSnapshots:keeperSnapshots}:{}),"));
  console.log('SE_04B51_KEEPER_RECEIPT_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,apiComparisons,readoutComparisons,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.52: isolate the compatibility selector from native block provenance.
+// These predicate comparisons are not independent physical-world matches.
+test('SE-04B.52 native deliberate block witness retains collective and isolated provenance gates',async()=>{
+ const {resolveLabBlockWitnessMode}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {nativeDeliberateBlockWitness}=await import('../src/core.mjs');
+ const decisions=[undefined,null,false,Object.freeze({kind:'block-shot',originalCanonicalMover:true,readOnly:true})];
+ const frames=[undefined,null,{},
+  {defensiveDecision:{kind:'intercept'},blockApproach:{actorId:'home-2'}},
+  {defensiveDecision:{kind:'block'}},
+  {defensiveDecision:{kind:'block'},blockApproach:{actorId:'home-2'}},
+  {defensiveDecision:{kind:'block'},blockApproach:{actorId:'away-2'}}];
+ let modeComparisons=0,witnessComparisons=0;
+ for(const collective of [false,true]){
+  const mode=resolveLabBlockWitnessMode(collective);
+  assert.equal(mode,collective?'collective':'isolated');modeComparisons++;
+  for(const decision of decisions)for(const playerFrame of frames)for(const actor of ['home-2','away-2']){
+   const expected=decision&&(collective||playerFrame?.defensiveDecision?.kind==='block'&&playerFrame.blockApproach?.actorId===actor);
+   assert.equal(nativeDeliberateBlockWitness(decision,mode,playerFrame,actor),expected);witnessComparisons++;
+  }
+ }
+ assert.equal(modeComparisons,2);assert.equal(witnessComparisons,112);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const mode=core.indexOf('const blockWitnessMode=resolveLabBlockWitnessMode(diagnosticCollectiveActions)');
+ const source=core.indexOf("const decision=playerFrame?.smallSidedMovementDecisions?.find(d=>d.id===actor&&d.tick===tick&&d.kind==='block-shot'&&d.originalCanonicalMover===true&&d.readOnly===true)");
+ const deliberate=core.indexOf('const deliberate=nativeDeliberateBlockWitness(decision,blockWitnessMode,playerFrame,actor)',source);
+ const contact=core.indexOf('if(deliberate&&(blockLegs.length?blockActiveLegs[0]===actor:blockActive[0]===actor&&hasExclusiveNativeShoeStart(recorderFoot,actor)))',deliberate);
+ const observe=core.indexOf('const observed=observeNativeShotBlock(',contact);
+ assert.ok(mode>=0&&source>mode&&deliberate>source&&contact>deliberate&&observe>contact);
+ assert.equal(core.split('resolveLabBlockWitnessMode(').length-1,1);
+ console.log('SE_04B52_BLOCK_WITNESS_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,witnessComparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});

@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -57,6 +57,10 @@ export function nativeBallGroundSurfaceHalfExtents(mode){
  if(mode==='extended')return Object.freeze([53.5,35,0.2]);
  if(mode==='legacy')return Object.freeze([52.5,34,0.2]);
  throw new TypeError('Unknown native ground surface mode');
+}
+// Read-only deliberate block provenance; no contact or action authority.
+export function nativeDeliberateBlockWitness(decision,mode,playerFrame,actor){
+ return decision&&(mode==='collective'||playerFrame?.defensiveDecision?.kind==='block'&&playerFrame.blockApproach?.actorId===actor);
 }
 // Public scenario Z is clearance from grass to the ball's underside; Rapier Z is center height.
 export const toCenterHeight = clearance => clearance + BALL_RADIUS;
@@ -832,6 +836,7 @@ export function createEngine(RAPIER, input = {}, {
   // referee ticket; an externally assembled boundary object is not authority.
   const labRuntimeContext=resolveLabRuntimeContext(smallSided,{
    collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot});
+  const blockWitnessMode=resolveLabBlockWitnessMode(diagnosticCollectiveActions);
   const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority}):null;
   const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,boundaryEnabled:diagnosticBasicRestartEnabled,boundaryType:diagnosticBasicRestartSource,kickoffEnabled:diagnosticB06bHalftimeTick!==null});
   let nativeRestartPending=null,nativeRestartTake=null,nativeMatchFrame=null,nativeThrowHands=null;
@@ -1181,7 +1186,7 @@ export function createEngine(RAPIER, input = {}, {
        preStepBall&&Math.hypot(preStepBall.velocity.x,preStepBall.velocity.y,preStepBall.velocity.z)>=0.6&&preStepBall.velocity.x*attackDirection(recorderShot.team,nativeAttackPolarity)>0.25){
      const actor=blockStarts[0]??blockLegs[0];
      const decision=playerFrame?.smallSidedMovementDecisions?.find(d=>d.id===actor&&d.tick===tick&&d.kind==='block-shot'&&d.originalCanonicalMover===true&&d.readOnly===true);
-     const deliberate=decision&&(diagnosticCollectiveActions||playerFrame?.defensiveDecision?.kind==='block'&&playerFrame.blockApproach?.actorId===actor);
+     const deliberate=nativeDeliberateBlockWitness(decision,blockWitnessMode,playerFrame,actor);
      if(deliberate&&(blockLegs.length?blockActiveLegs[0]===actor:blockActive[0]===actor&&hasExclusiveNativeShoeStart(recorderFoot,actor))){
       const observed=observeNativeShotBlock({tick,delivery:recorderShot,players:playerFrame.players,starts:blockStarts,bodyStarts:blockLegs,before:preStepBall.velocity,after:postSolverVelocity,attackPolarity:nativeAttackPolarity});
       if(observed)blockObservation=Object.freeze({...observed,shotActorId:recorderShot.playerId});
