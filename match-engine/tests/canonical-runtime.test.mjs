@@ -2156,3 +2156,66 @@ test('SE-04B.43 period admission preserves legacy predicates and pre-world error
  assert.equal(core.split('resolveLabPeriodAdmission(').length-1,1);
  console.log('SE_04B43_PERIOD_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,authorityCalls,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.44: isolate the two early shot research admission predicates only.
+test('SE-04B.44 shot admission preserves exact profiles, rolling fraction and pre-world error priority',async()=>{
+ const {resolveLabShotAdmission,resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {LAB_SHOT_PROFILES}=await import('../src/lab-shot-calibration.mjs');
+ const profiles=['power','low','placed','chip','curled','tap-in'];
+ assert.deepEqual(LAB_SHOT_PROFILES,profiles);
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidFirstTime:typeof o.firstTime!=='boolean'||(o.firstTime&&(!o.latest||id!=='shot-solo'||o.rollFraction!==1)),
+  invalidProfile:!profiles.includes(o.profile)||(o.profile!=='power'&&(!o.latest||id!=='shot-solo'))
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const firstTime of [false,true,null])for(const latest of [false,true,null])
+ for(const profile of [...profiles,'forged-profile',null])for(const rollFraction of [0,1,'1']){
+  const o={firstTime,latest,profile,rollFraction};
+  const actual=resolveLabShotAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={firstTime:true,latest:true,profile:'tap-in',rollFraction:1};
+ for(const id of ['shot-solo','dribble-1v1',null,'forged-fixture'])for(const key of Object.keys(base))
+ for(const value of [undefined,null,0,1,'',false,'truthy',Infinity]){
+  const o={...base,[key]:value},actual=resolveLabShotAdmission(resolveLabResearchAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const firstError='First-time shot requires canonical rolling-ball isolated shooter',profileError='Shot profile is available only in current isolated shot LAB',dynamicsError='Current LAB dynamics require original native action authority';
+ const shot={diagnosticSmallSidedSituation:'shot-solo',diagnosticSmallSidedSide:'home',diagnosticLatestLabDynamics:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const cases=[
+  [{diagnosticFirstTimeShot:true},firstError],
+  [{diagnosticFirstTimeShot:null,diagnosticIsolatedShotProfile:'forged-profile'},firstError],
+  [{diagnosticFirstTimeShot:true,diagnosticLatestLabDynamics:true,diagnosticInitialRollFraction:1},firstError],
+  [{...shot,diagnosticFirstTimeShot:true,diagnosticInitialRollFraction:0},firstError],
+  [{...shot,diagnosticFirstTimeShot:true,diagnosticInitialRollFraction:'1'},firstError],
+  [{diagnosticIsolatedShotProfile:'forged-profile'},profileError],
+  [{diagnosticIsolatedShotProfile:null},profileError],
+  [{...shot,diagnosticLatestLabDynamics:false,diagnosticIsolatedShotProfile:'low'},profileError],
+  [{diagnosticLatestLabDynamics:true,diagnosticIsolatedShotProfile:'low'},profileError],
+  [{diagnosticLatestLabDynamics:null},dynamicsError],
+  [{diagnosticLatestLabDynamics:true},dynamicsError],
+  [{...shot,diagnosticAutonomousFixtureActionEnabled:false,diagnosticIsolatedShotProfile:'low'},dynamicsError],
+  [{...shot,diagnosticFirstTimeShot:true,diagnosticInitialRollFraction:1,diagnosticGroundLeadEnabled:true},'Ground lead requires current native pass or collective session']
+ ];
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,5616);
+ assert.equal(comparisons,16848);assert.equal(edgeComparisons,256);assert.equal(guardRejections,13);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const start=core.indexOf('const labResearchAdmissionScope=resolveLabResearchAdmissionScope(diagnosticSmallSidedSituation)');
+ const binding=core.indexOf('const labShotAdmission=resolveLabShotAdmission({',start);
+ const first=core.indexOf('if(labShotAdmission.invalidFirstTime)',binding);
+ const profile=core.indexOf('if(labShotAdmission.invalidProfile)',first);
+ const authority=core.indexOf("throw new TypeError('Current LAB dynamics require original native action authority')",profile);
+ const ground=core.indexOf('const labGroundDeliveryAdmission=resolveLabGroundDeliveryAdmission(',authority);
+ const world=core.indexOf('const world = new RAPIER.World(',ground);
+ assert.ok(start>=0&&binding>start&&first>binding&&profile>first&&authority>profile&&ground>authority&&world>ground);
+ assert.equal(core.split('resolveLabShotAdmission(').length-1,1);
+ console.log('SE_04B44_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

@@ -6,7 +6,6 @@ import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpu
 // ME-01: isolated, deterministic 3D physics core. No browser, HTTP, D1 or football-world dependencies.
 import {speedDependentDragCd} from './aerodynamics.mjs';
 import {magnusLift,MAGNUS_SPIN_LIMIT_RAD_S} from './magnus.mjs';
-import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {literatureCandidateForces} from './literature-aero-candidate.mjs';
 import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNativePairedShoeBridge}
  from './rapier-foot-contact-bridge.mjs';
@@ -17,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -176,11 +175,12 @@ export function createEngine(RAPIER, input = {}, {
 } = {}) {
   if (!RAPIER || typeof RAPIER.World !== 'function') throw new TypeError('Rapier 3D required');
   const labResearchAdmissionScope=resolveLabResearchAdmissionScope(diagnosticSmallSidedSituation);
-  if(typeof diagnosticFirstTimeShot!=='boolean'||(diagnosticFirstTimeShot&&
-     (!diagnosticLatestLabDynamics||!labResearchAdmissionScope.isolatedShot||diagnosticInitialRollFraction!==1)))
+  const labShotAdmission=resolveLabShotAdmission({isolatedShot:labResearchAdmissionScope.isolatedShot},{
+     firstTime:diagnosticFirstTimeShot,latest:diagnosticLatestLabDynamics,
+     profile:diagnosticIsolatedShotProfile,rollFraction:diagnosticInitialRollFraction});
+  if(labShotAdmission.invalidFirstTime)
     throw new TypeError('First-time shot requires canonical rolling-ball isolated shooter');
-  if(!LAB_SHOT_PROFILES.includes(diagnosticIsolatedShotProfile)||
-     (diagnosticIsolatedShotProfile!=='power'&&(!diagnosticLatestLabDynamics||!labResearchAdmissionScope.isolatedShot)))
+  if(labShotAdmission.invalidProfile)
     throw new TypeError('Shot profile is available only in current isolated shot LAB');
   if(typeof diagnosticLatestLabDynamics!=='boolean'||(diagnosticLatestLabDynamics&&!diagnosticAutonomousFixtureActionEnabled))
     throw new TypeError('Current LAB dynamics require original native action authority');

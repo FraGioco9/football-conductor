@@ -1,3 +1,4 @@
+import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
 import {resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
@@ -917,6 +918,15 @@ export function resolveLabPeriodAdmission({fullField},{halfTicks,collective,open
   invalidHalf:halfTicks!==null&&(!Number.isSafeInteger(halfTicks)||halfTicks<120||halfTicks>162000||!fullField||!collective),
   invalidOpening:typeof opening!=='boolean'||opening&&halfTicks===null,
   invalidAuthority:authority!==null&&(typeof authority!=='function'||!opening)
+ });
+}
+
+// SE-04B.44: isolated shot research admission only, not shot selection or
+// execution. Keep raw flags, exact roll fraction and the canonical profile list.
+export function resolveLabShotAdmission({isolatedShot},{firstTime,latest,profile,rollFraction}){
+ return freeze({
+  invalidFirstTime:typeof firstTime!=='boolean'||(firstTime&&(!latest||!isolatedShot||rollFraction!==1)),
+  invalidProfile:!LAB_SHOT_PROFILES.includes(profile)||(profile!=='power'&&(!latest||!isolatedShot))
  });
 }
 
