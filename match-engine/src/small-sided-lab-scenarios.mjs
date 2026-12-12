@@ -853,6 +853,16 @@ export function bindLabFixtureRequest({variantIndex,carryRunwayStart,bodyRelativ
  });
 }
 
+// SE-04B.37: isolate the legacy exercise material request from native core.
+// This is only the original admission predicate and mode selector. The core
+// retains the rejection, physical material profile, paired-shoe bridge and world.
+export function resolveLabCarryMaterialRequest(isolatedCarry,{historicalCarryPhysics,intentDrivenSoloCarry}){
+ return freeze({
+  invalidHistoricalRequest:typeof historicalCarryPhysics!=='boolean'||historicalCarryPhysics&&!isolatedCarry,
+  historicalCarryPhysics:isolatedCarry&&(historicalCarryPhysics||intentDrivenSoloCarry)
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
