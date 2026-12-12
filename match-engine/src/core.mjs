@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -308,12 +308,14 @@ export function createEngine(RAPIER, input = {}, {
   if(labCollectiveAdmission.invalidCollective)throw new TypeError('Native open play requires guarded participants without isolated overrides');
   if(labCollectiveAdmission.invalidAerial)
    throw new TypeError('Native aerial research requires guarded collective action source');
-  if(diagnosticNativeHalfTicks!==null&&(!Number.isSafeInteger(diagnosticNativeHalfTicks)||diagnosticNativeHalfTicks<120||
-     diagnosticNativeHalfTicks>162000||!labAdmissionScope.fullField||!diagnosticCollectiveActions))
+  const labPeriodAdmission=resolveLabPeriodAdmission({fullField:labAdmissionScope.fullField},{
+     halfTicks:diagnosticNativeHalfTicks,collective:diagnosticCollectiveActions,
+     opening:diagnosticNativeOpeningRequired,authority:diagnosticPeriodAuthority});
+  if(labPeriodAdmission.invalidHalf)
    throw new TypeError('Native match half requires guarded full-field physical clock');
-  if(typeof diagnosticNativeOpeningRequired!=='boolean'||diagnosticNativeOpeningRequired&&diagnosticNativeHalfTicks===null)
+  if(labPeriodAdmission.invalidOpening)
    throw new TypeError('Native opening requires guarded full-field period clock');
-  if(diagnosticPeriodAuthority!==null&&(typeof diagnosticPeriodAuthority!=='function'||!diagnosticNativeOpeningRequired))
+  if(labPeriodAdmission.invalidAuthority)
    throw new TypeError('A3 diagnostic authority requires original native opening');
   const labIsolatedExerciseAdmission=resolveLabIsolatedExerciseAdmission({
      directedDribble:labAdmissionScope.directedDribble,keeperSingleShot:labAdmissionScope.keeperSingleShot},{
