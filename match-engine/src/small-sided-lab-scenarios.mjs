@@ -944,6 +944,17 @@ export function resolveLabCarryStagingAdmission({ordinary,soloCarry,dribbleDuel}
  });
 }
 
+// SE-04B.46: isolated Sprint experiment admission metadata only. No
+// gait, shoe, release, movement or physical authority is selected here.
+export function resolveLabSprintResearchAdmission({soloCarry},{release,longStride,fixed,cadence,lateral,guard}){
+ return freeze({
+  invalidRelease:![0,0.06,0.1].includes(release)||
+   (release!==0&&(!fixed||longStride||!soloCarry||cadence!==1||lateral!==1||guard)),
+  invalidLongStride:typeof longStride!=='boolean'||
+   (longStride&&(!fixed||!soloCarry||cadence!==0.9||lateral!==1||guard))
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -227,22 +227,13 @@ export function createEngine(RAPIER, input = {}, {
    throw new TypeError('Body-relative stance requires current native Carry movement');
   if(labCarryStagingAdmission.invalidVariant)
    throw new TypeError('Small-sided variant requires a paired physical exercise');
-  if(![0,0.06,0.1].includes(diagnosticSoloSprintActiveFootReleaseM)||
-     (diagnosticSoloSprintActiveFootReleaseM!==0&&(
-      !diagnosticNativeFixedCarryResearchEnabled||
-      diagnosticNativeFixedSprintLongStrideEnabled||
-      !labResearchAdmissionScope.soloCarry||
-      diagnosticSoloSprintCadenceScale!==1||
-      diagnosticSoloSprintLateralTrackScale!==1||
-      diagnosticSmallSidedBodyGuardEnabled)))
+  const labSprintResearchAdmission=resolveLabSprintResearchAdmission({soloCarry:labResearchAdmissionScope.soloCarry},{
+     release:diagnosticSoloSprintActiveFootReleaseM,longStride:diagnosticNativeFixedSprintLongStrideEnabled,
+     fixed:diagnosticNativeFixedCarryResearchEnabled,cadence:diagnosticSoloSprintCadenceScale,
+     lateral:diagnosticSoloSprintLateralTrackScale,guard:diagnosticSmallSidedBodyGuardEnabled});
+  if(labSprintResearchAdmission.invalidRelease)
    throw new TypeError('Active-foot release only in isolated genuine Sprint experiment');
-  if(typeof diagnosticNativeFixedSprintLongStrideEnabled!=='boolean'||
-     (diagnosticNativeFixedSprintLongStrideEnabled&&(
-      !diagnosticNativeFixedCarryResearchEnabled||
-      !labResearchAdmissionScope.soloCarry||
-      diagnosticSoloSprintCadenceScale!==0.9||
-      diagnosticSoloSprintLateralTrackScale!==1||
-      diagnosticSmallSidedBodyGuardEnabled)))
+  if(labSprintResearchAdmission.invalidLongStride)
    throw new TypeError('Long-stride trial requires isolated fixed native Carry');
   if(typeof diagnosticNativeFixedCarryResearchEnabled!=='boolean'||
      (diagnosticNativeFixedCarryResearchEnabled&&(
