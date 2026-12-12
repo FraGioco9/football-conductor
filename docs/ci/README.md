@@ -1,5 +1,13 @@
 # CI and QA — current operating guide
 
+## RF05 replay certification
+
+RF04 is retained on its protected exact Git tag; original R1 and test-only V0 scripts run there with the pinned lock. S1 runs the applicable suites on its unpatched exact source. Separate manifests and runtime reports are required; historical results never become new S1 evidence. General retains the six jobs; FULL requires separate exact-source execution under owner authorization, including applicable parity. The synthetic cross-version harness uses a single disposable local persistence, never an operational database. The 32 scenario IDs, six markers and nine gates must all be proven; structural ledger validation is not independent CI run verification. Native browser/egress evidence remains a real certification requirement, not an assumed PASS.
+
+RF05 release-scope certification is separate from ordinary regression admission. The immutable R1 floor remains unchanged; the RF05 candidate baseline is the exact CI-OPT V2 merge `9667c8d7eee9ef81683cfeefea3d2187e35a2792` (tree `e1a4a9e9dbbaf45bf761ddd7c8313c5517f89d57`), with the preceding Sporting Reset and Reset Contracts merges independently pinned. In the dedicated RF05 Draft, General's source job executes on the clean exact candidate `node backend/tools/rf05-profile-sources.mjs --certify-scope <candidate-head> <candidate-tree>` and retain the JSON outside the clean checkout and its SHA-256 for the mandatory G01/G02 scope evidence in the dossier. The release checker requires all three exact baseline deltas, the preserved General inventory and all 21 approved files and the two reviewed productive blobs; no extra paths, deletion or mode drift. Baseline General push evidence is distinct from S1 General and FULL evidence.
+
+Ordinary General and FULL always execute the same required regression profiles and cross-version tests, regardless of changed paths; they do not enforce the one-time RF05 file allowlist. The same exact current C1 assets and proxy are exercised against native S1 and frozen R1 and their pairing is recorded. Lock reuse and shared-schema compatibility remain fail-closed prerequisites for the historical and cross-version harnesses, respectively; future incompatible changes require explicit compatible test preparation, never a skipped test or data conversion.
+
 ## CI-OPT V2.4-A2 — scheduling candidate (2026-12-12)
 
 - Baseline exact head 88101c0900447552267736e5409f640928f497d8, General 48918377171: 321s / 1203 job-seconds (20.05 runner-min), 6/6 PASS. CLI file arguments are alphabetically sorted in a local Node 22.16.0 probe; explicit Node test.run files preserve priority in that probe. Hosted Node 22 probe and ABBA evidence required before performance certification.

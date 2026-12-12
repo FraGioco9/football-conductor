@@ -70,6 +70,7 @@
     "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/players-generation-runtime.test.ts",
     "backend/tests/rf04-rollback-floor-runtime.test.ts",
+    "backend/tests/rf05-native-writer-runtime.test.ts",
     "backend/tests/opening-world-store-runtime.test.ts",
     "backend/tests/reset-world-runtime.test.ts",
     "backend/tests/season-zero-entrants-runtime.test.ts",

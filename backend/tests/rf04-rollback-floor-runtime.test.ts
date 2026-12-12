@@ -34,7 +34,7 @@ const snapshot=async()=>Promise.all(['player_generation_drafts','generated_playe
 // rather than the module-load timestamp (the atomic session guard rejects future last_seen_at).
 const seed=async(value='rf04-exact-seed')=>previewPlayerGeneration(db,actor.session,{options:{count:1,seed:value}},Math.floor(Date.now()/1000));
 const read=async(id:string,value:string|null='1')=>handleAdmin(req('/draft',value,JSON.stringify({draftId:id})),service);
-it('R1 version gate, precedence, freeze and unread body leave domain state untouched',async()=>{
+it('S1 version gate, precedence, strict body and rejected requests leave domain state untouched',async()=>{
  const expired=await seed('expired-fixture');await db.prepare('UPDATE player_generation_drafts SET created_at=created_at-7200,expires_at=expires_at-7200 WHERE id=?').bind(expired.draftId).run();
  const before=await snapshot(),sql:string[]=[];let batches=0;
  const tracked:Database={prepare(q){sql.push(q);return db.prepare(q)},batch(s){batches++;return db.batch(s)}};
@@ -55,10 +55,10 @@ it('R1 version gate, precedence, freeze and unread body leave domain state untou
    expect((await handleAdmin(req(path,value,'{}',{},'GET'),svc)).status).toBe(405);
   }
  }
- for(const body of ['{}','not-json',JSON.stringify({options:{count:1,seed:'manual'}})]){
+ for(const [body,status,code] of [['{}',422,'invalid_players_generation'],['not-json',400,'invalid_json'],[JSON.stringify({options:{count:1,seed:'manual',_fcReplay:{}}}),422,'invalid_players_generation']] as const){
   const request=req('/preview','1',body);
-  await error(await handleAdmin(request,svc),503,'players_replay_temporarily_unavailable');
-  expect(request.bodyUsed).toBe(false);
+  await error(await handleAdmin(request,svc),status,code);
+  expect(request.bodyUsed).toBe(true);
  }
  for(const value of [null,'1']){
   await error(await handleAdmin(req('/preview?unexpected=1',value,'bad'),svc),422,'invalid_admin_query');
@@ -72,9 +72,9 @@ it('R1 version gate, precedence, freeze and unread body leave domain state untou
  expect(await snapshot()).toEqual(before);
  await db.prepare("DELETE FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(actor.playerId).run();
  for(const path of ['/preview','/draft'])for(const value of [null,'1'])expect((await handleAdmin(req(path,value),svc)).status).toBe(403);
- console.log('RF04_SERVER_VERSION_GATE PASS');console.log('RF04_FREEZE_NO_SIDE_EFFECTS PASS');
+ console.log('RF05_S1_SERVER_VERSION_GATE PASS');console.log('RF05_S1_INVALID_BODY_NO_SIDE_EFFECTS PASS');
 },30000);
-it('R1 reads mixed storage without writes and preserves exact commit and public projection',async()=>{
+it('S1 reads mixed storage without writes and preserves exact commit and public projection',async()=>{
  const p=await seed('  auto  ');
  const original=await db.prepare('SELECT * FROM player_generation_drafts WHERE id=?').bind(p.draftId).first<any>();
  const base={count:1,seed:p.summary.seed,birthplaceEnabled:true};
@@ -114,10 +114,12 @@ it('R1 reads mixed storage without writes and preserves exact commit and public 
  const pending=await seed('rf04-expire');await db.prepare('UPDATE player_generation_drafts SET created_at=created_at-7200,expires_at=expires_at-7200 WHERE id=?').bind(pending.draftId).run();
  expect((await read(pending.draftId)).status).toBe(409);
  expect((await handleAdmin(req('/commit','invalid',JSON.stringify({draftId:pending.draftId,confirmation:'GENERATE PLAYERS'})),service)).status).toBe(409);
- console.log('RF04_R1_MIXED_STORAGE PASS');console.log('RF04_COMMIT_INVARIANCE PASS');
+ console.log('RF05_S1_MIXED_STORAGE PASS');console.log('RF05_S1_COMMIT_INVARIANCE PASS');
 },30000);
-it('R1 keeps owner, stale world, pending V0/V1 and commit header boundaries',async()=>{
+it('S1 keeps owner, stale world, pending V0/V1 and commit header boundaries',async()=>{
  const p=await seed('rf04-owner-v0'),other=await seedUnifiedOperator(db,'rf04-other','rf04-other@example.invalid',now,'e'.repeat(64));
+ // Synthetic V0 fixture only. Natural cross-version rows are tested separately.
+ await db.prepare("UPDATE player_generation_drafts SET options_json=json_remove(options_json,'$._fcReplay') WHERE id=?").bind(p.draftId).run();
  const approval=(id:string)=>JSON.stringify({draftId:id,confirmation:'GENERATE PLAYERS'});
  const otherHeaders={Cookie:other.cookie,'X-CSRF-Token':other.csrf};
  const before=await snapshot();
@@ -140,9 +142,9 @@ it('R1 keeps owner, stale world, pending V0/V1 and commit header boundaries',asy
  await error(await read(stale.draftId),409,'stale_players_preview');
  await error(await handleAdmin(req('/commit',null,approval(stale.draftId)),service),409,'stale_players_preview');
  expect(await snapshot()).toEqual(unchanged);
- console.log('RF04_OWNER_STALE_COMMIT PASS');
+ console.log('RF05_S1_OWNER_STALE_COMMIT PASS');
 },30000);
-it('hosted app preserves R1 status and private profile, public host never delegates',async()=>{
+it('hosted app preserves S1 status and private profile, public host never delegates',async()=>{
  const pool=await db.prepare('SELECT pool FROM account_environment_pool WHERE id=1').first<{pool:string}>();
  if(!pool)await db.prepare("INSERT INTO account_environment_pool VALUES(1,'dev-preview',1)").run();
  else expect(pool.pool).toBe('dev-preview');
@@ -153,10 +155,10 @@ it('hosted app preserves R1 status and private profile, public host never delega
   const headers=new Headers({Origin:app,Cookie:'__Host-fc_player='+token,'X-CSRF-Token':actor.csrf,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1','X-FC-Expected-Pool':'dev-preview'});
   if(value!==null)headers.set(version,value);
   const request=new Request(app+prefix+'/preview',{method:'POST',headers,body:'bad'});
-  await error(await hosted.fetch(request,config),value===null?409:503,value===null?'players_replay_upgrade_required':'players_replay_temporarily_unavailable');
-  expect(request.bodyUsed).toBe(false);
+  await error(await hosted.fetch(request,config),value===null?409:400,value===null?'players_replay_upgrade_required':'invalid_json');
+  expect(request.bodyUsed).toBe(value!==null);
   expect((await hosted.fetch(new Request(site+prefix+'/preview',{method:'POST',headers,body:'bad'}),config)).status).toBe(404);
  }
  expect(assets).toBe(0);
- console.log('RF04_TRANSPORT_SECURITY PASS');
+ console.log('RF05_S1_TRANSPORT_SECURITY PASS');
 },30000);

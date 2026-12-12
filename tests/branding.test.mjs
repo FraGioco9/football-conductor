@@ -537,6 +537,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/player-club-contracts-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/player-portrait-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/players-generation-runtime.test.ts","Phase 3 operator or deterministic seed review; Phase 4 security or preview transport",[["~L-auto-",2],["~L_player_local",1]]],
+  ["backend/tests/rf05-native-writer-runtime.test.ts","RF05 manual seed regression: literal historical seed shape, never interpreted as automatic",[["~L-auto-",1]]],
   ["backend/tests/preview-package.test.mts","Phase 3 protected route denial fixtures; Phase 4 security or preview transport",[["__~L_dev__",1],["__~L_match_engine__",1],["x-~L-source-sha",1]]],
   ["backend/tests/private-progression-runtime.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/public-player-detail-runtime.test.ts","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],
