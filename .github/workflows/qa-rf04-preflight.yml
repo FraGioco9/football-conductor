@@ -1,0 +1,83 @@
+name: RF-04 exact-source preflight (read-only)
+on:
+  push:
+    branches: [qa/rf04-preflight-6dc4f5b]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6dc4f5bb6aaca55bbff0d478382062bb2b1c7d7c
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan immutable certified tree without invoking application or database
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = FraGioco9/football-conductor
+          test "$GITHUB_REPOSITORY_ID" = 1405554413
+          test "$GITHUB_REF" = refs/heads/qa/rf04-preflight-6dc4f5b
+          test "$(git rev-parse HEAD)" = 6dc4f5bb6aaca55bbff0d478382062bb2b1c7d7c
+          test "$(git rev-parse HEAD^{tree})" = 9dc8924055df73ad11c7a2d937c3ea266c34fcc4
+          test -z "$(git status --porcelain)"
+          python3 - <<'PY'
+          import hashlib, json, subprocess, collections
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          files=git('ls-files','-z').split(b'\0')
+          files=[p for p in files if p]
+          assert len(files)==2976, len(files)
+          patterns={
+            'domain':'previewPlayerGeneration|readPlayerGenerationDraft|commitPlayerGeneration|safePlayerOptions',
+            'route':'/api/admin/players(/preview|/draft|/commit)?',
+            'routeComposition':'admin/players|players-generation-command|players-generation-runtime',
+            'storage':'player_generation_drafts|_fcReplay|opening-world-internal',
+            'protocol':'[Xx]-[Ff][Cc]-[Pp]layer-[Rr]eplay-[Vv]ersion|players_replay_upgrade_required|players_replay_temporarily_unavailable',
+            'transport':'handleAdmin|dev-admin-api-proxy|shared-nonproduction-proxy',
+            'phaseTests':'createPreview|rf02FixtureOptions|RF02_|RF03_',
+          }
+          records=[]
+          for category,pattern in patterns.items():
+              p=subprocess.run(['git','grep','-I','-n','-E',pattern,'HEAD','--'],capture_output=True,check=False)
+              assert p.returncode in (0,1), (category,p.returncode)
+              found=collections.defaultdict(list)
+              for line in p.stdout.splitlines():
+                  prefix,path,number,_=line.split(b':',3)
+                  assert prefix==b'HEAD'
+                  found[path.decode()].append(int(number))
+              for path,nums in sorted(found.items()):
+                  records.append({'category':category,'path':path,'lines':nums})
+          assert any(x['path']=='backend/src/http-admin.ts' and x['category']=='domain' for x in records)
+          assert any(x['path']=='backend/src/opening-world-store.ts' and x['category']=='storage' for x in records)
+          assert any(x['path']=='backend/tests/players-generation-runtime.test.ts' and x['category']=='phaseTests' for x in records)
+          encoded=json.dumps(records,separators=(',',':'),sort_keys=True).encode()
+          for record in records:
+              print('RF04_PREFLIGHT_CONSUMER '+json.dumps(record,separators=(',',':')))
+          print('RF04_PREFLIGHT_INVENTORY '+json.dumps({'head':git('rev-parse','HEAD').decode().strip(),'tree':git('rev-parse','HEAD^{tree}').decode().strip(),'tracked':len(files),'records':len(records),'uniquePaths':len({r['path'] for r in records}),'categories':dict(collections.Counter(r['category'] for r in records)),'sha256':hashlib.sha256(encoded).hexdigest(),'readOnly':True}))
+          PY
+          test -z "$(git status --porcelain)"
+          echo RF04_PREFLIGHT_EXACT_SOURCE_PASS
+      - name: Prove detached test-copy isolation without runtime or database calls
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/rf04-isolation.XXXXXX")"
+          trap 'git worktree remove --force "$tmp/profile" >/dev/null 2>&1 || true; rmdir "$tmp" 2>/dev/null || true' EXIT
+          git worktree add --detach "$tmp/profile" HEAD
+          test "$(git -C "$tmp/profile" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+          test "$(git -C "$tmp/profile" rev-parse HEAD^{tree})" = "$(git rev-parse HEAD^{tree})"
+          test -z "$(git -C "$tmp/profile" status --porcelain)"
+          path=backend/src/http-admin.ts
+          before="$(git hash-object "$path")"
+          printf '\n// RF04 isolated preflight sentinel\n' >> "$tmp/profile/$path"
+          test "$(git hash-object "$path")" = "$before"
+          test "$(git -C "$tmp/profile" diff --name-only)" = "$path"
+          git -C "$tmp/profile" restore -- "$path"
+          test "$(git -C "$tmp/profile" hash-object "$path")" = "$before"
+          test -z "$(git -C "$tmp/profile" status --porcelain)"
+          test -z "$(git status --porcelain)"
+          echo RF04_PREFLIGHT_COPY_ISOLATION_PASS
