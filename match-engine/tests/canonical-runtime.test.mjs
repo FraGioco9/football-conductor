@@ -2577,3 +2577,49 @@ test('SE-04B.50 native ground surface retains legacy and extended physical exten
  assert.equal(core.split('resolveLabGroundSurfaceMode(').length-1,1);
  console.log('SE_04B50_NATIVE_GROUND_SURFACE_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,geometryComparisons,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.51: keeper receipt exposure is compatibility metadata, not physics.
+// Check the actual engine API on ordinary, isolated and collective worlds.
+test('SE-04B.51 keeper receipt modes preserve isolated and collective native readouts',async()=>{
+ const {resolveLabKeeperReceiptMode}=await import('../src/small-sided-lab-scenarios.mjs');
+ let modeComparisons=0,apiComparisons=0,readoutComparisons=0,worldConstructions=0;
+ for(const collective of [false,true]){
+  assert.equal(resolveLabKeeperReceiptMode(collective),collective?'collective':'isolated');modeComparisons++;
+ }
+ const R=await initializeRapier(rapier);
+ const cases=[{kind:'ordinary',input:{preset:'roll'},options:{}}];
+ for(const side of ['home','away'])for(const kind of ['isolated','collective']){
+  const id=kind==='collective'?'full-field-native':'keeper-1v1';
+  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex:0});
+  cases.push({kind,input:fixture.ball,options:{
+   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:0,
+   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
+   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
+   ...(kind==='collective'?{diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,
+    diagnosticGroundLeadEnabled:false,diagnosticGroundControlMode:'legacy',diagnosticNativeHalfTicks:B06_HALF_TICKS,
+    diagnosticNativeOpeningRequired:false,diagnosticPeriodAuthority:null}:{diagnosticKeeperSingleShot:true})
+  }});
+ }
+ for(const {kind,input,options} of cases){
+  const engine=createEngine(R,input,options);worldConstructions++;
+  try{
+   assert.equal(Object.hasOwn(engine,'keeperDiveSnapshot'),kind==='isolated');apiComparisons++;
+   assert.equal(Object.hasOwn(engine,'nativeKeeperSnapshots'),kind==='collective');apiComparisons++;
+   if(kind==='isolated'){
+    const receipt=engine.keeperDiveSnapshot();assert.ok(receipt&&typeof receipt==='object');readoutComparisons++;
+   }
+   if(kind==='collective'){
+    const receipts=engine.nativeKeeperSnapshots();assert.ok(Object.isFrozen(receipts));
+    assert.equal(receipts.length,2);readoutComparisons++;
+   }
+   assert.equal(engine.snapshot().tick,0);
+  }finally{engine.dispose();}
+ }
+ assert.equal(modeComparisons,2);assert.equal(apiComparisons,10);assert.equal(readoutComparisons,4);assert.equal(worldConstructions,5);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.equal(core.split('resolveLabKeeperReceiptMode(').length-1,1);
+ assert.ok(core.includes("const keeperDive=keeperReceiptMode==='isolated'?(keeperDives[0]??null):null;"));
+ assert.ok(core.includes("...(keeperReceiptMode==='collective'?{nativeKeeperSnapshots:keeperSnapshots}:{}),"));
+ console.log('SE_04B51_KEEPER_RECEIPT_BOUNDARY '+JSON.stringify({modes:2,modeComparisons,apiComparisons,readoutComparisons,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

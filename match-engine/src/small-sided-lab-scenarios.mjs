@@ -1016,6 +1016,12 @@ export function resolveLabGroundSurfaceMode(latest){
  return latest?'extended':'legacy';
 }
 
+// SE-04B.51: choose only the existing keeper readout contract after admission.
+// Construction, snapshots, contact handling and physical authority stay native.
+export function resolveLabKeeperReceiptMode(collective){
+ return collective?'collective':'isolated';
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
