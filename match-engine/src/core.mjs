@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -556,8 +556,10 @@ export function createEngine(RAPIER, input = {}, {
  // play uses the same ordinary ball and shoe physics for every fixture.
  const labInitialContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
  const isolatedCarry=labInitialContext.isolatedCarry;
- if(typeof diagnosticHistoricalCarryPhysics!=='boolean'||diagnosticHistoricalCarryPhysics&&!isolatedCarry)throw new TypeError('Historical carry materials require isolated carry research');
- const historicalCarryPhysics=isolatedCarry&&(diagnosticHistoricalCarryPhysics||diagnosticIntentDrivenSoloCarryEnabled);
+ const labCarryMaterialRequest=resolveLabCarryMaterialRequest(isolatedCarry,{
+  historicalCarryPhysics:diagnosticHistoricalCarryPhysics,intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled});
+ if(labCarryMaterialRequest.invalidHistoricalRequest)throw new TypeError('Historical carry materials require isolated carry research');
+ const historicalCarryPhysics=labCarryMaterialRequest.historicalCarryPhysics;
  const contactMaterial=nativeBallGroundContactProfile(historicalCarryPhysics);
  const pairedShoeBridge=usesNativePairedShoeBridge({activePlayerIds:labInitialContext.activePlayerIds,legacyGroundCarry:historicalCarryPhysics});
  const stagedShoes=labInitialContext.fixturePresent?labInitialContext.stagedPlayers:

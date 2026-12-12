@@ -1742,3 +1742,61 @@ test('SE-04B.36 one immutable LAB request preserves independent fixture construc
  }
  console.log('SE_04B36_FIXTURE_REQUEST_BOUNDARY '+JSON.stringify({configurations,comparisons,edgeComparisons,fixtureComparisons,shotComparisons,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.37: isolate only legacy Carry material admission and selection.
+test('SE-04B.37 legacy Carry material request preserves native admission and material mode',async()=>{
+ const {resolveLabCarryMaterialRequest,resolveLabInitialContext,resolveLabFixture,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {nativeBallGroundContactProfile}=await import('../src/core.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const defaults={variantIndex:0,carryRunwayStart:false,bodyRelativeCarryStance:false,isolatedShotProfile:'power',firstTimeShot:false,duelTackleProfile:'mixed',movingGroundReceiver:false};
+ const fixtures=[];
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[...situations.map(id=>[id,'mixed']),['pass-pair','interception'],['defender-1v1','block']];
+  for(const [id,duelTackleProfile] of specs)fixtures.push(resolveLabFixture(id,side,INITIAL_PLAYERS,{...defaults,variantIndex,duelTackleProfile}));
+ }
+ const legacyInvalid=(isolated,o)=>typeof o.historicalCarryPhysics!=='boolean'||o.historicalCarryPhysics&&!isolated;
+ const legacyMode=(isolated,o)=>isolated&&(o.historicalCarryPhysics||o.intentDrivenSoloCarry);
+ let configurations=0,comparisons=0,materialComparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const fixture of [...fixtures,null])for(const collective of [false,true])
+ for(const historicalCarryPhysics of [false,true])for(const intentDrivenSoloCarry of [false,true]){
+  const isolated=resolveLabInitialContext(fixture,{collective}).isolatedCarry;
+  const o={historicalCarryPhysics,intentDrivenSoloCarry};
+  const actual=resolveLabCarryMaterialRequest(isolated,o);
+  assert.equal(actual.invalidHistoricalRequest,legacyInvalid(isolated,o));comparisons++;
+  assert.equal(actual.historicalCarryPhysics,legacyMode(isolated,o));comparisons++;
+  assert.ok(Object.isFrozen(actual));comparisons++;
+  if(!actual.invalidHistoricalRequest){
+   assert.deepEqual(nativeBallGroundContactProfile(actual.historicalCarryPhysics),nativeBallGroundContactProfile(legacyMode(isolated,o)));materialComparisons++;
+  }
+  configurations++;
+ }
+ for(const isolated of [false,true])for(const key of ['historicalCarryPhysics','intentDrivenSoloCarry'])
+ for(const value of [undefined,null,0,'',false,true,'unexpected']){
+  const o={historicalCarryPhysics:false,intentDrivenSoloCarry:false,[key]:value};
+  const actual=resolveLabCarryMaterialRequest(isolated,o);
+  assert.equal(actual.invalidHistoricalRequest,legacyInvalid(isolated,o));edgeComparisons++;
+  assert.equal(actual.historicalCarryPhysics,legacyMode(isolated,o));edgeComparisons++;
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const pass={diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',
+  diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ for(const options of [{},pass])for(const value of [true,null,0,'unexpected']){
+  assert.throws(()=>createEngine(R,{}, {...options,diagnosticHistoricalCarryPhysics:value}),
+   {name:'TypeError',message:'Historical carry materials require isolated carry research'});guardRejections++;
+ }
+ assert.throws(()=>createEngine(R,{}, {...pass,diagnosticSmallSidedVariantIndex:30,diagnosticHistoricalCarryPhysics:true}),
+  {name:'RangeError',message:'Small-sided variant index must be 0–29'});guardRejections++;
+ assert.equal(fixtures.length,176);assert.equal(configurations,1416);assert.equal(comparisons,4248);
+ assert.equal(edgeComparisons,56);assert.equal(guardRejections,9);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const binding=core.indexOf('const labCarryMaterialRequest=resolveLabCarryMaterialRequest(isolatedCarry,');
+ const guard=core.indexOf("if(labCarryMaterialRequest.invalidHistoricalRequest)throw new TypeError('Historical carry materials require isolated carry research')",binding);
+ const mode=core.indexOf('const historicalCarryPhysics=labCarryMaterialRequest.historicalCarryPhysics;',guard);
+ const material=core.indexOf('const contactMaterial=nativeBallGroundContactProfile(historicalCarryPhysics)',mode);
+ const bridge=core.indexOf('const pairedShoeBridge=usesNativePairedShoeBridge(',material);
+ const world=core.indexOf('const world = new RAPIER.World(',bridge);
+ assert.ok(binding>=0&&guard>binding&&mode>guard&&material>mode&&bridge>material&&world>bridge);
+ assert.equal(core.split('resolveLabCarryMaterialRequest(').length-1,1);
+ console.log('SE_04B37_CARRY_MATERIAL_REQUEST_BOUNDARY '+JSON.stringify({fixtures:fixtures.length,configurations,comparisons,materialComparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
