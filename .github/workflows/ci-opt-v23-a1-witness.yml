@@ -13,11 +13,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 3
       - name: Require immutable diagnostic source and unchanged baseline
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "76745b5f5cd0bbc0ee5e6b0473082e485309f5b8"
-          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/workflows/ci-opt-v23-a1-witness.yml match-engine/tests/.ci-opt-v23-a1-witness.mjs)"
+          git merge-base --is-ancestor "76745b5f5cd0bbc0ee5e6b0473082e485309f5b8" HEAD
+          test "$(git diff --name-only 76745b5f5cd0bbc0ee5e6b0473082e485309f5b8 HEAD)" = "$(printf '%s\n' .github/workflows/ci-opt-v23-a1-witness.yml match-engine/tests/.ci-opt-v23-a1-witness.mjs)"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
