@@ -1187,8 +1187,9 @@ test('DEBUG-PRG #1053: engine-generated history, six seasons, exact replay and p
  }
  assert.equal(h.seasonEnds.length,6);
  assert.deepEqual(await generateDebugProgressionHistory(),h);
+ const publicFiles=new Set(planPublicFiles());
  for(const p of ['tools/dev-progression-history.mjs','tools/dev-progression-history-engine.mjs']){
-  assert.equal(isAllowlistedPublicPath(p),false);assert.equal(planPublicFiles().includes(p),false);
+  assert.equal(isAllowlistedPublicPath(p),false);assert.equal(publicFiles.has(p),false);
  }
 });
 test('D12 Debug module and player shell injection are isolated to the local app host',async()=>{
