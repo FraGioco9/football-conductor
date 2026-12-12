@@ -16,7 +16,8 @@ const sitePlacement={
  ],
  "engine": [
   "tests/match-detail.test.mjs",
-  "tests/dev-match-simulator.test.mjs"
+  "tests/dev-match-simulator.test.mjs",
+  "tests/dev-preview-02c-isolation.test.mjs"
  ],
  "browser": [
   "tests/dev-preview-artifact.test.mjs"
