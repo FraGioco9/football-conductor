@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {validateGeneral,partitionSite,siteLanes} from '../tools/ci-general.mjs';
+import {validateGeneral,partitionSite,siteLanes,engineSchedule} from '../tools/ci-general.mjs';
 const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
@@ -39,7 +39,8 @@ test('general test inventory references canonical owners, not issue changes',()=
 test('General site partition executes every contract once on the five fixed isolated jobs',()=>{
  const policy=validateGeneral(),groups=partitionSite(policy.site);
  assert.deepEqual(Object.keys(groups),siteLanes);
- assert.ok(groups.backend.includes('tests/dev-preview-02c-isolation.test.mjs'));
+ assert.ok(groups.source.includes('tests/dev-preview-02c-isolation.test.mjs'));
+ assert.ok(!groups.backend.includes('tests/dev-preview-02c-isolation.test.mjs'));
  assert.ok(groups.source.includes('tests/dev-match-simulator.test.mjs'));
  assert.ok(groups.runtime.includes('tests/dev-preview-02d-security.test.mjs'));
  assert.ok(groups.engine.includes('tests/match-detail.test.mjs'));
@@ -56,6 +57,18 @@ test('General site partition executes every contract once on the five fixed isol
   if(lane!=='source'||install>=0)assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
  }
  assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
+ const engine=workflow.split('\n  engine:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+ assert.ok(engine);
+ assert.equal((engine.match(/run: node tools\/ci-general\.mjs engine\b/g)||[]).length,1);
+ assert.ok(engine.indexOf('npm --prefix match-engine ci')<engine.indexOf('node tools/ci-general.mjs engine'));
+ assert.doesNotMatch(engine,/npm --prefix match-engine test|--test-concurrency|--test-name-pattern/);
+ const script=JSON.parse(readFileSync(new URL('../match-engine/package.json',import.meta.url),'utf8')).scripts.test;
+ const canonical=script.trim().split(/\s+/).slice(2);
+ const ordered=engineSchedule(script);
+ assert.equal(ordered[0],'tests/small-sided-lab.test.mjs');
+ assert.deepEqual([...ordered].sort(),[...canonical].sort());
+ assert.equal(new Set(ordered).size,canonical.length);
+ for(const invalid of ['node --test','node --test --test-only '+canonical.join(' '),script+' '+canonical[0],script.replace('tests/small-sided-lab.test.mjs','tests/other.test.mjs')])assert.throws(()=>engineSchedule(invalid));
  const fresh='tests/new-general-contract.test.mjs';
  assert.ok(partitionSite([...policy.site,fresh]).source.includes(fresh));
  assert.throws(()=>partitionSite([...policy.site,policy.site[0]]));
