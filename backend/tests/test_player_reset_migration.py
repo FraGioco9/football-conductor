@@ -19,7 +19,8 @@ class PlayerResetMigrationTest(unittest.TestCase):
                 if fk[2]=='player_signed_contracts':
                     refs.append((table,fk[3],fk[6]))
                     self.assertIn(fk[6],('RESTRICT','NO ACTION'),(table,fk))
-        self.assertIn(('payroll_claims','contract_id','RESTRICT'),refs)
+        # Canonical payroll FK is NO ACTION; keep the generic no-cascade fence above.
+        self.assertIn(('payroll_claims','contract_id','NO ACTION'),refs)
         print('RC_SCHEMA_FK '+json.dumps({'references':refs,'allRestrictive':True}))
         generation=db.execute('SELECT generation FROM world_state WHERE id=1').fetchone()[0]
         db.execute("INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES('fixture','fixture@example.invalid','synthetic',1,1,'active',1,1)")
