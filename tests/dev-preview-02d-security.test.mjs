@@ -1,24 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync,symlinkSync} from "node:fs";
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync,symlinkSync,cpSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {repositoryRoot,stagePublicArtifact,assertPublicArtifact} from "../tools/publication-guard.mjs";
+import {repositoryRoot,stagePublicArtifact,assertPublicArtifact,listFiles} from "../tools/publication-guard.mjs";
 import {stageProtectedDebugArtifact,assertProtectedDebugArtifact} from "../tools/dev-preview-artifact.mjs";
 
 function sandbox(fn) {
  const root=mkdtempSync(join(tmpdir(),"fc-02d-"));
  try {fn(root);} finally {rmSync(root,{recursive:true,force:true});}
 }
-// Each family builds one real artifact. Restore the exact bytes/paths after
-// every mutation, so the subsequent negative case is independent without
-// regenerating an identical full world package.
+// One canonical verified public package, two independently mutable copies.
+// Fingerprint sorted paths and length-delimited file bytes; listFiles rejects
+// symlinks. No hardlinks, production guard bypass, or shared mutated state.
+let publicBaseline;
+function fingerprint(root,expected){
+ const files=listFiles(root);
+ assert.deepEqual(files,expected);
+ const hash=createHash("sha256");
+ for(const path of files){
+  const bytes=readFileSync(join(root,path));
+  hash.update(JSON.stringify([path,bytes.length]));hash.update(bytes);
+ }
+ return hash.digest("hex");
+}
+function baseline(){
+ if(publicBaseline){
+  assert.equal(fingerprint(publicBaseline.out,publicBaseline.files),publicBaseline.hash);
+  return publicBaseline;
+ }
+ const root=mkdtempSync(join(tmpdir(),"fc-02d-public-baseline-")),out=join(root,"public");
+ try{
+  // stagePublicArtifact independently verifies the full source manifest and bytes.
+  const files=Object.freeze(stagePublicArtifact(repositoryRoot,out));
+  publicBaseline=Object.freeze({root,out,files,hash:fingerprint(out,files)});
+  return publicBaseline;
+ }catch(error){rmSync(root,{recursive:true,force:true});throw error;}
+}
+test.after(()=>{
+ if(publicBaseline)try{
+  assert.equal(fingerprint(publicBaseline.out,publicBaseline.files),publicBaseline.hash);
+ }finally{rmSync(publicBaseline.root,{recursive:true,force:true});}
+});
 function rejectPublicVariants(namespace){
  sandbox(root=>{
-  const out=join(root,"public");
-  stagePublicArtifact(repositoryRoot,out);
+  const out=join(root,"public"),base=baseline();
+  cpSync(base.out,out,{recursive:true,force:false,errorOnExist:true});
+  assert.equal(fingerprint(out,base.files),base.hash,"isolated copy must equal the verified package");
   const target=join(out,"index.html"),original=readFileSync(target);
   try{
    writeFileSync(target,Buffer.concat([original,Buffer.from("\n<script src='/"+namespace+"/debug-settings.mjs'></script>")]));
@@ -31,6 +61,9 @@ function rejectPublicVariants(namespace){
    writeFileSync(join(extra,"secret.js"),"secret");
    assert.throws(()=>assertPublicArtifact(out),/Not allowlisted/);
   }finally{rmSync(extra,{recursive:true,force:true});}
+  assert.equal(fingerprint(out,base.files),base.hash,"negative cases must restore exact bytes and paths");
+  assert.equal(fingerprint(base.out,base.files),base.hash,"isolated mutation must not affect baseline");
+  console.log("CI_OPT_02D_ISOLATED_COPY "+JSON.stringify({namespace,files:base.files.length,sha256:base.hash}));
  });
 }
 test("02D: public artifact rejects injected DEV-only content and extra files",()=>rejectPublicVariants("__fc_dev__"));
