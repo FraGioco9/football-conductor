@@ -37,8 +37,21 @@ try{
  const manifestBytesA=await readFile(join(outputA,'manifest.json')),manifestBytesB=await readFile(join(outputB,'manifest.json'));
  const report={head:sourceSha,tree:sourceTree,sourceSha256:hash(source),lockSha256:hash(await readFile(join(repository,'backend/package-lock.json'))),node:process.version,wrangler:JSON.parse(await readFile(join(repository,'backend/node_modules/wrangler/package.json'),'utf8')).version,manifestA:hash(manifestBytesA),manifestB:hash(manifestBytesB),manifestBytesIdentical:manifestBytesA.equals(manifestBytesB),independentFreshBuilds:true,identicalLogicalPaths:true,files:a.files.length,assetFiles:a.files.filter(x=>x.path.startsWith('assets/')).length,bundleFiles:a.files.filter(x=>x.path.startsWith('bundle/')).length,differences,syntheticTarget:true,publicationAuthorized:false};
  await mkdir(evidence,{recursive:true});
- await writeFile(join(evidence,'manifest-a.json'),JSON.stringify(a,null,2)+'\n');
- await writeFile(join(evidence,'manifest-b.json'),JSON.stringify(b,null,2)+'\n');
+ // Retain original manifest bytes and the exact non-executable README evidence
+ // only when it diverges. Do not retain or modify either deployable package.
+ await writeFile(join(evidence,'manifest-a.json'),manifestBytesA);
+ await writeFile(join(evidence,'manifest-b.json'),manifestBytesB);
+ if(differences.includes('bundle/README.md')){
+  for(const [label,dir,entry] of [['a',outputA,first.get('bundle/README.md')],['b',outputB,second.get('bundle/README.md')]] as const){
+   assert.ok(entry,'Expected generated README in both packages');
+   const raw=await readFile(join(dir,'bundle/README.md'));
+   assert.equal(hash(raw),entry.sha256);assert.equal(raw.length,entry.bytes);
+   await writeFile(join(evidence,'wrangler-readme-'+label+'.txt'),raw);
+   const encoded=raw.toString('base64');
+   console.log('RF04_README_META '+JSON.stringify({label,bytes:raw.length,sha256:hash(raw),encoding:'base64',length:encoded.length}));
+   for(let start=0;start<encoded.length;start+=160)console.log('RF04_README_CHUNK '+JSON.stringify({label,start,text:encoded.slice(start,start+160)}));
+  }
+ }
  await writeFile(join(evidence,'report.json'),JSON.stringify(report,null,2)+'\n');
  console.log('RF04_FLOOR_BUILD '+JSON.stringify(report));
  assert.deepEqual(differences,[],'Offline build bytes are not identical');
