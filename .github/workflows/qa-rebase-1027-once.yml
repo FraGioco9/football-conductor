@@ -1,0 +1,93 @@
+name: QA — isolated exact-source rebase 1027
+on:
+  push:
+    branches: [qa/rebase-1027-runner-63353ab]
+    paths: [.github/workflows/qa-rebase-1027-once.yml]
+permissions:
+  contents: write
+jobs:
+  rebase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebase exact PR in isolation, verify and publish candidate only
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == 'FraGioco9/football-conductor' && "$GITHUB_REF" == 'refs/heads/qa/rebase-1027-runner-63353ab' ]]
+          old=63353ab2b82803a8e435f8a4c530ccaa450005c1
+          main=8de8d81875f9cbf1d247cbb710d08c43e041f5f9
+          base=40e5f34eac5f5b9aacc70ea4d2e6b75cc71c6769
+          synthetic=d15c67318712861a259355a3ded0012308d51d7c
+          branch=me01-f1b-moving-ground-receiver
+          target=refs/heads/qa/rebase-1027-candidate-63353ab
+          git fetch --no-tags origin main "$branch" refs/pull/1027/merge
+          [[ "$(git rev-parse origin/main)" == "$main" && "$(git rev-parse "origin/$branch")" == "$old" ]]
+          [[ "$(git merge-base "$old" "$main")" == "$base" ]]
+          [[ "$(git rev-list --count "$main..$old")" == 83 ]]
+          [[ "$(git rev-parse FETCH_HEAD)" == "$synthetic" ]] || git cat-file -e "$synthetic^{commit}"
+          [[ "$(git rev-parse "$synthetic^1")" == "$main" && "$(git rev-parse "$synthetic^2")" == "$old" ]]
+          [[ "$(git rev-parse "$synthetic^{tree}")" == 6b7bea4ee7afbb8a129380d9e2f82ade529538d9 ]]
+          # Define expected final tree independently, using verified integration and the canonical single partition test.
+          git switch --detach "$synthetic"
+          git restore --source="$main" --staged --worktree -- tests/ci-general-contract.test.mjs
+          expected=$(git write-tree)
+          echo "EXPECTED_TREE=$expected"
+          git reset --hard "$synthetic"
+          git switch --detach "$old"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config rerere.enabled false
+          export GIT_EDITOR=true
+          set +e
+          git rebase --onto "$main" "$base" --empty=drop
+          rc=$?
+          set -e
+          for i in $(seq 1 83); do
+            [[ "$rc" != 0 ]] || break
+            mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
+            [[ "${#conflicts[@]}" -gt 0 ]] || { git status --short; exit 1; }
+            for path in "${conflicts[@]}"; do
+              case "$path" in
+                .github/workflows/ci-general.yml|docs/ci/README.md|tests/branding.test.mjs|tests/ci-general-contract.test.mjs|tests/dev-preview-02d-security.test.mjs|tests/publication-gate.test.mjs|tools/ci-general.mjs)
+                  echo "RESOLVE_SHARED_PATH=$path"
+                  git restore --source="$main" --staged --worktree -- "$path"
+                  ;;
+                *) echo "Unexpected conflict: $path"; exit 1 ;;
+              esac
+            done
+            set +e
+            git rebase --continue
+            rc=$?
+            set -e
+          done
+          [[ "$rc" == 0 ]]
+          # Reject any unexpected result rather than overwriting it.
+          candidate=$(git rev-parse HEAD)
+          tree=$(git rev-parse HEAD^{tree})
+          echo "REBASE_CANDIDATE=$candidate"
+          echo "REBASE_TREE=$tree"
+          git diff --stat "$expected" "$tree"
+          [[ "$tree" == "$expected" ]]
+          git merge-base --is-ancestor "$main" HEAD
+          [[ "$(git rev-list --count --merges "$main..HEAD")" == 0 ]]
+          git diff --exit-code "$old" HEAD -- match-engine tools/dev-standings-preview.mjs
+          git diff --exit-code "$main" HEAD -- backend tools/ci-general.mjs tools/ci-general-tests.json tools/ci-test-ownership.json .github/workflows tests/branding.test.mjs tests/ci-general-contract.test.mjs tests/dev-preview-02d-security.test.mjs tests/publication-gate.test.mjs docs/ci/README.md
+          [[ "$(grep -Fc "test('General site partition executes every contract once on the five fixed isolated jobs'" tests/ci-general-contract.test.mjs)" == 1 ]]
+          git range-diff "$base..$old" "$main..HEAD" > /tmp/rebase-range-diff.txt
+          cat /tmp/rebase-range-diff.txt
+          echo "REBASED_COMMITS=$(git rev-list --count "$main..HEAD")"
+          node --test tests/ci-general-contract.test.mjs
+          node tools/ci-discovery.mjs
+          [[ -z "$(git status --porcelain)" ]]
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$main" && "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" == "$old" ]]
+          [[ -z "$(git ls-remote origin "$target")" ]]
+          git push origin "HEAD:$target"
+          [[ "$(git ls-remote origin "$target" | cut -f1)" == "$candidate" ]]
+          echo "REBASE_CANDIDATE_VERIFIED=$candidate"
