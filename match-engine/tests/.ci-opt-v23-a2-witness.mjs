@@ -161,8 +161,23 @@ const markers=[...oldRelease.markers,...oldPursuit.markers];
 assert.equal(markers.length,4);
 assert.deepStrictEqual(markers.map(x=>x.split(' ')[0]),expectedMarkers);
 const tap=readFileSync(process.argv[2],'utf8').split(/\r?\n/);
-const actual=tap.filter(x=>expectedMarkers.some(m=>x.startsWith('# '+m+' '))).map(x=>x.slice(2)+'\n');
-assert.deepStrictEqual(actual,markers,'original uninstrumented four markers');
+// Node's TAP reporter consumes the real LF and escapes backslashes in stdout.
+// Two historical FULL markers deliberately end with literal backslash+n instead.
+const actual=tap.filter(x=>expectedMarkers.some(m=>x.startsWith('# '+m+' '))).map(x=>x.slice(2));
+const expectedTap=markers.map((m,i)=>{
+ const literal=i===1||i===3;
+ assert.ok(literal?m.endsWith('\\n'):m.endsWith('\n'),'original marker terminator');
+ const payload=m.slice(0,literal?-2:-1);
+ assert.ok(Array.isArray(JSON.parse(payload.slice(payload.indexOf(' ')+1))));
+ // All four payloads remain byte-exact; only TAP's known framing is reproduced.
+ return (literal?m:payload).replaceAll('\\','\\\\');
+});
+assert.equal(actual.length,4);
+for(let i=0;i<4;i++){
+ assert.equal(sha(actual[i]),sha(expectedTap[i]),'original uninstrumented TAP marker '+expectedMarkers[i]);
+ assert.equal(actual[i],expectedTap[i],'original uninstrumented four markers');
+}
+assert.throws(()=>assert.equal(expectedTap[0]+'x',actual[0]),{code:'ERR_ASSERTION'});
 const a=oldRelease.traces[1];
 const wrong={...a,frames:[{...a.frames[0],after:'0'.repeat(64)},...a.frames.slice(1)]};
 assert.throws(()=>compare(a,wrong,false,false),{code:'ERR_ASSERTION'});
@@ -173,4 +188,4 @@ assert.equal(initialComparisons,160);assert.equal(checkpointComparisons,480);
 const reportState=s=>({markers:s.markers,traces:s.traces.map(({initialRaw,...t})=>({...t,rawInitialHash:rawSha(initialRaw)}))});
 const report={baseline:'e942b94a000ca755b94c464aa45072dbca6c188c',commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,initialComparisons,checkpointComparisons,rawEncodingDifferences,oldRelease:reportState(oldRelease),oldPursuit:reportState(oldPursuit),sharedRelease:reportState(rel),sharedPursuit:reportState(pur),observers:observers.map(({original,body})=>({original,body,assertions:(original.match(/assert\./g)||[]).length}))};
 writeFileSync(process.argv[3],JSON.stringify(report));
-console.log('CI_OPT_V23_A2_NATIVE_EQUIVALENCE '+JSON.stringify({baseline:report.baseline,commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,initialComparisons,checkpointComparisons,rawEncodingDifferences,markers:4,checkpointsPerCommonConfiguration:3,independentOriginalWorlds:128,negativeChecks:2,assertions:report.observers.map(x=>x.assertions)}));
+console.log('CI_OPT_V23_A2_NATIVE_EQUIVALENCE '+JSON.stringify({baseline:report.baseline,commonConfigurations:32,uniqueWorlds,commonTicks,worldsBefore:128,worldsShared:96,ticksBefore:76800,ticksShared:57600,fullTraceComparisons,initialComparisons,checkpointComparisons,rawEncodingDifferences,markers:4,checkpointsPerCommonConfiguration:3,independentOriginalWorlds:128,negativeChecks:3,assertions:report.observers.map(x=>x.assertions)}));
