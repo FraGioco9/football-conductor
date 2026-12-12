@@ -13,7 +13,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 8
       - name: Verify immutable baseline and candidate
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
