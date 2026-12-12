@@ -1932,3 +1932,51 @@ test('SE-04B.39 ground delivery admission preserves legacy predicates and pre-wo
  assert.equal(core.split('resolveLabGroundDeliveryAdmission(').length-1,1);
  console.log('SE_04B39_GROUND_DELIVERY_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.40: isolated directed and keeper admission only.
+test('SE-04B.40 isolated exercise admission preserves independent predicates and rejection order',async()=>{
+ const {resolveLabIsolatedExerciseAdmission,resolveLabAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({invalidDirected:typeof o.directed!=='boolean'||(o.directed&&(id!=='dribble-1v1'||!o.bodyGuard)),invalidKeeper:typeof o.keeper!=='boolean'||(o.keeper&&(id!=='keeper-1v1'||!o.bodyGuard))});
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const directed of [false,true])for(const keeper of [false,true])for(const bodyGuard of [false,true]){
+  const o={directed,keeper,bodyGuard};const actual=resolveLabIsolatedExerciseAdmission(resolveLabAdmissionScope(id),o);const expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ for(const id of ['dribble-1v1','keeper-1v1',null,'forged-fixture'])for(const key of ['directed','keeper','bodyGuard'])for(const value of [undefined,null,0,1,'',false,'truthy']){
+  const o={directed:true,keeper:true,bodyGuard:true,[key]:value};const actual=resolveLabIsolatedExerciseAdmission(resolveLabAdmissionScope(id),o);const expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const directedError='Directed dribble requires original guarded 1v1';
+ const tackleError='Tackle profile requires original guarded directed duel';
+ const keeperError='Single-shot exercise requires the native keeper duel';
+ const cases=[
+  [{diagnosticDirectedDribble:true},directedError],
+  [{diagnosticDirectedDribble:null},directedError],
+  [{diagnosticSmallSidedSituation:'dribble-1v1',diagnosticSmallSidedSide:'home',diagnosticDirectedDribble:true},directedError],
+  [{diagnosticKeeperSingleShot:true},keeperError],
+  [{diagnosticKeeperSingleShot:null},keeperError],
+  [{diagnosticSmallSidedSituation:'keeper-1v1',diagnosticSmallSidedSide:'away',diagnosticKeeperSingleShot:true},keeperError],
+  [{diagnosticDirectedDribble:true,diagnosticDuelTackleProfile:'block',diagnosticKeeperSingleShot:true},directedError],
+  [{diagnosticDuelTackleProfile:'block',diagnosticKeeperSingleShot:true},tackleError],
+  [{diagnosticCollectiveActions:true,diagnosticDirectedDribble:true,diagnosticKeeperSingleShot:true},'Native open play requires guarded participants without isolated overrides'],
+  [{diagnosticSmallSidedSituation:'full-field-native',diagnosticSmallSidedSide:'home',diagnosticKeeperSingleShot:true},keeperError]
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,208);assert.equal(comparisons,624);assert.equal(edgeComparisons,168);assert.equal(guardRejections,10);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('A3 diagnostic authority requires original native opening')");
+ const bind=core.indexOf('const labIsolatedExerciseAdmission=resolveLabIsolatedExerciseAdmission({',before);
+ const directed=core.indexOf('if(labIsolatedExerciseAdmission.invalidDirected)',bind);
+ const tackle=core.indexOf('if(labTackleProfileInvalid(',directed);
+ const keeper=core.indexOf('if(labIsolatedExerciseAdmission.invalidKeeper)',tackle);
+ const after=core.indexOf("throw new TypeError('Full field requires guarded native open play')",keeper);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&directed>bind&&tackle>directed&&keeper>tackle&&after>keeper&&world>after);
+ assert.equal(core.split('resolveLabIsolatedExerciseAdmission(').length-1,1);
+ console.log('SE_04B40_ISOLATED_EXERCISE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
