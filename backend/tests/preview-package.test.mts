@@ -3,7 +3,7 @@ import {mkdtemp,mkdir,readFile,writeFile,rm,copyFile} from 'node:fs/promises';im
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {readD1Migrations} from '@cloudflare/vitest-plugin';
 import {createHash} from 'node:crypto';
-import {preparePreview,verifyPreviewPackage,validatePreviewTarget} from '../tools/prepare-preview.mts';
+import {preparePreview,verifyPreviewPackage,validatePreviewTarget,patchWranglerReadmeGenerator} from '../tools/prepare-preview.mts';
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const target={accountId:'1'.repeat(32),databaseId:'11111111-1111-4111-8111-111111111111',origin:'https://app.preview.footballconductor.com'};
 test('Preview target rejects Production/arbitrary origins, local UUIDs and incomplete provenance',()=>{
@@ -13,6 +13,15 @@ test('Preview target rejects Production/arbitrary origins, local UUIDs and incom
  assert.throws(()=>validatePreviewTarget({...target,origin:'https://football-architect-preview.football-architect.workers.dev',sourceSha:'a'.repeat(40)}));
  assert.throws(()=>validatePreviewTarget({...target,origin:'https://football-architect-preview.giocolifrancesco.workers.dev',sourceSha:'a'.repeat(40)}));
  for(const extra of [{origin:'https://preview.football-architect.workers.dev.evil.invalid'},{origin:'https://production.example.com'},{origin:target.origin+'/'},{origin:'http://football-architect-preview.example.workers.dev'},{origin:'https://user:pass@football-architect-preview.example.workers.dev'},{databaseId:'00000000-0000-4000-8000-000000000001'},{accountId:'bad'},{sourceSha:'HEAD'}])assert.throws(()=>validatePreviewTarget({...target,sourceSha:'a'.repeat(40),...extra}));
+});
+test('pinned README generator patch is scoped, deterministic and fail closed',()=>{
+ const sourceSha='a'.repeat(40);
+ const sample='const another = new Date().toISOString();\nconst readme = `This folder contains the built output assets for the worker "${name}" generated at ${(/* @__PURE__ */ new Date()).toISOString()}.`;';
+ const expected='const another = new Date().toISOString();\nconst readme = `This folder contains the built output assets for the worker "${name}" from source commit '+sourceSha+'.`;';
+ assert.equal(patchWranglerReadmeGenerator(sample,sourceSha),expected);
+ assert.throws(()=>patchWranglerReadmeGenerator(sample+sample,sourceSha),/exactly one/);
+ assert.throws(()=>patchWranglerReadmeGenerator('const unrelated = new Date().toISOString();',sourceSha),/exactly one/);
+ assert.throws(()=>patchWranglerReadmeGenerator(sample,'HEAD'),/SHA/);
 });
 test('offline exact-snapshot preparation compiles a standalone guarded package and detects tampering',{timeout:90000},async()=>{
  const temp=await mkdtemp(join(tmpdir(),'fc-preview-package-')),source=join(temp,'source'),output=join(temp,'package');
@@ -25,6 +34,8 @@ test('offline exact-snapshot preparation compiles a standalone guarded package a
   git('init','-q');git('add','.');git('-c','user.name=Local QA','-c','user.email=qa@example.invalid','commit','-qm','Disposable Preview package fixture');
   const sourceSha=git('rev-parse','HEAD').trim();
   const manifest=await preparePreview({...target,repository:source,sourceSha,output});
+  assert.equal(await readFile(join(output,'bundle/README.md'),'utf8'),'This folder contains the built output assets for the worker "preview" from source commit '+sourceSha+'.');
+  assert.ok(manifest.files.some(x=>x.path==='bundle/README.md'));
   assert.equal(manifest.sourceSha,sourceSha);assert.ok(manifest.files.some(x=>x.path==='assets/account/login/index.html'));assert.ok(manifest.files.some(x=>/^bundle\/.*\.wasm$/.test(x.path)));
   const config=JSON.parse(await readFile(join(output,'wrangler.json'),'utf8'));assert.equal(config.name,'preview');assert.equal(config.workers_dev,false);assert.equal(config.preview_urls,false);assert.deepEqual(config.triggers?.crons,['15 * * * *']);assert.equal(config.vars.PLAYER_MODE,'preview');assert.equal(config.vars.PLAYER_ORIGIN,target.origin);assert.equal(config.assets.run_worker_first,true);assert.equal(config.assets.html_handling,'none');assert.equal(config.no_bundle,true);assert.equal(config.d1_databases[0].database_id,target.databaseId);assert.equal(config.d1_databases[0].database_name,'football-conductor-dev');
   for(const path of manifest.files.map(x=>x.path))assert.doesNotMatch(path,/^assets\/(?:backend|tools|tests|\.git|\.wrangler|__f[ac]_(?:dev|match_engine)__|dev\/match-engine)(?:\/|$)/);

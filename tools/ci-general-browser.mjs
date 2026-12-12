@@ -638,6 +638,34 @@ try{
    assert.equal(await previewButton.isDisabled(),true);assert.equal(await seedField.inputValue(),'upgrade-seed');assert.equal(previewCalls.length,5);
    assert.ok(draftReads>=5);
    console.log('RF03_BROWSER_HISTORY_MIXED PASS');
+   // RF-04: actual C1 UI, synthetic R1 wire response. The real server is tested separately.
+   mode='freeze-preview';await navigate(page,generator);await waitGenerator();
+   await page.locator('[data-players-option="count"]').fill('1');await seedField.fill('freeze-seed');
+   const beforeFreeze=previewCalls.length;await previewButton.click();
+   await page.getByText('Generation is temporarily unavailable. Reload when service is restored.',{exact:true}).waitFor();
+   assert.equal(await previewButton.isDisabled(),true);assert.equal(await seedField.inputValue(),'freeze-seed');
+   assert.equal(previewCalls.length,beforeFreeze+1);
+   await page.reload();await waitGenerator();await waitEnabled('[data-admin-players-preview]');
+   assert.equal(await seedField.inputValue(),'freeze-seed');assert.equal(previewCalls.length,beforeFreeze+1);
+   // New isolated fixture draft, distinct from the committed RF-03 example.
+   id=idFor(900);committed=false;options={count:1,seed:'historical-freeze-seed',birthplaceEnabled:true};
+   await navigate(page,previewPath());await waitPreview();await regen.click();await dialog.waitFor();
+   await dialog.locator('[data-player-replay-mode="cancel"]').click();await dialog.waitFor({state:'detached'});
+   assert.equal(previewCalls.length,beforeFreeze+1);
+   await regen.click();await dialog.waitFor();await dialog.locator('input').fill('  replay-freeze  ');
+   await dialog.locator('[data-player-replay-mode="manual"]').click();await dialog.waitFor({state:'detached'});
+   await page.getByText('Generation is temporarily unavailable. Reload when service is restored.',{exact:true}).waitFor();
+   assert.equal(await regen.isDisabled(),true);assert.equal(previewCalls.length,beforeFreeze+2);
+   assert.equal(previewCalls.at(-1).seed,'  replay-freeze  ');
+   assert.equal(await page.evaluate(()=>history.state?.fcAdminGeneratorReplay?.replayOptions?.seed),'  replay-freeze  ');
+   assert.equal(await page.locator('[data-admin-players-commit]').isEnabled(),true);
+   await page.reload();await waitPreview();assert.equal(previewCalls.length,beforeFreeze+2);
+   await page.locator('[data-admin-players-commit]').click();
+   await page.locator('[data-admin-players-confirmation]').fill('GENERATE PLAYERS');
+   await page.locator('[data-admin-preview-confirm-action]').click();
+   await page.locator('[data-admin-players-commit-status]').waitFor({state:'visible'});
+   assert.equal(commitCalls,2);assert.equal(previewCalls.length,beforeFreeze+2);
+   console.log('RF04_BROWSER_FREEZE PASS');
   });
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
