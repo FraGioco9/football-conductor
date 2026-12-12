@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
       - name: Discover test ownership
         run: node tools/ci-discovery.mjs
       - name: Check tracked frontend syntax and generated pages
@@ -38,6 +40,9 @@ jobs:
           node tools/generate-app-pages.mjs --check
       - name: General site contracts
         run: node tools/ci-general.mjs site source
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: General backend contracts — deterministic career
+        run: npm --prefix backend run test:contracts -- general-source
   backend:
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
@@ -60,7 +65,7 @@ jobs:
         run: node tools/ci-general.mjs site backend
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix backend run typecheck
-      - run: npm --prefix backend run test:contracts
+      - run: npm --prefix backend run test:contracts -- general-backend
       - run: node --test backend/tests/import-graph.test.mjs
       - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
       - name: RF-04 offline rollback floor reproducibility
@@ -118,7 +123,8 @@ jobs:
       - name: General site contracts — match presentation and simulation
         run: node tools/ci-general.mjs site engine
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
-      - run: npm --prefix match-engine test
+      - name: General match engine — canonical priority scheduling
+        run: node tools/ci-general.mjs engine
   browser:
     name: General desktop browser
     runs-on: ubuntu-24.04

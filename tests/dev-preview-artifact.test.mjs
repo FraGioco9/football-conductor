@@ -7,7 +7,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,unlin
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
 import {tmpdir} from "node:os";
-import {repositoryRoot,planPublicFiles,stagePublicArtifact,assertPublicArtifact,isAllowlistedPublicPath} from "../tools/publication-guard.mjs";
+import {repositoryRoot,planPublicFiles,stagePublicArtifact,assertPublicArtifact,isAllowlistedPublicPath,listFiles} from "../tools/publication-guard.mjs";
 import {ARTIFACT_CONTRACTS,DEBUG_SEASONS,assertArtifactContract,planProtectedDebugFiles,
  assertProtectedDebugArtifact,stageProtectedDebugArtifact} from "../tools/dev-preview-artifact.mjs";
 
@@ -28,6 +28,44 @@ function sandbox() {
  return {root,debugRoot,protectedPath:join(root,"protected"),publicPath:join(root,"public")};
 }
 
+// Only these three read-only synthetic consumers share the same verified pair.
+// Real-source staging, mutation, missing-source and overwrite cases stay isolated.
+let sharedPair;
+function artifactFingerprint(root){
+ // The verifier runs independently once, then every reuse proves the exact same
+ // manifest and bytes (including absence of symlinks) rather than replanning.
+ const hash=createHash('sha256');
+ for(const path of listFiles(root)){
+  const bytes=readFileSync(join(root,path));
+  hash.update(JSON.stringify([path,bytes.length]));hash.update(bytes);
+ }
+ return hash.digest('hex');
+}
+function assertReadOnlyPair(pair){
+ assert.equal(artifactFingerprint(pair.protectedPath),pair.protectedFingerprint,'protected fixture changed');
+ assert.equal(artifactFingerprint(pair.publicPath),pair.publicFingerprint,'public fixture changed');
+}
+function readOnlyArtifactPair(){
+ if(sharedPair){assertReadOnlyPair(sharedPair);return sharedPair;}
+ const fixture=sandbox();
+ const {root,debugRoot,protectedPath,publicPath}=fixture;
+ try{
+  const planned=planProtectedDebugFiles(repositoryRoot,{debugRoot});
+  const files=stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
+  assert.deepEqual(files,planned);
+  const verifiedProtected=assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot});
+  assert.deepEqual(verifiedProtected,planned);
+  const publicFiles=stagePublicArtifact(repositoryRoot,publicPath);
+  const verifiedPublic=assertPublicArtifact(publicPath);
+  assert.deepEqual(verifiedPublic,publicFiles);
+  sharedPair=Object.freeze({...fixture,planned:Object.freeze(planned),files:Object.freeze(files),publicFiles:Object.freeze(publicFiles),
+   verifiedProtected:Object.freeze(verifiedProtected),verifiedPublic:Object.freeze(verifiedPublic),
+   protectedFingerprint:artifactFingerprint(protectedPath),publicFingerprint:artifactFingerprint(publicPath)});
+  return sharedPair;
+ }catch(error){rmSync(root,{recursive:true,force:true});throw error;}
+}
+test.after(()=>{if(sharedPair)try{assertReadOnlyPair(sharedPair);}finally{rmSync(sharedPair.root,{recursive:true,force:true});}});
+
 test("DEBUG-INFRA-01: contracts are explicit; protected files are never public",()=>{
  assert.deepEqual(ARTIFACT_CONTRACTS,["public","protected_debug"]);
  for(const value of ["",undefined,"preview","production","protected","PUBLIC"])
@@ -42,50 +80,45 @@ test("DEBUG-INFRA-01: contracts are explicit; protected files are never public",
 });
 
 test("DEBUG-INFRA-02: protected contract is a separately verified, nonpublic artifact",()=>{
- const {root,debugRoot,protectedPath,publicPath}=sandbox();
- try {
-  const planned=planProtectedDebugFiles(repositoryRoot,{debugRoot});
-  const files=stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
-  assert.deepEqual(files,planned);
-  assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),planned);
-  const manifest=JSON.parse(readFileSync(join(protectedPath,"__fc_dev__","artifact-manifest.json"),"utf8"));
-  assert.equal(manifest.schemaVersion,1);
-  assert.equal(manifest.contract,"protected_debug");
-  assert.deepEqual(manifest.files.map(x=>x.path),planned.filter(p=>p!=="__fc_dev__/artifact-manifest.json"));
-  for(const file of manifest.files)assert.match(file.sha256,/^[0-9a-f]{64}$/);
-  const playersPublic=readFileSync(join(repositoryRoot,"players","index.html"),"utf8");
-  const playersProtected=readFileSync(join(protectedPath,"players","index.html"),"utf8");
-  assert.doesNotMatch(playersPublic,/\/__f[ac]_dev__\/debug-settings/);
-  assert.match(playersProtected,/src="\/__fc_dev__\/debug-settings\.mjs"/);
-  assert.match(playersProtected,/fcDevPreviewMode=true/);
-  assert.equal(playersProtected.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
-  const protectedHtml=readFileSync(join(protectedPath,"dashboard","index.html"),"utf8");
-  const originalHtml=readFileSync(join(repositoryRoot,"dashboard","index.html"),"utf8");
-  assert.doesNotMatch(originalHtml,/__f[ac]_dev__\/debug-settings|(?:fa|fc)DebugPending/);
-  assert.match(protectedHtml,/fcDebugPending/);
-  assert.equal(protectedHtml.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
-  assert.match(protectedHtml,/__fc_dev__\/debug-settings\.mjs/);
-  assert.match(protectedHtml,/__fc_dev__\/stats-client\.mjs/);
-  const calendarPublic=readFileSync(join(repositoryRoot,"calendar","index.html"),"utf8");
-  const calendarProtected=readFileSync(join(protectedPath,"calendar","index.html"),"utf8");
-  assert.doesNotMatch(calendarPublic,/window\.fcDevCalendarClockSnapshot=/);
-  assert.doesNotMatch(calendarProtected,/faDevCalendarClockSnapshot/);
-  assert.match(calendarProtected,/window\.fcDevCalendarClockSnapshot=\{source:\{kind:"dev"/);
-  assert.ok(calendarProtected.indexOf("window.fcDevCalendarClockSnapshot=")<calendarProtected.indexOf("<script data-calendar-bootstrap>"));
-  const historyPublic=readFileSync(join(repositoryRoot,"history","index.html"),"utf8");
-  const historyDebug=readFileSync(join(protectedPath,"history","index.html"),"utf8");
-  assert.doesNotMatch(historyPublic,/__f[ac]_dev__|(?:fa|fc)DevPreviewMode=true/);
-  assert.match(historyDebug,/fcDevPreviewMode=true/);
-  assert.match(historyDebug,/fcDevCurrentSeason/);
-  assert.match(historyDebug,/src="\/__fc_dev__\/debug-settings\.mjs"/);
-  assert.equal(historyDebug.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
-  const landing=readFileSync(join(protectedPath,"index.html"));
-  assert.ok(landing.equals(readFileSync(join(repositoryRoot,"index.html"))));
-  assert.throws(()=>assertPublicArtifact(protectedPath),/Not allowlisted/);
-  const publicFiles=stagePublicArtifact(repositoryRoot,publicPath);
-  assert.deepEqual(assertPublicArtifact(publicPath),publicFiles);
-  for(const prefix of ["__fa_dev__","__fc_dev__"])assert.equal(existsSync(join(publicPath,prefix)),false);
- }finally{rmSync(root,{recursive:true,force:true})}
+ const {protectedPath,publicPath,planned,files,publicFiles,verifiedProtected,verifiedPublic}=readOnlyArtifactPair();
+ assert.deepEqual(files,planned);
+ assert.deepEqual(verifiedProtected,planned);
+ const manifest=JSON.parse(readFileSync(join(protectedPath,"__fc_dev__","artifact-manifest.json"),"utf8"));
+ assert.equal(manifest.schemaVersion,1);
+ assert.equal(manifest.contract,"protected_debug");
+ assert.deepEqual(manifest.files.map(x=>x.path),planned.filter(p=>p!=="__fc_dev__/artifact-manifest.json"));
+ for(const file of manifest.files)assert.match(file.sha256,/^[0-9a-f]{64}$/);
+ const playersPublic=readFileSync(join(repositoryRoot,"players","index.html"),"utf8");
+ const playersProtected=readFileSync(join(protectedPath,"players","index.html"),"utf8");
+ assert.doesNotMatch(playersPublic,/\/__f[ac]_dev__\/debug-settings/);
+ assert.match(playersProtected,/src="\/__fc_dev__\/debug-settings\.mjs"/);
+ assert.match(playersProtected,/fcDevPreviewMode=true/);
+ assert.equal(playersProtected.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
+ const protectedHtml=readFileSync(join(protectedPath,"dashboard","index.html"),"utf8");
+ const originalHtml=readFileSync(join(repositoryRoot,"dashboard","index.html"),"utf8");
+ assert.doesNotMatch(originalHtml,/__f[ac]_dev__\/debug-settings|(?:fa|fc)DebugPending/);
+ assert.match(protectedHtml,/fcDebugPending/);
+ assert.equal(protectedHtml.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
+ assert.match(protectedHtml,/__fc_dev__\/debug-settings\.mjs/);
+ assert.match(protectedHtml,/__fc_dev__\/stats-client\.mjs/);
+ const calendarPublic=readFileSync(join(repositoryRoot,"calendar","index.html"),"utf8");
+ const calendarProtected=readFileSync(join(protectedPath,"calendar","index.html"),"utf8");
+ assert.doesNotMatch(calendarPublic,/window\.fcDevCalendarClockSnapshot=/);
+ assert.doesNotMatch(calendarProtected,/faDevCalendarClockSnapshot/);
+ assert.match(calendarProtected,/window\.fcDevCalendarClockSnapshot=\{source:\{kind:"dev"/);
+ assert.ok(calendarProtected.indexOf("window.fcDevCalendarClockSnapshot=")<calendarProtected.indexOf("<script data-calendar-bootstrap>"));
+ const historyPublic=readFileSync(join(repositoryRoot,"history","index.html"),"utf8");
+ const historyDebug=readFileSync(join(protectedPath,"history","index.html"),"utf8");
+ assert.doesNotMatch(historyPublic,/__f[ac]_dev__|(?:fa|fc)DevPreviewMode=true/);
+ assert.match(historyDebug,/fcDevPreviewMode=true/);
+ assert.match(historyDebug,/fcDevCurrentSeason/);
+ assert.match(historyDebug,/src="\/__fc_dev__\/debug-settings\.mjs"/);
+ assert.equal(historyDebug.split('src="/__fc_dev__/debug-settings.mjs"').length,2);
+ const landing=readFileSync(join(protectedPath,"index.html"));
+ assert.ok(landing.equals(readFileSync(join(repositoryRoot,"index.html"))));
+ assert.throws(()=>assertPublicArtifact(protectedPath),/Not allowlisted/);
+ assert.deepEqual(verifiedPublic,publicFiles);
+ for(const prefix of ["__fa_dev__","__fc_dev__"])assert.equal(existsSync(join(publicPath,prefix)),false);
 });
 
 test("DEBUG-INFRA-03: changes, missing files, and injections fail closed",()=>{
@@ -195,39 +228,35 @@ test('DEBUG-FIRST-PAINT: DEV defaults are gated synchronously and failure cannot
 });
 
 test("DEBUG-SEASONS-01: protected Preview supports six fictional seasons without changing public bytes",()=>{
- const {root,debugRoot,protectedPath,publicPath}=sandbox();
- try{
-  assert.deepEqual(DEBUG_SEASONS,[1,2,3,4,5,6]);
-  const staged=stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
-  assert.deepEqual(assertProtectedDebugArtifact(protectedPath,{sourceRoot:repositoryRoot,debugRoot}),staged);
-  stagePublicArtifact(repositoryRoot,publicPath);
-  assertPublicArtifact(publicPath);
-  const directory="competitions";
-  const index=readFileSync(join(protectedPath,directory,"index.html"),"utf8");
-  assert.doesNotMatch(index,/data-dev-latest-season/);
-  assert.equal((index.match(/\/standings\?season=1/g)||[]).length,16);
-  const originalIndex=readFileSync(join(publicPath,directory,"index.html"),"utf8");
-  assert.doesNotMatch(originalIndex,/data-dev-latest-season|__f[ac]_dev__/);
-  assert.equal((originalIndex.match(/\/standings\?season=1/g)||[]).length,16);
-  for(const division of ["it","eng","es","de","fr","pt","nl","br"])
-   for(const tier of [1,2]){
-    const path=join(directory,division+"-"+tier,"index.html");
-    const html=readFileSync(join(protectedPath,path),"utf8");
-    const original=readFileSync(join(publicPath,path),"utf8");
-    const season='document.documentElement.dataset.fcDevSeasons="1,2,3,4,5,6"';
-    assert.ok(html.includes(season),path+" must bootstrap DEV seasons");
-    assert.ok(html.indexOf(season)<html.indexOf('src="/__fc_dev__/debug-settings.mjs"'),
-      path+" must bootstrap seasons before Debug modules");
-    assert.doesNotMatch(original,/\.dataset\.(?:fa|fc)DevSeasons\s*=(?!=)/,
-      path+" public HTML must not initialize Debug seasons");
-    assert.ok(!original.includes("/__fc_dev__/") && !original.includes("/__fa_dev__/"),
-      path+" public HTML must remain clean");
-   }
-  for(const path of ["dashboard/index.html","settings/index.html"]){
-   assert.ok(!readFileSync(join(protectedPath,path),"utf8").includes("fcDevSeasons"),
-    path+" must not enable competition seasons");
+ const {protectedPath,publicPath,files:staged,publicFiles,verifiedProtected,verifiedPublic}=readOnlyArtifactPair();
+ assert.deepEqual(DEBUG_SEASONS,[1,2,3,4,5,6]);
+ assert.deepEqual(verifiedProtected,staged);
+ assert.deepEqual(verifiedPublic,publicFiles);
+ const directory="competitions";
+ const index=readFileSync(join(protectedPath,directory,"index.html"),"utf8");
+ assert.doesNotMatch(index,/data-dev-latest-season/);
+ assert.equal((index.match(/\/standings\?season=1/g)||[]).length,16);
+ const originalIndex=readFileSync(join(publicPath,directory,"index.html"),"utf8");
+ assert.doesNotMatch(originalIndex,/data-dev-latest-season|__f[ac]_dev__/);
+ assert.equal((originalIndex.match(/\/standings\?season=1/g)||[]).length,16);
+ for(const division of ["it","eng","es","de","fr","pt","nl","br"])
+  for(const tier of [1,2]){
+   const path=join(directory,division+"-"+tier,"index.html");
+   const html=readFileSync(join(protectedPath,path),"utf8");
+   const original=readFileSync(join(publicPath,path),"utf8");
+   const season='document.documentElement.dataset.fcDevSeasons="1,2,3,4,5,6"';
+   assert.ok(html.includes(season),path+" must bootstrap DEV seasons");
+   assert.ok(html.indexOf(season)<html.indexOf('src="/__fc_dev__/debug-settings.mjs"'),
+     path+" must bootstrap seasons before Debug modules");
+   assert.doesNotMatch(original,/\.dataset\.(?:fa|fc)DevSeasons\s*=(?!=)/,
+     path+" public HTML must not initialize Debug seasons");
+   assert.ok(!original.includes("/__fc_dev__/") && !original.includes("/__fa_dev__/"),
+     path+" public HTML must remain clean");
   }
- }finally{rmSync(root,{recursive:true,force:true})}
+ for(const path of ["dashboard/index.html","settings/index.html"]){
+  assert.ok(!readFileSync(join(protectedPath,path),"utf8").includes("fcDevSeasons"),
+   path+" must not enable competition seasons");
+ }
 });
 
 test("DEBUG-SEASONS-02: standings route resolver preserves Seasons 1–6 for the shared context",()=>{
@@ -277,8 +306,9 @@ test("PUBLIC-03: canonical Cloudflare staging uses guarded public assets, never 
  try{
   stagePublicArtifact(repositoryRoot,publicPath);
   stageProtectedDebugArtifact(repositoryRoot,protectedPath);
-  assert.deepEqual(assertPublicArtifact(publicPath),planPublicFiles());
-  assert.ok(planPublicFiles().includes('404.html'));
+  const plannedPublic=planPublicFiles();
+  assert.deepEqual(assertPublicArtifact(publicPath),plannedPublic);
+  assert.ok(plannedPublic.includes('404.html'));
   assert.ok(existsSync(join(publicPath,'404.html')));
   assert.ok(existsSync(join(protectedPath,'404.html')));
   assert.deepEqual(assertProtectedDebugArtifact(protectedPath),planProtectedDebugFiles());
@@ -292,19 +322,15 @@ test("PUBLIC-03: canonical Cloudflare staging uses guarded public assets, never 
 });
 
 test('Club competition summaries are injected only into DEV/protected club HTML',()=>{
- const {root,debugRoot,protectedPath,publicPath}=sandbox();
- try{
-  stagePublicArtifact(repositoryRoot,publicPath);
-  stageProtectedDebugArtifact(repositoryRoot,protectedPath,{debugRoot});
-  const publicHtml=readFileSync(join(publicPath,'clubs/_shared/index.html'),'utf8');
-  const privateHtml=readFileSync(join(protectedPath,'clubs/_shared/index.html'),'utf8');
-  assert.doesNotMatch(publicHtml,/__f[ac]_dev__|data-f[ac]-dev-club-summary/);
-  assert.match(privateHtml,/data-fc-dev-club-summary/);
-  assert.match(privateHtml,/__fc_dev__\/debug-settings\.mjs/);
-  assert.doesNotMatch(privateHtml,/__f[ac]_dev__\/standings-client/);
-  for(const prefix of ['__fa_dev__','__fc_dev__'])assert.equal(existsSync(join(publicPath,prefix,'club-summary.mjs')),false);
-  assert.equal(existsSync(join(protectedPath,'__fc_dev__/stats-client.mjs')),true);
- }finally{rmSync(root,{recursive:true,force:true})}
+ const {protectedPath,publicPath}=readOnlyArtifactPair();
+ const publicHtml=readFileSync(join(publicPath,'clubs/_shared/index.html'),'utf8');
+ const privateHtml=readFileSync(join(protectedPath,'clubs/_shared/index.html'),'utf8');
+ assert.doesNotMatch(publicHtml,/__f[ac]_dev__|data-f[ac]-dev-club-summary/);
+ assert.match(privateHtml,/data-fc-dev-club-summary/);
+ assert.match(privateHtml,/__fc_dev__\/debug-settings\.mjs/);
+ assert.doesNotMatch(privateHtml,/__f[ac]_dev__\/standings-client/);
+ for(const prefix of ['__fa_dev__','__fc_dev__'])assert.equal(existsSync(join(publicPath,prefix,'club-summary.mjs')),false);
+ assert.equal(existsSync(join(protectedPath,'__fc_dev__/stats-client.mjs')),true);
 });
 
 test('FIXTURES prepaint progress is injected only for enabled local/protected Debug',async()=>{
