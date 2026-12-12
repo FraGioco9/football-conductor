@@ -863,6 +863,15 @@ export function resolveLabCarryMaterialRequest(isolatedCarry,{historicalCarryPhy
  });
 }
 
+// SE-04B.38: legacy tackle-profile admission only. Preserve the original
+// strict profile enumeration and raw truthiness; core still owns guard order,
+// exact error, physical action permission and world construction.
+export function labTackleProfileInvalid({block,interception},{profile,bodyGuard,directedDribble}){
+ return !['mixed','standing','sliding','shoulder','interception','block'].includes(profile)||
+  (profile==='block'?(!block||!bodyGuard||directedDribble):
+   profile==='interception'?(!interception||directedDribble):profile!=='mixed'&&!directedDribble);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

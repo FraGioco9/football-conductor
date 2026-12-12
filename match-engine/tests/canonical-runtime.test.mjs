@@ -1800,3 +1800,62 @@ test('SE-04B.37 legacy Carry material request preserves native admission and mat
  assert.equal(core.split('resolveLabCarryMaterialRequest(').length-1,1);
  console.log('SE_04B37_CARRY_MATERIAL_REQUEST_BOUNDARY '+JSON.stringify({fixtures:fixtures.length,configurations,comparisons,materialComparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.38: separate only the legacy tackle profile admission predicate.
+test('SE-04B.38 tackle profile admission preserves exact legacy predicate and guard order',async()=>{
+ const {labTackleProfileInvalid,resolveLabAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const profiles=['mixed','standing','sliding','shoulder','interception','block',null,undefined,'',0,{},'forged'];
+ const legacy=(id,profile,bodyGuard,directedDribble)=>!['mixed','standing','sliding','shoulder','interception','block'].includes(profile)||
+  (profile==='block'?(id!=='defender-1v1'||!bodyGuard||directedDribble):
+   profile==='interception'?(id!=='pass-pair'||directedDribble):profile!=='mixed'&&!directedDribble);
+ let configurations=0,comparisons=0,allowed=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const profile of profiles)for(const bodyGuard of [false,true])for(const directedDribble of [false,true]){
+  const actual=labTackleProfileInvalid(resolveLabAdmissionScope(id),{profile,bodyGuard,directedDribble});
+  assert.equal(actual,legacy(id,profile,bodyGuard,directedDribble));comparisons++;
+  if(!actual)allowed++;
+  configurations++;
+ }
+ for(const id of ['defender-1v1','pass-pair','dribble-1v1',null])
+ for(const profile of ['mixed','standing','sliding','shoulder','interception','block'])
+ for(const bodyGuard of [undefined,null,0,1,'','truthy'])
+ for(const directedDribble of [undefined,null,0,1,'','truthy']){
+  assert.equal(labTackleProfileInvalid(resolveLabAdmissionScope(id),{profile,bodyGuard,directedDribble}),
+   legacy(id,profile,bodyGuard,directedDribble));edgeComparisons++;
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const paired=id=>({diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:'home',
+  diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true});
+ const directed={...paired('dribble-1v1'),diagnosticSmallSidedBodyGuardEnabled:true,diagnosticDirectedDribble:true};
+ const error='Tackle profile requires original guarded directed duel';
+ const cases=[
+  [{diagnosticDuelTackleProfile:'standing'},error],
+  [{diagnosticDuelTackleProfile:'forged'},error],
+  [{...directed,diagnosticDuelTackleProfile:'block'},error],
+  [{...directed,diagnosticDuelTackleProfile:'interception'},error],
+  [{...paired('dribble-1v1'),diagnosticDuelTackleProfile:'shoulder'},error],
+  [{...paired('defender-1v1'),diagnosticDuelTackleProfile:'block'},error],
+  [{...paired('cross-pair'),diagnosticDuelTackleProfile:'interception'},error],
+  [{...paired('pass-pair'),diagnosticDuelTackleProfile:'block',diagnosticSmallSidedVariantIndex:30},error],
+  [{diagnosticDuelTackleProfile:'block',diagnosticKeeperSingleShot:true},error],
+  [{...paired('dribble-1v1'),diagnosticDirectedDribble:true,diagnosticDuelTackleProfile:'block'},'Directed dribble requires original guarded 1v1']
+ ];
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,1248);
+ assert.equal(comparisons,1248);assert.equal(allowed,263);assert.equal(edgeComparisons,864);
+ assert.equal(guardRejections,10);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const earlier=core.indexOf("throw new TypeError('Directed dribble requires original guarded 1v1')");
+ const predicate=core.indexOf('if(labTackleProfileInvalid({block:labAdmissionScope.block,interception:labAdmissionScope.interception}',earlier);
+ const rejection=core.indexOf("throw new TypeError('Tackle profile requires original guarded directed duel')",predicate);
+ const later=core.indexOf("throw new TypeError('Single-shot exercise requires the native keeper duel')",rejection);
+ const fixture=core.indexOf('resolveLabFixture(diagnosticSmallSidedSituation,',later);
+ const world=core.indexOf('const world = new RAPIER.World(',fixture);
+ assert.ok(earlier>=0&&predicate>earlier&&rejection>predicate&&later>rejection&&fixture>later&&world>fixture);
+ assert.equal(core.split('labTackleProfileInvalid(').length-1,1);
+ console.log('SE_04B38_TACKLE_PROFILE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,allowed,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
