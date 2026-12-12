@@ -883,6 +883,15 @@ export function resolveLabGroundDeliveryAdmission({ordinary,passPair},{latest,fe
  });
 }
 
+// SE-04B.40: isolated exercise admission metadata only. Core retains the
+// original directed/tackle/keeper rejection order and all native authority.
+export function resolveLabIsolatedExerciseAdmission({directedDribble,keeperSingleShot},{directed,keeper,bodyGuard}){
+ return freeze({
+  invalidDirected:typeof directed!=='boolean'||(directed&&(!directedDribble||!bodyGuard)),
+  invalidKeeper:typeof keeper!=='boolean'||(keeper&&(!keeperSingleShot||!bodyGuard))
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -315,14 +315,15 @@ export function createEngine(RAPIER, input = {}, {
    throw new TypeError('Native opening requires guarded full-field period clock');
   if(diagnosticPeriodAuthority!==null&&(typeof diagnosticPeriodAuthority!=='function'||!diagnosticNativeOpeningRequired))
    throw new TypeError('A3 diagnostic authority requires original native opening');
-  if(typeof diagnosticDirectedDribble!=='boolean'||(diagnosticDirectedDribble&&
-     (!labAdmissionScope.directedDribble||!diagnosticSmallSidedBodyGuardEnabled)))
+  const labIsolatedExerciseAdmission=resolveLabIsolatedExerciseAdmission({
+     directedDribble:labAdmissionScope.directedDribble,keeperSingleShot:labAdmissionScope.keeperSingleShot},{
+     directed:diagnosticDirectedDribble,keeper:diagnosticKeeperSingleShot,bodyGuard:diagnosticSmallSidedBodyGuardEnabled});
+  if(labIsolatedExerciseAdmission.invalidDirected)
    throw new TypeError('Directed dribble requires original guarded 1v1');
   if(labTackleProfileInvalid({block:labAdmissionScope.block,interception:labAdmissionScope.interception},{
      profile:diagnosticDuelTackleProfile,bodyGuard:diagnosticSmallSidedBodyGuardEnabled,directedDribble:diagnosticDirectedDribble}))
    throw new TypeError('Tackle profile requires original guarded directed duel');
-  if(typeof diagnosticKeeperSingleShot!=='boolean'||(diagnosticKeeperSingleShot&&
-     (!labAdmissionScope.keeperSingleShot||!diagnosticSmallSidedBodyGuardEnabled)))
+  if(labIsolatedExerciseAdmission.invalidKeeper)
    throw new TypeError('Single-shot exercise requires the native keeper duel');
   if(labAdmissionScope.fullField&&!diagnosticCollectiveActions)throw new TypeError('Full field requires guarded native open play');
   // Bind the same raw fixture request for admission, exact shot start and
