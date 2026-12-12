@@ -42,6 +42,105 @@ async function scenario(name,{debug=false,authenticated=false}={},fn){
   throw error;
  }finally{await context.close();}
 }
+// No API interception: actual Chromium -> DEV server/proxy -> local Wrangler -> disposable D1.
+async function verifyRealPlayerReset(browser){
+ const {mkdtemp,rm,realpath}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const {spawn}=await import('node:child_process');
+ const {createServer}=await import('node:net');
+ const {setTimeout:delay}=await import('node:timers/promises');
+ const {openLocalDatabase}=await import('../backend/tools/operator-local.mts');
+ const {seedUnifiedAdminHttp}=await import('../backend/tests/fixtures/unified-admin-http.ts');
+ const {seedSignedTestTerm}=await import('../backend/tests/fixtures/signed-contracts.ts');
+ const state=await mkdtemp(join(await realpath(tmpdir()),'fc-rp-integrated-'));
+ const keys=['FC_ADMIN_API_TARGET','FC_ADMIN_API_POOL','FC_DEV_LAN','FC_DEV_OPERATOR_SOURCE'];
+ const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ const token='8'.repeat(64),actor='rp-browser-fixture',email='rp-browser@example.invalid',now=Math.floor(Date.now()/1000);
+ const retained=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
+ const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
+ const snapshot=async(db,tables)=>Object.fromEntries(await Promise.all(tables.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
+ let child,context,logs='',before,serverPort,exited;
+ const stop=async()=>{if(child){if(child.exitCode===null&&child.signalCode===null)child.kill('SIGTERM');await exited;child=undefined}};
+ try{
+  const handle=await openLocalDatabase(state);
+  try{
+   const db=handle.db;
+   await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)').bind(actor,email,'fixture-no-login',now-100).run();
+   const {playerId}=await seedUnifiedAdminHttp(db,actor,email,now,token);
+   const {generation}=await db.prepare('SELECT generation FROM world_state WHERE id=1').first();
+   const draft='00000000-0000-4000-8000-000000000029';
+   await db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(draft,generation,0,playerId,'{}','[]',3,'rp-integrated','committed',now-100,now+100,now-50).run();
+   for(const id of [1,2,3]){
+    const payload={id,first_name:'First'+id,last_name:'Last'+id,display_name:'First'+id+' Last'+id,career_status:'active',initial_age:18,development_aptitude:70};
+    await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,?,?)').bind(id,draft,generation,0,JSON.stringify(payload),now-10).run();
+   }
+   await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'rp-browser-fixture');
+   before=await snapshot(db,retained);
+   assert.equal((await snapshot(db,owned)).generated_players.length,3);
+  }finally{await handle.close()}
+  const probe=createServer();probe.listen(0,'127.0.0.1');await once(probe,'listening');serverPort=probe.address().port;await new Promise(r=>probe.close(r));
+  process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:'+serverPort;
+  process.env.FC_ADMIN_API_POOL='';process.env.FC_DEV_LAN='';delete process.env.FC_DEV_OPERATOR_SOURCE;
+  child=spawn(process.execPath,[fileURLToPath(new URL('../backend/node_modules/wrangler/bin/wrangler.js',import.meta.url)),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(serverPort),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
+  exited=once(child,'close');child.stdout.on('data',x=>{logs=(logs+String(x)).slice(-4000)});child.stderr.on('data',x=>{logs=(logs+String(x)).slice(-4000)});
+  let ready=false;
+  for(let i=0;i<160;i++){
+   if(child.exitCode!==null||child.signalCode!==null)break;
+   try{const response=await fetch(process.env.FC_ADMIN_API_TARGET+'/api/world',{signal:AbortSignal.timeout(1000)});if(response.ok){ready=true;break}}catch{}
+   await delay(200);
+  }
+  assert.ok(ready,'Disposable Wrangler Worker did not start: '+logs);
+  await preview(true,async()=>{
+   context=await browser.newContext({viewport:{width:1440,height:900},locale:'en',serviceWorkers:'block'});
+   await context.addCookies([{name:'fc_player_local',value:token,url:origin,httpOnly:true,sameSite:'Strict'}]);
+   await context.addInitScript(()=>{localStorage.setItem('football-conductor:language','en');localStorage.setItem('football-conductor:theme','light')});
+   // Block external network only; never fulfill or rewrite any request.
+   await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   const page=await context.newPage(),mutations=[],errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/admin/'))mutations.push(new URL(request.url()).pathname)});
+   await page.goto(origin+'/admin/reset',{waitUntil:'load'});
+   const root=page.locator('[data-admin-inspection="reset"]'),players=root.locator('[data-inspection-scope][value="players"]'),contracts=root.locator('[data-inspection-scope][value="contracts"]'),previewButton=root.locator('[data-inspection-preview]'),confirm=root.locator('[data-inspection-copy="confirm"]'),summary=root.locator('[data-inspection-summary]');
+   const idle=()=>page.waitForFunction(()=>document.querySelector('[data-admin-inspection="reset"]')?.getAttribute('aria-busy')==='false');
+   const inspect=async()=>{
+    const result=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/reset/preview'&&r.request().method()==='POST');
+    await previewButton.click();const response=await result;assert.equal(response.status(),200);await idle();return response.json();
+   };
+   await root.waitFor({state:'visible'});await idle();await players.check();await contracts.check();
+   assert.deepEqual((await inspect()).blockers,['player_reset_select_players_only']);assert.equal(await confirm.isDisabled(),true);
+   assert.match(await summary.textContent(),/Select Players only/);
+   await contracts.uncheck();let data=await inspect();assert.equal(data.executable,true);assert.equal(data.counts.generated_players,3);assert.equal(data.counts.player_signed_contracts,1);
+   assert.equal(await root.locator('[data-inspection-count="players"]').textContent(),'3');
+   assert.equal(await root.locator('[data-inspection-count="contracts"]').textContent(),'1');
+   page.once('dialog',d=>d.dismiss());await confirm.click();assert.equal(mutations.filter(p=>p==='/api/admin/players/reset').length,0);
+   const receipt=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/players/reset'&&r.request().method()==='POST');
+   page.once('dialog',d=>d.accept('RESET PLAYERS'));await confirm.click();
+   const response=await receipt;assert.equal(response.status(),200);assert.deepEqual(await response.json(),{reset:true});
+   await summary.filter({hasText:'Players deleted.'}).waitFor();await idle();
+   data=await inspect();assert.equal(data.counts.generated_players,0);assert.equal(data.counts.player_signed_contracts,0);
+   await page.reload({waitUntil:'load'});await idle();if(!await players.isChecked())await players.check();
+   data=await inspect();assert.equal(data.counts.generated_players,0);assert.equal(data.counts.player_signed_contracts,0);
+   assert.equal(mutations.filter(p=>p==='/api/admin/players/reset').length,1);
+   assert.ok(mutations.every(p=>p==='/api/admin/players/reset'||p==='/api/admin/reset/preview'));
+   assert.deepEqual(errors,[]);
+   await context.close();context=undefined;
+  });
+  await stop();
+  const after=await openLocalDatabase(state,{migrate:false,requireExisting:true});
+  try{
+   for(const rows of Object.values(await snapshot(after.db,owned)))assert.deepEqual(rows,[]);
+   assert.deepEqual(await snapshot(after.db,retained),before);
+   assert.deepEqual((await after.db.prepare('SELECT * FROM player_reset_permit').all()).results,[]);
+  }finally{await after.close()}
+  console.log('RP_BROWSER_WORKER_D1 '+JSON.stringify({realBrowser:true,realProxy:true,realWorker:true,disposableD1:true,playersBefore:3,contractsBefore:1,playersAfter:0,contractsAfter:0,retainedTables:retained.length,reloadEmpty:true,resetPosts:1,noGeneration:true}));
+ }finally{
+  await context?.close();await stop();
+  for(const key of keys){if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key]}
+  await rm(state,{recursive:true,force:true});
+ }
+}
 async function verifyMatchLogoGeometry(page){
  const image=page.locator('[data-match-competition-logo] img');
  await image.waitFor({state:'visible'});
@@ -210,6 +309,59 @@ try{
   });
   await scenario('admin-denied',{},async page=>{
    await navigate(page,'/admin');await verifyArea(page,'admin',config);
+  });
+  await scenario('reset-players-desktop',{authenticated:true},async page=>{
+   const csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
+   const world={schemaVersion:1,generation:'00000000-0000-4000-8000-000000000001',revision:0,seasonNumber:0,day:0,phase:'unstarted'};
+   let players=3,contracts=1,posts=0,blocked=true,enabled=true,otherPosts=0;
+   await page.route('**/api/account/permissions',r=>r.fulfill({json:{permissions:['admin.access','admin.world.read','admin.world.write']}}));
+   await page.route('**/api/admin/inspection/access',r=>r.fulfill({json:{reset:true,monitoring:true,audit:true,economy:true}}));
+   await page.route('**/api/admin/session',r=>r.fulfill({json:{actor,csrfToken:csrf}}));
+   await page.route('**/api/admin/world',r=>r.fulfill({json:{world}}));
+   await page.route('**/api/world',r=>r.fulfill({json:{world}}));
+   await page.route('**/api/admin/reset/options',r=>r.fulfill({json:{scopes:['sporting','players','contracts','economy'],mode:'sporting_and_players',executable:true}}));
+   await page.route('**/api/admin/reset/preview',r=>{
+    assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    const {scopes}=r.request().postDataJSON(),executable=enabled&&scopes.length===1&&scopes[0]==='players';
+    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts,player_agent_mandates:0},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:[scopes.length!==1?'player_reset_select_players_only':'player_reset_migration_0065_missing']}});
+   });
+   await page.route('**/api/admin/world/reset',r=>{otherPosts++;return r.fulfill({status:403,json:{}})});
+   await page.route('**/api/admin/players/reset',r=>{
+    posts++;assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
+    assert.deepEqual(r.request().postDataJSON(),{confirmation:'RESET PLAYERS'});
+    if(blocked)return r.fulfill({status:409,json:{error:{code:'player_reset_blocked'}}});
+    players=0;contracts=0;return r.fulfill({json:{reset:true}});
+   });
+   await navigate(page,'/admin/reset');
+   const root=page.locator('[data-admin-inspection="reset"]'),select=page.locator('[data-inspection-scope][value="players"]'),sporting=page.locator('[data-inspection-scope][value="sporting"]'),preview=page.locator('[data-inspection-preview]'),confirm=page.locator('[data-inspection-copy="confirm"]'),summary=page.locator('[data-inspection-summary]');
+   const idle=()=>page.waitForFunction(()=>document.querySelector('[data-admin-inspection="reset"]')?.getAttribute('aria-busy')==='false');
+   const inspect=async()=>{await preview.click();await idle()};
+   await root.waitFor({state:'visible'});await idle();
+   assert.equal(await confirm.isDisabled(),true);assert.equal(await preview.isDisabled(),true);
+   await select.check();await sporting.check();await inspect();assert.equal(await confirm.isDisabled(),true);
+   assert.match(await summary.textContent(),/Select Players only/);
+   await sporting.uncheck();enabled=false;await inspect();assert.equal(await confirm.isDisabled(),true);
+   assert.match(await summary.textContent(),/migration 0065 is missing/);
+   enabled=true;await inspect();assert.equal(await confirm.isEnabled(),true);
+   assert.equal(await page.locator('[data-inspection-count="players"]').textContent(),'3');
+   assert.equal(await page.locator('[data-inspection-count="contracts"]').textContent(),'1');
+   let prompt='';
+   page.once('dialog',async d=>{prompt=d.message();await d.dismiss()});await confirm.click();
+   assert.match(prompt,/Players: 3 · Contracts: 1/);assert.match(prompt,/RESET PLAYERS/);assert.equal(posts,0);
+   page.once('dialog',d=>d.accept('WRONG'));await confirm.click();assert.equal(posts,0);
+   page.once('dialog',d=>d.accept('RESET PLAYERS'));await confirm.click();
+   await summary.filter({hasText:'Player reset blocked by protected records.'}).waitFor();await idle();
+   assert.equal(posts,1);assert.equal(players,3);assert.equal(contracts,1);assert.equal(await confirm.isDisabled(),true);
+   blocked=false;await inspect();
+   await page.evaluate(()=>{window.__rpInvalidations=0;window.addEventListener('fc:world-invalidated',()=>window.__rpInvalidations++)});
+   page.once('dialog',d=>d.accept('RESET PLAYERS'));await confirm.click();
+   await summary.filter({hasText:'Players deleted.'}).waitFor();await idle();
+   assert.equal(posts,2);assert.equal(otherPosts,0);assert.equal(await confirm.isDisabled(),true);
+   assert.ok(await page.evaluate(()=>window.__rpInvalidations>=1));
+   await inspect();
+   page.once('dialog',async d=>{prompt=d.message();await d.dismiss()});await confirm.click();
+   assert.match(prompt,/Players: 0 · Contracts: 0/);assert.equal(posts,2);
+   console.log('RP_DESKTOP_RESET '+JSON.stringify({viewport:1440,mixedScopeBlocked:true,previewOnlyBlocked:true,cancel:true,wrongConfirmation:true,protected409:true,success:true,emptyPreview:true,resetPosts:posts,sportingPosts:otherPosts,syntheticApi:true}));
   });
   await scenario('support-admin-desktop',{authenticated:true},async page=>{
    const id='00000000-0000-4000-8000-000000000001',csrf='a'.repeat(64),actor={id:'synthetic-admin',email:'synthetic@example.invalid'};
@@ -492,6 +644,7 @@ try{
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');
   });
  });
+ await verifyRealPlayerReset(browser);
  await verifyCrestRendering(browser);
  await verifyCrestUniformity(browser);
  await verifyScoreboardSB23(browser);

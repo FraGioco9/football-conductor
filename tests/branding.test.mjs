@@ -328,7 +328,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/admin-public-preview.test.mjs","negative DEV route exposure",[["__~_dev__",4]]],
   ["tests/admin-world-isolation.test.mjs","negative public artifact allowlist",[["__~_dev__",1]]],
   ["tests/dev-preview-02c-isolation.test.mjs","negative debug artifact exposure",[["__~_dev__",1]]],
-  ["tests/dev-preview-02d-security.test.mjs","intentionally rejected legacy DEV artifact fixtures",[["__~_dev__",3]]],
+  ["tests/dev-preview-02d-security.test.mjs","intentionally rejected legacy DEV artifact fixtures (one parameterized namespace)",[["__~_dev__",1]]],
   ["tests/dev-standings-preview.test.mjs","negative retired DEV hooks and artifact exposure",[["~DevCalendarClockSnapshot",1],["__~_dev__",3],["data-~-competition-season-verified",1],["~CompetitionSeasonVerified",1],["~-dev-preview-toolbar",1],["~-dev-preview-label",1],["~-dev-preview-exit",1],["~DevClub",1],["~:club-",1],["~NavigationPreview",1],["~DevNavigationCatalogue",2]]],
   ["tests/admin-players-preview.test.mjs","Phase 3 history/seed compatibility and rejected next seed",[["~AdminGeneratorOptions",2],["~-auto-",2]]],
   ["tests/admin-settings.test.mjs","Phase 3 trial seed reproducibility",[]],
