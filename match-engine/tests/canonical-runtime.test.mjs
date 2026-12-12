@@ -1859,3 +1859,76 @@ test('SE-04B.38 tackle profile admission preserves exact legacy predicate and gu
  assert.equal(core.split('labTackleProfileInvalid(').length-1,1);
  console.log('SE_04B38_TACKLE_PROFILE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,allowed,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.39: ground lead, graded control and moving-receiver admission only.
+test('SE-04B.39 ground delivery admission preserves legacy predicates and pre-world rejection order',async()=>{
+ const {resolveLabGroundDeliveryAdmission,resolveLabResearchAdmissionScope,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidLead:typeof o.lead!=='boolean'||(o.lead&&(!o.latest||!o.feet||(!o.collective||id===null)&&id!=='pass-pair')),
+  invalidControl:!['legacy','motion','cushion'].includes(o.control)||o.control!=='legacy'&&!o.lead,
+  invalidMoving:typeof o.moving!=='boolean'||o.moving&&(!o.lead||id!=='pass-pair'||o.tackle!=='mixed'||o.collective)
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const latest of [false,true])for(const feet of [false,true])
+ for(const collective of [false,true])for(const lead of [false,true])for(const moving of [false,true])
+ for(const control of ['legacy','motion','cushion'])for(const tackle of ['mixed','standing']){
+  const o={latest,feet,collective,lead,control,moving,tackle};
+  const actual=resolveLabGroundDeliveryAdmission(resolveLabResearchAdmissionScope(id),o);
+  const expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;
+  configurations++;
+ }
+ const base={latest:true,feet:true,collective:false,lead:true,control:'motion',moving:true,tackle:'mixed'};
+ for(const id of ['pass-pair','duel-2v2',null,'forged-fixture'])for(const key of Object.keys(base))
+ for(const value of [undefined,null,0,1,'',false,'truthy']){
+  const o={...base,[key]:value};
+  const actual=resolveLabGroundDeliveryAdmission(resolveLabResearchAdmissionScope(id),o);
+  const expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const native={diagnosticLatestLabDynamics:true,diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true};
+ const pair={...native,diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home'};
+ const lead={...pair,diagnosticGroundLeadEnabled:true};
+ const leadError='Ground lead requires current native pass or collective session';
+ const controlError='Graded ground control requires current native ground lead';
+ const movingError='Moving ground receiver requires original native pass pair';
+ const cases=[
+  [{...native,diagnosticGroundLeadEnabled:true},leadError],
+  [{...pair,diagnosticGroundLeadEnabled:null},leadError],
+  [{...lead,diagnosticLatestLabDynamics:false},leadError],
+  [{...lead,diagnosticPlayerFootContactsEnabled:false},leadError],
+  [{...native,diagnosticCollectiveActions:true,diagnosticGroundLeadEnabled:true},leadError],
+  [{...pair,diagnosticGroundControlMode:'motion'},controlError],
+  [{...lead,diagnosticGroundControlMode:'forged'},controlError],
+  [{...pair,diagnosticMovingGroundReceiver:true},movingError],
+  [{...lead,diagnosticMovingGroundReceiver:null},movingError],
+  [{...lead,diagnosticMovingGroundReceiver:true,diagnosticDuelTackleProfile:'standing'},movingError],
+  [{...lead,diagnosticMovingGroundReceiver:true,diagnosticCollectiveActions:true},movingError],
+  [{...pair,diagnosticGroundLeadEnabled:null,diagnosticGroundControlMode:'forged',diagnosticMovingGroundReceiver:true},leadError],
+  [{...lead,diagnosticGroundControlMode:'forged',diagnosticMovingGroundReceiver:null},controlError],
+  [{...lead,diagnosticAutonomousFixtureActionEnabled:false,diagnosticGroundControlMode:'forged'},'Current LAB dynamics require original native action authority'],
+  [{...lead,diagnosticFirstTimeShot:true,diagnosticGroundControlMode:'forged'},'First-time shot requires canonical rolling-ball isolated shooter']
+ ];
+ for(const [options,message] of cases){
+  assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
+ }
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,4992);
+ assert.equal(comparisons,19968);assert.equal(edgeComparisons,588);
+ assert.equal(guardRejections,15);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const earlier=core.indexOf("throw new TypeError('Current LAB dynamics require original native action authority')");
+ const binding=core.indexOf('const labGroundDeliveryAdmission=resolveLabGroundDeliveryAdmission({',earlier);
+ const a=core.indexOf('if(labGroundDeliveryAdmission.invalidLead)',binding);
+ const b=core.indexOf('if(labGroundDeliveryAdmission.invalidControl)',a);
+ const c=core.indexOf('if(labGroundDeliveryAdmission.invalidMoving)',b);
+ const later=core.indexOf("throw new TypeError('Boolean opt-in required for private shoe physics')",c);
+ const world=core.indexOf('const world = new RAPIER.World(',later);
+ assert.ok(earlier>=0&&binding>earlier&&a>binding&&b>a&&c>b&&later>c&&world>later);
+ assert.equal(core.split('resolveLabGroundDeliveryAdmission(').length-1,1);
+ console.log('SE_04B39_GROUND_DELIVERY_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});

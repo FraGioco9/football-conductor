@@ -872,6 +872,17 @@ export function labTackleProfileInvalid({block,interception},{profile,bodyGuard,
    profile==='interception'?(!interception||directedDribble):profile!=='mixed'&&!directedDribble);
 }
 
+// SE-04B.39: classify the three original ground-delivery research requests.
+// This is admission metadata, not pass selection, reception or action authority.
+// Preserve raw truthiness; core still owns ordered rejection and native physics.
+export function resolveLabGroundDeliveryAdmission({ordinary,passPair},{latest,feet,collective,lead,control,moving,tackle}){
+ return freeze({
+  invalidLead:typeof lead!=='boolean'||(lead&&(!latest||!feet||(!collective||ordinary)&&!passPair)),
+  invalidControl:!['legacy','motion','cushion'].includes(control)||control!=='legacy'&&!lead,
+  invalidMoving:typeof moving!=='boolean'||moving&&(!lead||!passPair||tackle!=='mixed'||collective)
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
