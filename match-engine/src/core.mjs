@@ -17,7 +17,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -319,12 +319,15 @@ export function createEngine(RAPIER, input = {}, {
      (!labAdmissionScope.keeperSingleShot||!diagnosticSmallSidedBodyGuardEnabled)))
    throw new TypeError('Single-shot exercise requires the native keeper duel');
   if(labAdmissionScope.fullField&&!diagnosticCollectiveActions)throw new TypeError('Full field requires guarded native open play');
-  if(diagnosticSmallSidedSituation!==null){
-   resolveLabFixture(diagnosticSmallSidedSituation,
-   diagnosticSmallSidedSide,INITIAL_PLAYERS,{variantIndex:diagnosticSmallSidedVariantIndex,
+  // Bind the same raw fixture request for admission, exact shot start and
+  // later independent construction. No validation or physical state is cached.
+  const labFixtureRequest=bindLabFixtureRequest({variantIndex:diagnosticSmallSidedVariantIndex,
      carryRunwayStart:diagnosticCarryRunwayStart,bodyRelativeCarryStance:diagnosticBodyRelativeCarryStance,
      isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot,
      duelTackleProfile:diagnosticDuelTackleProfile,movingGroundReceiver:diagnosticMovingGroundReceiver});
+  if(diagnosticSmallSidedSituation!==null){
+   resolveLabFixture(diagnosticSmallSidedSituation,
+   diagnosticSmallSidedSide,INITIAL_PLAYERS,labFixtureRequest.options);
    if(!labFixtureExclusiveSourceAllowed({
       feet:diagnosticPlayerFootContactsEnabled,
       actions:diagnosticAutonomousFixtureActionEnabled,
@@ -406,14 +409,11 @@ export function createEngine(RAPIER, input = {}, {
     diagnosticResearchGoalkeeperSaveSide!==null))
    throw new TypeError('B06b isolated source-only native 60Hz halftime required');
   let scenario;
-  if(diagnosticIsolatedShotProfile==='tap-in'||diagnosticFirstTimeShot){
+  if(labFixtureRequest.requiresExactShotStart){
     // Manual presets retain their +/-48m limit. Only the already validated
     // isolated native shooter may start closer to the goal line, and only
     // at the exact deterministic stationary/rolling start for its side/seed.
-    const expected=resolveLabShotStart(diagnosticSmallSidedSide,INITIAL_PLAYERS,{
-      variantIndex:diagnosticSmallSidedVariantIndex,isolatedShotProfile:diagnosticIsolatedShotProfile,
-      firstTimeShot:diagnosticFirstTimeShot
-    });
+    const expected=resolveLabShotStart(diagnosticSmallSidedSide,INITIAL_PLAYERS,labFixtureRequest.options);
     const candidate=normalizeScenarioWithinBounds(input,{...BOUNDS,x:52.5-BALL_RADIUS});
     if(['preset','seed',...FIELDS].some(key=>candidate[key]!==expected[key]))
       throw new RangeError(diagnosticFirstTimeShot?'First-time shot requires canonical rolling start':'Tap-in requires the canonical stationary close-range start');
@@ -551,10 +551,7 @@ export function createEngine(RAPIER, input = {}, {
     !diagnosticAutonomousFixtureActionEnabled))
   throw new TypeError('CARRY setup requires bounded genuine private shoe source');
  const smallSided=resolveLabFixture(diagnosticSmallSidedSituation,
-   diagnosticSmallSidedSide,INITIAL_PLAYERS,{variantIndex:diagnosticSmallSidedVariantIndex,
-     carryRunwayStart:diagnosticCarryRunwayStart,bodyRelativeCarryStance:diagnosticBodyRelativeCarryStance,
-     isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot,
-     duelTackleProfile:diagnosticDuelTackleProfile,movingGroundReceiver:diagnosticMovingGroundReceiver});
+   diagnosticSmallSidedSide,INITIAL_PLAYERS,labFixtureRequest.options);
  // Locked carry exercises keep their experimental physical setup. Open
  // play uses the same ordinary ball and shoe physics for every fixture.
  const labInitialContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
