@@ -25,9 +25,11 @@ try{
  // source/config/output paths so Wrangler cannot embed differing temporary paths.
  // Preserve the first untouched package before creating the second; no normalization.
  const output=join(temp,'package'),freshBuildWorkspace=join(temp,'build-workspace');
- const a=await preparePreview({...target,output,freshBuildWorkspace});
+ const compilerEvidence:unknown[]=[];
+ const onCompilerEvidence=(entry:unknown)=>compilerEvidence.push(entry);
+ const a=await preparePreview({...target,output,freshBuildWorkspace,onCompilerEvidence});
  await rename(output,outputA);
- const b=await preparePreview({...target,output,freshBuildWorkspace});
+ const b=await preparePreview({...target,output,freshBuildWorkspace,onCompilerEvidence});
  await rename(output,outputB);
  assert.deepEqual(await verifyPreviewPackage(outputA),a);assert.deepEqual(await verifyPreviewPackage(outputB),b);
  assert.equal(a.sourceTree,sourceTree);assert.equal(b.sourceTree,sourceTree);
@@ -35,13 +37,16 @@ try{
  const first=new Map(a.files.map(x=>[x.path,x])),second=new Map(b.files.map(x=>[x.path,x]));
  const differences=[...new Set([...first.keys(),...second.keys()])].filter(p=>JSON.stringify(first.get(p))!==JSON.stringify(second.get(p)));
  const manifestBytesA=await readFile(join(outputA,'manifest.json')),manifestBytesB=await readFile(join(outputB,'manifest.json'));
- const report={head:sourceSha,tree:sourceTree,sourceSha256:hash(source),lockSha256:hash(await readFile(join(repository,'backend/package-lock.json'))),node:process.version,wrangler:JSON.parse(await readFile(join(repository,'backend/node_modules/wrangler/package.json'),'utf8')).version,manifestA:hash(manifestBytesA),manifestB:hash(manifestBytesB),manifestBytesIdentical:manifestBytesA.equals(manifestBytesB),independentFreshBuilds:true,identicalLogicalPaths:true,files:a.files.length,assetFiles:a.files.filter(x=>x.path.startsWith('assets/')).length,bundleFiles:a.files.filter(x=>x.path.startsWith('bundle/')).length,differences,syntheticTarget:true,publicationAuthorized:false};
+ assert.equal(compilerEvidence.length,2);
+ assert.deepEqual(compilerEvidence[0],compilerEvidence[1]);
+ console.log('RF04_README_GENERATOR_PROVENANCE '+JSON.stringify(compilerEvidence[0]));
+ const report={compilerEvidence,head:sourceSha,tree:sourceTree,sourceSha256:hash(source),lockSha256:hash(await readFile(join(repository,'backend/package-lock.json'))),node:process.version,wrangler:JSON.parse(await readFile(join(repository,'backend/node_modules/wrangler/package.json'),'utf8')).version,manifestA:hash(manifestBytesA),manifestB:hash(manifestBytesB),manifestBytesIdentical:manifestBytesA.equals(manifestBytesB),independentFreshBuilds:true,identicalLogicalPaths:true,files:a.files.length,assetFiles:a.files.filter(x=>x.path.startsWith('assets/')).length,bundleFiles:a.files.filter(x=>x.path.startsWith('bundle/')).length,differences,syntheticTarget:true,publicationAuthorized:false};
  await mkdir(evidence,{recursive:true});
  // Retain original manifest bytes and the exact non-executable README evidence
- // only when it diverges. Do not retain or modify either deployable package.
+ // on both success and failure. Do not retain or modify either deployable package.
  await writeFile(join(evidence,'manifest-a.json'),manifestBytesA);
  await writeFile(join(evidence,'manifest-b.json'),manifestBytesB);
- if(differences.includes('bundle/README.md')){
+ {
   for(const [label,dir,entry] of [['a',outputA,first.get('bundle/README.md')],['b',outputB,second.get('bundle/README.md')]] as const){
    assert.ok(entry,'Expected generated README in both packages');
    const raw=await readFile(join(dir,'bundle/README.md'));
