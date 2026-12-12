@@ -1,0 +1,40 @@
+name: CI-OPT V2.3-A1 isolated native equivalence witness
+on:
+  push:
+    branches: [ci/proof-v23-a1-d05-d07]
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require immutable diagnostic source and unchanged baseline
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "76745b5f5cd0bbc0ee5e6b0473082e485309f5b8"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/workflows/ci-opt-v23-a1-witness.yml match-engine/tests/.ci-opt-v23-a1-witness.mjs)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: match-engine/package-lock.json
+      - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+      - name: Execute original observers and independent determinism
+        run: |
+          set -o pipefail
+          node --test --test-name-pattern='D-05 active mirrored|D-07 all 60|U-03d current paired' match-engine/tests/isolated-dribble-touches.test.mjs | tee "$RUNNER_TEMP/a1-original.tap"
+      - name: Compare original independent worlds and shared world observers
+        run: |
+          node match-engine/tests/.ci-opt-v23-a1-witness.mjs "$RUNNER_TEMP/a1-original.tap" "$RUNNER_TEMP/a1-traces.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-opt-v23-a1-native-traces
+          path: |
+            ${{ runner.temp }}/a1-original.tap
+            ${{ runner.temp }}/a1-traces.json
+          retention-days: 7
