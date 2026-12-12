@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -1048,6 +1048,7 @@ export function createEngine(RAPIER, input = {}, {
     if(diagnosticNativeHalfTicks!==null&&!restarting)nativePlayedTicks++;
     const hands=collectiveObserver?keeperSnapshots():[];
     const distribution=hands.find(k=>k.distribution?.tick===tick)?.distribution??null;
+    const labKeeperSingleShotPhase=resolveLabKeeperSingleShotPhase(diagnosticKeeperSingleShot,keeperSingleShotTick);
     // Same tick, same private Rapier ball, exclusively from observed shoe
     // START. The ordinary physics and contact-only modes never kick.
     if(actionExecutor)actionExecutor.apply(tick,playerFrame,{
@@ -1060,7 +1061,7 @@ export function createEngine(RAPIER, input = {}, {
       suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||(diagnosticB06bNativeShotSide!==null&&(
        b06bGoalPending!==null||
        (b06bHalftimePlacement!==null&&b06bKickoff===null)))||
-       (diagnosticKeeperSingleShot&&keeperSingleShotTick!==null&&
+       (labKeeperSingleShotPhase==='recorded'&&
         shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)),
       suppressPhysicalBodyContact:smallBodyGuard?.snapshot()
        .lowerLegBallContacts.length>0||(smallBodyGuard?.snapshot().headBallContacts?.length??0)>0||(smallBodyGuard?.snapshot().aerialControlContacts?.length??0)>0||keeperDives.some(controller=>controller.snapshot().contact===true||controller.snapshot().catchState?.active===true||controller.snapshot().distribution?.tick===tick||controller.snapshot().boundedRelease?.tick===tick)
@@ -1094,7 +1095,7 @@ export function createEngine(RAPIER, input = {}, {
       ball:{position:body.translation(),velocity:body.linvel()},players:playerFrame.players,
       shoulderPlan:playerFrame.duelShoulder??null,torsoPairs:physical.nativeOpposingTorsoPairs,bodies:physical.bodies});
     }
-    if(diagnosticKeeperSingleShot&&keeperSingleShotTick===null){
+    if(labKeeperSingleShotPhase==='pending'){
      const shot=actionExecutor?.actionSnapshot();
      if(shot?.tick===tick&&shot.action==='shot'&&shot.playerId===labRuntimeContext.keeperSingleShotActorId&&
        shot.appliedByRapier===true&&shot.actualPhysicsImpulseApplied===true)keeperSingleShotTick=tick;

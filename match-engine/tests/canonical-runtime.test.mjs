@@ -2717,3 +2717,33 @@ test('SE-04B.54 LAB runtime delivery evidence flags preserve original native sna
  assert.ok(core.includes('...(labRuntimeDeliveryEvidence.reception?{reception:actionExecutor?.latestReceptionSnapshot()??null}:{})'));
  console.log('SE_04B54_RUNTIME_DELIVERY_EVIDENCE_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.55: exercise lifecycle predicates, not independent physics worlds.
+test('SE-04B.55 isolated keeper single-shot phase preserves original native witness gates',async()=>{
+ const {resolveLabKeeperSingleShotPhase}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const enabled of [false,true])for(const recordedTick of [null,0,1,42]){
+  const phase=resolveLabKeeperSingleShotPhase(enabled,recordedTick);
+  assert.equal(phase==='pending',enabled&&recordedTick===null);comparisons++;
+  assert.equal(phase==='recorded',enabled&&recordedTick!==null);comparisons++;
+  for(const starts of [[],['away-10'],['home-10']]){
+   assert.equal(phase==='recorded'&&starts.includes('home-10'),enabled&&recordedTick!==null&&starts.includes('home-10'));comparisons++;
+  }
+  configurations++;
+ }
+ assert.equal(configurations,8);assert.equal(comparisons,40);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const admission=core.indexOf('const labIsolatedExerciseAdmission=resolveLabIsolatedExerciseAdmission(');
+ const step=core.indexOf('function step(playerFrame,restartPlacement=null)');
+ const binding=core.indexOf('const labKeeperSingleShotPhase=resolveLabKeeperSingleShotPhase(');
+ const apply=core.indexOf('if(actionExecutor)actionExecutor.apply(',binding);
+ const witness=core.indexOf("if(labKeeperSingleShotPhase==='pending'){",apply);
+ assert.ok(admission>=0&&step>admission&&binding>step&&apply>binding&&witness>apply);
+ assert.equal(core.split('resolveLabKeeperSingleShotPhase(').length-1,1);
+ assert.ok(core.includes("(labKeeperSingleShotPhase==='recorded'&&"));
+ assert.ok(core.includes('shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)'));
+ assert.ok(core.includes("shot?.tick===tick&&shot.action==='shot'&&shot.playerId===labRuntimeContext.keeperSingleShotActorId&&"));
+ assert.ok(core.includes('shot.appliedByRapier===true&&shot.actualPhysicsImpulseApplied===true)keeperSingleShotTick=tick;'));
+ console.log('SE_04B55_KEEPER_SINGLE_SHOT_PHASE_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});

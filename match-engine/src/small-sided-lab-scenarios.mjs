@@ -1052,6 +1052,13 @@ export function resolveLabRuntimeDeliveryEvidenceContext({firstTimeShot,shotProf
  });
 }
 
+// SE-04B.55: translate the isolated keeper exercise lifecycle only.
+// The native core still owns the original actual shoe-start suppression,
+// current-tick shot/actor/impulse witness and the recorded tick mutation.
+export function resolveLabKeeperSingleShotPhase(enabled,recordedTick){
+ return !enabled?'disabled':recordedTick===null?'pending':'recorded';
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
