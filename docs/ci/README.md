@@ -1,5 +1,12 @@
 # CI and QA — current operating guide
 
+## CI-OPT V2.4-A2 — scheduling candidate (2026-12-12)
+
+- Baseline exact head 88101c0900447552267736e5409f640928f497d8, General 48918377171: 321s / 1203 job-seconds (20.05 runner-min), 6/6 PASS. CLI file arguments are alphabetically sorted in a local Node 22.16.0 probe; explicit Node test.run files preserve priority in that probe. Hosted Node 22 probe and ABBA evidence required before performance certification.
+- General engine only: derive the full canonical npm test inventory, prioritize the measured heavy small-sided suite, preserve Node CLI default concurrency (true) and process isolation. Fail closed on missing/duplicate file summaries or any unsuccessful suite/aggregate. Emit exact execution inventory. FULL/local npm command, all 66 source test files, simulation code and cases unchanged. No test-name filter, retry, extra General runner or persistent cache.
+- Transfer the intact DEV-PREVIEW-02C contract from backend to source, before npm. Keep all other partitions, actual lane gate, RF-04 two independent fresh builds and upload, both runtime profiles, Reset Players, branding, GEN-04, security, FULL workflow and ownership unchanged. No GEN-02/03 consolidation.
+- Pending exact-head General 6/6, 38 Site / 30 Worker / 487 ownership, 66 engine / 870 cases (same two historical skips), all existing markers and negatives, controlled ABBA actual scheduling and coverage equivalence, 240–300s and <=1203 job-seconds. Draft/HOLD; no performance claim until measured.
+
 ## CI-OPT V2.2 — benchmark candidate (2026-12-11)
 
 - Preserve certified V2.1 exact-head `a0799a71aaa3505589e4243d33abdcff06afc4a4` as functional and benchmark reference. Move Preview 02C from engine to backend, DEV Match Simulator from engine to source; all inventories and native simulations remain unchanged. The lane contract explicitly checks the new placements; General workflow and FULL Regression workflow unchanged.
