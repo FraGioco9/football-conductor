@@ -815,6 +815,19 @@ export function resolveLabSetupOptions(situation,{variantIndex,carryRunwayStart,
   interceptionStart:duelTackleProfile==='interception',blockStart:duelTackleProfile==='block',movingGroundReceiver};
 }
 
+// SE-04B.34: fixture construction adapters; never grant gameplay authority.
+ // Null alone denotes an ordinary world. Keep both original core call sites
+ // (admission and construction), their order, and special shot validation.
+export function resolveLabFixture(situation,side,canonicalPlayers,options){
+ return situation===null?null:smallSidedSetup(situation,side,canonicalPlayers,resolveLabSetupOptions(situation,options));
+}
+
+export function resolveLabShotStart(side,canonicalPlayers,{variantIndex,isolatedShotProfile,firstTimeShot}){
+ return smallSidedSetup('shot-solo',side,canonicalPlayers,{
+  variantIndex,tapInStart:isolatedShotProfile==='tap-in',firstTimeShot
+ }).ball;
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

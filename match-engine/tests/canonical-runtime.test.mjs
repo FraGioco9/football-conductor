@@ -1476,10 +1476,13 @@ test('SE-04B.31 LAB setup option mapping preserves both original fixture constru
  assert.equal(situations.length,20);assert.equal(configurations,15360);
  assert.equal(comparisons,138240);assert.equal(fixtureComparisons,176);
  const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
- assert.equal(core.split('resolveLabSetupOptions(diagnosticSmallSidedSituation,').length-1,2);
- assert.equal(core.split('smallSidedSetup(diagnosticSmallSidedSituation,').length-1,2);
+ // B.34 moves the same two mapping calls behind a single fixture adapter.
+ const lab=readFileSync(new URL('../src/small-sided-lab-scenarios.mjs',import.meta.url),'utf8');
+ assert.equal(core.split('resolveLabFixture(diagnosticSmallSidedSituation,').length-1,2);
+ assert.ok(lab.includes('smallSidedSetup(situation,side,canonicalPlayers,resolveLabSetupOptions(situation,options))'));
  assert.ok(core.includes('if(diagnosticSmallSidedSituation!==null){'));
- assert.ok(core.includes('const smallSided=diagnosticSmallSidedSituation===null?null:'));
+ assert.ok(core.includes('const smallSided=resolveLabFixture(diagnosticSmallSidedSituation,'));
+ assert.ok(lab.includes('return situation===null?null:smallSidedSetup('));
  assert.ok(!core.includes('rotatedCarryDuel:diagnosticBodyRelativeCarryStance'));
  console.log('SE_04B31_SETUP_OPTIONS_BOUNDARY '+JSON.stringify({situations:situations.length,configurations,comparisons,fixtureComparisons,independentWorldMatches:0,status:'PASS'}));
 });
@@ -1575,4 +1578,58 @@ test('SE-04B.33 early research scope preserves strict predicates and pre-world e
  for(const key of ['ordinary','isolatedShot','passPair','soloCarry','dribbleDuel'])assert.ok(early.includes('labResearchAdmissionScope.'+key));
  assert.ok(!/diagnosticSmallSidedSituation\s*(?:===|!==)/.test(early));
  console.log('SE_04B33_RESEARCH_ADMISSION_SCOPE_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:inputs.length,comparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.34: equivalent fixture construction and shot start, not native world matches.
+test('SE-04B.34 fixture construction adapters preserve both phases and exact shot start',async()=>{
+ const {smallSidedSetup,resolveLabFixture,resolveLabShotStart,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const defaults={variantIndex:0,carryRunwayStart:false,bodyRelativeCarryStance:false,isolatedShotProfile:'power',firstTimeShot:false,duelTackleProfile:'mixed',movingGroundReceiver:false};
+ const legacy=(id,side,players,o)=>id===null?null:smallSidedSetup(id,side,players,{variantIndex:o.variantIndex,carryRunwayStart:o.carryRunwayStart,rotatedCarryDuel:o.bodyRelativeCarryStance&&id==='dribble-1v1',tapInStart:o.isolatedShotProfile==='tap-in',firstTimeShot:o.firstTimeShot,shoulderStart:o.duelTackleProfile==='shoulder',interceptionStart:o.duelTackleProfile==='interception',blockStart:o.duelTackleProfile==='block',movingGroundReceiver:o.movingGroundReceiver});
+ let fixtures=0,fixtureComparisons=0,shotComparisons=0,ordinaryConfigurations=0,rejections=0;
+ for(const side of ['home','away'])for(const variantIndex of [0,9,19,29]){
+  const specs=[...situations.map(id=>[id,'mixed']),['pass-pair','interception'],['defender-1v1','block']];
+  for(const [id,duelTackleProfile] of specs){
+   const o={...defaults,variantIndex,duelTackleProfile};
+   const expected=legacy(id,side,INITIAL_PLAYERS,o);
+   const admission=resolveLabFixture(id,side,INITIAL_PLAYERS,o);
+   const construction=resolveLabFixture(id,side,INITIAL_PLAYERS,o);
+   assert.deepEqual(admission,expected);fixtureComparisons++;
+   assert.deepEqual(construction,expected);fixtureComparisons++;
+   assert.notEqual(admission,construction);
+   fixtures++;
+  }
+ }
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<30;variantIndex++)
+ for(const [isolatedShotProfile,firstTimeShot] of [['tap-in',false],['power',true],['tap-in',true]]){
+  assert.deepEqual(resolveLabShotStart(side,INITIAL_PLAYERS,{variantIndex,isolatedShotProfile,firstTimeShot}),
+   smallSidedSetup('shot-solo',side,INITIAL_PLAYERS,{variantIndex,tapInStart:isolatedShotProfile==='tap-in',firstTimeShot}).ball);
+  shotComparisons++;
+ }
+ for(const side of [null,'home']){
+  assert.equal(resolveLabFixture(null,side,null,null),null);ordinaryConfigurations++;
+ }
+ const cases=[
+  ['forged-fixture','home',INITIAL_PLAYERS,defaults],
+  [undefined,'home',INITIAL_PLAYERS,defaults],
+  ['pass-pair','other',INITIAL_PLAYERS,defaults],
+  ['pass-pair','home',[],defaults],
+  ['pass-pair','home',INITIAL_PLAYERS,{...defaults,variantIndex:30}],
+  ['keeper-1v1','home',INITIAL_PLAYERS,{...defaults,movingGroundReceiver:true}]
+ ];
+ for(const args of cases){
+  let expected;
+  try{legacy(...args);}catch(e){expected={name:e.name,message:e.message};}
+  assert.ok(expected);assert.throws(()=>resolveLabFixture(...args),expected);rejections++;
+ }
+ assert.equal(fixtures,176);assert.equal(fixtureComparisons,352);assert.equal(shotComparisons,180);
+ assert.equal(ordinaryConfigurations,2);assert.equal(rejections,6);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.equal(core.split('resolveLabFixture(diagnosticSmallSidedSituation,').length-1,2);
+ assert.equal(core.split('resolveLabShotStart(diagnosticSmallSidedSide,').length-1,1);
+ assert.ok(!core.includes('smallSidedSetup('));assert.ok(!core.includes('resolveLabSetupOptions('));
+ assert.ok(core.includes('normalizeScenarioWithinBounds(input,{...BOUNDS,x:52.5-BALL_RADIUS})'));
+ assert.ok(core.includes("['preset','seed',...FIELDS].some(key=>candidate[key]!==expected[key])"));
+ console.log('SE_04B34_FIXTURE_CONSTRUCTION_BOUNDARY '+JSON.stringify({fixtures,fixtureComparisons,shotComparisons,ordinaryConfigurations,rejections,independentWorldMatches:0,status:'PASS'}));
 });
