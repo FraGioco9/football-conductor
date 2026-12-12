@@ -1087,6 +1087,15 @@ export function labB06bNativeShotAdmissionInvalid({nativeShotSide,halftimeTick,g
      blockedLane||wideCross);
 }
 
+// SE-04B.59: private B06b opening and goal-restart option admission only.
+// Keep these independent, in the original guard order, without native authority.
+export function labB06bOpeningAdmissionInvalid(openingKickoff,halftimeTick){
+ return typeof openingKickoff!=='boolean'||(openingKickoff&&halftimeTick===null);
+}
+export function labB06bGoalRestartAdmissionInvalid(goalRestart,halftimeTick,openingKickoff){
+ return typeof goalRestart!=='boolean'||(goalRestart&&(halftimeTick===null||openingKickoff));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

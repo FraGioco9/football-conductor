@@ -2838,3 +2838,30 @@ test('SE-04B.58 B06b private native shot admission preserves exact original guar
  assert.ok(core.includes('wideCross:diagnosticResearchShotWideCross}))'));
  console.log('SE_04B58_B06B_NATIVE_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.59: compare original opening and goal-restart guards without constructing worlds.
+test('SE-04B.59 B06b opening and goal restart admission preserve original ordered guards',async()=>{
+ const {labB06bOpeningAdmissionInvalid,labB06bGoalRestartAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const flags=[false,true,null,undefined,0,1,'true'];
+ for(const openingKickoff of flags)for(const goalRestart of flags)
+  for(const halftimeTick of [null,undefined,0,119,120,162000,162001]){
+   const originalOpening=typeof openingKickoff!=='boolean'||(openingKickoff&&halftimeTick===null);
+   const originalRestart=typeof goalRestart!=='boolean'||(goalRestart&&(halftimeTick===null||openingKickoff));
+   assert.equal(labB06bOpeningAdmissionInvalid(openingKickoff,halftimeTick),originalOpening);comparisons++;
+   assert.equal(labB06bGoalRestartAdmissionInvalid(goalRestart,halftimeTick,openingKickoff),originalRestart);comparisons++;
+   configurations++;
+  }
+ assert.equal(configurations,343);assert.equal(comparisons,686);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const opening=core.indexOf('if(labB06bOpeningAdmissionInvalid(diagnosticB06bOpeningKickoffEnabled,diagnosticB06bHalftimeTick))');
+ const openingError=core.indexOf("throw new TypeError('B06b opening requires original private regulation opt-in');");
+ const restart=core.indexOf('if(labB06bGoalRestartAdmissionInvalid(diagnosticB06bGoalRestartEnabled,diagnosticB06bHalftimeTick,diagnosticB06bOpeningKickoffEnabled))');
+ const restartError=core.indexOf("throw new TypeError('B06b goal restart needs isolated non-opening regulation source');");
+ const shot=core.indexOf('if(labB06bNativeShotAdmissionInvalid({');
+ assert.ok(opening>=0&&openingError>opening&&restart>openingError&&restartError>restart&&shot>restartError);
+ assert.equal(core.split('labB06bOpeningAdmissionInvalid(').length-1,1);
+ assert.equal(core.split('labB06bGoalRestartAdmissionInvalid(').length-1,1);
+ console.log('SE_04B59_B06B_RESTART_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
