@@ -1,0 +1,176 @@
+// SE-04B.10: live collective movement and goalkeeper geometry.
+// Independent of fixture IDs, exercise requests and physical authority.
+import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
+const freeze=Object.freeze;
+const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+
+export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1}){
+ validateAttackPolarity(attackPolarity);
+ if(!player||!['home','away'].includes(player.team)||!Array.isArray(opponents)||!Array.isArray(reserved)||!reserved.every(p=>[p.x,p.y].every(Number.isFinite))||
+    ![player.x,player.y,ball?.x,ball?.y].every(Number.isFinite)||
+    !opponents.every(p=>p.team!==player.team&&[p.x,p.y].every(Number.isFinite)))
+  throw new TypeError('Live teammate support geometry required');
+ const dir=attackDirection(player.team,attackPolarity);
+ const lateral=Math.abs(player.y-ball.y)>0.1?Math.sign(player.y-ball.y):ball.y>=0?-1:1;
+ const candidates=[];
+ const evaluate=(x,y)=>{
+  x=bounded(x,-51.99,51.99);y=bounded(y,-33.49,33.49);
+  const dx=x-ball.x,dy=y-ball.y,d=Math.hypot(dx,dy),forward=dir*dx;
+  if(d<3||d>25||forward< -3||reserved.some(p=>Math.hypot(p.x-x,p.y-y)<1.8))return;
+  const lane=Math.min(150,...opponents.map(p=>{
+   const u=bounded(((p.x-ball.x)*dx+(p.y-ball.y)*dy)/(d*d),0,1);
+   return Math.hypot(p.x-ball.x-u*dx,p.y-ball.y-u*dy);
+  }));
+  const separation=Math.min(150,...opponents.map(p=>Math.hypot(p.x-x,p.y-y)));
+  const travel=Math.hypot(x-player.x,y-player.y);
+  const safe=lane>=1.9&&separation>=1.6;
+  const score=Math.min(lane,8)*1.2+Math.min(separation,8)*0.65+Math.min(forward,8)*0.30-travel*0.8-Math.abs(d-7)*0.12;
+  candidates.push({x,y,lane,separation,travel,safe,score});
+ };
+ // Prefer holding an already useful position; otherwise compare both
+ // lateral sides, forward and short backward support, including near lines.
+ evaluate(player.x,player.y);
+ for(const forward of [2.5,5,0,-2.5])for(const width of [4.5,7])for(const side of [lateral,-lateral])
+  evaluate(ball.x+dir*forward,ball.y+side*width);
+ candidates.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.score-a.score||a.travel-b.travel);
+ const best=candidates[0];
+ if(!best)return freeze({target:freeze({x:player.x,y:player.y}),safeLane:false,decisionOnly:true,officialPossession:false});
+ return freeze({target:freeze({x:best.x,y:best.y}),safeLane:best.safe,laneClearanceM:best.lane,
+  opponentGapM:best.separation,decisionOnly:true,officialPossession:false});
+}
+
+export function planNativeDefense({player,ball,velocity,opponents,owner,primary=true,reserved=[],coveredReceivers=[],attackPolarity=1}){
+ validateAttackPolarity(attackPolarity);
+ if(!player||!owner||owner.team===player.team||!Array.isArray(opponents)||
+    !opponents.some(p=>p.id===owner.id)||!['home','away'].includes(player.team)||
+    ![player.x,player.y,owner.x,owner.y,ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite))
+  throw new TypeError('Live opposing control required');
+ const dir=attackDirection(player.team,attackPolarity),goalX=-dir*52.5;
+ const bx=bounded(ball.x+velocity.x*0.15,-51.75,51.75),by=bounded(ball.y+velocity.y*0.15,-33.25,33.25);
+ const dx=goalX-bx,dy=-by,d=Math.max(0.01,Math.hypot(dx,dy));
+ const gx=dx/d,gy=dy/d;
+ const receiver=opponents.filter(p=>p.id!==owner.id&&p.role!=='goalkeeper'&&!coveredReceivers.includes(p.id))
+  .sort((a,b)=>Math.hypot(a.x-goalX,a.y)-Math.hypot(b.x-goalX,b.y)||a.y-b.y||attackPolarity*(a.x-b.x))[0];
+ const target=(x,y)=>freeze({x:bounded(x,-51.99,51.99),y:bounded(y,-33.49,33.49)});
+ if(!primary){
+  // If a second opponent is available, cover the actual passing lane.
+  // Otherwise screen behind the pressing teammate, away from his feet.
+  const lateral=Math.abs(player.y-by)>0.1?Math.sign(player.y-by):by>=0?-1:1;
+  const preferred=receiver?target(bx+(receiver.x-bx)*0.65,by+(receiver.y-by)*0.65):
+   target(bx+gx*3.0,by+gy*3.0+lateral*2.2);
+  const candidates=[preferred];
+  for(const depth of [3,5,7,9])for(const width of [2.2,4.4,6.6,8.8])for(const side of [lateral,-lateral])candidates.push(target(bx+gx*depth,by+gy*depth+side*width));
+  const covered=candidates.find(c=>reserved.every(p=>Math.hypot(p.x-c.x,p.y-c.y)>=1.8))??target(player.x,player.y);
+  return freeze({kind:'cover-pass',target:covered,...(receiver&&covered===preferred?{coveredReceiverId:receiver.id}:{}),decisionOnly:true,officialPossession:false});
+ }
+ const gap=Math.hypot(player.x-ball.x,player.y-ball.y);
+ const goalSide=(player.x-bx)*gx+(player.y-by)*gy;
+ // Never chase through the carrier's body simply to get to the ball.
+ // Close down when already goal-side and near; otherwise regain shape.
+ const close=goalSide>=-0.15&&gap<=1.8;
+ const standOff=close?0.40:1.15;
+ const shade=receiver?bounded((receiver.y-by)*0.10,-0.40,0.40):0;
+ return freeze({kind:'press-ball',target:target(bx+gx*standOff,by+gy*standOff+(close?0:shade)),
+  mode:close?'close-down':'contain',decisionOnly:true,officialPossession:false});
+}
+
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1){
+ validateAttackPolarity(attackPolarity);
+ if(!Array.isArray(players)||players.length<1||players.length>22||
+    new Set(players.map(p=>p.id)).size!==players.length||
+    !players.every(p=>['home','away'].includes(p.team)&&[p.x,p.y].every(Number.isFinite))||
+    ![ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite)||!Array.isArray(goalkeepers)||
+    !goalkeepers.every(p=>['home','away'].includes(p.team)&&[p.x,p.y].every(Number.isFinite)))
+  throw new TypeError('Live physical outfield participants required');
+ const bx=bounded(ball.x+velocity.x*0.18,-51.75,51.75);
+ const by=bounded(ball.y+velocity.y*0.18,-33.25,33.25);
+ const target=(x,y)=>freeze({x:bounded(x,-51.99,51.99),y:bounded(y,-33.49,33.49)});
+ const gap=p=>Math.hypot(p.x-bx,p.y-by);
+ const result={};
+ for(const team of ['home','away']){
+  const own=players.filter(p=>p.team===team).sort((p,q)=>gap(p)-gap(q)||p.y-q.y||attackPolarity*(p.x-q.x));
+  if(!own.length)continue;
+  const rival=players.filter(p=>p.team!==team).sort((p,q)=>gap(p)-gap(q))[0];
+  const owner=control?.kind==='controlled'?players.find(p=>p.id===control.playerId):null;
+  const runner=own.find(p=>p.id===owner?.id)??own[0],dir=attackDirection(team,attackPolarity);
+  const rivalNear=owner?owner.team!==team:!!rival&&gap(rival)<=1.15&&gap(rival)+0.15<gap(runner);
+  const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
+  const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
+  const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
+  const defending=owner&&owner.team!==team;
+  result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
+   target:target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
+  const reserved=[result[runner.id].target],coveredReceivers=[];
+  for(const p of own.filter(p=>p.id!==runner.id)){
+   if(defending){
+    result[p.id]=planNativeDefense({player:p,ball,velocity,opponents:opposition,owner,primary:false,reserved,coveredReceivers,attackPolarity});
+    reserved.push(result[p.id].target);
+    if(result[p.id].coveredReceiverId)coveredReceivers.push(result[p.id].coveredReceiverId);
+    continue;
+   }
+   const lateral=Math.abs(p.y-by)>0.1?Math.sign(p.y-by):by>=0?-1:1;
+   // Defensive cover stays separate; attacking support searches open
+   // lanes against all physically active opponents, including the keeper.
+   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity});
+   result[p.id]=freeze({kind:rivalNear?'press-ball':'support-run',
+    target:support?.target??target(bx-dir*2.5,by+lateral*4.5),
+    ...(support?{support}:{}),decisionOnly:true,officialPossession:false});
+   reserved.push(result[p.id].target);
+  }
+ }
+ return freeze(result);
+}
+
+export const planCollectiveSupport=planNativeSupport;
+export const planCollectiveDefense=planNativeDefense;
+export const planCollectiveApproaches=planNativeFootballMovement;
+
+export const NATIVE_HIGH_HAND_MAX_Z=2.40;
+export function planNativeKeeperHighIntercept(keeper,ball,velocity,attackPolarity=1){
+ if(!keeper||keeper.role!=='goalkeeper'||![keeper.x,keeper.y,ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite)||ball.z<0.30)return null;
+ const dir=attackDirection(keeper.team,attackPolarity);
+ for(const [height,handHeight] of [[NATIVE_HIGH_HAND_MAX_Z+0.20,NATIVE_HIGH_HAND_MAX_Z],[2.05,2.05]]){
+  const disc=velocity.z*velocity.z+19.62*(ball.z-height);
+  if(disc<0)continue;
+  const eta=(velocity.z+Math.sqrt(disc))/9.81;
+  if(!(eta>=0.08&&eta<=2.6))continue;
+  const x=ball.x+velocity.x*eta,y=ball.y+velocity.y*eta;
+  if(-dir*x<36.2||-dir*x>52.1||Math.abs(y)>19.8)continue;
+  const gap=Math.hypot(x-keeper.x,y-keeper.y);
+  if(gap>1.4+Math.min(7*eta,Math.hypot(keeper.vx??0,keeper.vy??0)*eta+4.5*eta*eta))continue;
+  // Near-term extended reach must fit the existing glove speed and
+  // reach envelope; otherwise keep the original lower forecast.
+  if(handHeight>2.05&&eta<=0.85&&Math.hypot(x-keeper.x-dir*0.35,y-keeper.y,handHeight-0.85)>Math.min(2.65,8.5*Math.max(6,Math.min(51,Math.round(eta*60)))/60)+0.30)continue;
+  return freeze({point:freeze({x,y,z:handHeight}),ballCentreZ:height,target:freeze({x:bounded(x-dir*0.35,-51.99,51.99),y}),eta,decisionOnly:true,officialPossession:false});
+ }
+ return null;
+}
+
+export function planNativeKeeperCloseDown(keeper,attacker,ball,velocity,attackPolarity=1){
+ validateAttackPolarity(attackPolarity);
+ if(!keeper||!attacker||!['home','away'].includes(keeper.team)||!['home','away'].includes(attacker.team)||attacker.team===keeper.team||
+    ![keeper.x,keeper.y,attacker.x,attacker.y,ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite))return null;
+ const dir=-attackDirection(keeper.team,attackPolarity),gap=Math.hypot(ball.x-keeper.x,ball.y-keeper.y);
+ if(dir*ball.x<36||dir*ball.x>=52.39||Math.abs(ball.y)>20.16||
+    ball.z>0.5||Math.hypot(velocity.x,velocity.y,velocity.z)>6||
+    Math.hypot(ball.x-attacker.x,ball.y-attacker.y)>2.2||gap>7)return null;
+ const lead=bounded(gap/16,0,0.25);
+ const bx=ball.x+velocity.x*lead,by=ball.y+velocity.y*lead;
+ // Stay on the goal side until close enough for the physical challenge.
+ return freeze({x:bounded(bx+dir*0.65,-51.99,51.99),
+  y:bounded(by,-20.16,20.16)});
+}
+
+export function resolveNativeCollectiveKeeperIntent(player,{control,players,activeIds,ball,ballPosition,velocity,attackPolarity,baseline}={}){
+ const destination=target=>freeze({kind:'destination',target});
+ if(player.role==='goalkeeper'){
+  if(control?.keeperHold?.keeperId===player.id)return freeze({kind:'hold-current'});
+  const rival=players.filter(q=>activeIds.has(q.id)&&q.team!==player.team).sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)||a.id.localeCompare(b.id))[0];
+  const delivery=control?.delivery;
+  const high=delivery?.team!==player.team&&(delivery?.kind==='cross'||delivery?.lofted===true)?planNativeKeeperHighIntercept(player,ballPosition,velocity,attackPolarity):null;
+  if(high)return destination(high.target);
+  const close=delivery?.kind!=='shot'?planNativeKeeperCloseDown(player,rival,ballPosition,velocity,attackPolarity):null;
+  return destination(close??baseline(player.team,ball,attackPolarity));
+ }
+ return null;
+}

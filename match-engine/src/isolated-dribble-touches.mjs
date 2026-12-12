@@ -49,7 +49,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
     new Set(activeIds).size!==activeIds.length||new Set(outfieldIds).size!==outfieldIds.length||
     !outfieldIds.every(id=>activeIds.includes(id)))throw new TypeError('Active physical participants required');
  let witness=null,delivery=null,getUpUntil={},shoulderByPlayer={},lastInterventions={},lastBlock=null,blockCount=0,latest=Object.freeze({tick:0,...observeDuelBallControl(),delivery:null,getUpUntil:Object.freeze({}),shoulderByPlayer:Object.freeze({}),lastInterventions:Object.freeze({}),lastBlock:null,blockCount:0,keeperHold:null,keeperDistribution:null});
- function observe({tick,players,ball,starts,active,bodyStarts=[],bodyActive=[],action,physicalChallengeReleased=false,shoulderPlans=[],torsoPairs=[],bodies=[],beforeBallVelocity=null,afterSolverVelocity=null,keeperStates=[],attackPolarity=1,headStarts=[],headActive=[],aerialControlStarts=[],aerialControlActive=[],otherSurfaceContact=false,exclusiveShoeStart=true,nativeCarryContactEvents=[],nativePairedFeet=null}){
+ function observe({tick,players,ball,starts,active,bodyStarts=[],bodyActive=[],action,reception=null,physicalChallengeReleased=false,shoulderPlans=[],torsoPairs=[],bodies=[],beforeBallVelocity=null,afterSolverVelocity=null,keeperStates=[],attackPolarity=1,headStarts=[],headActive=[],aerialControlStarts=[],aerialControlActive=[],otherSurfaceContact=false,exclusiveShoeStart=true,nativeCarryContactEvents=[],nativePairedFeet=null}){
   validateAttackPolarity(attackPolarity);
   if(attackPolarity!==1&&activeIds.length!==22)throw new TypeError('Reversed control observation requires full-field native participants');
   if(tick!==latest.tick+1)throw new TypeError('Consecutive native control ticks required');
@@ -82,6 +82,35 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
      Number.isFinite(phase.calibratedTargetSpeedMps)&&phase.controlledTargetSpeedMps<=phase.calibratedTargetSpeedMps&&
      phase.controlledTargetSpeedMps>0&&phase.calibratedTargetSpeedMps>5?phase.calibratedTargetSpeedMps:null;
     witness={playerId:action.playerId,tick,...(sprintTargetMps!==null?{sprintTargetMps}:{})};
+   }
+  }
+  // An actual graded first touch may seed the existing provisional Carry
+  // lifecycle, but only when the original delivery, exclusive contact and
+  // current ball motion all agree. It is not a new Carry event or impulse.
+  if(!witness&&!real&&action?.tick!==tick&&!latest.keeperHold&&
+     mask.includes('carry')&&mask.includes('reception')&&
+     !otherSurfaceContact&&!bodyStarts.length&&!bodyActive.length&&
+     !headStarts.length&&!headActive.length&&!aerialControlStarts.length&&!aerialControlActive.length&&
+     exclusiveShoeStart&&starts.length===1&&active.length===1&&starts[0]===active[0]&&
+     reception?.tick===tick&&reception.actorId===starts[0]&&
+     reception.nativeExclusiveShoeStart===true&&reception.originalRapierBallBody===true&&
+     reception.actualPhysicsImpulseApplied===true&&reception.officialPossession===false&&
+     reception.deliveryKind==='pass'&&reception.groundReceivingQuality?.quality>0&&
+     ['motion','cushion'].includes(reception.groundControlMode)&&
+     latest.delivery?.kind==='pass'&&!latest.delivery.lofted&&
+     latest.delivery.tick===reception.originalPassTick&&
+     latest.delivery.playerId===reception.originalPassActorId&&
+     latest.delivery.recipientId===reception.actorId&&latest.delivery.team===reception.team){
+   const actor=participants.find(p=>p.id===reception.actorId&&p.team===reception.team);
+   const b=ball?.position,v=ball?.velocity,post=reception.realPostBallVelocity;
+   if(actor&&[actor.x,actor.y,actor.vx,actor.vy,b?.x,b?.y,b?.z,v?.x,v?.y,v?.z,
+      post?.x,post?.y,post?.z].every(Number.isFinite)&&
+      Math.hypot(v.x-post.x,v.y-post.y,v.z-post.z)<=1e-6&&
+      Math.hypot(v.x-actor.vx,v.y-actor.vy)<=2.5&&
+      Math.hypot(b.x-actor.x+(v.x-actor.vx)*.20,b.y-actor.y+(v.y-actor.vy)*.20)<=1.15){
+    // observeNativeBallControl below still applies its actual ball height,
+    // speed and gap gates. Subsequent touches use the ordinary Carry path.
+    witness={playerId:actor.id,tick};
    }
   }
   // A confirmed uninterrupted native shoe episode can establish the same
@@ -959,4 +988,36 @@ export function dribbleReleaseApproach(player,ball,release){
  const ux=gap>0.05?dx/gap:release.forward,uy=gap>0.05?dy/gap:0;
  return Object.freeze({x:clamp(ball.x-0.20*ux,-51.99,51.99),
   y:clamp(ball.y-0.20*uy,-33.49,33.49)});
+}
+
+// SE-04B.3: destination-only priority for observed duel interventions.
+// The old directed and collective callers differ in balance precedence;
+// preserve that explicit ordering, without depending on fixture identity.
+export function resolveNativeDuelPriorityIntent({gettingUp=false,balance=null,balanceFirst=false,collect=null,release=null,slide=null,shoulder=null}={}){
+ const hold=()=>Object.freeze({kind:'hold-current'});
+ const destination=target=>Object.freeze({kind:'destination',target});
+ if(balanceFirst&&balance)return destination(balance.target);
+ if(gettingUp)return hold();
+ if(balance)return destination(balance.target);
+ if(collect)return destination(collect());
+ if(release)return destination(release());
+ if(slide?.phase==='slide')return destination(slide.plan.target);
+ if(slide?.phase==='recovery'&&!slide.canPursueDuringRecovery)return hold();
+ if(shoulder)return destination(shoulder.target);
+ return null;
+}
+// Lower-priority pursuit uses the original live recovery, shielding and
+// defending geometry. Preserve selected target identity for witnesses.
+export function resolveNativeDuelChaseIntent(player,{actors,shoulder,interception,alignment,looseApproaches,ball,velocity}={}){
+ if(!actors)return null;
+ const destination=target=>Object.freeze({kind:'destination',target});
+ if(shoulder?.actorId===player.id)return destination(shoulder.target);
+ if(interception?.actorId===player.id)return destination(interception.target);
+ if(alignment)return destination(alignment[player.id].target);
+ if(looseApproaches)return destination(looseApproaches[player.id].target);
+ const {attacker,defender,attackingSide}=actors;
+ return destination(player.id===attacker.id?
+  (actors.candidateId===player.id?planDuelRecoveryApproach(player,ball,velocity):
+   directedDribbleApproachTarget(player,ball,velocity,attackingSide,defender)):
+  planDribbleDefender({attackingSide,attacker,defender,ballPosition:ball,ballVelocity:velocity}).target);
 }

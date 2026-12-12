@@ -131,6 +131,12 @@ export function nativePermittedAerialSurfaces(mask,restriction='all',enabled=tru
  return Object.freeze(Object.keys(NATIVE_AERIAL_APPROACH_HEIGHTS).filter(surface=>enabled&&(restriction==='all'||surface===restriction)&&nativeAerialSurfaceAllowed(mask,surface)));
 }
 
+// Native movement consumes capabilities and explicit surface restrictions,
+// never a scenario identifier. No new permission or physical authority.
+export function resolveNativeMovementPolicy({defensiveMask,collective=false,aerialRestriction='all',crossSurface=null}={}){
+ return Object.freeze({defensiveMask,aerialSurfaces:nativePermittedAerialSurfaces(defensiveMask,aerialRestriction,collective),crossSurface});
+}
+
  // A cross profile expresses its intended receiving height; it does not
  // change the physics or guarantee the receiver's subsequent contact.
 export const NATIVE_CROSS_PROFILES=Object.freeze(['landing','head','chest','foot']);

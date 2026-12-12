@@ -12,14 +12,13 @@ import {runSpinDecayDiagnostics} from '/__fc_match_engine__/spin-decay-qa.mjs';
 import {reviewSpinRetentionEvidence} from '/__fc_match_engine__/spin-retention-evidence.mjs';
 import {reviewLiftInputContributions} from '/__fc_match_engine__/lift-input-qa.mjs';
 import {runContactImpactDiagnostics} from '/__fc_match_engine__/contact-impact-qa.mjs';
-import {mountControlledActionLabs,createControlledActionLab,projectActiveLabDecisions,projectCanonicalLabActions,resolveInlineActionLabOptions,carryRunwayFinished,CARRY_MOVEMENT_LABS,carryMovementLabIntent,isCarryTurnLab} from '/__fc_match_engine__/action-labs.mjs';
-import {mountControlledMovementLabs,createControlledMovementLab} from '/__fc_match_engine__/movement-labs.mjs';
+import {projectActiveLabDecisions,projectCanonicalLabActions,carryRunwayFinished} from '/__fc_match_engine__/lab-observation.mjs';
+import {carryMovementLabIntent,isCarryTurnLab,keeperSingleShotFinished as observedKeeperFinished,carryPaceExerciseFinished} from '/__fc_match_engine__/lab-exercise-policy.mjs';
+import {MODERN_LAB_GROUPS,describeModernScenario,describeModernInlineScene,createCanonicalScenarioSession} from '/__fc_match_engine__/canonical-scenario.mjs';
+import {ARCHIVE_LAB_GROUPS,describeArchiveInlineScene,createArchiveInlineSession,mountControlledActionLabs,mountControlledMovementLabs} from '/__fc_match_engine__/archive-lab-ui.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from '/__fc_match_engine__/small-sided-lab-scenarios.mjs';
-import {LAB_SHOT_PROFILES,LAB_SHOT_LABELS} from '/__fc_match_engine__/lab-shot-calibration.mjs';
-import {SOLO_CARRY_PHASES} from '/__fc_match_engine__/solo-carry-phases.mjs';
+import {LAB_SHOT_LABELS} from '/__fc_match_engine__/lab-shot-calibration.mjs';
 import {RUNNING_LAB_SCENARIOS} from '/__fc_match_engine__/running-capacity.mjs';
-import {uniformSoloCarryAttributes}
- from '/__fc_match_engine__/solo-carry-attribute-calibration.mjs';
 import {prepareFlightPlaybackPair,sampleFlightPlaybackPair,flightPlaybackWallTime} from '/__fc_match_engine__/flight-playback.mjs';
 
 const byId = id => document.getElementById(id);
@@ -320,19 +319,11 @@ function restart() {
     const {kind,id}=activeScene,side=byId('me-inline-side').value;
     if(!['home','away'].includes(side))
       throw new TypeError('Original small-sided situation requires HOME/AWAY');
-    const next=kind==='action'?
-      createControlledActionLab(rapier,id,{shotSide:side,
-       variantIndex:activeVariantIndex,shotProfile:activeScene.shotProfile??'power',firstTimeShot:activeScene.firstTimeShot===true,
-       ...resolveInlineActionLabOptions(id,{archiveMode,duelTackleProfile:activeScene.duelTackleProfile??'mixed'}),
-       // Current Carry varies only starting state, requested phase and
-       // attributes, not research impulse or stride overrides.
-       carryRunwayStart:id==='carry-solo',
-       bodyRelativeCarryStance:!!activeScene.carryMovementLab,
-       nativeSoleBrakeTrial:!archiveMode&&id==='carry-solo'&&activeScene.carryMovementLab==='brake',
-       soloCarryLockedPhase:activeScene.soloCarryLockedPhase??null,
-       soloCarryPlayerAttributes:activeScene.soloCarryLockedPhase?
-        uniformSoloCarryAttributes(Number(byId('me-inline-rating').value)):null}):
-      createControlledMovementLab(rapier,id,{side});
+    const next=!archiveMode?createCanonicalScenarioSession(rapier,
+      describeModernScenario(activeScene.selection,{side,variantIndex:kind==='movement'?0:activeVariantIndex,
+       carryRating:activeScene.soloCarryLockedPhase?Number(byId('me-inline-rating').value):null})):
+      createArchiveInlineSession(rapier,activeScene,{side,variantIndex:activeVariantIndex,
+       carryRating:activeScene.soloCarryLockedPhase?Number(byId('me-inline-rating').value):50});
     if(activeLab)activeLab.dispose();
     if(engine){engine.dispose();engine=null;}
     activeLab=next;
@@ -371,21 +362,14 @@ function restart() {
   say('Ready · ' + ({drop:'Ball Drop',launch:'Ball Launch',roll:'Ball Roll (Grass)',bounce:'Ball Bounce (2 m)'}[engine.scenario.preset]));
   render();
 }
-function keeperSingleShotFinished(frame){
- const audit=frame?.keeperShotAudit;
- if(!archiveMode&&frame?.blockAudit?.shotTick!=null)return frame.physicsTick-frame.blockAudit.shotTick>=240;
- if(archiveMode||activeScene?.id!=='keeper-1v1'||!audit)return false;
- if(frame.keeperDive?.catchState?.active&&frame.keeperDive.catchState.confirmedTick!==null)return true;
- return audit.shotTick!==null&&(
-  (audit.reboundTick!==null&&frame.physicsTick-audit.reboundTick>=24)||frame.physicsTick-audit.shotTick>=240);
-}
+const keeperSingleShotFinished=frame=>observedKeeperFinished(frame,{archiveMode,fixtureId:activeScene?.id});
 const carryExerciseFinished=frame=>!archiveMode&&activeScene?.kind==='action'&&carryRunwayFinished(frame);
 const carryCompleteMessage=frame=>frame.refereeEvidence?.lastEvent?.kind==='goal'?'Goal observed · Reset for another attempt':'Ball out · Reset for another attempt';
 function advance() {
   if(activeLab){
     const old=activeLab.snapshot();
     if(carryExerciseFinished(old)){playing=false;say(carryCompleteMessage(old));return;}
-    if(activeScene.carryMovementLab==='change-pace'&&old.physicsTick>=CARRY_MOVEMENT_LABS.find(s=>s.id==='change-pace').durationTicks){playing=false;say('Exercise complete · Reset for another attempt');return;}
+    if(carryPaceExerciseFinished(old,activeScene.carryMovementLab)){playing=false;say('Exercise complete · Reset for another attempt');return;}
     if(activeScene.kind==='action'&&(old.refereeEvidence?.lastEvent||keeperSingleShotFinished(old))){
       playing=false;return;
     }
@@ -408,7 +392,7 @@ function advance() {
     if(history.length>1400)history.shift();
     if(carryExerciseFinished(observed)){
       playing=false;say(carryCompleteMessage(observed));
-    }else if(activeScene.carryMovementLab==='change-pace'&&observed.physicsTick>=CARRY_MOVEMENT_LABS.find(s=>s.id==='change-pace').durationTicks){
+    }else if(carryPaceExerciseFinished(observed,activeScene.carryMovementLab)){
       playing=false;say('Exercise complete · Reset for another attempt');
     }else if(keeperSingleShotFinished(observed)){
       playing=false;say('Exercise complete · Reset for another attempt');
@@ -598,7 +582,7 @@ function render() {
         ' native shoe/impulse')+
        (lastInlineFootballAction.contextual?' · contextual choice':''):'')+
       (f.passPairAudit?
-       ' · stationary target · distance-calibrated ground pass (DEV)'+
+       (f.passPairAudit.movingReceiver?' · moving receiver · '+f.passPairAudit.movingReceiver+' · '+(f.passPairAudit.leadTarget?'predicted meeting point':'no lead estimate'):' · stationary target')+' · distance-calibrated ground pass (DEV)'+
        (f.passPairAudit.attempted?
         ' · distance '+f.passPairAudit.targetDistanceM.toFixed(1)+' m'+
         ' · launch '+fmtKmh(f.passPairAudit.launchSpeedMps)+' km/h'+
@@ -839,6 +823,8 @@ function renderActiveMetrics(f){
    ['Spin',n(shot.attempted?shot.launchSpinRadS:null,' rad/s')],
    ['Flight time',n(shot.crossing?.timeS,' s')],
    ['Result',shot.crossing?(shot.crossing.goal?'Goal':'Miss'):'—']];
+ }else if(pass?.movingReceiver){
+  entries=[['Receiver run',pass.movingReceiver],['Lead estimate',pass.leadTarget?n(pass.leadTarget.estimatedArrivalS,' s'):'—'],['Receiver at launch',pass.recipientMotion?speed(Math.hypot(pass.recipientMotion.vx,pass.recipientMotion.vy)):'—'],['Closest predicted point gap',n(pass.closestTargetGapM,' m')],['Closest live receiver gap',n(pass.closestLiveReceiverGapM,' m')],['Reception',pass.receiverTick!==null?(pass.receivingContact?.cushion?'Active first touch':'Physical contact'):(pass.attempted?'Not observed':'—')]];
  }else if(pass){
   entries=[['Distance',n(pass.targetDistanceM,' m')],['Launch speed',speed(pass.attempted?pass.launchSpeedMps:null)],
    ['Arrival time',n(pass.receiverTick!=null?pass.flightTimeS:null,' s')],
@@ -2381,62 +2367,14 @@ function setupUnifiedScenarioMenu(){
   node.textContent=title;
   menu.append(node);
  };
- const groups=[
-   ...(!archiveMode?[['Movement',RUNNING_LAB_SCENARIOS.map(s=>['movement:'+s.id,'Movement · '+s.title])]]:[]),
-  ['Carry phases',[
-   ['action:carry-solo:control','Carry · Control'],
-   ['action:carry-solo:moderate','Carry · Moderate'],
-   ['action:carry-solo:sprint','Carry · Sprint'],
-   ...(!archiveMode?CARRY_MOVEMENT_LABS.map(s=>['action:carry-solo:'+s.id,'Carry · '+s.title]):[])
-  ]],
-  ['Passing',[
-   ['action:pass-pair','Pass · Ground'],
-    ['action:cross-pair','Cross · Lofted'],
-   ...(!archiveMode?[['action:lofted-short','Pass · Lofted short'],['action:lofted-pass','Pass · Lofted long'],['action:lofted-switch','Pass · Switch of play'],['action:chest-control','Control · Chest'],['action:aerial-foot-control','Control · Aerial foot']]:[])
-  ]],
-  ['Shooting',[
-   ...LAB_SHOT_PROFILES.map(profile=>[profile==='power'?'action:shot-solo':'action:shot-solo:'+profile,'Shot · '+LAB_SHOT_LABELS[profile]]),
-   ...LAB_SHOT_PROFILES.map(profile=>['action:shot-solo:'+profile+':first-time','First-time · '+LAB_SHOT_LABELS[profile]]),
-   ...(!archiveMode?[['action:header-pair','Header · Aerial'],['action:volley-solo','Shot · Volley']]:[])
-  ]],
-  ...(archiveMode?[['Small-sided situations',[
-   ['action:keeper-1v1','1v1 · goalkeeper'],
-   ['action:overload-2v1','2v1 · attack and defend'],
-   ['action:duel-3v3','3v3 · team decisions']
-  ]]]:[['Goalkeeping',[
-   ['action:keeper-1v1','1v1 · goalkeeper'],
-   ['action:keeper-high-cross','Goalkeeper · High cross'],
-   ['action:keeper-high-intercept','Goalkeeper · High interception']
-  ]],['Dribbling & defending',[
-   ['action:dribble-1v1','1v1 · autonomous duel'],
-   ['action:dribble-1v1:standing','Standing tackle'],
-   ['action:dribble-1v1:sliding','Sliding tackle'],
-   ['action:dribble-1v1:shoulder','Shoulder challenge'],
-   ['action:aerial-duel','Aerial duel · 1v1'],
-   ['action:pass-pair:interception','Interception'],
-   ['action:defender-1v1:block','Block']
-  ]],['Collective situations',[
-   ['action:defender-1v1','1v1 + goalkeeper · autonomous play'],
-   ['action:overload-2v1','2v1 · autonomous play'],
-   ['action:duel-2v2','2v2 · autonomous play'],
-   ['action:duel-3v3','3v3 · autonomous play']
-  ]]])
- ];
+ const groups=archiveMode?ARCHIVE_LAB_GROUPS:MODERN_LAB_GROUPS;
  const available=new Set([...byId('action-labs-choice').options].map(x=>x.value));
   const movementAvailable=new Set([...byId('movement-labs-choice').options].map(x=>x.value));
  for(const [title,choices] of groups){
   heading(title);
   for(const [value,label] of choices){
-   const parts=value.split(':');
-   const [kind,id,lockedPhase=null,shotMode=null]=parts;
-   if(kind==='movement'?(archiveMode||parts.length!==2||!movementAvailable.has(id)||!RUNNING_LAB_SCENARIOS.some(s=>s.id===id)):(kind!=='action'||!available.has(id)||parts.length>4||
-      (shotMode!==null&&(id!=='shot-solo'||!LAB_SHOT_PROFILES.includes(lockedPhase)||shotMode!=='first-time'))||
-      (lockedPhase!==null&&
-       !((id==='carry-solo'&&(SOLO_CARRY_PHASES.includes(lockedPhase)||!archiveMode&&CARRY_MOVEMENT_LABS.some(s=>s.id===lockedPhase)))||
-         (id==='shot-solo'&&LAB_SHOT_PROFILES.includes(lockedPhase))||
-         (!archiveMode&&id==='defender-1v1'&&lockedPhase==='block')||
-         (!archiveMode&&id==='pass-pair'&&lockedPhase==='interception')||
-         (!archiveMode&&id==='dribble-1v1'&&['standing','sliding','shoulder'].includes(lockedPhase))))))
+   const {kind,id}=archiveMode?describeArchiveInlineScene(value):describeModernInlineScene(value);
+   if(kind==='movement'?!movementAvailable.has(id):!available.has(id))
     throw new Error('Missing authentic LAB scenario '+value);
    const opt=document.createElement('div');
    opt.className='language-option';
@@ -2475,23 +2413,8 @@ function launchSelectedScenario(value){
  if(!rapier){
   restoreOriginalScenario();say('Physics is still loading',true);return;
  }
- const parts=value.split(':');
- const [kind,id,lockedProfile=null,shotMode=null]=parts;
- const firstTimeShot=shotMode==='first-time';
- const carryMovementLab=!archiveMode&&id==='carry-solo'&&CARRY_MOVEMENT_LABS.some(s=>s.id===lockedProfile)?lockedProfile:null;
- const soloCarryLockedPhase=id==='carry-solo'&&SOLO_CARRY_PHASES.includes(lockedProfile)?lockedProfile:null;
- const shotProfile=id==='shot-solo'?(lockedProfile??'power'):null;
- const duelTackleProfile=id==='defender-1v1'&&lockedProfile==='block'?'block':id==='pass-pair'&&lockedProfile==='interception'?'interception':id==='dribble-1v1'?(lockedProfile??'mixed'):'mixed';
- if(parts.length<2||parts.length>4||
-    (shotMode!==null&&(id!=='shot-solo'||kind!=='action'||!LAB_SHOT_PROFILES.includes(lockedProfile)||!firstTimeShot))||
-    !['action','movement'].includes(kind)||!id||
-    (lockedProfile!==null&&(kind!=='action'||
-      !((id==='carry-solo'&&(SOLO_CARRY_PHASES.includes(lockedProfile)||carryMovementLab!==null))||
-        (id==='shot-solo'&&LAB_SHOT_PROFILES.includes(lockedProfile))||
-        (!archiveMode&&id==='defender-1v1'&&lockedProfile==='block')||
-        (!archiveMode&&id==='pass-pair'&&lockedProfile==='interception')||
-        (!archiveMode&&id==='dribble-1v1'&&['standing','sliding','shoulder'].includes(lockedProfile))))))
-  throw new RangeError('Invalid Scenario kind');
+ const selected=archiveMode?describeArchiveInlineScene(value):describeModernInlineScene(value);
+ const {kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}=selected;
  const prefix=kind==='action'?'action-labs':'movement-labs';
  const choice=byId(prefix+'-choice');
  if(![...choice.options].some(x=>x.value===id))
@@ -2502,10 +2425,10 @@ function launchSelectedScenario(value){
  // Selecting a new exercise starts at V01. Side change and Reset replay
  // the current variation; Next/Previous are the only variation controls.
  if(!activeScene||activeScene.kind!==kind||activeScene.id!==id||
-    activeScene.soloCarryLockedPhase!==soloCarryLockedPhase||activeScene.carryMovementLab!==carryMovementLab||activeScene.shotProfile!==shotProfile||activeScene.firstTimeShot!==firstTimeShot||activeScene.duelTackleProfile!==duelTackleProfile){
+    activeScene.soloCarryLockedPhase!==soloCarryLockedPhase||activeScene.carryMovementLab!==carryMovementLab||activeScene.shotProfile!==shotProfile||activeScene.firstTimeShot!==firstTimeShot||activeScene.duelTackleProfile!==duelTackleProfile||activeScene.movingGroundReceiver!==movingGroundReceiver){
    activeVariantIndex=0;
   }
- activeScene={kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile};
+ activeScene=selected;
  try{restart();}catch(error){
   disposeInline();restoreOriginalScenario();
   say('LAB could not start: '+error.message,true);

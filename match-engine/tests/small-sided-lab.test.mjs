@@ -1322,19 +1322,21 @@ test('#628 small-sided catalog replaces only visible elementary exercise UI; arc
   [2,2,3,4,5,7,1,2,2,1]);
  const html=readFileSync(new URL('../lab/index.html',import.meta.url),'utf8');
  const ui=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
+ const archive=readFileSync(new URL('../src/archive-lab-ui.mjs',import.meta.url),'utf8');
  for(const id of ids)
   assert.match(html,new RegExp('<option value="'+id+'">'),
    'original research scene stays in hidden regression catalog');
  for(const id of ['keeper-1v1','overload-2v1','duel-3v3'])
-  assert.match(ui,new RegExp("'action:"+id+"'"));
+  assert.match(archive,new RegExp("'action:"+id+"'"));
  assert.match(ui,/renderedValues\.length!==expectedValues\.length/);
  assert.match(ui,/renderedValues\.some\(\(value,index\)=>value!==expectedValues\[index\]\)/);
  assert.match(ui,/new Set\(expectedValues\)\.size!==expectedValues\.length/);
  assert.doesNotMatch(ui,/visibleMovement/);
- assert.match(ui,/Carry phases/);
- assert.match(ui,/Small-sided situations/);
+ assert.match(ui,/ARCHIVE_LAB_GROUPS:MODERN_LAB_GROUPS/);
+ assert.match(archive,/Carry phases/);
+ assert.match(archive,/Small-sided situations/);
  for(const phase of SOLO_CARRY_PHASES)
-  assert.match(ui,new RegExp("'action:carry-solo:"+phase+"'"));
+  assert.match(archive,new RegExp("'action:carry-solo:"+phase+"'"));
  assert.doesNotMatch(ui,/\['action:carry-solo','Carry/);
  assert.match(html,/On-field decisions/);
  assert.match(html,/Original|Rapier/i);
@@ -1366,6 +1368,16 @@ test('#628 small-sided catalog replaces only visible elementary exercise UI; arc
   researchSmallSidedSituation:'duel-2v2',researchSmallSidedSide:'home',
   researchBodyEncounter:true
  }),TypeError);
+});
+
+test('F1-B moving receiver mover accepts only its bounded native pass-pair option',()=>{
+ for(const side of ['home','away']){
+  const options={researchSmallSidedSituation:'pass-pair',researchSmallSidedSide:side,researchMovingGroundReceiver:true};
+  assert.doesNotThrow(()=>createPlayerMovement(options));
+  for(const extra of [{researchMovingGroundReceiver:false},{researchSmallSidedSituation:'cross-pair'},{researchInterceptionStart:true},{researchCollectiveApproaches:true,researchSmallSidedBodyFeedback:true},{unexpectedOption:true}]){
+   assert.throws(()=>createPlayerMovement({...options,...extra}),TypeError);
+  }
+ }
 });
 
 test('#628 five genuine small-sided scenes HOME/AWAY have only physical participants, deterministic native ball and source-only actions',
@@ -1459,31 +1471,32 @@ test('#628 selected situations reuse main field/elevation and original transport
  const js=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
  const css=readFileSync(new URL('../lab/lab.css',import.meta.url),'utf8');
  const browser=readFileSync(new URL('./action-labs-browser.test.mjs',import.meta.url),'utf8');
+ const canonical=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');
  assert.match(html,/id="pitch"/);
  assert.match(html,/id="elevation"/);
  assert.match(html,/id="me-inline-side-control"/);
  assert.match(html,/id="me-inline-rating-control"/);
  assert.match(html,/data-me-dropdown="inline-rating"/);
- assert.match(js,/soloCarryPlayerAttributes/);
+ assert.match(canonical,/soloCarryPlayerAttributes:intent\.carryPhase|soloCarryPlayerAttributes:attributes/);
  assert.match(html,/id="me-inline-observation"/);
  assert.match(html,/id="play"/);
  assert.match(html,/id="pause"/);
  assert.match(html,/id="step"/);
  assert.match(html,/id="reset"/);
- assert.ok(js.includes('createControlledActionLab(rapier,id,{shotSide:side,')&&
-  js.includes('...resolveInlineActionLabOptions(id,{archiveMode,duelTackleProfile:')&&
+ assert.ok(js.includes('const next=!archiveMode?createCanonicalScenarioSession(rapier,')&&
+  canonical.includes('return createControlledActionLab(RAPIER,fixtureId,{')&&
+  canonical.includes('...resolveInlineActionLabOptions(fixtureId,{archiveMode:false,duelTackleProfile:')&&
   resolveInlineActionLabOptions('carry-solo').bodyGuardEnabled===true&&
   resolveInlineActionLabOptions('carry-solo').collectiveApproaches===true&&
   ['dribble-1v1','keeper-1v1','defender-1v1','overload-2v1','duel-2v2','duel-3v3'].every(id=>resolveInlineActionLabOptions(id).bodyGuardEnabled===true)&&
-  !js.includes("nativeFixedCarryResearch:id==='carry-solo'")&&
-  !js.includes("soloSprintActiveFootReleaseM:id==='carry-solo'")&&
-  !js.includes("soloSprintPursuitLeadM:id==='carry-solo'")&&
-  js.includes("carryRunwayStart:id==='carry-solo'"),
+  !/nativeFixedCarryResearch|soloSprintActiveFootReleaseM|soloSprintPursuitLeadM/.test(canonical)&&
+  canonical.includes("carryRunwayStart:fixtureId==='carry-solo'"),
   'Visible LAB uses shared shoe-authenticated Carry authority without research overrides and preserves native bodies in opposed scenes');
  assert.doesNotMatch(js,/me-inline-bodyguard|activeBodyGuardEnabled/);
  assert.doesNotMatch(html,/id="me-inline-bodyguard"/);
- assert.match(js,/createControlledMovementLab\(rapier,id,\{side\}\)/);
- assert.match(js,/activeScene=\{kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile\}/);
+ assert.match(canonical,/createControlledMovementLab\(RAPIER,fixtureId,\{side\}\)/);
+ assert.match(js,/activeScene=selected;/);
+ assert.match(js,/describeArchiveInlineScene\(value\):describeModernInlineScene\(value\)/);
  assert.match(js,/carryMovementLabIntent\(activeScene\.carryMovementLab,byId\('me-inline-side'\)\.value,old\.physicsTick\)/);
  assert.match(js,/intent\?activeLab\.step\(intent\):activeLab\.step\(\)/);
  assert.match(js,/if\s*\(activeLab\)drawInlinePlayers/);
@@ -2742,8 +2755,10 @@ test('#628 genuine Sprint cadence/lateral-track 6s counterfactuals preserve defa
 
  test('#628 recovery state stays internal and both tackle profiles remain selectable',()=>{
   const ui=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
-  assert.match(ui,/action:dribble-1v1:standing/);assert.match(ui,/action:dribble-1v1:sliding/);assert.match(ui,/action:dribble-1v1:shoulder/);assert.match(ui,/action:pass-pair:interception/);assert.match(ui,/action:defender-1v1:block/);
-  assert.doesNotMatch(ui,/Getting up/i);
+  const catalog=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');
+  assert.match(ui,/ARCHIVE_LAB_GROUPS:MODERN_LAB_GROUPS;/);
+  assert.match(catalog,/action:dribble-1v1:standing/);assert.match(catalog,/action:dribble-1v1:sliding/);assert.match(catalog,/action:dribble-1v1:shoulder/);assert.match(catalog,/action:pass-pair:interception/);assert.match(catalog,/action:defender-1v1:block/);
+  assert.doesNotMatch(ui,/Getting up/i);assert.doesNotMatch(catalog,/Getting up/i);
  });
 
 test('UME-05M witnessed pass movement shares one direction-independent rolling interception planner',async()=>{
