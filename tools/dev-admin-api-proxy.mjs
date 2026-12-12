@@ -166,6 +166,11 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const chunks=[];let length=0;
  try{for await(const chunk of req){length+=chunk.length;if(length>(devOperator?DEV_OPERATOR_MAX_BYTES:raw==='/api/admin/support'?800*1024:training?256*1024:4096))return reply(res,413,'request_too_large');chunks.push(chunk)}}catch{return reply(res,400,'invalid_request')}
  const headers={};for(const key of anonymousRead?[]:['origin','content-type','cookie','x-csrf-token','idempotency-key','accept'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
+ const playerReplay=!anonymousRead&&localClient&&req.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(raw);
+ if(playerReplay&&req.headers['x-fc-player-replay-version']!==undefined){
+  const value=req.headers['x-fc-player-replay-version'];
+  headers['x-fc-player-replay-version']=Array.isArray(value)?value.join(', '):value;
+ }
  // Preserve the validated external loopback host for the Worker's exact-origin check.
  if(!publicRead)headers.host=req.headers.host;
  const body=Buffer.concat(chunks);if(anonymousRead&&body.length)return reply(res,400,'invalid_request');
@@ -182,7 +187,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(!response.complete||bytes>maxResponseBytes){resolve(reply(res,503,'admin_unavailable'));return}
     if(response.statusCode>=300&&response.statusCode<400){resolve(reply(res,503,'admin_unavailable'));return}
     const out={'Content-Type':inbox&&response.headers['content-type']?.startsWith('text/html')?'text/html; charset=utf-8':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-    if(inboxMethod||clubRoleMethod||training)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
+    if(inboxMethod||clubRoleMethod||training||playerReplay)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
     if(inbox&&response.headers['content-security-policy'])out['Content-Security-Policy']=response.headers['content-security-policy'];
     for(const key of anonymousRead?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
     if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];

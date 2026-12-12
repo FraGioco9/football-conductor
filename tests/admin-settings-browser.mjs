@@ -168,10 +168,15 @@ try{
    // An isolated API fixture; the real Worker/D1 transactions are tested separately.
    await page.route('**/api/admin/inspection/access',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({reset:permissionSet.includes('admin.world.write'),economy:false,monitoring:true,audit:true})}));
    await page.route('**/api/admin/session',route=>{sessionReads++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({actor:{id:'admin'},csrfToken:'fixture-csrf'})})});
-   let currentOptions=null,draftCommitted=false;
+   let currentOptions=null,draftCommitted=false,restoredGrants=0;
+   await page.exposeFunction('recordReplayRestore',e=>{restoredGrants++;console.log('RF03_ADMIN_HISTORY_OBSERVATION '+JSON.stringify(e));});
+   await page.addInitScript(()=>addEventListener('pageshow',event=>{
+    if(event.isTrusted&&((event.persisted&&['/admin/players','/admin/players/preview'].includes(location.pathname))||(!event.persisted&&performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&['/admin/players','/admin/players/preview','/admin/players/preview/player'].includes(location.pathname))))void window.recordReplayRestore({path:location.pathname,persisted:event.persisted,navigationType:performance.getEntriesByType('navigation')[0]?.type});
+   }));
    await page.route('**/api/admin/players/preview',route=>{
     previewCalls++;
     assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],'1');
     const {options}=route.request().postDataJSON();
     currentOptions=options;draftCommitted=false;
     assert.equal(options.count,2);
@@ -189,6 +194,7 @@ try{
    });
    await page.route('**/api/admin/players/draft',route=>{
     assert.equal(route.request().method(),'POST','Admin draft read must be CSRF-protected');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],'1');
     assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
     assert.deepEqual(route.request().postDataJSON(),{draftId:'11111111-1111-4111-8111-111111111111'});
     assert.ok(currentOptions,'Preview must have been generated before it can be read');
@@ -204,6 +210,7 @@ try{
    });
    await page.route('**/api/admin/players/commit',route=>{
     commitCalls++;draftCommitted=true;assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+    assert.equal(route.request().headers()['x-fc-player-replay-version'],undefined);
     assert.deepEqual(route.request().postDataJSON(),{draftId:'11111111-1111-4111-8111-111111111111',confirmation:'GENERATE PLAYERS'});
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({batchId:'11111111-1111-4111-8111-111111111111',count:2,alreadyCommitted:false})});
    });
@@ -217,7 +224,7 @@ try{
    const writer=permissionSet.includes('admin.world.write');
    if(permissionSet.length===0)assert.equal(await page.locator('#main-content').innerText(),'');
    else{
-    assert.equal(await page.locator('.admin-directory-card').count(),10);
+    assert.deepEqual(await page.locator('.admin-directory-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"]);
     assert.equal(await page.locator('[data-admin-card="calendar"].app-link').isVisible(),true);
     assert.equal(await page.locator('[data-admin-card="players"].app-link').isVisible(),writer);
     assert.equal(await page.locator('[data-admin-card="contracts"].app-link').isVisible(),true);
@@ -363,7 +370,7 @@ try{
     assert.equal(detailMetrics.headingFontSize,'22px');
     assert.equal(detailMetrics.firstDivider,'1px');
     assert.equal(detailMetrics.lastDivider,'0px');
-    assert.equal(await page.locator('[data-detail-value]').count(),5,'Info contains five personal facts');
+    assert.deepEqual(await page.locator('[data-detail-value]').evaluateAll(nodes=>nodes.map(node=>node.dataset.detailValue)), ["nationality","birthplace","age","height_cm","preferred_foot","formationClubId"]);
     assert.equal(await page.locator('[data-detail-attr-value]').count(),20,'Attributes contains 20 numeric skills');
     assert.equal(await page.locator('[data-detail-attribute-group]').count(),4,'Four skill columns');
     assert.equal(await page.locator('[data-detail-pitch-markers] .app-player-detail-pitch-marker').count(),1,'Primary position is marked');
@@ -454,6 +461,13 @@ try{
     await page.locator('[data-admin-preview-back]').click();
     await page.waitForURL(url=>new URL(url).pathname==='/admin/players');
     await page.locator('[data-players-option="age"]').waitFor({state:'visible'});
+    if(await page.locator('[data-admin-replay-choose]').isVisible()&&await page.locator('[data-admin-players-preview]').isDisabled()){
+     await page.locator('[data-admin-replay-choose]').click();
+     const choice=page.locator('[data-player-replay-choice]');await choice.waitFor();
+     assert.equal(await choice.locator('input').inputValue(),'admin-trial');
+     await choice.locator('[data-player-replay-mode="manual"]').click();
+     await choice.waitFor({state:'detached'});
+    }
     assert.equal(await page.locator('[data-players-option="count"]').inputValue(),'2','Back restores all generator options');
     assert.equal(await page.locator('[data-players-option="seed"]').inputValue(),'admin-trial');
     assert.equal(await page.locator('[data-players-option="primaryNationality"]').inputValue(),'ITA');
@@ -494,7 +508,7 @@ try{
     assert.equal(previewCalls,3);assert.equal(commitCalls,1);
     assert.ok(sessionReads>=7,'All preview/draft/commit requests use signed Admin session+CSRF');
    }else assert.equal(await page.locator('#main-content').innerText(),'');
-   assert.equal(permissionReads,writer?2:1,'Preview Back reuses the existing page history without redundant permission reads');
+   assert.equal(permissionReads,(writer?2:1)+restoredGrants,'Each actual BFCache or reconstructed History return adds exactly one live permission check');
    assert.equal(adminCalls,0,'Directory and Players cannot invoke World Admin endpoints');
    assert.deepEqual(errors,[]);checks++;
   }finally{await context.close()}
@@ -1040,9 +1054,9 @@ try{
    await page.locator('[data-admin-card="monitoring"]').waitFor({state:'visible'});
    await page.locator('[data-admin-card="audit"]').waitFor({state:'visible'});
    const descriptions=page.locator('.admin-directory-card p');
-   assert.equal(await descriptions.count(),10,'Every Admin directory card retains its description');
-   assert.equal(await page.locator('.admin-directory-card:visible p:visible').count(),10);
-   assert.ok(await descriptions.evaluateAll(nodes=>nodes.every(n=>n.textContent.trim()&&n.scrollHeight<=n.clientHeight+1&&n.getBoundingClientRect().bottom<=n.parentElement.querySelector('a').getBoundingClientRect().top+1)),'Descriptions must fit above navigation buttons');
+   assert.deepEqual(await descriptions.evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"],'Every Admin directory card retains its description');
+   assert.deepEqual(await page.locator('.admin-directory-card:visible p:visible').evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"],'All eleven fully granted directory descriptions are visible');
+   assert.ok(await descriptions.evaluateAll(nodes=>nodes.every(n=>n.textContent.trim()&&n.scrollHeight<=n.clientHeight+1&&n.getBoundingClientRect().bottom<=n.parentElement.querySelector('a.app-link,button.app-link').getBoundingClientRect().top+1)),'Descriptions must fit above navigation buttons');
    const cardSizes=await page.locator('.admin-directory-card:visible').evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().height)));
    assert.equal(new Set(cardSizes).size,1,'All Admin cards have equal height');
    // Delay the capability response during a real refresh; no partial directory may paint.
@@ -1274,12 +1288,12 @@ try{
    await page.locator('[data-matches-refresh]').evaluate(n=>{for(let i=0;i<20;i++)n.click()});
    assert.equal(requests.length,afterRefresh,'Repeated refresh clicks must not issue new API requests during cooldown');
    // A previous build may have recorded the throttle in the old namespace.
-   await page.evaluate(()=>{sessionStorage.removeItem('fc:admin:matches:last-request:v1');sessionStorage.setItem('fa:admin:matches:last-request:v1',String(Date.now()))});
+   const legacyStamp=await page.evaluate(()=>{sessionStorage.removeItem('fc:admin:matches:last-request:v1');const stamp=String(Date.now());sessionStorage.setItem('fa:admin:matches:last-request:v1',stamp);return stamp});
    // Rapid browser reloads must collapse before the authorized request starts.
    for(let i=0;i<3;i++){await page.reload({waitUntil:'commit'});assert.equal(requests.length,afterRefresh)}
    await page.locator('[data-admin-matches][aria-busy="false"]').waitFor({state:'visible'});
    assert.equal(requests.length,afterRefresh+1,'Only the settled reload fetches a fresh authorized page');
-   assert.equal(await page.evaluate(()=>sessionStorage.getItem('fa:admin:matches:last-request:v1')),null);
+   assert.equal(await page.evaluate(()=>sessionStorage.getItem('fa:admin:matches:last-request:v1')),legacyStamp,'Legacy stamp must remain untouched and ignored');
    assert.ok(Number(await page.evaluate(()=>sessionStorage.getItem('fc:admin:matches:last-request:v1')))>0);
    denied=true;await page.locator('[data-matches-refresh]').click();await page.locator('#app-admin[data-admin-access="denied"]').waitFor({state:'attached'});
    assert.equal(await page.locator('#app-admin').isVisible(),false);assert.equal(await page.locator('[data-matches-rows] a').count(),0);

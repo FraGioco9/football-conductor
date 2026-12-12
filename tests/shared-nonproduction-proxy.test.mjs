@@ -433,3 +433,52 @@ test('canonical proxy ignores retired incoming cookie alongside canonical cookie
  });
  assert.equal(res.status,200);assert.equal(n,2);
 });
+
+test('RF03 Shared DEV replay version passes only exact private POSTs, never handshake, public or commit',async()=>{
+ const header='x-fc-player-replay-version';
+ for(const path of ['/api/admin/players/preview','/api/admin/players/draft'])for(const value of [undefined,'1','','01','1.0','+1','0','2','text',['1','1'],'1, 2']){
+  const seen=[],headers={origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'csrf','content-type':'application/json'};
+  if(value!==undefined)headers[header]=value;
+  const result=await run(req({path,method:'POST',headers,body:'{}'}),async(url,options)=>{
+   seen.push({url,options});
+   if(seen.length===1)return context();
+   return {status:409,headers:{},body:Buffer.from('{"error":{"code":"players_replay_upgrade_required"}}')};
+  });
+  assert.equal(result.status,409);
+  assert.deepEqual(JSON.parse(result.body),{error:{code:'players_replay_upgrade_required'}});
+  assert.match(result.headers['Cache-Control'],/private, no-store/);
+  assert.deepEqual(seen[0].options.headers,{'x-fc-expected-pool':'dev-preview'});
+  assert.equal(seen[1].url.pathname,path);
+  assert.equal(seen[1].options.headers[header],Array.isArray(value)?value.join(', '):value);
+  assert.equal(seen[1].options.headers['x-fc-expected-pool'],'dev-preview');
+  assert.equal(seen[1].options.headers.origin,origin);assert.equal(seen[1].options.headers.cookie,'__Host-fc_player='+token);
+  assert.equal(seen[1].options.headers['x-csrf-token'],'csrf');
+ }
+ for(const [path,method] of [['/api/admin/players/commit','POST'],['/api/admin/session','GET'],['/api/world','GET']]){
+  let count=0;
+  const result=await run(req({path,method,headers:{origin:'http://app.localhost:2000',[header]:'1'},body:method==='POST'?'{}':''}),async(url,options)=>{
+   assert.equal(options.headers[header],undefined);
+   return ++count===1?context():{status:200,headers:{},body:Buffer.from('{}')};
+  });
+  assert.equal(result.status,200);assert.equal(count,2);
+ }
+ for(const [path,method,headers,status] of [
+  ['/api/admin/players/draft?unsafe=1','POST',{origin:'http://app.localhost:2000'},403],
+  ['/api/admin/players/preview','GET',{},405],
+  ['/api/admin/players/draft','POST',{origin:'https://evil.invalid'},403],
+  ['/api/admin/players/draft','POST',{origin:'http://app.localhost:2000',cookie:'fc_player_local=invalid'},403]
+ ]){
+  let count=0;const result=await run(req({path,method,headers:{...headers,[header]:'1'}}),async()=>{count++;throw Error('must not send')});
+  assert.equal(result.status,status);assert.equal(count,0);
+ }
+ console.log('RF03_SHARED_PROXY PASS');
+ const seen=[];
+ const frozen=await run(req({path:'/api/admin/players/preview',method:'POST',headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'csrf','content-type':'application/json',[header]:'1'},body:'{}'}),async(url,options)=>{
+  seen.push({url,options});if(seen.length===1)return context();
+  return {status:503,headers:{},body:Buffer.from('{"error":{"code":"players_replay_temporarily_unavailable"}}')};
+ });
+ assert.equal(frozen.status,503);assert.deepEqual(JSON.parse(frozen.body),{error:{code:'players_replay_temporarily_unavailable'}});
+ assert.match(frozen.headers['Cache-Control'],/private, no-store/);assert.equal(seen.length,2);
+ assert.equal(seen[0].options.headers[header],undefined);assert.equal(seen[1].options.headers[header],'1');
+ console.log('RF04_SHARED_FREEZE_TRANSPORT PASS');
+});

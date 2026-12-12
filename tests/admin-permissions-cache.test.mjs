@@ -52,3 +52,14 @@ test('Admin permission cache exposes only the canonical document global',()=>{
  assert.equal(window.fcAdminPermissionsCache.KEY,'fc:admin:permissions:v1');
  assert.equal(window.faAdminPermissionsCache,undefined);
 });
+
+// RF-03: reauthorize reconstructed History documents; ordinary navigation retains the per-tab hint.
+for(const [name,type,legacy,retain] of [
+ ['navigate','navigate',false,true],['reload','reload',false,false],['back_forward','back_forward',false,false],
+ ['legacy navigate',0,true,true],['legacy reload',1,true,false],['legacy back_forward',2,true,false]
+])test('RF03 cache History: '+name,()=>{
+ const s=storage(),grants=['admin.access','admin.world.read','admin.world.write'];
+ create(page(s,'navigate')).write(grants);
+ const win=legacy?{sessionStorage:s,performance:{navigation:{type}}}:page(s,type);
+ assert.deepEqual(create(win).read(),retain?grants:null,name);
+});

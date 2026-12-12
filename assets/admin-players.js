@@ -51,15 +51,15 @@
   if(entries.length>max||entries.some(s=>!allowed.includes(s))||new Set(entries).size!==entries.length)throw Error(field);
   return entries;
  }
- function makeOptions(raw){
+ function makeOptions(raw,manualSeed=false){
   if(!raw||typeof raw!=='object')throw Error('options');
   const opts={secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30',positionRelationship:'c01'};
   // Empty/Auto means use the stable generator defaults (100 players and its seed).
   const count=range(raw.count,1,1000,'count');
   if(count!==undefined){if(typeof count!=='number')throw Error('count');opts.count=count;}
-  const seed=String(raw.seed??'').trim();
-  if(seed.length>64||/[\r\n]/.test(seed))throw Error('seed');
-  if(seed&&seed.toLowerCase()!=='auto')opts.seed=seed;
+  const seed=manualSeed?String(raw.seed??''):String(raw.seed??'').trim();
+  if(seed.length>64||/[\r\n]/.test(seed)||manualSeed&&!seed.length)throw Error('seed');
+  if(manualSeed||seed&&seed.toLowerCase()!=='auto')opts.seed=seed;
   // The browser presents two optional numeric limits; the API already accepts
   // either an exact integer or an inclusive [min,max] suitability range.
   const suitabilityMin=range(raw.primarySuitabilityMin,1,90,'primarySuitabilityMin');
@@ -168,6 +168,7 @@
   // records, via transient same-tab history state. The full form survives the
   // dedicated-page round trip without leaking those values into a query string
   // or persistent browser storage.
+  const replay=win.fcPlayerReplay;
   const geography=win.fcAdminBirthplaceCatalog;
   const geoField=key=>form?.querySelector('[data-players-option="'+key+'"]');
   function geoOptions(key,entries,selected){
@@ -188,6 +189,7 @@
    geoField('birthplaceRegion').disabled=!bank;
    geoField('birthplaceCity').disabled=!bank;
   }
+  let restoredReplay=null,restoredSignature='',manualSeed=false,restoreBase=null,restoreForm=null,replayStop=null,choosingSeed=false,choiceButton=null;
   if(form){
    if(geography&&geoField('club')){
     geoOptions('club',[['none',tr().none],...geography.clubs.map(c=>[c[0]+'-'+c[1],c[2]+' ('+c[0]+')']).sort((a,b)=>a[1].localeCompare(b[1]))]);
@@ -203,8 +205,24 @@
     option.textContent=tr().both;
     foot.append(option);
    }
-   const restored=win.history.state?.fcAdminGeneratorOptions;
-   if(restored&&typeof restored==='object'&&!Array.isArray(restored)){
+   choiceButton=doc.createElement('button');choiceButton.type='button';choiceButton.className='app-players-filter-trigger';choiceButton.dataset.adminReplayChoose='';choiceButton.hidden=true;
+   geoField('seed').closest('.admin-players-field').append(choiceButton);
+   choiceButton.addEventListener('click',()=>{void selectReplayMode();});
+   restoreHandoff();
+  }
+  function restoreHandoff(){
+   if(!form||!replay)return;
+   const envelope=replay.handoff(win.history.state);
+   if(!envelope)return;
+   const signature=JSON.stringify(envelope);
+   if(signature===restoredSignature)return;
+   restoredSignature=signature;restoredReplay=envelope;
+   if(envelope.status==='blocked')return;
+   const restored=envelope.replayOptions;
+   manualSeed=envelope.seedMode==='manual';
+   form.reset();
+   geoField('seed').value=envelope.seedCandidate??restored.seed??'';
+   {
     const set=(key,value)=>{
      const field=form.querySelector('[data-players-option="'+key+'"]');
      if(!field||value===undefined||value===null)return;
@@ -217,13 +235,11 @@
     }
     for(const [key,value] of Object.entries(restored)){
      if(['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(key))continue;
-     // An auto seed is generated server-side for one preview only. Restoring
-     // its temporary UUID would turn the next preview into a fixed-seed run.
-     if(key==='seed'&&typeof value==='string'&&/^(?:fc-auto-|fa-auto-)[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))continue;
      if(key==='attributes'&&value&&typeof value==='object'&&!Array.isArray(value)){
       for(const [attribute,v] of Object.entries(value))set('attribute.'+attribute,v);
      }else if(key==='secondaryNationality'){
-      if(value==='none')set('secondaryMode','none');
+      if(value==='automatic')set('secondaryMode','automatic');
+      else if(value==='none')set('secondaryMode','none');
       else if(typeof value==='string'){set('secondaryMode','exact');set('secondaryCountry',value);}
       else if(Array.isArray(value)){set('secondaryMode','allowed');set('secondaryAllowed',value.join(','));}
      }else if(key==='primarySuitability'){
@@ -238,10 +254,28 @@
       set(key,Array.isArray(value)?value.join(','):value);
      }else set(key,value);
     }
-    // Consume the one-time handoff; a later refresh should not unexpectedly
-    // overwrite edits made on the generator form.
-    win.history.replaceState(null,'',win.location.pathname+win.location.search+win.location.hash);
    }
+   restoreBase=restored;
+   try{restoreForm=makeOptions(rawValues(),manualSeed);}catch{restoreForm=null;}
+   // Retain ambiguous history until the owner explicitly selects the mode.
+   win.history.replaceState(replay.historyState(win.history.state,envelope.seedMode==='undetermined'?envelope:null),'',win.location.pathname+win.location.search+win.location.hash);
+  }
+  async function selectReplayMode(){
+   if(!allowed||!canWrite||!restoredReplay||restoredReplay.status==='blocked'||replayStop||choosingSeed)return;
+   const active=ticket;
+   choosingSeed=true;update();
+   try{
+    const selected=await replay.chooseDialog(root,restoredReplay,geoField('seed').value);
+    if(!selected||active!==ticket||!allowed||!canWrite)return;
+    const base=restoreBase??restoredReplay.replayOptions,initial=restoreForm??{};
+    const {seed:oldSeed,...baseWithoutSeed}=base,{seed:oldInitialSeed,...initialWithoutSeed}=initial;
+    manualSeed=selected.seedMode==='manual';
+    geoField('seed').value=selected.replayOptions.seed??'';
+    restoreBase=manualSeed?{...baseWithoutSeed,seed:selected.replayOptions.seed}:baseWithoutSeed;
+    restoreForm=manualSeed?{...initialWithoutSeed,seed:selected.replayOptions.seed}:initialWithoutSeed;
+    restoredReplay=selected;restoredSignature='';
+    win.history.replaceState(replay.historyState(win.history.state,null),'',win.location.pathname+win.location.search+win.location.hash);
+   }finally{choosingSeed=false;update();}
   }
   // Auto is a form setting, not a server-generated seed to be pinned.
   let allowed=false,canWrite=false,validation=null,options=null,signature='',ticket=0;
@@ -434,12 +468,19 @@
    }
    dropdowns.forEach(dropdown=>dropdown.sync());
    let nextSignature='';
-   try{options=makeOptions(rawValues());nextSignature=JSON.stringify(options);validation=null}
+   try{const current=makeOptions(rawValues(),manualSeed);options=restoreForm?replay.mergeOptions(restoreBase,restoreForm,current):current;nextSignature=JSON.stringify(options);validation=null}
    catch(error){options=null;validation=error.message}
    if(nextSignature!==signature){signature=nextSignature;invalidateDraft();}
    if(draft&&!pending)feedback.textContent=text.previewReady;
    if(validation&&!pending)feedback.textContent=text.invalid+': '+validation;
-   const previewDisabled=!allowed||!canWrite||!options||pending;
+   const pendingMode=restoredReplay?.seedMode==='undetermined';
+   const blocked=restoredReplay?.status==='blocked'||!replay;
+   const replayText=replay?.messages(doc.documentElement.lang);
+   if(choiceButton){choiceButton.hidden=!(pendingMode||manualSeed);choiceButton.disabled=!allowed||!canWrite||choosingSeed||!!replayStop;choiceButton.textContent=replayText?.title||'';}
+   if(replayStop)feedback.textContent=replayText[replayStop];
+   else if(blocked)feedback.textContent=replayText?.unavailable||text.previewError;
+   else if(pendingMode)feedback.textContent=replayText.title;
+   const previewDisabled=!allowed||!canWrite||!options||pending||pendingMode||blocked||!!replayStop||choosingSeed;
    const commitDisabled=true;
    // Preserve the enabled button throughout pointerdown/click. WebKit may
    // suppress a click after an unnecessary disabled-property assignment.
@@ -452,13 +493,13 @@
    const state=await session.json();
    if(typeof state.csrfToken!=='string'||!state.csrfToken)throw Error('csrf_unavailable');
    const response=await win.fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',
-    headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrfToken},body:JSON.stringify(payload)});
+    headers:replay.requestHeaders(path,state.csrfToken),body:JSON.stringify(payload)});
    const data=await response.json();
-   if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Error(data?.error?.code||'http_'+response.status);}
+   if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Object.assign(Error(data?.error?.code||'http_'+response.status),{status:response.status});}
    return data;
   }
   async function previewPlayers(){
-   if(!allowed||!canWrite||pending||!options)return;
+   if(!allowed||!canWrite||pending||!options||previewButton.disabled)return;
    const expected=signature,selected=options;
    invalidateDraft();pending=true;
    // invalidateDraft increments operation, retain the new active ticket.
@@ -471,11 +512,14 @@
       typeof data.draftId!=='string')throw Error('invalid_preview');
     draft=data;draftPage=0;
     // Preserve the selected options on this generator history entry (no storage).
-    win.history.replaceState({fcAdminGeneratorOptions:selected},'',win.location.pathname+win.location.search+win.location.hash);
+    restoredSignature='';
+    win.history.replaceState(replay.historyState(win.history.state,replay.response(data,selected)),'',win.location.pathname+win.location.search+win.location.hash);
     win.location.assign('/admin/players/preview?draftId='+encodeURIComponent(data.draftId));
    }catch(error){
     if(active!==operation)return;
     feedback.textContent=tr().previewError;
+    replayStop=replay.errorKind(error.message,error.status);
+    if(replayStop)win.history.replaceState(replay.historyState(win.history.state,replay.fromRequest(selected)),'',win.location.pathname+win.location.search+win.location.hash);
     if(error.message.startsWith('authorization_'))paint(false,false);
    }finally{if(active===operation){pending=false;update();}}
   }
@@ -564,13 +608,25 @@
     if(current===ticket)paint(read,writer,true,grants);
    }catch{if(current===ticket)paint(false,false)}finally{win.clearTimeout(timeout)}
   }
+  function rememberPendingReplay(){
+   if(!options||!replay)return;
+   if(restoredReplay?.seedMode==='undetermined'){
+    const {seed,...replayOptions}=options,seedCandidate=geoField('seed').value;
+    if(!replay.seedValid(seedCandidate)||!replay.validOptions(replayOptions))return;
+    restoredReplay={version:1,seedMode:'undetermined',replayOptions,seedCandidate};
+    restoredSignature=JSON.stringify(restoredReplay);
+    win.history.replaceState(replay.historyState(win.history.state,restoredReplay),'',win.location.pathname+win.location.search+win.location.hash);
+   }else if(replayStop){
+    win.history.replaceState(replay.historyState(win.history.state,replay.fromRequest(options)),'',win.location.pathname+win.location.search+win.location.hash);
+   }
+  }
   if(form){
-   form.addEventListener('input',update);
+   form.addEventListener('input',()=>{update();rememberPendingReplay();});
    // Text inputs update immediately on input. Their subsequent blur/change
    // events need not re-render the form during a Safari pointer gesture.
    // Native select changes continue to update dependent dropdown fields.
    form.addEventListener('change',event=>{
-    if(event.target?.matches?.('select[data-players-option]'))update();
+    if(event.target?.matches?.('select[data-players-option]')){update();rememberPendingReplay();}
    });
    confirmation?.addEventListener('input',update);
    previewButton.addEventListener('click',()=>{void previewPlayers()});
@@ -579,12 +635,10 @@
    next?.addEventListener('click',()=>{if(draft){draftPage++;renderPage()}});
   }
   new MutationObserver(update).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
-  // Directory BFCache restores must not expose stale capability-dependent cards.
-  // Players retain their existing navigation/cache behavior.
-  if(!isPlayers){
-   win.addEventListener('pagehide',()=>{++ticket;host.hidden=true;host.dataset.adminAccess='pending'});
-   win.addEventListener('pageshow',event=>{if(event.persisted){permissionCache?.clear();void check()}});
-  }
+  // Recheck permissions before restoring either directory or generator from
+  // BFCache. Restore only a new handoff, never one already consumed.
+  win.addEventListener('pagehide',()=>{++ticket;++operation;pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
+  win.addEventListener('pageshow',event=>{if(event.persisted){if(isPlayers)restoreHandoff();permissionCache?.clear();void check();}});
   update();void check();
  }
  return {makeOptions,commandFromRaw,mount};

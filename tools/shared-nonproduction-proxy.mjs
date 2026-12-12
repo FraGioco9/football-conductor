@@ -111,9 +111,14 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   const context=JSON.parse(handshake.body.toString('utf8'));
   if(!context||context.schemaVersion!==1||context.pool!=='dev-preview'||context.origin!==url.origin||context.sharedWorld!==true||context.separateSignIn!==true)throw Error('wrong environment');
   const headers={...marker};
+  const playerReplay=!publicRead&&req.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(path);
   if(!publicRead){
    headers.origin=url.origin;
    for(const key of ['content-type','x-csrf-token','idempotency-key','accept-language'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
+   if(playerReplay&&req.headers['x-fc-player-replay-version']!==undefined){
+    const value=req.headers['x-fc-player-replay-version'];
+    headers['x-fc-player-replay-version']=Array.isArray(value)?value.join(', '):value;
+   }
    if(session)headers.cookie=session;
   }
   if(body.length)headers['content-length']=body.length;
@@ -121,7 +126,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   const result=validResponse(await send(new URL(path,url),{method:req.method,headers,body,limit:maxResponseBytes,timeoutMs:upstreamTimeoutMs(path,req.method)}),maxResponseBytes);
   JSON.parse(result.body.toString('utf8'));
   const out={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-  if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
+  if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)||playerReplay))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
   if(!publicRead){
    const cookie=responseCookie(result.headers['set-cookie']);if(cookie)out['set-cookie']=cookie;
    for(const key of ['retry-after','allow'])if(typeof result.headers[key]==='string')out[key]=result.headers[key];
