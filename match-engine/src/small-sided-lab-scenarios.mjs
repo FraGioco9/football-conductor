@@ -901,6 +901,15 @@ export function resolveLabBodyAdmission({bodyGuardEligible},{feedback,guard,feet
  });
 }
 
+// SE-04B.42: collective and aerial LAB admission metadata only. The core
+// keeps original error priority, physical authority and full-field clock guards.
+export function resolveLabCollectiveAdmission({collectiveEligible},{collective,aerial,guard,feedback,keeper,directed,tackle}){
+ return freeze({
+  invalidCollective:typeof collective!=='boolean'||(collective&&(!collectiveEligible||!guard||!feedback||keeper||directed||tackle!=='mixed')),
+  invalidAerial:typeof aerial!=='boolean'||aerial&&(!collective||!feedback)
+ });
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

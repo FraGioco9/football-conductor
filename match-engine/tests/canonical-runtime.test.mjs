@@ -2035,3 +2035,60 @@ test('SE-04B.41 body admission preserves legacy predicates and pre-world error p
  assert.equal(core.split('resolveLabBodyAdmission(').length-1,1);
  console.log('SE_04B41_BODY_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.42: collective and aerial admission only, not physical authority.
+test('SE-04B.42 collective admission preserves legacy predicates and pre-world error priority',async()=>{
+ const {resolveLabCollectiveAdmission,resolveLabAdmissionScope,supportsNativeOpenPlay,AERIAL_LAB_SCENARIOS}=await import('../src/small-sided-lab-scenarios.mjs');
+ const situations=[...new Set(['full-field-native','keeper-1v1','duel-2v2','duel-3v3','carry-solo','dribble-1v1','pass-pair','cross-pair','shot-solo','defender-1v1',...AERIAL_LAB_SCENARIOS.map(d=>d.id)])];
+ const ids=[...situations,null,undefined,'','forged-fixture',0,{}];
+ const legacy=(id,o)=>({
+  invalidCollective:typeof o.collective!=='boolean'||(o.collective&&(!supportsNativeOpenPlay(id)||!o.guard||!o.feedback||o.keeper||o.directed||o.tackle!=='mixed')),
+  invalidAerial:typeof o.aerial!=='boolean'||o.aerial&&(!o.collective||!o.feedback)
+ });
+ let configurations=0,comparisons=0,edgeComparisons=0,guardRejections=0,worldConstructions=0;
+ for(const id of ids)for(const collective of [false,true])for(const aerial of [false,true])for(const guard of [false,true])
+ for(const feedback of [false,true])for(const keeper of [false,true])for(const directed of [false,true])
+ for(const tackle of ['mixed','shoulder','block','interception']){
+  const o={collective,aerial,guard,feedback,keeper,directed,tackle};
+  const actual=resolveLabCollectiveAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const key of Object.keys(expected)){assert.equal(actual[key],expected[key]);comparisons++;}
+  assert.ok(Object.isFrozen(actual));comparisons++;configurations++;
+ }
+ const base={collective:true,aerial:true,guard:true,feedback:true,keeper:false,directed:false,tackle:'mixed'};
+ for(const id of ['dribble-1v1','pass-pair',null,'forged-fixture'])for(const key of Object.keys(base))for(const value of [undefined,null,0,1,'',false,'truthy']){
+  const o={...base,[key]:value},actual=resolveLabCollectiveAdmission(resolveLabAdmissionScope(id),o),expected=legacy(id,o);
+  for(const field of Object.keys(expected)){assert.equal(actual[field],expected[field]);edgeComparisons++;}
+ }
+ const R={World:function(){worldConstructions++;throw new Error('unexpected world construction');}};
+ const collectiveError='Native open play requires guarded participants without isolated overrides',aerialError='Native aerial research requires guarded collective action source';
+ const guarded={diagnosticSmallSidedSituation:'dribble-1v1',diagnosticSmallSidedSide:'home',diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true};
+ const cases=[
+  [{diagnosticCollectiveActions:null},collectiveError],
+  [{diagnosticCollectiveActions:true},collectiveError],
+  [{diagnosticNativeAerialEnabled:null},aerialError],
+  [{diagnosticNativeAerialEnabled:true},aerialError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticKeeperSingleShot:true},collectiveError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticDirectedDribble:true},collectiveError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticDuelTackleProfile:'shoulder'},collectiveError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticSmallSidedBodyFeedbackEnabled:false},collectiveError],
+  [{...guarded,diagnosticCollectiveActions:false,diagnosticNativeAerialEnabled:true},aerialError],
+  [{...guarded,diagnosticCollectiveActions:null,diagnosticNativeAerialEnabled:null},collectiveError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticNativeAerialEnabled:null,diagnosticNativeHalfTicks:120},aerialError],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticSmallSidedBodyGuardEnabled:false},'Small-sided feedback needs selected physical bodies'],
+  [{...guarded,diagnosticCollectiveActions:true,diagnosticNativeAerialEnabled:true,diagnosticNativeHalfTicks:120},'Native match half requires guarded full-field physical clock']
+ ];
+ for(const [options,message] of cases){assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;}
+ assert.equal(situations.length,20);assert.equal(ids.length,26);assert.equal(configurations,6656);
+ assert.equal(comparisons,19968);assert.equal(edgeComparisons,392);assert.equal(guardRejections,13);assert.equal(worldConstructions,0);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const before=core.indexOf("throw new TypeError('LAB body collision requires a small-sided exercise with actual shoe source')");
+ const bind=core.indexOf('const labCollectiveAdmission=resolveLabCollectiveAdmission({',before);
+ const collective=core.indexOf('if(labCollectiveAdmission.invalidCollective)',bind);
+ const aerial=core.indexOf('if(labCollectiveAdmission.invalidAerial)',collective);
+ const after=core.indexOf("throw new TypeError('Native match half requires guarded full-field physical clock')",aerial);
+ const world=core.indexOf('const world = new RAPIER.World(',after);
+ assert.ok(before>=0&&bind>before&&collective>bind&&aerial>collective&&after>aerial&&world>after);
+ assert.equal(core.split('resolveLabCollectiveAdmission(').length-1,1);
+ console.log('SE_04B42_COLLECTIVE_ADMISSION_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:ids.length,configurations,comparisons,edgeComparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
+});
