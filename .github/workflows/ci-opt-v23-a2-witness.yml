@@ -1,0 +1,41 @@
+name: CI-OPT V2.3-A2 isolated native equivalence witness
+on:
+  push:
+    branches: [ci/proof-v23-a2-sprint-pursuit]
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 5
+      - name: Require immutable diagnostic source and unchanged baseline
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "e942b94a000ca755b94c464aa45072dbca6c188c" HEAD
+          test "$(git diff --name-only e942b94a000ca755b94c464aa45072dbca6c188c HEAD)" = "$(printf '%s\n' .github/workflows/ci-opt-v23-a2-witness.yml match-engine/tests/.ci-opt-v23-a2-witness.mjs)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: match-engine/package-lock.json
+      - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+      - name: Execute original observers and independent determinism
+        run: |
+          set -o pipefail
+          node --test --test-name-pattern='native active-shoe release on full 32-seed|adaptive Sprint pursuit A/B 32 seeded' match-engine/tests/solo-carry-native-fixed-lab.test.mjs | tee "$RUNNER_TEMP/a2-original.tap"
+      - name: Compare original independent worlds and shared world observers
+        run: |
+          node match-engine/tests/.ci-opt-v23-a2-witness.mjs "$RUNNER_TEMP/a2-original.tap" "$RUNNER_TEMP/a2-traces.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-opt-v23-a2-native-traces
+          path: |
+            ${{ runner.temp }}/a2-original.tap
+            ${{ runner.temp }}/a2-traces.json
+          retention-days: 7
