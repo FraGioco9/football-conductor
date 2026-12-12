@@ -2775,3 +2775,33 @@ test('SE-04B.56 B06b exercise interruption preserves original action suppression
  assert.ok(core.includes('shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)'));
  console.log('SE_04B56_B06B_ACTION_SUPPRESSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.57: immutable exercise admission, not independent physics worlds.
+test('SE-04B.57 curled-shot flight admission preserves force and native witness gates',async()=>{
+ const {labCurledShotFlightEnabled}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ for(const profile of ['power','low','placed','chip','curled','tap-in',null,undefined])
+  for(const cd of [0,0.4])for(const drag of ['fixed','speed-dependent'])
+   for(const aero of ['none','literature-2011'])for(const magnus of [false,true]){
+    const enabled=labCurledShotFlightEnabled(profile);
+    assert.equal(enabled,profile==='curled');comparisons++;
+    assert.equal(cd>0||drag==='speed-dependent'||aero!=='none'||magnus||enabled,
+     cd>0||drag==='speed-dependent'||aero!=='none'||magnus||profile==='curled');comparisons++;
+    configurations++;
+   }
+ assert.equal(configurations,128);assert.equal(comparisons,256);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const binding=core.indexOf('const labCurledShotFlight=labCurledShotFlightEnabled(diagnosticIsolatedShotProfile);');
+ const step=core.indexOf('function step(playerFrame,restartPlacement=null)');
+ const force=core.indexOf("diagnosticAerodynamicProfile!=='none' || magnusSpin || labCurledShotFlight){",step);
+ const reset=core.indexOf('body.resetForces(false);',force);
+ const lift=core.indexOf('if((magnusSpin || curledShotFlight) && diagnosticMagnusLiftEnabled){',reset);
+ const apply=core.indexOf('if(actionExecutor)actionExecutor.apply(',lift);
+ const witness=core.indexOf('if(labCurledShotFlight){',apply);
+ assert.ok(binding>=0&&step>binding&&force>step&&reset>force&&lift>reset&&apply>lift&&witness>apply);
+ assert.equal(core.split('labCurledShotFlightEnabled(').length-1,1);
+ assert.ok(core.includes('if(shoeBridge.snapshot().started.length)curledShotFlight=false;'));
+ assert.ok(core.includes("if(shot?.labShotCalibration?.profile==='curled'&&shot.labShotSpin?.nativeContactOnly)curledShotFlight=true;"));
+ console.log('SE_04B57_CURLED_SHOT_FLIGHT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});

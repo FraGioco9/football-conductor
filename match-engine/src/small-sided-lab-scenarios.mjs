@@ -1065,6 +1065,12 @@ export function labB06bOriginalActionSuppressed(nativeShotSide,goalPending,halft
  return nativeShotSide!==null&&(goalPending!==null||(halftimePlacement!==null&&kickoff===null));
 }
 
+// SE-04B.57: immutable LAB admission for the curled-shot flight exercise.
+// Force computation, actual contact/shot witnesses and mutable flight state remain native.
+export function labCurledShotFlightEnabled(shotProfile){
+ return shotProfile==='curled';
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
