@@ -17,10 +17,10 @@ jobs:
       - name: Verify immutable baseline and candidate
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "d168f5ec09edd2cefdd561ee20bf7700cfd0bc90"
-          test "$(git rev-parse HEAD^^)" = "e942b94a000ca755b94c464aa45072dbca6c188c"
-          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/ci-opt-v23-a2-benchmark.yml"
-          test "$(git diff --name-only HEAD^^ HEAD^)" = "match-engine/tests/solo-carry-native-fixed-lab.test.mjs"
+          git merge-base --is-ancestor d168f5ec09edd2cefdd561ee20bf7700cfd0bc90 HEAD
+          test "$(git rev-parse d168f5ec09edd2cefdd561ee20bf7700cfd0bc90^)" = "e942b94a000ca755b94c464aa45072dbca6c188c"
+          test "$(git diff --name-only d168f5ec09edd2cefdd561ee20bf7700cfd0bc90 HEAD)" = ".github/workflows/ci-opt-v23-a2-benchmark.yml"
+          test "$(git diff --name-only e942b94a000ca755b94c464aa45072dbca6c188c d168f5ec09edd2cefdd561ee20bf7700cfd0bc90)" = "match-engine/tests/solo-carry-native-fixed-lab.test.mjs"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -41,6 +41,55 @@ jobs:
           assert.deepEqual(readFileSync(path),candidate);
           const dir=join(process.env.RUNNER_TEMP,'a2-benchmark');
           mkdirSync(dir,{recursive:true});
+          const names=['ME_628_SPRINT_RELEASE_AB_PRE_GATE','ME_628_NATIVE_ACTIVE_RELEASE_FULL_32_AB','ME_628_SPRINT_PURSUIT_AB_PRE_GATE','ME_628_NATIVE_ADAPTIVE_PURSUIT_FULL32_AB'];
+          const prefix=s=>names.find(n=>s.startsWith(n+' '));
+          function readMarkers(stdout){
+            const lines=stdout.split(/\r?\n/);
+            const out=[];
+            for(let i=0;i<lines.length;i++){
+              if(!lines[i].startsWith('# '))continue;
+              let pending=lines[i].slice(2);
+              while(prefix(pending)){
+                const name=prefix(pending);
+                let end=-1,depth=0,quoted=false,escaped=false;
+                let j=name.length+1;
+                assert.equal(pending[j],'[');
+                for(;;){
+                  for(;j<pending.length;j++){
+                    const ch=pending[j];
+                    if(quoted){
+                      if(escaped)escaped=false;
+                      else if(ch==='\\')escaped=true;
+                      else if(ch==='"')quoted=false;
+                    }else if(ch==='"')quoted=true;
+                    else if(ch==='['||ch==='{')depth++;
+                    else if(ch===']'||ch==='}'){
+                      depth--;
+                      if(depth===0){end=j+1;break;}
+                    }
+                  }
+                  if(end>=0)break;
+                  assert.ok(lines[i+1]?.startsWith('# '),'missing TAP continuation');
+                  assert.ok(!prefix(lines[i+1].slice(2)),'truncated marker');
+                  pending+=lines[++i].slice(2);
+                }
+                const payload=pending.slice(name.length+1,end);
+                assert.equal(JSON.parse(payload).length,32);
+                const suffix=name.includes('FULL')?'\\\\n':'';
+                while(pending.length<end+suffix.length){
+                  assert.ok(lines[i+1]?.startsWith('# '),'missing suffix continuation');
+                  pending+=lines[++i].slice(2);
+                }
+                assert.equal(pending.slice(end,end+suffix.length),suffix);
+                out.push(pending.slice(0,end+suffix.length));
+                pending=pending.slice(end+suffix.length);
+                if(pending.startsWith('# '))pending=pending.slice(2);
+                assert.ok(!pending||prefix(pending),'unexpected data after marker');
+              }
+            }
+            assert.deepEqual(out.map(s=>s.slice(0,s.indexOf(' '))),names);
+            return out;
+          }
           let reference;
           const rows=[];
           try{
@@ -57,7 +106,7 @@ jobs:
               assert.match(child.stdout,/# fail 0\s/);
               assert.match(child.stdout,/# skipped 0\s/);
               const lines=child.stdout.split(/\r?\n/);
-              const markers=lines.filter(x=>/^# ME_628_(?:SPRINT_RELEASE_AB_PRE_GATE|NATIVE_ACTIVE_RELEASE_FULL_32_AB|SPRINT_PURSUIT_AB_PRE_GATE|NATIVE_ADAPTIVE_PURSUIT_FULL32_AB) /.test(x));
+              const markers=readMarkers(child.stdout);
               assert.equal(markers.length,4);
               if(!reference)reference=markers;
               else assert.deepEqual(markers,reference);
@@ -80,6 +129,7 @@ jobs:
           console.log('CI_OPT_V23_A2_BENCH_RESULT '+JSON.stringify(report));
           BENCH
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ci-opt-v23-a2-paired-benchmark
           path: ${{ runner.temp }}/a2-benchmark
