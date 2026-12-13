@@ -3112,8 +3112,35 @@ test('SE-04B.67 private research shot blocked-lane admission preserves exact ori
  const shot=core.indexOf("throw new TypeError('Research shot needs genuine private source/action opt-in');");
  const guard=core.indexOf('if(labResearchShotBlockedLaneAdmissionInvalid(diagnosticResearchShotBlockedLane,diagnosticResearchShotAttacker))');
  const error=core.indexOf("throw new TypeError('Blocked lane requires genuine bounded research shot');");
- const wide=core.indexOf("if(typeof diagnosticResearchShotWideCross!=='boolean'||",error);
+ const wide=core.indexOf('if(labResearchShotWideCrossAdmissionInvalid(',error);
  assert.ok(shot>=0&&guard>shot&&error>guard&&wide>error);
  assert.equal(core.split('labResearchShotBlockedLaneAdmissionInvalid(').length-1,1);
  console.log('SE_04B67_RESEARCH_SHOT_BLOCKED_LANE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.68: compare private research shot wide-cross admission without worlds.
+test('SE-04B.68 private research shot wide-cross admission preserves exact original guard',async()=>{
+ const {labResearchShotWideCrossAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null,undefined,0,1,'true','home','away'];
+ for(const wide of values)for(const shot of values)for(const blocked of values)for(const feet of values)for(const actions of values){
+  const original=typeof wide!=='boolean'||
+    (wide&&(
+     shot===null||
+     blocked||
+     !feet||
+     !actions));
+  assert.equal(labResearchShotWideCrossAdmissionInvalid(wide,shot,blocked,feet,actions),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,59049);assert.equal(comparisons,59049);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const blocked=core.indexOf("throw new TypeError('Blocked lane requires genuine bounded research shot');");
+ const guard=core.indexOf('if(labResearchShotWideCrossAdmissionInvalid(diagnosticResearchShotWideCross,diagnosticResearchShotAttacker,diagnosticResearchShotBlockedLane,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled))');
+ const error=core.indexOf("throw new TypeError('Wide CROSS requires original exclusive Rapier shoe action');");
+ const defensive=core.indexOf('if(diagnosticResearchDefensiveSide!==null&&(',error);
+ assert.ok(blocked>=0&&guard>blocked&&error>guard&&defensive>error);
+ assert.equal(core.split('labResearchShotWideCrossAdmissionInvalid(').length-1,1);
+ console.log('SE_04B68_RESEARCH_SHOT_WIDE_CROSS_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });

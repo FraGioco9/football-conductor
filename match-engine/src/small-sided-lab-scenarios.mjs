@@ -1190,6 +1190,16 @@ export function labResearchShotBlockedLaneAdmissionInvalid(blocked,shot){
     (blocked&&shot===null);
 }
 
+// SE-04B.68: private research shot wide-cross admission only; no action authority.
+export function labResearchShotWideCrossAdmissionInvalid(wide,shot,blocked,feet,actions){
+ return typeof wide!=='boolean'||
+    (wide&&(
+     shot===null||
+     blocked||
+     !feet||
+     !actions));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
