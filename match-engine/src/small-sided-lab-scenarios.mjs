@@ -1142,6 +1142,14 @@ export function labB05RestartAdmissionInvalid({enabled,feet,actions,bodies,share
        keeperSide!==null));
 }
 
+// SE-04B.63: private physical-action option admission only; no native shoe authority.
+export function labPhysicalActionAdmissionInvalid(actions,carry,feet){
+ return typeof actions!=='boolean'||
+     typeof carry!=='boolean'||
+     (actions&&!feet)||
+     (carry&&!actions);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

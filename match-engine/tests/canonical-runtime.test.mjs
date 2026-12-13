@@ -2972,3 +2972,28 @@ test('SE-04B.62 B05 private restart admission preserves exact original guard',as
  assert.equal(core.split('labB05RestartAdmissionInvalid(').length-1,1);
  console.log('SE_04B62_B05_RESTART_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.63: compare private physical-action option admission without worlds.
+test('SE-04B.63 private physical action admission preserves exact original guard',async()=>{
+ const {labPhysicalActionAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null,undefined,0,1,'true'];
+ for(const actions of values)for(const carry of values)for(const feet of values){
+    const original=typeof actions!=='boolean'||
+     typeof carry!=='boolean'||
+     (actions&&!feet)||
+     (carry&&!actions);
+    assert.equal(labPhysicalActionAdmissionInvalid(actions,carry,feet),original);
+    configurations++;comparisons++;
+ }
+ assert.equal(configurations,343);assert.equal(comparisons,343);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const fixtureError=core.indexOf("throw new TypeError('Small-sided exercise exclusively requires original Rapier feet and uniform AI');");
+ const guard=core.indexOf('if(labPhysicalActionAdmissionInvalid(diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticPlayerFootContactsEnabled))');
+ const error=core.indexOf("throw new TypeError('Physical actions require explicit genuine shoe-source opt-in');");
+ const restart=core.indexOf('if(labB05RestartAdmissionInvalid(');
+ assert.ok(fixtureError>=0&&guard>fixtureError&&error>guard&&restart>error);
+ assert.equal(core.split('labPhysicalActionAdmissionInvalid(').length-1,1);
+ console.log('SE_04B63_PHYSICAL_ACTION_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
