@@ -1127,6 +1127,21 @@ export function labB05bRestartSourceAdmissionInvalid(source,attackSide,enabled){
       !['home','away'].includes(attackSide)));
 }
 
+// SE-04B.62: private B05 restart option admission only; no native restart authority.
+export function labB05RestartAdmissionInvalid({enabled,feet,actions,bodies,shared,shotAttacker,controlReceiver,carrySide,defensiveSide,keeperSide}){
+ return typeof enabled!=='boolean'||
+     (enabled&&(
+       !feet||
+       actions||
+       bodies||
+       shared||
+       shotAttacker!==null||
+       controlReceiver||
+       carrySide!==null||
+       defensiveSide!==null||
+       keeperSide!==null));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

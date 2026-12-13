@@ -16,7 +16,7 @@ import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled,labB06bNativeShotAdmissionInvalid,labB06bOpeningAdmissionInvalid,labB06bGoalRestartAdmissionInvalid,labB06bHalftimeAdmissionInvalid,labB05bRestartSourceAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,resolveLabCarryMaterialRequest,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,resolveLabSprintResearchAdmission,resolveLabSoloCarryResearchAdmission,resolveLabSoloScaleAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labB06bOriginalActionSuppressed,labCurledShotFlightEnabled,labB06bNativeShotAdmissionInvalid,labB06bOpeningAdmissionInvalid,labB06bGoalRestartAdmissionInvalid,labB06bHalftimeAdmissionInvalid,labB05bRestartSourceAdmissionInvalid,labB05RestartAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -336,17 +336,7 @@ export function createEngine(RAPIER, input = {}, {
      (diagnosticAutonomousFixtureActionEnabled&&!diagnosticPlayerFootContactsEnabled)||
      (diagnosticAutonomousCarryEnabled&&!diagnosticAutonomousFixtureActionEnabled))
     throw new TypeError('Physical actions require explicit genuine shoe-source opt-in');
-  if(typeof diagnosticBasicRestartEnabled!=='boolean'||
-     (diagnosticBasicRestartEnabled&&(
-       !diagnosticPlayerFootContactsEnabled||
-       diagnosticAutonomousFixtureActionEnabled||
-       diagnosticPlayerBodyCollidersEnabled||
-       diagnosticSharedContactEventsEnabled||
-       diagnosticResearchShotAttacker!==null||
-       diagnosticResearchControlReceiver||
-       diagnosticResearchCarrySide!==null||
-       diagnosticResearchDefensiveSide!==null||
-       diagnosticResearchGoalkeeperSaveSide!==null)))
+  if(labB05RestartAdmissionInvalid({enabled:diagnosticBasicRestartEnabled,feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,bodies:diagnosticPlayerBodyCollidersEnabled,shared:diagnosticSharedContactEventsEnabled,shotAttacker:diagnosticResearchShotAttacker,controlReceiver:diagnosticResearchControlReceiver,carrySide:diagnosticResearchCarrySide,defensiveSide:diagnosticResearchDefensiveSide,keeperSide:diagnosticResearchGoalkeeperSaveSide}))
     throw new TypeError('B05 restart may only use isolated source-bound DEV ball/feet without kick authority');
   if(labB05bRestartSourceAdmissionInvalid(diagnosticBasicRestartSource,diagnosticBasicRestartAttackSide,diagnosticBasicRestartEnabled))
    throw new TypeError('B05b authentic source must be tied to bounded DEV restart');

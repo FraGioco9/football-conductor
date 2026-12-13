@@ -2936,3 +2936,39 @@ test('SE-04B.61 B05b private restart source admission preserves exact original g
  assert.equal(core.split('labB05bRestartSourceAdmissionInvalid(').length-1,1);
  console.log('SE_04B61_B05B_RESTART_SOURCE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.62: compare B05 private restart option admission without worlds.
+test('SE-04B.62 B05 private restart admission preserves exact original guard',async()=>{
+ const {labB05RestartAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const sides=[null,'home','away',undefined];
+ for(const enabled of [false,true,null,undefined,0,1,'true'])for(let mask=0;mask<32;mask++){
+  const [feet,actions,bodies,shared,controlReceiver]=Array.from({length:5},(_,i)=>Boolean(mask&(1<<i)));
+  for(const shotAttacker of sides)for(const carrySide of sides)
+   for(const defensiveSide of sides)for(const keeperSide of sides){
+    const original=typeof enabled!=='boolean'||
+     (enabled&&(
+       !feet||
+       actions||
+       bodies||
+       shared||
+       shotAttacker!==null||
+       controlReceiver||
+       carrySide!==null||
+       defensiveSide!==null||
+       keeperSide!==null));
+    assert.equal(labB05RestartAdmissionInvalid({enabled,feet,actions,bodies,shared,shotAttacker,controlReceiver,carrySide,defensiveSide,keeperSide}),original);
+    configurations++;comparisons++;
+   }
+ }
+ assert.equal(configurations,57344);assert.equal(comparisons,57344);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const physicalError=core.indexOf("throw new TypeError('Physical actions require explicit genuine shoe-source opt-in');");
+ const guard=core.indexOf('if(labB05RestartAdmissionInvalid({enabled:diagnosticBasicRestartEnabled,feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,bodies:diagnosticPlayerBodyCollidersEnabled,shared:diagnosticSharedContactEventsEnabled,shotAttacker:diagnosticResearchShotAttacker,controlReceiver:diagnosticResearchControlReceiver,carrySide:diagnosticResearchCarrySide,defensiveSide:diagnosticResearchDefensiveSide,keeperSide:diagnosticResearchGoalkeeperSaveSide}))');
+ const error=core.indexOf("throw new TypeError('B05 restart may only use isolated source-bound DEV ball/feet without kick authority');");
+ const source=core.indexOf('if(labB05bRestartSourceAdmissionInvalid(');
+ assert.ok(physicalError>=0&&guard>physicalError&&error>guard&&source>error);
+ assert.equal(core.split('labB05RestartAdmissionInvalid(').length-1,1);
+ console.log('SE_04B62_B05_RESTART_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
