@@ -1200,6 +1200,20 @@ export function labResearchShotWideCrossAdmissionInvalid(wide,shot,blocked,feet,
      !actions));
 }
 
+// SE-04B.69: private B03 defensive admission only; no action authority.
+export function labResearchDefensiveAdmissionInvalid(side,kind,feet,actions,carry,shot,save,receiver,carrySide){
+ return side!==null&&(
+    !['home','away'].includes(side)||
+    !['tackle','interception'].includes(kind)||
+    !feet||
+    !actions||
+    carry||
+    shot!==null||
+    save!==null||
+    receiver||
+    carrySide!==null);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

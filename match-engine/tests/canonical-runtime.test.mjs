@@ -3139,8 +3139,42 @@ test('SE-04B.68 private research shot wide-cross admission preserves exact origi
  const blocked=core.indexOf("throw new TypeError('Blocked lane requires genuine bounded research shot');");
  const guard=core.indexOf('if(labResearchShotWideCrossAdmissionInvalid(diagnosticResearchShotWideCross,diagnosticResearchShotAttacker,diagnosticResearchShotBlockedLane,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled))');
  const error=core.indexOf("throw new TypeError('Wide CROSS requires original exclusive Rapier shoe action');");
- const defensive=core.indexOf('if(diagnosticResearchDefensiveSide!==null&&(',error);
+ const defensive=core.indexOf('if(labResearchDefensiveAdmissionInvalid(',error);
  assert.ok(blocked>=0&&guard>blocked&&error>guard&&defensive>error);
  assert.equal(core.split('labResearchShotWideCrossAdmissionInvalid(').length-1,1);
  console.log('SE_04B68_RESEARCH_SHOT_WIDE_CROSS_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.69: compare private B03 defensive admission without worlds.
+test('SE-04B.69 private B03 defensive admission preserves exact original guard',async()=>{
+ const {labResearchDefensiveAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const sides=[null,undefined,'home','away','other'];
+ const kinds=[null,undefined,'tackle','interception','other'];
+ const flags=[false,true,'truthy'];
+ const sources=[null,undefined,'home'];
+ for(const side of sides)for(const kind of kinds)for(const feet of flags)for(const actions of flags)for(const carry of flags)for(const shot of sources)for(const save of sources)for(const receiver of flags)for(const carrySide of sources){
+  const original=side!==null&&(
+    !['home','away'].includes(side)||
+    !['tackle','interception'].includes(kind)||
+    !feet||
+    !actions||
+    carry||
+    shot!==null||
+    save!==null||
+    receiver||
+    carrySide!==null);
+  assert.equal(labResearchDefensiveAdmissionInvalid(side,kind,feet,actions,carry,shot,save,receiver,carrySide),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,54675);assert.equal(comparisons,54675);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const wide=core.indexOf("throw new TypeError('Wide CROSS requires original exclusive Rapier shoe action');");
+ const guard=core.indexOf('if(labResearchDefensiveAdmissionInvalid(diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticResearchShotAttacker,diagnosticResearchGoalkeeperSaveSide,diagnosticResearchControlReceiver,diagnosticResearchCarrySide))');
+ const error=core.indexOf("throw new TypeError('B03 defensive actions require exclusive original Rapier source');");
+ const kind=core.indexOf('if(diagnosticResearchDefensiveSide===null&&',error);
+ assert.ok(wide>=0&&guard>wide&&error>guard&&kind>error);
+ assert.equal(core.split('labResearchDefensiveAdmissionInvalid(').length-1,1);
+ console.log('SE_04B69_B03_DEFENSIVE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
