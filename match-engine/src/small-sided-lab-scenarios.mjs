@@ -1214,6 +1214,11 @@ export function labResearchDefensiveAdmissionInvalid(side,kind,feet,actions,carr
     carrySide!==null);
 }
 
+// SE-04B.70: private B03 orphan kind admission only; no action authority.
+export function labResearchDefensiveKindAdmissionInvalid(side,kind){
+ return side===null&&kind!==null;
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

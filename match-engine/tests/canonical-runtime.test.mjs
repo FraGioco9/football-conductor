@@ -3173,8 +3173,31 @@ test('SE-04B.69 private B03 defensive admission preserves exact original guard',
  const wide=core.indexOf("throw new TypeError('Wide CROSS requires original exclusive Rapier shoe action');");
  const guard=core.indexOf('if(labResearchDefensiveAdmissionInvalid(diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticResearchShotAttacker,diagnosticResearchGoalkeeperSaveSide,diagnosticResearchControlReceiver,diagnosticResearchCarrySide))');
  const error=core.indexOf("throw new TypeError('B03 defensive actions require exclusive original Rapier source');");
- const kind=core.indexOf('if(diagnosticResearchDefensiveSide===null&&',error);
+ const kind=core.indexOf('if(labResearchDefensiveKindAdmissionInvalid(',error);
  assert.ok(wide>=0&&guard>wide&&error>guard&&kind>error);
  assert.equal(core.split('labResearchDefensiveAdmissionInvalid(').length-1,1);
  console.log('SE_04B69_B03_DEFENSIVE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.70: compare private B03 orphan kind admission without worlds.
+test('SE-04B.70 private B03 orphan kind admission preserves exact original guard',async()=>{
+ const {labResearchDefensiveKindAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const sides=[null,undefined,'home','away','other',false,0];
+ const kinds=[null,undefined,'tackle','interception','other',false,0];
+ for(const side of sides)for(const kind of kinds){
+  const original=side===null&&kind!==null;
+  assert.equal(labResearchDefensiveKindAdmissionInvalid(side,kind),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,49);assert.equal(comparisons,49);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const defensive=core.indexOf("throw new TypeError('B03 defensive actions require exclusive original Rapier source');");
+ const guard=core.indexOf('if(labResearchDefensiveKindAdmissionInvalid(diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind))');
+ const error=core.indexOf("throw new TypeError('B03 kind requires real defender research side');");
+ const save=core.indexOf('if(diagnosticResearchGoalkeeperSaveSide!==null&&',error);
+ assert.ok(defensive>=0&&guard>defensive&&error>guard&&save>error);
+ assert.equal(core.split('labResearchDefensiveKindAdmissionInvalid(').length-1,1);
+ console.log('SE_04B70_B03_ORPHAN_KIND_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
