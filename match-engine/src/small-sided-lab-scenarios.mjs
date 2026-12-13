@@ -1150,6 +1150,16 @@ export function labPhysicalActionAdmissionInvalid(actions,carry,feet){
      (carry&&!actions);
 }
 
+// SE-04B.64: private M8 body-encounter admission only; no contact authority.
+export function labM8BodyEncounterAdmissionInvalid(encounter,bodies,feet,shared,actions){
+ return typeof encounter!=='boolean'||
+     (encounter&&
+      (!bodies||
+       (feet&&
+        !shared)||
+       actions));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

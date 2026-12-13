@@ -2997,3 +2997,30 @@ test('SE-04B.63 private physical action admission preserves exact original guard
  assert.equal(core.split('labPhysicalActionAdmissionInvalid(').length-1,1);
  console.log('SE_04B63_PHYSICAL_ACTION_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
+
+
+// SE-04B.64: compare private M8 body-encounter admission without worlds.
+test('SE-04B.64 private M8 body encounter admission preserves exact original guard',async()=>{
+ const {labM8BodyEncounterAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null,undefined,0,1,'true'];
+ for(const encounter of values)for(const bodies of values)for(const feet of values)for(const shared of values)for(const actions of values){
+    const original=typeof encounter!=='boolean'||
+     (encounter&&
+      (!bodies||
+       (feet&&
+        !shared)||
+       actions));
+    assert.equal(labM8BodyEncounterAdmissionInvalid(encounter,bodies,feet,shared,actions),original);
+    configurations++;comparisons++;
+ }
+ assert.equal(configurations,16807);assert.equal(comparisons,16807);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const normalize=core.indexOf('}else scenario=normalizeScenario(input);');
+ const guard=core.indexOf('if(labM8BodyEncounterAdmissionInvalid(diagnosticResearchBodyEncounter,diagnosticPlayerBodyCollidersEnabled,diagnosticPlayerFootContactsEnabled,diagnosticSharedContactEventsEnabled,diagnosticAutonomousFixtureActionEnabled))');
+ const error=core.indexOf("throw new TypeError('M8 encounter needs body-only same-world opt-in');");
+ const m13=core.indexOf("if(typeof diagnosticUnstagedBodyFeedbackEnabled!=='boolean'||");
+ assert.ok(normalize>=0&&guard>normalize&&error>guard&&m13>error);
+ assert.equal(core.split('labM8BodyEncounterAdmissionInvalid(').length-1,1);
+ console.log('SE_04B64_M8_BODY_ENCOUNTER_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
