@@ -3063,8 +3063,34 @@ test('SE-04B.65 private M13 unstaged body feedback admission preserves exact ori
  const m8=core.indexOf("throw new TypeError('M8 encounter needs body-only same-world opt-in');");
  const guard=core.indexOf('if(labM13UnstagedBodyFeedbackAdmissionInvalid(diagnosticUnstagedBodyFeedbackEnabled,diagnosticPlayerBodyCollidersEnabled,diagnosticPlayerFootContactsEnabled,diagnosticSharedContactEventsEnabled,diagnosticResearchBodyEncounter,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticResearchShotAttacker,diagnosticResearchControlReceiver,diagnosticResearchCarrySide))');
  const error=core.indexOf("throw new TypeError('M13 feedback requires unstaged shared Rapier without gameplay authority');");
- const shot=core.indexOf("if(diagnosticResearchShotAttacker!==null&&(",error);
+ const shot=core.indexOf('if(labResearchShotAdmissionInvalid(',error);
  assert.ok(m8>=0&&guard>m8&&error>guard&&shot>error);
  assert.equal(core.split('labM13UnstagedBodyFeedbackAdmissionInvalid(').length-1,1);
  console.log('SE_04B65_M13_UNSTAGED_BODY_FEEDBACK_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.66: compare private research shot admission without worlds.
+test('SE-04B.66 private research shot admission preserves exact original guard',async()=>{
+ const {labResearchShotAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null,undefined,0,1,'true','home','away'];
+ for(const shot of values)for(const feet of values)for(const actions of values)for(const carry of values){
+  const original=shot!==null&&(
+    !['home','away'].includes(shot)||
+    !feet||
+    !actions||
+    carry);
+  assert.equal(labResearchShotAdmissionInvalid(shot,feet,actions,carry),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,6561);assert.equal(comparisons,6561);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const m13=core.indexOf("throw new TypeError('M13 feedback requires unstaged shared Rapier without gameplay authority');");
+ const guard=core.indexOf('if(labResearchShotAdmissionInvalid(diagnosticResearchShotAttacker,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled))');
+ const error=core.indexOf("throw new TypeError('Research shot needs genuine private source/action opt-in');");
+ const blocked=core.indexOf("if(typeof diagnosticResearchShotBlockedLane!=='boolean'||",error);
+ assert.ok(m13>=0&&guard>m13&&error>guard&&blocked>error);
+ assert.equal(core.split('labResearchShotAdmissionInvalid(').length-1,1);
+ console.log('SE_04B66_RESEARCH_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });

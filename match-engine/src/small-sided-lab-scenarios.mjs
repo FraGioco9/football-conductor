@@ -1175,6 +1175,15 @@ export function labM13UnstagedBodyFeedbackAdmissionInvalid(feedback,bodies,feet,
      carrySide!==null));
 }
 
+// SE-04B.66: private research shot admission only; no action authority.
+export function labResearchShotAdmissionInvalid(shot,feet,actions,carry){
+ return shot!==null&&(
+    !['home','away'].includes(shot)||
+    !feet||
+    !actions||
+    carry);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
