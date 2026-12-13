@@ -1184,6 +1184,12 @@ export function labResearchShotAdmissionInvalid(shot,feet,actions,carry){
     carry);
 }
 
+// SE-04B.67: private research shot blocked-lane admission only; no action authority.
+export function labResearchShotBlockedLaneAdmissionInvalid(blocked,shot){
+ return typeof blocked!=='boolean'||
+    (blocked&&shot===null);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

@@ -3089,8 +3089,31 @@ test('SE-04B.66 private research shot admission preserves exact original guard',
  const m13=core.indexOf("throw new TypeError('M13 feedback requires unstaged shared Rapier without gameplay authority');");
  const guard=core.indexOf('if(labResearchShotAdmissionInvalid(diagnosticResearchShotAttacker,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled))');
  const error=core.indexOf("throw new TypeError('Research shot needs genuine private source/action opt-in');");
- const blocked=core.indexOf("if(typeof diagnosticResearchShotBlockedLane!=='boolean'||",error);
+ const blocked=core.indexOf('if(labResearchShotBlockedLaneAdmissionInvalid(',error);
  assert.ok(m13>=0&&guard>m13&&error>guard&&blocked>error);
  assert.equal(core.split('labResearchShotAdmissionInvalid(').length-1,1);
  console.log('SE_04B66_RESEARCH_SHOT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.67: compare private research shot blocked-lane admission without worlds.
+test('SE-04B.67 private research shot blocked-lane admission preserves exact original guard',async()=>{
+ const {labResearchShotBlockedLaneAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null,undefined,0,1,'true','home','away'];
+ for(const blocked of values)for(const shot of values){
+  const original=typeof blocked!=='boolean'||
+    (blocked&&shot===null);
+  assert.equal(labResearchShotBlockedLaneAdmissionInvalid(blocked,shot),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,81);assert.equal(comparisons,81);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const shot=core.indexOf("throw new TypeError('Research shot needs genuine private source/action opt-in');");
+ const guard=core.indexOf('if(labResearchShotBlockedLaneAdmissionInvalid(diagnosticResearchShotBlockedLane,diagnosticResearchShotAttacker))');
+ const error=core.indexOf("throw new TypeError('Blocked lane requires genuine bounded research shot');");
+ const wide=core.indexOf("if(typeof diagnosticResearchShotWideCross!=='boolean'||",error);
+ assert.ok(shot>=0&&guard>shot&&error>guard&&wide>error);
+ assert.equal(core.split('labResearchShotBlockedLaneAdmissionInvalid(').length-1,1);
+ console.log('SE_04B67_RESEARCH_SHOT_BLOCKED_LANE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
