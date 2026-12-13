@@ -3019,8 +3019,52 @@ test('SE-04B.64 private M8 body encounter admission preserves exact original gua
  const normalize=core.indexOf('}else scenario=normalizeScenario(input);');
  const guard=core.indexOf('if(labM8BodyEncounterAdmissionInvalid(diagnosticResearchBodyEncounter,diagnosticPlayerBodyCollidersEnabled,diagnosticPlayerFootContactsEnabled,diagnosticSharedContactEventsEnabled,diagnosticAutonomousFixtureActionEnabled))');
  const error=core.indexOf("throw new TypeError('M8 encounter needs body-only same-world opt-in');");
- const m13=core.indexOf("if(typeof diagnosticUnstagedBodyFeedbackEnabled!=='boolean'||");
+ const m13=core.indexOf('if(labM13UnstagedBodyFeedbackAdmissionInvalid(');
  assert.ok(normalize>=0&&guard>normalize&&error>guard&&m13>error);
  assert.equal(core.split('labM8BodyEncounterAdmissionInvalid(').length-1,1);
  console.log('SE_04B64_M8_BODY_ENCOUNTER_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.65: compare private M13 unstaged feedback admission without worlds.
+test('SE-04B.65 private M13 unstaged body feedback admission preserves exact original guard',async()=>{
+ const {labM13UnstagedBodyFeedbackAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const values=[false,true,null];
+ const compare=(args)=>{
+  const [feedback,bodies,feet,shared,encounter,actions,carry,shot,receiver,carrySide]=args;
+  const original=typeof feedback!=='boolean'||
+    (feedback&&(
+     !bodies||
+     !feet||
+     !shared||
+     encounter||
+     actions||
+     carry||
+     shot!==null||
+     receiver||
+     carrySide!==null));
+  assert.equal(labM13UnstagedBodyFeedbackAdmissionInvalid(...args),original);
+  configurations++;comparisons++;
+ };
+ const visit=(args)=>{
+  if(args.length===10){compare(args);return;}
+  for(const value of values)visit([...args,value]);
+ };
+ visit([]);
+ // Two distinct canonical contexts; vary each axis with values outside the cube.
+ for(const base of [[true,true,true,true,false,false,false,null,false,null],[false,false,false,false,true,true,true,true,true,true]]){
+  for(let i=0;i<base.length;i++)for(const value of [undefined,0,1,'true']){
+   const args=[...base];args[i]=value;compare(args);
+  }
+ }
+ assert.equal(configurations,59129);assert.equal(comparisons,59129);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const m8=core.indexOf("throw new TypeError('M8 encounter needs body-only same-world opt-in');");
+ const guard=core.indexOf('if(labM13UnstagedBodyFeedbackAdmissionInvalid(diagnosticUnstagedBodyFeedbackEnabled,diagnosticPlayerBodyCollidersEnabled,diagnosticPlayerFootContactsEnabled,diagnosticSharedContactEventsEnabled,diagnosticResearchBodyEncounter,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticResearchShotAttacker,diagnosticResearchControlReceiver,diagnosticResearchCarrySide))');
+ const error=core.indexOf("throw new TypeError('M13 feedback requires unstaged shared Rapier without gameplay authority');");
+ const shot=core.indexOf("if(diagnosticResearchShotAttacker!==null&&(",error);
+ assert.ok(m8>=0&&guard>m8&&error>guard&&shot>error);
+ assert.equal(core.split('labM13UnstagedBodyFeedbackAdmissionInvalid(').length-1,1);
+ console.log('SE_04B65_M13_UNSTAGED_BODY_FEEDBACK_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });

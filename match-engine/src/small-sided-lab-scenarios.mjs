@@ -1160,6 +1160,21 @@ export function labM8BodyEncounterAdmissionInvalid(encounter,bodies,feet,shared,
        actions));
 }
 
+// SE-04B.65: private M13 unstaged feedback admission only; no gameplay authority.
+export function labM13UnstagedBodyFeedbackAdmissionInvalid(feedback,bodies,feet,shared,encounter,actions,carry,shot,receiver,carrySide){
+ return typeof feedback!=='boolean'||
+    (feedback&&(
+     !bodies||
+     !feet||
+     !shared||
+     encounter||
+     actions||
+     carry||
+     shot!==null||
+     receiver||
+     carrySide!==null));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
