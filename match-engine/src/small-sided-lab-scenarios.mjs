@@ -1219,6 +1219,18 @@ export function labResearchDefensiveKindAdmissionInvalid(side,kind){
  return side===null&&kind!==null;
 }
 
+// SE-04B.71: private goalkeeper SAVE admission only; no action authority.
+export function labResearchGoalkeeperSaveAdmissionInvalid(side,feet,actions,carry,shot,receiver,carrySide){
+ return side!==null&&(
+    !['home','away'].includes(side)||
+    !feet||
+    !actions||
+    carry||
+    shot!==null||
+    receiver||
+    carrySide!==null);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,

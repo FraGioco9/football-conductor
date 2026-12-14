@@ -3196,8 +3196,39 @@ test('SE-04B.70 private B03 orphan kind admission preserves exact original guard
  const defensive=core.indexOf("throw new TypeError('B03 defensive actions require exclusive original Rapier source');");
  const guard=core.indexOf('if(labResearchDefensiveKindAdmissionInvalid(diagnosticResearchDefensiveSide,diagnosticResearchDefensiveKind))');
  const error=core.indexOf("throw new TypeError('B03 kind requires real defender research side');");
- const save=core.indexOf('if(diagnosticResearchGoalkeeperSaveSide!==null&&',error);
+ const save=core.indexOf('if(labResearchGoalkeeperSaveAdmissionInvalid(',error);
  assert.ok(defensive>=0&&guard>defensive&&error>guard&&save>error);
  assert.equal(core.split('labResearchDefensiveKindAdmissionInvalid(').length-1,1);
  console.log('SE_04B70_B03_ORPHAN_KIND_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.71: compare private goalkeeper SAVE admission without worlds.
+test('SE-04B.71 private goalkeeper SAVE admission preserves exact original guard',async()=>{
+ const {labResearchGoalkeeperSaveAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const sides=[null,undefined,'home','away','other'];
+ const flags=[false,true,'truthy'];
+ const sources=[null,undefined,'home'];
+ for(const side of sides)for(const feet of flags)for(const actions of flags)for(const carry of flags)for(const shot of sources)for(const receiver of flags)for(const carrySide of sources){
+  const original=side!==null&&(
+    !['home','away'].includes(side)||
+    !feet||
+    !actions||
+    carry||
+    shot!==null||
+    receiver||
+    carrySide!==null);
+  assert.equal(labResearchGoalkeeperSaveAdmissionInvalid(side,feet,actions,carry,shot,receiver,carrySide),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,3645);assert.equal(comparisons,3645);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const orphan=core.indexOf("throw new TypeError('B03 kind requires real defender research side');");
+ const guard=core.indexOf('if(labResearchGoalkeeperSaveAdmissionInvalid(diagnosticResearchGoalkeeperSaveSide,diagnosticPlayerFootContactsEnabled,diagnosticAutonomousFixtureActionEnabled,diagnosticAutonomousCarryEnabled,diagnosticResearchShotAttacker,diagnosticResearchControlReceiver,diagnosticResearchCarrySide))');
+ const error=core.indexOf("throw new TypeError('Goalkeeper SAVE requires isolated original Rapier shoe action');");
+ const control=core.indexOf("if(!['home','away'].includes(diagnosticResearchControlSide)||",error);
+ assert.ok(orphan>=0&&guard>orphan&&error>guard&&control>error);
+ assert.equal(core.split('labResearchGoalkeeperSaveAdmissionInvalid(').length-1,1);
+ console.log('SE_04B71_GOALKEEPER_SAVE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });
