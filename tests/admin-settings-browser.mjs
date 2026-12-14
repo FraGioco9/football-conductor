@@ -835,7 +835,7 @@ try{
    const page=await context.newPage(),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    const clubs=Array.from({length:320},(_,i)=>({
-    clubKey:'FA-'+(i+1),name:'Club '+(i+1),accountId:i===0?'fixture-account':null,
+    clubKey:'FC-'+(i+1),name:'Club '+(i+1),accountId:i===0?'fixture-account':null,
     accountEmail:i===0?'holder@example.invalid':null,updatedAt:null,version:0
    }));
    await page.route('**/api/world',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
@@ -902,7 +902,7 @@ try{
    await clubDropdown.locator('.admin-licenses-dropdown-search').fill('Club 320');
    assert.equal(await clubDropdown.locator('.language-option').count(),1,'Club search narrows the menu');
    await clubDropdown.locator('.admin-licenses-dropdown-search').press('Enter');
-   assert.equal(await page.locator('[data-licenses-club]').inputValue(),'FA-320');
+   assert.equal(await page.locator('[data-licenses-club]').inputValue(),'FC-320');
    await page.locator('[data-licenses-query]').fill('qa@example.invalid');
    const lookupResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/club-licenses/accounts');
    await page.locator('[data-licenses-find]').click();
@@ -948,7 +948,7 @@ try{
   try{
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    let authorized=true,hold=false,permissionReads=0,authGate=null;
-   const clubs=Array.from({length:320},(_,i)=>({clubKey:'FA-'+(i+1),name:'Club '+(i+1),
+   const clubs=Array.from({length:320},(_,i)=>({clubKey:'FC-'+(i+1),name:'Club '+(i+1),
     accountId:null,accountEmail:null,updatedAt:null,version:0}));
    await page.route('**/api/world',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
    await page.route('**/api/account/permissions',async r=>{
