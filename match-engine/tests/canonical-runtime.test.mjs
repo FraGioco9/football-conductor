@@ -3253,8 +3253,32 @@ test('SE-04B.72 private CONTROL side admission preserves exact original guard',a
  const save=core.indexOf("throw new TypeError('Goalkeeper SAVE requires isolated original Rapier shoe action');");
  const guard=core.indexOf('if(labResearchControlSideAdmissionInvalid(diagnosticResearchControlSide,diagnosticResearchControlReceiver,diagnosticResearchControlOpponentFirst))');
  const error=core.indexOf("throw new TypeError('AWAY CONTROL requires the genuine receiver fixture');");
- const opponent=core.indexOf("if(typeof diagnosticResearchControlOpponentFirst!=='boolean'||",error);
+ const opponent=core.indexOf('if(labResearchControlOpponentAdmissionInvalid(',error);
  assert.ok(save>=0&&guard>save&&error>guard&&opponent>error);
  assert.equal(core.split('labResearchControlSideAdmissionInvalid(').length-1,1);
  console.log('SE_04B72_CONTROL_SIDE_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// SE-04B.73: compare private bounded CONTROL opponent admission without worlds.
+test('SE-04B.73 private bounded CONTROL opponent admission preserves exact original guard',async()=>{
+ const {labResearchControlOpponentAdmissionInvalid}=await import('../src/small-sided-lab-scenarios.mjs');
+ let configurations=0,comparisons=0;
+ const flags=[null,undefined,false,true,0,1,'truthy'];
+ for(const opponentFirst of flags)for(const receiver of flags){
+  const original=typeof opponentFirst!=='boolean'||
+    (opponentFirst&&
+     !receiver);
+  assert.equal(labResearchControlOpponentAdmissionInvalid(opponentFirst,receiver),original);
+  configurations++;comparisons++;
+ }
+ assert.equal(configurations,49);assert.equal(comparisons,49);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ const side=core.indexOf("throw new TypeError('AWAY CONTROL requires the genuine receiver fixture');");
+ const guard=core.indexOf('if(labResearchControlOpponentAdmissionInvalid(diagnosticResearchControlOpponentFirst,diagnosticResearchControlReceiver))');
+ const error=core.indexOf("throw new TypeError('Bounded CONTROL opponent requires genuine receiver scene');");
+ const m27=core.indexOf("if(typeof diagnosticResearchReceivingDecisionEnabled!=='boolean'||",error);
+ assert.ok(side>=0&&guard>side&&error>guard&&m27>error);
+ assert.equal(core.split('labResearchControlOpponentAdmissionInvalid(').length-1,1);
+ console.log('SE_04B73_CONTROL_OPPONENT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
 });

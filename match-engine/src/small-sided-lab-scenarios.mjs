@@ -1239,6 +1239,13 @@ export function labResearchControlSideAdmissionInvalid(side,receiver,opponentFir
       opponentFirst));
 }
 
+// SE-04B.73: private bounded CONTROL opponent admission only; no action authority.
+export function labResearchControlOpponentAdmissionInvalid(opponentFirst,receiver){
+ return typeof opponentFirst!=='boolean'||
+    (opponentFirst&&
+     !receiver);
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
