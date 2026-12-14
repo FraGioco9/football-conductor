@@ -24,7 +24,7 @@ Run focused Backend Worker/D1 tests for `club-licenses-runtime.test.ts`, Node Ad
 
 - The loopback DEV proxy must forward protected `GET/POST /api/admin/club-licenses` and exact `GET /api/admin/club-licenses/accounts?q=...` without widening anonymous/LAN access. The list response may exceed 64 KiB with 320 licensees, so it has a protected-only 256 KiB cap.
 - Use this branch's local Worker, not an older hosted Preview Worker. A static preview alone cannot serve the protected API. `node tools/dev.mjs --shared ...` requires a separately approved Worker publish.
-- **Local isolated D1 only:** From PowerShell in the repository's `backend` folder, run `npx wrangler d1 migrations apply fa-admin-world-local --local --config wrangler.toml`, then start `node tools/dev.mjs --local` from the repository root. Verify the local binding and the CLI confirmation before applying any migration.
+- **Local isolated D1 only:** From PowerShell in the repository's `backend` folder, run `npx wrangler d1 migrations apply fc-admin-world-local --local --config wrangler.toml`, then start `node tools/dev.mjs --local` from the repository root. Verify the local binding and the CLI confirmation before applying any migration.
 - Never add `--remote` or apply migrations to any shared DEV/Preview or Production D1 without separate owner approval. The default `node tools/dev.mjs` uses shared remote DEV D1, which needs its own separately authorized additive schema application.
 - The UI distinguishes an unavailable endpoint (404), missing schema (503), authentication failure, unavailable backend and unexpected API data instead of showing one generic message.
 

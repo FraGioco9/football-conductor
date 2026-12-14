@@ -323,7 +323,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Phase 3 seed/storage/operator and Phase 4 security contracts must not
  // be renamed by frontend cleanup. Negative assertions remain intact.
  const reviewedAdminDevTestRecords=[
-  ["tests/admin-settings-browser.mjs","synthetic club key and retired session-state cleanup",[["~U-320",1],["~:admin:matches:last-request:v1",2]]],
+  ["tests/admin-settings-browser.mjs","retired session-state cleanup",[["~:admin:matches:last-request:v1",2]]],
   ["tests/dev-shared-d1.test.mjs","Phase 4 pool header; rejected legacy Phase 3 environment overrides",[["~U_ADMIN_API_TARGET",1],["~U_ADMIN_API_POOL",1],["~U_DEV_LAN",1],["~U_DEV_LAN_HOST",1],["~U_DEV_OPERATOR_SOURCE",1]]],
   ["tests/admin-public-preview.test.mjs","negative DEV route exposure",[["__~_dev__",4]]],
   ["tests/admin-world-isolation.test.mjs","negative public artifact allowlist",[["__~_dev__",1]]],
