@@ -2,6 +2,50 @@
 
 This feature extends `/admin/players` with server-owned previews and explicit approval.
 
+## Replay provenance (RF05)
+
+S1 stores private version-1 provenance in `options_json._fcReplay` after generation. The mode is determined only by the validated request. Auto replay omits the seed; Manual preserves it exactly. V0 rows are not rewritten; an ambiguous stored seed requires an explicit choice. The existing replay reader and commit remain unchanged. The two private Preview/Draft POSTs require the version header; the immutable R1 source freezes Preview while continuing authorized V0/V1 reads and valid Commit. S0 is not a supported rollback after V1 writes. RF06 certification and RF07 activation are separate approvals.
+
+
+### RF05-BFCACHE-CERT v2 — native history evidence
+
+Owner-approved certification contract for T12/RP11: browser eligibility is not
+the same as correct replay. Keep the existing private HTML/API protections,
+session/CSRF/origin checks, exact Preview/Draft version header and all functional
+tests. Never force Chromium to admit a private page or simulate a native event.
+
+The pinned full Chromium (145.0.7632.6, Playwright 1.58.2) must produce all four
+independent evidence groups in the same isolated runner job:
+
+- **P:** deterministic Back restores the original non-sensitive loopback
+  document (same document identity, new trusted persisted pageshow, CDP
+  BackForwardCacheRestore).
+- **N:** independent benign fixture with no-store HTML and an actual private
+  no-store Fetch/XHR response excludes Back (new document, trusted
+  non-persisted pageshow, correlated CDP Navigation and no-store exclusion).
+- **A:** actual authenticated Admin Back and Forward each demonstrate either
+  native restore or correlated native exclusion with observed private headers.
+  BrowsingInstanceNotSwapped alone is not a proof of no-store causality;
+  it is accepted only with P/N, actual no-store document and authenticated
+  no-store response evidence. Missing, contradictory or unreviewed diagnostics
+  fail closed.
+- **F:** fresh authorization, draft identity, replay and UI invariants,
+  exactly three explicit S1 Preview POSTs and zero implicit protected writes.
+  Read-only snapshots must agree across cancel/reload/history. Separate
+  synthetic local fixtures exercise revoked permission, invalid session,
+  different owner, expired draft and stale world/season with actual browser
+  direct/reload denials, zero writes and verified cleanup.
+
+P/N never stand in for a native Admin restore. Report separate native Admin
+restore/exclusion counts, actual evidence, phase and source identity, without
+raw query URLs, credentials or private response bodies in new diagnostics.
+The v2 ledger binds each claim to the exact runtime job/artifact and recomputes
+the predicates; historical v1 failure reports remain historical. All 32
+scenario IDs, six markers, nine gates, cross-version checkpoints, original
+regressions and exact-head scope remain mandatory. RF06.01 General and RF06.02
+FULL certification are distinct; RF07 activation requires separate approval.
+A v2 report or structural fixture is not authorization to release.
+
 ## Execution
 1. An Admin with `admin.access`, `admin.world.read` and `admin.world.write` configures the generation fields (Auto means canonical defaults except for Seed, which receives a fresh cryptographically random value for each preview; explicit seeds stay reproducible). The page sends `POST /api/admin/players/preview` with an authenticated session, same-origin header and CSRF token. The Worker runs a **generated pure mirror of the Node player generator** against the pinned 50-country first-name and surname catalogs.
 2. The preview response shows the entire proposed cohort in paginated rows. A private, time-limited preview is saved in `player_generation_drafts`, but **`generated_players` remains unchanged**. The browser never supplies an unverified player payload to the commit endpoint.

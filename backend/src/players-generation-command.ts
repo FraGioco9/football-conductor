@@ -114,9 +114,9 @@ const blockedReplay=(reason:ReplayBlockedReason):PlayerReplay=>({version:1,statu
 function objectRecord(value:unknown):value is Data{
  return value!==null&&typeof value==='object'&&!Array.isArray(value);
 }
-// The preview response knows the current request's intent; this is NOT persisted
-// provenance. A subsequent read of the unchanged V0 row must remain conservative.
-function requestedReplay(requested:Data):PlayerReplay{
+// Only the validated request determines provenance, never the seed's text.
+// The same intent is used for the preview response and private V1 storage.
+function requestedReplay(requested:Data):Extract<PlayerReplay,{seedMode:'automatic'|'manual'}>{
  return {version:1,seedMode:Object.hasOwn(requested,'seed')?'manual':'automatic',replayOptions:requested};
 }
 // Strip only the private storage metadata from effective options. Reuse the
@@ -163,6 +163,8 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
  const snapshot=JSON.stringify(candidates);
  if(snapshot.length>1700000)throw new ApiError(422,'players_generation_too_large');
  const batchId=crypto.randomUUID(),expiresAt=now+3600;
+ const replay=requestedReplay(requested);
+ const storedOptions={...options,_fcReplay:{version:replay.version,seedMode:replay.seedMode}};
  try{
   await db.batch([
    sessionGuard(db,session,now),
@@ -170,11 +172,11 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
    // Atomic, bounded cleanup only after authenticating and checking the world.
    expiredPlayerPreviewDelete(db,now),
    db.prepare('INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
-    .bind(batchId,world.generation,world.seasonNumber,session.unified!.playerId,JSON.stringify(options),snapshot,trial.count,trial.seed,now,expiresAt)
+    .bind(batchId,world.generation,world.seasonNumber,session.unified!.playerId,JSON.stringify(storedOptions),snapshot,trial.count,trial.seed,now,expiresAt)
   ]);
  }catch{throw new ApiError(503,'players_preview_unavailable');}
  return {draftId:batchId,worldGeneration:world.generation,seasonNumber:world.seasonNumber,
-  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
+  expiresAt,summary:summarize(trial),replay,candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
 }
 
 /** Reload a server-owned preview for its original Admin actor. No public access or permanent IDs. */

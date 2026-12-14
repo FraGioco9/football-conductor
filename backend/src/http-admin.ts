@@ -51,8 +51,9 @@ export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:stri
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
-// R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
-const playerReplayCreationFrozen:boolean=true;
+// S1 enables the native V1 writer; the protected R1 source remains frozen.
+// This phase is source-fixed, never controlled by a request or environment.
+const playerReplayCreationFrozen:boolean=false;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const path=new URL(request.url).pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);

@@ -116,6 +116,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact head
         env:
@@ -156,6 +157,29 @@ jobs:
           node backend/tools/audit-import-graph.mjs
       - name: Execute smoke tests in actual local Worker runtime
         run: node tools/ci-run.mjs 7-admin-world-checks -- npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts
+      - name: RF04 pinned and RF05 native reproducibility
+        run: node --experimental-strip-types backend/tools/run-rf05-build-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf04-floor-evidence/**/*.json') != '' }}
+        with:
+          name: rf04-floor-full-${{ github.run_attempt }}
+          path: rf04-floor-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf05-native-build-evidence/**/*.json') != '' }}
+        with:
+          name: rf05-native-build-full-${{ github.run_attempt }}
+          path: rf05-native-build-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf05-runtime-evidence/**/*.json') != '' }}
+        with:
+          name: rf05-runtime-full-${{ github.job }}-${{ github.run_attempt }}
+          path: rf05-runtime-evidence/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload CI diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -175,6 +199,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact head
         env:
@@ -193,6 +218,13 @@ jobs:
           npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: Verify ongoing-world lifecycle without bootstrap
         run: node tools/ci-run.mjs ongoing-world -- npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf05-runtime-evidence/**/*.json') != '' }}
+        with:
+          name: rf05-runtime-full-${{ github.job }}-${{ github.run_attempt }}
+          path: rf05-runtime-evidence/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload lifecycle diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -282,6 +314,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact head
         env:
@@ -319,6 +352,22 @@ jobs:
       - name: Verify unified Admin two-season lifecycle with real local Worker and D1
         timeout-minutes: 10
         run: FC_ADMIN_PLAYWRIGHT="$RUNNER_TEMP/fc-lifecycle-browser/node_modules/playwright/index.mjs" node tools/ci-run.mjs 19-admin-world-checks -- node --experimental-strip-types tests/admin-world-lifecycle-runner.mts
+      - name: RF05 real cross-version replay (synthetic local persistence)
+        run: FC_ADMIN_PLAYWRIGHT="$RUNNER_TEMP/fc-lifecycle-browser/node_modules/playwright/index.mjs" node --experimental-strip-types tools/rf05-browser-replay.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf05-cross-version-evidence/**/*.json') != '' }}
+        with:
+          name: rf05-cross-version-full-${{ github.run_attempt }}
+          path: rf05-cross-version-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf05-runtime-evidence/**/*.json') != '' }}
+        with:
+          name: rf05-runtime-full-${{ github.job }}-${{ github.run_attempt }}
+          path: rf05-runtime-evidence/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload CI diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
