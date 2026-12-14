@@ -176,11 +176,14 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false,canonicalPhysicalProfile=null
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
  if(typeof archiveObstacleCompatibility!=='boolean')throw new TypeError('Known Archive obstacle compatibility required');
+ if(canonicalPhysicalProfile!==null&&(archiveObstacleCompatibility||historicalEvidenceBaseline||
+    historicalCarryPhysics||intentDrivenSoloCarry||nativeFixedCarryResearch))
+  throw new TypeError('Canonical physics is not a historical exercise override');
  const aerialLab=['header-pair','chest-control','aerial-foot-control','aerial-duel','lofted-pass','volley-solo','keeper-high-cross','keeper-high-intercept','lofted-short','lofted-switch'].includes(id);
  if(aerialLab){bodyGuardEnabled=true;collectiveApproaches=true;}
  if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id)||!bodyGuardEnabled||keeperSingleShot||directedDribble||duelTackleProfile!=='mixed')))
@@ -276,6 +279,7 @@ export function createControlledActionLab(RAPIER,id,{
   smallSidedSetup(id,shotSide,INITIAL_PLAYERS,{
    variantIndex,carryRunwayStart,tapInStart:shotProfile==='tap-in',firstTimeShot,shoulderStart:duelTackleProfile==='shoulder',interceptionStart:duelTackleProfile==='interception',blockStart:duelTackleProfile==='block',movingGroundReceiver
   }):null;
+ const physicalBodyGuardEnabled=bodyGuardEnabled||canonicalPhysicalProfile!==null&&smallSided!==null;
  const refereeMode=spec.mode==='referee';
  if(typeof historicalEvidenceBaseline!=='boolean'||(historicalEvidenceBaseline&&smallSided))
   throw new TypeError('Historical evidence only for original archived action fixtures');
@@ -379,6 +383,7 @@ export function createControlledActionLab(RAPIER,id,{
  // The same physical authority produces shoe START and applies the original
  // action impulse; diagnostic flags remain explicit and DEV-local.
  const runtime=createCanonicalRuntime(RAPIER,initial,{
+  canonicalPhysicalProfile,
   diagnosticPlayerFootContactsEnabled:true,
   diagnosticAutonomousFixtureActionEnabled:!refereeMode,
   diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticMovingGroundReceiver:movingGroundReceiver,
@@ -453,7 +458,7 @@ export function createControlledActionLab(RAPIER,id,{
     researchSoloCarryLockedPhase:soloCarryLockedPhase}:{}),
     ...(selectedCarryAttributes!==null?{researchSoloCarryPlayerAttributes:selectedCarryAttributes}:{}),
    ...(collectiveApproaches?{researchCollectiveApproaches:true}:{}),
-   ...(bodyGuardEnabled?{researchSmallSidedBodyFeedback:true}:{})
+   ...(physicalBodyGuardEnabled?{researchSmallSidedBodyFeedback:true}:{})
   }:sourceRestart?{
    researchBasicRestartSource:id,
    researchBasicRestartAttackSide:selectedShotSide,
@@ -1037,7 +1042,7 @@ export function createControlledActionLab(RAPIER,id,{
   const refereeEvidence=refereeObserver?.observe({
    physics,playerFrame,foot,solver:engine.footContactSolverSnapshot(),
    action:effectiveAerialSurfaces.length?action:nativeAction,...nativeRefereeKeeperEvidence(refereeKeeperStates),
-   ...(bodyGuardEnabled&&physics.tick>0?{bodyEvidence:engine.smallSidedBodyGuardSnapshot()}:{}),
+   ...(physicalBodyGuardEnabled&&physics.tick>0?{bodyEvidence:engine.smallSidedBodyGuardSnapshot()}:{}),
    ...(effectiveAerialSurfaces.length&&physics.tick>0?{aerialEvidence:engine.smallSidedBodyGuardSnapshot().aerial,
     aerialConflict:engine.smallSidedBodyGuardSnapshot().lowerLegBallContacts.length>0||
      refereeKeeperStates.some(k=>k.contact||k.catchState?.active||k.distribution?.tick===physics.tick||k.boundedRelease?.tick===physics.tick)}:{})
@@ -1090,7 +1095,7 @@ export function createControlledActionLab(RAPIER,id,{
   })??null;
   const nativeDribbleAudit=isolatedDribbleAudit?.observe({
    physics,playerFrame,foot,action,
-   physicalBodies:bodyGuardEnabled?engine.smallSidedBodyGuardSnapshot():null
+   physicalBodies:physicalBodyGuardEnabled?engine.smallSidedBodyGuardSnapshot():null
   })??null;
   const transition=directedDribble?engine.duelTransitionSnapshot():null;
   const shieldAudit=shieldObserver?.observe({tick:physics.tick,players:playerFrame.players,ball:physics.ball,
@@ -1193,9 +1198,9 @@ export function createControlledActionLab(RAPIER,id,{
       soloCarryPhase:playerFrame.soloCarryPhase,
       soloNativeFeet:foot.nativeSoloFeet??null
      }:{}),
-     smallSidedNativeBodyGuard:bodyGuardEnabled?
+     smallSidedNativeBodyGuard:physicalBodyGuardEnabled?
        engine.smallSidedBodyGuardSnapshot():null,
-      smallSidedPhysicalFeedback:bodyGuardEnabled?
+      smallSidedPhysicalFeedback:physicalBodyGuardEnabled?
        playerFrame.smallSidedPhysicalFeedback:null,
      smallSidedVariantIndex:smallSided.variantIndex,
      genuinePhysicalPlayerCount:smallSided.genuinePhysicalPlayers,
@@ -1228,7 +1233,7 @@ export function createControlledActionLab(RAPIER,id,{
    throw new TypeError('Explicit Carry movement requires current unlocked solo LAB');
   const prior=engine.snapshot();
   const {physics:initialAfter,frame}=runtime.step(prior,{
-   reconcileBody:!!(smallSided&&bodyGuardEnabled),
+   reconcileBody:!!(smallSided&&physicalBodyGuardEnabled),
    context:{
     priorRealPass:spec.mode==='control'?firstPhysicalPassAction:null,
     priorRealTap:reachExperiment?engine.researchReceiverTapSnapshot():null,
@@ -1299,6 +1304,7 @@ export function createControlledActionLab(RAPIER,id,{
   angularVelocity:()=>engine.angularVelocity(),snapshot,step,dispose,
   // DEV read-only original pending receipt for matched-observation audits.
   groundLeadDeliverySnapshot:()=>engine.groundLeadDeliverySnapshot(),
+  ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
   canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest});
 }

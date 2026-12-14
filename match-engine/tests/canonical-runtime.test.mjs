@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
-import {initializeRapier,createEngine} from '../src/core.mjs';
+import {initializeRapier,createEngine,CANONICAL_PHYSICS_PROFILE} from '../src/core.mjs';
+import {createB73ScenarioSession} from './fixtures/canonical-physics-b73.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation,observeActiveMovementParticipants} from '../src/individual-kinematics.mjs';
 import {observeNativeDeliveryMovement} from '../src/native-delivery-movement.mjs';
 import {referenceRunningLimits,runningLabIntent} from '../src/running-capacity.mjs';
@@ -51,9 +52,10 @@ test('SE-03D independent worlds, original 60Hz step, and idempotent runtime disp
 // Independent pre-SE-03D constructor and direct mover/core/feedback order.
 // Keep the original options explicit; do not compare two calls to the new
 // factory alone. The 60 cases cover every existing full-field geometry.
-function previousRuntime(R,side,variantIndex){
+function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null){
  const id='full-field-native',fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
  const engine=createEngine(R,fixture.ball,{
+  canonicalPhysicalProfile,
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
@@ -75,13 +77,13 @@ function previousRuntime(R,side,variantIndex){
   }};
  }catch(error){engine.dispose();throw error;}
 }
-test('SE-03D all 60 full-field side/variant pairs match the independent original native runtime',async()=>{
+async function verifyFullFieldPairs(launch,profile,marker){
  const R=await initializeRapier(rapier),failures=[];let passed=0;
  for(const side of ['home','away'])for(let variantIndex=0;variantIndex<SMALL_SIDED_VARIANT_COUNT;variantIndex++){
   let previous,current;
   try{
-   previous=previousRuntime(R,side,variantIndex);
-   current=createCanonicalScenarioSession(R,describeModernScenario('full-field-native',{side,variantIndex}));
+   previous=previousRuntime(R,side,variantIndex,profile);
+   current=launch(R,describeModernScenario('full-field-native',{side,variantIndex}));
    const {engine,mover,fixture}=previous;
    for(let tick=0;tick<=3;tick++){
     const s=current.snapshot(),p=engine.snapshot(),m=mover.snapshot(),foot=engine.footContactSnapshot(),raw=engine.uniformAutonomousActionSnapshot();
@@ -102,13 +104,15 @@ test('SE-03D all 60 full-field side/variant pairs match the independent original
     if(tick>0)assert.deepEqual(s.contactEvidence,{foot,solver:engine.footContactSolverSnapshot()});
     if(tick<3){current.step();previous.step();}
    }
-   passed++;console.log('SE_03D_FULL_FIELD_PAIR '+JSON.stringify({side,variantIndex,ticks:4,status:'PASS'}));
-  }catch(error){const row={side,variantIndex,error:String(error.message).slice(0,1600)};failures.push(row);console.log('SE_03D_FULL_FIELD_PAIR '+JSON.stringify({...row,status:'FAIL'}));}
+   passed++;console.log(marker+'_PAIR '+JSON.stringify({side,variantIndex,ticks:4,status:'PASS'}));
+  }catch(error){const row={side,variantIndex,error:String(error.message).slice(0,1600)};failures.push(row);console.log(marker+'_PAIR '+JSON.stringify({...row,status:'FAIL'}));}
   finally{current?.dispose();previous?.engine.dispose();}
  }
- console.log('SE_03D_FULL_FIELD_TOTALS '+JSON.stringify({expected:60,passed,failed:failures.length}));
+ console.log(marker+'_TOTALS '+JSON.stringify({expected:60,passed,failed:failures.length}));
  assert.deepEqual(failures,[]);assert.equal(passed,60);
-});
+}
+test('SE-03D all 60 B.73 full-field side/variant pairs match the independent original native runtime',()=>verifyFullFieldPairs(createB73ScenarioSession,null,'SE_03D_FULL_FIELD'));
+test('UNI-01 all 60 modern full-field side/variant pairs match independent canonical native runtime',()=>verifyFullFieldPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_FULL_FIELD'));
 
 test('SE-03D full-field lifecycle keeps authenticated opening and restart gates outside the runtime',async()=>{
  const R=await initializeRapier(rapier);
@@ -138,7 +142,7 @@ test('SE-03D full-field lifecycle keeps authenticated opening and restart gates 
 // contexts are permitted different targets, contacts and accepted intents;
 // compare the same law at their actual pre-step state, and retain all
 // physical separation assertions even when the intent is not ordinary running.
-test('SE-04A native modern and full-field active separation and ordinary locomotion law',{timeout:240000},async()=>{
+async function verifyLocomotion(launch,marker){
  const R=await initializeRapier(rapier),failures=[],counts={movement:0,reduced:0,fullField:0},intensities=new Set();
  const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1e-7,label+': '+a+' vs '+b);
  const frames=s=>s.observedMovementPlayers??s.players;
@@ -155,7 +159,7 @@ test('SE-04A native modern and full-field active separation and ordinary locomot
   try{
    const variantIndex=isMovement?0:side==='home'?0:1;
    const d=describeModernScenario(key,{side,variantIndex});
-   session=createCanonicalScenarioSession(R,d);
+   session=launch(R,d);
    let prior=session.snapshot();
    const active=new Set(isMovement?[prior.focusId]:fullField?prior.activeIds:prior.smallSidedParticipants);
    assert.ok(active.size>0);
@@ -195,17 +199,19 @@ test('SE-04A native modern and full-field active separation and ordinary locomot
    }
    assert.ok(ticks>0);
    passed++;
-   console.log('SE_04A_NATIVE_PAIR '+JSON.stringify({key,side,ticks,lawSamples,active:active.size,status:'PASS'}));
+   console.log(marker+'_PAIR '+JSON.stringify({key,side,ticks,lawSamples,active:active.size,status:'PASS'}));
   }catch(error){
    const row={key,side,ticks,lawSamples,error:String(error.message).slice(0,1000)};failures.push(row);
-   console.log('SE_04A_NATIVE_PAIR '+JSON.stringify({...row,status:'FAIL'}));
+   console.log(marker+'_PAIR '+JSON.stringify({...row,status:'FAIL'}));
   }finally{session?.dispose();}
  }
- console.log('SE_04A_NATIVE_TOTALS '+JSON.stringify({expected:102,passed,failed:failures.length,counts,intensities:[...intensities].sort()}));
+ console.log(marker+'_TOTALS '+JSON.stringify({expected:102,passed,failed:failures.length,counts,intensities:[...intensities].sort()}));
  assert.deepEqual(failures,[]);assert.equal(passed,102);
  for(const family of Object.keys(counts))assert.ok(counts[family]>0,'Actual ordinary locomotion witness required for '+family);
  assert.deepEqual([...intensities].sort(),['moderate','slow','sprint']);
-});
+}
+test('SE-04A B.73 native active separation and ordinary locomotion law',{timeout:240000},()=>verifyLocomotion(createB73ScenarioSession,'SE_04A_NATIVE'));
+test('UNI-01 modern native active separation and ordinary locomotion law',{timeout:240000},()=>verifyLocomotion(createCanonicalScenarioSession,'UNI_01_LOCOMOTION'));
 
 // Replay original, read-only native observations through the actual shared
 // delivery planner on different active-roster projections. No fabricated
@@ -2571,7 +2577,7 @@ test('SE-04B.50 native ground surface retains legacy and extended physical exten
  const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
  const gate=core.indexOf('if(labLatestDynamicsInvalid(');
  const world=core.indexOf('const world = new RAPIER.World(',gate);
- const mode=core.indexOf('const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics)',world);
+ const mode=core.indexOf('const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics||canonicalPhysics)',world);
  const cuboid=core.indexOf('RAPIER.ColliderDesc.cuboid(...nativeBallGroundSurfaceHalfExtents(groundSurfaceMode))',mode);
  assert.ok(gate>=0&&world>gate&&mode>world&&cuboid>mode);
  assert.equal(core.split('resolveLabGroundSurfaceMode(').length-1,1);
@@ -3281,4 +3287,151 @@ test('SE-04B.73 private bounded CONTROL opponent admission preserves exact origi
  assert.ok(side>=0&&guard>side&&error>guard&&m27>error);
  assert.equal(core.split('labResearchControlOpponentAdmissionInvalid(').length-1,1);
  console.log('SE_04B73_CONTROL_OPPONENT_ADMISSION_BOUNDARY '+JSON.stringify({configurations,comparisons,worldConstructions:0,independentWorldMatches:0,status:'PASS'}));
+});
+
+
+// UNI-01: modern ball physics is driven by native state, not the chosen LAB.
+test('UNI-01 canonical physical profile uses the original bounded lift law and fixed surface',async()=>{
+ const {CANONICAL_PHYSICS_PROFILE,canonicalNativeBallLift,BALL_RADIUS,AIR_DENSITY_KG_M3,BALL_FRONTAL_AREA_M2}=await import('../src/core.mjs');
+ const {magnusLift}=await import('../src/magnus.mjs');
+ assert.ok(Object.isFrozen(CANONICAL_PHYSICS_PROFILE));
+ const zero={x:0,y:0,z:0},v={x:11,y:2,z:5};
+ let cases=0;
+ for(const z of [BALL_RADIUS,BALL_RADIUS+0.02,BALL_RADIUS+0.021,1,3])
+  for(const velocity of [zero,v,{x:-11,y:-2,z:5}])
+   for(const spin of [zero,{x:0,y:0,z:20},{x:0,y:15,z:0},{x:11,y:2,z:5}]){
+    const force=canonicalNativeBallLift({x:0,y:0,z},velocity,spin);
+    const expected=z<=BALL_RADIUS+0.02?zero:magnusLift(velocity,spin,{
+     radiusM:BALL_RADIUS,densityKgM3:AIR_DENSITY_KG_M3,areaM2:BALL_FRONTAL_AREA_M2
+    }).force;
+    assert.deepEqual(force,expected);cases++;
+   }
+ assert.equal(cases,60);
+ assert.throws(()=>canonicalNativeBallLift({z:NaN},v,zero),TypeError);
+ const R=await initializeRapier(rapier),scene={preset:'roll',seed:'uni01-ball',x:0,y:0,z:0,vx:4,vy:0,vz:0};
+ assert.throws(()=>createEngine(R,scene,{canonicalPhysicalProfile:{...CANONICAL_PHYSICS_PROFILE}}),/Original canonical physical profile/);
+ assert.throws(()=>createEngine(R,scene,{canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,diagnosticGrassRollDecelerationMps2:1}),/Canonical physics rejects/);
+ const opts={canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,diagnosticInitialRollFraction:1};
+ const a=createEngine(R,scene,opts),b=createEngine(R,scene,opts);
+ try{
+  for(let i=0;i<60;i++)assert.deepEqual(a.step().ball,b.step().ball);
+ }finally{a.dispose();b.dispose();}
+ const source=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');
+ assert.equal(source.split('canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE').length-1,3);
+ const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
+ assert.match(core,/canonicalNativeBallLift\(body\.translation\(\),body\.linvel\(\),body\.angvel\(\)\)/);
+ assert.ok(core.includes('canonicalPhysicalProfile,\n    diagnosticInitialRollFraction,'));
+});
+
+
+test('UNI-01 all modern physical participants share native topology and current feedback',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ const {nativeBallGroundContactProfile}=await import('../src/core.mjs');
+ const {nativeShoeContactProfile}=await import('../src/rapier-foot-contact-bridge.mjs');
+ let sessions=0,participants=0,feedbackTicks=0;
+ for(const key of [...MODERN_LAB_SELECTIONS,'full-field-native'])for(const side of ['home','away']){
+  const movement=key.startsWith('movement:'),fullField=key==='full-field-native';
+  const descriptor=describeModernScenario(key,{side,variantIndex:movement?0:side==='home'?0:1});
+  const session=createCanonicalScenarioSession(R,descriptor);
+  try{
+   const first=session.snapshot(),topology=session.canonicalPhysicalTopologySnapshot();
+   assert.equal(topology.profile,CANONICAL_PHYSICS_PROFILE.version);
+   assert.equal(topology.groundMode,'extended');
+   assert.deepEqual(topology.ballMaterial,nativeBallGroundContactProfile(false));
+   const active=movement?[]:fullField?first.activeIds:first.smallSidedParticipants;
+   assert.deepEqual([...topology.shoeIds].sort(),[...active].sort());
+   assert.equal(topology.shoeColliderCount,2*active.length);
+   assert.deepEqual(topology.shoeMaterial,movement?null:nativeShoeContactProfile());
+   assert.deepEqual(topology.bodies.map(b=>b.id).sort(),[...active].sort());
+   for(const body of topology.bodies){
+    const player=INITIAL_PLAYERS.find(p=>p.id===body.id);
+    assert.ok(player&&body.torso&&body.lowerLeg);
+    assert.deepEqual(body.aerialSurfaces,player.role==='goalkeeper'?[]:['head','chest','foot']);
+    participants++;
+   }
+   for(let n=0;n<4;n++){
+    if(fullField&&!['first-half','second-half'].includes(session.snapshot().phase))break;
+    const intent=descriptor.intent.carryMovement===null?null:carryMovementLabIntent(descriptor.intent.carryMovement,side,n);
+    const current=intent?session.step(intent):session.step();
+    assert.equal(current.physicsTick??current.tick,n+1);
+    if(!movement){
+     const body=fullField?current.body:current.smallSidedNativeBodyGuard;
+     assert.ok(body);
+     assert.equal(body.tick,n+1);
+     assert.deepEqual([...body.selectedColliderIds].sort(),[...active].sort());
+     if(!fullField)assert.equal(current.smallSidedPhysicalFeedback.tick,n+1);
+     const allowed=current.permittedAerialSurfaces??[];
+     for(const sample of body.aerial??[])assert.ok(allowed.includes(sample.surface));
+     feedbackTicks++;
+    }
+   }
+   sessions++;
+  }finally{session.dispose();}
+ }
+ assert.equal(sessions,102);
+ assert.ok(participants>0&&feedbackTicks>0);
+ console.log('UNI_01_NATIVE_TOPOLOGY '+JSON.stringify({sessions,participants,feedbackTicks,status:'PASS'}));
+});
+
+
+// Identical original ball samples, independently constructed real worlds.
+// Different rosters are not presumed to have equal football decisions.
+// Require that no player/surface has contacted the ball before comparing
+// every free-flight and free-roll sample and actual angular velocity.
+test('UNI-01 native free ball law is invariant across active rosters at matched physical state',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ const contexts=[['shot-solo',false],['pass-pair',false],['duel-2v2',true],['duel-3v3',true],['full-field-native',true]];
+ let independentWorlds=0,comparisons=0;
+ for(const side of ['home','away']){
+  const fixtures=contexts.map(([id,collective])=>({id,collective,fixture:smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex:0})}));
+  const actors=fixtures.flatMap(({fixture})=>fixture.staged.filter(p=>fixture.activeIds.includes(p.id)));
+  const points=[];
+  for(const x of [-36,-24,-12,0,12,24,36])for(const y of [-29,-22,-14,0,14,22,29])
+   points.push({x,y,gap:Math.min(...actors.map(p=>Math.hypot(p.x-x,p.y-y)))});
+  points.sort((a,b)=>b.gap-a.gap);
+  const remote=points[0];
+  assert.ok(remote.gap>4,'Matched ground sample needs verified initially clear space in all worlds');
+  for(const mode of ['airborne','rolling']){
+   const scene=mode==='airborne'?{preset:'launch',seed:'uni01-free-flight',x:0,y:0,z:10,vx:2,vy:1,vz:0}:
+    {preset:'roll',seed:'uni01-free-roll',x:remote.x,y:remote.y,z:0,vx:2,vy:0,vz:0};
+   const physical={canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,diagnosticInitialRollFraction:mode==='rolling'?1:0};
+   const reference=createEngine(R,scene,physical),worlds=[];
+   try{
+    independentWorlds++;
+    for(const {id,collective} of fixtures){
+     const runtime=createCanonicalRuntime(R,scene,{
+      ...physical,diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,
+      diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
+      diagnosticLatestLabDynamics:true,diagnosticCollectiveActions:collective,
+      diagnosticSmallSidedBodyGuardEnabled:collective,diagnosticSmallSidedBodyFeedbackEnabled:collective,
+      ...(id==='full-field-native'?{diagnosticNativeHalfTicks:120}:{})
+     },engine=>({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+      researchSmallSidedBodyFeedback:true,researchNativeFundamentals:engine.nativeFundamentalsSnapshot(),
+      ...(collective?{researchCollectiveApproaches:true}:{})}));
+     worlds.push({id,runtime});independentWorlds++;
+    }
+    for(let i=0;i<20;i++){
+     const expected=reference.step();
+     for(const {id,runtime} of worlds){
+      const {engine}=runtime;
+      const sample=runtime.step(engine.snapshot(),{context:{collectiveControl:engine.collectiveControlSnapshot?.()??null}}).physics;
+      const foot=engine.footContactSnapshot(),body=engine.smallSidedBodyGuardSnapshot();
+      assert.equal(sample.tick,expected.tick,id+' native clock');
+      assert.deepEqual(foot.active,[],id+' independent free-ball sample shoe contact');
+      assert.deepEqual(body.lowerLegBallContacts,[],id+' independent free-ball sample leg contact');
+      assert.deepEqual(body.headBallContacts??[],[],id+' independent free-ball sample head contact');
+      assert.deepEqual(body.aerialControlContacts??[],[],id+' independent free-ball sample aerial control contact');
+      assert.ok((engine.nativeKeeperSnapshots?.()??[]).every(k=>!k.contact&&!k.catchState?.active),id+' independent free-ball sample glove contact');
+      assert.equal(engine.uniformAutonomousActionSnapshot(),null,id+' no deliberate action');
+      assert.deepEqual(sample.ball,expected.ball,id+' matched free-ball state '+mode+' '+side+' '+i);
+      assert.deepEqual(engine.angularVelocity(),reference.angularVelocity(),id+' matched real angular velocity '+mode+' '+side+' '+i);
+      comparisons++;
+     }
+    }
+   }finally{for(const {runtime} of worlds)runtime.dispose();reference.dispose();}
+  }
+ }
+ assert.equal(independentWorlds,24);
+ assert.equal(comparisons,400);
+ console.log('UNI_01_NATIVE_FREE_BALL '+JSON.stringify({independentWorlds,comparisons,status:'PASS'}));
 });

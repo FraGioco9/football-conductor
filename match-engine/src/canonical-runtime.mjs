@@ -13,6 +13,9 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
  try{
   // Resolve the mover against the same original engine's capabilities.
   const movementOptions=resolveMovementOptions(engine);
+  const topology=engine.canonicalPhysicalTopologySnapshot?.()??null;
+  if(topology?.bodies.length&&movementOptions.researchSmallSidedBodyFeedback!==true)
+   throw new TypeError('Canonical physical participants require shared mover feedback');
   const movementSession=createSmallSidedMovementSession(movementOptions,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
   const mover=createPlayerMovement(movementOptions,movementSession);
   let disposed=false;

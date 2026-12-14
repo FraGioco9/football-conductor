@@ -27,7 +27,11 @@ export function stepCanonicalTick(engine,mover,prior,{
   priorGroundLeadDelivery=null
  }=context;
  if(restartPlacement!==null&&!physicalFrame)throw new TypeError('Restart requires physical frame');
- let frame=mover.step(prior.ball.position,priorRealPass,priorRealTap,realBallVelocity,
+ const topology=engine.canonicalPhysicalTopologySnapshot?.()??null;
+ const canonicalBodyFeedback=topology!==null&&topology.bodies.length>0;
+ if(canonicalBodyFeedback&&!physicalFrame)throw new TypeError('Canonical participants require original physical frame');
+ let frame=mover.step(prior.ball.position,priorRealPass,priorRealTap,
+   topology!==null&&physicalFrame?prior.ball.velocity:realBallVelocity,
   priorKeeperRebound,keeperCloseDown,directedDribble,duelTransition,interceptionState,
   blockState,collectiveControl,restartPlacement,attackPolarity,priorNativeAction,
   carryMovementIntent,priorSoleBrakeObservation,priorGroundLeadDelivery);
@@ -36,7 +40,7 @@ export function stepCanonicalTick(engine,mover,prior,{
  const physics=physicalFrame?
   restartPlacement===null?engine.step(frame):engine.step(frame,restartPlacement):
   engine.step();
- if(reconcileBody){
+ if(reconcileBody||canonicalBodyFeedback){
   // Post-solver native body response, never an extra world step/impulse.
   mover.reconcileSmallSidedNativeBodyResponse(engine.smallSidedBodyGuardSnapshot());
   frame=mover.snapshot();

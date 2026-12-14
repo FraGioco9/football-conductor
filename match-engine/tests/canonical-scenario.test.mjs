@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
-import {initializeRapier} from '../src/core.mjs';
+import {initializeRapier,CANONICAL_PHYSICS_PROFILE} from '../src/core.mjs';
+import {createB73ScenarioSession} from './fixtures/canonical-physics-b73.mjs';
 import {MODERN_LAB_GROUPS,MODERN_LAB_SELECTIONS,SCENARIO_DESCRIPTOR_VERSION,
  describeModernScenario,createCanonicalScenarioSession} from '../src/canonical-scenario.mjs';
 import {createControlledActionLab,createNativeFullFieldSession,resolveInlineActionLabOptions,carryMovementLabIntent} from '../src/action-labs.mjs';
@@ -94,17 +95,17 @@ test('SE-03A journal parity normalization preserves evidence links and detects g
 // Independent baseline of the existing inline options, intentionally not
 // generated from the new descriptor. This is construction migration parity,
 // not cross-fixture physics equivalence.
-function previousInline(R,key,side,variantIndex,carryRating){
- if(key==='full-field-native')return createNativeFullFieldSession(R,{side,variantIndex});
+function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalProfile=null){
+ if(key==='full-field-native')return createNativeFullFieldSession(R,{side,variantIndex,canonicalPhysicalProfile});
  const [kind,id,profile=null,mode=null]=key.split(':');
- if(kind==='movement')return createControlledMovementLab(R,id,{side});
+ if(kind==='movement')return createControlledMovementLab(R,id,{side,canonicalPhysicalProfile});
  const locked=id==='carry-solo'&&['control','moderate','sprint'].includes(profile)?profile:null;
  const exercise=id==='carry-solo'&&['brake','turn','turn-moderate','turn-sprint','change-pace'].includes(profile)?profile:null;
  const defense=id==='defender-1v1'&&profile==='block'?'block':
   id==='pass-pair'&&profile==='interception'?'interception':
   id==='dribble-1v1'?(profile??'mixed'):'mixed';
  return createControlledActionLab(R,id,{
-  shotSide:side,variantIndex,shotProfile:id==='shot-solo'?(profile??'power'):'power',
+  canonicalPhysicalProfile,shotSide:side,variantIndex,shotProfile:id==='shot-solo'?(profile??'power'):'power',
   firstTimeShot:mode==='first-time',movingGroundReceiver:id==='pass-pair'&&profile==='moving',
   ...resolveInlineActionLabOptions(id,{archiveMode:false,duelTackleProfile:defense}),
   carryRunwayStart:id==='carry-solo',bodyRelativeCarryStance:exercise!==null,
@@ -112,7 +113,7 @@ function previousInline(R,key,side,variantIndex,carryRating){
   soloCarryPlayerAttributes:locked?uniformSoloCarryAttributes(carryRating??50):null
  });
 }
-test('SE-03A all 50 modern entries and default 11v11 preserve exact native construction and short traces on both sides',async()=>{
+async function verifyScenarioPairs(launch,profile,marker){
  const R=await initializeRapier(rapier);
  let count=0;
  const failures=[];
@@ -124,8 +125,8 @@ test('SE-03A all 50 modern entries and default 11v11 preserve exact native const
    const d=describeModernScenario(key,{side,variantIndex,carryRating});
    let old,current;
    try{
-    old=previousInline(R,key,side,variantIndex,carryRating);
-    current=createCanonicalScenarioSession(R,d);
+    old=previousInline(R,key,side,variantIndex,carryRating,profile);
+    current=launch(R,d);
     assert.notEqual(current.canonicalActionJournalSnapshot().sessionId,old.canonicalActionJournalSnapshot().sessionId,'Independent worlds must retain distinct journal identities');
     for(let tick=0;tick<=3;tick++){
      assert.deepEqual(current.snapshot(),old.snapshot(),key+' '+side+' tick '+tick);
@@ -137,23 +138,25 @@ test('SE-03A all 50 modern entries and default 11v11 preserve exact native const
      }
     }
     count++;
-    console.log('SE_03A_PAIR '+JSON.stringify({key,side,variantIndex,ticks:4,status:'PASS'}));
+    console.log(marker+'_PAIR '+JSON.stringify({key,side,variantIndex,ticks:4,status:'PASS'}));
    }catch(error){
     const failure={key,side,variantIndex,error:String(error.message).slice(0,2000)};
     failures.push(failure);
-    console.log('SE_03A_PAIR '+JSON.stringify({...failure,status:'FAIL'}));
+    console.log(marker+'_PAIR '+JSON.stringify({...failure,status:'FAIL'}));
    }finally{current?.dispose();old?.dispose();}
   }
  }
- console.log('SE_03A_TOTALS '+JSON.stringify({expected:102,passed:count,failed:failures.length}));
+ console.log(marker+'_TOTALS '+JSON.stringify({expected:102,passed:count,failed:failures.length}));
  assert.deepEqual(failures,[]);
  assert.equal(count,102);
-});
+}
+test('SE-03A B.73 all 50 entries and 11v11 preserve original native construction and short traces',()=>verifyScenarioPairs(createB73ScenarioSession,null,'SE_03A'));
+test('UNI-01 all 50 modern entries and 11v11 preserve exact same-profile construction and short traces',()=>verifyScenarioPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_ROUTE'));
 
 // Actual independent native worlds, not a second invocation of a geometry
 // helper. Compare matched state and permissions within each adapter pair.
 // Different active rosters are not claimed to have identical live states.
-test('SE-04B.6 matched native adapter intent traces across isolated and collective contexts',{timeout:240000},async()=>{
+async function verifyIntentPairs(launch,profile,marker){
  const R=await initializeRapier(rapier);
  const keys=['action:pass-pair:moving','action:header-pair','action:aerial-foot-control','action:overload-2v1','action:duel-2v2','action:duel-3v3','full-field-native'];
  let pairs=0,states=0,ground=0,aerial=0;
@@ -161,8 +164,8 @@ test('SE-04B.6 matched native adapter intent traces across isolated and collecti
   const variantIndex=key==='full-field-native'?5:0;
   let a,b;
   try{
-   a=previousInline(R,key,side,variantIndex,null);
-   b=createCanonicalScenarioSession(R,describeModernScenario(key,{side,variantIndex}));
+   a=previousInline(R,key,side,variantIndex,null,profile);
+   b=launch(R,describeModernScenario(key,{side,variantIndex}));
    const counts={states:0,ground:0,aerial:0};
    assert.notEqual(a.canonicalActionJournalSnapshot().sessionId,b.canonicalActionJournalSnapshot().sessionId);
    for(let i=0;i<360;i++){
@@ -187,9 +190,11 @@ test('SE-04B.6 matched native adapter intent traces across isolated and collecti
    }
    assert.ok(counts.states>1);
    pairs++;states+=counts.states;ground+=counts.ground;aerial+=counts.aerial;
-   console.log('SE_04B_NATIVE_INTENT_PAIR '+JSON.stringify({key,side,variantIndex,...counts,status:'PASS'}));
+   console.log(marker+'_PAIR '+JSON.stringify({key,side,variantIndex,...counts,status:'PASS'}));
   }finally{a?.dispose();b?.dispose();}
  }
- console.log('SE_04B_NATIVE_INTENT_TOTALS '+JSON.stringify({pairs,states,ground,aerial,status:ground>0&&aerial>0?'PASS':'FAIL'}));
+ console.log(marker+'_TOTALS '+JSON.stringify({pairs,states,ground,aerial,status:ground>0&&aerial>0?'PASS':'FAIL'}));
  assert.equal(pairs,14);assert.ok(ground>0,'actual native ground intent witness required');assert.ok(aerial>0,'actual native aerial intent witness required');
-});
+}
+test('SE-04B.6 B.73 matched native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createB73ScenarioSession,null,'SE_04B_NATIVE_INTENT'));
+test('UNI-01 matched modern native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_NATIVE_INTENT'));

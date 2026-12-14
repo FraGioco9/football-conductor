@@ -11,7 +11,7 @@ import {createClockState,advanceClock,recordPeriodEnd,evaluateDiagnosticTerminal
 // policy. Existing B05/B06 independently observe the original ball.
 // A dead ball or half-time closes the live gate until physical restart
 // support is authenticated; this adapter never fabricates a restart.
-export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy'}={}){
+export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function'||!Number.isSafeInteger(researchHalfTicks)||
     researchHalfTicks<120||researchHalfTicks>B06_HALF_TICKS||typeof nativeOpeningRequired!=='boolean')
   throw new TypeError('Native full-field session requires Rapier and bounded physical half');
@@ -43,6 +43,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
  }
  const id='full-field-native',fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
  const runtime=createCanonicalRuntime(RAPIER,fixture.ball,{
+  canonicalPhysicalProfile,
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
@@ -265,6 +266,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   function dispose(){if(!disposed){disposed=true;runtime.dispose();}}
   return Object.freeze({snapshot,step,placeRestart,placeSecondHalf,advanceRestart,dispose,
    groundLeadDeliverySnapshot:engine.groundLeadDeliverySnapshot,
+   ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
    canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
    canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
    ...(nativeOpeningRequired?{placeOpening}:{})});

@@ -1494,7 +1494,8 @@ test('#628 selected situations reuse main field/elevation and original transport
   'Visible LAB uses shared shoe-authenticated Carry authority without research overrides and preserves native bodies in opposed scenes');
  assert.doesNotMatch(js,/me-inline-bodyguard|activeBodyGuardEnabled/);
  assert.doesNotMatch(html,/id="me-inline-bodyguard"/);
- assert.match(canonical,/createControlledMovementLab\(RAPIER,fixtureId,\{side\}\)/);
+ assert.match(canonical,/if\(kind==='movement'\)return createControlledMovementLab\(RAPIER,fixtureId,\{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE\}\);/,
+  'Visible movement must use the shared canonical physical profile, not a legacy or research fallback');
  assert.match(js,/activeScene=selected;/);
  assert.match(js,/describeArchiveInlineScene\(value\):describeModernInlineScene\(value\)/);
  assert.match(js,/carryMovementLabIntent\(activeScene\.carryMovementLab,byId\('me-inline-side'\)\.value,old\.physicsTick\)/);

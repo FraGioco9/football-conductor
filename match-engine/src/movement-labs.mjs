@@ -12,11 +12,12 @@ import {movementLabScenario} from './movement-lab-scenarios.mjs';
 import {runningLabIntent,RUNNING_LABELS} from './running-capacity.mjs';
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
-export function createControlledMovementLab(RAPIER,id,{side='home'}={}){
+export function createControlledMovementLab(RAPIER,id,{side='home',canonicalPhysicalProfile=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for movement LAB');
  const scene=movementLabScenario(id,side);
- if(scene.spec.ballFree)return createBallFreeMovementLab(RAPIER,scene);
+ if(scene.spec.ballFree)return createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile);
+ if(canonicalPhysicalProfile!==null)throw new TypeError('Historical movement is not canonical modern physics');
  if(scene.spec.naturalSource===true)
   return createNaturalMovementResearchLab(RAPIER,scene);
  const postPass=scene.spec.id==='post-pass';
@@ -445,8 +446,8 @@ export function createControlledMovementLab(RAPIER,id,{side='home'}={}){
 
 // The existing Rapier clock remains synchronized, with its unused ball hidden
 // and no native shoe/body action enabled. Exactly one mover identity is active.
-function createBallFreeMovementLab(RAPIER,scene){
- const runtime=createCanonicalRuntime(RAPIER,scene.initial,{},()=>({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side}));
+function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile){
+ const runtime=createCanonicalRuntime(RAPIER,scene.initial,{canonicalPhysicalProfile},()=>({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side}));
  const {engine,mover}=runtime;
  let latest,disposed=false,prev=null,pathM=0,maxSpeedMps=0,maxObservedBrakeMps2=0,maxAccelerationMps2=0,totalTurnRad=0;
  function record(physical,frame){
@@ -472,6 +473,7 @@ function createBallFreeMovementLab(RAPIER,scene){
  record(engine.snapshot(),mover.snapshot());
  return Object.freeze({scene,canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
+  ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
   snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
   step(){if(disposed)throw Error('Movement LAB disposed');
    const {frame,physics:physical}=runtime.step(engine.snapshot(),{physicalFrame:false});

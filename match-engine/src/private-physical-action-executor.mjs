@@ -212,12 +212,20 @@ export function createPrivatePhysicalActionExecutor({
  researchReceivingCushionSide=null,researchReceivingDecisionSide=null,
  researchReceiverTapSide=null,activePlayerIds=null,
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
- physicalBodyGuardEnabled=false,intentDrivenSoloCarry=false,keeperSingleShotSide=null,blockShotSide=null,
+ physicalBodyGuardEnabled=false,canonicalBodyContacts=false,intentDrivenSoloCarry=false,keeperSingleShotSide=null,blockShotSide=null,
  nativeFixedCarryResearch=false,nativeFixedSprintLongStride=false,latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
  groundLeadDecelerationMps2=null,groundControlMode='legacy'
 }={}){
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
+ if(typeof canonicalBodyContacts!=='boolean'||canonicalBodyContacts&&
+    (!physicalBodyGuardEnabled||!Array.isArray(activePlayerIds)||!activePlayerIds.length||
+     nativeFixedCarryResearch||intentDrivenSoloCarry||
+     !Array.isArray(shoeBridge?.physicalColliderIds)||
+     shoeBridge.physicalColliderIds.length!==activePlayerIds.length||
+     activePlayerIds.some(id=>!shoeBridge.physicalColliderIds.includes(id))||
+     shoeBridge.physicalShoeColliderCount!==2*activePlayerIds.length))
+  throw new TypeError('Canonical action contacts require the actual paired native participant source');
  if(typeof nativeActionPolicy!=='boolean'||(nativeActionPolicy&&(!allowPhysicalCarry||!physicalBodyGuardEnabled||!Array.isArray(activePlayerIds)||smallSidedDecisionContext!==null||isolatedDribbleContext!==null||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||keeperSingleShotSide!==null||blockShotSide!==null||interceptionPassSide!==null||researchReceivingCushionSide!==null||researchReceivingDecisionSide!==null||researchReceiverTapSide!==null)))throw new TypeError('Native action policy requires guarded physical participants without isolated overrides');
  if(typeof nativeFixedSprintLongStride!=='boolean'||
      (nativeFixedSprintLongStride&&!nativeFixedCarryResearch))
@@ -240,7 +248,7 @@ export function createPrivatePhysicalActionExecutor({
   throw new TypeError('Small-sided active physical shoe set is invalid');
  if(interceptionPassSide!==null&&(!['home','away'].includes(interceptionPassSide)||activePlayerIds?.length!==3||
    !activePlayerIds.includes(interceptionPassSide+'-10')||!activePlayerIds.includes(interceptionPassSide+'-9')||
-   !activePlayerIds.includes((interceptionPassSide==='home'?'away':'home')+'-2')||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||allowPhysicalCarry||physicalBodyGuardEnabled||researchReceivingCushionSide!==null||researchReceivingDecisionSide!==null||researchReceiverTapSide!==null))throw new TypeError('Interception pass requires exactly two teammates and one opponent');
+   !activePlayerIds.includes((interceptionPassSide==='home'?'away':'home')+'-2')||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||allowPhysicalCarry||(physicalBodyGuardEnabled&&!canonicalBodyContacts)||researchReceivingCushionSide!==null||researchReceivingDecisionSide!==null||researchReceiverTapSide!==null))throw new TypeError('Interception pass requires exactly two teammates and one opponent');
  if(isolatedPassSide!==null&&(
     !['home','away'].includes(isolatedPassSide)||
     activePlayerIds?.length!==2||
@@ -259,7 +267,7 @@ export function createPrivatePhysicalActionExecutor({
     !activePlayerIds.includes(isolatedShotSide+'-10')||isolatedPassSide!==null||
     isolatedCrossSide!==null||allowPhysicalCarry||smallSidedDecisionContext!==null||
     isolatedDribbleContext!==null||researchReceivingCushionSide!==null||
-    researchReceivingDecisionSide!==null||researchReceiverTapSide!==null||physicalBodyGuardEnabled))
+    researchReceivingDecisionSide!==null||researchReceiverTapSide!==null||(physicalBodyGuardEnabled&&!canonicalBodyContacts)))
   throw new TypeError('Isolated shot requires one original shooter and no opponents');
  if(isolatedCrossSide!==null&&(
     !['home','away'].includes(isolatedCrossSide)||activePlayerIds?.length!==2||
@@ -268,7 +276,7 @@ export function createPrivatePhysicalActionExecutor({
     isolatedPassSide!==null||allowPhysicalCarry||smallSidedDecisionContext!==null||
     isolatedDribbleContext!==null||researchReceivingCushionSide!==null||
     researchReceivingDecisionSide!==null||researchReceiverTapSide!==null||
-    physicalBodyGuardEnabled))
+    (physicalBodyGuardEnabled&&!canonicalBodyContacts)))
   throw new TypeError('Isolated cross requires exactly two original teammates');
  if(blockShotSide!==null&&(!['home','away'].includes(blockShotSide)||!physicalBodyGuardEnabled||activePlayerIds?.length!==3||!activePlayerIds.includes(blockShotSide+'-10')||!activePlayerIds.includes((blockShotSide==='home'?'away':'home')+'-2')||!activePlayerIds.includes((blockShotSide==='home'?'away':'home')+'-1')||keeperSingleShotSide!==null||isolatedPassSide!==null||interceptionPassSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||isolatedShotSide!==null||isolatedCrossSide!==null))throw new TypeError('Block exercise requires original guarded shooter, defender and keeper');
  if(keeperSingleShotSide!==null&&(!['home','away'].includes(keeperSingleShotSide)||

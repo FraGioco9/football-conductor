@@ -34,6 +34,9 @@ import {initialResearchGoalkeeperSaveLineup}
 import {initialResearchControlLineup} from './research-control-initial-lineup.mjs';
 import {initialResearchCarryLineup} from './research-carry-initial-lineup.mjs';
 export const ENGINE_VERSION = 'me-01-physics-v4';
+// Internal canonical modern physics identity. The validated scenario boundary
+// supplies the same object for every modern exercise; no selectable coefficients.
+export const CANONICAL_PHYSICS_PROFILE=Object.freeze({version:'canonical-native-physics-v1'});
 export const PHYSICS_VERSION = '@dimforge/rapier3d-deterministic-compat@0.21.0';
 export const FIXED_DT = 1 / 60;
 export const BALL_RADIUS = 0.11;
@@ -113,7 +116,18 @@ export function canonicalSnapshot(state) {
     n(v.x), n(v.y), n(v.z)]);
 }
 
+// The existing bounded Magnus law is evaluated from the actual physical state,
+// not from the source action, fixture label, shot profile or player count.
+export function canonicalNativeBallLift(position,velocity,angularVelocity){
+ if(!position||!Number.isFinite(position.z))throw new TypeError('Finite native ball height required');
+ if(position.z<=BALL_RADIUS+0.02)return Object.freeze({x:0,y:0,z:0});
+ return magnusLift(velocity,angularVelocity,{
+  radiusM:BALL_RADIUS,densityKgM3:AIR_DENSITY_KG_M3,areaM2:BALL_FRONTAL_AREA_M2
+ }).force;
+}
+
 export function createEngine(RAPIER, input = {}, {
+  canonicalPhysicalProfile = null,
   diagnosticInitialRollFraction = 0,
   diagnosticGrassRollDecelerationMps2 = GRASS_ROLL_DECELERATION,
   diagnosticAirDragCd = 0,
@@ -185,6 +199,26 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticResearchCarrySide = null
 } = {}) {
   if (!RAPIER || typeof RAPIER.World !== 'function') throw new TypeError('Rapier 3D required');
+  if(canonicalPhysicalProfile!==null&&canonicalPhysicalProfile!==CANONICAL_PHYSICS_PROFILE)
+   throw new TypeError('Original canonical physical profile required');
+  const canonicalPhysics=canonicalPhysicalProfile===CANONICAL_PHYSICS_PROFILE;
+  // Historical counterfactuals remain accessible through their original
+  // explicit research adapters, never through the canonical modern profile.
+  if(canonicalPhysics&&(diagnosticHistoricalCarryPhysics||diagnosticIntentDrivenSoloCarryEnabled||
+     diagnosticNativeFixedCarryResearchEnabled||diagnosticNativeFixedSprintLongStrideEnabled||
+     diagnosticGrassRollDecelerationMps2!==GRASS_ROLL_DECELERATION||
+     diagnosticAirDragCd!==0||diagnosticAirDragModel!=='none'||diagnosticAerodynamicProfile!=='none'||
+     diagnosticMagnusSpinRadS!==null||diagnosticMagnusLiftEnabled!==true||diagnosticSpinDecayRatePerS!==0||
+     diagnosticPlayerBodyCollidersEnabled||diagnosticSharedContactEventsEnabled||
+     diagnosticResearchBodyEncounter||diagnosticUnstagedBodyFeedbackEnabled||
+     diagnosticSoloShoeWidthScale!==1||diagnosticSoloShoeLengthScale!==1||diagnosticSoloRecoveryStepScale!==1||
+     diagnosticSoloSprintCadenceScale!==1||diagnosticSoloSprintLateralTrackScale!==1||
+     diagnosticSoloSprintActiveFootReleaseM!==0||
+     diagnosticSmallSidedSituation===null&&(diagnosticAutonomousFixtureActionEnabled||
+      diagnosticPlayerFootContactsEnabled||diagnosticSmallSidedBodyGuardEnabled||
+      diagnosticSmallSidedBodyFeedbackEnabled||diagnosticAutonomousCarryEnabled||
+      diagnosticBasicRestartEnabled)))
+   throw new TypeError('Canonical physics rejects historical or counterfactual physical overrides');
   const labResearchAdmissionScope=resolveLabResearchAdmissionScope(diagnosticSmallSidedSituation);
   const labShotAdmission=resolveLabShotAdmission({isolatedShot:labResearchAdmissionScope.isolatedShot},{
      firstTime:diagnosticFirstTimeShot,latest:diagnosticLatestLabDynamics,
@@ -458,6 +492,12 @@ export function createEngine(RAPIER, input = {}, {
   historicalCarryPhysics:diagnosticHistoricalCarryPhysics,intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled});
  if(labCarryMaterialRequest.invalidHistoricalRequest)throw new TypeError('Historical carry materials require isolated carry research');
  const historicalCarryPhysics=labCarryMaterialRequest.historicalCarryPhysics;
+ // Current worlds allocate bodies for all physically present participants.
+ // Original exercise admission still validates the raw historical options.
+ // A voluntary action mask cannot remove torso or lower-leg geometry.
+ const canonicalBodyContacts=canonicalPhysics&&labInitialContext.fixturePresent;
+ const physicalBodyGuardEnabled=canonicalBodyContacts||diagnosticSmallSidedBodyGuardEnabled;
+ const physicalBodyFeedbackEnabled=canonicalBodyContacts||diagnosticSmallSidedBodyFeedbackEnabled;
  const contactMaterial=nativeBallGroundContactProfile(historicalCarryPhysics);
  const pairedShoeBridge=usesNativePairedShoeBridge({activePlayerIds:labInitialContext.activePlayerIds,legacyGroundCarry:historicalCarryPhysics});
  const stagedShoes=labInitialContext.fixturePresent?labInitialContext.stagedPlayers:
@@ -569,6 +609,7 @@ export function createEngine(RAPIER, input = {}, {
       Math.hypot(magnusSpin.x,magnusSpin.y,magnusSpin.z)<1e-8))
     throw new RangeError('Spin decay requires an independently launched diagnostic with nonzero spin');
   const diagnosticOptions=Object.freeze({
+    canonicalPhysicalProfile,
     diagnosticInitialRollFraction, diagnosticGrassRollDecelerationMps2,
     diagnosticAirDragCd, diagnosticAirDragModel,diagnosticAerodynamicProfile,
     diagnosticMagnusSpinRadS:magnusSpin,
@@ -612,7 +653,7 @@ export function createEngine(RAPIER, input = {}, {
   // rolling goal into a below-ground goal-line exit. Keep the B05 full-ball
   // crossing geometry, in-field rolling resistance and old diagnostics
   // unchanged. This is surface geometry, not a goal-specific correction.
-  const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics);
+  const groundSurfaceMode=resolveLabGroundSurfaceMode(diagnosticLatestLabDynamics||canonicalPhysics);
   const groundDesc = RAPIER.ColliderDesc.cuboid(...nativeBallGroundSurfaceHalfExtents(groundSurfaceMode));
   const ground = groundDesc
     .setTranslation(0, 0, -0.2).setFriction(contactMaterial.groundFriction).setRestitution(contactMaterial.groundRestitution);
@@ -667,7 +708,8 @@ export function createEngine(RAPIER, input = {}, {
         soloSprintLateralTrackScale:diagnosticSoloSprintLateralTrackScale,
         soloSprintActiveFootReleaseM:diagnosticSoloSprintActiveFootReleaseM
        },intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled}),
-      ...(diagnosticSmallSidedBodyGuardEnabled?{
+      ...(canonicalBodyContacts?{canonicalBodyContacts:true}:{}),
+      ...(physicalBodyGuardEnabled?{
        isolatedPhysicalBodies:true
       }:{})}):null;
   // All 22 real body colliders remain isolated from ball, shoes and grass.
@@ -683,11 +725,12 @@ export function createEngine(RAPIER, input = {}, {
    collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot,
    directedDribble:diagnosticDirectedDribble,duelTackleProfile:diagnosticDuelTackleProfile});
   const bodyGuardContext=resolveLabBodyGuardConstructionContext(smallSided,{
-   bodyGuardEnabled:diagnosticSmallSidedBodyGuardEnabled});
-  const smallBodyGuard=diagnosticSmallSidedBodyGuardEnabled?
+   bodyGuardEnabled:physicalBodyGuardEnabled});
+  const smallBodyGuard=physicalBodyGuardEnabled?
    createSmallSidedNativeBodyGuard(RAPIER,world,ballCollider,
      stagedShoes,bodyGuardContext.activeIds,{
-      feedbackEnabled:diagnosticSmallSidedBodyFeedbackEnabled,fullFieldNative:bodyGuardContext.fullFieldNative,aerialEnabled:nativeAerialEnabled,aerialSurface:aerialRestriction,allowedFundamentals:nativeFundamentals,
+      feedbackEnabled:physicalBodyFeedbackEnabled,fullFieldNative:bodyGuardContext.fullFieldNative,aerialEnabled:nativeAerialEnabled,aerialSurface:aerialRestriction,allowedFundamentals:nativeFundamentals,
+      canonicalBodyContacts,
       ...(historicalCarryPhysics?{
        dribbleGroundBallCentreZ:BALL_RADIUS
       }:{})
@@ -712,7 +755,7 @@ export function createEngine(RAPIER, input = {}, {
   const actionExecutor=diagnosticAutonomousFixtureActionEnabled?
     createPrivatePhysicalActionExecutor({
       ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,
-      physicalBodyGuardEnabled:diagnosticSmallSidedBodyGuardEnabled,
+      physicalBodyGuardEnabled,canonicalBodyContacts,
       ...resolveLabExecutorContext(smallSided,{
        keeperSingleShot:diagnosticKeeperSingleShot,autonomousCarry:diagnosticAutonomousCarryEnabled,
        isolatedCarry,collective:diagnosticCollectiveActions,directedDribble:diagnosticDirectedDribble,
@@ -864,7 +907,14 @@ export function createEngine(RAPIER, input = {}, {
     // User forces are persistent in Rapier. Clear the previous tick's drag
     // BEFORE computing this tick's force, and never apply it on the grass.
     // The default=0 branch is identical to the accepted physics-v4 path.
-    if(diagnosticAirDragCd>0 || diagnosticAirDragModel==='speed-dependent' ||
+    if(canonicalPhysics){
+      // One current physical law. Clear the preceding user force, then use
+      // measured Rapier position, velocity and spin. The legacy experiment
+      // branch below is retained solely for its separately identified path.
+      body.resetForces(false);
+      const force=canonicalNativeBallLift(body.translation(),body.linvel(),body.angvel());
+      if(force.x||force.y||force.z)body.addForce(force,true);
+    }else if(diagnosticAirDragCd>0 || diagnosticAirDragModel==='speed-dependent' ||
        diagnosticAerodynamicProfile!=='none' || magnusSpin || labCurledShotFlight){
       body.resetForces(false);
       const position=body.translation(),v=body.linvel();
@@ -1651,6 +1701,16 @@ export function createEngine(RAPIER, input = {}, {
     ...(keeperReceiptMode==='collective'?{nativeKeeperSnapshots:keeperSnapshots}:{}),
     ...(duelTransition?{duelTransitionSnapshot:()=>duelTransition.snapshot()}:{}),
     ...(collectiveObserver?{collectiveControlSnapshot:()=>collectiveObserver.snapshot()}:{}),
+    ...(canonicalPhysics?{
+      canonicalPhysicalTopologySnapshot:()=>{
+       if(disposed)throw new Error('Engine has been disposed');
+       return Object.freeze({profile:CANONICAL_PHYSICS_PROFILE.version,groundMode:groundSurfaceMode,
+        ballMaterial:contactMaterial,shoeMaterial:shoeBridge?.contactMaterialProfile??null,
+        shoeIds:shoeBridge?.physicalColliderIds??Object.freeze([]),
+        shoeColliderCount:shoeBridge?.physicalShoeColliderCount??0,
+        bodies:smallBodyGuard?.physicalTopologySnapshot()??Object.freeze([])});
+      }
+    }:{}),
     ...(labInitialContext.fixturePresent?{
       originalSmallSidedPhysicalShoeIds:()=>shoeBridge.physicalColliderIds,
       originalSmallSidedPhysicalShoeColliderCount:()=>shoeBridge.physicalShoeColliderCount,
@@ -1660,7 +1720,7 @@ export function createEngine(RAPIER, input = {}, {
       nativeRestartMaskSnapshot:()=>restartMask,
       ...(smallBodyGuard?{
         smallSidedBodyGuardSnapshot:()=>smallBodyGuard.snapshot(),
-        ...(diagnosticSmallSidedBodyFeedbackEnabled?{
+        ...(physicalBodyFeedbackEnabled?{
          acknowledgeSmallSidedBodyFeedback:frame=>
           smallBodyGuard.acknowledgeCanonicalResponse(frame)
         }:{})

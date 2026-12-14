@@ -212,9 +212,14 @@ export function planNativeAerialCushion({surface,incoming,velocity,massKg,actor}
 }
 export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
  initialPlayers,activePlayerIds,{feedbackEnabled=false,
-  dribbleGroundBallCentreZ=null,fullFieldNative=false,aerialEnabled=false,aerialSurface='all',allowedFundamentals=null}={}){
+  dribbleGroundBallCentreZ=null,fullFieldNative=false,aerialEnabled=false,aerialSurface='all',allowedFundamentals=null,canonicalBodyContacts=false}={}){
+ if(typeof canonicalBodyContacts!=='boolean'||canonicalBodyContacts&&
+    (!feedbackEnabled||dribbleGroundBallCentreZ!==null))
+  throw new TypeError('Canonical body contacts require native feedback and ordinary geometry');
  const mask=createNativeFundamentalMask(allowedFundamentals);
  const surfaces=nativePermittedAerialSurfaces(mask,aerialSurface,aerialEnabled);
+ // Geometry allocation is independent of permission to request a reach.
+ const allocatedSurfaces=canonicalBodyContacts?freeze(['head','chest','foot']):surfaces;
  if(typeof aerialEnabled!=='boolean'||aerialEnabled&&(!feedbackEnabled||dribbleGroundBallCentreZ!==null))
   throw new TypeError('Native aerial research requires original guarded movement feedback');
  if(typeof fullFieldNative!=='boolean'||fullFieldNative&&(activePlayerIds?.length!==22||feedbackEnabled!==true||dribbleGroundBallCentreZ!==null))throw new TypeError('Full field requires all 22 native bodies and canonical feedback');
@@ -257,9 +262,10 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
     dribbleGroundBallCentreZ+0.018-LEG_CENTRE_Z_M)
    .setDensity(80).setFriction(0.7).setRestitution(0)
    .setCollisionGroups((LEG_CATEGORY<<16)|BALL_CATEGORY),rigid);
+  const controlSurfaces=actor.role!=='goalkeeper'?allocatedSurfaces.filter(surface=>surface!=='head'):[];
   entries.push({id:actor.id,team:actor.team,rigid,torso,leg,
-   head:actor.role!=='goalkeeper'&&surfaces.includes('head')?createNativeAerialHead(R,world,ballCollider,actor):null,
-   controls:actor.role!=='goalkeeper'?surfaces.filter(surface=>surface!=='head').map(surface=>createNativeAerialControl(R,world,ballCollider,actor,surface)):[]});
+   head:actor.role!=='goalkeeper'&&allocatedSurfaces.includes('head')?createNativeAerialHead(R,world,ballCollider,actor):null,
+   controlSurfaces,controls:controlSurfaces.map(surface=>createNativeAerialControl(R,world,ballCollider,actor,surface))});
  }
  if(entries.length!==activePlayerIds.length)
   throw new Error('Selected physical body identity mismatch');
@@ -270,7 +276,7 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
  function snapshot(){requireLive();return latest;}
  function prepare(frame,nextTick,ball=null,deadBall=false){
   requireLive();
-  if(aerialEnabled&&(!ball||!['x','y','z'].every(k=>finite(ball.position?.[k])&&finite(ball.velocity?.[k]))||typeof deadBall!=='boolean'))
+  if((aerialEnabled||canonicalBodyContacts)&&(!ball||!['x','y','z'].every(k=>finite(ball.position?.[k])&&finite(ball.velocity?.[k]))||typeof deadBall!=='boolean'))
    throw new TypeError('Native aerial preparation needs real prior ball sample');
   if((feedbackEnabled&&lastAcceptedTick!==tick)||
      prepared!==null||nextTick!==tick+1||
@@ -291,8 +297,9 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
   for(const e of entries){
    const actor=frame.players.find(p=>p.id===e.id);
    e.rigid.setLinvel({x:actor.vx,y:actor.vy,z:0},true);
-   const headActive=e.head?.prepare(actor,nextTick,ball,deadBall)===true;
-   for(const control of e.controls)control.prepare(actor,nextTick,ball,deadBall,headActive);
+   const headActive=e.head?.prepare(actor,nextTick,ball,deadBall||!surfaces.includes('head'))===true;
+   for(let i=0;i<e.controls.length;i++)
+    e.controls[i].prepare(actor,nextTick,ball,deadBall||!surfaces.includes(e.controlSurfaces[i]),headActive);
   }
   prior=frame.players.map(p=>({id:p.id,x:p.x,y:p.y}));
   prepared=nextTick;
@@ -329,7 +336,11 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
     velocity:freeze({x:v.x,y:v.y,z:v.z}),
     originalCanonicalDriftM:Math.hypot(p.x-canonical.x,p.y-canonical.y)});
   }));
-  const aerial=aerialEnabled?freeze(entries.flatMap(e=>[...(e.head?[e.head.observe(nextTick)]:[]),...e.controls.map(control=>control.observe(nextTick))])):null;
+  const allocatedAerial=aerialEnabled||canonicalBodyContacts?
+   entries.flatMap(e=>[...(e.head?[e.head.observe(nextTick)]:[]),...e.controls.map(control=>control.observe(nextTick))]):[];
+  if(canonicalBodyContacts&&allocatedAerial.some(sample=>!surfaces.includes(sample.surface)&&sample.contact))
+   throw new Error('Unrequested aerial reach cannot witness physical contact');
+  const aerial=aerialEnabled?freeze(allocatedAerial.filter(sample=>surfaces.includes(sample.surface))):null;
   tick=nextTick;prepared=null;previousBallIds=now;
   latest=freeze({
    version:SMALL_SIDED_BODY_VERSION,tick,
@@ -375,6 +386,11 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
   successfulPossession:false,tackleWon:false,officialMatchResult:null,
   evidenceSource:'native-rapier-solver-manifold'});
  return freeze({prepare,observe,snapshot,dispose,
+  ...(canonicalBodyContacts?{physicalTopologySnapshot:()=>{
+   requireLive();
+   return freeze(entries.map(e=>freeze({id:e.id,torso:!!e.torso,lowerLeg:!!e.leg,
+    aerialSurfaces:freeze([...(e.head?['head']:[]),...e.controlSurfaces.filter((_,i)=>!!e.controls[i])])})));
+  }}:{}),
   ...(feedbackEnabled?{acknowledgeCanonicalResponse}:{})});
 }
 
