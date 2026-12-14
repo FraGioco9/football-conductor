@@ -1231,6 +1231,14 @@ export function labResearchGoalkeeperSaveAdmissionInvalid(side,feet,actions,carr
     carrySide!==null);
 }
 
+// SE-04B.72: private CONTROL side admission only; no action authority.
+export function labResearchControlSideAdmissionInvalid(side,receiver,opponentFirst){
+ return !['home','away'].includes(side)||
+    (side==='away'&&
+     (!receiver||
+      opponentFirst));
+}
+
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
 export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
