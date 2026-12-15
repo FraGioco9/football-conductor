@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "fe89546c6345af44ce63592eec5cda154c129119",
+  "baselineTree": "3065ebce32cf1106a5d5bfa8863d18e667b0648f",
+  "classification": "historical-evidence-only; never execute",
+  "entries": [
+    {
+      "source": "backend/docs-gmail-preview.md",
+      "destination": "docs/archive/legacy-brand/backend/docs-gmail-preview.md.txt",
+      "sourceBlob": "be39ee5351916fc6cb8605c1cf75a39fccff5131",
+      "sha256": "54e2a3ab13feaba1297e5a2b639dd9841e709b41202067dd87c3cfa6bbd699dc",
+      "size": 8200,
+      "kind": "complete"
+    },
+    {
+      "source": "backend/docs-hosted-preview.md",
+      "destination": "docs/archive/legacy-brand/backend/docs-hosted-preview.md.txt",
+      "sourceBlob": "3cb11fba1cb5edb3bbd6341422d90c4b2f65e9e2",
+      "sha256": "1affc5637b530529ac233dc2ec056f8866dcba3735011e24919c9da34dac475f",
+      "size": 7576,
+      "kind": "complete"
+    },
+    {
+      "source": "backend/maintenance/reconcile-dev-migration-names-31-36.sql",
+      "destination": "docs/archive/legacy-brand/backend/maintenance/reconcile-dev-migration-names-31-36.sql.txt",
+      "sourceBlob": "c8985f90642d0be5b5b265c1940f575b44601d7a",
+      "sha256": "e80c137849e97363bf023f9bfe2c45b1f32e06c4b059cf0f510ffe6bb1a6f4fa",
+      "size": 1420,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/dev-preview-shared-d1.md",
+      "destination": "docs/archive/legacy-brand/docs/dev-preview-shared-d1.md.txt",
+      "sourceBlob": "8b93456f5e88ed41b69905d762a7591ece6c1102",
+      "sha256": "b5bd60148a78df93b7b752359369cfa2bf167a675d63f312681d5978908d9c24",
+      "size": 9153,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/g10-access-04-final-review.md",
+      "destination": "docs/archive/legacy-brand/docs/g10-access-04-final-review.md.txt",
+      "sourceBlob": "accb03f1ca72ba772f7ca7d4205d3ae68e06a138",
+      "sha256": "3191cdbff6d473579a104183657754feac99bf9fb5500bc5a96f7fdc0617c9cd",
+      "size": 4819,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/g10-access-05-protected-architecture.md",
+      "destination": "docs/archive/legacy-brand/docs/g10-access-05-protected-architecture.md.txt",
+      "sourceBlob": "5513303f100ef3bb7702174079c588167179cb25",
+      "sha256": "e0fa2c65d5eed54b1e5b65df2c116c26f49c16759a3b2fdfcbb9f435e0cc061d",
+      "size": 6464,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/g10-access-07-authorization-matrix.md",
+      "destination": "docs/archive/legacy-brand/docs/g10-access-07-authorization-matrix.md.txt",
+      "sourceBlob": "dd0d679a3ac76db2af76671086447b3b980917e2",
+      "sha256": "4d2e9c3bdda769c5e51603a0fbb4527a66d67f0b481bbddc2ec8bb6997dfb5f7",
+      "size": 7581,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/manual-preview.md",
+      "destination": "docs/archive/legacy-brand/docs/manual-preview.md.txt",
+      "sourceBlob": "f8ff7e4bdb4674a5fa302e1a0f6b5e8b7372abe7",
+      "sha256": "3629d8f0f72f6d040decf7f08b7ea6d8a2b974f798a3f844f70bbad80e3ddd0c",
+      "size": 6167,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-10-30-account-app-profile.md",
+      "destination": "docs/archive/legacy-brand/docs/superpowers/plans/2026-10-30-account-app-profile.md.txt",
+      "sourceBlob": "b4bf90ec69a8f6df389d18a9710fe3b0341dee44",
+      "sha256": "4317d9c213cca31c8d2f1a8abc44a00440fe3fb2efa8d618b57487f5d0472fe1",
+      "size": 7245,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-12-club-fixtures.md",
+      "destination": "docs/archive/legacy-brand/docs/superpowers/plans/2026-11-12-club-fixtures.md.txt",
+      "sourceBlob": "aef0c0abcc9ed84a640ec6845202d5a028a323f5",
+      "sha256": "fc2d6efe9d01966b54edfa03a4643ece306a5347e6dae1697f5ddd90689900cc",
+      "size": 6680,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/superpowers/specs/2026-10-27-conservative-cleanup-design.md",
+      "destination": "docs/archive/legacy-brand/docs/superpowers/specs/2026-10-27-conservative-cleanup-design.md.txt",
+      "sourceBlob": "5960aa2ac3176f475fad82085e04ebf668aa01ee",
+      "sha256": "3a2cd9ca707010ead8a8140987e3c9865338c82946db78fbd2b9809a56dfd899",
+      "size": 12676,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/superpowers/specs/2026-10-30-account-app-profile-design.md",
+      "destination": "docs/archive/legacy-brand/docs/superpowers/specs/2026-10-30-account-app-profile-design.md.txt",
+      "sourceBlob": "318f3f687df59c2c8a7825be560a02e3c92deed6",
+      "sha256": "6b2bf710fa64eaf9d3a677d80659c92ef3682cca1fabd6672df6421da9024459",
+      "size": 3324,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/superpowers/specs/2026-10-31-hosted-preview-design.md",
+      "destination": "docs/archive/legacy-brand/docs/superpowers/specs/2026-10-31-hosted-preview-design.md.txt",
+      "sourceBlob": "29120f8083d3e1146cdc28579c840cdcdd8a25c2",
+      "sha256": "ec5e4b0725051ca0d5d65de6f8a0f0be87cd44aa6c22f7d8c09ead7fba3eeb22",
+      "size": 2721,
+      "kind": "complete"
+    },
+    {
+      "source": "docs/brand/conductor/README.md",
+      "destination": "docs/archive/legacy-brand/docs/brand/conductor/README.md.activation-record.txt",
+      "sourceBlob": "27fd2f0d666992f7c3a7f52756d1c1e3cd7d9c23",
+      "sha256": "30be792ad9f737e00e2ce640a55cd9dcbbe4e426e773250f8ea332171def459d",
+      "size": 5084,
+      "kind": "section",
+      "lines": [
+        16,
+        38
+      ]
+    },
+    {
+      "source": "docs/calendar/world-calendar.en.md",
+      "destination": "docs/archive/legacy-brand/docs/calendar/world-calendar.en.md.cal-imp-02-selection.txt",
+      "sourceBlob": "66731a4d29596628e84806393f20ae2055b41627",
+      "sha256": "6daf2c016e9104f4de737471c9625b860fe95926bebbc2b8f11c8a3fefeadf00",
+      "size": 909,
+      "kind": "section",
+      "lines": [
+        187,
+        199
+      ]
+    },
+    {
+      "source": "docs/g10-public-01-requirements.md",
+      "destination": "docs/archive/legacy-brand/docs/g10-public-01-requirements.md.owner-decision.txt",
+      "sourceBlob": "16eef9e2efd091f912d44aa14e1211fca6013caf",
+      "sha256": "1c40ad578e6f8176af636bb82a1a2de2728196fe1504e507ee2d376a8577fd47",
+      "size": 558,
+      "kind": "section",
+      "lines": [
+        7,
+        11
+      ]
+    },
+    {
+      "source": "docs/g10-public-01-requirements.md",
+      "destination": "docs/archive/legacy-brand/docs/g10-public-01-requirements.md.deployment-proposal.txt",
+      "sourceBlob": "16eef9e2efd091f912d44aa14e1211fca6013caf",
+      "sha256": "fba4b45158fb6dddcf9aef0220b8a23bc43a01c6bfc33211bd70c41f54dca6db",
+      "size": 2277,
+      "kind": "section",
+      "lines": [
+        25,
+        37
+      ]
+    },
+    {
+      "source": "docs/manual-cloudflare-dev-preview.md",
+      "destination": "docs/archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.retired-worker.txt",
+      "sourceBlob": "c970c41e56edda3d6b4ba8231083e1118f95e792",
+      "sha256": "258855458c356ccbaaf6ecc32c75bb34d3dd328e8ce6e1552f033b94c06f689f",
+      "size": 226,
+      "kind": "section",
+      "lines": [
+        33,
+        33
+      ]
+    },
+    {
+      "source": "docs/manual-cloudflare-dev-preview.md",
+      "destination": "docs/archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.replacement-d1-cutover.txt",
+      "sourceBlob": "c970c41e56edda3d6b4ba8231083e1118f95e792",
+      "sha256": "bbff051d55641ebd6642bb0ffe2ace0ea42ed34cc268c3fc4f97224954e0b3d3",
+      "size": 2588,
+      "kind": "section",
+      "lines": [
+        47,
+        56
+      ]
+    },
+    {
+      "source": "docs/player-contract-core-777.md",
+      "destination": "docs/archive/legacy-brand/docs/player-contract-core-777.md.provider-inventory.txt",
+      "sourceBlob": "117cefa32513a99ba03f3a580c06d20030e6874a",
+      "sha256": "d3c926934df6909f9c0acf0700a2d3389db6a3a409e3bc5744137c8179ed8c90",
+      "size": 1636,
+      "kind": "section",
+      "lines": [
+        15,
+        18
+      ]
+    },
+    {
+      "source": "docs/player-portraits-v42-family-context.md",
+      "destination": "docs/archive/legacy-brand/docs/player-portraits-v42-family-context.md.historical-cutover-contract.txt",
+      "sourceBlob": "63b6fe75b1b1e1503574be07a993827fe492497b",
+      "sha256": "dd2058bef0d99b069023cf3383260d4e3eecf21479b3107285c55b6c2d04e877",
+      "size": 384,
+      "kind": "section",
+      "lines": [
+        18,
+        18
+      ]
+    },
+    {
+      "source": "docs/player-portraits-v42-family-context.md",
+      "destination": "docs/archive/legacy-brand/docs/player-portraits-v42-family-context.md.historical-activation.txt",
+      "sourceBlob": "63b6fe75b1b1e1503574be07a993827fe492497b",
+      "sha256": "cbe7b13277f7790c302b668e5d699b924bad155f3f61b282287b97640fda2f9c",
+      "size": 1007,
+      "kind": "section",
+      "lines": [
+        31,
+        33
+      ]
+    }
+  ]
+}

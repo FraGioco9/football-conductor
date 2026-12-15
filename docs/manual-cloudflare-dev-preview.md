@@ -18,7 +18,7 @@ The cron requires a separately authorized manual Preview deployment; adding this
 
 ## Owner-only release
 
-1. Ensure the **latest** push-triggered Site checks and Browser QA are `success` on the **exact** `main` SHA.
+1. Ensure the latest push-triggered **CI — General Checks** (`ci-general.yml`) is successful on the exact current `main` SHA, with all six jobs successful, including `CI Result`. The manual workflow independently verifies the latest exact-head evidence; no historical workflow substitutes for General.
 2. The owner runs `Manual Cloudflare DEV Preview` manually from `main`, with `expected_sha` equal to that exact SHA. The GitHub Actions secret `CLOUDFLARE_PREVIEW_API_TOKEN` must exist.
 3. A secret-free job stages immutable frontend/Worker code and verifies source SHA, the public asset allowlist, target account, exact Worker name and existing D1 binding. The publishing job checks the downloaded file hashes independently, then deploys with pinned Wrangler and `--keep-vars`.
 4. Read-only smoke checks must pass at the canonical domain: `/api/dev/environment`, `/api/world`, `/api/players/page/1`, `/account/login`, `/players`, plus unauthenticated `/api/player/session` and `/api/player/permissions` (HTTP 401, not 302, 404 or 503).
@@ -30,7 +30,7 @@ Shared DEV uses the same backend and D1 only when explicitly selected:
 node tools/dev.mjs --shared https://app.preview.footballconductor.com
 ```
 
-The redundant Worker `football-architect-preview` was removed after canonical smoke checks; the former workers.dev endpoints are disabled. Keep historical Vercel references and any Production-related configuration unaffected.
+The former Worker and platform endpoints are retired from the current source procedure. [Historical retirement record](archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.retired-worker.txt). Do not infer live provider status from this source document.
 
 ## Canonical repository identity (issue #864)
 
@@ -46,11 +46,4 @@ The public host rejects API requests; safe GET/HEAD app-path redirects use the f
 
 ## Replacement D1 cutover (#864) — historical procedure
 
-**Current recorded state (1 Dec 2026):** #864 is closed and records the completed switch to `football-conductor-dev`, with owner QA. The source binding above is the current approved DEV configuration. This document does not independently certify live provider state; any further resource retirement belongs to #804 and requires separate approval. Do not repeat this copy or restore the original database as a routine release step.
-
-**Historical pre-cutover HOLD (superseded):** The source configuration in this candidate targets the replacement UUID. The original D1 `football-architect-dev` (`6a6c7803-56d3-4e7f-bd01-752d06a32341`) remains active until the owner approves and certifies the cutover. The replacement is initially empty, EU jurisdiction and replication disabled. Do not start shared remote DEV from the candidate branch, merge it or publish it until the data copy is certified. Isolated `--local` tests are safe. No workflow copies or migrates data.
-
-1. Separately authorize the maintenance window, stop all local shared DEV processes and all remote writers (including authenticated app traffic, operator actions and retention cron). Confirm no in-flight writes and inventory the original schema, migration ledger and critical data. Record the current Worker deployment and cron for rollback.
-2. Export the entire original database with the supported D1-compatible dump and keep it privately; import into the empty replacement. Never commit or share the SQL dump, credentials or account records. Preserve the migration ledger and schema; do not run migrations blindly on the copy. Confirm all tables, indexes, triggers, row counts, deterministic row-content digests, foreign-key checks and world/financial/account invariants agree before switching. If any verification fails, keep the old binding and stop.
-3. Obtain separate merge and deployment authorization; publish only from certified exact main using the existing owner-only workflow. Check token permissions for the new UUID without weakening the release guard. Verify live binding, canonical hosts, disabled endpoint flags, expected world/player reads, authentication and controlled write continuity. Resume writers only after successful validation.
-4. Keep the original database untouched for rollback. Once writes occur on the replacement, reverting to the old binding requires reconciliation of those writes; never silently roll back to stale data. Deletion of the original requires separate owner approval after acceptance. Production is out of scope.
+**Recorded state (1 Dec 2026):** #864 records the completed switch to the approved replacement D1, with owner QA. The source binding above is the current approved DEV configuration, not independent proof of live provider state. [Archived original cutover procedure and recovery conditions](archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.replacement-d1-cutover.txt). Do not repeat the copy, restore the original database or retire any resource without separate owner approval; #804 remains separate.
