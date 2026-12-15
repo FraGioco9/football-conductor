@@ -3,6 +3,7 @@ import {buildSeasonCalendarEvidence} from './calendar-adapter.ts';
 import {buildTrustedSeasonSchedule} from './schedule-adapter.ts';
 import {canonicalHash} from './source-hash.ts';
 import {digest,seasonalFactor} from './genesis.mjs';
+import {clubUnits,compareRanked,domesticUnits,internationalUnits} from '../../backend/src/domain/qualification/coefficients.ts';
 
 const scope='synthetic-CC-only';
 const countries=['IT','ENG','ES','DE','FR','PT','NL','BR'];
@@ -102,6 +103,37 @@ export async function prepareNextSeason(state,close){
  const participation=bindings.filter(binding=>!binding.competitionId.startsWith('int-')).flatMap(binding=>
   binding.clubIds.map(club=>({club,amount:binding.competitionId.endsWith('-1')?7500000n:1500000n})));
  const body={scope,season,source:close.digest,membership,participantsHash,calendarHash:calendar.calendarHash,
-  schedule,coverageByDay,participation,tenure,status:'PROJECTED',activation:'HOLD'};
+  schedule,coverageByDay,participation,tenure,status:'PROJECTED',activation:'REQUIRES_OPEN_SEASON'};
  return {...body,digest:await digest(body)};
+}
+
+export function openingRanks(state,close){
+ const domestic=new Map(),international=new Map();
+ for(const table of close.domestic)for(const row of table.rows){
+  need(!domestic.has(row.id),'duplicate domestic coefficient');
+  domestic.set(row.id,domesticUnits(Number(table.id.at(-1)),row.rank));
+ }
+ const fixtures=new Map(state.fixtures.filter(f=>f.season===state.season).map(f=>[f.id,f]));
+ const internationalScores=new Map();
+ for(const result of state.results){
+  const fixture=fixtures.get(result.fixtureId);
+  if(!fixture?.competitionId.startsWith('int-'))continue;
+  if(result.kind==='double-forfeit')continue;
+  need(['home-forfeit','away-forfeit'].includes(result.kind)&&[fixture.home,fixture.away].includes(result.winner),'coefficient result authority');
+  internationalScores.set(result.winner,(internationalScores.get(result.winner)??0)+1);
+ }
+ for(const cup of close.cups)for(const row of cup.rows){
+  need(!international.has(row.id),'duplicate cup coefficient');
+  international.set(row.id,internationalUnits(cup.id,internationalScores.get(row.id)??0,0,5-row.band,row.rank<=4));
+ }
+ const windowLength=Math.min(state.season,5),zero={numerator:0n,denominator:1n};
+ const rows=state.clubs.map(c=>{
+  const current=domestic.has(c.id)||international.has(c.id)?clubUnits(domestic.get(c.id)??0,international.get(c.id)??0):null;
+  const evidence=[current,...(c.coefficientHistory??[])].slice(0,5);
+  need(evidence.length===windowLength,'economic coefficient history incomplete');
+  const bootstrap=(Number(c.id.split('-')[1])-1)*8+countries.indexOf(c.country);
+  return {id:c.id,evidence,bootstrap,seasons:evidence.map(row=>row??zero),participated:evidence.some(row=>row!==null)};
+ });
+ rows.sort((a,b)=>a.participated===b.participated?(a.participated?compareRanked(a,b):a.bootstrap-b.bootstrap):a.participated?-1:1);
+ return rows.map(({id,evidence},i)=>({id,evidence,rank:i+1,status:i<16?0:i<48?1:i<112?2:i<208?3:4}));
 }
