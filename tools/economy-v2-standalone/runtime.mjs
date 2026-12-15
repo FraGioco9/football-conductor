@@ -4,6 +4,7 @@ import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/p
 import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
 import {digest,seasonalFactor} from './genesis.mjs';
+import {prepareNextSeason} from './season-opening.mjs';
 import {rankLeagueTable} from './standings-adapter.ts';
 import {planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 import './domain.js';
@@ -143,7 +144,8 @@ export async function dispatchSynthetic(state,event){
   if(!state.knockoutClose)return {status:'BLOCKED',state,reason:'competition close missing'};
   const {digest:expected,...body}=state.knockoutClose;
   need(await digest(body)===expected,'competition seal digest');
-  prepared=stamp(state,event,'annual-close',{digest:expected});
+  const opening=await prepareNextSeason(state,state.knockoutClose);
+  prepared=stamp(state,event,'annual-close',{digest:expected,opening});
   break;
  }
  }

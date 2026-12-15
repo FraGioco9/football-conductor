@@ -1,0 +1,101 @@
+import approval from '../../backend/catalogues/season-1.approval.json' with {type:'json'};
+import {buildSeasonCalendarEvidence} from './calendar-adapter.ts';
+import {buildTrustedSeasonSchedule} from './schedule-adapter.ts';
+import {canonicalHash} from './source-hash.ts';
+import {digest,seasonalFactor} from './genesis.mjs';
+
+const scope='synthetic-CC-only';
+const countries=['IT','ENG','ES','DE','FR','PT','NL','BR'];
+const need=(valid,message)=>{if(!valid)throw Error(message);};
+const hold=(reason,details)=>({status:'HOLD',reason,details});
+
+export function projectMembership(close){
+ need(close?.scope===scope&&close.domestic?.length===16&&close.cups?.length===2,'sealed season evidence');
+ const tables=new Map(close.domestic.map(d=>[d.id,d.rows]));
+ const ties=new Map(close.resolutions);
+ const divisions=[],imbalances=[];
+ const cups=new Map([['int-1',[]],['int-2',[]]]);
+ const holders=new Map(close.cups.map(cup=>[cup.id,cup.titleholder]));
+ need(holders.size===2&&[...cups.keys()].every(id=>holders.has(id)),'sealed cup finals');
+ for(const country of countries){
+  const first=tables.get(country+'-1'),second=tables.get(country+'-2');
+  need(first?.length===16&&second?.length===16,'sealed domestic tables');
+  const rank=rows=>[...rows].sort((a,b)=>a.rank-b.rank).map((row,i)=>{
+   need(row.rank===i+1&&row.id.startsWith(country+'-'),'domestic rank identity');return row.id;
+  });
+  const a=rank(first),b=rank(second);
+  need(new Set([...a,...b]).size===32,'domestic overlap');
+  const playout=ties.get(country+'-1:playout:playout');
+  const playoff=ties.get(country+'-2:promotionPlayoffs:final');
+  need(playout&&playoff&&['DECIDED','DOUBLE_ELIMINATION'].includes(playout.kind)&&
+   ['DECIDED','BYE','DOUBLE_ELIMINATION','NO_ADVANCER'].includes(playoff.kind),'unresolved domestic outcomes');
+  const playoutSides=a.slice(12,14);
+  need(playout.opponents.length===2&&playoutSides.every(id=>playout.opponents.includes(id)),'playout pairing');
+  need(playout.kind==='DOUBLE_ELIMINATION'?playout.winner===null:playoutSides.includes(playout.winner),'playout winner');
+  need(playoff.winner===null||b.slice(2,6).includes(playoff.winner)&&playoff.opponents.includes(playoff.winner),'playoff winner');
+  const down=new Set([...a.slice(14),...playoutSides.filter(id=>id!==playout.winner)]);
+  const up=new Set([...b.slice(0,2),...(playoff.winner?[playoff.winner]:[])]);
+  const top=[...a.filter(id=>!down.has(id)),...up];
+  const secondTier=[...b.filter(id=>!up.has(id)),...down];
+  if(top.length!==16||secondTier.length!==16)imbalances.push({country,D1:top.length-16,D2:secondTier.length-16});
+  divisions.push({competitionId:country+'-1',clubIds:top},{competitionId:country+'-2',clubIds:secondTier});
+  cups.get('int-1').push(...a.slice(0,3));
+  cups.get('int-2').push(...a.slice(3,6));
+ }
+ if(imbalances.length)return hold('domestic vacancies or excess under D01E',imbalances);
+ const eligible=new Set(divisions.flatMap(d=>d.clubIds)), titleholders=[...holders.values()].filter(id=>id!==null);
+ need(new Set(titleholders).size===titleholders.length,'duplicate titleholder');
+ const protectedIds=new Set(titleholders.filter(id=>eligible.has(id)));
+ const moves=[];
+ const placement=titleholders.length===1
+  ?new Map([['int-1',titleholders[0]],['int-2',null]])
+  :holders;
+ for(const [id,target] of cups){
+  const holder=placement.get(id);
+  if(holder===null||!eligible.has(holder)||target.includes(holder))continue;
+  const otherId=id==='int-1'?'int-2':'int-1',other=cups.get(otherId);
+  const displaced=target.filter(club=>club.split('-')[0]===holder.split('-')[0]&&!protectedIds.has(club)).at(-1);
+  if(!displaced)return hold('holder quota conflict',{id,holder});
+  const old=other.indexOf(holder);
+  target[target.indexOf(displaced)]=holder;
+  if(old>=0)other[old]=displaced;
+  moves.push({competitionId:id,holder,displaced,source:old>=0?otherId:null});
+ }
+ need(new Set([...cups.values()].flat()).size===48&&[...cups.values()].every(group=>
+  group.length===24&&countries.every(country=>group.filter(id=>id.startsWith(country+'-')).length===3)),'cup quotas');
+ return {status:'PROJECTED',season:close.season+1,moves,bindings:[...divisions,...[...cups].map(([competitionId,clubIds])=>({competitionId,clubIds}))]};
+}
+
+export async function prepareNextSeason(state,close){
+ const membership=projectMembership(close);
+ if(membership.status==='HOLD')return membership;
+ const {season}=membership;
+ const bindings=membership.bindings.map(binding=>{
+  const original=approval.manifest.bindings.find(row=>row.competitionId===binding.competitionId);
+  need(original,'canonical competition rules');
+  return {...binding,rulesVersion:original.rulesVersion};
+ });
+ const participantsHash=await canonicalHash([...bindings].sort((a,b)=>a.competitionId<b.competitionId?-1:1)
+  .map(row=>({competitionId:row.competitionId,clubIds:[...row.clubIds].sort()})));
+ const bytes=await globalThis.ECOV2.streamDigest(state.seed,'sport-fixtures',[season],0);
+ const seed=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ const schedule=await buildTrustedSeasonSchedule({bindings,participantsHash,rulesHash:approval.manifest.rulesHash},seed,season);
+ const calendar=await buildSeasonCalendarEvidence(season);
+ need(schedule.calendarHash===calendar.calendarHash,'opening calendar identity');
+ const coverageByDay=JSON.parse(calendar.calendarJson).days.map(day=>({day:day.day,
+  complete:day.events.every(e=>/^(?:N(?:0[1-9]|[12][0-9]|30)|I0[1-6])$/.test(e.marker)),
+  markers:day.events.map(e=>e.marker),
+ }));
+ const tenure=await Promise.all(state.players.filter(p=>p.active).map(async p=>{
+  const expires=p.contract!==null&&p.contract.endSeason<season;
+  const renewal=expires&&p.deferredRenewal?.startSeason===season?p.deferredRenewal:null;
+  return {id:p.id,age:p.age+1,salaryFactor:await seasonalFactor(state.seed,p.id,season),
+   contract:expires?renewal:p.contract,owner:expires&&!renewal?null:p.owner,
+   loanEnding:p.loan!==null&&p.loan.endSeason<season,exercisedOption:p.loan?.option?.exercised===true};
+ }));
+ const participation=bindings.filter(binding=>!binding.competitionId.startsWith('int-')).flatMap(binding=>
+  binding.clubIds.map(club=>({club,amount:binding.competitionId.endsWith('-1')?7500000n:1500000n})));
+ const body={scope,season,source:close.digest,membership,participantsHash,calendarHash:calendar.calendarHash,
+  schedule,coverageByDay,participation,tenure,status:'PROJECTED',activation:'HOLD'};
+ return {...body,digest:await digest(body)};
+}

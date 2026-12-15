@@ -570,6 +570,9 @@ function settleAnnual(s,e,prepared,fx){
  for(const x of due)addClaim(s,"i:"+x.id,x.player,x.club,"current",C.consolidateIndemnity(x.units),fx);
  s.accrued=s.accrued.filter(x=>x.season!==s.season);s.indemnities=s.indemnities.filter(x=>x.season!==s.season);
  for(const c of s.clubs)payDebt(s,c,fx);
+ const opening=prepared.opening;
+ need(opening?.status==="HOLD"||opening?.status==="PROJECTED"&&opening.source===close.digest&&opening.season===s.season+1,"opening projection evidence");
+ s.nextSeasonProjection=structuredClone(opening);
  s.accountingClosed=true;
 }
 function transferEffect(s,p,x,at,fx){
