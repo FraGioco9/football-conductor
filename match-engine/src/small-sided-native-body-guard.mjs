@@ -602,10 +602,13 @@ export function nativeKeeperCompetingContact(outfieldContact,samples,index){
 export function nativeKeeperExclusiveGripStart(hit,priorHit,conflict){
  return hit===true&&priorHit===false&&conflict===false;
 }
-export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null,{closeChallengeEnabled=false,nativeOpenPlayIds=null,allowedFundamentals=null,keeperSequence=null}={}){
+export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null,{closeChallengeEnabled=false,nativeOpenPlayIds=null,allowedFundamentals=null,keeperSequence=null,nativeCloseChallengeAllowed=null}={}){
  const mask=createNativeFundamentalMask(allowedFundamentals),canSave=nativeFundamentalAllowed(mask,'save');
  if(nativeOpenPlayIds!==null&&(!Array.isArray(nativeOpenPlayIds)||!nativeOpenPlayIds.includes(keeper.id)||new Set(nativeOpenPlayIds).size!==nativeOpenPlayIds.length))throw new TypeError('Native keeper requires explicit physical participants');
  const nativeOpenPlay=nativeOpenPlayIds!==null;
+ if(nativeCloseChallengeAllowed!==null&&(!nativeOpenPlay||typeof nativeCloseChallengeAllowed!=='boolean'))
+  throw new TypeError('Native keeper challenge permission requires actual active participants');
+ const challengeAllowed=nativeCloseChallengeAllowed??(closeChallengeEnabled||nativeOpenPlay);
  if(keeperSequence!==null&&(!nativeOpenPlay||keeperSequence.surface!=='glove'||keeperSequence.keeperId!==keeper.id))throw new TypeError('Keeper sequence requires configured active keeper');
  let sequenceDelivery=null;
  let attackPolarity=1;
@@ -649,7 +652,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   if(canSave&&!deadBall&&!grip?.active()&&!plan){
    const shotCandidate=keeperSequence===null&&shotTick!==null&&shotTick!==usedShot?planNativeKeeperDive(actor,ball,attackPolarity):null;
    const attacker=nativeOpenPlay?physicalPlayers.filter(p=>p.team!==keeper.team).sort((a,b)=>Math.hypot(a.x-ball.position.x,a.y-ball.position.y)-Math.hypot(b.x-ball.position.x,b.y-ball.position.y)||a.id.localeCompare(b.id))[0]:frame.players.find(p=>p.team!==keeper.team&&p.id.endsWith('-10'));
-   const challenge=keeperSequence===null&&(closeChallengeEnabled||nativeOpenPlay)&&shotTick===null&&tick-lastChallengeTick>=60?
+   const challenge=keeperSequence===null&&challengeAllowed&&shotTick===null&&tick-lastChallengeTick>=60?
     planNativeKeeperChallenge(actor,attacker,ball,attackPolarity):null;
    const highCandidate=sequenceEligible&&crossTick!==null&&crossTick!==usedCross?planNativeKeeperHighClaim(actor,ball,attackPolarity):null;
    const candidate=shotCandidate?freeze({...shotCandidate,kind:'shot'}):highCandidate??challenge;

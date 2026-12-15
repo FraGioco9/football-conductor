@@ -1,3 +1,4 @@
+import {selectLabShotTarget,calculateCurrentLabShotCalibration} from '../src/lab-shot-calibration.mjs';
 // #620 clean-stack action scenes: real same-world Rapier source only.
 import test from 'node:test';
 import {createCarryContactEpisodeAudit} from './carry-contact-episode-audit.mjs';
@@ -2710,5 +2711,26 @@ test('#893 explicit reference-50 profile preserves the default native Turn traje
     assert.deepEqual(b.carryTurnEpisode,a.carryTurnEpisode);
    }
   }finally{explicit?.dispose();baseline.dispose();}
+ }
+});
+
+test('UNI-02 existing contested low shot aim retains all actual opponents and ordinary power gates',()=>{
+ for(const sign of [1,-1])for(const y of [-2.65,2.65]){
+  const target={targetX:sign*52.5,targetY:y},position={x:sign*37,y:0,z:.11};
+  const defender={role:'defender',x:sign*42,y:y*5/15.5};
+  const keeper={role:'goalkeeper',x:sign*50,y:0};
+  const input={target,position,profile:'low',ballRadiusM:.11,opponents:[defender,keeper]};
+  const constrained=selectLabShotTarget({...input,requestedTargetY:y});
+  assert.ok(constrained);assert.equal(constrained.opponentCount,2);
+  assert.equal(constrained.targetY,y);assert.equal(constrained.candidateCount,1);
+  assert.ok(constrained.laneClearanceM<1e-8);
+  assert.equal(constrained.officialGoal,false);
+  const c=calculateCurrentLabShotCalibration({...input,requestedTargetY:y,velocity:{x:0,y:0,z:0},massKg:.43,originalImpulseNs:{x:sign*4,y:0,z:0}});
+  assert.equal(c.targetSelection.opponentCount,2);assert.equal(c.targetY,y);assert.equal(c.officialMatchAction,false);
+  assert.throws(()=>selectLabShotTarget({...input,profile:'power',requestedTargetY:y}),TypeError);
+  assert.throws(()=>selectLabShotTarget({...input,requestedTargetY:-y}),TypeError);
+  assert.throws(()=>selectLabShotTarget({...input,target:{...target,targetY:3.5},requestedTargetY:3.5}),TypeError);
+  // An ordinary request retains its full candidate set.
+  assert.ok(selectLabShotTarget(input).candidateCount>1);
  }
 });

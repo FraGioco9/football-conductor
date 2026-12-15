@@ -12,7 +12,7 @@ import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNat
 import {createPrivateRapier22BodyBridge} from './rapier-22-body-bridge.mjs';
 import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
-import {nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
@@ -128,6 +128,7 @@ export function canonicalNativeBallLift(position,velocity,angularVelocity){
 
 export function createEngine(RAPIER, input = {}, {
   canonicalPhysicalProfile = null,
+  canonicalBehaviorProfile = null,
   diagnosticInitialRollFraction = 0,
   diagnosticGrassRollDecelerationMps2 = GRASS_ROLL_DECELERATION,
   diagnosticAirDragCd = 0,
@@ -202,6 +203,12 @@ export function createEngine(RAPIER, input = {}, {
   if(canonicalPhysicalProfile!==null&&canonicalPhysicalProfile!==CANONICAL_PHYSICS_PROFILE)
    throw new TypeError('Original canonical physical profile required');
   const canonicalPhysics=canonicalPhysicalProfile===CANONICAL_PHYSICS_PROFILE;
+  if(canonicalBehaviorProfile!==null&&(canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||
+     !canonicalPhysics||diagnosticSmallSidedSituation===null||!diagnosticPlayerFootContactsEnabled||
+     !diagnosticAutonomousFixtureActionEnabled||!diagnosticLatestLabDynamics||
+     diagnosticGroundControlMode!=='legacy'||diagnosticResearchReceivingCushionEnabled||
+     diagnosticResearchReceivingDecisionEnabled||diagnosticResearchReceiverTapEnabled))
+   throw new TypeError('Original canonical behavior requires current physical participants without historical overrides');
   // Historical counterfactuals remain accessible through their original
   // explicit research adapters, never through the canonical modern profile.
   if(canonicalPhysics&&(diagnosticHistoricalCarryPhysics||diagnosticIntentDrivenSoloCarryEnabled||
@@ -611,6 +618,7 @@ export function createEngine(RAPIER, input = {}, {
   const diagnosticOptions=Object.freeze({
     canonicalPhysicalProfile,
     diagnosticInitialRollFraction, diagnosticGrassRollDecelerationMps2,
+    canonicalBehaviorProfile,
     diagnosticAirDragCd, diagnosticAirDragModel,diagnosticAerodynamicProfile,
     diagnosticMagnusSpinRadS:magnusSpin,
     diagnosticMagnusLiftEnabled,diagnosticSpinDecayRatePerS,
@@ -740,26 +748,35 @@ export function createEngine(RAPIER, input = {}, {
   // constraint. Each keeper has separate dive state; own penalty-area grip
   // geometry excludes simultaneous legal holds by opposing keepers.
   const {nativeKeeperActors,nativeOpenPlayIds:keeperOpenPlayIds}=resolveLabKeeperConstructionContext(
-   smallSided,stagedShoes,{bodyGuardEnabled:!!smallBodyGuard,collective:diagnosticCollectiveActions});
+   smallSided,stagedShoes,{bodyGuardEnabled:!!smallBodyGuard,collective:diagnosticCollectiveActions||canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE});
   const keeperDives=nativeKeeperActors.map(p=>createNativeKeeperDive(RAPIER,world,ballCollider,p,body,
-    {closeChallengeEnabled:diagnosticKeeperSingleShot,nativeOpenPlayIds:keeperOpenPlayIds,allowedFundamentals:nativeFundamentals,keeperSequence}));
+    {closeChallengeEnabled:diagnosticKeeperSingleShot,
+     nativeOpenPlayIds:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?smallSided.activeIds:keeperOpenPlayIds,
+     ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+      {nativeCloseChallengeAllowed:diagnosticCollectiveActions||diagnosticKeeperSingleShot}:{}),
+     allowedFundamentals:nativeFundamentals,keeperSequence}));
   const keeperReceiptMode=resolveLabKeeperReceiptMode(diagnosticCollectiveActions);
   const keeperDive=keeperReceiptMode==='isolated'?(keeperDives[0]??null):null;
   const keeperSnapshots=()=>Object.freeze(keeperDives.map(controller=>controller.snapshot()));
   const {collectiveContext,directedDuelSide}=resolveLabObserverConstructionContext(smallSided,stagedShoes,{
-   collective:diagnosticCollectiveActions,directedDribble:diagnosticDirectedDribble});
+   collective:diagnosticCollectiveActions||canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE,directedDribble:diagnosticDirectedDribble});
   const collectiveObserver=collectiveContext?createNativeBallControlObserver(
-   collectiveContext.activeIds,collectiveContext.outfieldIds,nativeFundamentals):null;
-  const duelTransition=diagnosticDirectedDribble?createDribbleTransitionObserver(directedDuelSide,diagnosticDuelTackleProfile):null;
+   collectiveContext.activeIds,collectiveContext.outfieldIds,nativeFundamentals,
+   {commonRecovery:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE}):null;
+  const duelTransition=diagnosticDirectedDribble?createDribbleTransitionObserver(directedDuelSide,diagnosticDuelTackleProfile,
+   canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?collectiveObserver:null):null;
   let sharedCollisionEventsLastTick=0,sharedForceEventsLastTick=0;
   const actionExecutor=diagnosticAutonomousFixtureActionEnabled?
     createPrivatePhysicalActionExecutor({
       ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,
       physicalBodyGuardEnabled,canonicalBodyContacts,
+      canonicalBehaviorProfile,
+      canonicalGroundLeadDecelerationMps2:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+       diagnosticGrassRollDecelerationMps2:null,
       ...resolveLabExecutorContext(smallSided,{
        keeperSingleShot:diagnosticKeeperSingleShot,autonomousCarry:diagnosticAutonomousCarryEnabled,
        isolatedCarry,collective:diagnosticCollectiveActions,directedDribble:diagnosticDirectedDribble,
-       isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot}),
+       isolatedShotProfile:diagnosticIsolatedShotProfile,firstTimeShot:diagnosticFirstTimeShot,canonicalBehaviorProfile}),
       intentDrivenSoloCarry:diagnosticIntentDrivenSoloCarryEnabled,
       nativeFixedCarryResearch:diagnosticNativeFixedCarryResearchEnabled,
       nativeFixedSprintLongStride:diagnosticNativeFixedSprintLongStrideEnabled,
@@ -855,7 +872,7 @@ export function createEngine(RAPIER, input = {}, {
   const carryContactObserver=pairedShoeBridge&&actionExecutor?createNativeCarryContactObserver():null;
   const labRuntimeDeliveryEvidence=resolveLabRuntimeDeliveryEvidenceContext({
    firstTimeShot:diagnosticFirstTimeShot,shotProfile:diagnosticIsolatedShotProfile,
-   groundControlMode:diagnosticGroundControlMode});
+   groundControlMode:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?'contextual':diagnosticGroundControlMode});
   const labCurledShotFlight=labCurledShotFlightEnabled(diagnosticIsolatedShotProfile);
   const canonicalActionRecorder=createCanonicalActionRecorder();
   let recorderShot=null;
@@ -1017,13 +1034,14 @@ export function createEngine(RAPIER, input = {}, {
     // START. The ordinary physics and contact-only modes never kick.
     if(actionExecutor)actionExecutor.apply(tick,playerFrame,{
       duelTransition:duelTransition?.snapshot()??null,
-      collectiveControl:collectiveObserver?.snapshot()??null,keeperDistribution:distribution,attackPolarity:nativeAttackPolarity,
+      collectiveControl:diagnosticCollectiveActions?collectiveObserver.snapshot():null,keeperDistribution:distribution,attackPolarity:nativeAttackPolarity,
+      ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalControl:collectiveObserver.snapshot()}:{}),
       ...(nativeAerialEnabled?{aerialEvidence:smallBodyGuard.snapshot().aerial,
        aerialConflict:smallBodyGuard.snapshot().lowerLegBallContacts.length>0||hands.some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick)}:{}),
       priorNativeBall:preStepBall,
       ...(labRuntimeDeliveryEvidence.priorVelocity?{priorNativeBallVelocity:preStepBall.velocity}:{}),
       suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||labB06bOriginalActionSuppressed(diagnosticB06bNativeShotSide,b06bGoalPending,b06bHalftimePlacement,b06bKickoff)||
-       (labKeeperSingleShotPhase==='recorded'&&
+       canonicalBehaviorProfile===null&&(labKeeperSingleShotPhase==='recorded'&&
         shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)),
       suppressPhysicalBodyContact:smallBodyGuard?.snapshot()
        .lowerLegBallContacts.length>0||(smallBodyGuard?.snapshot().headBallContacts?.length??0)>0||(smallBodyGuard?.snapshot().aerialControlContacts?.length??0)>0||keeperDives.some(controller=>controller.snapshot().contact===true||controller.snapshot().catchState?.active===true||controller.snapshot().distribution?.tick===tick||controller.snapshot().boundedRelease?.tick===tick)
@@ -1048,7 +1066,8 @@ export function createEngine(RAPIER, input = {}, {
       nativeCarryContactEvents:carryContactObserver?.snapshot()??[],nativePairedFeet:shoe.nativePairedFeet,
       action:actionExecutor?.actionSnapshot()??null,
       ...(labRuntimeDeliveryEvidence.reception?{reception:actionExecutor?.latestReceptionSnapshot()??null}:{}),
-      shoulderPlans:Object.values(playerFrame.nativeShoulders??{}),torsoPairs:physical.nativeOpposingTorsoPairs,bodies:physical.bodies,beforeBallVelocity:preStepBall.velocity,afterSolverVelocity:collectiveSolverVelocity,keeperStates:hands,attackPolarity:nativeAttackPolarity});
+      shoulderPlans:[...Object.values(playerFrame.nativeShoulders??{}),
+       ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&playerFrame.duelShoulder?[playerFrame.duelShoulder]:[])],torsoPairs:physical.nativeOpposingTorsoPairs,bodies:physical.bodies,beforeBallVelocity:preStepBall.velocity,afterSolverVelocity:collectiveSolverVelocity,keeperStates:hands,attackPolarity:nativeAttackPolarity});
     }
     if(duelTransition){
      const shoe=shoeBridge.snapshot(),physical=smallBodyGuard.snapshot();
@@ -1700,7 +1719,8 @@ export function createEngine(RAPIER, input = {}, {
     ...(keeperDive?{keeperDiveSnapshot:()=>keeperDive.snapshot()}:{}),
     ...(keeperReceiptMode==='collective'?{nativeKeeperSnapshots:keeperSnapshots}:{}),
     ...(duelTransition?{duelTransitionSnapshot:()=>duelTransition.snapshot()}:{}),
-    ...(collectiveObserver?{collectiveControlSnapshot:()=>collectiveObserver.snapshot()}:{}),
+    ...(diagnosticCollectiveActions&&collectiveObserver?{collectiveControlSnapshot:()=>collectiveObserver.snapshot()}:{}),
+    ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&collectiveObserver?{nativeControlSnapshot:()=>collectiveObserver.snapshot()}:{}),
     ...(canonicalPhysics?{
       canonicalPhysicalTopologySnapshot:()=>{
        if(disposed)throw new Error('Engine has been disposed');

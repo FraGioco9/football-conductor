@@ -43,7 +43,9 @@ export const observeDuelBallControl=observeNativeBallControl;
 // participants. No LAB identity, formation, shirt number or attacker side.
 // A release, conflicting contact or witnessed successful physical challenge
 // invalidates the witness, never assigns it to another player.
-export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFundamentals=null){
+const nativeControlObserverBindings=new WeakMap();
+export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFundamentals=null,{commonRecovery=false}={}){
+ if(typeof commonRecovery!=='boolean')throw new TypeError('Native recovery evidence policy required');
  const mask=createNativeFundamentalMask(allowedFundamentals);
  if(!Array.isArray(activeIds)||!Array.isArray(outfieldIds)||
     new Set(activeIds).size!==activeIds.length||new Set(outfieldIds).size!==outfieldIds.length||
@@ -136,10 +138,10 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
   getUpUntil=Object.fromEntries(Object.entries(getUpUntil).filter(([,until])=>until>=tick));
   shoulderByPlayer=Object.fromEntries(Object.entries(shoulderByPlayer).filter(([,impact])=>impact.balance.until>=tick));
   lastInterventions=Object.fromEntries(Object.entries(lastInterventions).filter(([,impact])=>tick-impact.tick<=120));
-  if(real&&nativePhysicalActionAllowed(mask,action)&&action.action==='tackle'&&action.defensiveTarget?.intervention==='sliding-tackle'){
-   const actor=participants.find(p=>p.id===action.playerId),rival=participants.find(p=>p.id===action.defensiveTarget.opponentId&&p.team!==actor?.team);
+  if(real&&nativePhysicalActionAllowed(mask,action)&&(action.action==='tackle'&&action.defensiveTarget?.intervention==='sliding-tackle'||commonRecovery&&['tackle','interception'].includes(action.action))){
+   const actor=participants.find(p=>p.id===action.playerId),rival=participants.find(p=>p.id===action.defensiveTarget?.opponentId&&p.team!==actor?.team);
    if(actor&&rival){
-    const impact=Object.freeze({tick,actorId:actor.id,opponentId:rival.id,intervention:'sliding-tackle',effective:observeEffectiveDuelIntervention(actor,rival,ball.position,ball.velocity)});
+    const impact=Object.freeze({tick,actorId:actor.id,opponentId:rival.id,intervention:commonRecovery?(action.defensiveTarget?.intervention??action.action):'sliding-tackle',effective:observeEffectiveDuelIntervention(actor,rival,ball.position,ball.velocity)});
     lastInterventions[actor.id]=impact;
     getUpUntil=applyNativeSlideRecovery(getUpUntil,impact);
    }
@@ -177,7 +179,9 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
    keeperHold:null,keeperDistribution:null});
   return latest;
  }
- return Object.freeze({snapshot:()=>latest,observe,clearForDeadBall});
+ const observer=Object.freeze({snapshot:()=>latest,observe,clearForDeadBall});
+ nativeControlObserverBindings.set(observer,{activeIds:[...activeIds],outfieldIds:[...outfieldIds],mask});
+ return observer;
 }
 // Compatibility export for existing tests and callers; the factory is identical.
 export const createCollectiveBallControlObserver=createNativeBallControlObserver;
@@ -808,16 +812,25 @@ export function isSlideCollecting(state,id,tick){
 export function isDuelGettingUp(state,id,tick){
  return Number.isSafeInteger(state?.getUpUntil?.[id])&&tick<=state.getUpUntil[id];
 }
-export function createDribbleTransitionObserver(side,profile='mixed'){
+export function createDribbleTransitionObserver(side,profile='mixed',sharedControlObserver=null){
  if(!['home','away'].includes(side)||!DUEL_TACKLE_PROFILES.includes(profile))throw new TypeError('Original duel side and tackle profile required');
  const first=side+'-10',second=opposite(side)+'-2',ids=[first,second];
  let carrierId=first,candidateId=null,candidateTick=null,sourceTick=null,lastIntervention=null,recoveries=0,regains=0,changes=0;
  let getUpUntil=Object.freeze({}),lastShoulder=null,shoulderContacts=0,priorShoulderPair=null;
  const mask=createNativeDuelFundamentalMask(profile);
- const controlObserver=createNativeBallControlObserver(ids,ids,mask);
+ const source=sharedControlObserver===null?null:nativeControlObserverBindings.get(sharedControlObserver);
+ if(sharedControlObserver!==null&&(!source||source.activeIds.length!==ids.length||
+    source.outfieldIds.length!==ids.length||!ids.every(id=>source.activeIds.includes(id)&&source.outfieldIds.includes(id))||
+    source.mask.length!==mask.length||!mask.every(kind=>source.mask.includes(kind))))
+  throw new TypeError('Matching original native duel control observer required');
+ const controlObserver=sharedControlObserver??createNativeBallControlObserver(ids,ids,mask);
  let latest=Object.freeze({tick:0,profile,phase:'attack',carrierId,candidateId,sourceTick,lastIntervention,getUpUntil,lastShoulder,shoulderContacts,recoveries,regains,changes,recovered:false,regained:false,ballControl:observeDuelBallControl(),officialPossession:false});
  function observe({tick,starts,active,bodyStarts,bodyActive,action,ball,players=[],shoulderPlan=null,torsoPairs=[],bodies=[],exclusiveShoeStart=true}){
   if(tick!==latest.tick+1)throw new TypeError('Same original physics tick required');
+  const sharedNativeControl=sharedControlObserver===null?null:controlObserver.snapshot();
+  if(sharedNativeControl!==null&&(sharedNativeControl.tick!==tick||sharedNativeControl.officialPossession!==false||
+     (sharedNativeControl.kind==='controlled'&&!ids.includes(sharedNativeControl.playerId))))
+   throw new TypeError('Same-tick original shared native duel control required');
   let recovered=false,regained=false;
   const touching=ids.filter(id=>active.includes(id)||bodyActive.includes(id));
   const started=ids.filter(id=>starts.includes(id)||bodyStarts.includes(id));
@@ -830,12 +843,15 @@ export function createDribbleTransitionObserver(side,profile='mixed'){
   }
   if(inField&&real&&nativePhysicalActionAllowed(mask,action)&&['tackle','interception'].includes(action.action)){
    const actor=players.find(p=>p.id===action.playerId),rival=players.find(p=>ids.includes(p.id)&&p.id!==action.playerId);
-   const effective=observeEffectiveDuelIntervention(actor,rival,ball.position,ball.velocity);
-   lastIntervention=Object.freeze({tick,actorId:action.playerId,intervention:action.defensiveTarget?.intervention??action.action,effective});
+   const commonImpact=sharedNativeControl?.lastInterventions?.[action.playerId];
+   if(sharedNativeControl===null||commonImpact?.tick===tick){
+    const effective=sharedNativeControl===null?observeEffectiveDuelIntervention(actor,rival,ball.position,ball.velocity):commonImpact.effective;
+    lastIntervention=Object.freeze({tick,actorId:action.playerId,intervention:action.defensiveTarget?.intervention??action.action,effective});
+   }
    // Both the dedicated and mixed LABs use the same contested-slide recovery.
    // Trigger exclusively from the actual native strike, not slide intent.
    // This is a temporary movement/action lock, not an inferred foul or injury.
-   if((profile==='sliding'||profile==='mixed')&&lastIntervention.intervention==='sliding-tackle'){
+   if(sharedControlObserver===null&&(profile==='sliding'||profile==='mixed')&&lastIntervention?.intervention==='sliding-tackle'){
     const other=ids.find(id=>id!==action.playerId);
     getUpUntil=applyNativeSlideRecovery(getUpUntil,{...lastIntervention,opponentId:other});
    }
@@ -856,7 +872,11 @@ export function createDribbleTransitionObserver(side,profile='mixed'){
     candidateId=null;candidateTick=null;
    }
   }
-  const shoulder=nativeDefensiveInterventionAllowed(mask,'shoulder-challenge')&&inField?observeNativeShoulderChallenge({tick,plan:shoulderPlan,players,ball:ball.position,torsoPairs,bodies}):null;
+  const measuredShoulder=nativeDefensiveInterventionAllowed(mask,'shoulder-challenge')&&inField?observeNativeShoulderChallenge({tick,plan:shoulderPlan,players,ball:ball.position,torsoPairs,bodies}):null;
+  const commonShoulder=sharedNativeControl?.shoulderByPlayer?.[shoulderPlan?.opponentId];
+  const shoulder=sharedNativeControl===null?measuredShoulder:
+   commonShoulder?.tick===tick&&commonShoulder.actorId===shoulderPlan?.actorId?commonShoulder:
+   measuredShoulder?.successful===false?measuredShoulder:null;
   const shoulderPair=shoulder?[shoulder.actorId,shoulder.opponentId].sort().join('|'):null;
   const shoulderWindow=lastShoulder?.successful&&tick<=lastShoulder.tick+SHOULDER_COLLECTION_TICKS;
   if(shoulder&&shoulderPair!==priorShoulderPair){
@@ -869,8 +889,9 @@ export function createDribbleTransitionObserver(side,profile='mixed'){
   if(lastShoulder?.successful&&candidateId===lastShoulder.actorId&&tick-lastShoulder.tick>SHOULDER_COLLECTION_TICKS){candidateId=null;candidateTick=null;}
   priorShoulderPair=shoulderPair;
   const phase=candidateId!==null?'recover':carrierId===first?'attack':'counter';
-  const nativeControl=controlObserver.observe({tick,players,ball,starts,active,bodyStarts,bodyActive,action,
-   exclusiveShoeStart,physicalChallengeReleased:lastShoulder?.tick===tick&&lastShoulder.successful===true});
+  const nativeControl=sharedControlObserver===null?controlObserver.observe({tick,players,ball,starts,active,bodyStarts,bodyActive,action,
+   exclusiveShoeStart,physicalChallengeReleased:lastShoulder?.tick===tick&&lastShoulder.successful===true}):sharedNativeControl;
+  if(sharedControlObserver!==null)getUpUntil=nativeControl.getUpUntil;
   const ballControl=Object.freeze({kind:nativeControl.kind,playerId:nativeControl.playerId,sourceTick:nativeControl.sourceTick,officialPossession:false});
   // Historical phase/carrier/counters remain diagnostic compatibility only.
   latest=Object.freeze({tick,profile,phase,carrierId,candidateId,sourceTick,lastIntervention,getUpUntil,lastShoulder,shoulderContacts,recoveries,regains,changes,recovered,regained,ballControl,officialPossession:false});
@@ -879,7 +900,9 @@ export function createDribbleTransitionObserver(side,profile='mixed'){
  return Object.freeze({observe,snapshot:()=>latest});
 }
 // Same contact decision for both actors. Loose ball may be collected.
-export function chooseSharedDuelTouch({player,opponent,ballPosition:b,ballVelocity:v,transition,slide,defensiveDecision=null,variantIndex,tick,allowedFundamentals=null,pairedPhysicalSource=false}){
+export function chooseSharedDuelTouch({player,opponent,ballPosition:b,ballVelocity:v,transition,slide,defensiveDecision=null,variantIndex,tick,allowedFundamentals=null,pairedPhysicalSource=false,nativeCarryProposal=null}){
+ if(nativeCarryProposal!==null&&(!pairedPhysicalSource||typeof nativeCarryProposal!=='function'))
+  throw new TypeError('Shared Carry proposal requires original paired source');
  const mask=allowedFundamentals===null?createNativeDuelFundamentalMask(transition?.profile??'mixed'):createNativeFundamentalMask(allowedFundamentals);
  if(!isOpposingDuelPair(player?.team,player,opponent))throw new TypeError('Opposing physical actors required');
  if(slide?.phase==='recovery'||isNativeRecoveryLocked(transition,player.id,tick)||planShoulderBalanceRecovery(player,transition,tick))return null;
@@ -893,7 +916,7 @@ export function chooseSharedDuelTouch({player,opponent,ballPosition:b,ballVeloci
  const slideCollection=isSlideCollecting(transition,player.id,tick);
  const canCarry=!shielded&&Math.hypot(v.x,v.y)<=(collectingRelease||shoulderCollection||slideCollection?7.5:5);
  const defensive=(sliding=false)=>selectPermittedDefensiveTouch(chooseDribbleDefensiveTouch({attackingSide:opponent.team,attacker:opponent,defender:player,ballPosition:b,ballVelocity:v,sliding}),mask,{sliding});
- const carry=()=>pairedPhysicalSource?planNativeCarryTouch({attackingSide:player.team,attacker:player,defender:opponent,ballPosition:b,ballVelocity:v}):chooseDirectedDribbleTouch({attackingSide:player.team,attacker:player,defender:opponent,
+ const carry=()=>nativeCarryProposal!==null?nativeCarryProposal():pairedPhysicalSource?planNativeCarryTouch({attackingSide:player.team,attacker:player,defender:opponent,ballPosition:b,ballVelocity:v}):chooseDirectedDribbleTouch({attackingSide:player.team,attacker:player,defender:opponent,
   ballPosition:b,ballVelocity:v,variantIndex,tick});
  // D-16: the current control witness determines which contact actions
  // are eligible. A blocked carry never falls through to a defensive kick.
@@ -1020,4 +1043,25 @@ export function resolveNativeDuelChaseIntent(player,{actors,shoulder,interceptio
   (actors.candidateId===player.id?planDuelRecoveryApproach(player,ball,velocity):
    directedDribbleApproachTarget(player,ball,velocity,attackingSide,defender)):
   planDribbleDefender({attackingSide,attacker,defender,ballPosition:ball,ballVelocity:velocity}).target);
+}
+
+
+// A directed request names a physical pair; control is exclusively the
+// native observer's actual witness. A recovery candidate may prioritize a
+// loose-ball movement request but is never published as the owner.
+export function resolveNativeDuelActors(players,pairIds,control,transition,ball){
+ if(!Array.isArray(pairIds)||pairIds.length!==2||new Set(pairIds).size!==2||
+    !control||!['controlled','loose'].includes(control.kind)||control.officialPossession!==false||
+    ![ball?.x,ball?.y].every(Number.isFinite))
+  throw new TypeError('Actual native duel participants and control required');
+ const pair=pairIds.map(id=>players.find(p=>p.id===id));
+ if(pair.some(p=>!p||![p.x,p.y].every(Number.isFinite))||pair[0].team===pair[1].team||
+    control.kind==='controlled'&&!pairIds.includes(control.playerId))
+  throw new TypeError('Opposing native duel participants required');
+ const carrierId=control.kind==='controlled'?control.playerId:null;
+ const candidateId=pairIds.includes(transition?.candidateId)&&transition.candidateId!==carrierId?transition.candidateId:null;
+ const nearest=[...pair].sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)||a.id.localeCompare(b.id))[0];
+ const attacker=pair.find(p=>p.id===(carrierId??candidateId??nearest.id));
+ const defender=pair.find(p=>p.id!==attacker.id);
+ return {attacker,defender,attackingSide:attacker.team,carrierId,candidateId};
 }

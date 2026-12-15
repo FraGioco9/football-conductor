@@ -202,3 +202,28 @@ export function calculateLowCrossSpinCushion({angularVelocity,principalInertia,b
   measuredAngularSpeedRadS:Math.hypot(...Object.values(angularVelocity)),readOnlyCandidate:true
  });
 }
+
+/** One delivery-intent decision using the existing receiving calculation.
+ * Explicit historical options retain their original semantics. Modern ground
+ * delivery uses measured receiver velocity, not the LAB identity.
+ * No contact, movement, or possession authority enters this function. */
+export function calculateNativeDeliveryFirstTouch(measured,{groundPass,mode='legacy'}={}){
+ if(typeof groundPass!=='boolean'||!['legacy','motion','cushion','contextual'].includes(mode))
+  throw new TypeError('Known delivery first-touch intent required');
+ if(!groundPass||mode==='legacy')return calculateOrientedReceivingCushion(measured);
+ const v=measured.playerVelocity;
+ const moving=Math.hypot(v.x,v.y)>0.2;
+ const selected=mode==='contextual'?(moving?'motion':'cushion'):mode;
+ const direction=selected==='motion'&&moving?{x:v.x,y:v.y}:null;
+ const relativeSpeedMps=selected==='cushion'?0:1.10;
+ let candidate=calculateOrientedReceivingCushion({...measured,groundControlIntent:{direction,relativeSpeedMps}});
+ const usedSafeFallback=!candidate&&direction!==null;
+ if(usedSafeFallback){
+  // Modern unavailable continuation uses the existing cushion request.
+  // Explicit historical Motion retains its original neutral-bearing fallback.
+  candidate=calculateOrientedReceivingCushion({...measured,groundControlIntent:{
+   direction:null,relativeSpeedMps:mode==='contextual'?0:relativeSpeedMps}});
+ }
+ return candidate?Object.freeze({...candidate,
+  groundControlMode:mode==='contextual'&&usedSafeFallback?'cushion':selected,usedSafeFallback}):null;
+}

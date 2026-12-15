@@ -130,12 +130,12 @@ export function planPendingNativeGroundLeadReception({delivery,tick,ball,velocit
 // existing collective provenance gate is satisfied. No fixture identity,
 // contact authorization, or official result enters the planner.
 export function observePendingNativeGroundReception({delivery:d,tick,ball,velocity,perception,
- collective=false,control=null,restart=false,limits,isRecoveryLocked}={}){
+ collective=false,sharedControl=false,control=null,restart=false,limits,isRecoveryLocked}={}){
  if(restart||!d||!perception)return null;
  const receiver=perception.find(d.recipientId,d.team),source=perception.find(d.actorId,d.team);
  const delivery=control?.delivery;
  if(!receiver||!source||(collective&&!(control?.kind==='loose'&&delivery?.tick===d.tick&&delivery.recipientId===d.recipientId))||
-    isRecoveryLocked(receiver.id))return null;
+    isRecoveryLocked(receiver.id)||sharedControl&&!(delivery?.kind==='pass'&&!delivery.lofted&&delivery.playerId===d.actorId&&delivery.team===d.team))return null;
  const plan=planPendingNativeGroundLeadReception({delivery:d,tick,ball,velocity,receiver,limits,isLegalTarget:()=>true});
  if(plan.status!=='candidate'&&plan.reason!=='no-reachable-live-rolling-point')return null;
  return frozen({receiverId:receiver.id,plan:plan.status==='candidate'?frozen({kind:'ground-receive-approach',plan}):null,

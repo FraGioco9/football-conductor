@@ -4302,3 +4302,32 @@ test('ME02-A3-P4 native terminal and blocked evidence matrix',{timeout:240000},a
   }finally{a.dispose();b.dispose();}
  }
 });
+
+
+test('UNI-02 directed recovery projection consumes the same native control observer only once',()=>{
+ for(const side of ['home','away']){
+  const sign=side==='home'?1:-1,other=side==='home'?'away':'home';
+  const a={id:side+'-10',team:side,x:sign*29.6,y:0},d={id:other+'-2',team:other,x:sign*30.6,y:0};
+  const players=[a,d],ids=players.map(p=>p.id),mask=nativeLabFundamentalMask({id:'dribble-1v1',directedDribble:true,duelTackleProfile:'sliding'});
+  const native=createNativeBallControlObserver(ids,ids,mask);
+  const directed=createDribbleTransitionObserver(side,'sliding',native);
+  const ball={position:{x:sign*30,y:0,z:.11},velocity:{x:sign,y:0,z:0}};
+  const sample=(tick,actor,action)=>({tick,players,ball,starts:[actor.id],active:[actor.id],bodyStarts:[],bodyActive:[],action,exclusiveShoeStart:true});
+  const carry={tick:1,playerId:a.id,action:'carry',appliedByRapier:true,actualPhysicsImpulseApplied:true};
+  const first=sample(1,a,carry);
+  assert.throws(()=>createDribbleTransitionObserver(side,'sliding',{}),TypeError);
+  assert.throws(()=>createDribbleTransitionObserver(side,'sliding',createNativeBallControlObserver(ids,ids,[])),TypeError);
+  const stale=createDribbleTransitionObserver(side,'sliding',native);
+  assert.throws(()=>stale.observe(first),TypeError);
+  const witness=native.observe(first);
+  assert.equal(directed.observe(first).ballControl.playerId,witness.playerId);
+  assert.equal(native.snapshot(),witness);
+  const tackle={tick:2,playerId:d.id,action:'tackle',defensiveTarget:{intervention:'sliding-tackle',opponentId:a.id},appliedByRapier:true,actualPhysicsImpulseApplied:true};
+  const second=sample(2,d,tackle),recovery=native.observe(second),projected=directed.observe(second);
+  assert.equal(projected.ballControl.playerId,null);
+  assert.deepEqual(projected.getUpUntil,recovery.getUpUntil);
+  assert.equal(projected.officialPossession,false);
+  assert.equal(native.snapshot(),recovery);
+  assert.throws(()=>native.observe(second),TypeError);
+ }
+});

@@ -9,7 +9,7 @@ import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver} from '../src/isolated-dribble-touches.mjs';
 import {nativeGroundReceivingShoeWithdrawal} from '../src/rapier-foot-contact-bridge.mjs';
 import {footProxyTransform} from '../src/player-foot-contact.mjs';
-import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation,calculateGroundReceivingQuality,calculateOrientedReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS} from '../src/physical-receiving-cushion-m25.mjs';
+import {CURRENT_LAB_DYNAMICS_VERSION,inspectGroundReceivingOrientation,calculateGroundReceivingQuality,calculateOrientedReceivingCushion,calculateNativeDeliveryFirstTouch,M25_CROSS_CUSHION_MAX_IMPULSE_NS} from '../src/physical-receiving-cushion-m25.mjs';
 
 test('Ground reception orientation uses actual facing, mirrored geometry and rejects rear contact',()=>{
  for(const sign of [1,-1]){
@@ -1127,4 +1127,18 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   assert.equal(row.linkedReceptions.length,1);
   assert.equal(journal.officialMatchAuthority,false);
  }finally{lab.dispose();}
+});
+
+test('UNI-02 contextual delivery preserves legacy requests and selects first touch from measured motion',()=>{
+ for(const side of ['home','away'])for(const moving of [false,true]){
+  const sign=side==='home'?1:-1;
+  const measured={ballPosition:{x:sign*.4,y:0},ballVelocity:{x:sign*4,y:0,z:0},ballCentreZ:.11,ballRadiusM:.11,ballMassKg:.43,
+   receiverPosition:{x:0,y:0,facingRad:sign===1?0:Math.PI},shoePosition:{x:sign*.16,y:0},playerVelocity:{x:moving?sign:0,y:0},realBallPlayerGapM:.4,attackingSide:side,opponents:[],deliveryKind:'pass'};
+  assert.deepEqual(calculateNativeDeliveryFirstTouch(measured,{groundPass:true}),calculateOrientedReceivingCushion(measured));
+  const modern=calculateNativeDeliveryFirstTouch(measured,{groundPass:true,mode:'contextual'});
+  assert.ok(modern);assert.equal(modern.groundControlMode,moving?'motion':'cushion');
+  assert.equal(modern.requestedRelativeSpeedMps,moving?1.10:0);
+  assert.equal(modern.officialPossession,false);
+  assert.equal(calculateNativeDeliveryFirstTouch({...measured,receiverPosition:{...measured.receiverPosition,facingRad:measured.receiverPosition.facingRad+Math.PI}},{groundPass:true,mode:'contextual'}),null);
+ }
 });
