@@ -6,15 +6,33 @@ CREATE TABLE deterministic_generation_domains (
  progression_version INTEGER NOT NULL CHECK(progression_version IN (1,2))
 ) WITHOUT ROWID;
 
+-- D1 restricts compound SELECT terms. Keep each source independent and
+-- deduplicate explicitly before immutable guards are installed. Never use
+-- OR IGNORE: malformed historical generations must still abort migration.
 INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
- SELECT generation,1,1 FROM world_state WHERE id=1
- UNION SELECT generation,1,1 FROM season_match_slots
- UNION SELECT generation,1,1 FROM season_knockout_match_slots
- UNION SELECT baseline_world_generation,1,1 FROM player_progression_state
- UNION SELECT generation,1,1 FROM progression_generation_pins
- UNION SELECT generation,1,1 FROM club_training_revisions
- UNION SELECT generation,1,1 FROM club_training_frozen_sessions
- UNION SELECT world_generation,1,1 FROM player_progression_event_receipts;
+ SELECT DISTINCT s.generation,1,1 FROM world_state s
+ WHERE s.id=1 AND NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.generation,1,1 FROM season_match_slots s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.generation,1,1 FROM season_knockout_match_slots s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.baseline_world_generation,1,1 FROM player_progression_state s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.baseline_world_generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.generation,1,1 FROM progression_generation_pins s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.generation,1,1 FROM club_training_revisions s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.generation,1,1 FROM club_training_frozen_sessions s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.generation);
+INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+ SELECT DISTINCT s.world_generation,1,1 FROM player_progression_event_receipts s
+ WHERE NOT EXISTS(SELECT 1 FROM deterministic_generation_domains d WHERE d.generation=s.world_generation);
 
 -- Reject duplicate INSERT as well as UPDATE/DELETE, including REPLACE.
 CREATE TRIGGER deterministic_generation_domains_no_replace
