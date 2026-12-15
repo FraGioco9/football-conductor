@@ -186,14 +186,25 @@ it('RS03_S0_GUARDED_RESET: approval-only S0 HTTP reset retains population and al
  expect((await db.prepare('SELECT * FROM sqlite_sequence ORDER BY name').all()).results).toEqual(seq);
  const result=await reset(current,'rs03-success-reset-00001');expect(result.status).toBe(200);
  expect(result.data.world).toMatchObject({seasonNumber:0,day:0,revision:0,phase:'unstarted'});expect(result.data.world.generation).not.toBe(world.generation);
- expect(await dump(retained)).toEqual(kept);expect((await db.prepare('SELECT * FROM sqlite_sequence ORDER BY name').all()).results).toEqual(seq);
+ // The additive LEG-02 pin is the only permitted change inside the retained
+ // tables. Assert the exact new row independently of the reset implementation.
+ expect(allBefore.player_progression_state).toEqual([]);
+ const oldPins=allBefore.deterministic_generation_domains;
+ expect(oldPins.filter((r:any)=>r.generation===world.generation)).toHaveLength(1);
+ expect(oldPins.some((r:any)=>r.generation===result.data.world.generation)).toBe(false);
+ const expectedPins=[...oldPins,{generation:result.data.world.generation,match_slot_version:2,progression_version:2}]
+  .sort((a:any,b:any)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+ expect(await dump(retained)).toEqual({...kept,deterministic_generation_domains:expectedPins});
+ expect((await db.prepare('SELECT * FROM sqlite_sequence ORDER BY name').all()).results).toEqual(seq);
  expect((await db.prepare('SELECT * FROM season_zero_approvals').all()).results).toEqual([]);
  const audit=(await db.prepare('SELECT * FROM admin_operations ORDER BY id').all()).results;
  expect(audit).toHaveLength(allBefore.admin_operations.length+1);
  for(const row of allBefore.admin_operations)expect(audit).toContainEqual(row);
  expect(await verifyRetainedOpeningEvidence(db,current.retainedEvidence,result.data.operationId)).toMatchObject({preservedPlayers:2,metadataRebased:false});
  expect((await db.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
+ const beforeReplay=await dump(tables);
  expect((await reset(current,'rs03-replay-reset-00001')).status).toBe(409);
+ expect(await dump(tables)).toEqual(beforeReplay);
  expect(await preview()).toMatchObject({executable:false});
  expect((await readPublicSportingSeasonLineupV1(db,'int-1',1)).status).toBe('empty');
  // New approval plus a real generation-bound coach invitation: preserve the
