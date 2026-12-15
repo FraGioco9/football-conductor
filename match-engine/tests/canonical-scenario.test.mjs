@@ -1,5 +1,10 @@
 import {createUNI01ScenarioSession} from './fixtures/canonical-behavior-uni01.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
+import {isDeepStrictEqual} from 'node:util';
+import {INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from '../src/player-movement.mjs';
+import {smallSidedSetup,resolveLabMovementPolicy} from '../src/small-sided-lab-scenarios.mjs';
+import {observeActiveMovementParticipants} from '../src/individual-kinematics.mjs';
+import {observeNativeDeliveryMovement} from '../src/native-delivery-movement.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -202,4 +207,105 @@ test('SE-04B.6 B.73 matched native adapter intent traces across isolated and col
 test('UNI-01 matched modern native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createUNI01ScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_NATIVE_INTENT'));
 
 test('UNI-02 modern delivery route parity in all 50 LABs and 11v11',()=>verifyScenarioPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_ROUTE',CANONICAL_BEHAVIOR_PROFILE));
-test('UNI-02 modern native delivery and movement intent witnesses',{timeout:240000},()=>verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_INTENT',CANONICAL_BEHAVIOR_PROFILE));
+// UNI-02 diagnostic only: separate the actual full-field witness family
+// from the aggregate LAB witness count. Compare independent native worlds
+// at identical initial conditions, not forced deliveries or invented contacts.
+// These observations are not additional historical equivalences.
+async function auditUNI02FullFieldAerial(){
+ const R=await initializeRapier(rapier),coverage=[];
+ const physicalAction=a=>a?{tick:a.tick,action:a.action,actor:a.playerId,recipient:a.recipientId??null,
+  impulse:a.impulseNs??null,applied:a.actualPhysicsImpulseApplied===true,
+  rule:a.decisionContext?.rule??null,passTarget:a.passTarget??null,crossTarget:a.crossTarget??null}:null;
+ const project=s=>({ball:s.ball,starts:s.starts,action:physicalAction(s.action),
+  owner:{kind:s.control.kind,playerId:s.control.playerId,sourceTick:s.control.sourceTick},
+  delivery:s.control.delivery,recovery:s.control.getUpUntil,reception:s.reception,
+  players:s.players.map(({id,x,y,vx,vy,facingRad,blockedBy})=>({id,x,y,vx,vy,facingRad,blockedBy})),
+  decisions:s.decisions.map(({id,kind,target,runningIntensity,groundLeadApproach})=>({id,kind,target,runningIntensity,groundLeadApproach})),
+  bodyContacts:{lower:s.body.lowerLegBallContacts,head:s.body.headBallContacts,aerial:s.body.aerialControlContacts},
+  phase:s.phase});
+ const firstArrayDifference=(a,b,index)=>{
+  if(!Array.isArray(a)||!Array.isArray(b))return {baseline:a,modern:b};
+  const i=index??Array.from({length:Math.max(a.length,b.length)},(_,i)=>i).find(i=>!isDeepStrictEqual(a[i],b[i]));
+  return {index:i,baseline:a[i]??null,modern:b[i]??null};
+ };
+ for(const side of ['home','away']){
+  const descriptor=describeModernScenario('full-field-native',{side,variantIndex:5});
+  let baseline,modern;
+  const fixture=smallSidedSetup('full-field-native',side,INITIAL_PLAYERS,{variantIndex:5});
+  const counts=Object.fromEntries(['baseline','modern'].map(name=>[name,{states:0,aerial:0,
+   proposedAerial:0,selectedAerial:0,nonSelectedAerial:0,unmatchedReceipts:0,
+   firstAerial:null,firstSelected:null,maxZ:null,actions:[]}])) ;
+  const priorPlans={baseline:null,modern:null},firstDifference={};let previous=null;
+  const observePlans=(session,prior,sharedControl)=>{
+   const bp=prior.ball.position,policy=resolveLabMovementPolicy(fixture,{boundNativeFundamentals:prior.allowedFundamentals,collective:true});
+   return observeNativeDeliveryMovement({perception:observeActiveMovementParticipants(prior.players,new Set(prior.activeIds)),
+    collective:true,sharedControl,collectiveControl:prior.control,priorGroundLeadDelivery:session.groundLeadDeliverySnapshot(),tick:prior.tick,
+    ball:{x:Math.max(-52.5,Math.min(52.5,bp.x)),y:Math.max(-34,Math.min(34,bp.y))},
+    ballPosition:bp,realBallVelocity:prior.ball.velocity,...policy,attackPolarity:prior.attackPolarity,limits:PLAYER_KINEMATIC_LIMITS}).plans;
+  };
+  try{
+   baseline=createUNI01ScenarioSession(R,descriptor);
+   modern=createCanonicalScenarioSession(R,descriptor);
+   assert.notEqual(baseline.canonicalActionJournalSnapshot().sessionId,modern.canonicalActionJournalSnapshot().sessionId);
+   let liveBaseline=true,liveModern=true;
+   for(let i=0;i<360&&(liveBaseline||liveModern);i++){
+    const x=liveBaseline?baseline.snapshot():null,y=liveModern?modern.snapshot():null;
+    for(const [name,s] of [['baseline',x],['modern',y]]){
+     if(!s)continue;
+     const c=counts[name],aerial=s.decisions.filter(d=>d.kind==='aerial-approach');
+     c.states++;c.aerial+=aerial.length;
+     // A receipt label is not sufficient: replay the planner on the real
+     // previous frame and compare its target with the actual next decision.
+     if(priorPlans[name]!==null){
+      const plans=priorPlans[name],proposed=Object.entries(plans).filter(([,p])=>p.kind==='aerial-approach');
+      c.proposedAerial+=proposed.length;
+      for(const [id,p] of proposed){
+       const observed=aerial.find(d=>d.id===id);
+       if(observed&&observed.target.x===p.plan.target.x&&observed.target.y===p.plan.target.y){
+        c.selectedAerial++;
+        if(c.firstSelected===null)c.firstSelected={tick:s.tick,id,target:observed.target,proposal:p};
+       }else c.nonSelectedAerial++;
+      }
+      c.unmatchedReceipts+=aerial.filter(d=>plans[d.id]?.kind!=='aerial-approach').length;
+     }
+     c.maxZ=c.maxZ===null?s.ball.position.z:Math.max(c.maxZ,s.ball.position.z);
+     if(aerial.length&&c.firstAerial===null)c.firstAerial={tick:s.tick,actors:aerial.map(d=>d.id),ball:s.ball,delivery:s.control.delivery};
+     if(s.action)c.actions.push(physicalAction(s.action));
+    }
+    if(x&&y){
+     assert.equal(x.tick,y.tick);
+     const old=project(x),next=project(y);
+     for(const key of Object.keys(old)){
+      if(!Object.hasOwn(firstDifference,key)&&!isDeepStrictEqual(old[key],next[key])){
+       const current=firstArrayDifference(old[key],next[key]);
+       const before=previous?firstArrayDifference(previous.baseline[key],previous.modern[key],current.index):null;
+       firstDifference[key]={tick:x.tick,before,current};
+      }
+     }
+     previous={baseline:old,modern:next};
+    }
+    liveBaseline=!!x&&['first-half','second-half'].includes(x.phase);
+    liveModern=!!y&&['first-half','second-half'].includes(y.phase);
+    if(i<359){
+     if(liveBaseline){priorPlans.baseline=observePlans(baseline,x,false);baseline.step();}
+     if(liveModern){priorPlans.modern=observePlans(modern,y,true);modern.step();}
+    }
+   }
+   console.log('UNI02_TRACE_AUDIT_FULL_FIELD '+JSON.stringify({side,variantIndex:5,counts,firstDifference,
+    independentWorldMatches:0}));
+   coverage.push({side,baseline:counts.baseline.aerial,modern:counts.modern.aerial,selected:counts.modern.selectedAerial});
+  }finally{baseline?.dispose();modern?.dispose();}
+ }
+ // Do not demand the old number of receipts in a changed live trajectory.
+ // But aggregate isolated-LAB witnesses cannot certify absent 11v11 coverage.
+ assert.equal(coverage.length,2);
+ for(const row of coverage){
+  assert.ok(row.baseline>0,row.side+' historical full-field aerial witness required');
+  assert.ok(row.modern>0,row.side+' modern full-field aerial witness required');
+  assert.ok(row.selected>0,row.side+' actual selected full-field aerial target required');
+ }
+}
+test('UNI-02 modern native delivery and movement intent witnesses',{timeout:240000},async()=>{
+ await verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_INTENT',CANONICAL_BEHAVIOR_PROFILE);
+ await auditUNI02FullFieldAerial();
+});

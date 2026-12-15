@@ -1,6 +1,7 @@
 import {createSmallSidedMovementSession} from '../src/small-sided-lab-scenarios.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
 import {createUNI01ScenarioSession} from './fixtures/canonical-behavior-uni01.mjs';
+import {isDeepStrictEqual} from 'node:util';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -3444,7 +3445,70 @@ test('UNI-01 native free ball law is invariant across active rosters at matched 
  console.log('UNI_01_NATIVE_FREE_BALL '+JSON.stringify({independentWorlds,comparisons,status:'PASS'}));
 });
 
-test('UNI-02 modern delivery route preserves native locomotion law',{timeout:240000},()=>verifyLocomotion(createCanonicalScenarioSession,'UNI_02_NATIVE_LOCOMOTION'));
+// UNI-02 diagnostic: the 3v3 AWAY sample delta must be explained by
+// actual actor/tick eligibility, not by normalizing the historical count.
+// The main locomotion test still independently checks every admitted sample.
+async function auditUNI02ReducedLocomotion(){
+ const R=await initializeRapier(rapier),side='away',variantIndex=1;
+ const descriptor=describeModernScenario('action:duel-3v3',{side,variantIndex});
+ let baseline,modern;
+ const frames=s=>s.observedMovementPlayers??s.players;
+ const touched=(s,id)=>{
+  const body=s.smallSidedNativeBodyGuard??s.body;
+  return !!body&&(body.lowerLegBallContacts?.includes(id)||body.nativeOpposingTorsoPairs?.some(pair=>pair.split('|').includes(id)));
+ };
+ const row=(prior,current,p)=>{
+  const decision=(current.smallSidedMovementDecisions??current.decisions??[]).find(q=>q.id===p.id);
+  const old=frames(prior).find(q=>q.id===p.id);
+  const running=decision?.runningIntensity&&!decision.goalMouthBodyLimitM?{intensity:decision.runningIntensity,target:decision.target}:null;
+  const blocked=p.blockedBy??null,priorTouch=touched(prior,p.id),currentTouch=touched(current,p.id);
+  return {eligible:!!running&&blocked===null&&!priorTouch&&!currentTouch,
+   running,kind:decision?.kind??null,goalMouthBodyLimitM:decision?.goalMouthBodyLimitM??null,
+   blocked,priorTouch:!!priorTouch,currentTouch:!!currentTouch,
+   prior:{x:old.x,y:old.y,vx:old.vx,vy:old.vy},current:{x:p.x,y:p.y,vx:p.vx,vy:p.vy}};
+ };
+ const context=s=>({ball:s.ball,action:s.action??null,starts:s.starts,
+  control:s.collectiveControl??s.control??null});
+ const counts={baseline:0,modern:0},differences=[],firstDifference={};
+ try{
+  baseline=createUNI01ScenarioSession(R,descriptor);
+  modern=createCanonicalScenarioSession(R,descriptor);
+  assert.notEqual(baseline.canonicalActionJournalSnapshot().sessionId,modern.canonicalActionJournalSnapshot().sessionId);
+  let x=baseline.snapshot(),y=modern.snapshot();
+  const active=new Set(x.smallSidedParticipants);
+  assert.deepEqual([...active].sort(),[...y.smallSidedParticipants].sort());
+  assert.equal(active.size,7);
+  for(let n=0;n<60;n++){
+   const a=baseline.step(),b=modern.step();
+   assert.equal(a.physicsTick??a.tick,n+1);assert.equal(b.physicsTick??b.tick,n+1);
+   const fields={ball:[a.ball,b.ball],action:[a.action,b.action],starts:[a.starts,b.starts],
+    control:[a.collectiveControl??null,b.collectiveControl??null]};
+   for(const [key,[old,next]] of Object.entries(fields))
+    if(!Object.hasOwn(firstDifference,key)&&!isDeepStrictEqual(old,next))
+     firstDifference[key]={tick:n+1,baseline:old,modern:next};
+   for(const id of active){
+    const p=frames(a).find(q=>q.id===id),q=frames(b).find(q=>q.id===id);
+    assert.ok(p&&q);
+    const old=row(x,a,p),next=row(y,b,q);
+    if(old.eligible)counts.baseline++;
+    if(next.eligible)counts.modern++;
+    if(!Object.hasOwn(firstDifference,'movement')&&!isDeepStrictEqual(old,next))
+     firstDifference.movement={tick:n+1,id,baseline:old,modern:next};
+    if(old.eligible!==next.eligible)differences.push({tick:n+1,id,baseline:old,modern:next,
+     prior:{baseline:context(x),modern:context(y)},current:{baseline:context(a),modern:context(b)}});
+   }
+   x=a;y=b;
+  }
+  const added=differences.filter(d=>d.modern.eligible).length,removed=differences.filter(d=>d.baseline.eligible).length;
+  assert.equal(counts.modern-counts.baseline,added-removed);
+  console.log('UNI02_TRACE_AUDIT_LOCOMOTION '+JSON.stringify({side,variantIndex,counts,added,removed,differences,firstDifference,
+   independentWorldMatches:0}));
+ }finally{baseline?.dispose();modern?.dispose();}
+}
+test('UNI-02 modern delivery route preserves native locomotion law',{timeout:240000},async()=>{
+ await verifyLocomotion(createCanonicalScenarioSession,'UNI_02_NATIVE_LOCOMOTION');
+ await auditUNI02ReducedLocomotion();
+});
 
 
 test('UNI-02 modern bounded keeper position uses the same native live geometry independently of staging variant',async()=>{

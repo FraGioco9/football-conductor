@@ -1310,11 +1310,16 @@ function createDefensiveDeliveryRequestProvider(fixture,modern=false){
 }
 // SE-04B.16: fixture-only duty classification. The native kinematic
 // resolver still owns numerical limits and priority; no action is selected.
-function createKinematicDutyProvider(fixture){
- return createNativeMovementDutyProvider({activeIds:fixture.activeIds,
+function createKinematicDutyProvider(fixture,modern=false){
+ const nativeDuty=createNativeMovementDutyProvider({activeIds:fixture.activeIds,
   carryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
   duelActorId:fixture.id==='dribble-1v1'?fixture.side+'-10':null,
   interceptorId:fixture.interceptionStart?fixture.opponent+'-2':null});
+ if(modern)return nativeDuty;
+ // Historical evidence observes the original optional fixture value, not
+ // a normalized boolean. Only the historical receipt needs this adapter.
+ return (player,context)=>({...nativeDuty(player,context),
+  interceptionChase:fixture.interceptionStart&&player.id===fixture.opponent+'-2'});
 }
 // SE-04B.17: translate only legacy fixture keeper orientation duties.
  // The ordinary movement and post-solver feedback predicates differ:
@@ -1371,7 +1376,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits,
     return nativeApproach?freeze({kind:'destination',target:nativeApproach.target}):freeze({kind:'hold-current'});
    }:createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
-  kinematicDuty:createKinematicDutyProvider(fixture),
+  kinematicDuty:createKinematicDutyProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   keeperFacingDuty:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
    player=>player.role==='goalkeeper'&&fixture.activeIds.includes(player.id):createKeeperFacingDutyProvider(fixture),
   keeperFeedbackFacingDuty:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
