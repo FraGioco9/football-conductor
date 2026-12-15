@@ -528,10 +528,36 @@ function addClaim(s,id,p,c,kind,amount,fx){
  need(!s.claims.some(x=>x.id===id),"duplicate claim");
  s.claims.push({id,player:p,club:c,kind,due:s.season,amount});club(s,c).debt+=amount;fx.newDebt+=amount;
 }
-function settleAnnual(s,fx){
- need(s.day===56&&s.dayAccrued===false,"transition only");
- need(s.resultsComplete===true&&s.rewardsComplete===true,"certified synthetic close missing");
- need(s.rights.filter(x=>x.season===s.season&&x.irrevocable).every(x=>x.credited),"uncredited rights");
+function settleAnnual(s,e,prepared,fx){
+ need(s.day===56&&s.dayAccrued===false&&!s.accountingClosed,"transition only");
+ const close=s.knockoutClose;
+ need(close?.scope===scope&&close.season===s.season&&close.domestic?.length===16&&close.cups?.length===2&&
+  prepared?.kind==="annual-close"&&prepared.eventId===e.id&&prepared.revision===s.revision&&
+  prepared.digest===close.digest,"certified synthetic close missing");
+ unique(close.domestic.map(d=>d.id));
+ unique(close.cups.map(c=>c.id));
+ function award(competition,kind,allocation){
+  for(const entry of allocation){
+   const c=active(s,entry.id),id="S"+s.season+":"+competition+":"+kind+":"+c.id;
+   need(!s.rights.some(right=>right.id===id),"duplicate closing right");
+   s.rights.push({id,club:c.id,season:s.season,kind,amount:money(entry.amount),irrevocable:true,credited:false});
+  }
+ }
+ for(const table of close.domestic){
+  const [country,division]=table.id.split("-");
+  const members=s.clubs.filter(c=>c.active&&c.country===country&&c.division===Number(division));
+  need(members.length===16&&table.rows.every(row=>members.some(c=>c.id===row.id)),"domestic closing membership");
+  const rewards=C.domesticRewards(Number(division),table.rows);
+  award(table.id,"points",rewards.points.alloc);
+  award(table.id,"placement",rewards.placement.alloc);
+ }
+ for(const cup of close.cups)award(cup.id,"cup-placement",C.cupRewards(cup.id,cup.rows).alloc);
+ // Consolidate issuance before prioritizing claims across the transition.
+ for(const right of s.rights.filter(x=>x.season===s.season&&x.irrevocable&&!x.credited)){
+  const c=club(s,right.club);c.cash+=money(right.amount);fx.issuance+=right.amount;right.credited=true;
+ }
+ s.resultsComplete=true;
+ s.rewardsComplete=true;
  // Existing debts first; new wage and indemnity obligations equal priority.
  for(const a of s.claims)a.kind="old";
  const ids=[...new Set(s.accrued.filter(x=>x.season===s.season).map(x=>x.player))].sort(cmp);
@@ -869,7 +895,7 @@ function applyCommand(s,e,prepared){
   for(const x of prepared.players){const q=player(s,x.id);need(q.sportingClub===winner&&q.active&&q.registered&&q.available&&q.progressionIdentity===x.beforeIdentity,"B1 eligible identity");for(const [a,v] of Object.entries(q.attributes))need(Number.isInteger(x.attributes[a])&&x.attributes[a]>=v&&x.attributes[a]<=99,"B1 attribute decline");q.attributes=x.attributes;q.privateProgression=x.privateProgression;}
   s.results.push({...r,fixtureDigest:f.digest,administrative:true,individualAppearances:null,playedMinutes:null});break;
  }
- case "SETTLE_ANNUAL":need(e.actor==="SYSTEM","system authority");settleAnnual(s,fx);break;
+ case "SETTLE_ANNUAL":need(e.actor==="SYSTEM","system authority");settleAnnual(s,e,prepared,fx);break;
  default:return hold("unsupported integrated command "+e.kind);
  }
  return fx;

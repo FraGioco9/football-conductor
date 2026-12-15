@@ -4,6 +4,7 @@ import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/p
 import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
 import {digest,seasonalFactor} from './genesis.mjs';
+import {rankLeagueTable} from './standings-adapter.ts';
 import {planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 import './domain.js';
 import './lifecycle.js';
@@ -86,6 +87,31 @@ async function fixturePrepared(s,e){
  const fixture={id:f.id,scope,winnerXI:side?.xi??[],winnerBench:side?.bench??[],digest:seal.sealDigest};
  return stamp(s,e,'fixture-result',{fixture,result:r,players,scheduled:f});
 }
+async function domesticClosingTables(state){
+ const tables=[];
+ const seasonSeed=hex(await C.streamDigest(state.seed,'sport-fixtures',[state.season],0));
+ const receipts=new Map(state.results.map(result=>[result.fixtureId,result]));
+ const memberships=new Map();
+ for(const club of state.clubs.filter(c=>c.active)){
+  const key=club.country+'-'+club.division;
+  if(!memberships.has(key))memberships.set(key,[]);
+  memberships.get(key).push(club.id);
+ }
+ need(memberships.size===16,'domestic closing membership');
+ for(const [id,members] of [...memberships].sort(([a],[b])=>cmp(a,b))){
+  need(members.length===16,'domestic closing group size');
+  const games=state.fixtures.filter(f=>f.season===state.season&&f.competitionId===id&&/^N(0[1-9]|[12][0-9]|30)$/.test(f.marker));
+  const scores=new Map(games.map(game=>{
+   const result=receipts.get(game.id);
+   need(result?.scope===scope&&result.official===false&&typeof result.fixtureDigest==='string'&&
+    ['home-forfeit','away-forfeit','double-forfeit'].includes(result.kind),'domestic result authority');
+   return [game.id,{homeGoals:result.score[0],awayGoals:result.score[1],doubleForfeit:result.kind==='double-forfeit'}];
+  }));
+  const rows=await rankLeagueTable(id,members,games.map(f=>({...f,homeClubId:f.home,awayClubId:f.away})),scores,seasonSeed);
+  tables.push({id,rows:rows.map(row=>({id:row.clubId,rank:row.rank,points:BigInt(row.points)}))});
+ }
+ return tables;
+}
 export async function dispatchSynthetic(state,event){
  W.verifyState(state);need(event.scope===scope&&event.seed===state.seed,'synthetic command');
  if(Object.hasOwn(state.receipts,event.id))return W.dispatch(state,event);
@@ -106,13 +132,20 @@ export async function dispatchSynthetic(state,event){
    prepared.knockoutIds=bracket.fixtures.map(f=>f.id).sort(cmp);
    if(state.day===55){
     const cups=bracket.cups.map(cup=>({...cup,rewards:C.cupRewards(cup.id,cup.rows)}));
-    const close={scope,season:state.season,calendarHash:bracket.calendarHash,resolutions:bracket.resolutions,cups};
+    const close={scope,season:state.season,calendarHash:bracket.calendarHash,resolutions:bracket.resolutions,cups,domestic:await domesticClosingTables(state)};
     prepared.knockoutClose={...close,digest:await digest(close)};
    }
   }
   break;
  }
  case 'RECORD_RESULT':prepared=await fixturePrepared(state,event);break;
+ case 'SETTLE_ANNUAL':{
+  if(!state.knockoutClose)return {status:'BLOCKED',state,reason:'competition close missing'};
+  const {digest:expected,...body}=state.knockoutClose;
+  need(await digest(body)===expected,'competition seal digest');
+  prepared=stamp(state,event,'annual-close',{digest:expected});
+  break;
+ }
  }
  if(prepared?.status==='BLOCKED')return {status:'BLOCKED',state,reason:prepared.reason};
  const before=await digest(state),result=W.dispatch(state,event,prepared);
