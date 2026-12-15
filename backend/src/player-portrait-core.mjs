@@ -1,3 +1,4 @@
+import {portraitDomain,portraitIdentityMarker,snapshotIdentityVersion,portraitSnapshotFields} from './player-portrait-identity-domains.mjs';
 /** #629 — Worker/Node portable immutable player-portrait core.
  * No node:* imports, network, GitHub, image service, file exporter or AI calls.
  * The V1 SHA-256 face seed and V3 prompt match the previously owner-reviewed
@@ -80,8 +81,8 @@ const requirePlayer=(player)=>{
   ...classifyAthleticBody(player.attributes)};
 };
 
-async function createTraits(playerId){
- const digest=await hash(`football-architect:portrait-identity:v1:${playerId}:0`);
+async function createTraits(playerId,version){
+ const digest=await hash(portraitDomain(version,'v1')+':'+playerId+':0');
  const traits={};
  for(const [index,key] of keys.entries())traits[key]=VARIANTS[key][digest[index]%VARIANTS[key].length];
  return traits;
@@ -94,8 +95,8 @@ function portraitSentence(traits){
  * other players in a cohort. This makes singleton, offline and future Worker
  * generation produce the same immutable face for a given player ID.
  */
-async function canonicalAppearanceEntry(player){
- const traits=await createTraits(player.player_id);
+async function canonicalAppearanceEntry(player,version=1){
+ const traits=await createTraits(player.player_id,version);
  const signature=Array.from(await hash(JSON.stringify(traits)),v=>v.toString(16).padStart(2,'0')).join('');
  return Object.freeze({...player,appearance_traits:Object.freeze(traits),appearance_profile:portraitSentence(traits),
   appearance_fingerprint:signature.slice(0,16)});
@@ -113,7 +114,7 @@ export async function buildPortraitPrompt(entry){
   id:entry.player_id,nationality:entry.nationality,
   secondary_nationality:entry.secondary_nationality,
   attributes:{strength:58,speed:58,agility:58,stamina:58}
- }));
+ }),snapshotIdentityVersion(entry));
  if(entry.appearance_profile!==canonical.appearance_profile||
     entry.appearance_fingerprint!==canonical.appearance_fingerprint)
   throw new TypeError('noncanonical_appearance_entry');
@@ -145,10 +146,10 @@ export async function buildPortraitPrompt(entry){
 /** Immutable portrait variables: built once after the permanent ID is allocated.
  * Only physical snapshots and citizenship context are captured. Nothing calls AI.
  */
-export async function buildPortraitSnapshotForPlayer(player){
- const entry=await canonicalAppearanceEntry(requirePlayer(player));
+export async function buildPortraitSnapshotForPlayer(player,version=1){
+ const entry=await canonicalAppearanceEntry(requirePlayer(player),version);
  const {appearance_profile,...variables}=entry;
- return Object.freeze({schema_version:PORTRAIT_SCHEMA_VERSION,prompt_version:PORTRAIT_PROMPT_VERSION,...variables});
+ return Object.freeze({schema_version:PORTRAIT_SCHEMA_VERSION,prompt_version:PORTRAIT_PROMPT_VERSION,...portraitIdentityMarker(version),...variables});
 }
 
 /** Reconstruct a V3 image prompt only when an authorized caller needs it.
@@ -161,7 +162,8 @@ export async function renderPortraitPromptFromSnapshot(snapshot){
   throw new TypeError('invalid_portrait_version');
  const fields=['schema_version','prompt_version','player_id','nationality','secondary_nationality','appearance_traits',
   'appearance_fingerprint','body_profile','body_conditioning'];
- if(Object.keys(snapshot).sort().join(',')!==fields.sort().join(','))
+ const version=snapshotIdentityVersion(snapshot);
+ if(Object.keys(snapshot).sort().join(',')!==portraitSnapshotFields(fields,version))
   throw new TypeError('invalid_portrait_snapshot');
  if(!Number.isSafeInteger(snapshot.player_id)||snapshot.player_id<1||
     !Object.hasOwn(COUNTRY_NAMES,snapshot.nationality)||
@@ -174,7 +176,7 @@ export async function renderPortraitPromptFromSnapshot(snapshot){
   player_id:snapshot.player_id,nationality:snapshot.nationality,
   secondary_nationality:snapshot.secondary_nationality,body_profile:snapshot.body_profile,
   body_conditioning:snapshot.body_conditioning
- });
+ },version);
  if(JSON.stringify(snapshot.appearance_traits)!==JSON.stringify(canonical.appearance_traits)||
     snapshot.appearance_fingerprint!==canonical.appearance_fingerprint)
   throw new TypeError('noncanonical_appearance_snapshot');
@@ -261,8 +263,8 @@ function v4IdentityInput(player){
   secondary_nationality:secondary,...classifyV4AthleticBody(player.attributes)});
 }
 
-async function v4CanonicalFace(id){
- const bytes=await hash('football-architect:portrait-identity:v4:'+id+':0');
+async function v4CanonicalFace(id,version){
+ const bytes=await hash(portraitDomain(version,'v4')+':'+id+':0');
  const traits={};
  for(const [i,key] of V4_TRAIT_KEYS.entries())
   traits[key]=V4_TRAIT_VARIANTS[key][bytes[i]%V4_TRAIT_VARIANTS[key].length];
@@ -271,11 +273,11 @@ async function v4CanonicalFace(id){
 }
 
 /** Must be called with verified frozen INITIAL physical stats; no AI/DB calls. */
-export async function buildV4PortraitSnapshotForPlayer(player){
+export async function buildV4PortraitSnapshotForPlayer(player,version=1){
  const subject=v4IdentityInput(player);
- const face=await v4CanonicalFace(subject.player_id);
+ const face=await v4CanonicalFace(subject.player_id,version);
  return Object.freeze({schema_version:V4_PORTRAIT_SCHEMA_VERSION,prompt_version:V4_PORTRAIT_PROMPT_VERSION,
-  ...subject,...face});
+  ...portraitIdentityMarker(version),...subject,...face});
 }
 
 /** Renderer accepts ONLY the versioned and recomputed canonical ID traits. */
@@ -284,7 +286,8 @@ export async function renderV4PortraitPromptFromSnapshot(snapshot){
     snapshot.schema_version!==V4_PORTRAIT_SCHEMA_VERSION||
     snapshot.prompt_version!==V4_PORTRAIT_PROMPT_VERSION)
   throw new TypeError('invalid_v4_portrait_version');
- if(Object.keys(snapshot).sort().join(',')!==V4_SNAPSHOT_FIELDS.join(',')||
+ const version=snapshotIdentityVersion(snapshot);
+ if(Object.keys(snapshot).sort().join(',')!==portraitSnapshotFields(V4_SNAPSHOT_FIELDS,version)||
     !Number.isSafeInteger(snapshot.player_id)||snapshot.player_id<1||
     !Object.hasOwn(COUNTRY_NAMES,snapshot.nationality)||
     (snapshot.secondary_nationality!==null&&
@@ -294,7 +297,7 @@ export async function renderV4PortraitPromptFromSnapshot(snapshot){
  if(!Object.hasOwn(V4_BODIES,snapshot.body_profile))throw new TypeError('invalid_v4_body_profile');
  if(!snapshot.appearance_traits||typeof snapshot.appearance_traits!=='object'||
     Array.isArray(snapshot.appearance_traits))throw new TypeError('invalid_v4_portrait_traits');
- const canonical=await v4CanonicalFace(snapshot.player_id);
+ const canonical=await v4CanonicalFace(snapshot.player_id,version);
  if(snapshot.appearance_fingerprint!==canonical.appearance_fingerprint||
     JSON.stringify(snapshot.appearance_traits)!==JSON.stringify(canonical.appearance_traits))
   throw new TypeError('noncanonical_v4_appearance_snapshot');

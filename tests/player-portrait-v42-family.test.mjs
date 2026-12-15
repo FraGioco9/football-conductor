@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {buildDiverseV4PortraitSnapshotForPlayer} from '../backend/src/player-portrait-diversity-v41.mjs';
+import {buildPortraitSnapshotForPlayer,renderPortraitPromptFromSnapshot,buildV4PortraitSnapshotForPlayer,renderV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-core.mjs';
+import {buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-diversity-v41.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
  FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from '../backend/src/player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from '../backend/src/player-portrait-name-origins.mjs';
@@ -140,4 +141,40 @@ test('V4.2 core stays pure and does not change V4.1 algorithm',async()=>{
  assert.equal(old.prompt_version,'player-portrait-v4.1');
  assert.deepEqual(old,await buildDiverseV4PortraitSnapshotForPlayer(specimen(151,{nationality:'ITA',secondary_nationality:null})));
  assert.match(old.appearance_fingerprint,/^[a-f0-9]{16}$/);
+});
+
+test('LEG-02 V2 portrait identity is explicitly pinned; old snapshots are unchanged',async()=>{
+ const p=specimen(151,{nationality:'ITA',secondary_nationality:null});
+ const v1=await buildFamilyV42PortraitSnapshotForPlayer(p),v2=await buildFamilyV42PortraitSnapshotForPlayer(p,2);
+ assert.equal(Object.hasOwn(v1,'identity_version'),false);
+ assert.equal(v2.identity_version,2);
+ assert.notEqual(v1.appearance_fingerprint,v2.appearance_fingerprint);
+ assert.deepEqual(v1,await buildFamilyV42PortraitSnapshotForPlayer(p,1));
+ assert.deepEqual(v2,await buildFamilyV42PortraitSnapshotForPlayer(p,2));
+ await renderFamilyV42PortraitPromptFromSnapshot(v1);
+ await renderFamilyV42PortraitPromptFromSnapshot(v2);
+ const {identity_version,...unpinned}=v2;
+ await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot(unpinned));
+ await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...v1,identity_version:2}));
+ await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...v2,identity_version:3}));
+ await assert.rejects(()=>buildFamilyV42PortraitSnapshotForPlayer(p,3));
+});
+
+test('LEG-02 historical V3, V4 and V4.1 renderers preserve V1 and verify V2 without fallback',async()=>{
+ const p=specimen(151,{nationality:'ITA',secondary_nationality:null});
+ const pairs=[[buildPortraitSnapshotForPlayer,renderPortraitPromptFromSnapshot],[buildV4PortraitSnapshotForPlayer,renderV4PortraitPromptFromSnapshot],[buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFromSnapshot]];
+ for(const [build,render] of pairs){
+  const legacy=await build(p),current=await build(p,2);
+  assert.equal(Object.hasOwn(legacy,'identity_version'),false);
+  assert.equal(current.identity_version,2);
+  assert.deepEqual(legacy,await build(p,1));
+  assert.deepEqual(current,await build(p,2));
+  assert.notEqual(current.appearance_fingerprint,legacy.appearance_fingerprint);
+  assert.ok(await render(legacy));
+  assert.ok(await render(current));
+  await assert.rejects(()=>render({...legacy,identity_version:2}));
+  await assert.rejects(()=>render({...current,identity_version:3}));
+  const {identity_version,...unpinned}=current;
+  await assert.rejects(()=>render(unpinned));
+ }
 });

@@ -37,7 +37,7 @@ it('emits only configured canonical build provenance on static and fallback resp
    const request=new Request(input);seen.push(request);
    const path=new URL(request.url).pathname;
    return new Response('fixture',{status:path==='/missing/index.html'?404:200,headers:{
-    'Content-Type':'text/html','X-FC-Source-SHA':'b'.repeat(40),'X-FA-Source-SHA':'c'.repeat(40)
+    'Content-Type':'text/html','X-FC-Source-SHA':'b'.repeat(40),'X-FA-Source-SHA':'c'.repeat(40),'X-Future-Source-SHA':'f'.repeat(40)
    }});
   }}};
   for(const [path,status] of [['/account/login',200],['/missing',404]] as const)for(const method of ['GET','HEAD']){
@@ -45,6 +45,7 @@ it('emits only configured canonical build provenance on static and fallback resp
    expect(response.status).toBe(status);
    expect(response.headers.get('X-FC-Source-SHA')).toBe(configured===sha?sha:null);
    expect(response.headers.get('X-FA-Source-SHA')).toBeNull();
+    expect(response.headers.get('X-Future-Source-SHA')).toBeNull();
    expect(seen.at(-1)?.headers.get('X-FC-Source-SHA')).toBeNull();
    expect(seen.at(-1)?.headers.get('X-FA-Source-SHA')).toBeNull();
    if(method==='HEAD')expect(await response.text()).toBe('');

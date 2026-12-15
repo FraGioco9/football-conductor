@@ -1,5 +1,7 @@
 # G10-ACCESS-04 — Independent protected Debug release-gate review
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 Status: **HOLD — G10 NOT APPROVED. No protected Debug publication authorized.**
 
 ## Reviewed source baseline

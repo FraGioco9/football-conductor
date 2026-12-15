@@ -826,7 +826,7 @@ export function generateTrial(options={}){
  if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');
  if(options.attributeDispersion!==undefined&&options.attributeDispersion!=='marked')throw Error('Invalid attribute dispersion policy');
  if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
- const count=options.count??100,seed=options.seed??'fa-players-01';
+ const count=options.count??100,seed=options.seed??'fc-players-02';
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
  if(typeof seed!=='string'||!seed.length)throw Error('Seed must be a nonempty string');
  if(options.attributes&&(typeof options.attributes!=='object'||Object.keys(options.attributes).some(k=>!ATTRIBUTES.includes(k))))throw Error('Invalid attribute override');
@@ -1196,7 +1196,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
      /^\d+:\d+$/.test(rawSuitability)?rawSuitability.split(':').map(Number):
      ['auto','automatic'].includes(rawSuitability)?'auto':
      (()=>{throw Error('Invalid --primary-suitability: use 75, 65:80 or auto')})();
-    trialOptions={count:Number(n),seed:get('--seed')??'fa-official-trial-01',primarySuitability};
+    trialOptions={count:Number(n),seed:get('--seed')??'fc-official-trial-02',primarySuitability};
    }
    const trial=generateTrial({...trialOptions,birthplaceEnabled:true});
    const output=get('--out');if(output){writeFileSync(resolve(output),JSON.stringify(trial,null,2)+'\n',{flag:'w'});}

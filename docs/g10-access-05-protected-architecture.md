@@ -1,5 +1,7 @@
 # G10-ACCESS-05 — Protected Debug environment architecture (design only)
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 **Decision: PROPOSED ARCHITECTURE / G10 BLOCKED / NO DEPLOY AUTHORIZATION.**
 
 ## Source baseline and observed provider state

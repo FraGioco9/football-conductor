@@ -1,5 +1,7 @@
 # #830 — ARC denomination boundary (DRAFT / HOLD)
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 The published DEV world uses the original canonical base units. The proposed public denomination is 1 base unit = 1,000 ARC. Preserve every existing signed term, immutable journal, policy, hold, publication receipt and rounding operation; no data rewrite or additional issuance. The base unit is an internal accounting representation, not a second currency or wallet.
 
 This first block introduces inert shared modules. `baseToArc` converts signed base integers with checked overflow; `arcToBaseExact` rejects nonmultiples of 1,000 rather than rounding financial writes; `arcRangeToBase` maps inclusive search bounds, including empty intervals. The nullable helper only accepts explicit null as absence. `formatExactArc` and `formatCompactArc` accept public ARC, not base units; no conversion is implicit. Compact UI uses at most two decimal places, localized suffixes, half-up magnitude rounding and promotion across K/M/B thresholds. Exact financial confirmations and receipts must not use compact text as the sole amount. Suffixes and precision are provisional UI conventions pending final QA.

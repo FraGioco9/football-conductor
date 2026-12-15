@@ -1,3 +1,4 @@
+import {portraitDomain,portraitIdentityMarker,snapshotIdentityVersion,portraitSnapshotFields} from './player-portrait-identity-domains.mjs';
 /**
  * #646 — V4.1: more varied, natural and coherent photographic identities.
  *
@@ -12,7 +13,9 @@ import {
 
 export const DIVERSE_V4_SCHEMA_VERSION='player-portraits-v4';
 export const DIVERSE_V4_PROMPT_VERSION='player-portrait-v4.1';
-export const DIVERSE_V4_SEED_VERSION='football-architect:portrait-identity:v4.1';
+// Retained public legacy constant for historical evidence.
+export const DIVERSE_V4_SEED_VERSION=portraitDomain(1,'v41');
+export const DIVERSE_V4_CANONICAL_SEED_VERSION=portraitDomain(2,'v41');
 
 const WEIGHTED=Object.freeze({
  face:[
@@ -222,9 +225,9 @@ function weightPick(opts,roll){
 const sha=async value=>new Uint8Array(
  await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
 );
-async function identityEntropy(playerId){
+async function identityEntropy(playerId,version){
  const chunks=await Promise.all([0,1,2,3].map(i=>
-  sha(DIVERSE_V4_SEED_VERSION+':'+playerId+':'+i)
+  sha(portraitDomain(version,'v41')+':'+playerId+':'+i)
  ));
  const bytes=new Uint8Array(128);
  for(const [i,chunk] of chunks.entries())bytes.set(chunk,i*32);
@@ -248,8 +251,8 @@ export function pickStyle(length,texture,roll){
  if(!options||options.length===0)throw new TypeError('invalid_hair_compatibility');
  return options[Math.min(options.length-1,Math.floor(roll*options.length))];
 }
-async function canonicalTraits(playerId){
- const roll=await identityEntropy(playerId),traits={};
+async function canonicalTraits(playerId,version){
+ const roll=await identityEntropy(playerId,version),traits={};
  // Always consume independent draws, including the special bald path, to
  // avoid correlated traits and ordering-dependent random number sequences.
  for(const [key,opts] of Object.entries(WEIGHTED))traits[key]=weightPick(opts,roll());
@@ -288,21 +291,21 @@ function variation(body,roll){
 }
 
 /** Read-only V4.1 body variation verifier for independently versioned snapshots. */
-export async function v41VariationForBody(playerId,body){
+export async function v41VariationForBody(playerId,body,version=1){
  if(!Number.isSafeInteger(playerId)||playerId<1||!V4_BODY_ARCHETYPES.includes(body))
   throw new TypeError('invalid_diverse_v4_body');
- const face=await canonicalTraits(playerId);
+ const face=await canonicalTraits(playerId,version);
  return variation(body,face.bodyRoll);
 }
 
 /** Opt-in ONLY. Caller must provide frozen *initial* physical attributes. */
-export async function buildDiverseV4PortraitSnapshotForPlayer(player){
+export async function buildDiverseV4PortraitSnapshotForPlayer(player,version=1){
  const details=validatePlayer(player);
- const face=await canonicalTraits(details.player_id);
+ const face=await canonicalTraits(details.player_id,version);
  return Object.freeze({
   schema_version:DIVERSE_V4_SCHEMA_VERSION,
   prompt_version:DIVERSE_V4_PROMPT_VERSION,
-  ...details,
+  ...portraitIdentityMarker(version),...details,
   appearance_traits:face.appearance_traits,
   appearance_fingerprint:face.appearance_fingerprint,
   body_variation:variation(details.body_profile,face.bodyRoll)
@@ -315,7 +318,8 @@ export async function renderDiverseV4PortraitPromptFromSnapshot(snapshot){
     snapshot.schema_version!==DIVERSE_V4_SCHEMA_VERSION||
     snapshot.prompt_version!==DIVERSE_V4_PROMPT_VERSION)
   throw new TypeError('invalid_diverse_v4_portrait_version');
- if(Object.keys(snapshot).sort().join(',')!==FIELDS.join(',')||
+ const version=snapshotIdentityVersion(snapshot);
+ if(Object.keys(snapshot).sort().join(',')!==portraitSnapshotFields(FIELDS,version)||
     !Number.isSafeInteger(snapshot.player_id)||snapshot.player_id<1||
     !Object.hasOwn(COUNTRY_NAMES,snapshot.nationality)||
     (snapshot.secondary_nationality!==null&&
@@ -324,7 +328,7 @@ export async function renderDiverseV4PortraitPromptFromSnapshot(snapshot){
   throw new TypeError('invalid_diverse_v4_portrait_snapshot');
  if(!V4_BODY_ARCHETYPES.includes(snapshot.body_profile))
   throw new TypeError('invalid_diverse_v4_body');
- const face=await canonicalTraits(snapshot.player_id);
+ const face=await canonicalTraits(snapshot.player_id,version);
  if(!snapshot.appearance_traits||typeof snapshot.appearance_traits!=='object'||
     Array.isArray(snapshot.appearance_traits)||
     JSON.stringify(snapshot.appearance_traits)!==JSON.stringify(face.appearance_traits)||

@@ -258,7 +258,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
    snapshots.push(await buildFamilyV42PortraitSnapshotForPlayer({
     ...candidates[i],id:lastId+i+1,
     name_origins:resolveCatalogueNameOrigins(candidates[i])
-   }));
+   },2));
  }catch{throw new ApiError(503,'players_commit_unavailable');}
  try{
   // All-or-nothing D1 batch: authorization + current world + uncommitted draft +

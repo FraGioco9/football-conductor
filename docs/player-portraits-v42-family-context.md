@@ -1,5 +1,7 @@
 # Player portraits V4.2 — canonical portrait version (rollout in HOLD)
 
+> Historical V1 portrait evidence below remains exact. New identities use the explicit V2 identity marker; existing snapshots retain their original domain. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 ## Name provenance and casting
 
 - Citizenship is not ethnicity. Country name catalogues record **name-bank membership**, not ancestry or population genetics. The V4.2 algorithm is used only for fictional footballer casting and never infers a real person's race.

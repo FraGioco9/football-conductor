@@ -26,6 +26,7 @@ it('canonical guard rejects retired, invalid or duplicate values and non-Preview
  const cases:Record<string,string>[]=[{}, {'X-FC-Expected-Pool':'dev-preview'}];
  const forbidden:Record<string,string>[]=names.flatMap(name=>['','production','dev-preview, dev-preview','DEV-PREVIEW'].map(value=>({[name]:value})));
  forbidden.push({'X-FA-Expected-Pool':'dev-preview'},{'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'dev-preview'},{'X-FA-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'production'});
+ forbidden.push({'X-Future-Expected-Pool':'dev-preview'},{'X-Future-Expected-Pool':'dev-preview','X-FC-Expected-Pool':'dev-preview'});
  for(const headers of [...cases,...forbidden])for(const mode of ['local','production','preview']){
   const valid=cases.includes(headers)&&(Object.keys(headers).length===0||mode==='preview');
   const res=await worker.fetch(new Request('https://preview.example.invalid/not-a-route',{headers}),{...binding,PLAYER_MODE:mode});

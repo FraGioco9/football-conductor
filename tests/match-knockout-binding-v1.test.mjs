@@ -15,7 +15,7 @@ const fixture=(marker,day,home,away)=>({
  id:'season:1:int-1:'+marker+':'+home+':'+away,
  competitionId:'int-1',marker,day,round:13,homeClubId:home,awayClubId:away
 });
-async function proof({leg=1,twoLegs=false,neutral=false}={}){
+async function proof({leg=1,twoLegs=false,neutral=false,version=1}={}){
  const one=twoLegs?fixture('I10',20,'IT-2','IT-1')
   :fixture('SOVEREIGN-FINAL',54,'IT-1','IT-2');
  const second=fixture('I11',54,'IT-1','IT-2');
@@ -24,7 +24,8 @@ async function proof({leg=1,twoLegs=false,neutral=false}={}){
   homeClubId:f.homeClubId,awayClubId:f.awayClubId,sourceHash:'a'.repeat(64)
  };
  const slotId='tie:F1:leg:'+leg,phaseId='final',tieId='F1';
- const key=['football-architect-match-slot-v1',generation,1,'int-1',phaseId,slotId];
+ const domain=version===1?'football-architect-match-slot-v1':'football-conductor-match-slot-v2';
+ const key=[domain,generation,1,'int-1',phaseId,slotId];
  const matchId='m1_'+(await hashString(JSON.stringify(key))).slice(0,32);
  const plan={schemaVersion:1,season:1,competitionId:'int-1',phaseId,tieId,
   rulesVersion:'int-rules-v1',sourceCalendarHash:'b'.repeat(64),
@@ -54,7 +55,7 @@ async function proof({leg=1,twoLegs=false,neutral=false}={}){
  const priorReceipt={schemaVersion:1,authority:'official',algorithmVersion:'temporary-lineup-v1',
   rosterSourceDigest:'c'.repeat(64),sourceCandidateDigest:sourceCandidate.receiptDigest,
   fixture:sourceCandidate.fixture,result:sourceCandidate.result};
- const firstKey=['football-architect-match-slot-v1',generation,1,'int-1',phaseId,'tie:'+tieId+':leg:1'];
+ const firstKey=[domain,generation,1,'int-1',phaseId,'tie:'+tieId+':leg:1'];
  const priorSlotId='m1_'+(await hashString(JSON.stringify(firstKey))).slice(0,32);
  const frozen={public_match_id:200,slot_match_id:priorSlotId,generation,season_number:1,day:20,
   fixture_id:one.id,algorithm_version:'temporary-lineup-v1',
@@ -71,6 +72,7 @@ async function proof({leg=1,twoLegs=false,neutral=false}={}){
  const calls=[];
  const db={prepare(sql){
   const st={sql,args:[],bind(...args){this.args=args;return this},async first(){
+   if(sql.includes('FROM deterministic_generation_domains'))return {match_slot_version:version,progression_version:1};
    if(sql.includes('FROM season_knockout_match_slots'))return slot;
    if(sql.includes('FROM season_knockout_ties'))return tiePresent?tie:null;
    if(sql.includes('FROM match_lineup_result_receipts'))return frozen;
@@ -152,4 +154,13 @@ test('new same-day first-leg plan is accepted only when canonically supplied and
   match:published.match,world:published.world,published:published.published,
   context,pendingTie:JSON.parse(published.tie.plan_json)
  }),/tie already published/);
+});
+
+test('LEG-02 canonical V2 reservation and first leg are checked against the pinned generation domain',async()=>{
+ const p=await proof({twoLegs:true,leg:2,version:2});
+ const result=await resolvePublishedKnockoutV1(p.db,{match:p.match,world:p.world,published:p.published,context:{mode:'second-leg',firstLegHomeGoals:2,firstLegAwayGoals:1}});
+ assert.equal(result.leg,2);
+ const legacy=await proof({twoLegs:true,leg:2});
+ p.slot.match_id=legacy.slot.match_id;
+ await assert.rejects(()=>resolvePublishedKnockoutV1(p.db,{match:p.match,world:p.world,published:{slot_match_id:legacy.slot.match_id},context:{mode:'second-leg',firstLegHomeGoals:2,firstLegAwayGoals:1}}),/slot identity/);
 });

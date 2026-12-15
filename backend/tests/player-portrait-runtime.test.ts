@@ -60,12 +60,13 @@ it('saves an immutable appearance for every newly committed permanent ID, never 
   expect(snapshot.prompt_version).toBe('player-portrait-v4.2');
   expect(snapshot.body_profile).toBeDefined();
   expect(snapshot.appearance_fingerprint).toMatch(/^[a-f0-9]{16}$/);
+   expect(snapshot.identity_version).toBe(2);
   expect(profiles[i].status).toBe('pending');
   expect(profiles[i].asset_key).toBeNull();
   expect('portrait_prompt' in snapshot).toBe(false);
   expect('attributes' in snapshot).toBe(false);
   const expected=await buildFamilyV42PortraitSnapshotForPlayer({...player,
-   name_origins:resolveCatalogueNameOrigins(player)});
+   name_origins:resolveCatalogueNameOrigins(player)},2);
   expect(snapshot).toEqual(expected);
   // The portrait prompt is rendered directly from its immutable D1 snapshot,
   // without requiring an Admin HTTP endpoint.
@@ -172,10 +173,33 @@ it('rolls back all generated_players if inserting a single portrait fails',async
 
 it('rejects invalid previews and keeps the retired portrait API unavailable',async()=>{
  const p=await draft(1,'corrupt-portrait-preview');
+ const readDraft=()=>db.prepare('SELECT * FROM player_generation_drafts WHERE id=?').bind(p.draftId).first<any>();
+ const original=await readDraft();
+ expect(original?.status).toBe('preview');
+ const sequence=()=>db.prepare('SELECT * FROM sqlite_sequence ORDER BY name').all();
+ const beforeSequence=(await sequence()).results;
  await db.prepare(`UPDATE player_generation_drafts
   SET candidates_json=json_set(candidates_json,'$[0].attributes.strength',0)
   WHERE id=?`).bind(p.draftId).run();
- expect((await commit(p.draftId)).status).toBe(503);
+ const invalidAttributes=await readDraft();
+ const rejected=await commit(p.draftId);
+ expect(rejected.status).toBe(409);
+ expect(await rejected.json()).toMatchObject({error:{code:'stale_players_preview'}});
+ expect(await readDraft()).toEqual(invalidAttributes);
+ expect((await sequence()).results).toEqual(beforeSequence);
+ expect(await portraits()).toHaveLength(0);
+ expect(await rows()).toHaveLength(0);
+ // Restore valid generated attributes, but supply an unsupported portrait
+ // nationality. The later preparation must still fail closed with 503.
+ await db.prepare(`UPDATE player_generation_drafts
+  SET candidates_json=json_set(?,'$[0].nationality','ZZZ')
+  WHERE id=?`).bind(original.candidates_json,p.draftId).run();
+ const invalidPortrait=await readDraft();
+ const unavailable=await commit(p.draftId);
+ expect(unavailable.status).toBe(503);
+ expect(await unavailable.json()).toMatchObject({error:{code:'players_commit_unavailable'}});
+ expect(await readDraft()).toEqual(invalidPortrait);
+ expect((await sequence()).results).toEqual(beforeSequence);
  expect(await portraits()).toHaveLength(0);
  expect(await rows()).toHaveLength(0);
  for(const path of ['/portrait','/portrait?playerId=0','/portrait?playerId=1&extra=y','/portrait?playerId=a','/portrait?playerId=1&playerId=2'])

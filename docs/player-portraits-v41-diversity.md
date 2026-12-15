@@ -1,5 +1,7 @@
 # Player portraits V4.1 — natural facial diversity and deterministic compatibility
 
+> Historical V1 portrait evidence below remains exact. New identities use the explicit V2 identity marker; existing snapshots retain their original domain. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 **Scope:** Reusable V4.1 identity contract for any player. Never change
 previously frozen snapshots in place. Migrations and asset releases are
 separately authorised.

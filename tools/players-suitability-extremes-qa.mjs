@@ -6,6 +6,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {generateTrial,calculatePositionSuitability,ATTRIBUTES} from './players-generation-trial.mjs';
+import {playerQaCohortFromArgs} from './players-qa-seeds.mjs';
+const cohort=playerQaCohortFromArgs(process.argv.slice(2));
 
 const valueOf=flag=>{
  const idx=process.argv.indexOf(flag);
@@ -121,7 +123,8 @@ const byLevel=requestedLevels.map(level=>{
 // pre-target implementation, not different or randomly selected players.
 const official=JSON.parse(readFileSync(trialPath,'utf8'));
 assert.equal(official.count,1000);
-assert.equal(official.seed,'fa-official-trial-01');
+assert.equal(official.seed,cohort.official);
+ assert.deepEqual(audit.seeds,cohort.audit,'Audit and trial must belong to the same pinned cohort');
 // The trial export excludes the per-player build label and target diagnostics.
 // Only the in-memory replay exposes the QA-only values.
 const withDiagnostics=generateTrial({count:official.count,seed:official.seed});

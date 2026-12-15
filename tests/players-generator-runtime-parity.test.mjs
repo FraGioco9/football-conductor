@@ -234,3 +234,17 @@ test('GEN-02 opening population audit uses real catalogues and matches the 19,20
  assert.deepEqual(opening,generateOpeningCandidate(slot));
  assert.equal(opening.formationClubId,'ENG-32');
  });
+
+test('LEG-02 canonical default seed and explicit historical seeds replay identically across Node and Worker',()=>{
+ const pools=loadRuntimePlayerCatalog(),options={count:3,primaryNationality:'ITA',primaryPosition:'ST',birthplaceEnabled:true};
+ const current=generateTrial(options);
+ assert.equal(current.seed,'fc-players-02');
+ assert.deepEqual(current,generateTrial({...options,seed:'fc-players-02'}));
+ assert.deepEqual(current,generateTrialWithCatalog(options,pools));
+ for(const seed of ['fa-players-01','fa-official-trial-01','fc-official-trial-02']){
+  const pinned={...options,seed},local=generateTrial(pinned);
+  assert.equal(local.seed,seed);
+  assert.deepEqual(local,generateTrial(pinned));
+  assert.deepEqual(local,generateTrialWithCatalog(pinned,pools));
+ }
+});

@@ -14,10 +14,10 @@ import {readDailyAdmissionPage} from '../../src/domain/progression/daily-event-a
 import {prepareDestinationTrainingInput,reconcileClubTrainingConfiguration} from '../../src/domain/progression/training-configuration-repository.ts';
 import {prepareIsolatedDestinationUnit,appendIsolatedDestinationMember,appendIsolatedDestinationPage,commitIsolatedDestinationMember,inspectIsolatedDestinationMember,readAttributeProgressionHistory} from '../../src/domain/progression/natural-event-repository.ts';
 import {openIsolatedDailyManifest,sealIsolatedDailyManifest,beginIsolatedDailyProcessing,beginIsolatedDailyReconciliation,reconcileIsolatedDailyPage,completeIsolatedDailyEvent,isolatedDailyCompletionGuard} from '../../src/domain/progression/daily-event-manifest-repository.ts';
-export async function runDailyAdmissionScenario(calibrated:boolean){
+export async function runDailyAdmissionScenario(calibrated:boolean,domainVersion:1|2=1){
  const bindings=env as any,db=bindings.DB as Database;
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
- const {world,club,inactive,payload,core,context,rules,training}=await setupDailyProgressionFixture(db,calibrated);
+ const {world,club,inactive,payload,core,context,rules,training}=await setupDailyProgressionFixture(db,calibrated,domainVersion);
  // F5: compare actual persisted economic terms, not just public display values.
  const economics=async()=>Promise.all(['player_signed_contracts','player_agent_mandates','economic_transactions','payroll_claims'].map(async table=>(await db.prepare('SELECT * FROM '+table+' ORDER BY 1').all()).results));
  const economicBefore=await economics();
@@ -149,7 +149,10 @@ export async function runDailyAdmissionScenario(calibrated:boolean){
  expect(await readWorld(db)).toEqual(world);
  await expect(readDailyAdmissionPage(db,{...world,revision:world.revision+1},context)).rejects.toThrow();
  const differentKey=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(20),{name:'HMAC',hash:'SHA-256'},false,['sign']);
- const wrongContext=await createPrivateProgressionContext(core,'isolated-f4-key',differentKey);
+ const wrongContext=await createPrivateProgressionContext(core,'isolated-f4-key',differentKey,domainVersion);
+ const wrongDomain=await createPrivateProgressionContext(core,'isolated-f4-key',differentKey,domainVersion===1?2:1);
+ await expect(readDailyAdmissionPage(db,world,wrongDomain)).rejects.toThrow(/progression generation domain conflict/);
+ await expect(commitIsolatedDestinationMember(db,1,world,wrongDomain,rules,training)).rejects.toThrow(/progression generation domain conflict/);
  await expect(readDailyAdmissionPage(db,world,wrongContext)).rejects.toThrow(/pin mismatch/);
  await expect(commitIsolatedDestinationMember(db,1,world,wrongContext,rules,training)).rejects.toThrow(/pin mismatch/);
  // Direct disposable-fixture clock CAS, guarded by exact completed proof.

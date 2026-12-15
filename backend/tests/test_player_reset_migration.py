@@ -85,7 +85,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
         backend=Path(__file__).resolve().parents[1]
         source=backend/'migrations'
         name='0065_player_reset_permit.sql'
-        later='0071_sporting_coefficients.sql'
+        later=['0071_sporting_coefficients.sql','0072_deterministic_generation_domains.sql']
         sql=(source/name).read_bytes()
         self.assertEqual(hashlib.sha1(b'blob '+str(len(sql)).encode()+b'\0'+sql).hexdigest(),
                          '84551af1f16ceaf00039d2fea2929e3cc871a0e3')
@@ -138,7 +138,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             def listed(output):
                 return set(re.findall(r'\b[0-9]{4}_[A-Za-z0-9_]+\.sql\b',output))
             migrations('apply',baseline_config)
-            self.assertEqual(listed(migrations('list',full_config)),{name,later})
+            self.assertEqual(listed(migrations('list',full_config)),{name,*later})
             self.assertEqual(listed(migrations('list',scoped_config)),{name})
             # Wrangler has exited. Locate the one actual disposable D1 SQLite
             # backing database by its schema, not by an assumed hashed path.
@@ -174,7 +174,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             self.assertNotIn('player_reset_permit',pre)
             migrations('apply',scoped_config)
             self.assertEqual(listed(migrations('list',scoped_config)),set())
-            self.assertEqual(listed(migrations('list',full_config)),{later})
+            self.assertEqual(listed(migrations('list',full_config)),set(later))
             post,schema_after,ledger_after=capture()
             self.assertEqual(ledger_after,ledger_before+[(name,)])
             self.assertEqual(post.pop('player_reset_permit'),[])
@@ -199,7 +199,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             for trigger in triggers:
                 self.assertIn('WHEN NOT EXISTS(SELECT 1 FROM player_reset_permit WHERE id=1)',schema_after[('trigger',trigger)])
             print('RP_0065_WRANGLER_SELECTIVE '+json.dumps({'wrangler':'4.153.0','localOnly':True,
-                'prior0066Applied':True,'pendingBefore':[name,later],'scoped':[name],
-                'pendingAfter':[later],'ledgerAdded':1,'guardTriggers':9,'permitEmpty':True,
+                'prior0066Applied':True,'pendingBefore':[name,*later],'scoped':[name],
+                'pendingAfter':later,'ledgerAdded':1,'guardTriggers':9,'permitEmpty':True,
                 'retainedTables':len(post),'playersPreserved':1,'contractsPreserved':1,
                 'mandatesPreserved':1,'integrity':True,'allApplicationRowsUnchanged':True}))

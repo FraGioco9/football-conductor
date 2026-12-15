@@ -3,18 +3,18 @@
 import type {Database} from '../../database.ts';
 import {abortUnless} from '../../atomic-guard.ts';
 import {PROGRESSION_ATTRIBUTES,initializeProgression,type PrivateProgression,type AttributeXP,type DrawWord} from './attribute-xp.ts';
-import {progressionDigest,requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
+import {progressionDomainDigest,requireGenerationProgressionContext,type ProgressionContext} from './private-progression-context.ts';
 
 type WorldBoundary=Readonly<{generation:string;revision:number}>;
 type Row={
  player_id:number; origin:string; payload_json:string; entry_season:number; generation:string; revision:number; season_number:number; day:number;
  origin_generation:string|null; ruleset_version:string|null; draw_key_version:string|null; key_check:string|null; ruleset_hash:string|null;
- baseline_attribute_hash:string|null; baseline_world_generation:string|null; baseline_world_revision:number|null; baseline_season:number|null; baseline_day:number|null;
+ baseline_attribute_hash:string|null; baseline_world_generation:string|null; baseline_domain_version:number|null; baseline_world_revision:number|null; baseline_season:number|null; baseline_day:number|null;
  timing_quantile_ppb:number|null; initialized_at_ms:number|null;
  attribute_id:string|null; residual_units:number|null; threshold_units:number|null; threshold_sequence:number|null;
 };
 export type StoredProgression=Readonly<{
- state:PrivateProgression; drawKeyVersion:string; timingQuantilePpb:number; initializedAtMs:number;
+ state:PrivateProgression; domainVersion?:2; drawKeyVersion:string; timingQuantilePpb:number; initializedAtMs:number;
  baseline:Readonly<{attributeHash:string;generation:string;revision:number;season:number;day:number}>;
 }>;
 const validInteger=(v:unknown,min:number,max=Number.MAX_SAFE_INTEGER):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -26,13 +26,14 @@ function validateBoundary(boundary:WorldBoundary){
 }
 export async function readPrivateProgressionSnapshot(db:Database,playerId:number,boundary:WorldBoundary,context:ProgressionContext){
  validateBoundary(boundary);check(validInteger(playerId,1),'invalid player identity');
- const {rules,keyVersion,keyCheck,rulesetHash}=requirePrivateProgressionContext(context);
+ const {rules,keyVersion,keyCheck,rulesetHash,domainVersion}=await requireGenerationProgressionContext(db,boundary.generation,context);
  const {results}=await db.prepare(`SELECT p.id AS player_id,p.world_generation AS origin,p.payload_json,p.entry_season,w.generation,w.revision,w.season_number,w.day,
   h.origin_generation,h.ruleset_version,h.draw_key_version,h.key_check,h.ruleset_hash,
-  h.baseline_attribute_hash,h.baseline_world_generation,h.baseline_world_revision,h.baseline_season,h.baseline_day,h.timing_quantile_ppb,h.initialized_at_ms,
+  h.baseline_attribute_hash,h.baseline_world_generation,d.progression_version AS baseline_domain_version,h.baseline_world_revision,h.baseline_season,h.baseline_day,h.timing_quantile_ppb,h.initialized_at_ms,
   a.attribute_id,a.residual_units,a.threshold_units,a.threshold_sequence
  FROM generated_players p JOIN world_state w ON w.id=1
  LEFT JOIN player_progression_state h ON h.player_id=p.id
+ LEFT JOIN deterministic_generation_domains d ON d.generation=h.baseline_world_generation
  LEFT JOIN player_attribute_xp_state a ON a.player_id=h.player_id
  WHERE p.id=? ORDER BY a.attribute_id`).bind(playerId).all<Row>();
  const first=results[0];
@@ -40,7 +41,7 @@ export async function readPrivateProgressionSnapshot(db:Database,playerId:number
  const payload=JSON.parse(first.payload_json) as {attributes:Record<string,number>;career_status:string};
  const identity={originGeneration:first.origin,playerId};
  if(first.ruleset_version===null)return {first,payload,identity,stored:null};
- check(first.origin_generation===first.origin&&first.ruleset_version===rules.version&&first.draw_key_version===keyVersion&&first.key_check===keyCheck&&first.ruleset_hash===rulesetHash&&validInteger(first.timing_quantile_ppb,0,999999999)&&validInteger(first.initialized_at_ms,1),'private progression metadata conflict');
+ check(first.baseline_domain_version===domainVersion&&first.origin_generation===first.origin&&first.ruleset_version===rules.version&&first.draw_key_version===keyVersion&&first.key_check===keyCheck&&first.ruleset_hash===rulesetHash&&validInteger(first.timing_quantile_ppb,0,999999999)&&validInteger(first.initialized_at_ms,1),'private progression metadata conflict');
  check(typeof first.baseline_attribute_hash==='string'&&hashPattern.test(first.baseline_attribute_hash)&&typeof first.baseline_world_generation==='string'&&first.baseline_world_generation.length===36&&validInteger(first.baseline_world_revision,0)&&validInteger(first.baseline_season,0)&&validInteger(first.baseline_day,0,56),'invalid baseline provenance');
  const byAttribute:Record<string,AttributeXP>=Object.create(null);
  for(const row of results){
@@ -50,7 +51,7 @@ export async function readPrivateProgressionSnapshot(db:Database,playerId:number
  }
  const existing={identity,rulesetVersion:rules.version,byAttribute};
  const state=await initializeProgression(payload.attributes,identity,rules,noDraw,existing);
- const stored:StoredProgression={state,drawKeyVersion:keyVersion,timingQuantilePpb:first.timing_quantile_ppb!,initializedAtMs:first.initialized_at_ms!,
+ const stored:StoredProgression={state,...(domainVersion===2?{domainVersion:2 as const}:{}),drawKeyVersion:keyVersion,timingQuantilePpb:first.timing_quantile_ppb!,initializedAtMs:first.initialized_at_ms!,
   baseline:{attributeHash:first.baseline_attribute_hash!,generation:first.baseline_world_generation!,revision:first.baseline_world_revision!,season:first.baseline_season!,day:first.baseline_day!}};
  return {first,payload,identity,stored};
 }
@@ -79,13 +80,13 @@ export async function listPendingProgressionInitialization(db:Database,boundary:
  */
 export async function initializePrivateProgression(db:Database,playerId:number,boundary:WorldBoundary,context:ProgressionContext,nowMs:number):Promise<StoredProgression>{
  check(validInteger(nowMs,1),'invalid initialization timestamp');
- const {rules,keyVersion,keyCheck,rulesetHash,draw}=requirePrivateProgressionContext(context);
+ const {rules,keyVersion,keyCheck,rulesetHash,draw,domainVersion}=await requireGenerationProgressionContext(db,boundary.generation,context);
  const snapshot=await readPrivateProgressionSnapshot(db,playerId,boundary,context);
  if(snapshot.stored)return snapshot.stored;
  check(snapshot.payload.career_status==='active'&&validInteger(snapshot.first.entry_season,0,snapshot.first.season_number),'player is not eligible for initialization');
  const state=await initializeProgression(snapshot.payload.attributes,snapshot.identity,rules,draw);
  // Provenance of actual observed introduction state; not a historical increment or pre-entry backfill.
- const attributeHash=await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,snapshot.payload.attributes[a]])]);
+ const attributeHash=await progressionDomainDigest('baseline',domainVersion,[PROGRESSION_ATTRIBUTES.map(a=>[a,snapshot.payload.attributes[a]])]);
  const timingWord=await draw({identity:snapshot.identity,rulesetVersion:rules.version,attribute:'player',kind:'development-timing',sequence:0,attempt:0,lane:0});
  check(validInteger(timingWord,0,2**32-1),'invalid timing draw');
  const timing=Number(BigInt(timingWord)*1000000000n/4294967296n);
