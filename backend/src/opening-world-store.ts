@@ -133,7 +133,7 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
   insist(Number.isSafeInteger(id),'player sequence overflow');
   const payload=Object.fromEntries(Object.entries(candidate).flatMap(([key,value])=>key==='age'?[[key,value],['retirement_age',e.privateRetirementAge]]:[[key,value]]));
   payload.id=id;
-  const portrait=await buildFamilyV42PortraitSnapshotForPlayer({...candidate,id,name_origins:resolveCatalogueNameOrigins(candidate)});
+  const portrait=await buildFamilyV42PortraitSnapshotForPlayer({...candidate,id,name_origins:resolveCatalogueNameOrigins(candidate)},2);
   const update=marketValueIndexUpdate(id,0,null,candidate);
   const row={id,batch_id:draftId!,world_generation:root.worldGeneration,entry_season:0,payload_json:JSON.stringify(payload),schema_version:portrait.schema_version,prompt_version:portrait.prompt_version,snapshot_json:JSON.stringify(portrait),status:'pending',asset_key:null,input_revision:0,config_version:indexVersion,market_value_cc:update.value};
   records.push(candidate);newRows.push(row);snapshots.push(portrait);updates.push(update);

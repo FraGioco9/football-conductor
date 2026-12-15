@@ -1,3 +1,4 @@
+import {readDeterministicGenerationDomains} from '../../deterministic-generation-domains.mjs';
 /** Internal canonical roster/authority evidence, no public API.
  * Contract episodes follow contiguous same-club expiry/renewal history;
  * a gap, release or transfer breaks the episode. PC-F1+ contract semantics
@@ -11,7 +12,7 @@ import {readWorld} from '../../world-repository.ts';
 import {loadSeasonSnapshotAuthority} from '../../season-snapshot-authority.ts';
 import type {DailyBoundary} from './natural-development.ts';
 import {isTrainingDay} from './training-daily.ts';
-import {progressionDigest} from './private-progression-context.ts';
+import {progressionDomainDigest} from './private-progression-context.ts';
 import type {TrainingRosterPlayer} from './training-configuration.ts';
 export type RosterFact={player_id:number;contract_id:number;episode_id:number;payload_json:string;entry_season:number};
 import {nextDailyBoundary} from './daily-event-policy.ts';
@@ -51,8 +52,9 @@ async function rosterEvidence(db:Database,clubKey:string,world:WorldV1,proof:Sta
   const p=JSON.parse(row.payload_json);
   return {playerId:row.player_id,affiliationEpisode:JSON.stringify([world.generation,clubKey,row.episode_id]),primaryPosition:p.primary_position,secondaryPositions:p.secondary_positions,attributes:p.attributes};
  });
- const rosterHash=await progressionDigest(['fa-training-roster-v1',rows.map((row,i)=>[row.player_id,row.contract_id,roster[i].affiliationEpisode,roster[i].primaryPosition,roster[i].secondaryPositions,roster[i].attributes])]);
- return {world,rosterFacts:rows,roster,rosterHash,guards};
+ const {progressionVersion:domainVersion}=await readDeterministicGenerationDomains(db,world.generation);
+ const rosterHash=await progressionDomainDigest('trainingRoster',domainVersion,[rows.map((row,i)=>[row.player_id,row.contract_id,roster[i].affiliationEpisode,roster[i].primaryPosition,roster[i].secondaryPositions,roster[i].attributes])]);
+ return {world,rosterFacts:rows,roster,rosterHash,guards,domainVersion};
 }
 export async function prepareTrainingSaveEvidence(db:Database,session:ClubSessionIdentity,clubKey:string,now:number){
  const proof=await prepareClubCapabilityGuard(db,session,clubKey,'training',now);

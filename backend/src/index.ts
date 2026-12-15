@@ -41,8 +41,10 @@ export default {
     const url = new URL(request.url);
     // A Dev bridge cannot accidentally dispatch credentials or commands to Production.
     const expected=request.headers.get('X-FC-Expected-Pool');
-    // Retired guard names must fail closed, never become an unguarded request.
-    if(request.headers.has('X-FA-Expected-Pool')||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
+    // Pool markers are reserved application protocol fields; only the canonical name is authorized.
+    let unexpectedPool=false;
+    request.headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-expected-pool$/i.test(name)&&name.toLowerCase()!=='x-fc-expected-pool')unexpectedPool=true;});
+    if(unexpectedPool||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;

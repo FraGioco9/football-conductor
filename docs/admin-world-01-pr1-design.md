@@ -1,5 +1,7 @@
 # ADMIN-WORLD-01 — PR 1 technical design (Draft / HOLD)
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 Issue: #315. Original baseline: `74cd993d4434a7fb696d3e754b7da0f2f157198e`.
 
 Rechecked main on 2026-10-27: `c40710cc2ccfcacb785d06aa51594e2ed07968de`. Existing PR: #316, branch `feat/admin-world-01-foundation`. Continue the full foundation on this branch; keep the issue's three cohesive PRs, with no extra authentication-only or documentation-only PR.

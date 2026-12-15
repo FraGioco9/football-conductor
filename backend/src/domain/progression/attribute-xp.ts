@@ -1,3 +1,5 @@
+import {progressionPreimage} from './progression-domains.ts';
+import type {DeterministicDomainVersion} from '../../deterministic-generation-domains.mjs';
 // PLAN-01 TC-01–05: isolated private arithmetic. No database or event authority.
 // Caller must supply the authoritative attributes and a committed private state.
 // A later transactional adapter owns initialization receipts, CAS and event replay.
@@ -58,9 +60,9 @@ export function createProgressionRuleset(version:string,referenceThresholds:read
 }
 // The key is private and supplied by the eventual persistence adapter.
 // Do not derive a key from public player IDs or expose it in projections.
-export function createPrivateDraw(key:CryptoKey):DrawWord{
+export function createPrivateDraw(key:CryptoKey,domainVersion:DeterministicDomainVersion=1):DrawWord{
  return async request=>{
-  const message=JSON.stringify(['fa-progression-draw-v1',request.identity.originGeneration,request.identity.playerId,request.rulesetVersion,request.attribute,request.kind,request.sequence,request.attempt,request.lane]);
+  const message=JSON.stringify(progressionPreimage('draw',domainVersion,[request.identity.originGeneration,request.identity.playerId,request.rulesetVersion,request.attribute,request.kind,request.sequence,request.attempt,request.lane]));
   const digest=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(message));
   return new DataView(digest).getUint32(0,false);
  };

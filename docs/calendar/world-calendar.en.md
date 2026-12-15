@@ -1,5 +1,7 @@
 # World Calendar data contract — CAL-IMP-01
 
+> Historical calendar evidence below remains exact. Match-slot identity now selects its domain using the immutable generation pin; calendar markers are unchanged. See [LEG-02 source contracts](../leg-02-source-contracts.md).
+
 Spec: [CAL-01 #236](https://github.com/FraGioco9/football-conductor/issues/236),
 WORLD-TIME QA-06 frozen by the owner on 2026-10-21. Related design records:
 [WORLD-TIME #94](https://github.com/FraGioco9/football-conductor/issues/94) and

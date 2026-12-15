@@ -1,5 +1,7 @@
 # BRAND-CLEANUP-01 — residual namespaces and cutover proposal (#895)
 
+> LEG-02 implementation supersedes the earlier proposal for the scoped source contracts; the historical proposal below remains intact. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 Baseline: main `fdec70aacf4c3bdb8c0338b06c315d7911774786`, 1 Dec 2026. Targeted connector inspection; full checkout unavailable (DNS failure). Do not treat this as exhaustive. Currency #891/#894 and infrastructure retirement #804 are separate. No runtime security or storage contract is changed by this proposal.
 
 ## Naming and sequencing

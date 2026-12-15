@@ -349,6 +349,8 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // B17: the remaining application test consumers are explicitly classified.
  // A mixed-case tilde distinguishes the hexadecimal regex false positive.
  const reviewedAppTestRecords=[
+  ["tests/players-qa-seeds.test.mjs","LEG-02 explicit historical replay seeds",[["~-audit-independent-02",1],["~-audit-independent-03",1],["~-official-trial-01",2],["~-phase1-independent-02",1],["~-phase1-independent-03",1]]],
+  ["tests/players-generator-runtime-parity.test.mjs","LEG-02 explicit historical replay seeds",[["~-official-trial-01",1],["~-players-01",1]]],
   ["tests/account-ui.test.mjs","negative account global",[["~AccountUI",1]]],
   ["tests/app-home.test.mjs","Phase 3 clock handoff compatibility and negative global",[["~:shell-clock-handoff:v1",1],["~ShellClockHint",1]]],
   ["tests/app-subdomain-preview.test.mjs","legacy shell rejection fixture",[["~-shell-nav",1]]],
@@ -386,7 +388,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // compatibility/currency contracts below; they are owned by later phases.
  // Limits are upper bounds: approved future retirement is always allowed.
  const phase2bAllowed=new Map([
-  ["X-FA-CC-Denomination","currency #891/#894",[["assets/player-detail.js",1]]],
+  ["X-FA-CC-Denomination","currency #891/#894",[]],
   ["fa-auto-","RF-03: historical seed fixture only, no active frontend reader",[]],
  ].map(([identifier,owner,records])=>[identifier,{owner,paths:new Map(records)}]));
  // The inventory's own test contains the scoped frontend allowlist and
@@ -404,20 +406,21 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Tooling reasons are source-reviewed; documentation/wordmark ownership is
  // preliminary path-based routing, not authorization to rewrite historical data.
  const reviewedToolRecords=[
+  ["tools/players-qa-seeds.mjs","LEG-02 explicit historical replay seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",3],["~L-phase1-independent-02",1],["~L-phase1-independent-03",1]]],
   ["tools/benchmark-standings-first-paint.mjs","Phase 3 performance log protocol",[["~U_PERF",1],["~U_PERF_SUMMARY",1]]],
   ["tools/brand-namespace-audit.mjs","audit patterns intentionally match retired contracts",[["~U-MAIN-PROTECTION",1],["X-~U-ARC",1],["__~L_dev__",2],["~L-nav01-expanded",1],["~L-preview-source-",1],["~L:roster-contracts:v",1],["~L_player",1]]],
-  ["tools/ci-opt-01-node-runner.mjs","negative CI environment overrides",[["~U_ADMIN_API_POOL",2],["~U_ADMIN_API_TARGET",2],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",2],["~U_DEV_LAN",2],["~U_DEV_LAN_HOST",2],["~U_DEV_OPERATOR_SOURCE",2]]],
+  ["tools/ci-opt-01-node-runner.mjs","negative CI environment overrides",[]],
   ["tools/ci-run.mjs","Phase 3 CI artifact path",[["~L-ci-artifacts",1]]],
-  ["tools/dev-admin-api-proxy.mjs","currency header transport #891/#894",[["X-~U-CC-Denomination",1],["x-~L-cc-denomination",1]]],
-  ["tools/dev-standings-preview.mjs","negative legacy route rejection",[["__~L_dev__",1],["__~L_match_engine__",1]]],
-  ["tools/players-generation-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",3]]],
-  ["tools/players-generation-phase1-qa.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",1],["~L-phase1-independent-02",1],["~L-phase1-independent-03",1]]],
-  ["tools/players-generation-trial.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",11],["~L-official-trial-02",1],["~L-players-01",1]]],
-  ["tools/players-secondary-frequency-audit.mjs","Phase 3 reproducibility seeds",[["~L-audit-independent-02",1],["~L-audit-independent-03",1],["~L-official-trial-01",1]]],
-  ["tools/players-suitability-extremes-qa.mjs","Phase 3 reproducibility seed assertion",[["~L-official-trial-01",1]]],
+  ["tools/dev-admin-api-proxy.mjs","currency header transport #891/#894",[["X-~U-CC-Denomination",1]]],
+  ["tools/dev-standings-preview.mjs","negative legacy route rejection",[]],
+  ["tools/players-generation-audit.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",2]]],
+  ["tools/players-generation-phase1-qa.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",1]]],
+  ["tools/players-generation-trial.mjs","Phase 3 reproducibility seeds",[["~L-official-trial-01",10],["~L-official-trial-02",1]]],
+  ["tools/players-secondary-frequency-audit.mjs","Phase 3 reproducibility seeds",[]],
+  ["tools/players-suitability-extremes-qa.mjs","Phase 3 reproducibility seed assertion",[]],
   ["tools/publication-guard.mjs","negative fixture exposure guard",[["__~LFixtureHooks",1]]],
   ["tools/preview-cutover-readonly.mjs","BR-10C negative hosted pool header probes",[["X-~U-Expected-Pool",2]]],
-  ["tools/shared-nonproduction-proxy.mjs","Phase 4 cookie/pool header and currency transport",[["X-~U-CC-Denomination",1],["~L_player",2],["~L_player_local",2],["x-~L-cc-denomination",1],["x-~L-expected-pool",4]]],
+  ["tools/shared-nonproduction-proxy.mjs","Phase 4 cookie/pool header and currency transport",[["X-~U-CC-Denomination",1],["~L_player",2],["~L_player_local",2],["x-~L-expected-pool",4]]],
   ["tools/validate-division-assets.mjs","hexadecimal regex, not a namespace",[["~N-F",1]]],
   ["tools/validate-provisional-allocations.mjs","hexadecimal regex, not a namespace",[["~M-f",1]]]
  ];
@@ -494,6 +497,9 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Remaining code outside frontend, top-level tests and tooling: explicit path/count
  // ownership routing from the reconciled native inventory, not migration approval.
  const reviewedOtherCodeRecords=[
+  ["backend/tests/progression-domains.test.ts","LEG-02 immutable V1 domain registry or independent oracle",[["~L-daily-admission-v1",1],["~L-daily-history-v1",1],["~L-daily-manifest-unit-v1",1],["~L-daily-manifest-v1",1],["~L-daily-projected-derived-v1",1],["~L-daily-reconcile-page-v1",1],["~L-daily-reconcile-range-v1",1],["~L-daily-reconcile-unit-v1",1],["~L-daily-reconcile-v1",1],["~L-daily-stale-derived-v1",1],["~L-destination-candidate-v2",1],["~L-destination-training-candidate-v1",1],["~L-isolated-joint-event-v1",1],["~L-isolated-natural-event-v1",1],["~L-joint-daily-rules-v1",1],["~L-natural-rules-v1",1],["~L-progression-baseline-v1",1],["~L-progression-draw-v1",2],["~L-progression-key-check-v1",1],["~L-progression-ruleset-v1",1],["~L-progression-state-v1",1],["~L-training-freeze-v1",1],["~L-training-player-v1",1],["~L-training-roster-v1",1]]],
+  ["backend/tests/daily-event-policy.test.ts","LEG-02 independent legacy oracle",[["~L-daily-manifest-v1",1]]],
+  ["backend/src/domain/progression/progression-domains.ts","LEG-02 immutable V1 domain registry or independent oracle",[["~L-daily-admission-v1",1],["~L-daily-history-v1",1],["~L-daily-manifest-unit-v1",1],["~L-daily-manifest-v1",1],["~L-daily-projected-derived-v1",1],["~L-daily-reconcile-page-v1",1],["~L-daily-reconcile-range-v1",1],["~L-daily-reconcile-unit-v1",1],["~L-daily-reconcile-v1",1],["~L-daily-stale-derived-v1",1],["~L-destination-candidate-v2",1],["~L-destination-training-candidate-v1",1],["~L-isolated-joint-event-v1",1],["~L-isolated-natural-event-v1",1],["~L-joint-daily-rules-v1",1],["~L-natural-rules-v1",1],["~L-progression-baseline-v1",1],["~L-progression-draw-v1",1],["~L-progression-key-check-v1",1],["~L-progression-ruleset-v1",1],["~L-progression-state-v1",1],["~L-training-freeze-v1",1],["~L-training-player-v1",1],["~L-training-roster-v1",1]]],
   ["docs/matches/scoreboard-pilot-v1.html","hexadecimal color validation regex",[["~M-f",1]]],
   [".github/workflows/manual-cloudflare-dev-preview.yml","Phase 3 CI artifact, environment or seed contract",[["~L-cloudflare-preview-package",2],["~L-response",5],["~L-wrangler",2]]],
   [".github/workflows/ci-diagnostics.yml","Retained CI report and deterministic seed contracts",[["~L-ci-arti~Lcts",19],["~L-official-trial-01",8]]],
@@ -501,24 +507,24 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/src/auth.ts","Phase 4 security or preview transport",[["~L-admin-csrf-v1:",1]]],
   ["backend/src/cc-read-projection.d.mts","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],
   ["backend/src/cc-read-projection.mjs","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],
-  ["backend/src/domain/progression/attribute-xp.ts","Phase 4 versioned progression domain",[["~L-progression-draw-v1",1]]],
-  ["backend/src/domain/progression/daily-event-admission.ts","Phase 4 versioned progression domain",[["~L-daily-admission-v1",1],["~L-training-player-v1",1]]],
-  ["backend/src/domain/progression/daily-event-policy.ts","Phase 4 versioned progression domain",[["~L-daily-manifest-unit-v1",1],["~L-daily-manifest-v1",1],["~L-daily-reconcile-page-v1",1],["~L-daily-reconcile-range-v1",1],["~L-daily-reconcile-unit-v1",1],["~L-daily-reconcile-v1",1]]],
-  ["backend/src/domain/progression/natural-development.ts","Phase 4 versioned progression domain",[["~L-natural-rules-v1",1],["~L-progression-baseline-v1",1]]],
-  ["backend/src/domain/progression/natural-event-repository.ts","Phase 4 versioned progression domain",[["~L-daily-history-v1",3],["~L-daily-projected-derived-v1",3],["~L-daily-stale-derived-v1",1],["~L-destination-candidate-v2",1],["~L-isolated-joint-event-v1",1],["~L-isolated-natural-event-v1",1],["~L-progression-state-v1",1],["~L-training-player-v1",3]]],
-  ["backend/src/domain/progression/private-progression-context.ts","Phase 4 versioned progression domain",[["~L-progression-key-check-v1",1],["~L-progression-ruleset-v1",1]]],
-  ["backend/src/domain/progression/private-progression-repository.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
-  ["backend/src/domain/progression/training-authority.ts","Phase 4 versioned progression domain",[["~L-training-roster-v1",1]]],
-  ["backend/src/domain/progression/training-configuration-repository.ts","Phase 4 versioned progression domain",[["~L-destination-training-candidate-v1",1],["~L-training-freeze-v1",1],["~L-training-player-v1",2]]],
-  ["backend/src/domain/progression/training-daily.ts","Phase 4 versioned progression domain",[["~L-joint-daily-rules-v1",1]]],
+  ["backend/src/domain/progression/attribute-xp.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/daily-event-admission.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/daily-event-policy.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/natural-development.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/natural-event-repository.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/private-progression-context.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/private-progression-repository.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/training-authority.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/training-configuration-repository.ts","Phase 4 versioned progression domain",[]],
+  ["backend/src/domain/progression/training-daily.ts","Phase 4 versioned progression domain",[]],
   ["backend/src/environment-pool.ts","hexadecimal regex, not a namespace; Phase 4 security or preview transport",[["~N-F:",1],["~L_player",1],["~L_player_local",1]]],
-  ["backend/src/index.ts","Phase 4 security or preview transport",[["X-~U-Expected-Pool",1]]],
+  ["backend/src/index.ts","Phase 4 security or preview transport",[]],
   ["backend/src/origin-policy.ts","Phase 4 security or preview transport",[["~L_admin",1],["~L_admin_local",1]]],
   ["backend/src/player-auth.ts","Phase 4 security or preview transport",[["~L-player-csrf-v1:",2]]],
   ["backend/src/players-generation-command.ts","Phase 3 operator or deterministic seed review",[["~L-auto-",1]]],
-  ["backend/src/players-generator-core.mjs","Phase 3 operator or deterministic seed review",[["~L-players-01",1]]],
-  ["backend/src/public-progression-snapshot.ts","Phase 4 versioned progression baseline digest verification",[["~L-progression-baseline-v1",1]]],
-  ["backend/src/preview.ts","Phase 4 security or preview transport",[["X-~U-Source-SHA",1]]],
+  ["backend/src/players-generator-core.mjs","Phase 3 operator or deterministic seed review",[]],
+  ["backend/src/public-progression-snapshot.ts","Phase 4 versioned progression baseline digest verification",[]],
+  ["backend/src/preview.ts","Phase 4 security or preview transport",[]],
   ["backend/tests/admin-calendar-command-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/admin-signed-contract-inspection-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["backend/tests/auth-boundaries-runtime.test.ts","Phase 4 security or preview transport",[["~L_admin_local",1],["~L_player_local",2]]],

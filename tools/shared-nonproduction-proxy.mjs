@@ -133,9 +133,10 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
    if(isTrainingTransportPath(path)&&typeof result.headers['x-csrf-token']==='string')out['X-CSRF-Token']=result.headers['x-csrf-token'];
   }
   if(publicRead&&/^\/api\/players\/[1-9][0-9]*$/.test(path)){
-     const canonical=result.headers['x-fc-cc-denomination'],legacy=result.headers['x-fa-cc-denomination'];
+     const canonical=result.headers['x-fc-cc-denomination'];
+      const unexpectedDenomination=Object.keys(result.headers).some(name=>/^x-[a-z0-9]+-cc-denomination$/i.test(name)&&name.toLowerCase()!=='x-fc-cc-denomination');
      const version='cc-denomination-v2';
-     if(canonical===version&&legacy===undefined)out['X-FC-CC-Denomination']=version;
+     if(canonical===version&&!unexpectedDenomination)out['X-FC-CC-Denomination']=version;
     }
   res.writeHead(result.status,out);res.end(result.body);return true;
  }catch{return fail(res)}

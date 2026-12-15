@@ -1,3 +1,5 @@
+import {deriveMatchSlotId} from '../../match-slot-domain.mjs';
+import type {DeterministicDomainVersion} from '../../deterministic-generation-domains.mjs';
 /**
  * Immutable public identity for a published match slot, independent of clubs,
  * results and presentation order. This does NOT publish a fixture: a protected
@@ -32,13 +34,11 @@ const identityPartPattern=/^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,127}$/;
 const matchIdPattern=/^m1_[0-9a-f]{32}$/;
 
 /** The first 128 bits of a domain-separated SHA-256 digest, encoded as hex. */
-export async function matchIdForSlot(key:MatchSlotKey):Promise<string> {
+export async function matchIdForSlot(key:MatchSlotKey,version:DeterministicDomainVersion=1):Promise<string> {
   if(!generationPattern.test(key.generation)||!Number.isSafeInteger(key.season)||key.season<1||
     !competitionPattern.test(key.competitionId)||!identityPartPattern.test(key.phaseId)||
     !identityPartPattern.test(key.slotId))throw new RangeError('Invalid match slot key');
-  const tuple=['football-architect-match-slot-v1',key.generation.toLowerCase(),key.season,key.competitionId,key.phaseId,key.slotId];
-  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(tuple))));
-  return 'm1_'+Array.from(bytes.slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
+  return deriveMatchSlotId(key,version);
 }
 
 export function isMatchId(value:string):boolean{return matchIdPattern.test(value);}
@@ -49,7 +49,7 @@ export function isMatchId(value:string):boolean{return matchIdPattern.test(value
  * ordinals again from a different/new draw or a user-facing sort order.
  */
 export async function assignLeagueMatchSlots(
-  fixtures:readonly LeagueFixtureSource[],generation:string,season:number,
+  fixtures:readonly LeagueFixtureSource[],generation:string,season:number,version:DeterministicDomainVersion=1,
 ):Promise<readonly LeagueMatchSlot[]> {
   const sourceIds=new Set<string>();
   for(const fixture of fixtures){
@@ -67,7 +67,7 @@ export async function assignLeagueMatchSlots(
     const ordinal=(ordinals.get(group)??0)+1;
     ordinals.set(group,ordinal);
     const slotId='round:'+fixture.round+':match:'+ordinal;
-    const matchId=await matchIdForSlot({generation,season,competitionId:fixture.competitionId,phaseId:'league',slotId});
+    const matchId=await matchIdForSlot({generation,season,competitionId:fixture.competitionId,phaseId:'league',slotId},version);
     return {sourceFixtureId:fixture.id,competitionId:fixture.competitionId,round:fixture.round,ordinal,slotId,matchId};
   }));
   if(new Set(result.map(r=>r.matchId)).size!==result.length)throw new RangeError('Duplicate match slot');

@@ -1,5 +1,7 @@
 # G10-PUBLIC-02 — Public Debug source exposure audit
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 **Current disposition (2026-10-18): PASS for the reviewed static-content and Debug capability exposure scope. PUBLIC DEBUG PUBLICATION REMAINS BLOCKED / NOT AUTHORIZED.**
 
 This section supersedes the earlier partial-review/HOLD conclusions below for the source and artifact scope identified here. Preserve those earlier records as historical evidence. This is an exposure review conclusion, not a deployment authorization, provider configuration certification, penetration test or guarantee against every possible vulnerability.

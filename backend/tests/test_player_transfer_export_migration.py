@@ -1,5 +1,6 @@
 """Offline transfer preparation never opens a remote DB or copies auth/session tables."""
 import json
+import hashlib
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -8,7 +9,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"tools"))
-from prepare_player_transfer import load_local_bundle, write_bundle
+from prepare_player_transfer import load_local_bundle, write_bundle, verify_bundle_digest
 
 
 class PlayerTransferExport(unittest.TestCase):
@@ -60,6 +61,8 @@ class PlayerTransferExport(unittest.TestCase):
         self.assertEqual(bundle["players"][0]["payload"]["id"],1)
         self.assertEqual(bundle["batches"][0]["account_id"],'secret-actor')
         self.assertEqual(bundle["remote_import_authorized"],False)
+        self.assertEqual(bundle["format"],"football-conductor-local-player-transfer-v2")
+        self.assertTrue(verify_bundle_digest(bundle))
         text=json.dumps(bundle)
         self.assertNotIn("never-export-this-verifier",text)
         self.assertNotIn("player_accounts",text)
@@ -67,6 +70,23 @@ class PlayerTransferExport(unittest.TestCase):
         write_bundle(bundle,file)
         self.assertEqual(json.loads(file.read_text()),bundle)
         with self.assertRaises(FileExistsError):write_bundle(bundle,file)
+
+    def test_v1_integrity_remains_readable_and_v2_is_the_only_writer(self):
+        current=load_local_bundle(self.source(),11)
+        historical={k:v for k,v in current.items() if k!="sha256"}
+        historical["format"]="football-architect-local-player-transfer-v1"
+        historical["sha256"]=hashlib.sha256(json.dumps(historical,sort_keys=True,
+            ensure_ascii=False,separators=(",",":")).encode("utf-8")).hexdigest()
+        self.assertTrue(verify_bundle_digest(historical))
+        self.assertNotEqual(historical["sha256"],current["sha256"])
+        self.assertEqual({k:v for k,v in historical.items() if k not in ("format","sha256")},
+                         {k:v for k,v in current.items() if k not in ("format","sha256")})
+        self.assertFalse(verify_bundle_digest(dict(historical,format="football-conductor-local-player-transfer-v2")))
+        self.assertFalse(verify_bundle_digest(dict(current,remote_import_authorized=True)))
+        self.assertFalse(verify_bundle_digest(dict(current,player_count=10)))
+        with self.assertRaisesRegex(ValueError,"canonical V2"):
+            write_bundle(historical,self.folder/"retired.json")
+        self.assertFalse((self.folder/"retired.json").exists())
 
     def test_refuses_legacy_identifiers_count_mismatch_and_bad_batch_receipt(self):
         with self.assertRaisesRegex(ValueError,"INTEGER PRIMARY KEY"):

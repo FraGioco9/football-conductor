@@ -8,7 +8,7 @@ import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.
 import {loadSeasonSnapshotAuthority} from '../../season-snapshot-authority.ts';
 import {canonicalHash} from '../../catalogue-snapshot.ts';
 import {abortUnless} from '../../atomic-guard.ts';
-import {requirePrivateProgressionContext,progressionDigest,type ProgressionContext} from './private-progression-context.ts';
+import {requireGenerationProgressionContext,progressionDomainDigest,type ProgressionContext} from './private-progression-context.ts';
 import {nextDailyBoundary,DAILY_MANIFEST_PAGE_SIZE} from './daily-event-policy.ts';
 type Row={player_id:number;origin:string;entry_season:number;payload_json:string;contract_id:number|null;club_key:string|null;initialized_id:number|null;ruleset_version:string|null;draw_key_version:string|null;key_check:string|null;ruleset_hash:string|null};
 const check=(c:unknown,m:string)=>{if(!c)throw Error(m);};
@@ -17,7 +17,7 @@ const population=`FROM generated_players p JOIN world_state w ON w.id=1
  WHERE p.entry_season<=w.season_number AND json_extract(p.payload_json,'$.career_status')='active'`;
 export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,context:ProgressionContext,afterPlayerId=0,limit=DAILY_MANIFEST_PAGE_SIZE){
  check(whole(afterPlayerId)&&whole(limit,1)&&limit<=DAILY_MANIFEST_PAGE_SIZE,'invalid daily inventory page');
- const boundary=nextDailyBoundary(source),world=await readWorld(db),bound=requirePrivateProgressionContext(context);
+ const boundary=nextDailyBoundary(source),world=await readWorld(db),bound=await requireGenerationProgressionContext(db,source.generation,context);
  check(JSON.stringify(world)===JSON.stringify(boundary.source),'stale daily inventory');
  const authority=await loadSeasonSnapshotAuthority(db,world);
  const stored=await db.prepare('SELECT generation,participants_hash,rules_hash,snapshot_json FROM seasons WHERE season_number=?').bind(world.seasonNumber).first<{generation:string;participants_hash:string;rules_hash:string;snapshot_json:string}>();
@@ -26,7 +26,7 @@ export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,cont
  const clubs=[...new Set(snapshot.bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>b.clubIds))].sort();
  check(clubs.length===256,'invalid active club membership');
  const active=new Set(clubs);
- const scopeHash=await progressionDigest(['fa-daily-admission-v1',boundary.eventId,world.revision,snapshotHash,clubs,bound.rulesetHash,bound.keyVersion,bound.keyCheck]);
+ const scopeHash=await progressionDomainDigest('admission',bound.domainVersion,[boundary.eventId,world.revision,snapshotHash,clubs,bound.rulesetHash,bound.keyVersion,bound.keyCheck]);
  const guards=[
   ...authority.guards,
   abortUnless(db,'SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=? AND season_number=? AND day=? AND phase=?',[world.generation,world.revision,world.seasonNumber,world.day,world.phase]),
@@ -56,7 +56,7 @@ export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,cont
  const selected=rows.slice(0,limit);
  const members=await Promise.all(selected.map(async row=>Object.freeze({
   playerId:row.player_id,originGeneration:row.origin,entrySeason:row.entry_season,
-  payloadHash:await progressionDigest(['fa-training-player-v1',row.payload_json]),
+  payloadHash:await progressionDomainDigest('trainingPlayer',bound.domainVersion,[row.payload_json]),
   initialization:row.initialized_id===null?'required' as const:'present' as const,
   contractId:row.contract_id,clubKey:row.club_key,
   trainingClub:boundary.training&&row.club_key!==null&&active.has(row.club_key)?row.club_key:null

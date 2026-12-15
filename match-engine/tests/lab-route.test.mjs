@@ -578,7 +578,7 @@ test('ME-01 rejects the retired LAB prefix and unknown canonical assets',async()
    assert.equal((await fetchLocal(server,'/__fa_match_engine__/'+file)).status,404,file);
    for(const prefix of ['__fa_match_engine__','__fc_match_engine__'])assert.equal(isAllowlistedPublicPath(prefix+'/'+file),false,file);
   }
-  for(const path of ['/__fa_match_engine__','/__fa_match_engine__/unknown','/__fc_match_engine__','/__fc_match_engine__/unknown'])assert.equal((await fetchLocal(server,path)).status,404,path);
+  for(const path of ['/__fa_match_engine__','/__fa_match_engine__/unknown','/__fc_match_engine__','/__fc_match_engine__/unknown','/__future_match_engine__','/__future_match_engine__/unknown','/__future_dev__/unknown'])assert.equal((await fetchLocal(server,path)).status,404,path);
   assert.equal(planPublicFiles().some(path=>/^__f[ac]_match_engine__\//.test(path)),false);
  }finally{await new Promise(resolve=>server.close(resolve));}
 });

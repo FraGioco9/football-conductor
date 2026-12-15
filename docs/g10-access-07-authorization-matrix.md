@@ -1,5 +1,7 @@
 # G10-ACCESS-07 — Individual authorization and protected-request acceptance matrix
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 **Status: DESIGN ONLY · NOT EXECUTED · G10 BLOCKED.**
 
 Baseline: `FraGioco9/football-architect` main `75331cbc2b0643a4a870f87cc5dadff4aa69ca52`. Read with G10-ACCESS-01, -04, -05 and -06 feasibility findings. This matrix is an acceptance specification, **not** evidence of Vercel authentication working.

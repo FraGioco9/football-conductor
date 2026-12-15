@@ -1187,7 +1187,7 @@ test('NAV-PERSIST-01 Player Detail owns its public request and refuses stale cro
  assert.equal(doc.documentElement.dataset.playerDetailView,undefined);
  const next=makeRoot(),disposeNext=window.fcMountPlayerDetail(next);
  assert.equal(requests.length,2);assert.equal(requests[1].url,'/api/players/43');
- const reply=id=>({ok:true,headers:{get:name=>name.toLowerCase()==='x-fc-cc-denomination'?'cc-denomination-v2':null},json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
+ const reply=id=>({ok:true,headers:new Headers({'x-fc-cc-denomination':'cc-denomination-v2'}),json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
  requests[1].resolve(reply(43));await new Promise(resolve=>setImmediate(resolve));
  assert.equal(doc.title,'Player 43 — Football Conductor');
  requests[0].resolve(reply(42));await new Promise(resolve=>setImmediate(resolve));
@@ -1253,7 +1253,7 @@ test('D12 static public progression shell renders all 20 named loading rows with
 });
 
 
-test('#1007 denomination reader tolerates mixed versions but rejects conflicting markers',()=>{
+test('#1007 denomination reader requires exactly the canonical protocol marker',()=>{
  const source=read('assets/player-detail.js');
  const start=source.indexOf('    const ccCanonical='),end=source.indexOf('    const data=await res.json();',start);
  assert.ok(start>=0&&end>start);
@@ -1265,6 +1265,8 @@ test('#1007 denomination reader tolerates mixed versions but rejects conflicting
   [{'x-fc-cc-denomination':'bad','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'bad'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2, cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-future-cc-denomination':'cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-unrelated':'value'},true,false],
  ]){
   const run=()=>runInNewContext(source.slice(start,end),{res:{headers:new Headers(values)}});
   if(canonical||legacy)assert.doesNotThrow(run);else assert.throws(run,/error/);

@@ -1,3 +1,4 @@
+import type {DeterministicDomainVersion} from '../../deterministic-generation-domains.mjs';
 /** Isolated F2 per-player atomic persistence; deliberately NO HTTP or calendar hook.
  * F4 must establish frozen event manifest/admission and world-wide barrier before
  * production use. F3 must combine Natural + Training into the same daily receipt. */
@@ -6,7 +7,7 @@ import {abortUnless} from '../../atomic-guard.ts';
 import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} from '../../player-market-value-index.ts';
 import type {InternalFootballer} from '../../footballer-public-projection.ts';
 import {PROGRESSION_ATTRIBUTES,type PrivateProgression} from './attribute-xp.ts';
-import {requirePrivateProgressionContext,progressionDigest,type ProgressionContext} from './private-progression-context.ts';
+import {requirePrivateProgressionContext,requireGenerationProgressionContext,progressionDomainDigest,type ProgressionContext} from './private-progression-context.ts';
 import {readPrivateProgressionSnapshot} from './private-progression-repository.ts';
 import {affectedWorldUpdates,dailyProgressionEventId,naturalNumericalRulesHash,prepareNaturalDevelopment,verifiedIntroductionBaseline,type DailyBoundary,type NaturalNumericalRules,type NaturalPlayer} from './natural-development.ts';
 import {validateProgressionAttributes} from './position-allocation.ts';
@@ -28,8 +29,8 @@ type BaselineRow={attributes_json:string};
 type DestinationMember={event_id:string;player_id:number;frozen_payload_json:string;frozen_xp_json:string;origin_generation:string;entry_season:number;prior_sequence:number;training_revision:number|null;training_config_json:string|null;contract_id:number|null;club_key:string|null;training_club:string|null;affiliation_episode:string|null;training_input_json:string|null;training_freeze_hash:string|null;request_hash:string;before_hash:string;after_hash:string;history_hash:string;derived_hash:string;change_count:number;scope_hash:string;phase:string;source_revision:number};
 type DestinationCommit={source:WorldV1;member:DestinationMember;training:TrainingNumericalRules};
 const destinationMember=(db:Database,eventId:string,playerId:number)=>db.prepare('SELECT m.*,d.scope_hash,d.phase,d.source_revision FROM progression_daily_manifest m JOIN progression_daily_events d ON d.event_id=m.event_id WHERE m.event_id=? AND m.player_id=?').bind(eventId,playerId).first<DestinationMember>();
-async function destinationRequestHash(eventId:string,revision:number,playerId:number,scopeHash:string,payloadHash:string,contractId:number|null,rulesetHash:string,naturalHash:string,trainingHash:string|null,inputJson:string|null,training:TrainingNumericalRules,beforeHash:string,afterHash:string,historyHash:string,derivedHash:string){
- return progressionDigest(['fa-destination-candidate-v2',eventId,revision,playerId,scopeHash,payloadHash,contractId,rulesetHash,naturalHash,trainingHash?[trainingHash,inputJson,training.version,training.mode,training.baseDailyUnits]:null,beforeHash,afterHash,historyHash,derivedHash]);
+async function destinationRequestHash(domainVersion:DeterministicDomainVersion,eventId:string,revision:number,playerId:number,scopeHash:string,payloadHash:string,contractId:number|null,rulesetHash:string,naturalHash:string,trainingHash:string|null,inputJson:string|null,training:TrainingNumericalRules,beforeHash:string,afterHash:string,historyHash:string,derivedHash:string){
+ return progressionDomainDigest('destinationCandidate',domainVersion,[eventId,revision,playerId,scopeHash,payloadHash,contractId,rulesetHash,naturalHash,trainingHash?[trainingHash,inputJson,training.version,training.mode,training.baseDailyUnits]:null,beforeHash,afterHash,historyHash,derivedHash]);
 }
 type CanonicalPlayer=InternalFootballer&{age:number;career_status:string;attributes:Record<string,number>;development_aptitude:number;secondary_positions:string[]};
 const check=(condition:unknown,message:string)=>{if(!condition)throw Error(message);};
@@ -40,8 +41,8 @@ function xpRows(state:PrivateProgression){
   return x?[{attribute,residual:x.residualUnits,threshold:x.thresholdUnits,sequence:x.sequence}]:[];
  });
 }
-async function stateHash(attributes:Attributes,state:PrivateProgression){
- return progressionDigest(['fa-progression-state-v1',state.identity.originGeneration,state.identity.playerId,state.rulesetVersion,PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]]),xpRows(state)]);
+async function stateHash(attributes:Attributes,state:PrivateProgression,domainVersion:DeterministicDomainVersion){
+ return progressionDomainDigest('state',domainVersion,[state.identity.originGeneration,state.identity.playerId,state.rulesetVersion,PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]]),xpRows(state)]);
 }
 function exactXpGuard(db:Database,playerId:number,state:PrivateProgression):Statement{
  const rows=xpRows(state);
@@ -70,7 +71,7 @@ type Joint={freeze:Awaited<ReturnType<typeof readFrozenTrainingInput>>;training:
 /** One planner shared by the existing isolated writer and the prospective
  * destination-day path. No second application of thresholds. */
 async function dailyPlanRulesHash(context:ProgressionContext,rules:NaturalNumericalRules){
- const legacyHash=await naturalNumericalRulesHash(rules);
+ const legacyHash=await naturalNumericalRulesHash(rules,requirePrivateProgressionContext(context).domainVersion);
  return requirePrivateProgressionContext(context).rules.version===PROGRESSION_RULESET_VERSION?calibratedDailyRulesHash(context,legacyHash):legacyHash;
 }
 async function prepareDailyPlan(player:NaturalPlayer,baseline:Attributes,stored:StoredProgression,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:{input:FrozenTrainingInput;training:TrainingNumericalRules}){
@@ -92,12 +93,13 @@ type PagePreparation={admission:AdmissionPage;cutoffs:Map<string,Awaited<ReturnT
 async function destinationEvidence(db:Database,playerId:number,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules,shared?:PagePreparation){
  check(whole(playerId,1),'invalid destination player');
  const next=nextDailyBoundary(source),boundary={...next.target,revision:source.revision};
+ const bound=await requireGenerationProgressionContext(db,source.generation,context),domainVersion=bound.domainVersion;
  const admission=shared?.admission??await readDailyAdmissionPage(db,next.source,context,playerId-1,1);
  const member=admission.members.find(m=>m.playerId===playerId);
  if(!member||member.playerId!==playerId||member.initialization!=='present')throw Error('player not initialized or admitted');
  const snapshot=await readPrivateProgressionSnapshot(db,playerId,boundary,context),stored=snapshot.stored;
  if(!stored)throw Error('player progression not initialized');
- check(member.payloadHash===await progressionDigest(['fa-training-player-v1',snapshot.first.payload_json]),'destination player changed');
+ check(member.payloadHash===await progressionDomainDigest('trainingPlayer',domainVersion,[snapshot.first.payload_json]),'destination player changed');
  const player=naturalPlayer(playerId,JSON.parse(snapshot.first.payload_json) as CanonicalPlayer);
  const reads=await db.batch([db.prepare('SELECT attributes_json FROM player_progression_baselines WHERE player_id=?').bind(playerId),db.prepare('SELECT * FROM player_progression_event_receipts WHERE player_id=? ORDER BY event_sequence DESC LIMIT 1').bind(playerId)]);
  const baseline=reads[0].results[0] as unknown as BaselineRow|undefined;
@@ -105,18 +107,17 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  if(!baseline)throw Error('missing introduction baseline');
  const baselineVector=JSON.parse(baseline.attributes_json) as Attributes;
  await verifiedIntroductionBaseline(stored,baselineVector);
- const beforeHash=await stateHash(player.attributes,stored.state);
+ const beforeHash=await stateHash(player.attributes,stored.state,domainVersion);
  if(last)check(last.after_hash===beforeHash&&last.world_generation===boundary.generation&&(last.season<boundary.season||(last.season===boundary.season&&last.day<boundary.day)),'progression history continuity conflict');
  else await verifiedIntroductionBaseline(stored,player.attributes);
  const cutoff=member.trainingClub===null?null:shared?await destinationTrainingMember(shared.cutoffs.get(member.trainingClub)!,playerId):await prepareDestinationTrainingInput(db,member.trainingClub,playerId,next.source);
  if(cutoff)check(cutoff.member.contractId===member.contractId&&cutoff.member.payloadHash===member.payloadHash,'destination cutoff changed');
  const plan=await prepareDailyPlan(player,baselineVector,stored,boundary,context,rules,cutoff?{input:cutoff.input,training}:undefined);
- const afterHash=await stateHash(plan.attributes,plan.state);
+ const afterHash=await stateHash(plan.attributes,plan.state,domainVersion);
  const history=plan.changes.map(c=>[c.attribute,c.before,c.after,c.sources.reduce((m,s)=>m|(1<<labels.indexOf(s)),0)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
- const historyHash=await progressionDigest(['fa-daily-history-v1',history]);
- const projectedDerivedHash=await progressionDigest(['fa-daily-projected-derived-v1',plan.worldUpdates]);
- const bound=requirePrivateProgressionContext(context);
- const requestHash=await destinationRequestHash(next.eventId,source.revision,playerId,admission.scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await dailyPlanRulesHash(context,rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
+ const historyHash=await progressionDomainDigest('history',domainVersion,[history]);
+ const projectedDerivedHash=await progressionDomainDigest('projectedDerived',domainVersion,[plan.worldUpdates]);
+ const requestHash=await destinationRequestHash(domainVersion,next.eventId,source.revision,playerId,admission.scopeHash,member.payloadHash,member.contractId,bound.rulesetHash,await dailyPlanRulesHash(context,rules),cutoff?.candidateHash??null,cutoff?JSON.stringify(cutoff.input):null,training,beforeHash,afterHash,historyHash,projectedDerivedHash);
  // Recheck the exact XP and payload rows; admission is reread to detect
  // affiliation/canonical scope drift. This is still not an atomic world freeze.
  const guards=[abortUnless(db,'SELECT 1 FROM generated_players p JOIN world_state w ON w.id=1 WHERE p.id=? AND p.payload_json=? AND w.generation=? AND w.revision=? AND w.season_number=? AND w.day=? AND w.phase=?',[playerId,snapshot.first.payload_json,source.generation,source.revision,source.seasonNumber,source.day,source.phase]),exactXpGuard(db,playerId,stored.state),...(cutoff?.guards??[]),
@@ -216,19 +217,19 @@ export async function commitIsolatedDestinationMember(db:Database,playerId:numbe
  const next=nextDailyBoundary(source),m=await destinationMember(db,next.eventId,playerId);
  if(!m||m.source_revision!==source.revision||!['Processing','Reconciliation','Completed'].includes(m.phase))throw Error('destination manifest not processing');
  if(m.phase!=='Processing'&&!(await receipt(db,playerId,next.eventId)))throw Error('destination manifest not processing');
- const b=requirePrivateProgressionContext(context);
+ const b=await requireGenerationProgressionContext(db,source.generation,context);
  const pin=await db.prepare('SELECT generation FROM progression_generation_pins WHERE generation=? AND ruleset_version=? AND draw_key_version=? AND key_check=? AND ruleset_hash=?').bind(source.generation,b.rules.version,b.keyVersion,b.keyCheck,b.rulesetHash).first();
  check(pin,'destination progression pin mismatch');
  return commitDailyEvent(db,playerId,{...next.target,revision:source.revision},context,rules,undefined,{source:next.source,member:m,training});
 }
 async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,context:ProgressionContext,rules:NaturalNumericalRules,joint?:Joint,destination?:DestinationCommit){
  check(whole(playerId,1)&&whole(boundary.revision),'invalid progression request');
- const eventId=dailyProgressionEventId(boundary),bound=requirePrivateProgressionContext(context);
+ const eventId=dailyProgressionEventId(boundary),bound=await requireGenerationProgressionContext(db,boundary.generation,context),domainVersion=bound.domainVersion;
  const naturalHash=await dailyPlanRulesHash(context,rules);
  const dm=destination?.member;
- const requestHash=dm?await destinationRequestHash(eventId,boundary.revision,playerId,dm.scope_hash,await progressionDigest(['fa-training-player-v1',dm.frozen_payload_json]),dm.contract_id,bound.rulesetHash,naturalHash,dm.training_freeze_hash,dm.training_input_json,destination!.training,dm.before_hash,dm.after_hash,dm.history_hash,dm.derived_hash):await progressionDigest(joint?
-  ['fa-isolated-joint-event-v1',playerId,eventId,boundary.revision,bound.keyVersion,bound.keyCheck,bound.rulesetHash,naturalHash,joint.freeze.freezeHash,joint.training.version,joint.training.mode,joint.training.baseDailyUnits]:
-  ['fa-isolated-natural-event-v1',playerId,eventId,boundary.revision,bound.keyVersion,bound.keyCheck,bound.rulesetHash,naturalHash]);
+ const requestHash=dm?await destinationRequestHash(domainVersion,eventId,boundary.revision,playerId,dm.scope_hash,await progressionDomainDigest('trainingPlayer',domainVersion,[dm.frozen_payload_json]),dm.contract_id,bound.rulesetHash,naturalHash,dm.training_freeze_hash,dm.training_input_json,destination!.training,dm.before_hash,dm.after_hash,dm.history_hash,dm.derived_hash):await (joint?
+  progressionDomainDigest('isolatedJointEvent',domainVersion,[playerId,eventId,boundary.revision,bound.keyVersion,bound.keyCheck,bound.rulesetHash,naturalHash,joint.freeze.freezeHash,joint.training.version,joint.training.mode,joint.training.baseDailyUnits]):
+  progressionDomainDigest('isolatedNaturalEvent',domainVersion,[playerId,eventId,boundary.revision,bound.keyVersion,bound.keyCheck,bound.rulesetHash,naturalHash]));
  if(dm)check(dm.request_hash===requestHash,'conflicting destination request');
  const prior=await receipt(db,playerId,eventId);
  if(prior){check(prior.request_hash===requestHash,'conflicting progression retry');return result(prior);}
@@ -239,7 +240,7 @@ async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,co
  check(snapshot.first.season_number===boundary.season&&snapshot.first.day===(destination?destination.source.day:boundary.day)&&snapshot.first.entry_season<=boundary.season,'stale or ineligible sporting boundary');
  const payload=JSON.parse(snapshot.first.payload_json) as CanonicalPlayer;
  const player=naturalPlayer(playerId,payload);
- const beforeHash=await stateHash(player.attributes,stored.state);
+ const beforeHash=await stateHash(player.attributes,stored.state,domainVersion);
  const last=await db.prepare('SELECT * FROM player_progression_event_receipts WHERE player_id=? ORDER BY event_sequence DESC LIMIT 1').bind(playerId).first<ReceiptRow>();
  if(last){
   check(last.after_hash===beforeHash&&last.world_generation===boundary.generation&&(last.season<boundary.season||(last.season===boundary.season&&last.day<boundary.day)),'progression history continuity conflict');
@@ -251,7 +252,7 @@ async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,co
  await verifiedIntroductionBaseline(stored,baselineVector);
  if(!last)await verifiedIntroductionBaseline(stored,player.attributes);
  check(!last||baseline,'missing progression baseline');
- if(joint)check(joint.freeze.member.payloadHash===await progressionDigest(['fa-training-player-v1',snapshot.first.payload_json]),'frozen training player changed');
+ if(joint)check(joint.freeze.member.payloadHash===await progressionDomainDigest('trainingPlayer',domainVersion,[snapshot.first.payload_json]),'frozen training player changed');
  const frozenInput=dm?.training_input_json?JSON.parse(dm.training_input_json) as FrozenTrainingInput:null;
  if(dm){
   check(dm.frozen_payload_json===snapshot.first.payload_json&&dm.frozen_xp_json===JSON.stringify(xpRows(stored.state))&&dm.before_hash===beforeHash&&dm.prior_sequence===sequence-1,'stale destination member');
@@ -270,10 +271,10 @@ async function commitDailyEvent(db:Database,playerId:number,boundary:Boundary,co
  const jointPlan=joint?{input:joint.freeze.input,training:joint.training}:frozenInput?{input:frozenInput,training:destination!.training}:undefined;
  const plan=await prepareDailyPlan(player,baselineVector,stored,boundary,context,rules,jointPlan);
  if(!jointPlan)check('naturalRulesHash' in plan&&plan.naturalRulesHash===naturalHash,'natural rules changed');
- const afterHash=await stateHash(plan.attributes,plan.state);
+ const afterHash=await stateHash(plan.attributes,plan.state,domainVersion);
  if(dm){
   const history=plan.changes.map(c=>[c.attribute,c.before,c.after,c.sources.reduce((m,s)=>m|(1<<labels.indexOf(s)),0)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
-  check(afterHash===dm.after_hash&&plan.changes.length===dm.change_count&&await progressionDigest(['fa-daily-history-v1',history])===dm.history_hash&&await progressionDigest(['fa-daily-projected-derived-v1',plan.worldUpdates])===dm.derived_hash,'destination plan changed');
+  check(afterHash===dm.after_hash&&plan.changes.length===dm.change_count&&await progressionDomainDigest('history',domainVersion,[history])===dm.history_hash&&await progressionDomainDigest('projectedDerived',domainVersion,[plan.worldUpdates])===dm.derived_hash,'destination plan changed');
  }
  const changed=plan.changes.length>0;
  const index=changed?await db.prepare('SELECT input_revision FROM player_market_values WHERE player_id=?').bind(playerId).first<{input_revision:number}>():null;
@@ -346,6 +347,7 @@ function expectedDailyUnit(m:DestinationMember):FrozenDailyUnit{
  * is repairable; conflicting receipt, private state or history fails closed. */
 async function observeDestination(db:Database,playerId:number,source:WorldV1,context:ProgressionContext){
  const next=nextDailyBoundary(source),m=await destinationMember(db,next.eventId,playerId);
+ const {domainVersion}=await requireGenerationProgressionContext(db,source.generation,context);
  if(!m||m.source_revision!==source.revision||!['Processing','Reconciliation','Completed'].includes(m.phase))throw Error('destination observation unavailable');
  const a=await readDailyAdmissionPage(db,source,context,playerId-1,1);
  check(a.scopeHash===m.scope_hash&&a.members[0]?.playerId===playerId&&a.members[0].contractId===m.contract_id&&a.members[0].clubKey===m.club_key&&a.members[0].trainingClub===m.training_club,'destination scope changed');
@@ -366,8 +368,8 @@ async function observeDestination(db:Database,playerId:number,source:WorldV1,con
  const update=marketValueIndexUpdate(playerId,index.input_revision,index.config_version,p);
  const projected=r&&m.change_count>0?affectedWorldUpdates(naturalPlayer(playerId,p),p.attributes):null;
  const indexReady=index.config_version===version&&index.market_value_cc===update.value;
- const projectedHash=await progressionDigest(['fa-daily-projected-derived-v1',projected]);
- const actual:ObservedUnit={playerId,stateHash:await stateHash(p.attributes,stored.state),historyHash:await progressionDigest(['fa-daily-history-v1',history]),derivedHash:indexReady?projectedHash:await progressionDigest(['fa-daily-stale-derived-v1',index]),receipt:r?{eventId:r.event_id,playerId,requestHash:r.request_hash,beforeHash:r.before_hash,afterHash:r.after_hash,changeCount:r.change_count,committedAtMs:r.committed_at_ms,trainingFreezeHash:m.training_freeze_hash}:null};
+ const projectedHash=await progressionDomainDigest('projectedDerived',domainVersion,[projected]);
+ const actual:ObservedUnit={playerId,stateHash:await stateHash(p.attributes,stored.state,domainVersion),historyHash:await progressionDomainDigest('history',domainVersion,[history]),derivedHash:indexReady?projectedHash:await progressionDomainDigest('staleDerived',domainVersion,[index]),receipt:r?{eventId:r.event_id,playerId,requestHash:r.request_hash,beforeHash:r.before_hash,afterHash:r.after_hash,changeCount:r.change_count,committedAtMs:r.committed_at_ms,trainingFreezeHash:m.training_freeze_hash}:null};
  const expected=expectedDailyUnit(m),status=classifyDailyUnit(next.eventId,expected,actual);
  if(r)check(projectedHash===expected.derivedHash,'canonical derived projection changed');
  const guards=[abortUnless(db,`SELECT 1 FROM generated_players p JOIN progression_daily_events d ON d.event_id=?

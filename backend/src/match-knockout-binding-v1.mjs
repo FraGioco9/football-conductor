@@ -1,3 +1,5 @@
+import {deriveMatchSlotId} from './match-slot-domain.mjs';
+import {readDeterministicGenerationDomains} from './deterministic-generation-domains.mjs';
 /** #613: independently check persisted resolved knockout match against published reservation.
  * Preliminary source binding only: the full progression replay remains required at cutover.
  * Never treats reserved slots or future participants as actual completed match results.
@@ -15,10 +17,7 @@ async function hashString(value){
  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 async function canonicalHash(value){return hashString(canonical(value))}
-async function publishedSlotId({generation,season,competitionId,phaseId,slotId}){
- const input=['football-architect-match-slot-v1',generation.toLowerCase(),season,competitionId,phaseId,slotId];
- return 'm1_'+(await hashString(JSON.stringify(input))).slice(0,32);
-}
+const publishedSlotId=deriveMatchSlotId;
 const GUARD_START='INSERT INTO world_state(id,generation) SELECT 2,? WHERE NOT EXISTS(';
 const FAIL_SENTINEL='00000000-0000-4000-8000-000000000000';
 const guard=(db,query,args)=>db.prepare(GUARD_START+query+')').bind(FAIL_SENTINEL,...args);
@@ -35,8 +34,9 @@ export async function resolvePublishedKnockoutV1(db,{match,world,published,conte
   slot.scheduled_day!==match.day||slot.source_hash!==match.sourceHash||
   !Number.isSafeInteger(slot.leg)||![1,2].includes(slot.leg)||!['neutral','higherOriginalTableRank'].includes(slot.home_policy))
   fail('published reservation');
+ const {matchSlotVersion}=await readDeterministicGenerationDomains(db,world.generation);
  const expectedSlot=await publishedSlotId({generation:world.generation,season:world.seasonNumber,
-  competitionId:match.competitionId,phaseId:slot.phase_id,slotId:slot.slot_id});
+  competitionId:match.competitionId,phaseId:slot.phase_id,slotId:slot.slot_id},matchSlotVersion);
  if(expectedSlot!==published.slot_match_id||slot.slot_id!=='tie:'+slot.tie_id+':leg:'+slot.leg)
   fail('slot identity');
  const tie=await db.prepare('SELECT generation,plan_hash,plan_json FROM season_knockout_ties WHERE season_number=? AND competition_id=? AND phase_id=? AND tie_id=?')
@@ -82,7 +82,7 @@ export async function resolvePublishedKnockoutV1(db,{match,world,published,conte
   if(!first||first.day>=match.day||first.homeClubId!==f.awayClubId||
     first.awayClubId!==f.homeClubId||plan.fixtures[0].leg!==1)fail('first leg chronology');
   const priorSlot=await publishedSlotId({generation:world.generation,season:world.seasonNumber,
-   competitionId:match.competitionId,phaseId:slot.phase_id,slotId:'tie:'+slot.tie_id+':leg:1'});
+   competitionId:match.competitionId,phaseId:slot.phase_id,slotId:'tie:'+slot.tie_id+':leg:1'},matchSlotVersion);
   const frozen=await db.prepare('SELECT public_match_id,slot_match_id,generation,season_number,day,fixture_id,algorithm_version,receipt_hash,receipt_json FROM match_lineup_result_receipts WHERE slot_match_id=? AND generation=? AND season_number=?')
    .bind(priorSlot,world.generation,world.seasonNumber).first();
   if(!frozen||frozen.slot_match_id!==priorSlot||frozen.generation!==world.generation||

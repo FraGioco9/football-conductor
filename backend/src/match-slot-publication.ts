@@ -1,3 +1,4 @@
+import {readDeterministicGenerationDomains} from './deterministic-generation-domains.mjs';
 /** Bulk match-slot publication. Called only inside the source's protected D1 batch. */
 import type {Database,Statement} from './database.ts';
 import type {Fixture} from './initial-schedule.ts';
@@ -29,7 +30,8 @@ export async function matchPublicationStatements(
   throw new RangeError('Invalid fixture publication');
  const byId=new Map(fixtures.map(f=>[f.id,f]));
  if(byId.size!==fixtures.length)throw new RangeError('Duplicate source fixture');
- const slots=await assignLeagueMatchSlots(fixtures,generation,season);
+ const {matchSlotVersion}=await readDeterministicGenerationDomains(db,generation);
+ const slots=await assignLeagueMatchSlots(fixtures,generation,season,matchSlotVersion);
  const groups=new Map<string,unknown[]>();
  for(const slot of slots){
   const fixture=byId.get(slot.sourceFixtureId)!;
@@ -63,7 +65,8 @@ export async function knockoutPublicationStatements(
  db:Database,generation:string,season:number,kind:PublicationKind,
  sourceHashes:ReadonlyMap<string,string>,publishedAt:number,
 ):Promise<Statement[]> {
- const slots=await buildKnockoutSlotReservations(generation,season,kind);
+ const {matchSlotVersion}=await readDeterministicGenerationDomains(db,generation);
+ const slots=await buildKnockoutSlotReservations(generation,season,kind,matchSlotVersion);
  const grouped=new Map<string,unknown[]>();
  for(const slot of slots){
   const sourceHash=sourceHashes.get(slot.competitionId);

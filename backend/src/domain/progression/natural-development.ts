@@ -1,9 +1,10 @@
+import type {DeterministicDomainVersion} from '../../deterministic-generation-domains.mjs';
 /** PRG-01/02/04/05 — isolated Natural Development plan.
  * This module prepares, but NEVER commits a sporting event. F3 combines source
  * allocations on a common pre-event snapshot; F4 owns official admission/barrier.
  * All numerical coefficients here are explicit provisional test inputs. */
 import {PROGRESSION_ATTRIBUTES,applyAttributeXP,type PrivateProgression} from './attribute-xp.ts';
-import {requirePrivateProgressionContext,progressionDigest,type ProgressionContext} from './private-progression-context.ts';
+import {requirePrivateProgressionContext,progressionDomainDigest,type ProgressionContext} from './private-progression-context.ts';
 import type {StoredProgression} from './private-progression-repository.ts';
 import {allocateNaturalExperience,createNaturalAllocationRules,validateProgressionAttributes,type NaturalAllocationRules} from './position-allocation.ts';
 import {calculatePositionSuitability} from '../../players-generator-core.mjs';
@@ -51,14 +52,14 @@ export function dailyProgressionEventId(boundary:DailyBoundary){
 export type HistoryBaseline=Readonly<{playerId:number;generation:string;season:number;day:number;attributes:Attributes;observedAtMs:number}>;
 /** Stable existing digest contract, reused by initialization fixtures.
  * Preserve the persisted domain separator and canonical attribute order. */
-export async function introductionAttributeHash(attributes:Attributes){
+export async function introductionAttributeHash(attributes:Attributes,domainVersion:DeterministicDomainVersion=1){
  validateProgressionAttributes(attributes);
- return progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]])]);
+ return progressionDomainDigest('baseline',domainVersion,[PROGRESSION_ATTRIBUTES.map(a=>[a,attributes[a]])]);
 }
 /** Reconstruct only the actual introduction vector when its F1 hash matches.
  * Never use current attributes to fabricate an older baseline after changes. */
 export async function verifiedIntroductionBaseline(stored:StoredProgression,attributes:Attributes):Promise<HistoryBaseline>{
- const actual=await introductionAttributeHash(attributes);
+ const actual=await introductionAttributeHash(attributes,stored.domainVersion??1);
  check(actual===stored.baseline.attributeHash,'unverified introduction baseline');
  return Object.freeze({playerId:stored.state.identity.playerId,generation:stored.baseline.generation,season:stored.baseline.season,day:stored.baseline.day,attributes:Object.freeze({...attributes}),observedAtMs:stored.initializedAtMs});
 }
@@ -88,19 +89,19 @@ export function affectedWorldUpdates(player:NaturalPlayer,attributes:Attributes,
 export async function prepareNaturalDevelopment(player:NaturalPlayer,stored:StoredProgression,boundary:DailyBoundary,context:ProgressionContext,rules:NaturalNumericalRules,destination?:Readonly<{division:Division;expectedAnnualRewardsBaseCc:number}>){
  const eventId=dailyProgressionEventId(boundary),r=createNaturalNumericalRules(rules);
  const bound=requirePrivateProgressionContext(context);
- check(player.careerStatus==='active'&&integer(player.playerId,1,Number.MAX_SAFE_INTEGER)&&player.playerId===stored.state.identity.playerId&&stored.drawKeyVersion===bound.keyVersion&&stored.state.rulesetVersion===bound.rules.version,'ineligible or mismatched natural player');
+ check(player.careerStatus==='active'&&integer(player.playerId,1,Number.MAX_SAFE_INTEGER)&&player.playerId===stored.state.identity.playerId&&stored.drawKeyVersion===bound.keyVersion&&stored.state.rulesetVersion===bound.rules.version&&(stored.domainVersion??1)===bound.domainVersion,'ineligible or mismatched natural player');
  const allocation=allocateNaturalExperience(naturalFactors(player.age,player.developmentAptitude,stored.timingQuantilePpb,r).grossUnits,player.attributes,player.primaryPosition,player.secondaryPositions,r.allocation);
  const next=await applyDailyProgressionAllocations(player,stored,context,[{source:'Natural Development',allocated:allocation.allocated}]);
  const changes:ProposedHistoryChange[]=next.changes.map(c=>({...c,sources:['Natural Development']}));
- const naturalRulesHash=await naturalNumericalRulesHash(r);
+ const naturalRulesHash=await naturalNumericalRulesHash(r,bound.domainVersion);
  // No committed timestamp or receipt fabricated. Only a proposed mutation.
  return {eventId,playerId:player.playerId,boundary:{...boundary},naturalRulesHash,allocation,attributes:next.attributes,state:next.state as PrivateProgression,changes,worldUpdates:changes.length?affectedWorldUpdates(player,next.attributes,destination):null};
 }
 
 /** Stable fingerprint of the complete provisional rules, independent of object key order. */
-export async function naturalNumericalRulesHash(rules:NaturalNumericalRules){
+export async function naturalNumericalRulesHash(rules:NaturalNumericalRules,domainVersion:DeterministicDomainVersion=1){
  const r=createNaturalNumericalRules(rules);
- return progressionDigest(['fa-natural-rules-v1',r.version,r.mode,r.baseDailyUnits,r.aptitudeScale,r.youthDecay,r.collapseRate,r.allocation.secondaryShareBps,[r.allocation.weights.essential,r.allocation.weights.support,r.allocation.weights.additional,r.allocation.weights.other,r.allocation.weights.outfieldKeeper]]);
+ return progressionDomainDigest('naturalRules',domainVersion,[r.version,r.mode,r.baseDailyUnits,r.aptitudeScale,r.youthDecay,r.collapseRate,r.allocation.secondaryShareBps,[r.allocation.weights.essential,r.allocation.weights.support,r.allocation.weights.additional,r.allocation.weights.other,r.allocation.weights.outfieldKeeper]]);
 }
 
 export type DailySource='Natural Development'|'Group Training'|'Individual Training';
@@ -109,7 +110,7 @@ export type DailySource='Natural Development'|'Group Training'|'Individual Train
  * No event admission or persistence authority here. */
 export async function applyDailyProgressionAllocations(player:NaturalPlayer,stored:StoredProgression,context:ProgressionContext,components:readonly Readonly<{source:DailySource;allocated:Readonly<Record<string,number>>}>[]){
  const bound=requirePrivateProgressionContext(context);
- check(player.careerStatus==='active'&&integer(player.playerId,1,Number.MAX_SAFE_INTEGER)&&player.playerId===stored.state.identity.playerId&&stored.drawKeyVersion===bound.keyVersion&&stored.state.rulesetVersion===bound.rules.version,'ineligible or mismatched daily player');
+ check(player.careerStatus==='active'&&integer(player.playerId,1,Number.MAX_SAFE_INTEGER)&&player.playerId===stored.state.identity.playerId&&stored.drawKeyVersion===bound.keyVersion&&stored.state.rulesetVersion===bound.rules.version&&(stored.domainVersion??1)===bound.domainVersion,'ineligible or mismatched daily player');
  const order:readonly DailySource[]=['Natural Development','Group Training','Individual Training'];
  const seen=new Set<DailySource>();
  for(const c of components){

@@ -33,6 +33,13 @@ it('purges all season state and retains admin access plus historical operation l
  const outcome=await resetWorld(db,session,resetRequest,'reset-full-command-00001',now);
  expect(outcome.world).toMatchObject({phase:'unstarted',seasonNumber:0,day:0,revision:0});
  expect(outcome.world.generation).not.toEqual(previousGeneration);
+ const pin=(generation:string)=>db.prepare('SELECT match_slot_version,progression_version FROM deterministic_generation_domains WHERE generation=?').bind(generation).first();
+ expect(await pin(previousGeneration)).toEqual({match_slot_version:1,progression_version:1});
+ expect(await pin(outcome.world.generation)).toEqual({match_slot_version:2,progression_version:2});
+ await expect(db.prepare('INSERT OR REPLACE INTO deterministic_generation_domains VALUES(?,1,1)').bind(outcome.world.generation).run()).rejects.toThrow();
+ await expect(db.prepare('UPDATE deterministic_generation_domains SET match_slot_version=1 WHERE generation=?').bind(outcome.world.generation).run()).rejects.toThrow();
+ await expect(db.prepare('DELETE FROM deterministic_generation_domains WHERE generation=?').bind(outcome.world.generation).run()).rejects.toThrow();
+ expect(await pin(outcome.world.generation)).toEqual({match_slot_version:2,progression_version:2});
  expect(await readWorld(db)).toEqual(outcome.world);
  await expect(resetWorld(db,session,resetRequest,'reset-full-command-00001',now)).rejects.toMatchObject({status:409});
  await expect(resetWorld(db,session,resetRequest,'reset-other-command-00001',now)).rejects.toMatchObject({status:409});
@@ -93,9 +100,11 @@ it('preserves committed generated players and their FK draft parents across Seas
 it('refuses missing confirmation and atomically rolls back failed reset audit',async()=>{
  await expect(resetWorld(db,session,{...cmd(),confirmation:'RESET'},'invalid-reset-00001',now)).rejects.toMatchObject({status:422});
  world=(await initializeAdministrativeEvents(db,session,cmd(),'reset-fail-events-00001',now)).world;
+ const pinsBefore=(await db.prepare("SELECT * FROM deterministic_generation_domains ORDER BY generation").all()).results;
  await db.prepare("CREATE TRIGGER prevent_reset_audit BEFORE INSERT ON admin_operations WHEN NEW.command='reset-world-v1' BEGIN SELECT RAISE(ABORT,'audit failure'); END").run();
  try{await expect(resetWorld(db,session,{...cmd(),confirmation:'RESET SEASON 0'},'reset-rollback-00001',now)).rejects.toMatchObject({status:503})}
  finally{await db.prepare('DROP TRIGGER prevent_reset_audit').run()}
+ expect((await db.prepare('SELECT * FROM deterministic_generation_domains ORDER BY generation').all()).results).toEqual(pinsBefore);
  expect(await readWorld(db)).toEqual(world);
  expect((await db.prepare('SELECT count(*) n FROM seasons').first()).n).toBe(1);
  expect((await db.prepare('SELECT count(*) n FROM season_admin_events').first()).n).toBe(8);

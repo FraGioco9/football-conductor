@@ -1,5 +1,7 @@
 # G10-ACCESS-01 — Protected Debug collaborator access gate
 
+> Historical design or acceptance evidence below is retained, not a current authorization or proof of the new contract. Current reserved FC protocol and protected development boundaries are documented separately. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 Status: **DESIGN ONLY — BLOCKED / NOT AUTHORIZED FOR PUBLICATION**.
 
 ## Decision and scope

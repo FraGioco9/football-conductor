@@ -60,12 +60,13 @@ it('saves an immutable appearance for every newly committed permanent ID, never 
   expect(snapshot.prompt_version).toBe('player-portrait-v4.2');
   expect(snapshot.body_profile).toBeDefined();
   expect(snapshot.appearance_fingerprint).toMatch(/^[a-f0-9]{16}$/);
+   expect(snapshot.identity_version).toBe(2);
   expect(profiles[i].status).toBe('pending');
   expect(profiles[i].asset_key).toBeNull();
   expect('portrait_prompt' in snapshot).toBe(false);
   expect('attributes' in snapshot).toBe(false);
   const expected=await buildFamilyV42PortraitSnapshotForPlayer({...player,
-   name_origins:resolveCatalogueNameOrigins(player)});
+   name_origins:resolveCatalogueNameOrigins(player)},2);
   expect(snapshot).toEqual(expected);
   // The portrait prompt is rendered directly from its immutable D1 snapshot,
   // without requiring an Admin HTTP endpoint.

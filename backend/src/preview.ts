@@ -97,7 +97,9 @@ export default {
    }
    const headers=new Headers(response.headers);headers.delete('Set-Cookie');
    // Only the configured build SHA can establish provenance; never forward asset claims.
-   headers.delete('X-FC-Source-SHA');headers.delete('X-FA-Source-SHA');
+   const claimedSourceHeaders:string[]=[];
+    headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-source-sha$/i.test(name))claimedSourceHeaders.push(name);});
+    for(const name of claimedSourceHeaders)headers.delete(name);
    headers.set('X-Content-Type-Options','nosniff');headers.set('X-Robots-Tag','noindex, nofollow');
    if(target.file!.endsWith('.html')||response.status!==200)for(const [key,value] of Object.entries(privateHeaders))headers.set(key,value);
    if(env.PREVIEW_SOURCE_SHA&&/^[a-f0-9]{40}$/.test(env.PREVIEW_SOURCE_SHA))headers.set('X-FC-Source-SHA',env.PREVIEW_SOURCE_SHA);
