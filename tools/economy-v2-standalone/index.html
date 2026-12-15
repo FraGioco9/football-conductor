@@ -528,6 +528,63 @@ function addClaim(s,id,p,c,kind,amount,fx){
  need(!s.claims.some(x=>x.id===id),"duplicate claim");
  s.claims.push({id,player:p,club:c,kind,due:s.season,amount});club(s,c).debt+=amount;fx.newDebt+=amount;
 }
+// Run mandatory career and affiliation changes on a private copy. Opening
+// status, options and financial activation are independent admission gates.
+function prepareOpeningRoster(s,opening,receipt){
+ const draft=structuredClone(s),at={season:opening.season,day:1},changes=[];
+ const activeIds=s.players.filter(p=>p.active).map(p=>p.id).sort(cmp);
+ const supplied=opening.tenure.map(row=>row.id).sort(cmp);
+ need(JSON.stringify(activeIds)===JSON.stringify(supplied),"complete opening career evidence");
+ const exercised=opening.tenure.filter(row=>row.exercisedOption&&!row.retires).map(row=>row.id).sort(cmp);
+ if(exercised.length)return {status:"HOLD",reason:"exercised option authority",players:exercised};
+ for(const row of opening.tenure){
+  const p=player(draft,row.id);
+  need(row.age===p.age+1&&typeof row.retires==="boolean","opening career identity");
+  const prior={owner:p.owner,sportingClub:p.sportingClub,registered:p.registered};
+  p.age=row.age;
+  if(row.retires){
+   need(row.salaryFactor===null,"retired factor");
+   p.active=false;p.available=false;p.registered=false;p.owner=null;p.contract=null;p.loan=null;p.deferredRenewal=null;
+   continuity(p,null,at,receipt);
+  }else{
+   need(typeof row.salaryFactor==="string","opening salary factor");p.salaryFactor=row.salaryFactor;
+   const expired=p.contract!==null&&p.contract.endSeason<at.season;
+   if(expired){
+    const renewal=p.deferredRenewal?.startSeason===at.season?p.deferredRenewal:null;
+    if(renewal){
+     const bound=draft.pending.filter(x=>x.player===p.id&&x.kind==="renewal"&&x.binding&&x.club===p.owner&&
+      x.at.season===at.season&&x.at.day===1&&E.serialize(x.contract)===E.serialize(renewal));
+     need(bound.length===1,"deferred renewal authority");release(draft,bound[0]);
+    }
+    p.contract=renewal;p.deferredRenewal=null;
+    if(!renewal)p.owner=null;
+   }
+   if(expired||p.loan&&p.loan.endSeason<at.season){
+    p.loan=null;continuity(p,p.owner,at,receipt);
+   }
+  }
+  if(!p.active||p.owner!==prior.owner||p.sportingClub!==prior.sportingClub){
+   cancelNonbinding(draft,p);
+   // Settlement of any invalidated binding promise is part of G1 admission.
+   // Preserve the actual holds until that transaction is authorized.
+  }
+  changes.push({id:p.id,age:p.age,active:p.active,available:p.available,salaryFactor:row.salaryFactor,
+   owner:p.owner,sportingClub:p.sportingClub,registered:p.registered,contract:p.contract,
+   loan:p.loan,continuity:p.continuity??null,deferredRenewal:p.deferredRenewal??null});
+ }
+ const remaining=new Set(draft.pending.map(x=>x.id));
+ const releasedRenewals=s.pending.filter(x=>x.kind==="renewal"&&!remaining.has(x.id)).map(x=>x.id);
+ const careers=new Map(changes.map(row=>[row.id,row]));
+ const invalidated=draft.pending.filter(x=>{
+  const row=careers.get(x.player);
+  return row&&(!row.active||x.kind==="transfer"&&row.owner!==x.seller);
+ }).map(x=>({id:x.id,club:x.club,held:x.held}));
+ const counts=new Map();
+ for(const p of draft.players)if(p.active&&p.sportingClub!==null)
+  counts.set(p.sportingClub,(counts.get(p.sportingClub)??0)+1);
+ const overCapacity=[...counts].filter(([,count])=>count>35).map(([id,count])=>({id,physical:count}));
+ return {status:"PROJECTED",changes,releasedRenewals,invalidated,overCapacity};
+}
 function settleAnnual(s,e,prepared,fx){
  need(s.day===56&&s.dayAccrued===false&&!s.accountingClosed,"transition only");
  const close=s.knockoutClose;
@@ -573,6 +630,7 @@ function settleAnnual(s,e,prepared,fx){
  const opening=prepared.opening;
  need(opening?.status==="HOLD"||opening?.status==="PROJECTED"&&opening.source===close.digest&&opening.season===s.season+1,"opening projection evidence");
  s.nextSeasonProjection=structuredClone(opening);
+ if(opening.status==="PROJECTED")s.nextSeasonRoster=prepareOpeningRoster(s,opening,e.id);
  s.accountingClosed=true;
 }
 function transferEffect(s,p,x,at,fx){

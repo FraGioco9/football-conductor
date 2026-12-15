@@ -86,10 +86,16 @@ export async function prepareNextSeason(state,close){
   complete:day.events.every(e=>/^(?:N(?:0[1-9]|[12][0-9]|30)|I0[1-6])$/.test(e.marker)),
   markers:day.events.map(e=>e.marker),
  }));
+ const hazardByAge=[2,5,12,25,45,70,90,100];
  const tenure=await Promise.all(state.players.filter(p=>p.active).map(async p=>{
+  const age=p.age+1;
+  need(Number.isSafeInteger(age)&&age>=17,'opening career age');
+  const hazard=age<33?0:hazardByAge[Math.min(age,40)-33];
+  const retires=hazard===100||(hazard>0&&
+   await globalThis.ECOV2.bounded(state.seed,'career-retirement',[p.id,season],0,100)<hazard);
   const expires=p.contract!==null&&p.contract.endSeason<season;
   const renewal=expires&&p.deferredRenewal?.startSeason===season?p.deferredRenewal:null;
-  return {id:p.id,age:p.age+1,salaryFactor:await seasonalFactor(state.seed,p.id,season),
+  return {id:p.id,age,retires,salaryFactor:retires?null:await seasonalFactor(state.seed,p.id,season),
    contract:expires?renewal:p.contract,owner:expires&&!renewal?null:p.owner,
    loanEnding:p.loan!==null&&p.loan.endSeason<season,exercisedOption:p.loan?.option?.exercised===true};
  }));
