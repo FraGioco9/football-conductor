@@ -1,7 +1,8 @@
 // SE-03A: one validated modern scenario boundary, not a new physics engine.
-// Existing adapters are transitional until SE-03B/D and SE-04.
+// UNI-03: one admitted modern route; raw adapters remain explicit compatibility inputs.
 import {createControlledActionLab,resolveInlineActionLabOptions} from './action-labs.mjs';
 import {CANONICAL_PHYSICS_PROFILE} from './core.mjs';
+import {createExclusiveModernSession,assertFreshModernAdmission} from './canonical-runtime.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE} from './native-fundamental-mask.mjs';
 import {createNativeFullFieldSession} from './full-field-session.mjs';
 import {CARRY_MOVEMENT_LABS} from './lab-exercise-policy.mjs';
@@ -63,12 +64,17 @@ export const MODERN_LAB_SELECTIONS=Object.freeze(MODERN_LAB_GROUPS.flatMap(([,en
 const visible=new Set(MODERN_LAB_SELECTIONS);
 if(visible.size!==MODERN_LAB_SELECTIONS.length)throw new Error('Duplicate modern scenario');
 const validated=new WeakSet();
+// Read-only identity check for the shared admission owner; copies cannot
+// obtain a token, and the token is never returned to a caller.
+export function isValidatedModernScenario(descriptor){return validated.has(descriptor);}
 
 // Metadata stays outside the descriptor. fixtureId is the transitional
 // initial-state lookup; later slices must remove its mechanics dependence.
 export function describeModernScenario(selection,input={}){
  if(!input||Object.getPrototypeOf(input)!==Object.prototype||
-    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating'].includes(k)))
+    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating'].includes(k)||
+     !Object.hasOwn(Object.getOwnPropertyDescriptor(input,k),'value')||
+     !Object.prototype.propertyIsEnumerable.call(input,k)))
   throw new TypeError('Unknown modern scenario input');
  const {side='home',variantIndex=0,carryRating=null}=input;
  if(!['home','away'].includes(side)||!Number.isSafeInteger(variantIndex)||
@@ -100,15 +106,23 @@ export function describeModernScenario(selection,input={}){
  return descriptor;
 }
 
-// Single modern construction boundary, explicitly delegating to current
-// adapters. Direct research/archive APIs remain intact. No physical
-// overrides accepted here. Shared live step extraction is SE-03B.
+// A validated modern descriptor admits exactly one original runtime.
+// Compatibility adapters cannot replace the admitted session or supply
+// a legacy profile. No physical overrides are accepted at this boundary.
 export function createCanonicalScenarioSession(RAPIER,descriptor){
  if(!validated.has(descriptor))throw new TypeError('Validated modern scenario descriptor required');
+ return createExclusiveModernSession(RAPIER,descriptor);
+}
+
+// Internal fixed construction dispatch. Direct calls without the exact
+// live admission are rejected before creating a native world.
+export function constructAdmittedModernAdapter(RAPIER,descriptor,modernAdmission){
+ assertFreshModernAdmission(modernAdmission,descriptor);
  const {kind,fixtureId,side,variantIndex,intent,attributes}=descriptor;
- if(kind==='movement')return createControlledMovementLab(RAPIER,fixtureId,{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE});
- if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE});
+ if(kind==='movement')return createControlledMovementLab(RAPIER,fixtureId,{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,modernAdmission});
+ if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,modernAdmission});
  return createControlledActionLab(RAPIER,fixtureId,{
+  modernAdmission,
   canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,
   shotSide:side,variantIndex,shotProfile:intent.shotProfile??'power',
   firstTimeShot:intent.firstTime,movingGroundReceiver:intent.movingReceiver,
@@ -118,6 +132,12 @@ export function createCanonicalScenarioSession(RAPIER,descriptor){
   nativeSoleBrakeTrial:intent.carryMovement==='brake',
   soloCarryLockedPhase:intent.carryPhase,soloCarryPlayerAttributes:attributes
  });
+}
+
+// A non-UI modern consumer (including private 11v11) must use exactly the
+// same descriptor admission, not raw diagnostic constructor options.
+export function createModernSessionFromSelection(RAPIER,selection,input={}){
+ return createCanonicalScenarioSession(RAPIER,describeModernScenario(selection,input));
 }
 
 // UI projection only. Parsing the modern selection belongs to the validated

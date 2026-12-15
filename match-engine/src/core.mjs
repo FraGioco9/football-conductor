@@ -1647,6 +1647,32 @@ export function createEngine(RAPIER, input = {}, {
     }
   }
   return Object.freeze({scenario, ballProperties, snapshot, angularVelocity, step, dispose,
+    ...(canonicalPhysics?{canonicalFutureStateSnapshot:()=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     // Exact same-build native serialization, not reconstructed kinematics.
+     // Copy the WASM result; callers cannot mutate the actual world.
+     return structuredClone({worldBytes:world.takeSnapshot().slice(),scenario,diagnosticOptions,
+      diagnosticNativeHalfTicks,diagnosticNativeOpeningRequired,diagnosticPeriodAuthorityEnabled:diagnosticPeriodAuthority!==null,
+      nativeFundamentals,aerialSurfaces,restartMask,groundSurfaceMode,contactMaterial,
+      tick,keeperSingleShotTick,curledShotFlight,basicRestartTick,sharedCollisionEventsLastTick,sharedForceEventsLastTick,
+      nativeRestartPending,nativeRestartTake,nativeMatchFrame,nativePlayedTicks,nativeOpeningPlacement,nativeOpeningTake,
+      nativeHalfPlacement,nativeHalfTake,nativeAttackPolarity,diagnosticFirstEnd,diagnosticFinalEnd,
+      b06bOpeningKickoff,b06bHalftimePlacement,b06bKickoff,b06bGoalPending,b06bGoalLastTick,b06bGoalPausedTicks,
+      b05bOutboundAction,b05bTake,b05bRestartTicket,recorderShot,
+      action:actionExecutor?.canonicalFutureStateSnapshot()??null,
+      shoes:shoeBridge?.canonicalFutureStateSnapshot()??null,
+      body:smallBodyGuard?.canonicalFutureStateSnapshot()??null,
+      control:collectiveObserver?.canonicalFutureStateSnapshot()??null,
+      duel:duelTransition?.canonicalFutureStateSnapshot()??null,
+      keepers:keeperDives.map(keeper=>keeper.canonicalFutureStateSnapshot()),
+      carry:carryContactObserver?.canonicalFutureStateSnapshot()??null,
+      referee:nativeMatchReferee?.canonicalFutureStateSnapshot()??null,
+      throwHands:nativeThrowHands?.canonicalFutureStateSnapshot()??null});
+    }}:{}),
+    ...(canonicalPhysics?{canonicalRecorderFutureStateSnapshot:()=>{
+     if(disposed)throw new Error('Engine has been disposed');
+     return canonicalActionRecorder.canonicalFutureStateSnapshot();
+    }}:{}),
     canonicalActionJournalSnapshot:(asOfTick)=>{
      if(disposed)throw new Error('Engine has been disposed');
      return canonicalActionRecorder.snapshot(asOfTick);

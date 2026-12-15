@@ -3587,6 +3587,24 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
   return lastPhysicalReconciliation;
  }
  return Object.freeze({
+  canonicalFutureStateSnapshot:()=>structuredClone({tick,players,configuration:options,
+   activeIds:activeObstacleIds===null?null:[...activeObstacleIds],
+   originalFixture:movementSession?.fixture??null,nativeFundamentals:boundNativeFundamentals,
+   canonicalBehaviorProfile:movementSession?.canonicalBehaviorProfile??null,
+   lastSmallSidedMovementDecisions,currentSoloCarryPhase,
+   duelSlide,duelShoulder,duelInterception,blockApproach,defensiveDecision,nativeSlides,nativeShoulders,nativeAttackPolarity,
+   nativePeriodSwitched,nativeHalfRoutes,nativeHalfFormationPhase,b06bGoalKickoffTarget,movingGroundPassReleased,
+   physicallyAppliedResponses,lastPhysicalReconciliation,smallBodyFeedbackTick,smallBodyPrior,smallSidedPhysicalFeedback,
+   lastFeedbackSource,lastFeedbackReconciledTick,lastNativeShoeFrame,shoePositionClamps,shoeHeadingClamps,shoeFeedbackRejects,
+   lastBall,goalkeeperDiveIntent,goalkeeperDiveIntentTicks,pressers,pressSwitches,opposingPressConvergence,
+   actualContestActiveTicks,actualContestStarts,m32ChallengerReachedTick,m32BallReachActiveTicks,m32ClosestTruePlayerBallGapM,m32BallReachLast,
+   secondaryPressSupport,secondaryPressSwitches,secondaryPressActiveTicks,coverers,coverSwitches,screens,screenSwitches,
+   supports,supportSwitches,recoveries,recoverySwitches,balances,balanceSwitches,lineResponses,clearanceNeighbors,clearanceSwitches,
+   stallEvidence,detourBlockers,detourSides,detourProgress,detourLastMovement,detourBackwardTicks,detourCompletions,
+   rejoinHandoffTicks,rejoinHandoffStarts,handoffCrowding,handoffCrowdingCancels,detourRejoin,detourAbandons,detourCooldown,
+   detourActivations,alternateDetourRoutes,crossingOffsets,activeCrossingIds:[...activeCrossingIds],crossingIntent,lineOffsets,
+   directedContactRelease,directedStallTicks,directedBlockedTicks,directedLastBall,directedBallAnchor,directedAnchorTick,
+   lastCarryDirectionRequest,pendingCarryReversal}),
   snapshot,step,reset:()=>createPlayerMovement(boundNativeFundamentals===null?options:{...options,researchNativeFundamentals:boundNativeFundamentals}),
   ...(boundNativeFundamentals!==null?{nativeFundamentalsSnapshot:()=>boundNativeFundamentals}:{}),
   ...(options.researchB06bGoalRestartEnabled===true?{

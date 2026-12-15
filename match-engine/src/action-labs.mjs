@@ -176,7 +176,7 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false,canonicalPhysicalProfile=null,canonicalBehaviorProfile=null
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false,canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
@@ -484,7 +484,7 @@ export function createControlledActionLab(RAPIER,id,{
    ...(reachExperiment?{researchControlChallengerReach:true}:{})
  }:selectedCarrySide?{
   researchCarrySide:selectedCarrySide,researchCarryBall:initial
- }:{});
+ }:{},modernAdmission);
  const {engine,mover}=runtime;
  let firstPhysicalPassAction=null;
  let disposed=false,firstRealPass=null,count=0,history=Object.freeze([]);
@@ -1295,7 +1295,7 @@ export function createControlledActionLab(RAPIER,id,{
   return latest;
  }
  function dispose(){if(!disposed){disposed=true;runtime.dispose();}}
- return Object.freeze({spec,focus,shotSide:selectedShotSide,
+ return runtime.bindSession({spec,focus,shotSide:selectedShotSide,
   shotLane:selectedShotSide?shotLane:null,
   carrySide:selectedCarrySide,
   controlScene:spec.mode==='control'?effectiveControlScene:null,
@@ -1308,7 +1308,19 @@ export function createControlledActionLab(RAPIER,id,{
   groundLeadDeliverySnapshot:()=>engine.groundLeadDeliverySnapshot(),
   ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
   canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
-  canonicalActionJournalLatest:engine.canonicalActionJournalLatest});
+  canonicalActionJournalLatest:engine.canonicalActionJournalLatest},()=>({
+   firstPhysicalPassAction,firstRealPass,count,history,intentCarryImpulseCount,soloReadout,
+   shotTrace,blockedShotObservation,receivingContact,blockAudit,previousBlockBall,
+   interceptionAudit,passPairAudit,previousPassBall,crossPairAudit,previousCrossBall,
+   shotSoloAudit,firstOpposingShoe,carryTrace,physicalRestart,b05bOutKick,b05bTake,
+   collectiveCounts,collectiveSolverCarryTouches,headerAudit,headerCrossAudit,
+   aerialControlAudit,aerialDuelAudit,loftedPassAudit,volleyAudit,highClaimAudit,
+   priorRecordedBallVelocity,carryMovementMeasurements,carryTurnEpisode,priorCarryIntent,
+   referee:refereeObserver?.canonicalFutureStateSnapshot()??null,
+   timeline:matchTimelineObserver?.canonicalFutureStateSnapshot()??null,
+   decision:decisionObserver.canonicalFutureStateSnapshot(),continuity:continuityObserver.canonicalFutureStateSnapshot(),
+   shield:shieldObserver?.canonicalFutureStateSnapshot()??null,keeperShot:latest.keeperShotAudit??null
+  }));
 }
 // Compatibility for existing diagnostic test consumers.
 export {projectActiveLabDecisions,carryRunwayFinished,projectCanonicalLabActions,

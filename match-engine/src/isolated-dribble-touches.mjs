@@ -179,7 +179,8 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
    keeperHold:null,keeperDistribution:null});
   return latest;
  }
- const observer=Object.freeze({snapshot:()=>latest,observe,clearForDeadBall});
+ const observer=Object.freeze({snapshot:()=>latest,observe,clearForDeadBall,
+  canonicalFutureStateSnapshot:()=>structuredClone({witness,delivery,getUpUntil,shoulderByPlayer,lastInterventions,lastBlock,blockCount,latest})});
  nativeControlObserverBindings.set(observer,{activeIds:[...activeIds],outfieldIds:[...outfieldIds],mask});
  return observer;
 }
@@ -377,7 +378,8 @@ export function observeDribbleShield(attacker,defender,b){
 export function createDribbleShieldObserver(side){
  const ids=[side+'-10',opposite(side)+'-2'];
  let samples=0,retainedTouches=0,priorShieldTick=null,latest=null,lastCarrier=null;
- return Object.freeze({observe({tick,players,ball,starts,bodyStarts,action,carrierId=ids[0]}){
+ return Object.freeze({canonicalFutureStateSnapshot:()=>structuredClone({samples,retainedTouches,priorShieldTick,latest,lastCarrier}),
+  observe({tick,players,ball,starts,bodyStarts,action,carrierId=ids[0]}){
   const attackerId=ids.includes(carrierId)?carrierId:ids[0],defenderId=ids.find(id=>id!==attackerId);
   if(lastCarrier!==attackerId)priorShieldTick=null;
   lastCarrier=attackerId;
@@ -897,7 +899,10 @@ export function createDribbleTransitionObserver(side,profile='mixed',sharedContr
   latest=Object.freeze({tick,profile,phase,carrierId,candidateId,sourceTick,lastIntervention,getUpUntil,lastShoulder,shoulderContacts,recoveries,regains,changes,recovered,regained,ballControl,officialPossession:false});
   return latest;
  }
- return Object.freeze({observe,snapshot:()=>latest});
+ return Object.freeze({observe,snapshot:()=>latest,
+  canonicalFutureStateSnapshot:()=>structuredClone({carrierId,candidateId,candidateTick,sourceTick,lastIntervention,recoveries,regains,
+   changes,getUpUntil,lastShoulder,shoulderContacts,priorShoulderPair,latest,
+   control:controlObserver.canonicalFutureStateSnapshot()})});
 }
 // Same contact decision for both actors. Loose ball may be collected.
 export function chooseSharedDuelTouch({player,opponent,ballPosition:b,ballVelocity:v,transition,slide,defensiveDecision=null,variantIndex,tick,allowedFundamentals=null,pairedPhysicalSource=false,nativeCarryProposal=null}){

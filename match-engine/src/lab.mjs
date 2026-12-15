@@ -1,29 +1,42 @@
 import {createEngine, initializeRapier, PRESETS, canonicalSnapshot, FIXED_DT, toGroundClearance} from '/__fc_match_engine__/core.mjs';
 import {drawPitchMarkings,pickObservedPlayerAtCanvasPixel,drawLabBallMarker,LAB_MARKER_RADII_PX} from '/__fc_match_engine__/pitch-markings.mjs';
 import {createPlayerMovement,currentObservedPlayerAssignments} from '/__fc_match_engine__/player-movement.mjs';
-import {measureBounceHistory,FIFA_TURF_QUALITY_PRO_REFERENCE_M} from '/__fc_match_engine__/rebound-metrics.mjs';
 import {formatNumericValue,stepNumericValue,speedToKmh,speedFromKmh}
  from '/__fc_match_engine__/numeric-controls.mjs';
-import {runPhysicsDiagnostics,BOUNCE_OBSERVATION_SECONDS,ROLL_OBSERVATION_SECONDS,SPIN_OBSERVATION_SECONDS} from '/__fc_match_engine__/physics-diagnostics.mjs';
 import {speedDependentDragCd as speedDependentDragCdForPlot} from '/__fc_match_engine__/aerodynamics.mjs';
-import {reviewAerodynamicCandidate} from '/__fc_match_engine__/aero-model-review.mjs';
-import {runSpinAxisDiagnostics} from '/__fc_match_engine__/spin-axis-qa.mjs';
-import {runSpinDecayDiagnostics} from '/__fc_match_engine__/spin-decay-qa.mjs';
-import {reviewSpinRetentionEvidence} from '/__fc_match_engine__/spin-retention-evidence.mjs';
-import {reviewLiftInputContributions} from '/__fc_match_engine__/lift-input-qa.mjs';
-import {runContactImpactDiagnostics} from '/__fc_match_engine__/contact-impact-qa.mjs';
 import {projectActiveLabDecisions,projectCanonicalLabActions,carryRunwayFinished} from '/__fc_match_engine__/lab-observation.mjs';
 import {carryMovementLabIntent,isCarryTurnLab,keeperSingleShotFinished as observedKeeperFinished,carryPaceExerciseFinished} from '/__fc_match_engine__/lab-exercise-policy.mjs';
 import {MODERN_LAB_GROUPS,describeModernScenario,describeModernInlineScene,createCanonicalScenarioSession} from '/__fc_match_engine__/canonical-scenario.mjs';
-import {ARCHIVE_LAB_GROUPS,describeArchiveInlineScene,createArchiveInlineSession,mountControlledActionLabs,mountControlledMovementLabs} from '/__fc_match_engine__/archive-lab-ui.mjs';
+import {isAdmittedModernSession} from '/__fc_match_engine__/canonical-runtime.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from '/__fc_match_engine__/small-sided-lab-scenarios.mjs';
 import {LAB_SHOT_LABELS} from '/__fc_match_engine__/lab-shot-calibration.mjs';
 import {RUNNING_LAB_SCENARIOS} from '/__fc_match_engine__/running-capacity.mjs';
-import {prepareFlightPlaybackPair,sampleFlightPlaybackPair,flightPlaybackWallTime} from '/__fc_match_engine__/flight-playback.mjs';
 
 const byId = id => document.getElementById(id);
 const archiveMode=new URLSearchParams(location.search).get('lab')==='archive'||
   ['#actions','#movement'].includes(location.hash);
+// Only an explicit historical route loads or mounts Archive authority.
+const {ARCHIVE_LAB_GROUPS,describeArchiveInlineScene,createArchiveInlineSession,
+ mountControlledActionLabs,mountControlledMovementLabs}=archiveMode?
+ await import('/__fc_match_engine__/archive-lab-ui.mjs'):{};
+const {measureBounceHistory,FIFA_TURF_QUALITY_PRO_REFERENCE_M}=archiveMode?
+ await import('/__fc_match_engine__/rebound-metrics.mjs'):{};
+const {runPhysicsDiagnostics,BOUNCE_OBSERVATION_SECONDS,ROLL_OBSERVATION_SECONDS,SPIN_OBSERVATION_SECONDS}=archiveMode?
+ await import('/__fc_match_engine__/physics-diagnostics.mjs'):{};
+const {reviewAerodynamicCandidate}=archiveMode?
+ await import('/__fc_match_engine__/aero-model-review.mjs'):{};
+const {runSpinAxisDiagnostics}=archiveMode?
+ await import('/__fc_match_engine__/spin-axis-qa.mjs'):{};
+const {runSpinDecayDiagnostics}=archiveMode?
+ await import('/__fc_match_engine__/spin-decay-qa.mjs'):{};
+const {reviewSpinRetentionEvidence}=archiveMode?
+ await import('/__fc_match_engine__/spin-retention-evidence.mjs'):{};
+const {reviewLiftInputContributions}=archiveMode?
+ await import('/__fc_match_engine__/lift-input-qa.mjs'):{};
+const {runContactImpactDiagnostics}=archiveMode?
+ await import('/__fc_match_engine__/contact-impact-qa.mjs'):{};
+const {prepareFlightPlaybackPair,sampleFlightPlaybackPair,flightPlaybackWallTime}=archiveMode?
+ await import('/__fc_match_engine__/flight-playback.mjs'):{};
 document.body.classList.toggle('me-modern-lab',!archiveMode);
 if(archiveMode){
  // Restore the archived physics surface before starting its original runner.
@@ -40,7 +53,7 @@ const controls = ['play', 'pause', 'step', 'reset', 'apply', 'compare', 'measure
 let rapier, engine, history = [], playing = false, lastFrame = 0, accumulator = 0;
 let playbackFailure=null;
 let physicsTickSnapshot = null;
-let playerWorld=createPlayerMovement(),playerSnapshot=playerWorld.snapshot();
+let playerWorld=archiveMode?createPlayerMovement():null,playerSnapshot=playerWorld?.snapshot()??null;
 let playersShown=false;
 let inspectedPlayerId=null;
 // All visible scenes use the existing pitch/elevation/transport, never dialogs.
@@ -314,7 +327,20 @@ function currentInput() {
   }
   return data;
 }
+function failModernSession(error){
+  if(archiveMode)throw error;
+  playing=false;accumulator=0;
+  if(activeLab){activeLab.dispose();activeLab=null;}
+  if(engine){engine.dispose();engine=null;}
+  physicsTickSnapshot=null;history=[];
+  reportPlaybackFailure(error);
+  topDown();
+}
 function restart() {
+  if(archiveMode)return restartScenario();
+  try{return restartScenario();}catch(error){failModernSession(error);throw error;}
+}
+function restartScenario() {
   if(activeScene){
     const {kind,id}=activeScene,side=byId('me-inline-side').value;
     if(!['home','away'].includes(side))
@@ -324,6 +350,9 @@ function restart() {
        carryRating:activeScene.soloCarryLockedPhase?Number(byId('me-inline-rating').value):null})):
       createArchiveInlineSession(rapier,activeScene,{side,variantIndex:activeVariantIndex,
        carryRating:activeScene.soloCarryLockedPhase?Number(byId('me-inline-rating').value):50});
+    if(!archiveMode&&!isAdmittedModernSession(next)){
+      next?.dispose?.();throw new TypeError('Modern LAB requires original admitted session');
+    }
     if(activeLab)activeLab.dispose();
     if(engine){engine.dispose();engine=null;}
     activeLab=next;
@@ -346,6 +375,7 @@ function restart() {
     render();
     return;
   }
+  if(!archiveMode)throw new Error('Modern LAB requires a validated scenario; no Archive fallback');
   if(activeLab){activeLab.dispose();activeLab=null;}
   const next = createEngine(rapier, currentInput());
   if (engine) engine.dispose();
@@ -367,6 +397,8 @@ const carryExerciseFinished=frame=>!archiveMode&&activeScene?.kind==='action'&&c
 const carryCompleteMessage=frame=>frame.refereeEvidence?.lastEvent?.kind==='goal'?'Goal observed · Reset for another attempt':'Ball out · Reset for another attempt';
 function advance() {
   if(activeLab){
+    if(!archiveMode&&!isAdmittedModernSession(activeLab))
+      throw new Error('Modern tick requires the original live admitted session');
     const old=activeLab.snapshot();
     if(carryExerciseFinished(old)){playing=false;say(carryCompleteMessage(old));return;}
     if(carryPaceExerciseFinished(old,activeScene.carryMovementLab)){playing=false;say('Exercise complete · Reset for another attempt');return;}
@@ -406,6 +438,7 @@ function advance() {
     }
     return;
   }
+  if(!archiveMode)throw new Error('No admitted modern session to step');
   const snapshot = engine.step();
   physicsTickSnapshot = snapshot;
   playerSnapshot=playerWorld.step(snapshot.ball.position);
@@ -414,6 +447,7 @@ function advance() {
 }
 function play() {
   if(playbackFailure){say(playbackFailure,true);return;}
+  if(!archiveMode&&!activeLab){say('Modern LAB requires a validated scenario',true);return;}
   if(carryExerciseFinished(activeLab?.snapshot())){playing=false;say(carryCompleteMessage(activeLab.snapshot()));return;}
   if(activeScene?.kind==='action'&&(activeLab?.snapshot().refereeEvidence?.lastEvent||keeperSingleShotFinished(activeLab?.snapshot()))){
     playing=false;say('Exercise complete · Reset to retry');
@@ -503,7 +537,7 @@ function topDown() {
   const c = pitch.getContext('2d'), w = pitch.width, h = pitch.height;
   const {X, Y} = drawPitchMarkings(c, w, h);
   if(activeLab)drawInlinePlayers(c,X,Y);
-  else if(playersShown)drawPlayers(c,X,Y);
+  else if(archiveMode&&playersShown&&playerSnapshot)drawPlayers(c,X,Y);
   if (!physicsTickSnapshot||activeLab?.snapshot().ballFree) return;
   c.strokeStyle = '#ffda84'; c.lineWidth = 2.6; c.beginPath();
   history.forEach((s, i) => {
@@ -548,7 +582,7 @@ function sideView() {
 function render() {
   if (!physicsTickSnapshot) return;
   topDown(); sideView();
-  if(playersShown&&!activeLab)renderPlayerReadout();
+  if(archiveMode&&playersShown&&!activeLab&&playerSnapshot)renderPlayerReadout();
   const s = physicsTickSnapshot, p = s.ball.position, v = s.ball.velocity;
   byId('tick').textContent = activeLab?
     'Tick '+s.tick+' · '+fmt(s.time)+' s':fmt(s.time)+' s';
@@ -2103,7 +2137,7 @@ function renderPhysicsMetrics(report) {
 
 function measurePhysics() {
   const button=byId('measure');
-  if(!rapier||button.disabled)return;
+  if(!archiveMode||!engine||!rapier||button.disabled)return;
   button.disabled=true;
   try{
     const before=engine.snapshot();
@@ -2125,6 +2159,7 @@ byId('metrics-close').addEventListener('click',()=>byId('metrics-dialog').close(
 byId('metrics-dialog').addEventListener('close',()=>{stopFlightPlayback();byId('measure').focus();});
 
 function compareReplay() {
+  if(!archiveMode||!engine)return;
   try {
     const ticks = engine.snapshot().tick;
     const repeat = createEngine(rapier, engine.scenario);
@@ -2153,7 +2188,7 @@ function frame(now) {
   } catch(error) {
     // Fail closed on a real simulation exception, but keep the UI's
     // animation loop alive so a successful Reset can recover playback.
-    reportPlaybackFailure(error);
+    if(archiveMode)reportPlaybackFailure(error);else failModernSession(error);
   } finally {
     lastFrame = now;
     requestAnimationFrame(frame);
@@ -2277,10 +2312,11 @@ function setupDropdowns() {
 // Managerial observation only. Players self-organize on each Rapier tick;
 // this button changes visibility, never movement or the ball's state.
 byId('players-toggle').addEventListener('click',()=>{
+  if(!archiveMode)return;
   playersShown=!playersShown;
   byId('players-toggle').setAttribute('aria-pressed',String(playersShown));
   byId('player-controls').hidden=!playersShown;
-  if(playersShown)renderPlayerReadout();
+  if(archiveMode&&playersShown&&playerSnapshot)renderPlayerReadout();
   topDown();
 });
 
@@ -2288,11 +2324,11 @@ byId('players-toggle').addEventListener('click',()=>{
 // CURRENT physical marker positions. Neither writes to the movement engine.
 byId('player-inspect-choice').addEventListener('change',()=>{
  inspectedPlayerId=byId('player-inspect-choice').value||null;
- if(playersShown)renderPlayerReadout();
+ if(archiveMode&&playersShown&&playerSnapshot)renderPlayerReadout();
  topDown();
 });
 pitch.addEventListener('click',event=>{
- if(activeLab||!playersShown||!physicsTickSnapshot)return;
+ if(!archiveMode||activeLab||!playersShown||!physicsTickSnapshot||!playerSnapshot)return;
  const rect=pitch.getBoundingClientRect();
  if(rect.width<=0||rect.height<=0||
    event.clientX<rect.left||event.clientX>rect.right||
@@ -2309,6 +2345,7 @@ pitch.addEventListener('click',event=>{
  topDown();
 });
 byId('preset').addEventListener('change', () => {
+  if(!archiveMode)return;
   disposeInline();loadPreset();
   if (rapier) { try { restart(); } catch (e) { say(e.message, true); } }
 });
@@ -2326,7 +2363,8 @@ function changeSmallSidedVariant(direction){
  activeVariantIndex=(before+direction+SMALL_SIDED_VARIANT_COUNT)%SMALL_SIDED_VARIANT_COUNT;
  try{restart();}catch(error){
   activeVariantIndex=before;
-  try{restart();}catch{}
+  // Archive keeps its historical recovery. Modern errors require explicit Reset.
+  if(archiveMode)try{restart();}catch{}
   playing=false;say('Variation failed: '+error.message,true);
  }
 }
@@ -2338,7 +2376,7 @@ byId('step').addEventListener('click', () => {
   playing=false;
   if(playbackFailure){say(playbackFailure,true);return;}
   const before=physicsTickSnapshot?.tick;
-  try{advance();render();}catch(error){reportPlaybackFailure(error);return;}
+  try{advance();render();}catch(error){if(archiveMode)reportPlaybackFailure(error);else failModernSession(error);return;}
   if(carryExerciseFinished(activeLab?.snapshot()))say(carryCompleteMessage(activeLab.snapshot()));
   else if(activeScene?.kind==='action'&&activeLab?.snapshot().refereeEvidence?.lastEvent)
     say('Observed real full-ball crossing · dead ball · Reset to retry');
@@ -2406,6 +2444,7 @@ function setupUnifiedScenarioMenu(){
   throw new Error('Unexpected active or archived LAB catalog');
 }
 function restoreOriginalScenario(){
+ if(!archiveMode)return;
  document.querySelector('[data-me-dropdown="preset"]')
   .dispatchEvent(new Event('lab:restore-ball-scenario'));
 }
@@ -2413,12 +2452,16 @@ function launchSelectedScenario(value){
  if(!rapier){
   restoreOriginalScenario();say('Physics is still loading',true);return;
  }
- const selected=archiveMode?describeArchiveInlineScene(value):describeModernInlineScene(value);
+ let selected;
+ try{selected=archiveMode?describeArchiveInlineScene(value):describeModernInlineScene(value);}
+ catch(error){if(!archiveMode){failModernSession(error);return;}throw error;}
  const {kind,id,soloCarryLockedPhase,carryMovementLab,shotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}=selected;
  const prefix=kind==='action'?'action-labs':'movement-labs';
  const choice=byId(prefix+'-choice');
- if(![...choice.options].some(x=>x.value===id))
-  throw new RangeError('Unknown source LAB scenario');
+ if(![...choice.options].some(x=>x.value===id)){
+  const error=new RangeError('Unknown source LAB scenario');
+  if(!archiveMode){failModernSession(error);return;}throw error;
+ }
  // Existing pitch and elevation plus main Play/Pause/Step/Reset.
  // Do NOT open the legacy modal for a visible situation.
  playing=false;
@@ -2430,6 +2473,7 @@ function launchSelectedScenario(value){
   }
  activeScene=selected;
  try{restart();}catch(error){
+  if(!archiveMode){say('LAB could not start: '+error.message,true);return;}
   disposeInline();restoreOriginalScenario();
   say('LAB could not start: '+error.message,true);
   try{restart();}catch{}
@@ -2439,6 +2483,7 @@ try {
 setupUnifiedScenarioMenu();
 setupDropdowns();
 setupNumericFields();
+if(archiveMode){
 mountControlledActionLabs({
  getRapier:()=>rapier,
  onOpen:()=>{playing=false;disposeInline();if(engine){engine.dispose();engine=null;}},
@@ -2449,6 +2494,7 @@ mountControlledMovementLabs({
  onOpen:()=>{playing=false;disposeInline();if(engine){engine.dispose();engine=null;}},
  onClose:()=>{restoreOriginalScenario();if(rapier)try{restart();}catch(e){say(e.message,true);}}
 });
+}
 loadPreset();
 topDown(); // Show the complete static pitch while the WASM physics module loads.
 requestAnimationFrame(frame);
@@ -2457,7 +2503,7 @@ requestAnimationFrame(frame);
   if(archiveMode)restart();
   else launchSelectedScenario('action:carry-solo:moderate');
   document.querySelector('.me-main-panel').removeAttribute('data-loading');
-  for (const id of controls) byId(id).disabled = false;
+  for (const id of controls) byId(id).disabled = !archiveMode&&['action-labs-open','movement-labs-open','compare','measure'].includes(id);
   if(location.hash==='#actions'){
     byId('preset-options').querySelector('[data-value="action:keeper-1v1"]')?.click();
   }

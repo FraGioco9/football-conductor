@@ -12,11 +12,12 @@ import {movementLabScenario} from './movement-lab-scenarios.mjs';
 import {runningLabIntent,RUNNING_LABELS} from './running-capacity.mjs';
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 
-export function createControlledMovementLab(RAPIER,id,{side='home',canonicalPhysicalProfile=null}={}){
+export function createControlledMovementLab(RAPIER,id,{side='home',canonicalPhysicalProfile=null,modernAdmission=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for movement LAB');
  const scene=movementLabScenario(id,side);
- if(scene.spec.ballFree)return createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile);
+ if(scene.spec.ballFree)return createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile,modernAdmission);
+ if(modernAdmission!==null)throw new TypeError('Modern admission cannot open historical movement');
  if(canonicalPhysicalProfile!==null)throw new TypeError('Historical movement is not canonical modern physics');
  if(scene.spec.naturalSource===true)
   return createNaturalMovementResearchLab(RAPIER,scene);
@@ -446,8 +447,8 @@ export function createControlledMovementLab(RAPIER,id,{side='home',canonicalPhys
 
 // The existing Rapier clock remains synchronized, with its unused ball hidden
 // and no native shoe/body action enabled. Exactly one mover identity is active.
-function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile){
- const runtime=createCanonicalRuntime(RAPIER,scene.initial,{canonicalPhysicalProfile},()=>({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side}));
+function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile,modernAdmission){
+ const runtime=createCanonicalRuntime(RAPIER,scene.initial,{canonicalPhysicalProfile},()=>({researchRunningScenario:scene.spec.id,researchRunningSide:scene.side}),modernAdmission);
  const {engine,mover}=runtime;
  let latest,disposed=false,prev=null,pathM=0,maxSpeedMps=0,maxObservedBrakeMps2=0,maxAccelerationMps2=0,totalTurnRad=0;
  function record(physical,frame){
@@ -471,7 +472,7 @@ function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile){
   return latest;
  }
  record(engine.snapshot(),mover.snapshot());
- return Object.freeze({scene,canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
+ return runtime.bindSession({scene,canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
   canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
   ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
   snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
@@ -479,5 +480,5 @@ function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile){
    const {frame,physics:physical}=runtime.step(engine.snapshot(),{physicalFrame:false});
    if(frame.tick!==physical.tick)throw Error('Movement clock mismatch');
    return record(physical,frame);
-  },dispose(){if(!disposed){disposed=true;runtime.dispose();}}});
+  },dispose(){if(!disposed){disposed=true;runtime.dispose();}}},()=>({prev,pathM,maxSpeedMps,maxObservedBrakeMps2,maxAccelerationMps2,totalTurnRad}));
 }

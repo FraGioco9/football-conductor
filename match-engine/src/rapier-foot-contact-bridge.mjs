@@ -1265,6 +1265,13 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
  }}
  return Object.freeze({
   eventQueue,prepare,observe,dispose,nativeSoleBrakeObservation,
+  canonicalFutureStateSnapshot:()=>{live();return structuredClone({tick,positions,actualShoeFeet,actualRightFoot,
+   gaitPhaseRad,lastGaitFrequencyHz,duelPhases,nativeStridePhases:[...nativeStridePhases],pairedPreviousPoses,
+   explicitCarryTraceId,shotRelease,releasePreviousNativePose,active:[...active],activeSoloFeet:[...activeSoloFeet],solver,current,
+   pairs:[...nativePairs].map(([id,p])=>({id,actual:p.actual,active:[...p.active],activeTicks:p.activeTicks,
+    moderateReleasePending:p.moderateReleasePending,sprintReleasePending:p.sprintReleasePending,
+    cycleWithdrawal:p.cycleWithdrawal,cycleFoot:p.cycleFoot,cycleActive:p.cycleActive,receivingSupportUntil:p.receivingSupportUntil})),
+   timeline:timeline.canonicalFutureStateSnapshot()});},
   contactMaterialProfile:soloShoeProfile,
   physicalColliderIds:Object.freeze(initialPlayers.filter(p=>
    physicalIds===null||physicalIds.has(p.id)).map(p=>p.id)),

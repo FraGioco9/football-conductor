@@ -255,7 +255,10 @@ export function createCanonicalActionRecorder(){
   revisions.set(actionId,id);currentActions.set(actionId,Object.freeze({...prior,type}));
   latest=freezeList([...latest,byId.get(id)]);return byId.get(id);
  }
- return Object.freeze({observe,snapshot,latest:()=>latest,revise});
+ return Object.freeze({observe,snapshot,latest:()=>latest,revise,
+  canonicalFutureStateSnapshot:()=>structuredClone({sessionId,tick,latest,journal,seen:[...seen],byId:[...byId],
+   confirmed:[...confirmed],lastIntents:[...lastIntents],currentActions:[...currentActions],deliveryIndex:[...deliveryIndex],
+   gripIndex:[...gripIndex],revisions:[...revisions],observedShoulderPairs:[...observedShoulderPairs],shotIndex:[...shotIndex],openEpisodes:[...openEpisodes]})});
 }
 
 // Pure read-side projection: logical revisions never remove original history.

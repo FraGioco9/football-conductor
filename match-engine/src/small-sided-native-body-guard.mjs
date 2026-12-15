@@ -108,7 +108,7 @@ export function createNativeAerialHead(R,world,ballCollider,actor){
    sameOriginalRapierWorld:true,physicalHeaderActionApplied:false,officialPossession:false,officialMatchResult:null});
   previousContact=contact;lastTick=tick;prepared=null;return result;
  }
- return freeze({prepare,observe});
+ return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({jumpStart,recoverUntil,prepared,lastTick,previousContact})});
 }
 
 // AERIAL-03: independent, opt-in physical receiving surfaces. A prediction
@@ -187,7 +187,7 @@ export function createNativeAerialControl(R,world,ballCollider,actor,surface){
    sameOriginalRapierWorld:true,officialPossession:false});
   previousContact=contact;lastTick=tick;prepared=null;return result;
  }
- return freeze({prepare,observe});
+ return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({recoverUntil,prepared,lastTick,previousContact})});
 }
 // One mass-aware cushion on the real ball after exclusive solver contact.
 // No possession, attachment, position mutation or automatic second touch.
@@ -386,6 +386,9 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
   successfulPossession:false,tackleWon:false,officialMatchResult:null,
   evidenceSource:'native-rapier-solver-manifold'});
  return freeze({prepare,observe,snapshot,dispose,
+  canonicalFutureStateSnapshot:()=>{requireLive();return structuredClone({tick,prepared,lastAcceptedTick,latest,prior,
+   previousBallIds:[...previousBallIds],surfaces:entries.map(e=>({id:e.id,head:e.head?.canonicalFutureStateSnapshot()??null,
+    controls:e.controls.map(c=>c.canonicalFutureStateSnapshot())}))});},
   ...(canonicalBodyContacts?{physicalTopologySnapshot:()=>{
    requireLive();
    return freeze(entries.map(e=>freeze({id:e.id,torso:!!e.torso,lowerLeg:!!e.leg,
@@ -575,7 +578,8 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
   latest=freeze({...latest,active:false,heldSince:null,confirmedTick:null,released:true,releaseReason:'bounded-hold'});
   return freeze({tick,team,confirmedGripTick,origin,velocity,nativeGripReleased:true,actualPhysicsImpulseApplied:false,officialPossession:false,officialSave:false});
  }
- return freeze({tryGrip,observe,release,distribute,releaseIfDue,active:()=>joint!==null,snapshot:()=>latest});
+ return freeze({tryGrip,observe,release,distribute,releaseIfDue,active:()=>joint!==null,snapshot:()=>latest,
+  canonicalFutureStateSnapshot:()=>structuredClone({active:joint!==null,anchor,heldSince,confirmedTick,latest,lastObservedTick,gripPolarity})});
 }
 // Nearby keeper challenge: only a reachable, slow, live ball near an
 // opponent inside the penalty area. The solver decides contact and grip.
@@ -787,7 +791,9 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
    distribution:null,officialSave:false,source:'native-rapier-solver-manifold'});
   return latest;
  }
- return freeze({prepare,contactEvidence,observe,clearForDeadBall,snapshot:()=>latest});
+ return freeze({prepare,contactEvidence,observe,clearForDeadBall,snapshot:()=>latest,
+  canonicalFutureStateSnapshot:()=>structuredClone({sequenceDelivery,attackPolarity,plan,shotTick,usedShot,crossTick,usedCross,
+   startTick,active,priorHit,lastChallengeTick,highGripSettling,latest,prepared,grip:grip?.canonicalFutureStateSnapshot()??null})});
 }
 
 // UME-06D2C: two real hand proxies on one kinematic carrier, in the
@@ -852,5 +858,6 @@ export function createNativeThrowInHands(R,world,ballCollider,ballBody,placement
   prepared=null;return take;
  }
  function dispose(){if(joint)world.removeImpulseJoint(joint,true);joint=null;disable();world.removeRigidBody(carrier);done=true;}
- return freeze({prepare,observe,snapshot:()=>latest,dispose});
+ return freeze({prepare,observe,snapshot:()=>latest,dispose,
+  canonicalFutureStateSnapshot:()=>structuredClone({active:joint!==null,anchor,gripTick,confirmedTicks,latest,prepared,done})});
 }

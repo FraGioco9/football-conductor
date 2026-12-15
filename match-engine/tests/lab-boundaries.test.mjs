@@ -90,3 +90,49 @@ test('SE-03C all twenty Archive inline choices preserve previous construction an
  console.log('SE_03C_ARCHIVE_TOTALS '+JSON.stringify({expected:40,passed:count,failed:failures.length}));
  assert.deepEqual(failures,[]);assert.equal(count,40);
 });
+
+test('UNI-03 modern transitive imports never reach Archive UI or historical test fixtures',()=>{
+ const seen=new Set(),pending=['canonical-scenario.mjs'];
+ while(pending.length){
+  const name=pending.pop();
+  if(seen.has(name))continue;
+  seen.add(name);
+  assert.notEqual(name,'archive-lab-ui.mjs');
+  assert.notEqual(name,'lab.mjs');
+  const source=readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+  assert.doesNotMatch(source,/['"][^'"]*tests\/fixtures\//);
+  for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)['"]\.\/([a-zA-Z0-9._-]+\.mjs)['"]/g))
+   pending.push(match[1]);
+ }
+ for(const name of ['canonical-runtime.mjs','canonical-tick.mjs','core.mjs','action-labs.mjs','movement-labs.mjs','full-field-session.mjs'])
+  assert.ok(seen.has(name),name);
+ const ui=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
+ assert.match(ui,/archiveMode\?\s*await import\('\/__fc_match_engine__\/archive-lab-ui\.mjs'\):\{\}/);
+ assert.doesNotMatch(ui,/from ['"][^'"]*archive-lab-ui\.mjs['"]/);
+ for(const module of ["rebound-metrics.mjs","physics-diagnostics.mjs","aero-model-review.mjs","spin-axis-qa.mjs","spin-decay-qa.mjs","spin-retention-evidence.mjs","lift-input-qa.mjs","contact-impact-qa.mjs","flight-playback.mjs"]){
+  assert.ok(ui.includes("=archiveMode?\n await import('/__fc_match_engine__/"+module+"'):{};"),module);
+  assert.ok(!ui.includes("from '/__fc_match_engine__/"+module+"'"),module);
+ }
+ assert.match(ui,/if\(!archiveMode\)throw new Error\('Modern LAB requires a validated scenario; no Archive fallback'\);/);
+ assert.match(ui,/if\(!archiveMode\)throw new Error\('No admitted modern session to step'\);/);
+ assert.match(ui,/if\(archiveMode\)\{\s*mountControlledActionLabs\(/);
+});
+
+test('UNI-03 modern admission is enforced at the presentation boundary and only the validated adapter issues it',()=>{
+ const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+ const scenario=read('canonical-scenario.mjs'),runtime=read('canonical-runtime.mjs'),ui=read('lab.mjs');
+ assert.match(scenario,/if\(!validated\.has\(descriptor\)\)throw new TypeError/);
+ assert.match(scenario,/return createExclusiveModernSession\(RAPIER,descriptor\)/);
+ assert.match(scenario,/assertFreshModernAdmission\(modernAdmission,descriptor\)/);
+ assert.match(runtime,/session=constructAdmittedModernAdapter\(RAPIER,descriptor,admission\)/);
+ assert.match(runtime,/record\.expected!==descriptor/);
+ assert.match(runtime,/admissions\.delete\(admission\)/);
+ assert.match(runtime,/session!==record\.session/);
+ assert.match(runtime,/modernSessions\.add\(session\)/);
+ assert.match(ui,/if\(!archiveMode&&!isAdmittedModernSession\(next\)\)/);
+ assert.match(ui,/if\(!archiveMode&&!isAdmittedModernSession\(activeLab\)\)/);
+ assert.match(runtime,/modernSessions\.delete\(boundSession\)/);
+ assert.ok(ui.includes('if(archiveMode)reportPlaybackFailure(error);else failModernSession(error);'));
+ for(const name of ['action-labs.mjs','movement-labs.mjs','full-field-session.mjs','core.mjs','archive-lab-ui.mjs'])
+  assert.doesNotMatch(read(name),/\bcreateExclusiveModernSession\s*\(/);
+});

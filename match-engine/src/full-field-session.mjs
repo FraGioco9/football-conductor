@@ -11,7 +11,7 @@ import {createClockState,advanceClock,recordPeriodEnd,evaluateDiagnosticTerminal
 // policy. Existing B05/B06 independently observe the original ball.
 // A dead ball or half-time closes the live gate until physical restart
 // support is authenticated; this adapter never fabricates a restart.
-export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null}={}){
+export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function'||!Number.isSafeInteger(researchHalfTicks)||
     researchHalfTicks<120||researchHalfTicks>B06_HALF_TICKS||typeof nativeOpeningRequired!=='boolean')
   throw new TypeError('Native full-field session requires Rapier and bounded physical half');
@@ -51,7 +51,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   diagnosticNativeOpeningRequired:nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead
  },engine=>({researchSmallSidedSituation:id,researchSmallSidedSide:side,
    researchSmallSidedVariantIndex:variantIndex,researchSmallSidedBodyFeedback:true,researchCollectiveApproaches:true,
-   researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}));
+   researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}),modernAdmission);
  const {engine,mover}=runtime;
  try{
   const ledger=createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:researchHalfTicks,nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead});
@@ -264,12 +264,13 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    return observe(physics,frame,take?.tick===physics.tick?take:null);
   }
   function dispose(){if(!disposed){disposed=true;runtime.dispose();}}
-  return Object.freeze({snapshot,step,placeRestart,placeSecondHalf,advanceRestart,dispose,
+  return runtime.bindSession({snapshot,step,placeRestart,placeSecondHalf,advanceRestart,dispose,
    groundLeadDeliverySnapshot:engine.groundLeadDeliverySnapshot,
    ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
    canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
    canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
-   ...(nativeOpeningRequired?{placeOpening}:{})});
+   ...(nativeOpeningRequired?{placeOpening}:{})},()=>({phase,playedTicks,secondHalfStarted,comparisonClock,
+    comparisonBlocked,endReceipt,continuation,stagedEnd,ledger:ledger.canonicalFutureStateSnapshot()}));
  }catch(error){runtime.dispose();throw error;}
 }
 

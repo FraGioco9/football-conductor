@@ -931,6 +931,10 @@ export function createPrivatePhysicalActionExecutor({
  }
  return Object.freeze({
   apply,clearForDeadBall,
+  canonicalFutureStateSnapshot:()=>{ensureOpen();return structuredClone({tick,lastActionTick,action,audit,lastSharedCarry,
+   actualPriorPass,interrupted,firstCushion,pendingDelivery,latestCushion,interceptionPhase,blockShotTaken,
+   restriction,contestScope,carryScope,effectiveGroundLeadDecelerationMps2,
+   sequenceDeliveryApplied,firstReceiverChoice,firstReceiverTap,terminalBudget:terminalBudget?.snapshot()??null});},
   actionSnapshot:()=>{ensureOpen();return action;},
   groundLeadDeliverySnapshot:()=>{ensureOpen();const d=pendingDelivery;
    if(effectiveGroundLeadDecelerationMps2===null||!d?.leadTarget||d.kind!=='pass'||d.lofted||d.airborne||d.actualPhysicsImpulseApplied!==true)return null;

@@ -1,4 +1,5 @@
 import {createUNI01ScenarioSession} from './fixtures/canonical-behavior-uni01.mjs';
+import {createExclusiveModernSession,createCanonicalRuntime,isAdmittedModernSession,assertFreshModernAdmission} from '../src/canonical-runtime.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
@@ -13,7 +14,7 @@ import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,CANONICAL_PHYSICS_PROFILE} from '../src/core.mjs';
 import {createB73ScenarioSession} from './fixtures/canonical-physics-b73.mjs';
 import {MODERN_LAB_GROUPS,MODERN_LAB_SELECTIONS,SCENARIO_DESCRIPTOR_VERSION,
- describeModernScenario,createCanonicalScenarioSession} from '../src/canonical-scenario.mjs';
+ describeModernScenario,createCanonicalScenarioSession,createModernSessionFromSelection,constructAdmittedModernAdapter,isValidatedModernScenario} from '../src/canonical-scenario.mjs';
 import {createControlledActionLab,createNativeFullFieldSession,resolveInlineActionLabOptions,carryMovementLabIntent} from '../src/action-labs.mjs';
 import {createControlledMovementLab} from '../src/movement-labs.mjs';
 import {uniformSoloCarryAttributes} from '../src/solo-carry-attribute-calibration.mjs';
@@ -482,4 +483,145 @@ test('UNI-02 modern native delivery and movement intent witnesses',{timeout:2400
  await verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_INTENT',CANONICAL_BEHAVIOR_PROFILE);
  await auditUNI02FullFieldAerial();
  await auditUNI02FullFieldAerialMatrix();
+});
+
+test('UNI-03 modern admission rejects forged, absent, reused and wrong-context construction',()=>{
+ let worlds=0;
+ const R={World:class{constructor(){worlds++;}}};
+ const descriptor=describeModernScenario('action:pass-pair'),forged=Object.freeze({...descriptor});
+ assert.ok(isValidatedModernScenario(descriptor)&&!isValidatedModernScenario(forged));
+ assert.throws(()=>createCanonicalRuntime(R,{}, {},()=>({}),Object.freeze({})),/Fresh canonical runtime admission/);
+ assert.throws(()=>createExclusiveModernSession(R,forged),/Validated modern scenario descriptor/);
+ assert.throws(()=>createExclusiveModernSession(R,'archive'),/Validated modern scenario descriptor/);
+ for(const token of [null,undefined,Object.freeze({}),descriptor,forged]){
+  assert.throws(()=>assertFreshModernAdmission(token,descriptor),/Fresh canonical runtime admission/);
+  assert.throws(()=>constructAdmittedModernAdapter(R,descriptor,token),/Fresh canonical runtime admission/);
+ }
+ let read=false;
+ assert.throws(()=>describeModernScenario('action:pass-pair',{get side(){read=true;return 'home';}}),TypeError);
+ assert.equal(read,false);
+ assert.equal(worlds,0);
+});
+
+test('UNI-03 independently admitted all modern routes preserve native evidence and replay',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ let pairs=0,samples=0;
+ const counts=new Set();
+ for(const key of [...MODERN_LAB_SELECTIONS,'full-field-native'])for(const side of ['home','away']){
+  const variantIndex=key.startsWith('movement:')?0:side==='home'?0:5;
+  const carryRating=/^action:carry-solo:(control|moderate|sprint)$/.test(key)?(side==='home'?25:75):null;
+  const make=()=>describeModernScenario(key,{side,variantIndex,carryRating});
+  const first=make(),second=make();
+  assert.notEqual(first,second);
+  let a,b;
+  try{
+   a=createCanonicalScenarioSession(R,first);
+   // Independent direct compatibility adapter with identical canonical inputs,
+   // not another invocation of the same high-level launcher.
+   b=previousInline(R,key,side,variantIndex,carryRating,CANONICAL_PHYSICS_PROFILE,CANONICAL_BEHAVIOR_PROFILE);
+   assert.equal(isAdmittedModernSession(a),true);
+   assert.equal(isAdmittedModernSession(b),false);
+   assert.equal(isAdmittedModernSession({...a}),false);
+   assert.notEqual(a.canonicalActionJournalSnapshot().sessionId,b.canonicalActionJournalSnapshot().sessionId);
+   const bodies=a.canonicalPhysicalTopologySnapshot().bodies;
+   if(first.kind==='movement'){
+    const movement=a.canonicalRuntimeEvidenceSnapshot().futureMovement;
+    assert.deepEqual(movement.activeIds,[side+'-10']);
+    assert.deepEqual(a.snapshot().players.map(p=>p.id),movement.activeIds);
+    assert.equal(bodies.length,0);
+    counts.add(movement.activeIds.length);
+   }else{
+    assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot().futureMovement.activeIds,bodies.map(p=>p.id));
+    counts.add(bodies.length);
+   }
+   for(let tick=0;tick<=12;tick++){
+    const label=key+' '+side+' tick '+tick;
+    assert.deepEqual(a.snapshot(),b.snapshot(),label+' observation');
+    const left=a.canonicalRuntimeEvidenceSnapshot(),right=b.canonicalRuntimeEvidenceSnapshot();
+    assert.ok(left.futureCore.worldBytes instanceof Uint8Array&&left.futureCore.worldBytes.length>0,label+' native world serialization');
+    assert.deepEqual(left,right,label+' future-relevant native evidence');
+    assert.deepEqual(normalizedJournal(a.canonicalRuntimeRecorderEvidenceSnapshot()),normalizedJournal(b.canonicalRuntimeRecorderEvidenceSnapshot()),label+' recorder internal state');
+    assert.deepEqual(normalizedJournal(a.canonicalActionJournalSnapshot()),normalizedJournal(b.canonicalActionJournalSnapshot()),label+' journal');
+    assert.equal(left.physics.tick,tick,label+' single tick');
+    if(tick===0){
+     const detached=a.canonicalRuntimeEvidenceSnapshot();
+     detached.futureCore.worldBytes[0]^=255;
+     detached.futureMovement.players[0].x+=100;
+     assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot(),left,label+' detached read-only evidence');
+    }
+    samples++;
+    if(tick<12){
+     const intent=first.intent.carryMovement===null?null:carryMovementLabIntent(first.intent.carryMovement,side,tick);
+     if(intent){a.step(intent);b.step(intent);}else{a.step();b.step();}
+    }
+   }
+   pairs++;
+   console.log('UNI03_ADMITTED_PAIR '+JSON.stringify({key,side,variantIndex,ticks:13,status:'PASS'}));
+  }finally{a?.dispose();b?.dispose();}
+ }
+ assert.equal(pairs,102);assert.equal(samples,1326);
+ for(const count of [1,2,3,4,5,7,22])assert.ok(counts.has(count),'native active count '+count);
+ console.log('UNI03_ADMITTED_TOTALS '+JSON.stringify({pairs,samples,counts:[...counts].sort((a,b)=>a-b),status:'PASS'}));
+});
+
+test('UNI-03 canonical direct full-field entry and legacy same-profile comparator retain complete state across all variants',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ let pairs=0,samples=0;
+ for(const side of ['home','away'])for(let variantIndex=0;variantIndex<SMALL_SIDED_VARIANT_COUNT;variantIndex++){
+  let a,b;
+  try{
+   a=createModernSessionFromSelection(R,'full-field-native',{side,variantIndex});
+   b=previousInline(R,'full-field-native',side,variantIndex,null,CANONICAL_PHYSICS_PROFILE,CANONICAL_BEHAVIOR_PROFILE);
+   assert.ok(isAdmittedModernSession(a)&&!isAdmittedModernSession(b));
+   assert.notEqual(a.canonicalActionJournalSnapshot().sessionId,b.canonicalActionJournalSnapshot().sessionId);
+   for(let tick=0;tick<=12;tick++){
+    const label='full-field '+side+' V'+variantIndex+' tick '+tick;
+    assert.deepEqual(a.snapshot(),b.snapshot(),label+' observed state');
+    assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot(),b.canonicalRuntimeEvidenceSnapshot(),label+' native future state');
+    assert.deepEqual(normalizedJournal(a.canonicalRuntimeRecorderEvidenceSnapshot()),normalizedJournal(b.canonicalRuntimeRecorderEvidenceSnapshot()),label+' recorder state');
+    assert.equal(a.snapshot().tick,tick,label+' single physical tick');
+    samples++;
+    if(tick<12){a.step();b.step();}
+   }
+   pairs++;
+   console.log('UNI03_FULL_FIELD_STATE_PAIR '+JSON.stringify({side,variantIndex,ticks:13,status:'PASS'}));
+  }finally{a?.dispose();b?.dispose();}
+ }
+ assert.equal(pairs,60);assert.equal(samples,780);
+ console.log('UNI03_FULL_FIELD_STATE_TOTALS '+JSON.stringify({pairs,samples,status:'PASS'}));
+});
+
+test('UNI-03 original modern session identity and direct validated entry are non-substitutable',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ const selection='action:pass-pair:moving',input={side:'away',variantIndex:5};
+ assert.throws(()=>createModernSessionFromSelection(R,selection,{...input,groundControlMode:'legacy'}),TypeError);
+ assert.throws(()=>createModernSessionFromSelection(R,'action:control'),RangeError);
+ const a=createCanonicalScenarioSession(R,describeModernScenario(selection,input)),b=createModernSessionFromSelection(R,selection,input);
+ const trace=[];
+ try{
+  assert.ok(isAdmittedModernSession(a)&&isAdmittedModernSession(b));
+  assert.equal(isAdmittedModernSession(Object.freeze({...a})),false);
+  for(let n=0;n<60;n++){
+   const left=a.canonicalRuntimeEvidenceSnapshot();
+   assert.deepEqual(left,b.canonicalRuntimeEvidenceSnapshot(),'direct alias tick '+n);
+   trace.push({state:left,journal:normalizedJournal(a.canonicalRuntimeRecorderEvidenceSnapshot())});
+   assert.deepEqual(normalizedJournal(a.canonicalRuntimeRecorderEvidenceSnapshot()),normalizedJournal(b.canonicalRuntimeRecorderEvidenceSnapshot()));
+   assert.deepEqual(a.step(),b.step());
+  }
+ }finally{a.dispose();b.dispose();}
+ assert.throws(()=>a.canonicalRuntimeEvidenceSnapshot(),/disposed/);
+ assert.throws(()=>a.canonicalRuntimeRecorderEvidenceSnapshot(),/disposed/);
+ assert.equal(isAdmittedModernSession(a),false);
+ assert.equal(isAdmittedModernSession(b),false);
+ const replay=createModernSessionFromSelection(R,selection,input);
+ try{
+  assert.ok(isAdmittedModernSession(replay));
+  for(let n=0;n<trace.length;n++){
+   assert.deepEqual(replay.canonicalRuntimeEvidenceSnapshot(),trace[n].state,'fresh reset/replay tick '+n);
+   assert.deepEqual(normalizedJournal(replay.canonicalRuntimeRecorderEvidenceSnapshot()),trace[n].journal);
+   replay.step();
+  }
+ }finally{replay.dispose();}
+ assert.equal(isAdmittedModernSession(replay),false);
+ console.log('UNI03_ALIAS_REPLAY '+JSON.stringify({aliasTicks:60,replayTicks:60,status:'PASS'}));
 });
