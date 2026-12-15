@@ -1,0 +1,159 @@
+/* Synthetic S0 preparation orchestration. No code path runs on import.
+ * Never use for production/retained-real inventory or publishing a world. */
+import clubsCatalog from '../../data/clubs.json' with {type:'json'};
+import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
+import {ATTRIBUTES,COUNTRIES,calculatePositionSuitability} from '../../backend/src/players-generator-core.mjs';
+import {initializeProgression,applyAttributeXP} from '../../backend/src/domain/progression/attribute-xp.ts';
+import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
+import {planSportingExperience} from './neutral-maturation-adapter.ts';
+import {planDailyProgressionAllocations} from './daily-adapter.ts';
+import approval from '../../backend/catalogues/season-1.approval.json' with {type:'json'};
+import {buildTrustedSeasonSchedule} from './schedule-adapter.ts';
+import {buildSeasonCalendarEvidence} from './calendar-adapter.ts';
+import {generateC01Age16,initializeSynthetic,dailySynthetic,syntheticDraw,syntheticPortrait} from './canonical-adapters.mjs';
+import './domain.js';
+import './lifecycle.js';
+const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD,cfg=C.config;
+const scope='synthetic-CC-only',need=(v,m)=>{if(!v)throw Error(m);};
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const nationOrder=['IT','ENG','ES','DE','FR','PT','NL','BR'];
+const statusOf=rank=>rank<=16?0:rank<=48?1:rank<=112?2:rank<=208?3:4;
+export async function digest(value){const a=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(E.serialize(value)));return Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');}
+const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
+const whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function attrsValid(a,max){return a&&Object.keys(a).length===ATTRIBUTES.length&&ATTRIBUTES.every(k=>whole(a[k],1,max));}
+function naturalValid(p){return Object.hasOwn(cfg.population.roles,p.primaryRole)&&Array.isArray(p.secondaryRoles)&&p.secondaryRoles.length<=5&&!p.secondaryRoles.includes(p.primaryRole)&&new Set(p.secondaryRoles).size===p.secondaryRoles.length&&p.secondaryRoles.every(r=>Object.hasOwn(cfg.population.roles,r))&&(p.primaryRole!=='GK'||p.secondaryRoles.length===0);}
+function decimalRatio(n,d){need(n>=0n&&d>0n,'decimal');let s=String(n/d),r=n%d;if(r===0n)return s;s+='.';while(r){r*=10n;s+=String(r/d);r%=d;}return s;}
+export async function seasonalFactor(seed,identity,season){
+ const b=await C.streamDigest(seed,'salary-factor',[identity,season],0);let n=0n;for(let j=0;j<7;j++)n=(n<<8n)+BigInt(b[j]);n>>=3n;
+ const d=1n<<53n;return decimalRatio(85n*d+30n*n,100n*d);
+}
+export function bootstrapClubs(){
+ need(clubsCatalog.length===320&&participants.bindings.length===18,'catalog scope');
+ const map=new Map();
+ for(const b of participants.bindings.filter(x=>!x.competitionId.startsWith('int-'))){need(b.clubIds.length===16,'division count');for(const id of b.clubIds){need(!map.has(id),'duplicate membership');map.set(id,Number(b.competitionId.at(-1)));}}
+ const keys=new Set(clubsCatalog.map(c=>c.countryId+'-'+c.clubId));need(keys.size===320&&map.size===256,'catalog identities');
+ const out=[];
+ for(let n=1;n<=40;n++)for(const country of nationOrder){
+  const id=country+'-'+n;need(keys.has(id),'catalog identity');const rank=(n-1)*8+nationOrder.indexOf(country)+1,status=statusOf(rank),division=map.get(id)??null,active=division!==null;
+  out.push({id,country,division,active,rank,status,management:'AI',cash:active?BigInt(cfg.economy.cashByStatus[status]):0n,held:0n,debt:0n,nextActive:active,academyCounters:{season:1,free:false,extra:0}});
+ }
+ return out;
+}
+async function validateInventory(inventory){
+ need(inventory?.scope===scope&&inventory.kind==='synthetic-retained-inventory'&&inventory.complete===true&&Array.isArray(inventory.players),'explicit synthetic complete inventory');
+ need(await digest(inventory.players)===inventory.inventoryDigest,'inventory digest');
+ const ids=new Set(),numericIds=new Set(),countries=new Set(COUNTRIES.map(c=>c.code));
+ for(const p of inventory.players){
+  need(p.scope===scope&&typeof p.id==='string'&&p.id.startsWith('retained:')&&!ids.has(p.id)&&whole(p.numericId,1,Number.MAX_SAFE_INTEGER)&&!numericIds.has(p.numericId),'retained identity');ids.add(p.id);numericIds.add(p.numericId);
+  need(p.active===true&&p.management==='AI'&&p.owner===null&&p.sportingClub===null&&p.contract===null&&p.loan===null&&p.boundHistory===false&&Array.isArray(p.rights)&&p.rights.length===0,'retained rights');
+  need(whole(p.age,16,39)&&whole(p.developmentAptitude,1,99)&&attrsValid(p.attributes,99)&&naturalValid(p),'retained career');
+  need(countries.has(p.nationality)&&(p.secondaryNationality===null||countries.has(p.secondaryNationality)&&p.secondaryNationality!==p.nationality),'retained nationality');
+  need(typeof p.firstName==='string'&&p.firstName.length>0&&typeof p.lastName==='string'&&p.lastName.length>0&&p.birthplace&&p.formationClubId&&['left','right','both'].includes(p.foot),'retained provenance');
+  need(p.verified===true&&p.portraitRef&&p.portraitDigest&&p.identityDigest&&p.provenanceDigest&&p.progressionIdentity&&p.privateProgression,'retained immutable payload');
+  need(p.originTier===null||whole(p.originTier,1,5),'unknown origin explicit');
+  need(await digest(p.identityPayload)===p.identityDigest&&await digest(p.provenancePayload)===p.provenanceDigest&&await digest(p.portraitRef)===p.portraitDigest,'retained payload fingerprint');
+  const identity={numericId:p.numericId,firstName:p.firstName,lastName:p.lastName,nationality:p.nationality,secondaryNationality:p.secondaryNationality,birthplace:p.birthplace,formationClubId:p.formationClubId,foot:p.foot,portraitDigest:p.portraitDigest};
+  need(E.serialize(identity)===E.serialize(p.identityPayload),'retained identity payload does not bind actual identity');
+  need(p.provenancePayload&&p.provenancePayload.scope===scope,'retained provenance scope');
+  need(p.privateProgression.identity.playerId===p.numericId&&p.progressionIdentity===p.privateProgression.identity.originGeneration+':'+p.numericId,'retained progression identity');
+  need(Number.isFinite(p.initialSuitability)&&p.initialSuitability>=1&&p.initialSuitability<=99,'retained baseline');
+  await initializeProgression(p.attributes,p.privateProgression.identity,createNumericalProgressionRuleset(),syntheticDraw(12441,'retained-validation-unused'),p.privateProgression);
+ }
+ return inventory.players;
+}
+async function targetFor(seed,slot){const [lo,hi]=cfg.economy.tierBounds[slot.tier-1],n=hi-lo+1;let draw=await C.bounded(seed,'genesis-tier-target',[slot.id],0,n*(n+1)/2);for(let v=lo;v<=hi;v++){draw-=hi-v+1;if(draw<0)return v;}throw Error('tier draw');}
+const suitability=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
+const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
+function fromCanonical(p,slot,id,numericId,age){
+ return {scope,id,numericId,age,firstName:p.first_name,lastName:p.last_name,nationality:p.nationality,secondaryNationality:p.secondary_nationality??null,birthplace:p.birthplace,formationClubId:p.formationClubId,foot:p.preferred_foot,height:p.height_cm,primaryRole:p.primary_position,secondaryRoles:p.secondary_positions,attributes:p.attributes,developmentAptitude:p.development_aptitude,originTier:slot.tier,active:true,owner:null,sportingClub:null,contract:null,loan:null,registered:false,available:true,everContract:false,academy:null,rehireBan:{},soldBy:[]};
+}
+// Reference cohort paths are private and separate from the final S0 profile.
+// Canonical debug reference distributed 25 neutral exposures cumulatively over
+// a season; TIME A3-R changes only its denominator 56 -> 55.
+export async function matureReference(seed,slot,numericId,target){
+ const seedText=hex(await C.streamDigest(seed,'maturation-reference',[slot.id],0));
+ const raw=generateC01Age16(slot,target,seedText);
+ let p=fromCanonical(raw,slot,'maturity:'+slot.id,numericId,16);
+ const initial=suitability(p),identity={originGeneration:'synthetic-maturation:'+seed,playerId:numericId},draw=syntheticDraw(seed,'maturation-progression'),rules=createNumericalProgressionRuleset();
+ let xp=await initializeProgression(p.attributes,identity,rules,draw);
+ // This reference has no real player events, costs, or historical grants.
+ for(let age=16;age<slot.age;age++){
+  p.age=age;
+  for(let day=1;day<=55;day++){
+   // Use canonical daily allocation with the same private draw for all thresholds.
+   const plan=planDailyProgressionAllocations(career(p),initial,day,{kind:'eligible',program:'General Training',individual:{mode:'Position',position:p.primaryRole}});
+   const amounts=Object.fromEntries(ATTRIBUTES.map(a=>[a,plan.components.reduce((s,c)=>s+c.allocated[a],0)]));
+   const next=await applyAttributeXP(p.attributes,xp,amounts,rules,draw);p.attributes=next.attributes;xp=next.state;
+   if(Math.floor(day*25/55)>Math.floor((day-1)*25/55)){
+    const planMatch=planSportingExperience(career(p),initial,{kind:'played',position:p.primaryRole,minutes:88,opponentStartingXISuitability:suitability(p),rating:{kind:'rated',value:6}});
+    const result=await applyAttributeXP(p.attributes,xp,planMatch.allocated,rules,draw);p.attributes=result.attributes;xp=result.state;
+   }
+  }
+ }
+ return {target:Math.round(suitability(p)),aptitude:p.developmentAptitude,referenceAge:slot.age,referenceOnly:true};
+}
+export async function prepareNewPlayer(seed,slot,numericId,generation){
+ const origin=await targetFor(seed,slot),reference=await matureReference(seed,slot,numericId,origin);
+ // Generator explicitly caps primary target at 90. No clipping, re-roll or
+ // alternative curve. Unattainable condition blocks this complete manifest.
+ need(reference.target>=1&&reference.target<=90,'maturation target outside canonical generator domain: '+slot.id+' target '+reference.target);
+ const seedText=hex(await C.streamDigest(seed,'genesis-identity',[slot.id],0));
+ const raw=generateC01Age16(slot,reference.target,seedText,reference.aptitude);
+ const p=fromCanonical(raw,slot,'synthetic:'+generation+':'+numericId,numericId,slot.age);
+ need(attrsValid(p.attributes,95)&&naturalValid(p)&&p.birthplace&&p.formationClubId,'canonical generated profile');
+ p.initialSuitability=suitability(p);p.progressionIdentity=generation+':'+numericId;
+ p.privateProgression=await initializeSynthetic(p,{originGeneration:generation,playerId:numericId},seed);
+ p.portraitRef=await syntheticPortrait(raw,numericId);p.portraitDigest=await digest(p.portraitRef);
+ p.identityPayload={numericId:p.numericId,firstName:p.firstName,lastName:p.lastName,nationality:p.nationality,secondaryNationality:p.secondaryNationality,birthplace:p.birthplace,formationClubId:p.formationClubId,foot:p.foot,portraitDigest:p.portraitDigest};
+ p.identityDigest=await digest(p.identityPayload);p.provenancePayload={scope,slot:slot.id,originTier:slot.tier,seed,referenceOnly:reference.referenceOnly};p.provenanceDigest=await digest(p.provenancePayload);
+ return p;
+}
+export async function prepareGenesis(seed,inventory,registration){
+ const retained=await validateInventory(inventory),clubs=bootstrapClubs(),planned=await E.planSlots(seed,clubs);
+ const match=E.retainedFirst(planned.slots,retained,(p,s)=>p.age===s.age&&p.primaryRole===s.role&&(p.originTier===null||p.originTier===s.tier));
+ if(match.status==='BLOCKED')return match;
+ const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
+ need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
+ const regs=new Set(registration.slotIds),allSlots=new Set(match.slots.map(s=>s.id));need([...regs].every(x=>allSlots.has(x)),'registration unknown slot');
+ for(const slot of match.slots){
+  let p;
+  if(slot.source==='retained'){
+   p=structuredClone(slot.player);need(p.initialSuitability!==undefined,'retained immutable baseline');
+   // No reinitialization of retained residuals, attributes, identity or origin.
+  }else{
+   try{p=await prepareNewPlayer(seed,slot,++nextId,generation);}catch(e){return {status:'BLOCKED',reason:'unattainable canonical S0 profile',slot:slot.id,detail:String(e?.message??e)};}
+  }
+  p.salaryFactor=await seasonalFactor(seed,p.id,1);
+  const annual=C.salaryRequest({suitability:String(suitability(p)),factor:p.salaryFactor,term:slot.term,kind:'genesis'});
+  p.contract=W.contract(annual,{season:1,day:1},slot.term);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
+  players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,playerId:p.id,term:slot.term,annual});
+ }
+ const rights=clubs.filter(c=>c.active).map(c=>({id:'S1:participation:'+c.id,club:c.id,season:1,kind:'participation',amount:c.division===1?7500000n:1500000n,irrevocable:true,credited:false}));
+ const coverage=clubs.map(c=>{const ps=players.filter(p=>p.owner===c.id);return {...c,C:c.cash,H:0n,O0:ps.reduce((s,p)=>s+p.contract.annual,0n),O1:ps.filter(p=>p.contract.endSeason>=2).reduce((s,p)=>s+p.contract.annual,0n),G0:c.active?(c.division===1?7500000n:1500000n):0n,G1:c.active?1500000n:0n,rosterCount:ps.length,prefixes:[]};});
+ const admission=C.genesisAdmission(coverage);
+ const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
+ // Source-approved S1 participants and marker rules. These are synthetic
+ // fixture identities, not actual match results or live schedule publication.
+ const scheduleSeed=hex(await C.streamDigest(seed,'sport-fixtures',[1],0));
+ const schedule=await buildTrustedSeasonSchedule(approval.manifest,scheduleSeed,1);
+ const calendar=await buildSeasonCalendarEvidence(1),markers=JSON.parse(calendar.calendarJson).days;
+ const fixtures=schedule.fixtures.map(f=>({id:f.id,scope,season:1,day:f.day,competitionId:f.competitionId,marker:f.marker,round:f.round,home:f.homeClubId,away:f.awayClubId,mode:'regulation',neutral:false}));
+ const coverageByDay=markers.map(d=>({day:d.day,complete:d.events.every(e=>/^N(0[1-9]|[12][0-9]|30)$/.test(e.marker)||/^I0[1-6]$/.test(e.marker)),markers:d.events.map(e=>e.marker)}));
+ const status=admission.status==='ADMISSION_ARITHMETIC_OK'&&missing.length===0?'SYNTHETIC_ADMISSION_ARITHMETIC_OK':'HOLD';
+ const body={scope,version:cfg.version,seed,generation,clubs,slots,players,rights,fixtures,coverageByDay,inventoryDigest:inventory.inventoryDigest,admission,sourcePins:cfg.pins,registrationDigest:await digest(registration),missingPortraitAuthority:missing,status,reason:status==='HOLD'?'S0 finance or provenance HOLD':'arithmetic admission only; no Gate2 certification'};
+ return {...body,manifestDigest:await digest(body)};
+}
+export async function assignHumanShare(seed,clubs,share){
+ need(cfg.humanShares.includes(share),'share');const active=clubs.filter(c=>c.active),groups=new Map();
+ for(const c of active){const k=[c.country,c.division,c.status].join(':');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);}
+ const keys=[...groups.keys()].sort(cmp),lists=new Map();
+ for(const k of keys)lists.set(k,await E.keyedOrder(seed,'human-assignment',groups.get(k),c=>c.id,[k]));
+ const selected=new Set();
+ for(let stage=0;stage<share/25;stage++){
+  const seats=C.weighted(64n,keys.map((k,i)=>({id:k,rank:i,weight:BigInt(lists.get(k).length)}))).alloc;
+  for(const q of seats){const list=lists.get(q.id),count=Number(q.amount);need(count<=list.length,'share capacity');for(const c of list.splice(0,count))selected.add(c.id);}
+ }
+ need(selected.size===active.length*share/100,'exact human share');
+ return clubs.map(c=>({...c,management:selected.has(c.id)?'HUMAN':'AI'}));
+}

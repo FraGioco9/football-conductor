@@ -1,0 +1,113 @@
+/* One synthetic orchestration entry point. No invocation on import. */
+import {ATTRIBUTES,calculatePositionSuitability} from '../../backend/src/players-generator-core.mjs';
+import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/progression/attribute-xp.ts';
+import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
+import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
+import {digest,seasonalFactor} from './genesis.mjs';
+import './domain.js';
+import './lifecycle.js';
+const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD;
+const need=(v,m)=>{if(!v)throw Error(m);},cmp=(a,b)=>a<b?-1:a>b?1:0;
+const scope='synthetic-CC-only';
+const find=(rows,id)=>{const x=rows.find(p=>p.id===id);need(x,'missing identity');return x;};
+const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
+const suit=(p,role=p.primaryRole)=>calculatePositionSuitability(p.attributes,role,'70-30');
+const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
+const stamp=(state,e,kind,data)=>({kind,eventId:e.id,revision:state.revision,...data});
+function requestSet(p,kind){
+ const terms=kind==='academy'?[3]:kind==='free'&&p.age<=18?[3]:[1,2,3,4,5];
+ return Object.fromEntries(terms.map(term=>[String(term),C.salaryRequest({suitability:String(suit(p)),factor:p.salaryFactor,term,kind,previous:p.contract?.annual,age:p.age})]));
+}
+async function academyPrepared(s,e){
+ const c=find(s.clubs,e.club);need(c.active&&e.tier>=1&&e.tier<=5,'academy context');
+ const counters=c.academyCounters??{season:s.season,free:false,extra:0};
+ need(e.free===true?!counters.free&&e.tier===c.status+1:e.free===false&&counters.extra<4&&BigInt(C.config.economy.academyCosts[e.tier-1])<=W.coverage(s,c.id).spendable,'Academy pre-generation guard');
+ const slot=c.id+':'+s.season+':'+(e.free===true?'free':String(counters.extra+1)),[lo,hi]=C.config.economy.tierBounds[e.tier-1],n=hi-lo+1;
+ let draw=await C.bounded(s.seed,'academy-tier-target',[slot],0,n*(n+1)/2),target=lo;
+ while(draw>=hi-target+1){draw-=hi-target+1;target++;}
+ const seedText=hex(await C.streamDigest(s.seed,'academy-identity',[slot],0));
+ const p=generateAcademyCandidate(c.id,target,seedText);
+ const numericId=Math.max(0,...s.players.map(x=>x.numericId))+1,id='synthetic:'+s.generation+':'+numericId;
+ const q={scope,id,numericId,age:16,firstName:p.first_name,lastName:p.last_name,nationality:p.nationality,secondaryNationality:p.secondary_nationality??null,birthplace:p.birthplace,formationClubId:p.formationClubId,primaryRole:p.primary_position,secondaryRoles:p.secondary_positions,attributes:p.attributes,developmentAptitude:p.development_aptitude,foot:p.preferred_foot,height:p.height_cm,active:true,owner:null,sportingClub:null,contract:null,loan:null,registered:false,available:true,everContract:false,academy:null,rehireBan:{},soldBy:[],originTier:e.tier,portraitRef:null};
+ q.initialSuitability=suit(q);q.salaryFactor=await seasonalFactor(s.seed,q.id,s.season);q.progressionIdentity=s.generation+':'+numericId;
+ q.privateProgression=await initializeSynthetic(q,{originGeneration:s.generation,playerId:numericId},s.seed);
+ q.portraitRef=await syntheticPortrait(p,numericId);q.portraitDigest=await digest(q.portraitRef);
+ q.identityPayload={numericId,firstName:q.firstName,lastName:q.lastName,nationality:q.nationality,secondaryNationality:q.secondaryNationality,birthplace:q.birthplace,formationClubId:q.formationClubId,foot:q.foot,portraitDigest:q.portraitDigest};
+ q.identityDigest=await digest(q.identityPayload);q.provenancePayload={scope,slot,seed:s.seed,originTier:e.tier};q.provenanceDigest=await digest(q.provenancePayload);
+ return stamp(s,e,'academy-introduction',{player:q});
+}
+async function dailyPrepared(s,e){
+ const out=[];
+ for(const p of [...s.players].sort((a,b)=>cmp(a.id,b.id))){
+  if(!p.active||!p.introduced||p.introduced.season>s.season||p.introduced.season===s.season&&p.introduced.day>s.day)continue;
+  const club=p.sportingClub===null?null:find(s.clubs,p.sportingClub);
+  const input=club?.active?{kind:'eligible',program:p.training?.program??'General Training',individual:p.training?.individual??{mode:'Position',position:p.primaryRole}}:{kind:'ineligible'};
+  const r=await dailySynthetic(career(p),p.initialSuitability,p.privateProgression,s.day,input,s.seed);
+  need(r.result,'daily progression result');
+  out.push({id:p.id,beforeIdentity:p.progressionIdentity,attributes:r.result.attributes,privateProgression:r.result.state});
+ }
+ return stamp(s,e,'daily-progression',{players:out});
+}
+function lineup(s,club,requested){
+ const eligible=W.availableRegistered(s,club);
+ if(eligible.length<11)return {eligible:eligible.length,xi:[],bench:[]};
+ // Public role matching only; strength is calculated after selection.
+ const slots=C.config.formation;
+ const match=C.matching(eligible.map(p=>({id:p.id,roles:[p.primaryRole,...p.secondaryRoles]})),slots);
+ if(match.count<11)return {status:'BLOCKED',reason:'legal XI exists but role fallback authority not certified'};
+ const xi=match.assignments.map(x=>({id:x.player,role:x.role}));
+ const picked=new Set(xi.map(x=>x.id));const bench=eligible.filter(p=>!picked.has(p.id)).sort((a,b)=>cmp(a.id,b.id)).slice(0,9).map(p=>({id:p.id}));
+ if(requested!==undefined){need(E.serialize(requested)===E.serialize(xi),'frozen reference lineup mismatch');}
+ return {eligible:eligible.length,xi:xi.map(x=>{const p=find(s.players,x.id);return {...x,registered:p.registered,available:p.available,affiliationVerified:p.sportingClub===club,strength:suit(p,x.role)};}),bench};
+}
+async function fixturePrepared(s,e){
+ // Fixture identity comes from a frozen schedule, never a caller's clubs or score.
+ const f=find(s.fixtures??[],e.fixture);need(f.scope===scope&&f.season===s.season&&f.day===s.day,'scheduled fixture');
+ const h=lineup(s,f.home),a=lineup(s,f.away);
+ if(h.status==='BLOCKED'||a.status==='BLOCKED')return {status:'BLOCKED',reason:h.reason??a.reason};
+ const seal={...f,homeEligible:h.eligible,awayEligible:a.eligible,homeXI:h.xi,awayXI:a.xi,sealVerified:true};seal.sealDigest=await digest(seal);
+ const r=await E.outcomeOnly(s.seed,seal);r.fixtureId=f.id;r.official=false;
+ if(r.kind==='played-outcome-only')return {status:'BLOCKED',reason:'ordinary Sporting A3 deferred; outcome-only evidence is not integrated advancement'};
+ const w=r.winner??null,side=w===f.home?h:w===f.away?a:null,players=[];
+ for(const x of side?[...side.xi.map(x=>({...x,exposure:'winner-starter'})),...side.bench.map(x=>({...x,exposure:'winner-bench'}))]:[]){
+  const p=find(s.players,x.id),plan=administrativeB1(career(p),p.initialSuitability,{scope,verified:true,kind:'administrative-forfeit',exposure:x.exposure,position:x.role,opponentKind:'attested-impossible-XI'});
+  const components=[plan.attendance,plan.appearance,plan.time].filter(Boolean),amounts=Object.fromEntries(ATTRIBUTES.map(a=>[a,components.reduce((n,c)=>n+c.allocated[a],0)]));
+  const result=await applyAttributeXP(p.attributes,p.privateProgression,amounts,createNumericalProgressionRuleset(),syntheticDraw(s.seed,'progression-state'));
+  players.push({id:p.id,beforeIdentity:p.progressionIdentity,attributes:result.attributes,privateProgression:result.state});
+ }
+ const fixture={id:f.id,scope,winnerXI:side?.xi??[],winnerBench:side?.bench??[],digest:seal.sealDigest};
+ return stamp(s,e,'fixture-result',{fixture,result:r,players});
+}
+export async function dispatchSynthetic(state,event){
+ W.verifyState(state);need(event.scope===scope&&event.seed===state.seed,'synthetic command');
+ if(Object.hasOwn(state.receipts,event.id))return W.dispatch(state,event);
+ let prepared=null;
+ switch(event.kind){
+ case 'ACADEMY_INTRO':prepared=await academyPrepared(state,event);break;
+ case 'OPEN_NEGOTIATION':prepared=stamp(state,event,'salary-requests',{requests:requestSet(find(state.players,event.player),event.requestKind)});break;
+ case 'AUCTION_BID':if(!state.auctions.some(a=>a.player===event.player))prepared=stamp(state,event,'auction-minimums',{requests:requestSet(find(state.players,event.player),'free')});break;
+ case 'ADVANCE_DAY':{
+  if(state.day===55)return {status:'BLOCKED',state,reason:'season close authority incomplete'};
+  const coverage=state.coverageByDay?.find(x=>x.day===state.day);
+  if(!coverage?.complete)return {status:'BLOCKED',state,reason:'unresolved fixture/knockout marker authority'};
+  if(state.fixtures.some(f=>f.season===state.season&&f.day===state.day&&!state.results.some(r=>r.fixtureId===f.id)))return {status:'BLOCKED',state,reason:'scheduled result evidence incomplete (ordinary A3 remains deferred)'};
+  prepared=await dailyPrepared(state,event);break;
+ }
+ case 'RECORD_RESULT':prepared=await fixturePrepared(state,event);break;
+ }
+ if(prepared?.status==='BLOCKED')return {status:'BLOCKED',state,reason:prepared.reason};
+ const before=await digest(state),result=W.dispatch(state,event,prepared);
+ return {...result,evidence:{scope,command:event.id,before,after:await digest(result.state),status:result.status}};
+}
+export async function replaySynthetic(initial,commands,expected){
+ let state=initial;const evidence=[];
+ for(const e of commands){const r=await dispatchSynthetic(state,e);if(r.status!=='APPLIED'&&r.status!=='REPLAY')return {status:r.status,reason:r.reason,state,evidence};state=r.state;evidence.push(r.evidence??null);}
+ const actual=await digest(state);
+ return {status:expected===actual?'MATCH':'MISMATCH',expected,actual,state,evidence};
+}
+
+export async function openGenesis(manifest){
+ const {manifestDigest,...body}=manifest;
+ need(await digest(body)===manifestDigest&&manifest.status==='SYNTHETIC_ADMISSION_ARITHMETIC_OK','S0 manifest digest/admission');
+ return W.createAdmittedWorld(manifest);
+}

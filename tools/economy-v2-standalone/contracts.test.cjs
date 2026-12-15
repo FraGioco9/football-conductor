@@ -1,0 +1,203 @@
+// Authored only; DO NOT RUN without separate owner approval.
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+require("./config.js");require("./core.js");
+const C=globalThis.ECOV2,O=require("./oracle.cjs");
+test("D03 salary anchors and raw-band half-up, preserve off-grid floor",()=>{
+ assert.equal(C.salaryQ(C.salaryBase("45")),20000n);
+ assert.equal(C.salaryQ(C.salaryBase("99")),25000000n);
+ for(const [x,y] of [["99749",99500n],["99750",100000n],["100500",101000n],["999500",1000000n],["1005000",1010000n]])assert.equal(C.salaryQ(C.decimal(x)),y);
+ assert.equal(C.salaryRequest({suitability:"45",factor:"1",term:1,kind:"renewal",previous:100123n}),100123n);
+ assert.throws(()=>C.salaryRequest({suitability:"45",factor:"1",term:2,kind:"academy"}));
+});
+test("D04E TIME split and half-up conserve annual group",()=>{
+ const a=C.wageUnits(20500n,28,11),b=C.wageUnits(20500n,28,9);
+ assert.equal(a,O.payroll(20500n,28,11).numerator);
+ const parts=C.consolidateWages([{id:"a",units:a},{id:"b",units:b}]);
+ assert.equal(parts[0].amount+parts[1].amount,O.rounded(a+b,1100n));
+ assert.equal(C.wageUnits(20500n,55),20500n*1100n);
+ assert.throws(()=>C.wageUnits(100n,56));
+});
+test("D04 zero points are unissued, not redistributed",()=>{
+ const rows=Array.from({length:16},(_,j)=>({id:"c"+j,rank:j+1,points:0n}));
+ const r=C.domesticRewards(1,rows);
+ assert.equal(r.points.unissued,120000000n);
+ assert.equal(r.placement.alloc.reduce((n,x)=>n+x.amount,0n),160000000n);
+ assert.throws(()=>C.domesticRewards(1,rows.slice(1)));
+});
+test("D04 cup exceptional final has no invented champion",()=>{
+ const bands=[1,1,2,2,3,3,3,3,4,4,4,4,...Array(12).fill(5)];
+ const rows=bands.map((band,j)=>({id:"c"+j,rank:j+1,band}));
+ assert.equal(C.cupRewards("sovereign",rows).unissued,23056860n);
+ assert.throws(()=>C.cupRewards("sovereign",rows.map(x=>({...x,band:0}))));
+});
+test("D05 current and stress, protected funds",()=>{
+ const x={C:20000000n,H:2000000n,O0:10000000n,G0:4000000n,O1:9000000n,G1:1500000n,debt:0n,prefixes:[]};
+ const q=C.coverage(x),o=O.reserve(x.C,x.H,x.O0,x.O1,x.G0,x.G1);
+ assert.equal(q.R,o.r);assert.equal(q.spendable,o.spend);assert.equal(q.spendable,4500000n);
+ assert.equal(C.coverage({...x,debt:1n}).spendable,0n);
+ const p=C.paymentPlan(10000000n,3000000n,[{id:"old",kind:"old",due:1,amount:2000000n},{id:"w",kind:"current",amount:6000000n},{id:"i",kind:"current",amount:1500000n}]);
+ assert.equal(p.cash,3000000n);assert.equal(p.remaining.find(x=>x.id==="w").amount,2000000n);
+});
+test("TIME transitions, market boundaries, 55 Natural",()=>{
+ assert.deepEqual(C.addSportDays(1,55,3),{season:2,day:3});
+ assert.equal(C.instant(2,1)-C.instant(1,1),56*86400000);
+ assert.equal(C.window(1,C.instant(1,13)),false);
+ assert.equal(C.auctionDeadline(1,C.instant(1,34,1)),C.instant(1,35));
+ assert.equal(Array.from({length:55},(_,j)=>C.naturalUnits(10003n,j+1)).reduce((a,b)=>a+b,0n),O.cumulative(10003n,55));
+ assert.equal(Array.from({length:56},(_,j)=>j+1).filter(C.trainingDay).length,45);
+});
+test("B1 doubles are not draws, lawful outcome path fail-closed",()=>{
+ assert.deepEqual(C.forfeit(10,9).points,[0,0]);
+ assert.deepEqual(C.forfeit(11,10).score,[3,0]);
+ assert.equal(C.forfeit(11,11).status,"BLOCKED");
+});
+test("F1 matching distinct players; absence of A3 cannot pass",()=>{
+ assert.equal(C.matching([{id:"p",roles:["RB","LB"]}],["RB","LB"]).count,1);
+ assert.equal(C.runCampaign().status,"BLOCKED");
+ assert.equal(C.readiness().gate0,"HOLD");
+ assert.equal(C.readiness().trace.length,68);
+});
+test("ledger rejects imbalance",()=>{
+ const x={before:{cash:100n,debt:2n},after:{cash:110n,debt:3n},issuance:20n,sinks:10n,newDebt:4n,paidDebt:3n};
+ assert.equal(C.reconcileLedger(x),true);assert.throws(()=>C.reconcileLedger({...x,sinks:11n}));
+});
+
+require("./domain.js");
+const E=globalThis.ECOV2_EXT;
+test("F1 exact comparison and legal no-op",()=>{
+ const a=E.exactF1({core:[79],support:[79],before:10,after:11,age:20,cost:4n,minCost:3n,useful:2,unmet:5});
+ assert.equal(E.compare(a.score,a.score),0);
+ assert.equal(E.selectF1([{id:"a",guard:false,usefulGain:true,score:a.score,urgency:1,coverageUse:0n}]),null);
+});
+test("sealed auction exact relative increment, time tie",()=>{
+ const a=E.auctionOrder([{club:"b",offer:11n,minimum:10n,priority:2},{club:"a",offer:22n,minimum:20n,priority:1}]);
+ assert.equal(a[0].club,"a");
+});
+test("atomic replay mismatch and no mutation on BLOCKED",()=>{
+ const s={scope:"synthetic-CC-only",revision:0,clubs:[{id:"c",cash:10n,held:0n,debt:0n}],players:[],receipts:{}};
+ const e={scope:s.scope,id:"event",expectedRevision:0};
+ assert.equal(E.transact(s,e,()=>({status:"BLOCKED",reason:"guard"})).state,s);
+ const r=E.transact(s,e,()=>({issuance:0n,sinks:0n,newDebt:0n,paidDebt:0n}));
+ assert.equal(r.state.revision,1);assert.equal(s.revision,0);
+ assert.equal(E.transact(r.state,e,()=>{throw Error("must not invoke");}).status,"REPLAY");
+ assert.throws(()=>E.transact(r.state,{...e,extra:true},()=>{}));
+});
+test("retained rights and matching fail closed",()=>{
+ const p={id:"p",scope:"synthetic-CC-only",active:true,owner:null,contract:null,boundHistory:false,verified:true,identityDigest:"d",provenanceDigest:"p",portraitRef:"r",attributes:Object.fromEntries(Array.from({length:20},(_,i)=>["a"+i,50])),age:16,primaryRole:"GK"};
+ assert.equal(E.retainedFirst([{id:"s",age:17,role:"GK"}],[p],()=>true).status,"BLOCKED");
+ assert.equal(E.retainedFirst([{id:"s",age:16,role:"GK"}],[p],()=>true).slots[0].originTier,null);
+});
+
+// Connected source fixtures, authored only. NOT RUN.
+require("./lifecycle.js");
+const W=globalThis.ECOV2_WORLD;
+function worldFixture(){
+ const club=(id)=>({id,active:true,management:"HUMAN",cash:10000000n,held:0n,debt:0n,nextActive:true,status:4,division:2});
+ const p={id:"p",numericId:1,active:true,owner:"c",sportingClub:"c",contract:{annual:55000n,startSeason:1,startDay:1,endSeason:1,term:1},loan:null,registered:true,available:true,everContract:true,age:20,attributes:{speed:50},primaryRole:"ST",secondaryRoles:[],progressionIdentity:"fixture:1",introduced:{season:1,day:1},soldBy:[],rehireBan:{}};
+ return {scope:"synthetic-CC-only",version:C.config.version,seed:12441,season:1,day:1,dayAccrued:false,revision:0,lastAt:C.instant(1,1),lastOrder:0,clubs:[club("c"),club("d")],players:[p],pending:[],auctions:[],offers:[],negotiations:[],accrued:[],indemnities:[],claims:[],rights:[],results:[],fixtures:[],coverageByDay:[{day:1,complete:true}],otherPaymentDeadlines:[],receipts:{}};
+}
+function command(s,kind,fields={}){return {scope:s.scope,seed:s.seed,id:"e"+(s.revision+1),expectedRevision:s.revision,kind,order:s.lastOrder+1,at:s.lastAt+1,actor:"HUMAN",...fields};}
+test("D05 and TIME integrated renewal preserves salary before next cutoff",()=>{
+ const s=worldFixture(),e=command(s,"OPEN_NEGOTIATION",{club:"c",player:"p",requestKind:"renewal"});
+ const a=W.dispatch(s,e,{kind:"salary-requests",eventId:e.id,revision:s.revision,requests:{"2":60000n}});
+ const b=W.dispatch(a.state,command(a.state,"RENEW",{club:"c",player:"p",term:2}));
+ assert.equal(b.state.players[0].contract.annual,55000n);
+ assert.equal(b.state.pending[0].contract.endSeason,O.ownershipEnd(1,2));
+ assert.equal(s.pending.length,0);
+ const d=command(b.state,"ADVANCE_DAY",{actor:"SYSTEM",at:C.instant(1,2)});
+ const c=W.dispatch(b.state,d,{kind:"daily-progression",eventId:d.id,revision:b.state.revision,players:[{id:"p",beforeIdentity:"fixture:1",attributes:{speed:50},privateProgression:{}}]});
+ assert.equal(c.state.players[0].contract.annual,60000n);
+ assert.equal(c.state.accrued[0].units,55000n*20n);
+});
+test("D06/D05 no unilateral loan, no mutation on missing consent",()=>{
+ const s=worldFixture();
+ assert.throws(()=>W.dispatch(s,command(s,"LOAN_START",{club:"d",seller:"c",player:"p",offer:"missing",share:10,fee:0n})));
+ assert.equal(s.players[0].sportingClub,"c");
+});
+test("D05 nonbinding offer does not reserve price; cancellation",()=>{
+ const s=worldFixture(),a=W.dispatch(s,command(s,"TRANSFER_OFFER",{club:"d",player:"p",price:100000n,days:3}));
+ assert.equal(a.state.clubs[1].held,0n);
+ const b=W.dispatch(a.state,command(a.state,"OFFER_CANCEL",{club:"d",offer:a.state.offers[0].id}));
+ assert.equal(b.state.offers.length,0);assert.equal(b.state.clubs[1].cash,10000000n);
+});
+test("D04B second-leg forfeit uses aggregate margin and no fake advance",async()=>{
+ const fixture={id:"f",scope:"synthetic-CC-only",sealVerified:true,home:"c",away:"d",homeXI:[],awayXI:[],homeEligible:11,awayEligible:10,mode:"second-leg",firstLegHomeGoals:5,firstLegAwayGoals:0};
+ const r=await E.outcomeOnly(12441,fixture);
+ assert.deepEqual(r.score,[O.secondLegForfeit(0,5),0]);assert.equal(r.winner,"c");
+});
+test("D04/D1 missing scheduled result cannot advance snapshot",()=>{
+ const s=worldFixture();s.fixtures=[{id:"f",season:1,day:1}];
+ const e=command(s,"ADVANCE_DAY",{actor:"SYSTEM",at:C.instant(1,2)});
+ assert.throws(()=>W.dispatch(s,e,{kind:"daily-progression",eventId:e.id,revision:0,players:[]}));
+ assert.equal(s.day,1);assert.equal(s.accrued.length,0);
+});
+
+test("D05D/V2.27B connected reconstruction preserves older feasible bid, releases newer bid and records invalidation",()=>{
+ const s=worldFixture(),p=s.players[0];
+ s.players.push({...structuredClone(p),id:"f1",numericId:2,owner:null,sportingClub:null,contract:null,registered:false,everContract:false},{...structuredClone(p),id:"f2",numericId:3,owner:null,sportingClub:null,contract:null,registered:false,everContract:false});
+ for(const [j,id] of ["f1","f2"].entries()){
+  s.auctions.push({id:"a"+j,player:id,age:20,openedAt:s.lastAt,deadline:s.lastAt+86400000,minimums:{"2":2000000n},bids:[{club:"d",annual:2000000n,offer:2000000n,minimum:2000000n,term:2,priority:j+1,at:{season:1,day:3},delta0:C.wageUnits(2000000n,53),delta1:C.wageUnits(2000000n,55)}]});
+ }
+ // Synthetic input models a prior external coverage loss; no live source is invoked.
+ s.clubs[1].cash=3500000n;s.lastOrder=2;
+ s.rights.push({id:"right",club:"c",season:1,irrevocable:true,credited:false,amount:1n});
+ const a=W.dispatch(s,command(s,"CREDIT_RIGHT",{actor:"SYSTEM",right:"right"}));
+ assert.equal(a.status,"APPLIED");
+ assert.deepEqual(a.state.auctions.map(x=>x.id),["a0"]);
+ assert.equal(a.receipt.effect.invalidatedBids[0].auction,"a1");
+ assert.equal(s.auctions.length,2);
+ assert.equal(W.dispatch(a.state,command(s,"CREDIT_RIGHT",{actor:"SYSTEM",right:"right"})).status,"REPLAY");
+});
+test("V2.27B inactive club and AI above minimum release all incompatible bids",()=>{
+ const s=worldFixture(),p=s.players[0];
+ s.players.push({...structuredClone(p),id:"free",numericId:2,owner:null,sportingClub:null,contract:null,registered:false,everContract:false});
+ s.clubs[0].active=false;s.clubs[1].management="AI";
+ s.auctions=[{id:"auction",player:"free",age:20,openedAt:s.lastAt,deadline:s.lastAt+86400000,minimums:{"2":100000n},bids:[
+ {club:"c",annual:100000n,offer:100000n,minimum:100000n,term:2,priority:1,at:{season:1,day:3},delta0:C.wageUnits(100000n,53),delta1:C.wageUnits(100000n,55)},
+ {club:"d",annual:200000n,offer:200000n,minimum:100000n,term:2,priority:2,at:{season:1,day:3},delta0:C.wageUnits(200000n,53),delta1:C.wageUnits(200000n,55)}]}];
+ s.lastOrder=2;s.rights.push({id:"right",club:"d",season:1,irrevocable:true,credited:false,amount:1n});
+ const a=W.dispatch(s,command(s,"CREDIT_RIGHT",{actor:"SYSTEM",right:"right"}));
+ assert.equal(a.state.auctions.length,0);
+ assert.deepEqual(a.receipt.effect.invalidatedBids.map(x=>x.reason),["inactive","AI-not-at-minimum"]);
+ assert.equal(W.reservedSlots(a.state,"d"),0);
+});
+test("D05D future roster counts mandatory returns and binding renewal without duplicate",()=>{
+ const s=worldFixture(),p=s.players[0];
+ p.contract.endSeason=2;p.loan={owner:"c",receiver:"d",share:10};p.sportingClub="d";
+ s.pending.push({id:"renewal",club:"c",player:"p",binding:true,contract:{annual:55000n,startSeason:2,startDay:1,endSeason:3,term:2}});
+ assert.equal(W.physical(s,"c"),0);
+ assert.equal(W.futurePhysical(s,"c"),1);
+ assert.equal(W.futurePhysical(s,"d"),0);
+});
+
+test("V2.25B cross-window agreement retains seller contract and reserves full price plus agent until G32",()=>{
+ const s=worldFixture(),p=s.players[0];s.day=20;s.lastAt=C.instant(1,20);p.contract.endSeason=2;
+ let r=W.dispatch(s,command(s,"TRANSFER_OFFER",{club:"d",player:"p",price:100000n,days:3}));let o=r.state.offers[0].id;
+ r=W.dispatch(r.state,command(r.state,"ACCEPT_PRICE",{club:"c",player:"p",offer:o}));
+ const e=command(r.state,"OPEN_NEGOTIATION",{club:"d",player:"p",offer:o,requestKind:"transfer"});
+ r=W.dispatch(r.state,e,{kind:"salary-requests",eventId:e.id,revision:r.state.revision,requests:{"2":60000n}});
+ r=W.dispatch(r.state,command(r.state,"CONFIRM_TRANSFER",{club:"d",player:"p",offer:o,term:2}));
+ const x=r.state.pending[0];
+ assert.equal(r.status,"APPLIED");assert.deepEqual(x.at,{season:1,day:32});assert.equal(x.lastDay,35);
+ assert.equal(r.state.players[0].owner,"c");assert.equal(r.state.players[0].contract.annual,55000n);
+ assert.equal(r.state.clubs[1].held,100000n+C.agentFee(60000n,24,2));assert.equal(W.reservedSlots(r.state,"d"),1);
+ assert.equal(s.pending.length,0);
+});
+test("V2.25B individual limit targets next opening, not next winter",()=>{
+ const s=worldFixture(),p=s.players[0];s.day=8;s.lastAt=C.instant(1,8);p.renewalSeason=1;
+ assert.deepEqual(W.transferWindow(s,p,"d",s.lastAt),{at:{season:2,day:1},lastDay:13});
+ p.renewalSeason=undefined;s.day=12;s.lastAt=C.instant(1,12);
+ assert.deepEqual(W.transferWindow(s,p,"d",s.lastAt),{at:{season:1,day:13},lastDay:13});
+});
+test("V2.28 due transfer with debt cancels and releases H at its boundary",()=>{
+ const s=worldFixture(),p=s.players[0];s.day=34;s.lastAt=C.instant(1,34);p.contract.endSeason=2;
+ s.coverageByDay=[{day:34,complete:true}];const annual=60000n,price=100000n,agent=C.agentFee(annual,21,2);
+ s.pending=[{id:"bound",kind:"transfer",player:"p",club:"d",seller:"c",at:{season:1,day:35},lastDay:35,order:1,contract:{annual,startSeason:1,startDay:35,endSeason:2,term:2},binding:true,slot:true,held:price+agent,price,academyRate:false,delta0:C.wageUnits(annual,21),delta1:C.wageUnits(annual,55)}];
+ s.clubs[1].held=price+agent;s.clubs[1].debt=1n;s.claims=[{id:"old",club:"d",kind:"old",due:0,amount:1n}];s.lastOrder=1;
+ const e=command(s,"ADVANCE_DAY",{actor:"SYSTEM",at:C.instant(1,35)});
+ const r=W.dispatch(s,e,{kind:"daily-progression",eventId:e.id,revision:s.revision,players:[{id:"p",beforeIdentity:"fixture:1",attributes:{speed:50},privateProgression:{}}]});
+ assert.equal(r.status,"APPLIED");assert.equal(r.state.pending.length,0);assert.equal(r.state.clubs[1].held,0n);
+ assert.equal(r.state.players[0].owner,"c");assert.equal(r.receipt.effect.transfers[0].status,"CANCELLED");
+ assert.equal(r.state.clubs[1].debt,0n);assert.equal(s.pending.length,1);
+});
