@@ -4,6 +4,7 @@ import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/p
 import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
 import {digest,seasonalFactor} from './genesis.mjs';
+import {planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD;
@@ -60,9 +61,16 @@ function lineup(s,club,requested){
  if(requested!==undefined){need(E.serialize(requested)===E.serialize(xi),'frozen reference lineup mismatch');}
  return {eligible:eligible.length,xi:xi.map(x=>{const p=find(s.players,x.id);return {...x,registered:p.registered,available:p.available,affiliationVerified:p.sportingClub===club,strength:suit(p,x.role)};}),bench};
 }
+async function bracketForDay(s){
+ const plan=await planKnockoutCalendar(s.season);
+ const seed=hex(await C.streamDigest(s.seed,'sport-fixtures',[s.season],0));
+ const projection=await resolveKnockoutDay(plan,s,seed);
+ return {...projection,calendarHash:plan.calendarHash};
+}
 async function fixturePrepared(s,e){
  // Fixture identity comes from a frozen schedule, never a caller's clubs or score.
- const f=find(s.fixtures??[],e.fixture);need(f.scope===scope&&f.season===s.season&&f.day===s.day,'scheduled fixture');
+ const registered=s.fixtures.find(x=>x.id===e.fixture);
+ const f=registered??find((await bracketForDay(s)).fixtures,e.fixture);need(f.scope===scope&&f.season===s.season&&f.day===s.day,'scheduled fixture');
  const h=lineup(s,f.home),a=lineup(s,f.away);
  if(h.status==='BLOCKED'||a.status==='BLOCKED')return {status:'BLOCKED',reason:h.reason??a.reason};
  const seal={...f,homeEligible:h.eligible,awayEligible:a.eligible,homeXI:h.xi,awayXI:a.xi,sealVerified:true};seal.sealDigest=await digest(seal);
@@ -76,7 +84,7 @@ async function fixturePrepared(s,e){
   players.push({id:p.id,beforeIdentity:p.progressionIdentity,attributes:result.attributes,privateProgression:result.state});
  }
  const fixture={id:f.id,scope,winnerXI:side?.xi??[],winnerBench:side?.bench??[],digest:seal.sealDigest};
- return stamp(s,e,'fixture-result',{fixture,result:r,players});
+ return stamp(s,e,'fixture-result',{fixture,result:r,players,scheduled:f});
 }
 export async function dispatchSynthetic(state,event){
  W.verifyState(state);need(event.scope===scope&&event.seed===state.seed,'synthetic command');
@@ -87,11 +95,22 @@ export async function dispatchSynthetic(state,event){
  case 'OPEN_NEGOTIATION':prepared=stamp(state,event,'salary-requests',{requests:requestSet(find(state.players,event.player),event.requestKind)});break;
  case 'AUCTION_BID':if(!state.auctions.some(a=>a.player===event.player))prepared=stamp(state,event,'auction-minimums',{requests:requestSet(find(state.players,event.player),'free')});break;
  case 'ADVANCE_DAY':{
-  if(state.day===55)return {status:'BLOCKED',state,reason:'season close authority incomplete'};
   const coverage=state.coverageByDay?.find(x=>x.day===state.day);
-  if(!coverage?.complete)return {status:'BLOCKED',state,reason:'unresolved fixture/knockout marker authority'};
-  if(state.fixtures.some(f=>f.season===state.season&&f.day===state.day&&!state.results.some(r=>r.fixtureId===f.id)))return {status:'BLOCKED',state,reason:'scheduled result evidence incomplete (ordinary A3 remains deferred)'};
-  prepared=await dailyPrepared(state,event);break;
+  if(!coverage)return {status:'BLOCKED',state,reason:'calendar marker authority missing'};
+  const bracket=!coverage.complete||state.day===55?await bracketForDay(state):null;
+  if(state.day===55&&!bracket?.completed)return {status:'BLOCKED',state,reason:'incomplete knockout closure'};
+  const due=[...state.fixtures.filter(f=>f.season===state.season&&f.day===state.day),...(bracket?.fixtures??[])];
+  if(due.some(f=>!state.results.some(r=>r.fixtureId===f.id)))return {status:'BLOCKED',state,reason:'scheduled result evidence incomplete (ordinary A3 remains deferred)'};
+  prepared=await dailyPrepared(state,event);
+  if(bracket){
+   prepared.knockoutIds=bracket.fixtures.map(f=>f.id).sort(cmp);
+   if(state.day===55){
+    const cups=bracket.cups.map(cup=>({...cup,rewards:C.cupRewards(cup.id,cup.rows)}));
+    const close={scope,season:state.season,calendarHash:bracket.calendarHash,resolutions:bracket.resolutions,cups};
+    prepared.knockoutClose={...close,digest:await digest(close)};
+   }
+  }
+  break;
  }
  case 'RECORD_RESULT':prepared=await fixturePrepared(state,event);break;
  }

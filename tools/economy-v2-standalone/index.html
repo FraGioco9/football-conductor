@@ -828,22 +828,39 @@ function applyCommand(s,e,prepared){
  case "CREDIT_RIGHT":need(e.actor==="SYSTEM","system authority");creditRight(s,find(s.rights,e.right),fx);break;
  case "ADVANCE_DAY":{
   need(e.actor==="SYSTEM"&&s.day<=55&&e.at===C.instant(s.season,s.day+1),"daily cutoff");
-  if(s.day===55)return hold("transition requires complete competition and lifecycle close");
   need(!s.auctions.some(a=>a.deadline<=e.at),"process expired auctions first");
-  need(s.coverageByDay?.find(x=>x.day===s.day)?.complete===true&&s.fixtures.every(f=>f.season!==s.season||f.day!==s.day||s.results.some(r=>r.fixtureId===f.id)),"scheduled fixture coverage incomplete");
+  const coverage=s.coverageByDay?.find(x=>x.day===s.day);
+  need(coverage&&s.fixtures.every(f=>f.season!==s.season||f.day!==s.day||s.results.some(r=>r.fixtureId===f.id)),"scheduled fixture coverage incomplete");
   need(prepared?.kind==="daily-progression"&&prepared.eventId===e.id&&prepared.revision===s.revision,"daily canonical preparation");
+  if(!coverage.complete||s.day===55){
+   const recorded=s.fixtures.filter(f=>f.season===s.season&&f.day===s.day&&f.tieKey).map(f=>f.id).sort(cmp);
+   need(Array.isArray(prepared.knockoutIds)&&JSON.stringify(recorded)===JSON.stringify(prepared.knockoutIds),"knockout snapshot coverage");
+  }
   const eligible=s.players.filter(q=>q.active&&q.introduced&&atOrBefore(q.introduced,{season:s.season,day:s.day})).map(q=>q.id).sort(cmp);
   const actual=prepared.players.map(q=>q.id).sort(cmp);need(JSON.stringify(eligible)===JSON.stringify(actual),"complete daily coverage");
   for(const x of prepared.players){const q=player(s,x.id);need(x.beforeIdentity===q.progressionIdentity,"progression identity");for(const [a,v] of Object.entries(q.attributes))need(Number.isInteger(x.attributes[a])&&x.attributes[a]>=v&&x.attributes[a]<=99,"attribute decline/cap");q.attributes=x.attributes;q.privateProgression=x.privateProgression;}
   matureDay(s);
-  s.day++;s.dayAccrued=false;if(s.day===32)for(const c of s.clubs){c.blockedRegistrationVacancies=0;c.retiredRegistrationVacancies=0;}const result=applyPending(s,{season:s.season,day:s.day},fx);if(result.status==="BLOCKED")return result;
+  s.day++;s.dayAccrued=false;
+  if(s.day===56){
+   const close=prepared.knockoutClose;
+   need(close?.scope===scope&&close.season===s.season&&close.resolutions.length===54&&close.cups.length===2&&typeof close.digest==="string","knockout closing seal");
+   s.knockoutClose=structuredClone(close);
+   break;
+  }
+  if(s.day===32)for(const c of s.clubs){c.blockedRegistrationVacancies=0;c.retiredRegistrationVacancies=0;}const result=applyPending(s,{season:s.season,day:s.day},fx);if(result.status==="BLOCKED")return result;
   for(const q of s.players)if(q.academy?.exclusiveUntil!==null&&q.academy?.exclusiveUntil!==undefined&&C.sportIndex(s.season,s.day)>=q.academy.exclusiveUntil)q.academy.exclusiveUntil=null;
   break;
  }
  case "RECORD_RESULT":{
   need(e.actor==="SYSTEM"&&prepared?.kind==="fixture-result"&&prepared.eventId===e.id&&prepared.revision===s.revision,"fixture source authority");
   const f=prepared.fixture,r=prepared.result;
-  const scheduled=find(s.fixtures,e.fixture);need(scheduled.season===s.season&&scheduled.day===s.day,"fixture schedule scope");
+  const scheduled=s.fixtures.find(f=>f.id===e.fixture)??prepared.scheduled;
+  need(scheduled?.id===e.fixture&&scheduled.season===s.season&&scheduled.day===s.day,"fixture schedule scope");
+  if(!s.fixtures.some(f=>f.id===scheduled.id)){
+   const coverage=s.coverageByDay?.find(x=>x.day===s.day);
+   need(scheduled.scope===scope&&scheduled.tieKey&&coverage?.markers.includes(scheduled.marker),"derived knockout fixture");
+   s.fixtures.push(structuredClone(scheduled));
+  }
   need(f.scope===scope&&r.official===false&&f.id===e.fixture&&r.fixtureId===f.id&&!s.results.some(x=>x.fixtureId===f.id),"fixture identity");
   if(r.kind==="played-outcome-only")return hold("ordinary Sporting A3 absent; no compliant integrated result advancement");
   need(["home-forfeit","away-forfeit","double-forfeit","bye"].includes(r.kind),"administrative outcome");
