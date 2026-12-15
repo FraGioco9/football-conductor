@@ -29,6 +29,8 @@
 
 ## Brand cleanup
 
+[Legacy evidence archive](archive/legacy-brand/README.md) contains byte-exact retired documents, SQL text and historical sections with provenance and hashes. Former document paths remain historical pointers. Do not execute archived instructions; current release and authorization gates remain unchanged.
+
 [BRAND-CLEANUP-01 inventory and cutover proposal](brand-cleanup-895.md) tracks residual non-currency namespaces and separates active names from historical evidence. Currency work is tracked independently in #891.
 
 ## Historical and specialist references

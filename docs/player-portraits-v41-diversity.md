@@ -14,7 +14,7 @@ change those frozen faces. Therefore V4.1 uses:
 
 - Schema `player-portraits-v4`
 - Prompt `player-portrait-v4.1`
-- Seed prefix `football-architect:portrait-identity:v4.1`
+- Historical V1 seed prefix `football-architect:portrait-identity:v4.1`; explicit identity version 2 uses `football-conductor:portrait-identity:v4.1:domain-v2`. The algorithm/schema and frozen snapshots are unchanged.
 - Separate builder/renderer and a separate ChatGPT handoff contract.
 - No automatic dispatch of old snapshots through the new renderer.
 

@@ -1,5 +1,7 @@
 # Migration numbering correction (31–36)
 
+> **HISTORICAL — DO NOT EXECUTE.** All instructions below record the original cutover proposal, not current maintenance authority. The old SQL path is retired. [Byte-exact archived SQL text](archive/legacy-brand/backend/maintenance/reconcile-dev-migration-names-31-36.sql.txt) is evidence only; do not run it, retarget it or add it to migrations. Original record: [certified baseline](https://github.com/FraGioco9/football-conductor/blob/fe89546c6345af44ce63592eec5cda154c129119/docs/d1-migration-numbering-31-36.md).
+
 The canonical order follows the observed shared DEV D1 ledger. The duplicate 0031 prefix is historical. Migration SQL blobs are unchanged; only filenames and live references are renamed.
 
 | ID | Historical filename | Canonical filename |
