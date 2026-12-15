@@ -1,0 +1,86 @@
+name: Temporary UNI-02 native causal diagnostics
+on:
+  pull_request:
+    branches: [audit/uni02-base-df9e166c]
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  native-causal:
+    if: github.event.pull_request.head.ref == 'audit/uni02-native-df9e166c' && github.event.pull_request.head.repo.full_name == 'FraGioco9/football-conductor' && github.event.pull_request.base.sha == 'dad3ae0647b650c3cfd56ea579ff36c5da009333' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact diagnostic source, not workflow wrapper
+        uses: actions/checkout@v4
+        with:
+          ref: 3daaa546d2f4636dd63b5be115314fc03e9e5879
+          persist-credentials: false
+      - name: Verify immutable source and three corrected blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3daaa546d2f4636dd63b5be115314fc03e9e5879"
+          test "$(git rev-parse HEAD^{tree})" = "df9e166c4e2fa57b9547e82283bf95cb0bbc864b"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 2997
+          test "$(git rev-parse HEAD:match-engine/src/small-sided-lab-scenarios.mjs)" = "946522d3645c78464bed8dbd7ad2dd6829effa41"
+          test "$(git rev-parse HEAD:match-engine/tests/canonical-runtime.test.mjs)" = "c23b980df358d2c8fc28c9da87525b097b81f2f0"
+          test "$(git rev-parse HEAD:match-engine/tests/canonical-scenario.test.mjs)" = "0e18471a90ead9b426f82b6db39a858dda261f95"
+          git diff --exit-code
+          echo "UNI02_EXACT_SOURCE 3daaa546d2f4636dd63b5be115314fc03e9e5879 df9e166c4e2fa57b9547e82283bf95cb0bbc864b 2997"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install only locked engine dependency
+        run: npm --prefix match-engine ci --ignore-scripts --no-audit --no-fund
+      - name: Run three selected tests and preserve negative evidence
+        working-directory: match-engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/uni02-native-evidence"
+          mkdir -p "$out"
+          node -e 'if(require("./node_modules/@dimforge/rapier3d-deterministic-compat/package.json").version!=="0.21.0")process.exit(1)'
+          run_test() {
+            local label="$1" file="$2" pattern="$3" rc
+            set +e
+            node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern="$pattern" "$file" > "$out/$label.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s %s\n' "$label" "$rc" >> "$out/exit-codes.txt"
+            cat "$out/$label.log"
+          }
+          run_test 01-SE04B16 tests/canonical-runtime.test.mjs '^SE-04B\.16 legacy kinematic duty classification stays in the bound session$'
+          run_test 02-UNI02-AERIAL tests/canonical-scenario.test.mjs '^UNI-02 modern native delivery and movement intent witnesses$'
+          run_test 03-UNI02-LOCOMOTION tests/canonical-runtime.test.mjs '^UNI-02 modern delivery route preserves native locomotion law$'
+          git diff --exit-code
+          test "$(git rev-parse HEAD^{tree})" = "df9e166c4e2fa57b9547e82283bf95cb0bbc864b"
+          grep -hE 'SE_04B16_KINEMATIC_DUTY_BOUNDARY|UNI_02_DELIVERY_INTENT_TOTALS|UNI_02_NATIVE_LOCOMOTION_TOTALS|UNI02_TRACE_AUDIT_FULL_FIELD|UNI02_TRACE_AUDIT_LOCOMOTION' "$out"/*.log > "$out/markers.txt" || true
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const out=path.join(process.env.RUNNER_TEMP,'uni02-native-evidence');
+          const labels=['01-SE04B16','02-UNI02-AERIAL','03-UNI02-LOCOMOTION'];
+          const codes=Object.fromEntries(fs.readFileSync(path.join(out,'exit-codes.txt'),'utf8').trim().split('\n').map(l=>{const [k,v]=l.split(' ');return [k,Number(v)];}));
+          const records=labels.map(label=>{
+            const file=label+'.log',bytes=fs.readFileSync(path.join(out,file)),s=bytes.toString('utf8');
+            const metric=k=>Number(s.match(new RegExp('^# '+k+' (\\d+)$','m'))?.[1]??-1);
+            return {file,sha256:createHash('sha256').update(bytes).digest('hex'),exitCode:codes[label],tests:metric('tests'),pass:metric('pass'),fail:metric('fail'),skipped:metric('skipped')};
+          });
+          const manifest={source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),blobs:2997,node:process.version,rapier:'0.21.0',runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,records};
+          fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+          console.log('UNI02_NATIVE_MANIFEST '+JSON.stringify(manifest));
+          for(const row of records)assert.equal(row.pass+row.fail,1,'Exactly one selected TAP test required: '+row.file);
+          if(records.some(row=>row.exitCode!==0))process.exitCode=1;
+          JS
+      - name: Archive raw logs, markers and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uni02-native-evidence-df9e166c
+          path: ${{ runner.temp }}/uni02-native-evidence/
+          if-no-files-found: error
+          retention-days: 7
