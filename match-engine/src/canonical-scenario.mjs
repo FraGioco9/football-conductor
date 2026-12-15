@@ -2,6 +2,7 @@
 // Existing adapters are transitional until SE-03B/D and SE-04.
 import {createControlledActionLab,resolveInlineActionLabOptions} from './action-labs.mjs';
 import {CANONICAL_PHYSICS_PROFILE} from './core.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE} from './native-fundamental-mask.mjs';
 import {createNativeFullFieldSession} from './full-field-session.mjs';
 import {CARRY_MOVEMENT_LABS} from './lab-exercise-policy.mjs';
 import {createControlledMovementLab} from './movement-labs.mjs';
@@ -106,9 +107,9 @@ export function createCanonicalScenarioSession(RAPIER,descriptor){
  if(!validated.has(descriptor))throw new TypeError('Validated modern scenario descriptor required');
  const {kind,fixtureId,side,variantIndex,intent,attributes}=descriptor;
  if(kind==='movement')return createControlledMovementLab(RAPIER,fixtureId,{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE});
- if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE});
+ if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE});
  return createControlledActionLab(RAPIER,fixtureId,{
-  canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,
+  canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,
   shotSide:side,variantIndex,shotProfile:intent.shotProfile??'power',
   firstTimeShot:intent.firstTime,movingGroundReceiver:intent.movingReceiver,
   ...resolveInlineActionLabOptions(fixtureId,{archiveMode:false,duelTackleProfile:intent.defensiveProfile}),

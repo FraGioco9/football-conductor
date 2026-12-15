@@ -1,3 +1,5 @@
+import {createUNI01ScenarioSession} from './fixtures/canonical-behavior-uni01.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -95,8 +97,8 @@ test('SE-03A journal parity normalization preserves evidence links and detects g
 // Independent baseline of the existing inline options, intentionally not
 // generated from the new descriptor. This is construction migration parity,
 // not cross-fixture physics equivalence.
-function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalProfile=null){
- if(key==='full-field-native')return createNativeFullFieldSession(R,{side,variantIndex,canonicalPhysicalProfile});
+function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalProfile=null,canonicalBehaviorProfile=null){
+ if(key==='full-field-native')return createNativeFullFieldSession(R,{side,variantIndex,canonicalPhysicalProfile,canonicalBehaviorProfile});
  const [kind,id,profile=null,mode=null]=key.split(':');
  if(kind==='movement')return createControlledMovementLab(R,id,{side,canonicalPhysicalProfile});
  const locked=id==='carry-solo'&&['control','moderate','sprint'].includes(profile)?profile:null;
@@ -105,7 +107,7 @@ function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalPro
   id==='pass-pair'&&profile==='interception'?'interception':
   id==='dribble-1v1'?(profile??'mixed'):'mixed';
  return createControlledActionLab(R,id,{
-  canonicalPhysicalProfile,shotSide:side,variantIndex,shotProfile:id==='shot-solo'?(profile??'power'):'power',
+  canonicalPhysicalProfile,canonicalBehaviorProfile,shotSide:side,variantIndex,shotProfile:id==='shot-solo'?(profile??'power'):'power',
   firstTimeShot:mode==='first-time',movingGroundReceiver:id==='pass-pair'&&profile==='moving',
   ...resolveInlineActionLabOptions(id,{archiveMode:false,duelTackleProfile:defense}),
   carryRunwayStart:id==='carry-solo',bodyRelativeCarryStance:exercise!==null,
@@ -113,7 +115,7 @@ function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalPro
   soloCarryPlayerAttributes:locked?uniformSoloCarryAttributes(carryRating??50):null
  });
 }
-async function verifyScenarioPairs(launch,profile,marker){
+async function verifyScenarioPairs(launch,profile,marker,behavior=null){
  const R=await initializeRapier(rapier);
  let count=0;
  const failures=[];
@@ -125,7 +127,7 @@ async function verifyScenarioPairs(launch,profile,marker){
    const d=describeModernScenario(key,{side,variantIndex,carryRating});
    let old,current;
    try{
-    old=previousInline(R,key,side,variantIndex,carryRating,profile);
+    old=previousInline(R,key,side,variantIndex,carryRating,profile,behavior);
     current=launch(R,d);
     assert.notEqual(current.canonicalActionJournalSnapshot().sessionId,old.canonicalActionJournalSnapshot().sessionId,'Independent worlds must retain distinct journal identities');
     for(let tick=0;tick<=3;tick++){
@@ -151,12 +153,12 @@ async function verifyScenarioPairs(launch,profile,marker){
  assert.equal(count,102);
 }
 test('SE-03A B.73 all 50 entries and 11v11 preserve original native construction and short traces',()=>verifyScenarioPairs(createB73ScenarioSession,null,'SE_03A'));
-test('UNI-01 all 50 modern entries and 11v11 preserve exact same-profile construction and short traces',()=>verifyScenarioPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_ROUTE'));
+test('UNI-01 all 50 modern entries and 11v11 preserve exact same-profile construction and short traces',()=>verifyScenarioPairs(createUNI01ScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_ROUTE'));
 
 // Actual independent native worlds, not a second invocation of a geometry
 // helper. Compare matched state and permissions within each adapter pair.
 // Different active rosters are not claimed to have identical live states.
-async function verifyIntentPairs(launch,profile,marker){
+async function verifyIntentPairs(launch,profile,marker,behavior=null){
  const R=await initializeRapier(rapier);
  const keys=['action:pass-pair:moving','action:header-pair','action:aerial-foot-control','action:overload-2v1','action:duel-2v2','action:duel-3v3','full-field-native'];
  let pairs=0,states=0,ground=0,aerial=0;
@@ -164,7 +166,7 @@ async function verifyIntentPairs(launch,profile,marker){
   const variantIndex=key==='full-field-native'?5:0;
   let a,b;
   try{
-   a=previousInline(R,key,side,variantIndex,null,profile);
+   a=previousInline(R,key,side,variantIndex,null,profile,behavior);
    b=launch(R,describeModernScenario(key,{side,variantIndex}));
    const counts={states:0,ground:0,aerial:0};
    assert.notEqual(a.canonicalActionJournalSnapshot().sessionId,b.canonicalActionJournalSnapshot().sessionId);
@@ -197,4 +199,7 @@ async function verifyIntentPairs(launch,profile,marker){
  assert.equal(pairs,14);assert.ok(ground>0,'actual native ground intent witness required');assert.ok(aerial>0,'actual native aerial intent witness required');
 }
 test('SE-04B.6 B.73 matched native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createB73ScenarioSession,null,'SE_04B_NATIVE_INTENT'));
-test('UNI-01 matched modern native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_NATIVE_INTENT'));
+test('UNI-01 matched modern native adapter intent traces across isolated and collective contexts',{timeout:240000},()=>verifyIntentPairs(createUNI01ScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_NATIVE_INTENT'));
+
+test('UNI-02 modern delivery route parity in all 50 LABs and 11v11',()=>verifyScenarioPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_ROUTE',CANONICAL_BEHAVIOR_PROFILE));
+test('UNI-02 modern native delivery and movement intent witnesses',{timeout:240000},()=>verifyIntentPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_DELIVERY_INTENT',CANONICAL_BEHAVIOR_PROFILE));

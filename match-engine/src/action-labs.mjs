@@ -176,7 +176,7 @@ export function createControlledActionLab(RAPIER,id,{
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,soloCarryLockedPhase=null,
  carryRunwayStart=false,nativeFixedCarryResearch=false,bodyRelativeCarryStance=false,nativeSoleBrakeTrial=false,
  nativeFixedSprintLongStride=false,soloSprintPursuitLeadM=0,
- soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false,canonicalPhysicalProfile=null
+ soloCarryPlayerAttributes=null,historicalEvidenceBaseline=false,historicalCarryPhysics=false,shotProfile='power',firstTimeShot=false,groundLeadEnabled=false,movingGroundReceiver=false,groundControlMode='legacy',archiveObstacleCompatibility=false,canonicalPhysicalProfile=null,canonicalBehaviorProfile=null
 }={}){
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
@@ -383,7 +383,7 @@ export function createControlledActionLab(RAPIER,id,{
  // The same physical authority produces shoe START and applies the original
  // action impulse; diagnostic flags remain explicit and DEV-local.
  const runtime=createCanonicalRuntime(RAPIER,initial,{
-  canonicalPhysicalProfile,
+  canonicalPhysicalProfile,canonicalBehaviorProfile,
   diagnosticPlayerFootContactsEnabled:true,
   diagnosticAutonomousFixtureActionEnabled:!refereeMode,
   diagnosticLatestLabDynamics:currentDynamics,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticMovingGroundReceiver:movingGroundReceiver,
@@ -562,6 +562,7 @@ export function createControlledActionLab(RAPIER,id,{
   const raw=engine.uniformAutonomousActionSnapshot?.()??null;
   const action=raw?.tick===physics.tick?raw:null;
   const collectiveControl=collectiveApproaches?engine.collectiveControlSnapshot():null;
+  const nativeControl=canonicalBehaviorProfile===null?null:engine.nativeControlSnapshot();
   if(collectiveCounts&&action?.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true&&action.tick===physics.tick){
    const kind=Object.hasOwn(collectiveCounts,action.action)?action.action:'other';collectiveCounts[kind]++;
   }
@@ -1136,6 +1137,7 @@ export function createControlledActionLab(RAPIER,id,{
    nativeActionContactSolver,nativeCarryContactEvents,
    ...(collectiveControl?{contactEvidence:physics.tick>0?Object.freeze({foot,solver:engine.footContactSolverSnapshot()}):null}:{}),
    ...(aerialLab?{headerAudit,headerCrossAudit,aerialControlAudit,aerialDuelAudit,loftedPassAudit,volleyAudit,highClaimAudit}:{}),
+   ...(nativeControl?{nativeControl}:{}),
    ...(collectiveControl?{collectiveControl,collectiveCounts:Object.freeze({...collectiveCounts}),collectiveEffectiveCarryTouches:collectiveCounts.carry+collectiveSolverCarryTouches,collectiveSolverCarryTouches,nativeKeeperStates:engine.nativeKeeperSnapshots()}:{}),
     labDynamicsVersion:currentDynamics?CURRENT_LAB_DYNAMICS_VERSION:null,
     latestOrientedReception:currentDynamics?(engine.latestLabReceptionSnapshot?.()??null):null,
@@ -1244,7 +1246,7 @@ export function createControlledActionLab(RAPIER,id,{
     keeperCloseDown:keeperSingleShot&&latest.keeperShotAudit?.shots===0&&!latest.keeperDive?.catchState?.active,
     directedDribble,duelTransition:latest.duelTransition??null,
     interceptionState:latest.interceptionAudit??null,blockState:latest.blockAudit??null,
-    collectiveControl:latest.collectiveControl??null,priorNativeAction:latest.action??null,
+    collectiveControl:latest.nativeControl??latest.collectiveControl??null,priorNativeAction:latest.action??null,
     carryMovementIntent:requestedCarry,
     priorSoleBrakeObservation:(requestedCarry?.stop&&(nativeSoleBrakeTrial||latest.carryMovementObservation?.requested.stop!==true)||
      nativeSoleBrakeTrial&&latest.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched))?

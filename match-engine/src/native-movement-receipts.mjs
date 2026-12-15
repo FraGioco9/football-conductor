@@ -13,3 +13,37 @@ export function resolveNativeCarryReceiptPhase({openCarry,opposedCarry}={}){
  if(opposedCarry)return {carryPhase:opposedCarry.phase};
  return {};
 }
+
+
+// A bounded movement duty can supply its presentation receipt, never
+// a contact or ownership witness. Compile the participant scope once.
+export function createNativeMovementReceiptProvider({actorId,team,keeperId,blockerId=null,interceptorId=null,carryDuty=false,holdReceivers=false,modern=false}={}){
+ return (player,{blockPhase,interceptionPhase,duelActors,gettingUp=false,duelShoulder,duelInterception,duelProfile,duelBallKind,
+  carrying=false,receivingApproach=false,defensiveKind=null}={})=>{
+  if(blockerId!==null&&player.id===blockerId)return blockPhase==='blocked'||modern&&defensiveKind!=='block'?'press-ball':'block-shot';
+  if(interceptorId!==null&&player.id===interceptorId)return interceptionPhase==='flight'?(modern&&defensiveKind!=='interception'?'press-ball':'intercept-ball'):
+   ['intercepted','collected'].includes(interceptionPhase)?'carry-ball':'press-ball';
+  if(duelActors)return gettingUp?'getting-up':
+   duelShoulder?.actorId===player.id&&duelShoulder.sideOn?'shoulder-challenge':
+   duelInterception?.actorId===player.id?'intercept-ball':
+   (modern||duelProfile==='mixed')&&duelBallKind==='loose'?'press-ball':
+   player.id===duelActors.attacker.id?'carry-ball':'press-ball';
+  if(player.id===keeperId)return 'goalkeeping';
+  if(player.team!==team)return 'press-ball';
+  if(player.id===actorId)return carryDuty||carrying?'carry-ball':'approach-ball';
+  return receivingApproach?'support-run':holdReceivers?'hold-pass-target':'support-run';
+ };
+}
+export function createNativeCarryPhaseReceiptProvider({solo=false,duel=false,modern=false}={}){
+ return ({collective=false,openCarry,opposedCarry,soloPhase,observeDribblePhase}={})=>{
+  if(openCarry?.carryIntent)return {carryPhase:openCarry.phase};
+  if(modern&&(openCarry||opposedCarry))return resolveNativeCarryReceiptPhase({openCarry,opposedCarry});
+  if(!collective&&solo)return {carryPhase:soloPhase};
+  if(openCarry||opposedCarry)return resolveNativeCarryReceiptPhase({openCarry,opposedCarry});
+  if(!collective&&duel){
+   const phase=observeDribblePhase();
+   if(phase!==null)return {carryPhase:phase};
+  }
+  return {};
+ };
+}

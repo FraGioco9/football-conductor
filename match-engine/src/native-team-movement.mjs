@@ -161,7 +161,8 @@ export function planNativeKeeperCloseDown(keeper,attacker,ball,velocity,attackPo
   y:bounded(by,-20.16,20.16)});
 }
 
-export function resolveNativeCollectiveKeeperIntent(player,{control,players,activeIds,ball,ballPosition,velocity,attackPolarity,baseline}={}){
+export function resolveNativeCollectiveKeeperIntent(player,{control,players,activeIds,ball,ballPosition,velocity,attackPolarity,baseline,closeDownAllowed=true}={}){
+ if(typeof closeDownAllowed!=='boolean')throw new TypeError('Boolean native keeper approach permission required');
  const destination=target=>freeze({kind:'destination',target});
  if(player.role==='goalkeeper'){
   if(control?.keeperHold?.keeperId===player.id)return freeze({kind:'hold-current'});
@@ -169,8 +170,44 @@ export function resolveNativeCollectiveKeeperIntent(player,{control,players,acti
   const delivery=control?.delivery;
   const high=delivery?.team!==player.team&&(delivery?.kind==='cross'||delivery?.lofted===true)?planNativeKeeperHighIntercept(player,ballPosition,velocity,attackPolarity):null;
   if(high)return destination(high.target);
-  const close=delivery?.kind!=='shot'?planNativeKeeperCloseDown(player,rival,ballPosition,velocity,attackPolarity):null;
+  const close=closeDownAllowed&&delivery?.kind!=='shot'?planNativeKeeperCloseDown(player,rival,ballPosition,velocity,attackPolarity):null;
   return destination(close??baseline(player.team,ball,attackPolarity));
  }
  return null;
+}
+
+
+// Explicit pursuit, shared by bounded and live movement. The previous
+// native rebound is a request to pursue, not evidence of possession.
+export function planNativeBallPursuit({player,team=player?.team,ball,velocity=null,rebound=false,attackPolarity=1}={}){
+ const dir=attackDirection(team,attackPolarity);
+ if(typeof rebound!=='boolean'||![player?.x,player?.y,ball?.x,ball?.y].every(Number.isFinite)||
+    rebound&&![velocity?.x,velocity?.y].every(Number.isFinite))
+  throw new TypeError('Current native ball pursuit geometry required');
+ if(!rebound){
+  const ballAhead=(ball.x-player.x)*dir;
+  return freeze({x:bounded(ball.x+dir*(ballAhead>=-0.10?1.35:-0.32),-51.99,51.99),y:bounded(ball.y,-33.49,33.49)});
+ }
+ const distance=Math.hypot(ball.x-player.x,ball.y-player.y),horizon=bounded(distance/14,0,0.35);
+ const bx=bounded(ball.x+velocity.x*horizon,-51.75,51.75),by=bounded(ball.y+velocity.y*horizon,-33.25,33.25);
+ const dx=bx-player.x,dy=by-player.y,gap=Math.hypot(dx,dy);
+ const ux=gap>0.05?dx/gap:dir,uy=gap>0.05?dy/gap:0;
+ return freeze({x:bounded(bx+0.65*ux,-51.99,51.99),y:bounded(by+0.65*uy,-33.49,33.49)});
+}
+
+// Scope explicit exercise duties once from active actors and request
+// identities. Numerical movement limits remain the original resolver's.
+export function createNativeMovementDutyProvider({activeIds,carryActorId=null,duelActorId=null,interceptorId=null}={}){
+ if(!Array.isArray(activeIds)||new Set(activeIds).size!==activeIds.length||
+    [carryActorId,duelActorId,interceptorId].some(id=>id!==null&&!activeIds.includes(id)))
+  throw new TypeError('Explicit active movement duty participants required');
+ const active=new Set(activeIds);
+ return (player,{collective,duelActors,ball})=>({
+  recoveringDribbleBall:!collective&&(carryActorId!==null||duelActorId!==null)&&
+   player.id===(duelActors?duelActors.attacker.id:carryActorId??duelActorId)&&
+   Math.hypot(ball.x-player.x,ball.y-player.y)>1.5,
+  isolatedCarry:!collective&&carryActorId!==null&&active.has(player.id),
+  isolatedDuel:!collective&&duelActorId!==null&&active.has(player.id),
+  interceptionChase:interceptorId!==null&&player.id===interceptorId
+ });
 }

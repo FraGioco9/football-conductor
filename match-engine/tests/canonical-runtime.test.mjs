@@ -1,3 +1,6 @@
+import {createSmallSidedMovementSession} from '../src/small-sided-lab-scenarios.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
+import {createUNI01ScenarioSession} from './fixtures/canonical-behavior-uni01.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -52,10 +55,10 @@ test('SE-03D independent worlds, original 60Hz step, and idempotent runtime disp
 // Independent pre-SE-03D constructor and direct mover/core/feedback order.
 // Keep the original options explicit; do not compare two calls to the new
 // factory alone. The 60 cases cover every existing full-field geometry.
-function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null){
+function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null,canonicalBehaviorProfile=null){
  const id='full-field-native',fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
  const engine=createEngine(R,fixture.ball,{
-  canonicalPhysicalProfile,
+  canonicalPhysicalProfile,canonicalBehaviorProfile,
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
@@ -64,9 +67,11 @@ function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null){
   diagnosticNativeOpeningRequired:false,diagnosticPeriodAuthority:null
  });
  try{
-  const mover=createPlayerMovement({researchSmallSidedSituation:id,researchSmallSidedSide:side,
+  const options={researchSmallSidedSituation:id,researchSmallSidedSide:side,
    researchSmallSidedVariantIndex:variantIndex,researchSmallSidedBodyFeedback:true,researchCollectiveApproaches:true,
-   researchNativeFundamentals:engine.nativeFundamentalsSnapshot()});
+   researchNativeFundamentals:engine.nativeFundamentalsSnapshot()};
+  const mover=createPlayerMovement(options,canonicalBehaviorProfile===null?undefined:
+   createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,canonicalBehaviorProfile));
   return {engine,mover,fixture,step(){
    const prior=engine.snapshot(),control=engine.collectiveControlSnapshot();
    const frame=mover.step(prior.ball.position,null,null,prior.ball.velocity,null,false,false,null,null,null,
@@ -77,12 +82,12 @@ function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null){
   }};
  }catch(error){engine.dispose();throw error;}
 }
-async function verifyFullFieldPairs(launch,profile,marker){
+async function verifyFullFieldPairs(launch,profile,marker,behavior=null){
  const R=await initializeRapier(rapier),failures=[];let passed=0;
  for(const side of ['home','away'])for(let variantIndex=0;variantIndex<SMALL_SIDED_VARIANT_COUNT;variantIndex++){
   let previous,current;
   try{
-   previous=previousRuntime(R,side,variantIndex,profile);
+   previous=previousRuntime(R,side,variantIndex,profile,behavior);
    current=launch(R,describeModernScenario('full-field-native',{side,variantIndex}));
    const {engine,mover,fixture}=previous;
    for(let tick=0;tick<=3;tick++){
@@ -112,7 +117,8 @@ async function verifyFullFieldPairs(launch,profile,marker){
  assert.deepEqual(failures,[]);assert.equal(passed,60);
 }
 test('SE-03D all 60 B.73 full-field side/variant pairs match the independent original native runtime',()=>verifyFullFieldPairs(createB73ScenarioSession,null,'SE_03D_FULL_FIELD'));
-test('UNI-01 all 60 modern full-field side/variant pairs match independent canonical native runtime',()=>verifyFullFieldPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_FULL_FIELD'));
+test('UNI-01 all 60 modern full-field side/variant pairs match independent canonical native runtime',()=>verifyFullFieldPairs(createUNI01ScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_01_FULL_FIELD'));
+test('UNI-02 all 60 modern full-field side/variant pairs match independent canonical native runtime',()=>verifyFullFieldPairs(createCanonicalScenarioSession,CANONICAL_PHYSICS_PROFILE,'UNI_02_FULL_FIELD',CANONICAL_BEHAVIOR_PROFILE));
 
 test('SE-03D full-field lifecycle keeps authenticated opening and restart gates outside the runtime',async()=>{
  const R=await initializeRapier(rapier);
@@ -211,7 +217,7 @@ async function verifyLocomotion(launch,marker){
  assert.deepEqual([...intensities].sort(),['moderate','slow','sprint']);
 }
 test('SE-04A B.73 native active separation and ordinary locomotion law',{timeout:240000},()=>verifyLocomotion(createB73ScenarioSession,'SE_04A_NATIVE'));
-test('UNI-01 modern native active separation and ordinary locomotion law',{timeout:240000},()=>verifyLocomotion(createCanonicalScenarioSession,'UNI_01_LOCOMOTION'));
+test('UNI-01 modern native active separation and ordinary locomotion law',{timeout:240000},()=>verifyLocomotion(createUNI01ScenarioSession,'UNI_01_LOCOMOTION'));
 
 // Replay original, read-only native observations through the actual shared
 // delivery planner on different active-roster projections. No fabricated
@@ -3324,7 +3330,7 @@ test('UNI-01 canonical physical profile uses the original bounded lift law and f
 });
 
 
-test('UNI-01 all modern physical participants share native topology and current feedback',{timeout:240000},async()=>{
+async function verifyNativeTopology(launch,marker){
  const R=await initializeRapier(rapier);
  const {nativeBallGroundContactProfile}=await import('../src/core.mjs');
  const {nativeShoeContactProfile}=await import('../src/rapier-foot-contact-bridge.mjs');
@@ -3332,7 +3338,7 @@ test('UNI-01 all modern physical participants share native topology and current 
  for(const key of [...MODERN_LAB_SELECTIONS,'full-field-native'])for(const side of ['home','away']){
   const movement=key.startsWith('movement:'),fullField=key==='full-field-native';
   const descriptor=describeModernScenario(key,{side,variantIndex:movement?0:side==='home'?0:1});
-  const session=createCanonicalScenarioSession(R,descriptor);
+  const session=launch(R,descriptor);
   try{
    const first=session.snapshot(),topology=session.canonicalPhysicalTopologySnapshot();
    assert.equal(topology.profile,CANONICAL_PHYSICS_PROFILE.version);
@@ -3370,8 +3376,10 @@ test('UNI-01 all modern physical participants share native topology and current 
  }
  assert.equal(sessions,102);
  assert.ok(participants>0&&feedbackTicks>0);
- console.log('UNI_01_NATIVE_TOPOLOGY '+JSON.stringify({sessions,participants,feedbackTicks,status:'PASS'}));
-});
+ console.log(marker+' '+JSON.stringify({sessions,participants,feedbackTicks,status:'PASS'}));
+}
+test('UNI-01 all modern physical participants share native topology and current feedback',{timeout:240000},()=>verifyNativeTopology(createUNI01ScenarioSession,'UNI_01_NATIVE_TOPOLOGY'));
+test('UNI-02 all modern physical participants retain native topology and current feedback',{timeout:240000},()=>verifyNativeTopology(createCanonicalScenarioSession,'UNI_02_NATIVE_TOPOLOGY'));
 
 
 // Identical original ball samples, independently constructed real worlds.
@@ -3434,4 +3442,115 @@ test('UNI-01 native free ball law is invariant across active rosters at matched 
  assert.equal(independentWorlds,24);
  assert.equal(comparisons,400);
  console.log('UNI_01_NATIVE_FREE_BALL '+JSON.stringify({independentWorlds,comparisons,status:'PASS'}));
+});
+
+test('UNI-02 modern delivery route preserves native locomotion law',{timeout:240000},()=>verifyLocomotion(createCanonicalScenarioSession,'UNI_02_NATIVE_LOCOMOTION'));
+
+
+test('UNI-02 modern bounded keeper position uses the same native live geometry independently of staging variant',async()=>{
+ const {resolveNativeCollectiveKeeperIntent}=await import('../src/native-team-movement.mjs');
+ const {createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ for(const side of ['home','away']){
+  const sign=side==='home'?1:-1,opponent=side==='home'?'away':'home';
+  const player={id:opponent+'-1',team:opponent,role:'goalkeeper',x:sign*45,y:0,vx:0,vy:0};
+  const attacker={id:side+'-10',team:side,role:'forward',x:sign*39.6,y:0};
+  const ball={x:sign*40,y:0,z:.11},velocity={x:0,y:0,z:0};
+  const activeIds=new Set([player.id,attacker.id]);
+  const context={control:null,players:[player,attacker],activeIds,ball,ballPosition:ball,
+   velocity,attackPolarity:1,baseline:()=>Object.freeze({x:sign*50,y:0})};
+  const close=resolveNativeCollectiveKeeperIntent(player,context);
+  assert.ok(close.target.x!==sign*50);
+  for(const variantIndex of [0,1,29]){
+   const binding=createSmallSidedMovementSession({researchSmallSidedSituation:'keeper-1v1',
+    researchSmallSidedSide:side,researchSmallSidedVariantIndex:variantIndex},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,CANONICAL_BEHAVIOR_PROFILE);
+   assert.deepEqual(binding.keeperDestination(player,{...context,collective:false,closeDown:true}),close);
+   assert.deepEqual(binding.keeperDestination(player,{...context,collective:false,closeDown:false}),
+    resolveNativeCollectiveKeeperIntent(player,{...context,closeDownAllowed:false}));
+   assert.equal(binding.keeperDestination(attacker,{...context,closeDown:true}),null);
+  }
+  assert.deepEqual(resolveNativeCollectiveKeeperIntent(player,{...context,control:{keeperHold:{keeperId:player.id}}}),
+   {kind:'hold-current'});
+  assert.throws(()=>resolveNativeCollectiveKeeperIntent(player,{...context,closeDownAllowed:1}),TypeError);
+ }
+});
+
+
+test('UNI-02 common explicit delivery movement request is independent of fixture labels',async()=>{
+ const {createNativeDeliveryRequestProvider}=await import('../src/native-delivery-movement.mjs');
+ for(const side of ['home','away']){
+  const actorId=side+'-10',defenderId=(side==='home'?'away':'home')+'-2';
+  const startTarget=Object.freeze({x:1,y:2}),liveTarget=Object.freeze({x:3,y:4});
+  const provider=createNativeDeliveryRequestProvider({mode:'uncontested',actorId,startTarget,liveGroundReception:true});
+  assert.equal(provider({id:actorId}).target,startTarget);
+  assert.equal(provider({id:side+'-9'},{liveDelivery:{kind:'ground-receive-approach',plan:{target:liveTarget}}}).target,liveTarget);
+  const contested=createNativeDeliveryRequestProvider({mode:'contested-shot',actorId,defenderId,startTarget});
+  assert.equal(contested({id:defenderId},{blockPhase:'flight',defensiveKind:'block',blockTarget:liveTarget}).target,liveTarget);
+  assert.equal(contested({id:side+'-1'},{blockPhase:'ready'}),null);
+  assert.throws(()=>createNativeDeliveryRequestProvider({mode:'unknown',actorId,startTarget}),TypeError);
+ }
+});
+
+
+test('UNI-02 explicit ball pursuit and bounded movement duties have no fixture or variant dependency',async()=>{
+ const {planNativeBallPursuit,createNativeMovementDutyProvider}=await import('../src/native-team-movement.mjs');
+ for(const side of ['home','away']){
+  const sign=side==='home'?1:-1,actorId=side+'-10',rival=(side==='home'?'away':'home')+'-2';
+  const player={id:actorId,team:side,x:sign*30,y:0},ball={x:sign*31,y:1},velocity={x:sign*2,y:1};
+  assert.deepEqual(planNativeBallPursuit({player,ball}),{x:sign*32.35,y:1});
+  assert.equal(planNativeBallPursuit({player,ball,velocity,rebound:true}).x*sign>31,true);
+  const scope=createNativeMovementDutyProvider({activeIds:[actorId,rival],duelActorId:actorId});
+  assert.deepEqual(scope(player,{collective:false,duelActors:null,ball:{x:sign*34,y:0}}),
+   {recoveringDribbleBall:true,isolatedCarry:false,isolatedDuel:true,interceptionChase:false});
+  assert.equal(scope(player,{collective:true,duelActors:null,ball}).isolatedDuel,false);
+  assert.throws(()=>createNativeMovementDutyProvider({activeIds:[actorId],duelActorId:rival}),TypeError);
+ }
+});
+
+test('UNI-02 directed pair movement consumes common actual ownership; recovery candidate is not possession',async()=>{
+ const {resolveNativeDuelActors}=await import('../src/isolated-dribble-touches.mjs');
+ for(const side of ['home','away']){
+  const a={id:side+'-10',team:side,x:0,y:0},b={id:(side==='home'?'away':'home')+'-2',team:side==='home'?'away':'home',x:2,y:0};
+  const players=[a,b],ids=players.map(p=>p.id),ball={x:.2,y:0};
+  const loose={kind:'loose',playerId:null,officialPossession:false};
+  const recovering=resolveNativeDuelActors(players,ids,loose,{candidateId:b.id},ball);
+  assert.equal(recovering.carrierId,null);assert.equal(recovering.attacker.id,b.id);
+  const controlled=resolveNativeDuelActors(players,ids,{kind:'controlled',playerId:a.id,officialPossession:false},{candidateId:b.id},ball);
+  assert.equal(controlled.carrierId,a.id);assert.equal(controlled.attacker.id,a.id);
+  assert.throws(()=>resolveNativeDuelActors(players,ids,{kind:'controlled',playerId:'inactive',officialPossession:false},null,ball),TypeError);
+  assert.throws(()=>resolveNativeDuelActors(players,ids,{...loose,officialPossession:true},null,ball),TypeError);
+ }
+});
+
+
+test('UNI-02 common defensive delivery request rejects stale or unmatched control provenance',async()=>{
+ const {createNativeDefensiveDeliveryRequestProvider}=await import('../src/native-delivery-movement.mjs');
+ for(const side of ['home','away']){
+  const actorId=side+'-10',recipientId=side+'-9',defenderId=(side==='home'?'away':'home')+'-2';
+  const players=[{id:actorId},{id:recipientId},{id:defenderId}],provider=createNativeDefensiveDeliveryRequestProvider({kind:'pass',actorId,recipientId,defenderId,modern:true});
+  const input={players,interceptionState:{phase:'flight'},ballPosition:{x:0,y:0,z:.11},ballVelocity:{x:2,y:0,z:0},attackPolarity:1,allowedFundamentals:['interception'],observationTick:4};
+  assert.equal(provider(input),null);
+  const control={tick:4,kind:'loose',delivery:{tick:3,kind:'pass',playerId:actorId,recipientId}};
+  assert.equal(provider({...input,control}).attacker,players[0]);
+  assert.equal(provider({...input,control:{...control,tick:3}}),null);
+  assert.equal(provider({...input,control:{...control,delivery:{...control.delivery,tick:5}}}),null);
+  assert.equal(provider({...input,control:{...control,delivery:{...control.delivery,recipientId:'other'}}}),null);
+  assert.equal(provider({...input,control:{...control,kind:'controlled'}}),null);
+  assert.equal(provider({...input,control,interceptionState:{phase:'ready'}}),null);
+ }
+});
+
+test('UNI-02 canonical runtime uses the original common control and rejects substituted receipts',async()=>{
+ const R=await initializeRapier(rapier),fixture=smallSidedSetup('pass-pair','home',INITIAL_PLAYERS,{variantIndex:0});
+ const runtime=createCanonicalRuntime(R,fixture.ball,{canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,
+  canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,diagnosticSmallSidedSituation:'pass-pair',diagnosticSmallSidedSide:'home',
+  diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,diagnosticLatestLabDynamics:true},
+  engine=>({researchSmallSidedSituation:'pass-pair',researchSmallSidedSide:'home',researchSmallSidedBodyFeedback:true,
+   researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}));
+ try{
+  const prior=runtime.engine.snapshot(),control=runtime.engine.nativeControlSnapshot();
+  assert.throws(()=>runtime.step(prior,{context:{collectiveControl:{...control}}}),/substituted control receipt/);
+  assert.equal(runtime.engine.snapshot().tick,0);
+  const next=runtime.step(prior,{context:{collectiveControl:control},reconcileBody:true});
+  assert.equal(next.physics.tick,1);assert.equal(runtime.engine.nativeControlSnapshot().tick,1);
+ }finally{runtime.dispose();}
 });

@@ -1,8 +1,9 @@
+import {createNativeDeliveryRequestProvider,createNativeDefensiveDeliveryRequestProvider} from './native-delivery-movement.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
-import {nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
-import {resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
+import {resolveNativeCarryReceiptPhase,createNativeMovementReceiptProvider,createNativeCarryPhaseReceiptProvider} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
-import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown} from './native-team-movement.mjs';
+import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown,planNativeBallPursuit,createNativeMovementDutyProvider} from './native-team-movement.mjs';
 export {planNativeSupport,planNativeDefense,planNativeFootballMovement,planCollectiveSupport,planCollectiveDefense,planCollectiveApproaches,planNativeKeeperHighIntercept,planNativeKeeperCloseDown,NATIVE_HIGH_HAND_MAX_Z} from './native-team-movement.mjs';
 // Compatibility exports; live aerial geometry has no fixture dependency.
 export {planNativeAerialContest,planNativePermittedAerialContest,planNativeDescendingDeliveryTarget} from './native-aerial-movement.mjs';
@@ -117,14 +118,7 @@ export function keeperDuelAttackerTarget(side,index,attacker,ball){
  if(!attacker||attacker.id!==side+'-10'||!ball||
     ![attacker.x,attacker.y,ball.x,ball.y].every(Number.isFinite))
   throw new TypeError('Actual live 1v1 attacker and ball required');
- const dir=side==='home'?1:-1;
- const ballAhead=(ball.x-attacker.x)*dir;
- // Drive through the real ball instead of decelerating at a target 8 cm
- // behind it. When overrun, recover via original capped kinematics.
- return freeze({
-  x:bounded(ball.x+dir*(ballAhead>=-0.10?1.35:-0.32),-51.99,51.99),
-  y:bounded(ball.y,-33.49,33.49)
- });
+ return planNativeBallPursuit({player:attacker,team:side,ball});
 }
 // GK-06: pursuit of a witnessed loose ball only. Forecast a short
 // interception from the actual current velocity, then continue through the
@@ -134,15 +128,7 @@ export function keeperDuelReboundTarget(side,index,attacker,ball,velocity){
  if(!attacker||attacker.id!==side+'-10'||
     ![attacker.x,attacker.y,ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite))
   throw new TypeError('Actual live rebound and original attacker required');
- const distance=Math.hypot(ball.x-attacker.x,ball.y-attacker.y);
- const horizon=bounded(distance/14,0,0.35);
- const bx=bounded(ball.x+velocity.x*horizon,-51.75,51.75);
- const by=bounded(ball.y+velocity.y*horizon,-33.25,33.25);
- const dx=bx-attacker.x,dy=by-attacker.y,gap=Math.hypot(dx,dy);
- const dir=side==='home'?1:-1;
- const ux=gap>0.05?dx/gap:dir,uy=gap>0.05?dy/gap:0;
- return freeze({x:bounded(bx+0.65*ux,-51.99,51.99),
-  y:bounded(by+0.65*uy,-33.49,33.49)});
+ return planNativeBallPursuit({player:attacker,team:side,ball,velocity,rebound:true});
 }
 // Active single-shot LAB: close a controllable live ball in the penalty
 // area instead of stopping just outside the existing glove's reach.
@@ -560,52 +546,21 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
 // setup into ordinary destination requests. A request never writes motion,
 // creates contact, or grants reception. Live reception keeps its exact
 // existing planner target object (also used by the movement receipt).
-export function createIsolatedDeliveryIntentProvider(fixture){
+export function createIsolatedDeliveryIntentProvider(fixture,modern=false){
  if(!fixture||fixture.interceptionStart||!['pass-pair','cross-pair','shot-solo'].includes(fixture.id))return ()=>null;
- const holdBase=freeze({kind:'hold-base'}),holdCurrent=freeze({kind:'hold-current'});
- const initiator=fixture.side+'-10';
- const start=freeze({kind:'destination',target:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y})});
- const moving=fixture.movingGroundReceiver;
- const run=moving?freeze({kind:'destination',target:moving.target}):null;
- return (player,{released=false,liveDelivery=null}={})=>{
-  if(fixture.firstTimeShot)return holdBase;
-  if(fixture.id==='pass-pair'&&liveDelivery?.kind==='ground-receive-approach')
-   return freeze({kind:'destination',target:liveDelivery.plan.target});
-  if(moving&&player.id===moving.receiverId)return released?holdCurrent:run;
-  return player.id===initiator?start:holdBase;
- };
+ return createNativeDeliveryRequestProvider({mode:'uncontested',actorId:fixture.side+'-10',
+  startTarget:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y}),
+  firstTime:!!fixture.firstTimeShot,movingReceiver:fixture.movingGroundReceiver??null,
+  liveGroundReception:fixture.id==='pass-pair',liveAerialReception:modern&&fixture.id==='cross-pair'});
 }
 
-// SE-04B.2: contested delivery fixtures supply destination requests through
-// the same boundary. Live intervention and recovery geometry remain owned
-// by the original shared planners. No new phase or contact is inferred.
-export function createDeliveryDestinationIntentProvider(fixture){
- const isolated=createIsolatedDeliveryIntentProvider(fixture);
- if(!fixture||!fixture.blockStart&&!fixture.interceptionStart)return isolated;
- const holdBase=freeze({kind:'hold-base'}),holdCurrent=freeze({kind:'hold-current'});
- const initiator=fixture.side+'-10',defender=fixture.opponent+'-2';
- const destination=target=>freeze({kind:'destination',target});
- const start=destination(freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y}));
- return (player,{blockPhase,interceptionPhase,defensiveKind,blockTarget,interceptionTarget,recover}={})=>{
-  if(fixture.blockStart){
-   if(player.id===initiator)return blockPhase==='ready'?start:holdCurrent;
-   if(player.id===defender){
-    const live=defensiveKind==='block'?blockTarget:null;
-    return live!=null?destination(live):blockPhase==='blocked'?destination(recover()):holdCurrent;
-   }
-   // The goalkeeper still uses its ordinary downstream planner.
-   return null;
-  }
-  if(player.id===defender){
-   if(['intercepted','collected'].includes(interceptionPhase))return destination(recover());
-   if(interceptionPhase==='flight'){
-    const live=defensiveKind==='interception'?interceptionTarget:null;
-    return destination(live??recover());
-   }
-   return holdBase;
-  }
-  return player.id===initiator&&interceptionPhase==='ready'?start:holdBase;
- };
+// Fixture adapter translates an explicit delivery or contest request once.
+// Native movement policy never reads the fixture identity per tick.
+export function createDeliveryDestinationIntentProvider(fixture,modern=false){
+ if(!fixture||!fixture.blockStart&&!fixture.interceptionStart)return createIsolatedDeliveryIntentProvider(fixture,modern);
+ return createNativeDeliveryRequestProvider({mode:fixture.blockStart?'contested-shot':'contested-pass',
+  actorId:fixture.side+'-10',defenderId:fixture.opponent+'-2',liveRecoveryCarry:modern,
+  startTarget:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y})});
 }
 
 // SE-04B.3: keeper destination intent shares the established live
@@ -690,12 +645,12 @@ export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperS
 // SE-04B.24: isolated executor configuration belongs to the LAB adapter.
 // The physical executor still owns validation, contact, action and result gates.
 export function resolveLabExecutorContext(fixture,{keeperSingleShot=false,autonomousCarry=false,
- isolatedCarry=false,collective=false,directedDribble=false,isolatedShotProfile='power',firstTimeShot=false}={}){
+ isolatedCarry=false,collective=false,directedDribble=false,isolatedShotProfile='power',firstTimeShot=false,canonicalBehaviorProfile=null}={}){
  return freeze({
   keeperSingleShotSide:keeperSingleShot?fixture.side:null,
   blockShotSide:fixture?.blockStart?fixture.side:null,
   allowPhysicalCarry:autonomousCarry||isolatedCarry||collective||keeperSingleShot||
-   (fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
+   (canonicalBehaviorProfile===null&&fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
   ...(fixture?.id==='pass-pair'?(fixture.interceptionStart?{interceptionPassSide:fixture.side}:{isolatedPassSide:fixture.side}):{}),
   ...(fixture?.id==='cross-pair'?{isolatedCrossSide:fixture.side}:{}),
   ...(fixture?.id==='shot-solo'?{isolatedShotSide:fixture.side,isolatedShotProfile,firstTimeShot}:{}),
@@ -703,7 +658,7 @@ export function resolveLabExecutorContext(fixture,{keeperSingleShot=false,autono
   ...(isolatedCarry?{isolatedDribbleContext:freeze({
    situationId:fixture.id,attackingSide:fixture.side,variantIndex:fixture.variantIndex,
    ...(directedDribble?{directed:true}:{})})}:{}),
-  ...(!collective&&fixture?.variantIndex>0&&!fixture.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?{
+  ...(canonicalBehaviorProfile===null&&!collective&&fixture?.variantIndex>0&&!fixture.blockStart&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?{
    smallSidedDecisionContext:freeze({situationId:fixture.id,variantIndex:fixture.variantIndex,attackingSide:fixture.side})}:{})
  });
 }
@@ -1248,34 +1203,21 @@ export function labResearchControlOpponentAdmissionInvalid(opponentFirst,receive
 
 // Legacy fallback receipt labels are compatibility metadata only. Live
 // intent selection and target identity have already been resolved upstream.
-export function resolveLabMovementReceiptKind(fixture,player,{blockPhase,interceptionPhase,
- duelActors,gettingUp=false,duelShoulder,duelInterception,duelProfile,duelBallKind,
- carrying=false,receivingApproach=false}={}){
- if(fixture.blockStart&&player.id===fixture.opponent+'-2')return blockPhase==='blocked'?'press-ball':'block-shot';
- if(fixture.interceptionStart&&player.id===fixture.opponent+'-2')
-  return interceptionPhase==='flight'?'intercept-ball':['intercepted','collected'].includes(interceptionPhase)?'carry-ball':'press-ball';
- if(duelActors)return gettingUp?'getting-up':
-  duelShoulder?.actorId===player.id&&duelShoulder.sideOn?'shoulder-challenge':
-  duelInterception?.actorId===player.id?'intercept-ball':
-  duelProfile==='mixed'&&duelBallKind==='loose'?'press-ball':
-  player.id===duelActors.attacker.id?'carry-ball':'press-ball';
- if(player.id===fixture.opponent+'-1')return 'goalkeeping';
- if(player.team!==fixture.side)return 'press-ball';
- if(player.id===fixture.side+'-10')return fixture.id==='dribble-1v1'||fixture.id==='carry-solo'||carrying?'carry-ball':'approach-ball';
- return receivingApproach?'support-run':['pass-pair','cross-pair','shot-solo'].includes(fixture.id)?'hold-pass-target':'support-run';
+function compileLabMovementReceiptProvider(fixture,modern=false){
+ return createNativeMovementReceiptProvider({actorId:fixture.side+'-10',team:fixture.side,keeperId:fixture.opponent+'-1',
+  blockerId:fixture.blockStart?fixture.opponent+'-2':null,
+  interceptorId:fixture.interceptionStart?fixture.opponent+'-2':null,
+  carryDuty:fixture.id==='dribble-1v1'||fixture.id==='carry-solo',
+  holdReceivers:['pass-pair','cross-pair','shot-solo'].includes(fixture.id),modern});
 }
-
-// Legacy carry receipt fallback selects only the observed phase label.
-// Shared open/opposed carry proposals retain precedence and no contact is inferred.
-export function resolveLabCarryReceiptPhase(fixture,{collective=false,openCarry,opposedCarry,soloPhase,observeDribblePhase}={}){
- if(openCarry?.carryIntent)return {carryPhase:openCarry.phase};
- if(!collective&&fixture.id==='carry-solo')return {carryPhase:soloPhase};
- if(openCarry||opposedCarry)return resolveNativeCarryReceiptPhase({openCarry,opposedCarry});
- if(!collective&&fixture.id==='dribble-1v1'){
-  const phase=observeDribblePhase();
-  if(phase!==null)return {carryPhase:phase};
- }
- return {};
+function compileLabCarryPhaseReceiptProvider(fixture,modern=false){
+ return createNativeCarryPhaseReceiptProvider({solo:fixture.id==='carry-solo',duel:fixture.id==='dribble-1v1',modern});
+}
+export function resolveLabMovementReceiptKind(fixture,player,context={}){
+ return compileLabMovementReceiptProvider(fixture)(player,context);
+}
+export function resolveLabCarryReceiptPhase(fixture,context={}){
+ return compileLabCarryPhaseReceiptProvider(fixture)(context);
 }
 
 // SE-04B.5: a session owns its immutable LAB request providers. Only a
@@ -1360,29 +1302,19 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases){
 // SE-04B.15: bind only the original fixture's participant/phase request.
 // The native selector still owns the intervention geometry, capability checks
 // and proposal. This adapter cannot choose, apply or certify an action.
-function createDefensiveDeliveryRequestProvider(fixture){
- return ({players,interceptionState,blockState,ballPosition,ballVelocity,attackPolarity,allowedFundamentals})=>{
-  if(!((fixture?.interceptionStart&&interceptionState?.phase==='flight')||
-       (fixture?.blockStart&&blockState?.phase==='flight')))return null;
-  const defender=players.find(p=>p.id===fixture.opponent+'-2');
-  const attacker=players.find(p=>p.id===fixture.side+'-10');
-  const recipient=players.find(p=>p.id===fixture.side+'-9');
-  return {attacker,recipient,defender,ballPosition,ballVelocity,
-   context:fixture.blockStart?'shot':'pass',attackPolarity,allowedFundamentals};
- };
+function createDefensiveDeliveryRequestProvider(fixture,modern=false){
+ if(!fixture?.interceptionStart&&!fixture?.blockStart)return ()=>null;
+ return createNativeDefensiveDeliveryRequestProvider({kind:fixture.blockStart?'shot':'pass',
+  actorId:fixture.side+'-10',defenderId:fixture.opponent+'-2',
+  recipientId:modern&&fixture.blockStart?null:fixture.side+'-9',modern});
 }
 // SE-04B.16: fixture-only duty classification. The native kinematic
 // resolver still owns numerical limits and priority; no action is selected.
 function createKinematicDutyProvider(fixture){
- const activeIds=new Set(fixture.activeIds);
- return (player,{collective,duelActors,ball})=>({
-  recoveringDribbleBall:!collective&&(fixture.id==='dribble-1v1'||fixture.id==='carry-solo')&&
-   (duelActors?player.id===duelActors.attacker.id:player.id===fixture.side+'-10')&&
-   Math.hypot(ball.x-player.x,ball.y-player.y)>1.5,
-  isolatedCarry:!collective&&fixture.id==='carry-solo'&&activeIds.has(player.id),
-  isolatedDuel:!collective&&fixture.id==='dribble-1v1'&&activeIds.has(player.id),
-  interceptionChase:fixture.interceptionStart&&player.id===fixture.opponent+'-2'
- });
+ return createNativeMovementDutyProvider({activeIds:fixture.activeIds,
+  carryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
+  duelActorId:fixture.id==='dribble-1v1'?fixture.side+'-10':null,
+  interceptorId:fixture.interceptionStart?fixture.opponent+'-2':null});
 }
 // SE-04B.17: translate only legacy fixture keeper orientation duties.
  // The ordinary movement and post-solver feedback predicates differ:
@@ -1405,13 +1337,18 @@ function movementFixtureConfiguration(options){
    movingGroundReceiver:options.researchMovingGroundReceiver===true}
  };
 }
-export function createSmallSidedMovementSession(options,canonicalPlayers,limits){
+export function createSmallSidedMovementSession(options,canonicalPlayers,limits,canonicalBehaviorProfile=null){
+ if(canonicalBehaviorProfile!==null&&canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE)
+  throw new TypeError('Original canonical behavior profile required');
  const config=movementFixtureConfiguration(options);
  if(config===null)return null;
  const fixture=smallSidedSetup(config.id,config.side,canonicalPlayers,config.setup);
  // SE-04B.18: the fixture binds the original solo actor once. This is
  // only an identity, not ownership, a movement command or contact authority.
- const binding=freeze({fixture,soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
+ const explicitPursuitActorId=fixture.id==='keeper-1v1'?fixture.side+'-10':null;
+ const binding=freeze({fixture,
+  ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalBehaviorProfile}:{}),
+  soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
   // SE-04B.19: only fixture eligibility; the mover still validates
   // the live sample, phase, previous tick and original physical state.
   exerciseCapabilities:freeze({block:!!fixture.blockStart,interception:!!fixture.interceptionStart,
@@ -1426,17 +1363,33 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits)
   // SE-04B.22: preserve canonical participant order and initial staging;
   // the roster alone grants no live contact, action or solver authority.
   participantContext:freeze({activeIds:fixture.activeIds,staged:fixture.staged}),
-  delivery:createDeliveryDestinationIntentProvider(fixture),
-  fallback:createFallbackMovementIntentProvider(fixture,limits),
-  defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture),
+  delivery:createDeliveryDestinationIntentProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
+  fallback:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+   (player,{ball,velocity,rebound,nativeApproach,attackPolarity=1})=>{
+    if(player.id===explicitPursuitActorId)return freeze({kind:'destination',
+     target:planNativeBallPursuit({player,ball,velocity,rebound:!!rebound,attackPolarity})});
+    return nativeApproach?freeze({kind:'destination',target:nativeApproach.target}):freeze({kind:'hold-current'});
+   }:createFallbackMovementIntentProvider(fixture,limits),
+  defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   kinematicDuty:createKinematicDutyProvider(fixture),
-  keeperFacingDuty:createKeeperFacingDutyProvider(fixture),
-  keeperFeedbackFacingDuty:createKeeperFeedbackFacingDutyProvider(fixture),
+  keeperFacingDuty:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+   player=>player.role==='goalkeeper'&&fixture.activeIds.includes(player.id):createKeeperFacingDutyProvider(fixture),
+  keeperFeedbackFacingDuty:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+   player=>player.role==='goalkeeper'&&fixture.activeIds.includes(player.id):createKeeperFeedbackFacingDutyProvider(fixture),
   advanceRelease:(released,action,tick)=>advanceMovingReceiverRelease(fixture,released,action,tick),
   receivingApproach:(playerId,released)=>isMovingReceiverApproach(fixture,playerId,released),
-  keeperDestination:(player,context)=>resolveNativeKeeperDestinationIntent(player,{...context,fixture}),
-  receiptKind:(player,context)=>resolveLabMovementReceiptKind(fixture,player,context),
-  carryReceiptPhase:context=>resolveLabCarryReceiptPhase(fixture,context),
+  keeperDestination:(player,context)=>{
+   // The modern session uses actual participants and native goalkeeping
+   // geometry. A bounded exercise can deny the close-down approach;
+   // it cannot invent a hold, override the solver, or confer contact.
+   if(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE)
+    return player.role==='goalkeeper'&&fixture.activeIds.includes(player.id)?
+     resolveNativeCollectiveKeeperIntent(player,{...context,
+      closeDownAllowed:!!context.collective||context.closeDown===true}):null;
+   return resolveNativeKeeperDestinationIntent(player,{...context,fixture});
+  },
+  receiptKind:compileLabMovementReceiptProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
+  carryReceiptPhase:compileLabCarryPhaseReceiptProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   movementPolicy:context=>resolveLabMovementPolicy(fixture,context)});
  movementSessionBindings.set(binding,{key:JSON.stringify(config),canonicalPlayers,limits});
  return binding;
