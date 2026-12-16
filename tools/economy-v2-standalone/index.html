@@ -267,20 +267,55 @@ async function planSlots(seed,clubs){
  }
  return {status:"PLANNED_NOT_ADMITTED",slots:slots.sort((a,b)=>cmp(a.id,b.id)),warning:"status/role age balance and retained compatibility require independent certification"};
 }
-function retainedFirst(slots,retained,compatibility){
+function retainedFirst(slots,retained,compatibility,requiredSlots=new Set()){
  unique(slots.map(x=>stable(x.id)));unique(retained.map(x=>stable(x.id)));
  need(typeof compatibility==="function","explicit frozen compatibility authority");
  for(const p of retained){
   need(p.scope==="synthetic-CC-only"&&p.active===true&&p.owner===null&&p.contract===null&&p.boundHistory===false&&p.verified===true,"retained rights HOLD");
   need(p.identityDigest&&p.provenanceDigest&&p.portraitRef&&p.attributes&&Object.keys(p.attributes).length===20,"retained provenance");
  }
- const owner=new Map(),ordered=[...slots].sort((a,b)=>cmp(a.id,b.id));
- function augment(p,seen){for(const s of ordered){
-  if(seen.has(s.id)||s.age!==p.age||s.role!==p.primaryRole||compatibility(p,s)!==true)continue;
-  seen.add(s.id);const other=owner.get(s.id);
-  if(!other||augment(other,seen)){owner.set(s.id,p);return true;}
- }return false;}
- for(const p of [...retained].sort((a,b)=>cmp(a.id,b.id)))if(!augment(p,new Set()))return blocked("retained unmatched: "+p.id);
+ const ordered=[...slots].sort((a,b)=>cmp(a.id,b.id));
+ const players=[...retained].sort((a,b)=>cmp(a.id,b.id));
+ const fits=(p,s)=>s.age===p.age&&s.role===p.primaryRole&&compatibility(p,s)===true;
+
+ // First occupy as many slots requiring a retained player as compatibility allows.
+ const reservedByPlayer=new Map();
+ function reserve(s,seen){
+  for(const p of players){
+   if(seen.has(p.id)||!fits(p,s))continue;
+   seen.add(p.id);
+   const other=reservedByPlayer.get(p.id);
+   if(!other||reserve(other,seen)){
+    reservedByPlayer.set(p.id,s);
+    return true;
+   }
+  }
+  return false;
+ }
+ for(const s of ordered)if(requiredSlots.has(s.id))reserve(s,new Set());
+
+ const owner=new Map();
+ for(const p of players){
+  const reserved=reservedByPlayer.get(p.id);
+  if(reserved)owner.set(reserved.id,p);
+ }
+ // Complete the retained assignment. Augmenting can change a slot's player,
+ // but it never empties an occupied slot.
+ function augment(p,seen){
+  for(const s of ordered){
+   if(seen.has(s.id)||!fits(p,s))continue;
+   seen.add(s.id);
+   const other=owner.get(s.id);
+   if(!other||augment(other,seen)){
+    owner.set(s.id,p);
+    return true;
+   }
+  }
+  return false;
+ }
+ for(const p of players){
+  if(!reservedByPlayer.has(p.id)&&!augment(p,new Set()))return blocked("retained unmatched: "+p.id);
+ }
  return {status:"MATCHED_NOT_ADMITTED",slots:ordered.map(s=>owner.has(s.id)?{...s,source:"retained",player:owner.get(s.id),originTier:owner.get(s.id).originTier??null}:{...s,source:"new"})};
 }
 // Outcome-only, pinned arithmetic from temporary-lineup-v1, with distinct synthetic domain draws.

@@ -89,6 +89,37 @@ test("retained rights and matching fail closed",()=>{
  assert.equal(E.retainedFirst([{id:"s",age:16,role:"GK"}],[p],()=>true).slots[0].originTier,null);
 });
 
+test("retained matching maximizes covered above-cap slots and preserves all retained players",()=>{
+ const base={scope:"synthetic-CC-only",active:true,owner:null,contract:null,boundHistory:false,verified:true,
+  identityDigest:"d",provenanceDigest:"p",portraitRef:"r",attributes:Object.fromEntries(Array.from({length:20},(_,i)=>["a"+i,50])),
+  age:24,primaryRole:"GK",originTier:null};
+ const players=["flexible","limited","regular"].map(id=>({...base,id}));
+ const slots=["a-regular","b-regular","c-required","d-required","e-required"].map(id=>({id,age:24,role:"GK"}));
+ const edges={flexible:["a-regular","c-required","d-required"],limited:["c-required"],regular:["a-regular"]};
+ const fits=(player,slot)=>edges[player.id].includes(slot.id);
+ const required=new Set(slots.slice(2).map(s=>s.id));
+ const match=E.retainedFirst(slots,players,fits,required);
+ assert.equal(match.status,"MATCHED_NOT_ADMITTED");
+ assert.deepEqual(match.slots.map(slot=>[slot.id,slot.player?.id??null]),[
+  ["a-regular","regular"],["b-regular",null],["c-required","limited"],["d-required","flexible"],["e-required",null],
+ ]);
+ assert.deepEqual(E.retainedFirst([...slots].reverse(),[...players].reverse(),fits,required),match);
+ assert.deepEqual(players.map(player=>player.originTier),[null,null,null]);
+});
+
+test("matching can change the retained player in a required slot to seat another retained player",()=>{
+ const players=["flexible","only-required"].map(id=>({
+  id,scope:"synthetic-CC-only",active:true,owner:null,contract:null,boundHistory:false,verified:true,
+  identityDigest:"d",provenanceDigest:"p",portraitRef:"r",attributes:Object.fromEntries(Array.from({length:20},(_,i)=>["a"+i,50])),
+  age:24,primaryRole:"GK",originTier:null,
+ }));
+ const slots=["a-regular","b-required"].map(id=>({id,age:24,role:"GK"}));
+ const required=new Set(["b-required"]);
+ const result=E.retainedFirst(slots,players,(player,slot)=>player.id==="flexible"||required.has(slot.id),required);
+ assert.deepEqual(result.slots.map(slot=>slot.player.id),["flexible","only-required"]);
+ assert.equal(E.retainedFirst(slots,players,(_,slot)=>required.has(slot.id),required).status,"BLOCKED");
+});
+
 // Connected source fixtures, authored only. NOT RUN.
 require("./lifecycle.js");
 const W=globalThis.ECOV2_WORLD;

@@ -68,3 +68,8 @@ The audit reports that reference witness and the number of observations examined
 Add `--full-cohort` to enumerate all affected slots. Financial admission
 remains NOT RUN when preparation fails. The report excludes private player
 snapshots and carries no D07 certification.
+
+For a nonempty retained inventory, S0 first matches compatible retained
+players to as many above-cap slots as possible. It then completes the
+assignment for all other retained players, preserving every occupied
+above-cap slot. Any remaining above-cap slot still blocks preparation.

@@ -193,14 +193,16 @@ export async function prepareGenesis(seed,inventory,registration,{stopAtFirstTar
  const references=await assignReferenceObservations(sortedSlots,strata,(rows,key,purpose)=>
   E.keyedOrder(seed,'maturation-reference',rows,row=>row.id,[key,purpose]));
  const currentQuality=new Map(retained.map(p=>[p.id,Math.round(suitability(p))]));
+ const requiredSlots=new Set(sortedSlots.filter(slot=>references.get(slot.id).observation.target>maximumPrimaryTarget)
+  .map(slot=>slot.id));
  const match=E.retainedFirst(sortedSlots,retained,(p,slot)=>
-  retainedFitsSlot(p,slot,references.get(slot.id),currentQuality.get(p.id)));
+  retainedFitsSlot(p,slot,references.get(slot.id),currentQuality.get(p.id)),requiredSlots);
  if(match.status==='BLOCKED')return {...match,stage:'RETAINED_MATCHING'};
  const cohortEvidence={model:'empirical-age-role-tier-v1',scope,observations:observations.length,
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
  const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
- const unattainable=match.slots.filter(slot=>slot.source==='new'&&references.get(slot.id).observation.target>maximumPrimaryTarget)
+ const unattainable=match.slots.filter(slot=>slot.source==='new'&&requiredSlots.has(slot.id))
   .map(slot=>({id:slot.id,age:slot.age,role:slot.role,tier:slot.tier,target:references.get(slot.id).observation.target}));
  if(unattainable.length)return {status:'BLOCKED',stage:'PRIMARY_TARGET',reason:'canonical primary target cap '+maximumPrimaryTarget,
   maximumPrimaryTarget,cohortEvidence,unattainable};
