@@ -18,3 +18,17 @@ module.exports.ownershipEnd=ownershipEnd;
 module.exports.secondLegForfeit=secondLegForfeit;
 module.exports.wallet=wallet;
 module.exports.bidBefore=bidBefore;
+
+// Read the lowest unprotected cash balance reached in each ordered season.
+function forecastCash(cash,held,seasons){
+ let balance=cash-held;
+ return seasons.map(flows=>{
+  let lowest=balance;
+  for(const delta of flows){
+   balance+=delta;
+   if(balance<lowest)lowest=balance;
+  }
+  return lowest;
+ });
+}
+module.exports.forecastCash=forecastCash;

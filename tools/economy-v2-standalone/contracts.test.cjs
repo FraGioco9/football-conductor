@@ -439,3 +439,85 @@ test("assigning a human to an inactive club does not activate its sporting membe
  assert.equal(done.state.players[0].owner,"c");
  assert.equal(done.state.rights.length,0);
 });
+
+test("D07/D05A-C checks dated coverage against an independent cash forecast",()=>{
+ const scenarios=[
+  {name:"credit before payment",rightDay:2,flows:[[40n,-45n],[]]},
+  {name:"credit at payment cutoff",rightDay:3,flows:[[40n,-45n],[]]},
+  {name:"credit after payment",rightDay:4,flows:[[-45n,40n],[]]},
+  {name:"revocable credit",rightDay:2,irrevocable:false,flows:[[-45n],[]]},
+  {name:"already credited",rightDay:2,credited:true,flows:[[-45n],[]]},
+  {name:"next season early payment",rightDay:2,nextBill:true,flows:[[40n,-45n],[-46n,1500000n]]},
+  {name:"old debt freezes spendable",rightDay:2,debt:1n,flows:[[40n,-45n],[]]},
+ ];
+ for(const item of scenarios){
+  const s=worldFixture(),c=s.clubs[0];
+  s.players=[];
+  c.cash=20n;c.held=10n;c.debt=item.debt??0n;c.nextActive=item.nextBill===true;
+  s.pending.push({id:"binding",club:"c",player:"p",at:{season:2,day:1},binding:true,held:10n});
+  if(c.debt)s.claims.push({id:"old",club:"c",kind:"old",due:0,amount:c.debt});
+  s.rights.push({id:"right",club:"c",season:1,kind:"participation",amount:40n,
+   irrevocable:item.irrevocable??true,credited:item.credited??false,availableAt:C.instant(1,item.rightDay)});
+  s.otherPaymentDeadlines.push({id:"dated",club:"c",season:1,dueAt:C.instant(1,3),amount:45n});
+  if(item.nextBill)s.otherPaymentDeadlines.push({id:"future",club:"c",season:2,dueAt:C.instant(2,2),amount:46n});
+  const [current,future]=O.forecastCash(c.cash,c.held,item.flows);
+  const lowest=current<future?current:future,actual=W.coverage(s,"c");
+  assert.deepEqual(actual,{
+   R0:c.cash-c.held-current,R:c.cash-c.held-lowest,
+   currentDeficit:current<0n?-current:0n,deficit:lowest<0n?-lowest:0n,
+   currentSpendable:!c.debt&&current>0n?current:0n,spendable:!c.debt&&lowest>0n?lowest:0n,
+   status:c.debt?"INSOLVENT":current<0n?"UNDERCOVERED":lowest<0n?"STRESS":"COVERED",
+  },item.name);
+ }
+});
+
+test("D07/D05H credits only eligible rights at the cutoff and preserves protected cash",()=>{
+ const s=worldFixture(),c=s.clubs[0],at=C.instant(1,1,1);
+ s.players=[];c.cash=20n;c.held=10n;c.debt=5n;
+ s.claims.push({id:"old",club:"c",kind:"old",due:0,amount:5n});
+ s.pending.push({id:"binding",club:"c",player:"p",at:{season:2,day:1},binding:true,held:10n});
+ s.rights.push({id:"earned",club:"c",season:1,kind:"participation",availableAt:at,amount:25n,irrevocable:true,credited:false},
+  {id:"later",club:"c",season:1,kind:"participation",availableAt:at+1,amount:150n,irrevocable:true,credited:false},
+  {id:"estimate",club:"c",season:1,kind:"participation",availableAt:at,amount:150n,irrevocable:false,credited:false});
+ s.otherPaymentDeadlines.push({id:"bill",club:"c",season:1,dueAt:at,amount:35n});
+ const before=structuredClone(s);
+ assert.throws(()=>W.dispatch(s,command(s,"SETTLE_DEADLINE",{actor:"SYSTEM",at:at+1})),/earliest payment deadline/);
+ assert.deepEqual(s,before);
+ const event=command(s,"SETTLE_DEADLINE",{actor:"SYSTEM",at});
+ const result=W.dispatch(s,event),after=result.state.clubs[0];
+ assert.equal(result.status,"APPLIED");
+ assert.equal(after.cash,10n);
+ assert.equal(after.held,10n);
+ assert.equal(after.debt,5n);
+ assert.deepEqual(result.state.claims.map(q=>[q.id,q.amount]),[["deadline:bill",5n]]);
+ assert.deepEqual(result.state.rights.map(r=>r.credited),[true,false,false]);
+ assert.equal(W.dispatch(result.state,event).status,"REPLAY");
+ assert.deepEqual(s,before);
+});
+
+test("D07/D05D rejects two individually affordable bids when combined coverage fails",()=>{
+ const s=worldFixture(),base=s.players[0],buyer=s.clubs[1];
+ buyer.cash=4500000n;
+ for(const [index,id] of ["first-free","second-free"].entries()){
+  s.players.push({...structuredClone(base),id,numericId:index+2,owner:null,sportingClub:null,
+   contract:null,registered:false,everContract:false});
+ }
+ const annual=2000000n,firstYear=(annual*53n+54n)/55n;
+ const [,one]=O.forecastCash(buyer.cash,0n,[[-firstYear],[1500000n,-annual]]);
+ const [,two]=O.forecastCash(buyer.cash,0n,[[-2n*firstYear],[1500000n,-2n*annual]]);
+ assert.ok(one>=0n&&two<0n);
+ const bid=(state,player)=>{
+  const event=command(state,"AUCTION_BID",{club:"d",player,annual,term:2});
+  const prepared={kind:"auction-minimums",eventId:event.id,revision:state.revision,requests:{"2":annual}};
+  return W.dispatch(state,event,prepared);
+ };
+ assert.equal(bid(s,"second-free").status,"APPLIED");
+ const accepted=bid(s,"first-free");
+ assert.equal(accepted.status,"APPLIED");
+ assert.equal(W.coverage(accepted.state,"d").spendable,one);
+ const snapshot=structuredClone(accepted.state);
+ assert.throws(()=>bid(accepted.state,"second-free"),/financial guard STRESS/);
+ assert.deepEqual(accepted.state,snapshot);
+ assert.equal(accepted.state.auctions.length,1);
+ assert.equal(accepted.state.clubs[1].held,0n);
+});
