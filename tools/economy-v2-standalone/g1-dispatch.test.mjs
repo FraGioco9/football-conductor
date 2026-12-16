@@ -3,6 +3,7 @@ import test from 'node:test';
 import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
 import {bootstrapClubs,digest} from './genesis.mjs';
 import {dispatchSynthetic,replaySynthetic} from './runtime.mjs';
+import {projectMembership} from './season-opening.mjs';
 
 const C=globalThis.ECOV2;
 const scope='synthetic-CC-only';
@@ -21,6 +22,9 @@ async function fixture(){
  const cups=participants.bindings.filter(b=>b.competitionId.startsWith('int-')).map(b=>({
   id:b.competitionId,titleholder:b.clubIds[0],rows:b.clubIds.map((id,i)=>({id,rank:i+1,band:i===0?0:i===1?1:i<4?2:i<8?3:i<12?4:5})),
  }));
+ for(const cup of cups)resolutions.push([cup.id+':final:final',{
+  kind:'DECIDED',winner:cup.titleholder,opponents:cup.rows.slice(0,2).map(row=>row.id),
+ }]);
  const close={scope,season:1,calendarHash:'synthetic-fixture-calendar',resolutions,cups,domestic};
  const owner=domestic.find(row=>row.id==='IT-1').rows[0].id;
  const player={id:'fixture-player',numericId:1,age:20,active:true,owner,sportingClub:owner,registered:true,available:true,
@@ -69,4 +73,71 @@ test('sealed G56 settlement and exact G1 opening replay through the standalone d
  const replay=await replaySynthetic(state,[settle,open],await digest(next));
  assert.equal(replay.status,'MATCH');
  assert.equal(state.season,1);assert.equal(state.accrued.length,1);
+});
+
+function withoutTitle(close,id){
+ const cup=close.cups.find(row=>row.id===id);
+ const final=close.resolutions.find(([key])=>key===id+':final:final')[1];
+ const previousChampion=cup.rows.find(row=>row.band===0);
+ previousChampion.band=1;
+ cup.titleholder=null;
+ Object.assign(final,{kind:'DOUBLE_ELIMINATION',winner:null});
+}
+
+test('D07/D01E honors domestic 3+3 and the sole eligible holder without inventing a title',async()=>{
+ const {state}=await fixture(),close=structuredClone(state.knockoutClose);
+ withoutTitle(close,'int-1');
+ withoutTitle(close,'int-2');
+ const ordinary=projectMembership(close);
+ const bindings=new Map(ordinary.bindings.map(row=>[row.competitionId,row.clubIds]));
+ const domestic=close.domestic.filter(row=>row.id.endsWith('-1'));
+ assert.equal(ordinary.status,'PROJECTED');
+ assert.deepEqual(ordinary.moves,[]);
+ for(const {id,rows} of domestic){
+  const national=ids=>ids.filter(club=>club.startsWith(id.slice(0,-1)));
+  assert.deepEqual(national(bindings.get('int-1')),rows.slice(0,3).map(row=>row.id));
+  assert.deepEqual(national(bindings.get('int-2')),rows.slice(3,6).map(row=>row.id));
+ }
+
+ const italy=domestic.find(row=>row.id==='IT-1').rows.map(row=>row.id),holder=italy[3];
+ const federation=close.cups.find(row=>row.id==='int-2');
+ assert.ok(federation.rows.some(row=>row.id===holder));
+ const previousFinalists=federation.rows.filter(row=>row.band===1);
+ for(const row of previousFinalists)row.band=2;
+ federation.rows.find(row=>row.id===holder).band=0;
+ federation.titleholder=holder;
+ Object.assign(close.resolutions.find(([key])=>key==='int-2:final:final')[1],{
+  kind:'DECIDED',winner:holder,opponents:[holder,federation.rows.find(row=>row.id!==holder).id],
+ });
+ const projected=projectMembership(close);
+ assert.deepEqual(projected.moves,[{competitionId:'int-1',holder,displaced:italy[2],source:'int-2'}]);
+ const clubs=id=>projected.bindings.find(row=>row.competitionId===id).clubIds;
+ assert.deepEqual(clubs('int-1').filter(id=>id.startsWith('IT-')),[italy[0],italy[1],holder]);
+ assert.deepEqual(clubs('int-2').filter(id=>id.startsWith('IT-')),[italy[2],italy[4],italy[5]]);
+ assert.equal(new Set([...clubs('int-1'),...clubs('int-2')]).size,48);
+});
+
+test('D07/D01E rejects contradictory playoff and title evidence and holds a domestic vacancy',async()=>{
+ const {state}=await fixture(),close=state.knockoutClose;
+ const invalid=structuredClone(close);
+ const invalidFinal=invalid.resolutions.find(([key])=>key==='IT-2:promotionPlayoffs:final')[1];
+ invalidFinal.kind='DOUBLE_ELIMINATION';
+ assert.throws(()=>projectMembership(invalid),/promotion playoff winner/);
+ const invented=structuredClone(close);
+ withoutTitle(invented,'int-1');
+ invented.cups.find(row=>row.id==='int-1').titleholder=close.cups.find(row=>row.id==='int-1').titleholder;
+ assert.throws(()=>projectMembership(invented),/sealed cup title outcome/);
+
+ const {digest:previousDigest,...modified}=structuredClone(close);
+ const final=modified.resolutions.find(([key])=>key==='IT-2:promotionPlayoffs:final')[1];
+ Object.assign(final,{kind:'DOUBLE_ELIMINATION',winner:null});
+ state.knockoutClose={...modified,digest:await digest(modified)};
+ const settled=await dispatchSynthetic(state,event(state,'SETTLE_ANNUAL',C.instant(1,56)));
+ assert.equal(settled.status,'APPLIED');
+ assert.deepEqual(settled.state.nextSeasonProjection.details,[{country:'IT',D1:-1,D2:1}]);
+ const blocked=await dispatchSynthetic(settled.state,event(settled.state,'OPEN_SEASON',C.instant(2,1)));
+ assert.equal(blocked.status,'BLOCKED');
+ assert.match(blocked.reason,/domestic vacancies or excess/);
+ assert.equal(blocked.state,settled.state);
+ assert.equal(blocked.state.season,1);
 });

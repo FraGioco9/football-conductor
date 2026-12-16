@@ -18,6 +18,18 @@ export function projectMembership(close){
  const cups=new Map([['int-1',[]],['int-2',[]]]);
  const holders=new Map(close.cups.map(cup=>[cup.id,cup.titleholder]));
  need(holders.size===2&&[...cups.keys()].every(id=>holders.has(id)),'sealed cup finals');
+ for(const cup of close.cups){
+  const final=ties.get(cup.id+':final:final');
+  need(final&&['DECIDED','DOUBLE_ELIMINATION','NO_ADVANCER'].includes(final.kind)&&
+   final.winner===cup.titleholder,'sealed cup title outcome');
+  const champions=cup.rows.filter(row=>row.band===0);
+  need(final.kind==='DECIDED'?
+   typeof final.winner==='string'&&final.opponents.length===2&&new Set(final.opponents).size===2&&
+   final.opponents.includes(final.winner)&&champions.length===1&&champions[0].id===final.winner:
+   final.winner===null&&champions.length===0&&
+   final.opponents.length===(final.kind==='DOUBLE_ELIMINATION'?2:0)&&new Set(final.opponents).size===final.opponents.length,
+   'sealed cup champion evidence');
+ }
  for(const country of countries){
   const first=tables.get(country+'-1'),second=tables.get(country+'-2');
   need(first?.length===16&&second?.length===16,'sealed domestic tables');
@@ -33,7 +45,12 @@ export function projectMembership(close){
   const playoutSides=a.slice(12,14);
   need(playout.opponents.length===2&&playoutSides.every(id=>playout.opponents.includes(id)),'playout pairing');
   need(playout.kind==='DOUBLE_ELIMINATION'?playout.winner===null:playoutSides.includes(playout.winner),'playout winner');
-  need(playoff.winner===null||b.slice(2,6).includes(playoff.winner)&&playoff.opponents.includes(playoff.winner),'playoff winner');
+  const playoffSides=b.slice(2,6);
+  const expectedOpponents=playoff.kind==='NO_ADVANCER'?0:playoff.kind==='BYE'?1:2;
+  need(playoff.opponents.length===expectedOpponents&&new Set(playoff.opponents).size===expectedOpponents&&
+   playoff.opponents.every(id=>playoffSides.includes(id)),'promotion playoff pairing');
+  need(playoff.kind==='DECIDED'||playoff.kind==='BYE'?
+   playoff.opponents.includes(playoff.winner):playoff.winner===null,'promotion playoff winner');
   const down=new Set([...a.slice(14),...playoutSides.filter(id=>id!==playout.winner)]);
   const up=new Set([...b.slice(0,2),...(playoff.winner?[playoff.winner]:[])]);
   const top=[...a.filter(id=>!down.has(id)),...up];
