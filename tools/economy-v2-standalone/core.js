@@ -72,6 +72,7 @@ function domesticRewards(division,rows){
  return {participation:rows.map(x=>({id:x.id,amount:p[0]/16n})),points:weighted(p[1],pts),placement:weighted(p[2],rows.map(x=>({id:x.id,rank:x.rank,weight:BigInt(17-x.rank)**6n})))};
 }
 function cupRewards(cup,rows){
+ cup=cup==="int-1"?"sovereign":cup==="int-2"?"federation":cup;
  need(Object.hasOwn(cfg.economy.cups,cup),"cup");need(rows.length<=24,"cup capacity");
  unique(rows.map(x=>id(x.id)));unique(rows.map(x=>i(x.rank,1,24)));
  for(let j=0;j<6;j++)need(rows.filter(x=>i(x.band,0,5)<=j).length<=[1,2,4,8,12,24][j],"cup threshold capacity");
