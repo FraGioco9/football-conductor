@@ -1472,6 +1472,8 @@ test('#628 selected situations reuse main field/elevation and original transport
  const css=readFileSync(new URL('../lab/lab.css',import.meta.url),'utf8');
  const browser=readFileSync(new URL('./action-labs-browser.test.mjs',import.meta.url),'utf8');
  const canonical=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');
+ const movement=readFileSync(new URL('../src/movement-labs.mjs',import.meta.url),'utf8');
+ const runtime=readFileSync(new URL('../src/canonical-runtime.mjs',import.meta.url),'utf8');
  assert.match(html,/id="pitch"/);
  assert.match(html,/id="elevation"/);
  assert.match(html,/id="me-inline-side-control"/);
@@ -1494,8 +1496,14 @@ test('#628 selected situations reuse main field/elevation and original transport
   'Visible LAB uses shared shoe-authenticated Carry authority without research overrides and preserves native bodies in opposed scenes');
  assert.doesNotMatch(js,/me-inline-bodyguard|activeBodyGuardEnabled/);
  assert.doesNotMatch(html,/id="me-inline-bodyguard"/);
- assert.match(canonical,/if\(kind==='movement'\)return createControlledMovementLab\(RAPIER,fixtureId,\{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE\}\);/,
-  'Visible movement must use the shared canonical physical profile, not a legacy or research fallback');
+ // Preserve the exact canonical-only dispatch, now also proving that the
+ // same fresh admission reaches the original ball-free runtime.
+ assert.match(canonical,/assertFreshModernAdmission\(modernAdmission,descriptor\);\s*const \{kind,fixtureId,side,variantIndex,intent,attributes\}=descriptor;\s*if\(kind==='movement'\)return createControlledMovementLab\(RAPIER,fixtureId,\{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,modernAdmission\}\);/,
+  'Visible movement must use the shared canonical physical profile and fresh admission, not a legacy or research fallback');
+ assert.match(movement,/if\(scene\.spec\.ballFree\)return createBallFreeMovementLab\(RAPIER,scene,canonicalPhysicalProfile,modernAdmission\);\s*if\(modernAdmission!==null\)throw new TypeError\('Modern admission cannot open historical movement'\);/);
+ assert.match(movement,/const runtime=createCanonicalRuntime\(RAPIER,scene\.initial,\{canonicalPhysicalProfile\},\(\)=>\(\{researchRunningScenario:scene\.spec\.id,researchRunningSide:scene\.side\}\),modernAdmission\);/);
+ assert.match(runtime,/const admission=admitRuntime\(modernAdmission,engineOptions\);/);
+ assert.match(runtime,/if\(admission\?\.kind==='movement'&&\(movementOptions\.researchRunningScenario!==admission\.expected\.fixtureId\|\|\s*movementOptions\.researchRunningSide!==admission\.expected\.side\)\)/);
  assert.match(js,/activeScene=selected;/);
  assert.match(js,/describeArchiveInlineScene\(value\):describeModernInlineScene\(value\)/);
  assert.match(js,/carryMovementLabIntent\(activeScene\.carryMovementLab,byId\('me-inline-side'\)\.value,old\.physicsTick\)/);

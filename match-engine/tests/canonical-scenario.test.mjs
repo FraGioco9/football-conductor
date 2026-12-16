@@ -3,7 +3,7 @@ import {createExclusiveModernSession,createCanonicalRuntime,isAdmittedModernSess
 import {CANONICAL_BEHAVIOR_PROFILE} from '../src/native-fundamental-mask.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
-import {INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from '../src/player-movement.mjs';
+import {createPlayerMovement,readCanonicalMovementFutureState,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from '../src/player-movement.mjs';
 import {smallSidedSetup,resolveLabMovementPolicy,SMALL_SIDED_VARIANT_COUNT} from '../src/small-sided-lab-scenarios.mjs';
 import {observeActiveMovementParticipants} from '../src/individual-kinematics.mjs';
 import {observeNativeDeliveryMovement} from '../src/native-delivery-movement.mjs';
@@ -501,6 +501,22 @@ test('UNI-03 modern admission rejects forged, absent, reused and wrong-context c
  assert.throws(()=>describeModernScenario('action:pass-pair',{get side(){read=true;return 'home';}}),TypeError);
  assert.equal(read,false);
  assert.equal(worlds,0);
+ // No own property, hidden property, symbol or prototype method exposes
+ // evidence. Only the exact original mover and runtime capability can read.
+ const authority=Object.freeze({}),mover=createPlayerMovement({},undefined,authority);
+ assert.deepEqual(Reflect.ownKeys(mover).sort(),['reset','snapshot','step']);
+ assert.equal('canonicalFutureStateSnapshot' in mover,false);
+ assert.throws(()=>readCanonicalMovementFutureState(mover,Object.freeze({})),/Original canonical movement evidence authority/);
+ assert.throws(()=>readCanonicalMovementFutureState(Object.freeze({...mover}),authority),/Original canonical movement evidence authority/);
+ const initial=readCanonicalMovementFutureState(mover,authority),copy=readCanonicalMovementFutureState(mover,authority);
+ copy.players[0].x+=100;
+ assert.deepEqual(readCanonicalMovementFutureState(mover,authority),initial);
+ mover.step({x:0,y:0});
+ assert.equal(readCanonicalMovementFutureState(mover,authority).tick,initial.tick+1);
+ const reset=mover.reset();
+ assert.deepEqual(Reflect.ownKeys(reset).sort(),['reset','snapshot','step']);
+ assert.deepEqual(reset.snapshot(),createPlayerMovement().snapshot());
+ assert.throws(()=>readCanonicalMovementFutureState(reset,authority),/Original canonical movement evidence authority/);
 });
 
 test('UNI-03 independently admitted all modern routes preserve native evidence and replay',{timeout:240000},async()=>{
@@ -547,6 +563,7 @@ test('UNI-03 independently admitted all modern routes preserve native evidence a
      const detached=a.canonicalRuntimeEvidenceSnapshot();
      detached.futureCore.worldBytes[0]^=255;
      detached.futureMovement.players[0].x+=100;
+     if(detached.futureMovement.originalFixture!==null)detached.futureMovement.originalFixture.activeIds.pop();
      assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot(),left,label+' detached read-only evidence');
     }
     samples++;

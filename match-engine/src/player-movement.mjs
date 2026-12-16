@@ -1692,7 +1692,16 @@ function teamShape(players,team,presserId){
   forwardLineX:mean('forward')
  });
 }
-export function createPlayerMovement(options={},sessionBinding=undefined){
+// UNI-03: observation belongs to the original runtime, not the public mover.
+const canonicalMovementEvidence=new WeakMap();
+export function readCanonicalMovementFutureState(mover,authority){
+ const entry=canonicalMovementEvidence.get(mover);
+ if(!entry||entry.authority!==authority)throw new TypeError('Original canonical movement evidence authority required');
+ return entry.read();
+}
+export function createPlayerMovement(options={},sessionBinding=undefined,evidenceAuthority=null){
+ if(evidenceAuthority!==null&&(typeof evidenceAuthority!=='object'||Array.isArray(evidenceAuthority)))
+  throw new TypeError('Canonical movement evidence authority must be an object');
  if(!options||typeof options!=='object'||Array.isArray(options)||
     Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&k!=='researchShotAttacker'&&
      k!=='researchShotBall'&&k!=='researchShotBlockedLane'&&
@@ -3586,10 +3595,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    playerIds:Object.freeze([...ids].sort()),minGapM:minGap});
   return lastPhysicalReconciliation;
  }
- return Object.freeze({
-  canonicalFutureStateSnapshot:()=>structuredClone({tick,players,configuration:options,
+ const readFutureState=()=>structuredClone({tick,players,configuration:options,
    activeIds:activeObstacleIds===null?null:[...activeObstacleIds],
-   originalFixture:movementSession?.fixture??null,nativeFundamentals:boundNativeFundamentals,
+   nativeFundamentals:boundNativeFundamentals,
    canonicalBehaviorProfile:movementSession?.canonicalBehaviorProfile??null,
    lastSmallSidedMovementDecisions,currentSoloCarryPhase,
    duelSlide,duelShoulder,duelInterception,blockApproach,defensiveDecision,nativeSlides,nativeShoulders,nativeAttackPolarity,
@@ -3604,7 +3612,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    rejoinHandoffTicks,rejoinHandoffStarts,handoffCrowding,handoffCrowdingCancels,detourRejoin,detourAbandons,detourCooldown,
    detourActivations,alternateDetourRoutes,crossingOffsets,activeCrossingIds:[...activeCrossingIds],crossingIntent,lineOffsets,
    directedContactRelease,directedStallTicks,directedBlockedTicks,directedLastBall,directedBallAnchor,directedAnchorTick,
-   lastCarryDirectionRequest,pendingCarryReversal}),
+   lastCarryDirectionRequest,pendingCarryReversal});
+ const mover=Object.freeze({
   snapshot,step,reset:()=>createPlayerMovement(boundNativeFundamentals===null?options:{...options,researchNativeFundamentals:boundNativeFundamentals}),
   ...(boundNativeFundamentals!==null?{nativeFundamentalsSnapshot:()=>boundNativeFundamentals}:{}),
   ...(options.researchB06bGoalRestartEnabled===true?{
@@ -3618,4 +3627,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined){
    reconcileUnstagedNativeBodyResponse
   }:{})
  });
+ if(evidenceAuthority!==null)canonicalMovementEvidence.set(mover,{authority:evidenceAuthority,read:readFutureState});
+ return mover;
 }

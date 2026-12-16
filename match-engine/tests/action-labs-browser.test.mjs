@@ -10,6 +10,7 @@ import {join} from 'node:path';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createPreviewServer} from '../../tools/dev-standings-preview.mjs';
+import {verifyUNI03BrowserArchiveIsolation} from './fixtures/uni03-browser-archive-isolation.mjs';
 
 const chromeBinary=()=>{
  const choices=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable',
@@ -496,31 +497,12 @@ test('small-sided 1v1–3v3 menu and archived 17 Action LABs retain real DEV Chr
   assert.match(movingPass.summary,/^(Pass observed|Receiving contact observed)$/);
   assert.deepEqual(movingPass.metrics,['Receiver run','Lead estimate','Receiver at launch','Closest predicted point gap','Closest live receiver gap','Reception']);
   process.stdout.write('F1_B_MOVING_GROUND_CHROME '+JSON.stringify(movingPass)+'\\n');
-  // UNI-03: hidden historical controls and an invalid modern launch cannot
-  // open a historical dialog or silently start the raw ball world.
-  const isolation=await evalJs(`(()=>{
-   const el=id=>document.getElementById(id);
-   el('action-labs-open').click();el('movement-labs-open').click();
-   const dialogs=el('action-labs-dialog').open||el('movement-labs-dialog').open;
-   el('preset').dispatchEvent(new Event('change',{bubbles:true}));
-   el('me-inline-side').value='invalid';
-   el('preset-trigger').click();
-   el('preset-options').querySelector('[data-value="action:pass-pair"]').click();
-   const failed=el('status').classList.contains('error');
-   const noLegacyMetrics=!el('metrics-dialog').open;
-   el('measure').click();el('compare').click();
-   const tick=el('tick').textContent;
-   el('step').click();
-   const noStep=el('tick').textContent===tick&&el('status').classList.contains('error');
-   el('me-inline-side').value='home';
-   el('reset').click();
-   const recovered=el('status').textContent==='Ready'&&el('preset-value').textContent==='Pass · Ground';
-   return {dialogs,failed,noStep,recovered,noLegacyMetrics,metricsStillClosed:!el('metrics-dialog').open};
-  })()`);
-  assert.deepEqual(isolation,{dialogs:false,failed:true,noStep:true,recovered:true,noLegacyMetrics:true,metricsStillClosed:true});
-  process.stdout.write('UNI03_BROWSER_ARCHIVE_ISOLATION '+JSON.stringify(isolation)+'\\n');
+  // Shared real-browser witness: run the identical modern isolation checks
+  // in General desktop and in the full historical Chrome regression.
+  const isolation=await verifyUNI03BrowserArchiveIsolation(evalJs);
   await send('Page.navigate',{url:'http://app.localhost:2000/dev/match-engine?lab=archive'});
   await wait("document.querySelector('#status')?.textContent?.startsWith('Ready')&&document.querySelectorAll('#preset-options [role=option][data-value]').length===24");
+  process.stdout.write('UNI03_BROWSER_ARCHIVE_ISOLATION '+JSON.stringify(isolation)+'\n');
   // Actual canvas pixels: the ball stays centred at the same XY at
   // both 3m and 0m; only the cast shadow darkens an off-centre region.
   const marker=await evalJs("(()=>{"+

@@ -4,7 +4,7 @@ import {CANONICAL_BEHAVIOR_PROFILE} from './native-fundamental-mask.mjs';
 // and native option sets; no fixture-specific laws or tuning live here.
 // Each invocation owns exactly one original core and one mover.
 import {createEngine,CANONICAL_PHYSICS_PROFILE} from './core.mjs';
-import {createPlayerMovement,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
+import {createPlayerMovement,readCanonicalMovementFutureState,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
 import {createSmallSidedMovementSession} from './small-sided-lab-scenarios.mjs';
 import {stepCanonicalTick} from './canonical-tick.mjs';
 import {isValidatedModernScenario,constructAdmittedModernAdapter} from './canonical-scenario.mjs';
@@ -50,12 +50,12 @@ const reads=Object.freeze([
  'nativeMatchRefereeSnapshot','nativeRestartTakeSnapshot','nativePlayedTicksSnapshot',
  'nativeAttackPolaritySnapshot','nativeRestartMaskSnapshot','nativeThrowHandsSnapshot'
 ]);
-function readEvidence(runtime,readAdapterState){
+function readEvidence(runtime,readAdapterState,readMovementState){
  const {engine,mover}=runtime;
  const evidence=Object.fromEntries(reads.map(name=>[name,engine[name]?.()??null]));
  // Return detached data, never a body, controller, callback or mutable live object.
  return Object.freeze(structuredClone({physics:engine.snapshot(),spin:engine.angularVelocity(),movement:mover.snapshot(),
-  futureCore:engine.canonicalFutureStateSnapshot(),futureMovement:mover.canonicalFutureStateSnapshot(),
+  futureCore:engine.canonicalFutureStateSnapshot(),futureMovement:readMovementState(),
   adapter:readAdapterState(),...evidence}));
 }
 
@@ -105,7 +105,14 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
    throw new TypeError('Canonical movement admission requires original actor and intent');
   const movementSession=createSmallSidedMovementSession(movementOptions,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,
    engineOptions?.canonicalBehaviorProfile??null);
-  const mover=createPlayerMovement(movementOptions,movementSession);
+  const movementEvidenceAuthority=Object.freeze({});
+  const mover=createPlayerMovement(movementOptions,movementSession,movementEvidenceAuthority);
+  // Only the runtime that constructed the authenticated binding owns fixture
+  // provenance. Keep the mover's projection fixture-free and detached.
+  const readMovementState=()=>{
+   const {tick,players,configuration,activeIds,...future}=readCanonicalMovementFutureState(mover,movementEvidenceAuthority);
+   return {tick,players,configuration,activeIds,originalFixture:movementSession?.fixture??null,...future};
+  };
   let disposed=false,boundSession=null;
   const runtime=Object.freeze({engine,mover,
    bindSession(session,readAdapterState){
@@ -116,7 +123,7 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
     // Raw research comparators can still run; only canonical physical worlds
     // expose the new parity evidence. Registration never changes their laws.
     boundSession=Object.freeze({...session,...(topology===null?{}:{
-     canonicalRuntimeEvidenceSnapshot:()=>{if(disposed)throw new Error('Canonical runtime disposed');return readEvidence(runtime,readAdapterState);},
+     canonicalRuntimeEvidenceSnapshot:()=>{if(disposed)throw new Error('Canonical runtime disposed');return readEvidence(runtime,readAdapterState,readMovementState);},
      canonicalRuntimeRecorderEvidenceSnapshot:()=>{if(disposed)throw new Error('Canonical runtime disposed');return engine.canonicalRecorderFutureStateSnapshot();}
     })});
     if(admission)admission.session=boundSession;
