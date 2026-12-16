@@ -269,6 +269,121 @@ export function prepareManagementAlternatives(state,clubId,at,order){
  return {view:{...view,players:publicPlayers},alternatives:allowed,commands};
 }
 
+function proxyTermOrder(age,requests){
+ const preferred=age<=20?[4,5]:age<=25?[3,4,5]:age<=29?[2,3]:age<=32?[1,2]:[1];
+ const terms=Object.keys(requests).map(Number);
+ return [...preferred.filter(term=>terms.includes(term)),...terms.filter(term=>!preferred.includes(term))];
+}
+
+// Builds a complete, revision-bound sequence with the closed reducer.
+// The policy gets two independently scoped public views and a comparison
+// row only after both parties and the actual reservation have been checked.
+export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
+ W.verifyState(state);
+ const buyer=state.clubs.find(c=>c.id===buyerId),seller=state.clubs.find(c=>c.id===sellerId);
+ need(buyer&&seller&&buyer!==seller&&[buyer,seller].every(c=>c.active&&c.management==='HUMAN'),'H2H proxy authority');
+ const {at,order}=clock;
+ need(['transfer','loan','loan-option'].includes(kind)&&[1,8,15,22,29,36,43,50].includes(state.day)&&
+  at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
+  Number.isSafeInteger(order)&&order>state.lastOrder&&Number.isSafeInteger(order+3),'H2H review clock');
+ const scopedView=id=>{
+  const v=W.publicView(state,id);
+  return {...v,players:v.players.map(p=>p.owner===id?p:{...p,annual:null,endSeason:null})};
+ };
+ const buyerView=scopedView(buyerId),sellerView=scopedView(sellerId),candidates=[],commands=new Map();
+ if(kind!=='transfer'&&!C.window(state.season,at))return {buyerView,sellerView,candidates,commands};
+ const owned=state.players.filter(p=>p.active&&p.available&&p.owner===sellerId&&p.sportingClub===sellerId&&p.contract&&!p.loan);
+ const pending=new Set(state.pending.filter(x=>x.binding).map(x=>x.player));
+ for(const player of owned){
+  if(pending.has(player.id)||state.auctions.some(a=>a.player===player.id)||
+   state.offers.some(o=>o.club===buyerId&&o.player===player.id)||
+   kind==='loan-option'&&player.contract.endSeason===state.season)continue;
+  const price=player.contract.annual,path=[];
+  let work=state;
+  function step(verb,club,fields={},requests=null){
+   const sequence=order+path.length;
+   const event={id:'h2h:'+buyerId+':'+sellerId+':'+state.season+':'+sequence+':'+verb,
+    kind:verb,scope,seed:state.seed,actor:'HUMAN',club,player:player.id,at,order:sequence,
+    expectedRevision:work.revision,...fields};
+   need(!Object.hasOwn(work.receipts,event.id),'H2H receipt collision');
+   const result=W.dispatch(work,event,requests?stamp(work,event,'salary-requests',{requests}):null);
+   if(result.status!=='APPLIED')throw Error('H2H guard');
+   work=result.state;path.push(event);
+   return event.id;
+  }
+  try{
+   if(kind==='transfer'){
+    const offer=step('TRANSFER_OFFER',buyerId,{price,days:3});
+    step('ACCEPT_PRICE',sellerId,{offer});
+    const requests=requestSet(player,'transfer');
+    step('OPEN_NEGOTIATION',buyerId,{offer,requestKind:'transfer'},requests);
+    const negotiation=work,saved=path.length;
+    for(const term of proxyTermOrder(player.age,requests)){
+     try{step('CONFIRM_TRANSFER',buyerId,{offer,term});break;}
+     catch(error){if(!(error instanceof Error))throw error;work=negotiation;path.length=saved;}
+    }
+    if(path.length===saved)continue;
+   }else{
+    const option=kind==='loan-option'?{currency:'CC',price}:null;
+    const terms={seller:sellerId,share:10,fee:0n,option};
+    const offer=step('LOAN_PROPOSAL',buyerId,terms);
+    step('LOAN_ACCEPT',sellerId,{offer});
+    step('LOAN_START',buyerId,{...terms,offer});
+   }
+  }catch(error){if(!(error instanceof Error))throw error;continue;}
+  const bound=work.pending.find(x=>x.id===path.at(-1).id);
+  need(bound,'H2H binding reservation');
+  const buyerAfter=W.coverage(work,buyerId),sellerAfter=W.coverage(work,sellerId);
+  if(sellerAfter.currentDeficit>sellerView.ownCoverage.currentDeficit||
+   sellerAfter.deficit>sellerView.ownCoverage.deficit)continue;
+  const sellerBenefit=kind==='transfer'?price-C.sellerFee(price,bound.academyRate):C.ceil(bound.delta0??0n,1100n);
+  if(sellerBenefit<=0n)continue;
+  const coverageUse=buyerView.ownCoverage.spendable>buyerAfter.spendable?
+   buyerView.ownCoverage.spendable-buyerAfter.spendable:0n;
+  const cost=C.ceil((bound.delta0??0n)+(bound.delta1??0n),1100n)+(bound.held??0n);
+  const id=kind+':'+player.id;
+  candidates.push({id,player:player.id,kind,cost,coverageUse,sellerBenefit});
+  commands.set(id,path);
+ }
+ return {buyerView,sellerView,candidates,commands};
+}
+
+export function prepareExitReview(state,clubId,clock){
+ W.verifyState(state);
+ const c=find(state.clubs,clubId),{at,order}=clock;
+ need(c.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&at>=state.lastAt&&
+  at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
+  Number.isSafeInteger(order)&&order>state.lastOrder,'exit review authority');
+ const view=W.publicView(state,clubId),rows=[],commands=new Map();
+ if(state.day===55)return {view,rows,commands};
+ for(const p of state.players){
+  // Let an expiring contract lapse if the role is already covered. Do not
+  // pay termination compensation to substitute an imminent nonrenewal.
+  if(!p.active||!p.available||p.owner!==clubId||p.sportingClub!==clubId||!p.contract||p.loan||
+   p.deferredRenewal||p.contract.endSeason===state.season||state.pending.some(x=>x.player===p.id&&x.binding))continue;
+  const event={id:'review:'+state.season+':'+state.day+':'+clubId+':'+order+':TERMINATE',
+   kind:'TERMINATE',scope,seed:state.seed,actor:c.management,club:clubId,player:p.id,
+   at,order,expectedRevision:state.revision};
+  need(!Object.hasOwn(state.receipts,event.id),'exit receipt collision');
+  let preview;
+  try{preview=W.dispatch(state,event);}catch(error){if(!(error instanceof Error))throw error;continue;}
+  if(preview.status!=='APPLIED')continue;
+  const binding=preview.state.pending.find(x=>x.id===event.id&&x.kind==='termination');
+  need(binding,'exit binding evidence');
+  let wages=0n,indemnity=0n;
+  for(let season=binding.at.season;season<=p.contract.endSeason;season++){
+   const days=season===binding.at.season?56-binding.at.day:55;
+   wages+=C.ceil(C.wageUnits(p.contract.annual,days),1100n);
+   indemnity+=C.consolidateIndemnity(C.indemnityUnits(p.contract.annual,days));
+  }
+  if(wages<=indemnity)continue;
+  const id='exit:'+p.id;
+  rows.push({id,player:p.id,indemnity,savings:wages-indemnity});
+  commands.set(id,event);
+ }
+ return {view:{...view,players:view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null})},rows,commands};
+}
+
 export async function replaySynthetic(initial,commands,expected){
  let state=initial;const evidence=[];
  for(const e of commands){const r=await dispatchSynthetic(state,e);if(r.status!=='APPLIED'&&r.status!=='REPLAY')return {status:r.status,reason:r.reason,state,evidence};state=r.state;evidence.push(r.evidence??null);}

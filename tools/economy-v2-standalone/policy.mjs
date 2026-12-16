@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareAcademyReview,prepareManagementAlternatives} from './runtime.mjs';
+import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -61,6 +61,57 @@ export function scoreObservableAlternatives(view,alternatives){
  return selected?{kind:'PROPOSED',id:selected.id,score:selected.score}:{kind:'NO_OP',reason:'no useful improvement'};
 }
 
+// Loss of a player must preserve the seller's legal XI and existing
+// positional depth. Positive proceeds alone do not authorize a departure.
+export function departureIsCovered(view,playerId){
+ const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
+ const leaving=squad.find(p=>p.id===playerId);
+ if(!leaving)return false;
+ const rest=squad.filter(p=>p.id!==playerId);
+ const legal=rows=>rows.filter(p=>p.registered).length;
+ if(legal(rest)<Math.min(11,legal(squad)))return false;
+ const before=matchingFacts(squad),after=matchingFacts(rest);
+ return after.first===before.first&&after.depth>=before.depth;
+}
+export function selectBilateralAlternative(buyer,seller,candidates){
+ const eligible=candidates.filter(row=>row.sellerBenefit>0n&&departureIsCovered(seller,row.player));
+ return scoreObservableAlternatives(buyer,eligible);
+}
+
+export function selectExitAlternative(view,rows){
+ const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
+ const eligible=rows.filter(row=>{
+  if(row.savings<=0n||!departureIsCovered(view,row.player))return false;
+  const outgoing=squad.find(p=>p.id===row.player);
+  const old=scouting(outgoing,outgoing.primaryRole);
+  if(!old)return false;
+  return squad.some(p=>{
+   if(p.id===outgoing.id||!p.registered||
+    !(p.primaryRole===outgoing.primaryRole||p.secondaryRoles.includes(outgoing.primaryRole)))return false;
+   const replacement=scouting(p,outgoing.primaryRole);
+   return replacement&&replacement.numerator*old.denominator>old.numerator*replacement.denominator;
+  });
+ });
+ eligible.sort((a,b)=>a.savings>b.savings?-1:a.savings<b.savings?1:a.id<b.id?-1:a.id>b.id?1:0);
+ return eligible[0]??null;
+}
+async function applyReviewCommands(state,commands,decision){
+ let current=state,result;
+ for(const command of commands){
+  result=await dispatchSynthetic(current,command);
+  if(result.status!=='APPLIED')return {status:result.status,state,decision,reason:result.reason};
+  current=result.state;
+ }
+ return {...result,decision,commands};
+}
+
+export async function reviewBilateralAndApply(state,buyerId,sellerId,clock,kind){
+ const {buyerView,sellerView,candidates,commands}=prepareBilateralReview(state,buyerId,sellerId,clock,kind);
+ const decision=selectBilateralAlternative(buyerView,sellerView,candidates);
+ if(decision.kind==='NO_OP')return {status:'NO_OP',state,decision};
+ return applyReviewCommands(state,commands.get(decision.id),decision);
+}
+
 export async function reviewAndApply(state,clubId,clock){
  need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
  const free=prepareAcademyReview(state,clubId,clock,'free');
@@ -68,17 +119,14 @@ export async function reviewAndApply(state,clubId,clock){
  const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
  const decision=scoreObservableAlternatives(view,alternatives);
  if(decision.kind==='NO_OP'){
+  const exits=prepareExitReview(state,clubId,clock);
+  const exit=selectExitAlternative(exits.view,exits.rows);
+  if(exit)return applyReviewCommands(state,[exits.commands.get(exit.id)],{kind:'TERMINATE',id:exit.id});
   const extra=prepareAcademyReview(state,clubId,clock,'extra');
   return extra?{...await dispatchSynthetic(state,extra),decision:{kind:'ACADEMY_EXTRA',tier:extra.tier}}:
    {status:'NO_OP',state,decision};
  }
- let current=state,result;
- for(const command of commands.get(decision.id)){
-  result=await dispatchSynthetic(current,command);
-  if(result.status!=='APPLIED')return {status:result.status,state,decision,reason:result.reason};
-  current=result.state;
- }
- return {...result,decision};
+ return applyReviewCommands(state,commands.get(decision.id),decision);
 }
 export async function reviewOrder(seed,season,day,clubs){
  need(reviewDays.includes(day),'cadence');
