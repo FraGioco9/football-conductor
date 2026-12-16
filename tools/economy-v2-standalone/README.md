@@ -73,3 +73,10 @@ For a nonempty retained inventory, S0 first matches compatible retained
 players to as many above-cap slots as possible. It then completes the
 assignment for all other retained players, preserving every occupied
 above-cap slot. Any remaining above-cap slot still blocks preparation.
+
+When preparation reaches D05F, the evidence report includes each active
+club's economic status, division and annual wages grouped by contract expiry.
+The standalone finance suite checks all 256 club rows against an independent
+two-season cash forecast. Its fixtures cover the approved Modest D2 stress
+case, the exact coverage boundary, a one-CC shortfall and invalid opening
+inputs. These fixture results do not certify a generated population.

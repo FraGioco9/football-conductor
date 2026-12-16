@@ -2,6 +2,24 @@ import {digest} from './genesis.mjs';
 
 const scope='synthetic-CC-only';
 
+function financeEvidence(result){
+ const {admission,clubs,players}=result;
+ if(!admission)return {status:'NOT RUN',activeClubs:null,coveredClubs:null,deficitClubs:null,sumDeficit:null,rows:null};
+
+ const statuses=new Map(clubs.map(club=>[club.id,club.status]));
+ const expirations=new Map(admission.rows.map(row=>[row.id,[0n,0n,0n]]));
+ for(const player of players){
+  const {endSeason,annual}=player.contract;
+  expirations.get(player.owner)[endSeason-1]+=annual;
+ }
+ const rows=admission.rows.map(row=>({
+  ...row,clubStatus:statuses.get(row.id),
+  obligationsByExpiry:expirations.get(row.id).map((annual,index)=>({endSeason:index+1,annual})),
+ }));
+ return {status:admission.status,activeClubs:admission.activeClubs,coveredClubs:admission.coveredClubs,
+  deficitClubs:admission.deficitClubs,sumDeficit:admission.sumDeficit,rows};
+}
+
 // The preparation result can hold private player snapshots. Export only
 // the cohort and ledger evidence needed to distinguish the two gates.
 export async function makeGenesisEvidence(seed,revision,result){
@@ -21,10 +39,7 @@ export async function makeGenesisEvidence(seed,revision,result){
    referenceWitness:result.referenceWitness??null,
    unattainableSlots:result.unattainable??null,
   },
-  finance:admission?{
-   status:admission.status,activeClubs:admission.activeClubs,coveredClubs:admission.coveredClubs,
-   deficitClubs:admission.deficitClubs,sumDeficit:admission.sumDeficit,rows:admission.rows,
-  }:{status:'NOT RUN',activeClubs:null,coveredClubs:null,deficitClubs:null,sumDeficit:null,rows:null},
+  finance:financeEvidence(result),
   manifestDigest:result.manifestDigest??null,
  };
  return {...body,evidenceDigest:await digest(body)};
