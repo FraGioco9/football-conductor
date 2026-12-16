@@ -18,6 +18,7 @@ const suit=(p,role=p.primaryRole)=>calculatePositionSuitability(p.attributes,rol
 const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
 const stamp=(state,e,kind,data)=>({kind,eventId:e.id,revision:state.revision,...data});
 function requestSet(p,kind){
+ kind=kind==='option'?'transfer':kind;
  const terms=kind==='academy'?[3]:kind==='free'&&p.age<=18?[3]:[1,2,3,4,5];
  return Object.fromEntries(terms.map(term=>[String(term),C.salaryRequest({suitability:String(suit(p)),factor:p.salaryFactor,term,kind,previous:p.contract?.annual,age:p.age})]));
 }

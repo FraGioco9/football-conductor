@@ -80,9 +80,14 @@ function cupRewards(cup,rows){
 function coverage({C,H,O0,O1,G0,G1,debt,prefixes}){
  [C,H,O0,O1,G0,G1,debt].forEach(v=>nat(v));need(H<=C,"unfunded hold");
  need(Array.isArray(prefixes),"explicit prefix evidence");
- let prefix=0n, running=0n, last=-1;
- for(const p of prefixes){i(p.order,0,Number.MAX_SAFE_INTEGER);need(p.order>last,"prefix order");last=p.order;running+=nat(p.obligation)-nat(p.guaranteed);prefix=max(prefix,running);}
- const X=O0-G0,Y=O1-G1,R0=max(0n,X),R=max(0n,X,X+Y,prefix);
+ let prefix=0n,currentPrefix=0n,running=0n,last=-1,phase=0;
+ for(const p of prefixes){
+  i(p.order,0,Number.MAX_SAFE_INTEGER);need(p.order>last,"prefix order");last=p.order;
+  const offset=i(p.seasonOffset??0,0,1);need(offset>=phase,"prefix season order");phase=offset;
+  running+=nat(p.obligation)-nat(p.guaranteed);
+  prefix=max(prefix,running);if(phase===0)currentPrefix=max(currentPrefix,running);
+ }
+ const X=O0-G0,Y=O1-G1,R0=max(0n,X,currentPrefix),R=max(R0,X+Y,prefix);
  const deficit=max(0n,H+R-C),currentDeficit=max(0n,H+R0-C);
  return {R0,R,currentDeficit,deficit,currentSpendable:debt?0n:max(0n,C-H-R0),spendable:debt?0n:max(0n,C-H-R),status:debt?"INSOLVENT":currentDeficit?"UNDERCOVERED":deficit?"STRESS":"COVERED"};
 }
