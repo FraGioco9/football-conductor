@@ -937,11 +937,14 @@ function closeAuction(s,a,fx,order){
  (fx.auctions??=[]).push(result);
 }
 function academyIntroductionTerms(s,e){
+ need(e.expectedRevision===s.revision&&e.at>=s.lastAt&&Number.isSafeInteger(e.order)&&e.order>s.lastOrder,
+  "academy receipt authority");
+ return academyTerms(s,e);
+}
+function academyTerms(s,e){
  const c=active(s,e.club),at=epochDay(e.at);
  need(e.actor===c.management&&s.day<=55&&typeof e.free==="boolean"&&at.season===s.season&&at.day===s.day,
   "academy actor/snapshot");
- need(e.expectedRevision===s.revision&&e.at>=s.lastAt&&Number.isSafeInteger(e.order)&&e.order>s.lastOrder,
-  "academy receipt authority");
  need(!s.otherPaymentDeadlines.some(x=>x.dueAt<=e.at)&&!s.auctions.some(x=>x.deadline<=e.at),
   "academy prior cutoff");
  const tier=integer(e.tier,1,5);
@@ -1003,7 +1006,7 @@ function applyCommand(s,e,prepared){
  case "SET_MANAGEMENT":setManagement(s,e,fx);break;
  case "ACADEMY_INTRO":{
   need(prepared?.kind==="academy-introduction"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical prepared introduction required");
-  const {club:c,counters,cost}=academyIntroductionTerms(s,e),q=structuredClone(prepared.player);
+  const {club:c,counters,cost}=academyTerms(s,e),q=structuredClone(prepared.player);
   need(!s.players.some(x=>x.id===q.id)&&q.owner===null&&q.sportingClub===null&&q.contract===null&&q.active,"candidate identity");
   if(e.free)counters.free=true;
   else {c.cash-=cost;fx.sinks+=cost;counters.extra++;guard(s,c.id);}

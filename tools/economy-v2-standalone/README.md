@@ -40,6 +40,11 @@ node tools/economy-v2-standalone/build-offline.mjs <full-commit-sha> ./out/econo
 The HTML embeds the same synthetic dispatcher and requires no network. The adjacent
 build manifest identifies the commit and tree, the input blobs, and the script,
 template and HTML SHA-256 values. The checked-in HTML remains the status template.
+The local replay viewer re-derives the opening club catalogue, seeded slots,
+registration digest, fixture list and calendar coverage at admission. Its
+financial check also verifies each initial participation right, including
+its default opening cutoff. Independent certification of the generated
+population and its provenance remains part of D07.
 The local replay viewer accepts canonical JSON with
 `schema: "ecov2-offline-replay-v1"`, `scope: "synthetic-CC-only"`, the exact
 `revision`, an admitted `genesis` manifest, `commands` and an `expectedDigest`.

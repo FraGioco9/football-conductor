@@ -112,6 +112,10 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
  p.identityDigest=await digest(p.identityPayload);p.provenancePayload={scope,slot:slot.id,originTier:slot.tier,seed,referenceOnly:true,maturationDigest:await digest(reference)};p.provenanceDigest=await digest(p.provenancePayload);
  return p;
 }
+function openingParticipation(club){
+ return {id:'S1:participation:'+club.id,club:club.id,season:1,kind:'participation',
+  amount:club.division===1?7500000n:1500000n,irrevocable:true,credited:false};
+}
 export function auditGenesisFinance({clubs,players,rights}){
  need(clubs.length===320&&players.length===5888&&rights.length===256,'S0 financial inventory cardinality');
  const clubById=new Map(clubs.map(c=>[c.id,c]));
@@ -130,9 +134,8 @@ export function auditGenesisFinance({clubs,players,rights}){
  }
  for(const r of rights){
   const c=clubById.get(r.club);
-  need(c?.active===true&&!guaranteed.has(c.id)&&r.id==='S1:participation:'+c.id&&r.season===1&&
-   r.kind==='participation'&&r.irrevocable===true&&r.credited===false&&
-   r.amount===(c.division===1?7500000n:1500000n),'S0 guaranteed participation authority');
+  need(c?.active===true&&!guaranteed.has(c.id)&&
+   E.serialize(r)===E.serialize(openingParticipation(c)),'S0 guaranteed participation authority');
   guaranteed.set(c.id,r.amount);
  }
  const inputs=clubs.map(c=>{
@@ -148,6 +151,19 @@ export function auditGenesisFinance({clubs,players,rights}){
   coveredClubs:rows.filter(row=>row.status==='COVERED').length,
   deficitClubs:rows.filter(row=>row.deficit>0n).map(row=>row.id),
   sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n)};
+}
+
+// Synthetic fixtures and marker coverage are derived from the same pinned
+// sources when preparing S0 and when admitting a replay manifest.
+export async function openingSport(seed){
+ // Source-approved S1 participants and marker rules. These are synthetic
+ // fixture identities, not actual match results or live schedule publication.
+ const scheduleSeed=hex(await C.streamDigest(seed,'sport-fixtures',[1],0));
+ const schedule=await buildTrustedSeasonSchedule(approval.manifest,scheduleSeed,1);
+ const calendar=await buildSeasonCalendarEvidence(1),markers=JSON.parse(calendar.calendarJson).days;
+ const fixtures=schedule.fixtures.map(f=>({id:f.id,scope,season:1,day:f.day,competitionId:f.competitionId,marker:f.marker,round:f.round,home:f.homeClubId,away:f.awayClubId,mode:'regulation',neutral:false}));
+ const coverageByDay=markers.map(d=>({day:d.day,complete:d.events.every(e=>/^N(0[1-9]|[12][0-9]|30)$/.test(e.marker)||/^I0[1-6]$/.test(e.marker)),markers:d.events.map(e=>e.marker)}));
+ return {fixtures,coverageByDay};
 }
 
 export async function prepareGenesis(seed,inventory,registration){
@@ -189,20 +205,55 @@ export async function prepareGenesis(seed,inventory,registration){
   p.contract=W.contract(annual,{season:1,day:1},slot.term);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
   players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,referenceDigest:await digest(references.get(slot.id).observation),playerId:p.id,term:slot.term,annual});
  }
- const rights=clubs.filter(c=>c.active).map(c=>({id:'S1:participation:'+c.id,club:c.id,season:1,kind:'participation',amount:c.division===1?7500000n:1500000n,irrevocable:true,credited:false}));
+ const rights=clubs.filter(c=>c.active).map(openingParticipation);
  const admission=auditGenesisFinance({clubs,players,rights});
  const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
- // Source-approved S1 participants and marker rules. These are synthetic
- // fixture identities, not actual match results or live schedule publication.
- const scheduleSeed=hex(await C.streamDigest(seed,'sport-fixtures',[1],0));
- const schedule=await buildTrustedSeasonSchedule(approval.manifest,scheduleSeed,1);
- const calendar=await buildSeasonCalendarEvidence(1),markers=JSON.parse(calendar.calendarJson).days;
- const fixtures=schedule.fixtures.map(f=>({id:f.id,scope,season:1,day:f.day,competitionId:f.competitionId,marker:f.marker,round:f.round,home:f.homeClubId,away:f.awayClubId,mode:'regulation',neutral:false}));
- const coverageByDay=markers.map(d=>({day:d.day,complete:d.events.every(e=>/^N(0[1-9]|[12][0-9]|30)$/.test(e.marker)||/^I0[1-6]$/.test(e.marker)),markers:d.events.map(e=>e.marker)}));
+ const {fixtures,coverageByDay}=await openingSport(seed);
  const status=admission.status==='ADMISSION_ARITHMETIC_OK'&&missing.length===0?'SYNTHETIC_ADMISSION_ARITHMETIC_OK':'HOLD';
- const body={scope,version:cfg.version,seed,generation,clubs,slots,players,rights,fixtures,coverageByDay,cohortEvidence,inventoryDigest:inventory.inventoryDigest,admission,sourcePins:cfg.pins,registrationDigest:await digest(registration),missingPortraitAuthority:missing,status,reason:status==='HOLD'?'S0 finance or provenance HOLD':'arithmetic admission only; no Gate2 certification'};
+ const body={scope,version:cfg.version,seed,generation,clubs,slots,players,rights,fixtures,coverageByDay,cohortEvidence,inventoryDigest:inventory.inventoryDigest,admission,sourcePins:cfg.pins,registrationDigest:await digest({scope,slotIds:[...regs].sort(cmp)}),missingPortraitAuthority:missing,status,reason:status==='HOLD'?'S0 finance or provenance HOLD':'arithmetic admission only; no Gate2 certification'};
  return {...body,manifestDigest:await digest(body)};
 }
+export async function verifyGenesisAuthority(body){
+ const {seed}=body;
+ need(body.scope===scope&&body.version===cfg.version&&
+  body.generation===`ECOV2-CC-SYN-v1:${seed}`,'S0 scope or generation');
+ need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
+ const clubs=bootstrapClubs();
+ need(Array.isArray(body.clubs)&&body.clubs.length===clubs.length,'S0 club count');
+ const expectedClubs=new Map(clubs.map(c=>[c.id,c]));
+ for(const club of body.clubs){
+  const expected=expectedClubs.get(club.id);
+  need(expected&&E.serialize(club)===E.serialize(expected),'S0 club authority: '+club.id);
+  expectedClubs.delete(club.id);
+ }
+
+ const {slots}=await E.planSlots(seed,clubs);
+ need(Array.isArray(body.slots)&&body.slots.length===slots.length&&
+  Array.isArray(body.players)&&body.players.length===slots.length,'S0 slot count');
+ const expectedSlots=new Map(slots.map(slot=>[slot.id,slot]));
+ const players=new Map(body.players.map(player=>[player.id,player]));
+ const registered=[];
+ for(const slot of body.slots){
+  const expected=expectedSlots.get(slot.id),player=players.get(slot.playerId);
+  need(expected&&player&&slot.club===expected.club&&slot.role===expected.role&&
+   slot.age===expected.age&&slot.plannedTier===expected.tier&&slot.term===expected.term,
+   'S0 slot authority: '+slot.id);
+  need(player.owner===slot.club&&player.primaryRole===slot.role&&player.age===slot.age&&
+   player.originTier===slot.originTier&&player.contract?.term===slot.term&&
+   player.contract.annual===slot.annual,'S0 player binding: '+slot.id);
+  need(slot.source==='retained'&&player.id.startsWith('retained:')||
+   slot.source==='new'&&player.id===`synthetic:${body.generation}:${player.numericId}`&&
+   player.originTier===slot.plannedTier,'S0 source binding: '+slot.id);
+  if(player.registered)registered.push(slot.id);
+  expectedSlots.delete(slot.id);
+  players.delete(slot.playerId);
+ }
+ need(await digest({scope,slotIds:registered.sort(cmp)})===body.registrationDigest,'S0 registration authority');
+ const sport=await openingSport(seed);
+ need(E.serialize({fixtures:body.fixtures,coverageByDay:body.coverageByDay})===E.serialize(sport),
+  'S0 sporting fixture authority');
+}
+
 export async function assignHumanShare(seed,clubs,share){
  need(cfg.humanShares.includes(share),'share');const active=clubs.filter(c=>c.active),groups=new Map();
  for(const c of active){const k=[c.country,c.division,c.status].join(':');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);}
