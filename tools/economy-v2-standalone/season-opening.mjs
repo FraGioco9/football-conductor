@@ -69,7 +69,16 @@ export function projectMembership(close){
 
 export async function prepareNextSeason(state,close){
  const membership=projectMembership(close);
- if(membership.status==='HOLD')return membership;
+ if(membership.status==='HOLD'){
+  const deficits=Array.isArray(membership.details)?membership.details.filter(row=>row.D2<0):[];
+  if(!deficits.length)return membership;
+  const ranks=openingRanks(state,close),clubs=new Map(state.clubs.map(c=>[c.id,c]));
+  const review=deficits.map(row=>({country:row.country,vacancies:-row.D2,division:2,
+   candidates:ranks.filter(rank=>clubs.get(rank.id)?.country===row.country&&!clubs.get(rank.id).active)
+    .map(rank=>({id:rank.id,rank:rank.rank}))}));
+  return {...membership,reactivationReview:{scope,season:close.season+1,source:close.digest,review,
+   status:'SPORTING_APPROVAL_REQUIRED'}};
+ }
  const {season}=membership;
  const bindings=membership.bindings.map(binding=>{
   const original=approval.manifest.bindings.find(row=>row.competitionId===binding.competitionId);

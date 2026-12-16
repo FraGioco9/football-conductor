@@ -365,3 +365,46 @@ test("Academy preflight permits the free slot despite debt and rejects stale or 
  assert.throws(()=>W.academyIntroductionTerms(s,{...e,free:false}),/P4 cycle budget|academy cost/);
  assert.equal(c.academyCounters,undefined);
 });
+
+test("management changes cancel nonbinding H2H while preserving existing commitments and eligible bids",()=>{
+ const s=worldFixture(),base=s.players[0];
+ s.players.push({...structuredClone(base),id:"bid-player",numericId:2,owner:null,sportingClub:null,
+  contract:null,registered:false,everContract:false});
+ s.offers.push({id:"accepted",club:"d",seller:"c",player:"p",accepted:true,
+  expiresAt:C.instant(1,3),negotiationEnd:C.instant(1,4)});
+ s.negotiations.push({id:"quote",club:"d",player:"p",kind:"transfer",expiresAt:C.instant(1,4)});
+ s.pending.push({id:"bound",club:"c",player:"p",kind:"renewal",at:{season:1,day:3},binding:true,held:10n,
+  contract:{...base.contract,startDay:3},delta0:0n,delta1:0n});
+ s.clubs[0].held=10n;
+ s.auctions.push({id:"live-bid",player:"bid-player",openedAt:s.lastAt,deadline:C.instant(1,2),bids:[
+  {club:"c",annual:55000n,offer:55000n,minimum:55000n,term:1,priority:1,
+   at:{season:1,day:3},delta0:C.wageUnits(55000n,53),delta1:0n}
+ ]});
+ s.lastOrder=1;
+ const event=command(s,"SET_MANAGEMENT",{actor:"SYSTEM",club:"c",management:"AI"});
+ const changed=W.dispatch(s,event);
+ assert.equal(changed.status,"APPLIED");
+ assert.equal(changed.state.clubs[0].management,"AI");
+ assert.equal(changed.state.clubs[0].held,10n);
+ assert.equal(changed.state.pending[0].id,"bound");
+ assert.equal(changed.state.auctions[0].bids[0].club,"c");
+ assert.deepEqual(changed.receipt.effect.management.cancelledOffers,["accepted"]);
+ assert.deepEqual(changed.receipt.effect.management.revokedNegotiations,["quote"]);
+ assert.equal(W.dispatch(changed.state,event).status,"REPLAY");
+ const restored=W.dispatch(changed.state,command(changed.state,"SET_MANAGEMENT",{actor:"SYSTEM",club:"c",management:"HUMAN"}));
+ assert.equal(restored.state.clubs[0].management,"HUMAN");
+ assert.equal(restored.state.offers.length,0);assert.equal(restored.state.negotiations.length,0);
+ assert.equal(s.offers.length,1);
+});
+
+test("assigning a human to an inactive club does not activate its sporting membership",()=>{
+ const s=worldFixture(),club=s.clubs[0];
+ club.active=false;club.nextActive=false;club.management="AI";club.division=null;
+ const done=W.dispatch(s,command(s,"SET_MANAGEMENT",{actor:"SYSTEM",club:"c",management:"HUMAN"}));
+ assert.equal(done.state.clubs[0].active,false);
+ assert.equal(done.state.clubs[0].management,"AI");
+ assert.equal(done.state.clubs[0].managementAssignment,"HUMAN");
+ assert.equal(done.state.clubs[0].cash,club.cash);
+ assert.equal(done.state.players[0].owner,"c");
+ assert.equal(done.state.rights.length,0);
+});

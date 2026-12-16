@@ -161,6 +161,8 @@ function verifyState(s){
  E.validateState(s);
  for(const c of s.clubs){
   need(["AI","HUMAN"].includes(c.management)&&typeof c.active==="boolean","club authority");
+  if(c.managementAssignment!==undefined)need(["AI","HUMAN"].includes(c.managementAssignment)&&
+   c.management===(c.active?c.managementAssignment:"AI"),"effective management assignment");
   need(c.held===sum(s.pending.filter(x=>x.club===c.id).map(x=>money(x.held??0n))),"hold ledger mismatch");
   need(c.debt===sum(s.claims.filter(x=>x.club===c.id).map(x=>money(x.amount))),"debt ledger mismatch");
   need(s.players.filter(p=>p.sportingClub===c.id&&p.registered).length<=25,"registered cap");
@@ -473,7 +475,11 @@ function openSeason(s,e,prepared,fx){
  for(const c of s.clubs){
   const ranked=ranks.get(c.id);need(ranked,"missing opening rank");
   c.rank=ranked.rank;c.status=integer(ranked.status,0,4);c.coefficientHistory=structuredClone(ranked.evidence);
+  const wasActive=c.active;
   c.active=divisions.has(c.id);c.nextActive=c.active;c.division=divisions.get(c.id)??null;
+  c.managementAssignment=c.managementAssignment??c.management;
+  c.management=c.active?c.managementAssignment:"AI";
+  if(wasActive!==c.active)(fx.sportingMembership??=[]).push({club:c.id,active:c.active,division:c.division});
   c.academyCounters={season:at.season,free:false,extra:0};
   delete c.managementBudget;
   c.blockedRegistrationVacancies=0;c.retiredRegistrationVacancies=0;
@@ -600,10 +606,37 @@ function academyIntroductionTerms(s,e){
  need(cost<=coverage(s,c.id).spendable,"academy cost");checkSlots(s,c.id);
  return {club:c,counters,cost};
 }
+function setManagement(s,e,fx){
+ need(e.actor==="SYSTEM"&&["AI","HUMAN"].includes(e.management),"management assignment authority");
+ const c=club(s,e.club),previous=c.management,assigned=c.managementAssignment??previous;
+ need(assigned!==e.management,"unchanged management assignment");
+ c.managementAssignment=e.management;
+ // The sporting roster is independent of manager assignment.
+ c.management=c.active?e.management:"AI";
+ const cancelled=new Set(),revoked=[];
+ if(previous==="HUMAN"&&c.management==="AI"){
+  for(const offer of s.offers)if(offer.club===c.id||offer.seller===c.id){
+   cancelled.add(offer.id);
+  }
+  const removed=s.offers.filter(o=>cancelled.has(o.id));
+  s.offers=s.offers.filter(o=>!cancelled.has(o.id));
+  s.negotiations=s.negotiations.filter(n=>{
+   const linked=n.kind==="transfer"&&removed.some(o=>o.club===n.club&&o.player===n.player&&o.negotiationEnd===n.expiresAt);
+   if(n.club===c.id||linked){revoked.push(n.id);return false;}
+   return true;
+  });
+ }
+ fx.management={club:c.id,previous,management:c.management,assignment:e.management,
+  cancelledOffers:[...cancelled].sort(cmp),revokedNegotiations:revoked.sort(cmp)};
+}
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
- const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT"].includes(e.kind);
- if(voluntary){const c=active(s,e.club);need(e.actor===c.management,"synthetic manager authority");need(s.day<=55,"transition closed");}
+ const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT"].includes(e.kind);
+ if(voluntary){
+  const c=club(s,e.club);
+  need((c.active||e.kind==="TERMINATE"&&e.actor==="AI")&&e.actor===c.management,"synthetic manager authority");
+  need(s.day<=55,"transition closed");
+ }
  if(!["SETTLE_DEADLINE","CREDIT_RIGHT","OPEN_SEASON"].includes(e.kind))
   need(!s.otherPaymentDeadlines.some(x=>x.dueAt<e.at||x.dueAt===e.at&&e.kind!=="ADVANCE_DAY"),"earliest financial cutoff");
  const auction=earliestAuction(s);
@@ -612,6 +645,7 @@ function applyCommand(s,e,prepared){
  const at=()=>nextSnapshot(s,e.at);
  const mark=(x)=>{x.order=e.order;return x;};
  switch(e.kind){
+ case "SET_MANAGEMENT":setManagement(s,e,fx);break;
  case "ACADEMY_INTRO":{
   need(prepared?.kind==="academy-introduction"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical prepared introduction required");
   const {club:c,counters,cost}=academyIntroductionTerms(s,e),q=structuredClone(prepared.player);
