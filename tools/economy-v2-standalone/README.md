@@ -50,3 +50,21 @@ The local replay viewer accepts canonical JSON with
 `revision`, an admitted `genesis` manifest, `commands` and an `expectedDigest`.
 It runs only on explicit selection and exports a digest-bound JSON report
 without exporting private state. A matched replay does not certify D07.
+
+## S0 feasibility evidence
+
+Run this one-seed audit from a clean checkout at the requested revision.
+It uses an explicit empty synthetic retained inventory and an empty registration
+snapshot. It writes one digest-bound JSON report to stdout and exits 2 on
+HOLD or BLOCKED. It does not publish a world or start a campaign.
+
+```sh
+node tools/economy-v2-standalone/run-genesis-evidence.mjs <approved-new-seed> <full-commit-sha>
+```
+
+With empty retained inventory, each reference observation feeds one new profile,
+so a single target above the generator's cap proves that the seed cannot pass.
+The audit reports that reference witness and the number of observations examined.
+Add `--full-cohort` to enumerate all affected slots. Financial admission
+remains NOT RUN when preparation fails. The report excludes private player
+snapshots and carries no D07 certification.

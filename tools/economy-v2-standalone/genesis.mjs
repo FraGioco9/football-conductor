@@ -15,6 +15,7 @@ import {cohortStrata,assignReferenceObservations,retainedFitsSlot} from './matur
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD,cfg=C.config;
+const maximumPrimaryTarget=90; // The pinned generator's primary suitability input cap.
 const scope='synthetic-CC-only',need=(v,m)=>{if(!v)throw Error(m);};
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const nationOrder=['IT','ENG','ES','DE','FR','PT','NL','BR'];
@@ -100,7 +101,7 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
   'conditioned maturation reference required');
  // Generator explicitly caps primary target at 90. No clipping, re-roll or
  // alternative curve. Unattainable condition blocks this complete manifest.
- need(reference.target>=1&&reference.target<=90,'maturation target outside canonical generator domain: '+slot.id+' target '+reference.target);
+ need(reference.target>=1&&reference.target<=maximumPrimaryTarget,'maturation target outside canonical generator domain: '+slot.id+' target '+reference.target);
  const seedText=hex(await C.streamDigest(seed,'genesis-identity',[slot.id],0));
  const raw=generateC01Age16(slot,reference.target,seedText,reference.aptitude);
  const p=fromCanonical(raw,slot,'synthetic:'+generation+':'+numericId,numericId,slot.age);
@@ -166,7 +167,7 @@ export async function openingSport(seed){
  return {fixtures,coverageByDay};
 }
 
-export async function prepareGenesis(seed,inventory,registration){
+export async function prepareGenesis(seed,inventory,registration,{stopAtFirstTargetBlock=false}={}){
  const retained=await validateInventory(inventory),clubs=bootstrapClubs(),planned=await E.planSlots(seed,clubs);
  const sortedSlots=[...planned.slots].sort((a,b)=>cmp(a.id,b.id));
  need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
@@ -175,8 +176,18 @@ export async function prepareGenesis(seed,inventory,registration){
  const observations=[];
  // Stable reference IDs are independent of retained inventory and final IDs.
  for(const [index,slot] of sortedSlots.entries()){
-  try{observations.push(await matureReference(seed,slot,index+1,await targetFor(seed,slot)));}
-  catch(error){return {status:'BLOCKED',reason:'canonical maturation cohort failed',slot:slot.id,detail:String(error?.message??error)};}
+  try{
+   const observation=await matureReference(seed,slot,index+1,await targetFor(seed,slot));
+   observations.push(observation);
+   // With a declared empty retained inventory, every observation will be
+   // used once for a new player. A permutation cannot remove this witness.
+   if(stopAtFirstTargetBlock&&retained.length===0&&observation.target>maximumPrimaryTarget){
+    const {id,age,role,tier,target}=observation;
+    return {status:'BLOCKED',stage:'PRIMARY_TARGET',reason:'canonical primary target cap '+maximumPrimaryTarget,
+     maximumPrimaryTarget,observedCount:observations.length,totalSlots:sortedSlots.length,
+     referenceWitness:{id,age,role,tier,target}};
+   }
+  }catch(error){return {status:'BLOCKED',stage:'REFERENCE_COHORT',reason:'canonical maturation cohort failed',slot:slot.id,detail:String(error?.message??error)};}
  }
  const strata=cohortStrata(observations);
  const references=await assignReferenceObservations(sortedSlots,strata,(rows,key,purpose)=>
@@ -184,21 +195,22 @@ export async function prepareGenesis(seed,inventory,registration){
  const currentQuality=new Map(retained.map(p=>[p.id,Math.round(suitability(p))]));
  const match=E.retainedFirst(sortedSlots,retained,(p,slot)=>
   retainedFitsSlot(p,slot,references.get(slot.id),currentQuality.get(p.id)));
- if(match.status==='BLOCKED')return match;
+ if(match.status==='BLOCKED')return {...match,stage:'RETAINED_MATCHING'};
  const cohortEvidence={model:'empirical-age-role-tier-v1',scope,observations:observations.length,
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
  const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
- const unattainable=match.slots.filter(slot=>slot.source==='new'&&references.get(slot.id).observation.target>90)
-  .map(slot=>({id:slot.id,target:references.get(slot.id).observation.target}));
- if(unattainable.length)return {status:'BLOCKED',reason:'canonical primary target cap 90',cohortEvidence,unattainable};
+ const unattainable=match.slots.filter(slot=>slot.source==='new'&&references.get(slot.id).observation.target>maximumPrimaryTarget)
+  .map(slot=>({id:slot.id,age:slot.age,role:slot.role,tier:slot.tier,target:references.get(slot.id).observation.target}));
+ if(unattainable.length)return {status:'BLOCKED',stage:'PRIMARY_TARGET',reason:'canonical primary target cap '+maximumPrimaryTarget,
+  maximumPrimaryTarget,cohortEvidence,unattainable};
  for(const slot of match.slots){
   let p;
   if(slot.source==='retained'){
    p=structuredClone(slot.player);need(p.initialSuitability!==undefined,'retained immutable baseline');
    // No reinitialization of retained residuals, attributes, identity or origin.
   }else{
-   try{p=await prepareNewPlayer(seed,slot,++nextId,generation,references.get(slot.id).observation);}catch(e){return {status:'BLOCKED',reason:'unattainable canonical S0 profile',slot:slot.id,detail:String(e?.message??e)};}
+   try{p=await prepareNewPlayer(seed,slot,++nextId,generation,references.get(slot.id).observation);}catch(e){return {status:'BLOCKED',stage:'PLAYER_PROFILE',reason:'unattainable canonical S0 profile',cohortEvidence,slot:slot.id,detail:String(e?.message??e)};}
   }
   p.salaryFactor=await seasonalFactor(seed,p.id,1);
   const annual=C.salaryRequest({suitability:String(suitability(p)),factor:p.salaryFactor,term:slot.term,kind:'genesis'});
