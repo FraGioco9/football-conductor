@@ -3,7 +3,7 @@ import {ATTRIBUTES,calculatePositionSuitability} from '../../backend/src/players
 import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/progression/attribute-xp.ts';
 import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
-import {digest,seasonalFactor} from './genesis.mjs';
+import {auditGenesisFinance,digest,seasonalFactor} from './genesis.mjs';
 import {openingRanks,prepareNextSeason} from './season-opening.mjs';
 import {rankLeagueTable} from './standings-adapter.ts';
 import {planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
@@ -181,5 +181,7 @@ export async function replaySynthetic(initial,commands,expected){
 export async function openGenesis(manifest){
  const {manifestDigest,...body}=manifest;
  need(await digest(body)===manifestDigest&&manifest.status==='SYNTHETIC_ADMISSION_ARITHMETIC_OK','S0 manifest digest/admission');
+ const actual=auditGenesisFinance(body);
+ need(actual.status==='ADMISSION_ARITHMETIC_OK'&&E.serialize(actual)===E.serialize(body.admission),'S0 financial admission readback');
  return W.createAdmittedWorld(manifest);
 }

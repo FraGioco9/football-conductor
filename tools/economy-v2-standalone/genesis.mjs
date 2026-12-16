@@ -112,9 +112,50 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
  p.identityDigest=await digest(p.identityPayload);p.provenancePayload={scope,slot:slot.id,originTier:slot.tier,seed,referenceOnly:true,maturationDigest:await digest(reference)};p.provenanceDigest=await digest(p.provenancePayload);
  return p;
 }
+export function auditGenesisFinance({clubs,players,rights}){
+ need(clubs.length===320&&players.length===5888&&rights.length===256,'S0 financial inventory cardinality');
+ const clubById=new Map(clubs.map(c=>[c.id,c]));
+ const playerIds=new Set(),numericIds=new Set(),totals=new Map(),guaranteed=new Map();
+ need(clubById.size===clubs.length,'S0 duplicate club');
+ for(const p of players){
+  const c=clubById.get(p.owner),ct=p.contract;
+  need(p.scope===scope&&p.active===true&&typeof p.id==='string'&&!playerIds.has(p.id)&&
+   whole(p.numericId,1,Number.MAX_SAFE_INTEGER)&&!numericIds.has(p.numericId),'S0 financial player identity');
+  need(c?.active===true&&p.owner===p.sportingClub&&p.loan===null&&ct?.startSeason===1&&ct.startDay===1&&
+   whole(ct.term,1,3)&&ct.endSeason===ct.term&&typeof ct.annual==='bigint'&&ct.annual>0n,'S0 binding contract');
+  playerIds.add(p.id);numericIds.add(p.numericId);
+  const t=totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n};
+  t.rosterCount++;t.O0+=ct.annual;if(ct.endSeason>=2)t.O1+=ct.annual;
+  totals.set(c.id,t);
+ }
+ for(const r of rights){
+  const c=clubById.get(r.club);
+  need(c?.active===true&&!guaranteed.has(c.id)&&r.id==='S1:participation:'+c.id&&r.season===1&&
+   r.kind==='participation'&&r.irrevocable===true&&r.credited===false&&
+   r.amount===(c.division===1?7500000n:1500000n),'S0 guaranteed participation authority');
+  guaranteed.set(c.id,r.amount);
+ }
+ const inputs=clubs.map(c=>{
+  need(c.held===0n&&c.debt===0n,'S0 opening hold/debt');
+  if(c.active)need(guaranteed.has(c.id)&&c.cash===BigInt(cfg.economy.cashByStatus[c.status]),'S0 individual initial cash');
+  return {id:c.id,active:c.active,division:c.division,C:c.cash,H:c.held,debt:c.debt,
+   ...(totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n}),G0:guaranteed.get(c.id)??0n,G1:c.active?1500000n:0n,prefixes:[]};
+ });
+ const admission=C.genesisAdmission(inputs);
+ const byId=new Map(inputs.map(row=>[row.id,row]));
+ const rows=admission.rows.map(row=>({...byId.get(row.id),...row}));
+ return {status:admission.status,rows,activeClubs:rows.length,
+  coveredClubs:rows.filter(row=>row.status==='COVERED').length,
+  deficitClubs:rows.filter(row=>row.deficit>0n).map(row=>row.id),
+  sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n)};
+}
+
 export async function prepareGenesis(seed,inventory,registration){
  const retained=await validateInventory(inventory),clubs=bootstrapClubs(),planned=await E.planSlots(seed,clubs);
  const sortedSlots=[...planned.slots].sort((a,b)=>cmp(a.id,b.id));
+ need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
+ const regs=new Set(registration.slotIds),allSlots=new Set(sortedSlots.map(s=>s.id));
+ need([...regs].every(x=>allSlots.has(x)),'registration unknown slot');
  const observations=[];
  // Stable reference IDs are independent of retained inventory and final IDs.
  for(const [index,slot] of sortedSlots.entries()){
@@ -132,8 +173,9 @@ export async function prepareGenesis(seed,inventory,registration){
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
  const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
- need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
- const regs=new Set(registration.slotIds),allSlots=new Set(match.slots.map(s=>s.id));need([...regs].every(x=>allSlots.has(x)),'registration unknown slot');
+ const unattainable=match.slots.filter(slot=>slot.source==='new'&&references.get(slot.id).observation.target>90)
+  .map(slot=>({id:slot.id,target:references.get(slot.id).observation.target}));
+ if(unattainable.length)return {status:'BLOCKED',reason:'canonical primary target cap 90',cohortEvidence,unattainable};
  for(const slot of match.slots){
   let p;
   if(slot.source==='retained'){
@@ -148,8 +190,7 @@ export async function prepareGenesis(seed,inventory,registration){
   players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,referenceDigest:await digest(references.get(slot.id).observation),playerId:p.id,term:slot.term,annual});
  }
  const rights=clubs.filter(c=>c.active).map(c=>({id:'S1:participation:'+c.id,club:c.id,season:1,kind:'participation',amount:c.division===1?7500000n:1500000n,irrevocable:true,credited:false}));
- const coverage=clubs.map(c=>{const ps=players.filter(p=>p.owner===c.id);return {...c,C:c.cash,H:0n,O0:ps.reduce((s,p)=>s+p.contract.annual,0n),O1:ps.filter(p=>p.contract.endSeason>=2).reduce((s,p)=>s+p.contract.annual,0n),G0:c.active?(c.division===1?7500000n:1500000n):0n,G1:c.active?1500000n:0n,rosterCount:ps.length,prefixes:[]};});
- const admission=C.genesisAdmission(coverage);
+ const admission=auditGenesisFinance({clubs,players,rights});
  const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
  // Source-approved S1 participants and marker rules. These are synthetic
  // fixture identities, not actual match results or live schedule publication.
