@@ -475,6 +475,7 @@ function openSeason(s,e,prepared,fx){
   c.rank=ranked.rank;c.status=integer(ranked.status,0,4);c.coefficientHistory=structuredClone(ranked.evidence);
   c.active=divisions.has(c.id);c.nextActive=c.active;c.division=divisions.get(c.id)??null;
   c.academyCounters={season:at.season,free:false,extra:0};
+  delete c.managementBudget;
   c.blockedRegistrationVacancies=0;c.retiredRegistrationVacancies=0;
  }
  const changes=new Map(roster.changes.map(row=>[row.id,row]));
@@ -595,7 +596,7 @@ function applyCommand(s,e,prepared){
   if(e.free===true){need(!counters.free&&e.tier===c.status+1,"free tier and counter");counters.free=true;}
   else {
    need(e.free===false&&counters.extra<4,"extra counter");const cost=BigInt(cfg.economy.academyCosts[e.tier-1]);
-   if(e.actor==="AI"){need(c.status!==0||e.tier<=2||e.tier===3&&physical(s,c.id)<18,"Elite tier");const budget=coverage(s,c.id).spendable;need(physical(s,c.id)<18||cost*100n<=budget*80n,"P4 voluntary budget");}
+   if(e.actor==="AI")need(c.status!==0||e.tier<=2||e.tier===3&&managementEmergency(s,c.id),"Elite tier");
    need(cost<=coverage(s,c.id).spendable,"academy cost");c.cash-=cost;fx.sinks+=cost;counters.extra++;guard(s,c.id);
   }
   c.academyCounters=counters;q.academy={originClub:c.id,originTier:e.tier,exclusiveUntil:C.sportIndex(s.season,s.day)+28,firstSignSeason:null};q.introduced=at();q.registered=false;q.available=true;
@@ -826,6 +827,29 @@ function applyCommand(s,e,prepared){
  }
  return fx;
 }
+const budgetedManagementKinds=new Set(["ACADEMY_SIGN","RENEW","AUCTION_BID"]);
+function managementEmergency(s,id){
+ return physical(s,id)<18&&futurePhysical(s,id)<18;
+}
+function managementBudgetBefore(s,e){
+ if(e.actor!=="AI"||(!budgetedManagementKinds.has(e.kind)&&!(e.kind==="ACADEMY_INTRO"&&e.free===false)))return null;
+ const c=club(s,e.club);
+ const day=1+7*Math.floor((s.day-1)/7),spendable=coverage(s,c.id).spendable;
+ const active=c.managementBudget;
+ const budget=active?.season===s.season&&active.day===day?active:
+  {season:s.season,day,initial:spendable,committed:0n};
+ return {budget,spendable,cash:c.cash,emergency:managementEmergency(s,c.id)};
+}
+function chargeManagementBudget(s,e,before,fx){
+ if(!before)return;
+ const c=club(s,e.club),after=coverage(s,c.id).spendable;
+ const used=max(0n,max(before.spendable-after,before.cash-c.cash));
+ const committed=before.budget.committed+used;
+ const limit=before.emergency?before.budget.initial:before.budget.initial*80n/100n;
+ need(used===0n||committed<=limit,"P4 cycle budget");
+ c.managementBudget={...before.budget,committed};
+ fx.managementBudget={club:c.id,day:before.budget.day,used,committed,limit};
+}
 function dispatch(state,event,prepared=null){
  verifyState(state);need(event.scope===scope&&event.seed===state.seed,"event scope");
  const key=stable(event.id),prior=Object.hasOwn(state.receipts,key)?state.receipts[key]:null;
@@ -837,7 +861,13 @@ function dispatch(state,event,prepared=null){
  const draft=structuredClone(state);draft.lastAt=event.at;draft.lastOrder=event.order;
  // Use the closed reducer, never a caller-provided function or claimed cash effect.
  const result=E.transact(state,event,work=>{
-  Object.assign(work,draft);const effect=applyCommand(work,event,prepared);if(effect.status==="BLOCKED")return effect;effect.invalidatedBids=rebuildBids(work);verifyState(work);return effect;
+  Object.assign(work,draft);
+  const review=managementBudgetBefore(work,event);
+  const effect=applyCommand(work,event,prepared);if(effect.status==="BLOCKED")return effect;
+  // Charge before bid reconstruction: dropping a competing reservation
+  // cannot fund the same operation or refill the cycle budget.
+  chargeManagementBudget(work,event,review,effect);
+  effect.invalidatedBids=rebuildBids(work);verifyState(work);return effect;
  });
  return result;
 }

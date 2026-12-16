@@ -333,3 +333,25 @@ test("G1 requires a matching binding receipt for every exercised option",()=>{
  assert.throws(()=>W.dispatch(s,event,prepared),/exercised option receipt authority/);
  assert.equal(s.season,1);assert.equal(s.pending.length,1);
 });
+
+test("D06H charges extra Academy against one 80% cycle balance",()=>{
+ const s=worldFixture(),base=s.players[0],club=s.clubs[0];
+ club.management="AI";
+ for(let i=1;i<18;i++)s.players.push({...structuredClone(base),id:"owned-"+i,numericId:i+1,registered:false});
+ const cost=BigInt(C.config.economy.academyCosts[4]),initial=cost*11n/5n;
+ club.cash+=initial-W.coverage(s,"c").spendable;
+ assert.equal(W.coverage(s,"c").spendable,initial);
+ const introduce=(state,number)=>{
+  const e=command(state,"ACADEMY_INTRO",{actor:"AI",club:"c",tier:5,free:false});
+  const player={...structuredClone(base),id:"new-"+number,numericId:100+number,
+   owner:null,sportingClub:null,contract:null,registered:false,everContract:false};
+  return W.dispatch(state,e,{kind:"academy-introduction",eventId:e.id,revision:state.revision,player});
+ };
+ const first=introduce(s,1);
+ assert.equal(first.status,"APPLIED");
+ assert.equal(first.state.clubs[0].managementBudget.committed,cost);
+ assert.throws(()=>introduce(first.state,2),/P4 cycle budget/);
+ assert.equal(first.state.clubs[0].managementBudget.committed,cost);
+ assert.equal(first.state.players.length,19);
+ assert.equal(s.players.length,18);
+});
