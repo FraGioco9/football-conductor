@@ -141,3 +141,37 @@ test('D07/D01E rejects contradictory playoff and title evidence and holds a dome
  assert.equal(blocked.state,settled.state);
  assert.equal(blocked.state.season,1);
 });
+
+test('a binding deferred renewal activates once when the loan ends at G1',async()=>{
+ const {state,owner}=await fixture(),player=state.players[0];
+ const borrower=state.clubs.find(club=>club.active&&club.id!==owner).id;
+ player.sportingClub=borrower;
+ player.loan={owner,receiver:borrower,share:10,endSeason:1,option:null};
+ player.deferredRenewal={annual:60500n,startSeason:2,startDay:1,endSeason:3,term:2};
+ state.pending.push({id:'bound-deferred-renewal',player:player.id,club:owner,kind:'renewal',
+  at:{season:2,day:1},binding:true,slot:false,held:0n,delta0:0n,delta1:60500n*1100n,
+  contract:structuredClone(player.deferredRenewal)});
+ state.accrued[0].units=27500n*1100n;
+ state.accrued.push({id:'borrower-share',player:player.id,club:borrower,season:1,units:27500n*1100n});
+ const settle=event(state,'SETTLE_ANNUAL',C.instant(1,56));
+ const closed=await dispatchSynthetic(state,settle);
+ assert.equal(closed.status,'APPLIED');
+ assert.equal(closed.receipt.effect.sinks.$cc,'55000');
+ assert.equal(closed.state.pending.length,1);
+ const open=event(closed.state,'OPEN_SEASON',C.instant(2,1));
+ const opened=await dispatchSynthetic(closed.state,open);
+ assert.equal(opened.status,'APPLIED');
+ const returned=opened.state.players[0];
+ assert.equal(returned.owner,owner);
+ assert.equal(returned.sportingClub,owner);
+ assert.equal(returned.registered,false);
+ assert.equal(returned.loan,null);
+ assert.equal(returned.deferredRenewal,null);
+ assert.deepEqual(returned.contract,player.deferredRenewal);
+ assert.equal(opened.state.pending.length,0);
+ assert.equal(globalThis.ECOV2_WORLD.obligations(opened.state,owner,2),60500n);
+ assert.equal(globalThis.ECOV2_WORLD.obligations(opened.state,borrower,2),0n);
+ const replay=await replaySynthetic(state,[settle,open],await digest(opened.state));
+ assert.equal(replay.status,'MATCH');
+ assert.equal(state.players[0].sportingClub,borrower);
+});

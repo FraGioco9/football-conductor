@@ -521,3 +521,47 @@ test("D07/D05D rejects two individually affordable bids when combined coverage f
  assert.equal(accepted.state.auctions.length,1);
  assert.equal(accepted.state.clubs[1].held,0n);
 });
+
+test("V2.28A combines current and deferred indemnities after a consensual early loan return",()=>{
+ const initial=worldFixture(),original=initial.players[0];
+ initial.coverageByDay.push({day:2,complete:true});
+ original.sportingClub="d";
+ original.loan={owner:"c",receiver:"d",share:10,endSeason:1,option:null};
+ const open=command(initial,"OPEN_NEGOTIATION",{club:"c",player:"p",requestKind:"renewal"});
+ let state=W.dispatch(initial,open,{kind:"salary-requests",eventId:open.id,revision:0,requests:{"2":60500n}}).state;
+ const renew=command(state,"RENEW",{club:"c",player:"p",term:2});
+ state=W.dispatch(state,renew).state;
+ const signed=state.players[0].deferredRenewal;
+ assert.equal(signed.startSeason,2);
+ assert.throws(()=>W.dispatch(state,command(state,"TERMINATE",{club:"c",player:"p"})),/loan termination forbidden/);
+ const proposal=command(state,"LOAN_RETURN_PROPOSAL",{club:"c",player:"p"});
+ state=W.dispatch(state,proposal).state;
+ state=W.dispatch(state,command(state,"LOAN_RETURN_ACCEPT",{club:"d",player:"p",offer:proposal.id})).state;
+ state=W.dispatch(state,command(state,"LOAN_RETURN",{club:"c",player:"p",offer:proposal.id})).state;
+ const advance=(state,day)=>{
+  const e=command(state,"ADVANCE_DAY",{actor:"SYSTEM",at:C.instant(1,day)});
+  return W.dispatch(state,e,{kind:"daily-progression",eventId:e.id,revision:state.revision,
+   players:[{id:"p",beforeIdentity:"fixture:1",attributes:{speed:50},privateProgression:{}}]});
+ };
+ state=advance(state,2).state;
+ assert.equal(state.players[0].sportingClub,"c");
+ assert.deepEqual(state.players[0].deferredRenewal,signed);
+ const invalid=structuredClone(state);
+ invalid.pending.find(item=>item.id===renew.id).contract={...signed,annual:60501n};
+ assert.throws(()=>W.dispatch(invalid,command(invalid,"TERMINATE",{club:"c",player:"p"})),/deferred renewal authority/);
+ const terminate=command(state,"TERMINATE",{club:"c",player:"p"});
+ const booked=W.dispatch(state,terminate).state;
+ assert.equal(booked.players[0].owner,"c");
+ assert.equal(booked.pending.length,2);
+ assert.equal(booked.indemnities.length,0);
+ const applied=advance(booked,3),after=applied.state,player=after.players[0];
+ assert.equal(player.owner,null);
+ assert.equal(player.deferredRenewal,null);
+ assert.equal(player.rehireBan.c,3);
+ assert.deepEqual(after.pending,[]);
+ assert.deepEqual(after.indemnities.map(row=>[row.season,C.consolidateIndemnity(row.units)]),
+  [[1,13250n],[2,15125n],[3,15125n]]);
+ assert.deepEqual(after.accrued.map(row=>[row.club,row.units/1100n]),[["c",500n],["d",500n],["c",1000n]]);
+ assert.equal(W.dispatch(after,terminate).status,"REPLAY");
+ assert.equal(booked.players[0].owner,"c");
+});

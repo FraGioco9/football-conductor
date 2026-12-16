@@ -137,6 +137,15 @@ function book(s,e,p,kind,id,at,ct,extra={}){
  s.pending.push(x);if(x.held)club(s,id).held+=x.held;return x;
 }
 function release(s,x){if(x.held){const c=club(s,x.club);need(c.held>=x.held,"hold underflow");c.held-=x.held;}s.pending=s.pending.filter(a=>a.id!==x.id);}
+function deferredRenewalBinding(s,p){
+ if(!p.deferredRenewal)return null;
+ const when=s.season+1;
+ const matches=s.pending.filter(x=>x.player===p.id&&x.kind==="renewal"&&x.binding&&x.club===p.owner&&
+  x.at.season===when&&x.at.day===1&&E.serialize(x.contract)===E.serialize(p.deferredRenewal));
+ need(p.contract.endSeason===s.season&&p.deferredRenewal.startSeason===when&&matches.length===1,
+  "deferred renewal authority");
+ return matches[0];
+}
 function registrationVacancy(s,p,at,reason){
  if(!p.registered||!p.sportingClub)return;const c=club(s,p.sportingClub),inWindow=(at.day>=1&&at.day<=13)||(at.day>=32&&at.day<=35);
  if(!inWindow&&["termination","loan-return"].includes(reason))c.blockedRegistrationVacancies=(c.blockedRegistrationVacancies??0)+1;
@@ -238,11 +247,7 @@ function prepareOpeningRoster(s,opening,receipt){
    const expired=p.contract!==null&&p.contract.endSeason<at.season;
    if(expired){
     const renewal=p.deferredRenewal?.startSeason===at.season?p.deferredRenewal:null;
-    if(renewal){
-     const bound=draft.pending.filter(x=>x.player===p.id&&x.kind==="renewal"&&x.binding&&x.club===p.owner&&
-      x.at.season===at.season&&x.at.day===1&&E.serialize(x.contract)===E.serialize(renewal));
-     need(bound.length===1,"deferred renewal authority");release(draft,bound[0]);
-    }
+    if(renewal)release(draft,deferredRenewalBinding(draft,p));
     p.contract=renewal;p.deferredRenewal=null;
     if(!renewal)p.owner=null;
    }
@@ -377,6 +382,22 @@ function transferEffect(s,p,x,at,fx){
  p.everContract=true;
  if(x.kind==="academy-sign"){p.academy.firstSignSeason=at.season;p.academy.firstExclusiveSigning=true;p.academy.exclusiveUntil=null;}
 }
+function applyTermination(s,p,x,at){
+ owner(s,p,x.club);need(!p.loan,"loan termination");
+ const renewal=deferredRenewalBinding(s,p);
+ const terms=renewal?[p.contract,renewal.contract]:[p.contract];
+ for(const ct of terms)for(let y=Math.max(at.season,ct.startSeason);y<=ct.endSeason;y++){
+  const days=remainingDays(at,y);
+  s.indemnities.push({id:x.id+":"+y+":"+ct.startSeason,player:p.id,club:x.club,season:y,
+   units:C.indemnityUnits(ct.annual,days)});
+ }
+ if(renewal)release(s,renewal);
+ registrationVacancy(s,p,at,"termination");
+ p.rehireBan={...p.rehireBan,[x.club]:Math.max(...terms.map(t=>t.endSeason))};
+ p.contract=null;p.deferredRenewal=null;p.owner=null;
+ continuity(p,null,at,x.id);
+ release(s,x);
+}
 function applyPending(s,at,fx){
  const due=s.pending.filter(x=>atOrBefore(x.at,at)).sort((a,b)=>cmp(a.order,b.order)||cmp(a.cutoffAt??0,b.cutoffAt??0)||cmp(a.id,b.id));
  for(const x of due){
@@ -389,13 +410,7 @@ function applyPending(s,at,fx){
   }else if(x.kind==="renewal"){
    owner(s,p,x.club);p.contract=x.contract;p.deferredRenewal=null;release(s,x);
   }else if(x.kind==="termination"){
-   owner(s,p,x.club);need(!p.loan,"loan termination");
-   const old=p.contract,terms=[old,...(p.deferredRenewal?[p.deferredRenewal]:[])];
-   for(const ct of terms)for(let y=Math.max(at.season,ct.startSeason);y<=ct.endSeason;y++){
-    const days=y===at.season?remainingDays(at,y):55;
-    s.indemnities.push({id:x.id+":"+y+":"+ct.startSeason,player:p.id,club:x.club,season:y,units:C.indemnityUnits(ct.annual,days)});
-   }
-   registrationVacancy(s,p,at,"termination");p.rehireBan={...p.rehireBan,[x.club]:Math.max(...terms.map(t=>t.endSeason))};p.contract=null;p.deferredRenewal=null;p.owner=null;continuity(p,null,at,x.id);release(s,x);
+   applyTermination(s,p,x,at);
   }else if(x.kind==="loan-start"){
    owner(s,p,x.seller);need(!p.loan,"already on loan");const buyer=club(s,x.club),seller=club(s,x.seller);
    need(buyer.cash>=x.fee&&buyer.held>=x.fee,"loan hold");
@@ -682,18 +697,16 @@ function applyCommand(s,e,prepared){
   const x=mark(book(s,e,p,"renewal",e.club,when,ct));x.slot=false;if(p.loan)p.deferredRenewal=ct;p.renewalSeason=s.season;guard(s,e.club);cancelNonbinding(s,p);break;
  }
  case "TERMINATE":{
-  owner(s,p,e.club);noConflict(s,p);need(!p.loan,"loan termination forbidden");
-  // A complete termination guard requires exact prospective post-effect
-  // obligations and no duplicate deferred renewal. Do not fake cost savings.
+  owner(s,p,e.club);need(!p.loan,"loan termination forbidden");
+  const renewal=deferredRenewalBinding(s,p);
+  need(!s.pending.some(x=>x.player===p.id&&x.binding&&x!==renewal)&&
+   !s.auctions.some(x=>x.player===p.id),"binding pending operation");
   const before=coverage(s,e.club),when=at();need(when.season===s.season,"cross-season termination requires transition authority");
-  const x=mark(book(s,e,p,"termination",e.club,when,null));x.slot=false;
-  const projected=structuredClone(s),q=player(projected,p.id),y=projected.pending.find(z=>z.id===x.id);
-  // Project only termination's effect at its exact next snapshot, not any sale.
-  const pd=q.contract;for(let n=when.season;n<=pd.endSeason;n++)projected.indemnities.push({id:y.id+":"+n,player:q.id,club:e.club,season:n,units:C.indemnityUnits(pd.annual,n===when.season?remainingDays(when,n):55)});
-  if(q.deferredRenewal)return hold("deferred renewal termination needs combined indemnity proof");
+  const x=mark(book(s,e,p,"termination",e.club,when,null));
+  const projected=structuredClone(s),q=player(projected,p.id);
   // Preserve the wage from the current pre-cutoff day in the projection.
-  if(!s.dayAccrued)projected.accrued.push({id:"projection:"+e.id,player:q.id,club:e.club,season:s.season,day:s.day,units:C.wageUnits(pd.annual,1)});
-  q.owner=null;q.contract=null;q.sportingClub=null;q.registered=false;projected.pending=projected.pending.filter(z=>z.id!==x.id);
+  if(!s.dayAccrued)projected.accrued.push({id:"projection:"+e.id,player:q.id,club:e.club,season:s.season,day:s.day,units:C.wageUnits(q.contract.annual,1)});
+  applyTermination(projected,q,find(projected.pending,x.id),when);
   const after=coverage(projected,e.club);need(after.currentDeficit<=before.currentDeficit&&after.deficit<=before.deficit,"termination not financially beneficial");cancelNonbinding(s,p);break;
  }
  case "REGISTER":{
