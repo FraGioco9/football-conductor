@@ -118,7 +118,8 @@ function checkIndividual(s,p,id,at,first=false){
  function transferWindow(s,p,buyer,t){
   const next=nextSnapshot(s,t);
   const individualBlocked=p.ownershipSeason===s.season||p.renewalSeason===s.season||p.soldBy?.some(x=>x.club===buyer&&x.season===s.season)||p.rehireBan?.[buyer]>=s.season;
-  if(individualBlocked||s.day>=35)return {at:{season:s.season+1,day:1},lastDay:13};
+  // A third-party agreement cannot bring forward the end of a simple loan.
+  if(p.loan||individualBlocked||s.day>=35)return {at:{season:s.season+1,day:1},lastDay:13};
   if(s.day>=13&&s.day<32)return {at:{season:s.season,day:32},lastDay:35};
   return {at:next,lastDay:s.day<=12?13:35};
  }
@@ -373,7 +374,7 @@ function transferEffect(s,p,x,at,fx){
  }
  function executeDueTransfer(s,p,x,at,fx){
   if(!p.active||p.owner!==x.seller||!coveredAt(p,at.season)){cancelTransfer(s,x,at,fx,"definitive-player-or-contract-impossibility");return;}
-  if(p.loan)return hold("loan transfer requires option/third-party authority");
+  if(p.loan)return hold("loan still active at transfer cutoff");
   if(x.at.season!==at.season||at.day>x.lastDay)return hold("transfer deadline authority mismatch");
   const conflict=individualConflict(p,x.club,at);
   if(conflict){cancelTransfer(s,x,at,fx,conflict);return;}
@@ -756,7 +757,8 @@ function applyCommand(s,e,prepared){
  }
  case "CONFIRM_TRANSFER":{
   const o=find(s.offers,e.offer);need(o.kind!=="loan"&&o.kind!=="loan-return"&&o.club===e.club&&o.accepted&&o.negotiationEnd>e.at&&p.id===o.player&&p.owner===o.seller,"accepted offer");noConflict(s,p);
-  need(!p.loan,"loan transfer case needs separate option/third-party authority");
+  need(!p.loan||(!p.loan.option&&p.loan.receiver!==e.club&&p.loan.endSeason===s.season),
+   "protected loan or unsupported buyer");
   need(e.actor==="HUMAN"&&active(s,o.seller).management==="HUMAN","new H2H only");
   const window=transferWindow(s,p,e.club,e.at),when=window.at;checkIndividual(s,p,e.club,when);
   need(coveredAt(p,when.season),"seller contract coverage");

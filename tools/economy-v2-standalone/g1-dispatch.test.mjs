@@ -229,3 +229,69 @@ test('a G55 termination settles at G1 without paying an expired term twice',asyn
  assert.deepEqual(retiredOpen.state.indemnities,[]);
  assert.deepEqual(retiredOpen.state.pending,[]);
 });
+
+test('a third-party transfer agreed during a simple loan settles after the G1 return',async()=>{
+ const {state:closing,owner}=await fixture(),player=closing.players[0];
+ const [borrower,buyer]=closing.clubs.filter(club=>club.active&&club.id!==owner).slice(0,2).map(club=>club.id);
+ for(const club of closing.clubs)if([owner,borrower,buyer].includes(club.id))club.management='HUMAN';
+ player.sportingClub=borrower;
+ player.contract={...player.contract,endSeason:2,term:2};
+ player.loan={owner,receiver:borrower,share:10,fee:20000n,endSeason:1,option:null};
+ closing.accrued[0].units=27500n*1100n;
+ closing.accrued.push({id:'borrower-share',player:player.id,club:borrower,season:1,units:27500n*1100n});
+ const before={...closing,day:8,lastAt:C.instant(1,8),knockoutClose:null,accrued:[]};
+ const send=(state,kind,club,fields={})=>{
+  const e={...event(state,kind,state.lastAt+1),actor:'HUMAN',club,player:player.id,...fields};
+  return {e,result:globalThis.ECOV2_WORLD.dispatch(state,e)};
+ };
+ const protectedLoan=structuredClone(before);
+ protectedLoan.players[0].loan.option={currency:'CC',price:60000n,exercised:false};
+ assert.throws(()=>send(protectedLoan,'TRANSFER_OFFER',buyer,{price:100000n,days:2}),/human transfer authority/);
+ const price=100000n,annual=60000n;
+ const offer=send(before,'TRANSFER_OFFER',buyer,{price,days:2});
+ const accepted=send(offer.result.state,'ACCEPT_PRICE',owner,{offer:offer.e.id}).result.state;
+ const negotiate={...event(accepted,'OPEN_NEGOTIATION',accepted.lastAt+1),actor:'HUMAN',
+  club:buyer,player:player.id,offer:offer.e.id,requestKind:'transfer'};
+ const quoted=globalThis.ECOV2_WORLD.dispatch(accepted,negotiate,{
+  kind:'salary-requests',eventId:negotiate.id,revision:accepted.revision,requests:{'2':annual},
+ }).state;
+ const expiring=structuredClone(quoted);
+ expiring.players[0].contract={...expiring.players[0].contract,endSeason:1,term:1};
+ assert.throws(()=>send(expiring,'CONFIRM_TRANSFER',buyer,{offer:offer.e.id,term:2}),/seller contract coverage/);
+ const confirmed=send(quoted,'CONFIRM_TRANSFER',buyer,{offer:offer.e.id,term:2}).result.state;
+ const agreement=confirmed.pending[0],agent=6000n,fee=5000n;
+ assert.deepEqual(agreement.at,{season:2,day:1});
+ assert.equal(agreement.lastDay,13);
+ assert.equal(agreement.held,price+agent);
+ assert.equal(confirmed.players[0].owner,owner);
+ assert.equal(confirmed.players[0].sportingClub,borrower);
+ assert.equal(confirmed.players[0].loan.fee,20000n);
+ assert.equal(agreement.delta0,0n);
+ assert.equal(agreement.delta1,annual*1100n);
+
+ // Supply the sealed G56 fixture after the loan wages have accrued.
+ const ready={...confirmed,day:56,lastAt:C.instant(1,56),
+  knockoutClose:closing.knockoutClose,accrued:closing.accrued};
+ const settle=event(ready,'SETTLE_ANNUAL',C.instant(1,56));
+ const closed=await dispatchSynthetic(ready,settle);
+ assert.equal(closed.status,'APPLIED');
+ assert.equal(closed.receipt.effect.sinks.$cc,'55000');
+ assert.equal(closed.state.pending.length,1);
+ const open=event(closed.state,'OPEN_SEASON',C.instant(2,1));
+ const opened=await dispatchSynthetic(closed.state,open);
+ assert.equal(opened.status,'APPLIED');
+ assert.equal(opened.state.players[0].owner,buyer);
+ assert.equal(opened.state.players[0].sportingClub,buyer);
+ assert.equal(opened.state.players[0].loan,null);
+ assert.equal(opened.state.players[0].contract.annual,annual);
+ assert.equal(opened.state.players[0].contract.startSeason,2);
+ assert.deepEqual(opened.state.pending,[]);
+ assert.deepEqual(opened.state.indemnities,[]);
+ assert.equal(opened.receipt.effect.sinks.$cc,String(agent+fee));
+ const balance=(state,id)=>state.clubs.find(club=>club.id===id).cash;
+ const participation=id=>opened.state.rights.find(right=>right.id==='S2:participation:'+id).amount;
+ assert.equal(balance(opened.state,buyer)-balance(closed.state,buyer)-participation(buyer),-price-agent);
+ assert.equal(balance(opened.state,owner)-balance(closed.state,owner)-participation(owner),price-fee);
+ assert.equal(balance(opened.state,borrower)-balance(closed.state,borrower)-participation(borrower),0n);
+ assert.equal((await replaySynthetic(ready,[settle,open],await digest(opened.state))).status,'MATCH');
+});
