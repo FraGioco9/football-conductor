@@ -575,6 +575,31 @@ function closeAuction(s,a,fx,order){
  }
  (fx.auctions??=[]).push(result);
 }
+function academyIntroductionTerms(s,e){
+ const c=active(s,e.club),at=epochDay(e.at);
+ need(e.actor===c.management&&s.day<=55&&typeof e.free==="boolean"&&at.season===s.season&&at.day===s.day,
+  "academy actor/snapshot");
+ need(e.expectedRevision===s.revision&&e.at>=s.lastAt&&Number.isSafeInteger(e.order)&&e.order>s.lastOrder,
+  "academy receipt authority");
+ need(!s.otherPaymentDeadlines.some(x=>x.dueAt<=e.at)&&!s.auctions.some(x=>x.deadline<=e.at),
+  "academy prior cutoff");
+ const tier=integer(e.tier,1,5);
+ const counters={...(c.academyCounters??{season:s.season,free:false,extra:0})};
+ need(counters.season===s.season,"opening counter authority");
+ if(e.free){
+  need(!counters.free&&tier===c.status+1,"free tier and counter");
+  return {club:c,counters,cost:0n};
+ }
+ need(counters.extra<4,"extra counter");
+ const before=managementBudgetBefore(s,e),cost=BigInt(cfg.economy.academyCosts[tier-1]);
+ if(before){
+  need(c.status!==0||tier<=2||tier===3&&before.emergency,"Elite tier");
+  const limit=before.emergency?before.budget.initial:before.budget.initial*80n/100n;
+  need(before.budget.committed+cost<=limit,"P4 cycle budget");
+ }
+ need(cost<=coverage(s,c.id).spendable,"academy cost");checkSlots(s,c.id);
+ return {club:c,counters,cost};
+}
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
  const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT"].includes(e.kind);
@@ -589,16 +614,10 @@ function applyCommand(s,e,prepared){
  switch(e.kind){
  case "ACADEMY_INTRO":{
   need(prepared?.kind==="academy-introduction"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical prepared introduction required");
-  const c=club(s,e.club),q=structuredClone(prepared.player);
+  const {club:c,counters,cost}=academyIntroductionTerms(s,e),q=structuredClone(prepared.player);
   need(!s.players.some(x=>x.id===q.id)&&q.owner===null&&q.sportingClub===null&&q.contract===null&&q.active,"candidate identity");
-  integer(e.tier,1,5);
-  const counters=c.academyCounters??{season:s.season,free:false,extra:0};need(counters.season===s.season,"opening counter authority");
-  if(e.free===true){need(!counters.free&&e.tier===c.status+1,"free tier and counter");counters.free=true;}
-  else {
-   need(e.free===false&&counters.extra<4,"extra counter");const cost=BigInt(cfg.economy.academyCosts[e.tier-1]);
-   if(e.actor==="AI")need(c.status!==0||e.tier<=2||e.tier===3&&managementEmergency(s,c.id),"Elite tier");
-   need(cost<=coverage(s,c.id).spendable,"academy cost");c.cash-=cost;fx.sinks+=cost;counters.extra++;guard(s,c.id);
-  }
+  if(e.free)counters.free=true;
+  else {c.cash-=cost;fx.sinks+=cost;counters.extra++;guard(s,c.id);}
   c.academyCounters=counters;q.academy={originClub:c.id,originTier:e.tier,exclusiveUntil:C.sportIndex(s.season,s.day)+28,firstSignSeason:null};q.introduced=at();q.registered=false;q.available=true;
   s.players.push(q);break;
  }
@@ -879,5 +898,5 @@ function createAdmittedWorld(manifest){
  for(const c of state.clubs){need(c.held===0n&&c.debt===0n,"initial obligations");need(physical(state,c.id)===(c.active?23:0),"S0 roster");if(c.active)guard(state,c.id);else need(c.cash===0n,"inactive cash");}
  return state;
 }
-root.ECOV2_WORLD=Object.freeze({verifyState,createAdmittedWorld,dispatch,coverage,obligations,publicView,availableRegistered,epochDay,nextSnapshot,physical,reservedSlots,futurePhysical,contract,academyWindow,transferWindow});
+root.ECOV2_WORLD=Object.freeze({verifyState,createAdmittedWorld,dispatch,coverage,obligations,publicView,availableRegistered,epochDay,nextSnapshot,physical,reservedSlots,futurePhysical,contract,academyWindow,transferWindow,academyIntroductionTerms});
 })(globalThis);

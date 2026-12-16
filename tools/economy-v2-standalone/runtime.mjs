@@ -22,10 +22,47 @@ function requestSet(p,kind){
  const terms=kind==='academy'?[3]:kind==='free'&&p.age<=18?[3]:[1,2,3,4,5];
  return Object.fromEntries(terms.map(term=>[String(term),C.salaryRequest({suitability:String(suit(p)),factor:p.salaryFactor,term,kind,previous:p.contract?.annual,age:p.age})]));
 }
+// Observe the counters and published tier ranges before committing a draw.
+export function prepareAcademyReview(state,clubId,clock,stage){
+ W.verifyState(state);
+ const c=find(state.clubs,clubId),{at,order}=clock;
+ need(c.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&at>=state.lastAt&&
+  at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
+  Number.isSafeInteger(order)&&order>state.lastOrder,'academy review authority');
+ const counters=c.academyCounters??{season:state.season,free:false,extra:0};
+ const event=(tier,free)=>({id:'review:'+state.season+':'+state.day+':'+clubId+':'+order+':ACADEMY_INTRO',
+  kind:'ACADEMY_INTRO',scope,seed:state.seed,actor:c.management,club:clubId,at,order,expectedRevision:state.revision,tier,free});
+ if(stage==='free'){
+  if(counters.free)return null;
+  const command=event(c.status+1,true);
+  W.academyIntroductionTerms(state,command);
+  return command;
+ }
+ need(stage==='extra','academy review stage');
+ if(c.management!=='AI'||!counters.free||counters.extra>=4)return null;
+ const roster=W.physical(state,clubId)+W.reservedSlots(state,clubId),future=W.futurePhysical(state,clubId);
+ const exclusive=state.players.some(p=>p.active&&p.owner===null&&p.academy?.originClub===clubId&&
+  p.academy.exclusiveUntil!=null&&C.sportIndex(state.season,state.day)<p.academy.exclusiveUntil);
+ if(roster>=23||future>=C.config.economy.physicalCap||exclusive)return null;
+ const own=c.status+1;
+ const stronger=Array.from({length:own-1},(_,i)=>own-1-i);
+ const weaker=Array.from({length:5-own},(_,i)=>own+1+i);
+ const tiers=[own,...stronger,...(roster<18&&future<18?weaker:[])];
+ const spendable=W.coverage(state,clubId).spendable;
+ for(const tier of tiers){
+  const command=event(tier,false);
+  let cost;
+  try{({cost}=W.academyIntroductionTerms(state,command));}catch(error){if(!(error instanceof Error))throw error;continue;}
+  // Use two full annual requests at the published upper tier target and
+  // maximum public factor as a conservative pre-purchase signing plan.
+  const ceiling=C.salaryRequest({suitability:String(C.config.economy.tierBounds[tier-1][1]),
+   factor:'1.15',term:3,kind:'academy',age:16});
+  if(cost+2n*ceiling<=spendable)return command;
+ }
+ return null;
+}
 async function academyPrepared(s,e){
- const c=find(s.clubs,e.club);need(c.active&&e.tier>=1&&e.tier<=5,'academy context');
- const counters=c.academyCounters??{season:s.season,free:false,extra:0};
- need(e.free===true?!counters.free&&e.tier===c.status+1:e.free===false&&counters.extra<4&&BigInt(C.config.economy.academyCosts[e.tier-1])<=W.coverage(s,c.id).spendable,'Academy pre-generation guard');
+ const {club:c,counters}=W.academyIntroductionTerms(s,e);
  const slot=c.id+':'+s.season+':'+(e.free===true?'free':String(counters.extra+1)),[lo,hi]=C.config.economy.tierBounds[e.tier-1],n=hi-lo+1;
  let draw=await C.bounded(s.seed,'academy-tier-target',[slot],0,n*(n+1)/2),target=lo;
  while(draw>=hi-target+1){draw-=hi-target+1;target++;}

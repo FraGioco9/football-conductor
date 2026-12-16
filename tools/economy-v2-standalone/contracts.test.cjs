@@ -355,3 +355,13 @@ test("D06H charges extra Academy against one 80% cycle balance",()=>{
  assert.equal(first.state.players.length,19);
  assert.equal(s.players.length,18);
 });
+
+test("Academy preflight permits the free slot despite debt and rejects stale or paid admissions",()=>{
+ const s=worldFixture(),c=s.clubs[0];
+ c.management="AI";c.debt=100n;s.claims=[{id:"old",club:c.id,kind:"old",due:0,amount:100n}];
+ const e=command(s,"ACADEMY_INTRO",{actor:"AI",club:c.id,tier:c.status+1,free:true});
+ assert.equal(W.academyIntroductionTerms(s,e).cost,0n);
+ assert.throws(()=>W.academyIntroductionTerms(s,{...e,expectedRevision:9}),/academy receipt authority/);
+ assert.throws(()=>W.academyIntroductionTerms(s,{...e,free:false}),/P4 cycle budget|academy cost/);
+ assert.equal(c.academyCounters,undefined);
+});

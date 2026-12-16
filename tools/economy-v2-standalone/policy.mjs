@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareManagementAlternatives} from './runtime.mjs';
+import {dispatchSynthetic,prepareAcademyReview,prepareManagementAlternatives} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -63,9 +63,15 @@ export function scoreObservableAlternatives(view,alternatives){
 
 export async function reviewAndApply(state,clubId,clock){
  need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
+ const free=prepareAcademyReview(state,clubId,clock,'free');
+ if(free)return {...await dispatchSynthetic(state,free),decision:{kind:'ACADEMY_FREE',tier:free.tier}};
  const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
  const decision=scoreObservableAlternatives(view,alternatives);
- if(decision.kind==='NO_OP')return {status:'NO_OP',state,decision};
+ if(decision.kind==='NO_OP'){
+  const extra=prepareAcademyReview(state,clubId,clock,'extra');
+  return extra?{...await dispatchSynthetic(state,extra),decision:{kind:'ACADEMY_EXTRA',tier:extra.tier}}:
+   {status:'NO_OP',state,decision};
+ }
  let current=state,result;
  for(const command of commands.get(decision.id)){
   result=await dispatchSynthetic(current,command);
