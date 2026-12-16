@@ -25,3 +25,23 @@ Do not call this complete or certify gates. Remaining non-deferred work includes
 ## Standalone knockout calendar and cup evidence
 
 The runtime derives administrative knockout fixtures from the canonical calendar and completed league tables. The knockout projection distinguishes incomplete receipts, double elimination, an empty branch and a bye. It seals completed brackets and computes cup reward allocations at G55 before opening the G56 transition. This seal is read-only evidence: it does not issue awards, resolve a final bye title, or open a new season. Ordinary A3 remains deferred. The HTML embeds the updated reducer for source parity and remains a status/report UI.
+
+## Offline replay bundle
+
+Build with the locked backend esbuild from a checkout at the exact requested commit.
+The build reads committed Git blobs and admits external standalone dependencies only
+when their blob identities match the source manifest. Use an unused output path
+outside the standalone source directory.
+
+```sh
+node tools/economy-v2-standalone/build-offline.mjs <full-commit-sha> ./out/economy-v2-offline.html
+```
+
+The HTML embeds the same synthetic dispatcher and requires no network. The adjacent
+build manifest identifies the commit and tree, the input blobs, and the script,
+template and HTML SHA-256 values. The checked-in HTML remains the status template.
+The local replay viewer accepts canonical JSON with
+`schema: "ecov2-offline-replay-v1"`, `scope: "synthetic-CC-only"`, the exact
+`revision`, an admitted `genesis` manifest, `commands` and an `expectedDigest`.
+It runs only on explicit selection and exports a digest-bound JSON report
+without exporting private state. A matched replay does not certify D07.
