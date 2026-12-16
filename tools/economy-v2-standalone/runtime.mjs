@@ -171,6 +171,67 @@ export async function dispatchSynthetic(state,event){
  const before=await digest(state),result=W.dispatch(state,event,prepared);
  return {...result,evidence:{scope,command:event.id,before,after:await digest(result.state),status:result.status}};
 }
+// Authority bridge for D06. Only committed prices, current budget use and
+// the approved command key cross into the decision policy.
+export function prepareManagementAlternatives(state,clubId,at,order){
+ W.verifyState(state);
+ const view=W.publicView(state,clubId),club=state.clubs.find(c=>c.id===clubId);
+ need(club?.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&
+  at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
+  Number.isSafeInteger(order)&&order>state.lastOrder,'management review authority');
+ const allowed=[],commands=new Map();
+ const used=new Set(Object.keys(state.receipts));
+ const pendingPlayers=new Set(state.pending.filter(x=>x.binding).map(x=>x.player));
+ const auctionByPlayer=new Map(state.auctions.map(a=>[a.player,a]));
+ const event=(kind,p,extra={},snapshot=state,sequence=order)=>{
+  const id='review:'+state.season+':'+state.day+':'+clubId+':'+sequence+':'+kind;
+  need(!used.has(id),'review receipt collision');
+  return {id,kind,scope,seed:state.seed,actor:club.management,club:clubId,player:p.id,
+   at,order:sequence,expectedRevision:snapshot.revision,...extra};
+ };
+ for(const p of state.players){
+  if(!p.active||!p.available||pendingPlayers.has(p.id))continue;
+  const eligible=p.academy?.exclusiveUntil!=null&&C.sportIndex(state.season,state.day)<p.academy.exclusiveUntil;
+  const kind=p.owner===clubId&&p.contract?.endSeason===state.season&&p.renewalSeason!==state.season&&!p.loan?.option?'renewal':
+   p.owner===null&&p.contract===null&&!p.loan?
+    eligible?(p.academy.originClub===clubId?'academy':null):
+     C.window(state.season,at)?'free':null:null;
+  if(!kind)continue;
+  const auction=kind==='free'?auctionByPlayer.get(p.id):null;
+  if(auction?.bids.some(bid=>bid.club===clubId))continue;
+  const existing=kind==='free'?null:state.negotiations.find(n=>n.club===clubId&&n.player===p.id&&n.kind===kind&&n.expiresAt>at);
+  let snapshot=state,quoteEvent=null;
+  const quotes=existing?.requests??auction?.minimums??requestSet(p,kind);
+  if(kind!=='free'&&!existing){
+   quoteEvent=event('OPEN_NEGOTIATION',p,{requestKind:kind});
+   const quote=W.dispatch(state,quoteEvent,stamp(state,quoteEvent,'salary-requests',{requests:quotes}));
+   if(quote.status!=='APPLIED')continue;
+   snapshot=quote.state;
+  }
+  for(const [key,annual] of Object.entries(quotes)){
+   const term=Number(key),verb=kind==='renewal'?'RENEW':kind==='academy'?'ACADEMY_SIGN':'AUCTION_BID';
+   const command=event(verb,p,{term,...(kind==='free'?{annual}:{})},snapshot,quoteEvent?order+1:order);
+   // Closed reducer preview: no callbacks, no generation, no advancement, no writes to the original state.
+   let checked;
+   try{checked=W.dispatch(snapshot,command,kind==='free'&&!auction?stamp(snapshot,command,'auction-minimums',{requests:quotes}):null);}
+   catch(error){if(!(error instanceof Error))throw error;continue;}
+   if(checked.status!=='APPLIED')continue;
+   const projected=W.coverage(checked.state,clubId);
+   const spend= view.ownCoverage.spendable>projected.spendable?view.ownCoverage.spendable-projected.spendable:0n;
+   const binding=checked.state.pending.find(x=>x.id===command.id);
+   const bid=kind==='free'?checked.state.auctions.find(a=>a.player===p.id)?.bids.find(b=>b.club===clubId):null;
+   const units=(binding??bid);
+   need(units,'management reservation evidence');
+   const cost=C.ceil((units.delta0??0n)+(units.delta1??0n),1100n)+(units.held??0n);
+   const id=kind+':'+p.id+':'+term;
+   allowed.push({id,player:p.id,kind,term,annual,cost,coverageUse:spend});
+   commands.set(id,quoteEvent?[quoteEvent,command]:[command]);
+  }
+ }
+ const publicPlayers=view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null});
+ return {view:{...view,players:publicPlayers},alternatives:allowed,commands};
+}
+
 export async function replaySynthetic(initial,commands,expected){
  let state=initial;const evidence=[];
  for(const e of commands){const r=await dispatchSynthetic(state,e);if(r.status!=='APPLIED'&&r.status!=='REPLAY')return {status:r.status,reason:r.reason,state,evidence};state=r.state;evidence.push(r.evidence??null);}

@@ -1,45 +1,78 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic} from './runtime.mjs';
+import {dispatchSynthetic,prepareManagementAlternatives} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
-const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD;
+const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
 const need=(v,m)=>{if(!v)throw Error(m);};
-const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const reviewDays=Object.freeze([1,8,15,22,29,36,43,50]);
 function matchingFacts(players){
- const roles=players.map(p=>({id:p.id,roles:[p.primaryRole,...p.secondaryRoles]})),xi=C.matching(roles);
- if(xi.count<11)return {count:xi.count,remaining:roles,missing:C.config.formation.filter((_,k)=>!xi.assignments.some(a=>a.slot===k))};
- const used=new Set(xi.assignments.map(x=>x.player)),rest=roles.filter(p=>!used.has(p.id)),second=C.matching(rest);
- return {count:second.count,remaining:rest,missing:C.config.formation.filter((_,k)=>!second.assignments.some(a=>a.slot===k))};
+ const roles=players.map(p=>({id:p.id,roles:[p.primaryRole,...p.secondaryRoles]}));
+ const formation=C.config.formation;
+ const match=C.matching(roles,[...formation,...formation]);
+ const first=match.assignments.filter(row=>row.slot<11).length;
+ const depth=match.count-first;
+ const slots=first===11?match.assignments.filter(row=>row.slot>=11).map(row=>row.slot-11):
+  match.assignments.filter(row=>row.slot<11).map(row=>row.slot);
+ return {first,depth,missing:formation.filter((_,k)=>!slots.includes(k))};
+}
+function scouting(player,role){
+ const groups=getPositionAttributeProfile(role);
+ const values=keys=>keys.map(key=>player.attributes?.[key]);
+ const core=values(groups.essential),support=values(groups.support);
+ if(![...core,...support].every(n=>Number.isInteger(n)&&n>=1&&n<=99))return null;
+ const sum=rows=>rows.reduce((n,x)=>n+x,0);
+ return {core,support,numerator:sum(core)*support.length+sum(support)*core.length,
+  denominator:core.length*support.length};
 }
 export function scoreObservableAlternatives(view,alternatives){
  need(reviewDays.includes(view.day),'review cadence');
- const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available),facts=matchingFacts(squad);
- const eligible=alternatives.filter(a=>a.guard===true&&a.cost>=0n);
- if(!eligible.length)return {kind:'NO_OP',reason:'no lawful alternatives'};
- const minCost=eligible.reduce((n,a)=>a.cost<n?a.cost:n,eligible[0].cost),rows=[];
+ const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
+ const legalXI=squad.filter(p=>p.registered).length;
+ const prospective=squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
+ const facts=matchingFacts(squad),retention=matchingFacts(prospective);
+ const eligible=alternatives.filter(a=>typeof a.cost==='bigint'&&a.cost>=0n);
+ const minByKind=new Map(),rows=[];
+ for(const a of eligible)if(!minByKind.has(a.kind)||a.cost<minByKind.get(a.kind))minByKind.set(a.kind,a.cost);
  for(const a of eligible){
-  const p=view.players.find(q=>q.id===a.player);need(p,'public player');
-  const role=a.role;need([p.primaryRole,...p.secondaryRoles].includes(role),'declared role');
-  const groups=getPositionAttributeProfile(role);
-  const after=C.matching([...facts.remaining.filter(q=>q.id!==a.removed),{id:p.id,roles:[p.primaryRole,...p.secondaryRoles]}]).count;
-  const unmet=[...new Set(facts.missing)],useful=p.secondaryRoles.filter(r=>unmet.includes(r)&&C.matching([...facts.remaining.filter(q=>q.id!==a.removed),{id:p.id,roles:[r]}]).count>facts.count).length;
-  const score=E.exactF1({core:groups.essential.map(k=>p.attributes[k]),support:groups.support.map(k=>p.attributes[k]),before:facts.count,after,age:p.age,cost:a.cost,minCost,useful,unmet:unmet.length});
-  rows.push({id:a.id,guard:true,usefulGain:after>facts.count||a.independentPublicQualityGain===true,urgency:a.urgency,coverageUse:a.coverageUse,score:score.score,action:a.action});
+  const p=view.players.find(q=>q.id===a.player);
+  if(!p||!p.available)continue;
+  const quality=scouting(p,p.primaryRole);
+  if(!quality)continue;
+  const baseline=a.kind==='renewal'?retention:facts;
+  const roster=a.kind==='renewal'?prospective:squad;
+  if(roster.some(q=>q.id===p.id))continue;
+  const dimension=baseline.first<11?'first':'depth';
+  const after=matchingFacts([...roster,p])[dimension],before=baseline[dimension];
+  const unmet=[...new Set(baseline.missing)];
+  const useful=p.secondaryRoles.filter(role=>unmet.includes(role)&&
+   matchingFacts([...roster,{...p,primaryRole:role,secondaryRoles:[]}])[dimension]>before).length;
+  const peers=squad.filter(q=>q.id!==p.id&&(q.primaryRole===p.primaryRole||q.secondaryRoles.includes(p.primaryRole)));
+  const qualityGain=peers.some(q=>{
+   const other=scouting(q,p.primaryRole);
+   return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
+  });
+  const score=E.exactF1({...quality,before,after,age:p.age,cost:a.cost,minCost:minByKind.get(a.kind),useful,unmet:unmet.length});
+  rows.push({id:a.id,guard:true,usefulGain:after>before||qualityGain,
+   urgency:legalXI<11&&after>before?2:after>before?1:0,coverageUse:a.coverageUse,score:score.score});
  }
  const selected=E.selectF1(rows);
- return selected?{kind:'PROPOSED',action:selected.action,score:selected.score}:{kind:'NO_OP',reason:'no useful improvement'};
+ return selected?{kind:'PROPOSED',id:selected.id,score:selected.score}:{kind:'NO_OP',reason:'no useful improvement'};
 }
-// Only explicit approved authority-supplied same-context alternatives.
-// Do not generate speculative requests or use private suitability/factors.
-export async function reviewAndApply(state,clubId,alternatives){
- const view=W.publicView(state,clubId),decision=scoreObservableAlternatives(view,alternatives);
+
+export async function reviewAndApply(state,clubId,clock){
+ need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
+ const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
+ const decision=scoreObservableAlternatives(view,alternatives);
  if(decision.kind==='NO_OP')return {status:'NO_OP',state,decision};
- const event=decision.action;
- need(event.club===clubId&&event.seed===state.seed&&event.expectedRevision===state.revision,'review command context');
- const r=await dispatchSynthetic(state,event);return {...r,decision};
+ let current=state,result;
+ for(const command of commands.get(decision.id)){
+  result=await dispatchSynthetic(current,command);
+  if(result.status!=='APPLIED')return {status:result.status,state,decision,reason:result.reason};
+  current=result.state;
+ }
+ return {...result,decision};
 }
 export async function reviewOrder(seed,season,day,clubs){
  need(reviewDays.includes(day),'cadence');
