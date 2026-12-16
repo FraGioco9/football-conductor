@@ -175,3 +175,57 @@ test('a binding deferred renewal activates once when the loan ends at G1',async(
  assert.equal(replay.status,'MATCH');
  assert.equal(state.players[0].sportingClub,borrower);
 });
+
+test('a G55 termination settles at G1 without paying an expired term twice',async()=>{
+ const {state:closing,owner}=await fixture(),player=closing.players[0];
+ closing.clubs.find(club=>club.id===owner).management="HUMAN";
+ const lastSportingDay={...closing,day:55,lastAt:C.instant(1,55),knockoutClose:null,accrued:[]};
+ const command={...event(lastSportingDay,'TERMINATE',C.instant(1,55)+1),
+  actor:'HUMAN',club:owner,player:player.id};
+ const expired=structuredClone(lastSportingDay);
+ await assert.rejects(dispatchSynthetic(expired,command),/contract expires before termination cutoff/);
+
+ player.deferredRenewal={annual:60500n,startSeason:2,startDay:1,endSeason:3,term:2};
+ lastSportingDay.pending=[{id:'bound-deferred-renewal',player:player.id,club:owner,kind:'renewal',
+  at:{season:2,day:1},binding:true,slot:false,held:0n,delta0:0n,delta1:60500n*1100n,
+  contract:structuredClone(player.deferredRenewal)}];
+ const accepted=await dispatchSynthetic(lastSportingDay,command);
+ assert.equal(accepted.status,'APPLIED');
+ assert.deepEqual(accepted.state.pending.find(row=>row.kind==='termination').at,{season:2,day:1});
+ assert.equal(accepted.state.players[0].owner,owner);
+ assert.deepEqual(accepted.state.indemnities,[]);
+
+ // Supply the independent sealed G56 fixture after the last day's accrual.
+ const ready={...accepted.state,day:56,lastAt:C.instant(1,56),
+  knockoutClose:closing.knockoutClose,accrued:closing.accrued};
+ const settle=event(ready,'SETTLE_ANNUAL',C.instant(1,56));
+ const closed=await dispatchSynthetic(ready,settle);
+ assert.equal(closed.status,'APPLIED');
+ assert.equal(closed.receipt.effect.sinks.$cc,'55000');
+ assert.equal(closed.state.players[0].owner,owner);
+ assert.deepEqual(closed.state.indemnities,[]);
+
+ const open=event(closed.state,'OPEN_SEASON',C.instant(2,1));
+ const opened=await dispatchSynthetic(closed.state,open);
+ assert.equal(opened.status,'APPLIED');
+ assert.equal(opened.receipt.effect.sinks.$cc,'0');
+ assert.equal(opened.state.players[0].owner,null);
+ assert.equal(opened.state.players[0].contract,null);
+ assert.equal(opened.state.players[0].rehireBan[owner],3);
+ assert.deepEqual(opened.state.pending,[]);
+ assert.deepEqual(opened.state.indemnities.map(row=>[row.season,C.consolidateIndemnity(row.units)]),
+  [[2,15125n],[3,15125n]]);
+ const again=await dispatchSynthetic(opened.state,open);
+ assert.equal(again.status,'REPLAY');
+ const replay=await replaySynthetic(ready,[settle,open],await digest(opened.state));
+ assert.equal(replay.status,'MATCH');
+
+ const retiring=structuredClone(ready);
+ retiring.players[0].age=39;
+ const retiredClose=await dispatchSynthetic(retiring,settle);
+ const retiredOpen=await dispatchSynthetic(retiredClose.state,open);
+ assert.equal(retiredOpen.status,'APPLIED');
+ assert.equal(retiredOpen.state.players[0].active,false);
+ assert.deepEqual(retiredOpen.state.indemnities,[]);
+ assert.deepEqual(retiredOpen.state.pending,[]);
+});

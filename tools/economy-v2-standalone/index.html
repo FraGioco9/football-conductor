@@ -623,26 +623,35 @@ function prepareOpeningRoster(s,opening,receipt){
    x.at.season===at.season&&x.at.day===1&&x.price===p.loan.option.price&&x.binding&&
    x.contract?.startSeason===at.season&&x.contract.startDay===1,"exercised option receipt authority");
  }
+ const terminations=draft.pending.filter(x=>x.kind==="termination"&&x.at.season===at.season&&x.at.day===1);
+ unique(terminations.map(x=>x.player));
+ const terminationByPlayer=new Map(terminations.map(x=>[x.player,x]));
+ for(const x of terminations)need(x.binding&&activeIds.includes(x.player),"opening termination authority");
  for(const row of opening.tenure){
   const p=player(draft,row.id);
   need(row.age===p.age+1&&typeof row.retires==="boolean"&&row.exercisedOption===exercised.has(p.id),"opening career identity");
   const prior={owner:p.owner,sportingClub:p.sportingClub,registered:p.registered};
   p.age=row.age;
+  const termination=terminationByPlayer.get(p.id);
   if(row.retires){
    need(row.salaryFactor===null,"retired factor");
    p.active=false;p.available=false;p.registered=false;p.owner=null;p.contract=null;p.loan=null;p.deferredRenewal=null;
    continuity(p,null,at,receipt);
   }else{
    need(typeof row.salaryFactor==="string","opening salary factor");p.salaryFactor=row.salaryFactor;
-   const expired=p.contract!==null&&p.contract.endSeason<at.season;
-   if(expired){
-    const renewal=p.deferredRenewal?.startSeason===at.season?p.deferredRenewal:null;
-    if(renewal)release(draft,deferredRenewalBinding(draft,p));
-    p.contract=renewal;p.deferredRenewal=null;
-    if(!renewal)p.owner=null;
-   }
-   if(expired||p.loan&&p.loan.endSeason<at.season){
-    p.loan=null;continuity(p,p.owner,at,receipt);
+   if(termination){
+    applyTermination(draft,p,termination,at);
+   }else{
+    const expired=p.contract!==null&&p.contract.endSeason<at.season;
+    if(expired){
+     const renewal=p.deferredRenewal?.startSeason===at.season?p.deferredRenewal:null;
+     if(renewal)release(draft,deferredRenewalBinding(draft,p));
+     p.contract=renewal;p.deferredRenewal=null;
+     if(!renewal)p.owner=null;
+    }
+    if(expired||p.loan&&p.loan.endSeason<at.season){
+     p.loan=null;continuity(p,p.owner,at,receipt);
+    }
    }
   }
   if(!p.active||p.owner!==prior.owner||p.sportingClub!==prior.sportingClub){
@@ -652,7 +661,8 @@ function prepareOpeningRoster(s,opening,receipt){
   }
   changes.push({id:p.id,age:p.age,active:p.active,available:p.available,salaryFactor:row.salaryFactor,
    owner:p.owner,sportingClub:p.sportingClub,registered:p.registered,contract:p.contract,
-   loan:p.loan,continuity:p.continuity??null,deferredRenewal:p.deferredRenewal??null});
+   loan:p.loan,continuity:p.continuity??null,deferredRenewal:p.deferredRenewal??null,
+   ...(termination&&!row.retires?{rehireBan:p.rehireBan}:{})});
  }
  const remaining=new Set(draft.pending.map(x=>x.id));
  const releasedRenewals=s.pending.filter(x=>x.kind==="renewal"&&!remaining.has(x.id)).map(x=>x.id);
@@ -667,7 +677,9 @@ function prepareOpeningRoster(s,opening,receipt){
  for(const p of draft.players)if(p.active&&p.sportingClub!==null)
   counts.set(p.sportingClub,(counts.get(p.sportingClub)??0)+1);
  const overCapacity=[...counts].filter(([,count])=>count>35).map(([id,count])=>({id,physical:count}));
- return {status:"PROJECTED",changes,releasedRenewals,invalidated,overCapacity};
+ return {status:"PROJECTED",changes,releasedRenewals,invalidated,overCapacity,
+  completedTerminations:terminations.filter(x=>!remaining.has(x.id)).map(x=>x.id),
+  openingIndemnities:draft.indemnities.slice(s.indemnities.length)};
 }
 function settleDeadline(s,e,fx){
  const when=s.otherPaymentDeadlines.reduce((first,row)=>Math.min(first,row.dueAt),Infinity);
@@ -900,6 +912,8 @@ function openSeason(s,e,prepared,fx){
  }
  s.season=at.season;s.day=1;s.dayAccrued=false;
  for(const id of roster.releasedRenewals)release(s,find(s.pending,id));
+ for(const id of roster.completedTerminations)release(s,find(s.pending,id));
+ s.indemnities.push(...roster.openingIndemnities);
  for(const item of roster.invalidated){
   const x=find(s.pending,item.id);
   if(x.kind==="option-transfer"||x.kind==="transfer")cancelTransfer(s,x,at,fx,"definitive-player-or-contract-impossibility");
@@ -1091,7 +1105,8 @@ function applyCommand(s,e,prepared){
   const renewal=deferredRenewalBinding(s,p);
   need(!s.pending.some(x=>x.player===p.id&&x.binding&&x!==renewal)&&
    !s.auctions.some(x=>x.player===p.id),"binding pending operation");
-  const before=coverage(s,e.club),when=at();need(when.season===s.season,"cross-season termination requires transition authority");
+  const before=coverage(s,e.club),when=at();
+  need(coveredAt(p,when.season)||renewal,"contract expires before termination cutoff");
   const x=mark(book(s,e,p,"termination",e.club,when,null));
   const projected=structuredClone(s),q=player(projected,p.id);
   // Preserve the wage from the current pre-cutoff day in the projection.
