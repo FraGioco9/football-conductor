@@ -6,7 +6,7 @@ import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortra
 import {auditGenesisFinance,digest,seasonalFactor,verifyGenesisAuthority} from './genesis.mjs';
 import {openingRanks,prepareNextSeason} from './season-opening.mjs';
 import {rankLeagueTable} from './standings-adapter.ts';
-import {planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
+import {leagueForfeitScore,planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD;
@@ -140,12 +140,7 @@ async function domesticClosingTables(state){
  for(const [id,members] of [...memberships].sort(([a],[b])=>cmp(a,b))){
   need(members.length===16,'domestic closing group size');
   const games=state.fixtures.filter(f=>f.season===state.season&&f.competitionId===id&&/^N(0[1-9]|[12][0-9]|30)$/.test(f.marker));
-  const scores=new Map(games.map(game=>{
-   const result=receipts.get(game.id);
-   need(result?.scope===scope&&result.official===false&&typeof result.fixtureDigest==='string'&&
-    ['home-forfeit','away-forfeit','double-forfeit'].includes(result.kind),'domestic result authority');
-   return [game.id,{homeGoals:result.score[0],awayGoals:result.score[1],doubleForfeit:result.kind==='double-forfeit'}];
-  }));
+  const scores=new Map(games.map(game=>[game.id,leagueForfeitScore(game,receipts.get(game.id))]));
   const rows=await rankLeagueTable(id,members,games.map(f=>({...f,homeClubId:f.home,awayClubId:f.away})),scores,seasonSeed);
   tables.push({id,rows:rows.map(row=>({id:row.clubId,rank:row.rank,points:BigInt(row.points)}))});
  }
@@ -163,7 +158,7 @@ export async function dispatchSynthetic(state,event){
   const coverage=state.coverageByDay?.find(x=>x.day===state.day);
   if(!coverage)return {status:'BLOCKED',state,reason:'calendar marker authority missing'};
   const bracket=!coverage.complete||state.day===55?await bracketForDay(state):null;
-  if(state.day===55&&!bracket?.completed)return {status:'BLOCKED',state,reason:'incomplete knockout closure'};
+  if(state.day===55&&!bracket?.completed)return {status:'BLOCKED',state,reason:bracket?.holdReason??'incomplete knockout closure'};
   const due=[...state.fixtures.filter(f=>f.season===state.season&&f.day===state.day),...(bracket?.fixtures??[])];
   if(due.some(f=>!state.results.some(r=>r.fixtureId===f.id)))return {status:'BLOCKED',state,reason:'scheduled result evidence incomplete (ordinary A3 remains deferred)'};
   prepared=await dailyPrepared(state,event);

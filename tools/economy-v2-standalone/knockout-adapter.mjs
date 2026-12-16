@@ -7,6 +7,19 @@ import {rankLeagueTable} from './standings-adapter.ts';
 const scope='synthetic-CC-only';
 const need=(valid,message)=>{if(!valid)throw Error(message);};
 
+export function leagueForfeitScore(fixture,receipt){
+ need(receipt?.fixtureId===fixture.id&&receipt.scope===scope&&receipt.official===false&&
+  typeof receipt.fixtureDigest==='string'&&Array.isArray(receipt.score)&&receipt.score.length===2,
+  'league receipt authority');
+ const [homeGoals,awayGoals]=receipt.score;
+ const doubleForfeit=receipt.kind==='double-forfeit';
+ const valid=doubleForfeit?homeGoals===0&&awayGoals===0&&receipt.winner===null:
+  receipt.kind==='away-forfeit'?homeGoals===3&&awayGoals===0&&receipt.winner===fixture.home:
+  receipt.kind==='home-forfeit'&&homeGoals===0&&awayGoals===3&&receipt.winner===fixture.away;
+ need(valid&&receipt.advance===null&&receipt.doubleElimination===false,'league forfeit evidence');
+ return {homeGoals,awayGoals,doubleForfeit};
+}
+
 export async function planKnockoutCalendar(season){
  const {calendarJson,calendarHash}=await buildSeasonCalendarEvidence(season);
  const days=JSON.parse(calendarJson).days;
@@ -95,13 +108,7 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
   const members=[...new Set(games.flatMap(f=>[f.home,f.away]))].sort(byText);
   need(members.length===(id.startsWith('int-')?24:16),'league membership');
   const scores=new Map();
-  for(const game of games){
-   const result=results.get(game.id);
-   need(result?.scope===scope&&result.official===false&&typeof result.fixtureDigest==='string'&&
-    ['home-forfeit','away-forfeit','double-forfeit'].includes(result.kind),'incomplete league receipt');
-   const [homeGoals,awayGoals]=result.score;
-   scores.set(game.id,{homeGoals,awayGoals,doubleForfeit:result.kind==='double-forfeit'});
-  }
+  for(const game of games)scores.set(game.id,leagueForfeitScore(game,results.get(game.id)));
   const ranked=await rankLeagueTable(id,members,games.map(f=>({...f,homeClubId:f.home,awayClubId:f.away})),scores,seed);
   tables.set(id,ranked);
   return ranked;
@@ -153,10 +160,13 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
   resolutions.set(tie.key,{...outcome,opponents});
  }
  const completed=plan.ties.every(tie=>resolutions.has(tie.key)&&resolutions.get(tie.key).kind!=='PENDING');
+ if(completed&&[...reached.keys()].some(id=>resolutions.get(id+':final:final')?.kind==='BYE')){
+  return {fixtures,resolutions:[...resolutions],completed:false,cups:[],holdReason:'final bye title authority unresolved'};
+ }
  const cups=[];
  if(completed)for(const [id,bands] of reached){
   const final=resolutions.get(id+':final:final');
-  need(final&&final.kind!=='BYE','final bye title authority unresolved');
+  need(final,'cup final evidence missing');
   if(final.winner)bands.set(final.winner,0);
   cups.push({id,titleholder:final.winner,rows:tables.get(id).map(row=>({id:row.clubId,rank:row.rank,band:bands.get(row.clubId)}))});
  }
