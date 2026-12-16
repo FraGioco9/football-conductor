@@ -142,11 +142,14 @@ export async function dispatchSynthetic(state,event){
  }
  case 'RECORD_RESULT':prepared=await fixturePrepared(state,event);break;
  case 'OPEN_SEASON':{
+  if(event.actor!=='SYSTEM'||state.day!==56||event.at!==C.instant(state.season+1,1))
+   return {status:'BLOCKED',state,reason:'opening cutoff'};
   const opening=state.nextSeasonProjection,roster=state.nextSeasonRoster;
   if(!state.accountingClosed||opening?.status!=='PROJECTED'||roster?.status!=='PROJECTED')
    return {status:'BLOCKED',state,reason:roster?.reason??opening?.reason??'opening evidence incomplete'};
   const {digest:expected,...body}=opening;
-  need(await digest(body)===expected&&opening.source===state.knockoutClose.digest,'opening digest');
+  const {digest:closeDigest,...closeBody}=state.knockoutClose;
+  need(await digest(body)===expected&&await digest(closeBody)===closeDigest&&opening.source===closeDigest,'opening digest');
   const ranks=openingRanks(state,state.knockoutClose);
   const former=new Map(state.players.map(p=>[p.id,p]));
   const salaryRequests=Object.fromEntries(roster.changes.filter(row=>row.active&&row.owner&&state.negotiations.some(n=>n.kind==='transfer'&&n.player===row.id))
@@ -155,7 +158,8 @@ export async function dispatchSynthetic(state,event){
   break;
  }
  case 'SETTLE_ANNUAL':{
-  if(!state.knockoutClose)return {status:'BLOCKED',state,reason:'competition close missing'};
+  if(event.actor!=='SYSTEM'||state.day!==56||state.accountingClosed||!state.knockoutClose)
+   return {status:'BLOCKED',state,reason:'competition close unavailable'};
   const {digest:expected,...body}=state.knockoutClose;
   need(await digest(body)===expected,'competition seal digest');
   const opening=await prepareNextSeason(state,state.knockoutClose);

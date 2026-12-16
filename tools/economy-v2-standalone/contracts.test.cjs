@@ -317,3 +317,19 @@ test("G1 rejects an insolvent option at its deadline and never charges its sale 
  assert.equal(done.receipt.effect.transfers[0].reason,"INSOLVENT");
  assert.equal(done.state.pending.length,0);
 });
+
+test("G1 cancels a definitively ineligible option without aborting opening",()=>{
+ const {s,event,prepared,owner,buyer}=openingOptionFixture(false);
+ s.players[0].rehireBan[buyer]=2;
+ const done=W.dispatch(s,event,prepared);
+ assert.equal(done.status,"APPLIED");assert.equal(done.state.players[0].owner,owner);
+ assert.equal(done.receipt.effect.transfers[0].reason,"rehire prohibition");
+ assert.equal(done.state.clubs.find(c=>c.id===buyer).held,0n);
+});
+
+test("G1 requires a matching binding receipt for every exercised option",()=>{
+ const {s,event,prepared}=openingOptionFixture(false);
+ s.players[0].loan.option.receipt="different";
+ assert.throws(()=>W.dispatch(s,event,prepared),/exercised option receipt authority/);
+ assert.equal(s.season,1);assert.equal(s.pending.length,1);
+});

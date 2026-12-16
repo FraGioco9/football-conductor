@@ -458,10 +458,14 @@ function isFree(p){return p.active&&p.owner===null&&!p.contract&&!p.loan;}
 function expiryIndex(p){return p.academy?.exclusiveUntil??null;}
 function exclusive(s,p){const end=expiryIndex(p);return end!==null&&C.sportIndex(s.season,Math.min(55,s.day))<end;}
 function academyWindow(p,season){return Number.isSafeInteger(p.academy?.firstSignSeason)&&season>=p.academy.firstSignSeason&&season<p.academy.firstSignSeason+3;}
+function individualConflict(p,id,at,first=false){
+ if(p.rehireBan?.[id]>=at.season)return "rehire prohibition";
+ if(!first&&(p.ownershipSeason===at.season||p.renewalSeason===at.season))return "ownership limit";
+ if(p.soldBy?.some(x=>x.club===id&&x.season===at.season))return "same-season reacquisition";
+ return null;
+}
 function checkIndividual(s,p,id,at,first=false){
- need(!p.rehireBan?.[id]||p.rehireBan[id]<at.season,"rehire prohibition");
- if(!first){need(p.ownershipSeason!==at.season&&p.renewalSeason!==at.season,"ownership limit");}
- need(!p.soldBy?.some(x=>x.club===id&&x.season===at.season),"same-season reacquisition");
+ const conflict=individualConflict(p,id,at,first);need(conflict===null,conflict);
 }
 // V2.25B: first eligible accounting snapshot. No new confirmations at
  // G13/G35 can execute in the closed window.
@@ -562,14 +566,19 @@ function prepareOpeningRoster(s,opening,receipt){
  const activeIds=s.players.filter(p=>p.active).map(p=>p.id).sort(cmp);
  const supplied=opening.tenure.map(row=>row.id).sort(cmp);
  need(JSON.stringify(activeIds)===JSON.stringify(supplied),"complete opening career evidence");
- for(const row of opening.tenure.filter(row=>row.exercisedOption)){
-  const p=player(s,row.id),bound=s.pending.filter(x=>x.kind==="option-transfer"&&x.player===row.id&&
-   x.id===p.loan?.option?.receipt&&x.club===p.loan.receiver&&x.seller===p.owner&&x.at.season===at.season&&x.at.day===1);
-  need(bound.length===1,"exercised option receipt authority");
+ const options=s.pending.filter(x=>x.kind==="option-transfer");
+ const exercised=new Map(s.players.filter(p=>p.loan?.option?.exercised).map(p=>[p.id,p]));
+ need(options.length===exercised.size,"opening option obligations");
+ unique(options.map(x=>x.player));
+ for(const x of options){
+  const p=exercised.get(x.player);
+  need(p&&x.id===p.loan.option.receipt&&x.club===p.loan.receiver&&x.seller===p.owner&&
+   x.at.season===at.season&&x.at.day===1&&x.price===p.loan.option.price&&x.binding&&
+   x.contract?.startSeason===at.season&&x.contract.startDay===1,"exercised option receipt authority");
  }
  for(const row of opening.tenure){
   const p=player(draft,row.id);
-  need(row.age===p.age+1&&typeof row.retires==="boolean","opening career identity");
+  need(row.age===p.age+1&&typeof row.retires==="boolean"&&row.exercisedOption===exercised.has(p.id),"opening career identity");
   const prior={owner:p.owner,sportingClub:p.sportingClub,registered:p.registered};
   p.age=row.age;
   if(row.retires){
@@ -607,7 +616,9 @@ function prepareOpeningRoster(s,opening,receipt){
  const careers=new Map(changes.map(row=>[row.id,row]));
  const invalidated=draft.pending.filter(x=>{
   const row=careers.get(x.player);
-  return row&&(!row.active||x.kind==="transfer"&&row.owner!==x.seller);
+  return row&&(!row.active||
+   (x.kind==="transfer"||x.kind==="option-transfer")&&row.owner!==x.seller||
+   x.kind==="registration"&&row.sportingClub!==x.club);
  }).map(x=>({id:x.id,club:x.club,held:x.held}));
  const counts=new Map();
  for(const p of draft.players)if(p.active&&p.sportingClub!==null)
@@ -699,7 +710,8 @@ function transferEffect(s,p,x,at,fx){
   if(!p.active||p.owner!==x.seller||!coveredAt(p,at.season)){cancelTransfer(s,x,at,fx,"definitive-player-or-contract-impossibility");return;}
   if(p.loan)return hold("loan transfer requires option/third-party authority");
   if(x.at.season!==at.season||at.day>x.lastDay)return hold("transfer deadline authority mismatch");
-  checkIndividual(s,p,x.club,at);
+  const conflict=individualConflict(p,x.club,at);
+  if(conflict){cancelTransfer(s,x,at,fx,conflict);return;}
   const buyer=club(s,x.club),projected=structuredClone(s),q=player(projected,p.id),y=find(projected.pending,x.id);
   if(buyer.debt>0n){postponeTransfer(s,p,x,at,fx,"INSOLVENT");return;}
   // Exact prospective check after replacing the binding reservation by
@@ -851,9 +863,11 @@ function openSeason(s,e,prepared,fx){
   if(x.contract)Object.assign(x,commitment(s,player(s,x.player),x.contract,x.at,x.kind==="renewal"));
   else {x.delta0=x.delta1??0n;x.delta1=0n;}
  }
+ need(plan.participation.length===divisions.size,"opening participation coverage");
+ unique(plan.participation.map(entry=>entry.club));
  for(const entry of plan.participation){
   const c=active(s,entry.club),id="S"+s.season+":participation:"+c.id;
-  need(!s.rights.some(r=>r.id===id),"duplicate opening participation");
+  need(entry.amount===(c.division===1?7500000n:1500000n)&&!s.rights.some(r=>r.id===id),"opening participation authority");
   const right={id,club:c.id,season:s.season,kind:"participation",amount:money(entry.amount),irrevocable:true,credited:false};
   s.rights.push(right);creditRight(s,right,fx,e.at);
  }
@@ -880,10 +894,10 @@ function settleOpeningOptions(s,at,fx){
   .sort((a,b)=>cmp(a.order,b.order)||cmp(a.id,b.id));
  for(const x of due){
   const p=player(s,x.player);
+  const conflict=individualConflict(p,x.club,at);
   if(!p.active||p.loan||p.owner!==x.seller||!coveredAt(p,at.season)||
-   x.at.season!==at.season||x.at.day!==1||p.ownershipSeason===at.season||p.renewalSeason===at.season||
-   p.soldBy?.some(y=>y.club===x.club&&y.season===at.season)){
-   cancelTransfer(s,x,at,fx,"option-definitive-impossibility");continue;
+   x.at.season!==at.season||x.at.day!==1||conflict){
+   cancelTransfer(s,x,at,fx,conflict??"option-definitive-impossibility");continue;
   }
   const trial=structuredClone(s),q=player(trial,p.id),y=find(trial.pending,x.id);
   transferEffect(trial,q,y,at,effects());
