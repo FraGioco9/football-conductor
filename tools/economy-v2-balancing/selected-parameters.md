@@ -1,0 +1,23 @@
+# Selected parameter candidate C1 — 17 December 2026
+
+Owner delegated the choice of adjustable economic parameters. Selection for implementation and verification in Draft #1078, not final balance certification or live adoption. Prior B/M/90-50-20-8-1 experiments are historical.
+
+| Status | Free budget (CC) | Paid introduction price (CC) |
+|---|---:|---:|
+| Elite | 30000000 | 20000000 |
+| High | 16000000 | 10000000 |
+| Established | 10000000 | 5000000 |
+| Developing | 8000000 | 2500000 |
+| Modest | 1500000 | 750000 |
+
+D1 pool per nation: 480M, participation/points/placement = 144/144/192M (30/30/40%). D2: 50M, split 20/15/15M (40/30/30%). Common placement exponent 3, largest-remainder integer allocation preserved. Sovereign 360M and Federation 120M (3:1 ratio); existing cup band weights unchanged. Total annual maximum 4.720bn (8 leagues per division, both cups), +14.56% vs 4.120bn. G1 participation per club 9M / 1.25M. Participation <=50% fixed. Existing salary curve, contract multipliers, fee rates, age/progression rules, role/roster/calendar, AI F1 and 80% P4 unchanged. One free Academy introduction per season and existing eligibility and extra caps unchanged. No commercial activation.
+
+Individual opening cash = O0 − G0 + B_status; require nonnegative exact CC, zero inactive, no repeat top-up. Equal free spendable after the mandatory G1 credit; no future-only admission or spending block. S+1 obligations and conservative D2 guarantee remain forecast only. Implementation must preserve chronological cash constraints, irrevocable rights, existing obligations, held cash and debt priorities; mandatory rollover still occurs, then new current guard. Supersede historical two-season prefunding only, never waive binding claims. No A3 fallback.
+
+Local actual run: python selected_parameters.py <four original ZIPs cited in README>. Source blob 3ecc8e44881f70766c835de3b5489d83157c916f; report digest dc70f04d2c19a21cb6ffe2db9d6491d337068814d70717c1737e8796f18a7048. Four immutable S0 populations revalidated (23552 players, 1024 club-seed rows). Opening cash 4863456500/4871694500/4857137500/4896024500 in approved seed order, mean 4872078250 CC; 2472000000 free budget, 2400078250 net wage reserve. 1024/1024 counterfactual current coverage and exact post-G1 equal spendable, minimum grant 507500 CC. Ranges by status 78.565–132.661M / 28.857–73.392M / 8.028–24.207M / .5075–14.1025M / .909–2.3625M. Cash −37.22% vs previous 7.76007825bn and −1.77% vs main 4.96bn. Mean first-season ordinary wages 3.71207825bn; maximum annual issuance less wages 1.00792175bn before sinks, conditional rewards, new contracts or retirements. D1 aggregate ceiling less current wages 858.7105–894.884M, D2 125.265–138.5315M; not club revenue guarantees.
+
+Academy own-tier paid introduction plus full current-season salary at upper tier target and factor 1.15: 21.76/10.776/5.253/2.5535/.772M, all within ordinary first-cycle 80% budget 24/12.8/8/6.4/1.2M. This is affordability sensitivity only; eligibility, existing commitments and actual salary still govern. One hypothetical paid introduction per active club sinks 1.236bn, already greater than mean annual issuance ceiling less wages: do not infer equilibrium or recurring purchase frequency. Future-only stress at 0/25/50/75/100% free cash spent, no other receipts and no new obligations: 223/292/401/471/782 of 1024. This trade-off of lower initial money is intentional but material; not debt or a season forecast. Must validate rollover and recurring monetary flows after lawful A3 availability; no G3/campaign yet.
+
+D1 rank prizes exact CC: 42519031,35034602,28484429,22806228,17937716,13816609,10380623,7567474,5314879,3560554,2242214,1297578,664360,280277,83045,10381. D2: 3321799,2737078,2225346,1781737,1401384,1079423,810986,591209,415225,278168,175173,101373,51903,21897,6488,811. Totals 192M and 15M respectively. Top four 67.1064% in D1. Points and participation additional.
+
+Phase 2 milestones: baseline diagnosis and parameter selection completed (2/4, 50% checklist; not effort estimate or final calibration). Next coherent runtime/manifest, rights/guards/forecast/readback and independent test integration, then four-seed exact-candidate validation; no automatic merge. This commit contains analysis and selected configuration only. No runtime parameter change, actual admission, D07/G3, production, deployment, remote DB, FULL campaign, upgrade.
