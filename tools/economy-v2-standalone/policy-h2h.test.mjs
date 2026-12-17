@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareBilateralReview,prepareManagementAlternatives} from './runtime.mjs';
-import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,selectBilateralAlternative} from './policy.mjs';
+import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,prepareBilateralReview,prepareManagementAlternatives,replaySynthetic} from './runtime.mjs';
+import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,reviewOrder,runManagementCycle,selectBilateralAlternative} from './policy.mjs';
+
+import {digest} from './genesis.mjs';
 
 const C=globalThis.ECOV2;
 function fixture(){
@@ -319,4 +321,70 @@ test('D07/D06E prioritizes a useful free Academy signing without compelling it',
  const unavailable=structuredClone(state);unavailable.players[0].available=false;
  const fallback=await reviewAndApply(unavailable,'buyer',clock);
  assert.equal(fallback.status,'APPLIED');assert.equal(fallback.state.auctions[0].player,agent.id);
+});
+
+
+test('D07/D06H runs one deterministic replayable review per active club without resetting its budget',async()=>{
+ const {state,clock}=fixture();
+ state.clubs[0].active=false;state.clubs[0].nextActive=false;state.clubs[0].management='AI';
+ const seller=state.clubs[1];seller.management='AI';seller.academyCounters={season:1,free:true,extra:4};
+ state.players.forEach((p,i)=>{p.registered=i>0&&i<11;});
+ const original=structuredClone(state),first=await runManagementCycle(state,clock.at);
+ assert.equal(first.status,'COMPLETE');assert.deepEqual(first.order,['seller']);
+ assert.deepEqual(first.visits.map(v=>v.club),['seller']);
+ assert.equal(first.commands[0].kind,'BEGIN_MANAGEMENT_REVIEW');
+ assert.equal(first.commands.at(-1).kind,'COMPLETE_MANAGEMENT_REVIEW');
+ assert.ok(first.visits[0].decisions.length>1);
+ assert.ok(first.visits[0].decisions.every(d=>d.kind==='REGISTER'));
+ assert.equal(first.state.clubs[1].managementBudget.committed,0n);
+ assert.equal(first.state.players.filter(p=>p.registered).length,10);
+ assert.equal(first.state.pending.length,12);
+ const again=await runManagementCycle(first.state,clock.at);
+ assert.equal(again.status,'COMPLETE');assert.equal(again.commands.length,0);assert.equal(again.state,first.state);
+ const prefix=first.commands.slice(0,3);let partial=state;
+ for(const command of prefix)partial=(await dispatchSynthetic(partial,command)).state;
+ const resumed=await runManagementCycle(partial,clock.at);
+ assert.equal(resumed.status,'COMPLETE');assert.deepEqual(resumed.state,first.state);
+ assert.equal((await replaySynthetic(state,first.commands,await digest(first.state))).status,'MATCH');
+ assert.deepEqual(state,original);
+ assert.deepEqual(await reviewOrder(state.seed,1,8,[...state.clubs].reverse()),first.order);
+});
+
+test('D07/D06H settles financial and auction cutoffs in order before voluntary review',async()=>{
+ const {state,clock}=fixture(),free=state.players[0];
+ free.owner=null;free.sportingClub=null;free.contract=null;free.registered=false;free.everContract=false;
+ state.coverageByDay=[{day:8,complete:true,markers:[]}];
+ const due=C.instant(1,9,1),later=due+1;
+ state.otherPaymentDeadlines=[{id:'payment',club:'buyer',season:1,dueAt:due,amount:100000n}];
+ state.rights=[{id:'right',club:'buyer',season:1,kind:'participation',availableAt:due,amount:200000n,irrevocable:true,credited:false},
+  {id:'later',club:'seller',season:1,kind:'participation',availableAt:later,amount:30000n,irrevocable:true,credited:false}];
+ const review=prepareManagementAlternatives(state,'buyer',clock.at,clock.order),quote=review.alternatives.find(a=>a.kind==='free'&&a.player===free.id&&a.term===2);
+ assert.ok(quote);const command=review.commands.get(quote.id)[0],bid=await dispatchSynthetic(state,command);
+ assert.equal(bid.status,'APPLIED');assert.equal(bid.state.auctions[0].deadline,due);
+ const advanced=await advanceManagedDay(bid.state);assert.equal(advanced.status,'APPLIED');assert.equal(advanced.state.day,9);
+ assert.equal(advanced.state.auctions.length,1);
+ const blocked=structuredClone(advanced.state);blocked.lastAt=later;
+ const overdue=await drainDueSynthetic(blocked,later);assert.equal(overdue.status,'BLOCKED');assert.equal(overdue.commands.length,0);
+ const settled=await drainDueSynthetic(advanced.state,later);assert.equal(settled.status,'DRAINED');
+ assert.deepEqual(settled.commands.map(c=>c.kind),['CREDIT_RIGHT','SETTLE_DEADLINE','CLOSE_AUCTION','CREDIT_RIGHT']);
+ assert.ok(settled.state.rights.every(r=>r.credited));assert.equal(settled.state.otherPaymentDeadlines.length,0);
+ assert.equal(settled.state.auctions.length,0);assert.equal(settled.state.pending.find(p=>p.player===free.id).kind,'free-sign');
+ assert.equal(settled.state.clubs[0].cash,state.clubs[0].cash+100000n);
+ assert.equal(settled.state.clubs[1].cash,state.clubs[1].cash+30000n);
+ assert.equal((await replaySynthetic(state,[command,...advanced.commands,...settled.commands],await digest(settled.state))).status,'MATCH');
+});
+
+test('D07/D06G limits AI acquisitions at the flexible target without changing human legal limits',()=>{
+ const {state,clock}=fixture(),free=state.players[0];
+ free.owner=null;free.sportingClub=null;free.contract=null;free.registered=false;free.everContract=false;
+ free.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,80]));
+ const extra=structuredClone(state.players[1]);extra.id='extra';extra.numericId=100;state.players.push(extra);
+ const candidates=prepareManagementAlternatives(state,'seller',clock.at,clock.order);
+ const rows=candidates.alternatives.filter(r=>r.kind==='free');assert.ok(rows.length);
+ assert.equal(scoreObservableAlternatives(candidates.view,rows).kind,'PROPOSED');
+ const ai={...candidates.view,club:{...candidates.view.club,management:'AI'}};
+ assert.equal(ai.rosterPhysical,23);assert.equal(scoreObservableAlternatives(ai,rows).kind,'NO_OP');
+ const replace=structuredClone(ai);replace.plannedPlayers.find(p=>p.primaryRole===free.primaryRole).age=37;
+ assert.equal(scoreObservableAlternatives(replace,rows).kind,'PROPOSED');
+ assert.equal(scoreObservableAlternatives({...replace,rosterPhysical:24},rows).kind,'NO_OP');
 });

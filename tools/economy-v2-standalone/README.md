@@ -119,3 +119,14 @@ known mandatory returns and binding agreements, not anticipated auctions or
 private retirement draws. G56 closing checks bind the club inventory to
 active domestic membership and, when present, the international league
 schedule. These are implementation guards, not independent D07 certification.
+
+The management-cycle entry point visits active clubs in deterministic keyed
+order on the eight review days, records begin/complete receipts, drains
+same-snapshot mandatory cutoffs first and can resume an interrupted visit.
+It evaluates incremental legal actions until no useful action remains.
+Current eligibility is not inflated by pending signings or registrations;
+planned coverage is separate. The AI target 23 and limited replacement
+place 24 are policy, not legal roster limits. The daily wrapper drains due
+cutoffs before the existing daily dispatcher; no result, title, rating,
+retirement draw or ordinary sporting authority is fabricated. H2H pairing
+and full integrated campaigns remain separate, not certified by fixtures.

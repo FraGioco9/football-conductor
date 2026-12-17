@@ -664,7 +664,7 @@ function setManagement(s,e,fx){
 }
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
- const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT"].includes(e.kind);
+ const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW"].includes(e.kind);
  if(voluntary){
   const c=club(s,e.club);
   need((c.active||e.kind==="TERMINATE"&&e.actor==="AI")&&e.actor===c.management,"synthetic manager authority");
@@ -674,11 +674,24 @@ function applyCommand(s,e,prepared){
   need(!s.otherPaymentDeadlines.some(x=>x.dueAt<e.at||x.dueAt===e.at&&e.kind!=="ADVANCE_DAY"),"earliest financial cutoff");
  const auction=earliestAuction(s);
  if(!["CLOSE_AUCTION","ADVANCE_DAY","OPEN_SEASON"].includes(e.kind)&&auction)
-  need(auction.deadline>e.at||e.kind==="SETTLE_DEADLINE"&&auction.deadline===e.at,"earliest auction cutoff");
+  need(auction.deadline>e.at||["SETTLE_DEADLINE","CREDIT_RIGHT"].includes(e.kind)&&auction.deadline===e.at,"earliest auction cutoff");
  const at=()=>nextSnapshot(s,e.at);
  const mark=(x)=>{x.order=e.order;return x;};
  switch(e.kind){
  case "SET_MANAGEMENT":setManagement(s,e,fx);break;
+ case "BEGIN_MANAGEMENT_REVIEW":
+ case "COMPLETE_MANAGEMENT_REVIEW":{
+  const c=active(s,e.club),begin="management-review:"+s.season+":"+s.day+":"+c.id+":begin";
+  const start=e.kind==="BEGIN_MANAGEMENT_REVIEW";
+  need(e.actor==="SYSTEM"&&[1,8,15,22,29,36,43,50].includes(s.day)&&
+   e.id===(start?begin:begin.replace(/:begin$/,":complete")),"management cycle authority");
+  need(start?!Object.hasOwn(s.receipts,begin):Object.hasOwn(s.receipts,begin),"management cycle start");
+  if(start&&c.management==="AI"){
+   const snapshot=managementBudgetBefore(s,{...e,actor:"AI",kind:"REGISTER"});
+   c.managementBudget={...snapshot.budget};
+  }
+  fx.managementReview={club:c.id,day:s.day,stage:start?"BEGIN":"COMPLETE"};break;
+ }
  case "ACADEMY_INTRO":{
   need(prepared?.kind==="academy-introduction"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical prepared introduction required");
   const {club:c,counters,cost}=academyTerms(s,e),q=structuredClone(prepared.player);
@@ -858,7 +871,7 @@ function applyCommand(s,e,prepared){
   need(e.actor==="SYSTEM"&&s.day<=55&&e.at===C.instant(s.season,s.day+1),"daily cutoff");
   // Advance may coincide with the market cutoff. Close already-due
   // auctions in authoritative deadline order before applying the snapshot.
-  for(let auction=earliestAuction(s);auction&&auction.deadline<=e.at;auction=earliestAuction(s)){
+  for(let auction=earliestAuction(s);auction&&auction.deadline<e.at;auction=earliestAuction(s)){
    need(epochDay(auction.deadline-1).season===s.season,"auction season mismatch");
    // If a payment shares this exact cutoff, defer auction closure until
    // the payment is settled on the new snapshot below.
@@ -877,6 +890,9 @@ function applyCommand(s,e,prepared){
   for(const x of prepared.players){const q=player(s,x.id);need(x.beforeIdentity===q.progressionIdentity,"progression identity");for(const [a,v] of Object.entries(q.attributes))need(Number.isInteger(x.attributes[a])&&x.attributes[a]>=v&&x.attributes[a]<=99,"attribute decline/cap");q.attributes=x.attributes;q.privateProgression=x.privateProgression;}
   matureDay(s);
   s.day++;s.dayAccrued=false;
+  // Incoming rights at the ordinary snapshot precede same-time debits
+  // and auction awards; G56 remains governed by consolidated settlement.
+  if(s.day<56)for(const right of s.rights.filter(r=>r.season===s.season&&r.irrevocable&&!r.credited&&rightTime(r)===e.at).sort((a,b)=>cmp(a.id,b.id)))creditRight(s,right,fx,e.at);
   if(s.otherPaymentDeadlines.some(x=>x.dueAt===e.at))settleDeadline(s,e,fx);
   for(let auction=earliestAuction(s);auction&&auction.deadline===e.at;auction=earliestAuction(s))closeAuction(s,auction,fx,e.order);
   if(s.day===56){

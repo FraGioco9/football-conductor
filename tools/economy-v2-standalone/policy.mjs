@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
+import {dispatchSynthetic,drainDueSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -31,7 +31,8 @@ export function scoreObservableAlternatives(view,alternatives){
  const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
  const legalXI=squad.filter(p=>p.registered).length;
  const prospective=view.prospectivePlayers??squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
- const facts=matchingFacts(squad),retention=matchingFacts(prospective);
+ const planned=view.plannedPlayers??squad;
+ const facts=matchingFacts(planned),retention=matchingFacts(prospective);
  const eligible=alternatives.map(a=>({...a,comparison:a.comparableCost??a.cost}))
   .filter(a=>typeof a.comparison==='bigint'&&a.comparison>=0n);
  const minByKind=new Map(),groups=new Map();
@@ -42,7 +43,7 @@ export function scoreObservableAlternatives(view,alternatives){
   const quality=scouting(p,p.primaryRole);
   if(!quality)continue;
   const baseline=a.kind==='renewal'?retention:facts;
-  const roster=a.kind==='renewal'?prospective:squad;
+  const roster=a.kind==='renewal'?prospective:planned;
   if(roster.some(q=>q.id===p.id))continue;
   const dimension=baseline.first<11?'first':'depth';
   const after=matchingFacts([...roster,p])[dimension],before=baseline[dimension];
@@ -54,6 +55,15 @@ export function scoreObservableAlternatives(view,alternatives){
    const other=scouting(q,p.primaryRole);
    return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
   });
+  // P4 is a flexible acquisition target, not a legal roster cap. A 24th
+  // place is useful only for documented replacement of an older or weaker
+  // expiring player. Human proxy retains the ordinary legal guards.
+  if(view.club.management==='AI'&&a.kind!=='renewal'&&view.rosterPhysical>=23){
+   const replacement=peers.some(q=>q.age>=37||q.endSeason===view.season&&(()=>{
+    const other=scouting(q,p.primaryRole);return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
+   })());
+   if(view.rosterPhysical>=24||!replacement)continue;
+  }
   const score=E.exactF1({...quality,before,after,age:p.age,cost:a.comparison,minCost:minByKind.get(a.kind),useful,unmet:unmet.length});
   const key=JSON.stringify([a.player,a.kind]);
   if(!groups.has(key))groups.set(key,[]);
@@ -159,7 +169,7 @@ export async function reviewBilateralAndApply(state,buyerId,sellerId,clock,kind)
 export async function reviewAndApply(state,clubId,clock){
  need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
  const free=prepareAcademyReview(state,clubId,clock,'free');
- if(free)return {...await dispatchSynthetic(state,free),decision:{kind:'ACADEMY_FREE',tier:free.tier}};
+ if(free)return {...await dispatchSynthetic(state,free),commands:[free],decision:{kind:'ACADEMY_FREE',tier:free.tier}};
  const registration=await reviewRegistrationAndApply(state,clubId,clock);
  if(registration.status!=='NO_OP')return registration;
  const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
@@ -172,7 +182,7 @@ export async function reviewAndApply(state,clubId,clock){
   const exit=selectExitAlternative(exits.view,exits.rows);
   if(exit)return applyReviewCommands(state,[exits.commands.get(exit.id)],{kind:'TERMINATE',id:exit.id});
   const extra=prepareAcademyReview(state,clubId,clock,'extra');
-  return extra?{...await dispatchSynthetic(state,extra),decision:{kind:'ACADEMY_EXTRA',tier:extra.tier}}:
+  return extra?{...await dispatchSynthetic(state,extra),commands:[extra],decision:{kind:'ACADEMY_EXTRA',tier:extra.tier}}:
    {status:'NO_OP',state,decision};
  }
  return applyReviewCommands(state,commands.get(decision.id),decision);
@@ -180,4 +190,44 @@ export async function reviewAndApply(state,clubId,clock){
 export async function reviewOrder(seed,season,day,clubs){
  need(reviewDays.includes(day),'cadence');
  return (await E.keyedOrder(seed,'management-review',clubs.filter(c=>c.active),c=>c.id,[season,day])).map(c=>c.id);
+}
+
+// One replayable visit per active club and approved review day. All costs
+// accrue against that visit's opening budget; the reducer owns every receipt.
+// H2H pairing remains an explicit separate proxy operation, not a new market
+// frequency assumption. Interrupted visits resume from their actual receipts.
+export async function runManagementCycle(initial,at){
+ need(reviewDays.includes(initial.day),'review cadence');
+ const drained=await drainDueSynthetic(initial,at);
+ let state=drained.state;const commands=[...drained.commands],visits=[];
+ if(drained.status!=='DRAINED')return {...drained,visits};
+ const order=await reviewOrder(state.seed,state.season,state.day,state.clubs);
+ const event=(club,stage)=>({id:'management-review:'+state.season+':'+state.day+':'+club+':'+stage,
+  kind:stage==='begin'?'BEGIN_MANAGEMENT_REVIEW':'COMPLETE_MANAGEMENT_REVIEW',scope:state.scope,seed:state.seed,
+  actor:'SYSTEM',club,at,order:state.lastOrder+1,expectedRevision:state.revision});
+ async function mark(command){
+  const result=await dispatchSynthetic(state,command);
+  need(result.status==='APPLIED','management marker blocked');
+  state=result.state;commands.push(command);
+ }
+ for(const club of order){
+  if(Object.hasOwn(state.receipts,event(club,'complete').id))continue;
+  if(!Object.hasOwn(state.receipts,event(club,'begin').id))await mark(event(club,'begin'));
+  const decisions=[];
+  // Every applied decision consumes a distinct reservation, registration,
+  // renewal, termination, or Academy counter. This is a fail-closed safety
+  // bound derived from the finite input inventory, not a tuning parameter.
+  const bound=4*state.players.length+40;
+  let done=false;
+  for(let i=0;i<bound;i++){
+   const result=await reviewAndApply(state,club,{at,order:state.lastOrder+1});
+   if(result.status==='NO_OP'){done=true;break;}
+   if(result.status!=='APPLIED')return {status:result.status,state,commands,visits,reason:result.reason};
+   need(result.state.revision>state.revision&&result.commands?.length,'review receipt progress');
+   state=result.state;commands.push(...result.commands);decisions.push(result.decision);
+  }
+  if(!done)return {status:'BLOCKED',state,commands,visits,reason:'management review did not converge'};
+  await mark(event(club,'complete'));visits.push({club,decisions});
+ }
+ return {status:'COMPLETE',state,commands,visits,order};
 }

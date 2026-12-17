@@ -299,7 +299,14 @@ export function prepareManagementAlternatives(state,clubId,at,order){
   }
  }
  const publicPlayers=view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null});
- return {view:{...view,players:publicPlayers,prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)},alternatives:allowed,commands};
+ const departures=departureReviewView(state,clubId),byId=new Map(publicPlayers.map(p=>[p.id,p]));
+ const planned=new Map(departures.players.filter(p=>p.sportingClub===clubId&&p.available).map(p=>[p.id,p]));
+ for(const x of state.pending.filter(x=>x.binding&&x.club===clubId&&x.at.season===state.season&&
+  ['academy-sign','free-sign','transfer','loan-start','loan-return'].includes(x.kind))){
+  const p=byId.get(x.player);if(p?.available)planned.set(p.id,p);
+ }
+ return {view:{...view,players:publicPlayers,plannedPlayers:[...planned.values()],
+  rosterPhysical:W.physical(state,clubId)+W.reservedSlots(state,clubId),prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)},alternatives:allowed,commands};
 }
 
 export function preferredContractTerms(age){
@@ -455,6 +462,43 @@ export function prepareExitReview(state,clubId,clock){
   commands.set(id,event);
  }
  return {view:{...view,players:view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null})},rows,commands};
+}
+
+// Process the current snapshot's mandatory events before voluntary reviews.
+// A daily boundary is still owned by ADVANCE_DAY, never by an invented tick.
+export async function drainDueSynthetic(initial,until){
+ W.verifyState(initial);
+ need(initial.day<=55&&Number.isSafeInteger(until)&&until>=initial.lastAt&&
+  until>=C.instant(initial.season,initial.day)&&until<C.instant(initial.season,initial.day+1),'mandatory cutoff horizon');
+ let state=initial;const commands=[];
+ for(;;){
+  const rows=[];
+  for(const x of state.otherPaymentDeadlines.filter(x=>x.season===state.season))rows.push({kind:'SETTLE_DEADLINE',at:x.dueAt,phase:1,key:x.id});
+  for(const x of state.auctions)rows.push({kind:'CLOSE_AUCTION',at:x.deadline,phase:2,opened:x.openedAt,key:x.id,auction:x.id});
+  for(const x of state.rights.filter(x=>x.season===state.season&&x.irrevocable&&!x.credited))rows.push({kind:'CREDIT_RIGHT',at:x.availableAt??C.instant(x.season,x.kind==='participation'?1:56),phase:0,key:x.id,right:x.id});
+  rows.sort((a,b)=>a.at-b.at||a.phase-b.phase||(a.opened??0)-(b.opened??0)||cmp(a.key,b.key));
+  const due=rows[0];
+  if(!due||due.at>until)return {status:'DRAINED',state,commands};
+  if(due.at<state.lastAt||due.at<C.instant(state.season,state.day))return {status:'BLOCKED',state,commands,reason:'mandatory cutoff precedes authoritative snapshot'};
+  const {kind,at,auction,right}=due,order=state.lastOrder+1;
+  const id='mandatory:'+state.season+':'+state.day+':'+order+':'+kind;
+  const event={id,kind,scope,seed:state.seed,actor:'SYSTEM',at,order,expectedRevision:state.revision,
+   ...(auction===undefined?{}:{auction}),...(right===undefined?{}:{right})};
+  const result=await dispatchSynthetic(state,event);
+  if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+  state=result.state;commands.push(event);
+ }
+}
+
+export async function advanceManagedDay(initial){
+ const cutoff=C.instant(initial.season,initial.day+1);
+ const drained=await drainDueSynthetic(initial,cutoff-1);
+ if(drained.status!=='DRAINED')return drained;
+ const state=drained.state,order=state.lastOrder+1;
+ const event={id:'managed-day:'+state.season+':'+state.day,kind:'ADVANCE_DAY',scope,seed:state.seed,
+  actor:'SYSTEM',at:cutoff,order,expectedRevision:state.revision};
+ const result=await dispatchSynthetic(state,event);
+ return {...result,commands:result.status==='APPLIED'?[...drained.commands,event]:drained.commands};
 }
 
 export async function replaySynthetic(initial,commands,expected){
