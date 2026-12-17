@@ -31,7 +31,7 @@ export async function makeGenesisEvidence(seed,revision,result){
   certification:'NOT_CERTIFIED',
   preparation:{status:result.status,stage:result.stage??'ADMISSION',
    reason:result.reason,slot:result.slot??null,detail:result.detail??null},
-  cohort,
+  cohort,structuralReadback:result.structuralReadback??{status:result.stage==='POPULATION_READBACK'?'BLOCKED':'NOT RUN'},
   finance:financeEvidence(result),
   manifestDigest:result.manifestDigest??null,
  };

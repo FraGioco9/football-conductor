@@ -99,7 +99,7 @@ const byText=(a,b)=>a<b?-1:a>b?1:0;
 
 export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
  need(plan.scope===scope&&state.scope===scope&&plan.season===state.season,'bracket scope');
- const tables=new Map(),resolutions=new Map(),fixtures=[],reached=new Map();
+ const tables=new Map(),resolutions=new Map(),fixtures=[],resolvedFixtures=[],reached=new Map();
  const results=new Map(state.results.map(r=>[r.fixtureId,r]));
  need(results.size===state.results.length,'duplicate result');
  async function table(id){
@@ -139,6 +139,7 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
     if(slot.day===throughDay)fixtures.push(fixture);
     const receipt=results.get(fixture.id);
     if(!receipt){need(slot.day===throughDay,'missing earlier knockout receipt');break;}
+    resolvedFixtures.push(fixture);
     need(receipt.scope===scope&&receipt.official===false&&typeof receipt.fixtureDigest==='string','knockout receipt authority');
     need(Array.isArray(receipt.score)&&receipt.score.length===2,'knockout receipt score');
     const deciding=slot.leg===tie.slots.length;
@@ -162,7 +163,7 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
  }
  const completed=plan.ties.every(tie=>resolutions.has(tie.key)&&resolutions.get(tie.key).kind!=='PENDING');
  if(completed&&[...reached.keys()].some(id=>resolutions.get(id+':final:final')?.kind==='BYE')){
-  return {fixtures,resolutions:[...resolutions],completed:false,cups:[],holdReason:'final bye title authority unresolved'};
+  return {fixtures,resolvedFixtures,resolutions:[...resolutions],completed:false,cups:[],holdReason:'final bye title authority unresolved'};
  }
  const cups=[];
  if(completed)for(const [id,bands] of reached){
@@ -171,5 +172,5 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
   if(final.winner)bands.set(final.winner,0);
   cups.push({id,titleholder:final.winner,rows:tables.get(id).map(row=>({id:row.clubId,rank:row.rank,band:bands.get(row.clubId)}))});
  }
- return {fixtures,resolutions:[...resolutions],completed,cups};
+ return {fixtures,resolvedFixtures,resolutions:[...resolutions],completed,cups};
 }

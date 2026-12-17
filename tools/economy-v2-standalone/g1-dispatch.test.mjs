@@ -3,7 +3,7 @@ import test from 'node:test';
 import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
 import {bootstrapClubs,digest} from './genesis.mjs';
 import {dispatchSynthetic,replaySynthetic,runManagedTransition} from './runtime.mjs';
-import {projectMembership} from './season-opening.mjs';
+import {projectMembership,verifyLeagueInventory} from './season-opening.mjs';
 
 const C=globalThis.ECOV2;
 const scope='synthetic-CC-only';
@@ -384,6 +384,9 @@ test('D07/TIMEG integrated transition replays and rejects a rehashed career proj
  const {state}=await fixture(),done=await runManagedTransition(state);
  assert.equal(done.status,'COMPLETE');assert.equal(done.state.season,2);assert.equal(done.state.day,1);
  assert.deepEqual(done.commands.map(c=>c.kind),['SETTLE_ANNUAL','OPEN_SEASON']);
+ assert.equal((await verifyLeagueInventory(done.state)).fixtures.length,3984);
+ const badLeague=structuredClone(done.state);badLeague.leagueAuthority.participantsHash='wrong';
+ await assert.rejects(verifyLeagueInventory(badLeague),/league participants hash/);
  assert.equal((await replaySynthetic(state,done.commands,await digest(done.state))).status,'MATCH');
  const closed=await dispatchSynthetic(state,done.commands[0]);
  const forged=structuredClone(closed.state),{digest:old,...body}=forged.nextSeasonProjection;

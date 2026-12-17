@@ -564,6 +564,7 @@ function openSeason(s,e,prepared,fx){
   mode:"regulation",neutral:false})));
  s.coverageByDay=structuredClone(plan.coverageByDay);
  s.lastSeasonClose={season:at.season-1,competitionDigest:s.knockoutClose.digest,openingDigest:plan.digest};
+ s.leagueAuthority={season:at.season,source:plan.digest,bindings:structuredClone(plan.membership.bindings),participantsHash:plan.participantsHash,rulesHash:plan.schedule.rulesHash,calendarHash:plan.calendarHash};
  s.knockoutClose=null;s.nextSeasonProjection=null;s.nextSeasonRoster=null;
  s.resultsComplete=false;s.rewardsComplete=false;s.accountingClosed=false;
  return {status:"OK"};

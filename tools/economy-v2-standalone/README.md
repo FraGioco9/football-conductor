@@ -146,3 +146,29 @@ or management state; generated S0 admission checks actual identity/provenance,
 ordinary salary and maturation binding. This is not a substitute for independent
 generated-population certification. No D05F waiver, A3 fallback, live retained
 inventory, commercial operation or calibration.
+
+## Consolidated Phase 1 functional evidence boundary
+
+Generated S0 preparation now retains the complete private synthetic inventory
+and empirical observations for deterministic pairing readback, including actual
+mature-profile hashes and immutable retained career fields. A structural
+mismatch reports BLOCKED; arithmetic HOLD never opens a world. The public S0
+evidence report exports aggregate structural and financial results only.
+Admitted worlds can select the already approved nested 0/25/50/100% human
+share without mutating the sealed opening economics; replay records that
+scenario. Ledger-only fixtures remain explicitly restricted.
+
+For admitted worlds G55/G56 rederive the league schedule and every actual
+knockout receipt, including absent reserve legs, from canonical membership
+and result data. G1 verifies the same close and projection; subsequent seasons
+retain the prior opening's league binding authority. The explicit finite
+`runManagedSequence` combines day and transition steps, returns the committed
+prefix on HOLD, and does not synthesize missing sporting results.
+
+Bounded tests additionally compare 55/45 allocations and the pinned XP writer
+across all primary roles and training programs. The D07 runner reports actual
+mapped/unmapped decisions and fails if any of the 38 behavioral IDs lacks a
+mapping. Mapping and fixture PASS do not constitute independent full D07
+certification. Full generated S0 exact-revision execution, ordinary A3,
+financial admission, and long campaigns retain their separate boundaries.
+No tuning, commercial activation, real retained inventory, or game deployment.

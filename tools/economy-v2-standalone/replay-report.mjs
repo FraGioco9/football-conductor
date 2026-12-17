@@ -20,12 +20,12 @@ export async function makeReplayReport(input,revision){
   'Formato, perimetro o revisione del replay incompatibili');
  need(input.genesis?.scope===scope&&Array.isArray(input.commands)&&sha.test(input.expectedDigest),
   'Manifest, comandi o digest atteso mancanti');
- const initial=await openGenesis(input.genesis);
+ const initial=await openGenesis(input.genesis,{humanShare:input.humanShare??0});
  const replay=await replaySynthetic(initial,input.commands,input.expectedDigest);
  const actual=await digest(replay.state);
  const report={
   schema:'ecov2-offline-replay-report-v1',scope,revision,manifestDigest:input.genesis.manifestDigest,
-  fixtureKind:initial.fixtureKind??null,initialDigest:await digest(initial),commandsDigest:await digest(input.commands),
+  fixtureKind:initial.fixtureKind??null,humanShare:input.humanShare??0,initialDigest:await digest(initial),commandsDigest:await digest(input.commands),
   expectedDigest:input.expectedDigest,actualDigest:actual,status:replay.status,reason:replay.reason??null,
   requestedCommands:input.commands.length,receipts:Object.keys(replay.state.receipts).length,
   final:{season:replay.state.season,day:replay.state.day,revision:replay.state.revision},

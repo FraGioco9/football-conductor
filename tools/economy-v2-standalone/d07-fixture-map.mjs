@@ -44,12 +44,15 @@ export const fixtures=[
   ['D07/D02E admits a mature profile above both age-16 generation limits',['D02E','D07C']],
   ['D07/D02G checks opening contract durations and unsponsored salary anchors',['D02G']],
   ['D07/D07F assigns nested human proxy cohorts without changing opening economics or inactive clubs',['D07F','D06A','D01C']],
+  ['D07/D02F readback binds empirical profiles and preserves every retained career field',['D02F','D02E','D07C','G0-R-E1']],
+  ['D07/D07D verifies 55 Natural and 45 Training allocations across all roles without an A3 fallback',['D07D','TIMEB','TIMEF']],
  ]],
  ['knockout-adapter.test.mjs',[
   ['D07/D04B rejects a malformed administrative league receipt before seeding',['D04B','G0-R-B1']],
   ['D07/D04C preserves bye advancement and both finalist rewards without a title',['D04C','G0-R-B1']],
   ['D07/D04C rejects malformed scores on deciding knockout receipts',['D04C','G0-R-B1']],
   ['D07/D01E keeps a final bye on HOLD without inferring the title',['D01E']],
+  ['D07/D01E seals the complete canonical season and rejects rehashed points and extra legs',['D01E','D04A','D04B','D04C','D07E']],
  ]],
  ['maturation-cohort.test.mjs',[
   ['empirical samples are permuted within age, role and tier without replacement',['D02E']],
@@ -80,6 +83,7 @@ export const fixtures=[
   ['D07/D07E managed day stops on missing sporting authority and replays lawful daily prefix',['D07E','D07G','TIMEF']],
   ['D07/D06F exercises an existing human option through a guarded forward-roster decision',['D05E','D06A','D06F','D07E']],
   ['D07/D06F consensual early return protects borrower depth and applies only at the next snapshot',['D05E','D06A','D06F','D06G','D07E']],
+  ['D07/D07E finite managed sequence returns the exact committed prefix on HOLD',['D07E','D07G','TIMEG']],
   ['H2H proxy confirms a lawful transfer with an independent seller check',['D06A','D06C','G0-R-F1']],
   ['private aptitude and progression perturbations leave equal guard inputs and policy decisions unchanged',['D06B']],
  ]],
@@ -90,10 +94,14 @@ export const fixtures=[
 
 export const limits={
  D01D:'Administrative or automatic reactivation is rejected. Authorized admission remains outside the standalone runtime.',
- D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distributions remain NOT RUN.',
+ D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distribution certification remains open.',
  D02E:'An age-30 fixture reaches suitability 97 through canonical maturation. Full S0 population evidence is reported separately.',
  D05F:'Historical four-seed generated-population audit reached D05F and returned HOLD 4/4; no exact-revision admission is certified by these fixtures.',
- D07C:'Full S0 generated-population certification remains open.',
+ D07C:'Structural readback checks retained inventory and every assigned empirical profile. Full generated-population exact-revision run remains open.',
+ D07D:'All 14 roles, 55 Natural days, 45 Training days and 23 programs are exercised on bounded fixtures; ordinary A3 and full independent progression certification remain open.',
+ D07F:'Campaign execution deferred until financial admission and all required authority; fixture cohort selection is not a campaign.',
+ D07H:'No final certification or G3 approval is implied by fixture PASS.',
+ D08A:'Commercial/EUR circuit is outside the standalone CC-only scope.',D08B:'CC purchase is disabled; no commercial activation.',D08C:'EUR Academy pricing is outside scope.',D08D:'Licenses are outside scope.',D08E:'EUR commission is outside scope.',D08F:'Commercial comparison is outside scope.',D08G:'Commercial conditions are outside scope.',D08H:'Legal/fiscal/PSP activation is outside scope.',
  D07G:'The desktop file replay has separate Chromium evidence in General.',
  'G0-R-A3':'Ordinary Sporting Experience remains deferred.',
 };

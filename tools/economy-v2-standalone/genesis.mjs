@@ -220,14 +220,61 @@ export async function prepareGenesis(seed,inventory,registration){
  const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
  const {fixtures,coverageByDay}=await openingSport(seed);
  const status=admission.status==='ADMISSION_ARITHMETIC_OK'&&missing.length===0?'SYNTHETIC_ADMISSION_ARITHMETIC_OK':'HOLD';
- const body={scope,version:cfg.version,seed,generation,clubs,slots,players,rights,fixtures,coverageByDay,cohortEvidence,inventoryDigest:inventory.inventoryDigest,admission,sourcePins:cfg.pins,registrationDigest:await digest({scope,slotIds:[...regs].sort(cmp)}),missingPortraitAuthority:missing,status,reason:status==='HOLD'?'S0 finance or provenance HOLD':'arithmetic admission only; no Gate2 certification'};
+ const body={scope,version:cfg.version,seed,generation,clubs,slots,players,rights,fixtures,coverageByDay,cohortEvidence,
+  cohortObservations:observations,retainedInventory:structuredClone(inventory),inventoryDigest:inventory.inventoryDigest,admission,sourcePins:cfg.pins,registrationDigest:await digest({scope,slotIds:[...regs].sort(cmp)}),missingPortraitAuthority:missing,status,reason:status==='HOLD'?'S0 finance or provenance HOLD':'arithmetic admission only; no Gate2 certification'};
+ // A financially held generated population must still pass structural readback.
+ try{await verifyGenesisAuthority(body);}catch(error){
+  return {status:'BLOCKED',stage:'POPULATION_READBACK',reason:'generated population authority mismatch',detail:String(error?.message??error),cohortEvidence,clubs,players,rights,admission};
+ }
+ body.structuralReadback={status:'PASS',players:players.length,retained:slots.filter(slot=>slot.source==='retained').length,newPlayers:slots.filter(slot=>slot.source==='new').length};
  return {...body,manifestDigest:await digest(body)};
 }
+// Readback of the complete retained inventory and empirical pairing.
+// This validates actual payloads, not an independent rerun of progression.
+export async function verifyPopulationBindings(seed,planned,observations,inventory,players,bindings){
+ const retained=await validateInventory(inventory),ordered=[...planned].sort((a,b)=>cmp(a.id,b.id));
+ need(Array.isArray(observations)&&observations.length===ordered.length&&players.length===ordered.length&&bindings.length===ordered.length,'population binding cardinality');
+ const sourceSlots=new Map(ordered.map(slot=>[slot.id,slot]));
+ for(const row of observations){
+  const slot=sourceSlots.get(row.id);
+  need(slot&&row.age===slot.age&&row.role===slot.role&&row.tier===slot.tier&&row.generationTarget===await targetFor(seed,slot)&&
+   typeof row.profileDigest==='string'&&/^[a-f0-9]{64}$/.test(row.profileDigest),'maturation observation source');
+ }
+ const strata=cohortStrata(observations),references=await assignReferenceObservations(ordered,strata,(rows,key,purpose)=>
+  E.keyedOrder(seed,'maturation-reference',rows,row=>row.id,[key,purpose]));
+ const quality=new Map(retained.map(p=>[p.id,Math.round(suitability(p))]));
+ const match=E.retainedFirst(ordered,retained,(p,slot)=>retainedFitsSlot(p,slot,references.get(slot.id),quality.get(p.id)));
+ need(match.status==='MATCHED_NOT_ADMITTED','retained matching authority');
+ const bySlot=new Map(bindings.map(slot=>[slot.id,slot])),byPlayer=new Map(players.map(p=>[p.id,p]));
+ need(bySlot.size===ordered.length&&byPlayer.size===ordered.length,'population binding identity');
+ const mutable=new Set(['salaryFactor','contract','owner','sportingClub','everContract','registered','continuity','introduced']);
+ const immutable=p=>Object.fromEntries(Object.entries(p).filter(([k])=>!mutable.has(k)));
+ let numericId=Math.max(0,...retained.map(p=>p.numericId));
+ for(const slot of match.slots){
+  const binding=bySlot.get(slot.id),player=byPlayer.get(binding?.playerId),ref=references.get(slot.id).observation;
+  need(binding&&player&&binding.source===slot.source&&binding.referenceDigest===await digest(ref),'population pairing authority');
+  if(slot.source==='retained'){
+   need(player.id===slot.player.id&&E.serialize(immutable(player))===E.serialize(immutable(slot.player)),'retained immutable career authority');
+  }else{
+   need(player.numericId===++numericId&&player.developmentAptitude===ref.aptitude&&Math.round(suitability(player))===ref.target,'new profile assignment authority');
+   const profile={attributes:player.attributes,secondary_positions:player.secondaryRoles,preferred_foot:player.foot,height_cm:player.height};
+   need(await digest(profile)===ref.profileDigest,'maturation profile authority');
+  }
+  byPlayer.delete(player.id);
+ }
+ need(byPlayer.size===0,'unbound population player');
+ return {model:'empirical-age-role-tier-v2',scope,observations:observations.length,maximumAge16GeneratorTarget:maximumPrimaryTarget,
+  maturedAboveAge16GeneratorTarget:observations.filter(row=>row.age>16&&row.target>maximumPrimaryTarget).length,
+  digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
+  strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
+}
+
 export async function verifyGenesisAuthority(body){
  const {seed}=body;
  need(body.scope===scope&&body.version===cfg.version&&
   body.generation===`ECOV2-CC-SYN-v1:${seed}`,'S0 scope or generation');
  const ledgerOnly=body.fixtureKind==='ledger-only';
+ need(!ledgerOnly||body.cohortObservations===undefined&&body.retainedInventory===undefined,'ledger-only fixture scope');
  need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');
  need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
  const clubs=bootstrapClubs();
@@ -244,6 +291,11 @@ export async function verifyGenesisAuthority(body){
   Array.isArray(body.players)&&body.players.length===slots.length,'S0 slot count');
  const expectedSlots=new Map(slots.map(slot=>[slot.id,slot]));
  const players=new Map(body.players.map(player=>[player.id,player]));
+ if(!ledgerOnly){
+  need(body.retainedInventory?.inventoryDigest===body.inventoryDigest,'retained inventory binding');
+  const evidence=await verifyPopulationBindings(seed,slots,body.cohortObservations,body.retainedInventory,body.players,body.slots);
+  need(E.serialize(evidence)===E.serialize(body.cohortEvidence),'maturation cohort evidence');
+ }
  const registered=[];
  for(const slot of body.slots){
   const expected=expectedSlots.get(slot.id),player=players.get(slot.playerId);
@@ -253,6 +305,9 @@ export async function verifyGenesisAuthority(body){
   need(player.owner===slot.club&&player.primaryRole===slot.role&&player.age===slot.age&&
    player.originTier===slot.originTier&&player.contract?.term===slot.term&&
    player.contract.annual===slot.annual,'S0 player binding: '+slot.id);
+  need(player.sportingClub===slot.club&&player.active===true&&typeof player.available==='boolean'&&(slot.source==='retained'||player.available===true)&&player.loan===null&&
+   typeof player.registered==='boolean'&&player.contract.startSeason===1&&player.contract.startDay===1&&player.contract.endSeason===slot.term,
+   'S0 opening affiliation authority');
   need(slot.source==='retained'&&player.id.startsWith('retained:')||
    slot.source==='new'&&player.id===`synthetic:${body.generation}:${player.numericId}`&&
    player.originTier===slot.plannedTier,'S0 source binding: '+slot.id);

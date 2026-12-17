@@ -75,6 +75,14 @@ const trace=[...decisions.values()].map(({id,source,approval,matrix38,status,tes
   cases.some(row=>row.result==='PASS')?'PARTIAL':status==='BLOCKED'?'BLOCKED':'NOT RUN';
  return {id,source,approval,matrix38:matrix38===true,evidence,limit:limits[id]??null,cases};
 });
+// Traceability is deliberately not synonymous with certification. Enforce
+// complete mapping of the behavioral matrix while exposing all other gaps.
+const traceSummary={rows:trace.length,mapped:trace.filter(row=>row.cases.length>0).length,
+ matrixRows:trace.filter(row=>row.matrix38).length,matrixMapped:trace.filter(row=>row.matrix38&&row.cases.length>0).length,
+ byEvidence:Object.fromEntries(['PARTIAL','FAIL','BLOCKED','NOT RUN'].map(status=>[status,trace.filter(row=>row.evidence===status).length])),
+ unmapped:trace.filter(row=>!row.cases.length).map(row=>row.id),
+ outsideStandalone:trace.filter(row=>/^D08[A-H]$/.test(row.id)).map(row=>row.id),deferred:['G0-R-A3']};
+ if(traceSummary.matrixRows!==38||traceSummary.matrixMapped!==38)throw Error('Behavioral matrix fixture mapping incomplete');
 const fileEvidence=async path=>({
  path,gitObject:sources.get(path),
  sha256:createHash('sha256').update(await readFile(resolve(workspace,path))).digest('hex'),
@@ -97,7 +105,7 @@ if(browserManifestPath){
 }
 const body={schema:'ecov2-d07-fixtures-v1',scope:manifest.scope,revision,tree,node:process.version,
  certification:'NOT_CERTIFIED',suite:{status:successful&&!missing?'PASS':'FAIL',totals},
- verifiedSources:sources.size,dependencies:{nodeInputs,browser},trace};
+ verifiedSources:sources.size,dependencies:{nodeInputs,browser},traceSummary,trace};
 const evidenceDigest=createHash('sha256').update(JSON.stringify(body)).digest('hex');
 process.stdout.write(JSON.stringify({...body,evidenceDigest},null,2)+'\n');
 if(!successful||missing)process.exitCode=2;

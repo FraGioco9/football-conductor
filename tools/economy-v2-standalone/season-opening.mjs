@@ -2,7 +2,7 @@ import approval from '../../backend/catalogues/season-1.approval.json' with {typ
 import {buildSeasonCalendarEvidence} from './calendar-adapter.ts';
 import {buildTrustedSeasonSchedule} from './schedule-adapter.ts';
 import {canonicalHash} from './source-hash.ts';
-import {digest,seasonalFactor} from './genesis.mjs';
+import {digest,openingSport,seasonalFactor} from './genesis.mjs';
 import {clubUnits,compareRanked,domesticUnits,internationalUnits} from '../../backend/src/domain/qualification/coefficients.ts';
 
 const scope='synthetic-CC-only';
@@ -112,6 +112,37 @@ function verifyClosingMembership(state,close){
   need(games.length===72&&new Set(games.map(f=>f.id)).size===72&&members.size===24&&cup.rows.every(row=>members.has(row.id)),
    'closing international schedule membership');
  }
+}
+
+// Re-derive the exact initial-league fixtures and marker coverage for the
+// admitted season. The prior G1 projection owns later-season participants.
+export async function verifyLeagueInventory(state){
+ const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
+ let expected;
+ if(state.season===1)expected=await openingSport(state.seed);
+ else{
+  const authority=state.leagueAuthority;
+  need(authority?.season===state.season&&authority.source===state.lastSeasonClose?.openingDigest&&
+   authority.rulesHash===approval.manifest.rulesHash,'opening league authority');
+  const bindings=authority.bindings.map(binding=>{
+   const rule=approval.manifest.bindings.find(row=>row.competitionId===binding.competitionId);
+   need(rule,'league binding rule');return {...binding,rulesVersion:rule.rulesVersion};
+  });
+  const participantsHash=await canonicalHash([...bindings].sort((a,b)=>a.competitionId<b.competitionId?-1:1)
+   .map(row=>({competitionId:row.competitionId,clubIds:[...row.clubIds].sort()})));
+  need(participantsHash===authority.participantsHash,'league participants hash');
+  const seed=Array.from(await C.streamDigest(state.seed,'sport-fixtures',[state.season],0),b=>b.toString(16).padStart(2,'0')).join('');
+  const schedule=await buildTrustedSeasonSchedule({bindings,participantsHash,rulesHash:authority.rulesHash},seed,state.season);
+  const calendar=await buildSeasonCalendarEvidence(state.season);
+  need(schedule.calendarHash===authority.calendarHash&&calendar.calendarHash===authority.calendarHash,'league calendar authority');
+  expected={fixtures:schedule.fixtures.map(f=>({id:f.id,scope,season:state.season,day:f.day,competitionId:f.competitionId,marker:f.marker,round:f.round,home:f.homeClubId,away:f.awayClubId,mode:'regulation',neutral:false})),
+   coverageByDay:JSON.parse(calendar.calendarJson).days.map(day=>({day:day.day,complete:day.events.every(e=>/^(?:N(?:0[1-9]|[12][0-9]|30)|I0[1-6])$/.test(e.marker)),markers:day.events.map(e=>e.marker)}))};
+ }
+ const actual=state.fixtures.filter(f=>f.season===state.season&&f.mode==='regulation');
+ const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+ need(E.serialize([...actual].sort(byId))===E.serialize([...expected.fixtures].sort(byId))&&
+  E.serialize(state.coverageByDay)===E.serialize(expected.coverageByDay),'authoritative league fixture inventory');
+ return expected;
 }
 
 export async function prepareNextSeason(state,close){

@@ -38,7 +38,9 @@ try{
  assert.equal(d07.suite.totals.todo,0);
  assert.equal(d07.suite.totals.passed,d07.suite.totals.tests);
  console.log('ECOV2_STANDALONE_SUITE '+JSON.stringify({revision,tree:manifest.tree,totals:d07.suite.totals,
-  traceRows:d07.trace.length,matrixRows:d07.trace.filter(row=>row.matrix38).length,certification:d07.certification}));
+  traceRows:d07.trace.length,matrixRows:d07.trace.filter(row=>row.matrix38).length,certification:d07.certification,traceSummary:d07.traceSummary}));
+ assert.equal(d07.traceSummary.matrixMapped,38);
+ assert.equal(d07.certification,'NOT_CERTIFIED');
  assert.equal(d07.dependencies.browser.htmlSha256,manifest.htmlSha256);
  console.log('ECOV2_DEPENDENCY_CLOSURE '+JSON.stringify({
   revision,tree:manifest.tree,node:d07.node,nodeInputs:d07.dependencies.nodeInputs.length,

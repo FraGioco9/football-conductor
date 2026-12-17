@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openingSport} from './genesis.mjs';
-import {dispatchSynthetic} from './runtime.mjs';
+import {bootstrapClubs,digest,openingSport} from './genesis.mjs';
+import {deriveClosingSeal,dispatchSynthetic,verifyClosingSeal} from './runtime.mjs';
 import {leagueForfeitScore,planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 
 const scope='synthetic-CC-only';
@@ -22,11 +22,12 @@ async function openingCup(all=false){
  const plan=all?canonical:{...canonical,ties:canonical.ties.filter(tie=>tie.competitionId==='int-1')};
  return {plan,state:{scope,season:1,fixtures,results:fixtures.map(fixture=>award(fixture,'double-forfeit'))}};
 }
-async function resolveCup(plan,state,doubleTies){
+async function resolveCup(plan,state,doubleTies,recordFixtures=false){
  for(const day of [...new Set(plan.ties.flatMap(tie=>tie.slots.map(slot=>slot.day)))].sort((a,b)=>a-b)){
   const projection=await resolveKnockoutDay(plan,state,tableSeed,day);
   for(const fixture of projection.fixtures){
    state.results.push(award(fixture,doubleTies.has(fixture.tieKey)?'double-forfeit':'away-forfeit'));
+   if(recordFixtures)state.fixtures.push(fixture);
   }
  }
  return resolveKnockoutDay(plan,state,tableSeed,55);
@@ -108,4 +109,29 @@ test('D07/D01E keeps a final bye on HOLD without inferring the title',async()=>{
  assert.equal(blocked.state,state);
  assert.equal(state.day,55);
  assert.deepEqual(state.receipts,{});
+});
+
+
+test('D07/D01E seals the complete canonical season and rejects rehashed points and extra legs',async()=>{
+ const {plan,state}=await openingCup(true),sport=await openingSport(seed);
+ Object.assign(state,{seed,day:55,clubs:bootstrapClubs(),coverageByDay:sport.coverageByDay});
+ const chosen=state.fixtures.find(f=>f.competitionId==='IT-1'),index=state.results.findIndex(r=>r.fixtureId===chosen.id);
+ state.results[index]=award(chosen,'away-forfeit');
+ const projection=await resolveCup(plan,state,new Set(plan.ties.map(t=>t.key)),true);
+ assert.equal(projection.completed,true);
+ const close=await deriveClosingSeal(state);state.knockoutClose=close;
+ assert.equal(close.domestic.length,16);assert.equal(close.cups.length,2);
+ const domestic=close.domestic.find(t=>t.id==='IT-1');
+ assert.equal(domestic.rows.find(r=>r.id===chosen.home).points,3n);
+ assert.equal(domestic.rows.reduce((sum,r)=>sum+r.points,0n),3n);
+ assert.equal(close.domestic.filter(t=>t.id!=='IT-1').flatMap(t=>t.rows).reduce((sum,r)=>sum+r.points,0n),0n);
+ assert.ok(close.cups.every(c=>c.titleholder===null));
+ assert.deepEqual(await verifyClosingSeal(state),close);
+ const changed=structuredClone(state),{digest:old,...body}=changed.knockoutClose;
+ body.domestic[0].rows[0].points++;changed.knockoutClose={...body,digest:await digest(body)};
+ await assert.rejects(verifyClosingSeal(changed),/closing seal differs/);
+ const extra=structuredClone(state);extra.fixtures.push({...extra.fixtures.find(f=>f.tieKey),id:'unplayed-reserve-leg'});
+ await assert.rejects(deriveClosingSeal(extra),/closing complete fixture inventory/);
+ const changedLeague=structuredClone(state);changedLeague.fixtures[0].day++;
+ await assert.rejects(deriveClosingSeal(changedLeague),/authoritative league fixture inventory/);
 });

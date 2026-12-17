@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,recordManagedFixtures,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareOptionReview,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
+import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,recordManagedFixtures,runManagedTransition,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareOptionReview,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -302,6 +302,7 @@ export async function runBilateralCycle(initial,at,pairs){
 
 export async function runManagedDay(initial,{reviewAt,resultAt,bilateral=[]}){
  need(Number.isSafeInteger(reviewAt)&&Number.isSafeInteger(resultAt)&&reviewAt<=resultAt,'managed day clock');
+ if(!initial.coverageByDay?.some(row=>row.day===initial.day))return {status:'BLOCKED',state:initial,commands:[],reason:'calendar marker authority missing'};
  let state=initial;const commands=[];
  const stages=[s=>reviewDays.includes(s.day)?runManagementCycle(s,reviewAt):runUrgentManagement(s,reviewAt)];
  if(bilateral.length)stages.push(s=>runBilateralCycle(s,reviewAt,bilateral));
@@ -311,4 +312,28 @@ export async function runManagedDay(initial,{reviewAt,resultAt,bilateral=[]}){
   if(!['COMPLETE','APPLIED'].includes(result.status))return {status:result.status,state,commands,reason:result.reason};
  }
  return {status:'COMPLETE',state,commands};
+}
+
+// Ordered finite day/transition plan, not an automatically authorized
+// campaign. Each step consumes the existing canonical dispatcher and stops
+// at the first missing authority. No schedule or sporting result is invented.
+export async function runManagedSequence(initial,steps){
+ need(Array.isArray(steps)&&steps.length>0,'explicit managed sequence plan');
+ let season=initial.season,day=initial.day;
+ for(const step of steps){
+  need(step.season===season&&step.day===day,'managed sequence continuity');
+  if(day===56){need(step.reviewAt===undefined&&step.resultAt===undefined&&!step.bilateral?.length,'transition has no voluntary plan');season++;day=1;}
+  else{
+   need(Number.isSafeInteger(step.reviewAt)&&Number.isSafeInteger(step.resultAt)&&step.reviewAt>=C.instant(season,day)&&
+    step.resultAt>=step.reviewAt&&step.resultAt<C.instant(season,day+1),'managed sequence receipt clock');day++;
+  }
+ }
+ let state=initial;const commands=[],completed=[];
+ for(const step of steps){
+  const result=step.day===56?await runManagedTransition(state):await runManagedDay(state,step);
+  state=result.state;commands.push(...result.commands??[]);
+  if(result.status!=='COMPLETE')return {status:result.status,state,commands,completed,blockedAt:{season:step.season,day:step.day},reason:result.reason};
+  completed.push({season:step.season,day:step.day});
+ }
+ return {status:'COMPLETE',state,commands,completed};
 }

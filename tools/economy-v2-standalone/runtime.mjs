@@ -3,8 +3,8 @@ import {ATTRIBUTES,calculatePositionSuitability} from '../../backend/src/players
 import {applyAttributeXP,initializeProgression} from '../../backend/src/domain/progression/attribute-xp.ts';
 import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {dailySynthetic,administrativeB1,generateAcademyCandidate,syntheticPortrait,initializeSynthetic,syntheticDraw} from './canonical-adapters.mjs';
-import {auditGenesisFinance,digest,seasonalFactor,verifyGenesisAuthority} from './genesis.mjs';
-import {openingRanks,prepareNextSeason} from './season-opening.mjs';
+import {assignHumanShare,auditGenesisFinance,digest,seasonalFactor,verifyGenesisAuthority} from './genesis.mjs';
+import {openingRanks,prepareNextSeason,verifyLeagueInventory} from './season-opening.mjs';
 import {rankLeagueTable} from './standings-adapter.ts';
 import {leagueForfeitScore,planKnockoutCalendar,resolveKnockoutDay} from './knockout-adapter.mjs';
 import './domain.js';
@@ -104,10 +104,10 @@ function lineup(s,club,requested){
  if(requested!==undefined){need(E.serialize(requested)===E.serialize(xi),'frozen reference lineup mismatch');}
  return {eligible:eligible.length,xi:xi.map(x=>{const p=find(s.players,x.id);return {...x,registered:p.registered,available:p.available,affiliationVerified:p.sportingClub===club,strength:suit(p,x.role)};}),bench};
 }
-async function bracketForDay(s){
+async function bracketForDay(s,throughDay=s.day){
  const plan=await planKnockoutCalendar(s.season);
  const seed=hex(await C.streamDigest(s.seed,'sport-fixtures',[s.season],0));
- const projection=await resolveKnockoutDay(plan,s,seed);
+ const projection=await resolveKnockoutDay(plan,s,seed,throughDay);
  return {...projection,calendarHash:plan.calendarHash};
 }
 async function fixturePrepared(s,e){
@@ -149,6 +149,25 @@ async function domesticClosingTables(state){
  }
  return tables;
 }
+// Close only a complete canonical league/knockout receipt inventory. No
+// supplied hash, unplayed reserve leg, or orphan result can create a title.
+export async function deriveClosingSeal(state){
+ const league=await verifyLeagueInventory(state),bracket=await bracketForDay(state,55);
+ need(bracket.completed,'closing bracket authority: '+(bracket.holdReason??'incomplete'));
+ const expected=[...league.fixtures,...bracket.resolvedFixtures].sort((a,b)=>cmp(a.id,b.id));
+ const actual=state.fixtures.filter(f=>f.season===state.season).sort((a,b)=>cmp(a.id,b.id));
+ need(E.serialize(expected)===E.serialize(actual),'closing complete fixture inventory');
+ const ids=new Set(expected.map(f=>f.id)),current=state.results.filter(r=>r.fixtureId.startsWith('season:'+state.season+':'));
+ need(current.length===ids.size&&new Set(current.map(r=>r.fixtureId)).size===ids.size&&current.every(r=>ids.has(r.fixtureId)),'closing complete result inventory');
+ const cups=bracket.cups.map(cup=>({...cup,rewards:C.cupRewards(cup.id,cup.rows)}));
+ const close={scope,season:state.season,calendarHash:bracket.calendarHash,resolutions:bracket.resolutions,cups,domestic:await domesticClosingTables(state)};
+ return {...close,digest:await digest(close)};
+}
+export async function verifyClosingSeal(state){
+ const close=await deriveClosingSeal(state);
+ need(E.serialize(close)===E.serialize(state.knockoutClose),'closing seal differs from authoritative results');
+ return close;
+}
 export async function dispatchSynthetic(state,event){
  W.verifyState(state);need(event.scope===scope&&event.seed===state.seed,'synthetic command');
  if(state.fixtureKind==='ledger-only'&&event.kind!=='CREDIT_RIGHT')return {status:'BLOCKED',state,reason:'ledger-only fixture cannot enter the sporting or management runtime'};
@@ -171,7 +190,7 @@ export async function dispatchSynthetic(state,event){
    if(state.day===55){
     const cups=bracket.cups.map(cup=>({...cup,rewards:C.cupRewards(cup.id,cup.rows)}));
     const close={scope,season:state.season,calendarHash:bracket.calendarHash,resolutions:bracket.resolutions,cups,domestic:await domesticClosingTables(state)};
-    prepared.knockoutClose={...close,digest:await digest(close)};
+    prepared.knockoutClose=state.fixtureKind===null?await deriveClosingSeal(state):{...close,digest:await digest(close)};
    }
   }
   break;
@@ -186,6 +205,7 @@ export async function dispatchSynthetic(state,event){
   const {digest:expected,...body}=opening;
   const {digest:closeDigest,...closeBody}=state.knockoutClose;
   need(await digest(body)===expected&&await digest(closeBody)===closeDigest&&opening.source===closeDigest,'opening digest');
+  if(state.fixtureKind===null)await verifyClosingSeal(state);
   const canonical=await prepareNextSeason(state,state.knockoutClose);
   need(E.serialize(canonical)===E.serialize(opening),'opening projection authority');
   const closingReceipts=Object.values(state.receipts).filter(r=>{
@@ -206,6 +226,7 @@ export async function dispatchSynthetic(state,event){
    return {status:'BLOCKED',state,reason:'competition close unavailable'};
   const {digest:expected,...body}=state.knockoutClose;
   need(await digest(body)===expected,'competition seal digest');
+  if(state.fixtureKind===null)await verifyClosingSeal(state);
   const opening=await prepareNextSeason(state,state.knockoutClose);
   prepared=stamp(state,event,'annual-close',{digest:expected,opening});
   break;
@@ -591,11 +612,18 @@ export async function replaySynthetic(initial,commands,expected){
  return {status:expected===actual?'MATCH':'MISMATCH',expected,actual,state,evidence};
 }
 
-export async function openGenesis(manifest){
+export async function openGenesis(manifest,{humanShare=0}={}){
  const {manifestDigest,...body}=manifest;
  need(await digest(body)===manifestDigest&&manifest.status==='SYNTHETIC_ADMISSION_ARITHMETIC_OK','S0 manifest digest/admission');
  const actual=auditGenesisFinance(body);
  need(actual.status==='ADMISSION_ARITHMETIC_OK'&&E.serialize(actual)===E.serialize(body.admission),'S0 financial admission readback');
  await verifyGenesisAuthority(body);
- return W.createAdmittedWorld(manifest);
+ need(C.config.humanShares.includes(humanShare)&&(!body.fixtureKind||humanShare===0),'opening management scenario authority');
+ const state=W.createAdmittedWorld(manifest);
+ if(humanShare!==0){
+  state.clubs=await assignHumanShare(state.seed,state.clubs,humanShare);
+  state.clubs=state.clubs.map(c=>({...c,managementAssignment:c.management}));
+ }
+ W.verifyState(state);
+ return state;
 }

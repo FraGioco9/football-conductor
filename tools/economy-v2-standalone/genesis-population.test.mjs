@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {COUNTRIES} from '../../backend/src/players-generator-core.mjs';
-import {assignHumanShare,bootstrapClubs,digest,matureReference,prepareNewPlayer,seasonalFactor} from './genesis.mjs';
+import {ATTRIBUTES,COUNTRIES} from '../../backend/src/players-generator-core.mjs';
+import {seasonProgressionBudgets,createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
+import {TRAINING_PROGRAMS} from '../../backend/src/domain/progression/training-catalog.ts';
+import {applyAttributeXP} from '../../backend/src/domain/progression/attribute-xp.ts';
+import {planDailyProgressionAllocations} from './daily-adapter.ts';
+import {dailySynthetic,initializeSynthetic,ordinarySporting,syntheticDraw} from './canonical-adapters.mjs';
+import {assignHumanShare,bootstrapClubs,digest,matureReference,prepareNewPlayer,seasonalFactor,verifyPopulationBindings} from './genesis.mjs';
 
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
 const seed=52841542;
@@ -143,4 +148,63 @@ test('D07/D07F assigns nested human proxy cohorts without changing opening econo
   assert.deepEqual(reordered.filter(c=>c.management==='HUMAN').map(c=>c.id).sort(),[...selected].sort());
   previous=selected;
  }
+});
+
+
+test('D07/D02F readback binds empirical profiles and preserves every retained career field',async()=>{
+ const slot={id:'IT-1/001',club:'IT-1',age:16,role:'GK',tier:4};
+ const [lo,hi]=C.config.economy.tierBounds[3],n=hi-lo+1;let draw=await C.bounded(seed,'genesis-tier-target',[slot.id],0,n*(n+1)/2),target=lo;
+ while(draw>=hi-target+1){draw-=hi-target+1;target++;}
+ const ref=await matureReference(seed,slot,1,target),p=await prepareNewPlayer(seed,slot,1,'fixture-s0',ref);
+ const empty={scope:p.scope,kind:'synthetic-retained-inventory',complete:true,players:[],inventoryDigest:await digest([])};
+ const binding={id:slot.id,source:'new',playerId:p.id,referenceDigest:await digest(ref)};
+ const evidence=await verifyPopulationBindings(seed,[slot],[ref],empty,[p],[binding]);
+ assert.equal(evidence.observations,1);
+ const forged=structuredClone(p);const key=Object.keys(forged.attributes)[0];forged.attributes[key]=forged.attributes[key]===95?94:forged.attributes[key]+1;
+ await assert.rejects(verifyPopulationBindings(seed,[slot],[ref],empty,[forged],[binding]),/profile assignment authority|maturation profile authority/);
+ const r={...structuredClone(p),id:'retained:1',management:'AI',boundHistory:false,verified:true,rights:[],originTier:null,nationality:ref.nationality,secondaryNationality:ref.secondaryNationality};
+ r.identityPayload={...r.identityPayload,nationality:r.nationality,secondaryNationality:r.secondaryNationality};r.identityDigest=await digest(r.identityPayload);
+ const inventory={...empty,players:[r],inventoryDigest:await digest([r])};
+ const bound={...structuredClone(r),owner:slot.club,sportingClub:slot.club,everContract:true,registered:true};
+ const retained={...binding,source:'retained',playerId:r.id};
+ assert.equal((await verifyPopulationBindings(seed,[slot],[ref],inventory,[bound],[retained])).observations,1);
+ await assert.rejects(verifyPopulationBindings(seed,[slot],[ref],inventory,[p],[binding]),/population pairing authority/);
+ const altered=structuredClone(bound);altered.initialSuitability+=0.1;
+ await assert.rejects(verifyPopulationBindings(seed,[slot],[ref],inventory,[altered],[retained]),/retained immutable career authority/);
+});
+
+
+test('D07/D07D verifies 55 Natural and 45 Training allocations across all roles without an A3 fallback',async()=>{
+ const attrs=Object.fromEntries(ATTRIBUTES.map(key=>[key,50]));
+ const sum=values=>Object.values(values).reduce((n,x)=>n+x,0);
+ const share=(budget,i,n)=>Number(BigInt(budget)*BigInt(i)/BigInt(n)-BigInt(budget)*BigInt(i-1)/BigInt(n));
+ const days=Array.from({length:55},(_,i)=>i+1),trainingDays=days.filter(d=>d>=8&&d<=31||d>=34&&d<=54);
+ assert.equal(trainingDays.length,45);assert.equal(TRAINING_PROGRAMS.length,23);
+ for(const [index,role] of Object.keys(roles).entries()){
+  const p={playerId:index+1,careerStatus:'active',age:16,primaryPosition:role,secondaryPositions:[],developmentAptitude:47,attributes:attrs};
+  const budget=seasonProgressionBudgets(50,47,16,role),eligible={kind:'eligible',program:'General Training',individual:{mode:'Position',position:role}};
+  let natural=0,training=0;
+  for(const day of days){
+   const plan=planDailyProgressionAllocations(p,50,day,eligible),expectedNatural=share(budget.natural,day,55);
+   const expectedTraining=trainingDays.includes(day)?share(budget.training,trainingDays.indexOf(day)+1,45):0;
+   assert.equal(sum(plan.naturalAllocation.allocated),expectedNatural,role+'/'+day);
+   assert.equal(plan.nominalTrainingUnits,expectedTraining,role+'/'+day);
+   assert.equal(plan.effectiveTrainingUnits,expectedTraining,role+'/'+day);
+   const absent=planDailyProgressionAllocations(p,50,day,{kind:'ineligible'});
+   assert.deepEqual(absent.naturalAllocation,plan.naturalAllocation);assert.equal(absent.nominalTrainingUnits,0);
+   natural+=expectedNatural;training+=expectedTraining;
+  }
+  assert.equal(natural,budget.natural);assert.equal(training,budget.training);
+  const privateState=await initializeSynthetic(p,{originGeneration:'fixture-d07',playerId:p.playerId},seed);
+  for(const program of TRAINING_PROGRAMS){
+   const input={...eligible,program},planned=planDailyProgressionAllocations(p,50,8,input);
+   const amounts=Object.fromEntries(ATTRIBUTES.map(key=>[key,planned.components.reduce((n,c)=>n+c.allocated[key],0)]));
+   const expected=await applyAttributeXP(attrs,privateState,amounts,createNumericalProgressionRuleset(),syntheticDraw(seed,'progression-state'));
+   const actual=await dailySynthetic(p,50,privateState,8,input,seed);
+   assert.deepEqual(actual.result,expected,role+'/'+program);
+   assert.ok(ATTRIBUTES.every(key=>actual.result.attributes[key]>=attrs[key]&&actual.result.attributes[key]<=99));
+  }
+  assert.equal((await dailySynthetic(p,50,privateState,56,eligible,seed)).status,'BLOCKED');
+ }
+ assert.equal(ordinarySporting().status,'BLOCKED');
 });

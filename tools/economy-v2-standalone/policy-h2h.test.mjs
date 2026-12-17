@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
 import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,prepareBilateralReview,prepareManagementAlternatives,replaySynthetic,recordManagedFixtures} from './runtime.mjs';
-import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,reviewOrder,reviewOptionAndApply,runManagementCycle,runUrgentManagement,runBilateralCycle,runManagedDay,selectBilateralAlternative} from './policy.mjs';
+import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,reviewOrder,reviewOptionAndApply,runManagementCycle,runUrgentManagement,runBilateralCycle,runManagedDay,runManagedSequence,selectBilateralAlternative} from './policy.mjs';
 
 import {digest} from './genesis.mjs';
 
@@ -476,4 +476,16 @@ test('D07/D06F consensual early return protects borrower depth and applies only 
  assert.equal(returned.state.players.find(q=>q.id===p.id).sportingClub,'buyer');
  const effective=await advanceManagedDay(returned.state);assert.equal(effective.status,'APPLIED');
  assert.equal(effective.state.players.find(q=>q.id===p.id).sportingClub,'seller');assert.equal(effective.state.players.find(q=>q.id===p.id).loan,null);
+});
+
+
+test('D07/D07E finite managed sequence returns the exact committed prefix on HOLD',async()=>{
+ const {state}=fixture();state.day=20;state.lastAt=C.instant(1,20);
+ state.coverageByDay=[20,21].map(day=>({day,complete:true,markers:[]}));
+ const steps=[20,21,22].map(day=>({season:1,day,reviewAt:C.instant(1,day,1),resultAt:C.instant(1,day,2)}));
+ const result=await runManagedSequence(state,steps);
+ assert.equal(result.status,'BLOCKED');assert.deepEqual(result.blockedAt,{season:1,day:22});
+ assert.deepEqual(result.completed,[{season:1,day:20},{season:1,day:21}]);assert.equal(result.state.day,22);
+ assert.equal((await replaySynthetic(state,result.commands,await digest(result.state))).status,'MATCH');
+ await assert.rejects(runManagedSequence(state,[steps[0],steps[2]]),/sequence continuity/);
 });
