@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareBilateralReview} from './runtime.mjs';
+import {dispatchSynthetic,prepareBilateralReview,prepareManagementAlternatives} from './runtime.mjs';
 import {departureIsCovered,reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
 
 const C=globalThis.ECOV2;
@@ -180,4 +180,16 @@ test('D07/D06A protects registered role coverage even with eleven players remain
  const view=globalThis.ECOV2_WORLD.publicView(state,'seller');
  assert.equal(view.players.filter(p=>p.registered&&p.id!==keeper.id).length,11);
  assert.equal(departureIsCovered(view,keeper.id),false);
+});
+
+test('D07/D06F scores all contract seasons while keeping the coverage horizon',()=>{
+ const {state,clock}=fixture(),player=state.players.pop();
+ state.clubs[0].management='AI';
+ state.players.push({...player,owner:null,sportingClub:null,contract:null,registered:false});
+ const review=prepareManagementAlternatives(state,'buyer',clock.at,clock.order);
+ const five=review.alternatives.find(row=>row.term===5);
+ assert.ok(five);
+ // On day 8 this bid starts at G10, leaving 46 paid days and four full seasons.
+ assert.equal(five.cost,(five.annual*266n+54n)/55n);
+ assert.ok(five.coverageUse<five.cost);
 });

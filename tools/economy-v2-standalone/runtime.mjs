@@ -205,6 +205,10 @@ export async function dispatchSynthetic(state,event){
 }
 // Authority bridge for D06. Only committed prices, current budget use and
 // the approved command key cross into the decision policy.
+function contractReviewCost(annual,term,startDay,held=0n){
+ return C.ceil(C.wageUnits(annual,56-startDay),1100n)+annual*BigInt(term-1)+held;
+}
+
 export function prepareManagementAlternatives(state,clubId,at,order){
  W.verifyState(state);
  const view=W.publicView(state,clubId),club=state.clubs.find(c=>c.id===clubId);
@@ -254,7 +258,7 @@ export function prepareManagementAlternatives(state,clubId,at,order){
    const bid=kind==='free'?checked.state.auctions.find(a=>a.player===p.id)?.bids.find(b=>b.club===clubId):null;
    const units=(binding??bid);
    need(units,'management reservation evidence');
-   const cost=C.ceil((units.delta0??0n)+(units.delta1??0n),1100n)+(units.held??0n);
+   const cost=contractReviewCost(annual,term,units.at.day,units.held);
    const id=kind+':'+p.id+':'+term;
    allowed.push({id,player:p.id,kind,term,annual,cost,coverageUse:spend});
    commands.set(id,quoteEvent?[quoteEvent,command]:[command]);
@@ -346,7 +350,8 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   if(sellerBenefit<=0n)continue;
   const coverageUse=buyerView.ownCoverage.spendable>buyerAfter.spendable?
    buyerView.ownCoverage.spendable-buyerAfter.spendable:0n;
-  const cost=C.ceil((bound.delta0??0n)+(bound.delta1??0n),1100n)+(bound.held??0n);
+  const cost=bound.contract?contractReviewCost(bound.contract.annual,bound.contract.term,bound.at.day,bound.held):
+   C.ceil(bound.delta0??0n,1100n)+(bound.held??0n);
   const id=kind+':'+player.id;
   candidates.push({id,player:player.id,kind,cost,coverageUse,sellerBenefit});
   commands.set(id,path);
