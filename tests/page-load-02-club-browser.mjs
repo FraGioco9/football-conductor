@@ -15,6 +15,49 @@ const preview=createPreviewServer({devPreview:true});
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;
+// COEF UI #1033/#1034: the fourth panel is approved, not an extra
+// speculative identity card. Check the real DOM, including the empty
+// parser-time coefficient table and the hydrated six-column structure.
+const overviewPanelKeys=['club-identity','club-kits','club-competition','club-coefficient'];
+async function assertOverviewPanels(page,{pending,width,phase}){
+ const overview=page.locator('.club-overview-layout:visible');
+ assert.equal(await overview.count(),1,'one visible Overview at '+phase+' '+width);
+ const panels=overview.locator('.app-panel:visible');
+ assert.equal(await panels.count(),4,'Overview has exactly four approved cards at '+phase+' '+width);
+ const identities=await panels.evaluateAll((nodes,keys)=>nodes.map(node=>keys.filter(key=>node.classList.contains(key))),overviewPanelKeys);
+ assert.deepEqual(identities,overviewPanelKeys.map(key=>[key]),'Identity, Kits, Competitions and Coefficient each appear once, in order');
+ const coefficient=overview.locator(':scope > .club-coefficient[data-club-coefficient]');
+ assert.equal(await coefficient.count(),1,'Coefficient is its own top-level card');
+ const state=await coefficient.evaluate(node=>{
+  const table=node.querySelector('[data-club-coefficient-table]'),heading=node.querySelector('h2'),status=node.querySelector('[data-coefficient-status]');
+  const own=node.getBoundingClientRect(),competition=node.previousElementSibling?.getBoundingClientRect();
+  return {label:node.getAttribute('aria-labelledby'),headingId:heading?.id,heading:heading?.textContent,
+   belowCompetition:node.previousElementSibling?.classList.contains('club-competition')&&own.top>=competition.bottom-1,
+   statusRole:status?.getAttribute('role'),status:status?.textContent.trim(),hidden:table?.hidden,
+   headers:[...node.querySelectorAll('thead th')].map(th=>({text:th.textContent,scope:th.scope})),
+   rows:[...node.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),
+   panelContained:own.left>=-1&&own.right<=innerWidth+1};
+ });
+ assert.equal(state.label,'club-coefficient-title');
+ assert.equal(state.headingId,state.label);
+ assert.equal(state.heading,'Coefficient');
+ assert.equal(state.belowCompetition,true,'approved panel follows Competitions as a separate card');
+ assert.equal(state.statusRole,'status');
+ assert.equal(state.status,'','no speculative empty/error message');
+ assert.equal(state.panelContained,true,'Coefficient panel fits the viewport at '+phase+' '+width);
+ if(pending){
+  assert.equal(state.hidden,true,'coefficient data is not revealed before hydration');
+  assert.deepEqual(state.headers,[],'no guessed seasonal headings before data');
+  assert.deepEqual(state.rows,[],'no guessed coefficient values before data');
+ }else{
+  assert.equal(state.hidden,false,'the verified fixture response opens the coefficient table');
+  assert.deepEqual(state.headers,['Season 2','Season 3','Season 4','Season 5','Season 6','Coefficient'].map(text=>({text,scope:'col'})));
+  assert.deepEqual(state.rows,[['2.00','—','4.00','5.00','6.00','4.25']],'oldest-to-newest five seasons and total, missing season dash, no rank');
+  assert.equal(await overview.locator('[data-club-coefficient-table] table').getAttribute('aria-labelledby'),state.label);
+  assert.equal(await coefficient.locator('[data-club-coefficient-table]').evaluate(el=>getComputedStyle(el).overflowX),'auto','narrow coefficient table scrolls locally');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'coefficient values do not create page overflow');
+ }
+}
 let browser;
 try{
  browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
@@ -77,6 +120,22 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}});
   const catalogPath='/clubs/_shared/identity.json';
   const held='**'+catalogPath;
+  // Only this held-catalogue Overview regression receives deterministic
+  // synthetic read data. No product calculation, real DB or remote service.
+  const coefficientRequests=[];
+  if(view==='overview')await page.route('**/api/competitions/coefficients?*',route=>{
+   const url=new URL(route.request().url());
+   coefficientRequests.push(Object.fromEntries(url.searchParams));
+   const points=n=>({numerator:String(n),denominator:'1'});
+   return route.fulfill({status:200,json:{data:{season:6,seasons:[6,5,4,2],
+    rows:[{id:country.toUpperCase()+'-'+id,rank:7,seasonPoints:[6,5,4,2].map(points),points:{numerator:'17',denominator:'4'}}]}}});
+  });
+  const assertCoefficientHydrated=async phase=>{
+   await page.locator('.club-overview-layout:visible [data-club-coefficient-table]').waitFor({state:'visible'});
+   await assertOverviewPanels(page,{pending:false,width,phase});
+   assert.ok(coefficientRequests.length>0,'coefficient source read occurred after identity hydration');
+   assert.ok(coefficientRequests.every(request=>request.mode==='live'&&request.scope==='clubs'&&request.club===country.toUpperCase()+'-'+id),'only the selected club live read is allowed');
+  };
   let release;const gate=new Promise(resolve=>release=resolve),handler=async route=>{
    await gate;
    // If another assertion closes the page while the manifest is blocked,
@@ -155,7 +214,8 @@ try{
    });
    let pendingColors=null;
    if(view==='overview'){
-    assert.equal(await page.locator('.club-first-paint-overview .app-panel:visible').count(),3,'Overview cards visible before manifest');
+    await assertOverviewPanels(page,{pending:true,width,phase:'held identity catalogue'});
+    assert.deepEqual(coefficientRequests,[],'no club coefficient read before identity catalogue');
     const initial=await page.evaluate(()=>{
      const panel=document.querySelector('.club-first-paint-overview'),facts=panel.querySelector('.club-identity .club-facts');
      return {
@@ -488,6 +548,7 @@ try{
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,
      'No page overflow from reserved color geometry at '+width+'px');
+    await assertCoefficientHydrated('hydrated Overview');
     const afterBox=await page.locator('.club-header svg.club-country-flag').boundingBox();
     assert.ok(afterBox&&Math.abs(afterBox.width-20)<0.1&&Math.abs(afterBox.height-16)<0.1,'same flag after hydration');
    }
@@ -498,6 +559,7 @@ try{
    const refreshedRequests=[];
    const onRefreshedRequest=request=>refreshedRequests.push(new URL(request.url()).pathname);
    page.on('request',onRefreshedRequest);
+   coefficientRequests.length=0;
    let unblock;
    const refreshGate=new Promise(resolve=>unblock=resolve);
    const refreshHandler=async route=>{
@@ -528,6 +590,10 @@ try{
     assert.deepEqual(pendingRefresh.active,['/clubs/'+country+'/'+id+'/'+view],'refresh preserves the requested tab: '+view);
     assert.equal(pendingRefresh.falseEmpty,false,'refresh cannot flash no-data: '+view);
     assert.equal(pendingRefresh.error,false,'pending refresh is not an error: '+view);
+    if(view==='overview'){
+     await assertOverviewPanels(page,{pending:true,width,phase:'held refresh'});
+     assert.deepEqual(coefficientRequests,[],'refresh never reuses or fetches a club coefficient before identity');
+    }
     unblock();
     await page.waitForFunction(()=>document.documentElement.dataset.clubReady==='true');
     assert.equal(await page.locator('#club-title').getAttribute('aria-label'),identity.fullName,'canonical club after refresh: '+view);
@@ -537,6 +603,10 @@ try{
     assert.equal(refreshedRequests.includes('/clubs/_shared/manifest.json'),false,'refresh never downloads all biographies: '+view);
     const profilePath='/clubs/_profiles/'+country.toUpperCase()+'-'+id+'.json';
     assert.equal(refreshedRequests.includes(profilePath),view==='overview','refresh downloads only the selected Overview profile: '+view);
+    if(view==='overview'){
+     await assertCoefficientHydrated('hydrated refresh');
+     console.log('CLUB_OVERVIEW_COEFFICIENT_FIRST_PAINT_PASS|'+width+'|cold/reload|four panels|five seasons and total');
+    }
    }finally{
     unblock();
     await page.unroute(held,refreshHandler);

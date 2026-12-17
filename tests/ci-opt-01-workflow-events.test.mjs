@@ -163,7 +163,12 @@ test('Site Chrome readiness polling keeps the nominal ten-second budget',()=>{
  }
  const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
  const helper=readFileSync(new URL('fixtures/chrome-profile.mjs',import.meta.url),'utf8');
- assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
+ assert.match(theme,/\}\)\)\{signal\.throwIfAborted\(\);return;\}/,'late readiness cannot bypass abort');
+ assert.match(helper,/scriptsDisabled=false,batchMs=100,/,'unmodified default for other callers');
+ assert.match(helper,/!Number\.isInteger\(batchMs\)\|\|batchMs<20\|\|batchMs>400/,'bounded integer opt-in');
+ assert.match(helper,/budget=Math\.min\(batchMs,remaining\(\)\)/,'a batch cannot extend the remaining budget');
+ assert.match(helper,/return clock\(\)<=deadline/,'late success is rejected');
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
  assert.match(helper,/deadline=clock\(\)\+10000/);
