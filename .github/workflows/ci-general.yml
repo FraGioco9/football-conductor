@@ -153,6 +153,8 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: Local navigation, rendering, account access and isolated player reset
         run: node --experimental-strip-types tools/ci-general-browser.mjs
+      - name: Economy V2 standalone offline replay
+        run: node tools/economy-v2-standalone/verify-offline-browser.mjs "$EXPECTED_SHA"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
