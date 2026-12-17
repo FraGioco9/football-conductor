@@ -36,14 +36,15 @@ export function createChromeProfile(suite,{clock=()=>performance.now(),log=conso
 // Direct CDP evaluation also works when page scripts/timers are disabled.
 // Short browser-side batches are used only when scripts can run; every CDP
 // request receives the remaining deadline, never a new timeout budget.
-export async function waitChromeReadiness(expr,{evaluate,scriptsDisabled=false,clock=()=>performance.now(),sleep=delay}){
+export async function waitChromeReadiness(expr,{evaluate,scriptsDisabled=false,batchMs=100,clock=()=>performance.now(),sleep=delay}){
+ if(!Number.isInteger(batchMs)||batchMs<20||batchMs>400)throw RangeError('Chrome readiness batch must be 20–400ms');
  const deadline=clock()+10000;
  while(clock()<deadline){
   const remaining=()=>Math.max(1,Math.floor(deadline-clock()));
   try{
    if(await evaluate(expr,{awaitPromise:false,timeoutMs:remaining()}))return clock()<=deadline;
    if(!scriptsDisabled&&clock()<deadline){
-    const budget=Math.min(100,remaining());
+    const budget=Math.min(batchMs,remaining());
     const batch=`new Promise(resolve=>{const end=performance.now()+${budget};const poll=()=>{try{if((${expr}))return resolve(true)}catch{}if(performance.now()>=end)return resolve(false);setTimeout(poll,20)};poll()})`;
     if(await evaluate(batch,{awaitPromise:true,timeoutMs:remaining()}))return clock()<=deadline;
    }

@@ -43,10 +43,16 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
   assert.ok(intervalMs>0&&intervalMs<=50,path+' may poll faster, never slower');
  }
  const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
- assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
- assert.match(theme,/const THEME_LANES=\['render','history','fixtures','crests','logos'\]/);
+ assert.match(theme,/const THEME_LANES=\['crests','history-layout-narrow','render-desktop','history-archive','history-layout-wide','render-iPhone','fixtures','render-mobile','logos'\]/);
+ assert.match(theme,/const THEME_PNGS=Object\.freeze\(\{'crests':17,'history-layout-narrow':8,'render-desktop':18,'history-archive':0,'history-layout-wide':6,'render-iPhone':26,'fixtures':28,'render-mobile':16,'logos':38\}\)/);
+ assert.match(theme,/lane==='history-layout-wide'\?\[1440,621,620\]:\[520,430,390,320\]/);
+ assert.match(theme,/\.filter\(\(\[name\]\)=>lane==='render-'\+name\)/);
+ assert.match(theme,/assert\.equal\(result\.screenshots,THEME_PNGS\[result\.lane\]/);
+ assert.match(theme,/assert\.equal\(results\.filter\(r=>r\.lane\.startsWith\('history-layout-'\)\)\.reduce\(\(n,r\)=>n\+r\.screenshots,0\),14,/);
+ assert.match(theme,/if\(failures\.length\)throw new AggregateError/);
  assert.match(theme,/test\("UI-THEME Chrome render matrix 1440\/390\/320 Dark\/Light \(no deploy\)",\{timeout:180000\},async t=>/);
  assert.match(theme,/await Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
  assert.match(theme,/runThemeLane\(lane,browser,profile,t\.signal\)/);
@@ -74,4 +80,11 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
  assert.equal(time,20);
  time=0;
  assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async()=>{time=10001;return true}}),false,'late result must not extend readiness');
+ time=0;calls=[];
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,batchMs:400,evaluate:async(expr,options)=>{calls.push({expr,...options});return options.awaitPromise}}),true);
+ assert.equal(calls.length,2);assert.match(calls[1].expr,/performance\.now\(\)\+400/);assert.match(calls[1].expr,/setTimeout\(poll,20\)/);assert.equal(calls[1].timeoutMs,10000);
+ time=0;calls=[];
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,batchMs:400,evaluate:async(expr,options)=>{calls.push({expr,...options,time});if(options.awaitPromise)time+=Math.min(400,options.timeoutMs);return false}}),false);
+ assert.equal(time,10000);assert.ok(calls.every(c=>c.timeoutMs===10000-c.time));
+ await assert.rejects(waitChromeReadiness('ready',{clock,sleep,batchMs:401,evaluate:async()=>true}),RangeError);
 });

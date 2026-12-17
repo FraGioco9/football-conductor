@@ -1369,3 +1369,21 @@ test("Training Debug widget avoids Save without changing ordinary widget placeme
  const desktop={left:500,right:900,top:600,bottom:700,width:400,height:100};
  assert.deepEqual(resolveDebugWidgetPosition(1380,740,1440,800,desktop),{x:1380,y:740});
 });
+
+ // DEV-only cup History uses the static record shell, never fabricated archive data.
+test('DEV cup History settles only after an accepted current fictional source',async()=>{
+ const start=client.indexOf('const cupPath='),end=client.indexOf('\nconst localProgressionDebug=',start);
+ assert.ok(start>=0&&end>start);
+ for(const id of ['int-1','int-2']){
+  let enabled=true,day=7,season=1,view='history',accepted=true,fetches=0;
+  const readiness=[],events={},pending=[];
+  const context={definition:{id},selectedSeason:1,revision:1,seasonData:null};
+  const window={fcCompetitionContext:context,fcCompetitionRoute:{get:()=>({view})},fcHistorySetReady:value=>readiness.push(value),addEventListener:(name,fn)=>events[name]=fn,fcCompetitionContextApi:{setDebugSeason(){},replaceSeasonData(data,revision){assert.equal(revision,context.revision);if(!accepted)return false;context.seasonData=data;return true}}};
+  runInNewContext(client.slice(start,end),{location:{pathname:'/competitions/'+id+'/history'},window,devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'}}),queueMicrotask:fn=>pending.push(fn),console});
+  pending.shift()();await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(readiness,[false,true]);assert.equal(fetches,1);
+  readiness.length=0;events['fc:competition-route-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[true]);assert.equal(fetches,1);
+  readiness.length=0;day++;accepted=false;events['fc:dev-world-day-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[false]);
+  readiness.length=0;enabled=false;events['fc:source-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[]);
+ }
+});

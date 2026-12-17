@@ -1346,25 +1346,39 @@ try {
    assert.deepEqual(await historyPage.locator('#app-fixtures-list .app-fixture-goals').allTextContents(),['2','1']);
    assert.equal(await historicalRows.filter({has:historyPage.locator('.app-fixture-pending')}).count(),4,'All remaining reserved legs remain unresolved');
    assert.deepEqual(await historyPage.locator('#app-fixtures-list [data-fixture-match^="pending:"] .app-fixture-score').allTextContents(),['—','—','—','—']);
+   // Open the real History tab and settle the actual DEV source before
+   // installing the explicitly approved synthetic player-record QA fixture.
+   await historyPage.locator('#competition-tab-history').click();
+   const historyPanel=historyPage.locator('#competition-panel-history');
+   await historyPage.waitForFunction(()=>window.fcCompetitionRoute?.get?.().view==='history'&&document.querySelector('#competition-tab-history')?.getAttribute('aria-selected')==='true'&&document.getElementById('competition-panel-history')?.getAttribute('aria-busy')==='false'&&document.documentElement.dataset.fcHistoryLoading==='false'&&!document.querySelector('#competition-panel-history > [data-competition-skeleton-root]'));
+   assert.equal(await historyPanel.isVisible(),true,'Cup History panel is visible after real navigation');
+   const seasonScope=historyPanel.locator('[data-history-empty] [data-history-record-scope="season"]');
+   await seasonScope.click();
+   assert.equal(await seasonScope.getAttribute('aria-pressed'),'true');
    await historyPage.evaluate(()=>{
     const context=window.fcCompetitionContext,row=(playerId,playerName,countryId,goals)=>({playerId,playerName,countryId,clubId:1,goals,assists:0,appearances:1,cleanSheets:0});
     window.fcHistoryPlayerRecords.applyCanonicalHistory({source:'canonical',competitionId:context.definition.id,coverage:'complete',provenance:{approved:true},seasons:[{seasonId:1,status:'completed',dataStatus:'approved',playerStatsComplete:true,rulesVersion:context.definition.rules.version,rulesSnapshot:context.definition.rules,playerStats:[row('p1','First Player','IT',3),row('p1','First Player','ENG',3),row('p2','Second Player','ENG',6)]}]});
-    window.fcCompetitionRoute.set({view:'history'});
    });
-   await historyPage.locator('[data-history-player-record="seasonGoals"] [data-history-detail]').click();
+   const detail=historyPanel.locator('[data-history-player-record="seasonGoals"] [data-history-detail]');
+   await detail.waitFor({state:'visible'});
+   assert.equal(await detail.count(),1,'One visible canonical seasonal record detail');
+   assert.equal(await detail.textContent(),'+1','Two tied record holders');
+   await detail.click();
    await historyPage.waitForSelector('.app-history-player-dialog[open]');
    assert.equal(await historyPage.locator('dialog a[href="/clubs/it/1/overview"]').count(),1);
    assert.equal(await historyPage.locator('dialog a[href="/clubs/eng/1/overview"]').count(),2);
    await screenshot(historyPage,id+'-historical-player-dialog.png');
    await historyPage.keyboard.press('Escape');await historyPage.waitForSelector('.app-history-player-dialog[open]',{state:'detached'});
+   await historyPage.waitForFunction(()=>document.activeElement?.matches('[data-history-player-record="seasonGoals"] [data-history-detail]'));
+   assert.equal(await detail.evaluate(button=>document.activeElement===button),true,'Historical dialog restores focus');
+   console.log('INT24_HISTORICAL_PLAYER_DIALOG_PASS|'+id+'|390|seasonGoals');
   }
   assert.equal(await historyPage.evaluate(()=>{window.fcCompetitionContextApi.clearSeasonData();return window.fcCompetitionContext.seasonData}),null);
   await setMatrixDebugSeason(historyPage,0);
   await historyPage.waitForFunction(()=>document.querySelector('[data-rule-metric="points.win"]')?.textContent==='2'&&window.fcCompetitionContext?.seasonData===null);
   assert.equal(await historyPage.evaluate(()=>window.fcCompetitionContext.seasonData),null);
   if(id==='IT-1'){
-   await historyPage.locator('.fc-dev-widget-button').click();
-   await historyPage.locator('[data-dev-control="season-number"]').fill('2');await historyPage.locator('[data-dev-control="season-number"]').dispatchEvent('change');
+   await setMatrixDebugSeason(historyPage,2);
    // #531: an implicit season follows the new current Debug season. Pin the
    // historical Season 1 explicitly before asserting its archived rule snapshot.
    await historyPage.waitForFunction(()=>window.fcCompetitionContext?.selectedSeason===2);

@@ -57,7 +57,8 @@ test("static QA server returns404 for absent Admin API without writing headers t
 });
 // Independent browser matrices share ONE outer deadline. Separate profiles,
 // loopback servers and mutable delay/barrier state prevent cross-lane leakage.
-const THEME_LANES=['render','history-layout','history-archive','crests','fixtures','logos'];
+const THEME_LANES=['crests','history-layout-narrow','render-desktop','history-archive','history-layout-wide','render-iPhone','fixtures','render-mobile','logos'];
+const THEME_PNGS=Object.freeze({'crests':17,'history-layout-narrow':8,'render-desktop':18,'history-archive':0,'history-layout-wide':6,'render-iPhone':26,'fixtures':28,'render-mobile':16,'logos':38});
 async function runThemeLane(lane,browser,profile,signal){
   const server=createPublicServer();
   let heldCrest=null;
@@ -141,7 +142,7 @@ const devServer=createServer((req,res)=>{
     const waitUnprofiled=async expr=>{
       // Preserve the same nominal 10-second readiness budget in both script modes.
       signal.throwIfAborted();
-      if(await waitChromeReadiness(expr,{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay(ms,undefined,{signal})})){signal.throwIfAborted();return;}
+      if(await waitChromeReadiness(expr,{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay(ms,undefined,{signal})})){signal.throwIfAborted();return;}
       signal.throwIfAborted();
       let diagnostic="unavailable";
       try{diagnostic=JSON.stringify(await run(`(()=>({url:location.href,body:document.body?.textContent?.slice(0,180),readyState:document.readyState,route:window.fcCompetitionRoute?.get?.()||null,preview:sessionStorage.getItem('football-conductor:standings-dev-preview'),pending:document.documentElement.dataset.fcDevStandingsPending||null,fixturesApi:typeof window.fcFixtures,prepare:typeof window.fcFixtures?.prepare,fixtureControls:(()=>{const current=document.getElementById('app-fixtures-current'),round=document.getElementById('app-fixtures-round');if(!current||!round)return null;const r=current.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {currentHidden:current.hidden,currentDisabled:current.disabled,roundDisabled:round.disabled,loading:document.documentElement.dataset.fcStandingsLoading||null,hitId:hit?.id||null,hitClass:typeof hit?.className==='string'?hit.className:null,currentHit:hit===current||current.contains(hit)}})(),fixtureRows:[...document.querySelectorAll('[data-fixture-match]')].map(n=>({id:n.dataset.fixtureMatch,score:n.querySelector('.app-fixture-score')?.textContent||null})),empty:(()=>{const e=document.getElementById('app-fixtures-empty');return e?{hidden:e.hidden,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,text:e.textContent}:null})(),errors:window.__fcRuntimeErrors||[]}))()`));}catch(error){diagnostic=String(error)}
@@ -202,7 +203,8 @@ const devServer=createServer((req,res)=>{
     };
     await cmd("Page.enable");await cmd("Runtime.enable");
     const checks=[];
-    if(lane==='render'){
+    if(lane.startsWith('render-')){
+     if(lane==='render-desktop'){
     // First paint has four decorative archive rows too. Wait for the real
     // season anchors after DEV History hydration before asserting their links.
     // QA-08: desktop international empty standings have an equivalent mobile
@@ -352,7 +354,8 @@ const devServer=createServer((req,res)=>{
       }
       assert.deepEqual(layouts[1],layouts[0],`QA-08 Domestic/International identical desktop skeleton at ${width}px`);
     }
-    for(const [name,w,h,mobile] of [["desktop",1440,900,false],["iPhone",390,844,true],["mobile",320,700,true]]){
+    }
+    for(const [name,w,h,mobile] of [["desktop",1440,900,false],["iPhone",390,844,true],["mobile",320,700,true]].filter(([name])=>lane==='render-'+name)){
       await cmd("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile,screenWidth:w,screenHeight:h});
       for(const theme of ["dark","light"]){
         await visit("/settings/","!!document.getElementById('theme-"+theme+"')");
@@ -591,9 +594,13 @@ const devServer=createServer((req,res)=>{
     const division=JSON.parse(await readFile(join(root,"competitions/_shared/manifest.json"),"utf8")).divisions.find(d=>d.id==="IT-1");
     const signature="JSON.stringify([...document.querySelectorAll('[data-fixture-match]')].map(n=>[n.dataset.fixtureMatch,n.querySelector('.app-fixture-score').textContent]))";
     let currentDebugSeason=2;
-    const expected=(season,round,days=season<currentDebugSeason?30:season===currentDebugSeason?7:0)=>JSON.stringify(createPreviewStandings(division,30,season).fixtures
-      .filter(g=>g.round===round).sort((a,b)=>a.homeId-b.homeId||a.awayId-b.awayId)
-      .map(g=>[g.round+":"+g.homeId+":"+g.awayId,g.round<=days?g.homeGoals+" – "+g.awayGoals:"—"]));
+    const expectedFixtures=new Map();
+    const expected=(season,round,days=season<currentDebugSeason?30:season===currentDebugSeason?7:0)=>{
+      if(!expectedFixtures.has(season))expectedFixtures.set(season,createPreviewStandings(division,30,season).fixtures);
+      return JSON.stringify(expectedFixtures.get(season)
+       .filter(g=>g.round===round).sort((a,b)=>a.homeId-b.homeId||a.awayId-b.awayId)
+       .map(g=>[g.round+":"+g.homeId+":"+g.awayId,g.round<=days?g.homeGoals+" – "+g.awayGoals:"—"]));
+    };
     const expectSeason=async(season,round)=>{
       await wait("window.fcCompetitionRoute?.get().season==="+JSON.stringify(String(season))+"&&"+signature+"==="+JSON.stringify(expected(season,round)));
       assert.equal(await run(signature),expected(season,round),"Fixtures match the selected season "+season+" round "+round);
@@ -648,8 +655,8 @@ const devServer=createServer((req,res)=>{
     assert.equal(await run("document.getElementById('app-fixtures-toolbar').hidden"),true,"Public Fixtures hides the selector when the schedule is unavailable");
     // Mobile Fixtures QA uses CDP touch input rather than programmatic .click().
     const tap=async selector=>{
-      const point=await run("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)throw Error('Missing touch target');e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
-      assert.ok(point.x>=0&&point.x<await run("innerWidth")&&point.y>=0&&point.y<await run("innerHeight"),selector+" touch target fits viewport");
+      const point=await run("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)throw Error('Missing touch target');e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,width:innerWidth,height:innerHeight}})()");
+      assert.ok(point.x>=0&&point.x<point.width&&point.y>=0&&point.y<point.height,selector+" touch target fits viewport");
       await cmd("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y,radiusX:1,radiusY:1,force:1}]});
       await cmd("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     };
@@ -775,7 +782,7 @@ const devServer=createServer((req,res)=>{
       await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
       console.log("FIXTURES_MOBILE_PASS|"+width+"|"+theme+"|touch menus, arrows, season changes, current round, refresh, empty state, zero completed games, five-language layout");
     }
-    }else if(lane==='history-archive'||lane==='history-layout'){
+    }else if(lane==='history-archive'||lane.startsWith('history-layout-')){
     await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     await cmd('Page.navigate',{url:devOrigin+'/'});
     await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
@@ -988,7 +995,7 @@ const devServer=createServer((req,res)=>{
     }else{
     // The layout matrix has no dependency on the archive traversal. It starts
     // from the same isolated DEV season/matchday and verifies every width/theme.
-    for(const width of [1440,621,620,520,430,390,320])for(const theme of ['dark','light']){
+    for(const width of (lane==='history-layout-wide'?[1440,621,620]:[520,430,390,320]))for(const theme of ['dark','light']){
       await cmd('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<621});
       await run("localStorage.setItem('football-conductor:theme',"+JSON.stringify(theme)+")");
       await cmd('Page.navigate',{url:devOrigin+'/competitions/it-1/history'});
@@ -1276,7 +1283,7 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
   const browser=chrome(),results=[],failures=[];
   let next=0;
   // Three independent Chrome sessions at most, within the original single
-  // 180s deadline. Start both History branches and render first; no per-lane
+  // 180s deadline. Start measured long groups first, with independent viewport partitions; no per-lane
   // timeout reset. The final History marker is gated on both branches and all 157 PNGs.
   const worker=async()=>{
     while(!t.signal.aborted&&next<THEME_LANES.length){
@@ -1290,11 +1297,12 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     t.signal.throwIfAborted();
     if(failures.length)throw new AggregateError(failures,'Theme browser matrix failed');
     assert.deepEqual(results.map(r=>r.lane).sort(),[...THEME_LANES].sort());
-    const checks=results.flatMap(r=>r.checks);
-    assert.deepEqual(checks,['desktop/dark','desktop/light','iPhone/dark','iPhone/light','mobile/dark','mobile/light']);
+    const checks=results.flatMap(r=>r.checks).sort();
+    assert.deepEqual(checks,['desktop/dark','desktop/light','iPhone/dark','iPhone/light','mobile/dark','mobile/light'].sort());
     const screenshots=results.reduce((n,r)=>n+r.screenshots,0);
     assert.equal(screenshots,157,'Preserve every baseline PNG screenshot');
-    assert.equal(results.find(r=>r.lane==='history-layout').screenshots,14,'All History layout screenshots');
+    for(const result of results)assert.equal(result.screenshots,THEME_PNGS[result.lane],result.lane+' exact baseline PNG count');
+    assert.equal(results.filter(r=>r.lane.startsWith('history-layout-')).reduce((n,r)=>n+r.screenshots,0),14,'All History layout screenshots');
     console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
     console.log("Browser QA PASS: "+checks.join(", ")+"; "+screenshots+" real Chrome PNG screenshots; theme, contrast, search, standings, tooltip CSS and persistence checked.");
   }finally{
