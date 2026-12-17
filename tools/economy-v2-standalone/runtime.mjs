@@ -277,7 +277,11 @@ function departureReviewView(state,clubId){
  const view=W.publicView(state,clubId);
  const departing=new Set(state.pending.filter(x=>x.binding&&
   ['termination','transfer','loan-start','loan-return'].includes(x.kind)).map(x=>x.player));
- return {...view,players:view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))};
+ const deregistered=new Set(state.pending.filter(x=>x.binding&&x.club===clubId&&
+  x.kind==='registration'&&x.registered===false).map(x=>x.player));
+ const players=view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))
+  .map(p=>deregistered.has(p.id)?{...p,registered:false}:p);
+ return {...view,players};
 }
 
 export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){

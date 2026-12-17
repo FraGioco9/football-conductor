@@ -154,3 +154,18 @@ test('D07/D06A protects seller depth across a binding early loan return',async()
  assert.equal(review.status,'NO_OP');
  assert.equal(review.state,current);
 });
+
+test('D07/D06A protects legal XI across a binding deregistration',async()=>{
+ const {state,clock}=fixture();
+ state.players.forEach((p,index)=>{p.registered=index<11||index===state.players.length-1;});
+ const booked=await dispatchSynthetic(state,{
+  id:'registration:remove',kind:'REGISTER',club:'seller',player:state.players.at(-1).id,registered:false,
+  actor:'HUMAN',scope:state.scope,seed:state.seed,at:clock.at,order:1,expectedRevision:0,
+ });
+ assert.equal(booked.status,'APPLIED');
+ assert.equal(booked.state.players.filter(p=>p.registered).length,12);
+ const review=await reviewBilateralAndApply(booked.state,'buyer','seller',{...clock,order:2},'transfer');
+ assert.equal(review.status,'APPLIED');
+ const player=booked.state.players.find(p=>p.id===review.state.pending.at(-1).player);
+ assert.equal(player.registered,false);
+});
