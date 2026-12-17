@@ -176,3 +176,19 @@ mapping. Mapping and fixture PASS do not constitute independent full D07
 certification. Full generated S0 exact-revision execution, ordinary A3,
 financial admission, and long campaigns retain their separate boundaries.
 No tuning, commercial activation, real retained inventory, or game deployment.
+
+## S0 preflight runner
+
+The four-seed pre-merge audit preserves CI-ARCH-02: no additional active
+workflow; the existing six-job General runs the audits on PR #1077 only.
+The script is also reusable from a clean exact-revision checkout:
+
+```sh
+node tools/economy-v2-standalone/verify-s0-preflight.mjs <approved-new-seed> <full-commit-sha> ./out/s0-preflight.json
+```
+
+The report must pass structural readback and independent monetary arithmetic;
+financial HOLD remains valid evidence, never admission. The four approved
+seeds, all 104 standalone tests, source pins, and existing General lanes
+remain unchanged. The earlier separate preflight workflow is historical
+and is not part of this active workflow inventory.
