@@ -1,0 +1,56 @@
+name: Economy V2 isolated diagnostic
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [economy-v2/balancing]
+permissions:
+  contents: read
+concurrency:
+  group: ecov2-diagnostic-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  checkpoint:
+    if: github.event.pull_request.number == 1089 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'economy-v2/diagnostic-outcome-only-d0756c6'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [52841542, 3943702941, 1268400334, 1100082976]
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen base and isolated changes
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git merge-base --is-ancestor 5cffc95eef1b4be4f569872b99ad52918dffa184 HEAD
+          git diff --name-only 5cffc95eef1b4be4f569872b99ad52918dffa184 HEAD | while IFS= read -r path; do
+            case "$path" in
+              tools/economy-v2-balancing/annual-quality*|tools/economy-v2-balancing/diagnostic-*|tools/economy-v2-balancing/run-diagnostic.mjs|.github/workflows/ecov2-diagnostic.yml) ;;
+              *) exit 1 ;;
+            esac
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - run: node --test tools/economy-v2-balancing/diagnostic-feed.test.mjs tools/economy-v2-balancing/annual-quality.test.mjs
+      - name: One season
+        run: node --experimental-strip-types tools/economy-v2-balancing/run-diagnostic.mjs --diagnostic-no-ordinary-xp "$SEED" "$EXPECTED_SHA" 1 "$RUNNER_TEMP/diag-1"
+      - name: Five seasons
+        run: node --experimental-strip-types tools/economy-v2-balancing/run-diagnostic.mjs --diagnostic-no-ordinary-xp "$SEED" "$EXPECTED_SHA" 5 "$RUNNER_TEMP/diag-5" "$RUNNER_TEMP/diag-1/report.json"
+      - name: Fifty seasons
+        run: node --experimental-strip-types tools/economy-v2-balancing/run-diagnostic.mjs --diagnostic-no-ordinary-xp "$SEED" "$EXPECTED_SHA" 50 "$RUNNER_TEMP/diag-50" "$RUNNER_TEMP/diag-1/report.json" "$RUNNER_TEMP/diag-5/report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecov2-diagnostic-${{ matrix.seed }}
+          path: ${{ runner.temp }}/diag-*/report.json
+          if-no-files-found: error
+          retention-days: 7
