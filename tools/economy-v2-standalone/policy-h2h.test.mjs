@@ -132,3 +132,25 @@ test('D07/D06A protects seller depth across binding transfers and loans',async()
   assert.equal(second.state,first.state);
  }
 });
+
+test('D07/D06A protects seller depth across a binding early loan return',async()=>{
+ const {state,clock}=fixture(),borrowed=state.players.at(-1);
+ state.clubs.push({...state.clubs[0],id:'lender'});
+ borrowed.owner='lender';
+ borrowed.loan={owner:'lender',receiver:'seller',share:10,endSeason:1,option:null};
+ let current=state;
+ for(const [kind,club] of [['LOAN_RETURN_PROPOSAL','lender'],['LOAN_RETURN_ACCEPT','seller'],['LOAN_RETURN','lender']]){
+  const result=await dispatchSynthetic(current,{
+   id:'return:'+kind,kind,club,player:borrowed.id,offer:'return:LOAN_RETURN_PROPOSAL',
+   actor:'HUMAN',scope:state.scope,seed:state.seed,at:clock.at,
+   order:current.lastOrder+1,expectedRevision:current.revision,
+  });
+  assert.equal(result.status,'APPLIED');
+  current=result.state;
+ }
+ assert.equal(current.pending[0].kind,'loan-return');
+ const review=await reviewBilateralAndApply(current,'buyer','seller',
+  {...clock,order:current.lastOrder+1},'transfer');
+ assert.equal(review.status,'NO_OP');
+ assert.equal(review.state,current);
+});

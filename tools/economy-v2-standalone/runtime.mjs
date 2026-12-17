@@ -276,7 +276,7 @@ function proxyTermOrder(age,requests){
 function departureReviewView(state,clubId){
  const view=W.publicView(state,clubId);
  const departing=new Set(state.pending.filter(x=>x.binding&&
-  ['termination','transfer','loan-start'].includes(x.kind)).map(x=>x.player));
+  ['termination','transfer','loan-start','loan-return'].includes(x.kind)).map(x=>x.player));
  return {...view,players:view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))};
 }
 
