@@ -11,12 +11,18 @@ import './config.js';
 import './core.js';
 const C=globalThis.ECOV2;
 const need=(v,m)=>{if(!v)throw Error(m);};
+let playerCatalog;
+function getPlayerCatalog(){
+ // The generator only reads the catalog. Keep it private to the adapter.
+ return playerCatalog??=loadRuntimePlayerCatalog();
+}
+
 export function generateC01Age16(slot,target,seed,aptitude){
  need(slot.age>=16&&slot.age<=39&&typeof seed==='string'&&seed.length>0,'slot');
  const [countryId,clubId]=slot.club.split('-');
  const options={count:1,seed,age:16,club:{countryId,clubId:Number(clubId)},primaryPosition:slot.role,primarySuitability:target,secondaryPositionPolicy:'c01',positionRelationship:'c01',goalkeeperSuitability:'70-30',attributeDispersion:'marked',birthplaceEnabled:true};
  if(aptitude!==undefined)options.developmentAptitude=aptitude;
- const p=generateTrialWithCatalog(options,loadRuntimePlayerCatalog()).candidates[0];
+ const p=generateTrialWithCatalog(options,getPlayerCatalog()).candidates[0];
  need(p.primary_position===slot.role&&ATTRIBUTES.every(a=>Number.isInteger(p.attributes[a])&&p.attributes[a]>=1&&p.attributes[a]<=95),'C01 output');
  return p;
 }
@@ -54,7 +60,7 @@ export function ordinarySporting(){return {status:'BLOCKED',reason:'A3 deferred'
 
 export function generateAcademyCandidate(club,target,seed){
  const [countryId,clubId]=club.split('-');
- const p=generateTrialWithCatalog({count:1,seed,age:16,club:{countryId,clubId:Number(clubId)},primarySuitability:target,secondaryPositionPolicy:'c01',positionRelationship:'c01',goalkeeperSuitability:'70-30',attributeDispersion:'marked',birthplaceEnabled:true},loadRuntimePlayerCatalog()).candidates[0];
+ const p=generateTrialWithCatalog({count:1,seed,age:16,club:{countryId,clubId:Number(clubId)},primarySuitability:target,secondaryPositionPolicy:'c01',positionRelationship:'c01',goalkeeperSuitability:'70-30',attributeDispersion:'marked',birthplaceEnabled:true},getPlayerCatalog()).candidates[0];
  need(ATTRIBUTES.every(a=>Number.isInteger(p.attributes[a])&&p.attributes[a]>=1&&p.attributes[a]<=95),'C01 academy profile');
  return p;
 }
