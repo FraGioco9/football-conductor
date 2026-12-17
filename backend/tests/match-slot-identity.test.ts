@@ -36,3 +36,14 @@ test('invalid slot keys and ambiguous source identities are rejected',async()=>{
   await assert.rejects(assignLeagueMatchSlots([{id:'same',competitionId:'IT-1',round:1},
     {id:'same',competitionId:'IT-1',round:1}],generation,1),RangeError);
 });
+
+test('LEG-02 V2 changes only the domain, preserving public shape and legacy V1 oracle',async()=>{
+ const key={generation:'11111111-1111-4111-8111-111111111111',season:1,competitionId:'IT-1',phaseId:'league',slotId:'round:1:match:1'};
+ const v1=await matchIdForSlot(key,1),v2=await matchIdForSlot(key,2);
+ assert.equal(v1,await matchIdForSlot(key));
+ assert.notEqual(v1,v2);
+ assert.ok(isMatchId(v2));
+ const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(['football-conductor-match-slot-v2',key.generation,key.season,key.competitionId,key.phaseId,key.slotId]))));
+ assert.equal(v2,'m1_'+Array.from(bytes.slice(0,16),b=>b.toString(16).padStart(2,'0')).join(''));
+ await assert.rejects(matchIdForSlot(key,3 as 1),TypeError);
+});

@@ -74,3 +74,19 @@ test('completion requires exact bounded coverage and no pending grants or repair
  assert.deepEqual(needs.reconcile,[6]);await assert.rejects(proposeDailyCompletion(m,[a,needs]));
  const empty=await beginDailyManifest(event,h(1),0);assert.equal((await proposeDailyCompletion(empty,[])).count,0);
 });
+
+test('LEG-02 domain pin separates roots and rejects mixed reconciliation proofs',async()=>{
+ const rows=[unit(1),unit(2,true)];
+ const v1=await beginDailyManifest(event,h(1),2,1),v2=await beginDailyManifest(event,h(1),2,2);
+ const oracle=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(['fa-daily-manifest-v1',event.eventId,world.revision,h(1),2])));
+ assert.equal(v1.root,Array.from(new Uint8Array(oracle),b=>b.toString(16).padStart(2,'0')).join(''));
+ assert.equal(v1.root,(await beginDailyManifest(event,h(1),2)).root);
+ assert.notEqual(v1.root,v2.root);
+ const m=await appendDailyManifestPage(v2,0,rows);
+ const a=await reconcileDailyManifestPage(event.eventId,0,rows,rows.map(done),1);
+ const b=await reconcileDailyManifestPage(event.eventId,0,rows,rows.map(done),2);
+ assert.notEqual(a.receiptRoot,b.receiptRoot);
+ await assert.rejects(proposeDailyCompletion(m,[a]));
+ assert.equal((await proposeDailyCompletion(m,[b])).count,2);
+ await assert.rejects(beginDailyManifest(event,h(1),2,3 as 1));
+});

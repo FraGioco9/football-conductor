@@ -34,12 +34,21 @@ function remoteFixture(db:Database,writes:boolean,trace:number[]){
 }
 const digest=(bytes:string|Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 type PlayerRow={id:number;batch_id:string;world_generation:string;entry_season:number;created_at:number;payload_json:string};
+// Snapshot reads are test-only, local synthetic D1 queries. Increase the page
+// size without changing the operator's production pagination or any write path.
+const SNAPSHOT_PAGE_SIZE=512;
 async function rows<T extends {id:number}>(db:Database,sql:string){
  const output:T[]=[];let cursor=0;
  for(;;){
-  const next=(await db.prepare(sql+' WHERE id>? ORDER BY id LIMIT 100').bind(cursor).all<T>()).results;
-  output.push(...next);if(next.length<100)return output;cursor=next.at(-1)!.id;
+  const next=(await db.prepare(sql+' WHERE id>? ORDER BY id LIMIT ?').bind(cursor,SNAPSHOT_PAGE_SIZE).all<T>()).results;
+  assert.ok(next.length<=SNAPSHOT_PAGE_SIZE);
+  for(const row of next){assert.ok(row.id>cursor,'snapshot IDs must be strictly increasing');cursor=row.id;}
+  output.push(...next);
+  if(next.length<SNAPSHOT_PAGE_SIZE)break;
  }
+ const count=await db.prepare('SELECT COUNT(*) AS total FROM ('+sql+') WHERE id>0').first<{total:number}>();
+ assert.equal(output.length,count?.total,'snapshot must contain every positive-ID row');
+ return output;
 }
 async function capture(db:Database){
  const players=await rows<PlayerRow>(db,'SELECT * FROM generated_players');
@@ -135,9 +144,17 @@ test('GEN-04 full 6400-player transaction, durable backup, late rollback and rep
   // Restore ONLY the synthetic fixture's exact payloads to exercise a second,
   // full successful application via the REST adapter. All other data stay put.
   const restore=before.players.map(row=>({id:row.id,payload:row.payload_json}));
-  for(let i=0;i<restore.length;i+=128)await handle.db.prepare(`WITH input AS MATERIALIZED(SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.payload') AS payload FROM json_each(?))
-   UPDATE generated_players SET payload_json=(SELECT payload FROM input WHERE input.id=generated_players.id) WHERE id IN (SELECT id FROM input)`).bind(JSON.stringify(restore.slice(i,i+128))).run();
+  // Test fixture restoration only: identical 128-row SQL chunks, submitted
+  // together to disposable Miniflare instead of 50 separate transport calls.
+  // Never change production REMOTE_FORMATION_CHUNK or operator transactions.
+  const restoreChunks=Array.from({length:Math.ceil(restore.length/128)},(_,i)=>restore.slice(i*128,(i+1)*128));
+  const restoreResults=await handle.db.batch(restoreChunks.map(chunk=>handle!.db.prepare(`WITH input AS MATERIALIZED(SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.payload') AS payload FROM json_each(?))
+   UPDATE generated_players SET payload_json=(SELECT payload FROM input WHERE input.id=generated_players.id) WHERE id IN (SELECT id FROM input)`).bind(JSON.stringify(chunk))));
+  assert.equal(restoreResults.length,restoreChunks.length);
+  for(const [i,result] of restoreResults.entries())assert.equal(result.meta.changes,restoreChunks[i].length);
+  assert.equal(restoreResults.reduce((total,result)=>total+result.meta.changes,0),6400);
   assert.deepEqual(await capture(handle.db),before);
+  console.log('CI_OPT_GEN04_FIXTURE_RESTORE '+JSON.stringify({rows:6400,chunks:restoreChunks.length,chunkSize:128,transportCalls:1,exactSnapshot:true,localOnly:true}));
   const remoteWrite=remoteFixture(handle.db,true,trace);await remoteWrite.verifyTarget();
   const remoteResult=await applyFormationBackfillPlan(remoteWrite,remotePlan,'remote-dev');
   assert.deepEqual(remoteResult,{total:6400,updated:6000,alreadyApplied:false,unrelatedFieldsUnchanged:true});

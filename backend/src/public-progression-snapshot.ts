@@ -1,3 +1,4 @@
+import {requireDomainVersion} from './deterministic-generation-domains.mjs';
 // D12-08: internal, read-only canonical evidence adapter. This is NOT a
 // public response: coverage/period projection and opaque refs are separate.
 // All reads are SELECTs in one native D1 batch, never a gameplay write lock.
@@ -7,12 +8,12 @@ import {parseWorldV1,type WorldV1} from './types.ts';
 import {PUBLIC_PROGRESSION_ATTRIBUTES,publicProgressionSources,replayVerifiedProgression,verifiedProgressionVector,MAX_PUBLIC_PROGRESSION_CHANGES,type ProgressionAttribute,type ProgressionChange,type ProgressionEvent,type ProgressionVector} from './public-progression-contract.ts';
 import {sportingTick} from './public-progression-period.ts';
 import {PROGRESSION_ATTRIBUTES} from './domain/progression/attribute-xp.ts';
-import {progressionDigest} from './domain/progression/private-progression-context.ts';
+import {progressionDomainDigest} from './domain/progression/private-progression-context.ts';
 
 type WorldRow={schema_version:number;generation:string;revision:number;season_number:number;day:number;phase:string;opening_staged:number};
 type PlayerRow={id:number;entry_season:number;origin_generation:string;career_status:string;current_attributes:string;
  baseline_attributes:string|null;baseline_generation:string|null;baseline_season:number|null;baseline_day:number|null;
- baseline_revision:number|null;baseline_at_ms:number|null;baseline_hash:string|null;
+ baseline_revision:number|null;baseline_at_ms:number|null;baseline_hash:string|null;baseline_domain_version:number|null;
  retirement_season:number|null;retirement_tick:number|null;retirement_last_tick:number|null;pending_destination:number};
 type ReceiptRow={event_id:string;event_sequence:number;world_generation:string;world_revision:number;season:number;day:number;
  committed_at_ms:number;change_count:number;daily_phase:string|null;daily_generation:string|null;daily_season:number|null;daily_day:number|null;
@@ -48,7 +49,7 @@ export async function readProgressionSnapshot(db:Database,playerId:number):Promi
     json_extract(p.payload_json,'$.attributes') AS current_attributes,
     b.attributes_json AS baseline_attributes,h.baseline_world_generation AS baseline_generation,
     h.baseline_season,h.baseline_day,h.baseline_world_revision AS baseline_revision,
-    h.initialized_at_ms AS baseline_at_ms,h.baseline_attribute_hash AS baseline_hash,
+    h.initialized_at_ms AS baseline_at_ms,h.baseline_attribute_hash AS baseline_hash,d.progression_version AS baseline_domain_version,
     (SELECT t.last_active_season FROM player_retirement_seasons t WHERE t.generation=w.generation AND t.player_id=p.id) AS retirement_season,
     (SELECT MIN(c.closed_tick) FROM player_signed_contracts c WHERE c.player_id=p.id AND c.world_generation=w.generation AND c.close_reason='retirement') AS retirement_tick,
     (SELECT MAX(c.closed_tick) FROM player_signed_contracts c WHERE c.player_id=p.id AND c.world_generation=w.generation AND c.close_reason='retirement') AS retirement_last_tick,
@@ -58,6 +59,7 @@ export async function readProgressionSnapshot(db:Database,playerId:number):Promi
       OR (p.entry_season<=d.season AND json_extract(p.payload_json,'$.career_status')='active'))) AS pending_destination
     FROM generated_players p JOIN world_state w ON w.id=1
     LEFT JOIN player_progression_state h ON h.player_id=p.id
+    LEFT JOIN deterministic_generation_domains d ON d.generation=h.baseline_world_generation
     LEFT JOIN player_progression_baselines b ON b.player_id=p.id WHERE p.id=?`).bind(playerId),
    db.prepare(`SELECT r.event_id,r.event_sequence,r.world_generation,r.world_revision,r.season,r.day,r.committed_at_ms,r.change_count,
     d.phase AS daily_phase,d.generation AS daily_generation,d.season AS daily_season,d.day AS daily_day,
@@ -95,7 +97,7 @@ export async function readProgressionSnapshot(db:Database,playerId:number):Promi
   if(p.baseline_generation!==world.generation||!whole(p.baseline_season,0,world.seasonNumber)||
    !whole(p.baseline_day,0,56)||!whole(p.baseline_revision,0,world.revision)||!millis(p.baseline_at_ms))return fail();
   const baseline:VerifiedBaseline={season:p.baseline_season,day:p.baseline_day,observedAtMs:p.baseline_at_ms,attributes:vector(p.baseline_attributes)};
-  if(await progressionDigest(['fa-progression-baseline-v1',PROGRESSION_ATTRIBUTES.map(a=>[a,baseline.attributes[a as ProgressionAttribute]])])!==p.baseline_hash)return fail();
+  if(await progressionDomainDigest('baseline',requireDomainVersion(p.baseline_domain_version),[PROGRESSION_ATTRIBUTES.map(a=>[a,baseline.attributes[a as ProgressionAttribute]])])!==p.baseline_hash)return fail();
   const baselineTick=sportingTick(baseline),publishedTick=sportingTick({season:world.seasonNumber,day:world.day});
   if(baselineTick>publishedTick)return fail();
   const byEvent=new Map<string,ProgressionChange[]>();

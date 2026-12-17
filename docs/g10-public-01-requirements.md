@@ -1,14 +1,12 @@
 # G10-PUBLIC-01 — Public Preview and public Debug decision
 
-> **Historical deployment proposal (BR-11 / #1017).** The Vercel deployment model and workflow described below are preserved as historical evidence, not current operational instructions. Use [Manual Cloudflare DEV Preview](manual-cloudflare-dev-preview.md) for the canonical release procedure. This notice does not change the recorded product decision, authorize a deployment, weaken publication guards or extend public access.
+> **Historical product decision; current release boundary unchanged.** The original deployment model is archived below. Use [Manual Cloudflare DEV Preview](manual-cloudflare-dev-preview.md) for the canonical release procedure. No new public Debug access or deployment is authorized here.
 
 **Status: APPROVED PRODUCT DIRECTION; IMPLEMENTATION AND DEPLOYMENT NOT AUTHORIZED.**
 
 ## Owner decision
 
-The Football Architect Vercel Preview may be accessed publicly, **including all intended Debug tools**. No login, collaborator invitations, individually approved roster, Vercel Access Groups, or private-project requirement applies to this Preview. This is a deliberate replacement of the earlier restricted-Debug access goal.
-
-This decision does **not** authorize an immediate deploy, removal of deployment guards, changes to Vercel configuration, publishing secrets, or changes to production. The Preview remains manually published only.
+The recorded product direction approved public Preview and intended public Debug access as a requirement, replacing the prior restricted collaborator design. It did not authorize deployment, removal of security guards, publication of secrets or changes to Production. [Exact original decision](archive/legacy-brand/docs/g10-public-01-requirements.md.owner-decision.txt). Current public packages exclude protected Debug; no new exposure is approved.
 
 ## Superseded documents and scope
 
@@ -22,19 +20,9 @@ This decision does **not** authorize an immediate deploy, removal of deployment 
 
 Keep historical documents and prior CI evidence intact. This new decision document is canonical for the *new* product intent; operational release gates remain in force.
 
-## Deployment model proposal (not yet implemented)
+## Historical deployment proposal and gates
 
-Use the existing `football-architect` Vercel Preview project unless the subsequent audit finds isolation necessary for security or deployment correctness. Package the explicitly staged Debug-capable Preview artifact, not the public-only artifact, and treat **all bytes within it as publicly readable**, including direct asset and manifest URLs. Avoid relying on SSO or obscure URLs for confidentiality; the existing project currently reports SSO enabled, so actual anonymous availability must be separately proven.
-
-Keep GitHub Actions `.github/workflows/manual-vercel-preview.yml` as `workflow_dispatch` only. Maintain exact approved source SHA, deterministic manifest and complete module closure validation, artifact byte integrity and public artifact isolation. Do not change public production deployments, domains, aliases or existing automatic deployment settings.
-
-## Remaining fail-closed gates
-
-**G10-PUBLIC-02 — Exposure audit (mandatory):** enumerate every Debug file and transitive import, inspect for secrets, tokens, private user data, internal-only endpoints, administrative or write-capable actions, mutation requests, unsafe configurations and content mistakenly assumed confidential. Remove/redesign unsafe capabilities **before** any public Debug deployment; preserve the public-only artifact's clean allowlist. A read-only UI label is not a security guarantee.
-
-**G10-PUBLIC-03 — Workflow proposal (separate authorization):** prepare a minimal, manual-only publication workflow diff. The existing unconditional `protected_debug` rejection must not be disabled until PUBLIC-02 is PASS, exact-head CI and guard tests are updated, and the owner explicitly authorizes the workflow change. No production/automatic deployment path is implied.
-
-**G10-PUBLIC-04 — Hosted acceptance (separate deployment authorization):** only after an explicit Preview deploy approval, verify direct anonymous access to routes, Debug modules and manifest; validate desktop and 390/320px navigation/refresh, standings/fixtures/stats, settings persistence, first paint and accessibility. Verify no secrets or write-capable endpoints are newly exposed. Record exact source SHA, deployment ID and observed HTTP/browser outcomes.
+[Archived proposal and PUBLIC-02/03/04 gates](archive/legacy-brand/docs/g10-public-01-requirements.md.deployment-proposal.txt). The present manual Cloudflare release gate, public asset allowlist, protected Debug isolation and separate owner authorization remain unchanged. The archived Vercel procedure is not executable guidance.
 
 ## Explicit decision
 

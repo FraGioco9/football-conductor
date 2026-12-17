@@ -36,6 +36,12 @@ export async function resetWorld(db:Database,session:AdminSession,input:ResetReq
    // world-reset batch. Outside the batch, immutable V2 triggers stay active.
    db.prepare('INSERT INTO world_reset_permits(generation,operation_id) VALUES(?,?)')
     .bind(world.generation,operationId),
+   // New slot IDs get V2. Retained progression state must keep its old
+   // domain; a genuinely empty progression generation can start V2.
+   db.prepare(`INSERT INTO deterministic_generation_domains(generation,match_slot_version,progression_version)
+    SELECT ?,2,CASE WHEN EXISTS(SELECT 1 FROM player_progression_state) THEN progression_version ELSE 2 END
+    FROM deterministic_generation_domains WHERE generation=?`).bind(nextGeneration,world.generation),
+   abortUnless(db,'SELECT 1 FROM deterministic_generation_domains WHERE generation=? AND match_slot_version=2',[nextGeneration]),
    db.prepare("UPDATE world_state SET generation=?,revision=0,season_number=0,day=0,phase='unstarted' WHERE id=1 AND generation=? AND revision=?").bind(nextGeneration,world.generation,world.revision),
    // Persisted players reference committed draft IDs: keep both rows and FK parents.
    // Abandon only uncommitted previews from the previous sporting generation.

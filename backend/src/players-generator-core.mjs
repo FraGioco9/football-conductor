@@ -826,7 +826,7 @@ export function generateTrialWithCatalog(options={},nationalNamePools){
  if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');
  if(options.attributeDispersion!==undefined&&options.attributeDispersion!=='marked')throw Error('Invalid attribute dispersion policy');
  if(options.secondaryPositionPolicy!==undefined&&options.secondaryPositionPolicy!=='c01')throw Error('Invalid secondary position policy');
- const count=options.count??100,seed=options.seed??'fa-players-01';
+ const count=options.count??100,seed=options.seed??'fc-players-02';
  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Count must be an integer from 1 to 1000');
  if(typeof seed!=='string'||!seed.length)throw Error('Seed must be a nonempty string');
  if(options.attributes&&(typeof options.attributes!=='object'||Object.keys(options.attributes).some(k=>!ATTRIBUTES.includes(k))))throw Error('Invalid attribute override');

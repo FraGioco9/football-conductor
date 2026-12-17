@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import {generateTrial, ATTRIBUTES, calculatePositionSuitability} from './players-generation-trial.mjs';
 
 const FIELD=ATTRIBUTES.slice(0,16),KEEPER=ATTRIBUTES.slice(16);
-const SEEDS=['fa-official-trial-01','fa-audit-independent-02','fa-audit-independent-03'];
+import {playerQaCohort,playerQaCohortFromArgs} from './players-qa-seeds.mjs';
+const SEEDS=playerQaCohort().audit;
 // Primary-role signatures reflect the existing generator's A-tier priorities.
 const SIGNATURES={
  GK:'gk_reflexes gk_handling gk_positioning gk_aerial',
@@ -426,7 +427,8 @@ export function audit(count=1000,seeds=SEEDS){
    spread_delta_vs_v6:round(pooled.spread.mean-baseline.spread.mean),
    secondary_fit_before:preTarget.secondary_fit,
    secondary_fit_after:secondary,
-   trial_0143_before_after:{
+   // Frozen historical #399 comparison, not a V2 cohort statistic.
+    trial_0143_before_after:{
     shooting_before:generateTrial({count:143,seed:'fa-official-trial-01',
      experimentalRoleCoreFloor:false,experimentalPrimarySuitabilityModel:false})
      .candidates[142].attributes.shooting,
@@ -496,12 +498,13 @@ if(process.argv[1]&&process.argv[1].endsWith('players-generation-audit.mjs')){
    const i=args.indexOf(flag);return i<0?undefined:args[i+1];
   };
   if(args.includes('--help'))
-   console.log('Usage: node tools/players-generation-audit.mjs [--self-test] [--count 1000] [--seeds seed1,seed2,seed3] (all 14 role-essential attribute floors and three-way positional suitability)');
+   console.log('Usage: node tools/players-generation-audit.mjs [--self-test] [--count 1000] [--cohort v1|v2 | --seeds seed1,seed2,seed3] (all 14 role-essential attribute floors and three-way positional suitability)');
   else if(args.includes('--self-test'))console.log(JSON.stringify(selfTest(),null,2));
   else{
    const rawCount=get('--count')??'1000';assert.match(rawCount,/^[0-9]+$/);
    const rawSeeds=get('--seeds');
-   const seeds=rawSeeds===undefined?SEEDS:rawSeeds.split(',').map(s=>s.trim());
+   if(rawSeeds!==undefined&&args.includes('--cohort'))throw Error('Choose explicit seeds or a cohort, not both');
+   const seeds=rawSeeds===undefined?playerQaCohortFromArgs(args).audit:rawSeeds.split(',').map(s=>s.trim());
    console.log(JSON.stringify(audit(Number(rawCount),seeds),null,2));
   }
  }catch(err){console.error(err);process.exitCode=1;}

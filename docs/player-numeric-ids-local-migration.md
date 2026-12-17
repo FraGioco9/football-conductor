@@ -1,5 +1,7 @@
 ## Numeric footballer IDs — local migration runbook
 
+> **Historical migration 0021 — retained evidence (#1017 / RB-02).** The commands and old resource names below are preserved as the original migration record, not current instructions or permission to run them. Do not execute or retarget them automatically. For current local development, consult the [canonical startup guide](architecture/dev-env-01-startup.md) and [local Worker/D1 configuration](../backend/wrangler.toml); any migration requires its own approved scope.
+
 Permanent footballer IDs are positive, monotonically increasing D1 integers. A preview has no permanent ID; the approved commit assigns it using `generated_players.id INTEGER PRIMARY KEY AUTOINCREMENT`. Subsequent generations never reuse deleted IDs. Draft, world-generation, session and operation identifiers are unrelated security/audit tokens and remain opaque.
 
 Migration `0021_player_numeric_ids.sql` upgrades previously generated players in place. All records are assigned numbers deterministically by `created_at ASC, previous id ASC`, then the same numeric ID is written to `payload_json.id`. Other fields and batch ownership are unchanged. Previously created draft candidate JSON loses obsolete player IDs; idempotent committed approvals remain valid. The historical migration `0020_player_generation.sql` must remain available to upgrade pre-existing stores.

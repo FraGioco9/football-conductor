@@ -192,9 +192,10 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     for(const key of anonymousRead?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
     if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];
     if(singlePlayer){
-     const canonical=response.headers['x-fc-cc-denomination'],legacy=response.headers['x-fa-cc-denomination'];
+     const canonical=response.headers['x-fc-cc-denomination'];
+      const unexpectedDenomination=Object.keys(response.headers).some(name=>/^x-[a-z0-9]+-cc-denomination$/i.test(name)&&name.toLowerCase()!=='x-fc-cc-denomination');
      const version='cc-denomination-v2';
-     if(canonical===version&&legacy===undefined)out['X-FC-CC-Denomination']=version;
+     if(canonical===version&&!unexpectedDenomination)out['X-FC-CC-Denomination']=version;
     }
     res.writeHead(response.statusCode||503,out);res.end(Buffer.concat(parts));resolve(true);
    });

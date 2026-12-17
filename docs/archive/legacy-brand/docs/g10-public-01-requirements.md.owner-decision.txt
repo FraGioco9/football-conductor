@@ -1,0 +1,5 @@
+## Owner decision
+
+The Football Architect Vercel Preview may be accessed publicly, **including all intended Debug tools**. No login, collaborator invitations, individually approved roster, Vercel Access Groups, or private-project requirement applies to this Preview. This is a deliberate replacement of the earlier restricted-Debug access goal.
+
+This decision does **not** authorize an immediate deploy, removal of deployment guards, changes to Vercel configuration, publishing secrets, or changes to production. The Preview remains manually published only.

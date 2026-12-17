@@ -21,13 +21,14 @@ test('#577 match URLs use only positive numeric public identities',()=>{
 test('#577 scoreboard is the first independently reusable match section',()=>{
  for(const path of ['matches/_shared/index.html','assets/match-detail.js','assets/match-detail.css','assets/match-scoreboard-themes.mjs'])
   assert.equal(isAllowlistedPublicPath(path),true,path);
- assert.ok(planPublicFiles().includes('matches/_shared/index.html'));
+ const publicFiles=new Set(planPublicFiles());
+ assert.ok(publicFiles.has('matches/_shared/index.html'));
  // Approved division assets are published by the canonical DIV-ASSET validator.
  for(const competition of catalog.filter(c=>c.category==='domestic')){
   const logo=resolveScoreboardTheme(competition).logoAsset;
   assert.ok(logo&&logo.endsWith('/compact.svg'),competition.id);
   assert.equal(isAllowlistedPublicPath(logo),true,logo);
-  assert.ok(planPublicFiles().includes(logo),logo);
+  assert.ok(publicFiles.has(logo),logo);
   const svg=read(logo);
   assert.match(svg,/<svg[\s>]/);
   assert.match(svg,/<path\b/);

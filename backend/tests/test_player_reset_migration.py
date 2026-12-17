@@ -11,6 +11,17 @@ class PlayerResetMigrationTest(unittest.TestCase):
         db.execute('PRAGMA foreign_keys=ON')
         for path in sorted((Path(__file__).resolve().parents[1]/'migrations').glob('*.sql')):
             db.executescript(path.read_text(encoding='utf-8'))
+        # RESET-02: full migrated schema, including future additions. No inbound
+        # FK may silently cascade or nullify non-contract data on contract deletion.
+        refs=[]
+        for (table,) in db.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'"):
+            for fk in db.execute('PRAGMA foreign_key_list("'+table.replace('"','""')+'")'):
+                if fk[2]=='player_signed_contracts':
+                    refs.append((table,fk[3],fk[6]))
+                    self.assertIn(fk[6],('RESTRICT','NO ACTION'),(table,fk))
+        # Canonical payroll FK is NO ACTION; keep the generic no-cascade fence above.
+        self.assertIn(('payroll_claims','contract_id','NO ACTION'),refs)
+        print('RC_SCHEMA_FK '+json.dumps({'references':refs,'allRestrictive':True}))
         generation=db.execute('SELECT generation FROM world_state WHERE id=1').fetchone()[0]
         db.execute("INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES('fixture','fixture@example.invalid','synthetic',1,1,'active',1,1)")
         draft='00000000-0000-4000-8000-000000000042'
@@ -74,7 +85,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
         backend=Path(__file__).resolve().parents[1]
         source=backend/'migrations'
         name='0065_player_reset_permit.sql'
-        later='0071_sporting_coefficients.sql'
+        later=['0071_sporting_coefficients.sql','0072_deterministic_generation_domains.sql']
         sql=(source/name).read_bytes()
         self.assertEqual(hashlib.sha1(b'blob '+str(len(sql)).encode()+b'\0'+sql).hexdigest(),
                          '84551af1f16ceaf00039d2fea2929e3cc871a0e3')
@@ -127,7 +138,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             def listed(output):
                 return set(re.findall(r'\b[0-9]{4}_[A-Za-z0-9_]+\.sql\b',output))
             migrations('apply',baseline_config)
-            self.assertEqual(listed(migrations('list',full_config)),{name,later})
+            self.assertEqual(listed(migrations('list',full_config)),{name,*later})
             self.assertEqual(listed(migrations('list',scoped_config)),{name})
             # Wrangler has exited. Locate the one actual disposable D1 SQLite
             # backing database by its schema, not by an assumed hashed path.
@@ -163,7 +174,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             self.assertNotIn('player_reset_permit',pre)
             migrations('apply',scoped_config)
             self.assertEqual(listed(migrations('list',scoped_config)),set())
-            self.assertEqual(listed(migrations('list',full_config)),{later})
+            self.assertEqual(listed(migrations('list',full_config)),set(later))
             post,schema_after,ledger_after=capture()
             self.assertEqual(ledger_after,ledger_before+[(name,)])
             self.assertEqual(post.pop('player_reset_permit'),[])
@@ -188,7 +199,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
             for trigger in triggers:
                 self.assertIn('WHEN NOT EXISTS(SELECT 1 FROM player_reset_permit WHERE id=1)',schema_after[('trigger',trigger)])
             print('RP_0065_WRANGLER_SELECTIVE '+json.dumps({'wrangler':'4.153.0','localOnly':True,
-                'prior0066Applied':True,'pendingBefore':[name,later],'scoped':[name],
-                'pendingAfter':[later],'ledgerAdded':1,'guardTriggers':9,'permitEmpty':True,
+                'prior0066Applied':True,'pendingBefore':[name,*later],'scoped':[name],
+                'pendingAfter':later,'ledgerAdded':1,'guardTriggers':9,'permitEmpty':True,
                 'retainedTables':len(post),'playersPreserved':1,'contractsPreserved':1,
                 'mandatesPreserved':1,'integrity':True,'allApplicationRowsUnchanged':True}))

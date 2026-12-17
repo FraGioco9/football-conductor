@@ -17,7 +17,7 @@ const adminReads=[
  '/api/admin/seasons/next-candidate'
 ];
 const adminWrites=[
- '/api/admin/reset/preview',
+ '/api/admin/reset/preview','/api/admin/contracts/reset',
  '/api/admin/players/preview','/api/admin/players/commit','/api/admin/seasons/next-approve','/api/admin/seasons/next-prepare','/api/admin/seasons/prepare',
  '/api/admin/seasons/advance',
  '/api/admin/seasons/events/reschedule','/api/admin/seasons/events/initialize','/api/admin/seasons/events/confirm',

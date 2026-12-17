@@ -38,7 +38,13 @@
     "tests/g10-access-03.test.mjs",
     "tests/club-crest-metadata.test.mjs",
     "tests/players-generator-runtime-parity.test.mjs",
-    "tests/player-formation-club.test.mjs"
+    "tests/player-formation-club.test.mjs",
+    "tests/ci-opt-01-node-runner.test.mjs",
+    "tests/match-knockout-binding-v1.test.mjs",
+    "tests/player-detail.test.mjs",
+    "tests/player-portrait-v42-family.test.mjs",
+    "tests/players-qa-seeds.test.mjs",
+    "tests/players-secondary-frequency-audit.test.mjs"
   ],
   "runtime": [
     "backend/tests/auth-boundaries-runtime.test.ts",
@@ -70,6 +76,15 @@
     "backend/tests/daily-lifecycle-progression-calibrated-runtime.test.ts",
     "backend/tests/players-generation-runtime.test.ts",
     "backend/tests/rf04-rollback-floor-runtime.test.ts",
-    "backend/tests/opening-world-store-runtime.test.ts"
+    "backend/tests/opening-world-store-runtime.test.ts",
+    "backend/tests/reset-world-runtime.test.ts",
+    "backend/tests/season-zero-entrants-runtime.test.ts",
+    "backend/tests/sporting-reset-retained-runtime.test.ts",
+    "backend/tests/daily-event-admission-domain-v2-runtime.test.ts",
+    "backend/tests/hosted-preview-runtime.test.ts",
+    "backend/tests/player-portrait-runtime.test.ts",
+    "backend/tests/public-progression-snapshot-runtime.test.ts",
+    "backend/tests/training-persistence-runtime.test.ts",
+    "backend/tests/daily-event-admission-calibrated-domain-v2-runtime.test.ts"
   ]
 }

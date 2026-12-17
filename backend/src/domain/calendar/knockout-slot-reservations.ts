@@ -1,3 +1,4 @@
+import type {DeterministicDomainVersion} from '../../deterministic-generation-domains.mjs';
 /** Reserved bracket fixtures have identities before clubs and results exist. */
 import divisions from '../../../../data/divisions.json' with {type:'json'};
 import cups from '../../../../data/international-competitions.json' with {type:'json'};
@@ -25,7 +26,7 @@ function participant(p:Participant):BracketParticipant {
   return {kind:'tieWinner',tieId:p.tieId};
  throw new RangeError('Invalid bracket participant');
 }
-export async function buildKnockoutSlotReservations(generation:string,season:number,scope:BracketScope) {
+export async function buildKnockoutSlotReservations(generation:string,season:number,scope:BracketScope,version:DeterministicDomainVersion=1) {
  if(!Object.prototype.hasOwnProperty.call(totals,scope))throw new RangeError('Invalid bracket scope');
  const calendar=calendarModel.createSeason(season) as {
   days:{day:number;events:{marker:string;round:number|null;competitionIds:string[]}[]}[]
@@ -49,7 +50,7 @@ export async function buildKnockoutSlotReservations(generation:string,season:num
     if(!event||!event.competitionIds.includes(definition.id))throw new RangeError('Unknown knockout marker');
     const slotId='tie:'+tie.id+':leg:'+leg;
     slots.push({
-     matchId:await matchIdForSlot({generation,season,competitionId:definition.id,phaseId:phase.id,slotId}),
+     matchId:await matchIdForSlot({generation,season,competitionId:definition.id,phaseId:phase.id,slotId},version),
      competitionId:definition.id,phaseId:phase.id,tieId:tie.id,leg,slotId,
      marker:markers[i],day:event.day,round:event.round,
      homePolicy:tie.homePolicy as KnockoutSlotReservation['homePolicy'],

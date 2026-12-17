@@ -1,5 +1,7 @@
 # World Calendar data contract — CAL-IMP-01
 
+> Historical calendar evidence below remains exact. Match-slot identity now selects its domain using the immutable generation pin; calendar markers are unchanged. See [LEG-02 source contracts](../leg-02-source-contracts.md).
+
 Spec: [CAL-01 #236](https://github.com/FraGioco9/football-conductor/issues/236),
 WORLD-TIME QA-06 frozen by the owner on 2026-10-21. Related design records:
 [WORLD-TIME #94](https://github.com/FraGioco9/football-conductor/issues/94) and
@@ -182,19 +184,9 @@ football days. No real dates or weekdays are invented. Ordinary doubles and
 the two special final pairings stack international above national. FC/SC mean
 the Federation/Sovereign finals and have full localized accessible labels.
 
-The default is Season on desktop and Week on narrow or coarse-pointer devices,
-including landscape iPhone. Valid session state takes precedence. The small
-generated head bootstrap resolves the mode/week before CSS; the runtime then
-enables controls and binds labels/selection. Without JavaScript, the entire
-56-day static plan remains readable with disabled controls.
+**Current presentation contract:** `calendarView` (`season` or `week`) and the bounded `week` query parameter are URL presentation state; the generated bootstrap and runtime resolve the selected day/view. `window.fcWorldCalendar.getSelection()` exposes a frozen copy of `{day, view}`. The API also exposes `getPublicWorld()` and bounded presentation-only `setWeek(1..8)`. It cannot advance simulation time. Retired session selection is ignored; the protected DEV clock has its separate canonical storage contract.
 
-In the historical CAL-IMP-02 interaction model, the session-only key `football-architect:calendar-selection` stored
-`{version: 1, day: 1..56, view: "season"|"week"}`. Corrupt or denied storage falls
-back safely; in-page interaction works without persistence. Selection survives
-mode changes, viewport resize, language changes and reload. Resize never
-changes an already selected mode. `window.faWorldCalendar.getSelection()` returns
-a frozen `{day, view}` copy for read-only consumers. It exposes no simulation
-or time-advancement control.
+[Historical CAL-IMP-02 selection and persistence evidence](../archive/legacy-brand/docs/calendar/world-calendar.en.md.cal-imp-02-selection.txt). The historical interaction description below is not a new authorization or a claim that every earlier UI detail is current.
 
 Native buttons expose pressed state; the selected day is the single tab stop
 within the days group. Arrows navigate days (Up/Down moves seven days in Season

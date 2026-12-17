@@ -1,5 +1,7 @@
 # Player portraits V4.1 — natural facial diversity and deterministic compatibility
 
+> Historical V1 portrait evidence below remains exact. New identities use the explicit V2 identity marker; existing snapshots retain their original domain. See [LEG-02 source contracts](leg-02-source-contracts.md).
+
 **Scope:** Reusable V4.1 identity contract for any player. Never change
 previously frozen snapshots in place. Migrations and asset releases are
 separately authorised.
@@ -12,7 +14,7 @@ change those frozen faces. Therefore V4.1 uses:
 
 - Schema `player-portraits-v4`
 - Prompt `player-portrait-v4.1`
-- Seed prefix `football-architect:portrait-identity:v4.1`
+- Historical V1 seed prefix `football-architect:portrait-identity:v4.1`; explicit identity version 2 uses `football-conductor:portrait-identity:v4.1:domain-v2`. The algorithm/schema and frozen snapshots are unchanged.
 - Separate builder/renderer and a separate ChatGPT handoff contract.
 - No automatic dispatch of old snapshots through the new renderer.
 

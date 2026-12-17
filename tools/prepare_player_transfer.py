@@ -27,6 +27,32 @@ def _json(raw: str, label: str):
         raise ValueError(f"Invalid JSON in {label}") from exc
 
 
+TRANSFER_FORMAT_V1 = "football-architect-local-player-transfer-v1"  # historical digest verification only
+TRANSFER_FORMAT_V2 = "football-conductor-local-player-transfer-v2"
+
+
+def _bundle_digest(payload: dict) -> str:
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                           separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def verify_bundle_digest(bundle: dict) -> bool:
+    """Verify historical V1 or canonical V2 integrity; never authorize an import."""
+    if not isinstance(bundle, dict) or bundle.get("format") not in (TRANSFER_FORMAT_V1, TRANSFER_FORMAT_V2):
+        return False
+    if bundle.get("remote_import_authorized") is not False:
+        return False
+    digest = bundle.get("sha256")
+    if not isinstance(digest, str):
+        return False
+    payload = {key: value for key, value in bundle.items() if key != "sha256"}
+    try:
+        return _bundle_digest(payload) == digest
+    except (TypeError, ValueError, UnicodeError):
+        return False
+
+
 def load_local_bundle(export_path: Path, expected_count: int) -> dict:
     """Read a Wrangler --local SQL export into a disposable SQLite memory database."""
     _require(1 <= expected_count <= 1000, "Expected player count must be 1..1000")
@@ -104,16 +130,14 @@ def load_local_bundle(export_path: Path, expected_count: int) -> dict:
                 "options": options, "candidates": candidates
             })
         bundle = {
-            "format": "football-architect-local-player-transfer-v1",
+            "format": TRANSFER_FORMAT_V2,
             "source": {"pool": "local", "world_generation": world["generation"],
                        "season_number": world["season_number"]},
             "player_count": len(players), "batch_count": len(batches),
             "batches": batches, "players": players,
             "remote_import_authorized": False
         }
-        canonical = json.dumps(bundle, sort_keys=True, ensure_ascii=False,
-                               separators=(",", ":")).encode("utf-8")
-        bundle["sha256"] = hashlib.sha256(canonical).hexdigest()
+        bundle["sha256"] = _bundle_digest(bundle)
         return bundle
     finally:
         connection.close()
@@ -121,6 +145,8 @@ def load_local_bundle(export_path: Path, expected_count: int) -> dict:
 
 def write_bundle(bundle: dict, destination: Path) -> None:
     """Create, never overwrite, a private operator-only local file."""
+    _require(bundle.get("format") == TRANSFER_FORMAT_V2 and verify_bundle_digest(bundle),
+             "Only a verified canonical V2 bundle may be written")
     destination.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     try:

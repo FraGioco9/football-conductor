@@ -6,7 +6,7 @@ import {allocateNaturalExperience,allocatePositionExperience,allocateSpecificExp
 import {GENERAL_TRAINING,isTrainingProgram,provisionalDrillWeights,PROVISIONAL_DRILL_VERSION,type TrainingProgram} from './training-catalog.ts';
 import type {IndividualTraining} from './training-configuration.ts';
 import {affectedWorldUpdates,applyDailyProgressionAllocations,dailyProgressionEventId,naturalFactors,naturalNumericalRulesHash,createNaturalNumericalRules,type NaturalPlayer,type DailyBoundary,type NaturalNumericalRules,type DailySource} from './natural-development.ts';
-import {progressionDigest,type ProgressionContext} from './private-progression-context.ts';
+import {progressionDomainDigest,requirePrivateProgressionContext,type ProgressionContext} from './private-progression-context.ts';
 import type {StoredProgression} from './private-progression-repository.ts';
 const check=(c:unknown,m:string)=>{if(!c)throw Error(m);};
 export function isTrainingDay(day:number){return Number.isSafeInteger(day)&&((day>=8&&day<=31)||(day>=34&&day<=54));}
@@ -56,6 +56,6 @@ export async function prepareJointDailyDevelopment(player:NaturalPlayer,stored:S
  // System fallback for subsequent events only; never redistribute crossing
  // overflow or change the frozen current component after another source hits 99.
  const nextIndividual=individual?.mode==='Focus'&&next.attributes[individual.attribute]===99?{mode:'Position' as const,position:player.primaryPosition}:individual;
- const rulesHash=await progressionDigest(['fa-joint-daily-rules-v1',await naturalNumericalRulesHash(n),t.version,t.mode,t.baseDailyUnits,PROVISIONAL_DRILL_VERSION]);
+ const rulesHash=await progressionDomainDigest('jointDailyRules',requirePrivateProgressionContext(context).domainVersion,[await naturalNumericalRulesHash(n,requirePrivateProgressionContext(context).domainVersion),t.version,t.mode,t.baseDailyUnits,PROVISIONAL_DRILL_VERSION]);
  return {eventId,playerId:player.playerId,rulesHash,naturalAllocation,groupAllocation,individualAllocation,attributes:next.attributes,state:next.state,changes:next.changes,nextIndividual,worldUpdates:next.changes.length?affectedWorldUpdates(player,next.attributes):null};
 }

@@ -8,7 +8,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {COUNTRIES,ATTRIBUTES,generateTrial,calculatePositionSuitability,selectDualNameOrigins} from './players-generation-trial.mjs';
 import {loadPlayerNamePools} from './players-name-pools.mjs';
 
-const SEEDS=['fa-official-trial-01','fa-phase1-independent-02','fa-phase1-independent-03'];
+import {playerQaCohortFromArgs} from './players-qa-seeds.mjs';
+const SEEDS=playerQaCohortFromArgs(process.argv.slice(2)).phase1;
 const PAIRS=[['ITA','MAR'],['ENG','WAL'],['JPN','KOR'],['BRA','POR']];
 const NAME_PATTERN=/^(?:\p{Script=Latin}\p{M}*)+$/u;
 const GK=ATTRIBUTES.slice(16),OUTFIELD=ATTRIBUTES.slice(0,16);
@@ -261,7 +262,7 @@ function markdown(r){
  const o=r.pooled,lines=[
  '# PLAYERS-01 — Phase 1 generation QA (evidence-only)',
  '',
- 'Repro: node tools/players-generation-phase1-qa.mjs --json /tmp/phase1.json --markdown /tmp/phase1.md',
+ 'Repro: node tools/players-generation-phase1-qa.mjs --cohort '+(r.seeds[0]==='fa-official-trial-01'?'v1':'v2')+' --json /tmp/phase1.json --markdown /tmp/phase1.md',
  '',
  '**Source:** existing in-memory generator on checked-out PR HEAD '+r.exact_checked_out_head+'. No gameplay or generation parameters changed.',
  '',
@@ -329,8 +330,8 @@ function markdown(r){
 const args=process.argv.slice(2);
 const option=key=>{const n=args.indexOf(key);return n<0?null:args[n+1]};
 try{
- assert.ok(args.every((a,i)=>['--json','--markdown'].includes(a)||['--json','--markdown'].includes(args[i-1])),
-  'Allowed arguments: --json PATH --markdown PATH');
+ assert.ok(args.every((a,i)=>['--json','--markdown','--cohort'].includes(a)||['--json','--markdown','--cohort'].includes(args[i-1])),
+  'Allowed arguments: --json PATH --markdown PATH --cohort v1|v2');
  const report=calculate();
  if(option('--json'))writeFileSync(option('--json'),JSON.stringify(report,null,2)+'\n');
  if(option('--markdown'))writeFileSync(option('--markdown'),markdown(report));

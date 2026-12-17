@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // #518 — read-only secondary-position frequency audit of the canonical generator.
-// node tools/players-secondary-frequency-audit.mjs [--json]
+// node tools/players-secondary-frequency-audit.mjs [--json] [--cohort v1|v2]
 // Read-only evidence after #518 owner approved calibration A. No writes.
 import assert from 'node:assert/strict';
 import {generateTrial,AUTO_SECONDARY_COUNT_WEIGHTS,calculatePositionSuitability} from './players-generation-trial.mjs';
 
-// Keep the exact three official #399 role-calibration seeds, not a different cohort.
-const SEEDS=['fa-official-trial-01','fa-audit-independent-02','fa-audit-independent-03'];
+// Historical #399 is explicitly replayable with --cohort v1; new audits use V2.
+import {playerQaCohortFromArgs} from './players-qa-seeds.mjs';
+const SEEDS=playerQaCohortFromArgs(process.argv.slice(2)).audit;
 const ROLES='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
 const BASELINE=[25,35,25,11,3.5,.5]; // Historical outfield baseline before approved #518 A.
 const CANDIDATES={

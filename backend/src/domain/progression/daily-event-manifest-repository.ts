@@ -38,7 +38,7 @@ export async function openIsolatedDailyManifest(db:Database,source:WorldV1,conte
 export async function sealIsolatedDailyManifest(db:Database,source:WorldV1,context:ProgressionContext,rules:NaturalNumericalRules,training:TrainingNumericalRules){
  const boundary=nextDailyBoundary(source),id=boundary.eventId,a=await readDailyAdmissionPage(db,source,context,0,1),h=await header(db,id);
  if(!h||h.source_revision!==source.revision||h.scope_hash!==a.scopeHash||h.expected_count!==a.total||!['Pending','Frozen'].includes(h.phase))throw Error('invalid daily manifest header');
- let p=await beginDailyManifest(boundary,h.scope_hash,h.expected_count);
+ let p=await beginDailyManifest(boundary,h.scope_hash,h.expected_count,requirePrivateProgressionContext(context).domainVersion);
  for(;;){
   const {results}=await db.prepare('SELECT player_id,request_hash,before_hash,after_hash,history_hash,derived_hash,change_count,training_freeze_hash FROM progression_daily_manifest WHERE event_id=? AND player_id>? ORDER BY player_id LIMIT ?').bind(id,p.lastPlayerId,DAILY_MANIFEST_PAGE_SIZE).all<Member>();
   if(!results.length)break;
@@ -111,7 +111,7 @@ export async function reconcileIsolatedDailyPage(db:Database,source:WorldV1,cont
 export async function completeIsolatedDailyEvent(db:Database,source:WorldV1,context:ProgressionContext){
  const a=await readDailyAdmissionPage(db,source,context,0,1),id=a.boundary.eventId,h=await header(db,id);
  if(!h||h.scope_hash!==a.scopeHash||h.expected_count!==a.total||h.source_revision!==source.revision||!['Reconciliation','Completed'].includes(h.phase))throw Error('invalid completion source');
- let p=await beginDailyManifest(a.boundary,h.scope_hash,h.expected_count);
+ let p=await beginDailyManifest(a.boundary,h.scope_hash,h.expected_count,requirePrivateProgressionContext(context).domainVersion);
  const pages=[];
  for(;;){
   const {results}=await db.prepare(`SELECT m.player_id,m.request_hash,m.before_hash,m.after_hash,m.history_hash,m.derived_hash,m.change_count,m.training_freeze_hash,
@@ -121,7 +121,7 @@ export async function completeIsolatedDailyEvent(db:Database,source:WorldV1,cont
   if(!results.length)break;
   const units=results.map(m=>({playerId:m.player_id,requestHash:m.request_hash,beforeHash:m.before_hash,afterHash:m.after_hash,historyHash:m.history_hash,derivedHash:m.derived_hash,changeCount:m.change_count,trainingFreezeHash:m.training_freeze_hash}));
   const observed=results.map(m=>({playerId:m.player_id,stateHash:m.state_hash,historyHash:m.observed_history_hash,derivedHash:m.observed_derived_hash,receipt:{eventId:id,playerId:m.player_id,requestHash:m.request_hash,beforeHash:m.before_hash,afterHash:m.after_hash,changeCount:m.change_count,trainingFreezeHash:m.training_freeze_hash,committedAtMs:m.committed_at_ms}}));
-  pages.push(await reconcileDailyManifestPage(id,p.lastPlayerId,units,observed));
+  pages.push(await reconcileDailyManifestPage(id,p.lastPlayerId,units,observed,requirePrivateProgressionContext(context).domainVersion));
   p=await appendDailyManifestPage(p,p.lastPlayerId,units);
  }
  const proof=await proposeDailyCompletion(p,pages);

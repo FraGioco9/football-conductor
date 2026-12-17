@@ -885,6 +885,8 @@ test('#1007 local proxy preserves valid denomination headers only on detail read
   [{'x-fc-cc-denomination':'bad','x-fa-cc-denomination':'cc-denomination-v2'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2','x-fa-cc-denomination':'bad'},false,false],
   [{'x-fc-cc-denomination':'cc-denomination-v2, cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-future-cc-denomination':'cc-denomination-v2'},false,false],
+  [{'x-fc-cc-denomination':'cc-denomination-v2','x-unrelated':'value'},true,false],
  ]){
    headers=values;
    for(const path of ['/api/players/42','/api/players/42/stats']){

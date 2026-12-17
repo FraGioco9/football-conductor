@@ -21,11 +21,11 @@ test('#518 baseline: goalkeeper always has zero secondary positions',()=>{
  assert.throws(()=>generateTrial({count:1,primaryPosition:'GK',secondaryCount:1}),/Secondary-position count impossible/);
 });
 
-test('#518 owner-approved A is active; three seeded cohorts have fewer multiple secondaries',()=>{
+for(const cohort of ['v1','v2'])test('#518 owner-approved A is active; three seeded cohorts have fewer multiple secondaries ('+cohort+')',()=>{
  assert.deepEqual([...AUTO_SECONDARY_COUNT_WEIGHTS],[45,35,15,4,.9,.1]);
  assert.ok(Math.abs(AUTO_SECONDARY_COUNT_WEIGHTS.reduce((a,b)=>a+b,0)-100)<1e-9);
  // The audit measures the ACTUAL canonical generator, not just theoretical weights.
- const raw=execFileSync(process.execPath,['tools/players-secondary-frequency-audit.mjs','--json'],
+ const raw=execFileSync(process.execPath,['tools/players-secondary-frequency-audit.mjs','--json','--cohort',cohort],
   {encoding:'utf8',maxBuffer:2*1024*1024});
  const report=JSON.parse(raw);
  assert.equal(report.pooled.n,3000);

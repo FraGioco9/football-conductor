@@ -1,3 +1,4 @@
+import {portraitDomain,portraitIdentityMarker,snapshotIdentityVersion,portraitSnapshotFields} from './player-portrait-identity-domains.mjs';
 /**
  * V4.2 immutable fictional family-context portraits.
  * Name-bank origin is a casting cue, never a real-world ancestry inference.
@@ -9,7 +10,9 @@ import {buildDiverseV4PortraitSnapshotForPlayer,DIVERSE_V4_TRAIT_OPTIONS,
 
 export const FAMILY_V42_SCHEMA_VERSION='player-portraits-v5';
 export const FAMILY_V42_PROMPT_VERSION='player-portrait-v4.2';
-export const FAMILY_V42_SEED_VERSION='football-architect:portrait-identity:v4.2';
+// Historical V1 export is retained for immutable verification.
+export const FAMILY_V42_SEED_VERSION=portraitDomain(1,'v42');
+export const FAMILY_V42_CANONICAL_SEED_VERSION=portraitDomain(2,'v42');
 const FIELDS=['schema_version','prompt_version','player_id','nationality','secondary_nationality',
  'name_origins','family_background','appearance_traits','appearance_fingerprint','body_profile',
  'body_variation'].sort();
@@ -108,8 +111,8 @@ function secondaryProbability(src){
  if(src.first==='primary')return .35;
  return .50;
 }
-async function canonicalFace(id,nationality,secondary,source){
- const seed=[FAMILY_V42_SEED_VERSION,id,nationality,secondary??'-',
+async function canonicalFace(id,nationality,secondary,source,version){
+ const seed=[portraitDomain(version,'v42'),id,nationality,secondary??'-',
   source.first,source.last].join(':');
  const bytes=await hash(seed);
  const useSecondary=Boolean(secondary)&&roll(bytes,0)<secondaryProbability(source);
@@ -119,7 +122,7 @@ async function canonicalFace(id,nationality,secondary,source){
  const v41=await buildDiverseV4PortraitSnapshotForPlayer({
   id,nationality,secondary_nationality:secondary,
   attributes:{strength:58,speed:58,agility:58,stamina:58}
- });
+ },version);
  const traits={...v41.appearance_traits};
  for(const [i,key] of ['complexion','hairTexture','hairColor','eyeColor'].entries()){
   if(traits.hairLength==='bald'&&['hairTexture','hairColor'].includes(key))continue;
@@ -134,15 +137,15 @@ async function canonicalFace(id,nationality,secondary,source){
  });
 }
 /** Candidate only: verified original physical attributes, no current-game stats. */
-export async function buildFamilyV42PortraitSnapshotForPlayer(player){
+export async function buildFamilyV42PortraitSnapshotForPlayer(player,version=1){
  checkCountry(player);
  const secondary=player.secondary_nationality??null;
  const source=validatedOrigins(player.name_origins,Boolean(secondary));
- const base=await buildDiverseV4PortraitSnapshotForPlayer(player);
- const face=await canonicalFace(player.id,player.nationality,secondary,source);
+ const base=await buildDiverseV4PortraitSnapshotForPlayer(player,version);
+ const face=await canonicalFace(player.id,player.nationality,secondary,source,version);
  return Object.freeze({
   schema_version:FAMILY_V42_SCHEMA_VERSION,prompt_version:FAMILY_V42_PROMPT_VERSION,
-  player_id:player.id,nationality:player.nationality,secondary_nationality:secondary,
+  ...portraitIdentityMarker(version),player_id:player.id,nationality:player.nationality,secondary_nationality:secondary,
   name_origins:source,...face,body_profile:base.body_profile,body_variation:base.body_variation
  });
 }
@@ -150,8 +153,9 @@ export async function renderFamilyV42PortraitPromptFromSnapshot(s){
  if(s?.schema_version!==FAMILY_V42_SCHEMA_VERSION||
     s?.prompt_version!==FAMILY_V42_PROMPT_VERSION)
   throw new TypeError('invalid_v42_portrait_version');
- if(!s||typeof s!=='object'||Array.isArray(s)||
-    Object.keys(s).sort().join(',')!==FIELDS.join(',')||
+ if(!s||typeof s!=='object'||Array.isArray(s))throw new TypeError('invalid_v42_portrait_snapshot');
+ const version=snapshotIdentityVersion(s);
+ if(Object.keys(s).sort().join(',')!==portraitSnapshotFields(FIELDS,version)||
     !Number.isSafeInteger(s.player_id)||s.player_id<1||
     !Object.hasOwn(COUNTRY_NAMES,s.nationality)||
     (s.secondary_nationality!==null&&
@@ -160,8 +164,8 @@ export async function renderFamilyV42PortraitPromptFromSnapshot(s){
     !V4_BODY_ARCHETYPES.includes(s.body_profile))
   throw new TypeError('invalid_v42_portrait_snapshot');
  const source=validatedOrigins(s.name_origins,Boolean(s.secondary_nationality));
- const face=await canonicalFace(s.player_id,s.nationality,s.secondary_nationality,source);
- const expectedVariation=await v41VariationForBody(s.player_id,s.body_profile);
+ const face=await canonicalFace(s.player_id,s.nationality,s.secondary_nationality,source,version);
+ const expectedVariation=await v41VariationForBody(s.player_id,s.body_profile,version);
  if(s.family_background!==face.family_background||
     s.appearance_fingerprint!==face.appearance_fingerprint||
     JSON.stringify(s.appearance_traits)!==JSON.stringify(face.appearance_traits)||

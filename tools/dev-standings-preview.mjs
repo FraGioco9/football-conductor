@@ -331,9 +331,9 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           "X-Content-Type-Options":"nosniff","X-FC-DEV-Worker-Unavailable":"1"});
         res.end();return;
       }
-      // Retired DEV paths must not resolve even through a document fallback.
-      if(/^\/(?:__fa_dev__|__fa_match_engine__)(?:\/|$)/.test(raw))return reject(res,404);
-      if(/^\/(?:__fc_dev__)(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw))return reject(res,404);
+      // Reserved development routes resolve only through explicit canonical mappings.
+      // Unknown namespaces and unlisted paths must never reach document fallback.
+      if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(MATCH_ENGINE_LAB,raw))return reject(res,404);
       const labFile = MATCH_ENGINE_LAB[raw];
       if (labFile) {
         // Deny the laboratory in LAN, shared Dev/Preview, non-app hosts and public mode.

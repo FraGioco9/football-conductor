@@ -13,15 +13,16 @@ const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 export const siteLanes=['source','backend','runtime','engine','browser'];
 const sitePlacement={
  "backend": [
-  "tests/publication-gate.test.mjs"
+  "tests/publication-gate.test.mjs",
+  "tests/admin-page.test.mjs"
  ],
  "runtime": [
-  "tests/dev-preview-02c-isolation.test.mjs",
-  "tests/dev-preview-02d-security.test.mjs"
+  "tests/dev-preview-02d-security.test.mjs",
+  "tests/branding.test.mjs",
+  "tests/players-generator-runtime-parity.test.mjs"
  ],
  "engine": [
-  "tests/match-detail.test.mjs",
-  "tests/dev-match-simulator.test.mjs"
+  "tests/match-detail.test.mjs"
  ],
  "browser": [
   "tests/dev-preview-artifact.test.mjs"
