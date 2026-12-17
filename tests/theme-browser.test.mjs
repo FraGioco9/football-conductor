@@ -15,8 +15,7 @@ import {createPreviewServer} from "../tools/dev-standings-preview.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const mime={".html":"text/html",".css":"text/css",".js":"application/javascript",".mjs":"application/javascript",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".ico":"image/x-icon"};
-let heldCrest=null;
-const server=createServer(async(req,res)=>{
+const createPublicServer=()=>createServer(async(req,res)=>{
   try{
     const route=new URL(req.url,"http://localhost").pathname;
     let file=resolve(root,publicRequestFile(decodeURIComponent(route)));
@@ -26,28 +25,6 @@ const server=createServer(async(req,res)=>{
     res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});
     res.end(bytes);
   }catch(error){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"});res.end("Not found: "+String(error?.code||error?.message||error));}
-});
-const devRouter=createPreviewServer();
-let devManifestDelay=0,devFixturesDelay=0,devLegacyGuard=false;
-const devServer=createServer((req,res)=>{
- req.headers.host="127.0.0.1:2000";
- if(devLegacyGuard){
-  const end=res.end.bind(res);
-  res.end=(body,...args)=>{
-   if(body&&body.toString().slice(0,200).toLowerCase().includes('<!doctype html'))body=Buffer.from(body.toString().replace(/<style>html\[data-fa-(?:dev-standings|debug)-pending[\s\S]*?<\/style>/g,''));
-   return end(body,...args);
-  };
- }
- // The slow-image fixture is a response barrier, not a race against a timer.
- const gate=heldCrest;
- if(gate&&req.url.split("?")[0]==="/assets/clubs/DE/1/crest.svg"){
-  gate.requests++;
-  gate.promise.then(()=>{if(!res.destroyed)devRouter.emit("request",req,res)});
-  return;
- }
- const pause=req.url.includes("manifest.json")?devManifestDelay:req.url.startsWith("/assets/competition-fixtures.js")?devFixturesDelay:0;
- if(pause)setTimeout(()=>devRouter.emit("request",req,res),pause);
- else devRouter.emit("request",req,res);
 });
 const chrome=()=>{
   const windows=process.platform==="win32"?[
@@ -77,10 +54,35 @@ test("static QA server returns404 for absent Admin API without writing headers t
   assert.equal(response.status,404);assert.match(await response.text(),/^Not found/);
  }finally{server.closeAllConnections();await new Promise(r=>server.close(r))}
 });
-test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:180000},async()=>{
-  const profile=createChromeProfile('site-theme-chrome');
-  // Detect Chrome before opening the server, so missing Chrome cannot leave Node hanging.
-  const browser=chrome();
+// Independent browser matrices share ONE outer deadline. Separate profiles,
+// loopback servers and mutable delay/barrier state prevent cross-lane leakage.
+const THEME_LANES=['render','history','fixtures','crests','logos'];
+async function runThemeLane(lane,browser,profile,signal){
+  const server=createPublicServer();
+  let heldCrest=null;
+const devRouter=createPreviewServer();
+let devManifestDelay=0,devFixturesDelay=0,devLegacyGuard=false;
+const devServer=createServer((req,res)=>{
+ req.headers.host="127.0.0.1:2000";
+ if(devLegacyGuard){
+  const end=res.end.bind(res);
+  res.end=(body,...args)=>{
+   if(body&&body.toString().slice(0,200).toLowerCase().includes('<!doctype html'))body=Buffer.from(body.toString().replace(/<style>html\[data-fa-(?:dev-standings|debug)-pending[\s\S]*?<\/style>/g,''));
+   return end(body,...args);
+  };
+ }
+ // The slow-image fixture is a response barrier, not a race against a timer.
+ const gate=heldCrest;
+ if(gate&&req.url.split("?")[0]==="/assets/clubs/DE/1/crest.svg"){
+  gate.requests++;
+  gate.promise.then(()=>{if(!res.destroyed)devRouter.emit("request",req,res)});
+  return;
+ }
+ const pause=req.url.includes("manifest.json")?devManifestDelay:req.url.startsWith("/assets/competition-fixtures.js")?devFixturesDelay:0;
+ if(pause)setTimeout(()=>devRouter.emit("request",req,res),pause);
+ else devRouter.emit("request",req,res);
+});
+
   server.listen(0,"127.0.0.1");await once(server,"listening");
   const origin="http://127.0.0.1:"+server.address().port;
   devServer.listen(0,"127.0.0.1");await once(devServer,"listening");
@@ -92,7 +94,15 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     "--user-data-dir="+dir,"about:blank"],{stdio:["ignore","ignore","pipe"]});
   let stderr="";proc.stderr.on("data",x=>stderr+=x.toString());
   let socket;let screenshots=0;
+  const pending=new Map();
+  const abort=()=>{
+   for(const p of pending.values()){clearTimeout(p.timer);p.fail(signal.reason??Error("Theme lane aborted"));}
+   pending.clear();try{socket?.close();}catch{}proc.kill("SIGTERM");
+   heldCrest?.release();server.closeAllConnections();devServer.closeAllConnections();
+  };
+  signal.addEventListener("abort",abort,{once:true});
   try{
+    signal.throwIfAborted();
     let endpoint;
     for(let i=0;i<120&&!endpoint;i++){
       endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
@@ -108,12 +118,13 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     assert.ok(tab?.webSocketDebuggerUrl);
     socket=new WebSocket(tab.webSocketDebuggerUrl);
     await new Promise((ok,fail)=>{socket.addEventListener("open",ok,{once:true});socket.addEventListener("error",fail,{once:true});});
-    let seq=0;const pending=new Map();
+    let seq=0;
     socket.addEventListener("message",e=>{
       const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;
       clearTimeout(p.timer);pending.delete(m.id);m.error?p.fail(Error(m.error.message)):p.ok(m.result);
     });
     const cmd=(method,params={},timeoutMs=15000)=>profile.measureCDP(method,params,()=>new Promise((ok,fail)=>{
+      signal.throwIfAborted();
       const id=++seq,timer=setTimeout(()=>{pending.delete(id);fail(Error("CDP timeout "+method));},timeoutMs);
       pending.set(id,{ok,fail,timer});socket.send(JSON.stringify({id,method,params}));
     }));
@@ -128,12 +139,69 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     let scriptExecutionDisabled=false;
     const waitUnprofiled=async expr=>{
       // Preserve the same nominal 10-second readiness budget in both script modes.
-      if(await waitChromeReadiness(expr,{evaluate:run,scriptsDisabled:scriptExecutionDisabled}))return;
+      signal.throwIfAborted();
+      if(await waitChromeReadiness(expr,{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay(ms,undefined,{signal})})){signal.throwIfAborted();return;}
+      signal.throwIfAborted();
       let diagnostic="unavailable";
       try{diagnostic=JSON.stringify(await run(`(()=>({url:location.href,body:document.body?.textContent?.slice(0,180),readyState:document.readyState,route:window.fcCompetitionRoute?.get?.()||null,preview:sessionStorage.getItem('football-conductor:standings-dev-preview'),pending:document.documentElement.dataset.fcDevStandingsPending||null,fixturesApi:typeof window.fcFixtures,prepare:typeof window.fcFixtures?.prepare,fixtureControls:(()=>{const current=document.getElementById('app-fixtures-current'),round=document.getElementById('app-fixtures-round');if(!current||!round)return null;const r=current.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {currentHidden:current.hidden,currentDisabled:current.disabled,roundDisabled:round.disabled,loading:document.documentElement.dataset.fcStandingsLoading||null,hitId:hit?.id||null,hitClass:typeof hit?.className==='string'?hit.className:null,currentHit:hit===current||current.contains(hit)}})(),fixtureRows:[...document.querySelectorAll('[data-fixture-match]')].map(n=>({id:n.dataset.fixtureMatch,score:n.querySelector('.app-fixture-score')?.textContent||null})),empty:(()=>{const e=document.getElementById('app-fixtures-empty');return e?{hidden:e.hidden,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,text:e.textContent}:null})(),errors:window.__fcRuntimeErrors||[]}))()`));}catch(error){diagnostic=String(error)}
       throw Error("Timed out: "+expr+"; browser state: "+diagnostic);
     };
     const wait=expr=>profile.measure('readiness-wait',()=>waitUnprofiled(expr));
+    const waitForHistoryArchive=async route=>{
+      const target=new URL(route,devOrigin);
+      await wait("location.origin==="+JSON.stringify(target.origin)+
+        "&&location.pathname==="+JSON.stringify(target.pathname)+
+        "&&document.querySelector('#competition-panel-history')?.getAttribute('aria-busy')==='false'"+
+        "&&!document.querySelector('#competition-panel-history > [data-competition-skeleton-root]')"+
+        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].length===4"+
+        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].every(row=>row.querySelector('a.app-history-dev-season-link[href]'))");
+    };
+    const visit=async(route,condition="true")=>{
+      const url=origin+route;await cmd("Page.navigate",{url});
+      await wait("location.pathname.replace(/\\/$/,\"\")==="+JSON.stringify(new URL(url).pathname.replace(/\/$/, ""))+"&&document.readyState==='complete'&&("+condition+")");
+    };
+    // Unconfirmed public pages must not mint entrants. Preserve the existing
+    // detailed CSS/theme QA by injecting *explicitly fictional* unknown-stat
+    // DEV rows, never interpreting the static manifest as public approval.
+    const visitUnknownStandings=async(route,theme,beforeNavigation=null)=>{
+      await cmd("Page.navigate",{url:devOrigin+"/settings/"});
+      await wait("document.readyState==='complete'&&!!document.getElementById('theme-"+theme+"')");
+      await run("document.getElementById('theme-"+theme+"').click()");
+      await run("sessionStorage.setItem('football-conductor:debug-enabled','on');"+
+        "sessionStorage.setItem('football-conductor:standings-dev-season','1');"+
+        "sessionStorage.setItem('football-conductor:standings-dev-matchdays','0')");
+      beforeNavigation?.();
+      await cmd("Page.navigate",{url:devOrigin+route});
+      // Deferred scripts and sporting context must be ready, but the explicit
+      // image barrier may keep the document load event pending.
+      await wait((beforeNavigation?"document.readyState!=='loading'":"document.readyState==='complete'")+"&&window.fcDebugEnabled===true&&"+
+        "!!window.fcCompetitionContext&&!!window.fcCompetitionDivision&&"+
+        "!!window.fcStandingsMobile&&document.documentElement.dataset.fcDevStandingsPending===undefined");
+      const accepted=await run("(()=>{const c=window.fcCompetitionContext;return window.fcCompetitionContextApi.replaceSeasonData({"+
+        "season:c.selectedSeason,rulesVersion:c.definition.rules.version,participants:window.fcCompetitionDivision.clubs,"+
+        "fixtures:null,results:[],statistics:null,status:'partial'},c.revision)})()");
+      assert.equal(accepted,true,'isolated DEV unknown-stat standings accepted for style QA');
+      await wait("document.querySelectorAll('#app-standings-body tr[data-world-club]').length===16");
+    };
+    const snap=async(label,w,h)=>{
+      const out=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+      const png=Buffer.from(out.data,"base64");
+      assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",label);
+      assert.equal(png.readUInt32BE(16),w,label+" width");
+      assert.equal(png.readUInt32BE(20),h,label+" height");
+      assert.ok(png.length>1200,label+" nonempty screenshot");
+      // CI renders selected public-only screenshots for human review through job logs.
+      if(label.startsWith("CLUB-CRESTS ")||["desktop dark settings","desktop light settings","iPhone dark settings","iPhone light standings","mobile light settings",
+          "mobile dark search","mobile light tooltip fixture"].includes(label)||label.startsWith("UX-01A ")||label.startsWith("FIXTURES-MOBILE ")||label.startsWith("STANDINGS-MOBILE ")||label.startsWith("TABS-MOBILE ")||label.startsWith("FIXTURES-DESKTOP ")){
+        const preview=await cmd("Page.captureScreenshot",{format:"jpeg",quality:35,captureBeyondViewport:false});
+        const chunks=preview.data.match(/.{1,4096}/g)||[];
+        chunks.forEach((part,i)=>console.log("FC_VISUAL_FRAME|"+label+"|"+i+"|"+chunks.length+"|"+part));
+      }
+      screenshots++;
+    };
+    await cmd("Page.enable");await cmd("Runtime.enable");
+    const checks=[];
+    if(lane==='render'){
     // First paint has four decorative archive rows too. Wait for the real
     // season anchors after DEV History hydration before asserting their links.
     // QA-08: desktop international empty standings have an equivalent mobile
@@ -283,60 +351,6 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       }
       assert.deepEqual(layouts[1],layouts[0],`QA-08 Domestic/International identical desktop skeleton at ${width}px`);
     }
-    const waitForHistoryArchive=async route=>{
-      const target=new URL(route,devOrigin);
-      await wait("location.origin==="+JSON.stringify(target.origin)+
-        "&&location.pathname==="+JSON.stringify(target.pathname)+
-        "&&document.querySelector('#competition-panel-history')?.getAttribute('aria-busy')==='false'"+
-        "&&!document.querySelector('#competition-panel-history > [data-competition-skeleton-root]')"+
-        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].length===4"+
-        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].every(row=>row.querySelector('a.app-history-dev-season-link[href]'))");
-    };
-    const visit=async(route,condition="true")=>{
-      const url=origin+route;await cmd("Page.navigate",{url});
-      await wait("location.pathname.replace(/\\/$/,\"\")==="+JSON.stringify(new URL(url).pathname.replace(/\/$/, ""))+"&&document.readyState==='complete'&&("+condition+")");
-    };
-    // Unconfirmed public pages must not mint entrants. Preserve the existing
-    // detailed CSS/theme QA by injecting *explicitly fictional* unknown-stat
-    // DEV rows, never interpreting the static manifest as public approval.
-    const visitUnknownStandings=async(route,theme,beforeNavigation=null)=>{
-      await cmd("Page.navigate",{url:devOrigin+"/settings/"});
-      await wait("document.readyState==='complete'&&!!document.getElementById('theme-"+theme+"')");
-      await run("document.getElementById('theme-"+theme+"').click()");
-      await run("sessionStorage.setItem('football-conductor:debug-enabled','on');"+
-        "sessionStorage.setItem('football-conductor:standings-dev-season','1');"+
-        "sessionStorage.setItem('football-conductor:standings-dev-matchdays','0')");
-      beforeNavigation?.();
-      await cmd("Page.navigate",{url:devOrigin+route});
-      // Deferred scripts and sporting context must be ready, but the explicit
-      // image barrier may keep the document load event pending.
-      await wait((beforeNavigation?"document.readyState!=='loading'":"document.readyState==='complete'")+"&&window.fcDebugEnabled===true&&"+
-        "!!window.fcCompetitionContext&&!!window.fcCompetitionDivision&&"+
-        "!!window.fcStandingsMobile&&document.documentElement.dataset.fcDevStandingsPending===undefined");
-      const accepted=await run("(()=>{const c=window.fcCompetitionContext;return window.fcCompetitionContextApi.replaceSeasonData({"+
-        "season:c.selectedSeason,rulesVersion:c.definition.rules.version,participants:window.fcCompetitionDivision.clubs,"+
-        "fixtures:null,results:[],statistics:null,status:'partial'},c.revision)})()");
-      assert.equal(accepted,true,'isolated DEV unknown-stat standings accepted for style QA');
-      await wait("document.querySelectorAll('#app-standings-body tr[data-world-club]').length===16");
-    };
-    const snap=async(label,w,h)=>{
-      const out=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
-      const png=Buffer.from(out.data,"base64");
-      assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",label);
-      assert.equal(png.readUInt32BE(16),w,label+" width");
-      assert.equal(png.readUInt32BE(20),h,label+" height");
-      assert.ok(png.length>1200,label+" nonempty screenshot");
-      // CI renders selected public-only screenshots for human review through job logs.
-      if(label.startsWith("CLUB-CRESTS ")||["desktop dark settings","desktop light settings","iPhone dark settings","iPhone light standings","mobile light settings",
-          "mobile dark search","mobile light tooltip fixture"].includes(label)||label.startsWith("UX-01A ")||label.startsWith("FIXTURES-MOBILE ")||label.startsWith("STANDINGS-MOBILE ")||label.startsWith("TABS-MOBILE ")||label.startsWith("FIXTURES-DESKTOP ")){
-        const preview=await cmd("Page.captureScreenshot",{format:"jpeg",quality:35,captureBeyondViewport:false});
-        const chunks=preview.data.match(/.{1,4096}/g)||[];
-        chunks.forEach((part,i)=>console.log("FC_VISUAL_FRAME|"+label+"|"+i+"|"+chunks.length+"|"+part));
-      }
-      screenshots++;
-    };
-    await cmd("Page.enable");await cmd("Runtime.enable");
-    const checks=[];
     for(const [name,w,h,mobile] of [["desktop",1440,900,false],["iPhone",390,844,true],["mobile",320,700,true]]){
       await cmd("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile,screenWidth:w,screenHeight:h});
       for(const theme of ["dark","light"]){
@@ -523,6 +537,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         checks.push(name+"/"+theme);
       }
     }
+    }else if(lane==='logos'){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     // DIV-ASSET-07: artwork must render from the HTML with all page scripts disabled.
     // Declarative shadow DOM contains both theme variants, without external fetches.
     const divisions=JSON.parse(await readFile(join(root,"data/divisions.json"),"utf8"));
@@ -568,6 +584,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       }
     }
     await cmd("Emulation.setScriptExecutionDisabled",{value:false});scriptExecutionDisabled=false;
+    }else if(lane==='fixtures'){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     // Exercise the real DEV runtime across season changes, without a refresh.
     const division=JSON.parse(await readFile(join(root,"competitions/_shared/manifest.json"),"utf8")).divisions.find(d=>d.id==="IT-1");
     const signature="JSON.stringify([...document.querySelectorAll('[data-fixture-match]')].map(n=>[n.dataset.fixtureMatch,n.querySelector('.app-fixture-score').textContent]))";
@@ -756,6 +774,11 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
       console.log("FIXTURES_MOBILE_PASS|"+width+"|"+theme+"|touch menus, arrows, season changes, current round, refresh, empty state, zero completed games, five-language layout");
     }
+    }else if(lane==='history'){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
+    await cmd('Page.navigate',{url:devOrigin+'/'});
+    await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
+    await run("localStorage.setItem('football-conductor:theme','light')");
     // History stays silent while loading and links to the shared Standings view.
     const historyManifest=JSON.parse(await readFile(join(root,'competitions/_shared/manifest.json'),'utf8'));
     await run("sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','4');sessionStorage.setItem('football-conductor:standings-dev-matchdays','30')");
@@ -1084,6 +1107,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         await run("document.querySelector('dialog.fc-dev-stats-dialog[open]')?.close()");
       }
     }
+    console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
+    }else if(lane==='crests'){
     // Real uploaded club SVGs must load in both standings presentations.
     // Coverage is canonical data, not a permanent assumption that every league has missing crests.
     const crestManifest=JSON.parse(await readFile(join(root,'competitions/_shared/manifest.json'),'utf8'));
@@ -1223,15 +1248,42 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     await run("const host=document.querySelector('#competition-panel-history [data-club-crest=\"PT-1\"]');host.querySelector('img').src='/assets/clubs/PT/999/crest.svg'");
     await wait("(()=>{const n=document.querySelector('#competition-panel-history [data-club-crest=\"PT-1\"]');return !n.querySelector('img')&&n.dataset.clubCrestLoaded!=='true'})()");
     console.log('CLUB_CRESTS_BROWSER_PASS|BR-1 DE-1 PT-1; desktop/mobile; fixtures; Stats dialog; History; missing/error fallback');
-    console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
+    }else throw Error('Unknown Theme lane '+lane);
+    signal.throwIfAborted();
+    return {lane,checks,screenshots};
+  }finally{
+    signal.removeEventListener("abort",abort);
+    abort();
+    await Promise.all([new Promise(resolve=>server.close(resolve)),new Promise(resolve=>devServer.close(resolve))]);
+    for(let i=0;i<30&&proc.exitCode===null&&proc.signalCode===null;i++)await delay(100);
+    if(proc.exitCode===null&&proc.signalCode===null)proc.kill("SIGKILL");
+    try{await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{}
+  }
+}
+test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:180000},async t=>{
+  const profile=createChromeProfile('site-theme-chrome');
+  const browser=chrome(),results=[],failures=[];
+  let next=0;
+  // Three independent Chrome sessions at most, within the original single
+  // 180s deadline. Every scenario runs exactly once; no per-lane timeout reset.
+  const worker=async()=>{
+    while(!t.signal.aborted&&next<THEME_LANES.length){
+      const lane=THEME_LANES[next++];
+      try{results.push(await profile.measure('lane:'+lane,()=>runThemeLane(lane,browser,profile,t.signal)))}
+      catch(error){failures.push(new Error('Theme lane '+lane+' failed',{cause:error}));}
+    }
+  };
+  try{
+    await Promise.all([worker(),worker(),worker()]);
+    t.signal.throwIfAborted();
+    if(failures.length)throw new AggregateError(failures,'Theme browser matrix failed');
+    assert.deepEqual(results.map(r=>r.lane).sort(),[...THEME_LANES].sort());
+    const checks=results.flatMap(r=>r.checks);
+    assert.deepEqual(checks,['desktop/dark','desktop/light','iPhone/dark','iPhone/light','mobile/dark','mobile/light']);
+    const screenshots=results.reduce((n,r)=>n+r.screenshots,0);
+    assert.equal(screenshots,157,'Preserve every baseline PNG screenshot');
     console.log("Browser QA PASS: "+checks.join(", ")+"; "+screenshots+" real Chrome PNG screenshots; theme, contrast, search, standings, tooltip CSS and persistence checked.");
   }finally{
-    profile.emit({pngScreenshots:screenshots});
-    try{socket?.close();}catch{}
-    proc.kill("SIGTERM");devServer.close();server.close();
-    await new Promise(ok=>server.once("close",ok));
-    for(let i=0;i<30&&proc.exitCode===null;i++)await delay(100);
-    if(proc.exitCode===null)proc.kill("SIGKILL");
-    try{await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{}
+    profile.emit({lanes:results.map(r=>({name:r.lane,pngScreenshots:r.screenshots})),failedLanes:failures.length});
   }
 });

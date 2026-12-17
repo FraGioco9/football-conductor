@@ -46,6 +46,7 @@ function database(fixtures:Fixture[],world:WorldV1,{missing=false}={}){
   prepare(sql:string){
    const q={sql,args:[] as unknown[],bind(...args:unknown[]){this.args=args;return this},
     async first(){
+     if(sql.includes('FROM deterministic_generation_domains')){expect(this.args).toEqual([world.generation]);return {match_slot_version:1,progression_version:1};}
      if(sql.startsWith('SELECT generation,revision,season_number'))
       return {generation:world.generation,revision:world.revision,
        seasonNumber:world.seasonNumber,day:world.day,phase:world.phase};

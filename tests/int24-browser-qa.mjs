@@ -1,7 +1,7 @@
 import {verifyCompetitionPlayerStats} from './competition-player-stats-browser.mjs';
 import {verifySharedShellNetwork} from './shared-shell-734-browser.mjs';
 import {verifyCanonicalStateBrowser} from './canonical-state-browser.mjs';
-import {createPreviewStandings,createPreviewCupSeasonData} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewStandings,createPreviewCupSeasonData,debugMatchIdForSlot,readDebugMatch,readDebugMatchProgress} from '../tools/dev-standings-preview-data.mjs';
 import {readFileSync} from 'node:fs';
 import competitionModel from '../assets/competition-model.js';
 import {chromium} from "playwright";
@@ -30,6 +30,35 @@ async function assertCanonicalDebugCup(page,cup){
  const actual=await page.evaluate(()=>({day:window.fcDevWorldClockSnapshot.current.day,data:window.fcCompetitionContext.seasonData}));
  assert.ok(Number.isInteger(actual.day)&&actual.day>=1&&actual.day<=56);
  assert.deepEqual(actual.data,JSON.parse(JSON.stringify(createPreviewCupSeasonData(canonicalCupManifest,cup,1,actual.day))),'Exact protected canonical cup projection '+cup);
+}
+// Independently reconstruct the configured protected reservation identities.
+async function assertReservedCupSlots(page,cup,phaseId,legs){
+ const phase=canonicalCupManifest.competitions.find(c=>c.id===cup).rules.phases.find(p=>p.id===phaseId);
+ assert.ok(phase&&phase.ties.length===4&&phase.ties.every(t=>t.legs===2));
+ const storage=await page.evaluate(()=>Object.fromEntries(['football-conductor:standings-dev-season','football-conductor:standings-dev-matchdays','football-conductor:calendar-dev-world-day'].map(k=>[k,sessionStorage.getItem(k)])));
+ const progress=readDebugMatchProgress({getItem:key=>storage[key]??null});
+ assert.deepEqual(progress,{season:1,matchdays:0,day:1});
+ const expected=[];
+ for(const leg of legs){
+  expected.push({heading:leg===1?'postseasonFirstLeg':'postseasonSecondLeg'});
+  for(const tie of phase.ties){
+   const id=debugMatchIdForSlot(1,cup,phaseId,tie.id,leg,progress);
+   assert.match(id,/^[1-9][0-9]*$/);
+   const match=readDebugMatch(id,progress);
+   assert.deepEqual({season:match.season,competitionId:match.competitionId,phaseId:match.phaseId,tieId:match.tieId,leg:match.leg,status:match.status,home:match.homeParticipant,away:match.awayParticipant,result:match.result},
+    {season:1,competitionId:cup,phaseId,tieId:tie.id,leg,status:'awaiting_participants',home:null,away:null,result:null});
+   expected.push({key:'pending:'+phaseId+':'+leg+':'+tie.id,round:phaseId+':'+leg,score:'—',status:'fixturesTimingUnknown',pending:2,crests:0,goals:0,clubLinks:0,matchLink:'/matches/'+id,nativeLink:'/matches/'+id});
+  }
+ }
+ const actual=await page.locator('#app-fixtures-list > li').evaluateAll(nodes=>nodes.map(row=>row.classList.contains('app-fixture-stage')
+  ?{heading:row.querySelector('h3 [data-app-i18n]')?.dataset.appI18n}
+  :{key:row.dataset.fixtureMatch,round:row.dataset.fixtureRound,score:row.querySelector('.app-fixture-score')?.textContent,
+   status:row.querySelector('.app-fixture-status')?.dataset.appI18n,pending:row.querySelectorAll('.app-fixture-club-pending').length,
+   crests:row.querySelectorAll('[data-club-crest]').length,goals:row.querySelectorAll('.app-fixture-goals').length,
+   clubLinks:row.querySelectorAll('a.app-world-standing-club-link').length,matchLink:row.querySelector('.app-fixture-score-link')?.getAttribute('href'),
+   nativeLink:row.querySelector('.app-fixture-native-link')?.getAttribute('href')}));
+ assert.deepEqual(actual,expected,'Exact configured unresolved '+cup+' '+phaseId+' reservations');
+ assert.equal(new Set(expected.filter(r=>r.key).map(r=>r.matchLink)).size,4*legs.length);
 }
 async function setMatrixDebugSeason(page,season){
  await page.locator('.fc-dev-widget-button').click();
@@ -1063,10 +1092,10 @@ try {
   checks+=3;
   await page.evaluate(()=>window.fcCompetitionRoute.set({view:'fixtures',matchday:1}));
   assert.equal(await page.locator('#app-fixtures-list [data-fixture-match]').count(),12);
-  const revision=await page.evaluate(()=>window.fcCompetitionContext.revision);
+  const before=await page.evaluate(()=>({revision:window.fcCompetitionContext.revision,clock:window.fcDevWorldClockSnapshot.current,data:window.fcCompetitionContext.seasonData}));
   await page.evaluate(()=>window.fcCompetitionRoute.set({matchday:'quarterfinals:2'}));
-  assert.equal(await page.evaluate(()=>window.fcCompetitionContext.revision),revision,'fixture browsing must not change simulation/data progress');
-  assert.equal(await page.locator('#app-fixtures-list [data-fixture-match]').count(),0);
+  await assertReservedCupSlots(page,cup,'quarterfinals',[1,2]);
+  assert.deepEqual(await page.evaluate(()=>({revision:window.fcCompetitionContext.revision,clock:window.fcDevWorldClockSnapshot.current,data:window.fcCompetitionContext.seasonData})),before,'fixture browsing must not change simulation/data progress');
   assert.equal(await page.evaluate(()=>{window.fcCompetitionContextApi.clearSeasonData();return window.fcCompetitionContext.seasonData}),null,'clear must immediately withdraw supplied data');
   // An active canonical Debug publisher may repopulate after clear. Withdraw
   // the source explicitly to verify the same stable empty DOM.
@@ -1075,6 +1104,7 @@ try {
    document.querySelectorAll('#app-standings-body tr').length===1);
   assert.equal(await page.locator('#app-standings-body tr').count(),1);
   assert.equal(await page.locator('#app-fixtures-toolbar').isVisible(),false);
+  assert.equal(await page.locator('#app-fixtures-list [data-fixture-match]').count(),0,'Unstarted source exposes no reservations');
   checks+=3;
   const tabs=page.locator(".app-competition-tabs [role=tab]");
   await tabs.first().focus();
@@ -1244,7 +1274,14 @@ try {
  // historical rules snapshot, scores or table. Interception is test-only.
  for(const id of ['IT-1','int-1','int-2']){
   const historyPage=await browser.newPage({viewport:{width:390,height:900}});
-  await historyPage.addInitScript(()=>{if(sessionStorage.getItem('football-conductor:debug-enabled')===null)sessionStorage.setItem('football-conductor:debug-enabled','on')});
+  await historyPage.addInitScript(()=>{
+   if(sessionStorage.getItem('football-conductor:debug-enabled')===null)sessionStorage.setItem('football-conductor:debug-enabled','on');
+   if(sessionStorage.getItem('football-conductor:standings-dev-season')===null){
+    sessionStorage.setItem('football-conductor:standings-dev-season','0');
+    sessionStorage.setItem('football-conductor:calendar-dev-world-day','1');
+    sessionStorage.setItem('football-conductor:standings-dev-matchdays','0');
+   }
+  });
   await historyPage.route('**/competitions/_shared/compact.json',async route=>{
    const response=await route.fetch(),compact=await response.json();
    const json=competitionModel.expandCompactManifest(compact);
@@ -1260,7 +1297,8 @@ try {
    await route.fulfill({response,json:competitionModel.packCompactManifest(json)});
   });
   await historyPage.goto(base+'/competitions/'+id.toLowerCase()+'/rules',{waitUntil:"domcontentloaded"});
-  await historyPage.waitForFunction(()=>document.querySelector('[data-rule-metric="points.win"]')?.textContent==='2');
+  await historyPage.waitForFunction(()=>document.querySelector('[data-rule-metric="points.win"]')?.textContent==='2'&&window.fcCompetitionContext?.seasonData===null&&document.documentElement.dataset.fcDevCurrentSeason==='0');
+  await setMatrixDebugSeason(historyPage,1);
   // The rules can render before the domestic DEV standings publisher finishes.
   // Establish the baseline before injecting a historical snapshot so a pending
   // initial publisher cannot repopulate the context after clearSeasonData().
@@ -1270,7 +1308,7 @@ try {
   else await assertCanonicalDebugCup(historyPage,id);
   if(id==='IT-1')assert.equal(await historyPage.evaluate(()=>Object.hasOwn(document.documentElement.dataset,'fa'+'DevStandingsPending')),false,'retired DEV pending marker must not be published');
    const historical=await historyPage.evaluate(()=>{
-   const context=window.fcCompetitionContext,definition=context.definition;
+   const context=window.fcCompetitionContext,definition=context.currentDefinition;
    const snapshot=JSON.parse(JSON.stringify(definition.rules));snapshot.phases[0].points.win=3;
    if(definition.category==='domestic'){snapshot.phases[0].rankOutcomes[0].to=1;snapshot.phases[0].rankOutcomes[1].from=2;}
    else{const phase=snapshot.phases.find(p=>p.id==='current-playoffs');phase.id='playoffs';phase.ties[0].participants[0].rank=5;phase.ties[1].participants[0].rank=6;snapshot.phases[0].rankOutcomes.find(o=>o.targetPhaseId==='current-playoffs').targetPhaseId='playoffs';}
@@ -1283,13 +1321,17 @@ try {
   await historyPage.waitForFunction(()=>document.querySelector('[data-rule-metric="points.win"]')?.textContent==='3');
   assert.equal(await historyPage.evaluate(()=>JSON.stringify(window.fcCompetitionContext.seasonData)),historical);
   await screenshot(historyPage,id.toLowerCase()+'-historical-rules.png');
-  if(id.includes('-cup')){
+  if(id.startsWith('int-')){
    assert.equal(await historyPage.locator('[data-postseason-config-slot="p512:0"] [data-club-crest]').getAttribute('data-club-crest'),'ENG-2');
    assert.equal(await historyPage.locator('[data-fixture-round-choice="playoffs:1"]').count(),1);
    assert.equal(await historyPage.locator('[data-fixture-round-choice="current-playoffs:1"]').count(),0);
    await historyPage.evaluate(()=>window.fcCompetitionRoute.set({view:'fixtures',matchday:'playoffs:1'}));
-   assert.equal(await historyPage.locator('#app-fixtures-list [data-fixture-match]').count(),1);
+   const historicalRows=historyPage.locator('#app-fixtures-list [data-fixture-match]');
+   assert.deepEqual(await historicalRows.evaluateAll(rows=>rows.map(r=>r.dataset.fixtureMatch)),['playoffs:1:DE-3:ENG-2',...['p512','p611','p710','p89'].map(tie=>'pending:playoffs:2:'+tie)]);
+   assert.equal(await historicalRows.locator('.app-fixture-goals').count(),2,'Only the explicitly supplied historical first leg is scored');
    assert.deepEqual(await historyPage.locator('#app-fixtures-list .app-fixture-goals').allTextContents(),['2','1']);
+   assert.equal(await historicalRows.filter({has:historyPage.locator('.app-fixture-pending')}).count(),4,'All remaining reserved legs remain unresolved');
+   assert.deepEqual(await historyPage.locator('#app-fixtures-list [data-fixture-match^="pending:"] .app-fixture-score').allTextContents(),['—','—','—','—']);
    await historyPage.evaluate(()=>{
     const context=window.fcCompetitionContext,row=(playerId,playerName,countryId,goals)=>({playerId,playerName,countryId,clubId:1,goals,assists:0,appearances:1,cleanSheets:0});
     window.fcHistoryPlayerRecords.applyCanonicalHistory({source:'canonical',competitionId:context.definition.id,coverage:'complete',provenance:{approved:true},seasons:[{seasonId:1,status:'completed',dataStatus:'approved',playerStatsComplete:true,rulesVersion:context.definition.rules.version,rulesSnapshot:context.definition.rules,playerStats:[row('p1','First Player','IT',3),row('p1','First Player','ENG',3),row('p2','Second Player','ENG',6)]}]});
@@ -1303,7 +1345,7 @@ try {
    await historyPage.keyboard.press('Escape');await historyPage.waitForSelector('.app-history-player-dialog[open]',{state:'detached'});
   }
   assert.equal(await historyPage.evaluate(()=>{window.fcCompetitionContextApi.clearSeasonData();return window.fcCompetitionContext.seasonData}),null);
-  if(id!=='IT-1')await setMatrixDebugSeason(historyPage,0);
+  await setMatrixDebugSeason(historyPage,0);
   await historyPage.waitForFunction(()=>document.querySelector('[data-rule-metric="points.win"]')?.textContent==='2'&&window.fcCompetitionContext?.seasonData===null);
   assert.equal(await historyPage.evaluate(()=>window.fcCompetitionContext.seasonData),null);
   if(id==='IT-1'){

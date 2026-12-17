@@ -163,7 +163,7 @@ test('Site Chrome readiness polling keeps the nominal ten-second budget',()=>{
  }
  const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
  const helper=readFileSync(new URL('fixtures/chrome-profile.mjs',import.meta.url),'utf8');
- assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled\}\)/);
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
  assert.match(helper,/deadline=clock\(\)\+10000/);

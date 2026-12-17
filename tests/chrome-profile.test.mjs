@@ -43,9 +43,17 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
   assert.ok(intervalMs>0&&intervalMs<=50,path+' may poll faster, never slower');
  }
  const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
- assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled\}\)/);
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
+ assert.match(theme,/const THEME_LANES=\['render','history','fixtures','crests','logos'\]/);
+ assert.match(theme,/test\("UI-THEME Chrome render matrix 1440\/390\/320 Dark\/Light \(no deploy\)",\{timeout:180000\},async t=>/);
+ assert.match(theme,/await Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
+ assert.match(theme,/runThemeLane\(lane,browser,profile,t\.signal\)/);
+ assert.match(theme,/assert\.deepEqual\(results\.map\(r=>r\.lane\)\.sort\(\),\[\.\.\.THEME_LANES\]\.sort\(\)\)/);
+ assert.match(theme,/assert\.equal\(screenshots,157,/);
+ assert.match(theme,/signal\.addEventListener\("abort",abort,\{once:true\}\)/);
+ assert.match(theme,/t\.signal\.throwIfAborted\(\)/);
  let time=0,calls=[];
  const clock=()=>time,sleep=async ms=>{time+=ms;};
  const evaluate=async(expr,options)=>{calls.push({expr,...options,time});return calls.length===3};
