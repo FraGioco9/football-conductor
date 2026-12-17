@@ -349,7 +349,10 @@ export function prepareExitReview(state,clubId,clock){
  need(c.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&at>=state.lastAt&&
   at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
   Number.isSafeInteger(order)&&order>state.lastOrder,'exit review authority');
- const view=W.publicView(state,clubId),rows=[],commands=new Map();
+ const departing=new Set(state.pending.filter(x=>x.binding&&x.club===clubId&&x.kind==='termination').map(x=>x.player));
+ const publicView=W.publicView(state,clubId);
+ const view={...publicView,players:publicView.players.filter(p=>!departing.has(p.id))};
+ const rows=[],commands=new Map();
  if(state.day===55)return {view,rows,commands};
  for(const p of state.players){
   // Let an expiring contract lapse if the role is already covered. Do not

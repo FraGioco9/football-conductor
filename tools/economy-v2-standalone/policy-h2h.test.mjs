@@ -104,3 +104,19 @@ test('D07/D06G only books a beneficial exit with existing positional cover',asyn
  assert.equal(uncovered.status,'NO_OP');
  assert.deepEqual(uncovered.state.pending,[]);
 });
+
+test('D07/D06G reserves positional depth for a binding exit',async()=>{
+ const {state,clock}=fixture(),club=state.clubs[1];
+ club.management='AI';
+ club.academyCounters={season:1,free:true,extra:4};
+ const strikers=state.players.filter(p=>p.primaryRole==='ST');
+ assert.equal(strikers.length,3);
+ for(const player of strikers.slice(0,2))
+  player.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,40]));
+ const first=await reviewAndApply(state,'seller',clock);
+ assert.equal(first.status,'APPLIED');
+ assert.equal(first.state.pending[0].kind,'termination');
+ const second=await reviewAndApply(first.state,'seller',{...clock,order:2});
+ assert.equal(second.status,'NO_OP');
+ assert.equal(second.state.pending.length,1);
+});
