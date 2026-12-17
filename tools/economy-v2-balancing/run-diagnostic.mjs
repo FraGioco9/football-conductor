@@ -1,18 +1,33 @@
 // Explicit opt-in local execution; no automatic workflow or deployment.
-import {writeFile,mkdir} from 'node:fs/promises';
+import {writeFile,mkdir,readFile,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {materializeDiagnosticShadow} from './diagnostic-shadow.mjs';
 import {summarizeAnnualRosters} from './annual-quality.mjs';
 import {MODE,VERSION} from './diagnostic-feed.mjs';
-const [flag,seedText,expected,yearsText,output,...extra]=process.argv.slice(2);
+const [flag,seedText,expected,yearsText,output,...prior]=process.argv.slice(2);
 const seed=Number(seedText),years=Number(yearsText);
-if(flag!=='--diagnostic-no-ordinary-xp'||!['1','5','50'].includes(yearsText)||!/^\d+$/.test(seedText??'')||! /^[a-f0-9]{40}$/.test(expected??'')||!output||extra.length)throw Error('Usage: node --experimental-strip-types run-diagnostic.mjs --diagnostic-no-ordinary-xp <seed> <exact HEAD> <1|5|50> <new output directory>');
+if(flag!=='--diagnostic-no-ordinary-xp'||!['1','5','50'].includes(yearsText)||!/^\d+$/.test(seedText??'')||! /^[a-f0-9]{40}$/.test(expected??'')||!output||prior.length!==(years===1?0:years===5?1:2))throw Error('Usage: node --experimental-strip-types run-diagnostic.mjs --diagnostic-no-ordinary-xp <seed> <exact HEAD> <1|5|50> <new output directory> [successful 1-season report] [successful 5-season report]');
+// A 5/50-season launch must consume actual completed short diagnostic proofs
+// from this exact revision, seed, scenario and mode, not a skipped/HOLD run.
+const hash=body=>createHash('sha256').update(JSON.stringify(body)).digest('hex');
+for(const [i,path] of prior.entries()){
+ const {reportSha256,...body}=JSON.parse(await readFile(path,'utf8')),n=[1,5][i];
+ if(reportSha256!==hash(body)||body.schema!=='ecov2-diagnostic-campaign-v1'||body.mode!==MODE||
+  body.version!==VERSION||body.certification!=='NOT_CERTIFIED'||body.official!==false||body.seed!==seed||
+  body.revision!==expected||body.status!=='DIAGNOSTIC_COMPLETE'||body.completedSeasons!==n||
+  body.requestedSeasons!==n||body.annual.length!==n+1||!body.annual.every((row,j)=>row.year===j&&/^[a-f0-9]{64}$/.test(row.stateDigest)))throw Error('Short-run diagnostic proof required: '+n);
+}
 const dir=resolve(output);
 await mkdir(dir,{recursive:false}); // refuse to overwrite a run
 const shadow=await materializeDiagnosticShadow(expected);
-let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
+let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
 let digest,E,C,W;
-const save=async()=>{await writeFile(join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');};
+const save=async()=>{
+ const tmp=join(dir,'report.tmp');
+ await writeFile(tmp,JSON.stringify({...report,reportSha256:hash(report)},null,2)+'\n');
+ await rename(tmp,join(dir,'report.json'));
+};
 try{
  if(!shadow.manifest.newSeeds.includes(seed))throw Error('Unapproved seed');
  const genesis=await shadow.load('genesis.mjs');
@@ -54,7 +69,8 @@ try{
  }
  report.status='DIAGNOSTIC_COMPLETE';
 }catch(e){
- report.status='HOLD_OR_ERROR';report.reason=String(e);
+ report.reason=String(e);
+ report.status=/^(?:Error: )?(?:HOLD |S0 HOLD:)/.test(report.reason)?'HOLD':'ERROR';
  if(state){report.lastCommitted={season:state.season,day:state.day,revision:state.revision,stateDigest:await digest(state)};}
  process.exitCode=2;
 }finally{

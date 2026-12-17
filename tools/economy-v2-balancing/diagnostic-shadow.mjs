@@ -3,10 +3,14 @@ import {cp,mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {verifyEvidenceCheckout} from '../economy-v2-standalone/verify-evidence-checkout.mjs';
 import {MODE,VERSION} from './diagnostic-feed.mjs';
 const toolsDir=fileURLToPath(new URL('../',import.meta.url));
 const canonical=join(toolsDir,'economy-v2-standalone');
+const workspace=join(toolsDir,'..'),diagnostics='tools/economy-v2-balancing';
+const baseRevision='5cffc95eef1b4be4f569872b99ad52918dffa184';
+const git=(...args)=>execFileSync('git',args,{cwd:workspace,encoding:'utf8'}).trim();
 const sha=s=>createHash('sha256').update(s).digest('hex');
 function exact(s,old,replacement){
  if(s.split(old).length!==2)throw Error('Missing/ambiguous diagnostic patch: '+old.slice(0,100));
@@ -52,6 +56,16 @@ export function patchKnockout(s){
 export async function materializeDiagnosticShadow(expected){
  if(globalThis.ECOV2||globalThis.ECOV2_WORLD)throw Error('Fresh process required; do not load canonical and diagnostic runtimes together');
  const evidence=await verifyEvidenceCheckout(expected);
+ if(git('diff','--name-only',baseRevision,expected,'--','tools/economy-v2-standalone')||
+  git('status','--porcelain','--',diagnostics))throw Error('Require the frozen C1 runtime and clean diagnostics checkout');
+ const diagnosticSourceSha256={};
+ for(const name of ['annual-quality.mjs','diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs']){
+  const path=diagnostics+'/'+name;
+  const bytes=await readFile(join(workspace,path));
+  const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  if(blob!==git('rev-parse',expected+':'+path))throw Error('Diagnostic source byte mismatch: '+path);
+  diagnosticSourceSha256[name]=sha(bytes);
+ }
  if(evidence.manifest.version!=='ECOV2-CC-SYN-v2-C1')throw Error('Only validated C1 base is supported');
  const root=await mkdtemp(join(toolsDir,'.ecov2-diagnostic-'));
  try{
@@ -68,6 +82,6 @@ export async function materializeDiagnosticShadow(expected){
    sources[name]=sha(value);
   }
   const load=name=>import(pathToFileURL(join(root,name)).href);
-  return {load,manifest,revision:expected,tree:evidence.tree,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
+  return {load,manifest,revision:expected,tree:evidence.tree,baseRevision,diagnosticSourceSha256,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
  }catch(e){await rm(root,{recursive:true,force:true});throw e;}
 }
