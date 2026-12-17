@@ -57,7 +57,10 @@ export function prepareAcademyReview(state,clubId,clock,stage){
   // maximum public factor as a conservative pre-purchase signing plan.
   const ceiling=C.salaryRequest({suitability:String(C.config.economy.tierBounds[tier-1][1]),
    factor:'1.15',term:3,kind:'academy',age:16});
-  if(cost+2n*ceiling<=spendable)return command;
+  const day=1+7*Math.floor((state.day-1)/7),active=c.managementBudget;
+  const budget=active?.season===state.season&&active.day===day?active:{initial:spendable,committed:0n};
+  const limit=roster<18&&future<18?budget.initial:budget.initial*80n/100n;
+  if(cost+2n*ceiling<=spendable&&budget.committed+cost+2n*ceiling<=limit)return command;
  }
  return null;
 }
@@ -148,6 +151,7 @@ async function domesticClosingTables(state){
 }
 export async function dispatchSynthetic(state,event){
  W.verifyState(state);need(event.scope===scope&&event.seed===state.seed,'synthetic command');
+ if(state.fixtureKind==='ledger-only'&&event.kind!=='CREDIT_RIGHT')return {status:'BLOCKED',state,reason:'ledger-only fixture cannot enter the sporting or management runtime'};
  if(Object.hasOwn(state.receipts,event.id))return W.dispatch(state,event);
  let prepared=null;
  switch(event.kind){
@@ -182,6 +186,14 @@ export async function dispatchSynthetic(state,event){
   const {digest:expected,...body}=opening;
   const {digest:closeDigest,...closeBody}=state.knockoutClose;
   need(await digest(body)===expected&&await digest(closeBody)===closeDigest&&opening.source===closeDigest,'opening digest');
+  const canonical=await prepareNextSeason(state,state.knockoutClose);
+  need(E.serialize(canonical)===E.serialize(opening),'opening projection authority');
+  const closingReceipts=Object.values(state.receipts).filter(r=>{
+   const e=JSON.parse(r.fingerprint);return e.kind==='SETTLE_ANNUAL'&&e.at===C.instant(state.season,56);
+  });
+  need(closingReceipts.length===1,'opening settlement receipt authority');
+  const rebuilt=W.prepareOpeningRoster(state,opening,closingReceipts[0].id);
+  need(E.serialize(rebuilt)===E.serialize(roster),'opening roster authority');
   const ranks=openingRanks(state,state.knockoutClose);
   const former=new Map(state.players.map(p=>[p.id,p]));
   const salaryRequests=Object.fromEntries(roster.changes.filter(row=>row.active&&row.owner&&state.negotiations.some(n=>n.kind==='transfer'&&n.player===row.id))
@@ -242,10 +254,10 @@ function prospectiveReviewPlayers(state,clubId,view){
  return players;
 }
 
-export function prepareManagementAlternatives(state,clubId,at,order){
+export function prepareManagementAlternatives(state,clubId,at,order,mode='weekly'){
  W.verifyState(state);
  const view=W.publicView(state,clubId),club=state.clubs.find(c=>c.id===clubId);
- need(club?.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&
+ need(club?.active&&(mode==='weekly'&&[1,8,15,22,29,36,43,50].includes(state.day)||mode==='exclusive-deadline'&&state.day<=55)&&
   at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
   Number.isSafeInteger(order)&&order>state.lastOrder,'management review authority');
  const allowed=[],commands=new Map();
@@ -264,8 +276,8 @@ export function prepareManagementAlternatives(state,clubId,at,order){
   const kind=p.owner===clubId&&p.contract?.endSeason===state.season&&p.renewalSeason!==state.season&&!p.loan?.option?'renewal':
    p.owner===null&&p.contract===null&&!p.loan?
     eligible?(p.academy.originClub===clubId?'academy':null):
-     C.window(state.season,at)?'free':null:null;
-  if(!kind)continue;
+     at<C.instant(state.season,35)?'free':null:null;
+  if(!kind||mode==='exclusive-deadline'&&(kind!=='academy'||p.academy.exclusiveUntil!==C.sportIndex(state.season,state.day)+1))continue;
   const auction=kind==='free'?auctionByPlayer.get(p.id):null;
   if(auction?.bids.some(bid=>bid.club===clubId))continue;
   const existing=kind==='free'?null:state.negotiations.find(n=>n.club===clubId&&n.player===p.id&&n.kind===kind&&n.expiresAt>at);
@@ -305,7 +317,7 @@ export function prepareManagementAlternatives(state,clubId,at,order){
   ['academy-sign','free-sign','transfer','loan-start','loan-return'].includes(x.kind))){
   const p=byId.get(x.player);if(p?.available)planned.set(p.id,p);
  }
- return {view:{...view,players:publicPlayers,plannedPlayers:[...planned.values()],
+ return {view:{...view,deadlineReview:mode==='exclusive-deadline',players:publicPlayers,plannedPlayers:[...planned.values()],
   rosterPhysical:W.physical(state,clubId)+W.reservedSlots(state,clubId),prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)},alternatives:allowed,commands};
 }
 
@@ -361,7 +373,7 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
  const buyer=state.clubs.find(c=>c.id===buyerId),seller=state.clubs.find(c=>c.id===sellerId);
  need(buyer&&seller&&buyer!==seller&&[buyer,seller].every(c=>c.active&&c.management==='HUMAN'),'H2H proxy authority');
  const {at,order}=clock;
- need(['transfer','loan','loan-option'].includes(kind)&&[1,8,15,22,29,36,43,50].includes(state.day)&&
+ need(['transfer','loan','loan-option','loan-return'].includes(kind)&&[1,8,15,22,29,36,43,50].includes(state.day)&&
   at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
   Number.isSafeInteger(order)&&order>state.lastOrder&&Number.isSafeInteger(order+3),'H2H review clock');
  const scopedView=id=>{
@@ -369,11 +381,13 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   return {...v,players:v.players.map(p=>p.owner===id?p:{...p,annual:null,endSeason:null})};
  };
  const buyerView=scopedView(buyerId),sellerView=scopedView(sellerId),candidates=[],commands=new Map();
- if(kind!=='transfer'&&!C.window(state.season,at))return {buyerView,sellerView,candidates,commands};
- const owned=state.players.filter(p=>p.active&&p.available&&p.owner===sellerId&&p.sportingClub===sellerId&&p.contract&&!p.loan);
+ if(['loan','loan-option'].includes(kind)&&!C.window(state.season,at))return {buyerView,sellerView,candidates,commands};
+ const owned=state.players.filter(p=>p.active&&p.available&&p.contract&&(kind==='loan-return'?
+  p.owner===buyerId&&p.sportingClub===sellerId&&p.loan&&!p.loan.option?.exercised:
+  p.owner===sellerId&&p.sportingClub===sellerId&&!p.loan));
  const pending=new Set(state.pending.filter(x=>x.binding).map(x=>x.player));
  for(const player of owned){
-  if(pending.has(player.id)||state.auctions.some(a=>a.player===player.id)||
+  if(pending.has(player.id)&&!(kind==='loan-return'&&state.pending.filter(x=>x.player===player.id&&x.binding).every(x=>x.kind==='renewal'&&player.deferredRenewal&&x.at.season===state.season+1))||state.auctions.some(a=>a.player===player.id)||
    state.offers.some(o=>o.club===buyerId&&o.player===player.id)||
    kind==='loan-option'&&player.contract.endSeason===state.season)continue;
   const price=player.contract.annual,path=[];
@@ -401,6 +415,10 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
      catch(error){if(!(error instanceof Error))throw error;work=negotiation;path.length=saved;}
     }
     if(path.length===saved)continue;
+   }else if(kind==='loan-return'){
+    const offer=step('LOAN_RETURN_PROPOSAL',buyerId);
+    step('LOAN_RETURN_ACCEPT',sellerId,{offer});
+    step('LOAN_RETURN',buyerId,{offer});
    }else{
     const option=kind==='loan-option'?{currency:'CC',price}:null;
     const terms={seller:sellerId,share:10,fee:0n,option};
@@ -425,6 +443,36 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   commands.set(id,path);
  }
  return {buyerView,sellerView,candidates,commands};
+}
+
+// Existing unilateral option rights are not new negotiations with the owner.
+// A human proxy may exercise only after the actual guarded salary quote.
+export function prepareOptionReview(state,clubId,clock){
+ W.verifyState(state);const c=find(state.clubs,clubId),{at,order}=clock;
+ need(c.active&&c.management==='HUMAN'&&state.day<=55&&at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&Number.isSafeInteger(order)&&order>state.lastOrder,'option review authority');
+ const view=W.publicView(state,clubId),prospectivePlayers=prospectiveReviewPlayers(state,clubId,view),alternatives=[],commands=new Map();
+ for(const p of state.players.filter(p=>p.active&&p.available&&p.loan?.receiver===clubId&&p.loan.option&&!p.loan.option.exercised&&p.loan.endSeason===state.season&&p.contract?.endSeason>state.season)){
+  if(state.pending.some(x=>x.player===p.id&&x.binding))continue;
+  const existing=state.negotiations.find(n=>n.club===clubId&&n.player===p.id&&n.kind==='option'&&n.expiresAt>at),requests=existing?.requests??requestSet(p,'option');
+  const command=(kind,snapshot,sequence,extra)=>({id:'option-review:'+state.season+':'+clubId+':'+sequence+':'+kind,scope,seed:state.seed,kind,actor:'HUMAN',club:clubId,player:p.id,at,order:sequence,expectedRevision:snapshot.revision,...extra});
+  let snapshot=state,quote=null;
+  if(!existing){
+   quote=command('OPEN_NEGOTIATION',state,order,{requestKind:'option'});
+   const result=W.dispatch(state,quote,stamp(state,quote,'salary-requests',{requests}));
+   if(result.status!=='APPLIED')continue;snapshot=result.state;
+  }
+  for(const [key,annual] of Object.entries(requests)){
+   const term=Number(key),event=command('EXERCISE_OPTION',snapshot,quote?order+1:order,{term});let result;
+   try{result=W.dispatch(snapshot,event);}catch(error){if(!(error instanceof Error))throw error;continue;}
+   if(result.status!=='APPLIED')continue;
+   const binding=result.state.pending.find(x=>x.id===event.id);need(binding,'option binding authority');
+   const remaining=W.coverage(result.state,clubId).spendable,coverageUse=view.ownCoverage.spendable>remaining?view.ownCoverage.spendable-remaining:0n;
+   const id='option:'+p.id+':'+term;
+   alternatives.push({id,player:p.id,kind:'option',term,annual,cost:contractReviewCost(annual,term,1,binding.held),comparableCost:incrementalReviewCost(binding),coverageUse});
+   commands.set(id,quote?[quote,event]:[event]);
+  }
+ }
+ return {view:{...view,deadlineReview:true,players:view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null}),prospectivePlayers},alternatives,commands};
 }
 
 export function prepareExitReview(state,clubId,clock){
@@ -476,6 +524,8 @@ export async function drainDueSynthetic(initial,until){
   for(const x of state.otherPaymentDeadlines.filter(x=>x.season===state.season))rows.push({kind:'SETTLE_DEADLINE',at:x.dueAt,phase:1,key:x.id});
   for(const x of state.auctions)rows.push({kind:'CLOSE_AUCTION',at:x.deadline,phase:2,opened:x.openedAt,key:x.id,auction:x.id});
   for(const x of state.rights.filter(x=>x.season===state.season&&x.irrevocable&&!x.credited))rows.push({kind:'CREDIT_RIGHT',at:x.availableAt??C.instant(x.season,x.kind==='participation'?1:56),phase:0,key:x.id,right:x.id});
+  const expiry=W.nonbindingDeadline(state);
+  if(expiry!==null)rows.push({kind:'EXPIRE_NONBINDING',at:expiry,phase:3,key:'nonbinding'});
   rows.sort((a,b)=>a.at-b.at||a.phase-b.phase||(a.opened??0)-(b.opened??0)||cmp(a.key,b.key));
   const due=rows[0];
   if(!due||due.at>until)return {status:'DRAINED',state,commands};
@@ -499,6 +549,39 @@ export async function advanceManagedDay(initial){
   actor:'SYSTEM',at:cutoff,order,expectedRevision:state.revision};
  const result=await dispatchSynthetic(state,event);
  return {...result,commands:result.status==='APPLIED'?[...drained.commands,event]:drained.commands};
+}
+
+// Result events come from the canonical schedule and B1 only.
+export async function recordManagedFixtures(initial,at){
+ W.verifyState(initial);
+ need(initial.day<=55&&at>=initial.lastAt&&at>=C.instant(initial.season,initial.day)&&at<C.instant(initial.season,initial.day+1),'fixture receipt clock');
+ const coverage=initial.coverageByDay?.find(x=>x.day===initial.day);
+ if(!coverage)return {status:'BLOCKED',state:initial,commands:[],reason:'calendar marker authority missing'};
+ const drained=await drainDueSynthetic(initial,at);let state=drained.state;const commands=[...drained.commands];
+ if(drained.status!=='DRAINED')return drained;
+ const bracket=!coverage.complete||state.day===55?await bracketForDay(state):null;
+ const fixtures=new Map([...state.fixtures.filter(f=>f.season===state.season&&f.day===state.day),...(bracket?.fixtures??[])].map(f=>[f.id,f]));
+ for(const id of [...fixtures.keys()].sort(cmp)){
+  if(state.results.some(r=>r.fixtureId===id))continue;
+  const event={id:'managed-result:'+state.season+':'+id,scope,seed:state.seed,actor:'SYSTEM',kind:'RECORD_RESULT',fixture:id,at,order:state.lastOrder+1,expectedRevision:state.revision};
+  const result=await dispatchSynthetic(state,event);
+  if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+  state=result.state;commands.push(event);
+ }
+ return {status:'COMPLETE',state,commands};
+}
+export async function runManagedTransition(initial){
+ W.verifyState(initial);need(initial.day===56,'transition snapshot');
+ let state=initial;const commands=[];
+ for(const kind of ['SETTLE_ANNUAL','OPEN_SEASON']){
+  if(kind==='SETTLE_ANNUAL'&&state.accountingClosed)continue;
+  const at=kind==='SETTLE_ANNUAL'?C.instant(state.season,56):C.instant(state.season+1,1);
+  const event={id:'managed-transition:'+state.season+':'+kind,scope,seed:state.seed,actor:'SYSTEM',kind,at,order:state.lastOrder+1,expectedRevision:state.revision};
+  const result=await dispatchSynthetic(state,event);
+  if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+  state=result.state;commands.push(event);
+ }
+ return {status:'COMPLETE',state,commands};
 }
 
 export async function replaySynthetic(initial,commands,expected){

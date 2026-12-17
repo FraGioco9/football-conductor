@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,drainDueSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
+import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,recordManagedFixtures,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareOptionReview,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -27,7 +27,7 @@ function scouting(player,role){
   denominator:core.length*support.length};
 }
 export function scoreObservableAlternatives(view,alternatives){
- need(reviewDays.includes(view.day),'review cadence');
+ need(reviewDays.includes(view.day)||view.deadlineReview===true&&alternatives.every(a=>['academy','option'].includes(a.kind)),'review cadence');
  const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
  const legalXI=squad.filter(p=>p.registered).length;
  const prospective=view.prospectivePlayers??squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
@@ -42,8 +42,9 @@ export function scoreObservableAlternatives(view,alternatives){
   if(!p||!p.available)continue;
   const quality=scouting(p,p.primaryRole);
   if(!quality)continue;
-  const baseline=a.kind==='renewal'?retention:facts;
-  const roster=a.kind==='renewal'?prospective:planned;
+  const forward=['renewal','option'].includes(a.kind);
+  const baseline=forward?retention:facts;
+  const roster=forward?prospective:planned;
   if(roster.some(q=>q.id===p.id))continue;
   const dimension=baseline.first<11?'first':'depth';
   const after=matchingFacts([...roster,p])[dimension],before=baseline[dimension];
@@ -105,7 +106,7 @@ export function departureIsCovered(view,playerId,permanent=true){
  return true;
 }
 export function selectBilateralAlternative(buyer,seller,candidates){
- const eligible=candidates.filter(row=>row.sellerBenefit>0n&&departureIsCovered(seller,row.player,row.kind!=='loan'&&row.kind!=='loan-option'));
+ const eligible=candidates.filter(row=>row.sellerBenefit>0n&&departureIsCovered(seller,row.player,!['loan','loan-option','loan-return'].includes(row.kind)));
  return scoreObservableAlternatives(buyer,eligible);
 }
 
@@ -166,12 +167,22 @@ export async function reviewBilateralAndApply(state,buyerId,sellerId,clock,kind)
  return applyReviewCommands(state,commands.get(decision.id),decision);
 }
 
+export async function reviewOptionAndApply(state,clubId,clock){
+ const {view,alternatives,commands}=prepareOptionReview(state,clubId,clock);
+ const decision=scoreObservableAlternatives(view,alternatives);
+ if(decision.kind==='NO_OP')return {status:'NO_OP',state,decision};
+ return applyReviewCommands(state,commands.get(decision.id),decision);
+}
 export async function reviewAndApply(state,clubId,clock){
  need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
  const free=prepareAcademyReview(state,clubId,clock,'free');
  if(free)return {...await dispatchSynthetic(state,free),commands:[free],decision:{kind:'ACADEMY_FREE',tier:free.tier}};
  const registration=await reviewRegistrationAndApply(state,clubId,clock);
  if(registration.status!=='NO_OP')return registration;
+ if(state.clubs.find(c=>c.id===clubId).management==='HUMAN'&&state.players.some(p=>p.loan?.receiver===clubId&&p.loan.option&&!p.loan.option.exercised)){
+  const option=await reviewOptionAndApply(state,clubId,clock);
+  if(option.status!=='NO_OP')return option;
+ }
  const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
  // The free Academy signing has priority only when lawful and useful.
  // It never bypasses financial or individual guards, and is not compulsory.
@@ -230,4 +241,74 @@ export async function runManagementCycle(initial,at){
   await mark(event(club,'complete'));visits.push({club,decisions});
  }
  return {status:'COMPLETE',state,commands,visits,order};
+}
+
+// Mandatory expiry handling is separate from the weekly voluntary market.
+export async function runUrgentManagement(initial,at){
+ const drained=await drainDueSynthetic(initial,at);let state=drained.state;const commands=[...drained.commands];
+ if(drained.status!=='DRAINED')return drained;
+ const clubs=await E.keyedOrder(state.seed,'management-review',state.clubs.filter(c=>c.active),c=>c.id,[state.season,state.day]);
+ for(const club of clubs){
+  const clock=()=>({at,order:state.lastOrder+1});
+  if(state.players.some(p=>p.active&&p.available&&!p.registered&&p.sportingClub===club.id))for(let i=0;i<25;i++){
+   const result=await reviewRegistrationAndApply(state,club.id,clock());
+   if(result.status==='NO_OP')break;
+   if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+   state=result.state;commands.push(...result.commands);
+  }
+  if(state.day===55&&club.management==='HUMAN')for(;;){
+   const result=await reviewOptionAndApply(state,club.id,clock());
+   if(result.status==='NO_OP')break;
+   if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+   state=result.state;commands.push(...result.commands);
+  }
+  if(!state.players.some(p=>p.active&&p.owner===null&&p.academy?.originClub===club.id&&p.academy.exclusiveUntil===C.sportIndex(state.season,state.day)+1))continue;
+  for(;;){
+   const {view,alternatives,commands:paths}=prepareManagementAlternatives(state,club.id,at,state.lastOrder+1,'exclusive-deadline');
+   const decision=scoreObservableAlternatives(view,alternatives);
+   if(decision.kind==='NO_OP')break;
+   const result=await applyReviewCommands(state,paths.get(decision.id),decision);
+   if(result.status!=='APPLIED')return {status:result.status,state,commands,reason:result.reason};
+   state=result.state;commands.push(...result.commands);
+  }
+ }
+ return {status:'COMPLETE',state,commands};
+}
+
+// Explicit predeclared bilateral inputs: no invented market frequency.
+export async function runBilateralCycle(initial,at,pairs){
+ need(reviewDays.includes(initial.day)&&Array.isArray(pairs),'bilateral cycle authority');
+ const clubs=new Map(initial.clubs.map(c=>[c.id,c]));
+ const key=p=>JSON.stringify([p.buyer,p.seller,p.kind]);
+ need(new Set(pairs.map(key)).size===pairs.length&&pairs.every(p=>p.buyer!==p.seller&&['transfer','loan','loan-option','loan-return'].includes(p.kind)&&
+  [p.buyer,p.seller].every(id=>clubs.get(id)?.active&&clubs.get(id)?.management==='HUMAN')),'bilateral plan authority');
+ const drained=await drainDueSynthetic(initial,at);let state=drained.state;const commands=[...drained.commands];
+ if(drained.status!=='DRAINED')return drained;
+ const ordered=await E.keyedOrder(state.seed,'management-review',pairs,key,[state.season,state.day,'bilateral']);
+ const decisions=[];
+ for(const p of ordered){
+  const id='bilateral-review:'+state.season+':'+state.day+':'+p.buyer+':'+p.seller+':'+p.kind;
+  if(Object.hasOwn(state.receipts,id))continue;
+  const result=await reviewBilateralAndApply(state,p.buyer,p.seller,{at,order:state.lastOrder+1},p.kind);
+  if(!['APPLIED','NO_OP'].includes(result.status))return {status:result.status,state,commands,decisions,reason:result.reason};
+  const tentative=result.state;
+  const event={id,scope:state.scope,seed:state.seed,actor:'SYSTEM',kind:'COMPLETE_BILATERAL_REVIEW',club:p.buyer,seller:p.seller,operation:p.kind,at,order:tentative.lastOrder+1,expectedRevision:tentative.revision};
+  const marker=await dispatchSynthetic(tentative,event);
+  if(marker.status!=='APPLIED')return {status:marker.status,state,commands,decisions,reason:marker.reason};
+  state=marker.state;commands.push(...(result.commands??[]),event);decisions.push({...p,decision:result.decision});
+ }
+ return {status:'COMPLETE',state,commands,decisions};
+}
+
+export async function runManagedDay(initial,{reviewAt,resultAt,bilateral=[]}){
+ need(Number.isSafeInteger(reviewAt)&&Number.isSafeInteger(resultAt)&&reviewAt<=resultAt,'managed day clock');
+ let state=initial;const commands=[];
+ const stages=[s=>reviewDays.includes(s.day)?runManagementCycle(s,reviewAt):runUrgentManagement(s,reviewAt)];
+ if(bilateral.length)stages.push(s=>runBilateralCycle(s,reviewAt,bilateral));
+ stages.push(s=>recordManagedFixtures(s,resultAt),s=>advanceManagedDay(s));
+ for(const stage of stages){
+  const result=await stage(state);state=result.state;commands.push(...result.commands??[]);
+  if(!['COMPLETE','APPLIED'].includes(result.status))return {status:result.status,state,commands,reason:result.reason};
+ }
+ return {status:'COMPLETE',state,commands};
 }

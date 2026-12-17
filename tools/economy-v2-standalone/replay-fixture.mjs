@@ -24,7 +24,7 @@ export async function makeReplayFixture(revision){
   amount:club.division===1?7500000n:1500000n,irrevocable:true,credited:false,
  }));
  const body={
-  scope,version:C.config.version,status:'SYNTHETIC_ADMISSION_ARITHMETIC_OK',seed,generation,
+  scope,version:C.config.version,status:'SYNTHETIC_ADMISSION_ARITHMETIC_OK',fixtureKind:'ledger-only',seed,generation,
   clubs,players,slots,rights,...await openingSport(seed),sourcePins:C.config.pins,
   admission:auditGenesisFinance({clubs,players,rights}),
   registrationDigest:await digest({scope,slotIds:[slots[0].id]}),

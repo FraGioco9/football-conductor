@@ -227,6 +227,8 @@ export async function verifyGenesisAuthority(body){
  const {seed}=body;
  need(body.scope===scope&&body.version===cfg.version&&
   body.generation===`ECOV2-CC-SYN-v1:${seed}`,'S0 scope or generation');
+ const ledgerOnly=body.fixtureKind==='ledger-only';
+ need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');
  need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
  const clubs=bootstrapClubs();
  need(Array.isArray(body.clubs)&&body.clubs.length===clubs.length,'S0 club count');
@@ -254,6 +256,20 @@ export async function verifyGenesisAuthority(body){
   need(slot.source==='retained'&&player.id.startsWith('retained:')||
    slot.source==='new'&&player.id===`synthetic:${body.generation}:${player.numericId}`&&
    player.originTier===slot.plannedTier,'S0 source binding: '+slot.id);
+  if(ledgerOnly){
+   need(slot.source==='new'&&player.contract.annual===55000n&&player.attributes===undefined,'ledger-only fixture profile');
+  }else{
+   need(attrsValid(player.attributes,slot.source==='new'&&player.age===16?95:99)&&naturalValid(player)&&
+    whole(player.developmentAptitude,1,99)&&player.portraitRef&&player.identityPayload&&player.provenancePayload,'S0 career and provenance authority');
+   const identity={numericId:player.numericId,firstName:player.firstName,lastName:player.lastName,nationality:player.nationality,secondaryNationality:player.secondaryNationality,birthplace:player.birthplace,formationClubId:player.formationClubId,foot:player.foot,portraitDigest:player.portraitDigest};
+   need(E.serialize(identity)===E.serialize(player.identityPayload)&&await digest(identity)===player.identityDigest&&
+    await digest(player.portraitRef)===player.portraitDigest&&await digest(player.provenancePayload)===player.provenanceDigest&&player.provenancePayload.scope===scope,'S0 immutable identity authority');
+   if(slot.source==='new')need(player.provenancePayload.slot===slot.id&&player.provenancePayload.seed===seed&&
+    player.provenancePayload.maturationDigest===slot.referenceDigest&&player.initialSuitability===suitability(player),'S0 maturation binding');
+   const factor=await seasonalFactor(seed,player.id,1);
+   need(player.salaryFactor===factor&&player.contract.annual===C.salaryRequest({suitability:String(suitability(player)),factor,term:slot.term,kind:'genesis'}),'S0 ordinary salary authority');
+   need(player.privateProgression?.identity?.playerId===player.numericId&&player.progressionIdentity===player.privateProgression.identity.originGeneration+':'+player.numericId,'S0 progression identity');
+  }
   if(player.registered)registered.push(slot.id);
   expectedSlots.delete(slot.id);
   players.delete(slot.playerId);

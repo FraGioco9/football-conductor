@@ -591,6 +591,19 @@ function settleOpeningOptions(s,at,fx){
   transferEffect(s,p,x,at,fx);transferEvent(fx,x,"SETTLED",null,at);
  }
 }
+function offerDeadline(o){return o.kind==="loan-return"?null:o.kind==="loan"?o.windowEnd:o.accepted?o.negotiationEnd:o.expiresAt;}
+function nonbindingDeadline(s){
+ const times=[...s.offers.map(offerDeadline),...s.negotiations.map(n=>n.expiresAt)].filter(Number.isSafeInteger);
+ return times.length?Math.min(...times):null;
+}
+function expireNonbinding(s,at,fx){
+ const offers=s.offers.filter(o=>Number.isSafeInteger(offerDeadline(o))&&offerDeadline(o)<=at);
+ const ids=new Set(offers.map(o=>o.id));
+ const negotiations=s.negotiations.filter(n=>n.expiresAt<=at||n.kind==="transfer"&&offers.some(o=>o.club===n.club&&o.player===n.player));
+ const talks=new Set(negotiations.map(n=>n.id));
+ s.offers=s.offers.filter(o=>!ids.has(o.id));s.negotiations=s.negotiations.filter(n=>!talks.has(n.id));
+ if(ids.size||talks.size)fx.expiredNonbinding={offers:[...ids].sort(cmp),negotiations:[...talks].sort(cmp)};
+}
 function earliestAuction(s){
  return [...s.auctions].sort((a,b)=>a.deadline-b.deadline||a.openedAt-b.openedAt||cmp(a.id,b.id))[0];
 }
@@ -664,7 +677,7 @@ function setManagement(s,e,fx){
 }
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
- const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW"].includes(e.kind);
+ const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","EXPIRE_NONBINDING"].includes(e.kind);
  if(voluntary){
   const c=club(s,e.club);
   need((c.active||e.kind==="TERMINATE"&&e.actor==="AI")&&e.actor===c.management,"synthetic manager authority");
@@ -679,6 +692,17 @@ function applyCommand(s,e,prepared){
  const mark=(x)=>{x.order=e.order;return x;};
  switch(e.kind){
  case "SET_MANAGEMENT":setManagement(s,e,fx);break;
+ case "EXPIRE_NONBINDING":{
+  need(e.actor==="SYSTEM"&&nonbindingDeadline(s)===e.at,"nonbinding expiry authority");
+  expireNonbinding(s,e.at,fx);break;
+ }
+ case "COMPLETE_BILATERAL_REVIEW":{
+  const buyer=active(s,e.club),seller=active(s,e.seller);
+  need(e.actor==="SYSTEM"&&buyer!==seller&&buyer.management==="HUMAN"&&seller.management==="HUMAN"&&
+   [1,8,15,22,29,36,43,50].includes(s.day)&&["transfer","loan","loan-option","loan-return"].includes(e.operation)&&
+   e.id==="bilateral-review:"+s.season+":"+s.day+":"+buyer.id+":"+seller.id+":"+e.operation,"bilateral review authority");
+  fx.bilateralReview={buyer:buyer.id,seller:seller.id,operation:e.operation};break;
+ }
  case "BEGIN_MANAGEMENT_REVIEW":
  case "COMPLETE_MANAGEMENT_REVIEW":{
   const c=active(s,e.club),begin="management-review:"+s.season+":"+s.day+":"+c.id+":begin";
@@ -710,7 +734,10 @@ function applyCommand(s,e,prepared){
    p.loan.endSeason===s.season&&p.contract?.endSeason>s.season,"option negotiation authority");
   if(e.requestKind==="transfer"){const o=find(s.offers,e.offer);need(o.accepted&&o.club===e.club&&o.player===p.id&&o.negotiationEnd>e.at,"accepted offer");}
   need(!s.negotiations.some(n=>n.club===e.club&&n.player===p.id&&n.kind===e.requestKind&&n.expiresAt>e.at),"live negotiation immutable");
-  const expiresAt=e.requestKind==="transfer"?find(s.offers,e.offer).negotiationEnd:e.requestKind==="option"?C.instant(s.season,56):C.instant(s.season+1,1);
+  const exclusiveIndex=p.academy?.exclusiveUntil;
+  const exclusiveEnd=Number.isSafeInteger(exclusiveIndex)?C.instant(Math.floor((exclusiveIndex-1)/55)+1,(exclusiveIndex-1)%55+1):null;
+  const expiresAt=e.requestKind==="transfer"?find(s.offers,e.offer).negotiationEnd:e.requestKind==="option"?C.instant(s.season,56):
+   e.requestKind==="academy"?min(exclusiveEnd,C.instant(s.season+1,1)):C.instant(s.season+1,1);
   s.negotiations=s.negotiations.filter(n=>!(n.club===e.club&&n.player===p.id&&n.kind===e.requestKind));
   s.negotiations.push({id:e.id,club:e.club,player:p.id,kind:e.requestKind,requests:structuredClone(prepared.requests),expiresAt});break;
  }
@@ -895,6 +922,7 @@ function applyCommand(s,e,prepared){
   if(s.day<56)for(const right of s.rights.filter(r=>r.season===s.season&&r.irrevocable&&!r.credited&&rightTime(r)===e.at).sort((a,b)=>cmp(a.id,b.id)))creditRight(s,right,fx,e.at);
   if(s.otherPaymentDeadlines.some(x=>x.dueAt===e.at))settleDeadline(s,e,fx);
   for(let auction=earliestAuction(s);auction&&auction.deadline===e.at;auction=earliestAuction(s))closeAuction(s,auction,fx,e.order);
+  expireNonbinding(s,e.at,fx);
   if(s.day===56){
    const close=prepared.knockoutClose;
    need(close?.scope===scope&&close.season===s.season&&close.resolutions.length===54&&close.cups.length===2&&typeof close.digest==="string","knockout closing seal");
@@ -954,6 +982,7 @@ function chargeManagementBudget(s,e,before,fx){
 }
 function dispatch(state,event,prepared=null){
  verifyState(state);need(event.scope===scope&&event.seed===state.seed,"event scope");
+ if(state.fixtureKind==="ledger-only"&&event.kind!=="CREDIT_RIGHT")return {status:"BLOCKED",state,reason:"ledger-only fixture cannot enter the sporting or management runtime"};
  const key=stable(event.id),prior=Object.hasOwn(state.receipts,key)?state.receipts[key]:null;
  if(prior){need(prior.fingerprint===E.serialize(event),"replay mismatch");return {status:"REPLAY",state,receipt:prior};}
  integer(event.order,1,Number.MAX_SAFE_INTEGER);need(event.order>state.lastOrder&&event.at>=state.lastAt,"receipt order");
@@ -976,10 +1005,10 @@ function dispatch(state,event,prepared=null){
 function createAdmittedWorld(manifest){
  need(manifest.scope===scope&&manifest.version===cfg.version&&manifest.status==="SYNTHETIC_ADMISSION_ARITHMETIC_OK","manifest not admitted");
  need(manifest.clubs.length===320&&manifest.players.length===5888,"S0 population");
- const state={scope,version:cfg.version,seed:manifest.seed,generation:manifest.generation,season:1,day:1,dayAccrued:false,revision:0,lastAt:C.instant(1,1),lastOrder:0,clubs:structuredClone(manifest.clubs),players:structuredClone(manifest.players),pending:[],auctions:[],offers:[],negotiations:[],accrued:[],indemnities:[],claims:[],rights:structuredClone(manifest.rights),results:[],fixtures:structuredClone(manifest.fixtures),coverageByDay:structuredClone(manifest.coverageByDay),otherPaymentDeadlines:[],receipts:{},resultsComplete:false,rewardsComplete:false,accountingClosed:false};
+ const state={scope,version:cfg.version,seed:manifest.seed,generation:manifest.generation,fixtureKind:manifest.fixtureKind??null,season:1,day:1,dayAccrued:false,revision:0,lastAt:C.instant(1,1),lastOrder:0,clubs:structuredClone(manifest.clubs),players:structuredClone(manifest.players),pending:[],auctions:[],offers:[],negotiations:[],accrued:[],indemnities:[],claims:[],rights:structuredClone(manifest.rights),results:[],fixtures:structuredClone(manifest.fixtures),coverageByDay:structuredClone(manifest.coverageByDay),otherPaymentDeadlines:[],receipts:{},resultsComplete:false,rewardsComplete:false,accountingClosed:false};
  verifyState(state);
  for(const c of state.clubs){need(c.held===0n&&c.debt===0n,"initial obligations");need(physical(state,c.id)===(c.active?23:0),"S0 roster");if(c.active)guard(state,c.id);else need(c.cash===0n,"inactive cash");}
  return state;
 }
-root.ECOV2_WORLD=Object.freeze({verifyState,createAdmittedWorld,dispatch,coverage,obligations,publicView,availableRegistered,epochDay,nextSnapshot,physical,reservedSlots,futurePhysical,contract,academyWindow,transferWindow,academyIntroductionTerms});
+root.ECOV2_WORLD=Object.freeze({verifyState,createAdmittedWorld,dispatch,coverage,obligations,publicView,availableRegistered,epochDay,nextSnapshot,physical,reservedSlots,futurePhysical,contract,academyWindow,transferWindow,academyIntroductionTerms,nonbindingDeadline,prepareOpeningRoster});
 })(globalThis);

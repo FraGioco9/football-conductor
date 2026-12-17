@@ -25,7 +25,7 @@ export async function makeReplayReport(input,revision){
  const actual=await digest(replay.state);
  const report={
   schema:'ecov2-offline-replay-report-v1',scope,revision,manifestDigest:input.genesis.manifestDigest,
-  initialDigest:await digest(initial),commandsDigest:await digest(input.commands),
+  fixtureKind:initial.fixtureKind??null,initialDigest:await digest(initial),commandsDigest:await digest(input.commands),
   expectedDigest:input.expectedDigest,actualDigest:actual,status:replay.status,reason:replay.reason??null,
   requestedCommands:input.commands.length,receipts:Object.keys(replay.state.receipts).length,
   final:{season:replay.state.season,day:replay.state.day,revision:replay.state.revision},

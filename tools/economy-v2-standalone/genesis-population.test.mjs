@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COUNTRIES} from '../../backend/src/players-generator-core.mjs';
-import {bootstrapClubs,digest,matureReference,prepareNewPlayer,seasonalFactor} from './genesis.mjs';
+import {assignHumanShare,bootstrapClubs,digest,matureReference,prepareNewPlayer,seasonalFactor} from './genesis.mjs';
 
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
 const seed=52841542;
@@ -129,4 +129,18 @@ test('D07/D02G checks opening contract durations and unsponsored salary anchors'
  const f=await seasonalFactor(seed,'fixture-player',1);
  assert.ok(Number(f)>=0.85&&Number(f)<=1.15);
  assert.equal(await seasonalFactor(seed,'fixture-player',1),f);
+});
+
+
+test('D07/D07F assigns nested human proxy cohorts without changing opening economics or inactive clubs',async()=>{
+ const clubs=bootstrapClubs();let previous=new Set();
+ for(const share of [0,25,50,100]){
+  const assigned=await assignHumanShare(seed,clubs,share),selected=new Set(assigned.filter(c=>c.management==='HUMAN').map(c=>c.id));
+  assert.equal(selected.size,256*share/100);assert.ok([...previous].every(id=>selected.has(id)));
+  assert.ok(assigned.filter(c=>!c.active).every(c=>c.management==='AI'&&c.cash===0n));
+  assert.deepEqual(assigned.map(({management,...c})=>c),clubs.map(({management,...c})=>c));
+  const reordered=await assignHumanShare(seed,[...clubs].reverse(),share);
+  assert.deepEqual(reordered.filter(c=>c.management==='HUMAN').map(c=>c.id).sort(),[...selected].sort());
+  previous=selected;
+ }
 });

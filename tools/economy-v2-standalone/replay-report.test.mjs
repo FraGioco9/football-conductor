@@ -24,6 +24,7 @@ test('offline replay applies a participation receipt and rejects rehashed change
  assert.equal(report.status,'MATCH');
  assert.equal(report.receipts,1);
  assert.equal(report.certification,'NOT_CERTIFIED');
+ assert.equal(report.fixtureKind,'ledger-only');
  const {reportDigest,...result}=report;
  assert.equal(reportDigest,await digest(result));
 
@@ -37,4 +38,9 @@ test('offline replay applies a participation receipt and rejects rehashed change
  await rejects(body=>body.players[0].registered=false,/registration authority/);
  await rejects(body=>body.fixtures.pop(),/sporting fixture authority/);
  await rejects(body=>body.rights[0].availableAt=C.instant(1,2),/participation authority/);
+ await rejects(body=>delete body.fixtureKind,/generated population authority/);
+ await rejects(body=>{body.players[0].attributes={};},/ledger-only fixture profile/);
+ const advance={...input.commands[0],id:'forbidden-day',kind:'ADVANCE_DAY',at:C.instant(1,2)};
+ const blocked=await makeReplayReport({...input,commands:[advance]},revision);
+ assert.equal(blocked.status,'BLOCKED');assert.equal(blocked.receipts,0);assert.match(blocked.reason,/ledger-only/);
 });

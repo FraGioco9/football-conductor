@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
-import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,prepareBilateralReview,prepareManagementAlternatives,replaySynthetic} from './runtime.mjs';
-import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,reviewOrder,runManagementCycle,selectBilateralAlternative} from './policy.mjs';
+import {advanceManagedDay,dispatchSynthetic,drainDueSynthetic,prepareBilateralReview,prepareManagementAlternatives,replaySynthetic,recordManagedFixtures} from './runtime.mjs';
+import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,reviewOrder,reviewOptionAndApply,runManagementCycle,runUrgentManagement,runBilateralCycle,runManagedDay,selectBilateralAlternative} from './policy.mjs';
 
 import {digest} from './genesis.mjs';
 
@@ -387,4 +387,93 @@ test('D07/D06G limits AI acquisitions at the flexible target without changing hu
  const replace=structuredClone(ai);replace.plannedPlayers.find(p=>p.primaryRole===free.primaryRole).age=37;
  assert.equal(scoreObservableAlternatives(replace,rows).kind,'PROPOSED');
  assert.equal(scoreObservableAlternatives({...replace,rosterPhysical:24},rows).kind,'NO_OP');
+});
+
+
+test('D07/TIMEE expires nonbinding talks at the original deadline and permits a fresh lawful offer',async()=>{
+ const {state,clock}=fixture(),p=state.players[0];
+ state.coverageByDay=[{day:8,complete:true,markers:[]}];
+ const old={id:'old-offer',kind:'TRANSFER_OFFER',scope:state.scope,seed:state.seed,actor:'HUMAN',club:'buyer',player:p.id,price:0n,days:1,at:clock.at,order:1,expectedRevision:0};
+ const offered=await dispatchSynthetic(state,old);assert.equal(offered.status,'APPLIED');
+ const advanced=await advanceManagedDay(offered.state);assert.equal(advanced.status,'APPLIED');
+ const due=C.instant(1,9,1),expired=await drainDueSynthetic(advanced.state,due);
+ assert.equal(expired.status,'DRAINED');assert.equal(expired.commands[0].kind,'EXPIRE_NONBINDING');
+ assert.equal(expired.state.offers.length,0);assert.equal(expired.state.players[0].owner,'seller');
+ const again=await dispatchSynthetic(expired.state,{...old,id:'fresh-offer',at:due,order:expired.state.lastOrder+1,expectedRevision:expired.state.revision});
+ assert.equal(again.status,'APPLIED');assert.equal(again.state.offers[0].expiresAt,C.instant(1,10,1));
+});
+
+test('D07/D06E handles last-day Academy rights off-cycle and continuous free auctions',async()=>{
+ const {state}=fixture();state.day=20;state.lastAt=C.instant(1,20);state.coverageByDay=[{day:20,complete:true,markers:[]}];
+ const p=state.players[0];p.owner=null;p.sportingClub=null;p.contract=null;p.registered=false;p.everContract=false;p.age=16;
+ p.academy={originClub:'buyer',originTier:5,exclusiveUntil:21,firstSignSeason:null,freeIntroduction:true};
+ state.clubs[0].management='AI';state.clubs[0].academyCounters={season:1,free:true,extra:4};
+ const at=state.lastAt+1,urgent=await runUrgentManagement(state,at);
+ assert.equal(urgent.status,'COMPLETE');assert.equal(urgent.state.pending.find(x=>x.player===p.id).kind,'academy-sign');
+ assert.equal(urgent.state.players[0].owner,null);assert.equal(urgent.state.auctions.length,0);
+ const advanced=await advanceManagedDay(urgent.state);assert.equal(advanced.status,'APPLIED');assert.equal(advanced.state.players[0].owner,'buyer');
+ const ordinary=structuredClone(state);ordinary.players[0].academy=null;ordinary.day=22;ordinary.lastAt=C.instant(1,22);
+ const quote=prepareManagementAlternatives(ordinary,'buyer',ordinary.lastAt+1,1);
+ assert.ok(quote.alternatives.some(a=>a.kind==='free'&&a.player===p.id));
+ const closed=structuredClone(ordinary);closed.day=36;closed.lastAt=C.instant(1,36);
+ assert.ok(!prepareManagementAlternatives(closed,'buyer',closed.lastAt+1,1).alternatives.some(a=>a.kind==='free'));
+});
+
+test('D07/D06A integrates explicit H2H plans deterministically and excludes AI counterparts',async()=>{
+ const {state,clock}=fixture(),pairs=[{buyer:'buyer',seller:'seller',kind:'transfer'}];
+ const result=await runBilateralCycle(state,clock.at,pairs);
+ assert.equal(result.status,'COMPLETE');assert.equal(result.state.pending.length,1);
+ assert.equal(result.commands.at(-1).kind,'COMPLETE_BILATERAL_REVIEW');
+ assert.equal((await replaySynthetic(state,result.commands,await digest(result.state))).status,'MATCH');
+ assert.equal((await runBilateralCycle(result.state,clock.at,pairs)).commands.length,0);
+ const ai=structuredClone(state);ai.clubs[1].management='AI';
+ await assert.rejects(runBilateralCycle(ai,clock.at,pairs),/bilateral plan authority/);
+});
+
+test('D07/D07E managed day stops on missing sporting authority and replays lawful daily prefix',async()=>{
+ const {state}=fixture();state.day=20;state.lastAt=C.instant(1,20);state.coverageByDay=[{day:20,complete:true,markers:[]}];
+ const at=state.lastAt+1,done=await runManagedDay(state,{reviewAt:at,resultAt:at+1});
+ assert.equal(done.status,'COMPLETE');assert.equal(done.state.day,21);
+ assert.equal((await replaySynthetic(state,done.commands,await digest(done.state))).status,'MATCH');
+ const missing=structuredClone(state);missing.coverageByDay=[];
+ const hold=await runManagedDay(missing,{reviewAt:at,resultAt:at+1});assert.equal(hold.status,'BLOCKED');assert.equal(hold.state.day,20);
+ assert.match(hold.reason,/calendar marker authority/);
+ const played=structuredClone(state);played.fixtures=[{id:'ordinary',scope:state.scope,season:1,day:20,home:'seller',away:'buyer',mode:'regulation'}];
+ const roster=played.players.slice(0,11).map((p,i)=>({...structuredClone(p),id:'buyer-'+i,numericId:100+i,owner:'buyer',sportingClub:'buyer'}));played.players.push(...roster);
+ const blocked=await recordManagedFixtures(played,at);assert.equal(blocked.status,'BLOCKED');assert.match(blocked.reason,/A3 deferred/);assert.equal(blocked.state.results.length,0);
+});
+
+
+test('D07/D06F exercises an existing human option through a guarded forward-roster decision',async()=>{
+ const {state,clock}=fixture();state.coverageByDay=[{day:8,complete:true,markers:[]}];
+ const loan=await reviewBilateralAndApply(state,'buyer','seller',clock,'loan-option');assert.equal(loan.status,'APPLIED');
+ const p=loan.state.pending[0].player,advanced=await advanceManagedDay(loan.state);assert.equal(advanced.status,'APPLIED');
+ const work=advanced.state,at=C.instant(1,9,1),choice=await reviewOptionAndApply(work,'buyer',{at,order:work.lastOrder+1});
+ assert.equal(choice.status,'APPLIED');assert.equal(choice.state.pending.find(x=>x.player===p).kind,'option-transfer');
+ assert.equal(choice.state.players.find(q=>q.id===p).loan.option.exercised,true);
+ assert.equal(work.players.find(q=>q.id===p).owner,'seller');
+ const ai=structuredClone(work);ai.clubs[0].management='AI';
+ await assert.rejects(reviewOptionAndApply(ai,'buyer',{at,order:ai.lastOrder+1}),/option review authority/);
+ assert.equal((await replaySynthetic(state,[...loan.commands,...advanced.commands,...choice.commands],await digest(choice.state))).status,'MATCH');
+});
+
+
+test('D07/D06F consensual early return protects borrower depth and applies only at the next snapshot',async()=>{
+ const {state,clock}=fixture();state.coverageByDay=[{day:8,complete:true,markers:[]}];
+ // A borrower with two complete elevens can release a redundant loanee.
+ const roster=state.players.slice(0,22).map((p,i)=>({...structuredClone(p),id:'b'+i,numericId:100+i,owner:'buyer',sportingClub:'buyer'}));
+ state.players.push(...roster);
+ const extra=state.players.find(p=>p.id==='p22');extra.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,80]));
+ const loan=await reviewBilateralAndApply(state,'buyer','seller',clock,'loan');assert.equal(loan.status,'APPLIED');
+ const advanced=await advanceManagedDay(loan.state);assert.equal(advanced.status,'APPLIED');
+ const work=advanced.state,p=work.players.find(q=>q.id===loan.state.pending[0].player);
+ assert.equal(p.owner,'seller');assert.equal(p.sportingClub,'buyer');assert.equal(p.registered,false);
+ // Isolated G15 review boundary: the continuing loan and public role facts
+ // are preserved; no elapsed wage or progression claim is made by this fixture.
+ const review=structuredClone(work);review.day=15;review.lastAt=C.instant(1,15);review.coverageByDay=[{day:15,complete:true,markers:[]}];
+ const returned=await reviewBilateralAndApply(review,'seller','buyer',{at:review.lastAt+1,order:review.lastOrder+1},'loan-return');
+ assert.equal(returned.status,'APPLIED');assert.deepEqual(returned.commands.map(e=>e.kind),['LOAN_RETURN_PROPOSAL','LOAN_RETURN_ACCEPT','LOAN_RETURN']);
+ assert.equal(returned.state.players.find(q=>q.id===p.id).sportingClub,'buyer');
+ const effective=await advanceManagedDay(returned.state);assert.equal(effective.status,'APPLIED');
+ assert.equal(effective.state.players.find(q=>q.id===p.id).sportingClub,'seller');assert.equal(effective.state.players.find(q=>q.id===p.id).loan,null);
 });

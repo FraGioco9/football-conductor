@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
 import {bootstrapClubs,digest} from './genesis.mjs';
-import {dispatchSynthetic,replaySynthetic} from './runtime.mjs';
+import {dispatchSynthetic,replaySynthetic,runManagedTransition} from './runtime.mjs';
 import {projectMembership} from './season-opening.mjs';
 
 const C=globalThis.ECOV2;
@@ -377,4 +377,18 @@ test('D07/D01E rejects rehashed closing membership substitutions before accounti
   const row=close.cups[0].rows[2],country=row.id.split('-')[0];
   row.id=state.clubs.find(c=>c.active&&c.country===country&&!cupMembers.has(c.id)).id;
  },/closing international schedule membership/);
+});
+
+
+test('D07/TIMEG integrated transition replays and rejects a rehashed career projection',async()=>{
+ const {state}=await fixture(),done=await runManagedTransition(state);
+ assert.equal(done.status,'COMPLETE');assert.equal(done.state.season,2);assert.equal(done.state.day,1);
+ assert.deepEqual(done.commands.map(c=>c.kind),['SETTLE_ANNUAL','OPEN_SEASON']);
+ assert.equal((await replaySynthetic(state,done.commands,await digest(done.state))).status,'MATCH');
+ const closed=await dispatchSynthetic(state,done.commands[0]);
+ const forged=structuredClone(closed.state),{digest:old,...body}=forged.nextSeasonProjection;
+ body.tenure[0].age++;forged.nextSeasonProjection={...body,digest:await digest(body)};
+ await assert.rejects(dispatchSynthetic(forged,done.commands[1]),/opening projection authority/);
+ const altered=structuredClone(closed.state);altered.nextSeasonRoster.changes[0].age++;
+ await assert.rejects(dispatchSynthetic(altered,done.commands[1]),/opening roster authority/);
 });

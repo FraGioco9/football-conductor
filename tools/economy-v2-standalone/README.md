@@ -130,3 +130,19 @@ place 24 are policy, not legal roster limits. The daily wrapper drains due
 cutoffs before the existing daily dispatcher; no result, title, rating,
 retirement draw or ordinary sporting authority is fabricated. H2H pairing
 and full integrated campaigns remain separate, not certified by fixtures.
+
+## Integrated functional path (not campaign certification)
+
+The day orchestrator combines scheduled or urgent management, explicit human
+bilateral plans, canonical fixture admission and the daily cutoff. It returns
+the committed prefix on HOLD; transition uses the existing G56 and G1 commands
+and re-derives the sealed opening projection and roster before activation.
+Nonbinding offers/negotiations expire at their original timestamps. Last-day
+Academy choices and valid registrations may be handled outside weekly visits;
+free-agent auctions are continuous until G35. Existing options and consensual
+loan returns have guarded proxy paths. No automatic H2H frequency is assumed.
+Ledger-only S0 replay fixtures are explicitly tagged and cannot advance sporting
+or management state; generated S0 admission checks actual identity/provenance,
+ordinary salary and maturation binding. This is not a substitute for independent
+generated-population certification. No D05F waiver, A3 fallback, live retained
+inventory, commercial operation or calibration.
