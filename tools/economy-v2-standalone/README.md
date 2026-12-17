@@ -1,4 +1,8 @@
-# ECOV2-CC-SYN-01 — DRAFT/HOLD, still incomplete
+# ECOV2-CC-SYN-01 — standalone CC-only implementation baseline
+
+**Current pre-merge boundary:** General #50150787946 passed 104/104 standalone tests on `282c2964`; all prior checkpoint descriptions below are historical. The merge preflight reuses the same economic rules, verifies the combined main/PR tree and evaluates the four approved S0 seeds for structural integrity and independent financial arithmetic. Financial HOLD is a reported outcome, never permission to open a world. D07 certification, A3, full campaigns, commercial activation and game integration remain separate. No balancing parameters have changed.
+
+## Historical implementation record
 
 Authority: #1068 comments 7746287642, 7747343476, 7747422304, 7747548906, 7747678205. Same isolated candidate; no execution or publication. All 62 decisions, six clarifications, B/P4, B0 and TIME A3-R/C3 unchanged; A3 deferred. Main parent fe89546c6345af44ce63592eec5cda154c129119.
 

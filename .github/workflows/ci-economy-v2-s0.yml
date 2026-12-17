@@ -1,0 +1,126 @@
+name: Economy V2 — S0 structural preflight
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/economy-v2-standalone/**'
+      - '.github/workflows/ci-economy-v2-s0.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ecov2-s0-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  s0:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 1077
+    name: S0 structural and financial audit (${{ matrix.seed }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [52841542, 3943702941, 1268400334, 1100082976]
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Generate the approved synthetic cohort
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          mkdir -p "$RUNNER_TEMP/ecov2-s0"
+          rc=0
+          node tools/economy-v2-standalone/run-genesis-evidence.mjs "$SEED" "$EXPECTED_SHA" --full-cohort > "$RUNNER_TEMP/ecov2-s0/report.json" || rc=$?
+          echo "S0_RUNNER_EXIT=$rc" >> "$GITHUB_ENV"
+          test "$rc" = 0 || test "$rc" = 2
+      - name: Independent structural and financial readback
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/ecov2-s0/report.json','utf8'));
+          const {evidenceDigest,...body}=r;
+          const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+          assert.equal(createHash('sha256').update(JSON.stringify(canonical(body))).digest('hex'),evidenceDigest);
+          assert.equal(r.schema,'ecov2-s0-evidence-v2');
+          assert.equal(r.scope,'synthetic-CC-only');
+          assert.equal(r.revision,process.env.EXPECTED_SHA);
+          assert.equal(r.seed,Number(process.env.SEED));
+          assert.equal(r.certification,'NOT_CERTIFIED');
+          assert.equal(r.preparation.stage,'ADMISSION');
+          assert.deepEqual(r.structuralReadback,{status:'PASS',players:5888,retained:0,newPlayers:5888});
+          assert.equal(r.cohort.observations,5888);
+          assert.equal(r.cohort.maximumAge16GeneratorTarget,85);
+          assert.equal(r.cohort.strata.reduce((n,x)=>n+x.count,0),5888);
+          for(const d of [r.manifestDigest,r.cohort.digest,r.cohort.assignmentDigest,evidenceDigest])assert.match(d,/^[a-f0-9]{64}$/);
+          const money=x=>{assert.match(x?.$cc??'',/^(0|[1-9][0-9]*)$/);return BigInt(x.$cc);};
+          const max=(...xs)=>xs.reduce((a,b)=>a>b?a:b);
+          const wallet=[75000000n,40000000n,20000000n,10000000n,5000000n];
+          const rows=r.finance.rows;
+          assert.equal(r.finance.activeClubs,256);
+          assert.equal(rows.length,256);
+          assert.equal(new Set(rows.map(x=>x.id)).size,256);
+          const deficits=[];let total=0n,cash=0n,current=0,stress=0;
+          for(const nation of ['IT','ENG','ES','DE','FR','PT','NL','BR'])for(const division of [1,2])
+            assert.equal(rows.filter(x=>x.id.startsWith(nation+'-')&&x.division===division).length,16);
+          for(const x of rows){
+            assert.equal(x.rosterCount,23);
+            assert.equal(x.active,true);
+            assert.equal(money(x.C),wallet[x.clubStatus]);
+            cash+=money(x.C);
+            assert.equal(money(x.H),0n);assert.equal(money(x.debt),0n);
+            assert.equal(money(x.G0),x.division===1?7500000n:1500000n);
+            assert.equal(money(x.G1),1500000n);
+            assert.deepEqual(x.obligationsByExpiry.map(y=>y.endSeason),[1,2,3]);
+            const [a,b,c]=x.obligationsByExpiry.map(y=>money(y.annual));
+            assert.equal(money(x.O0),a+b+c);assert.equal(money(x.O1),b+c);
+            const s1=money(x.C)+money(x.G0)-a-b-c,s2=s1+money(x.G1)-b-c;
+            const deficit=max(0n,-s1,-s2),currentDeficit=max(0n,-s1);
+            assert.equal(money(x.currentDeficit),currentDeficit,x.id);
+            assert.equal(money(x.deficit),deficit,x.id);
+            assert.equal(money(x.currentSpendable),max(0n,s1<money(x.C)?s1:money(x.C)),x.id);
+            assert.equal(money(x.spendable),max(0n,money(x.C)-max(0n,a+b+c-money(x.G0),a+2n*b+2n*c-money(x.G0)-money(x.G1))),x.id);
+            assert.equal(x.status,currentDeficit>0n?'UNDERCOVERED':deficit>0n?'STRESS':'COVERED',x.id);
+            if(deficit>0n){deficits.push(x.id);total+=deficit;if(currentDeficit>0n)current++;else stress++;}
+          }
+          assert.equal(cash,4960000000n);
+          assert.equal(r.finance.coveredClubs,256-deficits.length);
+          assert.deepEqual(r.finance.deficitClubs,deficits);
+          assert.equal(money(r.finance.sumDeficit),total);
+          assert.equal(r.finance.status,deficits.length?'HOLD':'ADMISSION_ARITHMETIC_OK');
+          assert.equal(r.preparation.status,deficits.length?'HOLD':'SYNTHETIC_ADMISSION_ARITHMETIC_OK');
+          assert.equal(process.env.S0_RUNNER_EXIT,deficits.length?'2':'0');
+          console.log('ECOV2_S0_PREFLIGHT '+JSON.stringify({revision:r.revision,tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),seed:r.seed,structural:'PASS',players:5888,clubs:256,finance:r.finance.status,covered:r.finance.coveredClubs,currentDeficits:current,stressOnly:stress,sumDeficit:total.toString(),evidenceDigest,manifestDigest:r.manifestDigest,certification:r.certification}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecov2-s0-${{ matrix.seed }}
+          path: ${{ runner.temp }}/ecov2-s0/report.json
+          if-no-files-found: error
+          retention-days: 7
+  result:
+    name: Economy V2 S0 preflight result
+    needs: [s0]
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 1077)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all four actual successes
+        env:
+          RESULT: ${{ needs.s0.result }}
+        run: test "$RESULT" = success

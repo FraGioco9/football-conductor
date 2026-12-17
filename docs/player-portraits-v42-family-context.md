@@ -1,4 +1,4 @@
-# Player portraits V4.2 — canonical portrait version (rollout in HOLD)
+# Player portraits V4.2 — versioned deterministic identity contract
 
 > Historical V1 portrait evidence below remains exact. New identities use the explicit V2 identity marker; existing snapshots retain their original domain. See [LEG-02 source contracts](leg-02-source-contracts.md).
 
@@ -12,12 +12,14 @@
 
 ## Frozen snapshot contract
 
-- Schema `player-portraits-v5`, prompt `player-portrait-v4.2`, independent seed `football-architect:portrait-identity:v4.2`.
+- Schema `player-portraits-v5`, prompt `player-portrait-v4.2`, historical V1 seed `football-architect:portrait-identity:v4.2`. New permanent identities use explicit `identity_version: 2` and `football-conductor:portrait-identity:v4.2:domain-v2`. A missing marker selects exact V1; explicit unsupported versions fail closed.
 - Snapshot records the two nationalities, `name_origins` (first/last), one frozen `family_background` cue, version-pinned appearance traits/fingerprint and athletic body profile/variation. Never store a raw name or game age in the portrait snapshot.
 - Renderer recomputes the seed, background cue, all face traits, fingerprint and frozen body variation. Any tampered or extra snapshot fields fail closed.
-- V4.2 is the **only supported persistent portrait identity** after cutover. All 150 V3/V4.1 profile rows and any legacy identity-backup table are removed at activation, without archival copies. Pure generation never calls an image API. The V4.1 trait sampler is reused internally to construct V4.2 identities; this is an implementation detail, not runtime or database compatibility.
+- Existing committed snapshots retain their original domain and immutable fingerprint. The historical offline cutover builders and historical compatibility verifiers remain pinned to their original behavior. [Original cutover-only contract](archive/legacy-brand/docs/player-portraits-v42-family-context.md.historical-cutover-contract.txt) is historical, not permission to delete or regenerate any existing identity.
 
-## Read-only V4.2 candidate workflow
+## Historical read-only V4.2 candidate workflow
+
+The following offline cutover tooling is retained for historical verification; it is not the new-identity writer or an authorization to run an activation. See LEG-02 for the current domain dispatch.
 
 Use an initial-data export already verified for the correct environment. Supply each ID, `name` or `first_name`/`last_name`, `nationality`, `secondary_nationality`, frozen initial physical attributes, and `initial_verified:true`. The strict offline 150-player exporter is `tools/prepare-player-portrait-v42.mjs` with the read-only source query `tools/prepare-player-portrait-v42.sql`. It validates original draft payloads and writes only fresh V4.2 candidate snapshots outside Git.
 
@@ -30,4 +32,4 @@ The exporter without `--version` uses V4.2. The previous V4.1 export option is r
 
 ## Activation is blocked pending separate authorisation
 
-The existing DEV D1 database still has 23 approved V4.1 and 127 pending V3 portraits. Migration `0033_portrait_v42_replacement.sql` is an **irreversible, destructive V4.2-only identity cutover**: only after 100% of permanent player IDs have a canonical V4.2 replacement snapshot staged does it replace every older portrait row with a **new pending V4.2 profile and NULL asset key**. It destroys the prior identity-backup and staging tables, preserving all `generated_players` records. **New images are not required for this identity cutover and are planned for issue #722 after PR #717 merges.** The public player page must show the silhouette until a new V4.2 image is independently generated, visually approved and published. No legacy-version storage, read fallback, backup or identity rollback is supported after cutover. Remote D1 staging/migration, deployment, PR merge and later image publication each require separate explicit authorisation.
+[Archived destructive cutover proposal and activation conditions](archive/legacy-brand/docs/player-portraits-v42-family-context.md.historical-activation.txt). Do not execute that historical migration procedure against any current database. The approved V1/V2 source contract preserves committed snapshots; no migration, deployment, image generation or publication is authorized by this documentation.

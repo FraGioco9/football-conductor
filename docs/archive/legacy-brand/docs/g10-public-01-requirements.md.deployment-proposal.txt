@@ -1,0 +1,13 @@
+## Deployment model proposal (not yet implemented)
+
+Use the existing `football-architect` Vercel Preview project unless the subsequent audit finds isolation necessary for security or deployment correctness. Package the explicitly staged Debug-capable Preview artifact, not the public-only artifact, and treat **all bytes within it as publicly readable**, including direct asset and manifest URLs. Avoid relying on SSO or obscure URLs for confidentiality; the existing project currently reports SSO enabled, so actual anonymous availability must be separately proven.
+
+Keep GitHub Actions `.github/workflows/manual-vercel-preview.yml` as `workflow_dispatch` only. Maintain exact approved source SHA, deterministic manifest and complete module closure validation, artifact byte integrity and public artifact isolation. Do not change public production deployments, domains, aliases or existing automatic deployment settings.
+
+## Remaining fail-closed gates
+
+**G10-PUBLIC-02 — Exposure audit (mandatory):** enumerate every Debug file and transitive import, inspect for secrets, tokens, private user data, internal-only endpoints, administrative or write-capable actions, mutation requests, unsafe configurations and content mistakenly assumed confidential. Remove/redesign unsafe capabilities **before** any public Debug deployment; preserve the public-only artifact's clean allowlist. A read-only UI label is not a security guarantee.
+
+**G10-PUBLIC-03 — Workflow proposal (separate authorization):** prepare a minimal, manual-only publication workflow diff. The existing unconditional `protected_debug` rejection must not be disabled until PUBLIC-02 is PASS, exact-head CI and guard tests are updated, and the owner explicitly authorizes the workflow change. No production/automatic deployment path is implied.
+
+**G10-PUBLIC-04 — Hosted acceptance (separate deployment authorization):** only after an explicit Preview deploy approval, verify direct anonymous access to routes, Debug modules and manifest; validate desktop and 390/320px navigation/refresh, standings/fixtures/stats, settings persistence, first paint and accessibility. Verify no secrets or write-capable endpoints are newly exposed. Record exact source SHA, deployment ID and observed HTTP/browser outcomes.
