@@ -12,7 +12,7 @@ export const fixtures=[
   ['D07/D05D rejects two individually affordable bids when combined coverage fails',['D05D']],
   ['D07/D05H credits only eligible rights at the cutoff and preserves protected cash',['D05B','D05H']],
   ['G1 rejects an insolvent option at its deadline and never charges its sale fee',['D05E','D05G']],
-  ['assigning a human to an inactive club does not activate its sporting membership',['D06A']],
+  ['assigning a human to an inactive club does not activate its sporting membership',['D01D','D06A']],
   ['D06H charges extra Academy against one 80% cycle balance',['D06H']],
   ['Academy preflight permits the free slot despite debt and rejects stale or paid admissions',['D06E','G0-R-D1']],
   ['V2.28A combines current and deferred indemnities after a consensual early loan return',['D04E','D05E','D05G','D06F']],
@@ -20,7 +20,7 @@ export const fixtures=[
   ['F1 exact comparison and legal no-op',['D06C','G0-R-F1']],
  ]],
  ['g1-dispatch.test.mjs',[
-  ['sealed G56 settlement and exact G1 opening replay through the standalone dispatcher',['D01B','D01C','D04F','D07E','TIMEG']],
+  ['sealed G56 settlement and exact G1 opening replay through the standalone dispatcher',['D01B','D01C','D01D','D04F','D07E','TIMEG']],
   ['D07/D01E honors domestic 3+3 and the sole eligible holder without inventing a title',['D01E','G0-R-B1']],
   ['D07/D01E rejects contradictory playoff and title evidence and holds a domestic vacancy',['D01E']],
   ['a binding deferred renewal activates once when the loan ends at G1',['D03A','D05E','D06F']],
@@ -48,6 +48,8 @@ export const fixtures=[
   ['retained primary and secondary nationality and empirical quality condition the slot',['D02F','G0-R-E1']],
  ]],
  ['policy-h2h.test.mjs',[
+  ['D07/D03B freezes the ordinary transfer salary with its previous-wage floor',['D03B']],
+  ['D07/D06G only books a beneficial exit with existing positional cover',['D06G']],
   ['H2H proxy confirms a lawful transfer with an independent seller check',['D06A','D06C','G0-R-F1']],
   ['private aptitude and progression perturbations leave equal guard inputs and policy decisions unchanged',['D06B']],
  ]],
@@ -57,6 +59,7 @@ export const fixtures=[
 ];
 
 export const limits={
+ D01D:'Administrative or automatic reactivation is rejected. Authorized admission remains outside the standalone runtime.',
  D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distributions remain NOT RUN.',
  D02E:'Four approved seeds are blocked with an empty retained inventory.',
  D05F:'Generated-population admission remains NOT RUN.',

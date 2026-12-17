@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
-import {prepareBilateralReview} from './runtime.mjs';
-import {reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
+import {dispatchSynthetic,prepareBilateralReview} from './runtime.mjs';
+import {reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
 
 const C=globalThis.ECOV2;
 function fixture(){
@@ -54,4 +54,53 @@ test('private aptitude and progression perturbations leave equal guard inputs an
   selectBilateralAlternative(original.buyerView,original.sellerView,original.candidates));
  variant.clubs[1].management='AI';
  assert.throws(()=>prepareBilateralReview(variant,'buyer','seller',clock,'transfer'),/H2H proxy authority/);
+});
+
+test('D07/D03B freezes the ordinary transfer salary with its previous-wage floor',async()=>{
+ const {state,clock}=fixture(),player=state.players[0];
+ player.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,45]));
+ player.contract.annual=20500n;
+ async function apply(s,kind,club,fields={}){
+  const command={scope:s.scope,seed:s.seed,id:'salary:'+kind,kind,actor:'HUMAN',club,player:player.id,
+   at:clock.at,order:s.lastOrder+1,expectedRevision:s.revision,...fields};
+  const result=await dispatchSynthetic(s,command);
+  assert.equal(result.status,'APPLIED');
+  return result.state;
+ }
+ const offered=await apply(state,'TRANSFER_OFFER','buyer',{price:100000n,days:2});
+ const accepted=await apply(offered,'ACCEPT_PRICE','seller',{offer:'salary:TRANSFER_OFFER'});
+ const quoted=await apply(accepted,'OPEN_NEGOTIATION','buyer',{offer:'salary:TRANSFER_OFFER',requestKind:'transfer'});
+ // At suitability 45 the ordinary anchor is 20,000 CC. Duration factors
+ // give 20,000 / 21,000 / 22,000 / 24,000 / 26,000 before the wage floor.
+ assert.deepEqual(quoted.negotiations[0].requests,{'1':20500n,'2':21000n,'3':22000n,'4':24000n,'5':26000n});
+ const changed=structuredClone(quoted);
+ changed.players[0].salaryFactor='1.15';
+ const confirmed=await apply(changed,'CONFIRM_TRANSFER','buyer',{offer:'salary:TRANSFER_OFFER',term:2});
+ assert.equal(confirmed.pending[0].contract.annual,21000n);
+ assert.equal(confirmed.players[0].contract.annual,20500n);
+ assert.equal(confirmed.players[0].owner,'seller');
+});
+
+test('D07/D06G only books a beneficial exit with existing positional cover',async()=>{
+ const {state,clock}=fixture(),club=state.clubs[1],outgoing=state.players.at(-1);
+ club.management='AI';
+ club.academyCounters={season:1,free:true,extra:4};
+ outgoing.age=37;
+ outgoing.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,40]));
+ const before=structuredClone(state);
+ const selected=await reviewAndApply(state,'seller',clock);
+ assert.equal(selected.status,'APPLIED');
+ assert.deepEqual(selected.decision,{kind:'TERMINATE',id:'exit:'+outgoing.id});
+ assert.deepEqual(selected.state.pending.map(item=>[item.kind,item.player]),[['termination',outgoing.id]]);
+ assert.equal(selected.state.players.find(p=>p.id===outgoing.id).owner,'seller');
+ assert.deepEqual(state,before);
+
+ const expiring=structuredClone(state);
+ expiring.players.at(-1).contract={...outgoing.contract,term:1,endSeason:1};
+ assert.equal((await reviewAndApply(expiring,'seller',clock)).status,'NO_OP');
+ const missingReplacement=structuredClone(state);
+ for(const p of missingReplacement.players)if(p.primaryRole==='ST'&&p.id!==outgoing.id)p.available=false;
+ const uncovered=await reviewAndApply(missingReplacement,'seller',clock);
+ assert.equal(uncovered.status,'NO_OP');
+ assert.deepEqual(uncovered.state.pending,[]);
 });

@@ -431,6 +431,11 @@ test("management changes cancel nonbinding H2H while preserving existing commitm
 test("assigning a human to an inactive club does not activate its sporting membership",()=>{
  const s=worldFixture(),club=s.clubs[0];
  club.active=false;club.nextActive=false;club.management="AI";club.division=null;
+ const before=structuredClone(s);
+ assert.throws(()=>W.dispatch(s,command(s,"REACTIVATE_CLUB",{actor:"SYSTEM",club:"c"})),/synthetic manager authority/);
+ assert.deepEqual(s,before);
+ assert.equal(s.clubs[0].active,false);
+ assert.equal(s.clubs[0].nextActive,false);
  const done=W.dispatch(s,command(s,"SET_MANAGEMENT",{actor:"SYSTEM",club:"c",management:"HUMAN"}));
  assert.equal(done.state.clubs[0].active,false);
  assert.equal(done.state.clubs[0].management,"AI");

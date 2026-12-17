@@ -69,6 +69,12 @@ test('sealed G56 settlement and exact G1 opening replay through the standalone d
  assert.equal(next.players[0].age,21);assert.equal(next.players[0].owner,null);
  assert.equal(next.rights.filter(r=>r.season===2&&r.kind==='participation'&&r.credited).length,256);
  assert.equal(next.fixtures.filter(f=>f.season===2).length,3984);
+ const inactive=next.clubs.filter(club=>!club.active);
+ assert.equal(inactive.length,64);
+ assert.ok(inactive.every(club=>club.cash===0n&&club.division===null&&club.management==='AI'));
+ const inactiveIds=new Set(inactive.map(club=>club.id));
+ assert.ok(next.rights.every(right=>!inactiveIds.has(right.club)));
+
  assert.equal((await dispatchSynthetic(next,open)).status,'REPLAY');
  const replay=await replaySynthetic(state,[settle,open],await digest(next));
  assert.equal(replay.status,'MATCH');
