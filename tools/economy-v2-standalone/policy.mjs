@@ -30,7 +30,7 @@ export function scoreObservableAlternatives(view,alternatives){
  need(reviewDays.includes(view.day),'review cadence');
  const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
  const legalXI=squad.filter(p=>p.registered).length;
- const prospective=squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
+ const prospective=view.prospectivePlayers??squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
  const facts=matchingFacts(squad),retention=matchingFacts(prospective);
  const eligible=alternatives.map(a=>({...a,comparison:a.comparableCost??a.cost}))
   .filter(a=>typeof a.comparison==='bigint'&&a.comparison>=0n);
@@ -49,7 +49,7 @@ export function scoreObservableAlternatives(view,alternatives){
   const unmet=[...new Set(baseline.missing)];
   const useful=p.secondaryRoles.filter(role=>unmet.includes(role)&&
    matchingFacts([...roster,{...p,primaryRole:role,secondaryRoles:[]}])[dimension]>before).length;
-  const peers=squad.filter(q=>q.id!==p.id&&(q.primaryRole===p.primaryRole||q.secondaryRoles.includes(p.primaryRole)));
+  const peers=roster.filter(q=>q.id!==p.id&&(q.primaryRole===p.primaryRole||q.secondaryRoles.includes(p.primaryRole)));
   const qualityGain=peers.some(q=>{
    const other=scouting(q,p.primaryRole);
    return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
@@ -76,7 +76,7 @@ export function scoreObservableAlternatives(view,alternatives){
 
 // Loss of a player must preserve the seller's legal XI and existing
 // positional depth. Positive proceeds alone do not authorize a departure.
-export function departureIsCovered(view,playerId){
+export function departureIsCovered(view,playerId,permanent=true){
  const squad=view.players.filter(p=>p.sportingClub===view.club.id&&p.available);
  const leaving=squad.find(p=>p.id===playerId);
  if(!leaving)return false;
@@ -86,10 +86,16 @@ export function departureIsCovered(view,playerId){
  if(retained.length<Math.min(11,registered.length))return false;
  if(leaving.registered&&matchingFacts(retained).first<matchingFacts(registered).first)return false;
  const before=matchingFacts(squad),after=matchingFacts(rest);
- return after.first===before.first&&after.depth>=before.depth;
+ if(after.first!==before.first||after.depth<before.depth)return false;
+ const future=view.prospectivePlayers;
+ if(permanent&&future?.some(p=>p.id===playerId)){
+  const retained=matchingFacts(future.filter(p=>p.id!==playerId)),projected=matchingFacts(future);
+  if(retained.first<projected.first||retained.depth<projected.depth)return false;
+ }
+ return true;
 }
 export function selectBilateralAlternative(buyer,seller,candidates){
- const eligible=candidates.filter(row=>row.sellerBenefit>0n&&departureIsCovered(seller,row.player));
+ const eligible=candidates.filter(row=>row.sellerBenefit>0n&&departureIsCovered(seller,row.player,row.kind!=='loan'&&row.kind!=='loan-option'));
  return scoreObservableAlternatives(buyer,eligible);
 }
 

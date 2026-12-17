@@ -217,3 +217,58 @@ test('D07/G0-R-F1 normalizes incremental cost without replacing full-term exposu
  assert.equal(scoreObservableAlternatives(view,[a,lower]).id,'b');
  assert.equal(scoreObservableAlternatives(view,[a,{...b,cost:100n}]).id,'a');
 });
+
+
+test('D07/D06D projects binding acquisitions and loan returns without counting auction hopes',async()=>{
+ for(const kind of ['transfer','loan','loan-option']){
+  const {state,clock}=fixture();
+  const first=await reviewBilateralAndApply(state,'buyer','seller',clock,kind);
+  assert.equal(first.status,'APPLIED');
+  const player=first.state.pending[0].player;
+  const next=prepareBilateralReview(first.state,'buyer','seller',{...clock,order:first.state.lastOrder+1},'transfer');
+  assert.equal(next.buyerView.prospectivePlayers.some(p=>p.id===player),kind==='transfer');
+  assert.equal(next.sellerView.prospectivePlayers.some(p=>p.id===player),kind!=='transfer');
+  assert.ok(next.buyerView.players.every(p=>p.sportingClub!=='buyer'));
+  assert.ok(next.buyerView.prospectivePlayers.every(p=>!Object.hasOwn(p,'developmentAptitude')&&!Object.hasOwn(p,'salaryFactor')));
+ }
+ const {state,clock}=fixture(),returning=state.players.at(-1);
+ returning.sportingClub='buyer';returning.loan={owner:'seller',receiver:'buyer',share:10,endSeason:1,option:null};
+ const next=prepareBilateralReview(state,'buyer','seller',clock,'transfer');
+ assert.ok(next.sellerView.prospectivePlayers.some(p=>p.id===returning.id));
+ assert.ok(!next.buyerView.prospectivePlayers.some(p=>p.id===returning.id));
+ const free=state.players.find(p=>p.id!==returning.id);free.owner=null;free.sportingClub=null;free.contract=null;free.registered=false;
+ const review=prepareManagementAlternatives(state,'buyer',clock.at,clock.order);
+ const quote=review.alternatives.find(row=>row.kind==='free'&&row.player===free.id&&row.term===2);
+ assert.ok(quote);
+ const bid=await dispatchSynthetic(state,review.commands.get(quote.id)[0]);
+ assert.equal(bid.status,'APPLIED');
+ assert.equal(bid.state.auctions[0].player,free.id);
+ const auction=prepareBilateralReview(bid.state,'buyer','seller',{...clock,order:bid.state.lastOrder+1},'transfer');
+ assert.ok(!auction.buyerView.prospectivePlayers.some(p=>p.id===free.id));
+});
+
+test('D07/D06D protects next-season depth separately from current loan cover',async()=>{
+ const {state,clock}=fixture();
+ const strikers=state.players.filter(p=>p.primaryRole==='ST');
+ for(const p of strikers.slice(0,2))p.contract={...p.contract,endSeason:1,term:1};
+ const remaining=strikers.at(-1);
+ const view=prepareBilateralReview(state,'buyer','seller',clock,'transfer').sellerView;
+ assert.equal(departureIsCovered(view,remaining.id,false),true);
+ assert.equal(departureIsCovered(view,remaining.id),false);
+ assert.deepEqual(view.prospectivePlayers.filter(p=>p.primaryRole==='ST').map(p=>p.id),[remaining.id]);
+ remaining.age=39;
+ const knownRetirement=prepareBilateralReview(state,'buyer','seller',clock,'transfer').sellerView;
+ assert.ok(!knownRetirement.prospectivePlayers.some(p=>p.id===remaining.id));
+ assert.ok(knownRetirement.players.some(p=>p.id===remaining.id));
+ const renewal=prepareManagementAlternatives(state,'seller',clock.at,clock.order);
+ const option=renewal.alternatives.find(row=>row.kind==='renewal'&&row.player===strikers[0].id&&row.term===2);
+ assert.ok(option);
+ let renewed=state;
+ for(const command of renewal.commands.get(option.id)){
+  const result=await dispatchSynthetic(renewed,command);
+  assert.equal(result.status,'APPLIED');renewed=result.state;
+ }
+ const future=prepareManagementAlternatives(renewed,'seller',clock.at,renewed.lastOrder+1).view.prospectivePlayers;
+ assert.ok(future.some(p=>p.id===strikers[0].id));
+ assert.ok(!future.some(p=>p.id===remaining.id));
+});

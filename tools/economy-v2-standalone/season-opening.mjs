@@ -92,7 +92,30 @@ export function projectMembership(close){
  return {status:'PROJECTED',season:close.season+1,moves,bindings:[...divisions,...[...cups].map(([competitionId,clubIds])=>({competitionId,clubIds}))]};
 }
 
+function verifyClosingMembership(state,close){
+ need(close.season===state.season,'closing season identity');
+ const active=new Map(state.clubs.filter(c=>c.active).map(c=>[c.id,c]));
+ const domestic=close.domestic.flatMap(table=>table.rows.map(row=>({id:row.id,table:table.id})));
+ need(active.size===256&&domestic.length===256&&new Set(domestic.map(row=>row.id)).size===256&&
+  domestic.every(row=>{const c=active.get(row.id);return c&&row.table===c.country+'-'+c.division;}),
+  'closing domestic membership authority');
+ const international=close.cups.flatMap(cup=>cup.rows.map(row=>row.id));
+ need(international.length===48&&new Set(international).size===48&&international.every(id=>active.has(id))&&
+  close.cups.every(cup=>countries.every(country=>cup.rows.filter(row=>active.get(row.id).country===country).length===3)),
+  'closing international membership authority');
+ // The ordinary runtime has the league schedule. Compare the sealed cup
+ // inventory to that source too, not merely to a country quota. Isolated
+ // closing fixtures without a league schedule remain limited fixture evidence.
+ const league=state.fixtures.filter(f=>f.season===state.season&&f.competitionId.startsWith('int-')&&/^I0[1-6]$/.test(f.marker));
+ if(league.length)for(const cup of close.cups){
+  const games=league.filter(f=>f.competitionId===cup.id),members=new Set(games.flatMap(f=>[f.home,f.away]));
+  need(games.length===72&&new Set(games.map(f=>f.id)).size===72&&members.size===24&&cup.rows.every(row=>members.has(row.id)),
+   'closing international schedule membership');
+ }
+}
+
 export async function prepareNextSeason(state,close){
+ verifyClosingMembership(state,close);
  const membership=projectMembership(close);
  if(membership.status==='HOLD'){
   const deficits=Array.isArray(membership.details)?membership.details.filter(row=>row.D2<0):[];

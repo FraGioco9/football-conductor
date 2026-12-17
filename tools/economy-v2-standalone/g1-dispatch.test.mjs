@@ -347,3 +347,34 @@ test('D07/D01E rejects duplicate seals, duplicate cup members and outsiders in f
  assert.throws(()=>projectMembership(outsider),/sealed cup finalist membership/);
  assert.equal(projectMembership(original).status,'PROJECTED');
 });
+
+
+test('D07/D01E rejects rehashed closing membership substitutions before accounting',async()=>{
+ const {state}=await fixture();
+ const check=async (mutate,pattern)=>{
+  const variant=structuredClone(state),{digest:old,...close}=variant.knockoutClose;
+  mutate(close);variant.knockoutClose={...close,digest:await digest(close)};
+  const before=structuredClone(variant);
+  await assert.rejects(dispatchSynthetic(variant,event(variant,'SETTLE_ANNUAL',C.instant(1,56))),pattern);
+  assert.deepEqual(variant,before);
+ };
+ await check(close=>{close.season++;},/closing season identity/);
+ await check(close=>{const [a,b]=close.domestic.filter(row=>row.id.startsWith('IT-'));[a.rows[0].id,b.rows[0].id]=[b.rows[0].id,a.rows[0].id];},/closing domestic membership authority/);
+ await check(close=>{const [a,b]=close.cups;b.rows[0].id=a.rows[0].id;},/closing international membership authority/);
+ await check(close=>{close.cups[0].rows[2].id=state.clubs.find(c=>!c.active).id;},/closing international membership authority/);
+ // Rehashed substitution within the same country and active membership
+ // passes the quota alone, but not the actual league schedule inventory.
+ const cupMembers=new Set(state.knockoutClose.cups.flatMap(cup=>cup.rows.map(row=>row.id)));
+ for(const cup of state.knockoutClose.cups){
+  const rotation=cup.rows.map(row=>row.id);
+  for(let round=1;round<=6;round++){
+   for(let i=0;i<12;i++)state.fixtures.push({id:cup.id+':'+round+':'+i,season:1,competitionId:cup.id,
+    marker:'I0'+round,home:rotation[i],away:rotation[23-i]});
+   rotation.splice(1,0,rotation.pop());
+  }
+ }
+ await check(close=>{
+  const row=close.cups[0].rows[2],country=row.id.split('-')[0];
+  row.id=state.clubs.find(c=>c.active&&c.country===country&&!cupMembers.has(c.id)).id;
+ },/closing international schedule membership/);
+});

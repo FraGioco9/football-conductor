@@ -102,3 +102,20 @@ module loads. The runner verifies the Git object and SHA-256 of every bundle
 input and records the two inventories in its digest-bound report. The Node
 loader rejects file modules outside the pinned sources. The browser check
 uses the same comparison before opening the HTML over `file://`.
+
+
+## Current Phase 1 boundary
+
+The opening target at age 16 is 85; the canonical mature reference may
+exceed it. The historical four approved S0 seeds each reached 5,888 players
+and D05F (826/1,024 club-seed rows covered; four financial HOLDs). Those
+results do not certify any subsequent tree. Salary rules, rewards and initial
+cash are unchanged. Financial calibration is deferred until the functional
+Phase 1 is complete; no guard or financial gate is waived. Earlier status
+notes in this README describe their historical checkpoints, not current
+execution results. F1 compares incremental S/S+1 commitments separately from
+full-term exposure, and the prospective roster counts continuing contracts,
+known mandatory returns and binding agreements, not anticipated auctions or
+private retirement draws. G56 closing checks bind the club inventory to
+active domestic membership and, when present, the international league
+schedule. These are implementation guards, not independent D07 certification.

@@ -215,6 +215,33 @@ function incrementalReviewCost(binding){
  return (binding.held??0n)+C.ceil(binding.delta0??0n,1100n)+C.ceil(binding.delta1??0n,1100n);
 }
 
+// Project contracted affiliation at next G1, not current availability or
+// nonbinding auction wins. Never consult retirement draws or private XP.
+function prospectiveReviewPlayers(state,clubId,view){
+ const next=state.season+1,rows=new Map(view.players.map(p=>[p.id,p]));
+ const bindings=new Map();
+ for(const x of state.pending.filter(x=>x.binding&&x.at.season<=next)){
+  if(!bindings.has(x.player))bindings.set(x.player,[]);
+  bindings.get(x.player).push(x);
+ }
+ const players=[];
+ for(const p of state.players.filter(p=>p.active&&p.age<39)){
+  // Age 40 is the public mandatory-retirement boundary; no stochastic
+  // retirement result is visible to the policy before its actual receipt.
+  const operations=bindings.get(p.id)??[];
+  if(operations.some(x=>x.kind==='termination'))continue;
+  const renewal=operations.find(x=>x.kind==='renewal');
+  const incoming=operations.find(x=>['academy-sign','free-sign','transfer','option-transfer'].includes(x.kind));
+  const owner=incoming?.club??p.owner;
+  const contract=incoming?.contract??renewal?.contract??p.contract;
+  if(owner!==clubId||!contract||contract.startSeason>next||contract.endSeason<next)continue;
+  const row=rows.get(p.id);
+  players.push({id:row.id,age:row.age,primaryRole:row.primaryRole,secondaryRoles:row.secondaryRoles,
+   attributes:row.attributes});
+ }
+ return players;
+}
+
 export function prepareManagementAlternatives(state,clubId,at,order){
  W.verifyState(state);
  const view=W.publicView(state,clubId),club=state.clubs.find(c=>c.id===clubId);
@@ -271,7 +298,7 @@ export function prepareManagementAlternatives(state,clubId,at,order){
   }
  }
  const publicPlayers=view.players.map(p=>p.owner===clubId?p:{...p,annual:null,endSeason:null});
- return {view:{...view,players:publicPlayers},alternatives:allowed,commands};
+ return {view:{...view,players:publicPlayers,prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)},alternatives:allowed,commands};
 }
 
 export function preferredContractTerms(age){
@@ -294,7 +321,7 @@ function departureReviewView(state,clubId){
   x.kind==='registration'&&x.registered===false).map(x=>x.player));
  const players=view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))
   .map(p=>deregistered.has(p.id)?{...p,registered:false}:p);
- return {...view,players};
+ return {...view,players,prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)};
 }
 
 export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
