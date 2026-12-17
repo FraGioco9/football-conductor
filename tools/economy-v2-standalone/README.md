@@ -62,7 +62,7 @@ HOLD or BLOCKED. It does not publish a world or start a campaign.
 node tools/economy-v2-standalone/run-genesis-evidence.mjs <approved-new-seed> <full-commit-sha>
 ```
 
-The generation target is capped at 90 and generated attributes at 95 at
+The generation target is capped at 85 and generated attributes at 95 at
 age 16. The canonical private maturation path advances the reference profile to
 the opening age using the progression rules, including their attribute ceiling
 of 99. The age-16 generation limits do not constrain the mature result.

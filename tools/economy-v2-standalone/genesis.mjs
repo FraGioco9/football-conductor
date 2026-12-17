@@ -15,7 +15,7 @@ import {cohortStrata,assignReferenceObservations,retainedFitsSlot} from './matur
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT,W=globalThis.ECOV2_WORLD,cfg=C.config;
-const maximumPrimaryTarget=90; // The pinned generator's primary suitability input cap.
+const maximumPrimaryTarget=85; // Economy V2 Tier 1 maximum at age 16.
 const referenceProfiles=new WeakMap();
 const scope='synthetic-CC-only',need=(v,m)=>{if(!v)throw Error(m);};
 const cmp=(a,b)=>a<b?-1:a>b?1:0;

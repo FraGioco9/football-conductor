@@ -84,7 +84,7 @@ test('D07/D02B verifies bounded canonical opening samples and provenance for all
   if(index===0){
    const same=await prepareNewPlayer(seed,slot,1,'fixture-s0',reference);
    assert.equal(await digest(same),await digest(player));
-   await assert.rejects(matureReference(seed,slot,1,91),/age-16 target outside canonical generator domain/);
+   await assert.rejects(matureReference(seed,slot,1,86),/age-16 target outside canonical generator domain/);
    await assert.rejects(prepareNewPlayer(seed,slot,1,'fixture-s0',{...reference,age:17}),/conditioned maturation reference/);
   }
  }
