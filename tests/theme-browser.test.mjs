@@ -127,7 +127,15 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     };
     const waitUnprofiled=async expr=>{
       // Preserve the same nominal 10-second readiness budget, checking every 20ms.
-      for(let i=0;i<500;i++){try{if(await run(expr))return;}catch{}await delay(20);}
+      const deadline=performance.now()+10000;
+      while(performance.now()<deadline){
+        // Keep the predicate and 20ms sampling, amortizing CDP round trips.
+        // Short chunks allow a navigation to replace the execution context.
+        const budget=Math.min(100,Math.max(1,deadline-performance.now()));
+        try{
+          if(await run(`new Promise(resolve=>{const end=performance.now()+${budget};const poll=()=>{try{if((${expr}))return resolve(true)}catch{}if(performance.now()>=end)return resolve(false);setTimeout(poll,20)};poll()})`))return;
+        }catch{await delay(20);}
+      }
       let diagnostic="unavailable";
       try{diagnostic=JSON.stringify(await run(`(()=>({url:location.href,body:document.body?.textContent?.slice(0,180),readyState:document.readyState,route:window.fcCompetitionRoute?.get?.()||null,preview:sessionStorage.getItem('football-conductor:standings-dev-preview'),pending:document.documentElement.dataset.fcDevStandingsPending||null,fixturesApi:typeof window.fcFixtures,prepare:typeof window.fcFixtures?.prepare,fixtureControls:(()=>{const current=document.getElementById('app-fixtures-current'),round=document.getElementById('app-fixtures-round');if(!current||!round)return null;const r=current.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {currentHidden:current.hidden,currentDisabled:current.disabled,roundDisabled:round.disabled,loading:document.documentElement.dataset.fcStandingsLoading||null,hitId:hit?.id||null,hitClass:typeof hit?.className==='string'?hit.className:null,currentHit:hit===current||current.contains(hit)}})(),fixtureRows:[...document.querySelectorAll('[data-fixture-match]')].map(n=>({id:n.dataset.fixtureMatch,score:n.querySelector('.app-fixture-score')?.textContent||null})),empty:(()=>{const e=document.getElementById('app-fixtures-empty');return e?{hidden:e.hidden,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,text:e.textContent}:null})(),errors:window.__fcRuntimeErrors||[]}))()`));}catch(error){diagnostic=String(error)}
       throw Error("Timed out: "+expr+"; browser state: "+diagnostic);

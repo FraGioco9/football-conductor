@@ -355,6 +355,31 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
    await page.goForward({waitUntil:'commit',timeout:30000});
    await assertPersistent('/competitions');
    await assertDivisionLogos();
+   const bootstrapGuards=await page.evaluate(async()=>{
+    const {stripCompetitionDirectoryBootstrap}=await import('/assets/persistent-navigation.mjs');
+    const html=await (await fetch('/competitions')).text();
+    const make=()=>new DOMParser().parseFromString(html,'text/html').getElementById('app-divisions');
+    const good=make();stripCompetitionDirectoryBootstrap(good);
+    const rejected=[];
+    for(const mutate of [
+     node=>node.querySelector('script').textContent+='/* altered */',
+     node=>node.querySelector('script[src]').setAttribute('src','/assets/unreviewed.mjs'),
+     node=>node.querySelector('script').setAttribute('onload','void 0'),
+     node=>node.append(node.ownerDocument.createElement('script')),
+     node=>node.querySelector('script').remove()
+    ]){
+     const node=make();mutate(node);
+     try{stripCompetitionDirectoryBootstrap(node);rejected.push(false);}catch{rejected.push(true);}
+    }
+    return {remaining:good.querySelectorAll('script').length,rejected};
+   });
+   assert.deepEqual(bootstrapGuards,{remaining:0,rejected:[true,true,true,true,true]},'Only the exact canonical directory bootstraps may be stripped');
+   await page.locator('#coefficient-views [data-coefficient-view="coefficients"]').click();
+   await page.waitForFunction(()=>document.documentElement.dataset.coefficientView==='coefficients'&&!document.getElementById('coefficient-rankings').hidden&&document.getElementById('competition-catalogue').hidden);
+   await page.locator('#coefficient-views [data-coefficient-view="competitions"]').click();
+   await page.waitForFunction(()=>document.documentElement.dataset.coefficientView==='competitions'&&document.getElementById('coefficient-rankings').hidden&&!document.getElementById('competition-catalogue').hidden);
+   await assertPersistent('/competitions');
+   await assertDivisionLogos();
    await page.locator('#app-divisions a[href*="/competitions/it-1/standings"]').first().click();
    await assertPersistent('/competitions/it-1/standings');
    await page.waitForFunction(()=>window.fcCompetitionContext?.definition.id==='IT-1'&&!!window.fcCompetitionRoute);

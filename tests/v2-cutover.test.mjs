@@ -57,6 +57,11 @@ test('#613 no backend source imports any retired score-only module',()=>{
     // Inspection may count the legacy table solely to disclose reset inventory; no sporting consumption.
     assert.equal((text.match(/season_day_outcomes/g)||[]).length,1);
     assert.match(text,/const sportingTables=\[[^\n]*'season_day_outcomes'/);
+   }else if(full.pathname.endsWith('/sporting-reset-preview.ts')){
+    // RS03 may only require the retired table to be empty; never read scores.
+    assert.equal((text.match(/season_day_outcomes/g)||[]).length,1);
+    assert.match(text,/const seasonZeroEmptyTables=\[[^\n]*'season_day_outcomes'/);
+    assert.ok(text.includes("seasonZeroEmptyTables.map(t=>'NOT EXISTS(SELECT 1 FROM '+t+')')"));
    }else if(!full.pathname.endsWith('reset-world-command.ts'))
     assert.doesNotMatch(text,/['"\x60][^'"\x60]*season_day_outcomes[^'"\x60]*['"\x60]/,full.pathname);
   }

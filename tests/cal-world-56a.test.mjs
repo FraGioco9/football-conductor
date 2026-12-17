@@ -9,8 +9,8 @@ const storage=(initial={})=>{
 };
 const make=(initial={})=>{const s=storage(initial),events=[];return {s,events,clock:createDevWorldClock(s,(name,detail)=>events.push({name,detail}))}};
 test('W56-01 defaults to season 1, day 1',()=>assert.deepEqual(make().clock.read(),{season:1,day:1}));
-test('W56-02 accepts seasons 1–4 and all 56 days',()=>{
- for(let season=1;season<=4;season++)for(let day=1;day<=56;day++){
+test('W56-02 accepts seasons 1–6 and all 56 days',()=>{
+ for(let season=1;season<=6;season++)for(let day=1;day<=56;day++){
   const {clock}=make();assert.equal(clock.commit({season,day}),true);assert.deepEqual(clock.read(),{season,day});
  }
 });
@@ -18,7 +18,7 @@ test('W56-03 rejects invalid writes and corrupt storage',()=>{
  const {s,clock}=make({[SEASON_KEY]:'',[DAY_KEY]:'0'});
  assert.deepEqual(clock.read(),{season:1,day:1});
  for(const day of [-1,0,57,2.5,NaN,Infinity])assert.equal(clock.setDay(day),false);
- for(const season of [-1,5,1.5,NaN])assert.equal(clock.setSeason(season),false);
+ for(const season of [-1,7,1.5,NaN,Infinity])assert.equal(clock.setSeason(season),false);
  assert.deepEqual(clock.read(),{season:1,day:1});
 });
 test('W56-04 56-day mapping matches the frozen calendar model including N31–N33',()=>{

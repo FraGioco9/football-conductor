@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createOpeningPersistenceRun,inspectOpeningProgress,prepareOpeningBatchIntents,createCertifiedOpeningPersistenceRun,reconcileCompletedOpening,prepareOpeningContractHandoff,inspectOpeningContractHandoff} from '../tools/world-bootstrap-791/persistence.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
+import clubs from '../data/clubs.json' with {type:'json'};
 import {stationaryAgeQuotas,planOpeningPopulation,readChunk,manifestDigest,approvedReferenceProfile,planApprovedReference,REFERENCE_PROFILE_VERSION,planYouthReuse,fitOpeningYouthSlots,reserveRetainedFirst,clubCountryToNationality,approvedForeignWeights,sampleOpeningRetirementAge,prepareOpeningCandidateChunk} from '../tools/world-bootstrap-791/planner.mjs';
 
 function requireThat(ok,msg){if(!ok)throw new Error(msg)}
@@ -134,7 +135,12 @@ function testForeignPolicy(){
 test('approved foreign weighting and exact domestic share',testForeignPolicy);
 
 function testOpeningChunk(){
- const manifest=planApprovedReference(referenceFixture());
+ // Real generator validates permanent club identity; keep synthetic IDs in
+ // the pure planner tests, but use the canonical 320-club set at this boundary.
+ const countries={BR:'BRA',DE:'GER',ENG:'ENG',ES:'ESP',FR:'FRA',IT:'ITA',NL:'NED',PT:'POR'};
+ const canonical=clubs.map(c=>({key:c.countryId+'-'+c.clubId,nationality:countries[c.countryId],division:c.clubId<=16?1:c.clubId<=32?2:null,active:c.clubId<=32}));
+ eq(canonical.length,320);
+ const manifest=planApprovedReference({...referenceFixture(),clubs:canonical});
  const slot=manifest.slots.find(s=>["ITA","ENG","GER"].includes(s.primaryNationality)&&s.age<=19);
  const idx=manifest.slots.indexOf(slot);
  const p={id:44,age:slot.age,primaryNationality:slot.primaryNationality,primaryPosition:slot.primaryPosition,primarySuitability:slot.primarySuitabilityTarget,clubKey:slot.clubKey,representation:"ai",careerStatus:"active",hasSignedContract:false,hasSportingHistory:false,hasApprovedPortrait:true,readyForReuse:true};
@@ -146,6 +152,7 @@ function testOpeningChunk(){
  const catalog=loadRuntimePlayerCatalog();
  const chunk=prepareOpeningCandidateChunk(manifest,inventory,old,1,catalog);
  eq(chunk.entries[0].candidate.initial_age,39);eq(chunk.entries[0].privateRetirementAge,40);
+ eq(chunk.entries[0].candidate.formationClubId,manifest.slots[old].clubKey);
  eq(chunk,prepareOpeningCandidateChunk(manifest,inventory,old,1,catalog));
  for(const s of manifest.slots){const age=sampleOpeningRetirementAge(s);requireThat(age>s.age&&age<=40&&age>=33,"invalid conditional retirement")}
 }

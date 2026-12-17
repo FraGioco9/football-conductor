@@ -7,7 +7,7 @@ import {tmpdir} from "node:os";
 import {join,posix} from "node:path";
 import {createHash} from "node:crypto";
 import {repositoryRoot,stagePublicArtifact,assertPublicArtifact} from "../tools/publication-guard.mjs";
-import {stageProtectedDebugArtifact,assertProtectedDebugArtifact,CLUB_SUMMARY_INJECTION} from "../tools/dev-preview-artifact.mjs";
+import {stageProtectedDebugArtifact,assertProtectedDebugArtifact,CLUB_SUMMARY_INJECTION,DEBUG_MODE_BOOTSTRAP,DEBUG_SEASON_BOOTSTRAP,DEBUG_MATCH_BOOTSTRAP} from "../tools/dev-preview-artifact.mjs";
 
 const DEBUG_PATHS=[
   "__fc_dev__/debug-settings.mjs",
@@ -54,6 +54,13 @@ test("G10-PUBLIC-02: staged Debug adds precisely nine protected-only paths",{tim
     assert.match(protectedHtml,/src="\/__fc_dev__\/debug-settings\.mjs"/,"Players Debug Settings entrypoint missing");
     assert.doesNotMatch(protectedHtml,/src="\/__f[ac]_dev__\/stats-client\.mjs"/,"Players must not load unrelated Stats Debug");
     assert.doesNotMatch(publicBytes.toString("utf8"),/\/__f[ac]_dev__\//,"Public Players page must never reference private Debug");
+   }else if(path==="matches/_shared/index.html"||path==="matches/index.html"){
+    const injection=DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
+     '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';
+    const protectedHtml=debugBytes.toString("utf8"),publicHtml=publicBytes.toString("utf8");
+    assert.equal(protectedHtml.split(injection).length,2,"Exactly one protected match injection");
+    assert.equal(protectedHtml.replace(injection,""),publicHtml,"All inherited match bytes are preserved");
+    assert.doesNotMatch(publicHtml,/\/__f[ac]_dev__\//,"Public match must not load Debug");
    }else if(path==="clubs/_shared/index.html"){
     assert.equal(debugBytes.toString("utf8").replace(CLUB_SUMMARY_INJECTION+"\n",""),publicBytes.toString("utf8"));
    }else assert.deepEqual(debugBytes,publicBytes,"Inherited asset must remain byte-for-byte unchanged: "+path);

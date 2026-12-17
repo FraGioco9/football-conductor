@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {hasHeavyEnv} from '../tools/ci-opt-01-node-runner.mjs';
 
 const workflow=readFileSync(new URL('../docs/ci/legacy-workflow-fixtures/admin-world-checks.yml.txt',import.meta.url),'utf8');
 const count=(needle)=>workflow.split(needle).length-1;
@@ -206,12 +207,17 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
  assert.match(scale,/node --experimental-strip-types --test tests\/daily-progression-full-rehearsal\.mts/);
  assert.match(scale,/set -o pipefail/);
  assert.doesNotMatch(scale,/FC_RUN_PUBLIC_PROGRESSION_READ_SCALE|--remote/);
- const runner=read('tools/ci-opt-01-node-runner.mjs');
- for(const list of ['forbiddenHeavyEnv','forbidden']){
-  const declaration=runner.split('const '+list+'=[')[1]?.split('];')[0];
-  assert.ok(declaration,list);
-  for(const flag of ['FC_CLUB_QA_DIR','FC_CLUB_QA_DIR'.replace(/^FC_/,'FA_'),'CLUB_FIXTURES_QA_DIR'])assert.ok(declaration.includes("'"+flag+"'"),list+' '+flag);
+ // Assert the actual shared guard, not the obsolete declaration shape.
+ for(const flag of ['FC_CLUB_QA_DIR','FA_CLUB_QA_DIR','CLUB_FIXTURES_QA_DIR','FUTURE_CLUB_QA_DIR','FC_ADMIN_API_TARGET','FA_ADMIN_API_POOL','FUTURE_DEV_LAN','FC_DEV_LAN_HOST','FC_DEV_OPERATOR_SOURCE']){
+  for(const eligibility of [false,true])assert.equal(hasHeavyEnv({[flag]:'external'},eligibility),true,flag);
  }
+ assert.equal(hasHeavyEnv({},false),false);
+ assert.equal(hasHeavyEnv({FC_CI_SERIAL_CHROME:'1'},true),false);
+ assert.equal(hasHeavyEnv({FA_CI_SERIAL_CHROME:'1'},true),true);
+ assert.equal(hasHeavyEnv({FUTURE_CI_SERIAL_CHROME:'1'},true),true);
+ const runner=read('tools/ci-opt-01-node-runner.mjs');
+ assert.match(runner,/hasHeavyEnv\(env,true\)/);
+ assert.match(runner,/if\(hasHeavyEnv\(process\.env\)\)throw Error/);
 });
 
 test('C03c separates private runner paths from retained evidence protocols',()=>{
@@ -230,22 +236,28 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
    assert.ok(!source.includes(legacy+suffix),path+' retired scratch path '+suffix);
   }
  }
- const directory=legacy+'ci-artifacts';
+ // Archived fixtures keep historical evidence paths; live sources use FC paths.
  for(const [path,n] of [
   ['.github/workflows/landing-checks.yml',8],
   ['.github/workflows/admin-world-checks.yml',4],
+  ['.github/workflows/int24-browser-qa.yml',1]
+ ])assert.equal(read(path).split(legacy+'ci-artifacts').length-1,n,path+' historical diagnostic directory');
+ for(const [path,n] of [
   ['.github/workflows/ci-periodic-full.yml',7],
-  ['.github/workflows/ci-diagnostics.yml',19],
-  ['.github/workflows/int24-browser-qa.yml',1],
+  ['.github/workflows/ci-diagnostics.yml',27],
   ['tools/ci-run.mjs',1],
   ['tests/generator-windows.test.mjs',1],
   ['tests/admin-world-lifecycle-runner.mts',1]
- ])assert.equal(read(path).split(directory).length-1,n,path+' retained diagnostic directory');
+ ]){
+  assert.equal(read(path).split('fc-ci-artifacts').length-1,n,path+' canonical diagnostic directory');
+  assert.equal(read(path).split(legacy+'ci-artifacts').length-1,0,path+' no retired live directory');
+ }
  assert.equal(read('.github/workflows/ci-diagnostics.yml').split(legacy+'official-trial-01').length-1,8,'retained deterministic trial seed');
  assert.ok(read('tools/ci-run.mjs').includes('process.env.FC_CI_REPORT_DIR||'));
  const perf=read('tools/benchmark-standings-first-paint.mjs');
- for(const marker of ['PERF ','PERF_SUMMARY '])assert.ok(perf.includes(legacyUpper+marker));
- assert.ok(read('tests/theme-browser.test.mjs').includes(legacyUpper+'VISUAL_FRAME|'));
+ for(const marker of ['PERF ','PERF_SUMMARY ']){assert.ok(perf.includes('FC_'+marker));assert.ok(!perf.includes(legacyUpper+marker));}
+ assert.ok(read('tests/theme-browser.test.mjs').includes('FC_VISUAL_FRAME|'));
+ assert.ok(!read('tests/theme-browser.test.mjs').includes(legacyUpper+'VISUAL_FRAME|'));
  const browser=read('.github/workflows/int24-browser-qa.yml');
  assert.ok(browser.includes('int24-browser-artifacts/'));
  assert.ok(browser.includes('/tmp/int24-preview.log'));

@@ -930,9 +930,9 @@ test('DEV season 6 coefficients use both international cups without changing com
  assert.equal(end.countries.length,8);
  assert.ok(end.countries.every(row=>Number(row.seasonPoints[0].numerator)>0));
  assert.ok(early.countries.every(row=>row.seasonPoints[0].numerator==='0'));
- const entrants=manifest.divisions.filter(d=>d.tier===1)
-  .flatMap(d=>d.clubs.slice(0,3).map(c=>c.countryId+'-'+c.clubId));
  for(const definition of manifest.competitions.filter(c=>c.category==='international')){
+  const entrants=createPreviewCupSeasonData(manifest,definition.id,6,1).participants.map(c=>c.countryId+'-'+c.clubId);
+  assert.equal(new Set(entrants).size,24);
   const final=createPreviewInternationalCup(definition,entrants,6,56);
   assert.equal(final.fixtures.length,93);
   assert.equal(final.fixtures.filter(fixture=>fixture.phase==='final').length,1);
