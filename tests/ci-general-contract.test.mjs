@@ -231,6 +231,22 @@ test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engi
   assert.match(block,/persist-credentials: false/);
   assert.match(block,/git rev-parse HEAD/);
  }
+ const site=full.split('\n  site:\n')[1]?.split('\n  backend:\n')[0];
+ const backend=full.split('\n  backend:\n')[1]?.split('\n  ongoing-world:\n')[0];
+ assert.ok(site&&backend);
+ const provision=site.split('      - name: Prepare Chrome for FULL Site browser contracts\n')[1]?.split('\n      - ')[0];
+ assert.ok(provision);
+ assert.match(provision,/npm install --no-save --no-package-lock --no-bin-links --no-audit --no-fund playwright@1\.58\.2/);
+ assert.match(provision,/find node_modules -type l -print -quit/);
+ assert.match(provision,/node node_modules\/playwright\/cli\.js install chromium/);
+ assert.match(provision,/chromium\.executablePath\(\)/);
+ assert.ok(provision.indexOf('npm install')<provision.indexOf('find node_modules')&&provision.indexOf('find node_modules')<provision.indexOf('cli.js install chromium'));
+ assert.doesNotMatch(provision,/npx playwright|if \[ -z "\$CHROME" \]/);
+ const safety=backend.indexOf('Verify CI optimization safety contracts before dependency installation');
+ const install=backend.indexOf('Install pinned Worker toolchain without remote credentials');
+ const migration=backend.indexOf('Verify D1-compatible SQLite migration locally');
+ assert.ok(safety>=0&&safety<install&&install<migration,'pinned local Wrangler precedes migrations, after safety contracts');
+ assert.match(backend,/npm --prefix backend ci --prefer-offline --no-audit --no-fund/);
  assert.match(full,/Full Regression Result/);
 });
 

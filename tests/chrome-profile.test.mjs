@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createChromeProfile} from './fixtures/chrome-profile.mjs';
+import {createChromeProfile,waitChromeReadiness} from './fixtures/chrome-profile.mjs';
 test('Chrome profile counts PNG, JPEG and readiness waits without altering return values',async()=>{
  let time=10;const lines=[];
  const profile=createChromeProfile('sample',{clock:()=>time,log:line=>lines.push(line)});
@@ -34,7 +34,7 @@ test('Chrome profile requires an explicit label',()=>{
 
 test('Site Chrome readiness contract keeps a 10-second budget while permitting faster checks',async()=>{
  const {readFileSync}=await import('node:fs');
- for(const path of ['club-pages-browser.test.mjs','theme-browser.test.mjs']){
+ for(const path of ['club-pages-browser.test.mjs']){
   const source=readFileSync(new URL(path,import.meta.url),'utf8');
   const match=source.match(/for\(let i=0;i<(\d+);i\+\+\)\{try\{if\(await run\(expr\)\)return;\}catch\{\}await delay\((\d+)\);\}/);
   assert.ok(match,'Readiness polling must be present in '+path);
@@ -42,4 +42,28 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
   assert.equal(attempts*intervalMs,10_000,path+' must preserve ten seconds');
   assert.ok(intervalMs>0&&intervalMs<=50,path+' may poll faster, never slower');
  }
+ const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled\}\)/);
+ assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
+ assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
+ let time=0,calls=[];
+ const clock=()=>time,sleep=async ms=>{time+=ms;};
+ const evaluate=async(expr,options)=>{calls.push({expr,...options,time});return calls.length===3};
+ assert.equal(await waitChromeReadiness('document.readyState==="complete"',{evaluate,clock,sleep,scriptsDisabled:true}),true);
+ assert.deepEqual(calls.map(c=>[c.time,c.awaitPromise,c.timeoutMs]),[[0,false,10000],[20,false,9980],[40,false,9960]]);
+ assert.ok(calls.every(c=>c.expr==='document.readyState==="complete"'));
+ time=0;calls=[];
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,scriptsDisabled:true,evaluate:async(expr,options)=>{calls.push({expr,...options,time});return false}}),false);
+ assert.equal(time,10000);assert.equal(calls.length,500);
+ assert.ok(calls.every((c,i)=>c.time===i*20&&c.timeoutMs===10000-i*20&&!c.awaitPromise));
+ time=0;calls=[];
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async(expr,options)=>{calls.push({expr,...options});return options.awaitPromise}}),true);
+ assert.equal(calls.length,2);assert.equal(calls[0].expr,'ready');
+ assert.match(calls[1].expr,/if\(\(ready\)\).*setTimeout\(poll,20\)/);
+ assert.equal(calls[1].timeoutMs,10000);
+ time=0;let probes=0;
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async()=>{if(++probes===1)throw Error('context replaced');return true}}),true);
+ assert.equal(time,20);
+ time=0;
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async()=>{time=10001;return true}}),false,'late result must not extend readiness');
 });

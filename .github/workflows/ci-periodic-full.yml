@@ -84,13 +84,12 @@ jobs:
       # when absent; no selected suite may silently skip a required engine.
       - name: Prepare Chrome for FULL Site browser contracts
         run: |
-          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)
-          # Some FULL contracts import Playwright even with system Chrome.
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
-          if [ -z "$CHROME" ]; then
-            npx playwright install chromium
-            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
-          fi
+          # The publication guard rejects source symlinks, including npm bin links.
+          # Keep the existing pinned JS package and its matching browser and headless shell.
+          npm install --no-save --no-package-lock --no-bin-links --no-audit --no-fund playwright@1.58.2
+          test -z "$(find node_modules -type l -print -quit)"
+          node node_modules/playwright/cli.js install chromium
+          CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
           test -x "$CHROME"
           "$CHROME" --version
           echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
@@ -143,12 +142,12 @@ jobs:
         run: node tools/ci-run.mjs 1-admin-world-checks -- node --test tests/ci-opt-02-workflow-contract.test.mjs
       - name: Test password and world contracts (no remote services)
         run: node tools/ci-run.mjs 2-admin-world-checks -- npm --prefix backend run test:contracts
-      - name: Verify D1-compatible SQLite migration locally
-        run: node tools/ci-run.mjs 3-admin-world-checks -- python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
       - name: Install pinned Worker toolchain without remote credentials
         run: |
           npm install -g npm@11.6.2 --no-audit --no-fund
           npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Verify D1-compatible SQLite migration locally
+        run: node tools/ci-run.mjs 3-admin-world-checks -- python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
       - name: Typecheck backend with pinned TypeScript
         run: node tools/ci-run.mjs 4-admin-world-checks -- npm --prefix backend run typecheck
       - name: Audit backend imports and cycles (read-only BE-01)
