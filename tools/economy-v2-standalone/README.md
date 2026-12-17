@@ -95,3 +95,10 @@ results. It exits 2 for a failed suite or a mapped result that was skipped,
 marked TODO or absent. A passing fixture gives partial evidence for its
 mapped decisions. Unmapped decisions remain NOT RUN and A3 remains deferred.
 The report alone does not certify D07.
+
+Pass the exact-head HTML build manifest as the second argument to
+`run-d07-evidence.mjs` to compare its bundle inputs against the observed Node
+module loads. The runner verifies the Git object and SHA-256 of every bundle
+input and records the two inventories in its digest-bound report. The Node
+loader rejects file modules outside the pinned sources. The browser check
+uses the same comparison before opening the HTML over `file://`.

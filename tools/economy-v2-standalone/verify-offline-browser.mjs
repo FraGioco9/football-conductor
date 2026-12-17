@@ -26,6 +26,19 @@ try{
  assert.equal(manifest.revision,revision);
  assert.equal(sha256(await readFile(html)),manifest.htmlSha256);
 
+ const dependencyRunner=fileURLToPath(new URL('./run-d07-evidence.mjs',import.meta.url));
+ const d07=JSON.parse(execFileSync(process.execPath,[dependencyRunner,revision,html+'.manifest.json'],{
+  cwd:workspace,encoding:'utf8',maxBuffer:10*1024*1024,
+ }));
+ assert.equal(d07.revision,revision);
+ assert.equal(d07.suite.status,'PASS');
+ assert.equal(d07.dependencies.browser.htmlSha256,manifest.htmlSha256);
+ console.log('ECOV2_DEPENDENCY_CLOSURE '+JSON.stringify({
+  revision,tree:manifest.tree,node:d07.node,nodeInputs:d07.dependencies.nodeInputs.length,
+  browserInputs:d07.dependencies.browser.sources.length,commonInputs:d07.dependencies.browser.commonInputs,
+  htmlSha256:manifest.htmlSha256,evidenceDigest:d07.evidenceDigest,
+ }));
+
  const {input}=await makeReplayFixture(revision);
  const expected=await makeReplayReport(input,revision);
  assert.equal(expected.status,'MATCH');

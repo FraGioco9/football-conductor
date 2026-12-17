@@ -64,6 +64,6 @@ export const limits={
  D02E:'Four approved seeds are blocked with an empty retained inventory.',
  D05F:'Generated-population admission remains NOT RUN.',
  D07C:'Full S0 generated-population certification remains open.',
- D07G:'The desktop file replay remains NOT RUN.',
+ D07G:'The desktop file replay has separate Chromium evidence in General.',
  'G0-R-A3':'Ordinary Sporting Experience remains deferred.',
 };
