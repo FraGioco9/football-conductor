@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {auditGenesisFinance,bootstrapClubs,initializeOpeningCash} from './genesis.mjs';
+import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
+import {openingRosterQuality} from './genesis-quality.mjs';
 
 const scope='synthetic-CC-only',C=globalThis.ECOV2;
 const budgets=[30000000n,16000000n,10000000n,8000000n,1500000n];
@@ -53,6 +55,7 @@ test('S0 evidence preserves a preparation failure without claiming D05F',async()
  assert.equal(evidence.preparation.slot,'BR-1/007');
  assert.equal(evidence.finance.status,'NOT RUN');
  assert.equal(evidence.finance.rows,null);
+ assert.deepEqual(evidence.quality,{status:'NOT RUN'});
  assert.equal(evidence.manifestDigest,null);
  const {evidenceDigest,...body}=evidence;
  assert.equal(evidenceDigest,await digest(body));
@@ -142,4 +145,43 @@ test('C1 opening funding rejects negative grants atomically and cannot top up fu
  const rejected=initializeOpeningCash(unfunded,players);
  assert.equal(rejected.status,'HOLD');assert.equal(rejected.club,club.id);
  assert.deepEqual(unfunded,before);
+});
+
+test('S0 quality aggregates actual primary suitability across every club, status and age band',()=>{
+ const fixture=bindings(),scale=1000000;
+ const index=new Map(),statusByClub=new Map(fixture.clubs.map(c=>[c.id,c.status]));
+ // All attributes equal to a known score: the canonical suitability is
+ // that score for both goalkeeper and outfield roles. Deliberately bogus
+ // initialSuitability makes a target-based implementation fail.
+ for(const p of fixture.players){
+  const i=index.get(p.owner)??0;index.set(p.owner,i+1);
+  const score=80-statusByClub.get(p.owner)*5+i;
+  const bounded=score-10;
+  Object.assign(p,{primaryRole:i===0?'GK':'ST',age:16+i,initialSuitability:1,
+   attributes:Object.fromEntries(ATTRIBUTES.map(k=>[k,bounded]))});
+ }
+ const before=structuredClone(fixture);
+ const q=openingRosterQuality(fixture);
+ assert.equal(q.status,'AVAILABLE');assert.equal(q.total.players,5888);assert.equal(q.total.top11Players,2816);
+ assert.equal(q.byClub.length,256);
+ for(const row of q.byClub){
+  const base=70-row.status*5;
+  assert.equal(row.players,23);
+  assert.equal(row.suitabilitySumMicros,23*(base+11)*scale);
+  assert.equal(row.top11SumMicros,11*(base+17)*scale);
+  assert.equal(row.minMicros,base*scale);assert.equal(row.maxMicros,(base+22)*scale);
+  assert.equal(row.ageSum,23*27);
+  assert.deepEqual(row.ageBands.map(b=>b.players),[5,5,5,5,3]);
+ }
+ for(const row of q.byStatus){
+  const n=[16,32,64,96,48][row.status];
+  assert.equal(row.clubs,n);assert.equal(row.players,23*n);
+  assert.equal(row.suitabilitySumMicros,n*23*(81-row.status*5)*scale);
+  assert.equal(row.top11SumMicros,n*11*(87-row.status*5)*scale);
+ }
+ assert.deepEqual(q.total.ageBands.map(b=>b.players),[1280,1280,1280,1280,768]);
+ assert.deepEqual(fixture,before);
+ assert.equal(JSON.stringify(q).includes('finance:'),false);
+ const bad=structuredClone(fixture);bad.players[0].attributes={};
+ assert.throws(()=>openingRosterQuality(bad),/quality attribute authority/);
 });

@@ -230,16 +230,6 @@ jobs:
           path: rf04-floor-evidence/
           if-no-files-found: error
           retention-days: 7
-      - name: Economy V2 S0 structural preflight (52841542)
-        if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1078 }}
-        with:
-          name: ecov2-s0-52841542
-          path: ${{ runner.temp }}/ecov2-s0-52841542.json
-          if-no-files-found: error
-          retention-days: 7
   runtime:
     name: General local Worker and data integrity
     runs-on: ubuntu-24.04
@@ -265,14 +255,14 @@ jobs:
         run: node tools/ci-general.mjs runtime
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
-      - name: Economy V2 S0 structural preflight (1100082976)
+      - name: Economy V2 S0 structural preflight (52841542)
         if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
+        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event.pull_request.number == 1078 }}
         with:
-          name: ecov2-s0-1100082976
-          path: ${{ runner.temp }}/ecov2-s0-1100082976.json
+          name: ecov2-s0-52841542
+          path: ${{ runner.temp }}/ecov2-s0-52841542.json
           if-no-files-found: error
           retention-days: 7
   engine:
@@ -377,6 +367,16 @@ jobs:
         with:
           name: club-crest-uniformity
           path: general-browser-artifacts/crest-uniformity/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Economy V2 S0 structural preflight (1100082976)
+        if: github.event.pull_request.number == 1078
+        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event.pull_request.number == 1078 }}
+        with:
+          name: ecov2-s0-1100082976
+          path: ${{ runner.temp }}/ecov2-s0-1100082976.json
           if-no-files-found: error
           retention-days: 7
   result:

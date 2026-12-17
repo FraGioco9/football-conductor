@@ -196,3 +196,7 @@ financial HOLD remains valid evidence, never admission. The four approved
 seeds, all 104 standalone tests, source pins, and existing General lanes
 remain unchanged. The earlier separate preflight workflow is historical
 and is not part of this active workflow inventory.
+
+## Actual opening roster suitability evidence (S0 v4)
+
+The report contains read-only aggregate suitability statistics from canonical current attributes in the primary role, with the same GK 70/30 convention used for opening salaries. The per-player metric is rounded to a micro-point before summation (1e-6 precision). Report by club, status and world: counts, sum, min/max, top 11 by quality (not a role-constrained lineup), age sum, and age bands 16–20/21–25/26–30/31–35/36–39. No individual player IDs, names or attributes are exported. Unverified/partial populations report NOT RUN. The independent preflight checks status/club and age inventories and all aggregate reconciliations, keeps existing wage and cohort digest pins, and emits ECOV2_S0_ROSTER_QUALITY. Mean = sumMicros / players / scale; combine four seeds via sums and counts, never average rounded means. No change to generation, salaries, budget or C1 policy.

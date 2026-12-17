@@ -1,4 +1,5 @@
 import {digest} from './genesis.mjs';
+import {openingRosterQuality} from './genesis-quality.mjs';
 
 const scope='synthetic-CC-only';
 
@@ -26,13 +27,14 @@ export async function makeGenesisEvidence(seed,revision,result){
  const cohort=result.cohortEvidence??null;
  const admission=result.admission;
  const body={
-  schema:'ecov2-s0-evidence-v3',
+  schema:'ecov2-s0-evidence-v4',
   scope,seed,revision,
   certification:'NOT_CERTIFIED',
   preparation:{status:result.status,stage:result.stage??'ADMISSION',
    reason:result.reason,slot:result.slot??null,detail:result.detail??null},
   cohort,structuralReadback:result.structuralReadback??{status:result.stage==='POPULATION_READBACK'?'BLOCKED':'NOT RUN'},
   finance:financeEvidence(result),
+  quality:result.structuralReadback?.status==='PASS'?openingRosterQuality(result):{status:'NOT RUN'},
   manifestDigest:result.manifestDigest??null,
  };
  return {...body,evidenceDigest:await digest(body)};

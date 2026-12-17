@@ -38,6 +38,7 @@ export const fixtures=[
   ['D07/D05F rejects a one-CC cash fault, a moved guarantee and an inactive opening balance',['D05F','D07C']],
   ['C1 opening funding rejects negative grants atomically and cannot top up funded clubs',['D05F','D07C']],
   ['S0 evidence preserves a preparation failure without claiming D05F',['D05F','D07C']],
+  ['S0 quality aggregates actual primary suitability across every club, status and age band',['D07C']],
  ]],
  ['genesis-population.test.mjs',[
   ['D07/D01A checks all 320 opening ranks, status brackets and active membership',['D01A','D01C']],

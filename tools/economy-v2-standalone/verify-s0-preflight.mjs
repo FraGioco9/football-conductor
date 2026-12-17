@@ -19,7 +19,7 @@ const r=JSON.parse(readFileSync(output,'utf8'));
 const {evidenceDigest,...body}=r;
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
 assert.equal(createHash('sha256').update(JSON.stringify(canonical(body))).digest('hex'),evidenceDigest);
-assert.equal(r.schema,'ecov2-s0-evidence-v3');
+assert.equal(r.schema,'ecov2-s0-evidence-v4');
 assert.equal(r.scope,'synthetic-CC-only');
 assert.equal(r.revision,revision);
 assert.equal(r.seed,Number(seedArg));
@@ -90,4 +90,60 @@ assert.deepEqual(r.finance.deficitClubs,[]);assert.equal(money(r.finance.sumDefi
 assert.deepEqual(r.finance.forecastStressClubs,forecastClubs);assert.equal(money(r.finance.sumForecastDeficit),forecastTotal);
 assert.equal(r.finance.status,'ADMISSION_ARITHMETIC_OK');assert.equal(r.preparation.status,'SYNTHETIC_ADMISSION_ARITHMETIC_OK');
 assert.equal(run.status,0);
+// Independently reconcile the read-only quality report with the certified
+// roster counts, statuses, age quotas, per-club sums and bounds.
+const q=r.quality,scale=1000000,bands=[[16,20],[21,25],[26,30],[31,35],[36,39]];
+assert.equal(q.status,'AVAILABLE');assert.equal(q.scale,scale);
+assert.equal(q.metric,'actual-primary-role-suitability-70-30-gk');
+assert.deepEqual(q.ageBands,bands);assert.equal(q.byClub.length,256);
+assert.equal(new Set(q.byClub.map(x=>x.club)).size,256);
+const financeByClub=new Map(rows.map(x=>[x.id,x]));
+const sum=(list,key)=>list.reduce((n,x)=>n+x[key],0);
+const measures=['players','suitabilitySumMicros','ageSum'];
+function checkBase(x,loAge,hiAge){
+ for(const k of measures)assert.ok(Number.isSafeInteger(x[k])&&x[k]>=0,k);
+ if(!x.players){assert.equal(x.suitabilitySumMicros,0);assert.equal(x.ageSum,0);assert.equal(x.minMicros,null);assert.equal(x.maxMicros,null);return;}
+ assert.ok(Number.isSafeInteger(x.minMicros)&&Number.isSafeInteger(x.maxMicros)&&x.minMicros>=scale&&x.maxMicros<=99*scale&&x.minMicros<=x.maxMicros);
+ assert.ok(x.suitabilitySumMicros>=x.players*x.minMicros&&x.suitabilitySumMicros<=x.players*x.maxMicros);
+ assert.ok(x.ageSum>=loAge*x.players&&x.ageSum<=hiAge*x.players);
+}
+function reconcile(x,parts){
+ for(const k of measures)assert.equal(x[k],sum(parts,k),k);
+ const nonempty=parts.filter(p=>p.players);
+ assert.equal(x.minMicros,nonempty.length?Math.min(...nonempty.map(p=>p.minMicros)):null);
+ assert.equal(x.maxMicros,nonempty.length?Math.max(...nonempty.map(p=>p.maxMicros)):null);
+}
+function checkRow(x){
+ checkBase(x,16,39);assert.equal(x.ageBands.length,5);
+ for(const [i,b] of x.ageBands.entries()){
+  assert.deepEqual([b.from,b.to],bands[i]);checkBase(b,b.from,b.to);
+ }
+ reconcile(x,x.ageBands);
+ assert.equal(x.top11Players,x.clubs*11);
+ assert.ok(Number.isSafeInteger(x.top11SumMicros)&&x.top11SumMicros>=x.top11Players*x.minMicros&&x.top11SumMicros<=x.top11Players*x.maxMicros);
+ assert.ok(x.top11SumMicros*x.players>=x.suitabilitySumMicros*x.top11Players);
+ assert.ok(x.suitabilitySumMicros-x.top11SumMicros>=(x.players-x.top11Players)*x.minMicros);
+}
+for(const x of q.byClub){
+ const f=financeByClub.get(x.club);assert.ok(f);assert.equal(x.status,f.clubStatus);
+ assert.equal(x.players,23);assert.equal(x.clubs,1);checkRow(x);
+}
+function checkGroup(group,parts,clubs){
+ assert.equal(group.clubs,clubs);assert.equal(group.players,clubs*23);checkRow(group);
+ reconcile(group,parts);
+ assert.equal(group.top11Players,sum(parts,'top11Players'));assert.equal(group.top11SumMicros,sum(parts,'top11SumMicros'));
+ group.ageBands.forEach((b,i)=>reconcile(b,parts.map(p=>p.ageBands[i])));
+}
+assert.equal(q.byStatus.length,5);
+for(const [i,x] of q.byStatus.entries()){
+ assert.equal(x.status,i);checkGroup(x,q.byClub.filter(c=>c.status===i),counts[i]);
+}
+checkGroup(q.total,q.byStatus,256);
+assert.equal(q.total.players,5888);
+const originalAgeCounts=[236,236,236,235,235,448,448,447,447,447,354,353,353,353,353,151,151,147,140,51,39,21,6,1];
+assert.equal(q.total.ageSum,originalAgeCounts.reduce((n,v,i)=>n+v*(16+i),0));
+assert.deepEqual(q.total.ageBands.map(b=>b.players),bands.map(([lo,hi])=>sum(originalAgeCounts.slice(lo-16,hi-15).map(players=>({players})),'players')));
+const compact=q.byStatus.map(x=>({status:x.status,clubs:x.clubs,players:x.players,suitabilitySumMicros:x.suitabilitySumMicros,top11Players:x.top11Players,top11SumMicros:x.top11SumMicros,minMicros:x.minMicros,maxMicros:x.maxMicros,ageSum:x.ageSum,ageBands:x.ageBands}));
+console.log('ECOV2_S0_ROSTER_QUALITY '+JSON.stringify({revision:r.revision,seed:r.seed,scale,byStatus:compact,total:q.total,evidenceDigest}));
+
 console.log('ECOV2_S0_PREFLIGHT '+JSON.stringify({revision:r.revision,tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),seed:r.seed,structural:'PASS',players:5888,clubs:256,finance:r.finance.status,covered:r.finance.coveredClubs,currentDeficits:deficits.length,stressOnly:forecastClubs.length,sumDeficit:total.toString(),sumForecastDeficit:forecastTotal.toString(),openingCash:cash.toString(),freeBudget:free.toString(),obligationDigest,evidenceDigest,manifestDigest:r.manifestDigest,certification:r.certification}));
