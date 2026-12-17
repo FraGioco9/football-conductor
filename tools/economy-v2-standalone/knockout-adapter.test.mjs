@@ -72,6 +72,23 @@ test('D07/D04C preserves bye advancement and both finalist rewards without a tit
  assert.equal(alloc.reduce((total,row)=>total+row.amount,unissued),450000000n);
 });
 
+test('D07/D04C rejects malformed scores on deciding knockout receipts',async()=>{
+ const final='int-1:final:final';
+ for(const double of [false,true]){
+  const {plan,state}=await openingCup();
+  const sealed=await resolveCup(plan,state,new Set(double?[final]:[]));
+  assert.equal(sealed.completed,true);
+  const {marker}=plan.ties.find(row=>row.key===final).slots[0];
+  const index=state.results.findIndex(row=>row.fixtureId.startsWith('season:1:int-1:'+marker+':'));
+  assert.notEqual(index,-1);
+  const receipt=state.results[index];
+  for(const score of [[...receipt.score,9],null]){
+   state.results[index]={...receipt,score};
+   await assert.rejects(resolveKnockoutDay(plan,state,tableSeed,55),/knockout receipt score/);
+  }
+ }
+});
+
 test('D07/D01E keeps a final bye on HOLD without inferring the title',async()=>{
  const {plan,state}=await openingCup(true);
  const result=await resolveCup(plan,state,new Set(['int-1:semifinals:s1']));

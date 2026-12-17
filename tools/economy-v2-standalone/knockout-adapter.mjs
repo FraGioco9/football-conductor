@@ -140,6 +140,7 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
     const receipt=results.get(fixture.id);
     if(!receipt){need(slot.day===throughDay,'missing earlier knockout receipt');break;}
     need(receipt.scope===scope&&receipt.official===false&&typeof receipt.fixtureDigest==='string','knockout receipt authority');
+    need(Array.isArray(receipt.score)&&receipt.score.length===2,'knockout receipt score');
     const deciding=slot.leg===tie.slots.length;
     const [home,away]=receipt.score;
     if(receipt.kind==='double-forfeit'){

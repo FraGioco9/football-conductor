@@ -21,6 +21,7 @@ export const fixtures=[
  ]],
  ['g1-dispatch.test.mjs',[
   ['sealed G56 settlement and exact G1 opening replay through the standalone dispatcher',['D01B','D01C','D01D','D04F','D07E','TIMEG']],
+  ['D07E G1 retirement clears future salary and registration exactly once',['D07E','TIMEG']],
   ['D07/D01E honors domestic 3+3 and the sole eligible holder without inventing a title',['D01E','G0-R-B1']],
   ['D07/D01E rejects contradictory playoff and title evidence and holds a domestic vacancy',['D01E']],
   ['a binding deferred renewal activates once when the loan ends at G1',['D03A','D05E','D06F']],
@@ -41,6 +42,7 @@ export const fixtures=[
  ['knockout-adapter.test.mjs',[
   ['D07/D04B rejects a malformed administrative league receipt before seeding',['D04B','G0-R-B1']],
   ['D07/D04C preserves bye advancement and both finalist rewards without a title',['D04C','G0-R-B1']],
+  ['D07/D04C rejects malformed scores on deciding knockout receipts',['D04C','G0-R-B1']],
   ['D07/D01E keeps a final bye on HOLD without inferring the title',['D01E']],
  ]],
  ['maturation-cohort.test.mjs',[

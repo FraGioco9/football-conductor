@@ -81,6 +81,33 @@ test('sealed G56 settlement and exact G1 opening replay through the standalone d
  assert.equal(state.season,1);assert.equal(state.accrued.length,1);
 });
 
+test('D07E G1 retirement clears future salary and registration exactly once',async()=>{
+ const {state,owner}=await fixture(),player=state.players[0];
+ player.age=39;
+ player.contract={...player.contract,endSeason:3,term:3};
+ const settle=event(state,'SETTLE_ANNUAL',C.instant(1,56));
+ const closed=await dispatchSynthetic(state,settle);
+ assert.equal(closed.status,'APPLIED');
+ assert.equal(closed.receipt.effect.sinks.$cc,'55000');
+ assert.equal(closed.state.nextSeasonProjection.tenure[0].retires,true);
+ const open=event(closed.state,'OPEN_SEASON',C.instant(2,1));
+ const opened=await dispatchSynthetic(closed.state,open);
+ assert.equal(opened.status,'APPLIED');
+ const retired=opened.state.players[0];
+ assert.deepEqual({
+  age:retired.age,active:retired.active,available:retired.available,registered:retired.registered,
+  owner:retired.owner,sportingClub:retired.sportingClub,contract:retired.contract,salaryFactor:retired.salaryFactor,
+ },{
+  age:40,active:false,available:false,registered:false,
+  owner:null,sportingClub:null,contract:null,salaryFactor:null,
+ });
+ assert.equal(globalThis.ECOV2_WORLD.obligations(opened.state,owner,2),0n);
+ assert.equal((await dispatchSynthetic(opened.state,open)).status,'REPLAY');
+ assert.equal((await replaySynthetic(state,[settle,open],await digest(opened.state))).status,'MATCH');
+ assert.equal(state.players[0].age,39);
+ assert.equal(state.players[0].owner,owner);
+});
+
 function withoutTitle(close,id){
  const cup=close.cups.find(row=>row.id===id);
  const final=close.resolutions.find(([key])=>key===id+':final:final')[1];
