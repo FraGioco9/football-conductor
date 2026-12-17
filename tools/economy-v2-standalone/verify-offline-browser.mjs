@@ -32,6 +32,13 @@ try{
  }));
  assert.equal(d07.revision,revision);
  assert.equal(d07.suite.status,'PASS');
+ assert.equal(d07.suite.totals.failed,0);
+ assert.equal(d07.suite.totals.cancelled,0);
+ assert.equal(d07.suite.totals.skipped,0);
+ assert.equal(d07.suite.totals.todo,0);
+ assert.equal(d07.suite.totals.passed,d07.suite.totals.tests);
+ console.log('ECOV2_STANDALONE_SUITE '+JSON.stringify({revision,tree:manifest.tree,totals:d07.suite.totals,
+  traceRows:d07.trace.length,matrixRows:d07.trace.filter(row=>row.matrix38).length,certification:d07.certification}));
  assert.equal(d07.dependencies.browser.htmlSha256,manifest.htmlSha256);
  console.log('ECOV2_DEPENDENCY_CLOSURE '+JSON.stringify({
   revision,tree:manifest.tree,node:d07.node,nodeInputs:d07.dependencies.nodeInputs.length,

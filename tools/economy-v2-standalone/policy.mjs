@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,preferredContractTerms} from './runtime.mjs';
+import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,prepareRegistrationReview,preferredContractTerms} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -116,6 +116,29 @@ export function selectExitAlternative(view,rows){
  eligible.sort((a,b)=>a.savings>b.savings?-1:a.savings<b.savings?1:a.id<b.id?-1:a.id>b.id?1:0);
  return eligible[0]??null;
 }
+// Prioritize a missing legal XI, then distinct positional coverage. Do not
+// reserve an extra slot merely because another player exists; the reducer
+// remains the sole authority for windows and exceptions.
+export function selectRegistrationAlternative(planned,rows){
+ const before=matchingFacts(planned),ranked=[];
+ for(const p of rows){
+  const quality=scouting(p,p.primaryRole);
+  if(!quality)continue;
+  const after=matchingFacts([...planned,p]);
+  if(planned.length>=11&&after.first===before.first&&after.depth===before.depth)continue;
+  ranked.push({p,first:after.first,depth:after.depth,quality});
+ }
+ ranked.sort((a,b)=>b.first-a.first||b.depth-a.depth||
+  b.quality.numerator*a.quality.denominator-a.quality.numerator*b.quality.denominator||
+  (a.p.id<b.p.id?-1:a.p.id>b.p.id?1:0));
+ return ranked[0]?.p??null;
+}
+export async function reviewRegistrationAndApply(state,clubId,clock){
+ const {planned,rows,commands}=prepareRegistrationReview(state,clubId,clock);
+ const player=selectRegistrationAlternative(planned,rows);
+ if(!player)return {status:'NO_OP',state,decision:{kind:'NO_OP',reason:'no lawful registration improvement'}};
+ return applyReviewCommands(state,[commands.get(player.id)],{kind:'REGISTER',id:player.id});
+}
 async function applyReviewCommands(state,commands,decision){
  let current=state,result;
  for(const command of commands){
@@ -137,8 +160,13 @@ export async function reviewAndApply(state,clubId,clock){
  need(clock&&typeof clock==='object'&&!Array.isArray(clock),'authoritative review clock');
  const free=prepareAcademyReview(state,clubId,clock,'free');
  if(free)return {...await dispatchSynthetic(state,free),decision:{kind:'ACADEMY_FREE',tier:free.tier}};
+ const registration=await reviewRegistrationAndApply(state,clubId,clock);
+ if(registration.status!=='NO_OP')return registration;
  const {view,alternatives,commands}=prepareManagementAlternatives(state,clubId,clock.at,clock.order);
- const decision=scoreObservableAlternatives(view,alternatives);
+ // The free Academy signing has priority only when lawful and useful.
+ // It never bypasses financial or individual guards, and is not compulsory.
+ const academy=scoreObservableAlternatives(view,alternatives.filter(row=>row.freeAcademy));
+ const decision=academy.kind==='PROPOSED'?academy:scoreObservableAlternatives(view,alternatives);
  if(decision.kind==='NO_OP'){
   const exits=prepareExitReview(state,clubId,clock);
   const exit=selectExitAlternative(exits.view,exits.rows);

@@ -685,7 +685,7 @@ function applyCommand(s,e,prepared){
   need(!s.players.some(x=>x.id===q.id)&&q.owner===null&&q.sportingClub===null&&q.contract===null&&q.active,"candidate identity");
   if(e.free)counters.free=true;
   else {c.cash-=cost;fx.sinks+=cost;counters.extra++;guard(s,c.id);}
-  c.academyCounters=counters;q.academy={originClub:c.id,originTier:e.tier,exclusiveUntil:C.sportIndex(s.season,s.day)+28,firstSignSeason:null};q.introduced=at();q.registered=false;q.available=true;
+  c.academyCounters=counters;q.academy={originClub:c.id,originTier:e.tier,exclusiveUntil:C.sportIndex(s.season,s.day)+28,firstSignSeason:null,freeIntroduction:e.free};q.introduced=at();q.registered=false;q.available=true;
   s.players.push(q);break;
  }
  case "OPEN_NEGOTIATION":{
@@ -913,7 +913,7 @@ function applyCommand(s,e,prepared){
  }
  return fx;
 }
-const budgetedManagementKinds=new Set(["ACADEMY_INTRO","ACADEMY_SIGN","RENEW","AUCTION_BID"]);
+const budgetedManagementKinds=new Set(["ACADEMY_INTRO","ACADEMY_SIGN","RENEW","AUCTION_BID","REGISTER"]);
 function managementEmergency(s,id){
  return physical(s,id)<18&&futurePhysical(s,id)<18;
 }

@@ -293,7 +293,8 @@ export function prepareManagementAlternatives(state,clubId,at,order){
    need(units,'management reservation evidence');
    const cost=contractReviewCost(annual,term,units.at.day,units.held);
    const id=kind+':'+p.id+':'+term;
-   allowed.push({id,player:p.id,kind,term,annual,cost,comparableCost:incrementalReviewCost(units),coverageUse:spend});
+   allowed.push({id,player:p.id,kind,term,annual,cost,comparableCost:incrementalReviewCost(units),coverageUse:spend,
+    freeAcademy:kind==='academy'&&p.academy.freeIntroduction===true});
    commands.set(id,quoteEvent?[quoteEvent,command]:[command]);
   }
  }
@@ -322,6 +323,30 @@ function departureReviewView(state,clubId){
  const players=view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))
   .map(p=>deregistered.has(p.id)?{...p,registered:false}:p);
  return {...view,players,prospectivePlayers:prospectiveReviewPlayers(state,clubId,view)};
+}
+
+// Registration planning may run between weekly reviews. A binding future
+// registration reserves a place but does not make the player eligible today.
+export function prepareRegistrationReview(state,clubId,clock){
+ W.verifyState(state);
+ const c=find(state.clubs,clubId),{at,order}=clock;
+ need(c.active&&state.day<=55&&at>=state.lastAt&&at>=C.instant(state.season,state.day)&&
+  at<C.instant(state.season,state.day+1)&&Number.isSafeInteger(order)&&order>state.lastOrder,'registration review authority');
+ const view=departureReviewView(state,clubId);
+ const booked=new Set(state.pending.filter(x=>x.binding&&x.club===clubId&&x.kind==='registration'&&x.registered).map(x=>x.player));
+ const occupied=new Set(state.pending.filter(x=>x.binding).map(x=>x.player));
+ const planned=view.players.filter(p=>p.sportingClub===clubId&&p.available&&(p.registered||booked.has(p.id)));
+ const rows=[],commands=new Map();
+ for(const p of view.players){
+  if(p.sportingClub!==clubId||!p.available||p.registered||occupied.has(p.id))continue;
+  const event={id:'review:'+state.season+':'+state.day+':'+clubId+':'+order+':REGISTER',kind:'REGISTER',
+   scope,seed:state.seed,actor:c.management,club:clubId,player:p.id,registered:true,at,order,expectedRevision:state.revision};
+  let preview;
+  try{preview=W.dispatch(state,event);}catch(error){if(!(error instanceof Error))throw error;continue;}
+  if(preview.status!=='APPLIED')continue;
+  rows.push(p);commands.set(p.id,event);
+ }
+ return {view,planned,rows,commands};
 }
 
 export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){

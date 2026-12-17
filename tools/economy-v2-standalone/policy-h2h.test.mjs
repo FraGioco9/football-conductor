@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
 import {dispatchSynthetic,prepareBilateralReview,prepareManagementAlternatives} from './runtime.mjs';
-import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
+import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,reviewRegistrationAndApply,selectBilateralAlternative} from './policy.mjs';
 
 const C=globalThis.ECOV2;
 function fixture(){
@@ -271,4 +271,52 @@ test('D07/D06D protects next-season depth separately from current loan cover',as
  const future=prepareManagementAlternatives(renewed,'seller',clock.at,renewed.lastOrder+1).view.prospectivePlayers;
  assert.ok(future.some(p=>p.id===strikers[0].id));
  assert.ok(!future.some(p=>p.id===remaining.id));
+});
+
+
+test('D07/D06D registers missing roles without treating pending registrations as current eligibility',async()=>{
+ const {state,clock}=fixture(),club=state.clubs[1];
+ club.management='AI';club.academyCounters={season:1,free:true,extra:4};
+ state.players.forEach((p,i)=>{p.registered=i>0&&i<11;});
+ const original=structuredClone(state);
+ const first=await reviewAndApply(state,'seller',clock);
+ assert.equal(first.status,'APPLIED');assert.equal(first.decision.kind,'REGISTER');
+ assert.equal(state.players.find(p=>p.id===first.decision.id).primaryRole,'GK');
+ assert.equal(first.state.players.filter(p=>p.registered).length,10);
+ assert.equal(first.state.pending[0].kind,'registration');
+ assert.equal(first.state.pending[0].registered,true);
+ assert.equal(first.state.clubs[1].managementBudget.committed,0n);
+ const second=await reviewRegistrationAndApply(first.state,'seller',{...clock,order:2});
+ assert.equal(second.status,'APPLIED');assert.notEqual(second.decision.id,first.decision.id);
+ assert.equal(second.state.pending.length,2);
+ assert.deepEqual(state,original);
+ assert.equal((await dispatchSynthetic(first.state,first.commands[0])).status,'REPLAY');
+});
+
+test('D07/D06D keeps registration windows and Academy exceptions authoritative',async()=>{
+ const {state}=fixture();state.day=22;state.lastAt=C.instant(1,22);state.clubs[1].management='AI';
+ const clock={at:state.lastAt+1,order:1};
+ state.players.forEach((p,i)=>{p.registered=i>0&&i<11;});
+ const denied=await reviewRegistrationAndApply(state,'seller',clock);
+ assert.equal(denied.status,'NO_OP');assert.equal(denied.state,state);
+ const keeper=state.players[0];keeper.academy={originClub:'seller',firstSignSeason:1,firstExclusiveSigning:true};
+ const allowed=await reviewRegistrationAndApply(state,'seller',clock);
+ assert.equal(allowed.status,'APPLIED');assert.equal(allowed.decision.id,keeper.id);
+ assert.equal(allowed.state.players.filter(p=>p.registered).length,10);
+ assert.equal((await reviewRegistrationAndApply(allowed.state,'seller',{...clock,order:2})).status,'NO_OP');
+});
+
+test('D07/D06E prioritizes a useful free Academy signing without compelling it',async()=>{
+ const {state,clock}=fixture(),club=state.clubs[0];club.management='AI';club.academyCounters={season:1,free:true,extra:4};
+ const [academy,agent]=state.players;
+ for(const p of [academy,agent]){p.owner=null;p.sportingClub=null;p.contract=null;p.registered=false;p.everContract=false;}
+ academy.age=16;academy.academy={originClub:'buyer',originTier:5,exclusiveUntil:28,firstSignSeason:null,freeIntroduction:true};
+ academy.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,45]));
+ agent.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,65]));
+ const chosen=await reviewAndApply(state,'buyer',clock);
+ assert.equal(chosen.status,'APPLIED');assert.equal(chosen.state.pending[0].kind,'academy-sign');
+ assert.equal(chosen.state.pending[0].player,academy.id);assert.equal(chosen.state.auctions.length,0);
+ const unavailable=structuredClone(state);unavailable.players[0].available=false;
+ const fallback=await reviewAndApply(unavailable,'buyer',clock);
+ assert.equal(fallback.status,'APPLIED');assert.equal(fallback.state.auctions[0].player,agent.id);
 });
