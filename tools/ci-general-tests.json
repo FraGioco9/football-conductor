@@ -84,6 +84,7 @@
     "backend/tests/hosted-preview-runtime.test.ts",
     "backend/tests/player-portrait-runtime.test.ts",
     "backend/tests/public-progression-snapshot-runtime.test.ts",
+    "backend/tests/match-directory-publication-runtime.test.ts",
     "backend/tests/training-persistence-runtime.test.ts",
     "backend/tests/daily-event-admission-calibrated-domain-v2-runtime.test.ts"
   ]
