@@ -65,11 +65,20 @@ function consolidateWages(rows){need(rows.length>0,"empty wage group");unique(ro
 const consolidateIndemnity=units=>half(nat(units),1100n);
 function agentFee(annual,days,term){i(term,1,5);return ceil(wageUnits(annual,days)+annual*1100n*BigInt(term-1),22000n);}
 function sellerFee(price,originalAcademyWindow){need(typeof originalAcademyWindow==="boolean","academy window evidence");return ceil(nat(price)*(originalAcademyWindow?15n:5n),100n);}
+// C1: guaranteed participation is derived from the exact per-league pool.
+function participation(division){
+ const pool=BigInt(cfg.economy.domestic[i(division,1,2)][0]);
+ need(pool%16n===0n,"participation split");return pool/16n;
+}
+function openingCash(status,division,O0){
+ const budget=BigInt(cfg.economy.freeBudgetByStatus[i(status,0,4)]);
+ return nat(O0)-participation(division)+budget;
+}
 function domesticRewards(division,rows){
  const p=cfg.economy.domestic[i(division,1,2)].map(BigInt);
  need(rows.length===16,"complete domestic standings");unique(rows.map(x=>id(x.id)));unique(rows.map(x=>i(x.rank,1,16)));
  const pts=rows.map(x=>({id:x.id,rank:x.rank,weight:nat(x.points)}));
- return {participation:rows.map(x=>({id:x.id,amount:p[0]/16n})),points:weighted(p[1],pts),placement:weighted(p[2],rows.map(x=>({id:x.id,rank:x.rank,weight:BigInt(17-x.rank)**6n})))};
+ return {participation:rows.map(x=>({id:x.id,amount:participation(division)})),points:weighted(p[1],pts),placement:weighted(p[2],rows.map(x=>({id:x.id,rank:x.rank,weight:BigInt(17-x.rank)**BigInt(cfg.economy.placementExponent)})))};
 }
 function cupRewards(cup,rows){
  cup=cup==="int-1"?"sovereign":cup==="int-2"?"federation":cup;
@@ -88,9 +97,12 @@ function coverage({C,H,O0,O1,G0,G1,debt,prefixes}){
   running+=nat(p.obligation)-nat(p.guaranteed);
   prefix=max(prefix,running);if(phase===0)currentPrefix=max(currentPrefix,running);
  }
- const X=O0-G0,Y=O1-G1,R0=max(0n,X,currentPrefix),R=max(R0,X+Y,prefix);
- const deficit=max(0n,H+R-C),currentDeficit=max(0n,H+R0-C);
- return {R0,R,currentDeficit,deficit,currentSpendable:debt?0n:max(0n,C-H-R0),spendable:debt?0n:max(0n,C-H-R),status:debt?"INSOLVENT":currentDeficit?"UNDERCOVERED":deficit?"STRESS":"COVERED"};
+ const X=O0-G0,Y=O1-G1,R0=max(0n,X,currentPrefix),forecastReserve=max(R0,X+Y,prefix);
+ const currentDeficit=max(0n,H+R0-C),forecastDeficit=max(0n,H+forecastReserve-C);
+ const currentSpendable=debt?0n:max(0n,C-H-R0),forecastSpendable=debt?0n:max(0n,C-H-forecastReserve);
+ const status=debt?"INSOLVENT":currentDeficit?"UNDERCOVERED":"COVERED";
+ return {R0,R:R0,currentDeficit,deficit:currentDeficit,currentSpendable,spendable:currentSpendable,status,
+  forecastReserve,forecastDeficit,forecastSpendable,forecastStatus:status==="COVERED"&&forecastDeficit?"STRESS":status};
 }
 function paymentPlan(cash,held,claims){
  nat(cash);nat(held);need(held<=cash,"hold");unique(claims.map(x=>id(x.id)));
@@ -152,8 +164,7 @@ function genesisAdmission(clubs){
  const inactive=clubs.filter(c=>c.active===false);need(inactive.length===64,"inactive membership");
  for(const c of inactive)need(c.C===0n&&c.rosterCount===0&&c.O0===0n&&c.O1===0n&&c.H===0n,"inactive genesis");
  need(active.every(c=>c.rosterCount===23),"roster size");
- need(sum(active.map(c=>nat(c.C)))===4960000000n,"genesis cash");
- const result=active.map(c=>{i(c.division,1,2);need(c.G0===(c.division===1?7500000n:1500000n)&&c.G1===1500000n,"genesis guaranteed rights");return {id:c.id,...coverage(c)};});
+ const result=active.map(c=>{i(c.division,1,2);need(c.G0===participation(c.division)&&c.G1===participation(2),"genesis guaranteed rights");return {id:c.id,...coverage(c)};});
  return {status:result.every(x=>x.status==="COVERED")?"ADMISSION_ARITHMETIC_OK":"HOLD",rows:result,publication:blocked("canonical S0 identity/rights/manifest adapter not complete")};
 }
 function ledgerSnapshot(clubs){
@@ -181,5 +192,5 @@ async function bounded(seed,domain,keys,index,bound){
 }
 function readiness(){return {candidate:cfg.candidate,scope:cfg.scope,gate0:"HOLD",gates:Array.from({length:7},(_,i)=>({gate:i+1,status:"NOT RUN"})),blocked:[...cfg.blocked],trace:cfg.trace};}
 function runCampaign(){return blocked("candidate incomplete; A3 and canonical adapters/lifecycle unresolved; execution not authorized");}
-root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,salaryQ,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
+root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,salaryQ,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
 })(globalThis);

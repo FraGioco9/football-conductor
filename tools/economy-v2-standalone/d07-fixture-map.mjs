@@ -12,6 +12,7 @@ export const fixtures=[
   ['D07/D05D rejects two individually affordable bids when combined coverage fails',['D05D']],
   ['D07/D05H credits only eligible rights at the cutoff and preserves protected cash',['D05B','D05H']],
   ['G1 rejects an insolvent option at its deadline and never charges its sale fee',['D05E','D05G']],
+  ['C1 rollover activates existing wages without a cash top-up and enforces new current coverage',['D05A','D05E','D05G','D05H','D07E']],
   ['assigning a human to an inactive club does not activate its sporting membership',['D01D','D06A']],
   ['D06H charges extra Academy against one 80% cycle balance',['D06H']],
   ["D06H freezes the cycle budget at the free Academy review and refreshes it at G8",["D06H"]],
@@ -35,6 +36,7 @@ export const fixtures=[
  ['genesis-finance.test.mjs',[
   ['D07/D05F compares every club to an independent opening cash forecast',['D05F','D07C']],
   ['D07/D05F rejects a one-CC cash fault, a moved guarantee and an inactive opening balance',['D05F','D07C']],
+  ['C1 opening funding rejects negative grants atomically and cannot top up funded clubs',['D05F','D07C']],
   ['S0 evidence preserves a preparation failure without claiming D05F',['D05F','D07C']],
  ]],
  ['genesis-population.test.mjs',[
@@ -96,7 +98,7 @@ export const limits={
  D01D:'Administrative or automatic reactivation is rejected. Authorized admission remains outside the standalone runtime.',
  D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distribution certification remains open.',
  D02E:'An age-30 fixture reaches suitability 97 through canonical maturation. Full S0 population evidence is reported separately.',
- D05F:'Historical four-seed generated-population audit reached D05F and returned HOLD 4/4; no exact-revision admission is certified by these fixtures.',
+ D05F:'Historical two-season HOLD is retained in original evidence. C1 uses current-only admission and independent future stress diagnostics; exact-revision four-seed preflight and full D07 remain separate.',
  D07C:'Structural readback checks retained inventory and every assigned empirical profile. Full generated-population exact-revision run remains open.',
  D07D:'All 14 roles, 55 Natural days, 45 Training days and 23 programs are exercised on bounded fixtures; ordinary A3 and full independent progression certification remain open.',
  D07F:'Campaign execution deferred until financial admission and all required authority; fixture cohort selection is not a campaign.',

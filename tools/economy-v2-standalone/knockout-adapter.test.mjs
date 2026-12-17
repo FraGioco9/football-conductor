@@ -70,7 +70,7 @@ test('D07/D04C preserves bye advancement and both finalist rewards without a tit
  const finalists=alloc.filter(row=>ties.get(final).opponents.includes(row.id));
  assert.equal(finalists.length,2);
  assert.ok(finalists[0].amount-finalists[1].amount<=1n&&finalists[1].amount-finalists[0].amount<=1n);
- assert.equal(alloc.reduce((total,row)=>total+row.amount,unissued),450000000n);
+ assert.equal(alloc.reduce((total,row)=>total+row.amount,unissued),360000000n);
 });
 
 test('D07/D04C rejects malformed scores on deciding knockout receipts',async()=>{

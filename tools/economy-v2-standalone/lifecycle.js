@@ -82,7 +82,7 @@ function coverage(s,id){
   const rights=seasonOffset===0?s.rights.filter(r=>r.club===id&&r.season===season&&r.irrevocable&&
    !r.credited&&rightTime(r)<=close):[];
   // S+1 minimum is a stress input, not a credited right or a prefunding source.
-  const stress=seasonOffset===1&&c.nextActive===true?1500000n:0n;
+  const stress=seasonOffset===1&&c.nextActive===true?C.participation(2):0n;
   const annual=seasonOffset===0&&s.accountingClosed?0n:obligations(s,id,season);
   totals.push({owed:annual+sum(due.map(x=>money(x.amount))),guaranteed:sum(rights.map(x=>money(x.amount)))+stress});
   for(const x of due)rows.push({at:x.dueAt,phase:1,id:x.id,seasonOffset,obligation:x.amount,guaranteed:0n});
@@ -521,7 +521,7 @@ function openSeason(s,e,prepared,fx){
   if(p.academy?.exclusiveUntil!=null&&(!club(s,p.academy.originClub).active||
    p.academy.exclusiveUntil<=C.sportIndex(at.season,1)))p.academy.exclusiveUntil=null;
  }
- s.season=at.season;s.day=1;s.dayAccrued=false;
+ s.season=at.season;s.day=1;s.dayAccrued=false;s.accountingClosed=false;
  for(const id of roster.releasedRenewals)release(s,find(s.pending,id));
  for(const id of roster.completedTerminations)release(s,find(s.pending,id));
  s.indemnities.push(...roster.openingIndemnities);
@@ -550,7 +550,7 @@ function openSeason(s,e,prepared,fx){
  unique(plan.participation.map(entry=>entry.club));
  for(const entry of plan.participation){
   const c=active(s,entry.club),id="S"+s.season+":participation:"+c.id;
-  need(entry.amount===(c.division===1?7500000n:1500000n)&&!s.rights.some(r=>r.id===id),"opening participation authority");
+  need(entry.amount===C.participation(c.division)&&!s.rights.some(r=>r.id===id),"opening participation authority");
   const right={id,club:c.id,season:s.season,kind:"participation",amount:money(entry.amount),irrevocable:true,credited:false};
   s.rights.push(right);creditRight(s,right,fx,e.at);
  }
@@ -567,6 +567,9 @@ function openSeason(s,e,prepared,fx){
  s.leagueAuthority={season:at.season,source:plan.digest,bindings:structuredClone(plan.membership.bindings),participantsHash:plan.participantsHash,rulesHash:plan.schedule.rulesHash,calendarHash:plan.calendarHash};
  s.knockoutClose=null;s.nextSeasonProjection=null;s.nextSeasonRoster=null;
  s.resultsComplete=false;s.rewardsComplete=false;s.accountingClosed=false;
+ // A mandatory rollover is not refused for undercoverage; report it and
+ // enforce the new current-season guard on discretionary commitments.
+ fx.openingCoverage=s.clubs.filter(c=>c.active).map(c=>{const v=coverage(s,c.id);return {club:c.id,status:v.status,deficit:v.currentDeficit,spendable:v.currentSpendable,forecastStatus:v.forecastStatus,forecastDeficit:v.forecastDeficit};});
  return {status:"OK"};
 }
 function loanOption(p,terms,season){
@@ -679,6 +682,9 @@ function setManagement(s,e,fx){
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
  const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","EXPIRE_NONBINDING"].includes(e.kind);
+ if(s.generation?.startsWith("ECOV2-CC-SYN-v1:")&&s.season===1&&s.day===1&&
+   (voluntary||["BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","ADVANCE_DAY"].includes(e.kind)))
+  need(!s.rights.some(r=>r.season===1&&r.kind==="participation"&&r.irrevocable&&!r.credited),"opening participation before discretionary activity");
  if(voluntary){
   const c=club(s,e.club);
   need((c.active||e.kind==="TERMINATE"&&e.actor==="AI")&&e.actor===c.management,"synthetic manager authority");
@@ -764,7 +770,7 @@ function applyCommand(s,e,prepared){
   // Preserve the wage from the current pre-cutoff day in the projection.
   if(!s.dayAccrued)projected.accrued.push({id:"projection:"+e.id,player:q.id,club:e.club,season:s.season,day:s.day,units:C.wageUnits(q.contract.annual,1)});
   applyTermination(projected,q,find(projected.pending,x.id),when);
-  const after=coverage(projected,e.club);need(after.currentDeficit<=before.currentDeficit&&after.deficit<=before.deficit,"termination not financially beneficial");cancelNonbinding(s,p);break;
+  const after=coverage(projected,e.club);need(after.currentDeficit<=before.currentDeficit,"termination not financially beneficial");cancelNonbinding(s,p);break;
  }
  case "REGISTER":{
   need(p.active&&p.sportingClub===e.club,"registration affiliation");noConflict(s,p);

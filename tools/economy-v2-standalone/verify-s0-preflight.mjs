@@ -19,7 +19,7 @@ const r=JSON.parse(readFileSync(output,'utf8'));
 const {evidenceDigest,...body}=r;
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
 assert.equal(createHash('sha256').update(JSON.stringify(canonical(body))).digest('hex'),evidenceDigest);
-assert.equal(r.schema,'ecov2-s0-evidence-v2');
+assert.equal(r.schema,'ecov2-s0-evidence-v3');
 assert.equal(r.scope,'synthetic-CC-only');
 assert.equal(r.revision,revision);
 assert.equal(r.seed,Number(seedArg));
@@ -32,39 +32,62 @@ assert.equal(r.cohort.strata.reduce((n,x)=>n+x.count,0),5888);
 for(const d of [r.manifestDigest,r.cohort.digest,r.cohort.assignmentDigest,evidenceDigest])assert.match(d,/^[a-f0-9]{64}$/);
 const money=x=>{assert.match(x?.$cc??'',/^(0|[1-9][0-9]*)$/);return BigInt(x.$cc);};
 const max=(...xs)=>xs.reduce((a,b)=>a>b?a:b);
-const wallet=[75000000n,40000000n,20000000n,10000000n,5000000n];
+// Independent frozen C1 oracle. These historical digests bind every club's
+// original salary obligations/term buckets and the original empirical cohorts.
+const historical={
+  52841542:['81ef41a32163df1bf34102f6f9451bae9c033a018bf2da08721c9263a5c7598b','4bae6d669420994343d512a1f68abd4f087b712cb8a422716bf6aa575f0abdda','26c8ede2d1384f5db3c03a0b5bffde9ee21190069c1b14f55721359d8f236753',4863456500n],
+  3943702941:['0d9927bfaaec806e0783cd82f36c0adaf6aed733fb46b9c0b469dc87da997c9c','22c0d43761aeafc62aa906ec15723438d94fdf744ba54a05455bd2cd6505cb78','c7334c0bb8eebc2d82af10747ece05da22cd9572196e7fae84abe171dee90c96',4871694500n],
+  1268400334:['83e0e1c59bdd693cf82dbbf2cb78f992d93aad0f4ee8cf177b27f1f1c20a6f72','f80417738ea4f79b60c024bb713ec55551ecf66f7dc27e5d1d1b25e377317cbd','14e7b8e7739fe46750c09c069234ed2999395f07d23708cae5961781f7c792a3',4857137500n],
+  1100082976:['4744d7e99b9f140037c87fc92d2873060ece0e2e353a345ba1f865130d189b31','8f45df0511e7ae7620f16962627f0441939d4880d78d9a4d37d50413bfb32816','124e9b9bd434e1e1d67dc6ec96b94c262a41f3214e41ff7ca7e3dece29fc3af7',4896024500n],
+}[r.seed];
+const budgets=[30000000n,16000000n,10000000n,8000000n,1500000n],counts=[16,32,64,96,48];
 const rows=r.finance.rows;
 assert.equal(r.finance.activeClubs,256);
 assert.equal(rows.length,256);
 assert.equal(new Set(rows.map(x=>x.id)).size,256);
-const deficits=[];let total=0n,cash=0n,current=0,stress=0;
+assert.deepEqual(budgets.map((_,i)=>rows.filter(x=>x.clubStatus===i).length),counts);
+assert.equal(r.cohort.digest,historical[1]);
+assert.equal(r.cohort.assignmentDigest,historical[2]);
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const obligationRows=[...rows].sort((a,b)=>cmp(a.id,b.id)).map(x=>[x.id,x.clubStatus,x.division,x.O0.$cc,x.O1.$cc,x.obligationsByExpiry.map(y=>y.annual.$cc)]);
+const obligationDigest=createHash('sha256').update(JSON.stringify(obligationRows)).digest('hex');
+assert.equal(obligationDigest,historical[0],'opening players and ordinary salary obligations must not be retuned');
+const deficits=[],forecastClubs=[];let total=0n,forecastTotal=0n,cash=0n,wages=0n,free=0n,participation=0n;
 for(const nation of ['IT','ENG','ES','DE','FR','PT','NL','BR'])for(const division of [1,2])
   assert.equal(rows.filter(x=>x.id.startsWith(nation+'-')&&x.division===division).length,16);
 for(const x of rows){
-  assert.equal(x.rosterCount,23);
-  assert.equal(x.active,true);
-  assert.equal(money(x.C),wallet[x.clubStatus]);
-  cash+=money(x.C);
+  assert.equal(x.rosterCount,23);assert.equal(x.active,true);
   assert.equal(money(x.H),0n);assert.equal(money(x.debt),0n);
-  assert.equal(money(x.G0),x.division===1?7500000n:1500000n);
-  assert.equal(money(x.G1),1500000n);
+  assert.deepEqual(x.prefixes,[]);
+  const g0=x.division===1?9000000n:1250000n,g1=1250000n;
+  assert.equal(money(x.G0),g0);assert.equal(money(x.G1),g1);
   assert.deepEqual(x.obligationsByExpiry.map(y=>y.endSeason),[1,2,3]);
-  const [a,b,c]=x.obligationsByExpiry.map(y=>money(y.annual));
-  assert.equal(money(x.O0),a+b+c);assert.equal(money(x.O1),b+c);
-  const s1=money(x.C)+money(x.G0)-a-b-c,s2=s1+money(x.G1)-b-c;
-  const deficit=max(0n,-s1,-s2),currentDeficit=max(0n,-s1);
-  assert.equal(money(x.currentDeficit),currentDeficit,x.id);
-  assert.equal(money(x.deficit),deficit,x.id);
-  assert.equal(money(x.currentSpendable),max(0n,s1<money(x.C)?s1:money(x.C)),x.id);
-  assert.equal(money(x.spendable),max(0n,money(x.C)-max(0n,a+b+c-money(x.G0),a+2n*b+2n*c-money(x.G0)-money(x.G1))),x.id);
-  assert.equal(x.status,currentDeficit>0n?'UNDERCOVERED':deficit>0n?'STRESS':'COVERED',x.id);
-  if(deficit>0n){deficits.push(x.id);total+=deficit;if(currentDeficit>0n)current++;else stress++;}
+  const [a,b,c]=x.obligationsByExpiry.map(y=>money(y.annual)),O0=a+b+c,O1=b+c;
+  assert.equal(money(x.O0),O0);assert.equal(money(x.O1),O1);
+  const grant=O0-g0+budgets[x.clubStatus];
+  assert.ok(grant>=0n,x.id);assert.equal(money(x.C),grant,x.id);
+  const afterS1=grant+g0-O0,afterS2=afterS1+g1-O1;
+  const currentDeficit=max(0n,-afterS1),forecast=max(0n,-afterS1,-afterS2);
+  assert.equal(afterS1,budgets[x.clubStatus],x.id);
+  assert.equal(money(x.openingSpendable),afterS1,x.id);
+  assert.equal(money(x.R0),max(0n,O0-g0),x.id);assert.equal(money(x.R),money(x.R0),x.id);
+  assert.equal(money(x.currentDeficit),currentDeficit,x.id);assert.equal(money(x.deficit),currentDeficit,x.id);
+  const available=max(0n,afterS1<grant?afterS1:grant);
+  assert.equal(money(x.currentSpendable),available,x.id);assert.equal(money(x.spendable),available,x.id);
+  assert.equal(money(x.forecastReserve),max(0n,O0-g0,O0+O1-g0-g1),x.id);
+  assert.equal(money(x.forecastDeficit),forecast,x.id);
+  assert.equal(money(x.forecastSpendable),max(0n,grant-money(x.forecastReserve)),x.id);
+  assert.equal(x.status,currentDeficit?'UNDERCOVERED':'COVERED',x.id);
+  assert.equal(x.forecastStatus,currentDeficit?'UNDERCOVERED':forecast?'STRESS':'COVERED',x.id);
+  if(currentDeficit){deficits.push(x.id);total+=currentDeficit;}
+  if(forecast){forecastClubs.push(x.id);forecastTotal+=forecast;}
+  cash+=grant;wages+=O0;free+=afterS1;participation+=g0;
 }
-assert.equal(cash,4960000000n);
-assert.equal(r.finance.coveredClubs,256-deficits.length);
-assert.deepEqual(r.finance.deficitClubs,deficits);
-assert.equal(money(r.finance.sumDeficit),total);
-assert.equal(r.finance.status,deficits.length?'HOLD':'ADMISSION_ARITHMETIC_OK');
-assert.equal(r.preparation.status,deficits.length?'HOLD':'SYNTHETIC_ADMISSION_ARITHMETIC_OK');
-assert.equal(run.status,deficits.length?2:0);
-console.log('ECOV2_S0_PREFLIGHT '+JSON.stringify({revision:r.revision,tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),seed:r.seed,structural:'PASS',players:5888,clubs:256,finance:r.finance.status,covered:r.finance.coveredClubs,currentDeficits:current,stressOnly:stress,sumDeficit:total.toString(),evidenceDigest,manifestDigest:r.manifestDigest,certification:r.certification}));
+assert.equal(cash,historical[3]);assert.equal(free,2472000000n);
+assert.equal(participation,1312000000n);assert.equal(cash+participation,wages+free);
+assert.equal(r.finance.coveredClubs,256);assert.deepEqual(deficits,[]);
+assert.deepEqual(r.finance.deficitClubs,[]);assert.equal(money(r.finance.sumDeficit),0n);
+assert.deepEqual(r.finance.forecastStressClubs,forecastClubs);assert.equal(money(r.finance.sumForecastDeficit),forecastTotal);
+assert.equal(r.finance.status,'ADMISSION_ARITHMETIC_OK');assert.equal(r.preparation.status,'SYNTHETIC_ADMISSION_ARITHMETIC_OK');
+assert.equal(run.status,0);
+console.log('ECOV2_S0_PREFLIGHT '+JSON.stringify({revision:r.revision,tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim(),seed:r.seed,structural:'PASS',players:5888,clubs:256,finance:r.finance.status,covered:r.finance.coveredClubs,currentDeficits:deficits.length,stressOnly:forecastClubs.length,sumDeficit:total.toString(),sumForecastDeficit:forecastTotal.toString(),openingCash:cash.toString(),freeBudget:free.toString(),obligationDigest,evidenceDigest,manifestDigest:r.manifestDigest,certification:r.certification}));

@@ -53,14 +53,14 @@ export function prepareAcademyReview(state,clubId,clock,stage){
   const command=event(tier,false);
   let cost;
   try{({cost}=W.academyIntroductionTerms(state,command));}catch(error){if(!(error instanceof Error))throw error;continue;}
-  // Use two full annual requests at the published upper tier target and
+  // Use one full current-season annual request at the published upper tier target and
   // maximum public factor as a conservative pre-purchase signing plan.
   const ceiling=C.salaryRequest({suitability:String(C.config.economy.tierBounds[tier-1][1]),
    factor:'1.15',term:3,kind:'academy',age:16});
   const day=1+7*Math.floor((state.day-1)/7),active=c.managementBudget;
   const budget=active?.season===state.season&&active.day===day?active:{initial:spendable,committed:0n};
   const limit=roster<18&&future<18?budget.initial:budget.initial*80n/100n;
-  if(cost+2n*ceiling<=spendable&&budget.committed+cost+2n*ceiling<=limit)return command;
+  if(cost+ceiling<=spendable&&budget.committed+cost+ceiling<=limit)return command;
  }
  return null;
 }

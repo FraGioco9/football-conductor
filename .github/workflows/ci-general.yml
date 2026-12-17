@@ -13,9 +13,129 @@ concurrency:
   cancel-in-progress: true
 env:
   EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  # Reviewed workflow policy; no PR metadata or file-existence bypass.
+  ECOV2_POLICY_SOURCE: |
+    import assert from 'node:assert/strict';
+    const version='ECOV2-GENERAL-01';
+    const repository='FraGioco9/football-conductor';
+    const prefix='tools/economy-v2-standalone';
+    const exception=Object.freeze({pr:1027,headRepo:repository,revision:'494051241d22dda7f3e2ab269db244eeba2eb0a7',tree:'d338e5a7f6a62b728e09447784542a31f4fd6029'});
+    const hex40=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+    const hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+    const repoName=x=>typeof x==='string'&&/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(x);
+    export function identity(env,event){
+      assert.equal(env.GITHUB_REPOSITORY,repository);
+      assert.equal(event.repository?.full_name,repository);
+      const revision=env.EXPECTED_SHA,eventName=env.GITHUB_EVENT_NAME;
+      assert.ok(hex40(revision),'Invalid exact-head SHA');
+      let pr=null,headRepo=repository;
+      if(eventName==='pull_request'){
+        const p=event.pull_request;
+        assert.ok(p&&Number.isSafeInteger(p.number)&&p.number>0);
+        pr=p.number;headRepo=p.head?.repo?.full_name;
+        assert.equal(event.number,pr);
+        assert.ok(repoName(headRepo));
+        assert.equal(p.base?.repo?.full_name,repository);
+        assert.equal(p.base?.ref,'main');
+        assert.equal(p.head?.sha,revision);
+        assert.ok(hex40(p.base?.sha));
+        assert.equal(env.GITHUB_REF,'refs/pull/'+pr+'/merge');
+        assert.ok(['opened','synchronize','reopened'].includes(event.action));
+      }else if(eventName==='push'){
+        assert.equal(env.GITHUB_REF,'refs/heads/main');
+        assert.equal(event.ref,env.GITHUB_REF);
+        assert.equal(event.after,revision);
+        assert.equal(env.GITHUB_SHA,revision);
+      }else if(eventName==='workflow_dispatch'){
+        assert.equal(env.GITHUB_SHA,revision);
+        assert.ok(/^refs\/(?:heads|tags)\/.+$/.test(env.GITHUB_REF||''));
+        assert.ok(event.ref===env.GITHUB_REF||event.ref===env.GITHUB_REF.replace(/^refs\/(?:heads|tags)\//,''));
+      }else throw Error('Unsupported General event');
+      return {event:eventName,repository,pr,headRepo,revision};
+    }
+    export function inventory(id,head,tree,listing){
+      assert.equal(head,id.revision);
+      assert.ok(hex40(tree));
+      assert.equal(typeof listing,'string');
+      let module=null;
+      if(listing!==''){
+        const match=/^040000 tree ([a-f0-9]{40})\ttools\/economy-v2-standalone\0$/.exec(listing);
+        assert.ok(match,'Invalid Economy V2 Git tree entry');
+        module=match[1];
+      }
+      return {revision:head,tree,module};
+    }
+    export function applicability(id,inv){
+      assert.deepEqual(Object.keys(inv).sort(),['module','revision','tree']);
+      assert.equal(inv.revision,id.revision);
+      assert.ok(hex40(inv.tree));
+      assert.ok(inv.module===null||hex40(inv.module));
+      if(inv.module!==null)return 'REQUIRED';
+      assert.ok(id.event==='pull_request'&&id.repository===repository&&id.pr===exception.pr&&id.headRepo===exception.headRepo&&id.revision===exception.revision&&inv.tree===exception.tree,'Economy V2 absent outside exact approved legacy exception');
+      return 'LEGACY_NOT_APPLICABLE';
+    }
+    export const requiredFiles=Object.freeze(['manifest.json','verify-offline-browser.mjs','build-offline.mjs','run-d07-evidence.mjs','verify-evidence-checkout.mjs','replay-fixture.mjs','replay-report.mjs']);
+    export function trackedFiles(listing){
+      assert.equal(typeof listing,'string');
+      assert.ok(listing.endsWith('\0'));
+      const files=new Map();
+      for(const entry of listing.slice(0,-1).split('\0')){
+        const match=/^(100644|100755) blob ([a-f0-9]{40})\t(tools\/economy-v2-standalone\/[A-Za-z0-9_.\/-]+)$/.exec(entry);
+        assert.ok(match,'Unexpected Economy V2 tracked entry');
+        const path=match[3];
+        assert.ok(path.split('/').every(part=>part&&part!=='.'&&part!=='..'));
+        assert.ok(!files.has(path),'Duplicate Economy V2 entry');
+        files.set(path,match[2]);
+      }
+      for(const file of requiredFiles)assert.ok(files.has(prefix+'/'+file),'Missing mandatory Economy V2 input: '+file);
+      return files;
+    }
+    function marker(log,name){
+      const found=log.split(/\r?\n/).filter(line=>line.startsWith(name+' '));
+      assert.equal(found.length,1,'Missing or duplicate '+name);
+      return JSON.parse(found[0].slice(name.length+1));
+    }
+    export function evidence(inv,suite,replay,closure){
+      for(const row of [suite,replay,closure]){
+        assert.equal(row.revision,inv.revision);
+        assert.equal(row.tree,inv.tree);
+      }
+      const t=suite.totals;
+      assert.ok(Number.isSafeInteger(t.tests)&&t.tests>=104,'Standalone baseline below 104 tests');
+      assert.equal(t.passed,t.tests);
+      for(const key of ['failed','cancelled','skipped','todo'])assert.equal(t[key],0,key);
+      assert.equal(suite.certification,'NOT_CERTIFIED');
+      assert.equal(suite.matrixRows,38);
+      assert.equal(suite.traceSummary?.matrixMapped,38);
+      assert.equal(replay.status,'PASS');
+      assert.equal(replay.networkRequests,0);
+      assert.equal(replay.wrongRevisionRejected,true);
+      assert.equal(replay.receipts,1);
+      for(const value of [replay.htmlSha256,replay.exportSha256,replay.reportDigest,closure.evidenceDigest])assert.ok(hex64(value));
+      assert.equal(closure.htmlSha256,replay.htmlSha256);
+      return {suite,replay,closure};
+    }
+    export function replayEvidence(inv,log){
+      return evidence(inv,marker(log,'ECOV2_STANDALONE_SUITE'),marker(log,'ECOV2_DESKTOP_FILE_REPLAY'),marker(log,'ECOV2_DEPENDENCY_CLOSURE'));
+    }
+    export function receipt(id,inv,proof){
+      const mode=applicability(id,inv);
+      if(mode==='LEGACY_NOT_APPLICABLE'){
+        assert.equal(proof,null);
+        return {version,...id,...inv,status:mode,reason:'approved-exact-pre-economy-tree',evidence:null};
+      }
+      assert.ok(proof,'Required Economy V2 evidence missing');
+      return {version,...id,...inv,status:'REQUIRED_PASS',reason:'exact-head-offline-replay',evidence:evidence(inv,proof.suite,proof.replay,proof.closure)};
+    }
+    export function gate(id,inv,record){
+      assert.ok(record&&typeof record==='object','Missing Economy V2 receipt');
+      assert.deepEqual(record,receipt(id,inv,record.evidence),'Economy V2 receipt mismatch');
+    }
 jobs:
   source:
     name: General source and site
+    outputs:
+      ecov2_inventory: ${{ steps.ecov2_inventory.outputs.inventory }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -32,6 +152,19 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: Verify Economy V2 exact-tree applicability
+        id: ecov2_inventory
+        run: |
+          node --input-type=module <<'ECOV2_INVENTORY'
+          import {readFileSync,appendFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
+          const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024});
+          const inv=policy.inventory(id,git('rev-parse','HEAD').trim(),git('rev-parse','HEAD^{tree}').trim(),git('ls-tree','-z','HEAD','--','tools/economy-v2-standalone'));
+          policy.applicability(id,inv);
+          appendFileSync(process.env.GITHUB_OUTPUT,'inventory='+JSON.stringify(inv)+'\n');
+          ECOV2_INVENTORY
       - name: Discover test ownership
         run: node tools/ci-discovery.mjs
       - name: Check tracked frontend syntax and generated pages
@@ -44,20 +177,20 @@ jobs:
       - name: General backend contracts — deterministic career
         run: npm --prefix backend run test:contracts -- general-source
       - name: Economy V2 S0 structural preflight (3943702941)
-        if: github.event.pull_request.number == 1077
+        if: github.event.pull_request.number == 1078
         run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 3943702941 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-3943702941.json"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
+        if: ${{ always() && github.event.pull_request.number == 1078 }}
         with:
           name: ecov2-s0-3943702941
           path: ${{ runner.temp }}/ecov2-s0-3943702941.json
           if-no-files-found: error
           retention-days: 7
       - name: Economy V2 S0 structural preflight (1268400334)
-        if: github.event.pull_request.number == 1077
+        if: github.event.pull_request.number == 1078
         run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1268400334 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1268400334.json"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
+        if: ${{ always() && github.event.pull_request.number == 1078 }}
         with:
           name: ecov2-s0-1268400334
           path: ${{ runner.temp }}/ecov2-s0-1268400334.json
@@ -98,10 +231,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Economy V2 S0 structural preflight (52841542)
-        if: github.event.pull_request.number == 1077
+        if: github.event.pull_request.number == 1078
         run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
+        if: ${{ always() && github.event.pull_request.number == 1078 }}
         with:
           name: ecov2-s0-52841542
           path: ${{ runner.temp }}/ecov2-s0-52841542.json
@@ -133,10 +266,10 @@ jobs:
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
       - name: Economy V2 S0 structural preflight (1100082976)
-        if: github.event.pull_request.number == 1077
+        if: github.event.pull_request.number == 1078
         run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
+        if: ${{ always() && github.event.pull_request.number == 1078 }}
         with:
           name: ecov2-s0-1100082976
           path: ${{ runner.temp }}/ecov2-s0-1100082976.json
@@ -167,6 +300,8 @@ jobs:
         run: node tools/ci-general.mjs engine
   browser:
     name: General desktop browser
+    outputs:
+      ecov2_receipt: ${{ steps.ecov2_replay.outputs.receipt }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     container:
@@ -194,7 +329,42 @@ jobs:
       - name: Local navigation, rendering, account access and isolated player reset
         run: node --experimental-strip-types tools/ci-general-browser.mjs
       - name: Economy V2 standalone offline replay
-        run: node tools/economy-v2-standalone/verify-offline-browser.mjs "$EXPECTED_SHA"
+        id: ecov2_replay
+        run: |
+          node --input-type=module <<'ECOV2_REPLAY'
+          import assert from 'node:assert/strict';
+          import {lstatSync} from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {readFileSync,appendFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
+          const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024});
+          const inv=policy.inventory(id,git('rev-parse','HEAD').trim(),git('rev-parse','HEAD^{tree}').trim(),git('ls-tree','-z','HEAD','--','tools/economy-v2-standalone'));
+          const mode=policy.applicability(id,inv);
+          let proof=null;
+          if(mode==='REQUIRED'){
+            const files=policy.trackedFiles(git('ls-tree','-r','-z','HEAD','--','tools/economy-v2-standalone'));
+            for(const [path,sha] of files){
+              const parts=path.split('/');
+              for(let i=1;i<parts.length;i++)assert.ok(lstatSync(parts.slice(0,i).join('/')).isDirectory(),'Non-directory input parent');
+              assert.ok(lstatSync(path).isFile(),'Non-regular input');
+              const bytes=readFileSync(path);
+              assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),sha,'Tracked Economy V2 input mismatch: '+path);
+            }
+            const result=spawnSync(process.execPath,['tools/economy-v2-standalone/verify-offline-browser.mjs',id.revision],{encoding:'utf8',maxBuffer:32*1024*1024});
+            process.stdout.write(result.stdout||'');
+            process.stderr.write(result.stderr||'');
+            if(result.error)throw result.error;
+            assert.equal(result.signal,null);
+            assert.equal(result.status,0,'Economy V2 offline replay failed');
+            proof=policy.replayEvidence(inv,result.stdout);
+          }
+          const record=policy.receipt(id,inv,proof);
+          console.log('ECOV2_GENERAL_POLICY '+JSON.stringify(record));
+          appendFileSync(process.env.GITHUB_OUTPUT,'receipt='+JSON.stringify(record)+'\n');
+          ECOV2_REPLAY
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -226,4 +396,11 @@ jobs:
           const expected = ['backend','browser','engine','runtime','source'];
           assert.deepEqual(Object.keys(needs).sort(), expected);
           for (const name of expected) assert.equal(needs[name].result, 'success', name);
+          import {readFileSync} from 'node:fs';
+          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
+          const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
+          const inv=JSON.parse(needs.source.outputs.ecov2_inventory);
+          const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
+          policy.gate(id,inv,record);
+          console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
           NODE

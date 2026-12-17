@@ -1,10 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {validateGeneral,partitionSite,siteLanes,engineSchedule} from '../tools/ci-general.mjs';
 const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
+
+const economyPolicySource=workflow.split('  ECOV2_POLICY_SOURCE: |\n')[1]?.split('\njobs:')[0].replace(/^    /gm,'');
+const economyPolicy=()=>import('data:text/javascript;base64,'+Buffer.from(economyPolicySource).toString('base64'));
+const economyRepo='FraGioco9/football-conductor',economyHead='494051241d22dda7f3e2ab269db244eeba2eb0a7',economyTree='d338e5a7f6a62b728e09447784542a31f4fd6029';
+const sha=c=>c.repeat(40),digest=c=>c.repeat(64);
+function prFixture(pr=1027,revision=economyHead,headRepo=economyRepo){
+ return {env:{EXPECTED_SHA:revision,GITHUB_REPOSITORY:economyRepo,GITHUB_EVENT_NAME:'pull_request',GITHUB_REF:'refs/pull/'+pr+'/merge'},event:{repository:{full_name:economyRepo},number:pr,action:'synchronize',pull_request:{number:pr,base:{ref:'main',sha:sha('a'),repo:{full_name:economyRepo}},head:{sha:revision,repo:{full_name:headRepo}}}}};
+}
+function replayFixture(inv){
+ const key={revision:inv.revision,tree:inv.tree};
+ return {suite:{...key,totals:{tests:104,passed:104,failed:0,cancelled:0,skipped:0,todo:0},certification:'NOT_CERTIFIED',matrixRows:38,traceSummary:{matrixMapped:38}},replay:{...key,status:'PASS',networkRequests:0,wrongRevisionRejected:true,receipts:1,htmlSha256:digest('a'),exportSha256:digest('b'),reportDigest:digest('c')},closure:{...key,htmlSha256:digest('a'),evidenceDigest:digest('d')}};
+}
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
  assert.match(workflow,/types: \[opened, synchronize, reopened\]/);
@@ -16,16 +30,34 @@ test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/needs: \[source, backend, runtime, engine, browser\]/);
  assert.match(workflow,/if: \$\{\{ always\(\) \}\}/);
 });
-test('native final gate rejects failed, skipped, cancelled and missing lanes',()=>{
+test('native final gate rejects failed, skipped, cancelled and missing lanes',async()=>{
  const script=workflow.split("node --input-type=module <<'NODE'\n")[1]?.split('\n          NODE')[0].replace(/^          /gm,'');
  assert.ok(script);
  const green=Object.fromEntries(['source','backend','runtime','engine','browser'].map(k=>[k,{result:'success'}]));
- const run=needs=>spawnSync(process.execPath,['--input-type=module','-e',script],{env:{...process.env,RESULTS:JSON.stringify(needs)}});
- assert.equal(run(green).status,0);
- for(const lane of Object.keys(green)){
-  for(const result of ['failure','skipped','cancelled','pending',null])assert.notEqual(run({...green,[lane]:{result}}).status,0,lane+' '+result);
-  const missing={...green};delete missing[lane];assert.notEqual(run(missing).status,0,lane);
- }
+ const policy=await economyPolicy(),fixture=prFixture(),id=policy.identity(fixture.env,fixture.event);
+ const inv={revision:economyHead,tree:economyTree,module:null};
+ const record=policy.receipt(id,inv,null);
+ green.source.outputs={ecov2_inventory:JSON.stringify(inv)};
+ green.browser.outputs={ecov2_receipt:JSON.stringify(record)};
+ const dir=mkdtempSync(join(tmpdir(),'ecov2-general-gate-'));
+ try{
+  const path=join(dir,'event.json');writeFileSync(path,JSON.stringify(fixture.event));
+  const run=needs=>spawnSync(process.execPath,['--input-type=module','-e',script],{env:{...process.env,...fixture.env,GITHUB_EVENT_PATH:path,ECOV2_POLICY_SOURCE:economyPolicySource,RESULTS:JSON.stringify(needs)}});
+  assert.equal(run(green).status,0);
+  for(const lane of Object.keys(green)){
+   for(const result of ['failure','skipped','cancelled','pending',null])assert.notEqual(run({...green,[lane]:{result}}).status,0,lane+' '+result);
+   const missing={...green};delete missing[lane];assert.notEqual(run(missing).status,0,lane);
+  }
+  for(const bad of [null,{}, {...record,status:'REQUIRED_PASS'}, {...record,revision:sha('b')}, {...record,tree:sha('b')}, {...record,reason:'skip'}, {...record,pr:1072}]){
+   assert.notEqual(run({...green,browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(bad)}}}).status,0);
+  }
+  assert.notEqual(run({...green,source:{result:'success',outputs:{}}}).status,0);
+  assert.notEqual(run({...green,browser:{result:'success',outputs:{}}}).status,0);
+  const required={...inv,module:sha('c')},pass=policy.receipt(id,required,replayFixture(required));
+  const requiredGreen={...green,source:{result:'success',outputs:{ecov2_inventory:JSON.stringify(required)}},browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(pass)}}};
+  assert.equal(run(requiredGreen).status,0);
+  assert.notEqual(run({...requiredGreen,browser:green.browser}).status,0,'Cannot claim legacy against present module');
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });
 test('general test inventory references canonical owners, not issue changes',()=>{
  const policy=validateGeneral();
@@ -307,4 +339,83 @@ test('BR-10C hosted diagnostic is manual, exact-head and anonymous GET only',asy
   });
   assert.equal(calls,5);assert.equal(result.passed,fault===null);assert.equal(result.checks.filter(r=>r.passed).length,fault===null?5:4);
  }
+});
+
+test('Economy V2 General policy has exactly one reviewed legacy exception and rejects absent or partial required inputs',async()=>{
+ const p=await economyPolicy(),f=prFixture(),id=p.identity(f.env,f.event);
+ const absent=p.inventory(id,economyHead,economyTree,'');
+ assert.equal(p.applicability(id,absent),'LEGACY_NOT_APPLICABLE');
+ assert.equal(p.receipt(id,absent,null).evidence,null);
+ for(const other of [prFixture(1072),prFixture(1077),prFixture(1078),prFixture(2000),prFixture(1027,sha('a')),prFixture(1027,economyHead,'fork/football-conductor')]){
+  const otherId=p.identity(other.env,other.event);
+  assert.throws(()=>p.applicability(otherId,{...absent,revision:otherId.revision}));
+  assert.equal(p.applicability(otherId,{...absent,revision:otherId.revision,module:sha('c')}),'REQUIRED');
+ }
+ assert.throws(()=>p.applicability(id,{...absent,tree:sha('a')}));
+ assert.throws(()=>p.inventory(id,sha('a'),economyTree,''));
+ assert.throws(()=>p.inventory(id,economyHead,'bad',''));
+ for(const listing of ['bad','100644 blob '+sha('a')+'\ttools/economy-v2-standalone\0','040000 tree '+sha('a')+'\ttools/economy-v2-standalone\n']){
+  assert.throws(()=>p.inventory(id,economyHead,economyTree,listing));
+ }
+ for(const changed of [{...f.event,number:1072},{...f.event,action:'edited'},{...f.event,repository:{full_name:'wrong/repo'}},{...f.event,pull_request:{...f.event.pull_request,base:{...f.event.pull_request.base,ref:'dev'}}}]){
+  assert.throws(()=>p.identity(f.env,changed));
+ }
+ assert.throws(()=>p.identity({...f.env,GITHUB_EVENT_NAME:'schedule'},f.event));
+ assert.throws(()=>p.identity({...f.env,EXPECTED_SHA:'bad'},f.event));
+ for(const eventName of ['push','workflow_dispatch']){
+  const env={...f.env,GITHUB_EVENT_NAME:eventName,GITHUB_SHA:economyHead,GITHUB_REF:'refs/heads/main'};
+  const event={repository:{full_name:economyRepo},ref:env.GITHUB_REF,after:economyHead};
+  const nonPR=p.identity(env,event);
+  assert.throws(()=>p.applicability(nonPR,absent));
+  assert.equal(p.applicability(nonPR,{...absent,module:sha('c')}),'REQUIRED');
+ }
+ const tree=p.inventory(id,economyHead,economyTree,'040000 tree '+sha('c')+'\ttools/economy-v2-standalone\0');
+ assert.equal(p.applicability(id,tree),'REQUIRED');
+ const lines=p.requiredFiles.map(file=>'100644 blob '+sha('d')+'\ttools/economy-v2-standalone/'+file+'\0');
+ assert.equal(p.trackedFiles(lines.join('')).size,p.requiredFiles.length);
+ assert.throws(()=>p.trackedFiles(lines.slice(1).join('')));
+ assert.throws(()=>p.trackedFiles(lines.join('').replace('100644','120000')));
+ assert.throws(()=>p.trackedFiles(lines.join('')+lines[0]));
+ assert.throws(()=>p.receipt(id,tree,null));
+});
+test('Economy V2 required receipt rejects incomplete, wrong-revision and fabricated replay evidence',async()=>{
+ const p=await economyPolicy(),f=prFixture(2000,sha('a')),id=p.identity(f.env,f.event);
+ const inv={revision:id.revision,tree:sha('b'),module:sha('c')},proof=replayFixture(inv);
+ const log='ECOV2_STANDALONE_SUITE '+JSON.stringify(proof.suite)+'\nECOV2_DESKTOP_FILE_REPLAY '+JSON.stringify(proof.replay)+'\nECOV2_DEPENDENCY_CLOSURE '+JSON.stringify(proof.closure)+'\n';
+ const parsed=p.replayEvidence(inv,log),record=p.receipt(id,inv,parsed);
+ assert.equal(record.status,'REQUIRED_PASS');p.gate(id,inv,record);
+ for(const bad of ['',log+log,log.replace('ECOV2_DESKTOP_FILE_REPLAY','ABSENT'),log.replace('"wrongRevisionRejected":true','"wrongRevisionRejected":false'),log.replace('"networkRequests":0','"networkRequests":1'),log.replace('"tests":104','"tests":103')])assert.throws(()=>p.replayEvidence(inv,bad));
+ for(const mutate of [
+  x=>{x.suite.revision=sha('c')},x=>{x.suite.tree=sha('c')},x=>{x.suite.totals.passed=103},
+  x=>{x.suite.totals.failed=1},x=>{x.suite.totals.skipped=1},x=>{x.suite.totals.cancelled=1},x=>{x.suite.totals.todo=1},
+  x=>{x.suite.certification='CERTIFIED'},x=>{x.suite.traceSummary.matrixMapped=37},
+  x=>{x.replay.status='FAIL'},x=>{x.replay.exportSha256='bad'},x=>{x.closure.htmlSha256=digest('f')}
+ ]){const bad=structuredClone(proof);mutate(bad);assert.throws(()=>p.receipt(id,inv,bad));}
+ assert.throws(()=>p.gate(id,inv,{...record,status:'LEGACY_NOT_APPLICABLE'}));
+ assert.throws(()=>p.gate(id,inv,{...record,version:'unknown'}));
+});
+test('Economy V2 General wiring keeps exact-head execution, strict receipts and four exact-candidate S0 audits',()=>{
+ assert.ok(economyPolicySource);
+ assert.equal((economyPolicySource.match(/pr:1027/g)||[]).length,1);
+ assert.doesNotMatch(economyPolicySource,/pr:1072|pr:1077|pr:1078/);
+ const source=workflow.split('\n  source:\n')[1].split('\n  backend:\n')[0];
+ const browser=workflow.split('\n  browser:\n')[1].split('\n  result:\n')[0];
+ const result=workflow.split('\n  result:\n')[1];
+ assert.match(source,/ecov2_inventory: \$\{\{ steps\.ecov2_inventory\.outputs\.inventory \}\}/);
+ assert.match(browser,/ecov2_receipt: \$\{\{ steps\.ecov2_replay\.outputs\.receipt \}\}/);
+ const step=browser.split('      - name: Economy V2 standalone offline replay\n')[1].split('\n      - ')[0];
+ assert.doesNotMatch(step,/^\s+if:/m);
+ assert.match(step,/spawnSync\(process\.execPath,\['tools\/economy-v2-standalone\/verify-offline-browser\.mjs',id\.revision\]/);
+ assert.match(step,/assert\.equal\(result\.status,0/);
+ assert.match(step,/if\(result\.error\)throw result\.error/);
+ assert.match(step,/policy\.replayEvidence\(inv,result\.stdout\)/);
+ assert.match(result,/policy\.gate\(id,inv,record\)/);
+ for(const seed of ['3943702941','1268400334','52841542','1100082976']){
+  assert.ok(workflow.includes('verify-s0-preflight.mjs '+seed+' "$EXPECTED_SHA"'));
+  const block=workflow.split('      - name: Economy V2 S0 structural preflight ('+seed+')\n')[1].split('\n      - name:')[0];
+  assert.match(block,/if: github\.event\.pull_request\.number == 1078/);
+  assert.ok(block.includes('name: ecov2-s0-'+seed));
+  assert.match(block,/if-no-files-found: error/);
+ }
+ assert.equal((workflow.match(/name: Economy V2 S0 structural preflight/g)||[]).length,4);
 });

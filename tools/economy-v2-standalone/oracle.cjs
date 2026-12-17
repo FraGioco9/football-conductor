@@ -32,3 +32,15 @@ function forecastCash(cash,held,seasons){
  });
 }
 module.exports.forecastCash=forecastCash;
+
+// Independent cubic rank apportionment, including integer residual ordering.
+function positionRewards(pool){
+ const weights=Array.from({length:16},(_,i)=>BigInt(16-i)**3n);
+ const den=weights.reduce((a,b)=>a+b,0n);
+ const out=weights.map(w=>pool*w/den),rem=weights.map(w=>pool*w%den);
+ const order=weights.map((_,i)=>i).sort((a,b)=>rem[a]===rem[b]?a-b:rem[a]>rem[b]?-1:1);
+ const missing=pool-out.reduce((a,b)=>a+b,0n);
+ for(let i=0;i<Number(missing);i++)out[order[i]]++;
+ return out;
+}
+module.exports.positionRewards=positionRewards;
