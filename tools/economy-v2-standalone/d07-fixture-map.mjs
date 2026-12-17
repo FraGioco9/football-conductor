@@ -14,6 +14,7 @@ export const fixtures=[
   ['G1 rejects an insolvent option at its deadline and never charges its sale fee',['D05E','D05G']],
   ['assigning a human to an inactive club does not activate its sporting membership',['D01D','D06A']],
   ['D06H charges extra Academy against one 80% cycle balance',['D06H']],
+  ["D06H freezes the cycle budget at the free Academy review and refreshes it at G8",["D06H"]],
   ['Academy preflight permits the free slot despite debt and rejects stale or paid admissions',['D06E','G0-R-D1']],
   ['V2.28A combines current and deferred indemnities after a consensual early loan return',['D04E','D05E','D05G','D06F']],
   ['F1 matching distinct players; absence of A3 cannot pass',['D06D']],

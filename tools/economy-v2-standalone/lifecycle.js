@@ -913,12 +913,12 @@ function applyCommand(s,e,prepared){
  }
  return fx;
 }
-const budgetedManagementKinds=new Set(["ACADEMY_SIGN","RENEW","AUCTION_BID"]);
+const budgetedManagementKinds=new Set(["ACADEMY_INTRO","ACADEMY_SIGN","RENEW","AUCTION_BID"]);
 function managementEmergency(s,id){
  return physical(s,id)<18&&futurePhysical(s,id)<18;
 }
 function managementBudgetBefore(s,e){
- if(e.actor!=="AI"||(!budgetedManagementKinds.has(e.kind)&&!(e.kind==="ACADEMY_INTRO"&&e.free===false)))return null;
+ if(e.actor!=="AI"||!budgetedManagementKinds.has(e.kind))return null;
  const c=club(s,e.club);
  const day=1+7*Math.floor((s.day-1)/7),spendable=coverage(s,c.id).spendable;
  const active=c.managementBudget;

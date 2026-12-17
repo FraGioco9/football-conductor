@@ -570,3 +570,40 @@ test("V2.28A combines current and deferred indemnities after a consensual early 
  assert.equal(W.dispatch(after,terminate).status,"REPLAY");
  assert.equal(booked.players[0].owner,"c");
 });
+
+test("D06H freezes the cycle budget at the free Academy review and refreshes it at G8",()=>{
+ const s=worldFixture(),base=s.players[0],club=s.clubs[0];
+ club.management="AI";
+ for(let i=1;i<18;i++)s.players.push({...structuredClone(base),id:"owned-"+i,numericId:i+1,registered:false});
+ const cost=BigInt(C.config.economy.academyCosts[4]),initial=cost*6n/5n;
+ s.coverageByDay=Array.from({length:7},(_,i)=>({day:i+1,complete:true}));
+ s.rights.push({id:"income",club:"c",season:1,irrevocable:true,credited:false,
+  availableAt:C.instant(1,1),amount:cost*3n});
+ club.cash+=initial-W.coverage(s,"c").spendable;
+ assert.equal(W.coverage(s,"c").spendable,initial);
+ const introduce=(state,free)=>{
+  const e=command(state,"ACADEMY_INTRO",{actor:"AI",club:"c",tier:5,free});
+  const player={...structuredClone(base),id:free?"free-academy":"extra-academy",numericId:free?101:102,
+   owner:null,sportingClub:null,contract:null,registered:false,everContract:false};
+  return W.dispatch(state,e,{kind:"academy-introduction",eventId:e.id,revision:state.revision,player});
+ };
+ const first=introduce(s,true);
+ assert.equal(first.status,"APPLIED");
+ const credited=W.dispatch(first.state,command(first.state,"CREDIT_RIGHT",{actor:"SYSTEM",right:"income"}));
+ assert.equal(credited.status,"APPLIED");
+ assert.throws(()=>introduce(credited.state,false),/P4 cycle budget/);
+ assert.deepEqual(credited.state.clubs[0].managementBudget,{season:1,day:1,initial,committed:0n});
+ let current=credited.state;
+ for(let day=1;day<8;day++){
+  const e=command(current,"ADVANCE_DAY",{actor:"SYSTEM",at:C.instant(1,day+1)});
+  const players=current.players.filter(p=>p.introduced.day<=day)
+   .map(p=>({id:p.id,beforeIdentity:p.progressionIdentity,attributes:p.attributes,privateProgression:{}}));
+  const result=W.dispatch(current,e,{kind:"daily-progression",eventId:e.id,revision:current.revision,players});
+  assert.equal(result.status,"APPLIED");
+  current=result.state;
+ }
+ const nextBudget=W.coverage(current,"c").spendable;
+ const next=introduce(current,false);
+ assert.equal(next.status,"APPLIED");
+ assert.deepEqual(next.state.clubs[0].managementBudget,{season:1,day:8,initial:nextBudget,committed:cost});
+});
