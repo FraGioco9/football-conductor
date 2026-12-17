@@ -10,7 +10,8 @@ const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import
 
 const economyPolicySource=workflow.split('  ECOV2_POLICY_SOURCE: |\n')[1]?.split('\njobs:')[0].replace(/^    /gm,'');
 const economyPolicy=()=>import('data:text/javascript;base64,'+Buffer.from(economyPolicySource).toString('base64'));
-const economyRepo='FraGioco9/football-conductor',economyHead='494051241d22dda7f3e2ab269db244eeba2eb0a7',economyTree='d338e5a7f6a62b728e09447784542a31f4fd6029';
+const economyRepo='FraGioco9/football-conductor',economyHead='b536a0c14b70193c8602261a874c1568d0069a37',economyTree='44bc29a8f8fb4150fc00fbfa242782cd280c387b';
+const retiredEconomyHead='494051241d22dda7f3e2ab269db244eeba2eb0a7',retiredEconomyTree='d338e5a7f6a62b728e09447784542a31f4fd6029';
 const sha=c=>c.repeat(40),digest=c=>c.repeat(64);
 function prFixture(pr=1027,revision=economyHead,headRepo=economyRepo){
  return {env:{EXPECTED_SHA:revision,GITHUB_REPOSITORY:economyRepo,GITHUB_EVENT_NAME:'pull_request',GITHUB_REF:'refs/pull/'+pr+'/merge'},event:{repository:{full_name:economyRepo},number:pr,action:'synchronize',pull_request:{number:pr,base:{ref:'main',sha:sha('a'),repo:{full_name:economyRepo}},head:{sha:revision,repo:{full_name:headRepo}}}}};
@@ -346,6 +347,25 @@ test('Economy V2 General policy has exactly one reviewed legacy exception and re
  const absent=p.inventory(id,economyHead,economyTree,'');
  assert.equal(p.applicability(id,absent),'LEGACY_NOT_APPLICABLE');
  assert.equal(p.receipt(id,absent,null).evidence,null);
+ const accepted=p.receipt(id,absent,null);
+ p.gate(id,absent,accepted);
+ // Rotation is exclusive, not additive. Reject the retired pair and both
+ // mixed pairs at applicability, receipt creation and the aggregate gate.
+ for(const [revision,tree] of [[retiredEconomyHead,retiredEconomyTree],[retiredEconomyHead,economyTree],[economyHead,retiredEconomyTree]]){
+  const retired=prFixture(1027,revision),retiredId=p.identity(retired.env,retired.event);
+  const retiredInv=p.inventory(retiredId,revision,tree,'');
+  const staleRecord={...accepted,...retiredId,...retiredInv};
+  assert.throws(()=>p.applicability(retiredId,retiredInv),'retired or mixed exact tuple must fail');
+  assert.throws(()=>p.receipt(retiredId,retiredInv,null));
+  assert.throws(()=>p.gate(retiredId,retiredInv,staleRecord));
+  const present={...retiredInv,module:sha('c')};
+  assert.equal(p.applicability(retiredId,present),'REQUIRED');
+  assert.throws(()=>p.receipt(retiredId,present,null));
+  const required=p.receipt(retiredId,present,replayFixture(present));
+  assert.equal(required.status,'REQUIRED_PASS');
+  p.gate(retiredId,present,required);
+ }
+ assert.throws(()=>p.gate(id,absent,{...accepted,revision:retiredEconomyHead,tree:retiredEconomyTree}));
  for(const other of [prFixture(1072),prFixture(1077),prFixture(2000),prFixture(1027,sha('a')),prFixture(1027,economyHead,'fork/football-conductor')]){
   const otherId=p.identity(other.env,other.event);
   assert.throws(()=>p.applicability(otherId,{...absent,revision:otherId.revision}));
@@ -398,6 +418,9 @@ test('Economy V2 General wiring keeps exact-head execution, strict receipts and 
  assert.ok(economyPolicySource);
  assert.equal((economyPolicySource.match(/pr:1027/g)||[]).length,1);
  assert.doesNotMatch(economyPolicySource,/pr:1072|pr:1077/);
+ assert.ok(economyPolicySource.includes("revision:'"+economyHead+"',tree:'"+economyTree+"'"));
+ assert.ok(!economyPolicySource.includes(retiredEconomyHead));
+ assert.ok(!economyPolicySource.includes(retiredEconomyTree));
  const source=workflow.split('\n  source:\n')[1].split('\n  backend:\n')[0];
  const browser=workflow.split('\n  browser:\n')[1].split('\n  result:\n')[0];
  const result=workflow.split('\n  result:\n')[1];
