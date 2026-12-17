@@ -32,9 +32,10 @@ export function scoreObservableAlternatives(view,alternatives){
  const legalXI=squad.filter(p=>p.registered).length;
  const prospective=squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
  const facts=matchingFacts(squad),retention=matchingFacts(prospective);
- const eligible=alternatives.filter(a=>typeof a.cost==='bigint'&&a.cost>=0n);
+ const eligible=alternatives.map(a=>({...a,comparison:a.comparableCost??a.cost}))
+  .filter(a=>typeof a.comparison==='bigint'&&a.comparison>=0n);
  const minByKind=new Map(),groups=new Map();
- for(const a of eligible)if(!minByKind.has(a.kind)||a.cost<minByKind.get(a.kind))minByKind.set(a.kind,a.cost);
+ for(const a of eligible)if(!minByKind.has(a.kind)||a.comparison<minByKind.get(a.kind))minByKind.set(a.kind,a.comparison);
  for(const a of eligible){
   const p=view.players.find(q=>q.id===a.player);
   if(!p||!p.available)continue;
@@ -53,7 +54,7 @@ export function scoreObservableAlternatives(view,alternatives){
    const other=scouting(q,p.primaryRole);
    return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
   });
-  const score=E.exactF1({...quality,before,after,age:p.age,cost:a.cost,minCost:minByKind.get(a.kind),useful,unmet:unmet.length});
+  const score=E.exactF1({...quality,before,after,age:p.age,cost:a.comparison,minCost:minByKind.get(a.kind),useful,unmet:unmet.length});
   const key=JSON.stringify([a.player,a.kind]);
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push({id:a.id,guard:true,usefulGain:after>before||qualityGain,

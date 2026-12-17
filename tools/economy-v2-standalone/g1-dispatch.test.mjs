@@ -328,3 +328,22 @@ test('a third-party transfer agreed during a simple loan settles after the G1 re
  assert.equal(balance(opened.state,borrower)-balance(closed.state,borrower)-participation(borrower),0n);
  assert.equal((await replaySynthetic(ready,[settle,open],await digest(opened.state))).status,'MATCH');
 });
+
+test('D07/D01E rejects duplicate seals, duplicate cup members and outsiders in finals',async()=>{
+ const {state}=await fixture(),original=state.knockoutClose;
+ const duplicateTie=structuredClone(original);
+ duplicateTie.resolutions.push(duplicateTie.resolutions[0]);
+ assert.throws(()=>projectMembership(duplicateTie),/duplicate competition or tie evidence/);
+ const duplicateTable=structuredClone(original);
+ duplicateTable.domestic[1]=duplicateTable.domestic[0];
+ assert.throws(()=>projectMembership(duplicateTable),/duplicate competition or tie evidence/);
+ const duplicateMember=structuredClone(original);
+ duplicateMember.cups[0].rows[2].id=duplicateMember.cups[0].rows[1].id;
+ assert.throws(()=>projectMembership(duplicateMember),/sealed cup member inventory/);
+ const outsider=structuredClone(original);
+ const cup=outsider.cups[0];
+ const final=outsider.resolutions.find(([key])=>key===cup.id+':final:final')[1];
+ final.opponents[1]='IT-outsider';
+ assert.throws(()=>projectMembership(outsider),/sealed cup finalist membership/);
+ assert.equal(projectMembership(original).status,'PROJECTED');
+});

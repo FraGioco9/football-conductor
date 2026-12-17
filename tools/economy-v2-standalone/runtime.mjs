@@ -209,6 +209,12 @@ function contractReviewCost(annual,term,startDay,held=0n){
  return C.ceil(C.wageUnits(annual,56-startDay),1100n)+annual*BigInt(term-1)+held;
 }
 
+// F1 compares only new binding costs through S+1; full-term exposure is
+// retained separately for D06F and is not the F1 normalization denominator.
+function incrementalReviewCost(binding){
+ return (binding.held??0n)+C.ceil(binding.delta0??0n,1100n)+C.ceil(binding.delta1??0n,1100n);
+}
+
 export function prepareManagementAlternatives(state,clubId,at,order){
  W.verifyState(state);
  const view=W.publicView(state,clubId),club=state.clubs.find(c=>c.id===clubId);
@@ -260,7 +266,7 @@ export function prepareManagementAlternatives(state,clubId,at,order){
    need(units,'management reservation evidence');
    const cost=contractReviewCost(annual,term,units.at.day,units.held);
    const id=kind+':'+p.id+':'+term;
-   allowed.push({id,player:p.id,kind,term,annual,cost,coverageUse:spend});
+   allowed.push({id,player:p.id,kind,term,annual,cost,comparableCost:incrementalReviewCost(units),coverageUse:spend});
    commands.set(id,quoteEvent?[quoteEvent,command]:[command]);
   }
  }
@@ -356,7 +362,7 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   const cost=bound.contract?contractReviewCost(bound.contract.annual,bound.contract.term,bound.at.day,bound.held):
    C.ceil(bound.delta0??0n,1100n)+(bound.held??0n);
   const id=kind+':'+player.id;
-  candidates.push({id,player:player.id,kind,cost,coverageUse,sellerBenefit});
+  candidates.push({id,player:player.id,kind,cost,comparableCost:incrementalReviewCost(bound),coverageUse,sellerBenefit});
   commands.set(id,path);
  }
  return {buyerView,sellerView,candidates,commands};

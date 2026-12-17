@@ -192,6 +192,8 @@ test('D07/D06F scores all contract seasons while keeping the coverage horizon',(
  // On day 8 this bid starts at G10, leaving 46 paid days and four full seasons.
  assert.equal(five.cost,(five.annual*266n+54n)/55n);
  assert.ok(five.coverageUse<five.cost);
+ // The F1 comparator uses G10–G55 and S2, not the remaining three years.
+ assert.equal(five.comparableCost,(five.annual*46n+54n)/55n+five.annual);
 });
 
 test('D07/D06F prefers the age-band term only on equivalent offers',()=>{
@@ -202,4 +204,16 @@ test('D07/D06F prefers the age-band term only on equivalent offers',()=>{
  assert.equal(scoreObservableAlternatives(view,[short,preferred]).id,'z');
  assert.equal(scoreObservableAlternatives(view,[short]).id,'a');
  assert.equal(scoreObservableAlternatives(view,[short,{...preferred,cost:200n}]).id,'a');
+});
+
+test('D07/G0-R-F1 normalizes incremental cost without replacing full-term exposure',()=>{
+ const {state}=fixture(),player=state.players[0];
+ const view=globalThis.ECOV2_WORLD.publicView(state,'buyer');
+ const a={id:'a',kind:'free',player:player.id,term:3,cost:300n,comparableCost:200n,coverageUse:200n};
+ const b={...a,id:'b',term:5,cost:500n};
+ const result=scoreObservableAlternatives(view,[b,a]);
+ assert.equal(result.id,'a');
+ const lower={...b,comparableCost:100n};
+ assert.equal(scoreObservableAlternatives(view,[a,lower]).id,'b');
+ assert.equal(scoreObservableAlternatives(view,[a,{...b,cost:100n}]).id,'a');
 });

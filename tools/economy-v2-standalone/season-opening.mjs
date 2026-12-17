@@ -14,6 +14,7 @@ export function projectMembership(close){
  need(close?.scope===scope&&close.domestic?.length===16&&close.cups?.length===2,'sealed season evidence');
  const tables=new Map(close.domestic.map(d=>[d.id,d.rows]));
  const ties=new Map(close.resolutions);
+ need(tables.size===16&&ties.size===close.resolutions.length,'duplicate competition or tie evidence');
  const divisions=[],imbalances=[];
  const cups=new Map([['int-1',[]],['int-2',[]]]);
  const holders=new Map(close.cups.map(cup=>[cup.id,cup.titleholder]));
@@ -22,6 +23,13 @@ export function projectMembership(close){
   const final=ties.get(cup.id+':final:final');
   need(final&&['DECIDED','DOUBLE_ELIMINATION','NO_ADVANCER'].includes(final.kind)&&
    final.winner===cup.titleholder,'sealed cup title outcome');
+  const members=new Set(cup.rows.map(row=>row.id));
+  const ranks=new Set(cup.rows.map(row=>row.rank));
+  need(cup.rows.length===24&&members.size===24&&ranks.size===24&&cup.rows.every(row=>
+   typeof row.id==='string'&&countries.includes(row.id.split('-')[0])&&
+   Number.isInteger(row.rank)&&row.rank>=1&&row.rank<=24&&Number.isInteger(row.band)&&row.band>=0&&row.band<=5),
+   'sealed cup member inventory');
+  need(Array.isArray(final.opponents)&&final.opponents.every(id=>members.has(id)),'sealed cup finalist membership');
   const champions=cup.rows.filter(row=>row.band===0);
   need(final.kind==='DECIDED'?
    typeof final.winner==='string'&&final.opponents.length===2&&new Set(final.opponents).size===2&&
