@@ -25,7 +25,8 @@ import {inboxRoute,listInbox,getInboxMessage,setInboxRead,sessionInboxCount,inbo
 export interface PlayerEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string;PLAYER_VERIFICATION_DELIVERY?:VerificationDelivery;PLAYER_RESET_DELIVERY?:VerificationDelivery}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Response>{
- const path=new URL(request.url).pathname;
+ const url=new URL(request.url);
+ const path=url.pathname;
  const inbox=inboxRoute(path);
  const coach=coachNonEconomicRoute(path);
  const invitation=coachInvitationRoute(path);
@@ -38,7 +39,7 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
   const c=await resolveAccountConfiguration(request,env,'player_unavailable'),db=requireDatabase(env.DB),now=Math.floor(Date.now()/1000);
   if(method==='POST'||request.headers.has('Origin'))requireMutationOrigin(request.headers.get('Origin'),c.origin);
   const cookieName=c.cookie,token=readSessionCookie(request,cookieName);
-  const unexpectedQuery=!!new URL(request.url).search;
+  const unexpectedQuery=!!url.search;
   if(unexpectedQuery&&isPublicAccountCommand(path))throw new ApiError(422,'invalid_account_request');
   const set=(value:string,clear=false)=>`${cookieName}=${value}; ${c.flags}; Max-Age=${clear?0:2592000}`;
   if(path==='/api/account/password-reset/request'){
@@ -126,7 +127,6 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    return json(200,await disableCoachRenewal(db,session,coach.contractId,Number(body.expectedVersion),now));
   }
   if(inbox){
-   const url=new URL(request.url);
    if(inbox.write&&inbox.id){
     await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
     return json(200,await setInboxRead(db,session,inbox.id,url,await readJsonBody(request),now));
