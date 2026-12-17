@@ -32,6 +32,12 @@ export const fixtures=[
   ['D07/D05F rejects a one-CC cash fault, a moved guarantee and an inactive opening balance',['D05F','D07C']],
   ['S0 canonical primary target witness leaves D05F unevaluated',['D02E','D05F','D07C']],
  ]],
+ ['genesis-population.test.mjs',[
+  ['D07/D01A checks all 320 opening ranks, status brackets and active membership',['D01A','D01C']],
+  ['D07/D02A-D02D checks all opening role, age and tier quotas',['D02A','D02C','D02D']],
+  ['D07/D02B verifies bounded canonical opening samples and provenance for all primary roles',['D02B','G0-R-C1']],
+  ['D07/D02G checks opening contract durations and unsponsored salary anchors',['D02G']],
+ ]],
  ['knockout-adapter.test.mjs',[
   ['D07/D04B rejects a malformed administrative league receipt before seeding',['D04B','G0-R-B1']],
   ['D07/D04C preserves bye advancement and both finalist rewards without a title',['D04C','G0-R-B1']],
@@ -51,6 +57,7 @@ export const fixtures=[
 ];
 
 export const limits={
+ D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distributions remain NOT RUN.',
  D02E:'Four approved seeds are blocked with an empty retained inventory.',
  D05F:'Generated-population admission remains NOT RUN.',
  D07C:'Full S0 generated-population certification remains open.',
