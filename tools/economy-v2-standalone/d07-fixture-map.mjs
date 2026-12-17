@@ -54,6 +54,7 @@ export const fixtures=[
   ['D07/D03B freezes the ordinary transfer salary with its previous-wage floor',['D03B']],
   ['D07/D06G only books a beneficial exit with existing positional cover',['D06G']],
   ['D07/D06G reserves positional depth for a binding exit',['D06G']],
+  ['D07/D06A protects seller depth across binding transfers and loans',['D06A','G0-R-F1']],
   ['H2H proxy confirms a lawful transfer with an independent seller check',['D06A','D06C','G0-R-F1']],
   ['private aptitude and progression perturbations leave equal guard inputs and policy decisions unchanged',['D06B']],
  ]],

@@ -120,3 +120,15 @@ test('D07/D06G reserves positional depth for a binding exit',async()=>{
  assert.equal(second.status,'NO_OP');
  assert.equal(second.state.pending.length,1);
 });
+
+test('D07/D06A protects seller depth across binding transfers and loans',async()=>{
+ for(const kind of ['transfer','loan','loan-option']){
+  const {state,clock}=fixture();
+  const first=await reviewBilateralAndApply(state,'buyer','seller',clock,kind);
+  assert.equal(first.status,'APPLIED',kind);
+  const second=await reviewBilateralAndApply(first.state,'buyer','seller',
+   {...clock,order:first.state.lastOrder+1},'transfer');
+  assert.equal(second.status,'NO_OP',kind);
+  assert.equal(second.state,first.state);
+ }
+});

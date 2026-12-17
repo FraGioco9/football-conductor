@@ -273,6 +273,13 @@ function proxyTermOrder(age,requests){
 // Builds a complete, revision-bound sequence with the closed reducer.
 // The policy gets two independently scoped public views and a comparison
 // row only after both parties and the actual reservation have been checked.
+function departureReviewView(state,clubId){
+ const view=W.publicView(state,clubId);
+ const departing=new Set(state.pending.filter(x=>x.binding&&
+  ['termination','transfer','loan-start'].includes(x.kind)).map(x=>x.player));
+ return {...view,players:view.players.filter(p=>p.sportingClub!==clubId||!departing.has(p.id))};
+}
+
 export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
  W.verifyState(state);
  const buyer=state.clubs.find(c=>c.id===buyerId),seller=state.clubs.find(c=>c.id===sellerId);
@@ -282,7 +289,7 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   at>=state.lastAt&&at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
   Number.isSafeInteger(order)&&order>state.lastOrder&&Number.isSafeInteger(order+3),'H2H review clock');
  const scopedView=id=>{
-  const v=W.publicView(state,id);
+  const v=departureReviewView(state,id);
   return {...v,players:v.players.map(p=>p.owner===id?p:{...p,annual:null,endSeason:null})};
  };
  const buyerView=scopedView(buyerId),sellerView=scopedView(sellerId),candidates=[],commands=new Map();
@@ -349,9 +356,7 @@ export function prepareExitReview(state,clubId,clock){
  need(c.active&&[1,8,15,22,29,36,43,50].includes(state.day)&&at>=state.lastAt&&
   at>=C.instant(state.season,state.day)&&at<C.instant(state.season,state.day+1)&&
   Number.isSafeInteger(order)&&order>state.lastOrder,'exit review authority');
- const departing=new Set(state.pending.filter(x=>x.binding&&x.club===clubId&&x.kind==='termination').map(x=>x.player));
- const publicView=W.publicView(state,clubId);
- const view={...publicView,players:publicView.players.filter(p=>!departing.has(p.id))};
+ const view=departureReviewView(state,clubId);
  const rows=[],commands=new Map();
  if(state.day===55)return {view,rows,commands};
  for(const p of state.players){
