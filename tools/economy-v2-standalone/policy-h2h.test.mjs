@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
 import {dispatchSynthetic,prepareBilateralReview} from './runtime.mjs';
-import {reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
+import {departureIsCovered,reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
 
 const C=globalThis.ECOV2;
 function fixture(){
@@ -168,4 +168,16 @@ test('D07/D06A protects legal XI across a binding deregistration',async()=>{
  assert.equal(review.status,'APPLIED');
  const player=booked.state.players.find(p=>p.id===review.state.pending.at(-1).player);
  assert.equal(player.registered,false);
+});
+
+test('D07/D06A protects registered role coverage even with eleven players remaining',()=>{
+ const {state}=fixture();
+ const keeper=state.players.find(p=>p.primaryRole==='GK');
+ const extra=state.players.at(-1);
+ const reserveStriker=state.players.find((p,index)=>index>=11&&p.primaryRole==='ST');
+ extra.primaryRole='GK';
+ state.players.forEach((p,index)=>{p.registered=index<11||p===reserveStriker;});
+ const view=globalThis.ECOV2_WORLD.publicView(state,'seller');
+ assert.equal(view.players.filter(p=>p.registered&&p.id!==keeper.id).length,11);
+ assert.equal(departureIsCovered(view,keeper.id),false);
 });

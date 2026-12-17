@@ -57,6 +57,7 @@ export const fixtures=[
   ['D07/D06A protects seller depth across binding transfers and loans',['D06A','G0-R-F1']],
   ['D07/D06A protects seller depth across a binding early loan return',['D06A','D06F','G0-R-F1']],
   ['D07/D06A protects legal XI across a binding deregistration',['D06A','G0-R-F1']],
+  ['D07/D06A protects registered role coverage even with eleven players remaining',['D06A','G0-R-F1']],
   ['H2H proxy confirms a lawful transfer with an independent seller check',['D06A','D06C','G0-R-F1']],
   ['private aptitude and progression perturbations leave equal guard inputs and policy decisions unchanged',['D06B']],
  ]],

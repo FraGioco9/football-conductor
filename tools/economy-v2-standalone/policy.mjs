@@ -68,8 +68,10 @@ export function departureIsCovered(view,playerId){
  const leaving=squad.find(p=>p.id===playerId);
  if(!leaving)return false;
  const rest=squad.filter(p=>p.id!==playerId);
- const legal=rows=>rows.filter(p=>p.registered).length;
- if(legal(rest)<Math.min(11,legal(squad)))return false;
+ const registered=squad.filter(p=>p.registered);
+ const retained=registered.filter(p=>p.id!==playerId);
+ if(retained.length<Math.min(11,registered.length))return false;
+ if(leaving.registered&&matchingFacts(retained).first<matchingFacts(registered).first)return false;
  const before=matchingFacts(squad),after=matchingFacts(rest);
  return after.first===before.first&&after.depth>=before.depth;
 }
