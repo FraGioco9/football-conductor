@@ -37,19 +37,13 @@ test('D05F rejects a duplicate player and a substituted participation guarantee'
  assert.throws(()=>auditGenesisFinance(rights),/participation authority/);
 });
 
-test('S0 canonical primary target witness leaves D05F unevaluated',async()=>{
- const {digest,prepareGenesis}=await import('./genesis.mjs');
+test('S0 evidence preserves a preparation failure without claiming D05F',async()=>{
+ const {digest}=await import('./genesis.mjs');
  const {makeGenesisEvidence}=await import('./genesis-evidence.mjs');
- const seed=52841542,players=[];
- const inventory={scope,kind:'synthetic-retained-inventory',complete:true,players,inventoryDigest:await digest(players)};
- const result=await prepareGenesis(seed,inventory,{scope,slotIds:[]},{stopAtFirstTargetBlock:true});
- const evidence=await makeGenesisEvidence(seed,'fixture-revision',result);
+ const r={status:'BLOCKED',stage:'PLAYER_PROFILE',reason:'invalid canonical profile',slot:'BR-1/007'};
+ const evidence=await makeGenesisEvidence(52841542,'fixture-revision',r);
  assert.equal(evidence.preparation.status,'BLOCKED');
- assert.equal(evidence.primaryTarget.maximum,90);
- assert.equal(evidence.primaryTarget.totalSlots,5888);
- assert.ok(evidence.primaryTarget.observedCount<5888);
- assert.ok(evidence.primaryTarget.referenceWitness.target>90);
- assert.equal(evidence.primaryTarget.unattainableSlots,null);
+ assert.equal(evidence.preparation.slot,'BR-1/007');
  assert.equal(evidence.finance.status,'NOT RUN');
  assert.equal(evidence.finance.rows,null);
  assert.equal(evidence.manifestDigest,null);

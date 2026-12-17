@@ -14,6 +14,6 @@ const {digest,prepareGenesis}=await import('./genesis.mjs');
 const {makeGenesisEvidence}=await import('./genesis-evidence.mjs');
 const scope='synthetic-CC-only',players=[];
 const inventory={scope,kind:'synthetic-retained-inventory',complete:true,players,inventoryDigest:await digest(players)};
-const result=await prepareGenesis(seed,inventory,{scope,slotIds:[]},{stopAtFirstTargetBlock:mode!=='--full-cohort'});
+const result=await prepareGenesis(seed,inventory,{scope,slotIds:[]});
 process.stdout.write(globalThis.ECOV2_EXT.serialize(await makeGenesisEvidence(seed,expected,result))+'\n');
 if(result.status!=='SYNTHETIC_ADMISSION_ARITHMETIC_OK')process.exitCode=2;

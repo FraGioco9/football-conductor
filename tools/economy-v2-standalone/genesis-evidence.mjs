@@ -26,19 +26,12 @@ export async function makeGenesisEvidence(seed,revision,result){
  const cohort=result.cohortEvidence??null;
  const admission=result.admission;
  const body={
-  schema:'ecov2-s0-evidence-v1',
+  schema:'ecov2-s0-evidence-v2',
   scope,seed,revision,
   certification:'NOT_CERTIFIED',
   preparation:{status:result.status,stage:result.stage??'ADMISSION',
    reason:result.reason,slot:result.slot??null,detail:result.detail??null},
   cohort,
-  primaryTarget:{
-   status:result.stage==='PRIMARY_TARGET'?'BLOCKED':admission?'CHECKED':'NOT RUN',
-   maximum:result.maximumPrimaryTarget??null,
-   observedCount:result.observedCount??cohort?.observations??null,totalSlots:result.totalSlots??cohort?.observations??null,
-   referenceWitness:result.referenceWitness??null,
-   unattainableSlots:result.unattainable??null,
-  },
   finance:financeEvidence(result),
   manifestDigest:result.manifestDigest??null,
  };

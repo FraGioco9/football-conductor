@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COUNTRIES} from '../../backend/src/players-generator-core.mjs';
-import {bootstrapClubs,digest,prepareNewPlayer,seasonalFactor} from './genesis.mjs';
+import {bootstrapClubs,digest,matureReference,prepareNewPlayer,seasonalFactor} from './genesis.mjs';
 
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
 const seed=52841542;
@@ -58,14 +58,14 @@ test('D07/D02B verifies bounded canonical opening samples and provenance for all
   id:'IT-1/'+String(index+1).padStart(3,'0'),club:'IT-1',age:16+index,role,tier:4,
  }));
  for(const [index,slot] of samples.entries()){
-  const reference={referenceOnly:true,age:slot.age,role:slot.role,tier:4,target:65,aptitude:47};
+  const reference=await matureReference(seed,slot,index+1,65);
   const player=await prepareNewPlayer(seed,slot,index+1,'fixture-s0',reference);
   assert.equal(player.primaryRole,slot.role);
   assert.equal(player.age,slot.age);
-  assert.equal(player.developmentAptitude,47);
+  assert.equal(player.developmentAptitude,reference.aptitude);
   assert.equal(player.originTier,4);
   assert.equal(Object.keys(player.attributes).length,20);
-  assert.ok(Object.values(player.attributes).every(value=>Number.isInteger(value)&&value>=1&&value<=95));
+  assert.ok(Object.values(player.attributes).every(value=>Number.isInteger(value)&&value>=1&&value<=(slot.age===16?95:99)));
   assert.ok(player.birthplace&&player.formationClubId);
   assert.ok(nationalityCodes.has(player.nationality));
   if(player.secondaryNationality!==null){
@@ -84,10 +84,25 @@ test('D07/D02B verifies bounded canonical opening samples and provenance for all
   if(index===0){
    const same=await prepareNewPlayer(seed,slot,1,'fixture-s0',reference);
    assert.equal(await digest(same),await digest(player));
-   await assert.rejects(prepareNewPlayer(seed,slot,1,'fixture-s0',{...reference,target:91}),/target outside canonical generator domain/);
+   await assert.rejects(matureReference(seed,slot,1,91),/age-16 target outside canonical generator domain/);
    await assert.rejects(prepareNewPlayer(seed,slot,1,'fixture-s0',{...reference,age:17}),/conditioned maturation reference/);
   }
  }
+});
+
+test('D07/D02E admits a mature profile above both age-16 generation limits',async()=>{
+ const seed=1100082976, slot={id:'BR-2/003',club:'BR-2',age:30,role:'GK',tier:1};
+ const initial=await matureReference(seed,{...slot,age:16},256,85);
+ const reference=await matureReference(seed,slot,256,85);
+ const starter=await prepareNewPlayer(seed,{...slot,age:16},256,'fixture-starter',initial);
+ const player=await prepareNewPlayer(seed,slot,256,'fixture-mature',reference);
+ assert.equal(reference.target,97);
+ assert.equal(Math.round(player.initialSuitability),97);
+ assert.ok(Object.values(player.attributes).some(value=>value>95));
+ assert.ok(Object.entries(player.attributes).every(([key,value])=>value>=starter.attributes[key]&&value<=99));
+ assert.deepEqual(player.privateProgression.identity,{originGeneration:'fixture-mature',playerId:256});
+ assert.equal(player.provenancePayload.maturationDigest,await digest(reference));
+ await assert.rejects(prepareNewPlayer(seed,slot,256,'fixture-mature',{...reference}),/conditioned maturation reference/);
 });
 
 test('D07/D02G checks opening contract durations and unsponsored salary anchors',async()=>{

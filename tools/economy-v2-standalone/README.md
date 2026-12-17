@@ -62,17 +62,17 @@ HOLD or BLOCKED. It does not publish a world or start a campaign.
 node tools/economy-v2-standalone/run-genesis-evidence.mjs <approved-new-seed> <full-commit-sha>
 ```
 
-With empty retained inventory, each reference observation feeds one new profile,
-so a single target above the generator's cap proves that the seed cannot pass.
-The audit reports that reference witness and the number of observations examined.
-Add `--full-cohort` to enumerate all affected slots. Financial admission
-remains NOT RUN when preparation fails. The report excludes private player
-snapshots and carries no D07 certification.
+The generation target is capped at 90 and generated attributes at 95 at
+age 16. The canonical private maturation path advances the reference profile to
+the opening age using the progression rules, including their attribute ceiling
+of 99. The age-16 generation limits do not constrain the mature result.
+References remain within their exact age, role and tier. New players get an
+independent identity and fresh private progression state at S0. Matching gives
+eligible retained players priority within the same empirical strata.
 
-For a nonempty retained inventory, S0 first matches compatible retained
-players to as many above-cap slots as possible. It then completes the
-assignment for all other retained players, preserving every occupied
-above-cap slot. Any remaining above-cap slot still blocks preparation.
+The audit counts mature reference profiles above the age-16 target limit and
+excludes private player snapshots. Financial admission remains NOT RUN when
+preparation fails. The report carries no D07 certification.
 
 When preparation reaches D05F, the evidence report includes each active
 club's economic status, division and annual wages grouped by contract expiry.

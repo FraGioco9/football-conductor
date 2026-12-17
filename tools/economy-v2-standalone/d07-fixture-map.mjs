@@ -31,12 +31,13 @@ export const fixtures=[
  ['genesis-finance.test.mjs',[
   ['D07/D05F compares every club to an independent opening cash forecast',['D05F','D07C']],
   ['D07/D05F rejects a one-CC cash fault, a moved guarantee and an inactive opening balance',['D05F','D07C']],
-  ['S0 canonical primary target witness leaves D05F unevaluated',['D02E','D05F','D07C']],
+  ['S0 evidence preserves a preparation failure without claiming D05F',['D05F','D07C']],
  ]],
  ['genesis-population.test.mjs',[
   ['D07/D01A checks all 320 opening ranks, status brackets and active membership',['D01A','D01C']],
   ['D07/D02A-D02D checks all opening role, age and tier quotas',['D02A','D02C','D02D']],
   ['D07/D02B verifies bounded canonical opening samples and provenance for all primary roles',['D02B','G0-R-C1']],
+  ['D07/D02E admits a mature profile above both age-16 generation limits',['D02E','D07C']],
   ['D07/D02G checks opening contract durations and unsponsored salary anchors',['D02G']],
  ]],
  ['knockout-adapter.test.mjs',[
@@ -63,7 +64,7 @@ export const fixtures=[
 export const limits={
  D01D:'Administrative or automatic reactivation is rejected. Authorized admission remains outside the standalone runtime.',
  D02B:'Fourteen bounded C01 profiles exercise initial invariants. Full-cohort distributions remain NOT RUN.',
- D02E:'Four approved seeds are blocked with an empty retained inventory.',
+ D02E:'An age-30 fixture reaches suitability 97 through canonical maturation. Full S0 population evidence is reported separately.',
  D05F:'Generated-population admission remains NOT RUN.',
  D07C:'Full S0 generated-population certification remains open.',
  D07G:'The desktop file replay has separate Chromium evidence in General.',
