@@ -80,3 +80,18 @@ The standalone finance suite checks all 256 club rows against an independent
 two-season cash forecast. Its fixtures cover the approved Modest D2 stress
 case, the exact coverage boundary, a one-CC shortfall and invalid opening
 inputs. These fixture results do not certify a generated population.
+
+## D07 standalone fixture evidence
+
+Run from the clean exact-head checkout with its pinned canonical sources.
+
+```sh
+node tools/economy-v2-standalone/run-d07-evidence.mjs <full-commit-sha>
+```
+
+The runner executes the standalone suites and writes one JSON report with
+the revision, runtime, 68 trace rows, the 38-behavior subset and named fixture
+results. It exits 2 for a failed suite or a mapped result that was skipped,
+marked TODO or absent. A passing fixture gives partial evidence for its
+mapped decisions. Unmapped decisions remain NOT RUN and A3 remains deferred.
+The report alone does not certify D07.
