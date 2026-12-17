@@ -176,26 +176,6 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: General backend contracts — deterministic career
         run: npm --prefix backend run test:contracts -- general-source
-      - name: Economy V2 S0 structural preflight (3943702941)
-        if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 3943702941 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-3943702941.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1078 }}
-        with:
-          name: ecov2-s0-3943702941
-          path: ${{ runner.temp }}/ecov2-s0-3943702941.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Economy V2 S0 structural preflight (1268400334)
-        if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1268400334 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1268400334.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1078 }}
-        with:
-          name: ecov2-s0-1268400334
-          path: ${{ runner.temp }}/ecov2-s0-1268400334.json
-          if-no-files-found: error
-          retention-days: 7
   backend:
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
@@ -255,16 +235,6 @@ jobs:
         run: node tools/ci-general.mjs runtime
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
-      - name: Economy V2 S0 structural preflight (52841542)
-        if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1078 }}
-        with:
-          name: ecov2-s0-52841542
-          path: ${{ runner.temp }}/ecov2-s0-52841542.json
-          if-no-files-found: error
-          retention-days: 7
   engine:
     name: General match engine
     runs-on: ubuntu-24.04
@@ -369,19 +339,44 @@ jobs:
           path: general-browser-artifacts/crest-uniformity/
           if-no-files-found: error
           retention-days: 7
-      - name: Economy V2 S0 structural preflight (1100082976)
-        if: github.event.pull_request.number == 1078
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1078 }}
+  s0:
+    name: Economy V2 S0 (${{ matrix.seed }})
+    if: github.event.pull_request.number == 1078
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [52841542, 3943702941, 1268400334, 1100082976]
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: ecov2-s0-1100082976
-          path: ${{ runner.temp }}/ecov2-s0-1100082976.json
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Economy V2 S0 structural preflight
+        env:
+          S0_SEED: ${{ matrix.seed }}
+        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs "$S0_SEED" "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-$S0_SEED.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ecov2-s0-${{ matrix.seed }}
+          path: ${{ runner.temp }}/ecov2-s0-${{ matrix.seed }}.json
           if-no-files-found: error
           retention-days: 7
   result:
     name: CI Result
-    needs: [source, backend, runtime, engine, browser]
+    needs: [source, backend, runtime, engine, browser, s0]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -394,11 +389,12 @@ jobs:
           import assert from 'node:assert/strict';
           const needs = JSON.parse(process.env.RESULTS);
           const expected = ['backend','browser','engine','runtime','source'];
-          assert.deepEqual(Object.keys(needs).sort(), expected);
+          assert.deepEqual(Object.keys(needs).sort(), [...expected,'s0'].sort());
           for (const name of expected) assert.equal(needs[name].result, 'success', name);
           import {readFileSync} from 'node:fs';
           const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
           const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
+          assert.equal(needs.s0.result,id.event==='pull_request'&&id.pr===1078?'success':'skipped','four S0 preflights');
           const inv=JSON.parse(needs.source.outputs.ecov2_inventory);
           const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
           policy.gate(id,inv,record);
