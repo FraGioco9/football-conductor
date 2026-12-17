@@ -61,11 +61,25 @@ async function assertReservedCupSlots(page,cup,phaseId,legs){
  assert.equal(new Set(expected.filter(r=>r.key).map(r=>r.matchLink)).size,4*legs.length);
 }
 async function setMatrixDebugSeason(page,season){
- await page.locator('.fc-dev-widget-button').click();
+ const trigger=page.locator('.fc-dev-widget-button'),panel=page.locator('#fc-dev-widget-panel');
+ await trigger.click();
+ await page.waitForFunction(()=>document.querySelector('.fc-dev-widget-button')?.getAttribute('aria-expanded')==='true'&&!document.getElementById('fc-dev-widget-panel')?.hidden);
  const input=page.locator('[data-dev-control="season-number"]');
  await input.fill(String(season));await input.dispatchEvent('change');
  await page.waitForFunction(n=>window.fcDebugEnabled===true&&Number(document.documentElement.dataset.fcDevCurrentSeason)===n,season);
- await page.locator('.fc-dev-widget-button').click();
+ const width=page.viewportSize()?.width;
+ // The mobile bottom sheet intentionally occludes the floating opener.
+ // Exercise the real accessible close control at 390px and keyboard Escape
+ // at 320px, with desktop retaining the original toggle interaction.
+ if(width<=600){
+  if(width<=320)await page.keyboard.press('Escape');
+  else await panel.getByRole('button',{name:'Close Debug Settings',exact:true}).click();
+ }else await trigger.click();
+ await page.waitForFunction(n=>document.querySelector('.fc-dev-widget-button')?.getAttribute('aria-expanded')==='false'&&document.getElementById('fc-dev-widget-panel')?.hidden===true&&document.querySelector('.fc-dev-widget-backdrop')?.hidden===true&&window.fcDebugEnabled===true&&Number(document.documentElement.dataset.fcDevCurrentSeason)===n,season);
+ assert.equal(await panel.isVisible(),false,'Debug panel is dismissed');
+ assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+ assert.equal(await trigger.evaluate(button=>document.activeElement===button),true,'Debug dismissal restores focus to its opener');
+ console.log('INT24_DEBUG_DISMISS_PASS|'+width+'|'+(width<=320?'escape':width<=600?'close-button':'toggle')+'|season='+season);
 }
 const languages={en:"Standings",de:"Tabelle",es:"Clasificación",fr:"Classement",it:"Classifica"};
 let checks=0;

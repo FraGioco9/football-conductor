@@ -48,6 +48,7 @@ const ratio=(a,b)=>{
   const x=light(a),y=light(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 };
 test("static QA server returns404 for absent Admin API without writing headers twice",async()=>{
+ const server=createPublicServer();
  server.listen(0,"127.0.0.1");await once(server,"listening");
  try{
   const response=await fetch("http://127.0.0.1:"+server.address().port+"/api/admin/session");
@@ -56,7 +57,7 @@ test("static QA server returns404 for absent Admin API without writing headers t
 });
 // Independent browser matrices share ONE outer deadline. Separate profiles,
 // loopback servers and mutable delay/barrier state prevent cross-lane leakage.
-const THEME_LANES=['render','history','fixtures','crests','logos'];
+const THEME_LANES=['render','history-layout','history-archive','crests','fixtures','logos'];
 async function runThemeLane(lane,browser,profile,signal){
   const server=createPublicServer();
   let heldCrest=null;
@@ -774,7 +775,7 @@ const devServer=createServer((req,res)=>{
       await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
       console.log("FIXTURES_MOBILE_PASS|"+width+"|"+theme+"|touch menus, arrows, season changes, current round, refresh, empty state, zero completed games, five-language layout");
     }
-    }else if(lane==='history'){
+    }else if(lane==='history-archive'||lane==='history-layout'){
     await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     await cmd('Page.navigate',{url:devOrigin+'/'});
     await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
@@ -782,18 +783,21 @@ const devServer=createServer((req,res)=>{
     // History stays silent while loading and links to the shared Standings view.
     const historyManifest=JSON.parse(await readFile(join(root,'competitions/_shared/manifest.json'),'utf8'));
     await run("sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','4');sessionStorage.setItem('football-conductor:standings-dev-matchdays','30')");
+    if(lane==='history-archive'){
     let expansionChecks=0;
     for(const division of historyManifest.divisions){
+      // Same deterministic fixture, computed once per season for all independent record oracles.
+      const seasonRows=new Map([1,2,3,4].map(season=>[season,createPreviewStandings(division,30,season).rows]));
       await cmd('Page.navigate',{url:devOrigin+'/competitions/'+division.id.toLowerCase()+'/history'});
       await waitForHistoryArchive('/competitions/'+division.id.toLowerCase()+'/history');
       assert.equal(await run("!!document.querySelector('#app-history-hall,#app-history-final,.app-history-dev-banner,#competition-panel-history>h2')"),false);
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].map(b=>new URL(b.querySelector('.app-history-dev-season-link').href).searchParams.get('season'))"),['4','3','2','1']);
       assert.equal(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].every(b=>!b.hasAttribute('aria-pressed'))"),true,division.id+' archive has no misleading toggle selection');
-      const podiums=[4,3,2,1].map(season=>createPreviewStandings(division,30,season).rows.slice(0,3).map(row=>row.club.countryId+'-'+row.club.clubId));
+      const podiums=[4,3,2,1].map(season=>seasonRows.get(season).slice(0,3).map(row=>row.club.countryId+'-'+row.club.clubId));
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].map(b=>[...b.querySelectorAll('[data-club-crest]')].map(c=>c.dataset.clubCrest))"),podiums);
       const records={titles:new Map(),podiums:new Map(),streak:new Map(),totalWins:new Map(),totalGoals:new Map(),totalPoints:new Map()};let previous=null,streak=0;
       for(const season of [1,2,3,4]){
-        const rows=createPreviewStandings(division,30,season).rows,id=club=>club.countryId+'-'+club.clubId,winner=id(rows[0].club);
+        const rows=seasonRows.get(season),id=club=>club.countryId+'-'+club.clubId,winner=id(rows[0].club);
         records.titles.set(winner,(records.titles.get(winner)||0)+1);
         for(const row of rows){
           records.totalWins.set(id(row.club),(records.totalWins.get(id(row.club))||0)+row.won);
@@ -803,21 +807,22 @@ const devServer=createServer((req,res)=>{
         for(const row of rows.slice(0,3)){const clubId=id(row.club);records.podiums.set(clubId,(records.podiums.get(clubId)||0)+1);}
         streak=winner===previous?streak+1:1;previous=winner;records.streak.set(winner,Math.max(records.streak.get(winner)||0,streak));
       }
+      const allTimeCards=await run(`Object.fromEntries(${JSON.stringify(Object.keys(records))}.map(metric=>{const c=document.querySelector('[data-history-record="'+metric+'"]');return [metric,{value:Number(c.querySelector('strong').textContent),clubs:[...c.querySelectorAll('[data-club-crest]')].map(n=>n.dataset.clubCrest).sort()}]}))`);
       for(const [metric,counts] of Object.entries(records)){
         const maximum=Math.max(...counts.values());
-        const card=await run("(()=>{const c=document.querySelector('[data-history-record=\""+metric+"\"]');return {value:Number(c.querySelector('strong').textContent),clubs:[...c.querySelectorAll('[data-club-crest]')].map(n=>n.dataset.clubCrest).sort()}})()");
+        const card=allTimeCards[metric];
         assert.equal(card.value,maximum,division.id+' '+metric);
         assert.deepEqual(card.clubs,[...counts].filter(([,count])=>count===maximum).map(([id])=>id).sort());
       }
       for(const [metric,field,extreme] of [['attack','gf',Math.max],['defence','ga',Math.min],['wins','won',Math.max],['points','pts',Math.max],['goalDifference','gd',Math.max]]){
-        const entries=[1,2,3,4].flatMap(season=>createPreviewStandings(division,30,season).rows.map(row=>({season,club:row.club.countryId+'-'+row.club.clubId,value:row[field]})));
+        const entries=[1,2,3,4].flatMap(season=>seasonRows.get(season).map(row=>({season,club:row.club.countryId+'-'+row.club.clubId,value:row[field]})));
         const value=extreme(...entries.map(entry=>entry.value));
         const card=await run("(()=>{const c=document.querySelector('[data-history-record=\""+metric+"\"]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
         assert.deepEqual(card,{value,entries:entries.filter(entry=>entry.value===value).map(({season,club})=>({season,club}))},division.id+' '+metric);
         if(metric==='goalDifference')assert.equal(await run("document.querySelector('[data-history-record=goalDifference] strong').textContent"),value>0?'+'+value:String(value));
       }
       assert.equal(await run("!!document.querySelector('.app-history-dev [data-app-i18n=historyGoalsScored],.app-history-dev [data-app-i18n=historyGoalsConceded]')"),false);
-      const margins=[1,2,3,4].map(season=>{const rows=createPreviewStandings(division,30,season).rows;return {season,club:rows[0].club.countryId+'-'+rows[0].club.clubId,value:rows[0].pts-rows[1].pts}});
+      const margins=[1,2,3,4].map(season=>{const rows=seasonRows.get(season);return {season,club:rows[0].club.countryId+'-'+rows[0].club.clubId,value:rows[0].pts-rows[1].pts}});
       const marginValue=Math.max(...margins.map(item=>item.value));
       const marginCard=await run("(()=>{const c=document.querySelector('[data-history-record=margin]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
       assert.deepEqual(marginCard,{value:marginValue,entries:margins.filter(item=>item.value===marginValue).map(({season,club})=>({season,club}))});
@@ -854,7 +859,7 @@ const devServer=createServer((req,res)=>{
         assert.ok(tiedExpansion.collapsed&&tiedExpansion.opened&&tiedExpansion.restored,division.id+' tied records expand/collapse accessibly '+JSON.stringify(tiedExpansion));
       }
       await run("document.querySelector('.app-history-dev [data-history-record-scope=\"season\"]').click()");
-      const standings=createPreviewStandings(division,30,3).rows.map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]);
+      const standings=seasonRows.get(3).map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]);
       const standingsState="[...document.querySelectorAll('#app-standings-body tr')].map(row=>[row.dataset.worldClub,Number(row.children[9].textContent)])";
       // The archive link changes the URL synchronously while DEV results hydrate.
       // Observe actual painted frames, not just the final DOM, under a slow fetch.
@@ -980,6 +985,9 @@ const devServer=createServer((req,res)=>{
       await run('window.__fcWatchHistory=false');
       assert.deepEqual(await run('window.__fcPrematureHistory'),[],'History records never flash in the shorter empty layout during refresh');
     }finally{devManifestDelay=0;await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:historyFrameObserver.identifier});}
+    }else{
+    // The layout matrix has no dependency on the archive traversal. It starts
+    // from the same isolated DEV season/matchday and verifies every width/theme.
     for(const width of [1440,621,620,520,430,390,320])for(const theme of ['dark','light']){
       await cmd('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<621});
       await run("localStorage.setItem('football-conductor:theme',"+JSON.stringify(theme)+")");
@@ -987,23 +995,16 @@ const devServer=createServer((req,res)=>{
       await waitForHistoryArchive('/competitions/it-1/history');
       for(const lang of ['en','de','es','fr','it']){
         await run("document.documentElement.lang="+JSON.stringify(lang));
-        const layout=await run("(()=>{const r=document.querySelector('.app-history-dev');return {fit:document.documentElement.scrollWidth<=innerWidth+1,nested:[...r.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='auto'),emptyLabels:[...r.querySelectorAll('[data-app-i18n]')].some(e=>!e.textContent.trim())}})()");
-        assert.equal(layout.fit,true,width+' '+theme+' '+lang+' History fit');assert.equal(layout.nested,false);assert.equal(layout.emptyLabels,false);
-        // Only the History RECORD BOX grids must be non-scrolling. Do not change
-        // the intentionally scrollable six-view competition tab navigation.
-        const boxGeometry=await run("(()=>{const root=document.querySelector('.app-history-dev'),"+
+        // Same ordered observations, one CDP round trip; locale mutation remains a separate evaluation.
+        const [layout,boxGeometry,recordScroll,labelFit,cards]=await run('['+[
+          "(()=>{const r=document.querySelector('.app-history-dev');return {fit:document.documentElement.scrollWidth<=innerWidth+1,nested:[...r.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='auto'),emptyLabels:[...r.querySelectorAll('[data-app-i18n]')].some(e=>!e.textContent.trim())}})()",
+          "(()=>{const root=document.querySelector('.app-history-dev'),"+
           "grids=[...root.querySelectorAll('.app-competition-stat-grid')].filter(g=>g.getClientRects().length&&getComputedStyle(g).display!=='none');"+
           "return grids.map(g=>{const r=g.getBoundingClientRect(),cards=[...g.querySelectorAll('.app-competition-stat-card')].filter(c=>c.getClientRects().length);"+
           "return {cols:getComputedStyle(g).gridTemplateColumns.trim().split(/\\s+/).length,"+
           "overflow:g.scrollWidth>g.clientWidth+1,"+
-          "fit:cards.every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&c.scrollWidth<=c.clientWidth+1})}})})()");
-        const expectedColumns=width<=620?1:width<=650?2:3;
-        assert.ok(boxGeometry.length>0&&boxGeometry.every(g=>g.cols===expectedColumns&&!g.overflow&&g.fit),
-          'History record boxes fit without inner horizontal scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(boxGeometry));
-        // The shell owns vertical scrolling. Unlike document.scrollWidth, it
-        // exposes an unintended horizontal scrollport even when HTML stays fixed.
-        // Safari's touch-panning must be disabled only in the History records zone.
-        const recordScroll=await run("(()=>{const panel=document.getElementById('competition-panel-history'),"+
+          "fit:cards.every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&c.scrollWidth<=c.clientWidth+1})}})})()",
+          "(()=>{const panel=document.getElementById('competition-panel-history'),"+
           "records=panel.querySelector('#app-history-records'),shell=document.querySelector('.fc-shell-content-scroll');"+
           "const css=getComputedStyle(records),grid=records.querySelector('.app-competition-stat-grid');"+
           "const original=records.scrollLeft;records.scrollLeft=48;const shifted=records.scrollLeft;records.scrollLeft=original;"+
@@ -1015,7 +1016,19 @@ const devServer=createServer((req,res)=>{
           "overflowX:css.overflowX,touchAction:css.touchAction,"+
           "inBounds:inner.left>=outer.left-1&&inner.right<=outer.right+1,"+
           "gridOverflow:grid.scrollWidth>grid.clientWidth+1,"+
-          "overflowing:[...panel.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>outer.right+1).slice(0,8).map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width}))}})()");
+          "overflowing:[...panel.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>outer.right+1).slice(0,8).map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width}))}})()",
+          "(()=>{const cards=[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0);return cards.every(c=>{const l=c.querySelector('.app-competition-stat-label'),next=l?.nextElementSibling;if(!l||!next)return true;const label=l.getBoundingClientRect(),content=next.getBoundingClientRect();return l.scrollHeight<=l.clientHeight+1&&label.bottom<=content.top+1})})()",
+          "[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0).map(c=>{const s=getComputedStyle(c);return {expected:c.querySelector('.app-competition-stat-value')?160:c.classList.contains('app-history-player-card')?180:128,min:parseFloat(s.minHeight),height:c.getBoundingClientRect().height,overflow:c.scrollHeight>c.clientHeight+1,max:s.maxHeight,align:s.justifyContent}})"
+        ].map(expression=>'('+expression+')').join(',')+']');
+        assert.equal(layout.fit,true,width+' '+theme+' '+lang+' History fit');assert.equal(layout.nested,false);assert.equal(layout.emptyLabels,false);
+        // Only the History RECORD BOX grids must be non-scrolling. Do not change
+        // the intentionally scrollable six-view competition tab navigation.
+        const expectedColumns=width<=620?1:width<=650?2:3;
+        assert.ok(boxGeometry.length>0&&boxGeometry.every(g=>g.cols===expectedColumns&&!g.overflow&&g.fit),
+          'History record boxes fit without inner horizontal scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(boxGeometry));
+        // The shell owns vertical scrolling. Unlike document.scrollWidth, it
+        // exposes an unintended horizontal scrollport even when HTML stays fixed.
+        // Safari's touch-panning must be disabled only in the History records zone.
         if(width<=520){
           assert.equal(recordScroll.scrollShifted,false,
             'History records cannot horizontally scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(recordScroll));
@@ -1026,9 +1039,7 @@ const devServer=createServer((req,res)=>{
         }
         assert.ok(recordScroll.inBounds&&!recordScroll.gridOverflow&&!recordScroll.panelOverflow,
           'History box area stays within its panel at '+width+' '+theme+' '+lang+' '+JSON.stringify(recordScroll));
-        const labelFit=await run("(()=>{const cards=[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0);return cards.every(c=>{const l=c.querySelector('.app-competition-stat-label'),next=l?.nextElementSibling;if(!l||!next)return true;const label=l.getBoundingClientRect(),content=next.getBoundingClientRect();return l.scrollHeight<=l.clientHeight+1&&label.bottom<=content.top+1})})()");
         assert.equal(labelFit,true,width+' '+theme+' '+lang+' History labels fit inside their slots');
-        const cards=await run("[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0).map(c=>{const s=getComputedStyle(c);return {expected:c.querySelector('.app-competition-stat-value')?160:c.classList.contains('app-history-player-card')?180:128,min:parseFloat(s.minHeight),height:c.getBoundingClientRect().height,overflow:c.scrollHeight>c.clientHeight+1,max:s.maxHeight,align:s.justifyContent}})");
         assert.ok(cards.every(c=>c.min===c.expected&&c.height>=c.expected-.5&&!c.overflow&&c.max==='none'),width+' '+theme+' '+lang+' History cards keep minimum heights and grow with content '+JSON.stringify(cards));
       }
       const scrollCheck=await run("(()=>{const s=document.querySelector('.fc-shell-content-scroll');s.scrollTop=Math.min(180,s.scrollHeight-s.clientHeight);const top=s.scrollTop;const results=[];for(const scope of ['all-time','season','all-time','season']){document.querySelector('.app-history-dev [data-history-record-scope=\"'+scope+'\"]').click();results.push(s.scrollTop)}return {top,results,period:!!document.querySelector('.app-history-record-period')}})()");
@@ -1107,7 +1118,7 @@ const devServer=createServer((req,res)=>{
         await run("document.querySelector('dialog.fc-dev-stats-dialog[open]')?.close()");
       }
     }
-    console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
+    }
     }else if(lane==='crests'){
     // Real uploaded club SVGs must load in both standings presentations.
     // Coverage is canonical data, not a permanent assumption that every league has missing crests.
@@ -1265,7 +1276,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
   const browser=chrome(),results=[],failures=[];
   let next=0;
   // Three independent Chrome sessions at most, within the original single
-  // 180s deadline. Every scenario runs exactly once; no per-lane timeout reset.
+  // 180s deadline. Start both History branches and render first; no per-lane
+  // timeout reset. The final History marker is gated on both branches and all 157 PNGs.
   const worker=async()=>{
     while(!t.signal.aborted&&next<THEME_LANES.length){
       const lane=THEME_LANES[next++];
@@ -1282,6 +1294,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     assert.deepEqual(checks,['desktop/dark','desktop/light','iPhone/dark','iPhone/light','mobile/dark','mobile/light']);
     const screenshots=results.reduce((n,r)=>n+r.screenshots,0);
     assert.equal(screenshots,157,'Preserve every baseline PNG screenshot');
+    assert.equal(results.find(r=>r.lane==='history-layout').screenshots,14,'All History layout screenshots');
+    console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
     console.log("Browser QA PASS: "+checks.join(", ")+"; "+screenshots+" real Chrome PNG screenshots; theme, contrast, search, standings, tooltip CSS and persistence checked.");
   }finally{
     profile.emit({lanes:results.map(r=>({name:r.lane,pngScreenshots:r.screenshots})),failedLanes:failures.length});
