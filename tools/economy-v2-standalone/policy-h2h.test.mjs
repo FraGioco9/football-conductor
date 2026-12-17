@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {ATTRIBUTES} from '../../backend/src/players-generator-core.mjs';
 import {dispatchSynthetic,prepareBilateralReview,prepareManagementAlternatives} from './runtime.mjs';
-import {departureIsCovered,reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
+import {scoreObservableAlternatives,departureIsCovered,reviewAndApply,reviewBilateralAndApply,selectBilateralAlternative} from './policy.mjs';
 
 const C=globalThis.ECOV2;
 function fixture(){
@@ -192,4 +192,14 @@ test('D07/D06F scores all contract seasons while keeping the coverage horizon',(
  // On day 8 this bid starts at G10, leaving 46 paid days and four full seasons.
  assert.equal(five.cost,(five.annual*266n+54n)/55n);
  assert.ok(five.coverageUse<five.cost);
+});
+
+test('D07/D06F prefers the age-band term only on equivalent offers',()=>{
+ const {state}=fixture(),player=state.players[0];
+ const view=globalThis.ECOV2_WORLD.publicView(state,'buyer');
+ const short={id:'a',kind:'free',player:player.id,term:1,cost:100n,coverageUse:100n};
+ const preferred={...short,id:'z',term:3};
+ assert.equal(scoreObservableAlternatives(view,[short,preferred]).id,'z');
+ assert.equal(scoreObservableAlternatives(view,[short]).id,'a');
+ assert.equal(scoreObservableAlternatives(view,[short,{...preferred,cost:200n}]).id,'a');
 });

@@ -1,7 +1,7 @@
 /* Bounded F1 review tied to the synthetic state. No hidden profile is
  * passed into the scoring policy. Full AI/H2H campaign remains HOLD. */
 import {getPositionAttributeProfile} from '../../backend/src/players-generator-core.mjs';
-import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives} from './runtime.mjs';
+import {dispatchSynthetic,prepareAcademyReview,prepareBilateralReview,prepareExitReview,prepareManagementAlternatives,preferredContractTerms} from './runtime.mjs';
 import './domain.js';
 import './lifecycle.js';
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
@@ -33,7 +33,7 @@ export function scoreObservableAlternatives(view,alternatives){
  const prospective=squad.filter(p=>p.endSeason!==null&&p.endSeason>view.season);
  const facts=matchingFacts(squad),retention=matchingFacts(prospective);
  const eligible=alternatives.filter(a=>typeof a.cost==='bigint'&&a.cost>=0n);
- const minByKind=new Map(),rows=[];
+ const minByKind=new Map(),groups=new Map();
  for(const a of eligible)if(!minByKind.has(a.kind)||a.cost<minByKind.get(a.kind))minByKind.set(a.kind,a.cost);
  for(const a of eligible){
   const p=view.players.find(q=>q.id===a.player);
@@ -54,10 +54,22 @@ export function scoreObservableAlternatives(view,alternatives){
    return other&&quality.numerator*other.denominator>other.numerator*quality.denominator;
   });
   const score=E.exactF1({...quality,before,after,age:p.age,cost:a.cost,minCost:minByKind.get(a.kind),useful,unmet:unmet.length});
-  rows.push({id:a.id,guard:true,usefulGain:after>before||qualityGain,
+  const key=JSON.stringify([a.player,a.kind]);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({id:a.id,guard:true,usefulGain:after>before||qualityGain,
+   preferred:preferredContractTerms(p.age).includes(a.term),
    urgency:legalXI<11&&after>before?2:after>before?1:0,coverageUse:a.coverageUse,score:score.score});
  }
- const selected=E.selectF1(rows);
+ const finalists=[];
+ for(const rows of groups.values()){
+  const best=E.selectF1(rows);
+  if(!best)continue;
+  const preferred=best.preferred?best:E.selectF1(rows.filter(row=>row.preferred));
+  const equivalent=preferred&&preferred.urgency===best.urgency&&
+   E.compare(preferred.score,best.score)===0&&preferred.coverageUse===best.coverageUse;
+  finalists.push(equivalent?preferred:best);
+ }
+ const selected=E.selectF1(finalists);
  return selected?{kind:'PROPOSED',id:selected.id,score:selected.score}:{kind:'NO_OP',reason:'no useful improvement'};
 }
 

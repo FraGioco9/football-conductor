@@ -59,6 +59,7 @@ export const fixtures=[
   ['D07/D06A protects legal XI across a binding deregistration',['D06A','G0-R-F1']],
   ['D07/D06A protects registered role coverage even with eleven players remaining',['D06A','G0-R-F1']],
   ['D07/D06F scores all contract seasons while keeping the coverage horizon',['D06C','D06F']],
+  ['D07/D06F prefers the age-band term only on equivalent offers',['D06C','D06F']],
   ['H2H proxy confirms a lawful transfer with an independent seller check',['D06A','D06C','G0-R-F1']],
   ['private aptitude and progression perturbations leave equal guard inputs and policy decisions unchanged',['D06B']],
  ]],

@@ -268,8 +268,11 @@ export function prepareManagementAlternatives(state,clubId,at,order){
  return {view:{...view,players:publicPlayers},alternatives:allowed,commands};
 }
 
+export function preferredContractTerms(age){
+ return age<=20?[4,5]:age<=25?[3,4,5]:age<=29?[2,3]:age<=32?[1,2]:[1];
+}
 function proxyTermOrder(age,requests){
- const preferred=age<=20?[4,5]:age<=25?[3,4,5]:age<=29?[2,3]:age<=32?[1,2]:[1];
+ const preferred=preferredContractTerms(age);
  const terms=Object.keys(requests).map(Number);
  return [...preferred.filter(term=>terms.includes(term)),...terms.filter(term=>!preferred.includes(term))];
 }
