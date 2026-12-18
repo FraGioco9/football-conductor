@@ -28,8 +28,10 @@ export async function readMatchDirectory(db:Database,season:number,day:number){
  if(season>world.seasonNumber||world.seasonNumber===0)return finish('unpublished',[]);
  const data=projection.data as {fixtures:DayFixture[]}|null;
  if(!data&&'reason' in projection&&projection.reason!=='calendar-unpublished')return invalid();
- const events=await db.prepare("SELECT event_id FROM season_admin_events WHERE season_number=? AND status='completed' AND event_id IN ('domestic:calendar','international:draw')").bind(season).all<{event_id:string}>();
- const committed=new Set(events.results.map(e=>e.event_id));
+ const events=data?[]:(await db.prepare(
+  "SELECT event_id FROM season_admin_events WHERE season_number=? AND status='completed' AND event_id IN ('domestic:calendar','international:draw')"
+ ).bind(season).all<{event_id:string}>()).results;
+ const committed=new Set(events.map(e=>e.event_id));
  const published=(id:string)=>!!data||committed.has(id.startsWith('int-')?'international:draw':'domestic:calendar');
  const key=(f:DayFixture)=>f.tieId&&f.leg?tieKey(f.competitionId,f.phaseId,f.tieId,f.leg):f.id;
  const evidence=new Map(data?.fixtures.map(f=>[key(f),f]));

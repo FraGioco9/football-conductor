@@ -7,10 +7,14 @@ const rankingTable = (scope, title) => `<section class="app-world-standings coef
   </div>
  </section>`;
 
+// First paint must set the coefficient view/scope before the shell paints, so the
+// generator injects this synchronously in <head>. It cannot live inside the
+// persistent region: safeSection in assets/persistent-navigation.mjs refuses
+// executable content, and a body script is never fetched on a persistent arrival.
+export const coefficientFirstPaintScript = `<script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>`;
+
 export function renderCoefficientViews(catalogue) {
- return `<script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>
- <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
- <nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
+ return `<nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
   <a class="app-competition-tab" data-coefficient-view="competitions" href="/competitions" aria-current="page">Competitions</a>
   <a class="app-competition-tab" data-coefficient-view="coefficients" href="/competitions?view=coefficients">Coefficients</a>
  </nav>
