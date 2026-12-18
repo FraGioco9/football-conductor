@@ -396,3 +396,43 @@ test('CI-IMPACT-01 bilateral real Git consumer scan sees removed/new references,
   assert.deepEqual(graph.unresolved,['data/route.json']);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('CI-IMPACT-01 exact granular planner resolves actual Git inventories and refuses deleted or unreviewed coverage',async()=>{
+ const {exactGranular,advisoryDecision}=await import('../tools/ci-impact-selection.mjs');
+ const dir=mkdtempSync(join(tmpdir(),'fc-granular-exact-')),previous=process.cwd();
+ const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const put=(path,body)=>{const file=join(dir,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,body)};
+ const commit=message=>{git('add','-A');git('commit','-m',message);return git('rev-parse','HEAD')};
+ const owners={'tests/match-first-paint-browser.mjs':'support','tests/fe-02-responsive-browser.mjs':'browser','tests/old.test.mjs':'site-node','tests/new.test.mjs':'site-node'};
+ const writeOwners=o=>put('tools/ci-test-ownership.json',JSON.stringify({tests:o}));
+ try{
+  git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid');git('config','commit.gpgsign','false');
+  writeOwners(owners);
+  put('match-engine/package.json',JSON.stringify({scripts:{test:'node --test tests/small-sided-lab.test.mjs'}}));
+  for(const path of ['small-sided-lab','lab-viewport-browser','action-labs-browser'])put('match-engine/tests/'+path+'.test.mjs','// fixture');
+  put('assets/match-detail.js','export function paintMatchDetail() {}');
+  for(const path of Object.keys(owners))put(path,path.includes('/old.')?'// paintMatchDetail':'// fixture');
+  const base=commit('old');
+  git('rm','tests/old.test.mjs');const after={...owners};delete after['tests/old.test.mjs'];writeOwners(after);
+  put('assets/match-detail.js','export function paintMatchDetail() {return 1}');
+  put('tests/new.test.mjs','// paintMatchDetail');
+  const head=commit('new');
+  process.chdir(dir);
+  const changes=parseRawDiff(execFileSync('git',['diff','--raw','--no-abbrev','--no-renames','-z',base,head],{encoding:'utf8'}));
+  const result=exactGranular({base,head,changes});
+  assert.ok(result.files.some(row=>row.file==='tests/match-first-paint-browser.mjs'));
+  assert.ok(result.files.some(row=>row.file==='tests/fe-02-responsive-browser.mjs'));
+  assert.ok(result.files.some(row=>row.file==='tests/new.test.mjs'));
+  assert.ok(!result.files.some(row=>row.file==='tests/old.test.mjs'));
+  assert.ok(result.unresolved.includes('tests/old.test.mjs'));
+  assert.equal(result.directOnly,false);
+  assert.deepEqual(result.browserPlan['tests/fe-02-responsive-browser.mjs'].engines,['chromium','webkit']);
+  assert.ok(result.symbols['assets/match-detail.js'].tokens.includes('paintMatchDetail'));
+  const executed=result.files.map(row=>row.file);
+  assert.equal(advisoryDecision({mode:'SCOPED',groups:['site','browser']},result,executed).status,'ADVISORY_HOLD');
+  const known={directOnly:false,limited:false,unresolved:[],dynamic:[{reviewed:true,broad:false}]};
+  assert.equal(advisoryDecision({mode:'SCOPED',groups:['browser']},known,['tests/match-first-paint-browser.mjs']).status,'ADVISORY_PASS');
+  for(const patch of [{limited:true},{unresolved:['x']},{dynamic:[{reviewed:false,broad:false}]},{dynamic:[{reviewed:true,broad:true}]}])
+   assert.equal(advisoryDecision({mode:'SCOPED',groups:['browser']},{...known,...patch},['x']).status,'ADVISORY_HOLD');
+ }finally{process.chdir(previous);rmSync(dir,{recursive:true,force:true});}
+});

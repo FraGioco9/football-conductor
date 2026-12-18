@@ -114,7 +114,7 @@ function inventoryAt(ref){
  for(const [file,owner] of Object.entries(own))if(owner==='browser')assert.ok(browserRunners.includes(file),'Missing explicit browser disposition: '+file);
  return own;
 }
-function exactGranular(plan){
+export function exactGranular(plan){
  const before=inventoryAt(plan.base),after=inventoryAt(plan.head);
  const ownership={...before,...after};
  for(const file of Object.keys(before))if(after[file]&&after[file]!==before[file])throw Error('Changed test ownership: '+file);
@@ -199,6 +199,17 @@ function execute(selection,granular){
  }
  return granular.files.map(x=>x.file);
 }
+export function advisoryDecision(selection,granular,executed){
+ if(selection.groups.some(g=>['ci','documentation'].includes(g)))return {status:'ADVISORY_PASS',reasons:[]};
+ const reasons=[];
+ if(selection.mode==='HOLD'&&!granular.directOnly)reasons.push('Unverified reviewed-domain closure');
+ if(granular.limited)reasons.push('Traversal or test budget exceeded');
+ if(granular.unresolved.length)reasons.push('Unresolved or deferred dependencies');
+ if(!executed.length)reasons.push('No applicable tests executed');
+ if(granular.dynamic.some(row=>row.broad))reasons.push('Shared nonliteral inputs require final coverage');
+ if(selection.groups.includes('browser')&&!granular.directOnly&&granular.dynamic.some(row=>!row.reviewed))reasons.push('Unreviewed browser boundary');
+ return {status:reasons.length?'ADVISORY_HOLD':'ADVISORY_PASS',reasons};
+}
 export function main(){
  const {PR_BASE_SHA:base,PR_HEAD_SHA:head,GITHUB_STEP_SUMMARY:summary}=process.env;
  assert.ok(sha(base)&&sha(head)&&base!==head);
@@ -218,10 +229,10 @@ export function main(){
  console.log('CI_IMPACT_PLAN '+JSON.stringify(record));
  git('diff','--check',base,head);
  const executed=execute(selection,granular);
- const hold=!special&&((selection.mode==='HOLD'&&!granular.directOnly)||granular.limited||granular.unresolved.length>0||!executed.length||granular.dynamic.some(row=>row.broad)||(selection.groups.includes('browser')&&!granular.directOnly&&granular.dynamic.some(row=>!row.reviewed)));
- const status=hold?'ADVISORY_HOLD':'ADVISORY_PASS';
+ const {status,reasons}=advisoryDecision(selection,granular,executed);
+ const hold=status==='ADVISORY_HOLD';
  if(summary)appendFileSync(summary,'## Selective CI — '+status+'\n\nDevelopment feedback only; not merge certification.\n\nExecuted files: '+(executed.join(', ')||'none')+'\n\nUnresolved/deferred consumers: '+(granular.unresolved.join(', ')||'none')+'\n\nExhaustive and unreviewed nonliteral/browser coverage remains pre-merge only.\n');
- console.log('CI_IMPACT_EXECUTED '+JSON.stringify({head,base,tree:record.tree,executed,unresolved:granular.unresolved,status}));
+ console.log('CI_IMPACT_EXECUTED '+JSON.stringify({head,base,tree:record.tree,executed,unresolved:granular.unresolved,status,reasons}));
  assert.ok(!hold,'HOLD: dependency closure is incomplete or broad; no automatic FULL');
 
 }
