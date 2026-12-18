@@ -156,11 +156,27 @@ test('FULL fails when either FE-02 engine fails; both engines are awaited',()=>{
  }
 });
 test('Site Chrome readiness polling keeps the nominal ten-second budget',()=>{
- for(const name of ['club-pages-browser.test.mjs','theme-browser.test.mjs']){
+ for(const name of ['club-pages-browser.test.mjs']){
   const s=readFileSync(new URL('../tests/'+name,import.meta.url),'utf8');
   assert.ok(s.includes('for(let i=0;i<500;i++){try{if(await run(expr))return;}catch{}await delay(20);}'),name);
   assert.ok(s.includes('same nominal 10-second readiness budget'),name);
  }
+ const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
+ const helper=readFileSync(new URL('fixtures/chrome-profile.mjs',import.meta.url),'utf8');
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
+ assert.match(theme,/\}\)\)\{signal\.throwIfAborted\(\);return;\}/,'late readiness cannot bypass abort');
+ assert.match(helper,/scriptsDisabled=false,batchMs=100,/,'unmodified default for other callers');
+ assert.match(helper,/!Number\.isInteger\(batchMs\)\|\|batchMs<20\|\|batchMs>400/,'bounded integer opt-in');
+ assert.match(helper,/budget=Math\.min\(batchMs,remaining\(\)\)/,'a batch cannot extend the remaining budget');
+ assert.match(helper,/return clock\(\)<=deadline/,'late success is rejected');
+ assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
+ assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
+ assert.match(helper,/deadline=clock\(\)\+10000/);
+ assert.match(helper,/if\(!scriptsDisabled&&clock\(\)<deadline\)/);
+ assert.match(helper,/setTimeout\(poll,20\)/);
+ assert.match(helper,/sleep\(Math\.min\(20,left\)\)/);
+ assert.match(helper,/awaitPromise:false,timeoutMs:remaining\(\)/);
+ assert.match(helper,/awaitPromise:true,timeoutMs:remaining\(\)/);
 });
 test('extra TARGETED browser preflight is not repeated for unrelated workflow edits',()=>temporary(root=>{
  git(root,'init','-q');

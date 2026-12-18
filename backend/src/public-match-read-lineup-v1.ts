@@ -7,6 +7,7 @@ import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {readWorld} from './world-repository.ts';
+import {readDeterministicGenerationDomains} from './deterministic-generation-domains.mjs';
 import {matchIdForSlot} from './domain/calendar/match-slot-identity.ts';
 import {loadSeasonSportingEvidence} from './season-sporting-evidence.ts';
 import {replayLineupSeasonV1} from './lineup-season-replay.ts';
@@ -27,6 +28,7 @@ export interface MatchRow {
 interface MatchNumber {id:number;slot_match_id:string;generation:string;season_number:number}
 type PublishedLeagueRow=Pick<MatchRow,
  'generation'|'season_number'|'competition_id'|'source_kind'|'source_hash'|'published_at'|
+ 'match_id'|'phase_id'|'slot_id'|
  'source_fixture_id'|'marker'|'scheduled_day'|'round_number'|'home_club_id'|
  'away_club_id'|'stadium_name'>&{public_id:number};
 interface Stage {generation:string;seed:string;fixtures_hash:string;participants_hash:string;rules_hash:string;created_at:number}
@@ -35,6 +37,10 @@ interface Event {status:string;receipt_hash:string|null;completed_at:number|null
 interface Calendar {calendar_hash:string;created_at:number}
 const missing=():never=>{throw new ApiError(404,'not_found')};
 const corrupt=():never=>{throw new ApiError(503,'match_unavailable')};
+/** The persisted immutable generation pin is the only hash-domain authority. */
+export async function readPublicMatchSlotVersion(db:Database,generation:string){
+ try{return (await readDeterministicGenerationDomains(db,generation)).matchSlotVersion}catch{return corrupt()}
+}
 
 interface PublicationSource {generation:string;season_number:number;competition_id:string;source_kind:'calendar'|'domestic'|'international';source_hash:string;published_at:number}
 /** Check immutable publication independently of the client-facing match read.
@@ -105,8 +111,9 @@ async function readVerifiedPublicMatchV1(db:Database,matchId:string,includeStati
  const season=await db.prepare('SELECT generation FROM seasons WHERE season_number=?')
   .bind(row.season_number).first<{generation:string}>();
  if(!season||season.generation!==world.generation)return corrupt();
+ const matchSlotVersion=await readPublicMatchSlotVersion(db,row.generation);
  const expected=await matchIdForSlot({generation:row.generation,season:row.season_number,
-  competitionId:row.competition_id,phaseId:row.phase_id,slotId:row.slot_id});
+  competitionId:row.competition_id,phaseId:row.phase_id,slotId:row.slot_id},matchSlotVersion);
  if(expected!==internalId||row.source_fixture_id!==
   'season:'+row.season_number+':'+row.competition_id+':'+row.marker+':'+row.home_club_id+':'+row.away_club_id)
   return corrupt();
@@ -179,6 +186,7 @@ export async function readPublishedCompetitionMatchesLineupV1(db:Database,season
  if(world.seasonNumber===0||season>world.seasonNumber)return missing();
  const rows=(await db.prepare(
   `SELECT s.generation,s.season_number,s.competition_id,s.source_kind,s.source_hash,s.published_at,
+     s.match_id,s.phase_id,s.slot_id,
     s.source_fixture_id,s.marker,s.scheduled_day,s.round_number,
     s.home_club_id,s.away_club_id,s.stadium_name,p.id AS public_id
    FROM season_match_slots s
@@ -194,6 +202,13 @@ export async function readPublishedCompetitionMatchesLineupV1(db:Database,season
  const saved=await db.prepare('SELECT generation FROM seasons WHERE season_number=?')
   .bind(season).first<{generation:string}>();
  if(!saved||saved.generation!==world.generation)return corrupt();
+ const matchSlotVersion=await readPublicMatchSlotVersion(db,world.generation);
+ const leagueIds=await Promise.all(rows.map(async row=>{
+  if(row.phase_id!=='league'||row.source_fixture_id!==
+    'season:'+season+':'+competitionId+':'+row.marker+':'+row.home_club_id+':'+row.away_club_id)return corrupt();
+  try{return await matchIdForSlot({generation:world.generation,season,competitionId,phaseId:row.phase_id,slotId:row.slot_id},matchSlotVersion)}catch{return corrupt()}
+ }));
+ if(rows.some((row,i)=>row.match_id!==leagueIds[i])||new Set(leagueIds).size!==rows.length)return corrupt();
  await confirmedPublication(db,sample);
  const brackets=(await db.prepare(
   `SELECT s.*,p.id AS public_id FROM season_knockout_match_slots s
@@ -203,7 +218,7 @@ export async function readPublishedCompetitionMatchesLineupV1(db:Database,season
  const expectedBrackets=competitionId.startsWith('int-')?21:competitionId.endsWith('-1')?2:5;
  if(brackets.length!==expectedBrackets)return corrupt();
  // Generate and hash the canonical bracket reservation set only once.
- const canonical=await buildKnockoutSlotReservations(world.generation,season,sample.source_kind);
+ const canonical=await buildKnockoutSlotReservations(world.generation,season,sample.source_kind,matchSlotVersion);
  const definitions=canonical.filter(s=>s.competitionId===competitionId);
  if(definitions.length!==expectedBrackets)return corrupt();
  for(const bracket of brackets){
@@ -296,10 +311,8 @@ interface ResolvedFixture {
  phaseId:string;tieId:string|null;leg:number|null;result:unknown;
 }
 /** Re-derive immutable slot proof from approved brackets, not from its database row. */
-export async function validKnockoutSlot(row:ReservedKnockout,canonical?:Awaited<ReturnType<typeof buildKnockoutSlotReservations>>) {
- const scope=row.source_kind as BracketScope;
- const expected=(canonical??await buildKnockoutSlotReservations(row.generation,row.season_number,scope))
-  .find(x=>x.matchId===row.match_id);
+export async function validKnockoutSlot(row:ReservedKnockout,canonical:Awaited<ReturnType<typeof buildKnockoutSlotReservations>>) {
+ const expected=canonical.find(x=>x.matchId===row.match_id);
  if(!expected||row.competition_id!==expected.competitionId||row.phase_id!==expected.phaseId||
   row.tie_id!==expected.tieId||row.leg!==expected.leg||row.slot_id!==expected.slotId||
   row.marker!==expected.marker||row.scheduled_day!==expected.day||
@@ -320,7 +333,9 @@ async function readPublicReservedKnockoutLineupV1(
  const season=await db.prepare('SELECT generation FROM seasons WHERE season_number=?')
   .bind(row.season_number).first<{generation:string}>();
  if(!season||season.generation!==world.generation)return corrupt();
- const slot=await validKnockoutSlot(row);
+ const matchSlotVersion=await readPublicMatchSlotVersion(db,row.generation);
+ const canonical=await buildKnockoutSlotReservations(row.generation,row.season_number,row.source_kind as BracketScope,matchSlotVersion);
+ const slot=await validKnockoutSlot(row,canonical);
  await confirmedPublication(db,row);
  let resolved:ResolvedFixture|null=null;
  const tie=await db.prepare('SELECT plan_hash FROM season_knockout_ties WHERE season_number=? AND competition_id=? AND phase_id=? AND tie_id=?')

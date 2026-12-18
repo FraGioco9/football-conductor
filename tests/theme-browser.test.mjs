@@ -1,5 +1,5 @@
 import { publicRequestFile } from "../tools/publication-guard.mjs";
-import {createChromeProfile} from './fixtures/chrome-profile.mjs';
+import {createChromeProfile,waitChromeReadiness} from './fixtures/chrome-profile.mjs';
 // UI-THEME #96: true headless Chrome render QA, isolated loopback server; no npm.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -15,8 +15,7 @@ import {createPreviewServer} from "../tools/dev-standings-preview.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const mime={".html":"text/html",".css":"text/css",".js":"application/javascript",".mjs":"application/javascript",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".ico":"image/x-icon"};
-let heldCrest=null;
-const server=createServer(async(req,res)=>{
+const createPublicServer=()=>createServer(async(req,res)=>{
   try{
     const route=new URL(req.url,"http://localhost").pathname;
     let file=resolve(root,publicRequestFile(decodeURIComponent(route)));
@@ -26,28 +25,6 @@ const server=createServer(async(req,res)=>{
     res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});
     res.end(bytes);
   }catch(error){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"});res.end("Not found: "+String(error?.code||error?.message||error));}
-});
-const devRouter=createPreviewServer();
-let devManifestDelay=0,devFixturesDelay=0,devLegacyGuard=false;
-const devServer=createServer((req,res)=>{
- req.headers.host="127.0.0.1:2000";
- if(devLegacyGuard){
-  const end=res.end.bind(res);
-  res.end=(body,...args)=>{
-   if(body&&body.toString().slice(0,200).toLowerCase().includes('<!doctype html'))body=Buffer.from(body.toString().replace(/<style>html\[data-fa-(?:dev-standings|debug)-pending[\s\S]*?<\/style>/g,''));
-   return end(body,...args);
-  };
- }
- // The slow-image fixture is a response barrier, not a race against a timer.
- const gate=heldCrest;
- if(gate&&req.url.split("?")[0]==="/assets/clubs/DE/1/crest.svg"){
-  gate.requests++;
-  gate.promise.then(()=>{if(!res.destroyed)devRouter.emit("request",req,res)});
-  return;
- }
- const pause=req.url.includes("manifest.json")?devManifestDelay:req.url.startsWith("/assets/competition-fixtures.js")?devFixturesDelay:0;
- if(pause)setTimeout(()=>devRouter.emit("request",req,res),pause);
- else devRouter.emit("request",req,res);
 });
 const chrome=()=>{
   const windows=process.platform==="win32"?[
@@ -71,16 +48,43 @@ const ratio=(a,b)=>{
   const x=light(a),y=light(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 };
 test("static QA server returns404 for absent Admin API without writing headers twice",async()=>{
+ const server=createPublicServer();
  server.listen(0,"127.0.0.1");await once(server,"listening");
  try{
   const response=await fetch("http://127.0.0.1:"+server.address().port+"/api/admin/session");
   assert.equal(response.status,404);assert.match(await response.text(),/^Not found/);
  }finally{server.closeAllConnections();await new Promise(r=>server.close(r))}
 });
-test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:180000},async()=>{
-  const profile=createChromeProfile('site-theme-chrome');
-  // Detect Chrome before opening the server, so missing Chrome cannot leave Node hanging.
-  const browser=chrome();
+// Independent browser matrices share ONE outer deadline. Separate profiles,
+// loopback servers and mutable delay/barrier state prevent cross-lane leakage.
+const THEME_LANES=['crests','history-layout-narrow','render-desktop','history-archive','history-layout-wide','render-iPhone','fixtures','render-mobile','logos'];
+const THEME_PNGS=Object.freeze({'crests':17,'history-layout-narrow':8,'render-desktop':18,'history-archive':0,'history-layout-wide':6,'render-iPhone':26,'fixtures':28,'render-mobile':16,'logos':38});
+async function runThemeLane(lane,browser,profile,signal){
+  const server=createPublicServer();
+  let heldCrest=null;
+const devRouter=createPreviewServer();
+let devManifestDelay=0,devFixturesDelay=0,devLegacyGuard=false;
+const devServer=createServer((req,res)=>{
+ req.headers.host="127.0.0.1:2000";
+ if(devLegacyGuard){
+  const end=res.end.bind(res);
+  res.end=(body,...args)=>{
+   if(body&&body.toString().slice(0,200).toLowerCase().includes('<!doctype html'))body=Buffer.from(body.toString().replace(/<style>html\[data-fa-(?:dev-standings|debug)-pending[\s\S]*?<\/style>/g,''));
+   return end(body,...args);
+  };
+ }
+ // The slow-image fixture is a response barrier, not a race against a timer.
+ const gate=heldCrest;
+ if(gate&&req.url.split("?")[0]==="/assets/clubs/DE/1/crest.svg"){
+  gate.requests++;
+  gate.promise.then(()=>{if(!res.destroyed)devRouter.emit("request",req,res)});
+  return;
+ }
+ const pause=req.url.includes("manifest.json")?devManifestDelay:req.url.startsWith("/assets/competition-fixtures.js")?devFixturesDelay:0;
+ if(pause)setTimeout(()=>devRouter.emit("request",req,res),pause);
+ else devRouter.emit("request",req,res);
+});
+
   server.listen(0,"127.0.0.1");await once(server,"listening");
   const origin="http://127.0.0.1:"+server.address().port;
   devServer.listen(0,"127.0.0.1");await once(devServer,"listening");
@@ -92,7 +96,15 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     "--user-data-dir="+dir,"about:blank"],{stdio:["ignore","ignore","pipe"]});
   let stderr="";proc.stderr.on("data",x=>stderr+=x.toString());
   let socket;let screenshots=0;
+  const pending=new Map();
+  const abort=()=>{
+   for(const p of pending.values()){clearTimeout(p.timer);p.fail(signal.reason??Error("Theme lane aborted"));}
+   pending.clear();try{socket?.close();}catch{}proc.kill("SIGTERM");
+   heldCrest?.release();server.closeAllConnections();devServer.closeAllConnections();
+  };
+  signal.addEventListener("abort",abort,{once:true});
   try{
+    signal.throwIfAborted();
     let endpoint;
     for(let i=0;i<120&&!endpoint;i++){
       endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
@@ -108,31 +120,91 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     assert.ok(tab?.webSocketDebuggerUrl);
     socket=new WebSocket(tab.webSocketDebuggerUrl);
     await new Promise((ok,fail)=>{socket.addEventListener("open",ok,{once:true});socket.addEventListener("error",fail,{once:true});});
-    let seq=0;const pending=new Map();
+    let seq=0;
     socket.addEventListener("message",e=>{
       const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;
       clearTimeout(p.timer);pending.delete(m.id);m.error?p.fail(Error(m.error.message)):p.ok(m.result);
     });
-    const cmd=(method,params={})=>profile.measureCDP(method,params,()=>new Promise((ok,fail)=>{
-      const id=++seq,timer=setTimeout(()=>{pending.delete(id);fail(Error("CDP timeout "+method));},15000);
+    const cmd=(method,params={},timeoutMs=15000)=>profile.measureCDP(method,params,()=>new Promise((ok,fail)=>{
+      signal.throwIfAborted();
+      const id=++seq,timer=setTimeout(()=>{pending.delete(id);fail(Error("CDP timeout "+method));},timeoutMs);
       pending.set(id,{ok,fail,timer});socket.send(JSON.stringify({id,method,params}));
     }));
     await cmd("Page.addScriptToEvaluateOnNewDocument",{source:`window.__fcRuntimeErrors=[];window.addEventListener('error',e=>window.__fcRuntimeErrors.push(String(e.message||e.error||'window error')));window.addEventListener('unhandledrejection',e=>window.__fcRuntimeErrors.push(String(e.reason?.stack||e.reason||'unhandled rejection')));`});
     // Protected QA opts in explicitly; user sessions still default OFF.
     await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"if(location.origin==="+JSON.stringify(devOrigin)+"&&sessionStorage.getItem('football-conductor:debug-enabled')===null)sessionStorage.setItem('football-conductor:debug-enabled','on')"});
-    const run=async expression=>{
-      const out=await cmd("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+    const run=async (expression,{awaitPromise=true,timeoutMs=15000}={})=>{
+      const out=await cmd("Runtime.evaluate",{expression,returnByValue:true,awaitPromise},timeoutMs);
       if(out.exceptionDetails)throw Error(out.exceptionDetails.exception?.description||out.exceptionDetails.text);
       return out.result.value;
     };
+    let scriptExecutionDisabled=false;
     const waitUnprofiled=async expr=>{
-      // Preserve the same nominal 10-second readiness budget, checking every 20ms.
-      for(let i=0;i<500;i++){try{if(await run(expr))return;}catch{}await delay(20);}
+      // Preserve the same nominal 10-second readiness budget in both script modes.
+      signal.throwIfAborted();
+      if(await waitChromeReadiness(expr,{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay(ms,undefined,{signal})})){signal.throwIfAborted();return;}
+      signal.throwIfAborted();
       let diagnostic="unavailable";
       try{diagnostic=JSON.stringify(await run(`(()=>({url:location.href,body:document.body?.textContent?.slice(0,180),readyState:document.readyState,route:window.fcCompetitionRoute?.get?.()||null,preview:sessionStorage.getItem('football-conductor:standings-dev-preview'),pending:document.documentElement.dataset.fcDevStandingsPending||null,fixturesApi:typeof window.fcFixtures,prepare:typeof window.fcFixtures?.prepare,fixtureControls:(()=>{const current=document.getElementById('app-fixtures-current'),round=document.getElementById('app-fixtures-round');if(!current||!round)return null;const r=current.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {currentHidden:current.hidden,currentDisabled:current.disabled,roundDisabled:round.disabled,loading:document.documentElement.dataset.fcStandingsLoading||null,hitId:hit?.id||null,hitClass:typeof hit?.className==='string'?hit.className:null,currentHit:hit===current||current.contains(hit)}})(),fixtureRows:[...document.querySelectorAll('[data-fixture-match]')].map(n=>({id:n.dataset.fixtureMatch,score:n.querySelector('.app-fixture-score')?.textContent||null})),empty:(()=>{const e=document.getElementById('app-fixtures-empty');return e?{hidden:e.hidden,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,text:e.textContent}:null})(),errors:window.__fcRuntimeErrors||[]}))()`));}catch(error){diagnostic=String(error)}
       throw Error("Timed out: "+expr+"; browser state: "+diagnostic);
     };
     const wait=expr=>profile.measure('readiness-wait',()=>waitUnprofiled(expr));
+    const waitForHistoryArchive=async route=>{
+      const target=new URL(route,devOrigin);
+      await wait("location.origin==="+JSON.stringify(target.origin)+
+        "&&location.pathname==="+JSON.stringify(target.pathname)+
+        "&&document.querySelector('#competition-panel-history')?.getAttribute('aria-busy')==='false'"+
+        "&&!document.querySelector('#competition-panel-history > [data-competition-skeleton-root]')"+
+        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].length===4"+
+        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].every(row=>row.querySelector('a.app-history-dev-season-link[href]'))");
+    };
+    const visit=async(route,condition="true")=>{
+      const url=origin+route;await cmd("Page.navigate",{url});
+      await wait("location.pathname.replace(/\\/$/,\"\")==="+JSON.stringify(new URL(url).pathname.replace(/\/$/, ""))+"&&document.readyState==='complete'&&("+condition+")");
+    };
+    // Unconfirmed public pages must not mint entrants. Preserve the existing
+    // detailed CSS/theme QA by injecting *explicitly fictional* unknown-stat
+    // DEV rows, never interpreting the static manifest as public approval.
+    const visitUnknownStandings=async(route,theme,beforeNavigation=null)=>{
+      await cmd("Page.navigate",{url:devOrigin+"/settings/"});
+      await wait("document.readyState==='complete'&&!!document.getElementById('theme-"+theme+"')");
+      await run("document.getElementById('theme-"+theme+"').click()");
+      await run("sessionStorage.setItem('football-conductor:debug-enabled','on');"+
+        "sessionStorage.setItem('football-conductor:standings-dev-season','1');"+
+        "sessionStorage.setItem('football-conductor:standings-dev-matchdays','0')");
+      beforeNavigation?.();
+      await cmd("Page.navigate",{url:devOrigin+route});
+      // Deferred scripts and sporting context must be ready, but the explicit
+      // image barrier may keep the document load event pending.
+      await wait((beforeNavigation?"document.readyState!=='loading'":"document.readyState==='complete'")+"&&window.fcDebugEnabled===true&&"+
+        "!!window.fcCompetitionContext&&!!window.fcCompetitionDivision&&"+
+        "!!window.fcStandingsMobile&&document.documentElement.dataset.fcDevStandingsPending===undefined");
+      const accepted=await run("(()=>{const c=window.fcCompetitionContext;return window.fcCompetitionContextApi.replaceSeasonData({"+
+        "season:c.selectedSeason,rulesVersion:c.definition.rules.version,participants:window.fcCompetitionDivision.clubs,"+
+        "fixtures:null,results:[],statistics:null,status:'partial'},c.revision)})()");
+      assert.equal(accepted,true,'isolated DEV unknown-stat standings accepted for style QA');
+      await wait("document.querySelectorAll('#app-standings-body tr[data-world-club]').length===16");
+    };
+    const snap=async(label,w,h)=>{
+      const out=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+      const png=Buffer.from(out.data,"base64");
+      assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",label);
+      assert.equal(png.readUInt32BE(16),w,label+" width");
+      assert.equal(png.readUInt32BE(20),h,label+" height");
+      assert.ok(png.length>1200,label+" nonempty screenshot");
+      // CI renders selected public-only screenshots for human review through job logs.
+      if(label.startsWith("CLUB-CRESTS ")||["desktop dark settings","desktop light settings","iPhone dark settings","iPhone light standings","mobile light settings",
+          "mobile dark search","mobile light tooltip fixture"].includes(label)||label.startsWith("UX-01A ")||label.startsWith("FIXTURES-MOBILE ")||label.startsWith("STANDINGS-MOBILE ")||label.startsWith("TABS-MOBILE ")||label.startsWith("FIXTURES-DESKTOP ")){
+        const preview=await cmd("Page.captureScreenshot",{format:"jpeg",quality:35,captureBeyondViewport:false});
+        const chunks=preview.data.match(/.{1,4096}/g)||[];
+        chunks.forEach((part,i)=>console.log("FC_VISUAL_FRAME|"+label+"|"+i+"|"+chunks.length+"|"+part));
+      }
+      screenshots++;
+    };
+    await cmd("Page.enable");await cmd("Runtime.enable");
+    const checks=[];
+    if(lane.startsWith('render-')){
+     if(lane==='render-desktop'){
     // First paint has four decorative archive rows too. Wait for the real
     // season anchors after DEV History hydration before asserting their links.
     // QA-08: desktop international empty standings have an equivalent mobile
@@ -282,61 +354,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       }
       assert.deepEqual(layouts[1],layouts[0],`QA-08 Domestic/International identical desktop skeleton at ${width}px`);
     }
-    const waitForHistoryArchive=async route=>{
-      const target=new URL(route,devOrigin);
-      await wait("location.origin==="+JSON.stringify(target.origin)+
-        "&&location.pathname==="+JSON.stringify(target.pathname)+
-        "&&document.querySelector('#competition-panel-history')?.getAttribute('aria-busy')==='false'"+
-        "&&!document.querySelector('#competition-panel-history > [data-competition-skeleton-root]')"+
-        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].length===4"+
-        "&&[...document.querySelectorAll('.app-history-dev-archive>li')].every(row=>row.querySelector('a.app-history-dev-season-link[href]'))");
-    };
-    const visit=async(route,condition="true")=>{
-      const url=origin+route;await cmd("Page.navigate",{url});
-      await wait("location.pathname.replace(/\\/$/,\"\")==="+JSON.stringify(new URL(url).pathname.replace(/\/$/, ""))+"&&document.readyState==='complete'&&("+condition+")");
-    };
-    // Unconfirmed public pages must not mint entrants. Preserve the existing
-    // detailed CSS/theme QA by injecting *explicitly fictional* unknown-stat
-    // DEV rows, never interpreting the static manifest as public approval.
-    const visitUnknownStandings=async(route,theme,beforeNavigation=null)=>{
-      await cmd("Page.navigate",{url:devOrigin+"/settings/"});
-      await wait("document.readyState==='complete'&&!!document.getElementById('theme-"+theme+"')");
-      await run("document.getElementById('theme-"+theme+"').click()");
-      await run("sessionStorage.setItem('football-conductor:debug-enabled','on');"+
-        "sessionStorage.setItem('football-conductor:standings-dev-season','1');"+
-        "sessionStorage.setItem('football-conductor:standings-dev-matchdays','0')");
-      beforeNavigation?.();
-      await cmd("Page.navigate",{url:devOrigin+route});
-      // Deferred scripts and sporting context must be ready, but the explicit
-      // image barrier may keep the document load event pending.
-      await wait((beforeNavigation?"document.readyState!=='loading'":"document.readyState==='complete'")+"&&window.fcDebugEnabled===true&&"+
-        "!!window.fcCompetitionContext&&!!window.fcCompetitionDivision&&"+
-        "!!window.fcStandingsMobile&&document.documentElement.dataset.fcDevStandingsPending===undefined");
-      const accepted=await run("(()=>{const c=window.fcCompetitionContext;return window.fcCompetitionContextApi.replaceSeasonData({"+
-        "season:c.selectedSeason,rulesVersion:c.definition.rules.version,participants:window.fcCompetitionDivision.clubs,"+
-        "fixtures:null,results:[],statistics:null,status:'partial'},c.revision)})()");
-      assert.equal(accepted,true,'isolated DEV unknown-stat standings accepted for style QA');
-      await wait("document.querySelectorAll('#app-standings-body tr[data-world-club]').length===16");
-    };
-    const snap=async(label,w,h)=>{
-      const out=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
-      const png=Buffer.from(out.data,"base64");
-      assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a",label);
-      assert.equal(png.readUInt32BE(16),w,label+" width");
-      assert.equal(png.readUInt32BE(20),h,label+" height");
-      assert.ok(png.length>1200,label+" nonempty screenshot");
-      // CI renders selected public-only screenshots for human review through job logs.
-      if(label.startsWith("CLUB-CRESTS ")||["desktop dark settings","desktop light settings","iPhone dark settings","iPhone light standings","mobile light settings",
-          "mobile dark search","mobile light tooltip fixture"].includes(label)||label.startsWith("UX-01A ")||label.startsWith("FIXTURES-MOBILE ")||label.startsWith("STANDINGS-MOBILE ")||label.startsWith("TABS-MOBILE ")||label.startsWith("FIXTURES-DESKTOP ")){
-        const preview=await cmd("Page.captureScreenshot",{format:"jpeg",quality:35,captureBeyondViewport:false});
-        const chunks=preview.data.match(/.{1,4096}/g)||[];
-        chunks.forEach((part,i)=>console.log("FC_VISUAL_FRAME|"+label+"|"+i+"|"+chunks.length+"|"+part));
-      }
-      screenshots++;
-    };
-    await cmd("Page.enable");await cmd("Runtime.enable");
-    const checks=[];
-    for(const [name,w,h,mobile] of [["desktop",1440,900,false],["iPhone",390,844,true],["mobile",320,700,true]]){
+    }
+    for(const [name,w,h,mobile] of [["desktop",1440,900,false],["iPhone",390,844,true],["mobile",320,700,true]].filter(([name])=>lane==='render-'+name)){
       await cmd("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile,screenWidth:w,screenHeight:h});
       for(const theme of ["dark","light"]){
         await visit("/settings/","!!document.getElementById('theme-"+theme+"')");
@@ -522,6 +541,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         checks.push(name+"/"+theme);
       }
     }
+    }else if(lane==='logos'){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     // DIV-ASSET-07: artwork must render from the HTML with all page scripts disabled.
     // Declarative shadow DOM contains both theme variants, without external fetches.
     const divisions=JSON.parse(await readFile(join(root,"data/divisions.json"),"utf8"));
@@ -534,7 +555,7 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       assert.equal(meta.competitionId,d.id);
       palettes.set(d.id,meta.palette);
     }
-    await cmd("Emulation.setScriptExecutionDisabled",{value:true});
+    await cmd("Emulation.setScriptExecutionDisabled",{value:true});scriptExecutionDisabled=true;
     for(const theme of ["dark","light"]){
       for(const route of ["/competitions/",...catalogue.map(d=>"/competitions/"+d.id.toLowerCase()+"/")]){
         const index=route==="/competitions/";
@@ -566,14 +587,20 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         await snap("DIV-ASSET-07 "+theme+" "+route,320,700);
       }
     }
-    await cmd("Emulation.setScriptExecutionDisabled",{value:false});
+    await cmd("Emulation.setScriptExecutionDisabled",{value:false});scriptExecutionDisabled=false;
+    }else if(lane==='fixtures'){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
     // Exercise the real DEV runtime across season changes, without a refresh.
     const division=JSON.parse(await readFile(join(root,"competitions/_shared/manifest.json"),"utf8")).divisions.find(d=>d.id==="IT-1");
     const signature="JSON.stringify([...document.querySelectorAll('[data-fixture-match]')].map(n=>[n.dataset.fixtureMatch,n.querySelector('.app-fixture-score').textContent]))";
     let currentDebugSeason=2;
-    const expected=(season,round,days=season<currentDebugSeason?30:season===currentDebugSeason?7:0)=>JSON.stringify(createPreviewStandings(division,30,season).fixtures
-      .filter(g=>g.round===round).sort((a,b)=>a.homeId-b.homeId||a.awayId-b.awayId)
-      .map(g=>[g.round+":"+g.homeId+":"+g.awayId,g.round<=days?g.homeGoals+" – "+g.awayGoals:"—"]));
+    const expectedFixtures=new Map();
+    const expected=(season,round,days=season<currentDebugSeason?30:season===currentDebugSeason?7:0)=>{
+      if(!expectedFixtures.has(season))expectedFixtures.set(season,createPreviewStandings(division,30,season).fixtures);
+      return JSON.stringify(expectedFixtures.get(season)
+       .filter(g=>g.round===round).sort((a,b)=>a.homeId-b.homeId||a.awayId-b.awayId)
+       .map(g=>[g.round+":"+g.homeId+":"+g.awayId,g.round<=days?g.homeGoals+" – "+g.awayGoals:"—"]));
+    };
     const expectSeason=async(season,round)=>{
       await wait("window.fcCompetitionRoute?.get().season==="+JSON.stringify(String(season))+"&&"+signature+"==="+JSON.stringify(expected(season,round)));
       assert.equal(await run(signature),expected(season,round),"Fixtures match the selected season "+season+" round "+round);
@@ -628,8 +655,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     assert.equal(await run("document.getElementById('app-fixtures-toolbar').hidden"),true,"Public Fixtures hides the selector when the schedule is unavailable");
     // Mobile Fixtures QA uses CDP touch input rather than programmatic .click().
     const tap=async selector=>{
-      const point=await run("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)throw Error('Missing touch target');e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
-      assert.ok(point.x>=0&&point.x<await run("innerWidth")&&point.y>=0&&point.y<await run("innerHeight"),selector+" touch target fits viewport");
+      const point=await run("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)throw Error('Missing touch target');e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,width:innerWidth,height:innerHeight}})()");
+      assert.ok(point.x>=0&&point.x<point.width&&point.y>=0&&point.y<point.height,selector+" touch target fits viewport");
       await cmd("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x,y:point.y,radiusX:1,radiusY:1,force:1}]});
       await cmd("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     };
@@ -755,21 +782,29 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
       console.log("FIXTURES_MOBILE_PASS|"+width+"|"+theme+"|touch menus, arrows, season changes, current round, refresh, empty state, zero completed games, five-language layout");
     }
+    }else if(lane==='history-archive'||lane.startsWith('history-layout-')){
+    await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true,screenWidth:320,screenHeight:700});
+    await cmd('Page.navigate',{url:devOrigin+'/'});
+    await wait("document.readyState==='complete'&&location.origin==="+JSON.stringify(devOrigin));
+    await run("localStorage.setItem('football-conductor:theme','light')");
     // History stays silent while loading and links to the shared Standings view.
     const historyManifest=JSON.parse(await readFile(join(root,'competitions/_shared/manifest.json'),'utf8'));
     await run("sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','4');sessionStorage.setItem('football-conductor:standings-dev-matchdays','30')");
+    if(lane==='history-archive'){
     let expansionChecks=0;
     for(const division of historyManifest.divisions){
+      // Same deterministic fixture, computed once per season for all independent record oracles.
+      const seasonRows=new Map([1,2,3,4].map(season=>[season,createPreviewStandings(division,30,season).rows]));
       await cmd('Page.navigate',{url:devOrigin+'/competitions/'+division.id.toLowerCase()+'/history'});
       await waitForHistoryArchive('/competitions/'+division.id.toLowerCase()+'/history');
       assert.equal(await run("!!document.querySelector('#app-history-hall,#app-history-final,.app-history-dev-banner,#competition-panel-history>h2')"),false);
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].map(b=>new URL(b.querySelector('.app-history-dev-season-link').href).searchParams.get('season'))"),['4','3','2','1']);
       assert.equal(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].every(b=>!b.hasAttribute('aria-pressed'))"),true,division.id+' archive has no misleading toggle selection');
-      const podiums=[4,3,2,1].map(season=>createPreviewStandings(division,30,season).rows.slice(0,3).map(row=>row.club.countryId+'-'+row.club.clubId));
+      const podiums=[4,3,2,1].map(season=>seasonRows.get(season).slice(0,3).map(row=>row.club.countryId+'-'+row.club.clubId));
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev-archive>li')].map(b=>[...b.querySelectorAll('[data-club-crest]')].map(c=>c.dataset.clubCrest))"),podiums);
       const records={titles:new Map(),podiums:new Map(),streak:new Map(),totalWins:new Map(),totalGoals:new Map(),totalPoints:new Map()};let previous=null,streak=0;
       for(const season of [1,2,3,4]){
-        const rows=createPreviewStandings(division,30,season).rows,id=club=>club.countryId+'-'+club.clubId,winner=id(rows[0].club);
+        const rows=seasonRows.get(season),id=club=>club.countryId+'-'+club.clubId,winner=id(rows[0].club);
         records.titles.set(winner,(records.titles.get(winner)||0)+1);
         for(const row of rows){
           records.totalWins.set(id(row.club),(records.totalWins.get(id(row.club))||0)+row.won);
@@ -779,21 +814,22 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         for(const row of rows.slice(0,3)){const clubId=id(row.club);records.podiums.set(clubId,(records.podiums.get(clubId)||0)+1);}
         streak=winner===previous?streak+1:1;previous=winner;records.streak.set(winner,Math.max(records.streak.get(winner)||0,streak));
       }
+      const allTimeCards=await run(`Object.fromEntries(${JSON.stringify(Object.keys(records))}.map(metric=>{const c=document.querySelector('[data-history-record="'+metric+'"]');return [metric,{value:Number(c.querySelector('strong').textContent),clubs:[...c.querySelectorAll('[data-club-crest]')].map(n=>n.dataset.clubCrest).sort()}]}))`);
       for(const [metric,counts] of Object.entries(records)){
         const maximum=Math.max(...counts.values());
-        const card=await run("(()=>{const c=document.querySelector('[data-history-record=\""+metric+"\"]');return {value:Number(c.querySelector('strong').textContent),clubs:[...c.querySelectorAll('[data-club-crest]')].map(n=>n.dataset.clubCrest).sort()}})()");
+        const card=allTimeCards[metric];
         assert.equal(card.value,maximum,division.id+' '+metric);
         assert.deepEqual(card.clubs,[...counts].filter(([,count])=>count===maximum).map(([id])=>id).sort());
       }
       for(const [metric,field,extreme] of [['attack','gf',Math.max],['defence','ga',Math.min],['wins','won',Math.max],['points','pts',Math.max],['goalDifference','gd',Math.max]]){
-        const entries=[1,2,3,4].flatMap(season=>createPreviewStandings(division,30,season).rows.map(row=>({season,club:row.club.countryId+'-'+row.club.clubId,value:row[field]})));
+        const entries=[1,2,3,4].flatMap(season=>seasonRows.get(season).map(row=>({season,club:row.club.countryId+'-'+row.club.clubId,value:row[field]})));
         const value=extreme(...entries.map(entry=>entry.value));
         const card=await run("(()=>{const c=document.querySelector('[data-history-record=\""+metric+"\"]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
         assert.deepEqual(card,{value,entries:entries.filter(entry=>entry.value===value).map(({season,club})=>({season,club}))},division.id+' '+metric);
         if(metric==='goalDifference')assert.equal(await run("document.querySelector('[data-history-record=goalDifference] strong').textContent"),value>0?'+'+value:String(value));
       }
       assert.equal(await run("!!document.querySelector('.app-history-dev [data-app-i18n=historyGoalsScored],.app-history-dev [data-app-i18n=historyGoalsConceded]')"),false);
-      const margins=[1,2,3,4].map(season=>{const rows=createPreviewStandings(division,30,season).rows;return {season,club:rows[0].club.countryId+'-'+rows[0].club.clubId,value:rows[0].pts-rows[1].pts}});
+      const margins=[1,2,3,4].map(season=>{const rows=seasonRows.get(season);return {season,club:rows[0].club.countryId+'-'+rows[0].club.clubId,value:rows[0].pts-rows[1].pts}});
       const marginValue=Math.max(...margins.map(item=>item.value));
       const marginCard=await run("(()=>{const c=document.querySelector('[data-history-record=margin]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
       assert.deepEqual(marginCard,{value:marginValue,entries:margins.filter(item=>item.value===marginValue).map(({season,club})=>({season,club}))});
@@ -830,7 +866,7 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         assert.ok(tiedExpansion.collapsed&&tiedExpansion.opened&&tiedExpansion.restored,division.id+' tied records expand/collapse accessibly '+JSON.stringify(tiedExpansion));
       }
       await run("document.querySelector('.app-history-dev [data-history-record-scope=\"season\"]').click()");
-      const standings=createPreviewStandings(division,30,3).rows.map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]);
+      const standings=seasonRows.get(3).map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]);
       const standingsState="[...document.querySelectorAll('#app-standings-body tr')].map(row=>[row.dataset.worldClub,Number(row.children[9].textContent)])";
       // The archive link changes the URL synchronously while DEV results hydrate.
       // Observe actual painted frames, not just the final DOM, under a slow fetch.
@@ -956,30 +992,26 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
       await run('window.__fcWatchHistory=false');
       assert.deepEqual(await run('window.__fcPrematureHistory'),[],'History records never flash in the shorter empty layout during refresh');
     }finally{devManifestDelay=0;await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:historyFrameObserver.identifier});}
-    for(const width of [1440,621,620,520,430,390,320])for(const theme of ['dark','light']){
+    }else{
+    // The layout matrix has no dependency on the archive traversal. It starts
+    // from the same isolated DEV season/matchday and verifies every width/theme.
+    for(const width of (lane==='history-layout-wide'?[1440,621,620]:[520,430,390,320]))for(const theme of ['dark','light']){
       await cmd('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<621});
       await run("localStorage.setItem('football-conductor:theme',"+JSON.stringify(theme)+")");
       await cmd('Page.navigate',{url:devOrigin+'/competitions/it-1/history'});
       await waitForHistoryArchive('/competitions/it-1/history');
       for(const lang of ['en','de','es','fr','it']){
         await run("document.documentElement.lang="+JSON.stringify(lang));
-        const layout=await run("(()=>{const r=document.querySelector('.app-history-dev');return {fit:document.documentElement.scrollWidth<=innerWidth+1,nested:[...r.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='auto'),emptyLabels:[...r.querySelectorAll('[data-app-i18n]')].some(e=>!e.textContent.trim())}})()");
-        assert.equal(layout.fit,true,width+' '+theme+' '+lang+' History fit');assert.equal(layout.nested,false);assert.equal(layout.emptyLabels,false);
-        // Only the History RECORD BOX grids must be non-scrolling. Do not change
-        // the intentionally scrollable six-view competition tab navigation.
-        const boxGeometry=await run("(()=>{const root=document.querySelector('.app-history-dev'),"+
+        // Same ordered observations, one CDP round trip; locale mutation remains a separate evaluation.
+        const [layout,boxGeometry,recordScroll,labelFit,cards]=await run('['+[
+          "(()=>{const r=document.querySelector('.app-history-dev');return {fit:document.documentElement.scrollWidth<=innerWidth+1,nested:[...r.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='auto'),emptyLabels:[...r.querySelectorAll('[data-app-i18n]')].some(e=>!e.textContent.trim())}})()",
+          "(()=>{const root=document.querySelector('.app-history-dev'),"+
           "grids=[...root.querySelectorAll('.app-competition-stat-grid')].filter(g=>g.getClientRects().length&&getComputedStyle(g).display!=='none');"+
           "return grids.map(g=>{const r=g.getBoundingClientRect(),cards=[...g.querySelectorAll('.app-competition-stat-card')].filter(c=>c.getClientRects().length);"+
           "return {cols:getComputedStyle(g).gridTemplateColumns.trim().split(/\\s+/).length,"+
           "overflow:g.scrollWidth>g.clientWidth+1,"+
-          "fit:cards.every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&c.scrollWidth<=c.clientWidth+1})}})})()");
-        const expectedColumns=width<=620?1:width<=650?2:3;
-        assert.ok(boxGeometry.length>0&&boxGeometry.every(g=>g.cols===expectedColumns&&!g.overflow&&g.fit),
-          'History record boxes fit without inner horizontal scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(boxGeometry));
-        // The shell owns vertical scrolling. Unlike document.scrollWidth, it
-        // exposes an unintended horizontal scrollport even when HTML stays fixed.
-        // Safari's touch-panning must be disabled only in the History records zone.
-        const recordScroll=await run("(()=>{const panel=document.getElementById('competition-panel-history'),"+
+          "fit:cards.every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&c.scrollWidth<=c.clientWidth+1})}})})()",
+          "(()=>{const panel=document.getElementById('competition-panel-history'),"+
           "records=panel.querySelector('#app-history-records'),shell=document.querySelector('.fc-shell-content-scroll');"+
           "const css=getComputedStyle(records),grid=records.querySelector('.app-competition-stat-grid');"+
           "const original=records.scrollLeft;records.scrollLeft=48;const shifted=records.scrollLeft;records.scrollLeft=original;"+
@@ -991,7 +1023,19 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
           "overflowX:css.overflowX,touchAction:css.touchAction,"+
           "inBounds:inner.left>=outer.left-1&&inner.right<=outer.right+1,"+
           "gridOverflow:grid.scrollWidth>grid.clientWidth+1,"+
-          "overflowing:[...panel.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>outer.right+1).slice(0,8).map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width}))}})()");
+          "overflowing:[...panel.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>outer.right+1).slice(0,8).map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width}))}})()",
+          "(()=>{const cards=[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0);return cards.every(c=>{const l=c.querySelector('.app-competition-stat-label'),next=l?.nextElementSibling;if(!l||!next)return true;const label=l.getBoundingClientRect(),content=next.getBoundingClientRect();return l.scrollHeight<=l.clientHeight+1&&label.bottom<=content.top+1})})()",
+          "[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0).map(c=>{const s=getComputedStyle(c);return {expected:c.querySelector('.app-competition-stat-value')?160:c.classList.contains('app-history-player-card')?180:128,min:parseFloat(s.minHeight),height:c.getBoundingClientRect().height,overflow:c.scrollHeight>c.clientHeight+1,max:s.maxHeight,align:s.justifyContent}})"
+        ].map(expression=>'('+expression+')').join(',')+']');
+        assert.equal(layout.fit,true,width+' '+theme+' '+lang+' History fit');assert.equal(layout.nested,false);assert.equal(layout.emptyLabels,false);
+        // Only the History RECORD BOX grids must be non-scrolling. Do not change
+        // the intentionally scrollable six-view competition tab navigation.
+        const expectedColumns=width<=620?1:width<=650?2:3;
+        assert.ok(boxGeometry.length>0&&boxGeometry.every(g=>g.cols===expectedColumns&&!g.overflow&&g.fit),
+          'History record boxes fit without inner horizontal scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(boxGeometry));
+        // The shell owns vertical scrolling. Unlike document.scrollWidth, it
+        // exposes an unintended horizontal scrollport even when HTML stays fixed.
+        // Safari's touch-panning must be disabled only in the History records zone.
         if(width<=520){
           assert.equal(recordScroll.scrollShifted,false,
             'History records cannot horizontally scroll at '+width+' '+theme+' '+lang+' '+JSON.stringify(recordScroll));
@@ -1002,9 +1046,7 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         }
         assert.ok(recordScroll.inBounds&&!recordScroll.gridOverflow&&!recordScroll.panelOverflow,
           'History box area stays within its panel at '+width+' '+theme+' '+lang+' '+JSON.stringify(recordScroll));
-        const labelFit=await run("(()=>{const cards=[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0);return cards.every(c=>{const l=c.querySelector('.app-competition-stat-label'),next=l?.nextElementSibling;if(!l||!next)return true;const label=l.getBoundingClientRect(),content=next.getBoundingClientRect();return l.scrollHeight<=l.clientHeight+1&&label.bottom<=content.top+1})})()");
         assert.equal(labelFit,true,width+' '+theme+' '+lang+' History labels fit inside their slots');
-        const cards=await run("[...document.querySelectorAll('.app-history-dev .app-competition-stat-card:not([hidden])')].filter(c=>c.getClientRects().length>0).map(c=>{const s=getComputedStyle(c);return {expected:c.querySelector('.app-competition-stat-value')?160:c.classList.contains('app-history-player-card')?180:128,min:parseFloat(s.minHeight),height:c.getBoundingClientRect().height,overflow:c.scrollHeight>c.clientHeight+1,max:s.maxHeight,align:s.justifyContent}})");
         assert.ok(cards.every(c=>c.min===c.expected&&c.height>=c.expected-.5&&!c.overflow&&c.max==='none'),width+' '+theme+' '+lang+' History cards keep minimum heights and grow with content '+JSON.stringify(cards));
       }
       const scrollCheck=await run("(()=>{const s=document.querySelector('.fc-shell-content-scroll');s.scrollTop=Math.min(180,s.scrollHeight-s.clientHeight);const top=s.scrollTop;const results=[];for(const scope of ['all-time','season','all-time','season']){document.querySelector('.app-history-dev [data-history-record-scope=\"'+scope+'\"]').click();results.push(s.scrollTop)}return {top,results,period:!!document.querySelector('.app-history-record-period')}})()");
@@ -1083,6 +1125,8 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
         await run("document.querySelector('dialog.fc-dev-stats-dialog[open]')?.close()");
       }
     }
+    }
+    }else if(lane==='crests'){
     // Real uploaded club SVGs must load in both standings presentations.
     // Coverage is canonical data, not a permanent assumption that every league has missing crests.
     const crestManifest=JSON.parse(await readFile(join(root,'competitions/_shared/manifest.json'),'utf8'));
@@ -1222,15 +1266,46 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
     await run("const host=document.querySelector('#competition-panel-history [data-club-crest=\"PT-1\"]');host.querySelector('img').src='/assets/clubs/PT/999/crest.svg'");
     await wait("(()=>{const n=document.querySelector('#competition-panel-history [data-club-crest=\"PT-1\"]');return !n.querySelector('img')&&n.dataset.clubCrestLoaded!=='true'})()");
     console.log('CLUB_CRESTS_BROWSER_PASS|BR-1 DE-1 PT-1; desktop/mobile; fixtures; Stats dialog; History; missing/error fallback');
+    }else throw Error('Unknown Theme lane '+lane);
+    signal.throwIfAborted();
+    return {lane,checks,screenshots};
+  }finally{
+    signal.removeEventListener("abort",abort);
+    abort();
+    await Promise.all([new Promise(resolve=>server.close(resolve)),new Promise(resolve=>devServer.close(resolve))]);
+    for(let i=0;i<30&&proc.exitCode===null&&proc.signalCode===null;i++)await delay(100);
+    if(proc.exitCode===null&&proc.signalCode===null)proc.kill("SIGKILL");
+    try{await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{}
+  }
+}
+test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:180000},async t=>{
+  const profile=createChromeProfile('site-theme-chrome');
+  const browser=chrome(),results=[],failures=[];
+  let next=0;
+  // Three independent Chrome sessions at most, within the original single
+  // 180s deadline. Start measured long groups first, with independent viewport partitions; no per-lane
+  // timeout reset. The final History marker is gated on both branches and all 157 PNGs.
+  const worker=async()=>{
+    while(!t.signal.aborted&&next<THEME_LANES.length){
+      const lane=THEME_LANES[next++];
+      try{results.push(await profile.measure('lane:'+lane,()=>runThemeLane(lane,browser,profile,t.signal)))}
+      catch(error){failures.push(new Error('Theme lane '+lane+' failed',{cause:error}));}
+    }
+  };
+  try{
+    await Promise.all([worker(),worker(),worker()]);
+    t.signal.throwIfAborted();
+    if(failures.length)throw new AggregateError(failures,'Theme browser matrix failed');
+    assert.deepEqual(results.map(r=>r.lane).sort(),[...THEME_LANES].sort());
+    const checks=results.flatMap(r=>r.checks).sort();
+    assert.deepEqual(checks,['desktop/dark','desktop/light','iPhone/dark','iPhone/light','mobile/dark','mobile/light'].sort());
+    const screenshots=results.reduce((n,r)=>n+r.screenshots,0);
+    assert.equal(screenshots,157,'Preserve every baseline PNG screenshot');
+    for(const result of results)assert.equal(result.screenshots,THEME_PNGS[result.lane],result.lane+' exact baseline PNG count');
+    assert.equal(results.filter(r=>r.lane.startsWith('history-layout-')).reduce((n,r)=>n+r.screenshots,0),14,'All History layout screenshots');
     console.log('HISTORY_BROWSER_PASS|16 divisions; archive and records; 5 viewport widths; Dark/Light; 5 locales; season links to Standings; debug OFF/ON');
     console.log("Browser QA PASS: "+checks.join(", ")+"; "+screenshots+" real Chrome PNG screenshots; theme, contrast, search, standings, tooltip CSS and persistence checked.");
   }finally{
-    profile.emit({pngScreenshots:screenshots});
-    try{socket?.close();}catch{}
-    proc.kill("SIGTERM");devServer.close();server.close();
-    await new Promise(ok=>server.once("close",ok));
-    for(let i=0;i<30&&proc.exitCode===null;i++)await delay(100);
-    if(proc.exitCode===null)proc.kill("SIGKILL");
-    try{await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{}
+    profile.emit({lanes:results.map(r=>({name:r.lane,pngScreenshots:r.screenshots})),failedLanes:failures.length});
   }
 });

@@ -243,7 +243,12 @@ test('QA-16: first paint panels, flags and short anonymous skeletons are preserv
  const end=html.indexOf('<section hidden class="club-roster club-first-paint-roster"',first);
  assert.ok(end>first,'Overview first paint is isolated from Roster, Records, and History skeletons');
  const part=html.slice(first,end);
- assert.equal((part.match(/class="app-panel /g)||[]).length,3);
+ assert.equal((part.match(/class="app-panel /g)||[]).length,4);
+ for(const klass of ['club-identity','club-kits','club-competition','club-coefficient'])
+  assert.equal((part.match(new RegExp('class="app-panel '+klass+'(?: |")','g'))||[]).length,1,klass+' first-paint panel');
+ assert.match(part,/data-club-coefficient[^>]*aria-labelledby="club-coefficient-title"/);
+ assert.match(part,/data-coefficient-status role="status"/);
+ assert.match(part,/data-club-coefficient-table hidden/);
  assert.ok(part.includes('class="club-fp-bar"'));
  const facts=part.slice(part.indexOf('<dl class="club-facts">'),part.indexOf('</dl>',part.indexOf('<dl class="club-facts">'))+5);
  const labels=[...facts.matchAll(/<dt data-club-first-paint-label="([^"]+)">([^<]+)<\/dt><dd(?: data-club-first-paint-value="[^"]+")?>/g)];

@@ -293,5 +293,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
   lastTouch=freeze({tick,playerId:take.actorId,team:take.team,nativeHandRelease:true});
   return snapshot();
  }
- return freeze({observe,snapshot,acknowledgeRestart,recordNativeThrowIn,clearTouchForOpening,clearTouchForPeriod,...(diagnosticPeriodAuthority?{cancelForDiagnosticPeriodEnd}:{})});
+ return freeze({observe,snapshot,acknowledgeRestart,recordNativeThrowIn,clearTouchForOpening,clearTouchForPeriod,
+  canonicalFutureStateSnapshot:()=>structuredClone({attackPolarity,priorKeeperHold,openingPlaced,periodSwitched,tick,last,previous,lastTouch,
+   event,restarted,cancelledEventTick,score}),...(diagnosticPeriodAuthority?{cancelForDiagnosticPeriodEnd}:{})});
 }

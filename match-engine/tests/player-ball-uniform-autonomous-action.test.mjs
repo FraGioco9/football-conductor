@@ -1,3 +1,4 @@
+import {createNativeActionRestriction} from '../src/native-fundamental-mask.mjs';
 // ME-PB-55 / A4.2b.2: pure contextual policy cannot produce results.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -753,5 +754,70 @@ test('ME-01 shared native ground shot selects greatest eligible keeper clearance
    const blocker={id:other+'-2',team:other,role:'defender',x:ball.x,y:ball.y};
    assert.equal(chooseNativeGroundShotLane(ball,team,[keeper,blocker],polarity).lane,null);
   }
+ }
+});
+
+import {refineNativeGroundPassTarget} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {PLAYER_KINEMATIC_LIMITS} from '../src/player-movement.mjs';
+import {nativeGroundPassDistanceScale} from '../src/native-ground-lead-pass.mjs';
+test('F1-B2 refinement preserves selected actor and recipient, current target fields and stationary fallback',()=>{
+ const actor={id:'home-10',team:'home',role:'forward',x:-0.5,y:0,vx:0,vy:0};
+ const receiver={id:'home-9',team:'home',role:'forward',x:8,y:0,vx:1.8,vy:0};
+ const choice=Object.freeze({action:'pass',playerId:actor.id,recipientId:receiver.id,team:'home',impulseNs:Object.freeze({x:2.4,y:0,z:0}),passTarget:Object.freeze({originX:0,originY:0,recipientX:8,recipientY:0,distanceM:8,recipientId:receiver.id,passCompleted:false})});
+ const context={players:[actor,receiver],ball:{x:0,y:0,z:0.11},velocity:{x:0,y:0,z:0},spin:{x:0,y:0,z:0},limits:PLAYER_KINEMATIC_LIMITS,deceleration:0.8,ballMassKg:0.43,ballRadiusM:0.11,ballInertiaKgM2:2/3*0.43*0.11**2};
+ const refined=refineNativeGroundPassTarget(choice,context);
+ assert.notEqual(refined,choice);assert.equal(refined.playerId,choice.playerId);assert.equal(refined.recipientId,choice.recipientId);
+ assert.equal(refined.passTarget.recipientX,8);assert.equal(refined.passTarget.distanceM,8);
+ assert.ok(refined.passTarget.leadTarget.x>8);assert.equal(refined.passTarget.leadTarget.estimatedOnly,true);assert.equal(refined.passTarget.passCompleted,false);
+ assert.ok(Math.abs(Math.hypot(refined.impulseNs.x,refined.impulseNs.y)-2.4)<1e-8);
+ assert.ok(nativeGroundPassDistanceScale(refined.passTarget.leadTarget.distanceM)>nativeGroundPassDistanceScale(8));
+ assert.equal(refineNativeGroundPassTarget(choice,{...context,players:[actor,{...receiver,vx:0}]}),choice);
+ assert.equal(refineNativeGroundPassTarget(choice,{...context,players:[actor,receiver,{id:'away-2',team:'away',x:4,y:0}]}),choice);
+ const lofted={...choice,passTarget:{...choice.passTarget,deliveryProfile:'lofted'}};
+ assert.equal(refineNativeGroundPassTarget(lofted,context),lofted);
+ assert.equal(choice.passTarget.leadTarget,undefined);
+});
+
+test('UNI-02 generic restriction narrows the existing selection without hiding opponents or granting contact',()=>{
+ const players=mover({...distantTeammates(),'home-10':{x:-5,y:0},'home-9':{x:8,y:0},'home-11':{x:10,y:10},'away-10':{x:5,y:0}});
+ const source={tick:1,contactStarted:['home-10'],contactActive:['home-10'],playerFrame:players,ballPosition:ball,ballVelocity:quiet,ballRadiusM:.11,activePlayerIds:['home-10','home-9','home-11','away-10']};
+ const request=recipientId=>createNativeActionRestriction({action:'pass',actorId:'home-10',recipientId,vertical:'ground'});
+ const open=selectUniformAutonomousContactAction({...source,actionRestriction:request('home-11')});
+ assert.equal(open?.action,'pass');assert.equal(open.recipientId,'home-11');assert.equal(open.impulseNs.z,0);
+ assert.equal(open.appliedByRapier,false);assert.equal(open.officialMatchPossession,false);
+ assert.equal(selectUniformAutonomousContactAction({...source,actionRestriction:request('home-9')}),null);
+ for(const patch of [{restrictionAppliedActions:1},{contactStarted:[],contactActive:[]},{contactActive:['home-10','away-10']},{allowedFundamentals:['shot']}])
+  assert.equal(selectUniformAutonomousContactAction({...source,actionRestriction:request('home-11'),...patch}),null);
+});
+
+
+test('UNI-02 terminal actor budget consumes only a current witnessed action and leaves other actors eligible',async()=>{
+ const {createNativeTerminalActionBudget}=await import('../src/native-fundamental-mask.mjs');
+ for(const side of ['home','away']){
+  const actorId=side+'-10',rival=(side==='home'?'away':'home')+'-1';
+  const budget=createNativeTerminalActionBudget({actorId});
+  const shot={tick:3,playerId:actorId,action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true};
+  for(const candidate of [null,{...shot,tick:2},{...shot,action:'carry'},{...shot,playerId:rival},
+    {...shot,appliedByRapier:false},{...shot,actualPhysicsImpulseApplied:false}]){
+   budget.observe(candidate,3);assert.equal(budget.permitsActor(actorId),true);
+  }
+  budget.observe(shot,3);
+  assert.deepEqual(budget.snapshot(),{actorId,terminalAction:'shot',recordedTick:3});
+  assert.equal(budget.permitsActor(actorId),false);assert.equal(budget.permitsActor(rival),true);
+  assert.throws(()=>budget.observe({...shot,tick:4},4),Error);
+  assert.equal(budget.snapshot().recordedTick,3);
+ }
+});
+
+test('UNI-02 explicit contest and Carry requests bind generic active identities and reject malformed constraints',async()=>{
+ const {createNativeContestRequest,createNativeCarryRequest}=await import('../src/native-fundamental-mask.mjs');
+ for(const [a,d,r,k] of [['a','d','r','k'],['rival-11','source-4','target-8','keeper-1']]){
+  assert.deepEqual(createNativeContestRequest({kind:'pass',actorId:a,defenderId:d,recipientId:r}),
+   {kind:'pass',actorId:a,defenderId:d,recipientId:r,keeperId:null,phase:'ready'});
+  assert.equal(createNativeContestRequest({kind:'shot',actorId:a,defenderId:d,keeperId:k,phase:'flight'}).phase,'flight');
+  assert.throws(()=>createNativeContestRequest({kind:'shot',actorId:a,defenderId:d,keeperId:k,phase:'collected'}),TypeError);
+  assert.throws(()=>createNativeContestRequest({kind:'pass',actorId:a,defenderId:d,recipientId:a}),TypeError);
+  assert.equal(createNativeCarryRequest({actorId:a,opponentId:d,directed:true}).opponentId,d);
+  assert.throws(()=>createNativeCarryRequest({actorId:a,directed:true}),TypeError);
  }
 });

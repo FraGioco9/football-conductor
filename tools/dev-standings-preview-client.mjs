@@ -497,11 +497,11 @@ if(clubPath||/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
 
 const cupPath=/^\/competitions\/(int-[12])(?:\/|$)/.exec(location.pathname);
 if(cupPath){
- let manifest,requestedKey;
+ let manifest,requestedKey,readyKey;
  async function refreshCup(){
   const context=window.fcCompetitionContext,api=window.fcCompetitionContextApi;
   const clock=devWorldClock.read();
-  if(!debugEnabled()||clock.season===0){requestedKey=null;return;}
+  if(!debugEnabled()||clock.season===0){requestedKey=null;readyKey=null;return;}
   if(!api||context?.definition.id!==cupPath[1])return;
   api.setDebugSeason(clock.season);
   const selected=window.fcCompetitionContext;
@@ -509,16 +509,25 @@ if(cupPath){
   if(season>clock.season)return;
   const day=season===clock.season?clock.day:56;
   const key=season+':'+day;
-  if(requestedKey===key&&selected.seasonData?.provenance?.kind==='fictional')return;
+  // DEV cups use the static History shell, without invented archive records.
+  // Settle only a successfully accepted source for the current Debug season/day.
+  const historyView=()=>window.fcCompetitionRoute?.get?.().view==='history';
+  if(requestedKey===key&&readyKey===key&&selected.seasonData?.provenance?.kind==='fictional'){
+   if(historyView())window.fcHistorySetReady?.(true);
+   return;
+  }
   const revision=selected.revision;
-  requestedKey=key;
+  requestedKey=key;readyKey=null;
+  if(historyView())window.fcHistorySetReady?.(false);
   try{
    manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
     .then(response=>{if(!response.ok)throw Error('DEV cup catalogue unavailable');return response.json();})
     .catch(error=>{manifest=null;throw error;});
    const catalogue=await manifest;
    if(!debugEnabled()||requestedKey!==key||window.fcCompetitionContext?.revision!==revision)return;
-   api.replaceSeasonData(createPreviewCupSeasonData(catalogue,cupPath[1],season,day),revision);
+   const accepted=api.replaceSeasonData(createPreviewCupSeasonData(catalogue,cupPath[1],season,day),revision);
+   if(accepted){readyKey=key;if(historyView())window.fcHistorySetReady?.(true);}
+   else if(requestedKey===key)requestedKey=null;
   }catch(error){
    if(requestedKey===key)requestedKey=null;
    console.error('DEV cup preview unavailable:',error);

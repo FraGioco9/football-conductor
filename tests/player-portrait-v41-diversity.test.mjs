@@ -102,7 +102,7 @@ test('face traits vary by ID, never by game age, position, citizenship or physic
 
 test('hair length/texture/color/style combinations are coherent, no impossible bald styling',async()=>{
  const players=Array.from({length:400},(_,i)=>fixture(i+1));
- const snaps=await Promise.all(players.map(buildDiverseV4PortraitSnapshotForPlayer));
+ const snaps=await Promise.all(players.map(player=>buildDiverseV4PortraitSnapshotForPlayer(player,1)));
  for(const s of snaps){
   const t=s.appearance_traits;
   if(t.hairLength==='bald'){
@@ -126,8 +126,8 @@ test('hair length/texture/color/style combinations are coherent, no impossible b
 
 test('richer 150-player face distribution remains reproducible and broad, not a single fashion-model template',async()=>{
  const cohort=Array.from({length:150},(_,i)=>fixture(i+44));
- const forward=await Promise.all(cohort.map(buildDiverseV4PortraitSnapshotForPlayer));
- const reverse=await Promise.all(cohort.slice().reverse().map(buildDiverseV4PortraitSnapshotForPlayer));
+ const forward=await Promise.all(cohort.map(player=>buildDiverseV4PortraitSnapshotForPlayer(player,1)));
+ const reverse=await Promise.all(cohort.slice().reverse().map(player=>buildDiverseV4PortraitSnapshotForPlayer(player,1)));
  const byId=new Map(reverse.map(x=>[x.player_id,x]));
  for(const s of forward)assert.deepEqual(s,byId.get(s.player_id));
  assert.equal(new Set(forward.map(s=>s.appearance_fingerprint)).size,150);

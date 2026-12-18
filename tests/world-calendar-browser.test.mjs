@@ -194,7 +194,7 @@ test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844
     await visit(devOrigin);
     for(let i=0;i<50&&!await runValue("!!document.querySelector('[data-dev-control=world-day]')");i++)await delay(100);
     assert.equal(await runValue("document.querySelector('[data-dev-control=world-day]').max"),'56');
-    assert.equal(await runValue("document.querySelector('[data-dev-control=season]').max"),'4');
+    assert.equal(await runValue("document.querySelector('[data-dev-control=season]').max"),'6');
     assert.equal(await runValue("document.querySelectorAll('.fc-dev-widget-section').length"),1);
     await runValue("(()=>{const input=document.querySelector('[data-dev-control=world-day]');input.value='26';input.dispatchEvent(new Event('change',{bubbles:true}))})()");
     for(let i=0;i<20&&!await runValue("sessionStorage.getItem('football-conductor:calendar-dev-world-day')==='26'");i++)await delay(50);

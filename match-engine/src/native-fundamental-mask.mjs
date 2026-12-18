@@ -131,6 +131,12 @@ export function nativePermittedAerialSurfaces(mask,restriction='all',enabled=tru
  return Object.freeze(Object.keys(NATIVE_AERIAL_APPROACH_HEIGHTS).filter(surface=>enabled&&(restriction==='all'||surface===restriction)&&nativeAerialSurfaceAllowed(mask,surface)));
 }
 
+// Native movement consumes capabilities and explicit surface restrictions,
+// never a scenario identifier. No new permission or physical authority.
+export function resolveNativeMovementPolicy({defensiveMask,collective=false,aerialRestriction='all',crossSurface=null}={}){
+ return Object.freeze({defensiveMask,aerialSurfaces:nativePermittedAerialSurfaces(defensiveMask,aerialRestriction,collective),crossSurface});
+}
+
  // A cross profile expresses its intended receiving height; it does not
  // change the physics or guarantee the receiver's subsequent contact.
 export const NATIVE_CROSS_PROFILES=Object.freeze(['landing','head','chest','foot']);
@@ -181,4 +187,75 @@ export function nativeKeeperDistributionAllowed(mask,d,{tick,priorHold,players=[
     !activeIds.includes(d.keeperId)||!players.some(p=>p.id===d.keeperId&&p.team===d.team&&p.role==='goalkeeper'))return false;
  return d.kind==='clearance'?d.recipientId===null:activeIds.includes(d.recipientId)&&d.recipientId!==d.keeperId&&
     players.some(p=>p.id===d.recipientId&&p.team===d.team&&p.role!=='goalkeeper');
+}
+
+// Internal modern route provenance, not a LAB or UI-selectable setting.
+export const CANONICAL_BEHAVIOR_PROFILE=Object.freeze({version:'canonical-native-behavior-v1'});
+
+// UME-05E: an experiment may restrict an existing decision, never create
+// one. The restriction is generic actor/action/recipient/trajectory data;
+// it neither knows a fixture ID nor grants native contact authority.
+export function createNativeActionRestriction({action,actorId,recipientId=null,vertical='any',maxActions=1}={}){
+ if(!['pass','cross','shot'].includes(action)||
+    typeof actorId!=='string'||!actorId||
+    !(recipientId===null||typeof recipientId==='string'&&recipientId&&recipientId!==actorId)||
+    (action==='shot'?recipientId!==null:recipientId===null)||
+    !['any','ground','lofted'].includes(vertical)||maxActions!==1)
+  throw new TypeError('Bounded single native action restriction required');
+ return Object.freeze({action,actorId,recipientId,vertical,maxActions});
+}
+export function evaluateNativeActionRestriction(restriction,choice,appliedActions){
+ if(restriction===null)return true;
+ if(!Number.isSafeInteger(appliedActions)||appliedActions<0||appliedActions>=restriction.maxActions||
+    !choice||choice.action!==restriction.action||choice.playerId!==restriction.actorId)return false;
+ if(restriction.recipientId!==null){
+  const target=choice.action==='pass'?choice.passTarget:choice.crossTarget;
+  if(target?.recipientId!==restriction.recipientId)return false;
+ }
+ if(restriction.vertical==='ground'&&choice.impulseNs?.z!==0)return false;
+ if(restriction.vertical==='lofted'&&!(choice.impulseNs?.z>0))return false;
+ return true;
+}
+
+
+// A terminal-action budget closes only the addressed actor's subsequent
+// proposals, after a witnessed physical action. Passive contacts and
+// other participants remain untouched. No fixture or clock enters it.
+export function createNativeTerminalActionBudget({actorId,terminalAction='shot'}={}){
+ if(typeof actorId!=='string'||!actorId||!NATIVE_FUNDAMENTALS.includes(terminalAction))
+  throw new TypeError('Known native terminal action and actor required');
+ let recordedTick=null;
+ return Object.freeze({
+  permitsActor:id=>id!==actorId||recordedTick===null,
+  observe(action,tick){
+   if(!Number.isSafeInteger(tick)||tick<1)throw new TypeError('Current native action tick required');
+   if(action?.tick===tick&&action.playerId===actorId&&action.action===terminalAction&&
+      action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true){
+    if(recordedTick!==null)throw new Error('Native terminal action budget exhausted');
+    recordedTick=tick;
+   }
+  },
+  snapshot:()=>Object.freeze({actorId,terminalAction,recordedTick})
+ });
+}
+
+
+// Bounded intent addresses real participants, not fixture or variant
+// identifiers. It may restrict an existing live proposal, never authorize
+// a contact or remove opponents from geometry.
+export function createNativeContestRequest({kind,actorId,defenderId,recipientId=null,keeperId=null,phase='ready'}={}){
+ const ids=[actorId,defenderId,...(recipientId===null?[]:[recipientId]),...(keeperId===null?[]:[keeperId])];
+ if(!['shot','pass'].includes(kind)||ids.some(id=>typeof id!=='string'||!id)||
+    new Set(ids).size!==ids.length||
+    (kind==='shot'?(keeperId===null||recipientId!==null||!['ready','flight'].includes(phase)):
+     (recipientId===null||keeperId!==null||!['ready','flight','intercepted','collected','received'].includes(phase))))
+  throw new TypeError('Bounded native contested delivery intent required');
+ return Object.freeze({kind,actorId,defenderId,recipientId,keeperId,phase});
+}
+export function createNativeCarryRequest({actorId,opponentId=null,directed=false}={}){
+ if(typeof actorId!=='string'||!actorId||typeof directed!=='boolean'||
+    (opponentId!==null&&(typeof opponentId!=='string'||!opponentId||opponentId===actorId))||
+    directed&&opponentId===null)
+  throw new TypeError('Bounded native Carry participants required');
+ return Object.freeze({actorId,opponentId,directed});
 }

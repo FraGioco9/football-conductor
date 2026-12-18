@@ -503,6 +503,9 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
   return snapshot();
  }
  return freeze({observe,recordRestart,recordNativeLiveShot,
+  canonicalFutureStateSnapshot:()=>structuredClone({attackPolarity,tick,lastBall,lastEvent,lastRestart,lastSetPiece,lastGoalKickoff,
+   lastNativeShot,nativeOpeningPlacement,nativeOpeningTake,nativeHalfPlacement,nativeHalfTake,nativeFullTime,
+   diagnosticFirstEnd,diagnosticEnd,cancelledEventTick,events,score,eventTicks:[...eventTicks]}),
   recordGoalKickoff,recordSetPiece,recordNativeHalfPlacement,recordNativeHalfTake,recordNativeFullTime,
   ...(nativeOpeningRequired?{recordNativeOpeningPlacement,recordNativeOpeningTake}:{}),
   ...(diagnosticPeriodAuthority?{recordDiagnosticPeriodEnd}:{}),snapshot});

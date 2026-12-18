@@ -1,6 +1,6 @@
 // #748: bounded, privacy-safe evidence for SH-03's intermittent WebKit requests.
 // This observes real Playwright events; it never changes routing or error policy.
-const monitored=path=>path==='/api/world'||
+const monitored=path=>path==='/api/world'||path==='/api/competitions/coefficients'||
  /^\/api\/competitions\/[A-Za-z0-9-]+\/seasons\/[0-9]+$/.test(path)||
  /^\/api\/matches\/seasons\/[0-9]+\/competitions\/[A-Za-z0-9-]+$/.test(path);
 

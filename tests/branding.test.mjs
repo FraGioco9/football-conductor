@@ -282,7 +282,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Uppercase tilde tokens denote the historical uppercase namespace.
  const reviewedCiTestRecords=[
   ["tests/ci-opt-01-node-runner.test.mjs","rejected legacy scheduler overrides",[["~U_ADMIN_API_TARGET",1],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",1]]],
-  ["tests/ci-opt-02-workflow-contract.test.mjs","Phase 3 workflow contracts",[]],
+  ["tests/ci-opt-02-workflow-contract.test.mjs","Phase 3 workflow contracts; C03b rejected legacy environment probes",[["~U_ADMIN_API_POOL",1],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",1]]],
   ["tests/publication-gate.test.mjs","negative publication assertions",[["__~_dev__",3]]],
   ["tests/ci-opt-04-05.test.mjs","legacy route transition and trusted checkout negative assertion",[["__~_match_engine__",2],["~-candidate",1]]],
   ["tests/ci-opt-01-workflow-events.test.mjs","synthetic workflow harness",[]],

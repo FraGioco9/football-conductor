@@ -319,7 +319,8 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
      assert.equal(await run("(()=>{const row=document.querySelector('.club-fact-description').getBoundingClientRect(),label=document.querySelector('.club-fact-description dt').getBoundingClientRect(),text=document.querySelector('.club-fact-description dd').getBoundingClientRect();return Math.abs(text.left-row.left)<1&&Math.abs(text.width-row.width)<1&&text.top>=label.bottom+7})()"),true,'Description spans the identity width beneath its label: '+JSON.stringify({width,theme,lang}));
      assert.equal(await run("document.querySelectorAll('.fc-shell-nav [aria-current=\"page\"]').length===0&&!document.querySelector('[data-nav01-clubs]').hasAttribute('aria-current')&&!document.querySelector('#app-nav-divisions').hasAttribute('aria-current')"),true,'Unmanaged club detail must not select the public Clubs directory');
      assert.equal(await run("!!document.querySelector('.club-country-flag')"),true);const flags=await run("Array.from(document.querySelectorAll('.club-country-flag,.club-country-value img')).map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,fit:getComputedStyle(el).objectFit}))");for(const [index,flag] of flags.entries())assert.deepEqual(flag,{width:20,height:16,fit:'contain'},'Header and Club Identity flags must use their approved 5:4 sizes');assert.equal(await run("document.querySelectorAll('.club-country-flag').length"),2);assert.equal(await run("Array.from(document.querySelectorAll('.club-country-flag')).every(el=>el.tagName.toLowerCase()==='svg'&&el.getAttribute('viewBox')==='0 0 5 4')"),true,'Both flags use the competition 5:4 vector viewport');assert.equal(await run("Array.from(document.querySelectorAll('.club-country-flag')).every(el=>getComputedStyle(el).borderRadius==='0px')"),true,'Club flag artwork must not be double-clipped');const identity=manifest.clubs.find(c=>c.countryId==='IT'&&c.clubId===1);const variant=width<=420?'compact':width<=900?'primary':'full';assert.deepEqual(measured.activeNameVariants,[variant]);assert.equal(measured.title,identity[variant+'Name']);assert.equal(measured.fullAccessibleTitle,identity.fullName);assert.equal(measured.browserTitle,identity.primaryName+' — Football Conductor');if(width<=390)assert.ok(measured.headingFont>=18&&measured.headingFont<=24,'phone club H1 must remain legible at '+width+'px');assert.ok(measured.description.length>50);
-     assert.equal(await run("document.querySelectorAll('.club-overview-layout .app-panel').length"),3,'Identity, competition and reserved kits panels');
+     assert.equal(await run("document.querySelectorAll('.club-overview-layout .app-panel').length"),4,'Identity, competition, coefficient and reserved kits panels');
+     assert.deepEqual(await run("['club-identity','club-kits','club-competition','club-coefficient'].map(k=>document.querySelectorAll('.club-overview-layout .app-panel.'+k).length)"),[1,1,1,1]);
      // Public QA has no source: do not assert a fabricated league/fixture card.
      const verifiedCard=await run("!!document.querySelector('.club-competition-entry[data-club-competition-id] .club-competition-logo')");
      if(verifiedCard){
@@ -1874,6 +1875,8 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
   }finally{
     profile.emit();
     socket?.close();proc.kill('SIGTERM');
+    for(let i=0;i<30&&proc.exitCode===null&&proc.signalCode===null;i++)await delay(100);
+    if(proc.exitCode===null&&proc.signalCode===null)proc.kill('SIGKILL');
     await new Promise(resolve=>server.close(resolve));await new Promise(resolve=>devServer.close(resolve));
     await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});
   }
@@ -1938,12 +1941,28 @@ test('CLUB-FIXTURES browser: canonical reads, delayed tabs, controls, responsive
   req.headers.host='127.0.0.1:2000';(useDev?devRouter:router).emit('request',req,res);
  });
  server.listen(0,'127.0.0.1');await once(server,'listening');const origin='http://127.0.0.1:'+server.address().port;
- const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-proxy-server','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
- let stderr='',socket;proc.stderr.on('data',d=>stderr+=d);
+ const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-proxy-server','--disable-background-networking','--disable-extensions','--disable-sync','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ let stderr='',socket,spawnError;proc.stderr.on('data',d=>stderr+=d);proc.on('error',error=>{spawnError=error});
  try{
-  let endpoint;for(let i=0;i<100&&!endpoint;i++){endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];if(!endpoint)await delay(50);}
-  assert.ok(endpoint,'Chromium starts');const address=new URL(endpoint).host;
-  const tab=(await(await fetch('http://'+address+'/json/list')).json()).find(t=>t.type==='page');
+  // Use the actual per-profile DevTools port (stderr can be buffered), and
+  // keep both port discovery and page-target discovery inside the existing 5s budget.
+  const deadline=performance.now()+5000;let tab;
+  while(performance.now()<deadline&&!tab){
+   if(spawnError)throw spawnError;
+   if(proc.exitCode!==null||proc.signalCode!==null)throw Error('Chromium exited: '+stderr.slice(-900));
+   let endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
+   if(!endpoint)try{
+    const [port,path]=readFileSync(join(dir,'DevToolsActivePort'),'utf8').trim().split(/\r?\n/);
+    if(/^\d+$/.test(port)&&Number(port)>0&&Number(port)<=65535&&path?.startsWith('/devtools/browser/'))endpoint='ws://127.0.0.1:'+port+path;
+   }catch{}
+   if(endpoint)try{
+    const address=new URL(endpoint).host;
+    const response=await fetch('http://'+address+'/json/list',{signal:AbortSignal.timeout(Math.max(1,Math.min(50,Math.floor(deadline-performance.now()))))});
+    tab=(await response.json()).find(t=>t.type==='page'&&t.webSocketDebuggerUrl);
+   }catch{}
+   if(!tab&&performance.now()<deadline)await delay(Math.min(50,deadline-performance.now()));
+  }
+  assert.ok(tab?.webSocketDebuggerUrl,'Chromium starts and exposes page target: '+stderr.slice(-900));
   socket=new WebSocket(tab.webSocketDebuggerUrl);await new Promise((ok,fail)=>{socket.addEventListener('open',ok,{once:true});socket.addEventListener('error',fail,{once:true});});
   let seq=0;const pending=new Map();socket.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);});
   const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},10000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));});
@@ -2163,5 +2182,5 @@ test('CLUB-FIXTURES browser: canonical reads, delayed tabs, controls, responsive
   await wait("document.querySelectorAll('[data-club-fixture-id]').length===0&&document.querySelector('.club-fixtures')?.dataset.clubFixturesSource==='authoritative'");
   assert.deepEqual(await run('window.__errors'),[]);
   console.log('CLUB-FIXTURES Chromium PASS: canonical API, late response/tab fence, 30 club-only rows, no future scores, stable controls, focus tooltip, five locales/themes at 320/390/768/1440, season/filter/next, canonical Season 0/1/2 URL normalization, refresh/Back/Forward, no notices, 14px toolbar alignment and nonblocking History. Physical Safari remains UNKNOWN.');
- }finally{socket?.close();proc.kill();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
+ }finally{socket?.close();proc.kill();for(let i=0;i<30&&proc.exitCode===null&&proc.signalCode===null;i++)await delay(100);if(proc.exitCode===null&&proc.signalCode===null)proc.kill('SIGKILL');server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
 });

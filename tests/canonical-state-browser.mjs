@@ -54,8 +54,18 @@ export async function verifyCanonicalStateBrowser(browser,engine){
  page.on('framenavigated',frame=>{if(frame===page.mainFrame())evidence.navigation(frame.url())});
  let offline=false,admin=false,worldCalls=0,holdSeasonOne=null,heldStarted=null,holdNumber='1',populated=false,apiWorld=world;
  await page.route('**/api/**',async route=>{
-  const path=new URL(route.request().url()).pathname;
+  const url=new URL(route.request().url()),path=url.pathname;
   evidence.request('intercepted',route.request());
+  // This synthetic public world has no coefficient snapshot. Use the actual
+  // same-origin public read contract, not the protected fallback 401.
+  // Never grant CORS or match any other club, scope, method or origin.
+  if(url.origin===origin&&path==='/api/competitions/coefficients'&&
+   url.search==='?mode=live&scope=clubs&club=IT-1'&&route.request().method()==='GET'&&
+   new URL(route.request().frame().url()).origin===origin){
+   const status=offline?503:200;
+   evidence.request('synthetic-coefficients',route.request(),{status});
+   return json(route,status,offline?{error:{code:'coefficient_evidence_invalid'}}:{data:null});
+  }
   if(path==='/api/world'){worldCalls++;return json(route,offline?503:200,offline?{}:{world:apiWorld})}
   if(path==='/api/admin/session'&&admin)return json(route,200,{actor:{id:'read-only-admin',email:'operator@example.invalid'},csrfToken:'a'.repeat(64)});
   if(path==='/api/account/permissions'&&admin)return json(route,200,{permissions:['admin.access','admin.world.read']});
@@ -87,6 +97,20 @@ export async function verifyCanonicalStateBrowser(browser,engine){
   if(sessionStorage.getItem('football-conductor:calendar-dev-world-day')===null)sessionStorage.setItem('football-conductor:calendar-dev-world-day','1');
  },{debugPort:String(debugHost.address().port)});
  let checks=0;
+ const assertClubCoefficientSettled=async failed=>{
+  await page.waitForFunction(()=>{
+   const slot=document.querySelector('[data-club-coefficient]'),status=slot?.querySelector('[data-coefficient-status]'),table=slot?.querySelector('[data-club-coefficient-table]');
+   return table?.hidden===true&&status&&!status.hidden&&!!status.textContent.trim();
+  });
+  const result=await page.evaluate(async failed=>{
+   const copy=(await import('/assets/sporting-coefficients.mjs')).coefficientCopy();
+   const slot=document.querySelector('[data-club-coefficient]');
+   return {actual:slot.querySelector('[data-coefficient-status]').textContent,expected:failed?copy.error:copy.empty,hidden:slot.querySelector('[data-club-coefficient-table]').hidden};
+  },failed);
+  assert.equal(result.actual,result.expected,'settled public coefficient response');
+  assert.equal(result.hidden,true,'no unconfirmed coefficient ranking');
+  await page.waitForLoadState('networkidle');
+ };
  const bounded=async(promise,label,ms=15000)=>{
   let timer;
   try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SH-03 timeout: '+label)),ms)})]);}
@@ -131,6 +155,7 @@ export async function verifyCanonicalStateBrowser(browser,engine){
     // The deliberate stale-season response race below is unchanged.
     if(path==='/competitions/it-1/standings?season=1')
      await page.waitForLoadState('networkidle');
+    if(path==='/clubs/it/1/overview')await assertClubCoefficientSettled(false);
     checks++;
    }
   }
@@ -224,7 +249,8 @@ export async function verifyCanonicalStateBrowser(browser,engine){
   offline=true;
   await page.goto(origin+'/clubs/it/1/overview',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>window.fcWorldState?.get().current===null&&document.documentElement.dataset.clubReady==='true');
-  assert.ok((await page.locator('.club-header h1').textContent()).length>0);assert.equal(await page.locator('.club-tabs a').count(),5);checks++;
+  assert.ok((await page.locator('.club-header h1').textContent()).length>0);assert.equal(await page.locator('.club-tabs a').count(),5);
+  await assertClubCoefficientSettled(true);checks++;
   offline=false;
   // A fresh protected session must use the public world until Debug is explicitly enabled.
   await page.goto(debugOrigin+'/competitions/it-1/standings',{waitUntil:'networkidle'});

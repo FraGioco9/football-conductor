@@ -8,7 +8,7 @@ import '../assets/world-clock-adapter.js';
 
 test('A05-08: protected DEV client owns world clock and dispatches public read-only clock snapshots',()=>{
  const client=readFileSync(new URL('../tools/dev-standings-preview-client.mjs',import.meta.url),'utf8');
- assert.match(client,/import \{ createDevWorldClock, nationalProgress, DAY_KEY \} from "\.\/dev-world-clock\.mjs"/);
+ assert.match(client,/import \{ createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON \} from "\.\/dev-world-clock\.mjs"/);
  assert.match(client,/createDevWorldClock\(sessionStorage,\(name,detail\)=>/);
  assert.match(client,/window\.fcDevWorldClockSnapshot=detail/);
  assert.match(client,/window\.dispatchEvent\(new CustomEvent\(name,\{detail\}\)\)/);

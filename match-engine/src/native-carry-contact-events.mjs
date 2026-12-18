@@ -71,7 +71,8 @@ export function createNativeCarryContactObserver(){
   for(const id of pending.keys())if(!frame.nativePairedFootEvidence?.[id])pending.delete(id);
   events=Object.freeze(next);return events;
  }
- return Object.freeze({observe,snapshot:()=>events,clear:()=>{pending.clear();events=empty;}});
+ return Object.freeze({observe,snapshot:()=>events,clear:()=>{pending.clear();events=empty;},
+  canonicalFutureStateSnapshot:()=>structuredClone({lastTick,events,pending:[...pending]})});
 }
 
 // Read the preceding authentic, applied Carry action as movement evidence.

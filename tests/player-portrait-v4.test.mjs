@@ -96,8 +96,8 @@ test('V4 rejects injected, mismatched, extra or unsupported snapshot inputs',asy
 
 test('V4 150 player faces are unique and independent of ordering',async()=>{
  const players=Array.from({length:150},(_,i)=>make(i+44));
- const a=await Promise.all(players.map(buildV4PortraitSnapshotForPlayer));
- const b=await Promise.all(players.slice().reverse().map(buildV4PortraitSnapshotForPlayer));
+ const a=await Promise.all(players.map(player=>buildV4PortraitSnapshotForPlayer(player,1)));
+ const b=await Promise.all(players.slice().reverse().map(player=>buildV4PortraitSnapshotForPlayer(player,1)));
  const byId=new Map(b.map(x=>[x.player_id,x]));
  for(const s of a)assert.deepEqual(s,byId.get(s.player_id));
  assert.equal(new Set(a.map(x=>x.appearance_fingerprint)).size,150);
