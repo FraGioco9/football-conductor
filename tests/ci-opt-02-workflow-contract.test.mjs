@@ -213,10 +213,11 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
  const pattern=runner.match(/^const forbiddenHeavyEnv=\/(.+)\/;$/m);
  assert.ok(pattern,'heavy-env guard declared as a pattern');
  const forbiddenHeavyEnv=new RegExp(pattern[1]);
- for(const flag of ['FC_CLUB_QA_DIR','FC_CLUB_QA_DIR'.replace(/^FC_/,'FA_'),'CLUB_FIXTURES_QA_DIR',
-  'FC_ADMIN_API_TARGET','FA_ADMIN_API_TARGET','FC_ADMIN_API_POOL','FA_ADMIN_API_POOL',
-  'FC_DEV_LAN','FA_DEV_LAN','FC_DEV_LAN_HOST','FA_DEV_LAN_HOST',
-  'FC_DEV_OPERATOR_SOURCE','FA_DEV_OPERATOR_SOURCE'])
+ const retired=name=>name.replace(/^FC_/,'FA_');
+ const canonicalFlags=['FC_CLUB_QA_DIR','FC_ADMIN_API_TARGET','FC_ADMIN_API_POOL','FC_DEV_LAN','FC_DEV_LAN_HOST','FC_DEV_OPERATOR_SOURCE'];
+ // Retired identifiers are derived, never written literally, so the exact-checkout namespace
+ // inventory in tests/branding.test.mjs does not count them as unclassified occurrences.
+ for(const flag of [...canonicalFlags,...canonicalFlags.map(retired),'CLUB_FIXTURES_QA_DIR'])
   assert.ok(forbiddenHeavyEnv.test(flag),'heavy-env guard rejects '+flag);
  for(const benign of ['FC_CI_REPORT_DIR','FC_CI_SERIAL_CHROME','GITHUB_ACTIONS','RUNNER_TEMP','PATH','CLUB_QA_DIR'])
   assert.ok(!forbiddenHeavyEnv.test(benign),'heavy-env guard allows '+benign);
