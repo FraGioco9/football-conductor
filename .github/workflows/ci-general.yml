@@ -282,6 +282,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
       - name: General site contracts — protected presentation
         run: node tools/ci-general.mjs site browser
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2

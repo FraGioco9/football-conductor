@@ -115,6 +115,7 @@
     "backend/tests/lineup-sporting-day-plan-runtime.test.ts": "backend-runtime",
     "backend/tests/local-dev-inbox-runtime.test.ts": "backend-runtime",
     "backend/tests/match-approved-portraits-runtime.test.ts": "backend-runtime",
+    "backend/tests/match-directory-publication-runtime.test.ts": "backend-runtime",
     "backend/tests/match-lineup-receipts-runtime.test.ts": "backend-runtime",
     "backend/tests/match-page-first-paint-runtime.test.ts": "backend-runtime",
     "backend/tests/match-slot-identity.test.ts": "backend-contract",
