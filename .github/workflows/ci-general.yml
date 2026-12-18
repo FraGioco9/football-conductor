@@ -2,10 +2,7 @@ name: CI — General Checks
 on:
   pull_request:
     branches: [main]
-    types: [ready_for_review]
-  push:
-    branches: [main]
-  workflow_dispatch:
+    types: [ready_for_review, synchronize, converted_to_draft, reopened]
 permissions:
   contents: read
 concurrency:
@@ -133,6 +130,7 @@ env:
     }
 jobs:
   source:
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
     name: General source and site
     outputs:
       ecov2_inventory: ${{ steps.ecov2_inventory.outputs.inventory }}
@@ -197,6 +195,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   backend:
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -241,6 +240,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   runtime:
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
     name: General local Worker and data integrity
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -276,6 +276,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   engine:
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
     name: General match engine
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -299,6 +300,7 @@ jobs:
       - name: General match engine — canonical priority scheduling
         run: node tools/ci-general.mjs engine
   browser:
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
     name: General desktop browser
     outputs:
       ecov2_receipt: ${{ steps.ecov2_replay.outputs.receipt }}
@@ -381,20 +383,29 @@ jobs:
           path: general-browser-artifacts/crest-uniformity/
           if-no-files-found: error
           retention-days: 7
+  full:
+    name: Full regression
+    if: github.event.action == 'ready_for_review' && !github.event.pull_request.draft && github.actor == 'FraGioco9' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/ci-periodic-full.yml
+    with:
+      expected_sha: ${{ github.event.pull_request.head.sha }}
+      base_sha: ${{ github.event.pull_request.base.sha }}
   result:
     name: CI Result
     permissions:
       contents: read
       actions: read
       pull-requests: read
-    needs: [source, backend, runtime, engine, browser]
+    needs: [source, backend, runtime, engine, browser, full]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 5
     steps:
-      - name: Prohibit feature-branch dispatch as a merge certificate
-        if: github.event_name == 'workflow_dispatch'
-        run: test "$GITHUB_REF" = refs/heads/main
+      - name: Require explicit owner pre-merge request
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
+          jq -e '.action=="ready_for_review" and .pull_request.draft==false' "$GITHUB_EVENT_PATH" >/dev/null || { echo "HOLD: final certification has not been requested for this revision"; exit 1; }
       - name: Require actual success from every lane
         env:
           RESULTS: ${{ toJSON(needs) }}
@@ -402,7 +413,7 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           const needs = JSON.parse(process.env.RESULTS);
-          const expected = ['backend','browser','engine','runtime','source'];
+          const expected = ['backend','browser','engine','full','runtime','source'];
           assert.deepEqual(Object.keys(needs).sort(), expected);
           for (const name of expected) assert.equal(needs[name].result, 'success', name);
           import {readFileSync} from 'node:fs';
@@ -411,35 +422,23 @@ jobs:
           const inv=JSON.parse(needs.source.outputs.ecov2_inventory);
           const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
           policy.gate(id,inv,record);
+          const full=needs.full.outputs;
+          assert.deepEqual(full,{head:id.revision,tree:inv.tree,base:JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')).pull_request.base.sha},'FULL exact tuple mismatch');
           console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
           NODE
-      - name: Require complete pre-merge regression for this PR revision
-        if: github.event_name == 'pull_request'
+      - name: Require current exact PR head and main base
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          INVENTORY: ${{ needs.source.outputs.ecov2_inventory }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
           [[ "$PR" =~ ^[1-9][0-9]*$ && "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
-          for attempt in $(seq 1 420); do
-            current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
-            jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '.state=="open" and .draft==false and .head.sha==$head and .base.sha==$base and .base.ref=="main" and .head.repo.full_name=="FraGioco9/football-conductor"' <<<"$current" >/dev/null
-            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$BASE_SHA" ]]
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci-periodic-full.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100")
-            run=$(jq -c --arg head "$HEAD_SHA" --arg base "$BASE_SHA" --argjson pr "$PR" '[.workflow_runs[] | select(.event=="pull_request" and .head_sha==$head and .actor.login=="FraGioco9" and any(.pull_requests[]?; .number==$pr and .head.sha==$head and .base.sha==$base and .base.ref=="main"))] | sort_by(.id) | last // empty' <<<"$runs")
-            if [[ -n "$run" && "$(jq -r .status <<<"$run")" == completed ]]; then
-              [[ "$(jq -r .conclusion <<<"$run")" == success ]]
-              id=$(jq -r .id <<<"$run")
-              attempt_id=$(jq -r .run_attempt <<<"$run")
-              jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt_id/jobs?per_page=100")
-              jq -e '[.jobs[] | select(.name=="Full Regression Result" and .conclusion=="success")] | length==1' <<<"$jobs" >/dev/null
-              echo "PREMERGE_FULL_PASS run=$id attempt=$attempt_id head=$HEAD_SHA base=$BASE_SHA"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "No completed exact-head FULL evidence within deadline" >&2
-          exit 1
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '.state=="open" and .draft==false and .head.sha==$head and .base.sha==$base and .base.ref=="main" and .head.repo.full_name=="FraGioco9/football-conductor"' <<<"$current" >/dev/null
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$BASE_SHA" ]]
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.tree.sha)
+          jq -e --arg head "$HEAD_SHA" --arg tree "$tree" '.revision==$head and .tree==$tree' <<<"$INVENTORY" >/dev/null
+          echo "PREMERGE_FULL_PASS run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT head=$HEAD_SHA tree=$tree base=$BASE_SHA"

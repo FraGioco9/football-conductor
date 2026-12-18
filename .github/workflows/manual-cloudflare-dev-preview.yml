@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 
 concurrency:
   group: manual-cloudflare-dev-preview
@@ -40,27 +41,41 @@ jobs:
           [[ "$EXPECTED_SHA" == "$GITHUB_SHA" ]] || { echo "Dispatch must target main HEAD"; exit 1; }
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')" == "$EXPECTED_SHA" ]] || { echo "main advanced"; exit 1; }
           node <<'EXACT_HEAD_CI_NODE'
-          function verifyExactHead(api, sha, repository, repositoryId, report = console.log) {
-            // The sole active main-push gate; legacy evidence never substitutes for General.
+          function verifyExactHead(api, sha, repository, repositoryId, report = console.log, certificate = null) {
+            // Deployment invokes this verifier exclusively with a merged PR certificate.
             const workflows = ['ci-general.yml'];
             const generalJobs = ['General source and site', 'General backend contracts and migrations',
               'General local Worker and data integrity', 'General match engine', 'General desktop browser', 'CI Result'];
+            const parityName = 'Full regression / Explicit base visual and CSS parity';
+            if (certificate) generalJobs.push(...[
+              'Verify regression source','site','Full backend contracts, migrations and Worker',
+              'Isolated ongoing-world lifecycle (Node 22)','Account UI (chromium)','Account UI (webkit)',
+              'Admin access UI (chromium)','Admin access UI (webkit)',
+              'Final local operator persistence, restart and browser lifecycle','match-engine',
+              'Full browser regression (core)','Full browser regression (responsive)','Full browser regression (webkit)',
+              'Explicit base visual and CSS parity','Full Regression Result'
+            ].map(name=>'Full regression / '+name));
             const positive = n => Number.isSafeInteger(n) && n > 0;
             const list = response => {
               if (!Array.isArray(response?.workflow_runs)) throw Error('Invalid workflow run listing');
               return response.workflow_runs;
             };
             const path = wf => '.github/workflows/' + wf;
-            const exact = (run, wf) => run?.head_sha === sha && run.event === 'push' &&
-              run.head_branch === 'main' && run.path === path(wf) &&
+            const exact = (run, wf) => run?.head_sha === sha &&
+              (certificate ? run.event === 'pull_request' && run.head_branch === certificate.branch &&
+                run.actor?.login === 'FraGioco9' &&
+                Array.isArray(run.pull_requests) && run.pull_requests.some(pr =>
+                  pr.number === certificate.pr && pr.head?.sha === sha && pr.base?.sha === certificate.base &&
+                  pr.base?.ref === 'main' && pr.head?.repo?.id === repositoryId && pr.base?.repo?.id === repositoryId)
+                : run.event === 'push' && run.head_branch === 'main') && run.path === path(wf) &&
               run.repository?.id === repositoryId && run.repository?.full_name === repository &&
               run.head_repository?.id === repositoryId && run.head_repository?.full_name === repository &&
               positive(run.id) && positive(run.run_number) && positive(run.run_attempt);
-            const successful = run => run.status === 'completed' && run.conclusion === 'success';
+            const successful = run => run.status === 'completed' && run.conclusion === 'success' && (!certificate || (Number.isFinite(Date.parse(run.updated_at)) && Date.parse(run.updated_at) <= Date.parse(certificate.mergedAt)));
             const rank = (a, b) => a.run_number - b.run_number || a.id - b.id || a.run_attempt - b.run_attempt;
             const prefix = 'repos/' + repository + '/actions/';
             const indexed = new Map(workflows.map(wf => [wf, list(api(prefix + 'workflows/' + wf +
-              '/runs?head_sha=' + sha + '&event=push&per_page=100'))]));
+              '/runs?head_sha=' + sha + '&event=' + (certificate?'pull_request':'push') + '&per_page=100'))]));
             // The SHA-filtered GitHub index may omit real runs. Compare with bounded, unfiltered
             // repository pages, even if indexed evidence exists, so a newer failure cannot be hidden.
             const recent = [];
@@ -84,7 +99,7 @@ jobs:
               const direct = api(prefix + 'runs/' + latest.id);
               if (!exact(direct, wf) || rank(direct, latest) !== 0 || !successful(direct)) fail('direct run mismatch');
               {
-                // Check the actual six jobs from the exact successful attempt, not merely a green workflow.
+                // Check the actual General and nested FULL jobs from the exact successful attempt.
                 const evidence = api(prefix + 'runs/' + direct.id + '/attempts/' + direct.run_attempt + '/jobs?per_page=100');
                 const jobs = evidence?.jobs;
                 if (!Array.isArray(jobs) || evidence.total_count !== generalJobs.length || jobs.length !== generalJobs.length)
@@ -93,7 +108,7 @@ jobs:
                   const matches = jobs.filter(job => job?.name === name);
                   if (matches.length !== 1 || !positive(matches[0].id) || matches[0].run_id !== direct.id ||
                       matches[0].run_attempt !== direct.run_attempt || matches[0].head_sha !== sha ||
-                      !successful(matches[0])) fail('general job not successful: ' + name);
+                      !(matches[0].status === 'completed' && (matches[0].conclusion === 'success' || (certificate && name === parityName && matches[0].conclusion === 'skipped')))) fail('general job not successful: ' + name);
                 }
                 // Refuse an attempt that changed while its job evidence was read.
                 const confirmed = api(prefix + 'runs/' + direct.id);
@@ -104,9 +119,33 @@ jobs:
                 ' source=' + (filtered.some(run => rank(run, latest) === 0) ? 'indexed' : 'unfiltered'));
             }
           }
+          function mergedCertificate(api, sha, repository, repositoryId) {
+            const prefix = 'repos/' + repository + '/';
+            const valid = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+            const fail = reason => { throw Error('Merged exact-tree certificate unavailable: ' + reason); };
+            const commit = api(prefix+'commits/'+sha);
+            if (commit?.sha !== sha || !valid(commit.commit?.tree?.sha) || commit.parents?.length !== 1 || !valid(commit.parents[0].sha)) fail('invalid squash commit');
+            const prs = api(prefix+'commits/'+sha+'/pulls?per_page=100');
+            if (!Array.isArray(prs)) fail('invalid associated PR listing');
+            const matching = prs.filter(pr=>pr.merge_commit_sha===sha && Number.isSafeInteger(pr.number) && pr.number>0);
+            if (matching.length !== 1) fail('missing or ambiguous merged PR');
+            const pr = api(prefix+'pulls/'+matching[0].number);
+            if (pr.number!==matching[0].number || pr.merged!==true || pr.state!=='closed' || pr.merge_commit_sha!==sha ||
+              pr.base?.ref!=='main' || pr.base?.repo?.id!==repositoryId || pr.head?.repo?.id!==repositoryId ||
+              !valid(pr.head?.sha) || typeof pr.head.ref!=='string' || !Number.isFinite(Date.parse(pr.merged_at))) fail('wrong merged PR identity');
+            const head = api(prefix+'commits/'+pr.head.sha);
+            if (head?.sha!==pr.head.sha || head.commit?.tree?.sha!==commit.commit.tree.sha) fail('squash tree differs from tested tree');
+            // The exact final run must refer to the actual sole parent of the squash, not the current PR base.
+            return {pr:pr.number,branch:pr.head.ref,head:pr.head.sha,base:commit.parents[0].sha,tree:commit.commit.tree.sha,mergedAt:pr.merged_at};
+          }
+          function verifyMergedHead(api,sha,repository,repositoryId,report=console.log) {
+            const cert=mergedCertificate(api,sha,repository,repositoryId);
+            verifyExactHead(api,cert.head,repository,repositoryId,report,cert);
+            report('Merged exact-tree PASS: main='+sha+' head='+cert.head+' base='+cert.base+' tree='+cert.tree+' pr='+cert.pr);
+          }
           const {execFileSync} = require('node:child_process');
           const api = endpoint => JSON.parse(execFileSync('gh', ['api', endpoint], {encoding: 'utf8', maxBuffer: 32 * 1024 * 1024}));
-          verifyExactHead(api, process.env.EXPECTED_SHA, process.env.GITHUB_REPOSITORY, Number(process.env.GITHUB_REPOSITORY_ID));
+          verifyMergedHead(api, process.env.EXPECTED_SHA, process.env.GITHUB_REPOSITORY, Number(process.env.GITHUB_REPOSITORY_ID));
           EXACT_HEAD_CI_NODE
       - uses: actions/checkout@v4
         with:

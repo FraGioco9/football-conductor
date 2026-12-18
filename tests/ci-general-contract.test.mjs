@@ -22,23 +22,24 @@ function replayFixture(inv){
 }
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
- assert.match(workflow,/types: \[ready_for_review\]/);
+ assert.match(workflow,/types: \[ready_for_review, synchronize, converted_to_draft, reopened\]/);
  assert.match(workflow,/cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
  assert.match(workflow,/permissions:\n  contents: read/);
  assert.equal(workflow.split('persist-credentials: false').length-1,5);
  assert.equal(workflow.split('test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"').length-1,5);
  assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|paths:|\.body|wrangler deploy|--remote/);
- assert.match(workflow,/needs: \[source, backend, runtime, engine, browser\]/);
+ assert.match(workflow,/needs: \[source, backend, runtime, engine, browser, full\]/);
  assert.match(workflow,/if: \$\{\{ always\(\) \}\}/);
 });
 test('native final gate rejects failed, skipped, cancelled and missing lanes',async()=>{
  const script=workflow.split("node --input-type=module <<'NODE'\n")[1]?.split('\n          NODE')[0].replace(/^          /gm,'');
  assert.ok(script);
- const green=Object.fromEntries(['source','backend','runtime','engine','browser'].map(k=>[k,{result:'success'}]));
+ const green=Object.fromEntries(['source','backend','runtime','engine','browser','full'].map(k=>[k,{result:'success'}]));
  const policy=await economyPolicy(),fixture=prFixture(),id=policy.identity(fixture.env,fixture.event);
  const inv={revision:economyHead,tree:economyTree,module:null};
  const record=policy.receipt(id,inv,null);
  green.source.outputs={ecov2_inventory:JSON.stringify(inv)};
+ green.full.outputs={head:id.revision,tree:inv.tree,base:fixture.event.pull_request.base.sha};
  green.browser.outputs={ecov2_receipt:JSON.stringify(record)};
  const dir=mkdtempSync(join(tmpdir(),'ecov2-general-gate-'));
  try{
@@ -54,6 +55,8 @@ test('native final gate rejects failed, skipped, cancelled and missing lanes',as
   }
   assert.notEqual(run({...green,source:{result:'success',outputs:{}}}).status,0);
   assert.notEqual(run({...green,browser:{result:'success',outputs:{}}}).status,0);
+  for(const key of ['head','tree','base'])assert.notEqual(run({...green,full:{result:'success',outputs:{...green.full.outputs,[key]:sha('f')}}}).status,0);
+  assert.notEqual(run({...green,full:{result:'success',outputs:{}}}).status,0);
   const required={...inv,module:sha('c')},pass=policy.receipt(id,required,replayFixture(required));
   const requiredGreen={...green,source:{result:'success',outputs:{ecov2_inventory:JSON.stringify(required)}},browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(pass)}}};
   assert.equal(run(requiredGreen).status,0);
@@ -244,27 +247,33 @@ test('CI-IMPACT-01 preserves specialist manual workflows and splits development 
  assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','ci-selective.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');
-  if(name!=='ci-selective.yml')assert.match(source,/^  workflow_dispatch:$/m,name);
+  if(!['ci-selective.yml','ci-general.yml','ci-periodic-full.yml'].includes(name))assert.match(source,/^  workflow_dispatch:$/m,name);
   if(!['ci-general.yml','ci-periodic-full.yml','ci-selective.yml'].includes(name))assert.doesNotMatch(source,/^  (?:pull_request|pull_request_target|push|workflow_run|workflow_call|repository_dispatch):/m,name);
   assert.doesNotMatch(source,/^  schedule:/m,name);
-  assert.doesNotMatch(source,/uses: \.\/\.github\/workflows\//,name);
+  if(name!=='ci-general.yml')assert.doesNotMatch(source,/uses: \.\/\.github\/workflows\//,name);
  }
  assert.match(workflow,/^  pull_request:$/m);
- assert.match(workflow,/^  push:$/m);
+ assert.doesNotMatch(workflow,/^  (?:push|workflow_dispatch|schedule):/m);
  const selective=readFileSync(new URL('ci-selective.yml',root),'utf8');
  assert.match(selective,/types: \[opened, synchronize, reopened\]/);
  assert.match(selective,/cancel-in-progress: true/);
  assert.doesNotMatch(selective,/CI Result|ready_for_review|workflow_dispatch|^  push:/m);
  const full=readFileSync(new URL('ci-periodic-full.yml',root),'utf8');
- assert.match(full,/types: \[ready_for_review\]/);
- assert.match(workflow,/Require complete pre-merge regression for this PR revision/);
- assert.match(workflow,/Full Regression Result/);
+ assert.match(full,/^  workflow_call:$/m);
+ assert.doesNotMatch(full,/^  (?:pull_request|push|schedule):/m);
+ assert.match(workflow,/Require current exact PR head and main base/);
+ assert.match(workflow,/uses: \.\/\.github\/workflows\/ci-periodic-full\.yml/);
+ assert.match(full,/Full Regression Result/);
  assert.match(workflow,/\.head\.sha==\$head and \.base\.sha==\$base/);
- assert.match(workflow,/Prohibit feature-branch dispatch as a merge certificate/);
+ assert.match(workflow,/Require explicit owner pre-merge request/);
+ for(const lane of ['source','backend','runtime','engine','browser','full']){
+  const block=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+  assert.match(block,/if: github\.event\.action == 'ready_for_review'/);
+ }
 });
 test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engines and explicit parity',()=>{
  const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
- assert.doesNotMatch(full,/^  schedule:$/m);assert.match(full,/^  workflow_dispatch:$/m);
+ assert.doesNotMatch(full,/^  (?:schedule|workflow_dispatch|push|pull_request):/m);assert.match(full,/^  workflow_call:$/m);
  assert.doesNotMatch(full,/continue-on-error:\s*true|wrangler deploy|--remote|PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD|ci-full-evidence|ci-active-plan|ci-opt-01-impact/);
  for(const command of ['tools/ci-opt-01-node-runner.mjs','Restore SURNAMES-01 provenance','npm --prefix backend run test:contracts','python3 -m unittest discover','npm --prefix backend run typecheck','backend/tests/import-graph.test.mjs','npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/admin-settings-browser.mjs','tests/player-safe-return-browser.mjs','tests/account-pages-browser.mjs','tests/account-feedback-browser.mjs','tests/account-usability-browser.mjs','tests/control-focus-browser.mjs','tests/profile-navigation-browser.mjs','tests/account-interaction-browser.mjs','tests/account-layout-browser.mjs','tests/competition-season-zero-club-links-browser.mjs','npm --prefix match-engine test','match-engine/tests/lab-viewport-browser.test.mjs','match-engine/tests/action-labs-browser.test.mjs','npm --prefix match-engine run bench','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','tests/clean-ui-03-network-baseline.mjs','tests/clean-ui-03-webkit-iphone.mjs','tests/match-first-paint-browser.mjs','tests/clean-ui-03-css-parity.mjs','tests/fe-01-visual-parity.mjs','git merge-base --is-ancestor'])assert.ok(full.includes(command),command);
  for(const name of ['account-browser','browser','parity']){

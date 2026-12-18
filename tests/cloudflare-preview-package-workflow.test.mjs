@@ -184,3 +184,38 @@ test('DEV Preview requires all six actual general CI jobs on the exact latest at
  assert.throws(()=>check({secondGeneral:{...g,run_attempt:2,status:'in_progress',conclusion:null}}),/direct run changed during job verification/);
  assert.throws(()=>check({errorAt:'repos/'+repository+'/actions/runs/10/attempts/1/jobs?per_page=100'}),/API error/);
 });
+
+test('CI-IMPACT-01 deploy uses only a pre-merge General+FULL certificate bound to the squash tree and parent',()=>{
+ const verifyMergedHead=new Function(embedded.slice(0,boundary)+'\nreturn verifyMergedHead;')();
+ const main='b'.repeat(40),base='c'.repeat(40),tree='d'.repeat(40),number=1102,branch='ci/ci-impact-01';
+ const pr={number,merged:true,state:'closed',merge_commit_sha:main,merged_at:'2026-12-19T10:00:00Z',base:{ref:'main',repo:identity},head:{sha,ref:branch,repo:identity}};
+ const evidenceRun=run(general,20,{event:'pull_request',head_branch:branch,actor:{login:'FraGioco9'},updated_at:'2026-12-19T09:59:00Z',pull_requests:[{number,head:{sha,repo:identity},base:{sha:base,ref:'main',repo:identity}}]});
+ const names=[...generalNames,...['Verify regression source','site','Full backend contracts, migrations and Worker','Isolated ongoing-world lifecycle (Node 22)','Account UI (chromium)','Account UI (webkit)','Admin access UI (chromium)','Admin access UI (webkit)','Final local operator persistence, restart and browser lifecycle','match-engine','Full browser regression (core)','Full browser regression (responsive)','Full browser regression (webkit)','Explicit base visual and CSS parity','Full Regression Result'].map(n=>'Full regression / '+n)];
+ const jobs=names.map((name,i)=>({name,id:300+i,run_id:20,run_attempt:1,head_sha:sha,status:'completed',conclusion:name.endsWith('Explicit base visual and CSS parity')?'skipped':'success'}));
+ const invoke=({merged=pr,mainTree=tree,headTree=tree,parent=base,r=evidenceRun,rows=jobs,associated=[pr]}={})=>{
+  const log=[];
+  const api=endpoint=>{
+   if(endpoint.endsWith('/commits/'+main))return {sha:main,commit:{tree:{sha:mainTree}},parents:[{sha:parent}]};
+   if(endpoint.endsWith('/commits/'+sha))return {sha,commit:{tree:{sha:headTree}}};
+   if(endpoint.endsWith('/commits/'+main+'/pulls?per_page=100'))return associated;
+   if(endpoint.endsWith('/pulls/'+number))return merged;
+   if(endpoint.includes('/workflows/')||endpoint.includes('/runs?'))return {workflow_runs:[r]};
+   if(endpoint.includes('/jobs?'))return {total_count:rows.length,jobs:rows};
+   if(endpoint.endsWith('/runs/20'))return r;
+   throw Error('Unexpected '+endpoint);
+  };
+  verifyMergedHead(api,main,repository,repositoryId,m=>log.push(m));return log;
+ };
+ assert.equal(invoke().length,2);
+ for(const args of [
+  {headTree:'e'.repeat(40)},{parent:'e'.repeat(40)},{associated:[]},{associated:[pr,pr]},
+  {merged:{...pr,merged:false}},{merged:{...pr,merge_commit_sha:sha}},
+  {r:{...evidenceRun,event:'push'}},{r:{...evidenceRun,updated_at:'2026-12-19T10:01:00Z'}},
+  {r:{...evidenceRun,conclusion:'failure'}},{r:{...evidenceRun,pull_requests:[]}},
+  {rows:jobs.filter(j=>!j.name.endsWith('Full Regression Result'))},
+  {rows:jobs.map(j=>j.name.endsWith('Full Regression Result')?{...j,conclusion:'skipped'}:j)},
+  {rows:jobs.map(j=>j.name==='CI Result'?{...j,conclusion:'failure'}:j)}
+ ])assert.throws(()=>invoke(args));
+ assert.match(verifierWorkflow,/verifyMergedHead\(api, process\.env\.EXPECTED_SHA/);
+ assert.doesNotMatch(verifierWorkflow,/verifyExactHead\(api, process\.env\.EXPECTED_SHA/);
+});

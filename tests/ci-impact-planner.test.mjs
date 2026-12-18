@@ -298,3 +298,27 @@ test('CI-IMPACT-01 selection refuses unknown and broad closures without starting
  const bad=make('README.md');bad.excluded.pop();assert.throws(()=>select(bad,ids));
  assert.equal(select(planImpact([entry('README.md','D','100644','000000')],ids),ids).mode,'HOLD');
 });
+
+test('CI-IMPACT-01 granular closure follows old and new consumers, retains direct tests and defers unsupported owners',async()=>{
+ const {granularImpact}=await import('../tools/ci-impact-selection.mjs');
+ const owners={'tests/a.test.mjs':'site-node','tests/b.test.mjs':'site-node','backend/tests/c.test.ts':'backend-runtime','tests/unrelated.test.mjs':'site-node','tests/browse.mjs':'browser'};
+ const edges={'assets/a.js':['assets/b.js','tests/a.test.mjs','tests/browse.mjs'],'assets/b.js':['assets/a.js','tests/b.test.mjs','backend/tests/c.test.ts'],'tests/a.test.mjs':['tests/b.test.mjs']};
+ const inspect=path=>edges[path]||[];
+ const result=granularImpact([{path:'assets/a.js'}],{owners,consumers:inspect});
+ assert.deepEqual(result.files.map(x=>x.file),['backend/tests/c.test.ts','tests/a.test.mjs','tests/b.test.mjs']);
+ assert.deepEqual(result.unresolved,['tests/browse.mjs']);
+ assert.ok(result.files.every(x=>x.reasons.includes('assets/a.js')));
+ assert.deepEqual(granularImpact([{path:'tests/unrelated.test.mjs'}],{owners,consumers:inspect}).files.map(x=>x.file),['tests/unrelated.test.mjs']);
+ assert.deepEqual(granularImpact([{path:'assets/unknown.js'}],{owners,consumers:inspect}).unresolved,['assets/unknown.js']);
+ const many=Object.fromEntries(Array.from({length:101},(_,i)=>['tests/fixture-'+i+'.test.mjs','site-node']));
+ const large=granularImpact([{path:'assets/broad.js'}],{owners:many,consumers:p=>p==='assets/broad.js'?Object.keys(many):[]});
+ assert.equal(large.limited,true);assert.deepEqual(large.files,[]);
+});
+
+ test('CI-IMPACT-01 resolves supported individual browser and operator owners',async()=>{
+ const {granularImpact}=await import('../tools/ci-impact-selection.mjs');
+ const files={'tests/account-feedback-browser.mjs':'browser','backend/tests/operator-local.test.mts':'backend-operator','tests/fe-01-visual-parity.mjs':'browser'};
+ const result=granularImpact([{path:'assets/a.js'}],{owners:files,consumers:p=>p==='assets/a.js'?Object.keys(files):[]});
+ assert.deepEqual(result.files.map(x=>x.file),['backend/tests/operator-local.test.mts','tests/account-feedback-browser.mjs']);
+ assert.deepEqual(result.unresolved,['tests/fe-01-visual-parity.mjs']);
+ });

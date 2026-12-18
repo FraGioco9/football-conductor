@@ -1,19 +1,20 @@
 name: CI — Full Regression
 on:
-  pull_request:
-    branches: [main]
-    types: [ready_for_review]
-  workflow_dispatch:
+  workflow_call:
     inputs:
       expected_sha:
-        description: Exact SHA of the selected branch
         type: string
         required: true
       base_sha:
-        description: Optional distinct ancestor SHA for CSS and visual parity
         type: string
-        required: false
-        default: ''
+        required: true
+    outputs:
+      head:
+        value: ${{ jobs.verify.outputs.head }}
+      tree:
+        value: ${{ jobs.verify.outputs.tree }}
+      base:
+        value: ${{ jobs.verify.outputs.base }}
 permissions:
   contents: read
 concurrency:
@@ -26,25 +27,22 @@ jobs:
     timeout-minutes: 5
     outputs:
       parity_base: ${{ steps.parity.outputs.base }}
+      head: ${{ steps.parity.outputs.head }}
+      tree: ${{ steps.parity.outputs.tree }}
+      base: ${{ steps.parity.outputs.certified_base }}
     env:
-      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
-      BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      BASE_SHA: ${{ inputs.base_sha }}
+      EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+      EVENT_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
-      - name: Validate owner and exact pre-merge or manual source
+      - name: Validate owner and exact pre-merge source
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY_ID" == 1405554413 && "$GITHUB_REPOSITORY" == FraGioco9/football-conductor ]]
           [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
-          case "$GITHUB_EVENT_NAME" in
-            pull_request)
-              [[ "$GITHUB_REF" == refs/pull/*/merge && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
-              ;;
-            workflow_dispatch)
-              [[ "$GITHUB_REF" == refs/heads/* && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
-              [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]]
-              ;;
-            *) exit 1 ;;
-          esac
+          [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_REF" == refs/pull/*/merge && "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ && "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_SHA" == "$EVENT_HEAD" && "$BASE_SHA" == "$EVENT_BASE" ]]
+          jq -e '.action=="ready_for_review" and .pull_request.draft==false' "$GITHUB_EVENT_PATH" >/dev/null
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.EXPECTED_SHA }}
@@ -55,18 +53,14 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          if [[ -z "$BASE_SHA" ]]; then
-            echo 'base=' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           git merge-base --is-ancestor "$BASE_SHA" HEAD
           test "$BASE_SHA" != "$EXPECTED_SHA"
+          echo "head=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          echo "certified_base=$BASE_SHA" >> "$GITHUB_OUTPUT"
           changed=$(git diff --name-only "$BASE_SHA" HEAD -- assets/landing.css assets/app.css assets/account.css assets/clubs-directory.css assets/club-page.css assets/competition-awards.css assets/admin-settings.css)
           if [[ -n "$changed" ]]; then
             echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
-          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            echo "Explicit parity requested without applicable CSS changes" >&2
-            exit 1
           else
             echo 'base=' >> "$GITHUB_OUTPUT"
           fi
@@ -76,12 +70,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Assert exact source checked-out SHA
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           echo "Verified source SHA: $EXPECTED_SHA"
@@ -146,11 +140,11 @@ jobs:
       - name: Checkout exact regression source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           persist-credentials: false
       - name: Verify exact head
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - name: Discover test ownership before expensive checks
         run: node tools/ci-discovery.mjs
@@ -205,11 +199,11 @@ jobs:
       - name: Checkout exact regression source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           persist-credentials: false
       - name: Verify exact head
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - name: Discover test ownership before expensive checks
         run: node tools/ci-discovery.mjs
@@ -253,11 +247,11 @@ jobs:
       - name: Checkout exact regression source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           persist-credentials: false
       - name: Verify exact head
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           # Checkout ownership differs in the pinned Playwright job container.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -312,11 +306,11 @@ jobs:
       - name: Checkout exact regression source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           persist-credentials: false
       - name: Verify exact head
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - name: Discover test ownership before expensive checks
         run: node tools/ci-discovery.mjs
@@ -366,12 +360,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Verify exact regression source
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - uses: actions/setup-node@v4
         with:
@@ -410,12 +404,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact regression source
         env:
-          EXPECTED: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED: ${{ inputs.expected_sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED"
@@ -461,9 +455,7 @@ jobs:
               FC_BROWSER_ENGINE=webkit node tools/ci-run.mjs full-responsive-webkit -- node tests/fe-02-responsive-browser.mjs
               ;;
             webkit)
-              if [ "$EVENT" = workflow_dispatch ]; then
-                node tools/ci-run.mjs full-network-baseline -- node tests/clean-ui-03-network-baseline.mjs
-              fi
+              node tools/ci-run.mjs full-network-baseline -- node tests/clean-ui-03-network-baseline.mjs
               node tools/ci-run.mjs full-webkit-iphone -- node tests/clean-ui-03-webkit-iphone.mjs
               ;;
             *) exit 1 ;;
@@ -494,12 +486,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          ref: ${{ inputs.expected_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify exact regression source
         env:
-          EXPECTED: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          EXPECTED: ${{ inputs.expected_sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED"
