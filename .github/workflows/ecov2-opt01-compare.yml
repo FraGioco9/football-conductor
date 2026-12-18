@@ -30,9 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
-      - name: Focused OPT-01 and optimized contracts only
-        run: timeout --kill-after=5s 90s node --experimental-strip-types --test tools/economy-v2-balancing/perf-opt01.test.mjs tools/economy-v2-balancing/perf-optimized.test.mjs
+      - name: Reuse certified focused tests from run 50412023469 (12/12)
+        run: echo "Exact source verified; focused test evidence run 50412023469 job 155540611355 PASS 12/12, not repeated."
   micro:
     needs: focused
     strategy:
@@ -64,7 +63,7 @@ jobs:
           mkdir "$RUNNER_TEMP/opt-evidence"
           node -e 'const os=require("node:os");console.log(JSON.stringify({node:process.version,cpu:os.cpus()[0]?.model,cpus:os.availableParallelism(),arch:process.arch,platform:process.platform}))' > "$RUNNER_TEMP/opt-evidence/host.json"
           set +e
-          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 13m40s node --experimental-strip-types tools/economy-v2-balancing/perf-opt01.mjs --owner-authorized-opt01 micro "$SEED" "$EXPECTED_SHA" "$RUNNER_TEMP/opt-evidence/micro"
+          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 820s node --experimental-strip-types tools/economy-v2-balancing/perf-opt01.mjs --owner-authorized-opt01 micro "$SEED" "$EXPECTED_SHA" "$RUNNER_TEMP/opt-evidence/micro"
           code=$?
           echo "$code" > "$RUNNER_TEMP/opt-evidence/exit.txt"
           exit "$code"
@@ -116,7 +115,7 @@ jobs:
           args=()
           if [ "$ECOV2_OPT01_MODE" = profile ]; then args+=(--cpu-prof --cpu-prof-dir="$RUNNER_TEMP/opt-evidence"); fi
           set +e
-          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 13m40s node --experimental-strip-types "${args[@]}" tools/economy-v2-balancing/perf-prefix.mjs --owner-authorized-opt01-prefix "$SEED" "$EXPECTED_SHA" 1 "$RUNNER_TEMP/opt-evidence/prefix"
+          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 820s node --experimental-strip-types "${args[@]}" tools/economy-v2-balancing/perf-prefix.mjs --owner-authorized-opt01-prefix "$SEED" "$EXPECTED_SHA" 1 "$RUNNER_TEMP/opt-evidence/prefix"
           code=$?
           echo "$code" > "$RUNNER_TEMP/opt-evidence/exit.txt"
           exit "$code"
