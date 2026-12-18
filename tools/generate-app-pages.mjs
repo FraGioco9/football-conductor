@@ -1,4 +1,4 @@
-import {renderCoefficientViews} from './render-coefficient-views.mjs';
+import {renderCoefficientViews, coefficientFirstPaintScript} from './render-coefficient-views.mjs';
 import {PUBLIC_CURRENCY} from '../assets/cc-amount-format.mjs';
 import {augmentRewardsShell,stripRewardsAssets} from './render-rewards-shell.mjs';
 import {loadSeasonOnePreview} from './load-season-one-preview.mjs';
@@ -312,7 +312,13 @@ for(const page of outputPages){
   html=html.slice(0,begin)+dashboardMarkup+"\n"+html.slice(end);
   html=html.replace("</head>","  <link rel=\"stylesheet\" href=\"/assets/dashboard-overview.css\">\n  <script src=\"/assets/dashboard-overview.mjs\" type=\"module\"></script>\n</head>");
  }
- if(page.name==="competitions")html=html.replace("</head>","  <script src=\"/assets/international-cups.js\" defer></script>\n</head>");
+ if(page.name==="competitions"){
+  // Mirrors the calendar bootstrap: synchronous, before theme.js, so the view and
+  // scope datasets exist at first paint. The hydrating module follows the
+  // dashboard-overview pattern (per-page <head>, not the shared template).
+  html=html.replace('  <script src="/assets/theme.js">','  '+coefficientFirstPaintScript+'\n  <script src="/assets/theme.js">');
+  html=html.replace("</head>","  <script src=\"/assets/international-cups.js\" defer></script>\n  <script src=\"/assets/competition-coefficient-views.mjs\" type=\"module\"></script>\n</head>");
+ }
  if(page.name==="calendar")html=html.replace('<h1 class="app-page-title" id="calendar-title" data-app-i18n="calendar">Calendar</h1>','<h1 class="app-page-title" id="calendar-title" data-app-i18n="calendar">Calendar</h1>\n          '+"<div class=\"calendar-season-picker app-competition-season\"><span id=\"calendar-season-label\">Season</span><div class=\"language-control\" id=\"calendar-season-control\"><button type=\"button\" id=\"calendar-season-picker\" class=\"language-trigger\" role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\"calendar-season-menu\" aria-labelledby=\"calendar-season-label calendar-season-value\"><span id=\"calendar-season-value\"></span><svg class=\"language-chevron\" viewBox=\"0 0 20 20\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"m5 7 5 5 5-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><div id=\"calendar-season-menu\" class=\"language-menu\" role=\"listbox\" aria-labelledby=\"calendar-season-label\" hidden></div></div></div>"+"\n          "+"<script data-calendar-season-first-paint>(()=>{const n=document.documentElement.dataset.calendarSeason||'';const value=document.getElementById('calendar-season-value');if(value)value.textContent=n})();</script>") ;
  if(page.name==="calendar")html=html.replace('  <script src="/assets/theme.js">','  <script data-calendar-bootstrap>'+calendarBootstrap+'</script>\n  <script src="/assets/theme.js">').replace('</head>','  <script src="/assets/world-calendar-model.js" defer></script>\n  <script src="/assets/world-clock-adapter.js" defer></script>\n  <script src="/assets/world-calendar.js" defer></script>\n  <script src="/assets/calendar-simplified.js" defer></script>\n  <style data-calendar-critical>html:has(#world-calendar) #world-calendar>.calendar-heading,html:has(#world-calendar) #world-calendar>.calendar-clock,html:has(#world-calendar) #world-calendar>.calendar-details,html:has(#world-calendar) #world-calendar>.calendar-selected,html:has(#world-calendar) #world-calendar>.calendar-note,html:has(#world-calendar) #world-calendar>.calendar-key{display:none!important}</style>\n</head>');
  writeOutput(page.path,html);
@@ -327,6 +333,8 @@ for(const page of outputPages){
  let html=source.slice(0,start)+renderWorldHistoryPage()+source.slice(finish);
  html=html.replace('<title>Competitions — Football Conductor</title>','<title>World History — Football Conductor</title>')
   .replace('  <script src="/assets/international-cups.js" defer></script>\n','')
+  .replace('  <script src="/assets/competition-coefficient-views.mjs" type="module"></script>\n','')
+  .replace(/  <script data-coefficient-first-paint>.*?<\/script>\n/s,'')
   .replace('</head>','  <link rel=\"stylesheet\" href=\"/assets/clubs-directory.css\">\n  <script src=\"/assets/competition-tabs.js\" defer></script>\n  <link rel=\"stylesheet\" href=\"/assets/world-history.css\">\n  <script src=\"/assets/world-history.js\" defer></script>\n</head>');
 
  // The History page is already in the shared first-paint navigation.
@@ -432,6 +440,9 @@ for(const output of clubOutputs({template,replacements:worldPageReplacements(),c
   .replace(/<script data-nav01-loading-first-paint>[\s\S]*?<\/script>/,'');
  let html=source.slice(0,begin)+filteredFirstPaint+source.slice(finish);
  html=html.replace("<title>Competitions — Football Conductor</title>","<title>Clubs — Football Conductor</title>");
+ // The Clubs directory reuses the Competitions shell but has no coefficient DOM.
+ html=html.replace('  <script src="/assets/competition-coefficient-views.mjs" type="module"></script>\n','');
+ html=html.replace(/  <script data-coefficient-first-paint>.*?<\/script>\n/s,'');
 
  html=html.replace('  <link rel="stylesheet" href="/assets/sidebar-evolution.css">', "  <link rel=\"stylesheet\" href=\"/assets/clubs-directory.css\">\n  <script src=\"/assets/competition-tabs.js\" defer></script>\n  <script src=\"/assets/clubs-directory.js\" defer></script>\n  <link rel=\"stylesheet\" href=\"/assets/sidebar-evolution.css\">");
  writeOutput("clubs/index.html",html);
@@ -451,6 +462,8 @@ if(check)console.log("Static HTML matches checked-in pages: "+outputPages.length
  let html=source.slice(0,begin)+content+source.slice(finish);
  html=html.replace("<title>Competitions — Football Conductor</title>","<title>Players — Football Conductor</title>");
  html=html.replace('  <script src="/assets/international-cups.js" defer></script>\n','');
+ html=html.replace('  <script src="/assets/competition-coefficient-views.mjs" type="module"></script>\n','');
+ html=html.replace(/  <script data-coefficient-first-paint>.*?<\/script>\n/s,'');
  html=html.replace('</head>','  <script src="/assets/players-nationality-tooltip.js" defer></script>\n  <script src="/assets/market-value-format.js" defer></script>\n  <script src="/assets/players-directory.js" defer></script>\n</head>');
  writeOutput("players/index.html",html);
 }

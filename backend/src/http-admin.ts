@@ -55,7 +55,8 @@ import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} fr
 const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
- const path=new URL(request.url).pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);
+ const url=new URL(request.url);
+ const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))
@@ -69,7 +70,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path===SUPPORT_ROUTE){
    const support=await authorizeUnifiedAdmin(db,playerToken,now,'admin.access');
    await playerRequireCsrf(support.csrfDigest,request.headers.get('X-CSRF-Token'));
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_admin_query');
+   if(url.search)throw new ApiError(422,'invalid_admin_query');
    return handleAuthorizedSupport(request,env,support.actor.id,{db,digest:support.digest,now});
   }
   const isWrite=request.method!=='GET';
@@ -83,9 +84,9 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    credentialVersion:legacy.credential_version,csrfDigest:player.csrfDigest,
    unified:{playerId:player.actor.id,sessionDigest:player.digest,csrfDigest:player.csrfDigest}};
   // Authorization and write CSRF above must run before rejecting malformed queries.
-  if(requiresGenericAdminQueryGuard(path)&&new URL(request.url).search)throw new ApiError(422,'invalid_admin_query');
+  if(requiresGenericAdminQueryGuard(path)&&url.search)throw new ApiError(422,'invalid_admin_query');
   // Draft has its own existing query error contract; reject before reading a body.
-  if(path==='/api/admin/players/draft'&&new URL(request.url).searchParams.size!==0)
+  if(path==='/api/admin/players/draft'&&url.searchParams.size!==0)
    throw new ApiError(422,'invalid_players_generation');
   if(path==='/api/admin/players/preview'||path==='/api/admin/players/draft'){
    if(request.headers.get('X-FC-Player-Replay-Version')!=='1')
@@ -95,15 +96,15 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   }
   if(devOperator&&path==='/api/dev/operator')return json(200,await devOperator(request,db,session,now));
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
-  if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(new URL(request.url).searchParams)));
-  if(path==='/api/admin/matches')return json(200,await readAdminMatches(db,new URL(request.url).searchParams,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now}));
+  if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(url.searchParams)));
+  if(path==='/api/admin/matches')return json(200,await readAdminMatches(db,url.searchParams,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now}));
   if(path==='/api/admin/monitoring'){
-   parseMonitoringQuery(new URL(request.url).searchParams);
+   parseMonitoringQuery(url.searchParams);
    return json(200,await readAdminMonitoring(db,env.PLAYER_MODE));
   }
   if(path==='/api/admin/world')return json(200,{world:await readWorld(db)});
   if(path==='/api/admin/inspection/access'){
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_inspection_query');
+   if(url.search)throw new ApiError(422,'invalid_inspection_query');
    const write=await db.prepare("SELECT 1 AS allowed FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(player.actor.id).first();
    // A missing local/remote migration is an unavailable economy, not a grant.
    const schema=await db.prepare("SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='economic_finance_permissions'").first();
@@ -113,12 +114,12 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/reset/options'){
    const write=await db.prepare("SELECT 1 AS allowed FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(player.actor.id).first();
    if(!write)throw new ApiError(403,'permission_denied');
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_reset_scope');
+   if(url.search)throw new ApiError(422,'invalid_reset_scope');
    const executable=['local','preview'].includes(env.PLAYER_MODE??'');
     return json(200,{scopes:resetScopes,mode:executable?'sporting_and_players':'preview_only',executable});
   }
   if(path==='/api/admin/reset/preview'){
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_reset_scope');
+   if(url.search)throw new ApiError(422,'invalid_reset_scope');
    const read=await db.prepare("SELECT 1 AS allowed FROM account_permissions WHERE account_id=? AND permission='admin.world.read'").bind(player.actor.id).first();
    if(!read)throw new ApiError(403,'permission_denied');
    const scopes=parseResetScopes(await readJsonBody(request));
@@ -149,7 +150,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
     }
   }
   if(path.startsWith('/api/admin/economy/')){
-   const query=new URL(request.url).searchParams;
+   const query=url.searchParams;
    if(!['/api/admin/economy/clubs','/api/admin/economy/ledger','/api/admin/economy/summary'].includes(path)&&query.size)throw new ApiError(422,'invalid_economy_query');
    const grant=await db.prepare("SELECT 1 AS allowed FROM economic_finance_permissions WHERE account_id=? AND capability='read'").bind(player.actor.id).first();
    if(!grant)throw new ApiError(403,'permission_denied');
@@ -180,24 +181,24 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   }
   if(path==='/api/admin/players')return json(200,await listGeneratedPlayers(db));
   if(path==='/api/admin/contracts'&&request.method==='GET'){
-   const query=parseContractListQuery(new URL(request.url).search),data=await readPlayerContracts(db,query);
+   const query=parseContractListQuery(url.search),data=await readPlayerContracts(db,query);
    return json(200,projectCcContractList(data));
   }
   if(path==='/api/admin/contracts/preview'){
-   if(new URL(request.url).search||env.PLAYER_MODE==='production')throw new ApiError(403,'permission_denied');
+   if(url.search||env.PLAYER_MODE==='production')throw new ApiError(403,'permission_denied');
    const quote=await previewAdminContract(db,await readJsonBody(request));
    return json(200,projectCcContractQuote(quote));
   }
   if(path==='/api/admin/contracts/sign'){
-   if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   if(url.search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    return json(200,await signAdminContract(db,session,await readJsonBody(request),request.headers.get('Idempotency-Key'),now));
   }
   if(path==='/api/admin/club-licenses'&&request.method==='GET'){
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_club_license');
+   if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,{...await readClubLicenses(db),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   }
   if(path==='/api/admin/club-licenses/accounts')
-   return json(200,await findLicenseAccounts(db,new URL(request.url).search));
+   return json(200,await findLicenseAccounts(db,url.search));
   if(path==='/api/admin/players/draft'){
    const body=await readJsonBody(request);
    if(!body||typeof body!=='object'||Array.isArray(body))
@@ -219,7 +220,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
-   if(new URL(request.url).search)throw new ApiError(422,'invalid_club_license');
+   if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));
   }
   if(path==='/api/admin/contracts/reset'){
@@ -227,7 +228,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    return json(200,await executeContractsReset(db,session,await readJsonBody(request),now));
   }
   if(path==='/api/admin/players/reset'){
-   if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   if(url.search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    const body=await readJsonBody(request);
    if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='confirmation'||(body as {confirmation:unknown}).confirmation!=='RESET PLAYERS')throw new ApiError(422,'invalid_reset_scope');
    const blockers=await playerResetSchemaBlockers(db);
@@ -248,7 +249,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    return json(200,await (legacy?approveSeasonTwoSnapshot:approveQualifiedSeasonSnapshot)(db,session,rawCommand,key,now));
   }
   if(path==='/api/admin/world/reset'){
-    if(new URL(request.url).search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+    if(url.search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
     return json(200,await executeSportingReset(db,session,rawCommand,key,now));
    }
   if(path==='/api/admin/seasons/archive')return json(200,await archiveSeason(db,session,parsePrepareRequest(rawCommand),key,now));

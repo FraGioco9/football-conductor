@@ -20,10 +20,160 @@ assert.ok(decorated.indexOf('data-fc-match-first-paint')<decorated.indexOf('</he
 assert.ok(!shell.includes('data-fc-match-first-paint'));
 const cases=[{width:1440,expectedWidth:254},{width:900,expectedWidth:254},{width:390,expectedWidth:254},{width:320,expectedWidth:204}];
 const engines={chromium,webkit};
+
+const matchURL='http://app.localhost:2000/matches/123';
+const linkMatrix=[];
+const linkGeometry=page=>page.locator('[data-match-home-name], [data-match-away-name]').evaluateAll(nodes=>nodes.map(el=>{
+ const rect=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+ const slot=el.parentElement,css=getComputedStyle(el),scoreboard=el.closest('.app-match-scoreboard');
+ const matrix=new DOMMatrixReadOnly(getComputedStyle(scoreboard).transform);
+ const range=document.createRange();range.selectNodeContents(el);
+ const r=range.getBoundingClientRect();
+ return {href:new URL(el.href).pathname,target:el.target,rel:el.rel,label:el.getAttribute('aria-label'),
+  text:el.textContent,rect:rect(el),slot:rect(slot),logicalSlot:slot.offsetHeight,logicalLink:el.offsetHeight,
+  scaleX:matrix.a,scaleY:matrix.d,range:{x:r.x,y:r.y,w:r.width,h:r.height},
+  client:el.clientWidth,scroll:el.scrollWidth,overflow:css.overflow,ellipsis:css.textOverflow,clip:css.clipPath,
+  line:parseFloat(css.lineHeight),paddingStart:parseFloat(css.paddingBlockStart),paddingEnd:parseFloat(css.paddingBlockEnd),
+  decoration:css.textDecorationLine,thickness:css.textDecorationThickness,underlineOffset:css.textUnderlineOffset,
+  focus:el.matches(':focus-visible'),outline:css.outlineStyle,outlineWidth:css.outlineWidth,outlineOffset:css.outlineOffset};
+}));
+const near=(a,b)=>Math.abs(a-b)<=0.5;
+const sameRect=(a,b)=>['x','y','w','h'].every(k=>near(a[k],b[k]));
+const slotShot=(page,m)=>page.screenshot({clip:{x:Math.floor(m.slot.x),y:Math.floor(m.slot.y),
+ width:Math.ceil(m.slot.w),height:Math.ceil(m.slot.h)},animations:'disabled'});
+// Decode actual screenshots using the browser's image decoder; no dependency or network access.
+async function paintDelta(page,before,after){
+ return page.evaluate(async ({before,after})=>{
+  const raster=async encoded=>{
+   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+   const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();
+   return {w:canvas.width,h:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+  };
+  const a=await raster(before),b=await raster(after);
+  if(a.w!==b.w||a.h!==b.h)throw Error('Screenshot dimensions changed');
+  const rows=[];let total=0;
+  for(let y=0;y<a.h;y++){let changed=0;for(let x=0;x<a.w;x++){
+   const k=(y*a.w+x)*4;
+   if(Math.abs(a.pixels[k]-b.pixels[k])+Math.abs(a.pixels[k+1]-b.pixels[k+1])+Math.abs(a.pixels[k+2]-b.pixels[k+2])>30)changed++;
+  }if(changed){rows.push(y);total+=changed;}}
+  return {rows,total,height:a.h};
+ },{before:before.toString('base64'),after:after.toString('base64')});
+}
+async function assertMatchLinkContract(page,ctx,{engine,theme,kind}){
+ await page.evaluate(()=>document.fonts.ready);
+ await page.mouse.move(1,1);
+ const links=page.locator('[data-match-home-name], [data-match-away-name]');
+ const before=await linkGeometry(page);
+ assert.equal(before.length,2);
+ assert.deepEqual(before.map(m=>m.href),['/clubs/it/1/overview','/clubs/it/2/overview']);
+ for(let i=0;i<before.length;i++){
+  const m=before[i],link=links.nth(i),label=JSON.stringify({engine,theme,kind,index:i,m});
+  assert.equal(m.target,'_blank',label);
+  assert.ok(m.rel.split(/\s+/).includes('noopener')&&m.rel.split(/\s+/).includes('noreferrer')&&m.label,label);
+  assert.ok(m.scaleX>0&&near(m.scaleX,m.scaleY),label);
+  assert.equal(m.logicalSlot,48,label);assert.equal(m.logicalLink,32,label);
+  assert.ok(near(m.slot.h,48*m.scaleY)&&near(m.rect.h,32*m.scaleY),label);
+  assert.equal(m.line,24,label);assert.equal(m.paddingStart,4,label);assert.equal(m.paddingEnd,4,label);
+  assert.ok(m.rect.h<m.slot.h&&m.rect.w<m.slot.w&&near(m.rect.y+m.rect.h/2,m.slot.y+m.slot.h/2),label);
+  assert.ok(m.rect.x>=m.slot.x&&m.rect.x+m.rect.w<=m.slot.x+m.slot.w&&m.rect.y>=m.slot.y&&m.rect.y+m.rect.h<=m.slot.y+m.slot.h,label);
+  assert.ok(near(m.slot.y+m.slot.h-(m.rect.y+m.rect.h),8*m.scaleY),label);
+  assert.equal(m.overflow,'hidden',label);assert.equal(m.ellipsis,'ellipsis',label);
+  assert.match(m.clip,/^inset\(0(?:px)?(?: 0(?:px)?){0,3}\)$/,label);
+  if(kind==='long')assert.ok(m.scroll>m.client&&m.range.w>m.rect.w,label);
+  else assert.ok(m.scroll<=m.client+1&&Math.abs(m.range.w-m.rect.w)<=1,label);
+  assert.equal(m.decoration,'none',label);
+  await page.mouse.move(1,1);
+  const a=await slotShot(page,m);
+  await link.hover();
+  const hover=(await linkGeometry(page))[i];
+  assert.equal(hover.decoration,'underline',label);
+  assert.ok(hover.thickness==='.1em'||hover.thickness==='0.1em'||Math.abs(parseFloat(hover.thickness)-2.4)<0.15,label);
+  assert.equal(hover.underlineOffset,'3px',label);
+  assert.ok(sameRect(m.rect,hover.rect)&&sameRect(m.range,hover.range)&&sameRect(m.slot,hover.slot),label);
+  const delta=await paintDelta(page,a,await slotShot(page,m));
+  assert.ok(delta.total>=8&&delta.rows.length<=5&&delta.rows.every(y=>y>=delta.height*.55&&y<delta.height-1),JSON.stringify({label,delta}));
+  // Four mandatory blank margins, including the fractional left-edge witnesses.
+  const cx=Math.round(m.rect.x+m.rect.w/2),cy=Math.round(m.rect.y+m.rect.h/2);
+  const points=[{x:m.slot.x+1,y:cy},{x:m.slot.x+m.slot.w-1,y:cy},
+   {x:cx,y:Math.ceil(m.slot.y)+1},{x:cx,y:Math.floor(m.slot.y+m.slot.h)-1}];
+  const strictOutside=point=>point.x<m.rect.x||point.x>m.rect.x+m.rect.w||point.y<m.rect.y||point.y>m.rect.y+m.rect.h;
+  assert.ok(points.every(strictOutside),label+' four mandatory blank margin witnesses');
+  // The original fixed offset is also tested where it is genuinely outside.
+  const oldPoint={x:m.slot.x+3,y:m.slot.y+m.slot.h/2};
+  if(strictOutside(oldPoint))points.push(oldPoint);
+  for(const point of points){
+   await page.mouse.move(point.x,point.y);
+   assert.equal((await linkGeometry(page))[i].decoration,'none',label);
+   assert.equal(await page.evaluate(({x,y})=>Boolean(document.elementFromPoint(x,y)?.closest('.app-match-team-link')),point),false,label);
+   const original=page.url(),pageCount=ctx.pages().length;let opens=0;
+   const onPage=()=>opens++;
+   ctx.on('page',onPage);
+   try{
+    await page.mouse.click(point.x,point.y);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(page.url(),original,label);assert.equal(ctx.pages().length,pageCount,label);assert.equal(opens,0,label);
+   }finally{ctx.off('page',onPage);}
+  }
+ }
+ await page.mouse.move(1,1);
+ const normal=await Promise.all(before.map(m=>slotShot(page,m)));
+ await page.locator('[data-match-competition-link]').focus();
+ for(let i=0;i<2;i++){
+  await page.keyboard.press('Tab');
+  const m=(await linkGeometry(page))[i];
+  assert.equal(m.focus,true,JSON.stringify({engine,theme,kind,m}));
+  assert.equal(m.outline,'solid');assert.equal(m.outlineWidth,'2px');assert.equal(m.outlineOffset,'-2px');
+  assert.ok((await paintDelta(page,normal[i],await slotShot(page,m))).total>0,'visible keyboard focus pixels');
+ }
+}
+async function verifyMatchLinkMatrix(browser,engine){
+ const scheduled={...match,status:'scheduled',day:16,stageId:'league',round:1,homeParticipant:{clubId:'IT-1'},awayParticipant:{clubId:'IT-2'},result:null};
+ const short=applyPublishedMatchDocument(shell,scheduled,'123');
+ const boot=/(<script id="fc-match-initial-data" type="application\/json">)(.*?)(<\/script>)/s;
+ assert.match(short,boot);
+ const long=short.replace(boot,(_,a,b,c)=>{
+  const data=JSON.parse(b);
+  data.context.clubs.forEach((v,i)=>{v.abbr='';v.primaryName=v.compactName=i?'Associazione Sportiva Lungonome AWAY':'Associazione Sportiva Lungonome HOME';});
+  return a+JSON.stringify(data)+c;
+ });
+ for(const {width} of cases)for(const theme of ['dark','light'])for(const kind of ['short','long']){
+  const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
+  try{
+   await ctx.addInitScript(mode=>localStorage.setItem('football-conductor:theme',mode),theme);
+   await ctx.route('**/*',route=>new URL(route.request().url()).origin==='http://app.localhost:2000'?route.continue():route.abort());
+   await ctx.route('**/api/**',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'}));
+   await ctx.route('**/matches/123',route=>route.fulfill({status:200,contentType:'text/html',body:kind==='long'?long:short}));
+   await ctx.route(/\/clubs\/it\/[12]\/overview(?:\?.*)?$/,route=>route.request().isNavigationRequest()
+    ?route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Navigation target</title>'}):route.fallback());
+   const page=await ctx.newPage(),errors=[];
+   page.on('pageerror',err=>errors.push(err.message));
+   const response=await page.goto(matchURL,{waitUntil:'domcontentloaded'});
+   assert.equal(response?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('[data-match-detail]')?.dataset.matchLoad==='ready'&&document.querySelector('[data-match-home-name]')?.hasAttribute('href'));
+   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+   assert.equal(await page.locator('.app-match-side').count(),2);
+   await assertMatchLinkContract(page,ctx,{engine,theme,kind});
+   for(const [index,side] of ['home','away'].entries()){
+    const pending=ctx.waitForEvent('page');
+    await page.locator('[data-match-'+side+'-name]').click();
+    const popup=await pending;
+    await popup.waitForURL(url=>url.pathname==='/clubs/it/'+(index+1)+'/overview',{waitUntil:'commit'});
+    assert.equal(page.url(),matchURL);
+    await popup.close();
+   }
+   assert.deepEqual(errors,[]);
+   linkMatrix.push({engine,width,theme,kind});
+  }finally{await ctx.close();}
+ }
+}
+
 let count=0;
 for(const [engine,driver] of Object.entries(engines)){
  const browser=await driver.launch({headless:true});
  try{
+  await verifyMatchLinkMatrix(browser,engine);
   // Dedicated statistics may include substitutes and can arrive after the score.
   const lineupScenarios=[
    {width:390,kind:'eleven',shown:true},
@@ -691,61 +841,8 @@ for(const [engine,driver] of Object.entries(engines)){
      // Real authorised club IDs link to club pages even before a score
      // exists. Underlining must neither move text nor change on hover.
      if(status==='scheduled'){
-      const links=page.locator('[data-match-home-name], [data-match-away-name]');
-      const linked=await links.evaluateAll(nodes=>nodes.map(el=>{
-       const style=getComputedStyle(el);
-       const range=document.createRange();range.selectNodeContents(el);
-       const withUnderline=range.getBoundingClientRect();
-       const originalDecoration=style.textDecorationLine;
-       const outer=el.getBoundingClientRect();
-       const slot=el.parentElement.getBoundingClientRect();
-       return {href:el.hasAttribute('href')?new URL(el.getAttribute('href'),location.href).pathname:null,
-        underlined:originalDecoration,outerHeight:outer.height,
-        slotHeight:slot.height,slotWidth:slot.width,linkWidth:outer.width,
-        textWidth:withUnderline.width,
-        dy:(outer.y+outer.height/2)-(slot.y+slot.height/2)};
-      }));
-      assert.deepEqual(linked.map(x=>x.href),['/clubs/it/1/overview','/clubs/it/2/overview']);
-      for(const link of linked){
-       assert.equal(link.underlined,'none');
-       assert.equal(link.slotHeight,48);
-       assert.ok(link.outerHeight<48&&link.linkWidth<link.slotWidth&&Math.abs(link.dy)<=0.5,
-        JSON.stringify({engine,theme,linked}));
-       assert.ok(Math.abs(link.textWidth-link.linkWidth)<=1,JSON.stringify({engine,theme,linked}));
-      }
+      await assertMatchLinkContract(page,ctx,{engine,theme,kind:'short'});
       const home=page.locator('[data-match-home-name]');
-      const beforeHover=await home.evaluate(el=>({
-       decoration:getComputedStyle(el).textDecorationLine,
-       overflow:getComputedStyle(el).overflow,
-       slotOverflow:getComputedStyle(el.parentElement).overflow,
-       lineHeight:getComputedStyle(el).lineHeight,
-       linkHeight:el.getBoundingClientRect().height,
-       slotHeight:el.parentElement.getBoundingClientRect().height,
-       verticalRoom:el.parentElement.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom
-      }));
-      assert.equal(beforeHover.decoration,'none');
-      assert.equal(beforeHover.overflow,'visible','the anchor must not clip underline glyph pixels');
-      assert.equal(beforeHover.slotOverflow,'hidden','outer slot still contains off-column text');
-      assert.ok(beforeHover.verticalRoom>=4,JSON.stringify({engine,theme,beforeHover}));
-      const unhovered=await home.boundingBox();
-      await home.hover();
-      assert.equal(await home.evaluate(el=>getComputedStyle(el).textDecorationLine),'underline');
-      const thickness=await home.evaluate(el=>getComputedStyle(el).textDecorationThickness);
-      assert.ok(thickness==='.1em'||thickness==='0.1em'||Math.abs(parseFloat(thickness)-2.4)<0.15,
-       JSON.stringify({engine,theme,thickness}));
-      assert.equal(await home.evaluate(el=>getComputedStyle(el).textUnderlineOffset),'3px');
-      const hovered=await home.boundingBox();
-      for(const key of ['x','y','width','height'])assert.ok(Math.abs(hovered[key]-unhovered[key])<=0.5,
-       JSON.stringify({engine,theme,key,hovered,unhovered}));
-      // Empty regions in the 48px cell must neither hover nor navigate.
-      const slot=await page.locator('.app-match-team-home').boundingBox();
-      const outsideX=slot.x+3;
-      const outsideY=slot.y+slot.height/2;
-      assert.ok(outsideX<unhovered.x-1,JSON.stringify({engine,theme,slot,unhovered}));
-      await page.mouse.move(outsideX,outsideY);
-      assert.equal(await home.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
-      await page.mouse.click(outsideX,outsideY);
-      assert.equal(new URL(page.url()).pathname,'/matches/123');
       // Each real link must create a new tab without navigating the match.
       // Isolate popup navigation from unrelated destination hydration (WebKit).
       await ctx.route(/\/(?:competitions\/it-1\/fixtures|clubs\/it\/[12]\/overview)(?:\?.*)?$/,route=>route.request().isNavigationRequest()
@@ -857,4 +954,7 @@ for(const [engine,driver] of Object.entries(engines)){
   }
  }finally{await browser.close()}
 }
+assert.equal(linkMatrix.length,32);
+assert.equal(new Set(linkMatrix.map(row=>[row.engine,row.width,row.theme,row.kind].join(':'))).size,32);
+console.log('MATCH_FIRST_PAINT_LINK_MATRIX '+JSON.stringify({cases:linkMatrix,passed:32,total:32}));
 console.log('MATCH FIRST PAINT PASS: '+count+' Chromium/WebKit × Dark/Light × desktop/mobile direct-load+refresh cases, plus real controller score-state QA');
