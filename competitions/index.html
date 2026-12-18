@@ -12,6 +12,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+  <script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/landing.css">
   <link rel="stylesheet" href="/assets/app.css">
@@ -19,6 +20,7 @@
   <script src="/assets/app.js" defer></script>
   <script src="/assets/app-search.js" defer></script>
   <script src="/assets/international-cups.js" defer></script>
+  <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
   <link rel="stylesheet" href="/assets/sidebar-evolution.css">
   <script src="/assets/sidebar-evolution.js" defer></script>
   <script src="/assets/profile-navigation.js" defer></script>
@@ -392,9 +394,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
         </section>
         <section id="app-divisions" class="app-view app-world-view" aria-labelledby="divisions-title">
           <h1 class="app-page-title" id="divisions-title" data-app-i18n="navCompetitions">Competitions</h1>
-<script data-coefficient-first-paint>(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();</script>
- <script src="/assets/competition-coefficient-views.mjs" type="module"></script>
- <nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
+<nav class="app-competition-tabs app-players-tabs" id="coefficient-views" aria-label="Competitions">
   <a class="app-competition-tab" data-coefficient-view="competitions" href="/competitions" aria-current="page">Competitions</a>
   <a class="app-competition-tab" data-coefficient-view="coefficients" href="/competitions?view=coefficients">Coefficients</a>
  </nav>
