@@ -206,12 +206,22 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
  assert.match(scale,/node --experimental-strip-types --test tests\/daily-progression-full-rehearsal\.mts/);
  assert.match(scale,/set -o pipefail/);
  assert.doesNotMatch(scale,/FC_RUN_PUBLIC_PROGRESSION_READ_SCALE|--remote/);
+ // fe89546c (#895) consolidated the two forbidden-flag array literals into one pattern that
+ // both guard sites share, so the contract is verified by exercising the pattern itself.
  const runner=read('tools/ci-opt-01-node-runner.mjs');
- for(const list of ['forbiddenHeavyEnv','forbidden']){
-  const declaration=runner.split('const '+list+'=[')[1]?.split('];')[0];
-  assert.ok(declaration,list);
-  for(const flag of ['FC_CLUB_QA_DIR','FC_CLUB_QA_DIR'.replace(/^FC_/,'FA_'),'CLUB_FIXTURES_QA_DIR'])assert.ok(declaration.includes("'"+flag+"'"),list+' '+flag);
- }
+ assert.equal(runner.split('const forbiddenHeavyEnv=').length,2,'single heavy-env guard declaration');
+ const pattern=runner.match(/^const forbiddenHeavyEnv=\/(.+)\/;$/m);
+ assert.ok(pattern,'heavy-env guard declared as a pattern');
+ const forbiddenHeavyEnv=new RegExp(pattern[1]);
+ for(const flag of ['FC_CLUB_QA_DIR','FC_CLUB_QA_DIR'.replace(/^FC_/,'FA_'),'CLUB_FIXTURES_QA_DIR',
+  'FC_ADMIN_API_TARGET','FA_ADMIN_API_TARGET','FC_ADMIN_API_POOL','FA_ADMIN_API_POOL',
+  'FC_DEV_LAN','FA_DEV_LAN','FC_DEV_LAN_HOST','FA_DEV_LAN_HOST',
+  'FC_DEV_OPERATOR_SOURCE','FA_DEV_OPERATOR_SOURCE'])
+  assert.ok(forbiddenHeavyEnv.test(flag),'heavy-env guard rejects '+flag);
+ for(const benign of ['FC_CI_REPORT_DIR','FC_CI_SERIAL_CHROME','GITHUB_ACTIONS','RUNNER_TEMP','PATH','CLUB_QA_DIR'])
+  assert.ok(!forbiddenHeavyEnv.test(benign),'heavy-env guard allows '+benign);
+ for(const site of ['hasHeavyEnv(env,true)','hasHeavyEnv(process.env)'])
+  assert.ok(runner.includes(site),'both guard sites share the pattern: '+site);
 });
 
 test('C03c separates private runner paths from retained evidence protocols',()=>{
@@ -230,22 +240,43 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
    assert.ok(!source.includes(legacy+suffix),path+' retired scratch path '+suffix);
   }
  }
- const directory=legacy+'ci-artifacts';
+ const directory=legacy+'ci-artifacts',canonical='fc-ci-artifacts';
+ // Frozen pre-cutover fixtures keep the retired namespace verbatim, so exact counts apply.
  for(const [path,n] of [
   ['.github/workflows/landing-checks.yml',8],
   ['.github/workflows/admin-world-checks.yml',4],
+  ['.github/workflows/int24-browser-qa.yml',1]
+ ]){
+  const source=read(path);
+  assert.equal(source.split(directory).length-1,n,path+' frozen retired diagnostic directory');
+  assert.ok(!source.includes(canonical),path+' frozen fixture stays pre-cutover');
+ }
+ // Live files carry the canonical namespace only (f6e2362, #1036). Floors catch removed
+ // instrumentation while tolerating authorized additions such as the cohort v2 diagnostics
+ // added by fe89546c (#895), which moved ci-diagnostics.yml from 19 to 27 occurrences.
+ for(const [path,floor] of [
   ['.github/workflows/ci-periodic-full.yml',7],
-  ['.github/workflows/ci-diagnostics.yml',19],
-  ['.github/workflows/int24-browser-qa.yml',1],
+  ['.github/workflows/ci-diagnostics.yml',27],
   ['tools/ci-run.mjs',1],
   ['tests/generator-windows.test.mjs',1],
   ['tests/admin-world-lifecycle-runner.mts',1]
- ])assert.equal(read(path).split(directory).length-1,n,path+' retained diagnostic directory');
+ ]){
+  const source=read(path);
+  assert.ok(!source.includes(directory),path+' live file free of retired diagnostic directory');
+  assert.ok(source.split(canonical).length-1>=floor,path+' retained canonical diagnostic directory');
+ }
  assert.equal(read('.github/workflows/ci-diagnostics.yml').split(legacy+'official-trial-01').length-1,8,'retained deterministic trial seed');
  assert.ok(read('tools/ci-run.mjs').includes('process.env.FC_CI_REPORT_DIR||'));
+ // Live instrumentation markers were renamed to the canonical prefix by f6e2362 (#1036);
+ // the contract is that the marker exists and the retired prefix is gone.
  const perf=read('tools/benchmark-standings-first-paint.mjs');
- for(const marker of ['PERF ','PERF_SUMMARY '])assert.ok(perf.includes(legacyUpper+marker));
- assert.ok(read('tests/theme-browser.test.mjs').includes(legacyUpper+'VISUAL_FRAME|'));
+ for(const marker of ['PERF ','PERF_SUMMARY ']){
+  assert.ok(perf.includes('FC_'+marker),'canonical benchmark marker '+marker);
+  assert.ok(!perf.includes(legacyUpper+marker),'retired benchmark marker '+marker);
+ }
+ const theme=read('tests/theme-browser.test.mjs');
+ assert.ok(theme.includes('FC_VISUAL_FRAME|'),'canonical visual frame marker');
+ assert.ok(!theme.includes(legacyUpper+'VISUAL_FRAME|'),'retired visual frame marker');
  const browser=read('.github/workflows/int24-browser-qa.yml');
  assert.ok(browser.includes('int24-browser-artifacts/'));
  assert.ok(browser.includes('/tmp/int24-preview.log'));
