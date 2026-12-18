@@ -2,9 +2,15 @@ import assert from 'node:assert/strict';
 import {test,vi} from 'vitest';
 import type {Database} from '../src/database.ts';
 import {readMatchDirectory} from '../src/public-match-directory.ts';
+import {matchIdForSlot} from '../src/domain/calendar/match-slot-identity.ts';
+import calendarModel from '../../assets/world-calendar-model.js';
 
 vi.mock('../src/public-sporting-read-lineup-v1.ts',()=>({
-  readPublicCalendarDayLineupV1:async (db:{projection:unknown})=>db.projection,
+  readPublicCalendarDayLineupV1:async (db:{projection:unknown;receipts?:(ids:Map<string,number>)=>void},
+    _season:number,_day:number,receiptIds:Map<string,number>)=>{
+    db.receipts?.(receiptIds);
+    return db.projection;
+  },
 }));
 
 // Day 1 has no slots. Isolate the directory's own reads from the upstream projection.
@@ -54,4 +60,109 @@ for(const [publication,events] of [
 
 test('published match directory still rejects a changed world',async()=>{
   await assert.rejects(directory(true,[],8).result,{status:409,code:'stale_world'});
+});
+
+// Populated-day integration evidence. Day 13 is the first league round (marker
+// N01, 16 competitions x 8 slots, no knockout reservations), so the directory
+// processes 128 real slots instead of an empty day. The saved aggregate lookup
+// is asserted by query count, a deterministic proxy for latency.
+const POPULATED_DAY=13;
+const CALENDAR={calendar_hash:'c'.repeat(64),created_at:'2026-01-01T00:00:00.000Z'};
+const populatedWorld={...world,day:POPULATED_DAY};
+
+async function populatedSlots(){
+  const calendar=calendarModel.createSeason(1) as {days:{events:{marker:string;phase:string;round:number;competitionIds:string[]}[]}[]};
+  const event=calendar.days[POPULATED_DAY-1]!.events.find(e=>e.phase==='league')!;
+  const rows=[];
+  let publicId=0;
+  for(const competitionId of event.competitionIds){
+    for(let ordinal=1;ordinal<=8;ordinal++){
+      const slotId='round:'+event.round+':match:'+ordinal;
+      const homeClubId=competitionId+'-H'+ordinal,awayClubId=competitionId+'-A'+ordinal;
+      rows.push({
+        season_number:1,generation:populatedWorld.generation,public_id:++publicId,
+        competition_id:competitionId,phase_id:'league',marker:event.marker,slot_id:slotId,
+        match_id:await matchIdForSlot({generation:populatedWorld.generation,season:1,
+          competitionId,phaseId:'league',slotId}),
+        round_number:event.round,home_club_id:homeClubId,away_club_id:awayClubId,
+        source_kind:'calendar',source_hash:CALENDAR.calendar_hash,published_at:CALENDAR.created_at,
+        source_fixture_id:['season',1,competitionId,event.marker,homeClubId,awayClubId].join(':'),
+        stadium_name:'Stadio '+competitionId+' '+ordinal,
+      });
+    }
+  }
+  return rows;
+}
+
+function populatedDirectory(rows:Awaited<ReturnType<typeof populatedSlots>>,published:boolean,events:string[]){
+  const queries:string[]=[];
+  // The completed fixture exercises the receipt path alongside scheduled slots.
+  const completed=rows[0]!;
+  const fixtures=rows.map(row=>({
+    id:row.source_fixture_id,competitionId:row.competition_id,marker:row.marker,
+    phaseId:row.phase_id,day:POPULATED_DAY,round:row.round_number,
+    homeClubId:row.home_club_id,awayClubId:row.away_club_id,tieId:null,leg:null,
+    result:row===completed?{homeGoals:2,awayGoals:1}:null,
+  }));
+  const db={
+    projection:published?{world:populatedWorld,status:'available',data:{fixtures}}:
+      {world:populatedWorld,status:'empty',data:null,reason:'calendar-unpublished'},
+    // The upstream projection owns receipt ids; a completed fixture must match.
+    receipts:(ids:Map<string,number>)=>ids.set(completed.source_fixture_id,completed.public_id),
+    prepare(sql:string){
+      return {
+        bind(){return this},
+        async all(){
+          queries.push(sql);
+          if(sql.includes('FROM season_admin_events'))return {results:events.map(event_id=>({event_id}))};
+          if(sql.includes('FROM season_knockout_match_slots'))return {results:[]};
+          assert.match(sql,/FROM season_match_slots /);
+          return {results:rows};
+        },
+        async first(){
+          queries.push(sql);
+          if(sql.includes('FROM season_calendars'))return CALENDAR;
+          assert.match(sql,/FROM world_state/);
+          return {schema_version:1,generation:populatedWorld.generation,revision:populatedWorld.revision,
+            season_number:1,day:POPULATED_DAY,phase:'active'};
+        },
+      };
+    },
+  };
+  return {queries,completed,result:readMatchDirectory(db as unknown as Database,1,POPULATED_DAY)};
+}
+
+const aggregate=(queries:string[])=>queries.filter(sql=>sql.includes('FROM season_admin_events')).length;
+// The directory returns opaque fixtures; assert on the published shape only.
+type PublicFixture={matchId:string;status:string;venue:string|null;result:unknown};
+const publicFixtures=(fixtures:unknown[])=>fixtures as PublicFixture[];
+
+test('populated published day skips the aggregate lookup and still resolves every slot',async()=>{
+  const rows=await populatedSlots();
+  assert.equal(rows.length,128);
+  const {queries,completed,result}=populatedDirectory(rows,true,[]);
+  const directory=await result;
+  assert.equal(directory.publication,'published');
+  assert.equal(directory.fixtures.length,128);
+  // The optimization: no aggregate event lookup despite 128 processed slots.
+  assert.equal(aggregate(queries),0);
+  // Publication is still verified, deduplicated to one read for the shared proof.
+  assert.equal(queries.filter(sql=>sql.includes('FROM season_calendars')).length,1);
+  const first=publicFixtures(directory.fixtures)[0]!;
+  assert.equal(first.matchId,String(completed.public_id));
+  assert.equal(first.status,'completed');
+  assert.deepEqual(first.result,{homeGoals:2,awayGoals:1});
+  assert.equal(first.venue,completed.stadium_name);
+  assert.equal(publicFixtures(directory.fixtures).filter(f=>f.status==='scheduled').length,127);
+});
+
+test('populated partial day still performs exactly one aggregate lookup',async()=>{
+  const rows=await populatedSlots();
+  const {queries,result}=populatedDirectory(rows,false,['domestic:calendar']);
+  const directory=await result;
+  assert.equal(directory.publication,'partial');
+  assert.equal(directory.fixtures.length,128);
+  // Baseline on the same populated day: the lookup the published path now skips.
+  assert.equal(aggregate(queries),1);
+  assert.ok(publicFixtures(directory.fixtures).every(f=>f.status==='scheduled'&&f.result===null));
 });
