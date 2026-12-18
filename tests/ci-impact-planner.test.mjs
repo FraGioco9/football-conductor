@@ -283,3 +283,18 @@ test('calendar presentation shadow review covers shared inputs and leaves requir
  }
  assert.deepEqual(report.required,required);
 });
+
+test('CI-IMPACT-01 selection refuses unknown and broad closures without starting FULL',async()=>{
+ const {select}=await import('../tools/ci-impact-selection.mjs');
+ const base='a'.repeat(40),head='b'.repeat(40);
+ const ids={base,head};
+ const make=(path,options={})=>planImpact([entry(path)],{...ids,...options});
+ assert.deepEqual(select(make('README.md'),ids).groups,['documentation']);
+ assert.deepEqual(select(make('.github/workflows/ci-general.yml'),ids).groups,['ci']);
+ assert.deepEqual(select(make('assets/player-detail.js',{backendBoundaryVerified:true}),ids).groups,['site','browser']);
+ assert.deepEqual(select(make('backend/src/payroll-settlement-command.ts'),ids).groups,['site','backend','runtime','browser']);
+ for(const path of ['assets/unknown.js','match-engine/src/unknown.mjs','tools/unknown.mjs'])assert.equal(select(make(path),ids).mode,'HOLD');
+ assert.throws(()=>select(make('README.md'),{base:head,head:base}));
+ const bad=make('README.md');bad.excluded.pop();assert.throws(()=>select(bad,ids));
+ assert.equal(select(planImpact([entry('README.md','D','100644','000000')],ids),ids).mode,'HOLD');
+});

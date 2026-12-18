@@ -1,0 +1,29 @@
+name: CI — Selective Development
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: selective-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  selective:
+    name: Selective development feedback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute reviewed exact-head impact selection
+        run: node tools/ci-impact-selection.mjs

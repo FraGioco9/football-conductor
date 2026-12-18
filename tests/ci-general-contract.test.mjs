@@ -14,7 +14,7 @@ const economyRepo='FraGioco9/football-conductor',economyHead='b536a0c14b70193c86
 const retiredEconomyHead='494051241d22dda7f3e2ab269db244eeba2eb0a7',retiredEconomyTree='d338e5a7f6a62b728e09447784542a31f4fd6029';
 const sha=c=>c.repeat(40),digest=c=>c.repeat(64);
 function prFixture(pr=1027,revision=economyHead,headRepo=economyRepo){
- return {env:{EXPECTED_SHA:revision,GITHUB_REPOSITORY:economyRepo,GITHUB_EVENT_NAME:'pull_request',GITHUB_REF:'refs/pull/'+pr+'/merge'},event:{repository:{full_name:economyRepo},number:pr,action:'synchronize',pull_request:{number:pr,base:{ref:'main',sha:sha('a'),repo:{full_name:economyRepo}},head:{sha:revision,repo:{full_name:headRepo}}}}};
+ return {env:{EXPECTED_SHA:revision,GITHUB_REPOSITORY:economyRepo,GITHUB_EVENT_NAME:'pull_request',GITHUB_REF:'refs/pull/'+pr+'/merge'},event:{repository:{full_name:economyRepo},number:pr,action:'ready_for_review',pull_request:{number:pr,base:{ref:'main',sha:sha('a'),repo:{full_name:economyRepo}},head:{sha:revision,repo:{full_name:headRepo}}}}};
 }
 function replayFixture(inv){
  const key={revision:inv.revision,tree:inv.tree};
@@ -22,12 +22,12 @@ function replayFixture(inv){
 }
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
- assert.match(workflow,/types: \[opened, synchronize, reopened\]/);
- assert.match(workflow,/cancel-in-progress: true/);
+ assert.match(workflow,/types: \[ready_for_review\]/);
+ assert.match(workflow,/cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
  assert.match(workflow,/permissions:\n  contents: read/);
  assert.equal(workflow.split('persist-credentials: false').length-1,5);
  assert.equal(workflow.split('test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"').length-1,5);
- assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|paths:|\.draft|\.body|wrangler deploy|--remote/);
+ assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|paths:|\.body|wrangler deploy|--remote/);
  assert.match(workflow,/needs: \[source, backend, runtime, engine, browser\]/);
  assert.match(workflow,/if: \$\{\{ always\(\) \}\}/);
 });
@@ -140,8 +140,8 @@ test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflo
 
 test('standalone regression aggregate rejects missing or unsuccessful lanes and distinguishes absent parity',()=>{
  const source=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
- assert.doesNotMatch(source,/needs\.(?:scope|head-exact)|github\.event\.pull_request|continue-on-error|uses: \.\/\.github\/workflows\//);
- assert.equal(source.split('persist-credentials: false').length-1,8);
+ assert.doesNotMatch(source,/needs\.(?:scope|head-exact)|continue-on-error|uses: \.\/\.github\/workflows\//);
+ assert.equal(source.split('persist-credentials: false').length-1,9);
  assert.match(source,/git merge-base --is-ancestor "\$PR_BASE_SHA" HEAD/);
  const script=source.split("node --input-type=module <<'NODE'\n")[1]?.split('\n          NODE')[0].replace(/^          /gm,'');
  assert.ok(script);
@@ -238,23 +238,33 @@ test('static app preview returns marked empty 404s only for absent Worker probes
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs automatically on PR/push',()=>{
+test('CI-IMPACT-01 preserves specialist manual workflows and splits development and final triggers',()=>{
  const root=new URL('../.github/workflows/',import.meta.url);
  const names=readdirSync(root).filter(name=>/\.ya?ml$/.test(name)).sort();
- assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
+ assert.deepEqual(names,['ci-diagnostics.yml','ci-general.yml','ci-periodic-full.yml','ci-selective.yml','economy-simulation.yml','manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml','manual-public-debug-audit.yml']);
  for(const name of names){
   const source=readFileSync(new URL(name,root),'utf8');
-  assert.match(source,/^  workflow_dispatch:$/m,name);
-  if(name!=='ci-general.yml')assert.doesNotMatch(source,/^  (?:pull_request|pull_request_target|push|workflow_run|workflow_call|repository_dispatch):/m,name);
-  if(name!=='ci-periodic-full.yml')assert.doesNotMatch(source,/^  schedule:/m,name);
+  if(name!=='ci-selective.yml')assert.match(source,/^  workflow_dispatch:$/m,name);
+  if(!['ci-general.yml','ci-periodic-full.yml','ci-selective.yml'].includes(name))assert.doesNotMatch(source,/^  (?:pull_request|pull_request_target|push|workflow_run|workflow_call|repository_dispatch):/m,name);
+  assert.doesNotMatch(source,/^  schedule:/m,name);
   assert.doesNotMatch(source,/uses: \.\/\.github\/workflows\//,name);
  }
  assert.match(workflow,/^  pull_request:$/m);
  assert.match(workflow,/^  push:$/m);
+ const selective=readFileSync(new URL('ci-selective.yml',root),'utf8');
+ assert.match(selective,/types: \[opened, synchronize, reopened\]/);
+ assert.match(selective,/cancel-in-progress: true/);
+ assert.doesNotMatch(selective,/CI Result|ready_for_review|workflow_dispatch|^  push:/m);
+ const full=readFileSync(new URL('ci-periodic-full.yml',root),'utf8');
+ assert.match(full,/types: \[ready_for_review\]/);
+ assert.match(workflow,/Require complete pre-merge regression for this PR revision/);
+ assert.match(workflow,/Full Regression Result/);
+ assert.match(workflow,/\.head\.sha==\$head and \.base\.sha==\$base/);
+ assert.match(workflow,/Prohibit feature-branch dispatch as a merge certificate/);
 });
 test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engines and explicit parity',()=>{
  const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
- assert.match(full,/^  schedule:$/m);assert.match(full,/^  workflow_dispatch:$/m);
+ assert.doesNotMatch(full,/^  schedule:$/m);assert.match(full,/^  workflow_dispatch:$/m);
  assert.doesNotMatch(full,/continue-on-error:\s*true|wrangler deploy|--remote|PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD|ci-full-evidence|ci-active-plan|ci-opt-01-impact/);
  for(const command of ['tools/ci-opt-01-node-runner.mjs','Restore SURNAMES-01 provenance','npm --prefix backend run test:contracts','python3 -m unittest discover','npm --prefix backend run typecheck','backend/tests/import-graph.test.mjs','npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/admin-settings-browser.mjs','tests/player-safe-return-browser.mjs','tests/account-pages-browser.mjs','tests/account-feedback-browser.mjs','tests/account-usability-browser.mjs','tests/control-focus-browser.mjs','tests/profile-navigation-browser.mjs','tests/account-interaction-browser.mjs','tests/account-layout-browser.mjs','tests/competition-season-zero-club-links-browser.mjs','npm --prefix match-engine test','match-engine/tests/lab-viewport-browser.test.mjs','match-engine/tests/action-labs-browser.test.mjs','npm --prefix match-engine run bench','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','tests/clean-ui-03-network-baseline.mjs','tests/clean-ui-03-webkit-iphone.mjs','tests/match-first-paint-browser.mjs','tests/clean-ui-03-css-parity.mjs','tests/fe-01-visual-parity.mjs','git merge-base --is-ancestor'])assert.ok(full.includes(command),command);
  for(const name of ['account-browser','browser','parity']){

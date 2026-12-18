@@ -2,15 +2,15 @@ name: CI — General Checks
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: general-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: general-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   # Reviewed workflow policy; no PR metadata or file-existence bypass.
@@ -40,7 +40,7 @@ env:
         assert.equal(p.head?.sha,revision);
         assert.ok(hex40(p.base?.sha));
         assert.equal(env.GITHUB_REF,'refs/pull/'+pr+'/merge');
-        assert.ok(['opened','synchronize','reopened'].includes(event.action));
+        assert.ok(event.action==='ready_for_review');
       }else if(eventName==='push'){
         assert.equal(env.GITHUB_REF,'refs/heads/main');
         assert.equal(event.ref,env.GITHUB_REF);
@@ -383,11 +383,18 @@ jobs:
           retention-days: 7
   result:
     name: CI Result
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     needs: [source, backend, runtime, engine, browser]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 75
     steps:
+      - name: Prohibit feature-branch dispatch as a merge certificate
+        if: github.event_name == 'workflow_dispatch'
+        run: test "$GITHUB_REF" = refs/heads/main
       - name: Require actual success from every lane
         env:
           RESULTS: ${{ toJSON(needs) }}
@@ -406,3 +413,33 @@ jobs:
           policy.gate(id,inv,record);
           console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
           NODE
+      - name: Require complete pre-merge regression for this PR revision
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_ACTOR" == FraGioco9 && "$GITHUB_TRIGGERING_ACTOR" == FraGioco9 ]]
+          [[ "$PR" =~ ^[1-9][0-9]*$ && "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          for attempt in $(seq 1 420); do
+            current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+            jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '.state=="open" and .draft==false and .head.sha==$head and .base.sha==$base and .base.ref=="main" and .head.repo.full_name=="FraGioco9/football-conductor"' <<<"$current" >/dev/null
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$BASE_SHA" ]]
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci-periodic-full.yml/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100")
+            run=$(jq -c --arg head "$HEAD_SHA" --arg base "$BASE_SHA" --argjson pr "$PR" '[.workflow_runs[] | select(.event=="pull_request" and .head_sha==$head and .actor.login=="FraGioco9" and any(.pull_requests[]?; .number==$pr and .head.sha==$head and .base.sha==$base and .base.ref=="main"))] | sort_by(.id) | last // empty' <<<"$runs")
+            if [[ -n "$run" && "$(jq -r .status <<<"$run")" == completed ]]; then
+              [[ "$(jq -r .conclusion <<<"$run")" == success ]]
+              id=$(jq -r .id <<<"$run")
+              attempt_id=$(jq -r .run_attempt <<<"$run")
+              jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt_id/jobs?per_page=100")
+              jq -e '[.jobs[] | select(.name=="Full Regression Result" and .conclusion=="success")] | length==1' <<<"$jobs" >/dev/null
+              echo "PREMERGE_FULL_PASS run=$id attempt=$attempt_id head=$HEAD_SHA base=$BASE_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No completed exact-head FULL evidence within deadline" >&2
+          exit 1
