@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {domains,planImpact,parseRawDiff,planExact} from '../tools/ci-impact-planner.mjs';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 
@@ -317,8 +317,82 @@ test('CI-IMPACT-01 granular closure follows old and new consumers, retains direc
 
  test('CI-IMPACT-01 resolves supported individual browser and operator owners',async()=>{
  const {granularImpact}=await import('../tools/ci-impact-selection.mjs');
- const files={'tests/account-feedback-browser.mjs':'browser','backend/tests/operator-local.test.mts':'backend-operator','tests/fe-01-visual-parity.mjs':'browser'};
+ const files={'tests/account-feedback-browser.mjs':'browser','backend/tests/operator-local.test.mts':'backend-operator','tests/unmapped-browser.mjs':'browser'};
  const result=granularImpact([{path:'assets/a.js'}],{owners:files,consumers:p=>p==='assets/a.js'?Object.keys(files):[]});
  assert.deepEqual(result.files.map(x=>x.file),['backend/tests/operator-local.test.mts','tests/account-feedback-browser.mjs']);
- assert.deepEqual(result.unresolved,['tests/fe-01-visual-parity.mjs']);
+ assert.deepEqual(result.unresolved,['tests/unmapped-browser.mjs']);
  });
+
+test('CI-IMPACT-01 all canonical browser owners and supplemental executables are explicitly classified',async()=>{
+ const {browserRunners,browserExecution,engineBrowser,publicBrowser}=await import('../tools/ci-impact-browser.mjs');
+ const owners=JSON.parse(readFileSync(new URL('../tools/ci-test-ownership.json',import.meta.url),'utf8')).tests;
+ const canonical=Object.keys(owners).filter(p=>owners[p]==='browser');
+ const support=publicBrowser.filter(p=>owners[p]==='support');
+ assert.equal(new Set(browserRunners).size,browserRunners.length);
+ assert.deepEqual([...browserRunners].sort(),[...canonical,...support].sort());
+ for(const file of [...browserRunners,...engineBrowser])assert.ok(existsSync(new URL('../'+file,import.meta.url)),file);
+ for(const file of engineBrowser)assert.equal(browserExecution(file,[]).kind,'engine-browser');
+ assert.equal(browserExecution('tests/admin-world-lifecycle-runner.mts',[]).kind,'lifecycle');
+ assert.equal(browserExecution('tests/clean-ui-03-network-baseline.mjs',[]).kind,'preview');
+ assert.equal(browserExecution('tests/unknown-browser.mjs',[]).kind,'deferred');
+});
+test('CI-IMPACT-01 dynamic route edges stay per-area and shared inputs remain broad',async()=>{
+ const {browserImpact,browserExecution,smoke,cssParity,visualParity}=await import('../tools/ci-impact-browser.mjs');
+ const expected=[
+  ['calendar/index.html','calendar'],['clubs/it/4/overview/index.html','clubs'],
+  ['competitions/int-1/standings/index.html','competitions'],['guide/index.html','guide'],
+  ['assets/player-progression-view.mjs','guide'],['admin/calendar/index.html','admin'],
+  ['assets/players/portraits/100.webp','guide'],['assets/clubs/IT/4/crest.svg','clubs']
+ ];
+ for(const [path,area] of expected){
+  const row=browserImpact(path);assert.equal(row.reviewed,true,path);assert.equal(row.broad,false,path);
+  assert.deepEqual(row.areas,[area],path);assert.ok(row.files.includes(smoke),path);
+  assert.deepEqual(browserExecution(smoke,[entry(path)]),{kind:'area',areas:[area]});
+  assert.ok(!row.files.includes('tests/account-pages-browser.mjs'),path);
+ }
+ assert.deepEqual(browserExecution(smoke,[entry('calendar/index.html'),entry('guide/index.html')]),{kind:'area',areas:['calendar','guide']});
+ assert.equal(browserExecution(smoke,[entry('backend/src/new-handler.ts')]).kind,'deferred');
+ for(const path of ['assets/app.js','assets/app.css','data/clubs.json','match-engine/src/physics.mjs'])assert.equal(browserImpact(path).broad,true,path);
+ assert.equal(browserImpact('assets/not-reviewed.js').reviewed,false);
+ assert.equal(browserImpact('assets/match-detail.js').areas.length,0);
+ assert.ok(browserImpact('assets/match-detail.js').files.includes('tests/match-first-paint-browser.mjs'));
+ assert.ok(browserImpact('tests/admin-world-lifecycle-browser.mjs').files.includes('tests/admin-world-lifecycle-runner.mts'));
+ assert.equal(browserExecution(cssParity,[entry('assets/club-page.css')]).kind,'deferred');
+ assert.equal(browserExecution(cssParity,[entry('assets/app.css')]).kind,'preview');
+ assert.equal(browserExecution(visualParity,[entry('assets/club-page.css')]).kind,'preview');
+ assert.equal(browserExecution(visualParity,[entry('assets/player-detail.css')]).kind,'deferred');
+ assert.deepEqual(browserExecution('tests/fe-02-responsive-browser.mjs',[]).engines,['chromium','webkit']);
+});
+test('CI-IMPACT-01 extracts bounded named API, export and migration dependencies without declaring absence safe',async()=>{
+ const {dependencyTokens}=await import('../tools/ci-impact-selection.mjs');
+ const source="export async function publishRoster() {}\nconst endpoint='/api/world/roster';\nCREATE TABLE IF NOT EXISTS roster_entries (id INTEGER);\nALTER TABLE payroll_entries ADD COLUMN new_value INTEGER;";
+ assert.deepEqual(dependencyTokens(source),{tokens:['/api/world/roster','payroll_entries','publishRoster','roster_entries'],limited:false});
+ assert.deepEqual(dependencyTokens("export function x(){}; const a='/api/x';"),{tokens:[],limited:false});
+ const broad=dependencyTokens(Array.from({length:35},(_,i)=>'export const symbol_name_'+i+'=0;').join('\n'));
+ assert.equal(broad.limited,true);assert.equal(broad.tokens.length,32);
+});
+test('CI-IMPACT-01 bilateral real Git consumer scan sees removed/new references, data and symbol-only consumers',async()=>{
+ const {scanConsumers,granularImpact}=await import('../tools/ci-impact-selection.mjs');
+ const dir=mkdtempSync(join(tmpdir(),'fc-granular-consumers-'));
+ const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const put=(path,body)=>{const file=join(dir,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,body)};
+ const commit=message=>{git('add','-A');git('commit','-m',message);return git('rev-parse','HEAD')};
+ try{
+  git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid');git('config','commit.gpgsign','false');
+  put('assets/roster.mjs','export function publishRoster() {}');
+  put('tests/old.test.mjs','// assets/roster.mjs');
+  put('data/route.json','{"source":"assets/roster.mjs"}');
+  put('tests/extra.test.mjs','// publishRoster');
+  put('tests/unrelated.test.mjs','// untouched');
+  const base=commit('old');
+  git('rm','tests/old.test.mjs');put('tests/new.test.mjs','// assets/roster.mjs');put('assets/roster.mjs','export function publishRoster() {return 1}');
+  const head=commit('new');
+  const found=scanConsumers(base,head,'assets/roster.mjs',{cwd:dir,extra:['publishRoster']});
+  assert.deepEqual(found,['data/route.json','tests/extra.test.mjs','tests/new.test.mjs','tests/old.test.mjs']);
+  assert.ok(!found.includes('tests/unrelated.test.mjs'));
+  const owners=Object.fromEntries(found.filter(p=>p.startsWith('tests/')).map(p=>[p,'site-node']));
+  const graph=granularImpact([{path:'assets/roster.mjs'}],{owners,consumers:p=>p==='assets/roster.mjs'?found:[]});
+  assert.deepEqual(graph.files.map(row=>row.file),['tests/extra.test.mjs','tests/new.test.mjs','tests/old.test.mjs']);
+  assert.deepEqual(graph.unresolved,['data/route.json']);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

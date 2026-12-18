@@ -7,9 +7,10 @@ import {posix} from 'node:path';
 import {engineSchedule} from './ci-general.mjs';
 import {classifyImpact} from './ci-opt-01-impact.mjs';
 import {planExact,domains,parseRawDiff} from './ci-impact-planner.mjs';
+import {browserImpact,browserExecution,browserRunners,engineBrowser,publicBrowser} from './ci-impact-browser.mjs';
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
-const ciPaths=new Set(['.github/workflows/ci-general.yml','.github/workflows/ci-periodic-full.yml','.github/workflows/ci-selective.yml','tools/ci-impact-selection.mjs','tests/ci-impact-planner.test.mjs','tests/ci-general-contract.test.mjs','docs/ci/ci-impact-01.md','.github/workflows/manual-cloudflare-dev-preview.yml','tests/cloudflare-preview-package-workflow.test.mjs']);
+const ciPaths=new Set(['.github/workflows/ci-general.yml','.github/workflows/ci-periodic-full.yml','.github/workflows/ci-selective.yml','tools/ci-impact-selection.mjs','tools/ci-impact-browser.mjs','tests/ci-impact-planner.test.mjs','tests/ci-general-contract.test.mjs','docs/ci/ci-impact-01.md','.github/workflows/manual-cloudflare-dev-preview.yml','tests/cloudflare-preview-package-workflow.test.mjs']);
 const ciTests=['tests/ci-impact-planner.test.mjs','tests/ci-general-contract.test.mjs','tests/cloudflare-preview-package-workflow.test.mjs'];
 // The reviewed domain graph is reused rather than inferring safety from basename matches.
 export function select(plan,{base,head}){
@@ -42,14 +43,11 @@ function run(command,args,options={}){
 }
 // Per-file selection is advisory. Literal references are evidence of impact, never proof of absence.
 const supportedOwners=new Set(['site-node','backend-contract','backend-runtime','backend-import','backend-operator','migration','engine']);
-const accountBrowser=new Set(['player-safe-return','account-pages','account-feedback','account-usability','control-focus','profile-navigation','account-interaction','account-layout','competition-season-zero-club-links'].map(name=>'tests/'+name+'-browser.mjs'));
-const publicBrowser=new Set(['tests/int24-browser-qa.mjs','tests/page-load-02-club-browser.mjs','tests/fe-05-visual-browser.mjs','tests/fe-02-responsive-browser.mjs','tests/clean-ui-03-webkit-iphone.mjs','tests/club-api-bfcache-browser.mjs','tests/competition-published-734-browser.mjs','tests/match-first-paint-browser.mjs']);
-const browserSupported=p=>accountBrowser.has(p)||publicBrowser.has(p)||p==='tests/admin-settings-browser.mjs';
-const runnable=(p,o)=>supportedOwners.has(o)||(o==='browser'&&browserSupported(p));
-const codePath=p=>/\.(?:[cm]?js|[cm]?ts|py|html|css|json|sql|ya?ml)$/.test(p)&&!p.includes('..');
+const runnable=(p,o)=>supportedOwners.has(o)||(o==='browser'&&browserRunners.includes(p))||(o==='engine-browser'&&engineBrowser.includes(p));
+const codePath=p=>/\.(?:[cm]?js|[cm]?ts|py|html|css|json|sql|ya?ml|toml|csv|svg|webp|png|jpe?g|ico)$/.test(p)&&!p.split('/').some(v=>v==='..'||v==='.')&&!p.startsWith('/');
 export function granularImpact(changes,{owners,consumers,anchors=[]}){
  const selected=new Map(),unresolved=new Set(),visited=new Set(),queue=changes.map(x=>({path:x.path,root:x.path}));
- for(const path of anchors)queue.push({path,root:'reviewed-area'});
+ for(const anchor of anchors){const row=typeof anchor==='string'?{path:anchor,root:'reviewed-area'}:anchor;assert.ok(codePath(row.path)&&typeof row.root==='string');queue.push(row);}
  let limited=false;
  while(queue.length){
   const {path,root}=queue.shift();
@@ -74,20 +72,35 @@ export function granularImpact(changes,{owners,consumers,anchors=[]}){
  if(files.length>100)limited=true;
  return {files:limited?[]:files,unresolved:[...unresolved].sort(),limited};
 }
-function scanConsumers(base,head,path){
+// Nonliteral inputs: extract only named, bounded tokens from both exact source blobs.
+// These add candidate consumers; absent tokens never prove a closed dependency boundary.
+export function dependencyTokens(source){
+ assert.equal(typeof source,'string');
+ const tokens=new Set();
+ const patterns=[
+  /\bexport\s+(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]{7,})/g,
+  /['"`](\/api\/[a-zA-Z0-9_/-]{6,})['"`]/g,
+  /\b(?:CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?|ALTER\s+TABLE\s+|DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?|REFERENCES\s+)([a-zA-Z_][\w]{5,})/gi
+ ];
+ for(const pattern of patterns)for(const match of source.matchAll(pattern))tokens.add(match[1]);
+ const sorted=[...tokens].sort();
+ return {tokens:sorted.slice(0,32),limited:sorted.length>32};
+}
+export function scanConsumers(base,head,path,{cwd,extra=[]}={}){
  const name=posix.basename(path);
  const stem=name.replace(/\.[^.]+$/,'');
  const needles=[...new Set([path,name,...(stem.length>=8&&!/^(?:index|manifest|package|README)$/i.test(stem)?[stem]:[])])];
  // Generic index/manifest names only use full path: dynamic references remain unproven.
- if(/^(?:index|manifest|package|README)\./i.test(name))needles.splice(1);
+ if(/^(?:index|manifest|package|README|crest)\./i.test(name)||/\.(?:webp|png|jpe?g|ico)$/.test(name))needles.splice(1);
+ for(const token of extra){assert.ok(typeof token==='string'&&token.length>=6&&!/[\r\n\0]/.test(token));if(!needles.includes(token))needles.push(token);}
  const result=new Set();
  for(const ref of [base,head]){
-  const scan=spawnSync('git',['grep','-I','-l','-z','-F',...needles.flatMap(n=>['-e',n]),ref,'--','assets','backend','match-engine','tests','tools','scripts','templates','account','admin','calendar','clubs','competitions','dashboard','guide','history','inbox','matches','players','profile','settings','transfers'],{encoding:'utf8',maxBuffer:32*1024*1024});
+  const scan=spawnSync('git',['grep','-I','-l','-z','-F',...needles.flatMap(n=>['-e',n]),ref,'--'],{cwd,encoding:'utf8',maxBuffer:32*1024*1024});
   if(scan.error||![0,1].includes(scan.status))throw Error('Bilateral consumer scan unavailable');
   for(const row of (scan.stdout||'').split('\0').filter(Boolean)){
    assert.ok(row.startsWith(ref+':'));
    const file=row.slice(ref.length+1);
-   if(codePath(file)&&file!==path&&!file.startsWith('tools/ci-')&&!file.startsWith('tests/ci-')&&!/(?:^|\/)package(?:-lock)?\.json$/.test(file))result.add(file);
+   if(codePath(file)&&file!==path&&!file.startsWith('tools/ci-')&&(!file.startsWith('tests/ci-')||file==='tests/ci-opt-01-browser-smoke.mjs'||file==='tests/ci-opt-01-browser-cases.mjs')&&!/(?:^|\/)package(?:-lock)?\.json$/.test(file))result.add(file);
   }
  }
  return [...result].sort();
@@ -97,6 +110,8 @@ function inventoryAt(ref){
  const engine=engineSchedule(JSON.parse(git('show',ref+':match-engine/package.json')).scripts.test);
  for(const test of engine)own['match-engine/'+test]='engine';
  for(const file of publicBrowser) {if(own[file]==='support')own[file]='browser';}
+ for(const file of engineBrowser){git('cat-file','-e',ref+':'+file);own[file]='engine-browser';}
+ for(const [file,owner] of Object.entries(own))if(owner==='browser')assert.ok(browserRunners.includes(file),'Missing explicit browser disposition: '+file);
  return own;
 }
 function exactGranular(plan){
@@ -106,12 +121,35 @@ function exactGranular(plan){
  const tracked=new Set(git('ls-tree','-r','--name-only','-z',plan.head).split('\0'));
  const legacy=classifyImpact(plan.changes.map(x=>x.path));
  const memo=new Map();
- const result=granularImpact(plan.changes,{owners:ownership,anchors:legacy.mode==='targeted'?legacy.tests:[],consumers:path=>{
-  if(!memo.has(path))memo.set(path,scanConsumers(plan.base,plan.head,path));
+ const dynamic=plan.changes.map(row=>({path:row.path,...browserImpact(row.path)}));
+ const anchors=legacy.mode==='targeted'?legacy.tests:[];
+ const rootRows=new Map(dynamic.map(row=>[row.path,row]));
+ const symbols=new Map();
+ for(const change of plan.changes){
+  if(!/\.(?:[cm]?js|[cm]?ts|sql)$/.test(change.path))continue;
+  const tokens=new Set();let limited=false;
+  for(const [ref,mode] of [[plan.base,change.oldMode],[plan.head,change.newMode]]){
+   if(mode==='000000')continue;
+   if(!['100644','100755'].includes(mode)){limited=true;continue;}
+   const source=git('show',ref+':'+change.path);
+   const report=dependencyTokens(source);
+   report.tokens.forEach(token=>tokens.add(token));limited||=report.limited;
+  }
+  symbols.set(change.path,{tokens:[...tokens].sort().slice(0,32),limited:limited||tokens.size>32});
+ }
+ const result=granularImpact(plan.changes,{owners:ownership,anchors,consumers:path=>{
+  if(!memo.has(path))memo.set(path,[...new Set([...scanConsumers(plan.base,plan.head,path,{extra:symbols.get(path)?.tokens||[]}),...(rootRows.get(path)?.files||[])])]);
   return memo.get(path);
  }});
  for(const row of result.files)if(!tracked.has(row.file)||after[row.file]!==row.owner)result.unresolved.push(row.file);
  result.files=result.files.filter(row=>tracked.has(row.file)&&after[row.file]===row.owner);
+ const browserPlan=Object.fromEntries(result.files.filter(row=>['browser','engine-browser'].includes(row.owner)).map(row=>[row.file,browserExecution(row.file,plan.changes)]));
+ for(const [file,runner] of Object.entries(browserPlan))if(runner.kind==='deferred')result.unresolved.push(file);
+ result.files=result.files.filter(row=>browserPlan[row.file]?.kind!=='deferred');
+ result.browserPlan=browserPlan;
+ result.dynamic=dynamic;
+ result.symbols=Object.fromEntries(symbols);
+ for(const [path,report] of symbols)if(report.limited)result.unresolved.push(path+' (symbol budget exceeded)');
  result.unresolved=[...new Set(result.unresolved)].sort();
  result.directOnly=plan.changes.every(c=>c.status==='M'&&c.oldMode==='100644'&&c.newMode==='100644'&&runnable(c.path,before[c.path])&&before[c.path]===after[c.path]);
  return result;
@@ -122,33 +160,42 @@ function execute(selection,granular){
  if(selection.groups.includes('ci')){node('--test','--test-concurrency=1',...ciTests);return ciTests;}
  if(selection.groups.includes('documentation'))return [];
  const group=owner=>granular.files.filter(x=>x.owner===owner).map(x=>x.file);
- const site=group('site-node'),contracts=group('backend-contract'),runtime=group('backend-runtime'),imports=group('backend-import'),migration=group('migration'),engine=group('engine'),operators=group('backend-operator'),browser=group('browser');
+ const site=group('site-node'),contracts=group('backend-contract'),runtime=group('backend-runtime'),imports=group('backend-import'),migration=group('migration'),engine=group('engine'),operators=group('backend-operator'),browser=group('browser'),engineUI=group('engine-browser');
  if(site.length)node('--test','--test-concurrency=1',...site);
- if(contracts.length||runtime.length||imports.length||operators.length)npm('--prefix','backend','ci','--prefer-offline','--no-audit','--no-fund');
+ if(contracts.length||runtime.length||imports.length||operators.length||browser.some(file=>granular.browserPlan[file]?.kind==='lifecycle'))npm('--prefix','backend','ci','--prefer-offline','--no-audit','--no-fund');
  if(contracts.length||imports.length)node('--experimental-strip-types','--test',...contracts,...imports);
  if(operators.length)node('--experimental-strip-types','--test',...operators);
  if(runtime.length)npm('--prefix','backend','test','--',...runtime.map(p=>p.slice('backend/'.length)));
  for(const path of migration)run('python3',['-m','unittest','discover','-s','backend/tests','-p',posix.basename(path),'-v']);
- if(engine.length){npm('--prefix','match-engine','ci','--prefer-offline','--no-audit','--no-fund');run(process.execPath,['--test',...engine.map(p=>p.slice('match-engine/'.length))],{cwd:'match-engine'});}
+ if(engine.length||engineUI.length)npm('--prefix','match-engine','ci','--prefer-offline','--no-audit','--no-fund');
+ if(engine.length)run(process.execPath,['--test',...engine.map(p=>p.slice('match-engine/'.length))],{cwd:'match-engine'});
+ for(const file of engineUI)node('--test',file);
  if(browser.length){
   npm('install','--no-save','--no-package-lock','--no-audit','--no-fund','playwright@1.58.2','pixelmatch@7.1.0','pngjs@7.0.0');
   run('npx',['playwright','install','--with-deps','chromium','webkit']);
   const playwright=process.cwd()+'/node_modules/playwright/index.mjs';
-  for(const file of browser.filter(p=>accountBrowser.has(p)||p==='tests/admin-settings-browser.mjs'))for(const engine of ['chromium','webkit']){
+  for(const file of browser.filter(p=>granular.browserPlan[p].kind==='account'))for(const engine of ['chromium','webkit']){
    run(process.execPath,['--experimental-strip-types',file],{env:{...process.env,FC_AUTH_BROWSER:engine,FC_ADMIN_ENGINE:engine,FC_ACCOUNT_PLAYWRIGHT:playwright,FC_PLAYER_PLAYWRIGHT:playwright,FC_ADMIN_PLAYWRIGHT:playwright}});
   }
-  const files=browser.filter(p=>publicBrowser.has(p));
-  if(files.length)run('bash',['-c',[
+  for(const file of browser.filter(p=>granular.browserPlan[p].kind==='lifecycle')){
+   // Disposable local Worker only. Do not allow PR body or environment to opt into the separate audit.
+   run(process.execPath,['--experimental-strip-types',file],{env:{...process.env,FC_ADMIN_PLAYWRIGHT:playwright,FC_LOCAL_API_AUDIT:'0',GITHUB_EVENT_NAME:'ci_impact_selective',WRANGLER_SEND_METRICS:'false'}});
+  }
+  const commands=[];
+  for(const file of browser){
+   const spec=granular.browserPlan[file];
+   if(spec.kind==='area')for(const area of spec.areas)commands.push([file,'chromium',area]);
+   if(spec.kind==='preview')for(const engine of spec.engines||['chromium'])commands.push([file,engine,'']);
+  }
+  if(commands.length)run('bash',['-c',[
     'set -euo pipefail',
     'node tools/dev-standings-preview.mjs > /tmp/ci-impact-preview.log 2>&1 &',
     'pid=$!; trap \'kill "$pid" 2>/dev/null || true\' EXIT',
     'for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:2000/competitions >/dev/null; then break; fi; sleep 1; done',
     'curl -fsS http://127.0.0.1:2000/competitions >/dev/null',
-    'for file in "$@"; do case "$file" in',
-    'tests/fe-02-responsive-browser.mjs) FC_BROWSER_ENGINE=chromium node "$file"; FC_BROWSER_ENGINE=webkit node "$file";;',
-    'tests/club-api-bfcache-browser.mjs|tests/competition-published-734-browser.mjs) FC_BROWSER_ENGINE=webkit node "$file";;',
-    '*) node "$file";; esac; done'
-  ].join('\n'),'ci-impact-browser',...files]);
+    'while (( $# )); do file="$1"; engine="$2"; area="$3"; shift 3; FC_BROWSER_ENGINE="$engine" FC_TARGET_AREA="$area" node "$file"; done'
+  ].join('\n'),'ci-impact-browser',...commands.flat()]);
+
  }
  return granular.files.map(x=>x.file);
 }
@@ -165,12 +212,13 @@ export function main(){
  const special=selection.groups.some(g=>['ci','documentation'].includes(g));
  const granular=special?{files:[],unresolved:[],limited:false}:exactGranular(plan);
  const planned=selection.groups.includes('ci')?ciTests:granular.files.map(x=>x.file);
- const excluded=Object.keys(inventoryAt(head)).filter(file=>!planned.includes(file)).sort().map(file=>({file,reason:'Not selected for advisory exact-diff run; retained in applicable final inventories'}));
+ const inventory=inventoryAt(head);
+ const excluded=Object.keys(inventory).filter(file=>!planned.includes(file)).sort().map(file=>({file,reason:granular.browserPlan?.[file]?.reason||(inventory[file]==='manual'?'Explicit manual diagnostic; never auto-selected':inventory[file]==='support'?'Support input, not a standalone suite':'Not selected for advisory exact-diff run; retained in applicable final inventories')}));
  const record={...selection,base,head,tree:git('rev-parse','HEAD^{tree}').trim(),granular,planned,excluded,mergeCertification:'NOT_CERTIFIED'};
  console.log('CI_IMPACT_PLAN '+JSON.stringify(record));
  git('diff','--check',base,head);
  const executed=execute(selection,granular);
- const hold=!special&&((selection.mode==='HOLD'&&!granular.directOnly)||granular.limited||granular.unresolved.length>0||!executed.length||selection.groups.includes('browser'));
+ const hold=!special&&((selection.mode==='HOLD'&&!granular.directOnly)||granular.limited||granular.unresolved.length>0||!executed.length||granular.dynamic.some(row=>row.broad)||(selection.groups.includes('browser')&&!granular.directOnly&&granular.dynamic.some(row=>!row.reviewed)));
  const status=hold?'ADVISORY_HOLD':'ADVISORY_PASS';
  if(summary)appendFileSync(summary,'## Selective CI — '+status+'\n\nDevelopment feedback only; not merge certification.\n\nExecuted files: '+(executed.join(', ')||'none')+'\n\nUnresolved/deferred consumers: '+(granular.unresolved.join(', ')||'none')+'\n\nExhaustive and unreviewed nonliteral/browser coverage remains pre-merge only.\n');
  console.log('CI_IMPACT_EXECUTED '+JSON.stringify({head,base,tree:record.tree,executed,unresolved:granular.unresolved,status}));
