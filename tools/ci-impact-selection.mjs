@@ -29,7 +29,7 @@ export function select(plan,{base,head}){
  if(picked.has('backend-runtime')||picked.has('ongoing-world')||picked.has('backend-operator'))groups.push('runtime');
  if(picked.has('engine'))groups.push('engine');
  if(picked.has('browser')||picked.has('admin-browser')||picked.has('visual'))groups.push('browser');
- assert.ok(groups.length>0&&groups.length<5,'Unproven selective execution');
+ if(groups.length===0||groups.length>=5)return {mode:'HOLD',groups:[],files,reason:'Impact cannot be narrowed to a strict subset of General groups'};
  return {mode:'SCOPED',groups,files,reason:'Reviewed consumer closure; General groups only, exhaustive regression deferred'};
 }
 function run(command,args,options={}){
