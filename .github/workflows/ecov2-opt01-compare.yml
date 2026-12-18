@@ -1,0 +1,191 @@
+name: OPT-01A comparative bounded B01-B03 (one-shot diagnostic)
+on:
+  push:
+    branches: [economy-v2-opt01-bounded-49094cd]
+    paths: ['.github/workflows/ecov2-opt01-compare.yml']
+permissions:
+  contents: read
+concurrency:
+  group: economy-v2-opt01-bounded-49094cd
+  cancel-in-progress: false
+env:
+  EXPECTED_SHA: 49094cd0b34d70410ed880796863e2301cc100ba
+  EXPECTED_TREE: 68a820243c5e77844e553b3cdebf92bb90d98cd0
+  SEED: '52841542'
+jobs:
+  focused:
+    if: github.repository == 'FraGioco9/football-conductor' && github.ref == 'refs/heads/economy-v2-opt01-bounded-49094cd' && github.event_name == 'push' && github.event.created == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 49094cd0b34d70410ed880796863e2301cc100ba
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Focused OPT-01 and optimized contracts only
+        run: timeout --kill-after=5s 90s node --experimental-strip-types --test tools/economy-v2-balancing/perf-opt01.test.mjs tools/economy-v2-balancing/perf-optimized.test.mjs
+  micro:
+    needs: focused
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [reference, optimized]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      ECOV2_OPT_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 49094cd0b34d70410ed880796863e2301cc100ba
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: B01 actual S0 microbenchmark (bounded)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/opt-evidence"
+          node -e 'const os=require("node:os");console.log(JSON.stringify({node:process.version,cpu:os.cpus()[0]?.model,cpus:os.availableParallelism(),arch:process.arch,platform:process.platform}))' > "$RUNNER_TEMP/opt-evidence/host.json"
+          set +e
+          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 13m40s node --experimental-strip-types tools/economy-v2-balancing/perf-opt01.mjs --owner-authorized-opt01 micro "$SEED" "$EXPECTED_SHA" "$RUNNER_TEMP/opt-evidence/micro"
+          code=$?
+          echo "$code" > "$RUNNER_TEMP/opt-evidence/exit.txt"
+          exit "$code"
+      - name: Summarize even if bounded stop
+        if: always()
+        run: |
+          for f in host.json resource.txt exit.txt micro/micro.json; do
+            if [ -f "$RUNNER_TEMP/opt-evidence/$f" ]; then echo "OPT_EVIDENCE $f"; cat "$RUNNER_TEMP/opt-evidence/$f"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt01a-micro-${{ matrix.variant }}
+          path: ${{ runner.temp }}/opt-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  prefix:
+    needs: focused
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [reference, optimized]
+        mode: [baseline, profile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      ECOV2_OPT_VARIANT: ${{ matrix.variant }}
+      ECOV2_OPT01_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 49094cd0b34d70410ed880796863e2301cc100ba
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: B02/B03 exactly one day, never a season
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/opt-evidence"
+          node -e 'const os=require("node:os");console.log(JSON.stringify({node:process.version,cpu:os.cpus()[0]?.model,cpus:os.availableParallelism(),arch:process.arch,platform:process.platform}))' > "$RUNNER_TEMP/opt-evidence/host.json"
+          args=()
+          if [ "$ECOV2_OPT01_MODE" = profile ]; then args+=(--cpu-prof --cpu-prof-dir="$RUNNER_TEMP/opt-evidence"); fi
+          set +e
+          /usr/bin/time -v -o "$RUNNER_TEMP/opt-evidence/resource.txt" timeout --signal=INT --kill-after=20s 13m40s node --experimental-strip-types "${args[@]}" tools/economy-v2-balancing/perf-prefix.mjs --owner-authorized-opt01-prefix "$SEED" "$EXPECTED_SHA" 1 "$RUNNER_TEMP/opt-evidence/prefix"
+          code=$?
+          echo "$code" > "$RUNNER_TEMP/opt-evidence/exit.txt"
+          exit "$code"
+      - name: Summarize evidence even if timeout
+        if: always()
+        run: |
+          for f in host.json resource.txt exit.txt prefix/prefix.json prefix/probe.json; do
+            if [ -f "$RUNNER_TEMP/opt-evidence/$f" ]; then echo "OPT_EVIDENCE $f"; cat "$RUNNER_TEMP/opt-evidence/$f"; fi
+          done
+          node -e 'const fs=require("node:fs");const d=process.argv[1];if(!fs.existsSync(d))process.exit(0);for(const f of fs.readdirSync(d).filter(x=>x.endsWith(".cpuprofile"))){const p=JSON.parse(fs.readFileSync(d+"/"+f));const nodes=new Map(p.nodes.map(n=>[n.id,n.callFrame]));const totals=new Map();for(let i=0;i<p.samples.length;i++){const n=nodes.get(p.samples[i]);const k=n.functionName+" "+n.url+":"+(n.lineNumber+1);totals.set(k,(totals.get(k)||0)+(p.timeDeltas[i]||0));}console.log("OPT01_CPU_TOP "+JSON.stringify([...totals].sort((a,b)=>b[1]-a[1]).slice(0,20)));}' "$RUNNER_TEMP/opt-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt01a-prefix-${{ matrix.variant }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/opt-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  compare:
+    needs: [focused, micro, prefix]
+    if: always() && needs.focused.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 49094cd0b34d70410ed880796863e2301cc100ba
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: opt01a-*
+          path: ${{ runner.temp }}/opt-compare
+      - name: Strict exact-head prefix checks and comparable micro rows
+        shell: bash
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {verifyPrefixes} from './tools/economy-v2-balancing/perf-opt01.mjs';
+          const root=join(process.env.RUNNER_TEMP,'opt-compare');
+          const read=(name,file)=>JSON.parse(readFileSync(join(root,'opt01a-'+name,file),'utf8'));
+          let failed=false;
+          function check(name,fn){try{console.log('OPT_COMPARE '+name+' '+JSON.stringify(fn()));}catch(e){failed=true;console.log('OPT_COMPARE '+name+' ERROR '+e.message);}}
+          const pairs=[['reference-baseline','optimized-baseline'],['reference-profile','optimized-profile'],['reference-baseline','reference-profile'],['optimized-baseline','optimized-profile']];
+          for(const [a,b] of pairs)check(a+' vs '+b,()=>{
+            const x=read('prefix-'+a,'prefix/prefix.json'),y=read('prefix-'+b,'prefix/prefix.json');
+            const m=read('prefix-'+a,'prefix/probe.json'),n=read('prefix-'+b,'prefix/probe.json');
+            return {...verifyPrefixes(x,y,m,n),genesisMs:[x.genesisMs,y.genesisMs],dayMs:[x.rows[0].ms,y.rows[0].ms]};
+          });
+          check('B01',()=>{
+            const x=read('micro-reference','micro/micro.json'),y=read('micro-optimized','micro/micro.json');
+            if(x.revision!==process.env.EXPECTED_SHA||y.revision!==x.revision||x.tree!==process.env.EXPECTED_TREE||y.tree!==x.tree||x.seed!==y.seed||!x.stateDigest||x.stateDigest!==y.stateDigest)throw Error('B01 genesis mismatch');
+            const expected=['clone','serialize','digest','suitability','invariant','aiAlternatives'];
+            const rows=[];
+            for(const name of expected){
+             const a=x.rows.find(r=>r.name===name),b=y.rows.find(r=>r.name===name);
+             if(!a||!b){failed=true;rows.push({name,status:'MISSING'});continue;}
+             if(a.outputDigest!==b.outputDigest||!(a.medianMs>0)||!(b.medianMs>0)){failed=true;rows.push({name,status:'MISMATCH'});continue;}
+             rows.push({name,status:'MATCH',referenceMs:a.medianMs,optimizedMs:b.medianMs,speedup:a.medianMs/b.medianMs});
+            }
+            if(x.status!=='B01_COMPLETE'||y.status!=='B01_COMPLETE'||!x.aiStateDigest||x.aiStateDigest!==y.aiStateDigest)failed=true;
+            return {status:[x.status,y.status],rows};
+          });
+          if(failed)process.exitCode=2;
+          JS
