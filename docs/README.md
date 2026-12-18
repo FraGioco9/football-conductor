@@ -17,6 +17,7 @@
 | 56-day lifecycle and historical archive | [BE-04](../backend/docs-season-lifecycle-be-04.md) |
 | Schema, repository, transaction boundaries | [BE-03](../backend/docs-d1-repositories-be-03.md) |
 | CI/QA workflows and exact-head evidence | [CI guide](ci/README.md) |
+| Evidence statuses and what counts as proof | [Evidence checklist](ci/evidence-checklist.md) |
 | Currency contract (#891 task branch; not yet released) | [Conductor Credits](currency-brand-891.md) |
 
 ## AI development preparation

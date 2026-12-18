@@ -1,5 +1,7 @@
 # CI and QA — current operating guide
 
+See also: [Evidence checklist](evidence-checklist.md) — the accepted PASS / FAIL / PENDING / UNKNOWN statuses and what counts as exact-head evidence.
+
 ## CI-OPT V2.4-A2 — scheduling candidate (2026-12-12)
 
 - Baseline exact head 88101c0900447552267736e5409f640928f497d8, General 48918377171: 321s / 1203 job-seconds (20.05 runner-min), 6/6 PASS. CLI file arguments are alphabetically sorted in a local Node 22.16.0 probe; explicit Node test.run files preserve priority in that probe. Hosted Node 22 probe and ABBA evidence required before performance certification.
