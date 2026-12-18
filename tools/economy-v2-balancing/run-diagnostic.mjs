@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path';
 import {materializeDiagnosticShadow} from './diagnostic-shadow.mjs';
 import {summarizeAnnualRosters} from './annual-quality.mjs';
 import {MODE,VERSION} from './diagnostic-feed.mjs';
+import {startProbe} from './perf-probe.mjs';
 const [flag,seedText,expected,yearsText,output,...prior]=process.argv.slice(2);
 const seed=Number(seedText),years=Number(yearsText);
 if(flag!=='--diagnostic-no-ordinary-xp'||!['1','5','50'].includes(yearsText)||!/^\d+$/.test(seedText??'')||! /^[a-f0-9]{40}$/.test(expected??'')||!output||prior.length!==(years===1?0:years===5?1:2))throw Error('Usage: node --experimental-strip-types run-diagnostic.mjs --diagnostic-no-ordinary-xp <seed> <exact HEAD> <1|5|50> <new output directory> [successful 1-season report] [successful 5-season report]');
@@ -23,6 +24,7 @@ await mkdir(dir,{recursive:false}); // refuse to overwrite a run
 const shadow=await materializeDiagnosticShadow(expected);
 let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
 let digest,E,C,W;
+const probe=process.env.ECOV2_OPT01_MODE?startProbe(process.env.ECOV2_OPT01_MODE,process.env.ECOV2_OPT01_OUTPUT):null;
 const save=async()=>{
  const tmp=join(dir,'report.tmp');
  await writeFile(tmp,JSON.stringify({...report,reportSha256:hash(report)},null,2)+'\n');
@@ -49,6 +51,7 @@ try{
   return {year,revision:state.revision,stateDigest:await digest(state),cash:String(cash),held:String(held),debt:String(debt),fixtureReceipts:year?receipts.length:0,
    ordinarySyntheticReceipts:year?receipts.filter(r=>r.diagnosticMode===MODE).length:0,quality:summarizeAnnualRosters(state)};
  }
+ await probe?.witness('genesis',state);
  report.annual.push(await snapshot(0));report.status='RUNNING';await save();
  for(let season=1;season<=years;season++){
   for(let day=1;day<=55;day++){
@@ -56,16 +59,19 @@ try{
    const result=await policy.runManagedDay(state,{reviewAt:C.instant(season,day,9*3600000),resultAt:C.instant(season,day,18*3600000),bilateral:[]});
    state=result.state;
    if(result.status!=='COMPLETE')throw Error('HOLD '+season+'/'+day+': '+result.reason);
+   await probe?.witness('day',state);
    console.log('DIAGNOSTIC_DAY '+JSON.stringify({seed,season,day,revision:state.revision}));
   }
   const e={id:'managed-transition:'+season+':SETTLE_ANNUAL',scope,seed,actor:'SYSTEM',kind:'SETTLE_ANNUAL',at:C.instant(season,56),order:state.lastOrder+1,expectedRevision:state.revision};
   const settled=await runtime.dispatchSynthetic(state,e);
   state=settled.state;if(settled.status!=='APPLIED')throw Error('HOLD annual settlement: '+settled.reason);
+  await probe?.witness('settlement',state);
   report.annual.push(await snapshot(season));report.completedSeasons=season;
   await save();
   if(season===years)break;
   const opened=await runtime.runManagedTransition(state);
   state=opened.state;if(opened.status!=='COMPLETE')throw Error('HOLD rollover: '+opened.reason);
+  await probe?.witness('rollover',state);
  }
  report.status='DIAGNOSTIC_COMPLETE';
 }catch(e){
@@ -74,5 +80,5 @@ try{
  if(state){report.lastCommitted={season:state.season,day:state.day,revision:state.revision,stateDigest:await digest(state)};}
  process.exitCode=2;
 }finally{
- await save();await shadow.cleanup();
+ try{await save();await probe?.finish(hash(report));}finally{await shadow.cleanup();}
 }

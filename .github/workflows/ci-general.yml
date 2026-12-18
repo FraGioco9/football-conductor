@@ -19,7 +19,7 @@ env:
     const version='ECOV2-GENERAL-01';
     const repository='FraGioco9/football-conductor';
     const prefix='tools/economy-v2-standalone';
-    const exception=Object.freeze({pr:1027,headRepo:repository,revision:'494051241d22dda7f3e2ab269db244eeba2eb0a7',tree:'d338e5a7f6a62b728e09447784542a31f4fd6029'});
+    const exception=Object.freeze({pr:1027,headRepo:repository,revision:'b536a0c14b70193c8602261a874c1568d0069a37',tree:'44bc29a8f8fb4150fc00fbfa242782cd280c387b'});
     const hex40=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
     const hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
     const repoName=x=>typeof x==='string'&&/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(x);
@@ -282,6 +282,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
       - name: General site contracts — protected presentation
         run: node tools/ci-general.mjs site browser
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
