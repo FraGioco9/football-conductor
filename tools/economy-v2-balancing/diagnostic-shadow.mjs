@@ -7,6 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {verifyEvidenceCheckout} from '../economy-v2-standalone/verify-evidence-checkout.mjs';
 import {MODE,VERSION} from './diagnostic-feed.mjs';
 import {instrument,instrumentedFiles} from './perf-probe.mjs';
+import {optimize,optimizedFiles,progressionFiles} from './perf-optimized.mjs';
 const toolsDir=fileURLToPath(new URL('../',import.meta.url));
 const canonical=join(toolsDir,'economy-v2-standalone');
 const workspace=join(toolsDir,'..'),diagnostics='tools/economy-v2-balancing';
@@ -59,8 +60,10 @@ export async function materializeDiagnosticShadow(expected){
  const evidence=await verifyEvidenceCheckout(expected);
  if(git('diff','--name-only',baseRevision,expected,'--','tools/economy-v2-standalone')||
   git('status','--porcelain','--',diagnostics))throw Error('Require the frozen C1 runtime and clean diagnostics checkout');
+ const variant=process.env.ECOV2_OPT_VARIANT??'reference';
+ if(!['reference','optimized'].includes(variant))throw Error('Unknown diagnostic performance variant');
  const diagnosticSourceSha256={};
- for(const name of ['annual-quality.mjs','diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs',...(process.env.ECOV2_OPT01_MODE?['perf-probe.mjs','perf-opt01.mjs']:[])]){
+ for(const name of ['annual-quality.mjs','diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs','perf-probe.mjs','perf-optimized.mjs','perf-opt01.mjs','perf-micro.mjs','perf-prefix.mjs']){
   const path=diagnostics+'/'+name;
   const bytes=await readFile(join(workspace,path));
   const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
@@ -77,6 +80,15 @@ export async function materializeDiagnosticShadow(expected){
   for(const [name,fn] of Object.entries({'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
    patches[name]=fn(await readFile(join(root,name),'utf8'));
   }
+  if(variant==='optimized'){
+   for(const name of optimizedFiles){
+    const pinned=progressionFiles.includes(name);
+    const path='backend/src/domain/progression/'+name;
+    if(pinned&&!evidence.sources.has(path))throw Error('Missing frozen progression source '+name);
+    const source=patches[name]??await readFile(pinned?join(workspace,path):join(root,name),'utf8');
+    patches[name]=optimize(name,source);
+   }
+  }
   if(process.env.ECOV2_OPT01_MODE){
    if(!['baseline','profile'].includes(process.env.ECOV2_OPT01_MODE))throw Error('Invalid OPT-01 mode');
    for(const name of instrumentedFiles)patches[name]=instrument(name,patches[name]??await readFile(join(root,name),'utf8'));
@@ -87,6 +99,6 @@ export async function materializeDiagnosticShadow(expected){
    sources[name]=sha(value);
   }
   const load=name=>import(pathToFileURL(join(root,name)).href);
-  return {load,manifest,revision:expected,tree:evidence.tree,baseRevision,diagnosticSourceSha256,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
+  return {load,manifest,variant,revision:expected,tree:evidence.tree,baseRevision,diagnosticSourceSha256,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
  }catch(e){await rm(root,{recursive:true,force:true});throw e;}
 }

@@ -1,6 +1,6 @@
 import {performance, PerformanceObserver} from 'node:perf_hooks';
 import {createHash} from 'node:crypto';
-import {writeFile,rename} from 'node:fs/promises';
+import {writeFileSync,renameSync} from 'node:fs';
 const key=Symbol.for('football-conductor.ecov2.opt01');
 const anchors={
  'core.js':[['async function streamDigest(seed,domain,keys,index){','rng'],['function matching(players,slots=cfg.formation){','matching'],['function reconcileLedger({before,after,issuance,sinks,newDebt,paidDebt}){','ledger']],
@@ -37,7 +37,7 @@ export function startProbe(mode,output){
  const rows=[],samples=[],gc={count:0,durationMs:0};
  let heapPeak=0,rssPeak=0;
  const start=performance.now(),cpu=process.cpuUsage(),rngHash=createHash('sha256');
- let witnessing=false;
+ let witnessing=false,hits=0,lastCheckpoint=start;
  function memory(){
   const m=process.memoryUsage();
   heapPeak=Math.max(heapPeak,m.heapUsed);rssPeak=Math.max(rssPeak,m.rss);
@@ -45,7 +45,19 @@ export function startProbe(mode,output){
  }
  memory();
  let observer,timer;
- globalThis[key]={hit(name){if(!Object.hasOwn(counters,name))throw Error('Unknown counter');if(mode==='profile'&&!witnessing)counters[name]++;},rng(...args){rngHash.update(JSON.stringify(args)+'\n');}};
+ function checkpoint(status='PARTIAL',reportSha256=null){
+  memory();
+  const body={mode,status,variant:process.env.ECOV2_OPT_VARIANT??'reference',reportSha256,wallMs:performance.now()-start,cpu:process.cpuUsage(cpu),heapPeakObservedBytes:heapPeak,
+    rssPeakObservedBytes:rssPeak,maxRssBytes:process.resourceUsage().maxRSS*1024,
+    gc:mode==='profile'?gc:null,counters:mode==='profile'?counters:null,samples,rows};
+  const tmp=output+'.tmp';writeFileSync(tmp,JSON.stringify(body,null,2));renameSync(tmp,output);
+  lastCheckpoint=performance.now();
+ }
+ globalThis[key]={hit(name){if(!Object.hasOwn(counters,name))throw Error('Unknown counter');if(!witnessing){
+  if(mode==='profile')counters[name]++;
+  if(++hits%1024===0&&performance.now()-lastCheckpoint>=5000)checkpoint();
+ }},rng(...args){rngHash.update(JSON.stringify(args)+'\n');}};
+ checkpoint();
  if(mode==='profile'){
   observer=new PerformanceObserver(list=>{for(const entry of list.getEntries()){gc.count++;gc.durationMs+=entry.duration;}});
   observer.observe({entryTypes:['gc']});
@@ -64,14 +76,11 @@ export function startProbe(mode,output){
    flags:hash([state.dayAccrued,state.resultsComplete,state.rewardsComplete,state.accountingClosed]),
    clock:hash([state.lastAt,state.lastOrder,state.revision])};
   rows.push(row);witnessing=false;
-  samples.push({stage,season:state.season,day:state.day,elapsedMs:before-start,witnessMs:performance.now()-before,...memory()});
+  samples.push({stage,season:state.season,day:state.day,elapsedMs:before-start,witnessMs:performance.now()-before,...memory()});checkpoint();
  }
  async function finish(reportSha256){
   clearInterval(timer);observer?.disconnect();delete globalThis[key];memory();
-  const body={mode,reportSha256,wallMs:performance.now()-start,cpu:process.cpuUsage(cpu),heapPeakObservedBytes:heapPeak,
-    rssPeakObservedBytes:rssPeak,maxRssBytes:process.resourceUsage().maxRSS*1024,
-    gc:mode==='profile'?gc:null,counters:mode==='profile'?counters:null,samples,rows};
-  const tmp=output+'.tmp';await writeFile(tmp,JSON.stringify(body,null,2));await rename(tmp,output);
+  checkpoint('FINISHED',reportSha256);
  }
  return {witness,finish};
 }

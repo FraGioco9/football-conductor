@@ -16,13 +16,13 @@ for(const [i,path] of prior.entries()){
  const {reportSha256,...body}=JSON.parse(await readFile(path,'utf8')),n=[1,5][i];
  if(reportSha256!==hash(body)||body.schema!=='ecov2-diagnostic-campaign-v1'||body.mode!==MODE||
   body.version!==VERSION||body.certification!=='NOT_CERTIFIED'||body.official!==false||body.seed!==seed||
-  body.revision!==expected||body.status!=='DIAGNOSTIC_COMPLETE'||body.completedSeasons!==n||
+  body.revision!==expected||body.variant!==(process.env.ECOV2_OPT_VARIANT??'reference')||body.status!=='DIAGNOSTIC_COMPLETE'||body.completedSeasons!==n||
   body.requestedSeasons!==n||body.annual.length!==n+1||!body.annual.every((row,j)=>row.year===j&&/^[a-f0-9]{64}$/.test(row.stateDigest)))throw Error('Short-run diagnostic proof required: '+n);
 }
 const dir=resolve(output);
 await mkdir(dir,{recursive:false}); // refuse to overwrite a run
 const shadow=await materializeDiagnosticShadow(expected);
-let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
+let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,variant:shadow.variant,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
 let digest,E,C,W;
 const probe=process.env.ECOV2_OPT01_MODE?startProbe(process.env.ECOV2_OPT01_MODE,process.env.ECOV2_OPT01_OUTPUT):null;
 const save=async()=>{
