@@ -176,26 +176,6 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: General backend contracts — deterministic career
         run: npm --prefix backend run test:contracts -- general-source
-      - name: Economy V2 S0 structural preflight (3943702941)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 3943702941 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-3943702941.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-3943702941
-          path: ${{ runner.temp }}/ecov2-s0-3943702941.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Economy V2 S0 structural preflight (1268400334)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1268400334 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1268400334.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-1268400334
-          path: ${{ runner.temp }}/ecov2-s0-1268400334.json
-          if-no-files-found: error
-          retention-days: 7
   backend:
     name: General backend contracts and migrations
     runs-on: ubuntu-24.04
@@ -230,16 +210,6 @@ jobs:
           path: rf04-floor-evidence/
           if-no-files-found: error
           retention-days: 7
-      - name: Economy V2 S0 structural preflight (52841542)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-52841542
-          path: ${{ runner.temp }}/ecov2-s0-52841542.json
-          if-no-files-found: error
-          retention-days: 7
   runtime:
     name: General local Worker and data integrity
     runs-on: ubuntu-24.04
@@ -265,16 +235,6 @@ jobs:
         run: node tools/ci-general.mjs runtime
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
-      - name: Economy V2 S0 structural preflight (1100082976)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-1100082976
-          path: ${{ runner.temp }}/ecov2-s0-1100082976.json
-          if-no-files-found: error
-          retention-days: 7
   engine:
     name: General match engine
     runs-on: ubuntu-24.04
@@ -313,7 +273,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source
         run: |
@@ -322,6 +281,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
       - name: General site contracts — protected presentation
         run: node tools/ci-general.mjs site browser
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
