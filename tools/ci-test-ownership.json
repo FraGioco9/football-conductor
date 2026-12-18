@@ -145,6 +145,7 @@
     "backend/tests/production-bundle.test.mts": "backend-operator",
     "backend/tests/public-club-fixture-match-ids-runtime.test.ts": "backend-runtime",
     "backend/tests/public-club-roster-runtime.test.ts": "backend-runtime",
+    "backend/tests/public-coefficients-http.test.ts": "backend-contract",
     "backend/tests/public-match-context-runtime.test.ts": "backend-runtime",
     "backend/tests/public-match-indexed-read-runtime.test.ts": "backend-runtime",
     "backend/tests/public-match-publication-read-runtime.test.ts": "backend-runtime",
