@@ -797,8 +797,10 @@ try {
     const panel=document.getElementById('competition-panel-'+view);
     if(!panel||panel.hidden)return false;
     if(view==='fixtures'){
+     // Since #1034 the Debug source supplies cup fixtures, so the matchday
+     // toolbar this visitor once required to stay collapsed is now interactive.
      const toolbar=document.getElementById('app-fixtures-toolbar');
-     return !!panel.dataset.fcContentState&&!!toolbar&&!toolbar.getClientRects().length;
+     return panel.dataset.fcContentState==='available'&&!!toolbar&&toolbar.getClientRects().length>0;
     }
     if(view==='stats'){
      const live=panel.querySelector('#fc-dev-stats');
@@ -843,8 +845,21 @@ try {
    assert.equal(await page.locator("#app-competition-season").isVisible(),true);
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
    assert.equal(overflow,false,"horizontal overflow "+cup+" "+width+" "+view);
-   const context=await page.evaluate(()=>({id:window.fcCompetitionContext?.definition.id,season:window.fcCompetitionContext?.selectedSeason,data:window.fcCompetitionContext?.seasonData,domestic:!!window.fcCompetitionDivision,frozen:Object.isFrozen(window.fcCompetitionContext?.definition.rules)}));
-   assert.deepEqual(context,{id:cup,season:1,data:null,domestic:false,frozen:true});
+   const context=await page.evaluate(()=>({id:window.fcCompetitionContext?.definition.id,season:window.fcCompetitionContext?.selectedSeason,domestic:!!window.fcCompetitionDivision,frozen:Object.isFrozen(window.fcCompetitionContext?.definition.rules)}));
+   assert.deepEqual(context,{id:cup,season:1,domestic:false,frozen:true});
+   // #1034 wires the isolated Debug source into both INT-24 cups, so the Debug
+   // source this visitor opted into at page level now supplies cup season data.
+   // The injection is asynchronous: wait for the projection instead of
+   // snapshotting an empty context, then assert what Debug is allowed to supply.
+   await page.waitForFunction(()=>window.fcCompetitionContext?.seasonData?.provenance?.kind==='fictional');
+   const preview=await page.evaluate(()=>{
+    const data=window.fcCompetitionContext.seasonData;
+    return {season:data.season,rulesVersion:data.rulesVersion,status:data.status,
+     provenance:data.provenance.kind,results:data.results.length,
+     played:data.fixtures.filter(game=>game.homeGoals!==null||game.awayGoals!==null).length};
+   });
+   assert.deepEqual(preview,{season:1,rulesVersion:'international-int24-v1',status:'partial',
+    provenance:'fictional',results:0,played:0},'Debug cup projection '+cup+' '+width+' '+view);
    if(view==="rules"){
     assert.equal(await page.locator('[data-rule-metric="league.matches"]').innerText(),'72');
     assert.equal(await page.locator('[data-rule-metric="totalMatches"]').innerText(),'93');
@@ -864,7 +879,8 @@ try {
    if(view==='fixtures'){
     assert.equal(await page.locator('[data-fixture-round-choice]').count(),10); // 6 league rounds + 4 knockout phases; legs share one selector
     assert.equal(await page.locator('[data-fixture-round-choice="30"]').count(),0);
-    assert.equal(await page.locator('#app-fixtures-toolbar').isVisible(),false);
+    // Debug cup fixtures make the matchday navigation usable (#1034).
+    assert.equal(await page.locator('#app-fixtures-toolbar').isVisible(),true);
    }
    if(view==='postseason'){
     assert.equal(await page.locator('[data-postseason-config-tie]').count(),11);
@@ -957,7 +973,10 @@ try {
    window.fcCompetitionContext?.selectedSeason===1&&window.fcDebugEnabled===true&&
    Number(document.documentElement.dataset.fcDevCurrentSeason)>=1&&
    document.querySelectorAll('#fc-dev-stats [data-stats-view]').length===3,cup);
-  // Only this test supplies fictional cup data; the public/runtime code never generates it.
+  // HOLD (#1103): since #1034 the live Debug source also supplies fictional cup
+  // data and re-injects on every context change, so it overwrites this fixture
+  // and re-populates the cup after clearSeasonData(). Isolating this block from
+  // the Debug source is a test-architecture decision left to the owner.
   await page.evaluate(()=>{
    const countries=['IT','ENG','ES','DE','FR','PT','NL','BR'];
    const participants=Array.from({length:24},(_,i)=>({countryId:countries[Math.floor(i/3)],clubId:i%3+1,primaryName:'QA Club '+(i+1),abbr:'Q'+(i+1)}));
@@ -1075,6 +1094,25 @@ try {
   console.log('INT24_MATRIX|'+JSON.stringify({cup,width,elapsedMs:Math.round(performance.now()-cupWidthStarted)}));
  });
  console.log('INT24_MATRIX|'+JSON.stringify({phase:'all-cup-widths',elapsedMs:Math.round(performance.now()-matrixStarted)}));
+ // The cup matrix opts into Debug at page level, so it cannot observe the
+ // ordinary environment. Debug OFF must expose no cup season data at all:
+ // assert that boundary explicitly rather than inherit it from a default.
+ for(const cup of cups){
+  const publicPage=await browser.newPage({viewport:{width:1440,height:900}});
+  const publicErrors=[];publicPage.on("pageerror",error=>publicErrors.push(error.message));
+  await publicPage.addInitScript(()=>sessionStorage.setItem('football-conductor:debug-enabled','off'));
+  const response=await publicPage.goto(base+'/competitions/'+cup+'/standings',{waitUntil:"domcontentloaded"});
+  assert.equal(response?.status(),200,cup+' Debug OFF');
+  await publicPage.waitForFunction(id=>window.fcCompetitionContext?.definition?.id===id,cup);
+  await publicPage.waitForFunction(()=>document.documentElement.dataset.fcStandingsLoading==='false');
+  const publicState=await publicPage.evaluate(()=>({
+   debug:window.fcDebugEnabled??false,data:window.fcCompetitionContext?.seasonData??null,
+   clubs:document.querySelectorAll('#app-standings-body [data-world-club],#app-standings-compact-list [data-world-club]').length}));
+  assert.deepEqual(publicState,{debug:false,data:null,clubs:0},cup+' Debug OFF must supply no cup season data');
+  assert.deepEqual(publicErrors,[],'JS errors Debug OFF '+cup);
+  await publicPage.close();checks++;
+ }
+ checkpoint('debug-off-cups');
  // Season 0 is a DEV-only inactive state shared by cups, domestic divisions,
  // Calendar and Club; it never creates a simulated season 0.
  const page=await browser.newPage({viewport:{width:390,height:900}});
@@ -1194,7 +1232,11 @@ try {
   if(route.startsWith('/competitions/')){
    await page.waitForFunction(()=>document.querySelector('#app-competition-season')?.disabled===false);
    assert.equal(await page.evaluate(()=>window.fcCompetitionContext?.selectedSeason),1);
-   if(/\/competitions\/int-[12]\//.test(route))assert.equal(await page.evaluate(()=>window.fcCompetitionContext?.seasonData),null);
+   // Since #1034 the Debug source supplies INT-24 cups too; both families must
+   // reach Season 1 data, cups through the fictional read-only projection.
+   if(/\/competitions\/int-[12]\//.test(route))
+    await page.waitForFunction(()=>window.fcCompetitionContext?.seasonData?.season===1&&
+     window.fcCompetitionContext?.seasonData?.provenance?.kind==='fictional');
    else await page.waitForFunction(()=>window.fcCompetitionContext?.seasonData?.season===1);
    if(route==='/competitions/it-1/standings'){
     await assertSeasonOneCrests('Season 0 -> 1 DEV activation');
