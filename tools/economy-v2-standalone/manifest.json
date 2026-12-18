@@ -1,6 +1,6 @@
 {
-  "version": "ECOV2-CC-SYN-v1",
-  "candidate": "ECOV2-CC-SYN-01",
+  "version": "ECOV2-CC-SYN-v2-C1",
+  "candidate": "ECOV2-CC-SYN-01-C1",
   "status": "DRAFT/HOLD",
   "scope": "synthetic-CC-only",
   "parent": "fe89546c6345af44ce63592eec5cda154c129119",
@@ -8,7 +8,10 @@
   "authorities": [
     "7746287642",
     "7747343476",
-    "7747422304"
+    "7747422304",
+    "7822329642",
+    "7822456656",
+    "7822855240"
   ],
   "pins": [
     {
@@ -1333,13 +1336,6 @@
     ]
   },
   "economy": {
-    "cashByStatus": [
-      75000000,
-      40000000,
-      20000000,
-      10000000,
-      5000000
-    ],
     "activeStatusCounts": [
       16,
       32,
@@ -1347,14 +1343,13 @@
       96,
       48
     ],
-    "openingCash": 4960000000,
-    "annualEmissionMax": 4120000000,
+    "annualEmissionMax": 4720000000,
     "academyCosts": [
-      25000000,
-      8000000,
-      4000000,
-      1500000,
-      500000
+      20000000,
+      10000000,
+      5000000,
+      2500000,
+      750000
     ],
     "tierBounds": [
       [
@@ -1380,19 +1375,19 @@
     ],
     "domestic": {
       "1": [
-        120000000,
-        120000000,
-        160000000
+        144000000,
+        144000000,
+        192000000
       ],
       "2": [
-        24000000,
-        8000000,
-        8000000
+        20000000,
+        15000000,
+        15000000
       ]
     },
     "cups": {
-      "sovereign": 450000000,
-      "federation": 150000000
+      "sovereign": 360000000,
+      "federation": 120000000
     },
     "cupWeights": [
       "21558246717785",
@@ -1406,7 +1401,17 @@
     "physicalCap": 35,
     "registeredCap": 25,
     "unitsPerCC": 1100,
-    "stressD2": 1500000
+    "stressD2": 1250000,
+    "freeBudgetByStatus": [
+      30000000,
+      16000000,
+      10000000,
+      8000000,
+      1500000
+    ],
+    "openingCashPolicy": "individual-current-wages-minus-participation-plus-status-budget",
+    "coveragePolicy": "current-season",
+    "placementExponent": 3
   },
   "F1": {
     "weights": [

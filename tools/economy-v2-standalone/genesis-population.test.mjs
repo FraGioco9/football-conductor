@@ -30,7 +30,7 @@ test('D07/D01A checks all 320 opening ranks, status brackets and active membersh
   const active=clubs.filter(club=>club.active&&club.country===country);
   for(const division of [1,2])assert.equal(active.filter(club=>club.division===division).length,16);
  }
- assert.equal(clubs.reduce((sum,club)=>sum+club.cash,0n),4960000000n);
+ assert.equal(clubs.reduce((sum,club)=>sum+club.cash,0n),0n);
 });
 
 test('D07/D02A-D02D checks all opening role, age and tier quotas',async()=>{

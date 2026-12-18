@@ -39,7 +39,7 @@ export function bootstrapClubs(){
  const out=[];
  for(let n=1;n<=40;n++)for(const country of nationOrder){
   const id=country+'-'+n;need(keys.has(id),'catalog identity');const rank=(n-1)*8+nationOrder.indexOf(country)+1,status=statusOf(rank),division=map.get(id)??null,active=division!==null;
-  out.push({id,country,division,active,rank,status,management:'AI',cash:active?BigInt(cfg.economy.cashByStatus[status]):0n,held:0n,debt:0n,nextActive:active,academyCounters:{season:1,free:false,extra:0}});
+  out.push({id,country,division,active,rank,status,management:'AI',cash:0n,held:0n,debt:0n,nextActive:active,academyCounters:{season:1,free:false,extra:0}});
  }
  return out;
 }
@@ -123,7 +123,22 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
 }
 function openingParticipation(club){
  return {id:'S1:participation:'+club.id,club:club.id,season:1,kind:'participation',
-  amount:club.division===1?7500000n:1500000n,irrevocable:true,credited:false};
+  amount:C.participation(club.division),irrevocable:true,credited:false};
+}
+// Fund once from signed opening wages, not from status-wide worst-case reserves.
+// A negative grant is infeasible: never clip, withhold a right or create debt.
+export function initializeOpeningCash(clubs,players){
+ need(clubs.every(c=>c.cash===0n&&c.held===0n&&c.debt===0n),'opening funding requires unfunded clubs');
+ const wages=new Map(clubs.map(c=>[c.id,0n]));
+ for(const p of players){
+  need(wages.has(p.owner)&&typeof p.contract?.annual==='bigint'&&p.contract.annual>0n,'opening wage authority');
+  wages.set(p.owner,wages.get(p.owner)+p.contract.annual);
+ }
+ const grants=clubs.map(c=>({id:c.id,amount:c.active?C.openingCash(c.status,c.division,wages.get(c.id)):0n}));
+ const invalid=grants.find(g=>g.amount<0n);
+ if(invalid)return {status:'HOLD',reason:'negative individualized opening grant',club:invalid.id};
+ for(const [j,c] of clubs.entries())c.cash=grants[j].amount;
+ return {status:'FUNDED'};
 }
 export function auditGenesisFinance({clubs,players,rights}){
  need(clubs.length===320&&players.length===5888&&rights.length===256,'S0 financial inventory cardinality');
@@ -149,17 +164,25 @@ export function auditGenesisFinance({clubs,players,rights}){
  }
  const inputs=clubs.map(c=>{
   need(c.held===0n&&c.debt===0n,'S0 opening hold/debt');
-  if(c.active)need(guaranteed.has(c.id)&&c.cash===BigInt(cfg.economy.cashByStatus[c.status]),'S0 individual initial cash');
+  const total=totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n};
+  if(c.active)need(guaranteed.has(c.id)&&c.cash===C.openingCash(c.status,c.division,total.O0)&&c.cash>=0n,'S0 individual initial cash');
   return {id:c.id,active:c.active,division:c.division,C:c.cash,H:c.held,debt:c.debt,
-   ...(totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n}),G0:guaranteed.get(c.id)??0n,G1:c.active?1500000n:0n,prefixes:[]};
+   ...total,G0:guaranteed.get(c.id)??0n,G1:c.active?C.participation(2):0n,prefixes:[]};
  });
  const admission=C.genesisAdmission(inputs);
  const byId=new Map(inputs.map(row=>[row.id,row]));
- const rows=admission.rows.map(row=>({...byId.get(row.id),...row}));
+ const statusById=new Map(clubs.map(c=>[c.id,c.status]));
+ const rows=admission.rows.map(row=>{
+  const input=byId.get(row.id),openingSpendable=input.C+input.G0-input.O0;
+  need(openingSpendable===BigInt(cfg.economy.freeBudgetByStatus[statusById.get(row.id)]),'S0 equal post-credit budget');
+  return {...input,...row,openingSpendable};
+ });
  return {status:admission.status,rows,activeClubs:rows.length,
   coveredClubs:rows.filter(row=>row.status==='COVERED').length,
   deficitClubs:rows.filter(row=>row.deficit>0n).map(row=>row.id),
-  sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n)};
+  sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n),
+  forecastStressClubs:rows.filter(row=>row.forecastDeficit>0n).map(row=>row.id),
+  sumForecastDeficit:rows.reduce((total,row)=>total+row.forecastDeficit,0n)};
 }
 
 // Synthetic fixtures and marker coverage are derived from the same pinned
@@ -216,6 +239,8 @@ export async function prepareGenesis(seed,inventory,registration){
   players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,referenceDigest:await digest(references.get(slot.id).observation),playerId:p.id,term:slot.term,annual});
  }
  const rights=clubs.filter(c=>c.active).map(openingParticipation);
+ const funding=initializeOpeningCash(clubs,players);
+ if(funding.status!=='FUNDED')return {...funding,stage:'ADMISSION',cohortEvidence};
  const admission=auditGenesisFinance({clubs,players,rights});
  const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
  const {fixtures,coverageByDay}=await openingSport(seed);
@@ -278,6 +303,7 @@ export async function verifyGenesisAuthority(body){
  need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');
  need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
  const clubs=bootstrapClubs();
+ need(initializeOpeningCash(clubs,body.players).status==='FUNDED','S0 individual opening funding');
  need(Array.isArray(body.clubs)&&body.clubs.length===clubs.length,'S0 club count');
  const expectedClubs=new Map(clubs.map(c=>[c.id,c]));
  for(const club of body.clubs){
@@ -312,7 +338,7 @@ export async function verifyGenesisAuthority(body){
    slot.source==='new'&&player.id===`synthetic:${body.generation}:${player.numericId}`&&
    player.originTier===slot.plannedTier,'S0 source binding: '+slot.id);
   if(ledgerOnly){
-   need(slot.source==='new'&&player.contract.annual===55000n&&player.attributes===undefined,'ledger-only fixture profile');
+   need(slot.source==='new'&&player.contract.annual===400000n&&player.attributes===undefined,'ledger-only fixture profile');
   }else{
    need(attrsValid(player.attributes,slot.source==='new'&&player.age===16?95:99)&&naturalValid(player)&&
     whole(player.developmentAptitude,1,99)&&player.portraitRef&&player.identityPayload&&player.provenancePayload,'S0 career and provenance authority');

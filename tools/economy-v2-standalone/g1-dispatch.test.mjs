@@ -10,6 +10,8 @@ const scope='synthetic-CC-only';
 
 async function fixture(){
  const clubs=bootstrapClubs();
+ // Explicit funding of this isolated lifecycle fixture (not the S0 allocator).
+ for(const c of clubs)if(c.active)c.cash=[75000000n,40000000n,20000000n,10000000n,5000000n][c.status];
  const domestic=participants.bindings.filter(b=>!b.competitionId.startsWith('int-')).map(b=>({
   id:b.competitionId,rows:b.clubIds.map((id,i)=>({id,rank:i+1,points:BigInt(50-i)})),
  }));

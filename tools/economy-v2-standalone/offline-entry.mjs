@@ -11,7 +11,7 @@ function download(name,data){
 }
 const readiness=C.readiness();
 byId('summary').textContent=JSON.stringify({revision,version:C.config.version,
- scope:readiness.scope,epoch:C.config.epoch,gate0:readiness.gate0},null,2);
+ scope:readiness.scope,epoch:C.config.epoch,gate0:readiness.gate0,economy:C.config.economy},null,2);
 byId('blocks').textContent=JSON.stringify(readiness.blocked,null,2);
 for(const row of readiness.trace){
  const tr=document.createElement('tr');
@@ -20,7 +20,7 @@ for(const row of readiness.trace){
  }
  byId('trace').append(tr);
 }
-byId('export').onclick=()=>download('ecov2-draft-status.json',{...readiness,revision});
+byId('export').onclick=()=>download('ecov2-draft-status.json',{...readiness,revision,economy:C.config.economy});
 const file=byId('report'),start=byId('replay'),save=byId('saveReplay'),out=byId('reportText');
 let report=null,running=false;
 file.onchange=()=>{
