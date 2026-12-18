@@ -1,0 +1,166 @@
+name: OPT-01 bounded B01-B03 (one-shot diagnostic)
+on:
+  push:
+    branches: [economy-v2-opt01-bounded-d403011]
+    paths: ['.github/workflows/ecov2-opt01-bounded.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ecov2-opt01-bounded-d403011
+  cancel-in-progress: false
+env:
+  EXPECTED_SHA: d40301170f3586553166c1b02facd5040aff2ab0
+  EXPECTED_TREE: 45d1e1eff664381fc05118c7faf8a28f2f498388
+jobs:
+  focused:
+    if: github.repository == 'FraGioco9/football-conductor' && github.ref == 'refs/heads/economy-v2-opt01-bounded-d403011' && github.event_name == 'push' && github.event.created == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d40301170f3586553166c1b02facd5040aff2ab0
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: timeout --kill-after=5s 90s node --test tools/economy-v2-balancing/perf-opt01.test.mjs
+  micro:
+    needs: focused
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d40301170f3586553166c1b02facd5040aff2ab0
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: B01 actual frozen S0 microbenchmark
+        run: |
+          timeout --signal=INT --kill-after=15s 11m node --experimental-strip-types tools/economy-v2-balancing/perf-opt01.mjs --owner-authorized-opt01 micro 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/opt01-micro"
+          cat "$RUNNER_TEMP/opt01-micro/micro.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt01-b01-micro
+          path: ${{ runner.temp }}/opt01-micro/
+          if-no-files-found: warn
+          retention-days: 7
+  prefix:
+    needs: focused
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, profile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      ECOV2_OPT01_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d40301170f3586553166c1b02facd5040aff2ab0
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: B02-B03 prefix maximum 7 days, no annual settlement
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/opt01-prefix"
+          cat > "$RUNNER_TEMP/opt01-prefix.mjs" <<'DRIVER'
+          import {performance} from 'node:perf_hooks';
+          import {writeFile,rename} from 'node:fs/promises';
+          import {resolve,join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {createHash} from 'node:crypto';
+          const seed=52841542, revision='d40301170f3586553166c1b02facd5040aff2ab0', limit=7;
+          const output=resolve(process.env.RUNNER_TEMP,'opt01-prefix');
+          const mode=process.env.ECOV2_OPT01_MODE;
+          if(!['baseline','profile'].includes(mode))throw Error('Invalid bounded mode');
+          const load=name=>import(pathToFileURL(resolve('tools/economy-v2-balancing',name)).href);
+          const {materializeDiagnosticShadow}=await load('diagnostic-shadow.mjs');
+          const {startProbe}=await load('perf-probe.mjs');
+          const {MODE,VERSION}=await load('diagnostic-feed.mjs');
+          const start=performance.now(),hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          let shadow,probe,finishing=false;
+          const report={schema:'ecov2-opt01-prefix-v1',status:'RUNNING',official:false,certification:'NOT_CERTIFIED',ordinarySportingXP:'NOT_MODELLED',seed,revision,tree:'45d1e1eff664381fc05118c7faf8a28f2f498388',scenario:MODE,version:VERSION,requestedDays:limit,completedDays:0,completedSeasons:0,rows:[]};
+          async function save(){
+           const tmp=join(output,'prefix.tmp');await writeFile(tmp,JSON.stringify({...report,reportSha256:hash(report)},null,2));await rename(tmp,join(output,'prefix.json'));
+          }
+          async function finish(status,reason){
+           if(finishing)return;finishing=true;report.status=status;
+           if(reason)report.reason=reason;
+           await save();
+           if(probe)await probe.finish(hash(report));
+           console.log('OPT01_PREFIX_FINAL '+JSON.stringify({mode,status,days:report.completedDays,wallMs:performance.now()-start,reportSha256:hash(report)}));
+          }
+          process.on('SIGINT',()=>{finish('TIME_LIMIT','hard stop requested').finally(()=>process.exit(124));});
+          try{
+           await save();
+           shadow=await materializeDiagnosticShadow(revision);
+           if(shadow.tree!==report.tree)throw Error('Unexpected exact tree');
+           probe=startProbe(mode,join(output,'probe.json'));
+           const genesis=await shadow.load('genesis.mjs'),runtime=await shadow.load('runtime.mjs'),policy=await shadow.load('policy.mjs');
+           const C=globalThis.ECOV2,W=globalThis.ECOV2_WORLD;
+           const scope='synthetic-CC-only',players=[];
+           const inventory={scope,kind:'synthetic-retained-inventory',complete:true,players,inventoryDigest:await genesis.digest(players)};
+           const opening=await genesis.prepareGenesis(seed,inventory,{scope,slotIds:[]});
+           if(opening.status!=='SYNTHETIC_ADMISSION_ARITHMETIC_OK')throw Error('S0 HOLD: '+opening.reason);
+           let state=await runtime.openGenesis(opening,{humanShare:0});
+           W.verifyState(state);
+           await probe.witness('genesis',state);
+           report.genesisDigest=await genesis.digest(state);report.genesisMs=performance.now()-start;
+           console.log('OPT01_GENESIS '+JSON.stringify({mode,ms:report.genesisMs,digest:report.genesisDigest}));await save();
+           for(let day=1;day<=limit;day++){
+            if(finishing)break;
+            if(performance.now()-start>12*60*1000){await finish('TIME_LIMIT','soft limit before next day');process.exitCode=124;break;}
+            if(state.season!==1||state.day!==day)throw Error('Day continuity');
+            const t=performance.now();console.log('OPT01_DAY_START '+JSON.stringify({mode,day}));
+            const r=await policy.runManagedDay(state,{reviewAt:C.instant(1,day,9*3600000),resultAt:C.instant(1,day,18*3600000),bilateral:[]});
+            const dayMs=performance.now()-t;
+            if(finishing)break;
+            if(r.status!=='COMPLETE')throw Error('HOLD 1/'+day+': '+r.reason);
+            state=r.state;if(state.season!==1||state.day!==day+1)throw Error('post-day continuity');
+            await probe.witness('day',state);
+            const digest=await genesis.digest(state);
+            report.rows.push({day,revision:state.revision,digest,dayMs});report.completedDays=day;
+            console.log('OPT01_DAY '+JSON.stringify({mode,day,dayMs,digest,revision:state.revision}));await save();
+           }
+           if(!finishing){if(report.completedDays!==limit)throw Error('Incomplete prefix');await finish('PREFIX_COMPLETE');}
+          }catch(e){await finish(String(e).includes('HOLD')?'HOLD':'ERROR',String(e));process.exitCode=2;}
+          finally{if(shadow)await shadow.cleanup();}
+          DRIVER
+          args=()
+          if [ "$ECOV2_OPT01_MODE" = profile ]; then args+=(--cpu-prof --cpu-prof-dir="$RUNNER_TEMP/opt01-prefix"); fi
+          timeout --signal=INT --kill-after=20s 14m node --experimental-strip-types "${args[@]}" "$RUNNER_TEMP/opt01-prefix.mjs"
+      - name: Summarize evidence even on bounded failure
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/opt01-prefix/prefix.json" ]; then cat "$RUNNER_TEMP/opt01-prefix/prefix.json"; fi
+          if [ -f "$RUNNER_TEMP/opt01-prefix/probe.json" ]; then node -e 'const p=require(process.argv[1]); console.log("OPT01_PROBE "+JSON.stringify({mode:p.mode,wallMs:p.wallMs,cpu:p.cpu,heapPeakObservedBytes:p.heapPeakObservedBytes,maxRssBytes:p.maxRssBytes,gc:p.gc,counters:p.counters,samples:p.samples,rows:p.rows}));' "$RUNNER_TEMP/opt01-prefix/probe.json"; fi
+          node -e 'const fs=require("node:fs");const d=process.argv[1];if(!fs.existsSync(d))process.exit(0);for(const f of fs.readdirSync(d).filter(x=>x.endsWith(".cpuprofile"))){const p=JSON.parse(fs.readFileSync(d+"/"+f));const nodes=new Map(p.nodes.map(n=>[n.id,n.callFrame]));const totals=new Map();for(let i=0;i<p.samples.length;i++){const n=nodes.get(p.samples[i]);const k=n.functionName+" "+n.url+":"+(n.lineNumber+1);totals.set(k,(totals.get(k)||0)+(p.timeDeltas[i]||0));}console.log("OPT01_CPU_TOP "+JSON.stringify([...totals].sort((a,b)=>b[1]-a[1]).slice(0,20)));}' "$RUNNER_TEMP/opt01-prefix"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt01-prefix-${{ matrix.mode }}
+          path: ${{ runner.temp }}/opt01-prefix/
+          if-no-files-found: warn
+          retention-days: 7
