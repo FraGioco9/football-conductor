@@ -53,6 +53,7 @@ node tools/ci-discovery.mjs                    # CI discovery
 - 8 countries, 16 domestic divisions (2 per country), 320 club identities.
 - 2 international cups (Sovereign Cup, Federation Cup), 56 sporting days.
 - Season 0 is unstarted. D1 is the source of truth for verified world state.
+- **The world is unique and shared** — there are no save files, multiple careers or parallel universes. Every player shares the same persistent world.
 - Canonical sporting data comes from registries and D1 — never fabricate results, scores or historical data.
 
 ## Safety
