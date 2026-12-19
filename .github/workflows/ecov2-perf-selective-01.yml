@@ -1,0 +1,118 @@
+name: ECOV2-PERF-SELECTIVE-01
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        required: true
+        type: choice
+        options: [RUN_OPT01_PREFIX_ONLY]
+permissions:
+  contents: read
+concurrency:
+  group: ecov2-perf-selective-01
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.repository_id == '1405554413' && github.actor == 'FraGioco9' && github.triggering_actor == 'FraGioco9' && github.event_name == 'workflow_dispatch' && github.repository == 'FraGioco9/football-conductor' && github.ref == 'refs/heads/main' && inputs.authorization == 'RUN_OPT01_PREFIX_ONLY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2, 3]
+    env:
+      CANDIDATE: 49094cd0b34d70410ed880796863e2301cc100ba
+      TREE: 68a820243c5e77844e553b3cdebf92bb90d98cd0
+      SEED: '52841542'
+      DAYS: '7'
+      REPLICATE: ${{ matrix.replicate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 49094cd0b34d70410ed880796863e2301cc100ba
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify immutable source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          mkdir -p "$RUNNER_TEMP/opt01"
+          printf 'OUT=%s\n' "$RUNNER_TEMP/opt01" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Focused tests
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --test tools/economy-v2-balancing/{perf-opt01,perf-optimized,diagnostic-feed,annual-quality}.test.mjs | tee "$OUT/tests.log"
+      - name: B01 B02 B03 paired measurements
+        run: |
+          set -euo pipefail
+          node --version > "$OUT/host.txt"
+          lscpu >> "$OUT/host.txt"
+          printf '%s\n' "$CANDIDATE" "$TREE" "$SEED" "$DAYS" "$REPLICATE" >> "$OUT/host.txt"
+          cli=tools/economy-v2-balancing/perf-opt01.mjs
+          variants=(reference optimized)
+          if [[ "$REPLICATE" == 2 ]]; then variants=(optimized reference); fi
+          failed=0
+          for variant in "${variants[@]}"; do
+            export ECOV2_OPT_VARIANT="$variant"
+            mkdir -p "$OUT/$variant"
+            for mode in micro prefix-baseline prefix-profile; do
+              args=("$SEED" "$CANDIDATE")
+              if [[ "$mode" != micro ]]; then args+=("$DAYS"); fi
+              args+=("$OUT/$variant/$mode")
+              rc=0
+              timeout --signal=TERM --kill-after=10s 830s node --experimental-strip-types "$cli" --owner-authorized-opt01 "$mode" "${args[@]}" > "$OUT/$variant/$mode.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$OUT/$variant/$mode.exit"
+              if [[ "$rc" != 0 ]]; then failed=1; fi
+            done
+          done
+          exit "$failed"
+      - name: Verify and compare complete evidence
+        if: success()
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {verifyPrefixes} from './tools/economy-v2-balancing/perf-opt01.mjs';
+          const out=process.env.OUT, read=(...p)=>JSON.parse(readFileSync(join(out,...p),'utf8'));
+          const result={status:'NOT_CERTIFIED',revision:process.env.CANDIDATE,replicate:Number(process.env.REPLICATE)};
+          try {
+            const variants=['reference','optimized'], modes=['prefix-baseline','prefix-profile'];
+            for(const v of variants) for(const m of ['micro',...modes]) assert.equal(readFileSync(join(out,v,m+'.exit'),'utf8').trim(),'0');
+            const [a,b]=variants.map(v=>read(v,'micro','micro.json'));
+            for(const r of [a,b]) {assert.equal(r.status,'B01_COMPLETE');assert.equal(r.revision,process.env.CANDIDATE);assert.equal(r.tree,process.env.TREE);assert.equal(r.seed,Number(process.env.SEED));assert.equal(r.rows.length,6);assert.deepEqual(r.rows.map(x=>x.name),['clone','serialize','digest','suitability','invariant','aiAlternatives']);assert.ok(r.rows.every(x=>Number.isFinite(x.medianMs)&&x.medianMs>0&&/^[a-f0-9]{64}$/.test(x.outputDigest)));assert.ok(/^[a-f0-9]{64}$/.test(r.stateDigest)&&/^[a-f0-9]{64}$/.test(r.aiStateDigest));}
+            assert.equal(a.stateDigest,b.stateDigest);assert.equal(a.aiStateDigest,b.aiStateDigest);
+            assert.deepEqual(a.rows.map(x=>[x.name,x.outputDigest]),b.rows.map(x=>[x.name,x.outputDigest]));
+            result.B01=a.rows.map((x,i)=>({name:x.name,referenceMs:x.medianMs,optimizedMs:b.rows[i].medianMs,speedup:x.medianMs/b.rows[i].medianMs}));
+            const reports={},probes={};
+            for(const v of variants) for(const m of modes){
+              const k=v+'/'+m,r=reports[k]=read(v,m,'prefix','prefix.json'),p=probes[k]=read(v,m,'prefix','probe.json'),t=read(v,m,'metrics.json');
+              assert.equal(r.revision,process.env.CANDIDATE);assert.equal(r.tree,process.env.TREE);assert.equal(r.seed,Number(process.env.SEED));assert.equal(r.requestedDays,Number(process.env.DAYS));assert.equal(r.variant,v);assert.equal(p.mode,m.slice(7));assert.equal(t.timedOut,false);assert.equal(t.code,0);assert.ok(t.wallMs<=840000);
+              assert.ok(Number.isFinite(p.cpu.user)&&Number.isFinite(p.cpu.system)&&p.cpu.user+p.cpu.system>0);
+              assert.ok(Number.isFinite(p.rssPeakObservedBytes)&&p.rssPeakObservedBytes>0);assert.ok(Number.isFinite(p.wallMs)&&p.wallMs>0);assert.equal(t.variant,v);assert.equal(t.mode,p.mode);assert.equal(t.revision,r.revision);assert.equal(t.seed,r.seed);assert.equal(t.days,r.requestedDays);
+              if(m==='prefix-profile') assert.ok(readdirSync(join(out,v,m)).some(x=>x.endsWith('.cpuprofile')));
+            }
+            const anchor='reference/prefix-baseline';
+            result.equivalence=Object.keys(reports).map(k=>verifyPrefixes(reports[anchor],reports[k],probes[anchor],probes[k]));
+            for(const [i,m] of modes.entries()){
+              const a=probes['reference/'+m],b=probes['optimized/'+m];
+              const cpu=p=>p.cpu.user+p.cpu.system;
+              result['B0'+(i+2)]={reference:a,optimized:b,wallSpeedup:a.wallMs/b.wallMs,cpuSpeedup:cpu(a)/cpu(b),wallImproved:b.wallMs<a.wallMs,cpuImproved:cpu(b)<cpu(a)};
+            }
+            result.status='PREFIX_EQUIVALENT_NOT_SEASON_CERTIFIED';
+          } catch(e){result.error=String(e);process.exitCode=1;}
+          writeFileSync(join(out,'comparison.json'),JSON.stringify(result,null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecov2-perf-selective-01-${{ matrix.replicate }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/opt01/
+          if-no-files-found: error
+          retention-days: 30
