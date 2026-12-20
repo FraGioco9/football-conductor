@@ -25,6 +25,19 @@ export function patchRuntime(s){
   return stamp(s,e,'fixture-result',{fixture:{id:f.id,scope,winnerXI:[],winnerBench:[],digest:seal.sealDigest},result,players:[],scheduled:f});
  }`);
 }
+// Deterministic-equivalent performance optimization for local diagnostic runs
+// only: replace the async WebCrypto SHA-256 in the stream draw with Node's
+// synchronous SHA-256 over the identical preimage bytes. SHA-256 output is
+// implementation-independent, so every draw word, attribute threshold and
+// state digest stays bit-identical to the canonical runtime; only wall time
+// changes. Applied to the temporary shadow copy only, never the frozen C1
+// source or the browser bundle. core.js loads as CommonJS (no type:module),
+// so the sync hash is pulled in with require, not import.
+export function patchCore(s){
+ s="const {createHash:__nodeSha256}=require('node:crypto');\n"+s;
+ return exact(s,'return new Uint8Array(await root.crypto.subtle.digest("SHA-256",bytes));',
+ 'return new Uint8Array(__nodeSha256("sha256").update(bytes).digest());');
+}
 export function patchLifecycle(s){
  s=exact(s,'need(s.scope===scope&&s.version===cfg.version&&cfg.historicalSeeds.concat(cfg.newSeeds).includes(s.seed),"synthetic authority");',
  `need(s.scope===scope&&s.version===cfg.version&&cfg.version==='${VERSION}'&&cfg.historicalSeeds.concat(cfg.newSeeds).includes(s.seed),"diagnostic authority");`);
@@ -73,7 +86,7 @@ export async function materializeDiagnosticShadow(expected){
   const manifest={...evidence.manifest,version:VERSION,candidate:MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
   const json=JSON.stringify(manifest,null,2)+'\n';
   const patches={'manifest.json':json,'config.js':'globalThis.ECOV2_CONFIG_JSON = '+JSON.stringify(json)+';\n'};
-  for(const [name,fn] of Object.entries({'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
+  for(const [name,fn] of Object.entries({'core.js':patchCore,'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
    patches[name]=fn(await readFile(join(root,name),'utf8'));
   }
   const sources={};
