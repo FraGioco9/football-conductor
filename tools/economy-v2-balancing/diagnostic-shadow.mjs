@@ -18,12 +18,26 @@ function exact(s,old,replacement){
 }
 export function patchRuntime(s){
  s="import {tagDiagnosticOutcome} from '../economy-v2-balancing/diagnostic-feed.mjs';\n"+s;
- return exact(s,"if(r.kind==='played-outcome-only')return {status:'BLOCKED',reason:'ordinary Sporting A3 deferred; outcome-only evidence is not integrated advancement'};",
+ s=exact(s,"if(r.kind==='played-outcome-only')return {status:'BLOCKED',reason:'ordinary Sporting A3 deferred; outcome-only evidence is not integrated advancement'};",
  `if(r.kind==='played-outcome-only'){
   need(C.config.version==='${VERSION}','diagnostic version');
   const result=tagDiagnosticOutcome(f,r);
   return stamp(s,e,'fixture-result',{fixture:{id:f.id,scope,winnerXI:[],winnerBench:[],digest:seal.sealDigest},result,players:[],scheduled:f});
  }`);
+ // Deterministic-equivalent speedup: dispatchSynthetic attaches a per-event
+ // {before,after} full-state digest to its returned `evidence` field. In the
+ // diagnostic forward path (runManagedDay -> dispatchSynthetic, SETTLE_ANNUAL,
+ // transition) that field is never read — only replaySynthetic consumes it,
+ // and that is not on this path. Each digest is serialize(canonical(5888
+ // players))+SHA (~0.5s), two per event, so skipping them removes the single
+ // largest per-event cost without touching state: `result.state`,
+ // `result.status`, receipts and the report's own snapshot digests are
+ // unchanged. Applied to the temporary shadow copy only.
+ return exact(s,
+ ` const before=await digest(state),result=W.dispatch(state,event,prepared);
+ return {...result,evidence:{scope,command:event.id,before,after:await digest(result.state),status:result.status}};`,
+ ` const result=W.dispatch(state,event,prepared);
+ return {...result,evidence:{scope,command:event.id,before:null,after:null,status:result.status}};`);
 }
 // Deterministic-equivalent performance optimization for local diagnostic runs
 // only: replace the async WebCrypto SHA-256 in the stream draw with Node's
