@@ -38,7 +38,31 @@ export function patchCore(s){
  return exact(s,'return new Uint8Array(await root.crypto.subtle.digest("SHA-256",bytes));',
  'return new Uint8Array(__nodeSha256("sha256").update(bytes).digest());');
 }
+// Deterministic-equivalent performance optimizations for local diagnostic runs
+// only, applied to the temporary shadow copy's domain.js:
+//  (A) replace structuredClone(state) inside the optimistic transaction with an
+//      exact recursive deep clone over the plain-data/bigint state graph (no
+//      Date/Map/Set is ever persisted in state), producing bit-identical values;
+//  (B) validate player owner/affiliation against a precomputed club-id Set
+//      instead of an O(players*clubs) linear .some() scan — same booleans.
+// Neither changes any serialized value or state digest; only wall time. The
+// canonical serializer sorts object keys, so clone key order is irrelevant.
+export function patchDomain(s){
+ s="function __ecov2FastClone(x){if(x===null||typeof x!=='object')return x;if(Array.isArray(x)){const n=x.length,r=new Array(n);for(let i=0;i<n;i++)r[i]=__ecov2FastClone(x[i]);return r;}const r={};for(const k in x)if(Object.prototype.hasOwnProperty.call(x,k))r[k]=__ecov2FastClone(x[k]);return r;}\n"+s;
+ s=exact(s,'const draft=structuredClone(state);const effect=reducer(draft,event);',
+  'const draft=__ecov2FastClone(state);const effect=reducer(draft,event);');
+ return exact(s,'for(const p of s.players){need(p.owner===null||s.clubs.some(c=>c.id===p.owner),"owner");need(p.sportingClub===null||s.clubs.some(c=>c.id===p.sportingClub),"affiliation");need(!p.registered||p.sportingClub!==null,"registration");}',
+  'const __clubIds=new Set(s.clubs.map(c=>c.id));for(const p of s.players){need(p.owner===null||__clubIds.has(p.owner),"owner");need(p.sportingClub===null||__clubIds.has(p.sportingClub),"affiliation");need(!p.registered||p.sportingClub!==null,"registration");}');
+}
 export function patchLifecycle(s){
+ s=exact(s,` const draft=structuredClone(state);draft.lastAt=event.at;draft.lastOrder=event.order;
+ // Use the closed reducer, never a caller-provided function or claimed cash effect.
+ const result=E.transact(state,event,work=>{
+  Object.assign(work,draft);`,
+ ` // The optimistic transaction already deep-clones state into \`work\`; set the two
+ // receipt-order fields on it directly instead of taking a second full clone.
+ const result=E.transact(state,event,work=>{
+  work.lastAt=event.at;work.lastOrder=event.order;`);
  s=exact(s,'need(s.scope===scope&&s.version===cfg.version&&cfg.historicalSeeds.concat(cfg.newSeeds).includes(s.seed),"synthetic authority");',
  `need(s.scope===scope&&s.version===cfg.version&&cfg.version==='${VERSION}'&&cfg.historicalSeeds.concat(cfg.newSeeds).includes(s.seed),"diagnostic authority");`);
  return exact(s,'if(r.kind==="played-outcome-only")return hold("ordinary Sporting A3 absent; no compliant integrated result advancement");',
@@ -86,7 +110,7 @@ export async function materializeDiagnosticShadow(expected){
   const manifest={...evidence.manifest,version:VERSION,candidate:MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
   const json=JSON.stringify(manifest,null,2)+'\n';
   const patches={'manifest.json':json,'config.js':'globalThis.ECOV2_CONFIG_JSON = '+JSON.stringify(json)+';\n'};
-  for(const [name,fn] of Object.entries({'core.js':patchCore,'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
+  for(const [name,fn] of Object.entries({'core.js':patchCore,'domain.js':patchDomain,'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
    patches[name]=fn(await readFile(join(root,name),'utf8'));
   }
   const sources={};
