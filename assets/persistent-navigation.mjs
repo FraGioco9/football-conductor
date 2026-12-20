@@ -274,9 +274,13 @@ export function competitionDocumentIdentity(incoming,path,origin=null){
      !(href===base+'/'||origin&&href===origin+base+'/'))throw Error('Wrong competition document identity');
   return id;
 }
-export function stripCompetitionDirectoryBootstrap(node){
-  // These two canonical directory bootstraps are never executed from fetched HTML.
-  const scripts=[...node.querySelectorAll('script')];
+export function stripCompetitionDirectoryBootstrap(incoming,node){
+  // Template parsing flattens the document head into the inert fragment.
+  // Only the canonical top-level pair before the shell may be stripped.
+  const shell=incoming.querySelector('.fc-career-shell');
+  const scripts=[...incoming.querySelectorAll('script[data-coefficient-first-paint],script[src="/assets/competition-coefficient-views.mjs"]')];
+  if(!shell||node.querySelector('script')||scripts.some(script=>script.parentNode!==incoming||!(script.compareDocumentPosition(shell)&4)))
+    throw Error('Unexpected competition directory bootstrap');
   const firstPaint="(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();";
   if(scripts.length!==2||scripts[0].attributes.length!==1||
      scripts[0].getAttribute('data-coefficient-first-paint')!==''||scripts[0].textContent!==firstPaint||
@@ -363,7 +367,7 @@ function readPage(doc, html, url) {
   if(!title||typeof description!=='string')throw Error('Missing document metadata');
   const content=sections.map(node=>{
     if(sharedHidden.has(node.id))return {id:node.id,node:null};
-    if(spec.divisionLogos&&node.id===spec.id)stripCompetitionDirectoryBootstrap(node);
+    if(spec.divisionLogos&&node.id===spec.id)stripCompetitionDirectoryBootstrap(incoming,node);
     if(spec.competitionDetail&&node.id===spec.id)stripCompetitionBootstrap(node,competitionId,url.origin);
     if(spec.clubDetail&&node.id===spec.id){
       const scripts=[...node.querySelectorAll('script')];

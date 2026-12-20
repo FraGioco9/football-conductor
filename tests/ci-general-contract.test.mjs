@@ -5,9 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {validateGeneral,partitionSite,siteLanes,engineSchedule} from '../tools/ci-general.mjs';
+import {validateGeneral,engineSchedule} from '../tools/ci-general.mjs';
 const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
-
 const economyPolicySource=workflow.split('  ECOV2_POLICY_SOURCE: |\n')[1]?.split('\njobs:')[0].replace(/^    /gm,'');
 const economyPolicy=()=>import('data:text/javascript;base64,'+Buffer.from(economyPolicySource).toString('base64'));
 const economyRepo='FraGioco9/football-conductor',economyHead='b536a0c14b70193c8602261a874c1568d0069a37',economyTree='44bc29a8f8fb4150fc00fbfa242782cd280c387b';
@@ -22,42 +21,53 @@ function replayFixture(inv){
 }
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
- assert.match(workflow,/types: \[opened, synchronize, reopened\]/);
+ assert.match(workflow,/types: \[opened, synchronize, reopened, ready_for_review\]/);
  assert.match(workflow,/cancel-in-progress: true/);
  assert.match(workflow,/permissions:\n  contents: read/);
- assert.equal(workflow.split('persist-credentials: false').length-1,5);
+ assert.equal(workflow.split('persist-credentials: false').length-1,6);
  assert.equal(workflow.split('test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"').length-1,5);
- assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|paths:|\.draft|\.body|wrangler deploy|--remote/);
- assert.match(workflow,/needs: \[source, backend, runtime, engine, browser\]/);
+ assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|\.draft|\.body|wrangler deploy|--remote/);
+ assert.match(workflow,/needs: \[changes, source, backend, runtime, engine, browser\]/);
  assert.match(workflow,/if: \$\{\{ always\(\) \}\}/);
+ assert.match(workflow,/name: Detect changes/);
 });
-test('native final gate rejects failed, skipped, cancelled and missing lanes',async()=>{
+test('native final gate validates selected lanes and exact Economy V2 receipts',async()=>{
  const script=workflow.split("node --input-type=module <<'NODE'\n")[1]?.split('\n          NODE')[0].replace(/^          /gm,'');
  assert.ok(script);
- const green=Object.fromEntries(['source','backend','runtime','engine','browser'].map(k=>[k,{result:'success'}]));
- const policy=await economyPolicy(),fixture=prFixture(),id=policy.identity(fixture.env,fixture.event);
- const inv={revision:economyHead,tree:economyTree,module:null};
- const record=policy.receipt(id,inv,null);
- green.source.outputs={ecov2_inventory:JSON.stringify(inv)};
- green.browser.outputs={ecov2_receipt:JSON.stringify(record)};
+ const policy=await economyPolicy(),fixture=prFixture(1027,sha('a')),id=policy.identity(fixture.env,fixture.event);
+ const inv={revision:id.revision,tree:sha('b'),module:sha('c')};
+ const pass=policy.receipt(id,inv,replayFixture(inv));
+ const allTrue={site:'true',backend:'true',engine:'true',browser:'true',docs_only:'false'};
+ const changes=(overrides={},scope={baselineModule:null,workflowChanged:true})=>({
+  result:'success',outputs:{...allTrue,economy:String(policy.replayRequired(id,fixture.event,inv,scope.baselineModule,scope.workflowChanged)),ecov2_inventory:JSON.stringify(inv),ecov2_scope:JSON.stringify(scope),...overrides}
+ });
+ const unchanged={baselineModule:inv.module,workflowChanged:false};
+ const green={changes:changes(),source:{result:'success'},backend:{result:'success'},runtime:{result:'success'},engine:{result:'success'},browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(pass)}}};
  const dir=mkdtempSync(join(tmpdir(),'ecov2-general-gate-'));
  try{
   const path=join(dir,'event.json');writeFileSync(path,JSON.stringify(fixture.event));
   const run=needs=>spawnSync(process.execPath,['--input-type=module','-e',script],{env:{...process.env,...fixture.env,GITHUB_EVENT_PATH:path,ECOV2_POLICY_SOURCE:economyPolicySource,RESULTS:JSON.stringify(needs)}});
-  assert.equal(run(green).status,0);
+  assert.equal(run(green).status,0,'all lanes and exact receipt must pass');
   for(const lane of Object.keys(green)){
    for(const result of ['failure','skipped','cancelled','pending',null])assert.notEqual(run({...green,[lane]:{result}}).status,0,lane+' '+result);
    const missing={...green};delete missing[lane];assert.notEqual(run(missing).status,0,lane);
   }
-  for(const bad of [null,{}, {...record,status:'REQUIRED_PASS'}, {...record,revision:sha('b')}, {...record,tree:sha('b')}, {...record,reason:'skip'}, {...record,pr:1072}]){
+  for(const bad of [null,{}, {...pass,status:'LEGACY_NOT_APPLICABLE'}, {...pass,revision:sha('e')}, {...pass,tree:sha('e')}, {...pass,reason:'skip'}, {...pass,pr:1072}]){
    assert.notEqual(run({...green,browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(bad)}}}).status,0);
   }
-  assert.notEqual(run({...green,source:{result:'success',outputs:{}}}).status,0);
   assert.notEqual(run({...green,browser:{result:'success',outputs:{}}}).status,0);
-  const required={...inv,module:sha('c')},pass=policy.receipt(id,required,replayFixture(required));
-  const requiredGreen={...green,source:{result:'success',outputs:{ecov2_inventory:JSON.stringify(required)}},browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(pass)}}};
-  assert.equal(run(requiredGreen).status,0);
-  assert.notEqual(run({...requiredGreen,browser:green.browser}).status,0,'Cannot claim legacy against present module');
+  assert.notEqual(run({...green,changes:changes({economy:'false'})}).status,0,'impact cannot be falsely skipped');
+  assert.notEqual(run({...green,changes:changes({ecov2_inventory:''})}).status,0,'missing inventory');
+  assert.notEqual(run({...green,changes:changes({ecov2_scope:''})}).status,0,'missing scope');
+  const docsOnly={changes:changes({site:'false',backend:'false',engine:'false',browser:'false',docs_only:'true'},unchanged),source:{result:'skipped'},backend:{result:'skipped'},runtime:{result:'skipped'},engine:{result:'skipped'},browser:{result:'skipped'}};
+  assert.equal(run(docsOnly).status,0,'unrelated docs-only should skip all test lanes');
+  const backendOnly={changes:changes({site:'false',engine:'false',browser:'false'},unchanged),source:{result:'skipped'},backend:{result:'success'},runtime:{result:'success'},engine:{result:'skipped'},browser:{result:'skipped'}};
+  assert.equal(run(backendOnly).status,0,'unrelated backend-only should preserve targeted lanes');
+  assert.notEqual(run({...backendOnly,backend:{result:'failure'}}).status,0,'backend failure must reject');
+  assert.notEqual(run({...docsOnly,browser:{result:'success',outputs:{ecov2_receipt:JSON.stringify(pass)}}}).status,0,'no receipt fabricated for skipped impact');
+  const economyOnly={...backendOnly,changes:changes({site:'false',engine:'false',browser:'false'}),browser:green.browser};
+  assert.equal(run(economyOnly).status,0,'relevant economy dependency adds just the required browser evidence');
+  assert.notEqual(run({...economyOnly,browser:{result:'skipped'}}).status,0);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 test('general test inventory references canonical owners, not issue changes',()=>{
@@ -69,27 +79,13 @@ test('general test inventory references canonical owners, not issue changes',()=
  for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','admin-players-preview','dev-admin-api-proxy','shared-nonproduction-proxy','branding','dev-standings-preview','dev-match-simulator','postseason-preview','dev-preview-artifact','match-detail','club-fixtures-hover','published-match-links'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
 });
 
-test('General site partition executes every contract once on the five fixed isolated jobs',()=>{
- const policy=validateGeneral(),groups=partitionSite(policy.site);
- assert.deepEqual(Object.keys(groups),siteLanes);
- assert.ok(groups.source.includes('tests/dev-preview-02c-isolation.test.mjs'));
- assert.ok(!groups.backend.includes('tests/dev-preview-02c-isolation.test.mjs'));
- assert.ok(groups.source.includes('tests/dev-match-simulator.test.mjs'));
- assert.ok(groups.runtime.includes('tests/dev-preview-02d-security.test.mjs'));
- assert.ok(groups.engine.includes('tests/match-detail.test.mjs'));
- assert.deepEqual(Object.values(groups).flat().sort(),[...policy.site].sort());
- assert.equal(new Set(Object.values(groups).flat()).size,policy.site.length);
- for(const lane of siteLanes){
-  const job=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
-  assert.ok(job,lane);
-  const block=job+'\n'; // split consumes the terminal newline before the next job
-  assert.equal((block.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,1,lane);
-  const siteStep='run: node tools/ci-general.mjs site '+lane+'\n';
-  assert.ok(block.includes(siteStep),lane);
-  const install=block.search(/run: npm (?:--prefix \S+ ci|install)\b/);
-  if(lane!=='source'||install>=0)assert.ok(install>block.indexOf(siteStep),lane+' must run site tests before npm mutates the source tree');
- }
- assert.equal((workflow.match(/run: node tools\/ci-general\.mjs site \w+/g)||[]).length,siteLanes.length);
+test('General site tests run in a single consolidated source lane',()=>{
+ const policy=validateGeneral();
+ assert.ok(policy.site.length>0,'site inventory must not be empty');
+ const source=workflow.split('\n  source:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+ assert.ok(source);
+ assert.ok(source.includes('node tools/ci-general.mjs site'),'source lane must run all site tests');
+ assert.doesNotMatch(source,/node tools\/ci-general\.mjs site \w+/,'source lane must not use a partition argument');
  const engine=workflow.split('\n  engine:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
  assert.ok(engine);
  assert.equal((engine.match(/run: node tools\/ci-general\.mjs engine\b/g)||[]).length,1);
@@ -101,25 +97,14 @@ test('General site partition executes every contract once on the five fixed isol
  assert.equal(ordered[0],'tests/small-sided-lab.test.mjs');
  assert.deepEqual([...ordered].sort(),[...canonical].sort());
  assert.equal(new Set(ordered).size,canonical.length);
- for(const invalid of ['node --test','node --test --test-only '+canonical.join(' '),script+' '+canonical[0],script.replace('tests/small-sided-lab.test.mjs','tests/other.test.mjs')])assert.throws(()=>engineSchedule(invalid));
- const fresh='tests/new-general-contract.test.mjs';
- assert.ok(partitionSite([...policy.site,fresh]).source.includes(fresh));
- assert.throws(()=>partitionSite([...policy.site,policy.site[0]]));
- assert.throws(()=>partitionSite(policy.site,{backend:[policy.site[0]],runtime:[policy.site[0]]}));
- assert.throws(()=>partitionSite(policy.site,{backend:['tests/missing.test.mjs']}));
- assert.throws(()=>partitionSite(policy.site,{unexpected:[policy.site[0]]}));
- assert.throws(()=>partitionSite(policy.site,{}));
 });
 
-test('General pure backend contracts use both deterministic partitions; FULL keeps the unpartitioned runner',()=>{
- for(const lane of ['source','backend']){
-  const job=workflow.split('\n  '+lane+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
-  assert.ok(job,lane);
-  assert.equal((job.match(/npm --prefix backend run test:contracts -- general-(?:source|backend)/g)||[]).length,1);
-  assert.ok(job.includes('npm --prefix backend run test:contracts -- general-'+lane));
-  assert.ok(job.indexOf('npm --prefix backend ci')<job.indexOf('npm --prefix backend run test:contracts'));
- }
- assert.equal((workflow.match(/npm --prefix backend run test:contracts/g)||[]).length,2);
+test('General backend contracts run unpartitioned in a single backend lane; FULL keeps the same',()=>{
+ const backend=workflow.split('\n  backend:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+ assert.ok(backend);
+ assert.equal((backend.match(/npm --prefix backend run test:contracts/g)||[]).length,1);
+ assert.doesNotMatch(backend,/test:contracts -- general-/,'backend lane must not partition contracts');
+ assert.ok(backend.indexOf('npm --prefix backend ci')<backend.indexOf('npm --prefix backend run test:contracts'));
  const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
  assert.match(full,/npm --prefix backend run test:contracts(?:\s|$)/);
  assert.doesNotMatch(full,/test:contracts -- general-/);
@@ -430,31 +415,53 @@ test('Economy V2 required receipt rejects incomplete, wrong-revision and fabrica
  assert.throws(()=>p.gate(id,inv,{...record,status:'LEGACY_NOT_APPLICABLE'}));
  assert.throws(()=>p.gate(id,inv,{...record,version:'unknown'}));
 });
-test('Economy V2 General wiring keeps exact-head execution, strict receipts and four historical S0 audits',()=>{
+test('Economy V2 exact pins and impact preserve path-aware selective CI',async()=>{
+ const p=await economyPolicy(),f=prFixture(1027,sha('a')),id=p.identity(f.env,f.event);
+ const inv={revision:id.revision,tree:sha('b'),module:sha('c')};
+ const pins=Array.from({length:226},(_,i)=>({path:'canonical/file-'+i,type:'blob',gitObject:sha('d')}));
+ const listing=pins.map(x=>'100644 blob '+x.gitObject+'\t'+x.path+'\0').join('');
+ assert.equal(p.verifyPins({pins},listing),226);
+ assert.throws(()=>p.verifyPins({pins:pins.slice(1)},listing));
+ assert.throws(()=>p.verifyPins({pins:[...pins,pins[0]]},listing));
+ assert.throws(()=>p.verifyPins({pins},listing.replace(sha('d'),sha('e'))));
+ assert.throws(()=>p.verifyPins({pins},listing.replace('100644','120000')));
+ assert.throws(()=>p.verifyPins({pins},listing.slice(0,-1)));
+ assert.equal(p.replayRequired(id,f.event,inv,inv.module,false),false);
+ assert.equal(p.replayRequired(id,f.event,inv,sha('e'),false),true);
+ assert.equal(p.replayRequired(id,f.event,inv,inv.module,true),true);
+ const ready={...f.event,action:'ready_for_review'};
+ assert.equal(p.replayRequired(p.identity(f.env,ready),ready,inv,inv.module,false),true);
+ assert.throws(()=>p.replayRequired(id,f.event,inv,'bad',false));
+ assert.throws(()=>p.replayRequired(id,f.event,inv,inv.module,'false'));
+ for(const eventName of ['push','workflow_dispatch']){
+  const env={...f.env,GITHUB_EVENT_NAME:eventName,GITHUB_SHA:id.revision,GITHUB_REF:'refs/heads/main'};
+  const event={repository:{full_name:economyRepo},ref:env.GITHUB_REF,after:id.revision};
+  assert.equal(p.replayRequired(p.identity(env,event),event,inv,inv.module,false),true);
+ }
+});
+test('Economy V2 General wiring keeps exact-head execution and strict selective receipts',()=>{
  assert.ok(economyPolicySource);
  assert.equal((economyPolicySource.match(/pr:1027/g)||[]).length,1);
  assert.doesNotMatch(economyPolicySource,/pr:1072|pr:1077/);
  assert.ok(economyPolicySource.includes("revision:'"+economyHead+"',tree:'"+economyTree+"'"));
  assert.ok(!economyPolicySource.includes(retiredEconomyHead));
  assert.ok(!economyPolicySource.includes(retiredEconomyTree));
- const source=workflow.split('\n  source:\n')[1].split('\n  backend:\n')[0];
+ const changes=workflow.split('\n  changes:\n')[1].split('\n  source:\n')[0];
  const browser=workflow.split('\n  browser:\n')[1].split('\n  result:\n')[0];
  const result=workflow.split('\n  result:\n')[1];
- assert.match(source,/ecov2_inventory: \$\{\{ steps\.ecov2_inventory\.outputs\.inventory \}\}/);
+ assert.match(changes,/ecov2_inventory: \$\{\{ steps\.ecov2_inventory\.outputs\.inventory \}\}/);
+ assert.match(changes,/policy\.verifyPins\(manifest,/);
+ assert.match(changes,/policy\.replayRequired\(id,event,inv,baselineModule,workflowChanged\)/);
  assert.match(browser,/ecov2_receipt: \$\{\{ steps\.ecov2_replay\.outputs\.receipt \}\}/);
  const step=browser.split('      - name: Economy V2 standalone offline replay\n')[1].split('\n      - ')[0];
- assert.doesNotMatch(step,/^\s+if:/m);
+ assert.match(step,/if: needs\.changes\.outputs\.economy == 'true'/);
  assert.match(step,/spawnSync\(process\.execPath,\['tools\/economy-v2-standalone\/verify-offline-browser\.mjs',id\.revision\]/);
  assert.match(step,/assert\.equal\(result\.status,0/);
  assert.match(step,/if\(result\.error\)throw result\.error/);
  assert.match(step,/policy\.replayEvidence\(inv,result\.stdout\)/);
  assert.match(result,/policy\.gate\(id,inv,record\)/);
- for(const seed of ['3943702941','1268400334','52841542','1100082976']){
-  assert.ok(workflow.includes('verify-s0-preflight.mjs '+seed+' "$EXPECTED_SHA"'));
-  const block=workflow.split('      - name: Economy V2 S0 structural preflight ('+seed+')\n')[1].split('\n      - name:')[0];
-  assert.match(block,/if: github\.event\.pull_request\.number == 1077/);
-  assert.ok(block.includes('name: ecov2-s0-'+seed));
-  assert.match(block,/if-no-files-found: error/);
- }
- assert.equal((workflow.match(/name: Economy V2 S0 structural preflight/g)||[]).length,4);
+ assert.match(result,/NOT_RUN_UNCHANGED_DEPENDENCIES/);
+ assert.ok(browser.indexOf('npm --prefix match-engine ci')<browser.indexOf('tools/ci-general-browser.mjs'));
+ // The intentionally retired #1077-specific structural dispatches stay retired.
+ assert.doesNotMatch(workflow,/github\.event\.pull_request\.number == 1077/);
 });

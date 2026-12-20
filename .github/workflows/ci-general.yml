@@ -2,7 +2,7 @@ name: CI — General Checks
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -40,7 +40,7 @@ env:
         assert.equal(p.head?.sha,revision);
         assert.ok(hex40(p.base?.sha));
         assert.equal(env.GITHUB_REF,'refs/pull/'+pr+'/merge');
-        assert.ok(['opened','synchronize','reopened'].includes(event.action));
+        assert.ok(['opened','synchronize','reopened','ready_for_review'].includes(event.action));
       }else if(eventName==='push'){
         assert.equal(env.GITHUB_REF,'refs/heads/main');
         assert.equal(event.ref,env.GITHUB_REF);
@@ -131,11 +131,147 @@ env:
       assert.ok(record&&typeof record==='object','Missing Economy V2 receipt');
       assert.deepEqual(record,receipt(id,inv,record.evidence),'Economy V2 receipt mismatch');
     }
+    // Exact applicability is checked even when an unrelated change skips replay.
+    // A changed pinned dependency must be reflected in the standalone manifest.
+    export function verifyPins(manifest,listing){
+      assert.ok(Array.isArray(manifest?.pins)&&manifest.pins.length>=226,'Missing canonical Economy V2 pins');
+      assert.equal(typeof listing,'string');
+      assert.ok(listing.endsWith('\0'));
+      const entries=new Map();
+      for(const row of listing.slice(0,-1).split('\0')){
+        const match=/^([0-7]{6}) (blob|tree|commit) ([a-f0-9]{40})\t([\s\S]+)$/.exec(row);
+        assert.ok(match,'Invalid Git tree entry');
+        assert.ok(!entries.has(match[4]),'Duplicate Git tree entry');
+        entries.set(match[4],{mode:match[1],type:match[2],gitObject:match[3]});
+      }
+      const paths=new Set();
+      for(const pin of manifest.pins){
+        assert.ok(typeof pin.path==='string'&&/^[A-Za-z0-9_.\/-]+$/.test(pin.path)&&pin.path.split('/').every(part=>part&&part!=='.'&&part!=='..'));
+        assert.ok(!paths.has(pin.path),'Duplicate Economy V2 pin');
+        paths.add(pin.path);
+        assert.ok(['blob','tree'].includes(pin.type)&&hex40(pin.gitObject));
+        const actual=entries.get(pin.path);
+        assert.ok(actual&&actual.type===pin.type&&actual.gitObject===pin.gitObject&&(pin.type==='tree'?actual.mode==='040000':['100644','100755'].includes(actual.mode)),'Economy V2 pin mismatch: '+pin.path);
+      }
+      return paths.size;
+    }
+    export function replayRequired(id,event,inv,baselineModule,workflowChanged){
+      const mode=applicability(id,inv);
+      assert.ok(baselineModule===null||hex40(baselineModule),'Invalid baseline module');
+      assert.equal(typeof workflowChanged,'boolean');
+      return mode==='LEGACY_NOT_APPLICABLE'||id.event!=='pull_request'||event.action==='ready_for_review'||inv.module!==baselineModule||workflowChanged;
+    }
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      site: ${{ steps.filter.outputs.site }}
+      backend: ${{ steps.filter.outputs.backend }}
+      engine: ${{ steps.filter.outputs.engine }}
+      browser: ${{ steps.filter.outputs.browser }}
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+      ecov2_inventory: ${{ steps.ecov2_inventory.outputs.inventory }}
+      ecov2_scope: ${{ steps.ecov2_inventory.outputs.scope }}
+      economy: ${{ steps.ecov2_inventory.outputs.required }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changed paths
+        id: filter
+        run: |
+          # Push to main, workflow_dispatch, or ready_for_review → run everything
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.action }}" = "ready_for_review" ]; then
+            for key in site backend engine browser; do
+              echo "$key=true" >> "$GITHUB_OUTPUT"
+            done
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          CHANGED=$(git diff --name-only "$BASE_SHA"..."$EXPECTED_SHA")
+
+          SITE=false
+          BACKEND=false
+          ENGINE=false
+          BROWSER=false
+          DOCS_ONLY=true
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              docs/*|README.md|CLAUDE.md|AGENTS.md|LICENSE*|CHANGELOG*|*.md)
+                # Pure documentation — no lane triggered
+                # (backend/docs-* is caught by backend/* below)
+                case "$file" in backend/*) BACKEND=true; DOCS_ONLY=false ;; esac
+                ;;
+              .github/workflows/*|tools/ci-*)
+                # CI infrastructure — conservative, run everything
+                SITE=true; BACKEND=true; ENGINE=true; BROWSER=true; DOCS_ONLY=false ;;
+              backend/*)
+                BACKEND=true; DOCS_ONLY=false ;;
+              match-engine/*)
+                ENGINE=true; DOCS_ONLY=false ;;
+              tests/*browser*|tests/int24-browser*|tools/ci-general-browser*|tools/*browser*)
+                BROWSER=true; DOCS_ONLY=false ;;
+              tests/*|templates/*|tools/generate-*|assets/*|data/*)
+                SITE=true; DOCS_ONLY=false ;;
+              *.html|*.css)
+                SITE=true; BROWSER=true; DOCS_ONLY=false ;;
+              *)
+                # Unknown path — conservative, run everything
+                SITE=true; BACKEND=true; ENGINE=true; BROWSER=true; DOCS_ONLY=false ;;
+            esac
+          done <<< "$CHANGED"
+
+          echo "site=$SITE" >> "$GITHUB_OUTPUT"
+          echo "backend=$BACKEND" >> "$GITHUB_OUTPUT"
+          echo "engine=$ENGINE" >> "$GITHUB_OUTPUT"
+          echo "browser=$BROWSER" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Economy V2 exact-tree applicability and impact
+        id: ecov2_inventory
+        run: |
+          node --input-type=module <<'ECOV2_INVENTORY'
+          import assert from 'node:assert/strict';
+          import {readFileSync,appendFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
+          const id=policy.identity(process.env,event);
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+          const inv=policy.inventory(id,git('rev-parse','HEAD').trim(),git('rev-parse','HEAD^{tree}').trim(),git('ls-tree','-z','HEAD','--','tools/economy-v2-standalone'));
+          const mode=policy.applicability(id,inv);
+          if(mode==='REQUIRED'){
+            policy.trackedFiles(git('ls-tree','-r','-z','HEAD','--','tools/economy-v2-standalone'));
+            const manifest=JSON.parse(git('show','HEAD:tools/economy-v2-standalone/manifest.json'));
+            const pins=policy.verifyPins(manifest,git('ls-tree','-r','-t','-z','HEAD'));
+            console.log('ECOV2_PIN_PREFLIGHT '+JSON.stringify({revision:id.revision,tree:inv.tree,pins}));
+          }
+          let baselineModule=null,workflowChanged=true;
+          if(id.event==='pull_request'){
+            const base=git('merge-base',event.pull_request.base.sha,id.revision).trim();
+            assert.match(base,/^[a-f0-9]{40}$/);
+            const baseTree=git('rev-parse',base+'^{tree}').trim();
+            const baseline=policy.inventory({...id,revision:base},base,baseTree,git('ls-tree','-z',base,'--','tools/economy-v2-standalone'));
+            baselineModule=baseline.module;
+            workflowChanged=git('ls-tree','-z',base,'--','.github/workflows/ci-general.yml')!==git('ls-tree','-z','HEAD','--','.github/workflows/ci-general.yml');
+          }
+          const scope={baselineModule,workflowChanged};
+          const required=policy.replayRequired(id,event,inv,baselineModule,workflowChanged);
+          appendFileSync(process.env.GITHUB_OUTPUT,'inventory='+JSON.stringify(inv)+'\n'+'scope='+JSON.stringify(scope)+'\n'+'required='+String(required)+'\n');
+          ECOV2_INVENTORY
+
   source:
     name: General source and site
-    outputs:
-      ecov2_inventory: ${{ steps.ecov2_inventory.outputs.inventory }}
+    needs: [changes]
+    if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -152,19 +288,6 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Verify Economy V2 exact-tree applicability
-        id: ecov2_inventory
-        run: |
-          node --input-type=module <<'ECOV2_INVENTORY'
-          import {readFileSync,appendFileSync} from 'node:fs';
-          import {execFileSync} from 'node:child_process';
-          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
-          const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
-          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024});
-          const inv=policy.inventory(id,git('rev-parse','HEAD').trim(),git('rev-parse','HEAD^{tree}').trim(),git('ls-tree','-z','HEAD','--','tools/economy-v2-standalone'));
-          policy.applicability(id,inv);
-          appendFileSync(process.env.GITHUB_OUTPUT,'inventory='+JSON.stringify(inv)+'\n');
-          ECOV2_INVENTORY
       - name: Discover test ownership
         run: node tools/ci-discovery.mjs
       - name: Check tracked frontend syntax and generated pages
@@ -172,76 +295,12 @@ jobs:
           node tools/ci-general.mjs syntax
           node tools/generate-app-pages.mjs --check
       - name: General site contracts
-        run: node tools/ci-general.mjs site source
-      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
-      - name: General backend contracts — deterministic career
-        run: npm --prefix backend run test:contracts -- general-source
-      - name: Economy V2 S0 structural preflight (3943702941)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 3943702941 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-3943702941.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-3943702941
-          path: ${{ runner.temp }}/ecov2-s0-3943702941.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Economy V2 S0 structural preflight (1268400334)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1268400334 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1268400334.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-1268400334
-          path: ${{ runner.temp }}/ecov2-s0-1268400334.json
-          if-no-files-found: error
-          retention-days: 7
+        run: node tools/ci-general.mjs site
+
   backend:
     name: General backend contracts and migrations
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Verify exact source
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-      - name: General site contracts — publication
-        run: node tools/ci-general.mjs site backend
-      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
-      - run: npm --prefix backend run typecheck
-      - run: npm --prefix backend run test:contracts -- general-backend
-      - run: node --test backend/tests/import-graph.test.mjs
-      - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
-      - name: RF-04 offline rollback floor reproducibility
-        run: node --experimental-strip-types backend/tools/rf04-floor-evidence.mts
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && hashFiles('rf04-floor-evidence/report.json') != '' }}
-        with:
-          name: rf04-floor-evidence
-          path: rf04-floor-evidence/
-          if-no-files-found: error
-          retention-days: 7
-      - name: Economy V2 S0 structural preflight (52841542)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 52841542 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-52841542.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-52841542
-          path: ${{ runner.temp }}/ecov2-s0-52841542.json
-          if-no-files-found: error
-          retention-days: 7
-  runtime:
-    name: General local Worker and data integrity
+    needs: [changes]
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -258,25 +317,51 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: General site contracts — environment isolation
-        run: node tools/ci-general.mjs site runtime
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - run: npm --prefix backend run typecheck
+      - run: npm --prefix backend run test:contracts
+      - run: node --test backend/tests/import-graph.test.mjs
+      - run: python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
+      - name: RF-04 offline rollback floor reproducibility
+        run: node --experimental-strip-types backend/tools/rf04-floor-evidence.mts
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('rf04-floor-evidence/report.json') != '' }}
+        with:
+          name: rf04-floor-evidence
+          path: rf04-floor-evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  runtime:
+    name: General local Worker and data integrity
+    needs: [changes]
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - name: Local API, authorization and data contracts
         run: node tools/ci-general.mjs runtime
       - name: GEN-04 full local formation backfill rehearsal
         run: node --experimental-strip-types --test backend/tests/formation-backfill-world.test.mts
-      - name: Economy V2 S0 structural preflight (1100082976)
-        if: github.event.pull_request.number == 1077
-        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs 1100082976 "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-1100082976.json"
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && github.event.pull_request.number == 1077 }}
-        with:
-          name: ecov2-s0-1100082976
-          path: ${{ runner.temp }}/ecov2-s0-1100082976.json
-          if-no-files-found: error
-          retention-days: 7
+
   engine:
     name: General match engine
+    needs: [changes]
+    if: needs.changes.outputs.engine == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -293,13 +378,14 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: match-engine/package-lock.json
-      - name: General site contracts — match presentation and simulation
-        run: node tools/ci-general.mjs site engine
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
       - name: General match engine — canonical priority scheduling
         run: node tools/ci-general.mjs engine
+
   browser:
     name: General desktop browser
+    needs: [changes]
+    if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true' || needs.changes.outputs.economy == 'true'
     outputs:
       ecov2_receipt: ${{ steps.ecov2_replay.outputs.receipt }}
     runs-on: ubuntu-24.04
@@ -324,15 +410,16 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: General site contracts — protected presentation
-        run: node tools/ci-general.mjs site browser
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
+        if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true'
       - name: Local navigation, rendering, account access and isolated player reset
+        if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true'
         run: node --experimental-strip-types tools/ci-general-browser.mjs
       - name: Economy V2 standalone offline replay
         id: ecov2_replay
+        if: needs.changes.outputs.economy == 'true'
         run: |
           node --input-type=module <<'ECOV2_REPLAY'
           import assert from 'node:assert/strict';
@@ -382,28 +469,74 @@ jobs:
           path: general-browser-artifacts/crest-uniformity/
           if-no-files-found: error
           retention-days: 7
+
   result:
     name: CI Result
-    needs: [source, backend, runtime, engine, browser]
+    needs: [changes, source, backend, runtime, engine, browser]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require actual success from every lane
+      - name: Evaluate lane results
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           const needs = JSON.parse(process.env.RESULTS);
-          const expected = ['backend','browser','engine','runtime','source'];
-          assert.deepEqual(Object.keys(needs).sort(), expected);
-          for (const name of expected) assert.equal(needs[name].result, 'success', name);
-          import {readFileSync} from 'node:fs';
+
+          assert.deepEqual(Object.keys(needs).sort(),['backend','browser','changes','engine','runtime','source']);
+          const changes = needs.changes;
+          assert.equal(changes.result, 'success', 'Change detection must succeed');
+          for(const key of ['site','backend','engine','browser','docs_only','economy'])assert.ok(['true','false'].includes(changes.outputs?.[key]),'Invalid change output: '+key);
+          const {readFileSync}=await import('node:fs');
           const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
-          const id=policy.identity(process.env,JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));
-          const inv=JSON.parse(needs.source.outputs.ecov2_inventory);
-          const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
-          policy.gate(id,inv,record);
-          console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
+          const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+          const id=policy.identity(process.env,event);
+          const inv=JSON.parse(changes.outputs.ecov2_inventory);
+          const scope=JSON.parse(changes.outputs.ecov2_scope);
+          assert.deepEqual(Object.keys(scope).sort(),['baselineModule','workflowChanged']);
+          const economy=policy.replayRequired(id,event,inv,scope.baselineModule,scope.workflowChanged);
+          assert.equal(changes.outputs.economy,String(economy),'Economy V2 impact mismatch');
+
+          const lanes = {
+            source:  changes.outputs.site === 'true',
+            backend: changes.outputs.backend === 'true',
+            runtime: changes.outputs.backend === 'true',
+            engine:  changes.outputs.engine === 'true',
+            browser: changes.outputs.browser === 'true' || changes.outputs.site === 'true' || economy,
+          };
+
+          const ran = [], skipped = [];
+          for (const [name, required] of Object.entries(lanes)) {
+            const result = needs[name]?.result;
+            if (required) {
+              assert.equal(result, 'success', `Required lane "${name}" did not succeed (got: ${result})`);
+              ran.push(name);
+            } else {
+              assert.ok(
+                result === 'skipped' || result === 'success',
+                `Unexpected state for skipped lane "${name}": ${result}`
+              );
+              skipped.push(name);
+            }
+          }
+
+          if(economy){
+            const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
+            policy.gate(id,inv,record);
+            console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
+          }else{
+            assert.ok(!needs.browser.outputs?.ecov2_receipt,'Unexpected receipt for unchanged Economy V2 inputs');
+            console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:'NOT_RUN_UNCHANGED_DEPENDENCIES'}));
+          }
+          const docsOnly = changes.outputs.docs_only === 'true' && !economy;
+          console.log(JSON.stringify({ docsOnly, ran, skipped }));
+          if (docsOnly) {
+            assert.deepEqual(ran, [], 'Docs-only PR should not run any lane');
+            console.log('CI PASS — documentation only, no test lanes required.');
+          } else {
+            assert.ok(ran.length > 0, 'Non-docs PR must run at least one lane');
+            console.log(`CI PASS — ${ran.length} lane(s) succeeded: ${ran.join(', ')}.`);
+          }
           NODE

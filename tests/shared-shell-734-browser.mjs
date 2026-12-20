@@ -335,6 +335,35 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
    if(!authorized)await page.locator('#shell-menu').click();
    await page.locator('#app-nav-dashboard').click();
    await assertPersistent('/dashboard');
+   // NAV-PERSIST-01: an explicit query deep link must use the same inert document
+   // and retain its view/scope on history traversal, without executing the head.
+   await page.evaluate(()=>{
+    const link=document.createElement('a');
+    link.id='qa-coefficient-deep-link';
+    link.href='/competitions?view=country-coefficients';
+    link.textContent='Coefficient rankings';
+    document.querySelector('#app-dashboard').prepend(link);
+   });
+   await page.locator('#qa-coefficient-deep-link').click();
+   await assertPersistent('/competitions');
+   const assertCoefficientScope=async scope=>page.waitForFunction(scope=>
+    document.documentElement.dataset.coefficientView==='coefficients'&&
+    document.documentElement.dataset.coefficientScope===scope&&
+    !document.getElementById('coefficient-rankings').hidden&&
+    document.getElementById('competition-catalogue').hidden,scope);
+   await assertCoefficientScope('countries');
+   assert.equal(new URL(page.url()).searchParams.get('view'),'country-coefficients');
+   await page.locator('[data-coefficient-scope="clubs"]').click();
+   await assertCoefficientScope('clubs');
+   await page.goBack({waitUntil:'commit',timeout:30000});
+   await assertCoefficientScope('countries');
+   await page.goBack({waitUntil:'commit',timeout:30000});
+   await assertPersistent('/dashboard');
+   await page.goForward({waitUntil:'commit',timeout:30000});
+   await assertPersistent('/competitions');
+   await assertCoefficientScope('countries');
+   await page.goBack({waitUntil:'commit',timeout:30000});
+   await assertPersistent('/dashboard');
    // All eighteen canonical competition logos (16 domestic + 2 international)
    // must mount before commit and remain present on a Back/Forward return.
    if(!authorized)await page.locator('#shell-menu').click();
@@ -358,22 +387,32 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
    const bootstrapGuards=await page.evaluate(async()=>{
     const {stripCompetitionDirectoryBootstrap}=await import('/assets/persistent-navigation.mjs');
     const html=await (await fetch('/competitions')).text();
-    const make=()=>new DOMParser().parseFromString(html,'text/html').getElementById('app-divisions');
-    const good=make();stripCompetitionDirectoryBootstrap(good);
+    const make=()=>{const template=document.createElement('template');template.innerHTML=html;return template.content;};
+    const section=root=>root.querySelector('#app-divisions');
+    const first=root=>root.querySelector('script[data-coefficient-first-paint]');
+    const module=root=>root.querySelector('script[src="/assets/competition-coefficient-views.mjs"]');
+    const good=make();stripCompetitionDirectoryBootstrap(good,section(good));
     const rejected=[];
     for(const mutate of [
-     node=>node.querySelector('script').textContent+='/* altered */',
-     node=>node.querySelector('script[src]').setAttribute('src','/assets/unreviewed.mjs'),
-     node=>node.querySelector('script').setAttribute('onload','void 0'),
-     node=>node.append(node.ownerDocument.createElement('script')),
-     node=>node.querySelector('script').remove()
+     root=>first(root).textContent+='/* altered */',
+     root=>module(root).setAttribute('src','/assets/unreviewed.mjs'),
+     root=>first(root).setAttribute('onload','void 0'),
+     root=>module(root).setAttribute('type','text/javascript'),
+     root=>module(root).textContent='/* altered */',
+     root=>section(root).append(document.createElement('script')),
+     root=>first(root).remove(),
+     root=>module(root).remove(),
+     root=>root.append(first(root).cloneNode(true)),
+     root=>root.append(module(root).cloneNode(true)),
+     root=>section(root).append(first(root)),
+     root=>root.append(module(root))
     ]){
-     const node=make();mutate(node);
-     try{stripCompetitionDirectoryBootstrap(node);rejected.push(false);}catch{rejected.push(true);}
+     const root=make();mutate(root);
+     try{stripCompetitionDirectoryBootstrap(root,section(root));rejected.push(false);}catch{rejected.push(true);}
     }
-    return {remaining:good.querySelectorAll('script').length,rejected};
+    return {remaining:good.querySelectorAll('script[data-coefficient-first-paint],script[src="/assets/competition-coefficient-views.mjs"]').length,rejected};
    });
-   assert.deepEqual(bootstrapGuards,{remaining:0,rejected:[true,true,true,true,true]},'Only the exact canonical directory bootstraps may be stripped');
+   assert.deepEqual(bootstrapGuards,{remaining:0,rejected:Array(12).fill(true)},'Only the exact canonical directory bootstraps may be stripped');
    await page.locator('#coefficient-views [data-coefficient-view="coefficients"]').click();
    await page.waitForFunction(()=>document.documentElement.dataset.coefficientView==='coefficients'&&!document.getElementById('coefficient-rankings').hidden&&document.getElementById('competition-catalogue').hidden);
    await page.locator('#coefficient-views [data-coefficient-view="competitions"]').click();
@@ -688,6 +727,15 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
     observations.push({case:stage,totalApiGets:1,distinctApiPaths:1,
      loginShellWorldGets:1,sessionGets:0});
    }
+   // A direct document load is a separate control, outside the warm navigation ledger.
+   stage='coefficient-directory-cold';
+   const direct=await page.goto(origin+'/competitions?view=club-coefficients',{waitUntil:'domcontentloaded',timeout:30000});
+   assert.equal(direct?.status(),200,'direct coefficient document');
+   await page.waitForFunction(()=>document.documentElement.dataset.coefficientView==='coefficients'&&
+    document.documentElement.dataset.coefficientScope==='clubs'&&
+    !document.getElementById('coefficient-rankings').hidden&&document.getElementById('competition-catalogue').hidden);
+   assert.equal(new URL(page.url()).searchParams.get('view'),'club-coefficients');
+   observations.push({case:stage,scope:'clubs',directDocument:true});
    assert.deepEqual(errors,[],'shared-shell JS errors '+engine+' '+(authorized?'authorized':'anonymous'));
   }finally{await context.close()}
  }
