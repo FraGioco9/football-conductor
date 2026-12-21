@@ -715,32 +715,67 @@ test('UNI-05 explicit running destination preserves the historical reference tra
 
 test('UNI-05 witnessed reduced and 22-player carrier requests traverse the same native tick',{timeout:240000},async()=>{
  const R=await initializeRapier(rapier);
+ const {selectNativeOpenCarryPhase,nearestNativeCarryOpponent,hasNativeOpenCarrySpace}=await import('../src/solo-carry-phases.mjs');
  for(const key of ['action:duel-2v2','full-field-native'])for(const side of ['home','away']){
   let witness=null;
-  for(const variantIndex of [0,1,5,10,15,20,25]){
+  const counts={variants:0,ticks:0,controlled:0,controlledOutfield:0,priorCarryCycle:0,opposed:0,open:0,requests:0,selected:0};
+  const variants=[0,9,1,5,10,15,20,25,...Array.from({length:SMALL_SIDED_VARIANT_COUNT},(_,i)=>i).filter(i=>![0,9,1,5,10,15,20,25].includes(i))];
+  for(const variantIndex of variants){
    if(witness)break;
+   counts.variants++;
    const a=createModernSessionFromSelection(R,key,{side,variantIndex});
    const b=createModernSessionFromSelection(R,key,{side,variantIndex});
    try{
     for(let i=0;i<600;i++){
      const state=a.snapshot(),control=state.nativeControl??state.control;
      if(key==='full-field-native'&&!['first-half','second-half'].includes(state.phase))break;
+     counts.ticks++;
      const decisions=state.smallSidedMovementDecisions??state.decisions;
-     const carrier=(state.observedMovementPlayers??state.players).find(p=>p.id===control?.playerId);
-     const carry=decisions?.find(d=>d.id===carrier?.id&&d.kind==='carry-ball'&&d.carryCycle);
-     if(control?.kind==='controlled'&&carrier?.role!=='goalkeeper'&&carry){
-      const intent={phase:carry.carryPhase,heading:{x:Math.cos(carrier.facingRad),y:Math.sin(carrier.facingRad)},stop:true};
-      assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot(),b.canonicalRuntimeEvidenceSnapshot());
+     const players=state.observedMovementPlayers??state.players;
+     const activeIds=key==='full-field-native'?state.activeIds:a.focus;
+     const carrier=players.find(p=>p.id===control?.playerId);
+     if(control?.kind==='controlled')counts.controlled++;
+     if(control?.kind==='controlled'&&control.officialPossession===false&&carrier&&carrier.role!=='goalkeeper'&&activeIds.includes(carrier.id)){
+      counts.controlledOutfield++;
+      // The control receipt is post-solver, whereas the prior movement
+      // receipt was selected before that contact. Opposed Carry has no
+      // open-space carryCycle. Neither is required to request a body stop.
+      const prior=decisions?.find(d=>d.id===carrier.id&&d.kind==='carry-ball');
+      if(prior?.carryCycle)counts.priorCarryCycle++;
+      const ball=state.ball.position,velocity=state.ball.velocity;
+      const opponent=nearestNativeCarryOpponent(carrier,ball,players.filter(p=>activeIds.includes(p.id)));
+      const open=hasNativeOpenCarrySpace(ball,opponent);
+      counts[open?'open':'opposed']++;
+      const phase=prior?.carryPhase??selectNativeOpenCarryPhase({
+       playerSpeedMps:Math.hypot(carrier.vx,carrier.vy),
+       ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(carrier.x-ball.x,carrier.y-ball.y)});
+      const intent={phase,heading:{x:Math.cos(carrier.facingRad),y:Math.sin(carrier.facingRad)},stop:true};
+      const left=a.canonicalRuntimeEvidenceSnapshot(),right=b.canonicalRuntimeEvidenceSnapshot();
+      for(const field of ['physics','movement','nativeControlSnapshot','footContactSnapshot','uniformAutonomousActionSnapshot'])
+       assert.deepEqual(left[field],right[field]);
+      assert.deepEqual(left.futureCore.worldBytes,right.futureCore.worldBytes);
+      counts.requests++;
       const x=a.step(intent),y=b.step(intent);
       assert.deepEqual(x,y);
       const next=(x.smallSidedMovementDecisions??x.decisions).find(d=>d.id===carrier.id);
       if(next?.carryIntent?.stop===true){
        assert.equal(next.originalCanonicalMover,true);
+       assert.equal(next.kind,'carry-ball');
+       assert.deepEqual(next.carryIntent,intent);
        const priorTick=state.physicsTick??state.tick,nextTick=x.physicsTick??x.tick;
        assert.equal(next.tick,priorTick+1);
        assert.equal(nextTick,priorTick+1);
+       assert.equal((x.nativeControl??x.control).officialPossession,false);
+       assert.ok((x.smallSidedMovementDecisions??x.decisions).every(d=>d.id===carrier.id||d.carryIntent?.stop!==true));
+       if(!open&&!next.carryCycle){
+        // Under pressure: a movement-only stop at the current centre,
+        // never an open-space strike cycle or a fabricated shoe contact.
+        assert.deepEqual(next.target,{x:carrier.x,y:carrier.y});
+        assert.equal(next.soleBrakeTrial,undefined);
+       }
+       counts.selected++;
        witness={key,side,variantIndex,tick:nextTick,actorId:carrier.id,phase:intent.phase,
-        soleTrialDispatched:next.soleBrakeTrial?.dispatched===true};
+        previousOpenCycle:!!prior?.carryCycle,opposed:!open,soleTrialDispatched:next.soleBrakeTrial?.dispatched===true};
        break;
       }
      }else{
@@ -749,13 +784,41 @@ test('UNI-05 witnessed reduced and 22-player carrier requests traverse the same 
     }
    }finally{a.dispose();b.dispose();}
   }
-  assert.ok(witness,key+' '+side+' actual controlled native stop selection required');
+  console.log('UNI05_NATIVE_STOP_SEARCH '+JSON.stringify({key,side,...counts,witness}));
+  assert.ok(witness,key+' '+side+' actual controlled native stop selection required: '+JSON.stringify(counts));
   console.log('UNI05_NATIVE_STOP '+JSON.stringify(witness));
  }
 });
 
 test('UNI-05 restricted duel permissions and keeper challenge eligibility depend on capabilities',async()=>{
  const {nativeLabFundamentalMask,createNativeDuelFundamentalMask,nativeKeeperCloseChallengeAllowed}=await import('../src/native-fundamental-mask.mjs');
+ const {hasInvalidSmallSidedMovementOptions,createSmallSidedMovementSession}=await import('../src/small-sided-lab-scenarios.mjs');
+ const {SOLO_CARRY_PHASES}=await import('../src/solo-carry-phases.mjs');
+ const {planNativeOpposedCarryMotion,planNativeCarryTouch}=await import('../src/isolated-dribble-touches.mjs');
+ for(const side of ['home','away']){
+  const options={researchSmallSidedSituation:'dribble-1v1',researchSmallSidedSide:side,
+   researchCollectiveApproaches:true,researchShoulderStart:true,researchSmallSidedBodyFeedback:true,
+   researchNativeFundamentals:createNativeDuelFundamentalMask('shoulder')};
+  const modern=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,CANONICAL_BEHAVIOR_PROFILE);
+  const legacy=createSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS);
+  assert.equal(hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,modern),false);
+  for(const binding of [undefined,legacy,{...modern}])
+   assert.equal(hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,binding),true);
+  assert.equal(hasInvalidSmallSidedMovementOptions({...options,researchNativeFundamentals:createNativeDuelFundamentalMask('mixed')},SOLO_CARRY_PHASES,modern),true);
+  assert.equal(hasInvalidSmallSidedMovementOptions({...options,researchSmallSidedBodyFeedback:undefined},SOLO_CARRY_PHASES,modern),true);
+  assert.equal(hasInvalidSmallSidedMovementOptions({...options,researchInterceptionStart:true},SOLO_CARRY_PHASES,modern),true);
+  assert.throws(()=>createPlayerMovement(options),TypeError);
+  const dir=side==='home'?1:-1,player={id:side+'-10',team:side,role:'forward',x:0,y:0,vx:dir*2,vy:0};
+  const opponent={id:(side==='home'?'away':'home')+'-2',team:side==='home'?'away':'home',x:dir*2,y:0};
+  const ball={x:dir*.5,y:0},velocity={x:dir*2,y:0};
+  const request={phase:'moderate',heading:{x:dir,y:0},stop:true};
+  const motion=planNativeOpposedCarryMotion({player,ball,velocity,opponent,carryIntent:request});
+  assert.deepEqual(motion,{phase:request.phase,target:{x:player.x,y:player.y},carryIntent:request});
+  assert.equal(planNativeCarryTouch({attacker:player,attackingSide:side,defender:opponent,ballPosition:ball,ballVelocity:velocity,carryIntent:request}),null);
+  const ordinary=planNativeOpposedCarryMotion({player,ball,velocity,opponent});
+  assert.equal(ordinary.carryIntent,undefined);
+  assert.notDeepEqual(ordinary.target,motion.target);
+ }
  for(const profile of ['standing','sliding','shoulder']){
   for(const directedDribble of [false,true]){
    assert.deepEqual(nativeLabFundamentalMask({id:'dribble-1v1',collective:true,directedDribble,duelTackleProfile:profile,commonRestrictedDuel:true}),createNativeDuelFundamentalMask(profile));

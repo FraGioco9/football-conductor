@@ -1,6 +1,6 @@
 import {createNativeDeliveryRequestProvider,createNativeDefensiveDeliveryRequestProvider} from './native-delivery-movement.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
-import {CANONICAL_BEHAVIOR_PROFILE,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,createNativeDuelFundamentalMask,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {resolveNativeCarryReceiptPhase,createNativeMovementReceiptProvider,createNativeCarryPhaseReceiptProvider} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown,planNativeBallPursuit,createNativeMovementDutyProvider} from './native-team-movement.mjs';
@@ -1227,7 +1227,20 @@ export function resolveLabCarryReceiptPhase(fixture,context={}){
 // The original small-sided option guard belongs to the compatibility
 // adapter. Preserve short-circuit order, own-key accounting and all gates.
 // The native caller supplies the existing Carry phase vocabulary.
-export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases){
+export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,binding=undefined){
+ // Shoulder staging is geometry, not an isolated live movement policy.
+ // Admit it with collective movement only through the original modern
+ // binding and the exact native shoulder capability. Legacy and forged
+ // bindings retain the old prohibition.
+ const shoulderMask=createNativeDuelFundamentalMask('shoulder');
+ const commonShoulderStart=options.researchShoulderStart===true&&
+  options.researchSmallSidedSituation==='dribble-1v1'&&
+  options.researchSmallSidedBodyFeedback===true&&
+  binding?.canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
+  movementSessionBindings.get(binding)?.key===JSON.stringify(movementFixtureConfiguration(options))&&
+  Array.isArray(options.researchNativeFundamentals)&&
+  options.researchNativeFundamentals.length===shoulderMask.length&&
+  shoulderMask.every((value,index)=>options.researchNativeFundamentals[index]===value);
  return (options.researchSmallSidedSituation!==undefined&&(
       options.researchB06bHalftimeTick!==undefined||
       options.researchShotAttacker!==undefined||
@@ -1267,7 +1280,7 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases){
      options.researchNativeFixedCarry!==true||
      options.researchSoloCarryLockedPhase!=='sprint'||
      options.researchCarryRunwayStart!==true))||
-    (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined||options.researchInterceptionStart!==undefined))||
+    (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined&&!commonShoulderStart||options.researchInterceptionStart!==undefined))||
     (options.researchMovingGroundReceiver!==undefined&&(options.researchMovingGroundReceiver!==true||options.researchSmallSidedSituation!=='pass-pair'||options.researchInterceptionStart!==undefined||options.researchCollectiveApproaches!==undefined))||
     (options.researchBlockStart!==undefined&&(options.researchBlockStart!==true||options.researchSmallSidedSituation!=='defender-1v1'||options.researchSmallSidedBodyFeedback!==true))||
     (options.researchInterceptionStart!==undefined&&(options.researchInterceptionStart!==true||options.researchShoulderStart!==undefined||options.researchSmallSidedSituation!=='pass-pair'))||

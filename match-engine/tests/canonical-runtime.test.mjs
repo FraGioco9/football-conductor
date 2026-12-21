@@ -710,7 +710,7 @@ test('SE-04B.14 fixture option gate stays at the compatibility boundary',async()
  assert.equal(accepted,48);assert.equal(rejected,112);
  const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
  assert.ok(!source.includes('supportsNativeOpenPlay'));
- assert.ok(source.includes('hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES)'));
+ assert.ok(source.includes('hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,sessionBinding)'));
  console.log('SE_04B14_FIXTURE_OPTION_BOUNDARY '+JSON.stringify({accepted,rejected,status:'PASS'}));
 });
 test('SE-04B.14 observed native actor projection distinguishes stable and changed proposals',()=>{
@@ -932,7 +932,14 @@ test('SE-04B.18 solo carry identity belongs to the authenticated movement sessio
  assert.equal(createSmallSidedMovementSession({},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS),null);
  const source=readFileSync(new URL('../src/player-movement.mjs',import.meta.url),'utf8');
  assert.ok(source.includes('const soloCarryActorId=movementSession?.soloCarryActorId??null;'));
- assert.ok(source.includes('const explicitCarryActorId=requestedCarry?soloCarryActorId:null;'));
+ assert.match(source,/const explicitCarryActorId=modernBehavior\?resolveNativeCarryIntentActor\(\{intent:requestedCarry,\s*activeIds:smallSided\.activeIds,control:collectiveControl,players,allowedFundamentals:boundNativeFundamentals\}\):\s*requestedCarry\?soloCarryActorId:null;/);
+ const {resolveNativeCarryIntentActor}=await import('../src/solo-carry-phases.mjs');
+ const actor=INITIAL_PLAYERS.find(p=>p.id==='home-10'),rival=INITIAL_PLAYERS.find(p=>p.id==='away-2');
+ const intent={phase:'control',heading:{x:1,y:0},stop:true};
+ const args={intent,activeIds:[actor.id,rival.id],players:[actor,rival],allowedFundamentals:['carry'],
+  control:{kind:'controlled',playerId:actor.id,officialPossession:false}};
+ assert.equal(resolveNativeCarryIntentActor(args),actor.id);
+ assert.throws(()=>resolveNativeCarryIntentActor({...args,control:{kind:'loose',officialPossession:false}}),TypeError);
  assert.ok(source.includes('const sprintPursuitRunner=soloCarryActorId!==null?'));
  assert.ok(source.includes('if(soloCarryActorId!==null){'));
  assert.ok(!source.includes("const explicitCarryActorId=requestedCarry?smallSided.side+'-10'"));
@@ -2780,7 +2787,8 @@ test('SE-04B.56 B06b exercise interruption preserves original action suppression
  const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
  const step=core.indexOf('function step(playerFrame,restartPlacement=null)');
  const apply=core.indexOf('if(actionExecutor)actionExecutor.apply(',step);
- const suppression=core.indexOf('suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true)===true||labB06bOriginalActionSuppressed(diagnosticB06bNativeShotSide,b06bGoalPending,b06bHalftimePlacement,b06bKickoff)||',apply);
+ const suppression=core.indexOf('suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true&&',apply);
+ assert.match(core.slice(suppression,suppression+500),/canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE\|\|shoeBridge\.snapshot\(\)\.started\.includes\(d\.id\)\)\)===true\|\|labB06bOriginalActionSuppressed\(diagnosticB06bNativeShotSide,b06bGoalPending,b06bHalftimePlacement,b06bKickoff\)\|\|/);
  const keeper=core.indexOf("(labKeeperSingleShotPhase==='recorded'&&",suppression);
  const body=core.indexOf('suppressPhysicalBodyContact:',keeper);
  assert.ok(step>=0&&apply>step&&suppression>apply&&keeper>suppression&&body>keeper);

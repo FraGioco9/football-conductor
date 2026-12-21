@@ -341,8 +341,15 @@ export function directedDribbleApproachTarget(attacker,b,v,attackingSide,defende
 
 // Current opposed carry shares directed dribble approach and shielding.
 // No new possession or contact permission.
-export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,attackPolarity=1}={}){
+export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,attackPolarity=1,carryIntent=null}={}){
  if(!player||!opponent||opponent.team===player.team||hasNativeOpenCarrySpace(ball,opponent))return null;
+ const requested=validateCarryMovementIntent(carryIntent);
+ // A current controlled carrier may stop the body under pressure. The
+ // canonical mover decelerates toward its current centre; this supplies
+ // no contact, open-space cycle, or impulse authority. The physical
+ // opposed carry selector still rejects explicit open-space impulses.
+ if(requested?.stop===true)return Object.freeze({phase:requested.phase,
+  target:Object.freeze({x:player.x,y:player.y}),carryIntent:requested});
  const phase=selectNativeOpenCarryPhase({playerSpeedMps:Math.hypot(player.vx,player.vy),
   ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(player.x-ball.x,player.y-ball.y)});
  return Object.freeze({phase,target:directedDribbleApproachTarget(player,ball,velocity,player.team,opponent,attackPolarity)});

@@ -1869,7 +1869,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
       !Object.hasOwn(options,'researchShotBall')||
       options.researchShotBlockedLane!==undefined||
       options.researchShotWideCross!==undefined))||
-    hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES)||
+    hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,sessionBinding)||
     (options.researchBasicRestartSource!==undefined&&(
       !['throw-in','corner','goal-kick'].includes(options.researchBasicRestartSource)||
       !['home','away'].includes(options.researchBasicRestartAttackSide)||
@@ -2733,7 +2733,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      ...(requestProfile(p)?{playerAttributes:researchCarryAttributes}:{})});
    if(motion)openCarryMotion[p.id]=motion;
    else{
-    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity});
+    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,
+      ...(modernBehavior&&requestedCarry?.stop&&p.id===explicitCarryActorId&&collectiveControl?.kind==='controlled'&&
+       collectiveControl.playerId===p.id?{carryIntent:requestedCarry}:{})});
     if(opposed)opposedCarryMotion[p.id]=opposed;
    }
   };
@@ -3307,7 +3309,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
       observeDribblePhase:()=>realBallVelocity&&nativeCarryMotionHasPriority({movementKind:kind,recoveryLocked:isDuelGettingUp(duelTransition,p.id,tick+1),balance:shoulderBalance[p.id],slide:duelSlide?.actorId===p.id?duelSlide:null,shoulder:duelShoulder?.actorId===p.id?duelShoulder:null,deliveryPlan:duelInterception?.actorId===p.id?duelInterception:null})?
        selectNativeOpenCarryPhase({playerSpeedMps:Math.hypot(p.vx,p.vy),ballSpeedMps:Math.hypot(realBallVelocity.x,realBallVelocity.y),ballGapM:Math.hypot(p.x-ball.x,p.y-ball.y)}):null})),
      ...(openCarryMotion[p.id]?.cycle?{carryCycle:openCarryMotion[p.id].cycle}:{}),
-     ...(openCarryMotion[p.id]?.carryIntent?{carryIntent:openCarryMotion[p.id].carryIntent}:{}),
+     ...((openCarryMotion[p.id]?.carryIntent??opposedCarryMotion[p.id]?.carryIntent)?{carryIntent:openCarryMotion[p.id]?.carryIntent??opposedCarryMotion[p.id]?.carryIntent}:{}),
      ...(explicitLooseRecovery[p.id]?{carryRecoveryApproach:true}:{}),
      ...(kind==='approach-ball'&&looseCarryContinuation[p.id]?{carryLooseContinuation:looseCarryContinuation[p.id]}:{}),
      ...(p.id===explicitCarryActorId&&soleBrakeEntry!==null?{soleBrakeEntry}:{}),
