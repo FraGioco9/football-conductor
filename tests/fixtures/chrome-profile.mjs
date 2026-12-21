@@ -42,8 +42,10 @@ export async function waitChromeReadiness(expr,{evaluate,scriptsDisabled=false,b
  while(clock()<deadline){
   const remaining=()=>Math.max(1,Math.floor(deadline-clock()));
   try{
-   if(await evaluate(expr,{awaitPromise:false,timeoutMs:remaining()}))return clock()<=deadline;
-   if(!scriptsDisabled&&clock()<deadline){
+   if(scriptsDisabled){
+    if(await evaluate(expr,{awaitPromise:false,timeoutMs:remaining()}))return clock()<=deadline;
+   }else if(clock()<deadline){
+    // The batch samples immediately; a separate direct probe is redundant.
     const budget=Math.min(batchMs,remaining());
     const batch=`new Promise(resolve=>{const end=performance.now()+${budget};const poll=()=>{try{if((${expr}))return resolve(true)}catch{}if(performance.now()>=end)return resolve(false);setTimeout(poll,20)};poll()})`;
     if(await evaluate(batch,{awaitPromise:true,timeoutMs:remaining()}))return clock()<=deadline;

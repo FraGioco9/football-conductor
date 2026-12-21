@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {createChromeProfile,waitChromeReadiness} from './fixtures/chrome-profile.mjs';
 test('Chrome profile counts PNG, JPEG and readiness waits without altering return values',async()=>{
  let time=10;const lines=[];
@@ -72,19 +73,76 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
  assert.ok(calls.every((c,i)=>c.time===i*20&&c.timeoutMs===10000-i*20&&!c.awaitPromise));
  time=0;calls=[];
  assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async(expr,options)=>{calls.push({expr,...options});return options.awaitPromise}}),true);
- assert.equal(calls.length,2);assert.equal(calls[0].expr,'ready');
- assert.match(calls[1].expr,/if\(\(ready\)\).*setTimeout\(poll,20\)/);
- assert.equal(calls[1].timeoutMs,10000);
- time=0;let probes=0;
- assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async()=>{if(++probes===1)throw Error('context replaced');return true}}),true);
+ assert.equal(calls.length,1);assert.equal(calls[0].awaitPromise,true);
+ assert.match(calls[0].expr,/if\(\(ready\)\).*setTimeout\(poll,20\)/);
+ assert.match(calls[0].expr,/;poll\(\)\}\)$/);
+ assert.equal(calls[0].timeoutMs,10000);
+ time=0;calls=[];
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async(expr,options)=>{
+  calls.push({expr,...options,time});
+  if(calls.length===1)throw Error('context replaced');
+  return true;
+ }}),true);
  assert.equal(time,20);
+ assert.deepEqual(calls.map(c=>[c.time,c.awaitPromise,c.timeoutMs]),[[0,true,10000],[20,true,9980]]);
  time=0;
  assert.equal(await waitChromeReadiness('ready',{clock,sleep,evaluate:async()=>{time=10001;return true}}),false,'late result must not extend readiness');
  time=0;calls=[];
  assert.equal(await waitChromeReadiness('ready',{clock,sleep,batchMs:400,evaluate:async(expr,options)=>{calls.push({expr,...options});return options.awaitPromise}}),true);
- assert.equal(calls.length,2);assert.match(calls[1].expr,/performance\.now\(\)\+400/);assert.match(calls[1].expr,/setTimeout\(poll,20\)/);assert.equal(calls[1].timeoutMs,10000);
+ assert.equal(calls.length,1);assert.equal(calls[0].awaitPromise,true);assert.match(calls[0].expr,/performance\.now\(\)\+400/);assert.match(calls[0].expr,/setTimeout\(poll,20\)/);assert.equal(calls[0].timeoutMs,10000);
  time=0;calls=[];
  assert.equal(await waitChromeReadiness('ready',{clock,sleep,batchMs:400,evaluate:async(expr,options)=>{calls.push({expr,...options,time});if(options.awaitPromise)time+=Math.min(400,options.timeoutMs);return false}}),false);
- assert.equal(time,10000);assert.ok(calls.every(c=>c.timeoutMs===10000-c.time));
+ assert.equal(time,10000);assert.ok(calls.every(c=>c.awaitPromise&&c.timeoutMs===10000-c.time));
+ assert.equal(calls.length,24);
+ assert.equal(calls.at(-1).timeoutMs,340);
+ assert.match(calls.at(-1).expr,/performance\.now\(\)\+340/);
  await assert.rejects(waitChromeReadiness('ready',{clock,sleep,batchMs:401,evaluate:async()=>true}),RangeError);
+ time=0;
+ assert.equal(await waitChromeReadiness('ready',{clock,sleep,scriptsDisabled:true,evaluate:async()=>{time=10001;return true}}),false,'late direct result must not extend readiness');
+ time=0;
+ const abort=Error('aborted');
+ await assert.rejects(waitChromeReadiness('ready',{clock,evaluate:async()=>false,sleep:async()=>{throw abort}}),error=>error===abort);
+});
+
+test('Script-enabled readiness samples immediately and polls within one bounded CDP command',async()=>{
+ for(const {readyAt,throwsFirst} of [{readyAt:0,throwsFirst:false},{readyAt:60,throwsFirst:false},{readyAt:60,throwsFirst:true}]){
+  let time=0,probes=0,sleepCalls=0;
+  const calls=[];
+  const evaluate=async(expr,options)=>{
+   calls.push({expr,...options,time});
+   const result=runInNewContext(expr,{
+    performance:{now:()=>time},
+    get ready(){
+     probes++;
+     if(throwsFirst&&probes===1)throw Error('predicate not ready');
+     return time>=readyAt;
+    },
+    setTimeout:(poll,ms)=>{assert.equal(ms,20);time+=ms;poll();}
+   });
+   return await result;
+  };
+  assert.equal(await waitChromeReadiness('ready',{evaluate,batchMs:400,clock:()=>time,sleep:async ms=>{sleepCalls++;time+=ms;}}),true);
+  assert.deepEqual(calls.map(c=>[c.time,c.awaitPromise,c.timeoutMs]),[[0,true,10000]]);
+  assert.equal(probes,readyAt/20+1);
+  assert.equal(time,readyAt);
+  assert.equal(sleepCalls,0);
+ }
+});
+
+test('An expired browser batch retries with the original remaining readiness budget',async()=>{
+ let time=0,probes=0;
+ const calls=[],sleeps=[];
+ const evaluate=async(expr,options)=>{
+  calls.push({expr,...options,time});
+  return await runInNewContext(expr,{
+   performance:{now:()=>time},
+   get ready(){probes++;return time>=460;},
+   setTimeout:(poll,ms)=>{assert.equal(ms,20);time+=ms;poll();}
+  });
+ };
+ assert.equal(await waitChromeReadiness('ready',{evaluate,batchMs:400,clock:()=>time,sleep:async ms=>{sleeps.push(ms);time+=ms;}}),true);
+ assert.deepEqual(calls.map(c=>[c.time,c.awaitPromise,c.timeoutMs]),[[0,true,10000],[420,true,9580]]);
+ assert.deepEqual(sleeps,[20]);
+ assert.equal(probes,24);
+ assert.equal(time,460);
 });
