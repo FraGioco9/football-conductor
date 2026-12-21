@@ -46,6 +46,12 @@ const {syntheticDraw,initializeSynthetic,generateAcademyCandidate}=await S('cano
 const {seasonalFactor}=await S('genesis.mjs');
 
 const HAZARD=Object.freeze({33:.02,34:.05,35:.12,36:.25,37:.45,38:.7,39:.9,40:1});
+// Calibration trial (owner-requested): D1 domestic pool raised to 500M (vs the
+// certified C1 480M), applied as a proportional engine override that preserves the
+// certified 30/30/40 participation/points/placement shape. C1 config.js is NOT
+// modified. Scale = 500/480 = 25/24, so 144/144/192M -> 150/150/200M per nation.
+const D1_POOL_TRIAL=500_000_000n, D1_POOL_CERTIFIED=480_000_000n;
+const scaleD1=amt=>amt*D1_POOL_TRIAL/D1_POOL_CERTIFIED;
 const RULES=createNumericalProgressionRuleset();
 const suit=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
 const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
@@ -98,9 +104,10 @@ function domesticIssuance(clubs,rostersByClub){
   const ranked=[...members].map(c=>({id:c.id,strength:clubStrength(rostersByClub.get(c.id)||[])})).sort((a,b)=>b.strength-a.strength);
   const rows=ranked.map((c,i)=>({id:c.id,rank:i+1,points:BigInt(17-(i+1))}));
   const r=C.domesticRewards(division,rows);
-  for(const x of r.participation)add(x.id,x.amount);
-  for(const x of r.points.alloc)add(x.id,x.amount);
-  for(const x of r.placement.alloc)add(x.id,x.amount);
+  const scale=Number(division)===1?scaleD1:(amt=>amt); // D1 500M calibration trial (engine override, not C1)
+  for(const x of r.participation)add(x.id,scale(x.amount));
+  for(const x of r.points.alloc)add(x.id,scale(x.amount));
+  for(const x of r.placement.alloc)add(x.id,scale(x.amount));
  }
  return issue;
 }
@@ -141,8 +148,13 @@ function clubCoverage(club,division,wageForecast){
 async function academyIntake(state,club,roster,target,seed){
  const status=club.status;// 0..4
  const cost=BigInt(ECON.academyCosts[status]);
- const bound=ECON.tierBounds[status];
- const targetQ=bound[0]+Math.floor((bound[1]-bound[0])/2);
+ // Intra-band quality draw: the generated player is ALWAYS within the club's own
+ // tier band, but NOT at a fixed midpoint. Lower values are more probable than
+ // higher ones (e.g. tier 1 [82,85]: P=40/30/20/10%), replicating the certified
+ // genesis/runtime 'academy-tier-target' triangular draw (runtime.mjs
+ // academyPrepared): over [lo,hi], P(lo)=2/(n+1) .. P(hi)=1/(n(n+1)/2), n=hi-lo+1.
+ // Drawn per candidate inside the loop (not a fixed centre).
+ const [lo,hi]=ECON.tierBounds[status];const n=hi-lo+1;
  const added=[];let introductions=0;
  // running wage forecast for the coverage guard (existing roster + new intakes)
  let wageForecast=0n;for(const p of roster)if(p.contract)wageForecast+=BigInt(p.contract.annual);
@@ -150,6 +162,10 @@ async function academyIntake(state,club,roster,target,seed){
   const free=introductions===0;
   // build the candidate first (its wage enters the obligation)
   const numericId=state.nextNumericId++;
+  // certified triangular intra-band target (mirror of runtime.mjs academyPrepared)
+  const slot=club.id+':'+state.season+':'+(free?'free':String(introductions));
+  let draw=await C.bounded(seed,'academy-tier-target',[slot],0,n*(n+1)/2),targetQ=lo;
+  while(draw>=hi-targetQ+1){draw-=hi-targetQ+1;targetQ++;}
   const seedText=await hashText(seed,'academy',[club.id,state.season,numericId]);
   const raw=generateAcademyCandidate(club.id,targetQ,seedText);
   const p=newPlayerFromCanonical(raw,club,numericId);
