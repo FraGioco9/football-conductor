@@ -7,7 +7,9 @@
 // pure functions of the frozen standalone (progression XP, reward pools, salary,
 // wage consolidation); it does not drive the stateful season-close machine, which
 // requires a full fixture/result inventory that neutral Sporting (R2) does not
-// produce. Placements are derived from club best-XI suitability (owner choice A).
+// produce. Placements come from a lightweight seeded sporting model driven by club
+// best-XI suitability (./neutral-sporting.mjs): a little variance around squad
+// strength, promotions/relegations, cup qualification and yearly club tiers.
 //
 // This engine computes economic trajectories for calibration study only. It does
 // not modify C1, does not certify anything, and performs no I/O, push or campaign.
@@ -17,10 +19,12 @@
 //    (p.initialSuitability), held constant across the career, matching genesis.
 //  - R3 retirement_age drawn per-player from the repo hazard curve, CONDITIONED on
 //    survival to the player's current age (no S0 player is born already retired).
-//  - Neutral league points schedule = 17 - rank (linear by suitability rank).
-//    Affects intra-league distribution only; pool totals are fixed.
-//  - Cup qualification/distribution by suitability rank (distribution only; the
-//    sovereign/federation pools are fixed totals).
+//  - League points are real 3/1/0 totals; cup places are the canonical 3+3 clubs
+//    per country with the titleholder rule. Pool totals stay fixed.
+//  - R4 upgrade (owner rule): a club that can afford an Academy player of the tier
+//    directly above its own buys that one first. Affordability is the C1 management
+//    test: price + salary ceiling within 80% of the season's initial spendable, and
+//    at most 4 paid introductions per season.
 //  - Rollover v2 (certified primitives): each season's wage obligations are booked
 //    as claims that raise club debt (as lifecycle addClaim does), then settled with
 //    C.paymentPlan (old-by-due before current); unpaid remainder persists as debt
@@ -44,6 +48,7 @@ const {planSportingExperience}=await S('neutral-maturation-adapter.ts');
 const {planDailyProgressionAllocations}=await S('daily-adapter.ts');
 const {syntheticDraw,initializeSynthetic,generateAcademyCandidate}=await S('canonical-adapters.mjs');
 const {seasonalFactor}=await S('genesis.mjs');
+const {openingCups,playSeason,nextMembership,nextStatuses}=await import(new URL('./neutral-sporting.mjs',import.meta.url).href);
 
 const HAZARD=Object.freeze({33:.02,34:.05,35:.12,36:.25,37:.45,38:.7,39:.9,40:1});
 // Calibration BASELINE (owner decision): the D1 domestic pool is 500M per nation.
@@ -110,37 +115,21 @@ export function scaleStreamD1(stream){
  return out;
 }
 
-// ---- economy: issuance distribution by suitability ranking ----
-function domesticIssuance(clubs,rostersByClub){
- const leagues=new Map();
- for(const c of clubs){const k=c.country+'-'+c.division;if(!leagues.has(k))leagues.set(k,[]);leagues.get(k).push(c);}
+// ---- economy: issuance distribution by season results ----
+// Rewards follow the played season: real table points and final league rank.
+function domesticIssuance(close){
  const issue=new Map();
- const add=(id,amt)=>issue.set(id,(issue.get(id)||0n)+amt);
- for(const [,members] of leagues){
-  const division=members[0].division;
-  const ranked=[...members].map(c=>({id:c.id,strength:clubStrength(rostersByClub.get(c.id)||[])})).sort((a,b)=>b.strength-a.strength);
-  const rows=ranked.map((c,i)=>({id:c.id,rank:i+1,points:BigInt(17-(i+1))}));
-  const r=C.domesticRewards(division,rows);
-  const streams=Number(division)===1
-   ?[scaleStreamD1(r.participation),scaleStreamD1(r.points.alloc),scaleStreamD1(r.placement.alloc)] // D1 500M baseline (exact-total, derived from C1 480M)
-   :[r.participation,r.points.alloc,r.placement.alloc];
-  for(const s of streams)for(const x of s)add(x.id,x.amount);
+ for(const t of close.domestic){
+  const division=Number(t.id.at(-1));
+  const r=C.domesticRewards(division,t.rows.map(x=>({id:x.id,rank:x.rank,points:BigInt(x.points)})));
+  const streams=[r.participation,r.points.alloc,r.placement.alloc].map(x=>division===1?scaleStreamD1(x):x); // D1 500M baseline
+  for(const x of streams.flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  }
  return issue;
 }
-// Cups: fixed pools, distributed by suitability rank across a qualified set.
-// Qualification default: top-ranked active clubs by strength, 24 into sovereign
-// (int-1) and the next 24 into federation (int-2). Distribution only; totals fixed.
-function cupIssuance(clubs,rostersByClub){
- const ranked=[...clubs].map(c=>({id:c.id,strength:clubStrength(rostersByClub.get(c.id)||[])})).sort((a,b)=>b.strength-a.strength);
- const issue=new Map();const add=(id,amt)=>issue.set(id,(issue.get(id)||0n)+amt);
- const bandOf=i=>i<1?0:i<2?1:i<4?2:i<8?3:i<12?4:5; // cup threshold capacities [1,2,4,8,12,24]
- for(const [cup,pool] of [['int-1',ranked.slice(0,24)],['int-2',ranked.slice(24,48)]]){
-  const rows=pool.map((c,i)=>({id:c.id,rank:i+1,band:bandOf(i)}));
-  if(rows.length===0)continue;
-  const alloc=C.cupRewards(cup,rows).alloc;
-  for(const x of alloc)add(x.id,x.amount);
- }
+function cupIssuance(close){
+ const issue=new Map();
+ for(const cup of close.cups)for(const x of C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  return issue;
 }
 
@@ -162,62 +151,56 @@ function clubCoverage(club,division,wageForecast){
 // ---- R4: academy intake to refill rosters, gated by the certified coverage guard ----
 // One free introduction per season (no intro cost); further paid introductions only
 // while the club stays COVERED and can fund the intro cost from currentSpendable.
+const MAX_PAID=4;
 async function academyIntake(state,club,roster,target,seed){
- const status=club.status;// 0..4
- const cost=BigInt(ECON.academyCosts[status]);
- // Intra-band quality draw: the generated player is ALWAYS within the club's own
- // tier band, but NOT at a fixed midpoint. Lower values are more probable than
- // higher ones (e.g. tier 1 [82,85]: P=40/30/20/10%), replicating the certified
- // genesis/runtime 'academy-tier-target' triangular draw (runtime.mjs
- // academyPrepared): over [lo,hi], P(lo)=2/(n+1) .. P(hi)=1/(n(n+1)/2), n=hi-lo+1.
- // Drawn per candidate inside the loop (not a fixed centre).
- const [lo,hi]=ECON.tierBounds[status];const n=hi-lo+1;
- const added=[];let introductions=0;
- // running wage forecast for the coverage guard (existing roster + new intakes)
- let wageForecast=0n;for(const p of roster)if(p.contract)wageForecast+=BigInt(p.contract.annual);
+ const added=[];let wageForecast=0n,free=false,extra=0,committed=0n,upgrades=0,spend=0n;
+ for(const p of roster)if(p.contract)wageForecast+=BigInt(p.contract.annual);
+ const initial=clubCoverage(club,club.division,wageForecast).currentSpendable;
+ // C1 conservative plan: price plus one salary at the tier ceiling and top factor.
+ const plan=tier=>BigInt(ECON.academyCosts[tier-1])+C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
  while(roster.length+added.length<target&&roster.length+added.length<ECON.physicalCap){
-  const free=introductions===0;
-  // build the candidate first (its wage enters the obligation)
+  const own=club.status+1;
+  const canUpgrade=own>1&&extra<MAX_PAID&&plan(own-1)<=clubCoverage(club,club.division,wageForecast).currentSpendable&&committed+plan(own-1)<=initial*80n/100n;
+  const tier=canUpgrade?own-1:own,isFree=!canUpgrade&&!free;
+  if(!canUpgrade&&!isFree&&extra>=MAX_PAID)break;
+  const cost=isFree?0n:BigInt(ECON.academyCosts[tier-1]);
+  // Certified triangular intra-band draw (mirror of runtime.mjs academyPrepared):
+  // always inside the bought tier's band, lower values more likely.
+  const [lo,hi]=ECON.tierBounds[tier-1];const n=hi-lo+1;
   const numericId=state.nextNumericId++;
-  // certified triangular intra-band target (mirror of runtime.mjs academyPrepared)
-  const slot=club.id+':'+state.season+':'+(free?'free':String(introductions));
+  const slot=club.id+':'+state.season+':'+(isFree?'free':String(extra+1));
   let draw=await C.bounded(seed,'academy-tier-target',[slot],0,n*(n+1)/2),targetQ=lo;
   while(draw>=hi-targetQ+1){draw-=hi-targetQ+1;targetQ++;}
   const seedText=await hashText(seed,'academy',[club.id,state.season,numericId]);
-  const raw=generateAcademyCandidate(club.id,targetQ,seedText);
-  const p=newPlayerFromCanonical(raw,club,numericId);
-  // R3 for intake: draw a retirement age (conditioned on the age-16 entry) so new
-  // players are not retired next season by the age>=retirementAge check (null->0).
+  const p=newPlayerFromCanonical(generateAcademyCandidate(club.id,targetQ,seedText),club,numericId,tier);
+  // Retirement age is drawn at entry (R3), so intake is not retired next season.
   p.retirementAge=await drawRetirementAge(seed,numericId,p.age);
   p.privateProgression=await initializeSynthetic(p,{originGeneration:'academy:'+state.season,playerId:numericId},seed);
   const factor=await seasonalFactor(seed,p.id,state.season);p.salaryFactor=factor;
   const annual=C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:3,kind:'academy'});
   p.contract={annual,term:3,startSeason:state.season};
-  const forecast=wageForecast+annual;
-  if(free){
-   // one free introduction is always allowed (R4), adds its wage obligation.
-   wageForecast=forecast;added.push(p);introductions++;continue;
+  if(isFree)free=true; // one free own-tier introduction per season is always allowed
+  else{
+   const cv=clubCoverage(club,club.division,wageForecast+annual);
+   if(cv.status!=='COVERED'||cv.currentSpendable<cost){state.nextNumericId--;break;}
+   club.cash-=cost;spend+=cost;extra++;committed+=canUpgrade?plan(tier):cost+annual;if(canUpgrade)upgrades++;
   }
-  // paid introduction: must remain COVERED and fund the intro cost from spendable.
-  const cv=clubCoverage(club,club.division,forecast);
-  if(cv.status!=='COVERED'||cv.currentSpendable<cost){state.nextNumericId--;break;}
-  club.cash-=cost; // intro cost sink
-  wageForecast=forecast;added.push(p);introductions++;
+  wageForecast+=annual;added.push(p);
  }
- return added;
+ return {added,upgrades,spend};
 }
 async function hashText(seed,domain,keys){
  const b=await C.streamDigest(seed,domain,keys,0);
  return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 }
-function newPlayerFromCanonical(raw,club,numericId){
+function newPlayerFromCanonical(raw,club,numericId,tier){
  return {
   numericId,id:'academy:'+club.id+':'+numericId,age:16,
   primaryRole:raw.primary_position,secondaryRoles:raw.secondary_positions,
   attributes:raw.attributes,developmentAptitude:raw.development_aptitude,
   nationality:raw.nationality,secondaryNationality:raw.secondary_nationality??null,
   initialSuitability:calculatePositionSuitability(raw.attributes,raw.primary_position,'70-30'),
-  owner:club.id,sportingClub:club.id,originTier:club.status+1,active:true,
+  owner:club.id,sportingClub:club.id,originTier:tier,active:true,
   contract:null,privateProgression:null,retirementAge:null,
  };
 }
@@ -235,6 +218,7 @@ export async function runForward(state0,seasons,{onSeason}={}){
  const target=new Map();
  for(const p of state.players){target.set(p.sportingClub,(target.get(p.sportingClub)||0)+1);}
  const metrics=[];
+ let cups=openingCups(state0);const coefficients=new Map();
  const pdraw=syntheticDraw(seed,'forward-progression');
  for(let season=1;season<=seasons;season++){
   state.season=season;
@@ -246,10 +230,11 @@ export async function runForward(state0,seasons,{onSeason}={}){
   state.players=survivors;
   // 3) R4 academy intake per club
   const rosters=new Map();for(const p of state.players){if(!rosters.has(p.sportingClub))rosters.set(p.sportingClub,[]);rosters.get(p.sportingClub).push(p);}
-  let intake=0;
+  let intake=0,upgrades=0,academySpend=0n;
   for(const club of state.clubs){
    const roster=rosters.get(club.id)||[];
-   const added=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed);
+   const {added,upgrades:up,spend}=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed);
+   upgrades+=up;academySpend+=spend;
    for(const np of added){state.players.push(np);roster.push(np);}
    rosters.set(club.id,roster);
    intake+=added.length;
@@ -263,9 +248,10 @@ export async function runForward(state0,seasons,{onSeason}={}){
    p.contract.annual=annual;wageSink+=annual;
    wageByClub.set(p.sportingClub,(wageByClub.get(p.sportingClub)||0n)+annual);
   }
-  // 5) economy close: credit issuance (rights) to cash, distributed by suitability
-  const dom=domesticIssuance(state.clubs,rosters);
-  const cup=cupIssuance(state.clubs,rosters);
+  // 5) play the season, then credit its rewards (rights) to cash
+  const strengths=new Map(state.clubs.map(c=>[c.id,clubStrength(rosters.get(c.id)||[])/11]));
+  const close=await playSeason({seed,season,clubs:state.clubs,cups,strengths});
+  const dom=domesticIssuance(close),cup=cupIssuance(close);
   let issuance=0n;
   for(const club of state.clubs){
    const got=(dom.get(club.id)||0n)+(cup.get(club.id)||0n);
@@ -288,16 +274,21 @@ export async function runForward(state0,seasons,{onSeason}={}){
   const suits=state.players.map(suit);
   const cashes=state.clubs.map(c=>c.cash);
   const unpaid=state.clubs.reduce((a,c)=>a+c.claims.reduce((t,x)=>t+x.amount,0n),0n);
-  metrics.push(seasonMetrics({season,players:state.players.length,retirements,intake,
+  metrics.push(seasonMetrics({season,players:state.players.length,retirements,intake,upgrades,academySpend,
    issuance,wageSink,wagesPaid:paidTotal,unpaidWages:unpaid,meanSuit:suits.reduce((a,b)=>a+b,0)/suits.length,
    totalCash:state.clubs.reduce((a,c)=>a+c.cash,0n),totalDebt:state.clubs.reduce((a,c)=>a+c.debt,0n),
    insolvent:state.clubs.filter(c=>c.debt>0n).length,giniCash:gini(cashes)}));
-  if(onSeason)onSeason(metrics[metrics.length-1]);
+  // 8) next season: divisions, cup places and club tiers
+  const detail={close,clubs:state.clubs.map(c=>({id:c.id,division:c.division,status:c.status,strength:strengths.get(c.id),wages:wageByClub.get(c.id)||0n,cash:c.cash,debt:c.debt,prize:(dom.get(c.id)||0n)+(cup.get(c.id)||0n)}))};
+  const next=nextMembership(close),statuses=nextStatuses(close,coefficients);
+  for(const c of state.clubs){c.division=next.division.get(c.id);c.status=statuses.get(c.id);}
+  cups=next.cups;
+  if(onSeason)onSeason(metrics[metrics.length-1],detail);
  }
  return {metrics,state};
 }
 
-function seasonMetrics(m){return {...m,issuance:m.issuance.toString(),wageSink:m.wageSink.toString(),wagesPaid:m.wagesPaid.toString(),unpaidWages:m.unpaidWages.toString(),totalCash:m.totalCash.toString(),totalDebt:m.totalDebt.toString(),meanSuit:+m.meanSuit.toFixed(3),giniCash:+m.giniCash.toFixed(4)};}
+function seasonMetrics(m){return {...m,issuance:m.issuance.toString(),academySpend:m.academySpend.toString(),wageSink:m.wageSink.toString(),wagesPaid:m.wagesPaid.toString(),unpaidWages:m.unpaidWages.toString(),totalCash:m.totalCash.toString(),totalDebt:m.totalDebt.toString(),meanSuit:+m.meanSuit.toFixed(3),giniCash:+m.giniCash.toFixed(4)};}
 function gini(values){
  const v=values.map(Number).sort((a,b)=>a-b);const n=v.length;if(n===0)return 0;
  let cum=0;for(let i=0;i<n;i++)cum+=(2*(i+1)-n-1)*v[i];
