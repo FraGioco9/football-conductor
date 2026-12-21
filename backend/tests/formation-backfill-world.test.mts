@@ -97,9 +97,9 @@ function observedDatabase(db:Database,trace:LocalTrace):Database{
      metadata.set(bound,{kind,size});
      return bound;
     },
-    first:<T=Record<string,unknown>>()=>statement.first<T>(),
-    run:<T=Record<string,unknown>>()=>statement.run<T>(),
-    all:<T=Record<string,unknown>>()=>statement.all<T>()
+    first:<T=Record<string,unknown>,>()=>statement.first<T>(),
+    run:<T=Record<string,unknown>,>()=>statement.run<T>(),
+    all:<T=Record<string,unknown>,>()=>statement.all<T>()
    };
   },
   async batch(statements){
