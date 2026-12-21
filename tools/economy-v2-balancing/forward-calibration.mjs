@@ -153,6 +153,9 @@ async function academyIntake(state,club,roster,target,seed){
   const seedText=await hashText(seed,'academy',[club.id,state.season,numericId]);
   const raw=generateAcademyCandidate(club.id,targetQ,seedText);
   const p=newPlayerFromCanonical(raw,club,numericId);
+  // R3 for intake: draw a retirement age (conditioned on the age-16 entry) so new
+  // players are not retired next season by the age>=retirementAge check (null->0).
+  p.retirementAge=await drawRetirementAge(seed,numericId,p.age);
   p.privateProgression=await initializeSynthetic(p,{originGeneration:'academy:'+state.season,playerId:numericId},seed);
   const factor=await seasonalFactor(seed,p.id,state.season);p.salaryFactor=factor;
   const annual=C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:3,kind:'academy'});
