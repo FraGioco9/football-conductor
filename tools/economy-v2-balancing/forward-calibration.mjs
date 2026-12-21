@@ -46,12 +46,13 @@ const {syntheticDraw,initializeSynthetic,generateAcademyCandidate}=await S('cano
 const {seasonalFactor}=await S('genesis.mjs');
 
 const HAZARD=Object.freeze({33:.02,34:.05,35:.12,36:.25,37:.45,38:.7,39:.9,40:1});
-// Calibration trial (owner-requested; UNAPPROVED, like every reward parameter here
-// pending Phase C): D1 domestic pool raised to 500M vs the frozen C1 480M, applied
-// as a proportional engine override that preserves the certified 30/30/40
-// participation/points/placement shape. C1 config.js is NOT modified. Scale =
+// Calibration BASELINE (owner decision): the D1 domestic pool is 500M per nation.
+// It replaces the C1 480M pool as the reference for the forward campaign; there is
+// no 480M comparison arm. Final parameter approval remains Phase C. The frozen C1
+// config.js is NOT modified (it still anchors the S0 genesis oracles), so the pool
+// is derived from it, preserving the 30/30/40 participation/points/placement shape:
 // 500/480 = 25/24, so the 144/144/192M pools become 150/150/200M per nation.
-const D1_POOL_TRIAL=500_000_000n, D1_POOL_CERTIFIED=480_000_000n;
+const D1_POOL_BASELINE=500_000_000n, D1_POOL_C1=480_000_000n;
 const RULES=createNumericalProgressionRuleset();
 const suit=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
 const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
@@ -93,7 +94,7 @@ function clubStrength(roster){
  return roster.map(suit).sort((a,b)=>b-a).slice(0,11).reduce((a,b)=>a+b,0);
 }
 
-// ---- D1 trial pool scaler with EXACT total preservation ----
+// ---- D1 baseline pool scaler with EXACT total preservation ----
 // floor(amount*25/24) per row loses <1 CC each; the exact remainder (scaled pool
 // total minus the sum of floors) is handed back deterministically by the
 // largest-remainder (Hamilton) method — the rows rounded down most get +1 CC each,
@@ -101,8 +102,8 @@ function clubStrength(roster){
 // 144M/144M/192M pools are multiples of 24), so the D1 nation total is exactly 500M
 // with no truncation drift (the former per-row floor lost ~15 CC per nation).
 export function scaleStreamD1(stream){
- const exact=stream.reduce((t,x)=>t+x.amount,0n)*D1_POOL_TRIAL/D1_POOL_CERTIFIED;
- const out=stream.map(x=>({id:x.id,amount:x.amount*D1_POOL_TRIAL/D1_POOL_CERTIFIED,rem:(x.amount*D1_POOL_TRIAL)%D1_POOL_CERTIFIED}));
+ const exact=stream.reduce((t,x)=>t+x.amount,0n)*D1_POOL_BASELINE/D1_POOL_C1;
+ const out=stream.map(x=>({id:x.id,amount:x.amount*D1_POOL_BASELINE/D1_POOL_C1,rem:(x.amount*D1_POOL_BASELINE)%D1_POOL_C1}));
  let gap=exact-out.reduce((t,x)=>t+x.amount,0n);
  const order=[...out].sort((a,b)=>a.rem!==b.rem?(b.rem>a.rem?1:-1):(a.id<b.id?-1:a.id>b.id?1:0));
  for(let k=0;gap>0n&&k<order.length;k++){order[k].amount+=1n;gap-=1n;}
@@ -121,7 +122,7 @@ function domesticIssuance(clubs,rostersByClub){
   const rows=ranked.map((c,i)=>({id:c.id,rank:i+1,points:BigInt(17-(i+1))}));
   const r=C.domesticRewards(division,rows);
   const streams=Number(division)===1
-   ?[scaleStreamD1(r.participation),scaleStreamD1(r.points.alloc),scaleStreamD1(r.placement.alloc)] // D1 500M trial (exact-total engine override, not C1)
+   ?[scaleStreamD1(r.participation),scaleStreamD1(r.points.alloc),scaleStreamD1(r.placement.alloc)] // D1 500M baseline (exact-total, derived from C1 480M)
    :[r.participation,r.points.alloc,r.placement.alloc];
   for(const s of streams)for(const x of s)add(x.id,x.amount);
  }
