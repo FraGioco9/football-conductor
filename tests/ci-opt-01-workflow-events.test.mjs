@@ -172,11 +172,21 @@ test('Site Chrome readiness polling keeps the nominal ten-second budget',()=>{
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
  assert.match(helper,/deadline=clock\(\)\+10000/);
- assert.match(helper,/if\(!scriptsDisabled&&clock\(\)<deadline\)/);
- assert.match(helper,/setTimeout\(poll,20\)/);
+ // Check the mutually exclusive branches, not the retired guard literal.
+ const disabledStart=helper.indexOf('if(scriptsDisabled){');
+ const enabledStart=helper.indexOf('}else if(clock()<deadline){',disabledStart);
+ const branchEnd=helper.indexOf('\n  }catch{',enabledStart);
+ assert.ok(disabledStart>=0&&enabledStart>disabledStart&&branchEnd>enabledStart,'bounded direct/else-batch branches');
+ const disabled=helper.slice(disabledStart,enabledStart),enabled=helper.slice(enabledStart,branchEnd);
+ assert.match(disabled,/if\(await evaluate\(expr,\{awaitPromise:false,timeoutMs:remaining\(\)\}\)\)return clock\(\)<=deadline;/);
+ assert.doesNotMatch(disabled,/awaitPromise:true/);
+ assert.match(enabled,/budget=Math\.min\(batchMs,remaining\(\)\)/);
+ assert.match(enabled,/if\(await evaluate\(batch,\{awaitPromise:true,timeoutMs:remaining\(\)\}\)\)return clock\(\)<=deadline;/);
+ assert.doesNotMatch(enabled,/awaitPromise:false/);
+ assert.equal((helper.match(/\bawait evaluate\(/g)||[]).length,2,'one evaluate per mutually exclusive branch');
+ assert.match(enabled,/setTimeout\(poll,20\)/);
+ assert.ok(enabled.includes(';poll()})'),'batch samples immediately');
  assert.match(helper,/sleep\(Math\.min\(20,left\)\)/);
- assert.match(helper,/awaitPromise:false,timeoutMs:remaining\(\)/);
- assert.match(helper,/awaitPromise:true,timeoutMs:remaining\(\)/);
 });
 test('extra TARGETED browser preflight is not repeated for unrelated workflow edits',()=>temporary(root=>{
  git(root,'init','-q');

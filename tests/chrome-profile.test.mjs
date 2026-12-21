@@ -47,7 +47,7 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
  assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
  assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
- assert.match(theme,/const THEME_LANES=\['crests','history-layout-narrow','render-desktop','history-archive','history-layout-wide','render-iPhone','fixtures','render-mobile','logos'\]/);
+ assert.match(theme,/const THEME_LANES=\['crests','history-layout-narrow','fixtures','history-archive','render-desktop','history-layout-wide','render-iPhone','render-mobile','logos'\]/);
  assert.match(theme,/const THEME_PNGS=Object\.freeze\(\{'crests':17,'history-layout-narrow':8,'render-desktop':18,'history-archive':0,'history-layout-wide':6,'render-iPhone':26,'fixtures':28,'render-mobile':16,'logos':38\}\)/);
  assert.match(theme,/lane==='history-layout-wide'\?\[1440,621,620\]:\[520,430,390,320\]/);
  assert.match(theme,/\.filter\(\(\[name\]\)=>lane==='render-'\+name\)/);

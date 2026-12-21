@@ -57,7 +57,7 @@ test("static QA server returns404 for absent Admin API without writing headers t
 });
 // Independent browser matrices share ONE outer deadline. Separate profiles,
 // loopback servers and mutable delay/barrier state prevent cross-lane leakage.
-const THEME_LANES=['crests','history-layout-narrow','render-desktop','history-archive','history-layout-wide','render-iPhone','fixtures','render-mobile','logos'];
+const THEME_LANES=['crests','history-layout-narrow','fixtures','history-archive','render-desktop','history-layout-wide','render-iPhone','render-mobile','logos'];
 const THEME_PNGS=Object.freeze({'crests':17,'history-layout-narrow':8,'render-desktop':18,'history-archive':0,'history-layout-wide':6,'render-iPhone':26,'fixtures':28,'render-mobile':16,'logos':38});
 async function runThemeLane(lane,browser,profile,signal){
   const server=createPublicServer();

@@ -1532,19 +1532,47 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     assert.equal(destinationCrest.pending,false,'Loaded crest must not leave a pending placeholder');
     console.log('CLUBS_QA02_DIRECTORY_TO_CLUB',JSON.stringify(destinationCrest));
 
-    await visit(knownPath);await wait("document.querySelector('[data-club-crest-loaded]')!==null");
-    await run("window.__clubHeaderCrest=document.querySelector('.club-header .app-club-crest-image')");
+    // clubReady precedes the History controller. Observe its real traversal,
+    // not the URL alone, without polling for a successful focus assertion.
+    const historyState=()=>run(`(()=>{const active=document.querySelector('.club-tabs [aria-current="page"]'),root=document.getElementById('club-page'),crest=document.querySelector('.club-header .app-club-crest-image');return {
+     path:location.pathname,previousDocument:!!window.__clubHistoryBeforeVisit,ready:root?.dataset.clubDetailHistoryReady??null,event:window.__clubHistoryEvent??null,
+     activePath:active?.href?new URL(active.href).pathname:null,ariaCurrent:active?.getAttribute('aria-current')??null,
+     focus:!!active&&document.activeElement===active,focused:document.activeElement?.outerHTML?.slice(0,250)??null,
+     sameDocument:document===window.__clubHistoryDocument,sameRoot:!!root&&root===window.__clubHistoryRoot,
+     sameCrest:!!crest&&crest===window.__clubHeaderCrest,errors:window.__fcRuntimeErrors??null
+    }})()`);
+    const waitHistory=async expr=>{
+     try{await wait(expr)}
+     catch(error){const state=await historyState().catch(e=>({diagnosticError:String(e)}));throw Error(error.message+'; Club history: '+JSON.stringify(state),{cause:error})}
+    };
+    // Even a same-path Page.navigate must use the new document, not a stale ready marker.
+    await run("window.__clubHistoryBeforeVisit=true");
+    await visit(knownPath);
+    await waitHistory("location.pathname==="+JSON.stringify(knownPath)+"&&!window.__clubHistoryBeforeVisit&&document.querySelector('[data-club-crest-loaded]')!==null&&document.getElementById('club-page')?.dataset.clubDetailHistoryReady==='true'");
+    await run("window.__clubHistoryDocument=document;window.__clubHistoryRoot=document.getElementById('club-page');window.__clubHeaderCrest=document.querySelector('.club-header .app-club-crest-image')");
+    const rosterPath=knownPath.replace(/\/overview$/,'/roster');
+    const assertHistoryState=async(path,label,crestLabel)=>{
+     const state=await historyState(),diagnostic=JSON.stringify(state);
+     assert.equal(state.path,path,diagnostic);
+     assert.equal(state.ready,'true',diagnostic);
+     assert.equal(state.activePath,path,diagnostic);
+     assert.equal(state.ariaCurrent,'page',diagnostic);
+     assert.equal(state.focus,true,label+'; '+diagnostic);
+     assert.equal(state.sameCrest,true,crestLabel+'; '+diagnostic);
+     assert.equal(state.sameRoot,true,'Club root must persist; '+diagnostic);
+     assert.equal(state.sameDocument,true,'Club document must persist; '+diagnostic);
+     assert.deepEqual(state.errors,[],diagnostic);
+    };
     await run('document.querySelector(".club-tabs a[href$=\'/roster\']").click()');
-    assert.equal(await run("location.pathname.endsWith('/roster')"),true);
-    assert.equal(await run("document.activeElement===document.querySelector('.club-tabs [aria-current=\"page\"]')"),true,'Click retains focus on the replacement active tab');
-    assert.equal(await run("document.querySelector('.club-header .app-club-crest-image')===window.__clubHeaderCrest"),true,'Tab navigation must preserve the loaded header crest');
-    await run("history.back()");
-    await wait("location.pathname.endsWith('/overview')");
-    assert.equal(await run("document.activeElement===document.querySelector('.club-tabs [aria-current=\"page\"]')"),true,'Back restores active club tab focus');
-    assert.equal(await run("document.querySelector('.club-header .app-club-crest-image')===window.__clubHeaderCrest"),true,'Back navigation must preserve the same crest node');
-    await run("history.forward()");
-    await wait("location.pathname.endsWith('/roster')");
-    assert.equal(await run("document.activeElement===document.querySelector('.club-tabs [aria-current=\"page\"]')"),true,'Forward restores active club tab focus');
+    await assertHistoryState(rosterPath,'Click retains focus on the replacement active tab','Tab navigation must preserve the loaded header crest');
+    const traverseClubHistory=async(direction,path,label,crestLabel)=>{
+     // Listener is registered after the controller and before the actual traversal.
+     await run(`(()=>{window.__clubHistoryEvent=null;window.addEventListener('popstate',event=>{window.__clubHistoryEvent={path:location.pathname,trusted:event.isTrusted}},{once:true});history[${JSON.stringify(direction)}]()})()`);
+     await waitHistory("location.pathname==="+JSON.stringify(path)+"&&window.__clubHistoryEvent?.path==="+JSON.stringify(path)+"&&window.__clubHistoryEvent.trusted===true");
+     await assertHistoryState(path,label,crestLabel);
+    };
+    await traverseClubHistory('back',knownPath,'Back restores active club tab focus','Back navigation must preserve the same crest node');
+    await traverseClubHistory('forward',rosterPath,'Forward restores active club tab focus','Forward navigation must preserve the same crest node');
     refuseCrests=true;await cmd('Network.setCacheDisabled',{cacheDisabled:true});await visit(knownPath);
     await wait("document.querySelectorAll('.app-club-crest-image').length===0&&document.querySelector('[data-club-crest-pending]')===null");
     assert.equal(await run("getComputedStyle(document.querySelector('.club-crest'),'::before').display"),'block');
