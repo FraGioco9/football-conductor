@@ -58,3 +58,17 @@ export async function waitChromeReadiness(expr,{evaluate,scriptsDisabled=false,b
  }
  return false;
 }
+
+// DevTools can listen before Chrome lists its first page. Retry the lookup
+// within a bounded budget instead of trusting a single early answer.
+export async function waitChromePage(endpoint,{attempts=100,request=fetch,sleep=delay}={}){
+ const url='http://'+new URL(endpoint).host+'/json/list';
+ for(let i=0;i<attempts;i++){
+  try{
+   const page=(await (await request(url)).json()).find(tab=>tab.type==='page'&&tab.webSocketDebuggerUrl);
+   if(page)return page;
+  }catch{}
+  await sleep(100);
+ }
+ throw Error('Chrome did not expose a page target');
+}

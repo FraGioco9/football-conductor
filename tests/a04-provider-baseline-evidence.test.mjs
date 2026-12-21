@@ -17,6 +17,7 @@ import model from '../assets/competition-model.js';
 import rules from '../assets/competition-rules.js';
 import {loadCompetitionCatalogue} from '../tools/competition-catalogue.mjs';
 import {createPreviewStandings,createPreviewHistory,createPreviewPostseason,previewSeasonProgress,previewSeasonMatchdays,previewCurrentMatchday} from '../tools/dev-standings-preview-data.mjs';
+import {waitChromePage} from './fixtures/chrome-profile.mjs';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('../competitions/_shared/manifest.json'));
 const catalogue=loadCompetitionCatalogue();
@@ -245,8 +246,7 @@ test('A04 browser baseline: public routes, provider states, delayed publications
   let endpoint;
   for(let i=0;i<300&&!endpoint;i++){endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];if(proc.exitCode!==null)throw Error('A04 Chrome exited: '+stderr.slice(-1000));if(!endpoint)await delay(100)}
   assert.ok(endpoint,'A04 Chrome DevTools must start: '+stderr.slice(-1000));
-  const tabs=await (await fetch('http://'+new URL(endpoint).host+'/json/list')).json();
-  socket=new WebSocket(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl);
+  socket=new WebSocket((await waitChromePage(endpoint)).webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let seq=0;const pending=new Map();
   socket.addEventListener('message',event=>{const message=JSON.parse(event.data),entry=pending.get(message.id);if(!entry)return;clearTimeout(entry.timer);pending.delete(message.id);message.error?entry.reject(Error(message.error.message)):entry.resolve(message.result)});

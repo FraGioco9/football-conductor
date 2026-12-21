@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-import {createChromeProfile,waitChromeReadiness} from './fixtures/chrome-profile.mjs';
+import {createChromeProfile,waitChromePage,waitChromeReadiness} from './fixtures/chrome-profile.mjs';
 test('Chrome profile counts PNG, JPEG and readiness waits without altering return values',async()=>{
  let time=10;const lines=[];
  const profile=createChromeProfile('sample',{clock:()=>time,log:line=>lines.push(line)});
@@ -145,4 +145,14 @@ test('An expired browser batch retries with the original remaining readiness bud
  assert.deepEqual(sleeps,[20]);
  assert.equal(probes,24);
  assert.equal(time,460);
+});
+test('Chrome page lookup retries an empty early target list and stays bounded',async()=>{
+ const page={type:'page',webSocketDebuggerUrl:'ws://127.0.0.1:9222/devtools/page/1'};
+ const endpoint='ws://127.0.0.1:9222/devtools/browser/1',sleep=async()=>{};
+ const replies=[[],[{type:'browser'}],null,[page]];let calls=0;
+ const request=async url=>{assert.equal(url,'http://127.0.0.1:9222/json/list');const tabs=replies[calls++];if(!tabs)throw Error('refused');return {json:async()=>tabs}};
+ assert.equal(await waitChromePage(endpoint,{request,sleep}),page);assert.equal(calls,4);
+ calls=0;
+ await assert.rejects(waitChromePage(endpoint,{attempts:3,sleep,request:async()=>{calls++;return {json:async()=>[]}}}),/did not expose a page target/);
+ assert.equal(calls,3);
 });
