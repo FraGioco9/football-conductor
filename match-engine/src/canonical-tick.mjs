@@ -7,7 +7,7 @@ const contextKeys=new Set([
  'keeperCloseDown','directedDribble','duelTransition','interceptionState',
  'blockState','collectiveControl','restartPlacement','attackPolarity',
  'priorNativeAction','carryMovementIntent','priorSoleBrakeObservation',
- 'priorGroundLeadDelivery'
+ 'priorGroundLeadDelivery','runningDestinationIntent'
 ]);
 
 export function stepCanonicalTick(engine,mover,prior,{
@@ -24,7 +24,7 @@ export function stepCanonicalTick(engine,mover,prior,{
   keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,
   blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,
   priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,
-  priorGroundLeadDelivery=null
+  priorGroundLeadDelivery=null,runningDestinationIntent=null
  }=context;
  if(restartPlacement!==null&&!physicalFrame)throw new TypeError('Restart requires physical frame');
  const topology=engine.canonicalPhysicalTopologySnapshot?.()??null;
@@ -34,7 +34,8 @@ export function stepCanonicalTick(engine,mover,prior,{
    topology!==null&&physicalFrame?prior.ball.velocity:realBallVelocity,
   priorKeeperRebound,keeperCloseDown,directedDribble,duelTransition,interceptionState,
   blockState,collectiveControl,restartPlacement,attackPolarity,priorNativeAction,
-  carryMovementIntent,priorSoleBrakeObservation,priorGroundLeadDelivery);
+  carryMovementIntent,priorSoleBrakeObservation,priorGroundLeadDelivery,
+  ...(runningDestinationIntent===null?[]:[runningDestinationIntent]));
  // Exactly one original core step. The current ball-free world has no
  // physical player bridge and must NOT receive a player frame (core guard).
  const physics=physicalFrame?

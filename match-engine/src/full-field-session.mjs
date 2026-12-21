@@ -197,13 +197,14 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   }
   observe(engine.snapshot(),mover.snapshot());
   function snapshot(){if(disposed)throw new Error('Native full-field session disposed');return latest;}
-  function step(){
+  function step(carryMovementIntent=null){
    if(disposed)throw new Error('Native full-field session disposed');
    if(!['first-half','second-half'].includes(phase))throw new Error('Native full-field live play paused pending authenticated restart or full-time');
+   if(carryMovementIntent!==null&&(modernAdmission===null||carryMovementIntent.stop!==true))throw new TypeError('Private admitted full-field accepts only a native carrier stop intent');
    const prior=engine.snapshot(),control=engine.collectiveControlSnapshot();
    const {physics,frame}=runtime.step(prior,{
     reconcileBody:true,context:{realBallVelocity:prior.ball.velocity,collectiveControl:control,
-     attackPolarity:engine.nativeAttackPolaritySnapshot(),
+     attackPolarity:engine.nativeAttackPolaritySnapshot(),carryMovementIntent,
      priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot()}
    });
    if(physics.tick!==latest.tick+1||frame.tick!==physics.tick)throw new Error('Native match requires consecutive physical 60Hz ticks');

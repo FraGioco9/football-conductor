@@ -3532,9 +3532,12 @@ test('UNI-02 modern bounded keeper position uses the same native live geometry i
   for(const variantIndex of [0,1,29]){
    const binding=createSmallSidedMovementSession({researchSmallSidedSituation:'keeper-1v1',
     researchSmallSidedSide:side,researchSmallSidedVariantIndex:variantIndex},INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,CANONICAL_BEHAVIOR_PROFILE);
-   assert.deepEqual(binding.keeperDestination(player,{...context,collective:false,closeDown:true}),close);
-   assert.deepEqual(binding.keeperDestination(player,{...context,collective:false,closeDown:false}),
-    resolveNativeCollectiveKeeperIntent(player,{...context,closeDownAllowed:false}));
+   // The same native geometry is selected by capabilities, never the exercise's observer flags.
+   for(const collective of [false,true])for(const closeDown of [false,true]){
+    assert.deepEqual(binding.keeperDestination(player,{...context,collective,closeDown,allowedFundamentals:['carry','save']}),close);
+    assert.deepEqual(binding.keeperDestination(player,{...context,collective,closeDown,allowedFundamentals:['shot','save','block']}),
+     resolveNativeCollectiveKeeperIntent(player,{...context,closeDownAllowed:false}));
+   }
    assert.equal(binding.keeperDestination(attacker,{...context,closeDown:true}),null);
   }
   assert.deepEqual(resolveNativeCollectiveKeeperIntent(player,{...context,control:{keeperHold:{keeperId:player.id}}}),

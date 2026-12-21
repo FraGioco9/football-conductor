@@ -54,6 +54,16 @@ export function runningLabIntent(id,side,tick){
  return Object.freeze({intensity,target:Object.freeze({x:dir*x,y})});
 }
 
+// A destination is a request, never a velocity, contact or displacement.
+export function validateRunningDestinationIntent(intent,actorId){
+ if(!intent||Object.getPrototypeOf(intent)!==Object.prototype||
+    Reflect.ownKeys(intent).some(k=>!['actorId','intensity','target'].includes(k))||
+    typeof actorId!=='string'||intent.actorId!==actorId||!RUNNING_INTENSITIES.includes(intent.intensity)||
+    !Number.isFinite(intent.target?.x)||!Number.isFinite(intent.target?.y))
+  throw new TypeError('Current active running actor, intensity and finite destination required');
+ return Object.freeze({intensity:intent.intensity,target:Object.freeze({x:intent.target.x,y:intent.target.y})});
+}
+
 // LOC-03: provisional pace selection from an EXISTING ordinary off-ball duty.
 // No target selection, action authorization or new tactical policy here.
 // A short destination uses Jog; routine support/cover uses Run; an urgent

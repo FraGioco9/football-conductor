@@ -32,6 +32,7 @@ import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {SMALL_SIDED_LAB_SCENARIOS,AERIAL_LAB_SCENARIOS,smallSidedSetup,supportsNativeOpenPlay}
  from './small-sided-lab-scenarios.mjs';
 import {SOLO_CARRY_PHASES,validateCarryMovementIntent} from './solo-carry-phases.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE} from './native-fundamental-mask.mjs';
 import {uniformSoloCarryAttributes,validateSoloCarryAttributes}
  from './solo-carry-attribute-calibration.mjs';
 import {createIsolatedDribbleNativeAudit} from './isolated-dribble-native-audit.mjs';
@@ -186,7 +187,14 @@ export function createControlledActionLab(RAPIER,id,{
   throw new TypeError('Canonical physics is not a historical exercise override');
  const aerialLab=['header-pair','chest-control','aerial-foot-control','aerial-duel','lofted-pass','volley-solo','keeper-high-cross','keeper-high-intercept','lofted-short','lofted-switch'].includes(id);
  if(aerialLab){bodyGuardEnabled=true;collectiveApproaches=true;}
- if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id)||!bodyGuardEnabled||keeperSingleShot||directedDribble||duelTackleProfile!=='mixed')))
+ // Modern restricted duels differ only in permitted fundamentals and staging.
+ // Keep the directed observer for readout; it no longer selects a gameplay route.
+ const commonRestrictedDuel=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
+  id==='dribble-1v1'&&['standing','sliding','shoulder'].includes(duelTackleProfile);
+ if(commonRestrictedDuel&&typeof collectiveApproaches==='boolean')collectiveApproaches=true;
+ if(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&directedDribble&&!commonRestrictedDuel)
+  throw new TypeError('Canonical directed observer is limited to restricted native duels');
+ if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id)||!bodyGuardEnabled||keeperSingleShot||!commonRestrictedDuel&&(directedDribble||duelTackleProfile!=='mixed'))))
   throw new TypeError('Native open play requires guarded participants without isolated overrides');
  if(typeof nativeSoleBrakeTrial!=='boolean'||nativeSoleBrakeTrial&&
     (id!=='carry-solo'||!bodyGuardEnabled||!collectiveApproaches||!carryRunwayStart||
@@ -250,7 +258,7 @@ export function createControlledActionLab(RAPIER,id,{
   throw new TypeError('Shot profile requires isolated shooter');
  if(typeof directedDribble!=='boolean'||(directedDribble&&(id!=='dribble-1v1'||!bodyGuardEnabled)))
   throw new TypeError('Directed dribble requires native 1v1');
- if(!['mixed','standing','sliding','shoulder','interception','block'].includes(duelTackleProfile)||(duelTackleProfile==='block'?(id!=='defender-1v1'||!bodyGuardEnabled||directedDribble):duelTackleProfile==='interception'?(id!=='pass-pair'||directedDribble):duelTackleProfile!=='mixed'&&!directedDribble))
+ if(!['mixed','standing','sliding','shoulder','interception','block'].includes(duelTackleProfile)||(duelTackleProfile==='block'?(id!=='defender-1v1'||!bodyGuardEnabled||directedDribble):duelTackleProfile==='interception'?(id!=='pass-pair'||directedDribble):duelTackleProfile!=='mixed'&&!directedDribble&&!commonRestrictedDuel))
   throw new TypeError('Tackle profile requires original guarded directed duel');
  if(typeof keeperSingleShot!=='boolean'||(keeperSingleShot&&(id!=='keeper-1v1'||!bodyGuardEnabled)))
   throw new TypeError('Single-shot exercise requires native keeper duel');
@@ -1229,10 +1237,10 @@ export function createControlledActionLab(RAPIER,id,{
   const requestedCarry=validateCarryMovementIntent(carryMovementIntent);
    if(selectedCarryAttributes!==null&&soloCarryLockedPhase===null&&!requestedCarry)
     throw new TypeError('Directional Carry profile requires explicit movement input');
-   if(requestedCarry&&(id!=='carry-solo'||
+   if(requestedCarry&&((id!=='carry-solo'&&(canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||!requestedCarry.stop))||
      intentDrivenSoloCarry||nativeFixedCarryResearch||
      historicalCarryPhysics||historicalEvidenceBaseline||soloCarryLockedPhase!==null))
-   throw new TypeError('Explicit Carry movement requires current unlocked solo LAB');
+   throw new TypeError('Explicit Carry movement requires current unlocked native actor');
   const prior=engine.snapshot();
   const {physics:initialAfter,frame}=runtime.step(prior,{
    reconcileBody:!!(smallSided&&physicalBodyGuardEnabled),
@@ -1240,15 +1248,15 @@ export function createControlledActionLab(RAPIER,id,{
     priorRealPass:spec.mode==='control'?firstPhysicalPassAction:null,
     priorRealTap:reachExperiment?engine.researchReceiverTapSnapshot():null,
     realBallVelocity:(groundLeadEnabled||goalkeeperSave||id==='carry-solo'||id==='dribble-1v1'||id==='keeper-1v1'||directedDribble||collectiveApproaches||interceptionAudit||blockAudit)?prior.ball.velocity:null,
-    priorKeeperRebound:id==='keeper-1v1'&&!keeperSingleShot&&bodyGuardEnabled&&latest.keeperShotAudit?.reboundTick!=null&&
+    priorKeeperRebound:canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE&&id==='keeper-1v1'&&!keeperSingleShot&&bodyGuardEnabled&&latest.keeperShotAudit?.reboundTick!=null&&
      !latest.keeperShotAudit.crossing&&!latest.keeperDive?.catchState?.active?
       {tick:prior.tick,reboundTick:latest.keeperShotAudit.reboundTick}:null,
-    keeperCloseDown:keeperSingleShot&&latest.keeperShotAudit?.shots===0&&!latest.keeperDive?.catchState?.active,
-    directedDribble,duelTransition:latest.duelTransition??null,
+    keeperCloseDown:canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE&&keeperSingleShot&&latest.keeperShotAudit?.shots===0&&!latest.keeperDive?.catchState?.active,
+    directedDribble:directedDribble&&!commonRestrictedDuel,duelTransition:commonRestrictedDuel?null:latest.duelTransition??null,
     interceptionState:latest.interceptionAudit??null,blockState:latest.blockAudit??null,
     collectiveControl:latest.nativeControl??latest.collectiveControl??null,priorNativeAction:latest.action??null,
     carryMovementIntent:requestedCarry,
-    priorSoleBrakeObservation:(requestedCarry?.stop&&(nativeSoleBrakeTrial||latest.carryMovementObservation?.requested.stop!==true)||
+    priorSoleBrakeObservation:canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE&&(requestedCarry?.stop&&(nativeSoleBrakeTrial||latest.carryMovementObservation?.requested.stop!==true)||
      nativeSoleBrakeTrial&&latest.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched))?
       engine.nativeSoleBrakeObservation?.(shotSide+'-10')??null:null,
     priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot?.()??null
@@ -1260,8 +1268,9 @@ export function createControlledActionLab(RAPIER,id,{
   const after=sourceRestart?engine.snapshot():initialAfter;
   if(after.tick!==prior.tick+1||frame.tick!==after.tick)
    throw new Error('Action LAB must preserve real canonical 60Hz ticks');
-  latest=record(after,frame,requestedCarry,requestedCarry?
-   latest.observedMovementPlayers.find(p=>p.id===shotSide+'-10'):null,requestedCarry?prior.ball.position:null);
+  const observedCarry=id==='carry-solo'?requestedCarry:null;
+   latest=record(after,frame,observedCarry,observedCarry?
+    latest.observedMovementPlayers.find(p=>p.id===shotSide+'-10'):null,observedCarry?prior.ball.position:null);
   if(refereeMode&&latest.refereeEvidence.lastEvent?.tick===after.tick&&
      latest.refereeEvidence.lastEvent.restart.ready){
    const ticket=latest.refereeEvidence.lastEvent.restart;

@@ -1,6 +1,6 @@
 import {createNativeDeliveryRequestProvider,createNativeDefensiveDeliveryRequestProvider} from './native-delivery-movement.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
-import {CANONICAL_BEHAVIOR_PROFILE,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces} from './native-fundamental-mask.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {resolveNativeCarryReceiptPhase,createNativeMovementReceiptProvider,createNativeCarryPhaseReceiptProvider} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown,planNativeBallPursuit,createNativeMovementDutyProvider} from './native-team-movement.mjs';
@@ -631,10 +631,10 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
 // SE-04B.23: the physical construction adapter translates the original
 // exercise into immutable capabilities, restrictions and sequence descriptors.
 // These descriptors do not prove any contact or grant action authority.
-export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}={}){
+export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
  const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
   interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,
-  keeperSingleShot,directedDribble,duelTackleProfile});
+  keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel});
  const aerialSequence=nativeLabAerialSequence(fixture??{});
  const aerialRestriction=fixture?.aerialSurface??'all';
  const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,aerialRestriction,collective);
@@ -859,9 +859,9 @@ export function resolveLabBodyAdmission({bodyGuardEligible},{feedback,guard,feet
 
 // SE-04B.42: collective and aerial LAB admission metadata only. The core
 // keeps original error priority, physical authority and full-field clock guards.
-export function resolveLabCollectiveAdmission({collectiveEligible},{collective,aerial,guard,feedback,keeper,directed,tackle}){
+export function resolveLabCollectiveAdmission({collectiveEligible},{collective,aerial,guard,feedback,keeper,directed,tackle,commonRestrictedDuel=false}){
  return freeze({
-  invalidCollective:typeof collective!=='boolean'||(collective&&(!collectiveEligible||!guard||!feedback||keeper||directed||tackle!=='mixed')),
+  invalidCollective:typeof collective!=='boolean'||(collective&&(!collectiveEligible||!guard||!feedback||keeper||!commonRestrictedDuel&&(directed||tackle!=='mixed'))),
   invalidAerial:typeof aerial!=='boolean'||aerial&&(!collective||!feedback)
  });
 }
@@ -1350,7 +1350,6 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits,
  const fixture=smallSidedSetup(config.id,config.side,canonicalPlayers,config.setup);
  // SE-04B.18: the fixture binds the original solo actor once. This is
  // only an identity, not ownership, a movement command or contact authority.
- const explicitPursuitActorId=fixture.id==='keeper-1v1'?fixture.side+'-10':null;
  const binding=freeze({fixture,
   ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalBehaviorProfile}:{}),
   soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
@@ -1370,11 +1369,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits,
   participantContext:freeze({activeIds:fixture.activeIds,staged:fixture.staged}),
   delivery:createDeliveryDestinationIntentProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   fallback:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
-   (player,{ball,velocity,rebound,nativeApproach,attackPolarity=1})=>{
-    if(player.id===explicitPursuitActorId)return freeze({kind:'destination',
-     target:planNativeBallPursuit({player,ball,velocity,rebound:!!rebound,attackPolarity})});
-    return nativeApproach?freeze({kind:'destination',target:nativeApproach.target}):freeze({kind:'hold-current'});
-   }:createFallbackMovementIntentProvider(fixture,limits),
+   (player,{nativeApproach})=>nativeApproach?freeze({kind:'destination',target:nativeApproach.target}):freeze({kind:'hold-current'}):createFallbackMovementIntentProvider(fixture,limits),
   defensiveDeliveryRequest:createDefensiveDeliveryRequestProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   kinematicDuty:createKinematicDutyProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),
   keeperFacingDuty:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
@@ -1390,7 +1385,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits,
    if(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE)
     return player.role==='goalkeeper'&&fixture.activeIds.includes(player.id)?
      resolveNativeCollectiveKeeperIntent(player,{...context,
-      closeDownAllowed:!!context.collective||context.closeDown===true}):null;
+      closeDownAllowed:nativeKeeperCloseChallengeAllowed(context.allowedFundamentals)}):null;
    return resolveNativeKeeperDestinationIntent(player,{...context,fixture});
   },
   receiptKind:compileLabMovementReceiptProvider(fixture,canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE),

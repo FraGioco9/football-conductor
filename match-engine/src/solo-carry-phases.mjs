@@ -9,6 +9,17 @@ export const SOLO_CARRY_PHASES=Object.freeze(['control','moderate','sprint']);
 // #893: a requested football movement, never a contact or possession grant.
 // World-space heading is a unit vector, independent of the attacked goal.
 // null retains the exact original autonomous/archived behavior.
+// Resolve the actor using native participant/control evidence, not the LAB name.
+export function resolveNativeCarryIntentActor({intent,activeIds,control,players,allowedFundamentals}){
+ if(intent===null)return null;
+ if(!Array.isArray(activeIds)||!Array.isArray(players)||!Array.isArray(allowedFundamentals)||
+    !allowedFundamentals.includes('carry'))throw new TypeError('Canonical Carry requires active permitted participants');
+ const id=activeIds.length===1?activeIds[0]:
+  intent.stop===true&&control?.kind==='controlled'&&control.officialPossession===false?control.playerId:null;
+ if(!id||!activeIds.includes(id)||!players.some(p=>p.id===id&&p.role!=='goalkeeper'))
+  throw new TypeError('Canonical Carry requires the current permitted outfield actor');
+ return id;
+}
 export function validateCarryMovementIntent(intent){
  if(intent===null)return null;
  if(!intent||!SOLO_CARRY_PHASES.includes(intent.phase)||

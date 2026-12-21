@@ -118,7 +118,7 @@ function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalPro
   firstTimeShot:mode==='first-time',movingGroundReceiver:id==='pass-pair'&&profile==='moving',
   ...resolveInlineActionLabOptions(id,{archiveMode:false,duelTackleProfile:defense}),
   carryRunwayStart:id==='carry-solo',bodyRelativeCarryStance:exercise!==null,
-  nativeSoleBrakeTrial:exercise==='brake',soloCarryLockedPhase:locked,
+  nativeSoleBrakeTrial:canonicalBehaviorProfile===null&&exercise==='brake',soloCarryLockedPhase:locked,
   soloCarryPlayerAttributes:locked?uniformSoloCarryAttributes(carryRating??50):null
  });
 }
@@ -641,4 +641,152 @@ test('UNI-03 original modern session identity and direct validated entry are non
  }finally{replay.dispose();}
  assert.equal(isAdmittedModernSession(replay),false);
  console.log('UNI03_ALIAS_REPLAY '+JSON.stringify({aliasTicks:60,replayTicks:60,status:'PASS'}));
+});
+
+test('UNI-05 canonical stop authority is independent of roster size and refuses foreign actors',async()=>{
+ const {resolveNativeCarryIntentActor,validateCarryMovementIntent}=await import('../src/solo-carry-phases.mjs');
+ const intent=validateCarryMovementIntent({phase:'moderate',heading:{x:1,y:0},stop:true});
+ for(const n of [1,2,3,7,22]){
+  const carrier=INITIAL_PLAYERS.find(p=>p.id==='home-10');
+  const rest=INITIAL_PLAYERS.filter(p=>p.id!==carrier.id).slice(0,n-1);
+  const roster=[carrier,...rest],activeIds=roster.map(p=>p.id);
+  const context={intent,activeIds,players:roster,allowedFundamentals:['carry'],
+   control:{kind:'controlled',playerId:carrier.id,officialPossession:false}};
+  assert.equal(resolveNativeCarryIntentActor(context),carrier.id);
+  assert.throws(()=>resolveNativeCarryIntentActor({...context,allowedFundamentals:['pass']}),TypeError);
+  if(n>1){
+   assert.throws(()=>resolveNativeCarryIntentActor({...context,control:{kind:'loose',officialPossession:false}}),TypeError);
+   assert.throws(()=>resolveNativeCarryIntentActor({...context,control:{...context.control,playerId:'foreign-99'}}),TypeError);
+   assert.throws(()=>resolveNativeCarryIntentActor({...context,intent:{...intent,stop:false}}),TypeError);
+  }
+ }
+});
+test('UNI-05 native Brake retains paired shoe behavior without the dedicated LAB flag',{timeout:120000},async()=>{
+ const R=await initializeRapier(rapier);
+ for(const side of ['home','away']){
+  const a=createModernSessionFromSelection(R,'action:carry-solo:brake',{side});
+  const b=createControlledActionLab(R,'carry-solo',{canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,
+   canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,shotSide:side,carryRunwayStart:true,
+   bodyRelativeCarryStance:true,nativeSoleBrakeTrial:true,...resolveInlineActionLabOptions('carry-solo')});
+  try{
+   assert.equal(Object.hasOwn(a.canonicalRuntimeEvidenceSnapshot().futureMovement.configuration,'researchNativeSoleBrakeTrial'),false);
+   assert.equal(b.canonicalRuntimeEvidenceSnapshot().futureMovement.configuration.researchNativeSoleBrakeTrial,true);
+   let dispatches=0;
+   for(let i=0;i<540;i++){
+    const intent=carryMovementLabIntent('brake',side,i);
+    const x=a.step(intent),y=b.step(intent);
+    assert.deepEqual(x,y,side+' tick '+i);
+    dispatches+=Number(x.smallSidedMovementDecisions.some(d=>d.soleBrakeTrial?.dispatched===true));
+   }
+   assert.ok(dispatches>0,side+' real native dispatch evidence required');
+  }finally{a.dispose();b.dispose();}
+ }
+});
+test('UNI-05 private multi-player paths reject a stop request without witnessed control',async()=>{
+ const R=await initializeRapier(rapier),intent=carryMovementLabIntent('brake','home',180);
+ for(const key of ['action:duel-2v2','full-field-native']){
+  const session=createModernSessionFromSelection(R,key);
+  try{
+   const before=session.canonicalRuntimeEvidenceSnapshot();
+   assert.equal(before.nativeControlSnapshot.kind,'loose');
+   assert.throws(()=>session.step(intent),/Canonical Carry requires the current permitted outfield actor/);
+   assert.deepEqual(session.canonicalRuntimeEvidenceSnapshot(),before);
+  }finally{session.dispose();}
+ }
+});
+
+test('UNI-05 explicit running destination preserves the historical reference trace across every pace transition',()=>{
+ return import('../src/running-capacity.mjs').then(({runningLabIntent,RUNNING_LAB_SCENARIOS})=>{
+  for(const {id} of RUNNING_LAB_SCENARIOS)for(const side of ['home','away']){
+   const options={researchRunningScenario:id,researchRunningSide:side};
+   const a=createPlayerMovement(options),b=createPlayerMovement(options),actorId=side+'-10';
+   for(let tick=0;tick<=540;tick++){
+    const request={actorId,...runningLabIntent(id,side,tick)};
+    const legacy=a.step({x:0,y:0});
+    const actual=b.step({x:0,y:0},...Array(16).fill(undefined),request);
+    assert.deepEqual(actual,legacy,id+' '+side+' '+tick);
+   }
+   const before=b.snapshot();
+   assert.throws(()=>b.step({x:0,y:0},...Array(16).fill(undefined),{actorId:'foreign-99',intensity:'slow',target:{x:1,y:0}}),TypeError);
+   assert.deepEqual(b.snapshot(),before);
+  }
+ });
+});
+
+test('UNI-05 witnessed reduced and 22-player carrier requests traverse the same native tick',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ for(const key of ['action:duel-2v2','full-field-native'])for(const side of ['home','away']){
+  let witness=null;
+  for(const variantIndex of [0,1,5,10,15,20,25]){
+   if(witness)break;
+   const a=createModernSessionFromSelection(R,key,{side,variantIndex});
+   const b=createModernSessionFromSelection(R,key,{side,variantIndex});
+   try{
+    for(let i=0;i<600;i++){
+     const state=a.snapshot(),control=state.nativeControl??state.control;
+     if(key==='full-field-native'&&!['first-half','second-half'].includes(state.phase))break;
+     const decisions=state.smallSidedMovementDecisions??state.decisions;
+     const carrier=(state.observedMovementPlayers??state.players).find(p=>p.id===control?.playerId);
+     const carry=decisions?.find(d=>d.id===carrier?.id&&d.kind==='carry-ball'&&d.carryCycle);
+     if(control?.kind==='controlled'&&carrier?.role!=='goalkeeper'&&carry){
+      const intent={phase:carry.carryPhase,heading:{x:Math.cos(carrier.facingRad),y:Math.sin(carrier.facingRad)},stop:true};
+      assert.deepEqual(a.canonicalRuntimeEvidenceSnapshot(),b.canonicalRuntimeEvidenceSnapshot());
+      const x=a.step(intent),y=b.step(intent);
+      assert.deepEqual(x,y);
+      const next=(x.smallSidedMovementDecisions??x.decisions).find(d=>d.id===carrier.id);
+      if(next?.carryIntent?.stop===true){
+       assert.equal(next.originalCanonicalMover,true);
+       const priorTick=state.physicsTick??state.tick,nextTick=x.physicsTick??x.tick;
+       assert.equal(next.tick,priorTick+1);
+       assert.equal(nextTick,priorTick+1);
+       witness={key,side,variantIndex,tick:nextTick,actorId:carrier.id,phase:intent.phase,
+        soleTrialDispatched:next.soleBrakeTrial?.dispatched===true};
+       break;
+      }
+     }else{
+      a.step();b.step();
+     }
+    }
+   }finally{a.dispose();b.dispose();}
+  }
+  assert.ok(witness,key+' '+side+' actual controlled native stop selection required');
+  console.log('UNI05_NATIVE_STOP '+JSON.stringify(witness));
+ }
+});
+
+test('UNI-05 restricted duel permissions and keeper challenge eligibility depend on capabilities',async()=>{
+ const {nativeLabFundamentalMask,createNativeDuelFundamentalMask,nativeKeeperCloseChallengeAllowed}=await import('../src/native-fundamental-mask.mjs');
+ for(const profile of ['standing','sliding','shoulder']){
+  for(const directedDribble of [false,true]){
+   assert.deepEqual(nativeLabFundamentalMask({id:'dribble-1v1',collective:true,directedDribble,duelTackleProfile:profile,commonRestrictedDuel:true}),createNativeDuelFundamentalMask(profile));
+  }
+ }
+ for(const [mask,expected] of [[['carry','save'],true],[['carry','shot','save'],true],[['save','shot','block'],false],[['save','cross'],false],[['carry'],false], [[],false]])
+  assert.equal(nativeKeeperCloseChallengeAllowed(mask),expected);
+});
+
+test('UNI-05 restricted defensive LAB observers do not select a separate live movement or physical action path',{timeout:240000},async()=>{
+ const R=await initializeRapier(rapier);
+ const {createNativeDuelFundamentalMask}=await import('../src/native-fundamental-mask.mjs');
+ for(const profile of ['standing','sliding','shoulder'])for(const side of ['home','away']){
+  const a=createModernSessionFromSelection(R,'action:dribble-1v1:'+profile,{side,variantIndex:0});
+  const b=createControlledActionLab(R,'dribble-1v1',{shotSide:side,variantIndex:0,bodyGuardEnabled:true,collectiveApproaches:true,
+   directedDribble:false,duelTackleProfile:profile,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE});
+  try{
+   for(let i=0;i<=180;i++){
+    const left=a.canonicalRuntimeEvidenceSnapshot(),right=b.canonicalRuntimeEvidenceSnapshot();
+    assert.equal(left.futureMovement.configuration.researchCollectiveApproaches,true);
+    assert.deepEqual(left.nativeFundamentalsSnapshot,createNativeDuelFundamentalMask(profile));
+    assert.deepEqual(left.nativeFundamentalsSnapshot,right.nativeFundamentalsSnapshot);
+    assert.deepEqual(left.physics,right.physics);
+    assert.deepEqual(left.movement,right.movement);
+    assert.deepEqual(left.nativeControlSnapshot,right.nativeControlSnapshot);
+    assert.deepEqual(left.footContactSnapshot,right.footContactSnapshot);
+    assert.deepEqual(left.uniformAutonomousActionSnapshot,right.uniformAutonomousActionSnapshot);
+    assert.deepEqual(left.futureCore.worldBytes,right.futureCore.worldBytes);
+    if(i<180){a.step();b.step();}
+   }
+   console.log('UNI05_DUEL_COMMON '+JSON.stringify({profile,side,samples:181,status:'PASS'}));
+  }finally{a.dispose();b.dispose();}
+ }
 });

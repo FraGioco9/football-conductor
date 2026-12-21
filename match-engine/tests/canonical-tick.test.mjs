@@ -23,7 +23,7 @@ test('SE-03B named tick context preserves every original positional input and so
   'priorRealPass','priorRealTap','realBallVelocity','priorKeeperRebound',
   'keeperCloseDown','directedDribble','duelTransition','interceptionState','blockState',
   'collectiveControl','restartPlacement','attackPolarity','priorNativeAction',
-  'carryMovementIntent','priorSoleBrakeObservation','priorGroundLeadDelivery'
+  'carryMovementIntent','priorSoleBrakeObservation','priorGroundLeadDelivery','runningDestinationIntent'
  ];
  const context=Object.fromEntries(keys.map((key,i)=>[key,{i}]));
  const result=stepCanonicalTick(s.engine,s.mover,s.prior,{context,reconcileBody:true});
@@ -67,7 +67,7 @@ test('SE-03B modern action, full-field live/restart and ball-free movement use t
  assert.doesNotMatch(full,/\b(?:engine|mover)\.step\(/);
  assert.doesNotMatch(action,/\b(?:engine|mover)\.step\(/);
  const ballFree=movement.slice(movement.indexOf('function createBallFreeMovementLab'));
- assert.match(ballFree,/runtime\.step\(engine\.snapshot\(\),\{physicalFrame:false\}\)/);
+ assert.match(ballFree,/runtime\.step\(prior,\{physicalFrame:false,context:\{runningDestinationIntent:request\}\}\)/);
  assert.doesNotMatch(ballFree,/\b(?:engine|mover)\.step\(/);
  assert.doesNotMatch(tick,/\.applyImpulse\(|\.setTranslation\(|\.setLinvel\(|new .*World/);
 });

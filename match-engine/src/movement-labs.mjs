@@ -477,7 +477,9 @@ function createBallFreeMovementLab(RAPIER,scene,canonicalPhysicalProfile,modernA
   ...(engine.canonicalPhysicalTopologySnapshot?{canonicalPhysicalTopologySnapshot:engine.canonicalPhysicalTopologySnapshot}:{}),
   snapshot(){if(disposed)throw Error('Movement LAB disposed');return latest;},
   step(){if(disposed)throw Error('Movement LAB disposed');
-   const {frame,physics:physical}=runtime.step(engine.snapshot(),{physicalFrame:false});
+   const prior=engine.snapshot();
+    const request={actorId:scene.focusId,...runningLabIntent(scene.spec.id,scene.side,prior.tick)};
+    const {frame,physics:physical}=runtime.step(prior,{physicalFrame:false,context:{runningDestinationIntent:request}});
    if(frame.tick!==physical.tick)throw Error('Movement clock mismatch');
    return record(physical,frame);
   },dispose(){if(!disposed){disposed=true;runtime.dispose();}}},()=>({prev,pathM,maxSpeedMps,maxObservedBrakeMps2,maxAccelerationMps2,totalTurnRad}));

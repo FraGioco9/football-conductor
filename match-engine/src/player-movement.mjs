@@ -3,14 +3,14 @@ import {observeNativeDeliveryMovement} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
-import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy} from './native-fundamental-mask.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from './individual-kinematics.mjs';
-import {runningLabIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
-import {validateCarryMovementIntent,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
+import {runningLabIntent,validateRunningDestinationIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
+import {validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
 import {proposeNativeSoleBrakeEntry,advanceNativeSoleBrakeTrial} from './native-sole-brake-policy.mjs';
@@ -2247,19 +2247,24 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  let directedContactRelease=null,directedStallTicks=0,directedBlockedTicks=0,directedLastBall=null,directedBallAnchor=null,directedAnchorTick=0;
  let lastCarryDirectionRequest=null,pendingCarryReversal=null;
  function step(ballPosition={x:0,y:0},priorRealPass=null,
-  priorRealTap=null,realBallVelocity=null,priorKeeperRebound=null,keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,priorGroundLeadDelivery=null){
+  priorRealTap=null,realBallVelocity=null,priorKeeperRebound=null,keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,priorGroundLeadDelivery=null,runningDestinationIntent=null){
+  if(runningDestinationIntent!==null&&runningActor===null)throw new TypeError('Running request requires an active ball-free actor');
+  const explicitRunningIntent=runningDestinationIntent===null?null:validateRunningDestinationIntent(runningDestinationIntent,runningActor);
+  if(modernBehavior&&(directedDribble||duelTransition!==null||keeperCloseDown||priorKeeperRebound!==null))
+   throw new TypeError('Canonical movement rejects historical directed or keeper pursuit overrides');
   const rawCarryRequest=validateCarryMovementIntent(carryMovementIntent);
   movingGroundPassReleased=movementSession?.advanceRelease(movingGroundPassReleased,priorNativeAction,tick)??movingGroundPassReleased;
   let requestedCarry=rawCarryRequest;
    if(researchCarryAttributes!==null&&options.researchSoloCarryLockedPhase===undefined&&!rawCarryRequest)
     throw new TypeError('Directional Carry profile requires explicit movement input');
-  if(requestedCarry&&(soloCarryActorId===null||
-     options.researchHistoricalCarryMotion===true||
-     options.researchNativeFixedCarry===true||options.researchSoloCarryLockedPhase!==undefined))
-   throw new TypeError('Explicit Carry movement requires current unlocked solo');
-  // Exercise input addresses only its original attacker; never transfer
-  // a requested movement to the defender if control changes hands.
-  const explicitCarryActorId=requestedCarry?soloCarryActorId:null;
+  if(requestedCarry&&((!modernBehavior&&soloCarryActorId===null)||
+      options.researchHistoricalCarryMotion===true||
+      options.researchNativeFixedCarry===true||options.researchSoloCarryLockedPhase!==undefined))
+    throw new TypeError('Explicit Carry movement requires current unlocked canonical actor');
+   // The modern actor comes from live permission and participant inputs.
+   const explicitCarryActorId=modernBehavior?resolveNativeCarryIntentActor({intent:requestedCarry,
+    activeIds:smallSided.activeIds,control:collectiveControl,players,allowedFundamentals:boundNativeFundamentals}):
+    requestedCarry?soloCarryActorId:null;
   if(rawCarryRequest&&!rawCarryRequest.stop){
    const actor=players.find(p=>p.id===explicitCarryActorId);
    const resolved=resolveDirectionalCarryRequest({requested:rawCarryRequest,previous:lastCarryDirectionRequest,
@@ -2789,11 +2794,13 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   // A private, source-bound trial consumes the real previous paired step.
   // Normal Carry is unchanged when no trial is supplied. Use the same
   // canonical target/mover; a failed arrest returns to the old recovery.
-  if(options.researchNativeSoleBrakeTrial===true&&smallActive.size===1&&priorSoleBrakeObservation){
+  if(priorSoleBrakeObservation&&(modernBehavior?
+      smallActive.has(priorSoleBrakeObservation.actorId):
+      options.researchNativeSoleBrakeTrial===true&&smallActive.size===1)){
    const actor=players.find(p=>p.id===priorSoleBrakeObservation.actorId);
    const prior=lastSmallSidedMovementDecisions.find(d=>d.id===actor?.id&&d.tick===tick)?.soleBrakeTrial??null;
    const motion=actor?openCarryMotion[actor.id]:null;
-   if(motion&&(requestedCarry?.stop||prior?.dispatched)){
+   if(motion&&(requestedCarry?.stop&&(!modernBehavior||actor.id===explicitCarryActorId)||prior?.dispatched)){
     soleBrakeTrial=advanceNativeSoleBrakeTrial({previous:prior,entry:soleBrakeEntry,
      sample:priorSoleBrakeObservation,player:actor,intent:requestedCarry,configuration:motion.configuration,tick});
     if(soleBrakeTrial?.dispatched){
@@ -2832,7 +2839,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   const halfReady=halfPreparation&&nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(players);
   const openingPreparation=restartPlacement?.periodRestart==='opening';
   const openingReady=openingPreparation&&nativeOpeningFormationReady(players);
-  const runningIntent=runningActor?runningLabIntent(options.researchRunningScenario,options.researchRunningSide,tick):null;
+  // The canonical adapter supplies the ordinary destination/pace request.
+  // Direct historical mover comparators retain the old schedule fallback.
+  const runningIntent=explicitRunningIntent??(runningActor?runningLabIntent(options.researchRunningScenario,options.researchRunningSide,tick):null);
   const targets=players.map(p=>{
    if(runningIntent)return p.id===runningActor?runningIntent.target:Object.freeze({x:p.x,y:p.y});
    if(restartPlacement){
@@ -2889,9 +2898,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity)}));
     if(requestedDestination!==null)return requestedDestination;
     const keeperContext={control:collectiveControl,players,activeIds:smallActive,
-     ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition};
+     ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition,allowedFundamentals:defensiveMask};
     const keeperDestination=resolvePlayerDestinationIntent(p,collectiveApproaches&&p.role==='goalkeeper'?
-     resolveNativeCollectiveKeeperIntent(p,keeperContext):
+     resolveNativeCollectiveKeeperIntent(p,{...keeperContext,...(modernBehavior?{closeDownAllowed:nativeKeeperCloseChallengeAllowed(defensiveMask)}: {})}):
      movementSession.keeperDestination(p,{...keeperContext,collective:collectiveApproaches,closeDown:keeperCloseDown}));
     if(keeperDestination!==null)return keeperDestination;
     if(collectiveApproaches?.[p.id]){

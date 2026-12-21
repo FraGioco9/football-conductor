@@ -129,7 +129,6 @@ export function constructAdmittedModernAdapter(RAPIER,descriptor,modernAdmission
   ...resolveInlineActionLabOptions(fixtureId,{archiveMode:false,duelTackleProfile:intent.defensiveProfile}),
   carryRunwayStart:fixtureId==='carry-solo',
   bodyRelativeCarryStance:intent.carryMovement!==null,
-  nativeSoleBrakeTrial:intent.carryMovement==='brake',
   soloCarryLockedPhase:intent.carryPhase,soloCarryPlayerAttributes:attributes
  });
 }

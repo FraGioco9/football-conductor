@@ -9,10 +9,15 @@ export function createNativeFundamentalMask(actions=null){
 export function nativeFundamentalAllowed(mask,action){
  return NATIVE_FUNDAMENTALS.includes(action)&&Array.isArray(mask)&&mask.includes(action);
 }
+// Shared permission for a keeper to contest a live ground carrier. A
+// shot/block-only or aerial-only exercise does not admit a carry challenge.
+export function nativeKeeperCloseChallengeAllowed(mask){
+ return nativeFundamentalAllowed(mask,'carry')&&nativeFundamentalAllowed(mask,'save');
+}
 // Translate exercise setup into capabilities at the configuration boundary.
 // Open play and remaining unconstrained legacy exercises retain the full
 // vocabulary. Per-actor, count, trajectory and contact gates still apply.
-export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}={}){
+export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
  // Aerial exercises share collective decision/movement, not unrestricted
  // actions. Delivery and receiving/redirect permissions are separate.
  if(id==='header-pair')return createNativeFundamentalMask(['cross','header','header-shot','header-pass','header-clearance']);
@@ -25,7 +30,7 @@ export function nativeLabFundamentalMask({id=null,collective=false,interceptionS
  // A no-goalkeeper dribbling duel uses the common collective engine,
  // but may only perform the duel fundamentals, not unrestricted football.
  if(id==='carry-solo')return createNativeFundamentalMask(['carry']);
- if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask('mixed');
+ if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask(commonRestrictedDuel?duelTackleProfile:'mixed');
  if(collective)return createNativeFundamentalMask();
  if(interceptionStart)return createNativeFundamentalMask(['pass','interception','carry','reception']);
  if(blockStart)return createNativeFundamentalMask(['shot','save','block']);

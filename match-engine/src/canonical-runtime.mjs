@@ -7,6 +7,7 @@ import {createEngine,CANONICAL_PHYSICS_PROFILE} from './core.mjs';
 import {createPlayerMovement,readCanonicalMovementFutureState,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
 import {createSmallSidedMovementSession} from './small-sided-lab-scenarios.mjs';
 import {stepCanonicalTick} from './canonical-tick.mjs';
+import {validateCarryMovementIntent,resolveNativeCarryIntentActor} from './solo-carry-phases.mjs';
 import {isValidatedModernScenario,constructAdmittedModernAdapter} from './canonical-scenario.mjs';
 
 // UNI-03: the modern scenario boundary must consume exactly one fresh
@@ -136,7 +137,9 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
      if(!samePrior(prior,actual))throw new TypeError('Original current physical snapshot required');
      if((options?.physicalFrame??true)!==(admission.kind!=='movement'))
       throw new TypeError('Modern physical frame must match admitted participant context');
-     prior=actual;
+     if(admission.kind==='movement'&&options?.context?.runningDestinationIntent==null)
+       throw new TypeError('Modern running requires an explicit destination request');
+      prior=actual;
     }
     if(modern){
      const control=engine.nativeControlSnapshot();
@@ -149,11 +152,21 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
      if(context.collectiveControl!==undefined&&context.collectiveControl!==control)
       throw new TypeError('Canonical runtime rejects a substituted control receipt');
      const action=engine.uniformAutonomousActionSnapshot();
+     // Acquire the sole observation from the original live world, not a LAB.
+     const intent=validateCarryMovementIntent(context.carryMovementIntent??null);
+     const movement=mover.snapshot(),ids=topology.bodies.map(body=>body.id);
+     const actor=resolveNativeCarryIntentActor({intent,activeIds:ids,control,
+      players:movement.players,allowedFundamentals:engine.nativeFundamentalsSnapshot()});
+     const previous=movement.smallSidedMovementDecisions?.find(d=>d.soleBrakeTrial?.dispatched===true);
+     const sampleActor=intent?.stop?actor:actor===null&&previous&&ids.includes(previous.id)&&
+       (ids.length===1||control.kind==='controlled'&&control.playerId===previous.id)?previous.id:null;
+     const soleSample=sampleActor===null?null:engine.nativeSoleBrakeObservation(sampleActor);
      // The original core owns actual prior delivery and action evidence.
      // Adapter requests cannot replace them with a synthetic receipt.
      return stepCanonicalTick(engine,mover,prior,{...options,context:{...context,
       collectiveControl:control,priorNativeAction:action?.tick===prior.tick?action:null,
-      priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot()}});
+      carryMovementIntent:intent,priorSoleBrakeObservation:soleSample,
+       priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot()}});
     }
     return stepCanonicalTick(engine,mover,prior,options);
    },
