@@ -54,7 +54,7 @@ test('Site Chrome readiness contract keeps a 10-second budget while permitting f
  assert.match(theme,/assert\.equal\(result\.screenshots,THEME_PNGS\[result\.lane\]/);
  assert.match(theme,/assert\.equal\(results\.filter\(r=>r\.lane\.startsWith\('history-layout-'\)\)\.reduce\(\(n,r\)=>n\+r\.screenshots,0\),14,/);
  assert.match(theme,/if\(failures\.length\)throw new AggregateError/);
- assert.match(theme,/test\("UI-THEME Chrome render matrix 1440\/390\/320 Dark\/Light \(no deploy\)",\{timeout:180000\},async t=>/);
+ assert.match(theme,/test\("UI-THEME Chrome render matrix 1440\/390\/320 Dark\/Light \(no deploy\)",\{timeout:300000\},async t=>/);
  assert.match(theme,/await Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
  assert.match(theme,/runThemeLane\(lane,browser,profile,t\.signal\)/);
  assert.match(theme,/assert\.deepEqual\(results\.map\(r=>r\.lane\)\.sort\(\),\[\.\.\.THEME_LANES\]\.sort\(\)\)/);

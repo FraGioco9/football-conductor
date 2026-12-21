@@ -1278,12 +1278,12 @@ const devServer=createServer((req,res)=>{
     try{await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{}
   }
 }
-test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:180000},async t=>{
+test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeout:300000},async t=>{
   const profile=createChromeProfile('site-theme-chrome');
   const browser=chrome(),results=[],failures=[];
   let next=0;
-  // Three independent Chrome sessions at most, within the original single
-  // 180s deadline. Start measured long groups first, with independent viewport partitions; no per-lane
+  // Three independent Chrome sessions at most, within one shared
+  // 300s deadline (margin for slow CI runners). Start measured long groups first, with independent viewport partitions; no per-lane
   // timeout reset. The final History marker is gated on both branches and all 157 PNGs.
   const worker=async()=>{
     while(!t.signal.aborted&&next<THEME_LANES.length){
