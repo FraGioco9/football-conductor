@@ -449,8 +449,8 @@
   }).finally(()=>{matchesControllerPromise=null});
  }
  
- const contractCopies={"en":"Contract|Salary|Representation|Status|Club|Signed on|Start|Expiry|Duration|Remaining term|Salary per season|Paid this season|Agent|Under contract|Pending start|Free agent|Retired|Unavailable|AI Agent|Human agent|Season|Day|End of Season|Contract history|Contract information unavailable","it":"Contratto|Ingaggio|Rappresentanza|Stato|Club|Firma|Decorrenza|Scadenza|Durata|Durata residua|Ingaggio per stagione|Pagato in stagione|Agente|Sotto contratto|In attesa di decorrenza|Svincolato|Ritirato|Non disponibile|Agente IA|Agente umano|Stagione|Giorno|Fine stagione|Storico contratti|Informazioni contrattuali non disponibili","de":"Vertrag|Gehalt|Vertretung|Status|Verein|Unterzeichnet am|Beginn|Ablauf|Laufzeit|Restlaufzeit|Gehalt pro Saison|Diese Saison gezahlt|Agent|Unter Vertrag|Beginn ausstehend|Vereinslos|Karriere beendet|Nicht verfügbar|KI-Agent|Menschlicher Agent|Saison|Tag|Ende der Saison|Vertragshistorie|Vertragsinformationen nicht verfügbar","es":"Contrato|Salario|Representación|Estado|Club|Firmado el|Inicio|Vencimiento|Duración|Duración restante|Salario por temporada|Pagado esta temporada|Agente|Bajo contrato|Pendiente de inicio|Agente libre|Retirado|No disponible|Agente IA|Agente humano|Temporada|Día|Fin de temporada|Historial de contratos|Información contractual no disponible","fr":"Contrat|Salaire|Représentation|Statut|Club|Signé le|Début|Expiration|Durée|Durée restante|Salaire par saison|Payé cette saison|Agent|Sous contrat|En attente de début|Libre|Retraité|Indisponible|Agent IA|Agent humain|Saison|Jour|Fin de saison|Historique des contrats|Informations contractuelles indisponibles"};
- const contractKeys=["status","club","signed","start","expiry","duration","remaining","currentSalary","paid","agent"];
+ const contractCopies={"en":"Contract|Salary|Status|Club|Signed on|Start|Expiry|Duration|Remaining term|Salary per season|Paid this season|Under contract|Pending start|Free agent|Retired|Unavailable|Season|Day|End of Season|Contract history|Contract information unavailable","it":"Contratto|Ingaggio|Stato|Club|Firma|Decorrenza|Scadenza|Durata|Durata residua|Ingaggio per stagione|Pagato in stagione|Sotto contratto|In attesa di decorrenza|Svincolato|Ritirato|Non disponibile|Stagione|Giorno|Fine stagione|Storico contratti|Informazioni contrattuali non disponibili","de":"Vertrag|Gehalt|Status|Verein|Unterzeichnet am|Beginn|Ablauf|Laufzeit|Restlaufzeit|Gehalt pro Saison|Diese Saison gezahlt|Unter Vertrag|Beginn ausstehend|Vereinslos|Karriere beendet|Nicht verfügbar|Saison|Tag|Ende der Saison|Vertragshistorie|Vertragsinformationen nicht verfügbar","es":"Contrato|Salario|Estado|Club|Firmado el|Inicio|Vencimiento|Duración|Duración restante|Salario por temporada|Pagado esta temporada|Bajo contrato|Pendiente de inicio|Agente libre|Retirado|No disponible|Temporada|Día|Fin de temporada|Historial de contratos|Información contractual no disponible","fr":"Contrat|Salaire|Statut|Club|Signé le|Début|Expiration|Durée|Durée restante|Salaire par saison|Payé cette saison|Sous contrat|En attente de début|Libre|Retraité|Indisponible|Saison|Jour|Fin de saison|Historique des contrats|Informations contractuelles indisponibles"};
+ const contractKeys=["status","club","signed","start","expiry","duration","remaining","currentSalary","paid"];
  const contractWords=()=>(contractCopies[language()]||contractCopies.en).split('|');
  const contractInteger=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
  function validContract(data){
@@ -517,18 +517,18 @@
  function renderContract(){
   if(!active()||!contractHost)return;
   hideContractTimeTooltip();
-  const w=contractWords(),locale=language(),data=contractData,status=data?.contract?.status,c=['under_contract','signed_pending'].includes(status)?data.contract:null,m=data?.representation,compact=contractCompactLayout();
+  const w=contractWords(),locale=language(),data=contractData,status=data?.contract?.status,c=['under_contract','signed_pending'].includes(status)?data.contract:null,compact=contractCompactLayout();
   contractHost.querySelectorAll('[data-contract-title]').forEach(node=>node.textContent=w[Number(node.dataset.contractTitle)]);
-  contractKeys.forEach((key,i)=>{const node=contractHost.querySelector('[data-contract-label="'+key+'"]');if(node)node.textContent=w[3+i];});
+  contractKeys.forEach((key,i)=>{const node=contractHost.querySelector('[data-contract-label="'+key+'"]');if(node)node.textContent=w[2+i];});
   const note=contractHost.querySelector('[data-contract-note]');
-  if(note)note.textContent=contractState==='error'||status==='unavailable'?w[24]:'';
+  if(note)note.textContent=contractState==='error'||status==='unavailable'?w[20]:'';
   contractHost.setAttribute('aria-busy',String(contractState==='loading'));
   const duration=n=>n+' '+({en:n===1?'season':'seasons',it:n===1?'stagione':'stagioni',de:n===1?'Saison':'Saisons',es:n===1?'temporada':'temporadas',fr:n===1?'saison':'saisons'}[locale]||'seasons');
   const money=n=>globalThis.fcMarketValue?.formatCompactCc(n,locale)||'—';
-  const day=t=>w[20]+' '+(Math.floor(t/56)+1)+' · '+w[21]+' '+(t%56+1);
-  const expiry=t=>t%56===0?w[22]+' '+Math.floor(t/56):day(t-1);
-  const states={under_contract:w[13],signed_pending:w[14],free_agent:w[15],retired:w[16],unavailable:w[17]};
-  const values={status:states[status]||(contractState==='error'?w[17]:'—'),agent:m?.kind==='ai'?w[18]:m?.kind==='human'?m.username||w[19]:'—'};
+  const day=t=>w[16]+' '+(Math.floor(t/56)+1)+' · '+w[17]+' '+(t%56+1);
+  const expiry=t=>t%56===0?w[18]+' '+Math.floor(t/56):day(t-1);
+  const states={under_contract:w[11],signed_pending:w[12],free_agent:w[13],retired:w[14],unavailable:w[15]};
+  const values={status:states[status]||(contractState==='error'?w[15]:'—')};
   if(c){
    // Match the signing timestamp shown in History, including local time.
    values.signed=contractSignedDate(c.signedAt,locale,compact);
@@ -552,9 +552,7 @@
    const node=contractHost.querySelector('[data-contract-value="'+key+'"]');if(!node)return;
    if(contractState==='loading'||(key==='club'&&c?.clubKey&&!clubCatalogResolved)){if(!node.querySelector('.app-skeleton-bar')){const bar=document.createElement('span');bar.className='app-skeleton-bar';bar.setAttribute('aria-hidden','true');node.replaceChildren(bar);}return;}
    const value=values[key]||'—';
-   if(key==='agent'&&!preview&&m?.kind==='human'&&typeof m.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(m.username)){
-    const link=document.createElement('a');link.className='app-player-contract-text app-player-contract-agent-link';link.href='/profile/'+m.username;link.textContent=m.username;setContent(node,link);
-   }else if(typeof value==='string'){
+   if(typeof value==='string'){
     const text=document.createElement('span');text.className='app-player-contract-text';text.textContent=value;
     setContent(node,text);
    }else setContent(node,value);
@@ -649,7 +647,7 @@
  function render(){
   if(!active())return;
   renderCareer();
-  if(marketLabel){marketLabel.textContent=globalThis.fcMarketValue?.label(language())||'Market value';marketLabel.title=globalThis.fcMarketValue?.help(language())||'Estimated remaining agent commissions (DRAFT benchmark)';}
+  if(marketLabel){marketLabel.textContent=globalThis.fcMarketValue?.label(language())||'Market value';marketLabel.title=globalThis.fcMarketValue?.help(language())||'Provisional market value estimate';}
   if(marketValue&&state!=='loading')setContent(marketValue,globalThis.fcMarketValue?.formatCompactCc(player?.market_value_cc,language())||'—');
   const copy=tr(),e=ex(),labels=(attrLabels[language()]||attrLabels.en).split('|');
   // Browser title depends on public entity identity, not the selected tab.

@@ -705,7 +705,6 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
 .app-player-contract-date-trigger.app-player-stats-header-trigger{box-sizing:border-box;appearance:none;flex:0 1 auto;width:auto;min-width:0;max-width:100%;height:24px;min-height:24px;max-height:24px;padding:0;margin:0;border:0;font:inherit;color:inherit;line-height:23px;text-align:right;cursor:pointer}
 .app-player-detail-contract .app-player-detail-info-line dd .app-skeleton-bar{width:100px;max-width:100%}
 .app-player-detail-contract .app-player-detail-info-line [data-contract-value="signed"] .app-skeleton-bar{width:170px}
-.app-player-contract-grid>.app-panel>.app-player-contract-representation{margin:12px 0 0;padding-top:12px;border-top:3px solid var(--line)}
 .app-player-contract-club{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;width:100%;max-width:100%;height:24px}
 .app-player-contract-club .app-player-history-link{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:23px}
 .app-player-contract-crest{display:block;flex:0 0 24px;width:24px;height:24px}
@@ -736,9 +735,6 @@ html:not([data-player-detail-view="contract"]) .app-player-detail-contract{displ
  .app-player-detail-contract .app-player-detail-info-line [data-contract-value="signed"] .app-skeleton-bar{width:94px}
 }
 
-.app-player-contract-agent-link{color:inherit;text-decoration:none}
-.app-player-contract-agent-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-.app-player-contract-agent-link:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 
 /* S0-32: remove the unused table header and body after a confirmed empty stats read. */
 .app-player-detail-stats[data-player-stats-empty="true"] .app-player-stats-table-wrap{display:none}

@@ -921,15 +921,15 @@ test('#822 Contract has reserved public-only layout and canonical first-paint ro
  assert.match(html,/data-detail-view="contract"[^>]*aria-controls="player-detail-contract-panel"/);
  assert.match(html,/data-detail-panel="contract"[^>]*aria-busy="true"/);
  assert.doesNotMatch(preview,/data-detail-view="contract"|data-detail-panel="contract"/);
- for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid","agent"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
+ for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
  assert.doesNotMatch(html.slice(html.indexOf('data-detail-panel="contract"'),html.indexOf('data-detail-panel="stats"')),/Promotion adjustment|Outstanding arrears/);
- assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned)"/);
+ assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned|agent)"|app-player-contract-representation/);
  assert.match(html,/data-contract-label="currentSalary">Salary per season<\/dt>/);
  assert.match(html,/data-contract-label="paid">Paid this season<\/dt>/);
  assert.equal(renderPlayerDetailPage(read('players/index.html'),'public'),html);
 });
 
-test('#822 signing timestamp includes local time and Representation has a balanced divider',()=>{
+test('#822 signing timestamp includes local time without a representation divider',()=>{
  const js=read('assets/player-detail.js'),css=read('assets/player-detail.css');
  const begin=js.indexOf(' function contractSignedDate('),end=js.indexOf(' function renderContract(){',begin);
  assert.ok(begin>=0&&end>begin);
@@ -942,7 +942,7 @@ test('#822 signing timestamp includes local time and Representation has a balanc
   assert.equal(mobile.textContent,'04/03/2026');
   assert.equal(mobile.dataset.contractTime,new Intl.DateTimeFormat(locale,{timeStyle:'short'}).format(new Date(stamp)));
  }
- assert.match(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
+ assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
  assert.match(css,/\[data-contract-value="signed"\] \.app-skeleton-bar\{width:170px\}/);
  assert.match(css,/\.app-player-contract-grid>\.app-panel,\.app-player-detail-info-view\{min-width:0;padding:24px 24px 12px\}/);
  assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{/,'no asymmetric final-row exception');
