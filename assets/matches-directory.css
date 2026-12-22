@@ -14,12 +14,12 @@
 .md-controls .md-field:has([aria-expanded="true"]){position:relative;z-index:50}
 .md-controls button:disabled{opacity:.5}
 #md-status{min-height:1.6em;margin:.6rem 0}#md-list{min-height:26rem}
-#md-list h2{display:flex;align-items:last baseline;gap:.45rem;font-size:.92rem;line-height:1.3;white-space:nowrap;padding:.3rem .35rem;margin:0;min-height:2.25rem;cursor:pointer}
+#md-list h2{display:flex;align-items:center;gap:.45rem;font-size:.92rem;line-height:20px;white-space:nowrap;padding:4px .35rem;margin:0;min-height:2.25rem;cursor:pointer}
 #md-list h2>a{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#md-list h2>small{flex:none;font-size:.8rem}
+#md-list h2>small{flex:none;font-size:.8rem;line-height:16px}
 #md-list section+section{margin-top:.25rem}
 #md-list :is(a,button){scroll-margin-top:6rem}
-.md-group-toggle{align-self:center;flex:none;margin-inline-start:auto;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;margin-block:-.3rem;padding:0;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);cursor:pointer}
+.md-group-toggle{flex:none;margin-inline-start:auto;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;margin-block:-.3rem;padding:0;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);cursor:pointer}
 .md-fold-all:not([hidden]){display:flex;align-items:center;gap:.4rem;width:max-content;min-height:2.25rem;margin-inline:auto .35rem;padding:0 10px;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);font:inherit;font-size:.8rem;cursor:pointer}
 @media(hover:hover) and (pointer:fine){.md-fold-all:hover{color:var(--text,currentColor)}}
 :is(.md-group-toggle,.md-fold-all):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -33,7 +33,7 @@
 #md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,.md-event,h2) a:hover{text-decoration:underline}
 /* The artwork sits inside a fixed, padded square at every breakpoint. SVG
    viewBoxes differ by country: never clip the original paths to the slot. */
-#md-list h2>.md-logo{align-self:center;width:28px;height:28px;box-sizing:border-box;overflow:visible}
+#md-list h2>.md-logo{width:28px;height:28px;box-sizing:border-box;overflow:visible}
 #md-list h2>.md-logo img,#md-list h2>.md-logo svg{display:block;width:24px;height:24px;max-width:none;object-fit:contain}
 #md-list h2>.md-logo.app-competition-logo-placeholder{border:0;background:transparent;color:inherit}
 .md-team{display:flex;align-items:center;gap:.45rem;min-width:0}

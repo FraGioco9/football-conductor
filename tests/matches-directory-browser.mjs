@@ -51,22 +51,16 @@ export async function verifyMatchesDirectory(browser){
    const {top,bottom}=row.getBoundingClientRect();
    return [top,bottom];
   }));
-  const headingBaselineGaps=()=>page.locator('#md-list h2:has(a):has(small)').evaluateAll(headings=>headings.map(heading=>{
-   const bottom=node=>{
-    const text=node?.firstChild;
-    if(!text||text.nodeType!==Node.TEXT_NODE)return null;
-    const range=document.createRange();
-    range.selectNodeContents(text);
-    return [...range.getClientRects()].at(-1)?.bottom??null;
-   };
-   const name=bottom(heading.querySelector('a'));
-   const round=bottom(heading.querySelector('small'));
-   return {alignment:getComputedStyle(heading).alignItems,gap:name!==null&&round!==null?name-round:null};
+  // The competition name and its round share the vertical centre of the logo.
+  const headingCentres=()=>page.locator('#md-list h2:has(a):has(small)').evaluateAll(headings=>headings.map(heading=>{
+   const centre=node=>{const {top,height}=node.getBoundingClientRect();return top+height/2};
+   const logo=centre(heading.querySelector('.md-logo'));
+   return ['a','small'].map(part=>centre(heading.querySelector(part))-logo);
   }));
-  const verifyHeadingBaselines=async width=>{
-   const measured=await headingBaselineGaps();
-   assert(measured.length>0&&measured.every(({alignment,gap})=>alignment==='last baseline'&&
-    gap!==null&&Math.abs(gap)<=1.5),'competition and round text bottoms align at '+width+'px: '+JSON.stringify(measured));
+  const verifyHeadingCentres=async width=>{
+   const measured=await headingCentres();
+   assert(measured.length>0&&measured.flat().every(gap=>Math.abs(gap)<=.5),
+    'competition and round centre on the logo at '+width+'px: '+JSON.stringify(measured));
   };
   // Small screens keep the three filters behind one button beside the title.
   const openFilters=async target=>{
@@ -116,7 +110,7 @@ export async function verifyMatchesDirectory(browser){
    settled.forEach((rect,i)=>rect.forEach((v,j)=>assert.ok(Math.abs(v-loading.get(width)[i][j])<1,'fixed filter geometry '+width+' '+i+':'+j)));
    const edges=await rowEdges();assert.equal(edges.length,8);
    assert.ok(edges.every(([top,bottom])=>Math.abs((bottom-top)-(edges[0][1]-edges[0][0]))<1),'uniform verified rows '+width);
-   await verifyHeadingBaselines(width);
+   await verifyHeadingCentres(width);
    const searchBox=await page.locator('#md-q').boundingBox(),filterBox=await page.locator('#md-country').boundingBox();
    const [prev,day,next]=await Promise.all(['prev','day','next'].map(id=>page.locator('#md-'+id).boundingBox()));
    for(const arrow of [prev,next]){
@@ -200,7 +194,7 @@ export async function verifyMatchesDirectory(browser){
   const headingDesktop=['Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final · Neutral venue','Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1'];
   const headingMobile=['Quarter-finals','Quarter-finals','Semi-finals','Semi-finals','Final','Round 2','Playoffs','Playoffs','Playoffs'];
   assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingDesktop,'two-leg knockout headers retain leg labels but a single-leg final does not');
-  await verifyHeadingBaselines(1440);
+  await verifyHeadingCentres(1440);
   const deepLinks=await page.locator('#md-list h2 a').evaluateAll(links=>links.map(a=>{
    const url=new URL(a.href);
    return [url.pathname,url.searchParams.get('season'),url.searchParams.get('matchday')];
@@ -271,7 +265,7 @@ export async function verifyMatchesDirectory(browser){
   for(const width of [320,375,390,540]){
    await page.setViewportSize({width,height:800});
    assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingMobile,'hide Leg text only on small screens '+width);
-   await verifyHeadingBaselines(width);
+   await verifyHeadingCentres(width);
    assert.equal(await page.locator('#md-list h2 .md-leg:visible').count(),0,'hide every Leg label at '+width);
    for(const [higher,lower] of playoffPairs){
     const slot=page.locator('#md-list .md-team-label[aria-label="Winner of playoff '+higher+' vs '+lower+'"]').first();
