@@ -1,7 +1,7 @@
 // Fixed desktop smoke, all changes; real authorization belongs to local Worker tests.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {verifyCrestRendering} from './club-crest-rendering-browser.mjs';
 import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
@@ -274,20 +274,19 @@ try{
      assert.ok(geometry.some(g=>!g.hasEvents)&&geometry.some(g=>g.hasEvents),'MATCHES-02 mixed event-free and eventful fixtures');
      assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center within padded content or eventful top line');
      assert.ok(geometry.every(g=>(g.balanced?g.padding[0]===10&&g.padding[1]===10:g.padding[0]===8&&g.padding[1]===12)&&g.minHeight===51&&g.height>=g.minHeight-.1),'MATCHES-02 desktop 51px minimum with balanced 0–0/scheduled padding');
-     const eventBottomOffsets=await page.locator('.md-event').evaluateAll(events=>events.map(event=>{
+     const eventMarkOffsets=await page.locator('.md-event').evaluateAll(events=>events.map(event=>{
       const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
-      const paintedBottom=new DOMPoint(b.x+b.width/2,b.y+b.height).matrixTransform(matrix).y;
+      const paintedCenter=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(matrix).y;
       const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
-      const labelBottoms=labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].at(-1).bottom});
+      const textCenters=labels.map(e=>{const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:1cap';e.append(probe);const r=probe.getBoundingClientRect();probe.remove();return (r.top+r.bottom)/2});
       const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
       const inset=home?crest.right-mark.right:mark.left-crest.left;
-      return {count:labels.length,offset:Math.max(...labels.map(e=>Math.abs(e.getBoundingClientRect().bottom-paintedBottom))),textOffset:Math.max(...labelBottoms.map(y=>Math.abs(y-paintedBottom))),inset};
+      return {count:labels.length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
      }));
-     assert.ok(eventBottomOffsets.length>0&&eventBottomOffsets.every(e=>e.count===2&&e.offset<1&&e.textOffset<=2.5&&Math.abs(e.inset-12)<1),'MATCHES-02 align actual painted SVG bottom with text and inset events');
-     assert.ok(await page.evaluate(async()=>{
-      const doc=new DOMParser().parseFromString(await (await fetch('/assets/matches-ball.svg')).text(),'image/svg+xml');
-      return [...document.querySelectorAll('.md-event-goal svg path')].every(p=>p.getAttribute('d')===doc.querySelector('path').getAttribute('d'));
-     }),'MATCHES-02 goal uses canonical Matches artwork');
+     assert.ok(eventMarkOffsets.length>0&&eventMarkOffsets.every(e=>e.count===2&&e.offset<.75&&Math.abs(e.inset-12)<1),'MATCHES-02 centre actual painted marks on the event text and inset events');
+     const ballPath=readFileSync(new URL('../assets/matches-ball.svg',import.meta.url),'utf8').match(/<path[^>]*\sd="([^"]+)"/)[1];
+     const goalPaths=await page.locator('.md-event-goal svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+     assert.ok(goalPaths.length>0&&goalPaths.every(d=>d===ballPath),'MATCHES-02 goal uses canonical Matches artwork');
      const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),r=svg.getBoundingClientRect();return [n.offsetWidth,n.offsetHeight,r.width,r.height,svg.getBBox().width]}));
      assert.ok(dimensions.length>0&&dimensions.every(([w,h,sw,sh,paint])=>w===12&&h===12&&sw===12&&sh===12&&paint>0),'MATCHES-02 actually painted 12px vector marks');
      for(const theme of ['light','dark']){
@@ -330,7 +329,7 @@ try{
      assert.ok(reads>0,'normal DEV player profile route served the verified ID');
      console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
      console.log('MATCHES_02_SINGLE_TRACK_COMPACT_ROWS_30PX_CRESTS_12PX_MARKS PASS');
-     console.log('MATCHES_02_51PX_MINIMUM_8_12_PADDING_EVENT_BOTTOM_ALIGNMENT PASS');
+     console.log('MATCHES_02_51PX_MINIMUM_8_12_PADDING_EVENT_TEXT_CENTER_ALIGNMENT PASS');
      console.log('MATCHES_02_ACTUAL_PAINTED_ICON_INSET_BALANCED_PADDING PASS');
     }
    });

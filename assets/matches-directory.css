@@ -88,11 +88,12 @@ html[data-theme="light"] .matches-directory{--md-event-red:#a84f56}
 .md-events-home{justify-items:end;text-align:right;padding-inline-end:var(--md-event-inset)}
 .md-events-away{justify-items:start;text-align:left;padding-inline-start:var(--md-event-inset)}
 @container(max-width:44rem){.md-events{--md-event-inset:6px}}
-.md-event{display:flex;align-items:flex-end;color:var(--muted,currentColor);gap:.3em;max-width:100%;min-width:0}
+.md-event{display:flex;align-items:last baseline;color:var(--muted,currentColor);gap:.3em;max-width:100%;min-width:0}
 .md-events-away .md-event{flex-direction:row-reverse}
 .md-event-player{min-width:0;overflow-wrap:anywhere}
 .md-event-minute,.md-event-mark{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .md-event-kind-red{color:var(--md-event-red)}
-.md-event-mark{width:var(--md-mark-size);height:var(--md-mark-size);display:inline-grid;place-items:center}
+/* Centre each mark on the capital height of the last text line, next to the minute. */
+.md-event-mark{position:relative;top:calc((var(--md-mark-size) - 1cap)/2);width:var(--md-mark-size);height:var(--md-mark-size);display:inline-grid;place-items:center}
 .md-event-mark>svg{display:block;width:var(--md-mark-size);height:var(--md-mark-size);flex:none;overflow:visible}
 .md-events-unknown{color:var(--muted,currentColor);overflow-wrap:anywhere}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 
 export async function verifyMatchesDirectory(browser){
  const context=await browser.newContext({locale:'en'});
@@ -417,16 +418,16 @@ export async function verifyMatchesDirectory(browser){
    assert.ok(eventGeometry.every(g=>(g.balanced?[7.5,10].includes(g.padding[0])&&g.padding[1]===g.padding[0]:[6,8].includes(g.padding[0])&&g.padding[1]===1.5*g.padding[0])&&Math.abs(g.minHeight-g.expectedCompactHeight)<1.5&&g.height>=g.minHeight-.1),'symmetric 0–0/scheduled padding and 1.5x bottom padding otherwise '+width);
    assert.ok(eventGeometry.filter(g=>!g.hasEvents).every(g=>Math.abs(g.centerOffset)<1.5&&Math.abs(g.height-g.expectedCompactHeight)<1.5),'event-free fixtures are centered in the padded content area without a reserved footer '+width);
    assert.ok(eventGeometry[1].hasEvents&&Math.abs(eventGeometry[1].topOffset)<1.5,'eventful fixture headers stay on the upper line '+width);
-   const eventBottomOffsets=await dense.locator('.md-event').evaluateAll(events=>events.map(event=>{
+   const eventMarkOffsets=await dense.locator('.md-event').evaluateAll(events=>events.map(event=>{
     const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
-    const paintedBottom=new DOMPoint(b.x+b.width/2,b.y+b.height).matrixTransform(matrix).y;
+    const paintedCenter=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(matrix).y;
     const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
-    const labelBottoms=labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].at(-1).bottom});
+    const textCenters=labels.map(e=>{const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:1cap';e.append(probe);const r=probe.getBoundingClientRect();probe.remove();return (r.top+r.bottom)/2});
     const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
     const inset=home?crest.right-mark.right:mark.left-crest.left;
-    return {count:labels.length,offset:Math.max(...labels.map(e=>Math.abs(e.getBoundingClientRect().bottom-paintedBottom))),textOffset:Math.max(...labelBottoms.map(y=>Math.abs(y-paintedBottom))),inset};
+    return {count:labels.length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
    }));
-   assert.ok(eventBottomOffsets.length===5&&eventBottomOffsets.every(e=>e.count===2&&e.offset<1&&e.textOffset<=2.5&&[6,12].some(n=>Math.abs(n-e.inset)<1)),'painted SVG bottom aligns with text and events are inset '+width);
+   assert.ok(eventMarkOffsets.length===5&&eventMarkOffsets.every(e=>e.count===2&&e.offset<.75&&[6,12].some(n=>Math.abs(n-e.inset)<1)),'painted marks are centred on the event text and events are inset '+width);
    assert.ok(!eventGeometry[0].hasEvents&&!eventGeometry[2].hasEvents&&!eventGeometry[3].hasEvents,'0–0, scheduled and legacy missing events are all compact '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
@@ -446,10 +447,9 @@ export async function verifyMatchesDirectory(browser){
   assert.match(await dense.locator('.md-row .md-score[href="/matches/1003"]').getAttribute('aria-description'),/Events not recorded/);
   const eventRow=dense.locator('.md-row:has(.md-score[href="/matches/1001"])');
   assert.equal(await dense.locator('.md-row-balanced:has(.md-score[href="/matches/1004"]) .md-event-red').count(),1,'0–0 with red card retains balanced padding');
-  assert.ok(await dense.evaluate(async()=>{
-   const doc=new DOMParser().parseFromString(await (await fetch('/assets/matches-ball.svg')).text(),'image/svg+xml');
-   return [...document.querySelectorAll('.md-event-goal svg path')].every(p=>p.getAttribute('d')===doc.querySelector('path').getAttribute('d'));
-  }),'goal artwork matches the canonical Matches icon path');
+  const ballPath=readFileSync(new URL('../assets/matches-ball.svg',import.meta.url),'utf8').match(/<path[^>]*\sd="([^"]+)"/)[1];
+  const goalPaths=await dense.locator('.md-event-goal svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+  assert.ok(goalPaths.length>0&&goalPaths.every(d=>d===ballPath),'goal artwork matches the canonical Matches icon path');
   assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
   assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
