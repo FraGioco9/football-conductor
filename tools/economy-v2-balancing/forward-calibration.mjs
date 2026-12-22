@@ -238,14 +238,14 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
  for(const club of state.clubs)if(rosters.get(club.id).length<floor)short.push({club,roster:rosters.get(club.id),paid:paid.get(club.id)??0,
   wages:rosters.get(club.id).reduce((t,p)=>t+BigInt(p.contract.annual),penaltiesDue(club,state.season)),order:await C.uniform(seed,'transfer-order',[club.id,state.season],0)});
  short.sort((a,b)=>a.order-b.order||(a.club.id<b.club.id?-1:1));
- // Clubs with a full enough roster and paid places left, by tier: their Academies serve others.
+ // Clubs with a full enough roster, by tier: their Academies serve others.
  const lenders=new Map();
  for(const club of state.clubs)if(rosters.get(club.id).length>=floor){
   const tier=club.status+1;if(!lenders.has(tier))lenders.set(tier,[]);
   lenders.get(tier).push({club,order:await C.uniform(seed,'transfer-order',[club.id,state.season],0)});
  }
  for(const x of lenders.values())x.sort((a,b)=>a.order-b.order||(a.club.id<b.club.id?-1:1));
- const lender=tier=>lenders.get(tier)?.find(x=>(paid.get(x.club.id)??0)<MAX_PAID)?.club;
+ const turn=new Map(),lender=tier=>{const x=lenders.get(tier);return x?.[(turn.get(tier)??0)%x.length].club;};
  const free=state.players.filter(p=>!p.contract).map(p=>{
   const term=p.age<=18?3:preferredTerm(p.age);
   return {p,term,q:suit(p),price:0n,annual:C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'free',age:p.age})};
@@ -271,9 +271,9 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
    let p=pick.p;
    if(p){p.sportingClub=p.owner=b.club.id;p.contract=signed(pick.annual,pick.term,state.season);signings.push({player:p.numericId,club:b.club.id,annual:pick.annual,term:pick.term,suitability:pick.q,age:p.age,starter:false,emergency:true});}
    else{
-    const from=pick.from,own=from===b.club,n=own?++b.paid:(paid.get(from.id)??0)+1;
-    if(!own)paid.set(from.id,n);
-    p=await academyYoungster(state,from,pick.tier,seed,state.nextNumericId++,from.id+':'+state.season+':'+n);
+    const from=pick.from,own=from===b.club,numericId=state.nextNumericId++;
+    if(!own)turn.set(pick.tier,(turn.get(pick.tier)??0)+1);
+    p=await academyYoungster(state,from,pick.tier,seed,numericId,from.id+':'+state.season+':'+(own?++b.paid:'claim:'+numericId));
     p.owner=p.sportingClub=b.club.id;b.club.cash-=pick.price;spend+=pick.price;
     state.players.push(p);academy.push({player:p,tier:pick.tier,own:b.club.status+1,claimed:pick.from!==b.club});
    }
@@ -343,8 +343,8 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
 // rosterFloor (arm under test, off in the baseline; needs fixedContracts): after the market
 // and the ordinary Academy intake, a club below this many players must refill to it with free
 // agents or Academy players of its own tier or lower. After its own MAX_PAID paid places it
-// claims from the Academies of clubs of that tier with places left, at the same Academy cost,
-// using up the other club's place. It takes the best option its coverage guard allows, as in
+// claims from the Academies of clubs of that tier, at the same Academy cost; a claim uses none
+// of the other club's paid places. It takes the best option its coverage guard allows, as in
 // C1, and never on credit. With none, a club without debt whose expected prizes still pay its
 // wages takes the best one it has the cash for. It stays below only in an emergency: debt,
 // wages above expected prizes, or nothing it can pay for.

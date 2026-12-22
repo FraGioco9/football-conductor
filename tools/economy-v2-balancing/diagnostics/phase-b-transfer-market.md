@@ -146,10 +146,29 @@ Means per seed at season 10, unless stated:
 - The 63 clubs below 18 at season 10: 33 have debt, 25 have wages above expected prizes, 5 cannot pay for any option. The number still grows, from 41 at season 8.
 - Emergency signings over ten seasons, all seeds: 105 Academy players, 86 of them from a lower tier, and 5 free agents. 18 weak players are sold, at 1.88M on average.
 - No club claims a player from another club's Academy in ten seasons, so that part of the rule is not exercised.
-- Assumptions to confirm: the price of a claimed player leaves the system, like a club's own Academy cost, and does not go to the origin club; the claim uses up one of the origin club's four places.
+- By owner decision a claim uses none of the origin club's four places. Assumption to confirm: the price of a claimed player leaves the system, like a club's own Academy cost, and does not go to the origin club.
 - Ten seasons do not show whether the short rosters and the extra debt settle.
 
 Checks: cash, debt and issuance identities hold in every season; with the rule off, three seasons on seeds 52841542 and 1268400334 are byte-identical to the baseline.
+
+## Where the debt comes from (seasons 2–10, four seeds)
+
+A case is a club that starts a season without debt and closes it in debt. Baseline 111 cases, current roster rule 127.
+
+| Mean per case (M) | Baseline | Roster rule |
+|---|---:|---:|
+| Opening cash | 5.3 | 5.0 |
+| Prizes of the season | 7.4 | 6.3 |
+| Mean prizes of the previous three seasons | 14.4 | 13.1 |
+| Wages | 15.9 | 13.7 |
+| Players bought | 0.0 | 0.0 |
+| Academy and other costs | 0.0 | 0.5 |
+
+- Prizes fall while signed wages stay. A relegated tier 3–4 club goes from 10.8M to 4.4M of prizes on average, with wages of 6.9M before and 7.4M after (baseline).
+- Relegation: 46 of the 111 baseline cases are clubs relegated for that season and 27 were last in D1 two or three seasons before. 14 are longer-standing D2 clubs and 24 are D1 clubs. With the roster rule: 56, 33, 17 and 21.
+- A relegated club without debt enters debt in 5.4% of cases, against 1.1% for clubs staying in D2 and 0.5% for clubs in D1 (baseline).
+- In 49 of the 111 baseline cases the club was not under pressure when the season started, because the check uses the mean prizes of the last three seasons, D1 included; 30 of them had just been relegated. With the roster rule: 69 of 127, 41 of them just relegated.
+- Transfers do not cause it. With the roster rule, 8 of the 127 cases would have closed without debt but for Academy and other costs.
 
 ## Open points for Phase C
 
