@@ -155,6 +155,8 @@ try{
     'Header and History skeleton occupy visible space before controller hydration');
    // Reproduce the reported flash: global bootstrap finishes while History
    // is still unresolved. The actual skeleton must stay painted for two frames.
+   // The skeleton paints while parsing; the deferred loader may not have run yet.
+   await historyPage.waitForFunction(()=>Boolean(window.fcStandingsLoading),null,{timeout:12000});
    await historyPage.evaluate(async()=>{
     window.fcStandingsLoading.set('bootstrap',false);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
