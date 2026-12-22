@@ -164,7 +164,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const clubRoleMethod=accountClubRoleMethod(raw);
  if(devMatchPlayers&&req.headers.origin!==undefined&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  if(player&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return reply(res,403,'forbidden');
- const method=anonymousRead||inbox||devMatchPlayers?'GET':devOperator?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
+ const method=anonymousRead||inbox?'GET':devMatchPlayers?'GET':devOperator?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
  if(!method)return reply(res,404,'not_found');
  if(method==='GET|POST'?!['GET','POST'].includes(req.method):req.method!==method)return reply(res,405,'method_not_allowed');
  if((clubRoleMethod||training)&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
