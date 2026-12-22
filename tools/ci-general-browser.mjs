@@ -259,17 +259,25 @@ try{
      const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
       const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
       const score=row.querySelector('.md-score'),box=row.getBoundingClientRect(),style=getComputedStyle(row);
+      const padding=[parseFloat(style.paddingTop),parseFloat(style.paddingBottom)];
+      const contentTop=box.top+parseFloat(style.borderTopWidth)+padding[0],contentBottom=box.bottom-parseFloat(style.borderBottomWidth)-padding[1];
       return {teamOffsets:[...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-center(score))),
        tracks:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
-       hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:Math.abs(center(score)-center(row)),
-       upperOffset:Math.abs(score.getBoundingClientRect().top-box.top-parseFloat(style.borderTopWidth)-parseFloat(style.paddingTop)),
+       hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:Math.abs(center(score)-(contentTop+contentBottom)/2),
+       upperOffset:Math.abs(score.getBoundingClientRect().top-contentTop),
        crestSizes:[...row.querySelectorAll('.md-team>.md-logo')].map(crest=>[crest.offsetWidth,crest.offsetHeight]),
-       height:box.height,compactHeight:30+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
+       height:box.height,padding,minHeight:parseFloat(style.minHeight),compactHeight:30+padding[0]+padding[1]+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
      }));
      assert.ok(geometry.length>0&&geometry.every(g=>g.teamOffsets.length===2&&g.teamOffsets.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
      assert.ok(geometry.every(g=>g.tracks===1&&g.children===3&&g.crestSizes.length===2&&g.crestSizes.every(s=>s.every(v=>v===30))),'MATCHES-02 one track and 30px crests');
      assert.ok(geometry.some(g=>!g.hasEvents)&&geometry.some(g=>g.hasEvents),'MATCHES-02 mixed event-free and eventful fixtures');
-     assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center or eventful top line');
+     assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center within padded content or eventful top line');
+     assert.ok(geometry.every(g=>g.padding[0]===8&&g.padding[1]===12&&g.minHeight===51&&g.height>=g.minHeight-.1),'MATCHES-02 desktop 51px minimum and 8px:12px vertical padding');
+     const eventBottomOffsets=await page.locator('.md-event').evaluateAll(events=>events.map(event=>{
+      const bottoms=[...event.querySelectorAll('.md-event-player,.md-event-minute,.md-event-mark>svg')].map(e=>e.getBoundingClientRect().bottom);
+      return {count:bottoms.length,offset:Math.max(...bottoms)-Math.min(...bottoms)};
+     }));
+     assert.ok(eventBottomOffsets.length>0&&eventBottomOffsets.every(e=>e.count===3&&e.offset<1),'MATCHES-02 align bottom edges of player, minute and painted SVG');
      const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),r=svg.getBoundingClientRect();return [n.offsetWidth,n.offsetHeight,r.width,r.height,svg.getBBox().width]}));
      assert.ok(dimensions.length>0&&dimensions.every(([w,h,sw,sh,paint])=>w===12&&h===12&&sw===12&&sh===12&&paint>0),'MATCHES-02 actually painted 12px vector marks');
      for(const theme of ['light','dark']){
@@ -312,6 +320,7 @@ try{
      assert.ok(reads>0,'normal DEV player profile route served the verified ID');
      console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
      console.log('MATCHES_02_SINGLE_TRACK_COMPACT_ROWS_30PX_CRESTS_12PX_MARKS PASS');
+     console.log('MATCHES_02_51PX_MINIMUM_8_12_PADDING_EVENT_BOTTOM_ALIGNMENT PASS');
     }
    });
   }
