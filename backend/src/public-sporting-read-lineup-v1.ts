@@ -20,6 +20,7 @@ import {readSeasonZeroAuthority} from './season-zero-entrants.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import type {KnockoutTie} from './knockout-progression.ts';
 import {replayLineupSeasonV1} from './lineup-season-replay.ts';
+import {projectDirectoryEvents,type DirectoryEventSummary} from './match-directory-events.mjs';
 import type {LineupSportingScoreV1} from './lineup-sporting-day-plan.ts';
 import type {LineupMatchResultV1} from './temporary-lineup-v1.mjs';
 import {rankLeagueTable} from './league-standings.ts';
@@ -127,7 +128,7 @@ function clubEntrantsFromScopes(
   category:b.competitionId.startsWith('int-')?'international' as const:'domestic' as const,
   season,position:null,points:0,cupStatus:null,nextMatch:null}));
 }
-async function readPublicProjection(db:Database,competitionId:string,selectedSeason:number,calendarDay?:number,rosterStats=false,includeClubRecords=false,dayReceiptIds?:Map<string,number>){
+async function readPublicProjection(db:Database,competitionId:string,selectedSeason:number,calendarDay?:number,rosterStats=false,includeClubRecords=false,dayReceiptIds?:Map<string,number>,dayEvents?:Map<string,DirectoryEventSummary>){
  const clubKey=competitionId.startsWith('club:')?competitionId.slice('club:'.length):null;
  const fixturesClubKey=competitionId.startsWith('club-fixtures:')?competitionId.slice('club-fixtures:'.length):null;
  const playerKey=/^player(?:-matches)?:([1-9][0-9]*)$/.exec(competitionId);
@@ -288,9 +289,12 @@ async function readPublicProjection(db:Database,competitionId:string,selectedSea
    const plans=[...state.ties.values()];
    const all=[...evidence.schedule.fixtures,...plans.flatMap(p=>p.fixtures.map(item=>item.fixture))].filter(f=>f.day===calendarDay);
    const canonical=(await import('../../assets/world-calendar-model.js')).default.createSeason(selectedSeason) as {days:{events:{marker:string}[]}[]};
-   if(dayReceiptIds)for(const f of all){
+   if(dayReceiptIds||dayEvents)for(const f of all){
     const receipt=replay.frozenMatches.get(f.id);
-    if(receipt)dayReceiptIds.set(f.id,receipt.matchId);
+    if(receipt){
+     dayReceiptIds?.set(f.id,receipt.matchId);
+     dayEvents?.set(f.id,projectDirectoryEvents(receipt.receipt.result as unknown as LineupMatchResultV1));
+    }
    }
    const priorities=new Map(canonical.days[calendarDay!-1].events.map((e,i)=>[e.marker,i]));
    all.sort((a,b)=>(Number(priorities.get(a.marker))-Number(priorities.get(b.marker)))||a.competitionId.localeCompare(b.competitionId,'en')||a.id.localeCompare(b.id,'en'));
@@ -332,7 +336,7 @@ export function readPublicSportingSeasonLineupV1(db:Database,competitionId:strin
  if(!competitionPattern.test(competitionId))throw new ApiError(404,'not_found');
  return readPublicProjection(db,competitionId,selectedSeason);
 }
-export function readPublicCalendarDayLineupV1(db:Database,selectedSeason:number,day:number,receiptIds?:Map<string,number>){return readPublicProjection(db,'world',selectedSeason,day,false,false,receiptIds)}
+export function readPublicCalendarDayLineupV1(db:Database,selectedSeason:number,day:number,receiptIds?:Map<string,number>,dayEvents?:Map<string,DirectoryEventSummary>){return readPublicProjection(db,'world',selectedSeason,day,false,false,receiptIds,dayEvents)}
 
 /** One read-only, canonically validated club-season fixtures response. */
 export function readPublicClubFixturesLineupV1(db:Database,clubKey:string,selectedSeason:number){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'vitest';
 import {measureApiResponse} from './fixtures/api-response-evidence.ts';
-import {readPublicClubRoster,readPublicClubRosterContracts} from '../src/public-club-roster-read.ts';
+import {readPublicClubRoster,readPublicClubRosterContracts,readDevMatchPlayerSlots} from '../src/public-club-roster-read.ts';
 import worker from '../src/index.ts';
 import {PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS} from '../src/footballer-public-projection.ts';
 import type {Database} from '../src/database.ts';
@@ -27,6 +27,7 @@ function fixture(count:number,clubKey='IT-1'){
     bind(...values:unknown[]){return statement(values)},
     async first(){
      queries.push({sql,args});
+     if(sql.includes('FROM account_environment_pool'))return {pool:'dev-preview'};
      if(sql.includes('FROM world_state'))
       return {schema_version:1,generation:worldGeneration,revision:0,season_number:0,day:0,phase:'unstarted'};
      if(sql.includes('FROM sqlite_schema')&&args[0]==='opening_world_staging')return null;
@@ -36,7 +37,7 @@ function fixture(count:number,clubKey='IT-1'){
      queries.push({sql,args});
      if(!sql.includes('FROM player_signed_contracts'))throw Error('unexpected roster query');
      if(advanceDuringRead)worldGeneration='3e5f71a2-229e-49dd-8fb5-021ba741f6d9';
-     return {results:rows.filter(row=>row.club_key===args[0]).sort((a,b)=>a.id-b.id),
+     return {results:rows.filter(row=>args.length===0||row.club_key===args[0]).sort((a,b)=>a.id-b.id),
       meta:{changes:0}};
     },
     async run(){throw Error('Public GET attempted a write')}
@@ -194,4 +195,26 @@ test('#931 roster Info exposes the same public representation as Contracts with 
  const sql=queries.filter(q=>q.sql.includes('FROM player_signed_contracts'))[0].sql;
  assert.match(sql,/player_agent_mandates/);assert.match(sql,/m.world_generation=w.generation/);
  assert.equal(queries.filter(q=>q.sql.includes('FROM player_signed_contracts')).length,2);
+});
+
+test('DEV XI snapshot uses actual signed player IDs, no private fields, rejects production and writes nothing',async()=>{
+ const {db,queries,mutateWorld}=fixture(25);
+ const env={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:'http://app.localhost:2000'} as Env;
+ const path='/api/dev/match-players';
+ const call=(query='',method='GET',overrides:Partial<Env>={})=>worker.fetch(new Request('http://app.localhost:2000'+path+query,{method}),{...env,...overrides});
+ const response=await call();
+ assert.equal(response.status,200);
+ const snapshot=await response.json() as {source:string;slots:Record<string,{id:number;name:string}[]>};
+ assert.equal(snapshot.source,'dev-database');
+ assert.equal(snapshot.slots['IT-1'].length,11);
+ assert.equal(new Set(snapshot.slots['IT-1'].map(p=>p.id)).size,11);
+ assert.ok(snapshot.slots['IT-1'].every(p=>p.id>=1&&p.id<=25&&p.name==='First'+p.id+' Last'+p.id));
+ assert.doesNotMatch(JSON.stringify(snapshot),/attributes|private-seed|development_aptitude|contract_id|batch_id/);
+ assert.equal(queries.filter(q=>q.sql.includes('FROM player_signed_contracts')).length,1);
+ assert.ok(queries.every(q=>!/^s*(INSERT|UPDATE|DELETE|REPLACE)/i.test(q.sql)));
+ assert.equal((await call('?x=1')).status,422);
+ assert.equal((await call('','POST')).status,405);
+ assert.equal((await call('','GET',{PLAYER_MODE:'production'})).status,503);
+ assert.equal((await call('','GET',{PLAYER_ORIGIN:'https://example.invalid'})).status,503);
+ mutateWorld();await assert.rejects(readDevMatchPlayerSlots(db),/stale_world/);
 });

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {test,vi} from 'vitest';
+import type {DirectoryEventSummary} from '../src/match-directory-events.mjs';
 import type {Database} from '../src/database.ts';
 import {readMatchDirectory} from '../src/public-match-directory.ts';
 import {matchIdForSlot} from '../src/domain/calendar/match-slot-identity.ts';
 import calendarModel from '../../assets/world-calendar-model.js';
 
 vi.mock('../src/public-sporting-read-lineup-v1.ts',()=>({
-  readPublicCalendarDayLineupV1:async (db:{projection:unknown;receipts?:(ids:Map<string,number>)=>void},
-    _season:number,_day:number,receiptIds:Map<string,number>)=>{
-    db.receipts?.(receiptIds);
+  readPublicCalendarDayLineupV1:async (db:{projection:unknown;receipts?:(ids:Map<string,number>,events:Map<string,DirectoryEventSummary>)=>void},
+    _season:number,_day:number,receiptIds:Map<string,number>,events:Map<string,DirectoryEventSummary>)=>{
+    db.receipts?.(receiptIds,events);
     return db.projection;
   },
 }));
@@ -100,6 +101,11 @@ async function populatedSlots(){
   return rows;
 }
 
+const eventSummary:DirectoryEventSummary={
+ home:{goalsRecorded:true,redCardsRecorded:true,events:[{type:'goal',minute:8,name:'Test Player',playerId:1,penalty:null,ownGoal:null},{type:'goal',minute:31,name:'Test Player',playerId:1,penalty:null,ownGoal:null},{type:'red',minute:77,name:'Other Player',playerId:2,reason:'second_yellow'}]},
+ away:{goalsRecorded:true,redCardsRecorded:false,events:[{type:'goal',minute:56,name:null,playerId:3,penalty:null,ownGoal:null}]}
+};
+
 function populatedDirectory(rows:Awaited<ReturnType<typeof populatedSlots>>,published:boolean,events:string[]){
   const queries:string[]=[];
   // The completed fixture exercises the receipt path alongside scheduled slots.
@@ -114,7 +120,9 @@ function populatedDirectory(rows:Awaited<ReturnType<typeof populatedSlots>>,publ
     projection:published?{world:populatedWorld,status:'available',data:{fixtures}}:
       {world:populatedWorld,status:'empty',data:null,reason:'calendar-unpublished'},
     // The upstream projection owns receipt ids; a completed fixture must match.
-    receipts:(ids:Map<string,number>)=>ids.set(completed.source_fixture_id,completed.public_id),
+    receipts:(ids:Map<string,number>,events:Map<string,DirectoryEventSummary>)=>{
+     ids.set(completed.source_fixture_id,completed.public_id);events.set(completed.source_fixture_id,eventSummary);
+    },
     prepare(sql:string){
       return {
         bind(...args:unknown[]){
@@ -144,7 +152,7 @@ function populatedDirectory(rows:Awaited<ReturnType<typeof populatedSlots>>,publ
 
 const aggregate=(queries:string[])=>queries.filter(sql=>sql.includes('FROM season_admin_events')).length;
 // The directory returns opaque fixtures; assert on the published shape only.
-type PublicFixture={matchId:string;status:string;venue:string|null;result:unknown};
+type PublicFixture={matchId:string;status:string;venue:string|null;result:unknown;eventSummary:DirectoryEventSummary|null};
 const publicFixtures=(fixtures:unknown[])=>fixtures as PublicFixture[];
 
 test('populated published day skips the aggregate lookup and still resolves every slot',async()=>{
@@ -163,6 +171,8 @@ test('populated published day skips the aggregate lookup and still resolves ever
   assert.equal(first.matchId,String(completed.public_id));
   assert.equal(first.status,'completed');
   assert.deepEqual(first.result,{homeGoals:2,awayGoals:1});
+  assert.deepEqual(first.eventSummary,eventSummary);
+  assert.ok(publicFixtures(directory.fixtures).filter(f=>f.status==='scheduled').every(f=>f.eventSummary===null));
   assert.equal(first.venue,completed.stadium_name);
   assert.equal(publicFixtures(directory.fixtures).filter(f=>f.status==='scheduled').length,127);
 });

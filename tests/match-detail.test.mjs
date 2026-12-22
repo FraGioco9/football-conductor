@@ -240,6 +240,9 @@ test('#577 never fabricates scores, lineups, competition branding or match outco
  assert.doesNotMatch(js,/data\?\.homePolicy/);
  assert.match(js,/publishedStadium\(homeClub\?\.stadiumName\)/);
  assert.match(js,/publishedStadium\(data\.venue\)\|\|homeStadium/);
+ assert.match(js,/homeStadium\|\|\(isNeutral\?tr\.neutralVenue:''\)/);
+ for(const venue of ['Neutral venue','Campo neutro','Neutraler Spielort','Sede neutral','Terrain neutre'])
+  assert.ok(js.includes("neutralVenue:'"+venue+"'"),venue);
  assert.match(js,/Number\.isSafeInteger\(data\?\.round\)/);
  assert.match(js,/tr\.statusNames\[data\.status\]/);
  assert.doesNotMatch(js,/renderMatchView|activeMatchView|matchViews|data-match-view-selector/);

@@ -381,3 +381,13 @@ test('protected Debug bootstrap ignores retired preferences',async()=>{
  values.set(key+'debug-enabled','off');values.set(old+'debug-enabled','on');runInNewContext(script(DEBUG_MODE_BOOTSTRAP),{window,sessionStorage});assert.equal(window.fcDebugEnabled,false);
  values.delete(key+'debug-enabled');values.set(old+'debug-enabled','on');runInNewContext(script(DEBUG_MODE_BOOTSTRAP),{window,sessionStorage:{...sessionStorage,setItem(){throw Error('blocked')}}});assert.equal(window.fcDebugEnabled,false);assert.equal(values.get(old+'debug-enabled'),'on');
 });
+
+test('MATCHES-02 protected roster loader only exists in protected Matches HTML; official player shells are unchanged',()=>{
+ const {protectedPath,publicPath}=readOnlyArtifactPair();
+ const matches='matches/index.html',player='players/_shared/index.html';
+ const protectedHTML=readFileSync(join(protectedPath,matches),'utf8'),publicHTML=readFileSync(join(publicPath,matches),'utf8');
+ assert.match(protectedHTML,/fcDevMatchRosterLoader/);
+ assert.match(protectedHTML,/\/api\/dev\/match-players/);
+ assert.doesNotMatch(publicHTML,/fcDevMatchRosterLoader|\/api\/dev\/match-players/);
+ assert.deepEqual(readFileSync(join(protectedPath,player)),readFileSync(join(publicPath,player)));
+});

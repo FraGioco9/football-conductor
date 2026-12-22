@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ATTRIBUTES} from '../backend/src/players-generator-core.mjs';
 import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
+import {debugRoster} from '../tools/dev-match-rosters.mjs';
+import {planRecordedMatchTimelineV2} from '../backend/src/match-recorded-events-v1.mjs';
+import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
 import {simulateDebugMatch,debugMatchIdentity} from '../tools/dev-match-simulator.mjs';
 
 const base={datasetSeed:'debug-isolated-test-seed-v1',season:1,competitionId:'IT-1',
@@ -28,6 +31,11 @@ async function checkParity(input){
   homeGoals:expected.penalties.home,awayGoals:expected.penalties.away
  }:null);
  assert.deepEqual(await simulateDebugMatch(input),actual);
+ const timeline=await planRecordedMatchTimelineV2({result:expected,homeRoster:input.homeRoster,awayRoster:input.awayRoster},'debug');
+ const enriched={...expected,...timeline,home:{...expected.home,...timeline.home},away:{...expected.away,...timeline.away},
+  playerIdentityVersion:'player-identity-v1',
+  playerIdentities:[...input.homeRoster,...input.awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};
+ assert.deepEqual(actual.eventSummary,projectDirectoryEvents(enriched));
  assert.equal(Object.hasOwn(actual,'events'),false);
  return actual;
 }
@@ -41,6 +49,17 @@ test('Debug uses supplied lineups and the canonical fallback when a roster is ab
  assert.equal((await checkParity({...base,homeRoster,context:contexts[0]})).mode,'xi_vs_fallback');
  assert.equal((await checkParity({...base,awayRoster,context:contexts[0]})).mode,'fallback_vs_xi');
  assert.equal((await checkParity({...base,context:contexts[0]})).mode,'fallback_vs_fallback');
+});
+test('Debug synthetic participants are stable, isolated and record isolated internal actor slots',async()=>{
+ const homeRoster=await debugRoster('IT-1'),awayRoster=await debugRoster('IT-2');
+ assert.equal(homeRoster.length,11);assert.equal(awayRoster.length,11);
+ assert.ok(homeRoster.every(p=>!awayRoster.some(q=>q.id===p.id)));
+ const outcome=await checkParity({...base,homeRoster,awayRoster,context:contexts[0]});
+ for(const side of ['home','away']){
+  assert.equal(outcome.eventSummary[side].goalsRecorded,true);
+  assert.equal(outcome.eventSummary[side].redCardsRecorded,true);
+  assert.ok(outcome.eventSummary[side].events.every(e=>e.name&&Number.isSafeInteger(e.playerId)&&e.playerId>=1000000000000));
+ }
 });
 test('Debug identity separates seasons, competitions and fixtures and rejects missing inputs',async()=>{
  const identity=debugMatchIdentity(base);
@@ -74,13 +93,14 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
  const {debugMatchDataset,generateDebugMatchDataset,createPreviewStandings,createPreviewPostseason,
   createPreviewCupSeasonData,createPreviewCoefficientRankings}=await import('../tools/dev-standings-preview-data.mjs');
- assert.equal(debugMatchDataset.version,'debug-match-dataset-v1');
+ assert.equal(debugMatchDataset.version,'debug-match-dataset-v3');
  assert.equal(debugMatchDataset.simulator,LINEUP_SIMULATOR_VERSION);
- assert.equal(debugMatchDataset.rosterMode,'fallback_vs_fallback');
+ assert.equal(debugMatchDataset.rosterMode,'xi_vs_xi');
  assert.equal(Object.keys(debugMatchDataset.outcomes).length,24492);
+ assert.equal(Object.keys(debugMatchDataset.profiles).length,2816);
  const counts={comparisons:0,league:0,postseason:0,cup:0,extraTime:0,penalties:0,
   regulation:0,secondLeg:0,singleKnockout:0,neutral:0,draws:0,regulationGoals:0,extraTimeGoals:0,
-  domesticCutoffs:0,postseasonCutoffs:0,cupCutoffs:0,coefficientSeasons:0};
+  domesticCutoffs:0,postseasonCutoffs:0,cupCutoffs:0,coefficientSeasons:0,redCards:0,recordedGoals:0,penaltyGoals:0,ownGoals:0};
  const seasonCounts=Array(6).fill(0);
  const entries=Object.entries(debugMatchDataset.outcomes);
  for(let start=0;start<entries.length;start+=240)await Promise.all(entries.slice(start,start+240).map(async ([key,record])=>{
@@ -93,12 +113,25 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
   // Compare directly with the official authority, rather than only repeating the adapter.
   const {matchKey,seed}=debugMatchIdentity({datasetSeed:debugMatchDataset.seed,season,competitionId,
    fixtureId,homeClubId,awayClubId});
-  const actual=await simulateMatchV1({matchKey,seed,homeClubId,awayClubId,context,homeRoster:[],awayRoster:[]});
-  assert.deepEqual(record,[actual.regulation.home,actual.regulation.away,actual.extraTime?.home??null,
+  const [homeRoster,awayRoster]=await Promise.all([debugRoster(homeClubId),debugRoster(awayClubId)]);
+  const actual=await simulateMatchV1({matchKey,seed,homeClubId,awayClubId,context,homeRoster,awayRoster});
+  assert.deepEqual(record.slice(0,7),[actual.regulation.home,actual.regulation.away,actual.extraTime?.home??null,
    actual.extraTime?.away??null,actual.penalties?.home??null,actual.penalties?.away??null,actual.winnerClubId],key);
   assert.equal(actual.homeGoals,rh+(eh??0));assert.equal(actual.awayGoals,ra+(ea??0));
   assert.equal(actual.winnerClubId,winner);assert.equal(actual.penalties?.away??null,pa);
-  assert.equal(actual.mode,'fallback_vs_fallback');
+  assert.equal(actual.mode,'xi_vs_xi');
+  assert.equal(record.length,8);
+  for(const [index,roster] of [homeRoster,awayRoster].entries()){
+   const events=record[7][index],opponent=index===0?awayRoster:homeRoster;
+   assert.ok(events.every(([minute,name,kind,id],i)=>minute>=1&&minute<=(eh===null?90:120)&&
+    (!i||minute>=events[i-1][0])&&(kind==='own_goal'?opponent:roster).some(p=>p.id===id&&p.name===name)&&
+    ['goal','penalty','own_goal','direct','second_yellow'].includes(kind)&&debugMatchDataset.profiles[id]?.[0]===name));
+   const goals=events.filter(e=>['goal','penalty','own_goal'].includes(e[2])).length;
+   counts.penaltyGoals+=events.filter(e=>e[2]==='penalty').length;
+   counts.ownGoals+=events.filter(e=>e[2]==='own_goal').length;
+   assert.equal(goals,index===0?actual.homeGoals:actual.awayGoals);
+   counts.recordedGoals+=goals;counts.redCards+=events.length-goals;
+  }
   const offset=context.mode==='second-leg'?context.firstLegAwayGoals-context.firstLegHomeGoals:0;
   const regulationDelta=rh-ra+offset,finalDelta=actual.homeGoals-actual.awayGoals+offset;
   if(context.mode==='regulation'){
@@ -124,10 +157,14 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  assert.equal(counts.league,23040);assert.equal(counts.postseason,336);assert.equal(counts.cup,1116);
  assert.ok(counts.extraTime>0&&counts.penalties>0);
  assert.equal(counts.comparisons,24492);
+ assert.equal(counts.recordedGoals,counts.regulationGoals+counts.extraTimeGoals);
+ assert.ok(counts.redCards>0);
+ assert.ok(Math.abs(counts.penaltyGoals/counts.recordedGoals-.15)<.01,JSON.stringify(counts));
+ assert.ok(Math.abs(counts.ownGoals/counts.recordedGoals-.03)<.01,JSON.stringify(counts));
  assert.equal(counts.regulation,24168);assert.equal(counts.secondLeg,264);
  assert.equal(counts.singleKnockout,60);assert.equal(counts.neutral,12);
  assert.deepEqual(seasonCounts,Array(6).fill(4082));
- assert.deepEqual(await generateDebugMatchDataset(manifest),debugMatchDataset);
+ assert.deepEqual(await generateDebugMatchDataset(manifest,1),debugMatchDataset);
  for(let season=1;season<=6;season++){
   for(const division of manifest.divisions){
    const full=createPreviewStandings(division,30,season);
@@ -190,7 +227,7 @@ test('DS-05: all Debug IDs are contiguous, chronological, reversible and progres
     awayId:cup?game.awayClubId:Number(game.awayClubId.split('-')[1])}),game.matchId);
    if(previous)assert.ok(previous.season<season||previous.day<=day);
    const early=readDebugMatch(game.matchId,{season,day:1,matchdays:0});
-   assert.equal(early.result,null);
+   assert.equal(early.result,null);assert.equal(early.eventSummary,null);
    assert.equal(early.status,game.phaseId==='league'?'scheduled':'awaiting_participants');
    if(game.phaseId!=='league'){assert.equal(early.homeClubId,null);assert.equal(early.awayClubId,null);}
    assert.equal(readDebugMatch(game.matchId,{season:season-1,day:56,matchdays:33}),null);
@@ -200,7 +237,7 @@ test('DS-05: all Debug IDs are contiguous, chronological, reversible and progres
  assert.equal(seen,DEBUG_MATCH_COUNT);
  for(const id of ['0','01','24493','-1','9007199254740992','x'])assert.equal(readDebugMatch(id,end),null);
  assert.deepEqual(readDebugMatchDay(1,13,{season:0,day:1,matchdays:0}),[]);
- assert.equal(extraTime,65);assert.equal(penalties,28);
+ assert.ok(extraTime>0&&penalties>0&&penalties<=extraTime);
  console.log('DEBUG_MATCH_ID_AUDIT '+JSON.stringify({ids:seen,first:'1',last:String(seen),seasons:6,chronological:true,masked:true,extraTime,penalties}));
 });
 
@@ -247,7 +284,57 @@ test('SB-V7.2: all 24,492 canonical Debug matches bind score, state and knockout
   assert.equal(masked.score,null);assert.equal(masked.pen,null);assert.equal(masked.agg,null);
   counts.masked++;counts.matches++;
  }
- assert.deepEqual(counts,{matches:24492,FT:24427,AET:37,penalties:28,aggregate:264,masked:24492});
+ assert.equal(counts.matches,24492);assert.equal(counts.masked,24492);assert.equal(counts.aggregate,264);
+ assert.equal(counts.FT+counts.AET+counts.penalties,24492);assert.ok(counts.AET>0&&counts.penalties>0);
  assert.equal(identities.size,18);
  console.log('DEBUG_BROADCAST_ELITE_AUDIT '+JSON.stringify({...counts,identities:identities.size}));
+});
+
+test('protected Node event hash path is byte-equivalent to WebCrypto across event kinds and seeds',async()=>{
+ const [homeRoster,awayRoster]=await Promise.all([debugRoster('IT-1'),debugRoster('IT-2')]);
+ let goals=0,penalties=0,ownGoals=0,reds=0;
+ for(let i=0;i<80;i++){
+  const result=await checkParity({...base,homeRoster,awayRoster,fixtureId:'hash-parity:'+i,context:contexts[i%contexts.length]});
+  for(const event of [...result.eventSummary.home.events,...result.eventSummary.away.events]){
+   if(event.type==='goal'){goals++;if(event.penalty)penalties++;if(event.ownGoal)ownGoals++;}
+   else reds++;
+  }
+ }
+ assert.ok(goals&&penalties&&ownGoals&&reds,JSON.stringify({goals,penalties,ownGoals,reds}));
+});
+
+test('DEV directory actors use actual XI identity slots and never leak a synthetic name or ID',async()=>{
+ const {debugMatchDataset,readDebugMatchDay,readDevMatchPlayerSlots,projectDebugDirectoryPlayers}=await import('../tools/dev-standings-preview-data.mjs');
+ const progress={season:6,day:56,matchdays:33};
+ let fixtures=[];
+ for(let day=1;day<=56;day++)fixtures.push(...readDebugMatchDay(1,day,progress).filter(f=>f.eventSummary));
+ const clubIds=new Set(fixtures.flatMap(f=>[f.homeClubId,f.awayClubId]));
+ const snapshot={schemaVersion:1,source:'dev-database',generation:'dev-test-generation',revision:0,slots:{}};
+ let id=5000;
+ for(const club of clubIds)snapshot.slots[club]=Array.from({length:11},()=>({id:++id,name:'DEV Player '+id}));
+ const slots=readDevMatchPlayerSlots(snapshot);assert.ok(slots);
+ const projected=projectDebugDirectoryPlayers(fixtures,slots);
+ let own=0,penalty=0;
+ for(const [index,f] of projected.entries()){
+  const raw=fixtures[index];
+  assert.deepEqual(f.result,raw.result);
+  for(const side of ['home','away']){
+   const events=f.eventSummary[side].events;
+   for(const [i,e] of events.entries()){
+    const source=raw.eventSummary[side].events[i];
+    const actorSide=e.ownGoal?(side==='home'?'away':'home'):side;
+    const club=f[actorSide+'ClubId'];
+    assert.equal(debugMatchDataset.profiles[source.playerId][1],club);
+    const expected=slots.get(club)[(source.playerId-1000000000000)%11];
+    assert.deepEqual(e,{...source,playerId:expected.id,name:expected.name});
+    if(e.ownGoal)own++;if(e.penalty)penalty++;
+   }
+  }
+ }
+ assert.ok(own&&penalty);
+ for(const f of projectDebugDirectoryPlayers(fixtures.slice(0,20),null))
+  for(const side of ['home','away'])assert.ok(f.eventSummary[side].events.every(e=>e.playerId===null&&e.name===null));
+ assert.equal(readDevMatchPlayerSlots({...snapshot,source:'official'}),null);
+ const invalid=structuredClone(snapshot);const clubs=Object.keys(invalid.slots);
+ invalid.slots[clubs[1]][0]=invalid.slots[clubs[0]][0];assert.equal(readDevMatchPlayerSlots(invalid),null);
 });

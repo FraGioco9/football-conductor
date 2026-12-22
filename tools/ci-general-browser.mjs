@@ -1,7 +1,7 @@
 // Fixed desktop smoke, all changes; real authorization belongs to local Worker tests.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {verifyCrestRendering} from './club-crest-rendering-browser.mjs';
 import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
@@ -235,8 +235,103 @@ try{
   });
   for(const path of ['/dashboard','/players','/clubs','/competitions','/matches','/settings']){
    await scenario('route-'+path.slice(1),{debug:true},async page=>{
-    await navigate(page,path);await page.locator('#main-content').waitFor({state:'visible'});
+    if(path==='/matches'){
+     await page.addInitScript(()=>{
+      sessionStorage.setItem('football-conductor:standings-dev-season','6');
+      sessionStorage.setItem('football-conductor:calendar-dev-world-day','56');
+      sessionStorage.setItem('football-conductor:standings-dev-matchdays','33');
+     });
+     // The general browser lane is deliberately isolated from remote D1.
+     // Exercise the real transport/projection with a bounded DEV response.
+     let id=500000;
+     const slots=Object.fromEntries(['IT','ENG','ES','DE','FR','PT','NL','BR'].flatMap(c=>Array.from({length:40},(_,i)=>[
+      c+'-'+(i+1),Array.from({length:11},()=>({id:++id,name:'DEV Player '+id}))
+     ])));
+     await page.route('**/api/dev/match-players',route=>route.fulfill({json:{schemaVersion:1,source:'dev-database',generation:'dev-test-generation',revision:0,slots}}));
+    }
+    await navigate(page,path==='/matches'?'/matches?season=1&day=13':path);
+    await page.locator('#main-content').waitFor({state:'visible'});
     await page.locator('.app-brand').first().waitFor({state:'visible'});
+    if(path==='/matches'){
+     const eventLink=page.locator('.md-event-player[href^="/players/"]').first();
+     await eventLink.waitFor({state:'visible'});
+     assert.equal(await page.locator('#md-title').textContent(),'Matches');
+     assert.equal(await page.title(),'Matches — Football Conductor');
+     const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
+      const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
+      const score=row.querySelector('.md-score'),box=row.getBoundingClientRect(),style=getComputedStyle(row);
+      const padding=[parseFloat(style.paddingTop),parseFloat(style.paddingBottom)];
+      const contentTop=box.top+parseFloat(style.borderTopWidth)+padding[0],contentBottom=box.bottom-parseFloat(style.borderBottomWidth)-padding[1];
+      return {teamOffsets:[...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-center(score))),
+       tracks:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
+       hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:Math.abs(center(score)-(contentTop+contentBottom)/2),
+       upperOffset:Math.abs(score.getBoundingClientRect().top-contentTop),
+       crestSizes:[...row.querySelectorAll('.md-team>.md-logo')].map(crest=>[crest.offsetWidth,crest.offsetHeight]),
+       height:box.height,padding,minHeight:parseFloat(style.minHeight),balanced:['0 – 0','—'].includes(score.textContent),compactHeight:30+padding[0]+padding[1]+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
+     }));
+     assert.ok(geometry.length>0&&geometry.every(g=>g.teamOffsets.length===2&&g.teamOffsets.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
+     assert.ok(geometry.every(g=>g.tracks===1&&g.children===3&&g.crestSizes.length===2&&g.crestSizes.every(s=>s.every(v=>v===30))),'MATCHES-02 one track and 30px crests');
+     assert.ok(geometry.some(g=>!g.hasEvents)&&geometry.some(g=>g.hasEvents),'MATCHES-02 mixed event-free and eventful fixtures');
+     assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center within padded content or eventful top line');
+     assert.ok(geometry.every(g=>(g.balanced?g.padding[0]===10&&g.padding[1]===10:g.padding[0]===8&&g.padding[1]===12)&&g.minHeight===51&&g.height>=g.minHeight-.1),'MATCHES-02 desktop 51px minimum with balanced 0–0/scheduled padding');
+     const eventMarkOffsets=await page.locator('.md-event').evaluateAll(events=>events.map(event=>{
+      const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
+      const paintedCenter=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(matrix).y;
+      const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
+      const textCenters=labels.map(e=>{const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:1cap';e.append(probe);const r=probe.getBoundingClientRect();probe.remove();return (r.top+r.bottom)/2});
+      const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
+      const inset=home?crest.right-mark.right:mark.left-crest.left;
+      return {count:labels.length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
+     }));
+     assert.ok(eventMarkOffsets.length>0&&eventMarkOffsets.every(e=>e.count===2&&e.offset<.75&&Math.abs(e.inset-12)<1),'MATCHES-02 centre actual painted marks on the event text and inset events');
+     const ballPath=readFileSync(new URL('../assets/matches-ball.svg',import.meta.url),'utf8').match(/<path[^>]*\sd="([^"]+)"/)[1];
+     const goalPaths=await page.locator('.md-event-goal svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+     assert.ok(goalPaths.length>0&&goalPaths.every(d=>d===ballPath),'MATCHES-02 goal uses canonical Matches artwork');
+     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),r=svg.getBoundingClientRect();return [n.offsetWidth,n.offsetHeight,r.width,r.height,svg.getBBox().width]}));
+     assert.ok(dimensions.length>0&&dimensions.every(([w,h,sw,sh,paint])=>w===12&&h===12&&sw===12&&sh===12&&paint>0),'MATCHES-02 actually painted 12px vector marks');
+     for(const theme of ['light','dark']){
+      await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await page.waitForFunction(theme=>{const imgs=[...document.querySelectorAll('#md-list h2>.md-logo img')];
+       return imgs.length>0&&imgs.every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg'));},theme);
+     }
+     // Both international competitions use the same canonical brand catalogue,
+     // rather than the neutral scoreboard fallback.
+     const intDay=await page.evaluate(async()=>{
+      const source=await window.fcDevMatchLoader(),progress=source.readDebugMatchProgress(sessionStorage);
+      for(let day=1;day<=56;day++){
+       const ids=new Set(source.readDebugMatchDay(1,day,progress).map(f=>f.competitionId));
+       if(ids.has('int-1')&&ids.has('int-2'))return day;
+      }
+      return null;
+     });
+     assert.ok(intDay);
+     await navigate(page,'/matches?season=1&day='+intDay+'&country=int');
+     for(const id of ['int-1','int-2']){
+      await page.locator('#md-list h2>.md-logo img[src*="/assets/competitions/'+id+'/compact"]').first().waitFor({state:'visible'});
+     }
+     await navigate(page,'/matches?season=1&day=13');
+     await eventLink.waitFor({state:'visible'});
+     const href=await eventLink.getAttribute('href');
+     const id=/\/players\/(\d+)$/.exec(href)?.[1];
+     assert.ok(id&&Number(id)>=500001&&Number(id)<504000);
+     const name=await eventLink.locator('.fc-player-full-name').textContent();
+     assert.equal(name,'DEV Player '+id);
+     const profile={id:Number(id),display_name:name,first_name:'DEV',last_name:'Player '+id,nationality:'ITA',
+      age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
+     const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
+     let reads=0;
+     await page.route('**/api/players/'+id,route=>{reads++;return route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}})});
+     await eventLink.click();
+     await page.waitForURL(url=>url.pathname==='/players/'+id&&!url.searchParams.has('debugPlayer'));
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
+     assert.ok(reads>0,'normal DEV player profile route served the verified ID');
+     console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
+     console.log('MATCHES_02_SINGLE_TRACK_COMPACT_ROWS_30PX_CRESTS_12PX_MARKS PASS');
+     console.log('MATCHES_02_51PX_MINIMUM_8_12_PADDING_EVENT_TEXT_CENTER_ALIGNMENT PASS');
+     console.log('MATCHES_02_ACTUAL_PAINTED_ICON_INSET_BALANCED_PADDING PASS');
+    }
    });
   }
  });

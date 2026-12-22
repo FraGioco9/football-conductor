@@ -942,3 +942,29 @@ test('RF03 local replay negotiation is exact-route only, preserves invalid or ab
   console.log('RF04_LOCAL_FREEZE_TRANSPORT PASS');
  }finally{bridge.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))]);}
 });
+
+test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no credentials',async()=>{
+ const path='/api/dev/match-players',target='http://127.0.0.1:8787';
+ const calls=[];
+ const upstream=createServer((r,res)=>{calls.push({path:r.url,method:r.method,host:r.headers.host,cookie:r.headers.cookie});
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{"source":"dev-database","slots":{}}')});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const requestUpstream=(options,callback)=>{
+  assert.equal(options.hostname,'127.0.0.1');assert.equal(String(options.port),'8787');
+  return request({...options,port:upstream.address().port},callback);
+ };
+ const make=(url=path,method='GET',host='app.localhost:2000',remote='127.0.0.1')=>({
+  ...req(url,remote,host),method,headers:{host,cookie:'ignore-me'},async *[Symbol.asyncIterator](){}
+ });
+ try{
+  const valid=response();await proxyAdminApi(make(),valid,{target,requestUpstream});
+  assert.equal(valid.status,200);assert.deepEqual(calls,[{path,method:'GET',host:'app.localhost:2000',cookie:undefined}]);
+  for(const [request,opts] of [[make(path,'POST'),{target}],[make(path,'GET','localhost:2000'),{target}],
+   [make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],
+   [make(path+'?x=1'),{target}],[make(),{target,pool:'dev-preview'}]]){
+   const denied=response();await proxyAdminApi(request,denied,{...opts,requestUpstream});
+   assert.ok(denied.status>=400);
+  }
+  assert.equal(calls.length,1);
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
+});
