@@ -24,11 +24,11 @@ const vocabulary={
 };
 const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry scheduled tbd rank winner round leg neutral league playoffs playout quarterfinals semifinals final loading playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort'.split(' ');
 const eventVocabulary={
- en:{goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
- it:{goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
- de:{goal:'Tor',penalty:'Elfmetertor',red:'Rote Karte',second:'Gelb-Rot',unknown:'Unbekannter Spieler',missing:'Ereignisse nicht erfasst',missingRed:'Platzverweise nicht erfasst'},
- es:{goal:'Gol',penalty:'Gol de penalti',red:'Tarjeta roja',second:'Segunda amarilla',unknown:'Jugador no registrado',missing:'Eventos no registrados',missingRed:'Expulsiones no registradas'},
- fr:{goal:'But',penalty:'But sur penalty',red:'Carton rouge',second:'Deuxième jaune',unknown:'Joueur non enregistré',missing:'Événements non enregistrés',missingRed:'Expulsions non enregistrées'}
+ en:{ownGoal:'Own goal',penaltySuffix:'P',ownGoalSuffix:'OG',goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
+ it:{ownGoal:'Autogol',penaltySuffix:'R',ownGoalSuffix:'AG',goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
+ de:{ownGoal:'Eigentor',penaltySuffix:'E',ownGoalSuffix:'ET',goal:'Tor',penalty:'Elfmetertor',red:'Rote Karte',second:'Gelb-Rot',unknown:'Unbekannter Spieler',missing:'Ereignisse nicht erfasst',missingRed:'Platzverweise nicht erfasst'},
+ es:{ownGoal:'Gol en propia puerta',penaltySuffix:'P',ownGoalSuffix:'PP',goal:'Gol',penalty:'Gol de penalti',red:'Tarjeta roja',second:'Segunda amarilla',unknown:'Jugador no registrado',missing:'Eventos no registrados',missingRed:'Expulsiones no registradas'},
+ fr:{ownGoal:'But contre son camp',penaltySuffix:'P',ownGoalSuffix:'CSC',goal:'But',penalty:'But sur penalty',red:'Carton rouge',second:'Deuxième jaune',unknown:'Joueur non enregistré',missing:'Événements non enregistrés',missingRed:'Expulsions non enregistrées'}
 };
 const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
@@ -153,13 +153,16 @@ function eventSide(summary,side){
  const tr=eventVocabulary[locale];
  const list=node('div',null,'md-events md-events-'+side);
  for(const event of summary.events){
-  const item=node('div',null,'md-event');
-  const label=event.type==='red'?(event.reason==='second_yellow'?tr.second:tr.red):(event.penalty===true?tr.penalty:tr.goal);
-  const mark=node('span',event.type==='goal'?'⚽':'','md-event-mark md-event-'+event.type);
+  const item=node('div',null,'md-event md-event-kind-'+event.type);
+  const label=event.type==='red'?(event.reason==='second_yellow'?tr.second:tr.red):(event.ownGoal===true?tr.ownGoal:event.penalty===true?tr.penalty:tr.goal);
+  const mark=node('span',null,'md-event-mark md-event-'+event.type);
   mark.setAttribute('role','img');mark.setAttribute('aria-label',label);
-  const player=node('span',event.name??tr.unknown,'md-event-player');
+  const player=Number.isSafeInteger(event.playerId)&&event.playerId>0
+   ?link('/players/'+event.playerId+(debugMode()?'?debugPlayer=1':''),event.name??tr.unknown)
+   :node('span',event.name??tr.unknown);
+  player.className='md-event-player';
   const minute=node('span',String(event.minute)+'′','md-event-minute');
-  if(event.penalty===true&&event.type==='goal')player.append(document.createTextNode(' (P)'));
+  if(event.type==='goal'&&(event.penalty===true||event.ownGoal===true))player.append(document.createTextNode(' ('+(event.ownGoal===true?tr.ownGoalSuffix:tr.penaltySuffix)+')'));
   item.append(player,minute,mark);list.append(item);
  }
  if(!summary.goalsRecorded||!summary.redCardsRecorded){
@@ -178,13 +181,17 @@ function fixture(f){
  const score=link(href,r?r.homeGoals+' – '+r.awayGoals:'—');
  score.className='md-score';
  score.setAttribute('aria-label',[participantNames(f.homeClubId,homeRef).name,score.textContent,participantNames(f.awayClubId,awayRef).name].join(' '));
- row.append(participant(f.homeClubId,homeRef,true),score,participant(f.awayClubId,awayRef));
+ const homeBlock=node('div',null,'md-side md-side-home'),awayBlock=node('div',null,'md-side md-side-away');
+ homeBlock.append(participant(f.homeClubId,homeRef,true));
+ awayBlock.append(participant(f.awayClubId,awayRef));
+ row.append(homeBlock,score,awayBlock);
  const info=[
   r?.penalties?'('+r.penalties.home+' – '+r.penalties.away+' pen.)':r?.extraTime?'AET':'',f.status==='awaiting_participants'&&!f.neutral?words.tbd:'',f.neutral?words.neutral:f.venue];
  const detail=info.filter(Boolean).join(' · ');
  if(r&&f.eventSummary){
   const home=eventSide(f.eventSummary.home,'home'),away=eventSide(f.eventSummary.away,'away');
-  if(home.childElementCount||away.childElementCount)row.append(home,away);
+  if(home.childElementCount)homeBlock.append(home);
+  if(away.childElementCount)awayBlock.append(away);
  }
  const metadata=node('small',detail);row.append(metadata);
  row.addEventListener('click',event=>{if(!event.target.closest('a')&&!window.getSelection()?.toString())location.assign(score.href)});
@@ -264,10 +271,13 @@ function validEventSummary(summary,result){
   for(const event of data.events){
    if(!event||!['goal','red'].includes(event.type)||!Number.isInteger(event.minute)||
     event.minute<1||event.minute>(result.extraTime?120:90)||event.minute<previous||
-    (event.name!==null&&(typeof event.name!=='string'||!event.name.trim())))return false;
+    (event.name!==null&&(typeof event.name!=='string'||!event.name.trim()))||
+    (event.playerId!=null&&(!Number.isSafeInteger(event.playerId)||event.playerId<=0)))return false;
    previous=event.minute;
    if(event.type==='goal'){
-    if(!data.goalsRecorded||![true,false,null].includes(event.penalty))return false;
+    if(!data.goalsRecorded||![true,false,null].includes(event.penalty)||
+       (event.ownGoal!==undefined&&![true,false,null].includes(event.ownGoal))||
+       (event.penalty===true&&event.ownGoal===true))return false;
     goals++;
    }else if(!data.redCardsRecorded||!['direct','second_yellow'].includes(event.reason))return false;
   }

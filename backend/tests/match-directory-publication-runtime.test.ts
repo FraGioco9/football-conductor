@@ -96,8 +96,8 @@ async function populatedSlots(){
 }
 
 const eventSummary:DirectoryEventSummary={
- home:{goalsRecorded:true,redCardsRecorded:true,events:[{type:'goal',minute:8,name:'Test Player',penalty:null},{type:'goal',minute:31,name:'Test Player',penalty:null},{type:'red',minute:77,name:'Other Player',reason:'second_yellow'}]},
- away:{goalsRecorded:true,redCardsRecorded:false,events:[{type:'goal',minute:56,name:null,penalty:null}]}
+ home:{goalsRecorded:true,redCardsRecorded:true,events:[{type:'goal',minute:8,name:'Test Player',playerId:1,penalty:null,ownGoal:null},{type:'goal',minute:31,name:'Test Player',playerId:1,penalty:null,ownGoal:null},{type:'red',minute:77,name:'Other Player',playerId:2,reason:'second_yellow'}]},
+ away:{goalsRecorded:true,redCardsRecorded:false,events:[{type:'goal',minute:56,name:null,playerId:3,penalty:null,ownGoal:null}]}
 };
 
 function populatedDirectory(rows:Awaited<ReturnType<typeof populatedSlots>>,published:boolean,events:string[]){

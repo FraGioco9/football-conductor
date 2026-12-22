@@ -79,7 +79,7 @@ export function summarizeFrozenLineupPlayersV1(
   // Cards are a verified event-derived stat, not an invented field in the
   // immutable participant records. Keep schema-v1 archive bytes identical.
   const yellowTotals=new Map<string,number>();
-  if(result.eventModelVersion==='lineup-events-v1')for(const event of result.events){
+  if((result.eventModelVersion==='lineup-events-v1'||result.eventModelVersion==='lineup-events-v2'))for(const event of result.events){
    if(event.type==='yellow'){
     const id=event.side+':'+event.playerId;
     yellowTotals.set(id,(yellowTotals.get(id)??0)+1);
@@ -98,7 +98,7 @@ export function summarizeFrozenLineupPlayersV1(
      appearances:0,starts:0,minutes:0,goals:0
     };
     item.appearances++;if(appearance.started)item.starts++;item.minutes+=appearance.minutes;
-    const v2=result.eventModelVersion==='lineup-events-v1';
+    const v2=(result.eventModelVersion==='lineup-events-v1'||result.eventModelVersion==='lineup-events-v2');
     const m=coverage.get(key)??{seenV2:false,complete:true,assists:0,yellowCards:0,redCards:0,subAppearances:0};
     if(v2){
      const assists=appearance.assists,reds=appearance.redCards;

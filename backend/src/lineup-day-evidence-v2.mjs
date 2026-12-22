@@ -43,7 +43,7 @@ function checkScorers(side,events,goals,sideName,v2){
  }else if(v2){
   if(!Array.isArray(side.starters)||side.starters.length!==11||
    side.unattributedGoals!==0||side.appearances.filter(p=>p.started===true).length!==11||
-   side.appearances.some(p=>p.goals!==records.filter(e=>e.playerId===p.playerId).length))
+   side.appearances.some(p=>p.goals!==records.filter(e=>e.playerId===p.playerId&&e.creation!=='own_goal').length))
    invalid('v2 XI attribution');
  }else{
   const ids=side.appearances.map(p=>p.playerId);

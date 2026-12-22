@@ -1,5 +1,5 @@
 // Node-only, protected Debug construction. No world database, player IDs or
-// current affiliations are read. The numeric IDs below never leave simulation.
+// current affiliations are read. The numeric IDs below belong exclusively to protected Debug.
 import {readFile} from 'node:fs/promises';
 import {ATTRIBUTES} from '../backend/src/players-generator-core.mjs';
 import {LINEUP_V1_SLOTS} from '../backend/src/temporary-lineup-v1.mjs';
@@ -30,7 +30,7 @@ export function debugRoster(clubId){
   return LINEUP_V1_SLOTS.map((role,index)=>{
    const ordinal=slot*11+index;
    return {id:1000000000000+ordinal,name:first[(ordinal*29+17)%first.length]+' '+last[(ordinal*47+11)%last.length],
-    career_status:'active',primary_position:role,secondary_positions:[],
+    nationality:codes[country],career_status:'active',primary_position:role,secondary_positions:[],
     attributes:Object.fromEntries(ATTRIBUTES.map(key=>[key,61]))};
   });
  })());

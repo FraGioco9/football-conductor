@@ -4,7 +4,7 @@ import {ATTRIBUTES} from '../backend/src/players-generator-core.mjs';
 import {simulateMatchV1,attachTestRatingsV1,buildCandidateMatchReceiptV1} from '../backend/src/temporary-lineup-v1.mjs';
 import {validateRecordedMatchTimelineV1} from '../backend/src/match-event-validation-v1.mjs';
 import {frozenMatchPlayerStatistics} from '../backend/src/match-player-statistics.mjs';
-import {planRecordedMatchTimelineV1,MATCH_EVENT_MODEL_VERSION} from '../backend/src/match-recorded-events-v1.mjs';
+import {planRecordedMatchTimelineV1,planRecordedMatchTimelineV2,MATCH_EVENT_MODEL_VERSION} from '../backend/src/match-recorded-events-v1.mjs';
 import {projectPublishedMatchEventsV1} from '../backend/src/match-public-events-v1.mjs';
 
 const roles=['GK','RB','CB','CB','LB','CM','DM','CM','RW','ST','LW'];
@@ -191,4 +191,45 @@ test('v2 replay rejects reordered final passes, forged period scores and invalid
  const yellow=cards.events.find(e=>e.type==='yellow');
  yellow.secondYellowSequence=true;
  await assert.rejects(()=>buildCandidateMatchReceiptV1(match,cards),/yellow sequence|keeper|card|second/);
+});
+
+test('event model v2 preserves score while recording penalties and opposing own-goal actors',async()=>{
+ const home=roster(),away=roster(100);
+ const fixture={matchId:278,season:1,day:13,generation:'test-generation',
+  competitionId:'IT-1',fixtureId:'season:1:IT-1:N01:IT-1:IT-2',
+  homeClubId:'IT-1',awayClubId:'IT-2',sourceHash:'e'.repeat(64)};
+ let own=null,penalty=false;
+ for(let i=0;i<120&&!(own&&penalty);i++){
+  const base=await play(home,away,'goal-creation-v2-'+i);
+  const t=await planRecordedMatchTimelineV2({result:base,homeRoster:home,awayRoster:away},'official');
+  const full=attachTestRatingsV1({...base,...t,home:{...base.home,...t.home},away:{...base.away,...t.away}});
+  assert.equal(full.eventModelVersion,'lineup-events-v2');
+  assert.equal(validateRecordedMatchTimelineV1(full),true);
+  assert.deepEqual([full.homeGoals,full.awayGoals],[base.homeGoals,base.awayGoals]);
+  for(const side of ['home','away']){
+   const goals=full.events.filter(e=>e.type==='goal'&&e.side===side);
+   assert.equal(goals.length,full[side+'Goals']);
+   assert.equal(full[side].appearances.reduce((n,p)=>n+p.goals,0),goals.filter(e=>e.creation!=='own_goal').length);
+   for(const g of goals){
+    if(g.creation==='penalty'||g.creation==='own_goal'){
+     assert.equal(g.assistingPlayerId,null);
+     assert.ok(!full.events.some(e=>e.type==='pass'&&e.goalId===g.goalId));
+     if(g.creation==='penalty')penalty=true;
+     else{
+      const opponent=side==='home'?'away':'home';
+      assert.ok(full[opponent].appearances.some(p=>p.playerId===g.playerId));
+      own??=full;
+     }
+    }
+   }
+  }
+  assert.equal((await buildCandidateMatchReceiptV1(fixture,full)).schemaVersion,2);
+  assert.equal(projectPublishedMatchEventsV1(full).eventModelVersion,'lineup-events-v2');
+ }
+ assert.ok(own&&penalty,'official seed sample must contain both new event kinds');
+ const invalid=structuredClone(own),goal=invalid.events.find(e=>e.creation==='own_goal');
+ goal.playerId=invalid[goal.side].starters[0].playerId;
+ assert.throws(()=>validateRecordedMatchTimelineV1(invalid),/goal scorer/);
+ const legacy=structuredClone(own);legacy.eventModelVersion='lineup-events-v1';
+ assert.throws(()=>validateRecordedMatchTimelineV1(legacy),/goal scorer/);
 });

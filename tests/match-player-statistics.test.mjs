@@ -178,8 +178,8 @@ test('directory preserves legacy frozen goals, unknown identities and fallback c
  const summary=projectDirectoryEvents(directoryResult);
  assert.deepEqual(summary,{
   home:{goalsRecorded:true,redCardsRecorded:false,events:[
-   {type:'goal',minute:12,name:'Frozen Name',penalty:null},
-   {type:'goal',minute:112,name:null,penalty:null}]},
+   {type:'goal',minute:12,name:'Frozen Name',playerId:1,penalty:null,ownGoal:null},
+   {type:'goal',minute:112,name:null,playerId:2,penalty:null,ownGoal:null}]},
   away:{goalsRecorded:false,redCardsRecorded:false,events:[]}
  });
  assert.throws(()=>projectDirectoryEvents({...directoryResult,homeGoals:3}),/coverage/);
@@ -191,7 +191,7 @@ test('directory includes only scored goals and direct/second-yellow dismissals f
  const summary=projectDirectoryEvents(extended);
  assert.equal(summary.home.redCardsRecorded,true);
  assert.deepEqual(summary.home.events.map(e=>e.type),['goal','red','goal']);
- assert.deepEqual(summary.home.events[1],{type:'red',minute:77,name:'Frozen Name',reason:'second_yellow'});
+ assert.deepEqual(summary.home.events[1],{type:'red',minute:77,name:'Frozen Name',playerId:1,reason:'second_yellow'});
  assert.equal(summary.away.redCardsRecorded,false);
- assert.ok(summary.home.events.every(e=>!Object.hasOwn(e,'playerId')));
+ assert.ok(summary.home.events.every(e=>Number.isSafeInteger(e.playerId)));
 });

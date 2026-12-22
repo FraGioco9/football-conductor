@@ -1,6 +1,6 @@
 /** Unwired #613 pure simulation candidate. No DB reads, writes or official result side effects. */
 import {ATTRIBUTES,calculatePositionSuitability} from './players-generator-core.mjs';
-import {validateRecordedMatchTimelineV1,VERIFIED_EVENT_MODEL_VERSION} from './match-event-validation-v1.mjs';
+import {validateRecordedMatchTimelineV1,isRecordedMatchEventVersion} from './match-event-validation-v1.mjs';
 import {validateMatchMvpV1} from './match-mvp-v1.mjs';
 
 export const LINEUP_SIMULATOR_VERSION='temporary-lineup-v1';
@@ -298,7 +298,7 @@ export async function buildCandidateMatchReceiptV1(match,outcome){
   !regulation||![regulation.home,regulation.away].every(n=>Number.isInteger(n)&&n>=0&&n<=6)||
   !['regulation','extra-time','penalties'].includes(resolution)||
   !DIGEST.test(outcome.sourceSeedHash)||!Array.isArray(events))error('receipt result');
- const eventV2=outcome.eventModelVersion===VERIFIED_EVENT_MODEL_VERSION;
+ const eventV2=isRecordedMatchEventVersion(outcome.eventModelVersion);
  if(outcome.eventModelVersion!==undefined&&!eventV2)error('receipt event version');
  if(eventV2)validateRecordedMatchTimelineV1(outcome);
  const playedExtraTime=extraTime!==null;

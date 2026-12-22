@@ -1012,7 +1012,10 @@ test("CLUB-HISTORY-09: protected DEV History uses real preview match totals for 
  const live=createPreviewClubHistory(division,id,{season:2,matchdays:9});
  assert.equal(live.currentSeason,2);
  assert.deepEqual(live.seasons.map(row=>row.season),[1,2]);
- assert.equal(live.seasons[0].memberships[0].stats.played,30);
+ const completedLeague=createPreviewStandings(division,30,1);
+ const completedPosition=completedLeague.rows.findIndex(row=>row.club.clubId===id)+1;
+ // A tier-1 club in positions 13–14 completes both playout legs in addition to the league.
+ assert.equal(live.seasons[0].memberships[0].stats.played,30+([13,14].includes(completedPosition)?2:0));
  assert.equal(live.seasons[1].memberships[0].stats.played,9);
  assert.equal(live.seasons[1].ongoing,true);
  for(const entry of live.seasons){

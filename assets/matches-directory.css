@@ -14,20 +14,20 @@
 .md-controls button:disabled{opacity:.5}
 #md-status{min-height:1.6em;margin:.6rem 0}#md-list{min-height:26rem}
 #md-list h2{display:grid;grid-auto-flow:column;grid-template-rows:minmax(1.55em,auto);align-content:center;justify-content:start;align-items:end;align-items:last baseline;gap:.45rem;font-size:1rem;padding:.65rem;margin:0;min-height:2.8rem}
-#md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,h2) a:hover{text-decoration:underline}
+#md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,.md-event,h2) a:hover{text-decoration:underline}
 /* The artwork sits inside a fixed, padded square at every breakpoint. SVG
    viewBoxes differ by country: never clip the original paths to the slot. */
 #md-list h2>.md-logo{align-self:center;width:28px;height:28px;box-sizing:border-box;overflow:visible}
 #md-list h2>.md-logo img,#md-list h2>.md-logo svg{display:block;width:24px;height:24px;max-width:none;object-fit:contain}
 #md-list h2>.md-logo.app-competition-logo-placeholder{border:0;background:transparent;color:inherit}
 .md-team{display:flex;align-items:center;gap:.45rem;min-width:0}
-.md-team:first-child{justify-content:flex-end;text-align:right}.md-team-name-compact{display:none}.md-team-label{min-width:0;line-height:var(--md-team-line-height,1.25em);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--md-team-lines);overflow:hidden}
+.md-side-home .md-team,.md-row>.md-team:first-child{justify-content:flex-end;text-align:right}.md-team-name-compact{display:none}.md-team-label{min-width:0;line-height:var(--md-team-line-height,1.25em);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--md-team-lines);overflow:hidden}
 #md-list .md-logo{width:24px;height:24px;flex:none;position:relative;display:inline-grid;place-items:center;overflow:hidden}
 #md-list .md-logo:has(img){border:0;background:transparent}
 #md-list .md-logo:has(img)::before{display:none}
 #md-list .md-logo img{width:100%;height:100%;object-fit:contain}
 #md-list .app-competition-logo-placeholder{font-size:.5rem}
-.md-row{--md-team-lines:1;--md-detail-lines:1;--md-team-line-height:1.25em;--md-detail-line-height:1.25rem;display:grid;grid-template-rows:max(1.5rem,calc(var(--md-team-lines) * var(--md-team-line-height)));grid-auto-rows:auto;grid-template-columns:minmax(0,1fr) 4rem minmax(0,1fr);align-items:center;gap:.2rem .6rem;min-height:3.4rem;padding:.35rem;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);cursor:pointer}
+.md-row{--md-team-lines:1;--md-detail-lines:1;--md-team-line-height:1.25em;--md-detail-line-height:1.25rem;display:grid;grid-template-rows:minmax(max(1.5rem,calc(var(--md-team-lines) * var(--md-team-line-height))),auto);grid-auto-rows:auto;grid-template-columns:minmax(0,1fr) 4rem minmax(0,1fr);align-items:center;gap:.2rem .6rem;min-height:3.4rem;padding:.35rem;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);cursor:pointer}
 @media(hover:hover) and (pointer:fine){.matches-directory:not([data-scrolling]) .md-row:not(.md-skeleton):hover{background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface))}}
 .md-row:has(.md-score:focus-visible){background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface));outline:2px solid var(--focus);outline-offset:-2px}
 .md-score{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.md-row:not(.md-skeleton) small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--md-detail-lines);overflow:hidden}
@@ -76,13 +76,24 @@
 .matches-directory[data-matches-inaugural-empty="true"] .md-controls{display:none}
 .matches-directory[data-matches-inaugural-empty="true"] #md-list[aria-busy="false"]:empty{min-height:0}
 
-/* Event lists share the score/crest tracks; only the affected rows grow. */
-.md-events{min-width:0;align-self:start;display:grid;gap:.18rem;font-size:.82em;line-height:1.3}
-.md-events-home{grid-column:1;justify-items:end;text-align:right}
-.md-events-away{grid-column:3;justify-items:start;text-align:left}
-.md-event{display:flex;align-items:baseline;gap:.3em;max-width:100%;min-width:0}
+/* Each team and its events form one vertically centered block in the score row. */
+.md-side{min-width:0;display:grid;align-content:center;gap:.22rem}
+.md-side-home{grid-column:1;grid-row:1}
+.md-side-away{grid-column:3;grid-row:1}
+.md-row:not(.md-skeleton)>.md-score{grid-column:2;grid-row:1}
+.matches-directory{--md-event-red:#c77b80}
+html[data-theme="light"] .matches-directory{--md-event-red:#a84f56}
+
+.md-events{min-width:0;display:grid;gap:.18rem;font-size:.82em;line-height:1.3}
+.md-events-home{justify-items:end;text-align:right}
+.md-events-away{justify-items:start;text-align:left}
+.md-event{display:flex;align-items:center;color:var(--muted,currentColor);gap:.3em;max-width:100%;min-width:0}
 .md-events-away .md-event{flex-direction:row-reverse}
 .md-event-player{min-width:0;overflow-wrap:anywhere}
 .md-event-minute,.md-event-mark{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.md-event-red{display:inline-block;width:.65em;height:.9em;border-radius:1px;background:#d32f2f;align-self:center}
+.md-event-kind-red{color:var(--md-event-red)}
+.md-event-mark{width:16px;height:16px;display:inline-grid;place-items:center}
+.md-event-mark::before{content:"";display:block;background:currentColor}
+.md-event-goal::before{width:14px;height:14px;mask:url('/assets/matches-ball.svg') center/contain no-repeat}
+.md-event-red::before{width:10px;height:14px;border-radius:1px}
 .md-events-unknown{color:var(--muted,currentColor);overflow-wrap:anywhere}

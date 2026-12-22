@@ -368,10 +368,10 @@ export async function verifyMatchesDirectory(browser){
   denseFixtures[0].result={homeGoals:0,awayGoals:0};
   denseFixtures[0].eventSummary={home:recorded([]),away:recorded([])};
   denseFixtures[1].eventSummary={
-   home:recorded([{type:'goal',minute:8,name:'A Very Long Frozen Player Name',penalty:null},
-    {type:'goal',minute:62,name:'Second Test Player',penalty:true},
-    {type:'red',minute:77,name:'Dismissed Test Player',reason:'second_yellow'}]),
-   away:recorded([{type:'goal',minute:55,name:'Away Test Player',penalty:null}])
+   home:recorded([{type:'goal',minute:8,name:'A Very Long Frozen Player Name',playerId:101,penalty:false,ownGoal:false},
+    {type:'goal',minute:62,name:'Second Test Player',playerId:102,penalty:true,ownGoal:false},
+    {type:'red',minute:77,name:'Dismissed Test Player',playerId:103,reason:'second_yellow'}]),
+   away:recorded([{type:'goal',minute:55,name:'Own Goal Test Player',playerId:104,penalty:false,ownGoal:true}])
   };
   denseFixtures[2].status='scheduled';denseFixtures[2].result=null;
   denseFixtures[2].eventSummary=null;
@@ -393,11 +393,13 @@ export async function verifyMatchesDirectory(browser){
    const eventGeometry=await dense.locator('#md-list .md-row').evaluateAll(rows=>rows.map(row=>{
     const rect=row.getBoundingClientRect(),score=row.querySelector('.md-score').getBoundingClientRect();
     const [home,away]=[...row.querySelectorAll('.md-team .md-logo')].map(e=>e.getBoundingClientRect());
-    return {height:rect.height,track:[score.x,score.width,home.x,away.x],offset:[score.y-rect.y,home.y-rect.y,away.y-rect.y]};
+    const blocks=[...row.querySelectorAll('.md-side')].map(e=>e.getBoundingClientRect());
+    const center=r=>r.y+r.height/2;
+    return {height:rect.height,track:[score.x,score.width,home.x,away.x],centers:blocks.map(b=>center(b)-center(score))};
    }));
    assert.ok(eventGeometry[1].height>eventGeometry[0].height&&eventGeometry[1].height>eventGeometry[2].height,'event rows grow naturally '+width);
    assert.ok(eventGeometry.every(g=>g.track.every((n,i)=>Math.abs(n-eventGeometry[0].track[i])<1.5)),'all score and crest columns align '+width);
-   assert.ok(eventGeometry.every(g=>g.offset.every((n,i)=>Math.abs(n-eventGeometry[0].offset[i])<1.5)),'match header stays aligned to row top '+width);
+   assert.ok(eventGeometry.every(g=>g.centers.every(n=>Math.abs(n)<1.5)),'team and events blocks are vertically centered with score '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
     return {frame:[frame.width,frame.height],art:[art.width,art.height],
@@ -416,6 +418,8 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
   assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
   assert.ok((await eventRow.locator('.md-events-home').textContent()).includes('Second Test Player (P)'));
+  assert.ok((await eventRow.locator('.md-events-away').textContent()).includes('Own Goal Test Player (OG)'));
+  assert.deepEqual(await eventRow.locator('.md-event-player').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/players/101','/players/102','/players/103','/players/104']);
   for(const [lang,red,penalty] of [
    ['en','Second yellow card','Penalty goal'],['it','Secondo giallo','Gol su rigore'],
    ['de','Gelb-Rot','Elfmetertor'],['es','Segunda amarilla','Gol de penalti'],['fr','Deuxième jaune','But sur penalty']
@@ -428,7 +432,9 @@ export async function verifyMatchesDirectory(browser){
   for(const theme of ['light','dark']){
    await dense.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
    assert.equal(await eventRow.locator('.md-event-red').count(),1);
-   assert.ok(await eventRow.locator('.md-event-red').evaluate(e=>e.getBoundingClientRect().height>0));
+   const markers=await eventRow.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>({size:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],color:getComputedStyle(n).color})));
+   assert.ok(markers.every(m=>m.size[0]===16&&m.size[1]===16));
+   assert.notEqual(markers[0].color,markers[2].color);
   }
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
   assert.equal(await dense.locator('#md-list .md-row').last().count(),1,'last fixture survives scrolling');
