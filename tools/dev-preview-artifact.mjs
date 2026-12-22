@@ -6,7 +6,7 @@ import {repositoryRoot,planPublicFiles,listFiles} from "./publication-guard.mjs"
 import {embedCanonicalDebugDataset} from "./dev-match-dataset-build.mjs";
 
 export const ARTIFACT_CONTRACTS=Object.freeze(["public","protected_debug"]);
-export const DEBUG_MODE_BOOTSTRAP='<script>'+'window.fcDevPreviewMode=true;try{window.fcDebugEnabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on"}catch{window.fcDebugEnabled=false}</script>';
+export const DEBUG_MODE_BOOTSTRAP='<script>'+'window.fcDevPreviewMode=true;window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");try{window.fcDebugEnabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on"}catch{window.fcDebugEnabled=false}</script>';
 export const DEBUG_SEASONS=Object.freeze([1,2,3,4,5,6]); // Fictional Preview only, never official competition history.
 export const DEBUG_SEASON_BOOTSTRAP='<script>'+'document.documentElement.dataset.fcDevDefaultSeason="1";document.documentElement.dataset.fcDevSeasons="'+DEBUG_SEASONS.join(",")+'";(()=>{let season=1,enabled=false;try{enabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on";const raw=sessionStorage.getItem("football-conductor:standings-dev-season"),value=raw===null||raw.trim()===""?NaN:Number(raw);if(Number.isInteger(value)&&value>=0&&value<=6)season=value}catch{}document.documentElement.dataset.fcDevCurrentSeason=String(season);document.documentElement.dataset.fcHistoryStatic=String(season===0&&enabled);try{if(enabled){const read=(key,min,max,fallback)=>{const raw=sessionStorage.getItem(key),n=raw===null||raw.trim()===""?NaN:Number(raw);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback};window.fcFixturesInitialProgress={currentSeason:season,day:read("football-conductor:calendar-dev-world-day",1,56,null),matchdays:read("football-conductor:standings-dev-matchdays",0,33,0)}}}catch{}})()</script>';
 // Loader is installed only by protected HTML; the public match pages have no Debug data URL.
@@ -56,7 +56,12 @@ function debugHtml(bytes,path) {
  // Player detail shells remain byte-identical in public and protected Debug
  // staging: player identity is read-only and Training is an authenticated,
  // authoritative surface, never a simulated sporting projection.
- if(path==='players/_shared/index.html'||path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ if(path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ if(path==='players/_shared/index.html'){
+  const html=bytes.toString('utf8');
+  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected player HTML');
+  return Buffer.from(html.replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+ }
  if(path==='clubs/_shared/index.html'){
   const html=bytes.toString('utf8');
   if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected club HTML');

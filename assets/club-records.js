@@ -88,10 +88,11 @@
  function render({selected,historySnapshot,language='en',recordPeriod='season',ordinal,index}){
   const w=words[language]||words.en,clubKey=selected.countryId+'-'+selected.clubId;
   const scope=recordPeriod==='verified'?'verified':'season';
-  const valid=historySnapshot?.source==='authoritative'&&historySnapshot.clubKey===clubKey&&
+  const debug=historySnapshot?.source==='dev'&&historySnapshot.provenance?.kind==='fictional'&&historySnapshot.provenance?.sourceRef==='dev-fictional-preview'&&historySnapshot.provenance?.approved===false;
+  const valid=(historySnapshot?.source==='authoritative'||debug)&&historySnapshot.clubKey===clubKey&&
    ['complete','empty'].includes(historySnapshot.coverage)&&Array.isArray(historySnapshot.seasons)&&
-   Number.isInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber<=2;
-  const unavailable=historySnapshot?.source==='unavailable'||historySnapshot?.source==='dev';
+   (debug?Number.isInteger(historySnapshot.currentSeason)&&historySnapshot.currentSeason<=6:Number.isInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber<=2);
+  const unavailable=historySnapshot?.source==='unavailable'||historySnapshot?.source==='dev'&&!debug;
   const label=key=>'<span data-record-label="'+key+'">'+escape(w[key])+'</span>';
   const loading=!valid&&!unavailable;
   const controls='<div class="app-history-record-controls">'+[['season','season'],['verified','allTime']].map(([id,key])=>
@@ -100,7 +101,7 @@
   if(loading)return '<section class="club-records" data-record-period="'+scope+'" aria-busy="true">'+controls+'</section>';
   // S0-27/S0-28: collapse both verified empty inaugural record scopes.
   const world=historySnapshot?.world;
-  const compactPreseason=valid&&historySnapshot.coverage==='empty'&&
+  const compactPreseason=valid&&!debug&&historySnapshot.coverage==='empty'&&
    (world.seasonNumber===0&&world.day===0&&world.phase==='unstarted'||
     world.seasonNumber===1&&['preparing','active'].includes(world.phase))&&
    historySnapshot.seasons.every(s=>Array.isArray(s.memberships)&&s.memberships.every(m=>m.stats?.played===0))&&
@@ -119,7 +120,10 @@
     escape(index?.divisions.get(source.division)?.name||source.division)+'</a>');
    if(source.opponent){
     const prefix=source.venue==='away'?'@ ':source.venue?'vs ':'';
-    details.push(prefix+escape(index?.clubs.get(source.opponent)?.primaryName||source.opponent));
+    const opponent=index?.clubs.get(source.opponent);
+    const name=escape(opponent?.abbr||opponent?.compactName||opponent?.primaryName||source.opponent);
+    const identity=/^(IT|ENG|ES|DE|FR|PT|NL|BR)-([1-9]|[1-3][0-9]|40)$/.exec(source.opponent);
+    details.push(prefix+(identity?'<a class="app-world-standing-club-link" href="/clubs/'+identity[1].toLowerCase()+'/'+identity[2]+'/overview">'+name+'</a>':name));
    }
    if(Number.isSafeInteger(source.season)&&source.season>0)
     details.push('<a class="app-world-standing-club-link app-history-season app-records-season-link" href="'+historyHref(source.season)+'">'+
@@ -135,7 +139,7 @@
   const seasonPlaceholder=(player=false)=>'<span class="app-history-season club-record-season-placeholder"'+
    (player?' data-record-placeholder="season"':'')+' aria-hidden="true">'+
    '<span>'+label('season')+' 1</span>'+bar+'</span>';
-  function card({key,value,sources,periods},position){
+  function card({key,value,sources},position){
    const first=sources[0];
    let amount='—';
    if(loading)amount='<span class="app-skeleton-bar"></span>';
@@ -149,25 +153,23 @@
    return '<article class="app-competition-stat-card"><h5 class="app-competition-stat-label">'+label(key)+'</h5>'+
     '<strong class="app-competition-stat-value">'+amount+'</strong>'+(loading?
      '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span>'+more+'</div>':
-    valid&&periods?.length?'<div class="club-records-sources"><a class="app-world-standing-club-link app-records-season-link" href="'+selected.base+'/history">'+
-     escape(w.season+' '+periods.join(', '))+'</a></div>':'')+'</article>';
+    '')+'</article>';
   }
   function playerCard({key,value,sources}){
    const holders=playerHolders(sources,clubKey),first=holders[0];
-   const count=first?(holders.length>1?holders.length-1:first.clubs.length-1):0;
+   const count=first?(holders.length>1?holders.length-1:scope==='season'?first.clubs.length-1:0):0;
    const extra=count?'<button type="button" class="app-history-player-detail" aria-haspopup="dialog" data-club-record-detail="'+key+
     '" aria-label="'+escape(w.details)+' (+'+count+')">+'+count+'</button>':'';
-   const name=first?'<a class="app-history-player-name app-world-standing-club-link" href="/players/'+first.id+'">'+escape(first.name)+'</a>':'';
+   const name=first?'<a class="app-history-player-name app-world-standing-club-link" href="/players/'+first.id+(scope==='verified'||debug?'?view=stats':'')+'">'+escape(first.name)+'</a>':'';
    const season=first?.clubs[0].season;
-   const seasons=first?.clubs.map(c=>c.season)||[];
    const slot='<span class="fc-dev-stats-player-portrait'+(loading?' club-record-portrait-placeholder':'')+'" aria-hidden="true"'+(first?' data-club-record-portrait="'+first.id+'"':'')+'></span>';
    return '<article class="app-competition-stat-card" data-club-player-card><h5 class="app-competition-stat-label">'+label(key)+'</h5>'+
     '<strong class="app-competition-stat-value">'+(loading?bar:value??'—')+'</strong>'+
     '<div class="app-history-player-footer"'+(!loading&&!first?' hidden':'')+'>'+slot+'<div class="app-history-player-labels">'+
     '<div class="app-history-player-name-row">'+(loading?'<span class="app-history-player-name club-record-name-placeholder">'+bar+'</span>':name+extra)+'</div></div>'+
-    (loading?seasonPlaceholder(true):first&&seasons.length?
-     '<a class="app-history-season app-world-standing-club-link app-records-season-link" href="'+playerStatsHref(first.id,scope==='season'?season:null)+'">'+
-     escape(scope==='season'?w.season+' '+season:w.season+' '+seasons.join(', '))+'</a>':'')+'</div></article>';
+    (scope==='season'?(loading?seasonPlaceholder(true):first&&season?
+     '<a class="app-history-season app-world-standing-club-link app-records-season-link" href="'+playerStatsHref(first.id,season)+'">'+
+     escape(w.season+' '+season)+'</a>':''):'')+'</div></article>';
   }
   function group(key,cards,message=''){
    return '<section class="app-history-record-group"><h4>'+label(key)+'</h4>'+

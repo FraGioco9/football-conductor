@@ -427,8 +427,9 @@
   for(const side of ['home','away']){
    const list=find('[data-match-lineup="'+side+'"] .app-match-lineup-rows');
    if(!list)return;
-   const source=data?.status==='completed'&&data?.provenance?.receiptHash
-    ?matchStatistics?.statistics?.[side]:null;
+   const officialProof=data?.status==='completed'&&data?.provenance?.receiptHash;
+   const protectedProof=data?.status==='completed'&&debugAtMount&&validDebugMatch(data);
+   const source=(officialProof||protectedProof)?matchStatistics?.statistics?.[side]:null;
    // Frozen V2 statistics include substitute appearances as well as starters.
    // Preserve the eleven-row XI without replacing starters with substitutes.
    const appearances=source?.kind==='real_xi'&&Array.isArray(source.players)?source.players:null;
@@ -472,6 +473,7 @@
     player.textContent=typeof starter.name==='string'&&starter.name.trim()?starter.name:tr.player+' #'+starter.playerId;
     if(starter.nationality)player.title=starter.nationality;
     player.href=href('/players/'+starter.playerId);
+    if(debugAtMount)player.href=href('/players/'+starter.playerId+'?view=stats');
     player.target='_blank';player.rel='noopener noreferrer';
     nameBox.append(player);
     const vote=document.createElement('span');vote.className='app-match-lineup-rating';
@@ -533,7 +535,7 @@
   if(errorKind){
    root.dataset.matchLoad=errorKind==='missing'?'missing':'unavailable';
    const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:errorKind==='debug-not-yet'?
-    ({it:'Partita non ancora disponibile nella stagione Debug selezionata.',en:'Match not yet available in the selected Debug season.',de:'Spiel in der gewählten Debug-Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada Debug seleccionada.',fr:'Match pas encore disponible dans la saison Debug sélectionnée.'}[lang()]):tr.error}
+    ({it:'Partita non ancora disponibile nella stagione selezionata.',en:'Match not yet available in the selected season.',de:'Spiel in der gewählten Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada seleccionada.',fr:'Match pas encore disponible dans la saison sélectionnée.'}[lang()]):tr.error}
    renderBroadcastContext(tr);document.title=tr.match+' — Football Conductor';return;
   }
   const pitch=find('[data-match-pitch]');if(pitch)pitch.setAttribute('aria-label',tr.pitch);
@@ -730,7 +732,7 @@
    if(!validContext(context,item))throw Error('Invalid Debug context');
    clubs={clubs:context.clubs};competitions={competitions:context.competitions};
    themeResolver=theme.resolveBroadcastEliteTheme;broadcastState=theme.broadcastEliteState;
-   broadcastDismissals=theme.broadcastEliteDismissals;data=item;errorKind=null;
+   broadcastDismissals=theme.broadcastEliteDismissals;data=item;matchStatistics=item.playerStatistics?{statistics:item.playerStatistics,provenance:{kind:'fictional'}}:null;errorKind=null;
    const feedback=find('[data-match-feedback]');if(feedback)feedback.hidden=true;
    render();
   }catch{if(active()&&debugMode()&&ticket===debugEpoch){data=null;clearDebugPresentation();errorKind='error';render();}}

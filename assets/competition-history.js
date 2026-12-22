@@ -214,7 +214,7 @@
     const slot=element("span","fc-dev-stats-player-portrait");
     slot.setAttribute("aria-hidden","true");
     slot.dataset.portraitState="missing";
-    if(!/^[1-9]\d*$/.test(id))return slot;
+    if(!/^[1-9]\d*$/.test(id)||Number(id)>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true)return slot;
     const image=element("img","");
     image.alt="";image.loading="lazy";image.decoding="async";
     slot.dataset.portraitState="loading";
@@ -235,7 +235,9 @@
   function playerLabel(holder,tag,cls){
     if(!/^[1-9]\d*$/.test(holder.id))return responsivePlayerName(element(tag,cls,holder.name));
     const link=element("a",(cls+" app-world-standing-club-link").trim(),holder.name);
-    link.href=window.fcRoutesRegistry.buildRoute({kind:"player",id:Number(holder.id)});
+    const id=Number(holder.id);
+    link.href=id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
+      ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
     return responsivePlayerName(link);
   }
   function render(){

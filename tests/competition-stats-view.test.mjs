@@ -707,3 +707,24 @@ test('Stats and Records use shared enabled-only hover styling and neutral disabl
  assert.ok(css.includes(group+':not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):hover{background:var(--fc-field-hover-bg);border-color:var(--fc-field-hover-border)}'));
  assert.ok(css.includes(group+':not(:disabled):not([aria-disabled="true"])[aria-pressed="true"]:hover{background:#176d61;color:#fff;border-color:var(--fc-field-hover-border)}'));
 });
+
+test('DEBUG-SEASON-02: tied discipline rankings render all cards, protected routes and full club names',()=>{
+ for(const [id,capacity] of [['IT-1',16],['int-1',24],['int-2',24]]){
+  const r=fixture(),c=supplied(id,capacity);
+  r.window.fcDevPreviewMode=true;r.window.fcDebugEnabled=true;
+  const club=c.seasonData.participants[0];club.abbr='ABC';
+  const base={clubKey:'IT-1',appearances:2,starts:2,minutes:180,goals:1,assists:1,goalsAssistsPer90:1,yellowCards:2,redCards:1};
+  c.seasonData.statistics.players=[{...base,playerId:1000000000001,name:'First Recorded Player'},{...base,playerId:1000000000002,name:'Second Recorded Player'}];
+  r.api.mount(r.panel,c);buttons(r)[2].emit('click');
+  const cards=byClass(r,'fc-dev-stats-leader-card');
+  assert.equal(cards.length,10,'the full Players view must survive equal yellow/red card counts: '+id);
+  for(const label of ['Yellow cards','Red cards']){
+   const card=cards.find(card=>card.children[0].textContent===label);
+   assert.ok(card);const rows=card.children[1].children;
+   assert.equal(rows.length,2);assert.deepEqual(rows.map(row=>row.children[0].textContent),['1','1']);
+  }
+  assert.ok(r.nodes().some(n=>n.href==='/players/1000000000001?view=stats'));
+  assert.ok(byClass(r,'fc-dev-stats-club-link').length>0);
+  assert.ok(byClass(r,'fc-dev-stats-club-link').every(n=>n.textContent===club.primaryName&&n.href==='/clubs/it/1/overview'));
+ }
+});

@@ -1020,7 +1020,8 @@ test("CLUB-HISTORY-09: protected DEV History uses real preview match totals for 
  assert.equal(live.seasons[1].ongoing,true);
  for(const entry of live.seasons){
   const m=entry.memberships[0],s=m.stats;
-  const league=createPreviewStandings(division,entry.season===2?9:30,entry.season);
+  const membership=manifest.divisions.find(d=>d.id===m.competitionId);
+  const league=createPreviewStandings(membership,entry.season===2?9:30,entry.season);
   const position=league.rows.findIndex(row=>row.club.clubId===id)+1;
   assert.equal(m.position,position);
   assert.equal(m.points,league.rows[position-1].pts);
@@ -1382,9 +1383,13 @@ test('DEV cup History settles only after an accepted current fictional source',a
   const readiness=[],events={},pending=[];
   const context={definition:{id},selectedSeason:1,revision:1,seasonData:null};
   const window={fcCompetitionContext:context,fcCompetitionRoute:{get:()=>({view})},fcHistorySetReady:value=>readiness.push(value),addEventListener:(name,fn)=>events[name]=fn,fcCompetitionContextApi:{setDebugSeason(){},replaceSeasonData(data,revision){assert.equal(revision,context.revision);if(!accepted)return false;context.seasonData=data;return true}}};
-  runInNewContext(client.slice(start,end),{location:{pathname:'/competitions/'+id+'/history'},window,devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'}}),queueMicrotask:fn=>pending.push(fn),console});
+  const node=()=>({dataset:{},children:[],append(...children){this.children.push(...children)},remove(){}});
+  const empty={hidden:true},panel={...node(),querySelector:selector=>selector==='[data-history-empty]'?empty:null};
+  runInNewContext(client.slice(start,end),{location:{pathname:'/competitions/'+id+'/history'},window,
+   document:{getElementById:name=>name==='competition-panel-history'?panel:null},historyNode:node,historyLabel:node,clearHistoryPreview:()=>{},
+   devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'},participants:[],results:[]}),queueMicrotask:fn=>pending.push(fn),console});
   pending.shift()();await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(readiness,[false,true]);assert.equal(fetches,1);
+  assert.deepEqual(readiness,[false,true]);assert.equal(fetches,1);assert.equal(empty.hidden,false);
   readiness.length=0;events['fc:competition-route-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[true]);assert.equal(fetches,1);
   readiness.length=0;day++;accepted=false;events['fc:dev-world-day-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[false]);
   readiness.length=0;enabled=false;events['fc:source-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[]);
