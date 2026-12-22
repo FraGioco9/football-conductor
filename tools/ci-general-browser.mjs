@@ -8,6 +8,7 @@ import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
 import {verifyScoreboardSB23} from './scoreboard-sb23-browser.mjs';
 import {createPreviewServer} from './dev-standings-preview.mjs';
 import {areaRoutes,verifyArea} from '../tests/ci-opt-01-browser-cases.mjs';
+import {verifyUNI03BrowserArchiveIsolation} from '../match-engine/tests/fixtures/uni03-browser-archive-isolation.mjs';
 const origin='http://app.localhost:2000';
 const browser=await chromium.launch({headless:true});
 const config={width:1440,theme:'light',language:'en',touch:false};
@@ -696,6 +697,29 @@ try{
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');
+  });
+ });
+ // Real local DEV route; use the same fail-closed witness as the historical
+ // Chrome suite, without adding a browser suite to the engine schedule.
+ await preview(true,async()=>{
+  await scenario('uni03-archive-isolation',{},async page=>{
+   const modern=await page.goto(origin+'/dev/match-engine',{waitUntil:'domcontentloaded'});
+   assert.equal(modern?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Ready'&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===50&&
+    !document.querySelector('.me-main-panel').hasAttribute('data-loading'));
+   const isolation=await verifyUNI03BrowserArchiveIsolation(expression=>page.evaluate(expression));
+   const archive=await page.goto(origin+'/dev/match-engine?lab=archive',{waitUntil:'domcontentloaded'});
+   assert.equal(archive?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent?.startsWith('Ready')&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===24);
+   const archiveState=await page.evaluate(()=>{
+    const el=id=>document.getElementById(id);
+    return {selected:el('preset-value').textContent,actionEnabled:!el('action-labs-open').disabled,
+     movementEnabled:!el('movement-labs-open').disabled};
+   });
+   assert.deepEqual(archiveState,{selected:'LAB-01 · Ball Drop',actionEnabled:true,movementEnabled:true});
+   console.log('UNI03_BROWSER_ARCHIVE_ISOLATION '+JSON.stringify(isolation));
   });
  });
  await verifyRealPlayerReset(browser);

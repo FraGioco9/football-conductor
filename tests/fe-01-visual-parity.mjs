@@ -172,12 +172,13 @@ function alignBrandSelectors(older,newer){
   return retiredCssNames.has(canonical)&&!current.has(name)&&current.has(canonical)?canonical:name;
  });
 }
-const changes=new Map();
+const changes=new Map(),unchanged=new Map();
 const insetIntro={app:false,club:false};
 for(const file of files){
  let older=execFileSync("git",["show",base+":"+file],{encoding:"utf8",maxBuffer:3e6});
  const newer=readFileSync(file,"utf8");
  const changed=older!==newer;
+ if(!changed){unchanged.set('/'+file,{before:older,after:newer});continue;}
  older=alignBrandSelectors(older,newer);
  // Normalize only the approved #532 sitewide 25x20 -> 20x16 flag change.
  // The rest of the PR-base CSS, geometry and focus comparisons remain strict.
@@ -211,7 +212,8 @@ for(const file of files){
  }
  if(changed)changes.set("/"+file,{before:older,after:newer});
 }
-assert.ok(changes.size,"FE-01 CSS source was not changed");
+assert.equal(changes.size+unchanged.size,files.length,"Every scoped CSS file must be compared to the exact base");
+const cssInputs=new Map([...unchanged,...changes]);
 // Authentication is intentionally redesigned in PR #478: its first-paint, typography,
 // focus and interaction contracts are covered by the Account Chromium/WebKit matrices.
 // Comparing those new controls with pre-redesign CSS would falsely enforce obsolete UI.
@@ -248,7 +250,7 @@ try{
    },{theme:profile.theme,language:profile.language});
    if(route.path.startsWith("/account/"))await context.route("**/api/player/session",req=>req.fulfill({status:401,contentType:"application/json",body:"{}"}));
    await context.route("**/*.css",request=>{
-    const key=new URL(request.request().url()).pathname,change=changes.get(key);
+    const key=new URL(request.request().url()).pathname,change=cssInputs.get(key);
     if(change)return request.fulfill({status:200,contentType:"text/css",body:change[stage]});
     return request.continue();
    });
@@ -391,7 +393,8 @@ try{
  }
 }finally{await browser.close()}
 mkdirSync("int24-browser-artifacts",{recursive:true});
-writeFileSync("int24-browser-artifacts/fe-01-parity.json",JSON.stringify({base,changed:[...changes.keys()],checked,findings,images},null,2));
+writeFileSync("int24-browser-artifacts/fe-01-parity.json",JSON.stringify({base,changed:[...changes.keys()],unchanged:[...unchanged.keys()],checked,findings,images},null,2));
+assert.equal(checked,routes.length*profiles.length,"Every route/profile pair must execute");
 assert.deepEqual(findings,[],"FE-01 style/focus/geometry mismatches: "+findings.length);
 assert.ok(images.length===1&&images.every(x=>x.pixels<=x.allowed),"FE-01 static screenshot parity");
 console.log("FE-01 visual parity PASS: "+checked+" paired route/theme/width/locale cases");

@@ -21,6 +21,49 @@ function chrome(){
   throw Error('Chrome required for CAL-IMP-02 browser QA; set CHROME_BIN');
 }
 
+// Endpoint discovery does not imply a page target exists. Both phases share
+// one monotonic startup deadline; a late target cannot renew that budget.
+async function waitCalendarChromePage({readStderr,hasExited,clock=()=>performance.now(),sleep=delay,fetchPage=fetch}){
+  const deadline=clock()+10000;
+  let last='DevTools endpoint not announced';
+  const checkExit=()=>{if(hasExited())throw Error('Calendar Chrome exited during page discovery: '+readStderr().slice(-500))};
+  while(clock()<deadline){
+    checkExit();
+    const endpoint=readStderr().match(/DevTools listening on (ws:\/\/\S+)/)?.[1];
+    if(endpoint){
+      try{
+        const host=new URL(endpoint).host;
+        const remaining=Math.floor(deadline-clock());
+        if(remaining<=0)break;
+        const response=await fetchPage('http://'+host+'/json/list',{signal:AbortSignal.timeout(remaining)});
+        if(!response.ok)last='DevTools target list HTTP '+response.status;
+        else{
+          const tabs=await response.json();
+          last='No valid page target';
+          for(const tab of Array.isArray(tabs)?tabs:[]){
+            if(tab?.type!=='page'||typeof tab.webSocketDebuggerUrl!=='string')continue;
+            let target;
+            try{target=new URL(tab.webSocketDebuggerUrl)}catch{continue}
+            if(!['ws:','wss:'].includes(target.protocol)||target.host!==host||target.username||target.password||
+               !/^\/devtools\/page\/[^/]+$/.test(target.pathname))continue;
+            if(clock()<deadline){
+              // Check again after asynchronous endpoint/target discovery.
+              if(hasExited())break;
+              return target.href;
+            }
+            last='Page target arrived after the startup deadline';
+          }
+        }
+      }catch(error){last=String(error)}
+    }
+    checkExit();
+    const left=deadline-clock();
+    if(left>0)await sleep(Math.min(100,left));
+  }
+  checkExit();
+  throw Error('Calendar Chrome page target not ready within 10000ms: '+last+'; '+readStderr().slice(-500));
+}
+
 test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844/1440, restoration and keyboard',{timeout:150000},async()=>{
   const binary=chrome(); // Fail before opening any server if Chrome is unavailable.
   const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
@@ -49,11 +92,8 @@ test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844
   const proc=spawn(binary,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-proxy-server','--disable-background-networking','--disable-extensions','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let stderr='',socket;proc.stderr.on('data',b=>stderr+=b.toString());
   try{
-    let endpoint;
-    for(let i=0;i<100&&!endpoint;i++){endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];if(!endpoint)await delay(100)}
-    assert.ok(endpoint,'Calendar Chrome DevTools: '+stderr.slice(-500));
-    const tabs=await (await fetch('http://'+new URL(endpoint).host+'/json/list')).json();
-    socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+    const pageSocket=await waitCalendarChromePage({readStderr:()=>stderr,hasExited:()=>proc.exitCode!==null||proc.signalCode!==null});
+    socket=new WebSocket(pageSocket);
     await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
     let sequence=0;const pending=new Map();
     socket.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)});
@@ -194,7 +234,7 @@ test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844
     await visit(devOrigin);
     for(let i=0;i<50&&!await runValue("!!document.querySelector('[data-dev-control=world-day]')");i++)await delay(100);
     assert.equal(await runValue("document.querySelector('[data-dev-control=world-day]').max"),'56');
-    assert.equal(await runValue("document.querySelector('[data-dev-control=season]').max"),'4');
+    assert.equal(await runValue("document.querySelector('[data-dev-control=season]').max"),'6');
     assert.equal(await runValue("document.querySelectorAll('.fc-dev-widget-section').length"),1);
     await runValue("(()=>{const input=document.querySelector('[data-dev-control=world-day]');input.value='26';input.dispatchEvent(new Event('change',{bubbles:true}))})()");
     for(let i=0;i<20&&!await runValue("sessionStorage.getItem('football-conductor:calendar-dev-world-day')==='26'");i++)await delay(50);
@@ -270,4 +310,87 @@ test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844
     if(proc.exitCode===null)proc.kill('SIGKILL');
     await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});
   }
+});
+
+// Deterministic discovery regressions: fake clock, status, sleep and HTTP only.
+function calendarDiscoveryFixture({endpointAt=0,exitAt=Infinity,replies=[]}={}){
+  let time=0;
+  const calls=[],sleeps=[];
+  const endpoint='ws://127.0.0.1:9222/devtools/browser/fixture';
+  const options={
+    clock:()=>time,
+    sleep:async ms=>{sleeps.push(ms);time+=ms},
+    readStderr:()=>time>=endpointAt?'DevTools listening on '+endpoint:'',
+    hasExited:()=>time>=exitAt,
+    fetchPage:async(url,{signal})=>{
+      const reply=replies[Math.min(calls.length,replies.length-1)]??{};
+      calls.push({url,time,signal});
+      time+=reply.elapsed??0;
+      return {ok:reply.ok??true,status:reply.status??200,json:async()=>{
+        if(reply.malformed)throw SyntaxError('Malformed target list');
+        return reply.tabs??[];
+      }};
+    }
+  };
+  return {options,calls,sleeps,clock:()=>time};
+}
+
+test('CAL-IMP-02 startup waits for a delayed page within one endpoint-and-page deadline',async()=>{
+  const page='ws://127.0.0.1:9222/devtools/page/fixture';
+  const f=calendarDiscoveryFixture({endpointAt:9700,replies:[{tabs:[]},{tabs:[{type:'page',webSocketDebuggerUrl:page}]}]});
+  assert.equal(await waitCalendarChromePage(f.options),page);
+  assert.deepEqual(f.calls.map(c=>c.time),[9700,9800]);
+  assert.ok(f.calls.every(c=>c.url==='http://127.0.0.1:9222/json/list'&&c.signal instanceof AbortSignal));
+  assert.ok(f.sleeps.every(ms=>ms>0&&ms<=100));
+  assert.equal(f.clock(),9800);
+});
+
+test('CAL-IMP-02 startup rejects invalid target lists and accepts only a valid page on the endpoint',async()=>{
+  const page='ws://127.0.0.1:9222/devtools/page/fixture';
+  const invalid=[
+    null,{type:'browser',webSocketDebuggerUrl:page},{type:'page'},
+    {type:'page',webSocketDebuggerUrl:'not a URL'},
+    {type:'page',webSocketDebuggerUrl:'http://127.0.0.1:9222/devtools/page/fixture'},
+    {type:'page',webSocketDebuggerUrl:'ws://127.0.0.1:9223/devtools/page/fixture'},
+    {type:'page',webSocketDebuggerUrl:'ws://127.0.0.1:9222/devtools/browser/fixture'}
+  ];
+  const f=calendarDiscoveryFixture({replies:[
+    {ok:false,status:503},{malformed:true},{tabs:{}},{tabs:invalid},
+    {tabs:[...invalid,{type:'page',webSocketDebuggerUrl:page}]}
+  ]});
+  assert.equal(await waitCalendarChromePage(f.options),page);
+  assert.deepEqual(f.calls.map(c=>c.time),[0,100,200,300,400]);
+  const missing=calendarDiscoveryFixture({replies:[{tabs:invalid}]});
+  await assert.rejects(waitCalendarChromePage(missing.options),/not ready within 10000ms: No valid page target/);
+  assert.equal(missing.clock(),10000);
+});
+
+test('CAL-IMP-02 startup missing endpoint or page fails at the original 10-second deadline',async()=>{
+  const noEndpoint=calendarDiscoveryFixture({endpointAt:Infinity});
+  await assert.rejects(waitCalendarChromePage(noEndpoint.options),/within 10000ms: DevTools endpoint not announced/);
+  assert.equal(noEndpoint.calls.length,0);
+  assert.equal(noEndpoint.clock(),10000);
+  const noPage=calendarDiscoveryFixture({endpointAt:9900});
+  await assert.rejects(waitCalendarChromePage(noPage.options),/within 10000ms: No valid page target/);
+  assert.deepEqual(noPage.calls.map(c=>c.time),[9900]);
+  assert.equal(noPage.clock(),10000);
+});
+
+test('CAL-IMP-02 startup rejects a valid page that arrives at or after the absolute deadline',async()=>{
+  const page='ws://127.0.0.1:9222/devtools/page/fixture';
+  for(const elapsed of [100,101]){
+    const f=calendarDiscoveryFixture({endpointAt:9900,replies:[{elapsed,tabs:[{type:'page',webSocketDebuggerUrl:page}]}]});
+    await assert.rejects(waitCalendarChromePage(f.options),/Page target arrived after the startup deadline/);
+    assert.deepEqual(f.calls.map(c=>c.time),[9900]);
+    assert.equal(f.clock(),9900+elapsed);
+  }
+});
+
+test('CAL-IMP-02 startup fails closed if Chrome exits before or during page discovery',async()=>{
+  const exited=calendarDiscoveryFixture({endpointAt:200,exitAt:100});
+  await assert.rejects(waitCalendarChromePage(exited.options),/Chrome exited during page discovery/);
+  assert.equal(exited.calls.length,0);
+  const f=calendarDiscoveryFixture({exitAt:100,replies:[{elapsed:100,tabs:[{type:'page',webSocketDebuggerUrl:'ws://127.0.0.1:9222/devtools/page/fixture'}]}]});
+  await assert.rejects(waitCalendarChromePage(f.options),/Chrome exited during page discovery/);
+  assert.equal(f.calls.length,1);
 });

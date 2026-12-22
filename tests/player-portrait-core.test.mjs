@@ -83,8 +83,8 @@ test('invalid and injected snapshots fail closed; V3 cannot silently mutate',asy
 
 test('batch size or order cannot change permanent-ID faces',async()=>{
  const cohort=Array.from({length:150},(_,i)=>({...examples[i%examples.length],id:200+i}));
- const bulk=await Promise.all(cohort.map(buildPortraitSnapshotForPlayer));
- const shuffled=await Promise.all(cohort.slice().reverse().map(buildPortraitSnapshotForPlayer));
+ const bulk=await Promise.all(cohort.map(player=>buildPortraitSnapshotForPlayer(player,1)));
+ const shuffled=await Promise.all(cohort.slice().reverse().map(player=>buildPortraitSnapshotForPlayer(player,1)));
  const byId=new Map(shuffled.map(x=>[x.player_id,x]));
  for(const s of bulk)assert.deepEqual(s,byId.get(s.player_id));
  assert.equal(new Set(bulk.map(x=>x.appearance_fingerprint)).size,150);

@@ -475,6 +475,21 @@ export function nativePassShoeRecoveryTarget(desired,previous,ball){
  // a ball impulse or force separation. Existing 7m/s clamp remains final.
  return Object.freeze({...desired,x:desired.x-radial*nx,y:desired.y-radial*ny});
 }
+// F1-B18: a receiving boot must release its original contact before
+// adopting the running stride. Retreat in the observed ball-centre frame,
+// retain the actual boot orientation during this escape, and respect the
+// existing whole-shoe and lateral speed bounds. This is only a target;
+// Rapier still determines whether the contact ends or the ball escapes.
+export function nativeGroundReceivingShoeWithdrawal(previous,ball){
+ const from=footProxyTransform(previous);
+ if(![ball?.position?.x,ball?.position?.y].every(Number.isFinite))return previous;
+ const dx=from.x-ball.position.x,dy=from.y-ball.position.y,d=Math.hypot(dx,dy);
+ if(d<=1e-8)return previous;
+ const ux=dx/d,uy=dy/d;
+ const lateral=Math.abs(-ux*Math.sin(previous.facingRad)+uy*Math.cos(previous.facingRad));
+ const travel=Math.min(.08,(1.6/60)/Math.max(lateral,1e-9),7/60-1e-6);
+ return Object.freeze({...previous,x:previous.x+ux*travel,y:previous.y+uy*travel});
+}
 export function nativeFirstTimeRecoveryTarget(pose,foot,release,age){
  if(!release||release.foot!==foot||!Number.isSafeInteger(age)||age<1||age>6)return pose;
  const offset=[0,0.10,0.20,0.20,0.10,0,0][age]*release.direction;
@@ -487,7 +502,14 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
  soloShoeLengthScale=1,soloRecoveryStepScale=1,
  soloSprintCadenceScale=1,soloSprintLateralTrackScale=1,
  soloSprintActiveFootReleaseM=0,intentDrivenSoloCarry=false,
- firstTimeShotReleaseId=null,sharedDuelStride=false,fullFieldNative=false,nativeCarryStride=false,historicalCarryMaterial=isolatedGroundDribbleBallCentreZ!==null,pairedCarryReadoutId=null,currentCarryCycle=true,bodyRelativeCarryStance=false}={}){
+ firstTimeShotReleaseId=null,sharedDuelStride=false,fullFieldNative=false,nativeCarryStride=false,historicalCarryMaterial=isolatedGroundDribbleBallCentreZ!==null,pairedCarryReadoutId=null,currentCarryCycle=true,bodyRelativeCarryStance=false,canonicalBodyContacts=false}={}){
+ if(typeof canonicalBodyContacts!=='boolean'||canonicalBodyContacts&&
+    (!nativeCarryStride||!currentCarryCycle||!isolatedPhysicalBodies||
+     !Array.isArray(activePlayerIds)||historicalCarryMaterial||soloCarry||intentDrivenSoloCarry||
+     dribbleAttackerId!==null||sharedQueue!==null||
+     soloShoeWidthScale!==1||soloShoeLengthScale!==1||soloRecoveryStepScale!==1||
+     soloSprintCadenceScale!==1||soloSprintLateralTrackScale!==1||soloSprintActiveFootReleaseM!==0))
+  throw new TypeError('Canonical shoes require current native paired contacts and unit geometry');
  if(typeof currentCarryCycle!=='boolean'||typeof historicalCarryMaterial!=='boolean'||historicalCarryMaterial&&isolatedGroundDribbleBallCentreZ===null)throw new TypeError('Historical shoe materials require original ground carry');
  const carryShoeCenterZ=historicalCarryMaterial?isolatedGroundDribbleBallCentreZ+0.018:null;
  if(pairedCarryReadoutId!==null&&(!nativeCarryStride||activePlayerIds?.length!==1||activePlayerIds[0]!==pairedCarryReadoutId||soloCarry||historicalCarryMaterial))throw new TypeError('Paired carry readout requires one current native actor');
@@ -501,7 +523,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
  if(firstTimeShotReleaseId!==null&&(
     activePlayerIds?.length!==1||activePlayerIds[0]!==firstTimeShotReleaseId||
     !/^(home|away)-10$/.test(firstTimeShotReleaseId)||dribbleAttackerId!==null||
-    isolatedPhysicalBodies||sharedQueue!==null))
+    (isolatedPhysicalBodies&&!canonicalBodyContacts)||sharedQueue!==null))
   throw new TypeError('First-time release requires the isolated original shooter');
  if(typeof intentDrivenSoloCarry!=='boolean'||
     (intentDrivenSoloCarry&&(!soloCarry||dribbleAttackerId===null)))
@@ -565,7 +587,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
   throw new TypeError('Shared stride requires original guarded duel');
  const strideIds=new Set(sharedDuelStride?activePlayerIds:dribbleAttackerId===null?[]:[dribbleAttackerId]);
  const baseShoeProfile=nativeShoeContactProfile({legacyGround:historicalCarryMaterial});
- const soloShoeProfile=carryResearch?nativeShoeContactProfile({legacyGround:historicalCarryMaterial,widthScale:soloShoeWidthScale,lengthScale:soloShoeLengthScale,researchScale:true}):baseShoeProfile;
+ const soloShoeProfile=carryResearch&&!canonicalBodyContacts?nativeShoeContactProfile({legacyGround:historicalCarryMaterial,widthScale:soloShoeWidthScale,lengthScale:soloShoeLengthScale,researchScale:true}):baseShoeProfile;
  const soloShoeHalfWidthM=soloShoeProfile.halfWidthM;
  const soloShoeHalfLengthM=soloShoeProfile.halfLengthM;
  const shoeColliderDesc=profile=>R.ColliderDesc.roundCuboid(profile.halfLengthM,profile.halfWidthM,profile.halfHeightM,profile.roundingM)
@@ -598,10 +620,11 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
  const pairGeometry=(p,gait=null,activeFeet=empty,ballPosition=null)=>{
   const profile=p.id===carryReadoutId?soloShoeProfile:baseShoeProfile;
   if(gait===null)return nativeNeutralShoePositions(p,ballPosition,profile,ballCollider.radius(),
-   bodyRelativeCarryStance?'right':null);
+   canonicalBodyContacts?'right':bodyRelativeCarryStance?'right':null);
   const rollingClearanceM=ballCollider.radius()+profile.halfWidthM+profile.roundingM+.01;
   return soloCarryTwoFootPositions(p,gait,{rollingClearanceM,currentCarryCycle,
-   ...(p.id===pairedCarryReadoutId?{recoveryStepScale:soloRecoveryStepScale,sprintLateralTrackScale:soloSprintLateralTrackScale,nativeActiveFeet:activeFeet,sprintActiveFootReleaseM:gait.carryPhase==='sprint'?soloSprintActiveFootReleaseM:0}:{})});
+   ...(canonicalBodyContacts?{nativeActiveFeet:activeFeet}:
+    p.id===pairedCarryReadoutId?{recoveryStepScale:soloRecoveryStepScale,sprintLateralTrackScale:soloSprintLateralTrackScale,nativeActiveFeet:activeFeet,sprintActiveFootReleaseM:gait.carryPhase==='sprint'?soloSprintActiveFootReleaseM:0}:{})});
  };
  const stagedFeet=nativeCarryStride?Object.freeze(initialPlayers.map(p=>physicalIds.has(p.id)?pairGeometry(p,null,empty,ballCollider.translation()).left:p)):shoeFeet(initialPlayers,0);
  for(const p of stagedFeet){
@@ -673,7 +696,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
   onsetBallDeltaVelocityMps:null
  });
  const live=()=>{if(disposed)throw new Error('Rapier contact bridge disposed');};
- function prepare(playerFrame,nextTick,preStepBall=null,previousStrike=null,previousPass=null){
+ function prepare(playerFrame,nextTick,preStepBall=null,previousStrike=null,previousPass=null,previousReception=null){
   live();
   if(nextTick!==tick+1)throw new RangeError('Nonconsecutive physical shoe tick');
   // Validate ALL actors, headings and physical displacement before mutation.
@@ -699,6 +722,12 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
    previousPass.actualPhysicsImpulseApplied===true&&
    hasExclusiveNativeShoeStart(current,previousPass.playerId)?previousPass.playerId:null;
   const passFoot=passActor===null?null:current.nativePairedFeet[passActor].started[0];
+  const receivingActor=nativeCarryStride&&previousReception?.tick===tick&&
+   previousReception.deliveryKind==='pass'&&['motion','cushion'].includes(previousReception.groundControlMode)&&
+   previousReception.groundReceivingQuality?.quality>0&&previousReception.actualPhysicsImpulseApplied===true&&
+   previousReception.originalRapierBallBody===true&&previousReception.nativeExclusiveShoeStart===true&&
+   hasExclusiveNativeShoeStart(current,previousReception.actorId)?previousReception.actorId:null;
+  const receivingFoot=receivingActor===null?null:current.nativePairedFeet[receivingActor].started[0];
   releasePreviousNativePose=shotRelease&&nextTick<=shotRelease.strikeTick+6?
    vector(releaseBody().translation()):null;
   const actor=dribbleAttackerId===null?null:
@@ -800,7 +829,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
     const phase=selectNativeCarryStridePhase(p,playerFrame.smallSidedMovementDecisions,nextTick,physicalIds);
     let gait=null;
     if(phase!==null){
-     gait=advanceD01LiveShoeGait({phaseRad:nativeStridePhases.get(p.id)??0,player:p,ball:preStepBall,tick:nextTick,carryPhase:phase,solo:p.id===pairedCarryReadoutId,sprintCadenceScale:p.id===pairedCarryReadoutId?soloSprintCadenceScale:1});
+     gait=advanceD01LiveShoeGait({phaseRad:nativeStridePhases.get(p.id)??0,player:p,ball:preStepBall,tick:nextTick,carryPhase:phase,solo:!canonicalBodyContacts&&p.id===pairedCarryReadoutId,sprintCadenceScale:!canonicalBodyContacts&&p.id===pairedCarryReadoutId?soloSprintCadenceScale:1});
      nativeStridePhases.set(p.id,gait.phaseRad);
     }else nativeStridePhases.delete(p.id);
     if(p.id===pairedCarryReadoutId)lastGaitFrequencyHz=gait?.frequencyHz??null;
@@ -880,6 +909,9 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
     // Preserve the existing first-time release profile's 6 m/s lateral
     // intent, but retain the 7 m/s total native shoe continuity limit.
     const carryApproach=(target,previous,foot)=>{
+     if(p.id===receivingActor&&foot===receivingFoot&&movement?.kind==='carry-ball'&&
+        pair.active.has(foot)&&preStepBall.position.z<=ballCollider.radius()+.12)
+      return nativeGroundReceivingShoeWithdrawal(previous,preStepBall);
      const brakeBodyStep=cycle?.brakeRequested===true?{x:p.vx/60,y:p.vy/60}:null;
      if(soleTrial?.selectedFoot===foot){
       const c=Math.cos(p.facingRad),s=Math.sin(p.facingRad),q=soleTrial.target;
@@ -1233,6 +1265,13 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
  }}
  return Object.freeze({
   eventQueue,prepare,observe,dispose,nativeSoleBrakeObservation,
+  canonicalFutureStateSnapshot:()=>{live();return structuredClone({tick,positions,actualShoeFeet,actualRightFoot,
+   gaitPhaseRad,lastGaitFrequencyHz,duelPhases,nativeStridePhases:[...nativeStridePhases],pairedPreviousPoses,
+   explicitCarryTraceId,shotRelease,releasePreviousNativePose,active:[...active],activeSoloFeet:[...activeSoloFeet],solver,current,
+   pairs:[...nativePairs].map(([id,p])=>({id,actual:p.actual,active:[...p.active],activeTicks:p.activeTicks,
+    moderateReleasePending:p.moderateReleasePending,sprintReleasePending:p.sprintReleasePending,
+    cycleWithdrawal:p.cycleWithdrawal,cycleFoot:p.cycleFoot,cycleActive:p.cycleActive,receivingSupportUntil:p.receivingSupportUntil})),
+   timeline:timeline.canonicalFutureStateSnapshot()});},
   contactMaterialProfile:soloShoeProfile,
   physicalColliderIds:Object.freeze(initialPlayers.filter(p=>
    physicalIds===null||physicalIds.has(p.id)).map(p=>p.id)),

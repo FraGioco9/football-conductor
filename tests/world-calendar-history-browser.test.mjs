@@ -10,6 +10,7 @@ import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {isAllowlistedPublicPath,publicRequestFile} from '../tools/publication-guard.mjs';
+import {waitChromePage} from './fixtures/chrome-profile.mjs';
 
 function chrome(){
   const windows=process.platform==='win32'?[
@@ -43,8 +44,7 @@ test('CAL-IMP-04 isolated Chrome Back Forward restores navigation context',{time
     let endpoint;
     for(let i=0;i<100&&!endpoint;i++){endpoint=stderr.match(/DevTools listening on (ws:\/\/\S+)/)?.[1];if(!endpoint)await delay(100)}
     assert.ok(endpoint,'Calendar Chrome DevTools: '+stderr.slice(-500));
-    const tabs=await (await fetch('http://'+new URL(endpoint).host+'/json/list')).json();
-    socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+    socket=new WebSocket((await waitChromePage(endpoint)).webSocketDebuggerUrl);
     await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
     let sequence=0;const pending=new Map();
     socket.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(!p)return;clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)});

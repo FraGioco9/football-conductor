@@ -482,11 +482,11 @@ test('History totals reconcile with all 16 deterministic four-season final table
   }
  }
 });
-test('DEV selected season preserves deep links and router selections for seasons 1 through 4',()=>{
+test('DEV selected season preserves deep links and router selections for seasons 1 through 6',()=>{
  const start=client.indexOf('function availablePreviewSeasons('),end=client.indexOf('\nasync function setMatchdays',start);
  assert.ok(start>=0,'Shared season availability reader exists');
- for(const season of [1,2,3,4]){
-  const context={document:{documentElement:{dataset:{fcDevSeasons:'1,2,3,4'}}},window:{location:{href:'http://app.localhost:2000/competitions/it-1?season='+season},fcCompetitionRoute:{get:()=>({season:'1'})}},URL,routeSeasonOverride:null};
+ for(const season of [1,2,3,4,5,6]){
+  const context={DEBUG_MAX_SEASON:6,document:{documentElement:{dataset:{fcDevSeasons:'1,2,3,4,5,6'}}},window:{location:{href:'http://app.localhost:2000/competitions/it-1?season='+season},fcCompetitionRoute:{get:()=>({season:'1'})}},URL,routeSeasonOverride:null};
   assert.equal(runInNewContext(client.slice(start,end)+';selectedSeason()',context),season);
   context.routeSeasonOverride=season;context.window.location.href='http://app.localhost:2000/competitions/it-1?season=1';
   assert.equal(runInNewContext(client.slice(start,end)+';selectedSeason()',context),season);
@@ -536,7 +536,8 @@ test('Selecting a History season guards Safari first paint before revealing Stan
 });
 
 test('Restoring debug waits for History before completing the first-paint release',async()=>{
- const start=client.indexOf('let transition=Promise.resolve();'),end=client.indexOf('\nconst sharedPath=',start);
+ const start=client.indexOf('let transition=Promise.resolve();'),end=client.indexOf('\n// World History consumes',start);
+ assert.ok(start>=0&&end>start,'Extract only the preview transition, not independent route bootstraps');
  let finishHistory,settled=false;
  const historyReady=new Promise(resolve=>{finishHistory=resolve});
  const context={previewState:'OFF',activePreview:null,historyPath:false,validPath:['/competitions/it-1','it-1'],

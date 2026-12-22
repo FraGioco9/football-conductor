@@ -442,7 +442,7 @@ html[data-theme="light"] .fc-dev-widget-option input[type=number]{color-scheme:l
   const previewSelect=panel.querySelector('[data-dev-control="navigation-preview"]');
   if(previewSelect){previewSelect.value=previewSelect.dataset.previous='Default';panel.querySelector('[data-dev-control="navigation-distinct-coach"]').checked=false;syncVisibility()}
   try{const a=clearDebugWidgetState(sessionStorage,POSITION_KEY),b=clearDebugWidgetState(sessionStorage,SECTIONS_KEY);if(!a||!b)return false}catch{return false}for(const section of sections.values())section.open=true;move(innerWidth-SIZE-16,innerHeight-SIZE-16);panel.scrollTop=0;placePanel();return true};
- closeButton.addEventListener("click",()=>setOpen(false));
+ closeButton.addEventListener("click",()=>{setOpen(false);button.focus({preventScroll:true})});
  backdrop.addEventListener("click",()=>setOpen(false));
  let touchStart=null;
  panel.addEventListener("touchstart",e=>{touchStart=e.touches[0]?.clientY??null},{passive:true});

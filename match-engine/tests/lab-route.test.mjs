@@ -209,7 +209,7 @@ test('ME-01 lab is denied for public mode, shared/non-DEV modes and other hosts'
     '/__fc_match_engine__/secondary-press-support-m20.mjs',{host})).status));
    assert.ok([403,404].includes((await fetchLocal(server,
     '/__fc_match_engine__/natural-movement-research-lab-m21.mjs',{host})).status));
-   for(const file of ['action-labs.mjs','action-lab-scenarios.mjs','native-carry-contact-events.mjs',
+   for(const file of ['action-labs.mjs','action-lab-scenarios.mjs','native-carry-contact-events.mjs','native-delivery-movement.mjs','native-aerial-movement.mjs','native-team-movement.mjs','native-movement-receipts.mjs',
      'research-shot-initial-lineup.mjs','goalkeeper-save-foundation-b02.mjs','basic-defensive-physical-actions-b03.mjs','basic-receive-dribble-b04.mjs','basic-match-referee-b05.mjs','basic-restart-source-lineup-b05b.mjs','basic-match-clock-score-b06.mjs','period-clock-a3.mjs','basic-match-regulation-b06b.mjs','basic-opening-kickoff-lineup-b06b.mjs','research-control-initial-lineup.mjs',
      'research-carry-initial-lineup.mjs',
      'physical-football-decision-evidence-m23.mjs',
@@ -393,7 +393,7 @@ test('ME-01 paths are excluded from all public artifacts and canonical route all
   assert.equal(isAllowlistedPublicPath('match-engine/src/'+file),false,file);
   assert.equal(isAllowlistedPublicPath('__fc_match_engine__/'+file),false,file);
  }
- const actionUiSource=readFileSync(new URL('../src/action-labs.mjs',import.meta.url),'utf8');
+ const actionUiSource=readFileSync(new URL('../src/archive-lab-ui.mjs',import.meta.url),'utf8');
  assert.match(actionUiSource,/Action LAB controls are missing/);
  assert.doesNotMatch(actionUiSource,/\binvalid\(\)/);
  for(const path of ['match-engine/lab/index.html','match-engine/lab/lab.css','match-engine/src/core.mjs','match-engine/src/lab.mjs','__fc_match_engine__/rapier.es.js','__fc_match_engine__/lab.css','__fc_match_engine__/sidebar-first-paint.js','match-engine/src/pitch-markings.mjs','__fc_match_engine__/pitch-markings.mjs','match-engine/src/numeric-controls.mjs','__fc_match_engine__/numeric-controls.mjs','match-engine/src/rebound-metrics.mjs','__fc_match_engine__/rebound-metrics.mjs','match-engine/src/physics-diagnostics.mjs','__fc_match_engine__/physics-diagnostics.mjs'])
@@ -539,6 +539,22 @@ test('ME-01 all relative browser module dependencies resolve through the DEV-onl
    for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)['"](?:\.\/|\/__fc_match_engine__\/)([a-zA-Z0-9._-]+\.mjs)['"]/g))
     pending.push(match[1]);
   }
+  assert.ok(seen.has('canonical-scenario.mjs'),'modern scenario boundary must resolve through private DEV route');
+  assert.ok(seen.has('canonical-tick.mjs'),'shared tick must resolve through private DEV route');
+  for(const name of ['canonical-runtime.mjs','full-field-session.mjs','native-delivery-movement.mjs','native-aerial-movement.mjs','native-team-movement.mjs','native-movement-receipts.mjs']){
+   assert.ok(seen.has(name),name+' private transitive route');
+   assert.equal(isAllowlistedPublicPath('match-engine/src/'+name),false);
+   assert.equal(isAllowlistedPublicPath('__fc_match_engine__/'+name),false);
+  }
+  for(const name of ['archive-lab-ui.mjs','lab-exercise-policy.mjs','lab-observation.mjs']){
+   assert.ok(seen.has(name),name+' private transitive route');
+   assert.equal(isAllowlistedPublicPath('match-engine/src/'+name),false);
+   assert.equal(isAllowlistedPublicPath('__fc_match_engine__/'+name),false);
+  }
+  assert.equal(isAllowlistedPublicPath('match-engine/src/canonical-tick.mjs'),false);
+  assert.equal(isAllowlistedPublicPath('__fc_match_engine__/canonical-tick.mjs'),false);
+  assert.equal(isAllowlistedPublicPath('match-engine/src/canonical-scenario.mjs'),false);
+  assert.equal(isAllowlistedPublicPath('__fc_match_engine__/canonical-scenario.mjs'),false);
   assert.ok(seen.has('lab-shot-calibration.mjs'),'real transitive shot import must be exercised');
   assert.ok(seen.has('defensive-intervention-selection.mjs'),'real transitive defense import must be exercised');
   assert.ok(seen.has('match-directions.mjs'),'real transitive direction import must be exercised');
