@@ -140,7 +140,7 @@ export function validateDivisionSvg(raw,division,{modern=false,patch=false}={}){
  for(const match of svg.matchAll(/<([^<>]+)>/g)){
   const between=svg.slice(offset,match.index);
   if(stack.at(-1)==="style"){
-   const css=between.replace(/tspan\s*\{\s*white-space:pre\s*\}/g,"").replace((patch?/\.s[012]\s*\{\s*fill:\s*(#[0-9a-fA-F]{6})\s*\}/g:/\.s[01]\s*\{\s*fill:\s*(#[0-9a-fA-F]{6})\s*\}/g),(_,color)=>{
+   const css=between.replace(/tspan\s*\{\s*white-space:pre\s*\}/g,"").replace((patch?/\.s[012]\s*\{\s*fill:\s*(#[0-9a-f\x41-\x46]{6})\s*\}/g:/\.s[01]\s*\{\s*fill:\s*(#[0-9a-fA-F]{6})\s*\}/g),(_,color)=>{
     if(!colors.has(color.toLowerCase()))fail("noncanonical color");return "";
    });
    if(css.trim())fail("unsafe CSS");
