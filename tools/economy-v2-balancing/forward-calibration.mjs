@@ -152,7 +152,7 @@ function clubCoverage(club,division,wageForecast){
 // One free introduction per season (no intro cost); further paid introductions only
 // while the club stays COVERED and can fund the intro cost from currentSpendable.
 const MAX_PAID=4;
-async function academyIntake(state,club,roster,target,seed){
+async function academyIntake(state,club,roster,target,seed,allowUpgrades=true){
  const added=[];let wageForecast=0n,free=false,extra=0,committed=0n,upgrades=0,spend=0n;
  for(const p of roster)if(p.contract)wageForecast+=BigInt(p.contract.annual);
  const initial=clubCoverage(club,club.division,wageForecast).currentSpendable;
@@ -160,7 +160,7 @@ async function academyIntake(state,club,roster,target,seed){
  const plan=tier=>BigInt(ECON.academyCosts[tier-1])+C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
  while(roster.length+added.length<target&&roster.length+added.length<ECON.physicalCap){
   const own=club.status+1;
-  const canUpgrade=own>1&&extra<MAX_PAID&&plan(own-1)<=clubCoverage(club,club.division,wageForecast).currentSpendable&&committed+plan(own-1)<=initial*80n/100n;
+  const canUpgrade=allowUpgrades&&own>1&&extra<MAX_PAID&&plan(own-1)<=clubCoverage(club,club.division,wageForecast).currentSpendable&&committed+plan(own-1)<=initial*80n/100n;
   const tier=canUpgrade?own-1:own,isFree=!canUpgrade&&!free;
   if(!canUpgrade&&!isFree&&extra>=MAX_PAID)break;
   const cost=isFree?0n:BigInt(ECON.academyCosts[tier-1]);
@@ -206,7 +206,8 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 }
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
-export async function runForward(state0,seasons,{onSeason}={}){
+// allowUpgrades:false is a diagnostic comparison arm (R4 upgrade rule off), not the baseline.
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true}={}){
  const seed=Number(state0.seed);
  // working copy
  const state={seed,season:1,clubs:state0.clubs.map(c=>({...c,cash:BigInt(c.cash),debt:BigInt(c.debt),held:0n,claims:[]})).filter(c=>c.active),
@@ -233,7 +234,7 @@ export async function runForward(state0,seasons,{onSeason}={}){
   let intake=0,upgrades=0,academySpend=0n;
   for(const club of state.clubs){
    const roster=rosters.get(club.id)||[];
-   const {added,upgrades:up,spend}=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed);
+   const {added,upgrades:up,spend}=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed,allowUpgrades);
    upgrades+=up;academySpend+=spend;
    for(const np of added){state.players.push(np);roster.push(np);}
    rosters.set(club.id,roster);
