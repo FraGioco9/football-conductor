@@ -12,6 +12,7 @@ import {fileURLToPath} from "node:url";
 import {once} from "node:events";
 import {createPreviewStandings} from "../tools/dev-standings-preview-data.mjs";
 import {createPreviewServer} from "../tools/dev-standings-preview.mjs";
+import {embedCanonicalDebugDataset} from "../tools/dev-match-dataset-build.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const mime={".html":"text/html",".css":"text/css",".js":"application/javascript",".mjs":"application/javascript",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".ico":"image/x-icon"};
@@ -1282,6 +1283,9 @@ test("UI-THEME Chrome render matrix 1440/390/320 Dark/Light (no deploy)",{timeou
   const profile=createChromeProfile('site-theme-chrome');
   const browser=chrome(),results=[],failures=[];
   let next=0;
+  // The first Debug data request builds the whole match corpus synchronously and
+  // caches it. Build it here, so no lane spends its 10s readiness budget on it.
+  embedCanonicalDebugDataset(await readFile(join(root,"tools/dev-standings-preview-data.mjs")),root);
   // Three independent Chrome sessions at most, within one shared
   // 300s deadline (margin for slow CI runners). Start measured long groups first, with independent viewport partitions; no per-lane
   // timeout reset. The final History marker is gated on both branches and all 157 PNGs.
