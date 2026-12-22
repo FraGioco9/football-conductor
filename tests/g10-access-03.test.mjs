@@ -44,7 +44,7 @@ test("G10-ACCESS-03: real Cloudflare source gate rejects unauthorized or stale r
    "else if(jobRequest){\n"+
    " const row=runs.find(r=>r.id===Number(jobRequest[1])&&r.run_attempt===Number(jobRequest[2]));\n"+
    " if(!row||row.path!==\".github/workflows/ci-general.yml\")throw Error(\"Unknown general run/attempt\");\n"+
-   " const names=[\"General source and site\",\"Detect changes\",\"General backend contracts and migrations\",\"General local Worker and data integrity\",\"General match engine\",\"General desktop browser\",\"CI Result\"];\n"+
+   " const names=[\"General source and site (1/4)\",\"General source and site (2/4)\",\"General source and site (3/4)\",\"General source and site (4/4)\",\"Detect changes\",\"General backend contracts and migrations\",\"General local Worker and data integrity\",\"General match engine\",\"General desktop browser\",\"CI Result\"];\n"+
    " let jobs=names.map((name,i)=>({name,id:100+i,run_id:row.id,run_attempt:row.run_attempt,head_sha:row.head_sha,status:\"completed\",conclusion:\"success\"}));\n"+
    " if(process.env.BAD_GENERAL_JOB===\"missing\")jobs.pop();\n"+
    " else if(process.env.BAD_GENERAL_JOB===\"missing-detect\")jobs=jobs.filter(job=>job.name!==\"Detect changes\");\n"+

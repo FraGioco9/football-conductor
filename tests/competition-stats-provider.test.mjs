@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {aggregatePreviewStats} from '../tools/dev-competition-stats-data.mjs';
-import {createPreviewStandings,readPreviewProgress,previewSeasonMatchdays} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewStandings,readPreviewProgress,previewSeasonMatchdays,readDebugCompetitionStatistics,readDebugMatchProgress} from '../tools/dev-standings-preview-data.mjs';
 import {loadCompetitionCatalogue} from '../tools/competition-catalogue.mjs';
 const manifest=JSON.parse(readFileSync(new URL('../competitions/_shared/manifest.json',import.meta.url)));
-function fixture(id='IT-1'){
+function fixture(id='IT-1',duringAggregation=()=>{}){
  const source=readFileSync(new URL('../tools/dev-competition-stats-client.mjs',import.meta.url),'utf8');
  const start=source.indexOf('function createStatsPreviewProvider()'),end=source.indexOf('// Start the protected competition provider');
  assert.ok(start>=0&&end>start,'protected Stats provider must be separate from public presentation');
@@ -18,7 +18,8 @@ function fixture(id='IT-1'){
   addEventListener(name,fn){this.events[name]=fn},removeEventListener(name){delete this.events[name]}};
  let publications=0;
  window.fcCompetitionContextApi={replaceSeasonData(data,expected){assert.equal(expected,window.fcCompetitionContext.revision);publications++;window.fcCompetitionContext={...window.fcCompetitionContext,revision:expected+1,seasonData:data};return true}};
- const make=runInNewContext(source.slice(start,end)+';createStatsPreviewProvider',{window,sessionStorage,aggregatePreviewStats,readPreviewProgress,previewSeasonMatchdays,document:{documentElement:{dataset:{fcDevCurrentSeason:'1'}}}});
+ const make=runInNewContext(source.slice(start,end)+';createStatsPreviewProvider',{window,sessionStorage,aggregatePreviewStats,readPreviewProgress,previewSeasonMatchdays,readDebugMatchProgress,
+  readDebugCompetitionStatistics:(...args)=>{const statistics=readDebugCompetitionStatistics(...args);duringAggregation();return statistics},document:{documentElement:{dataset:{fcDevCurrentSeason:'1'}}}});
  return {provider:make(),window,stored,publications:()=>publications};
 }
 test('STATS-PROVIDER: protected domestic adapter publishes actual aggregates and preserves other statistics',async()=>{
@@ -31,10 +32,13 @@ test('STATS-PROVIDER: protected domestic adapter publishes actual aggregates and
 });
 test('STATS-PROVIDER: late Season 1 aggregation cannot repopulate a newer season or inactive Debug state',async()=>{
  for(const inactive of [false,true]){
-  const r=fixture(),pending=r.provider.refresh();
-  r.window.fcCompetitionContext={...r.window.fcCompetitionContext,revision:2,selectedSeason:inactive?1:2,seasonData:null};
-  if(inactive)r.stored.set('football-conductor:standings-dev-season','0');
-  assert.equal(await pending,false);assert.equal(r.window.fcCompetitionContext.seasonData,null);assert.equal(r.publications(),0);
+  let superseded=0;
+  const r=fixture('IT-1',()=>{
+   superseded++;
+   r.window.fcCompetitionContext={...r.window.fcCompetitionContext,revision:2,selectedSeason:inactive?1:2,seasonData:null};
+   if(inactive)r.stored.set('football-conductor:standings-dev-season','0');
+  });
+  assert.equal(await r.provider.refresh(),false);assert.equal(superseded,1,'aggregation ran before it was superseded');assert.equal(r.window.fcCompetitionContext.seasonData,null);assert.equal(r.publications(),0);
  }
 });
 test('STATS-PROVIDER: public cups, disabled DEV and unmatched progress never invoke domestic generation',async()=>{

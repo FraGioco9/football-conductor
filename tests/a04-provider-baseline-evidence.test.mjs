@@ -12,11 +12,12 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {runInNewContext} from 'node:vm';
 import {planPublicFiles,stagePublicArtifact,repositoryRoot,publicRequestFile} from '../tools/publication-guard.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
+import {embedCanonicalDebugDataset} from '../tools/dev-match-dataset-build.mjs';
 import {aggregatePreviewStats} from '../tools/dev-competition-stats-data.mjs';
 import model from '../assets/competition-model.js';
 import rules from '../assets/competition-rules.js';
 import {loadCompetitionCatalogue} from '../tools/competition-catalogue.mjs';
-import {createPreviewStandings,createPreviewHistory,createPreviewPostseason,previewSeasonProgress,previewSeasonMatchdays,previewCurrentMatchday} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewStandings,createPreviewHistory,createPreviewPostseason,previewSeasonProgress,previewSeasonMatchdays,previewCurrentMatchday,previewSeasonDivision,readDebugMatchProgress,readDebugCompetitionStatistics} from '../tools/dev-standings-preview-data.mjs';
 import {waitChromePage} from './fixtures/chrome-profile.mjs';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('../competitions/_shared/manifest.json'));
@@ -87,7 +88,14 @@ test('A04-E5: no-data stats differ from actual completed-match aggregates',()=>{
  assert.equal(zero.teams.length,16);
  assert.equal(zero.overview.totalGoals,0);
  assert.deepEqual(zero.players,[]);
- assert.equal(played.playerStatsAvailable,false,'fictional match aggregates never invent player events');
+ assert.equal(played.playerStatsAvailable,true);
+ // Player events are the ones recorded in the same matches, never a separate invention.
+ const recorded=new Map();
+ for(const player of played.players)recorded.set(player.clubKey,(recorded.get(player.clubKey)||0)+player.goals);
+ for(const team of played.teams){
+  const clubKey='IT-'+team.clubId;
+  assert.ok(recorded.has(clubKey)&&recorded.get(clubKey)<=team.gf,clubKey);
+ }
 });
 test('A04-E6: actual public artifact manifest excludes all protected DEV files',()=>{
  const files=planPublicFiles();
@@ -145,6 +153,7 @@ test('A04-E4-History: pending manifest renders only the latest route and never a
   const panel={dataset:{},querySelector(selector){return {'[data-history-empty]':status,'[data-history-error]':error,'[data-history-record-controls]':controls,'[data-history-player-records]':players,'.app-history-dev':roots.at(-1)}[selector]},append(root){roots.push(root);appends++}};
   const route={view:'history',season:'1'},errors=[];
   const context={enabled:true,debugSeason:1,matchdays:15,validPath:['','it-1'],competitionModel:model,createPreviewHistory,
+   readDebugMatchProgress,readDebugCompetitionStatistics,sessionStorage:{getItem:()=>null},
    isPreviewEnabled:()=>context.enabled,
    window:{fcCompetitionRoute:{get:()=>({...route})},fcAppRenderLanguage(){}},
    document:{documentElement:{dataset:{}},getElementById:()=>panel,createElement(tag){created++;return element(tag)},createTextNode(text){return {...element('#text'),textContent:text}}},
@@ -187,9 +196,11 @@ test('A04-E4-boot: superseded DEV preparation cannot commit fixtures, postseason
   const fixtures={snapshot:()=>null,prepare(data){return ()=>{commits.push('fixtures');visible.fixtures=copy(data)}}};
   let viewed=1,current=true;
   const context={window,competitionModel:model,createPreviewStandings,createPreviewPostseason,previewSeasonProgress,previewSeasonMatchdays,previewCurrentMatchday,
+   previewSeasonDivision,readDebugMatchProgress,readDebugCompetitionStatistics,sessionStorage:{getItem:()=>null},
    selectedSeason:()=>viewed,debugSeason:2,matchdays:15,
    fetch:async()=>({ok:true,json:async()=>manifest}),
-   waitForRows:async()=>({}),waitForFixturesApi:()=>new Promise(resolve=>gates.push(()=>resolve(fixtures))),
+   // The mounted table already lists every Italian club, whichever division it plays in that season.
+   waitForRows:async()=>({rows:manifest.divisions.filter(d=>d.countryId==='IT').flatMap(d=>d.clubs).map(c=>({dataset:{worldClub:c.countryId+'-'+c.clubId}}))}),waitForFixturesApi:()=>new Promise(resolve=>gates.push(()=>resolve(fixtures))),
    document:{scrollingElement:null,activeElement:null,querySelector:()=>null},console:{error(...args){errors.push(args.map(String).join(' '))}}};
   const boot=runInNewContext(client.slice(start,end)+';boot',context);
   const previous={refresh(rows,commitFixtures,commitPostseason){
@@ -236,6 +247,8 @@ test('A04 browser baseline: public routes, provider states, delayed publications
   if(!allowed.has(file)){res.writeHead(404);res.end();return}
   res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(readFileSync(join(staged,file)));
  });
+ // Build the protected dataset once before the browser waits start; a cold build outlasts them.
+ embedCanonicalDebugDataset(readFileSync(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
  const router=createPreviewServer(),devServer=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;if(delayedSources.has(path)){delayedSources.get(path)(res);return}req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
  server.listen(0,'127.0.0.1');devServer.listen(0,'127.0.0.1');
  await Promise.all([once(server,'listening'),once(devServer,'listening')]);
@@ -282,6 +295,9 @@ test('A04 browser baseline: public routes, provider states, delayed publications
     fixtures:preview.fixtures.map(game=>({...game,kickoff:null,homeGoals:game.round<=days?game.homeGoals:null,awayGoals:game.round<=days?game.awayGoals:null})),
     results:createPreviewStandings(division,days,season).fixtures,statistics:{...stats,teams:stats.teams.map(team=>({...team,clubKey:'IT-'+team.clubId})),standings:createPreviewStandings(division,days,season).rows},status:'partial'};
   }
+  // A completed season's Stats come from the match ledger, which also holds the postseason.
+  const completedMatches=readDebugCompetitionStatistics(1,'IT-1',{season:2,day:56,matchdays:33}).overview.matchesPlayed;
+  assert.ok(completedMatches>240,'the ledger includes the postseason');
   const put=async data=>run('window.fcCompetitionContextApi.replaceSeasonData('+JSON.stringify(data)+',window.fcCompetitionContext.revision)');
   await t.test('E2/E3: real DEV MD0/15/30, Season 0 persistence and historical snapshot output',async()=>{
    await visit(devOrigin,'IT-1');
@@ -313,7 +329,7 @@ test('A04 browser baseline: public routes, provider states, delayed publications
    await run("sessionStorage.setItem('football-conductor:debug-enabled','on')");
    await run("sessionStorage.setItem('football-conductor:standings-dev-season','2');sessionStorage.setItem('football-conductor:standings-dev-matchdays','15');sessionStorage.removeItem('football-conductor:calendar-dev-world-day')");
    await visit(devOrigin,'IT-1','fixtures',1);
-   await wait('window.fcCompetitionContext.seasonData?.season===1&&window.fcCompetitionContext.seasonData?.statistics?.overview?.matchesPlayed===240&&!document.documentElement.dataset.fcDevStandingsPending');
+   await wait('window.fcCompetitionContext.seasonData?.season===1&&window.fcCompetitionContext.seasonData?.statistics?.overview?.matchesPlayed==='+completedMatches+'&&!document.documentElement.dataset.fcDevStandingsPending');
    const a=(await snapshot()).data;
    assert.equal((await snapshot()).fixtures.length,8);
    assert.equal((await snapshot()).qualified,'true','completed prior season actually populated Postseason');

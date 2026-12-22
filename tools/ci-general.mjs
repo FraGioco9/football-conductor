@@ -8,41 +8,63 @@ import {run as runTests} from 'node:test';
 import {tap} from 'node:test/reporters';
 import {pipeline} from 'node:stream/promises';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-// Spread the existing site inventory across the five isolated General runners.
-// New/unlisted site tests default to source; no diff, issue or PR metadata selects coverage.
-export const siteLanes=['source','backend','runtime','engine','browser'];
-const sitePlacement={
- "backend": [
-  "tests/publication-gate.test.mjs",
-  "tests/admin-page.test.mjs"
- ],
- "runtime": [
-  "tests/dev-preview-02d-security.test.mjs",
-  "tests/branding.test.mjs",
-  "tests/players-generator-runtime-parity.test.mjs"
- ],
- "engine": [
-  "tests/match-detail.test.mjs"
- ],
- "browser": [
-  "tests/dev-preview-artifact.test.mjs"
- ]
+// The complete Site inventory is split over isolated runners. Tests inside a
+// group stay strictly serial because several bind ports or build artifacts.
+// Weights are approximate seconds and only balance the groups: a new or
+// unlisted test weighs 1 and is still assigned to exactly one group.
+export const siteGroups=4;
+const siteWeights={
+ "tests/club-pages-browser.test.mjs":200,
+ "tests/dev-preview-artifact.test.mjs":149,
+ "tests/theme-browser.test.mjs":148,
+ "tests/publication-gate.test.mjs":134,
+ "tests/dev-match-simulator.test.mjs":91,
+ "tests/dev-preview-02d-security.test.mjs":68,
+ "tests/players-birthplace-generation.test.mjs":66,
+ "tests/a04-provider-baseline-evidence.test.mjs":65,
+ "tests/dev-standings-preview.test.mjs":61,
+ "tests/dev-preview-02c-isolation.test.mjs":59,
+ "tests/g10-public-02-content.test.mjs":40,
+ "tests/world-calendar-browser.test.mjs":31,
+ "tests/players-generator-runtime-parity.test.mjs":25,
+ "tests/g10-public-02-browser.test.mjs":22,
+ "tests/club-pages.test.mjs":19,
+ "tests/competition-rewards.test.mjs":14,
+ "tests/admin-page.test.mjs":14,
+ "tests/world-calendar-history-browser.test.mjs":13,
+ "tests/cal-world-56a.test.mjs":11,
+ "tests/app-canonical-routes.test.mjs":9,
+ "tests/match-detail.test.mjs":9,
+ "tests/world-calendar-ui.test.mjs":9,
+ "tests/player-detail.test.mjs":7,
+ "tests/postseason-preview.test.mjs":7,
+ "tests/arch-clean-02-security.test.mjs":7,
+ "tests/players-secondary-frequency-audit.test.mjs":7,
+ "tests/world-bootstrap-791-planner.test.mjs":5,
+ "tests/a04-11-isolation-boundary.test.mjs":5,
+ "tests/verified-history-provider.test.mjs":5,
+ "tests/players-name-pools.test.mjs":5,
+ "tests/a05-11-dev-publication-boundaries.test.mjs":5
 };
-export function partitionSite(files,placement=sitePlacement){
- assert.ok(Array.isArray(files)&&files.length>0&&new Set(files).size===files.length,'Invalid site inventory');
- const groups=Object.fromEntries(siteLanes.map(lane=>[lane,[]]));
- const assigned=new Map();
- for(const [lane,entries] of Object.entries(placement)){
-  assert.ok(siteLanes.includes(lane)&&lane!=='source'&&Array.isArray(entries),'Invalid site lane: '+lane);
-  for(const file of entries){
-   assert.ok(files.includes(file)&&!assigned.has(file),'Invalid/duplicate site placement: '+file);
-   assigned.set(file,lane);
-  }
+export function partitionSite(files,count=siteGroups,weights=siteWeights){
+ assert.ok(Number.isSafeInteger(count)&&count>0,'Invalid site group count');
+ assert.ok(Array.isArray(files)&&files.length>=count&&new Set(files).size===files.length,'Invalid site inventory');
+ const weight=file=>weights[file]??1;
+ for(const [file,value] of Object.entries(weights))assert.ok(value>0,'Invalid site weight: '+file);
+ const groups=Array.from({length:count},()=>({files:[],load:0}));
+ for(const file of [...files].sort((a,b)=>weight(b)-weight(a)||(a<b?-1:1))){
+  const target=groups.reduce((best,group)=>group.load<best.load?group:best);
+  target.files.push(file);target.load+=weight(file);
  }
- for(const file of files)groups[assigned.get(file)||'source'].push(file);
- assert.ok(Object.values(groups).every(group=>group.length>0),'Empty General site lane');
- assert.deepEqual(Object.values(groups).flat().sort(),[...files].sort(),'Incomplete site partition');
- return groups;
+ const result=groups.map(group=>group.files.sort());
+ assert.deepEqual(result.flat().sort(),[...files].sort(),'Incomplete site partition');
+ return result;
+}
+export function siteSelection(files,selector){
+ if(selector===undefined)return files;
+ const match=/^([1-9]\d*)\/([1-9]\d*)$/.exec(selector);
+ assert.ok(match&&Number(match[2])===siteGroups&&Number(match[1])<=siteGroups,'Unknown site group: '+selector);
+ return partitionSite(files)[Number(match[1])-1];
 }
 export function validateGeneral(policy=read('tools/ci-general-tests.json'),inventory=read('tools/ci-test-ownership.json')){
  assert.equal(policy.version,1);
@@ -55,6 +77,7 @@ export function validateGeneral(policy=read('tools/ci-general-tests.json'),inven
    assert.ok(existsSync(new URL('../'+file,import.meta.url)),'Missing '+file);
   }
  }
+ for(const file of Object.keys(siteWeights))assert.ok(policy.site.includes(file),'Stale site weight: '+file);
  partitionSite(policy.site);
  return policy;
 }
@@ -98,9 +121,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  if(lane==='site'){
   const group=process.argv[3];
   assert.ok(process.argv.length<=4,'Unexpected site arguments');
-  assert.ok(group===undefined||siteLanes.includes(group),'Unknown site lane: '+group);
-  const files=group===undefined?policy.site:partitionSite(policy.site)[group];
-  console.log('GENERAL_SITE_PARTITION '+JSON.stringify({lane:group||'all',files}));
+  const files=siteSelection(policy.site,group);
+  console.log('GENERAL_SITE_PARTITION '+JSON.stringify({group:group||'all',files}));
   run(process.execPath,['--test','--test-concurrency=1',...files]);
  }
  else if(lane==='engine'){

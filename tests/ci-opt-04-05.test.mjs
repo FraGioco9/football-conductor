@@ -602,7 +602,7 @@ test('trusted backend omission verifies skipped foundation steps and retains bot
  }
 });
 
-test('weekly FULL regression is self-contained and never PR evidence',()=>{
+test('nightly FULL regression is self-contained and never PR evidence',()=>{
  const source=readFileSync('.github/workflows/ci-periodic-full.yml','utf8');
  assert.match(source,/schedule:/);assert.match(source,/workflow_dispatch:/);
  assert.doesNotMatch(source,/uses: \.\/\.github\/workflows\/|^  pull_request:|secrets: inherit|wrangler deploy|--remote|ci-economic-inputs/m);

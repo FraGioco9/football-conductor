@@ -1,7 +1,7 @@
 name: CI — Full Regression
 on:
   schedule:
-    - cron: '17 2 * * 0'
+    - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
       expected_sha:

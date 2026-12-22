@@ -54,6 +54,12 @@ test("G10-PUBLIC-02: staged Debug adds precisely nine protected-only paths",{tim
     assert.match(protectedHtml,/src="\/__fc_dev__\/debug-settings\.mjs"/,"Players Debug Settings entrypoint missing");
     assert.doesNotMatch(protectedHtml,/src="\/__f[ac]_dev__\/stats-client\.mjs"/,"Players must not load unrelated Stats Debug");
     assert.doesNotMatch(publicBytes.toString("utf8"),/\/__f[ac]_dev__\//,"Public Players page must never reference private Debug");
+   }else if(path==="players/_shared/index.html"){
+    const injection=DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';
+    const protectedHtml=debugBytes.toString("utf8"),publicHtml=publicBytes.toString("utf8");
+    assert.equal(protectedHtml.split(injection).length,2,"Exactly one protected player injection");
+    assert.equal(protectedHtml.replace(injection,""),publicHtml,"All inherited player bytes are preserved");
+    assert.doesNotMatch(publicHtml,/\/__f[ac]_dev__\//,"Public player must not load Debug");
    }else if(path==="matches/_shared/index.html"||path==="matches/index.html"){
     const injection=DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
      '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';

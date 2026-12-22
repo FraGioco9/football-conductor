@@ -18,7 +18,7 @@ The cron requires a separately authorized manual Preview deployment; adding this
 
 ## Owner-only release
 
-1. Ensure the latest push-triggered **CI — General Checks** (`ci-general.yml`) is successful on the exact current `main` SHA, with all six jobs successful, including `CI Result`. The manual workflow independently verifies the latest exact-head evidence; no historical workflow substitutes for General.
+1. Ensure the latest push-triggered **CI — General Checks** (`ci-general.yml`) is successful on the exact current `main` SHA, with all ten jobs successful, including `CI Result`. The manual workflow independently verifies the latest exact-head evidence; no historical workflow substitutes for General.
 2. The owner runs `Manual Cloudflare DEV Preview` manually from `main`, with `expected_sha` equal to that exact SHA. The GitHub Actions secret `CLOUDFLARE_PREVIEW_API_TOKEN` must exist.
 3. A secret-free job stages immutable frontend/Worker code and verifies source SHA, the public asset allowlist, target account, exact Worker name and existing D1 binding. The publishing job checks the downloaded file hashes independently, then deploys with pinned Wrangler and `--keep-vars`.
 4. Read-only smoke checks must pass at the canonical domain: `/api/dev/environment`, `/api/world`, `/api/players/page/1`, `/account/login`, `/players`, plus unauthenticated `/api/player/session` and `/api/player/permissions` (HTTP 401, not 302, 404 or 503).

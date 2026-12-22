@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {validateGeneral,engineSchedule} from '../tools/ci-general.mjs';
+import {validateGeneral,engineSchedule,partitionSite,siteGroups,siteSelection} from '../tools/ci-general.mjs';
 const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
 const economyPolicySource=workflow.split('  ECOV2_POLICY_SOURCE: |\n')[1]?.split('\njobs:')[0].replace(/^    /gm,'');
 const economyPolicy=()=>import('data:text/javascript;base64,'+Buffer.from(economyPolicySource).toString('base64'));
@@ -26,7 +26,7 @@ test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/permissions:\n  contents: read/);
  assert.equal(workflow.split('persist-credentials: false').length-1,6);
  assert.equal(workflow.split('test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"').length-1,5);
- assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|\.draft|\.body|wrangler deploy|--remote/);
+ assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|\.body|wrangler deploy|--remote/);
  assert.match(workflow,/needs: \[changes, source, backend, runtime, engine, browser\]/);
  assert.match(workflow,/if: \$\{\{ always\(\) \}\}/);
  assert.match(workflow,/name: Detect changes/);
@@ -70,6 +70,24 @@ test('native final gate validates selected lanes and exact Economy V2 receipts',
   assert.notEqual(run({...economyOnly,browser:{result:'skipped'}}).status,0);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+test('a non-draft PR with code changes proves every lane; drafts stay path-aware and docs-only stays empty',()=>{
+ assert.equal((workflow.match(/\.draft\b/g)||[]).length,1,'draft state may only widen the lane selection');
+ const step=workflow.split('      - name: Detect changed paths\n')[1]?.split('\n      - name: ')[0];
+ assert.ok(step);
+ const loop='while IFS='+step.split('while IFS=')[1].split('echo "site=$SITE"')[0];
+ const select=(file,draft)=>{
+  const script='set -eu\nCHANGED='+JSON.stringify(file)+'\nSITE=false; BACKEND=false; ENGINE=false; BROWSER=false; DOCS_ONLY=true\n'
+   +loop.replace('${{ github.event.pull_request.draft }}',draft)+'\necho "$SITE $BACKEND $ENGINE $BROWSER $DOCS_ONLY"';
+  const result=spawnSync('bash',['-c',script],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  return result.stdout.trim();
+ };
+ for(const file of ['assets/app.js','backend/src/index.ts','match-engine/src/x.mjs','index.html'])
+  assert.equal(select(file,'false'),'true true true true false',file);
+ assert.equal(select('match-engine/src/x.mjs','true'),'false false true false false');
+ assert.equal(select('backend/src/index.ts','true'),'false true false false false');
+ for(const draft of ['true','false'])assert.equal(select('docs/ci/README.md',draft),'false false false false true');
+});
 test('general test inventory references canonical owners, not issue changes',()=>{
  const policy=validateGeneral();
  assert.throws(()=>validateGeneral({...policy,site:[]}));
@@ -79,13 +97,23 @@ test('general test inventory references canonical owners, not issue changes',()=
  for(const required of ['publication-gate','routes-registry','dev-preview-02d-security','admin-players-preview','dev-admin-api-proxy','shared-nonproduction-proxy','branding','dev-standings-preview','dev-match-simulator','postseason-preview','dev-preview-artifact','match-detail','club-fixtures-hover','published-match-links'])assert.ok(policy.site.includes('tests/'+required+'.test.mjs'));
 });
 
-test('General site tests run in a single consolidated source lane',()=>{
+test('General site tests run in exhaustive, disjoint and deterministic matrix groups',()=>{
  const policy=validateGeneral();
- assert.ok(policy.site.length>0,'site inventory must not be empty');
+ const groups=Array.from({length:siteGroups},(_,index)=>siteSelection(policy.site,(index+1)+'/'+siteGroups));
+ assert.deepEqual(groups.flat().sort(),[...policy.site].sort());
+ for(const group of groups)assert.ok(group.length>0,'a site group must not be empty');
+ assert.deepEqual(partitionSite([...policy.site].reverse()),groups,'partition must not depend on inventory order');
+ assert.deepEqual(siteSelection(policy.site,undefined),policy.site,'the local command runs everything');
+ assert.ok(partitionSite([...policy.site,'tests/new.test.mjs']).flat().includes('tests/new.test.mjs'));
+ for(const bad of ['0/4','5/4','1/3','all','1',''])assert.throws(()=>siteSelection(policy.site,bad),/Unknown site group/);
+ assert.throws(()=>partitionSite([...policy.site,policy.site[0]]),/Invalid site inventory/);
  const source=workflow.split('\n  source:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
  assert.ok(source);
- assert.ok(source.includes('node tools/ci-general.mjs site'),'source lane must run all site tests');
- assert.doesNotMatch(source,/node tools\/ci-general\.mjs site \w+/,'source lane must not use a partition argument');
+ const matrix=JSON.parse(source.match(/^        group: (\[.*\])$/m)?.[1]||'[]');
+ assert.deepEqual(matrix,groups.map((_,index)=>index+1),'every site group needs its own runner');
+ assert.match(source,/^      fail-fast: false$/m);
+ assert.equal((source.match(/run: node tools\/ci-general\.mjs site \$\{\{ matrix\.group \}\}\/4$/gm)||[]).length,1);
+ for(const command of ['fetch-depth: 0','Restore SURNAMES-01 provenance','playwright@1.58.2','CHROME_BIN='])assert.ok(source.includes(command),command);
  const engine=workflow.split('\n  engine:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
  assert.ok(engine);
  assert.equal((engine.match(/run: node tools\/ci-general\.mjs engine\b/g)||[]).length,1);
