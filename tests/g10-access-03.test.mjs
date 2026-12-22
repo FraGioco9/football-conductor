@@ -44,9 +44,11 @@ test("G10-ACCESS-03: real Cloudflare source gate rejects unauthorized or stale r
    "else if(jobRequest){\n"+
    " const row=runs.find(r=>r.id===Number(jobRequest[1])&&r.run_attempt===Number(jobRequest[2]));\n"+
    " if(!row||row.path!==\".github/workflows/ci-general.yml\")throw Error(\"Unknown general run/attempt\");\n"+
-   " const names=[\"General source and site\",\"General backend contracts and migrations\",\"General local Worker and data integrity\",\"General match engine\",\"General desktop browser\",\"CI Result\"];\n"+
+   " const names=[\"General source and site\",\"Detect changes\",\"General backend contracts and migrations\",\"General local Worker and data integrity\",\"General match engine\",\"General desktop browser\",\"CI Result\"];\n"+
    " let jobs=names.map((name,i)=>({name,id:100+i,run_id:row.id,run_attempt:row.run_attempt,head_sha:row.head_sha,status:\"completed\",conclusion:\"success\"}));\n"+
    " if(process.env.BAD_GENERAL_JOB===\"missing\")jobs.pop();\n"+
+   " else if(process.env.BAD_GENERAL_JOB===\"missing-detect\")jobs=jobs.filter(job=>job.name!==\"Detect changes\");\n"+
+   " else if(process.env.BAD_GENERAL_JOB===\"failed-detect\")jobs=jobs.map(job=>job.name===\"Detect changes\"?{...job,conclusion:\"failure\"}:job);\n"+
    " else if(process.env.BAD_GENERAL_JOB)jobs[0]={...jobs[0],conclusion:process.env.BAD_GENERAL_JOB};\n"+
    " console.log(JSON.stringify({total_count:jobs.length,jobs}));\n"+
    "}\n"+
@@ -70,7 +72,7 @@ test("G10-ACCESS-03: real Cloudflare source gate rejects unauthorized or stale r
   const largeFailure=check({INDEX_MISSING:'1',LARGE_CI:'1',BAD_CI:'failure'});
   assert.notEqual(largeFailure.status,0);
   assert.match(largeFailure.stderr,/Exact-head CI unavailable: ci-general\.yml \(latest run not successful\)/);
-  for(const badJob of ["failure","skipped","cancelled","missing"]){
+  for(const badJob of ["failure","skipped","cancelled","missing","missing-detect","failed-detect"]){
    const result=check({BAD_GENERAL_JOB:badJob});
    assert.notEqual(result.status,0,badJob);
    assert.match(result.stderr,/ci-general\.yml.*(?:general job not successful|incomplete general job evidence)/);

@@ -43,7 +43,7 @@ jobs:
           function verifyExactHead(api, sha, repository, repositoryId, report = console.log) {
             // The sole active main-push gate; legacy evidence never substitutes for General.
             const workflows = ['ci-general.yml'];
-            const generalJobs = ['General source and site', 'General backend contracts and migrations',
+            const generalJobs = ['Detect changes', 'General source and site', 'General backend contracts and migrations',
               'General local Worker and data integrity', 'General match engine', 'General desktop browser', 'CI Result'];
             const positive = n => Number.isSafeInteger(n) && n > 0;
             const list = response => {
@@ -84,7 +84,7 @@ jobs:
               const direct = api(prefix + 'runs/' + latest.id);
               if (!exact(direct, wf) || rank(direct, latest) !== 0 || !successful(direct)) fail('direct run mismatch');
               {
-                // Check the actual six jobs from the exact successful attempt, not merely a green workflow.
+                // Check the actual seven jobs from the exact successful attempt, not merely a green workflow.
                 const evidence = api(prefix + 'runs/' + direct.id + '/attempts/' + direct.run_attempt + '/jobs?per_page=100');
                 const jobs = evidence?.jobs;
                 if (!Array.isArray(jobs) || evidence.total_count !== generalJobs.length || jobs.length !== generalJobs.length)
