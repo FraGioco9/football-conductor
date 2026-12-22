@@ -11,6 +11,7 @@ An online football management game where players handle both the presidential an
 - **i18n:** inline translation objects in JS files, keyed by `data-app-i18n` attributes. Five languages: EN (default), DE, ES, FR, IT.
 - **Themes:** dark/light via CSS, toggled in settings.
 - **Hosting:** Vercel (frontend), Cloudflare (Worker/D1).
+- **Publishing:** by the owner's choice, Vercel does **not** publish the site automatically when a PR is merged into `main`. Merging and publishing are separate steps: publishing always needs explicit owner approval.
 
 ## Essential commands (Node.js 22)
 
