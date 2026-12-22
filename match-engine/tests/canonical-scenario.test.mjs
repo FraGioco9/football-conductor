@@ -308,14 +308,17 @@ async function auditUNI02FullFieldAerial(){
  assert.equal(coverage.length,2);
  for(const row of coverage){
   assert.ok(row.baseline>0,row.side+' historical full-field aerial witness required');
-  const expected=row.side==='home'?20:142;
+  // ME01-F step 1 (#1112): the away world is unchanged until home-11 really
+  // controls the ball with the chest (tick 222) and then goes after it,
+  // which adds one aerial-approach tick to the former 142.
+  const expected=row.side==='home'?20:143;
   assert.equal(row.baseline,expected,row.side+' preserve historical aerial receipts');
   assert.equal(row.baselineProposed,expected,row.side+' preserve historical aerial proposals');
   assert.equal(row.baselineSelected,expected,row.side+' preserve historical selected targets');
   assert.equal(row.baselineFirstTick,row.side==='home'?343:81);
   assert.equal(row.firstBallDifference,42,row.side+' approved contextual first-touch divergence');
  }
- console.log('UNI02_VARIANT5_DISPOSITION '+JSON.stringify({coverage,historicalSelected:162,
+ console.log('UNI02_VARIANT5_DISPOSITION '+JSON.stringify({coverage,historicalSelected:163,
   modernCoverageRequiredIn:'UNI02_FULL_FIELD_AERIAL_MATRIX',independentWorldMatches:0}));
 }
 
@@ -328,14 +331,14 @@ async function auditUNI02FullFieldAerialMatrix(){
  const R=await initializeRapier(rapier),rows=[],failures=[];
  const horizon=600;
  const sideTotals=Object.fromEntries(['home','away'].map(side=>[side,{
-  pairs:0,states:0,proposed:0,selected:0,named:0,free:0,nonSelected:0,unmatched:0,mismatched:0,positiveVariants:0
+  pairs:0,states:0,proposed:0,selected:0,named:0,free:0,bodyDrop:0,nonSelected:0,unmatched:0,mismatched:0,positiveVariants:0
  }]));
  assert.equal(SMALL_SIDED_VARIANT_COUNT,30,'preserve approved variant matrix');
  for(const side of ['home','away'])for(let variantIndex=0;variantIndex<SMALL_SIDED_VARIANT_COUNT;variantIndex++){
   const label=side+' variant '+variantIndex,descriptor=describeModernScenario('full-field-native',{side,variantIndex});
   const fixture=smallSidedSetup('full-field-native',side,INITIAL_PLAYERS,{variantIndex});
   let alias,session;
-  const c={states:0,steps:0,proposed:0,selected:0,named:0,free:0,nonSelected:0,receipts:0,unmatched:0,mismatched:0,
+  const c={states:0,steps:0,proposed:0,selected:0,named:0,free:0,bodyDrop:0,nonSelected:0,receipts:0,unmatched:0,mismatched:0,
    negativeActorProjections:0,maxZ:null,loftedPasses:0,crosses:0,firstSelected:null,lastSelected:null};
   const sourceActions=new Map(),witnesses=[];
   let stopPhase=null;
@@ -400,7 +403,17 @@ async function auditUNI02FullFieldAerialMatrix(){
      assert.equal(prior.control.kind,'loose');
      const delivery=prior.control.delivery;
      let kind,source=null,surface=null;
-     if(p.plan.etaS===undefined){
+     if(p.plan.bodyDrop===true){
+      // Letting a controlled ball fall belongs only to the player whose real
+      // reception or aerial control is the latest one, with no delivery live.
+      assert.equal(delivery,null,label+' body drop has no live delivery');
+      assert.equal(prior.control.lastReception?.playerId,id,label+' body drop follows own real control');
+      const controlTick=prior.control.lastReception.tick;
+      assert.ok(Number.isSafeInteger(controlTick)&&controlTick>0&&controlTick<=n,label+' body drop control tick');
+      assert.equal(p.plan.etaS,undefined);
+      assert.ok(Math.hypot(bp.x-player.x,bp.y-player.y)<.70&&bp.z>=1.05&&bp.z<=1.85,label+' body drop ball on upper body');
+      kind='body-drop';c.bodyDrop++;
+     }else if(p.plan.etaS===undefined){
       // A named delivery requires the authentic earlier source action.
       assert.ok(delivery&&['pass','cross'].includes(delivery.kind)&&
        (delivery.kind==='cross'||delivery.lofted===true),label+' aerial delivery provenance');
@@ -443,7 +456,7 @@ async function auditUNI02FullFieldAerialMatrix(){
    assert.equal(c.states,c.steps+1);
    assert.equal(c.proposed,c.selected+c.nonSelected);
    assert.equal(c.receipts,c.selected+c.unmatched+c.mismatched);
-   assert.equal(c.selected,c.named+c.free);
+   assert.equal(c.selected,c.named+c.free+c.bodyDrop);
    assert.equal(c.negativeActorProjections,c.selected);
    assert.equal(witnesses.length,c.selected);
    const digest=createHash('sha256').update(JSON.stringify(witnesses)).digest('hex');
@@ -455,8 +468,8 @@ async function auditUNI02FullFieldAerialMatrix(){
    rows.push(row);
    console.log('UNI02_FULL_FIELD_AERIAL_PAIR '+JSON.stringify(row));
    const total=sideTotals[side];
-   total.pairs++;for(const key of ['states','proposed','selected','named','free','nonSelected','unmatched','mismatched'])total[key]+=c[key];
-   if(c.selected>0)total.positiveVariants++;
+   total.pairs++;for(const key of ['states','proposed','selected','named','free','bodyDrop','nonSelected','unmatched','mismatched'])total[key]+=c[key];
+   if(c.named+c.free>0)total.positiveVariants++;
   }catch(error){
    const failure={side,variantIndex,steps:c.steps,error:String(error.message).slice(0,1600)};
    failures.push(failure);console.log('UNI02_FULL_FIELD_AERIAL_PAIR '+JSON.stringify({...failure,status:'FAIL'}));
@@ -475,7 +488,7 @@ async function auditUNI02FullFieldAerialMatrix(){
   const total=sideTotals[side];
   assert.equal(total.pairs,SMALL_SIDED_VARIANT_COUNT);
   assert.ok(total.proposed>0,side+' real modern full-field aerial proposal required');
-  assert.ok(total.selected>0,side+' actual selected full-field aerial target required');
+  assert.ok(total.named+total.free>0,side+' actual selected full-field aerial target required');
   assert.ok(total.positiveVariants>0,side+' at least one existing variant with selected native aerial target required');
  }
 }

@@ -10,7 +10,7 @@ import {inspectPhysicalActionRejection,selectUniformAutonomousContactAction,choo
  from './player-ball-uniform-autonomous-action.mjs';
 import {FOOT_CONTACT_VERSION,FOOT_CONTACT_CENTER_HEIGHT_M,footProxyTransform} from './player-foot-contact.mjs';
 import {hasExclusiveNativeShoeStart} from './rapier-foot-contact-bridge.mjs';
-import {CANONICAL_BEHAVIOR_PROFILE,createNativeContestRequest,createNativeCarryRequest,createNativeTerminalActionBudget,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,createNativeContestRequest,createNativeCarryRequest,createNativeTerminalActionBudget,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,nativeFollowOnCarryMask,nativeFollowOnCarryAllowed,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
 import {calculateNativeDeliveryFirstTouch,calculateLowCrossSpinCushion,inspectGroundReceivingOrientation,CURRENT_LAB_DYNAMICS_VERSION} from './physical-receiving-cushion-m25.mjs';
 import {calculateCurrentLabShotCalibration,LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {choosePhysicalReceiverSecondTouch}
@@ -402,12 +402,16 @@ export function createPrivatePhysicalActionExecutor({
    }
   }
   // No caller-selected action, injected START, custom impulse or player ID.
+  // After the isolated exercise's single action, its recipient keeps
+  // playing the ball under the common carry rules; nobody passes again.
+  const restrictedDeliveryApplied=modernBehavior&&restriction!==null&&lastActionTick>=0;
+  const followOnCarry=restrictedDeliveryApplied&&nativeFollowOnCarryMask(fundamentalMask,restriction,contact.started[0]??null).includes('carry');
   const input={
    tick:nextTick,
    contactStarted:contact.started,contactActive:contact.active,
    playerFrame,ballPosition:ballBody.translation(),
    ballVelocity:ballBody.linvel(),ballRadiusM,lastActionTick,
-   allowPhysicalCarry,isolatedDribbleContext,pairedPhysicalSource:contact.nativePairedFeet!==undefined
+   allowPhysicalCarry:allowPhysicalCarry||followOnCarry,isolatedDribbleContext,pairedPhysicalSource:contact.nativePairedFeet!==undefined
   };
   const gates=inspectPhysicalActionRejection(input);
   // When the private B06b match is PAUSED for a real referee-issued
@@ -424,7 +428,8 @@ export function createPrivatePhysicalActionExecutor({
   const pairedSourceValid=contact.nativePairedFeet===undefined||hasExclusiveNativeShoeStart(contact,contact.started[0]);
   const selectedChoice=suppressOriginalAction||suppressPhysicalBodyContact||
    !isolatedNativeShoeSourceValid||!pairedSourceValid?null:
-   selectUniformAutonomousContactAction({...input,activePlayerIds,allowedFundamentals:nativeSequenceGroundMask(fundamentalMask,aerialSequence,contact.started[0],sequenceDeliveryApplied),requiredLoftedProfile:aerialSequence?.profile??null,
+   selectUniformAutonomousContactAction({...input,activePlayerIds,allowedFundamentals:restrictedDeliveryApplied?nativeFollowOnCarryMask(fundamentalMask,restriction,contact.started[0]):
+     nativeSequenceGroundMask(fundamentalMask,aerialSequence,contact.started[0],sequenceDeliveryApplied),requiredLoftedProfile:aerialSequence?.profile??null,
     nativeCarryParameters:contact.nativePairedFeet!==undefined?{
      ...(playerFrame.soloCarryPhase?.lockedPhase?{
       playerAttributes:playerFrame.soloCarryPhase.carryPlayerAttributes
@@ -447,8 +452,8 @@ export function createPrivatePhysicalActionExecutor({
       phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
     interceptionContext:modernBehavior||interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},
     blockContext:modernBehavior||blockShotSide===null?null:{side:blockShotSide,shotTaken:blockShotTaken},
-     ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&restriction!==null?
-      {actionRestriction:restriction,restrictionAppliedActions:lastActionTick>=0?1:0}:{})});
+     ...(modernBehavior&&restriction!==null&&!restrictedDeliveryApplied?
+      {actionRestriction:restriction,restrictionAppliedActions:0}:{})});
   const originalChoice=effectiveGroundLeadDecelerationMps2!==null&&selectedChoice?.action==='pass'&&selectedChoice.passTarget?.deliveryProfile!=='lofted'&&
    !(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&selectedChoice.decisionContext?.rule==='native-permitted-contested-pass')&&
    contact.nativePairedFeet!==undefined&&Math.abs(input.ballPosition.z-ballRadiusM)<=0.02&&Math.abs(input.ballVelocity.z)<=0.25?
@@ -528,8 +533,10 @@ export function createPrivatePhysicalActionExecutor({
   // M25 preempts same-tick action for cushioning. M27 may instead
   // defer an ORIGINAL second-touch clearance with zero additional impulse.
   // Filter existing action authority; never invent a contact or impulse.
-  const restrictionRejected=!evaluateNativeActionRestriction(restriction,originalChoice,lastActionTick>=0?1:0);
-  const fundamentalRejected=originalChoice!==null&&(!nativePhysicalActionAllowed(fundamentalMask,originalChoice)||!nativeSequenceDeliveryAllowed(aerialSequence,originalChoice));
+  const restrictionRejected=!evaluateNativeActionRestriction(restriction,originalChoice,lastActionTick>=0?1:0)&&
+   !(restrictedDeliveryApplied&&nativeFollowOnCarryAllowed(fundamentalMask,restriction,originalChoice));
+  const fundamentalRejected=originalChoice!==null&&(!nativePhysicalActionAllowed(fundamentalMask,originalChoice)||!nativeSequenceDeliveryAllowed(aerialSequence,originalChoice)&&
+   !(sequenceDeliveryApplied&&nativeFollowOnCarryAllowed(fundamentalMask,aerialSequence,originalChoice)));
   const carrySpacingRejected=contact.nativePairedFeet!==undefined&&
    !nativeOpenCarrySpacingAllowed({choice:originalChoice,lastCarry:lastSharedCarry,lastActionTick,tick:nextTick});
   const passContactDirectionRejected=!nativeGroundPassContactDirectionAllowed({

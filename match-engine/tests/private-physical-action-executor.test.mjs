@@ -8,7 +8,7 @@ import {initializeRapier,createEngine,BALL_RADIUS,canonicalSnapshot}
  from '../src/core.mjs';
 import {INITIAL_PLAYERS,PLAYER_VERSION,PLAYER_DT,createPlayerMovement} from '../src/player-movement.mjs';
 import {footProxyTransform} from '../src/player-foot-contact.mjs';
-import {NATIVE_FUNDAMENTALS,createNativeFundamentalMask,nativeFundamentalAllowed,nativeLabFundamentalMask,nativeAerialSurfaceAllowed,createNativeDuelFundamentalMask,nativeDefensiveInterventionAllowed,nativePhysicalActionAllowed,nativeLabAerialSequence,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,nativeKeeperSequenceDeliveryAllowed,nativeKeeperSequenceClaimAllowed,nativeKeeperSequenceInterrupted,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible} from '../src/native-fundamental-mask.mjs';
+import {NATIVE_FUNDAMENTALS,createNativeFundamentalMask,nativeFundamentalAllowed,nativeLabFundamentalMask,nativeAerialSurfaceAllowed,createNativeDuelFundamentalMask,nativeDefensiveInterventionAllowed,nativePhysicalActionAllowed,nativeLabAerialSequence,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,nativeFollowOnCarryAllowed,nativeKeeperSequenceDeliveryAllowed,nativeKeeperSequenceClaimAllowed,nativeKeeperSequenceInterrupted,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible} from '../src/native-fundamental-mask.mjs';
 import {selectDefensiveIntervention} from '../src/defensive-intervention-selection.mjs';
 import {planNativeCarryRollingTorque,createNativeActionRestriction,evaluateNativeActionRestriction,calculateNativeCrossImpulse,nativeOpenCarrySpacingAllowed,nativeExplicitCarryDirectionAllowed,nativeCarryBrakeContactAllowed,nativeCarryBrakeContactRejection,nativeGroundPassContactDirectionAllowed,nativeLoftedPassContactDirectionAllowed,createPrivatePhysicalActionExecutor} from '../src/private-physical-action-executor.mjs';
 
@@ -198,6 +198,7 @@ test('actions are explicit opt-in, cannot be enabled without genuine shoe source
 test('ME-01-QA U-01F1: explicit fundamental masks never grant an action or mutate capabilities',()=>{
  const cases=[
   [{id:'pass-pair'},['pass','reception']],
+  [{id:'pass-pair',movingReceiver:true},['pass','reception','carry']],
   [{id:'cross-pair'},['cross','reception']],
   [{id:'shot-solo'},['shot']],
   [{id:'carry-solo'},['carry']],
@@ -209,11 +210,11 @@ test('ME-01-QA U-01F1: explicit fundamental masks never grant an action or mutat
   [{id:'full-field-native',collective:true},NATIVE_FUNDAMENTALS],
   [{id:'dribble-1v1',collective:true},['carry','tackle','interception','clearance','standing-tackle','sliding-tackle','shoulder-challenge']],
   [{id:'header-pair',collective:true},['cross','header','header-shot','header-pass','header-clearance']],
-  [{id:'chest-control',collective:true},['cross','aerial-control']],
-  [{id:'aerial-foot-control',collective:true},['aerial-control']],
+  [{id:'chest-control',collective:true},['cross','aerial-control','carry']],
+  [{id:'aerial-foot-control',collective:true},['aerial-control','carry']],
   [{id:'aerial-duel',collective:true},['header','header-shot','header-pass','header-clearance']],
   [{id:'volley-solo',collective:true},['cross','volley']],
-  ...['lofted-pass','lofted-short','lofted-switch'].map(id=>[{id,collective:true},['pass','reception','aerial-control']]),
+  ...['lofted-pass','lofted-short','lofted-switch'].map(id=>[{id,collective:true},['pass','reception','aerial-control','carry']]),
   ...['keeper-high-cross','keeper-high-intercept'].map(id=>[{id,collective:true},['cross','save','pass','clearance']]),
   [{},NATIVE_FUNDAMENTALS]
  ];
@@ -283,6 +284,14 @@ test('ME-01-QA U-01F4: aerial sequence permissions require real delivery provena
   assert.deepEqual(nativeSequenceGroundMask(mask,seq,seq.actorId,false),[seq.kind]);
   assert.deepEqual(nativeSequenceGroundMask(mask,seq,seq.recipientId,false),[]);
   assert.deepEqual(nativeSequenceGroundMask(mask,seq,seq.actorId,true),[]);
+  // ME01-F step 1: after the real delivery only the addressed recipient
+  // may act on the ground, and only by the carry its own mask permits.
+  const followOn=mask.includes('carry')?['carry']:[];
+  assert.deepEqual(nativeSequenceGroundMask(mask,seq,seq.recipientId,true),followOn);
+  assert.equal(nativeFollowOnCarryAllowed(mask,seq,{playerId:seq.recipientId,action:'carry'}),followOn.length===1);
+  assert.equal(nativeFollowOnCarryAllowed(mask,seq,{playerId:seq.actorId,action:'carry'}),false);
+  assert.equal(nativeFollowOnCarryAllowed(mask,seq,{...choice,playerId:seq.recipientId}),false);
+  assert.equal(nativeFollowOnCarryAllowed(mask,null,{playerId:seq.recipientId,action:'carry'}),false);
   if(seq.profile)assert.equal(nativeSequenceDeliveryAllowed(seq,{...choice,passTarget:{...choice.passTarget,loftedProfile:'wrong'}}),false);
   assert.equal(nativeFundamentalAllowed(mask,'shot'),false);
  }

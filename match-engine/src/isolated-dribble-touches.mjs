@@ -50,7 +50,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
  if(!Array.isArray(activeIds)||!Array.isArray(outfieldIds)||
     new Set(activeIds).size!==activeIds.length||new Set(outfieldIds).size!==outfieldIds.length||
     !outfieldIds.every(id=>activeIds.includes(id)))throw new TypeError('Active physical participants required');
- let witness=null,delivery=null,getUpUntil={},shoulderByPlayer={},lastInterventions={},lastBlock=null,blockCount=0,latest=Object.freeze({tick:0,...observeDuelBallControl(),delivery:null,getUpUntil:Object.freeze({}),shoulderByPlayer:Object.freeze({}),lastInterventions:Object.freeze({}),lastBlock:null,blockCount:0,keeperHold:null,keeperDistribution:null});
+ let lastReception=null,witness=null,delivery=null,getUpUntil={},shoulderByPlayer={},lastInterventions={},lastBlock=null,blockCount=0,latest=Object.freeze({tick:0,...observeDuelBallControl(),delivery:null,getUpUntil:Object.freeze({}),shoulderByPlayer:Object.freeze({}),lastInterventions:Object.freeze({}),lastBlock:null,blockCount:0,keeperHold:null,keeperDistribution:null,lastReception:null});
  function observe({tick,players,ball,starts,active,bodyStarts=[],bodyActive=[],action,reception=null,physicalChallengeReleased=false,shoulderPlans=[],torsoPairs=[],bodies=[],beforeBallVelocity=null,afterSolverVelocity=null,keeperStates=[],attackPolarity=1,headStarts=[],headActive=[],aerialControlStarts=[],aerialControlActive=[],otherSurfaceContact=false,exclusiveShoeStart=true,nativeCarryContactEvents=[],nativePairedFeet=null}){
   validateAttackPolarity(attackPolarity);
   if(attackPolarity!==1&&activeIds.length!==22)throw new TypeError('Reversed control observation requires full-field native participants');
@@ -89,6 +89,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
   // An actual graded first touch may seed the existing provisional Carry
   // lifecycle, but only when the original delivery, exclusive contact and
   // current ball motion all agree. It is not a new Carry event or impulse.
+  let received=real&&aerialControl&&action.action==='aerial-control'&&outfieldIds.includes(action.playerId)?action.playerId:null;
   if(!witness&&!real&&action?.tick!==tick&&!latest.keeperHold&&
      mask.includes('carry')&&mask.includes('reception')&&
      !otherSurfaceContact&&!bodyStarts.length&&!bodyActive.length&&
@@ -112,7 +113,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
       Math.hypot(b.x-actor.x+(v.x-actor.vx)*.20,b.y-actor.y+(v.y-actor.vy)*.20)<=1.15){
     // observeNativeBallControl below still applies its actual ball height,
     // speed and gap gates. Subsequent touches use the ordinary Carry path.
-    witness={playerId:actor.id,tick};
+    witness={playerId:actor.id,tick};received=actor.id;
    }
   }
   // A confirmed uninterrupted native shoe episode can establish the same
@@ -166,21 +167,30 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
   const keeperDistribution=!real&&candidate!==null&&!competingReleaseContact(candidate.keeperId)&&nativeKeeperDistributionAllowed(mask,candidate,{tick,priorHold:latest.keeperHold,players,activeIds})?candidate:null;
   if(keeperHold){witness=null;delivery=null;}
   if(keeperDistribution){witness=null;delivery=keeperDistribution.kind==='pass'?Object.freeze({tick,playerId:keeperDistribution.keeperId,team:keeperDistribution.team,kind:'pass',recipientId:keeperDistribution.recipientId,source:'native-keeper-grip-release'}):null;}
+  // Remember who has just received the ball for real: an applied aerial
+  // control or an authenticated ground reception. It ends once ordinary
+  // Carry starts, anybody else or an unidentified surface touches the ball
+  // (the receiver's own leg does not count), the ball is played away, or a
+  // challenge, keeper or restart takes over. Evidence only, not possession.
+  if(lastReception&&(otherSurfaceContact&&!touching.length||delivery||keeperHold||keeperDistribution||physicalChallengeReleased===true||shoulderReleased||
+     real&&action.action!=='aerial-control'||
+     [...started,...touching,...headStarts,...headActive,...aerialControlStarts,...aerialControlActive].some(id=>id!==lastReception.playerId)))lastReception=null;
+  if(received!==null&&lastReception?.playerId!==received)lastReception=Object.freeze({playerId:received,tick});
   const control=observeNativeBallControl({players:participants,ball,carryWitness:witness,tick,activePlayers:players.filter(p=>activeIds.includes(p.id)),attackPolarity});
   if(control.kind==='loose')witness=null;
-  latest=Object.freeze({tick,...control,delivery,getUpUntil:Object.freeze({...getUpUntil}),shoulderByPlayer:Object.freeze({...shoulderByPlayer}),lastInterventions:Object.freeze({...lastInterventions}),lastBlock,blockCount,keeperHold,keeperDistribution});
+  latest=Object.freeze({tick,...control,delivery,getUpUntil:Object.freeze({...getUpUntil}),shoulderByPlayer:Object.freeze({...shoulderByPlayer}),lastInterventions:Object.freeze({...lastInterventions}),lastBlock,blockCount,keeperHold,keeperDistribution,lastReception});
   return latest;
  }
  function clearForDeadBall(tick){
   if(tick!==latest.tick||tick<1)throw new TypeError('Current native control tick required for dead ball');
-  witness=null;delivery=null;getUpUntil={};shoulderByPlayer={};lastInterventions={};
+  lastReception=null;witness=null;delivery=null;getUpUntil={};shoulderByPlayer={};lastInterventions={};
   latest=Object.freeze({...latest,...observeDuelBallControl(),tick,delivery:null,
    getUpUntil:Object.freeze({}),shoulderByPlayer:Object.freeze({}),lastInterventions:Object.freeze({}),
-   keeperHold:null,keeperDistribution:null});
+   keeperHold:null,keeperDistribution:null,lastReception:null});
   return latest;
  }
  const observer=Object.freeze({snapshot:()=>latest,observe,clearForDeadBall,
-  canonicalFutureStateSnapshot:()=>structuredClone({witness,delivery,getUpUntil,shoulderByPlayer,lastInterventions,lastBlock,blockCount,latest})});
+  canonicalFutureStateSnapshot:()=>structuredClone({lastReception,witness,delivery,getUpUntil,shoulderByPlayer,lastInterventions,lastBlock,blockCount,latest})});
  nativeControlObserverBindings.set(observer,{activeIds:[...activeIds],outfieldIds:[...outfieldIds],mask});
  return observer;
 }

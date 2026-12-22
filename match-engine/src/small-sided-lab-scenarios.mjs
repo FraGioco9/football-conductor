@@ -547,7 +547,7 @@ export function createIsolatedDeliveryIntentProvider(fixture,modern=false){
  if(!fixture||fixture.interceptionStart||!['pass-pair','cross-pair','shot-solo'].includes(fixture.id))return ()=>null;
  return createNativeDeliveryRequestProvider({mode:'uncontested',actorId:fixture.side+'-10',
   startTarget:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y}),
-  firstTime:!!fixture.firstTimeShot,movingReceiver:fixture.movingGroundReceiver??null,
+  firstTime:!!fixture.firstTimeShot,movingReceiver:fixture.movingGroundReceiver??null,liveRecoveryCarry:modern&&!!fixture.movingGroundReceiver,
   liveGroundReception:fixture.id==='pass-pair',liveAerialReception:modern&&fixture.id==='cross-pair'});
 }
 
@@ -619,7 +619,7 @@ export function isMovingReceiverApproach(fixture,playerId,released){
 // pre-bound engine mask always wins, exactly as in the direct mover.
 export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,collective=false,directedDribble=false,duelTackleProfile='mixed'}={}){
  const defensiveMask=boundNativeFundamentals??nativeLabFundamentalMask({
-  id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,
+  id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,movingReceiver:!!fixture?.movingGroundReceiver,
   blockStart:fixture?.blockStart,directedDribble,duelTackleProfile});
  return resolveNativeMovementPolicy({defensiveMask,collective,aerialRestriction:fixture?.aerialSurface??'all',
   crossSurface:nativeLabAerialSequence(fixture??{})?.surface??null});
@@ -630,7 +630,7 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
 // These descriptors do not prove any contact or grant action authority.
 export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
  const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
-  interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,
+  interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,movingReceiver:!!fixture?.movingGroundReceiver,
   keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel});
  const aerialSequence=nativeLabAerialSequence(fixture??{});
  const aerialRestriction=fixture?.aerialSurface??'all';

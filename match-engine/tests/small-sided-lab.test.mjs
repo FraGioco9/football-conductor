@@ -936,10 +936,21 @@ test('ME02-A1 P8 direct native core closes restart placement at bounded full-tim
 // the SAME session after those takes. P3 measured V2 two-take chains and
 // P5 measured V3 two-take chains with genuine same-actor touch recovery.
 // Preserve those measured positive fixtures, not arbitrary future exits.
+// ME01-F step 1 (#1112): a player who has really controlled an aerial ball now
+// goes after it, so the measured games changed after their first chest or foot
+// control. The same contracts are locked on the witnesses of the new games:
+// away V3 keeps the contested aerial followed by a genuine recovery, away V2
+// carries the same-actor multi-surface identity to its fourth boundary, and
+// home V27 replaces home V3 as the home chain of two throw-ins.
+const ME02_A1_CASES=Object.freeze([
+ {side:'home',variantIndex:2,kinds:['goal-kick','corner']},
+ {side:'home',variantIndex:27,kinds:['throw-in','throw-in'],teams:['home','away']},
+ {side:'away',variantIndex:2,kinds:['goal-kick','corner','throw-in','throw-in'],multiSurfaceAt:3},
+ {side:'away',variantIndex:3,kinds:['throw-in','throw-in'],teams:['away','away'],contestedAt:1}]);
 test('ME02-A1 consecutive native restart observation keeps clocks and ticket provenance',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier);
  const reports=[];
- for(const side of ['home','away'])for(const variantIndex of [2,3]){
+ for(const {side,variantIndex,kinds,multiSurfaceAt,contestedAt} of ME02_A1_CASES){
   const session=createNativeFullFieldSession(R,{side,variantIndex,researchHalfTicks:1801});
   const chain=[],touchTransitions=[];
   function recordTouchTransition(before,after){
@@ -955,7 +966,7 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
   }
   let paused=0,stop='live-budget',previousEventTick=0,blocked=null;
   try{
-   while(session.snapshot().playedTicks<1800&&chain.length<2){
+   while(session.snapshot().playedTicks<1800&&chain.length<kinds.length){
     const previous=session.snapshot(),f=session.step();
     recordTouchTransition(previous,f);
     assert.equal(f.tick,previous.tick+1);
@@ -975,30 +986,37 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
     assert.equal(crossing.edge,event.kind);
     assert.equal(f.timeline.lastNativeBoundaryEvent,event);
     assert.equal(f.timeline.outstandingDeadBall,true);
-    if(variantIndex===3&&chain.length===1){
-     const verified=event.lastVerifiedTouch;
-     assert.ok(verified?.nativeSameActorMultiSurfaceContact,'P5 recovered native identity required: '+side);
-     assert.deepEqual(verified.nativeContactSurfaces,['aerial-chest','lower-leg']);
-     assert.deepEqual(verified.nativeContactStarts,['aerial-chest']);
-     assert.equal(verified.nativeExclusiveShoeStart,undefined);
-     assert.equal(verified.nativeAerialControlContact,undefined);
+    if(chain.length===multiSurfaceAt||chain.length===contestedAt){
+     const verified=event.lastVerifiedTouch,lastTake=chain.at(-1).takeTick;
+     assert.ok(verified,'recovered native identity required: '+side);
      const source=touchTransitions.find(t=>t.tick===verified.tick&&t.current===verified);
      assert.ok(source,'boundary must retain original verified native source');
-     assert.ok(source.tick>chain[0].takeTick&&source.tick<event.tick);
-     assert.deepEqual(source.bodyActive,[verified.playerId]);
-     assert.ok(source.aerial.some(a=>a.actorId===verified.playerId&&a.surface==='chest'&&a.contact&&a.contactStarted));
-     assert.equal(source.footActive.length,0);
+     assert.ok(source.tick>lastTake&&source.tick<event.tick);
      assert.ok(source.keepers.every(k=>!k.contact&&!k.contactStarted&&!k.held));
-     const contested=touchTransitions.filter(t=>t.tick>chain[0].takeTick&&t.tick<source.tick&&
-      new Set(t.aerial.filter(a=>a.contactStarted).map(a=>a.actorId.split('-')[0])).size>1);
-     assert.ok(contested.length>0,'measured opposing starts must precede recovery');
-     assert.ok(contested.every(t=>t.current===null),'opposing actors must never receive arbitrary attribution');
-     assert.equal(verified.team,'away');
+     if(chain.length===multiSurfaceAt){
+      assert.ok(verified.nativeSameActorMultiSurfaceContact,'P5 recovered native identity required: '+side);
+      assert.deepEqual(verified.nativeContactSurfaces,['lower-leg','shoe']);
+      assert.deepEqual(verified.nativeContactStarts,['shoe']);
+      assert.equal(verified.nativeExclusiveShoeStart,undefined);
+      assert.equal(verified.nativeAerialControlContact,undefined);
+      assert.deepEqual(source.bodyActive,[verified.playerId]);
+      assert.deepEqual(source.footStarts,[verified.playerId]);
+      assert.deepEqual(source.footActive,[verified.playerId]);
+      assert.equal(source.aerial.length,0);
+     }
+     let contested=[];
+     if(chain.length===contestedAt){
+      contested=touchTransitions.filter(t=>t.tick>lastTake&&t.tick<source.tick&&
+       new Set(t.aerial.filter(a=>a.contactStarted).map(a=>a.actorId.split('-')[0])).size>1);
+      assert.ok(contested.length>0,'measured opposing starts must precede recovery');
+      assert.ok(contested.every(t=>t.current===null),'opposing actors must never receive arbitrary attribution');
+     }
+     assert.equal(verified.team,'home');
      assert.equal(event.restart.type,'throw-in');
-     assert.equal(event.restart.team,'home');
+     assert.equal(event.restart.team,'away');
      assert.equal(event.restart.ready,true);
-     console.log('ME02_A1_P6_RECOVERY '+JSON.stringify({side,conflictTicks:contested.map(t=>t.tick),
-      sourceTick:source.tick,playerId:verified.playerId,team:verified.team,eventTick:event.tick,assignedTeam:event.restart.team}));
+     console.log('ME02_A1_P6_RECOVERY '+JSON.stringify({side,variantIndex,conflictTicks:contested.map(t=>t.tick),
+      verified,source,eventTick:event.tick,assignedTeam:event.restart.team}));
     }
     assert.throws(()=>session.step(),/paused pending authenticated restart/);
     assert.throws(()=>session.placeSecondHalf(),/exact half-time/);
@@ -1068,12 +1086,12 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
     assert.throws(()=>session.advanceRestart(),/Native restart requires/);
     chain.push({eventTick:event.tick,kind:ticket.kind,team:ticket.assignedTeam,takeTick:take.tick,
      playedTicks:taken.playedTicks,approachTicks:take.tick-event.tick,pausedTicks:paused});
-    if(chain.length===2)stop='two-native-takes';
+    if(chain.length===kinds.length)stop='native-takes-complete';
    }
    const final=session.snapshot();
    // Baseline first take is a proven positive fixture, not an incidental goal.
    assert.ok(chain.length>=1,'previously verified first native take must be retained');
-   assert.equal(chain[0].kind,variantIndex===2?'goal-kick':'throw-in');
+   assert.equal(chain[0].kind,kinds[0]);
    assert.equal(final.tick-final.playedTicks,paused);
    const ledger=final.timeline.matchEvents;
    assert.ok(ledger.every((e,i)=>i===0||e.tick>=ledger[i-1].tick));
@@ -1082,23 +1100,24 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
     assert.equal(ledger.filter(e=>e.type==='set-piece-physical-attempt'&&e.tick===c.takeTick).length,1);
    }
    const report={side,variantIndex,stop,chain,blocked,playedTicks:final.playedTicks,physicsTicks:final.tick,pausedTicks:paused};
-   if(variantIndex===3)console.log('ME02_A1_LAST_TOUCH '+JSON.stringify({side,variantIndex,stop,blocked,transitions:touchTransitions.slice(-40)}));
+   if(variantIndex!==2)console.log('ME02_A1_LAST_TOUCH '+JSON.stringify({side,variantIndex,stop,blocked,transitions:touchTransitions.slice(-40)}));
    reports.push(report);
    console.log('ME02_A1_CONSECUTIVE_NATIVE '+JSON.stringify(report));
   }finally{session.dispose();}
  }
  assert.equal(reports.length,4);
  // Preserve all four measured P3/P5 native positive chains.
- for(const r of reports){
-  assert.equal(r.stop,'two-native-takes','consecutive physical takes must remain live: '+r.side+' V'+r.variantIndex);
+ for(const [i,r] of reports.entries()){
+  const {kinds,teams}=ME02_A1_CASES[i];
+  assert.equal(r.stop,'native-takes-complete','consecutive physical takes must remain live: '+r.side+' V'+r.variantIndex);
   assert.equal(r.blocked,null);
-  assert.deepEqual(r.chain.map(c=>c.kind),r.variantIndex===2?['goal-kick','corner']:['throw-in','throw-in']);
-  if(r.variantIndex===3)assert.deepEqual(r.chain.map(c=>c.team),[r.side,'home']);
-  assert.ok(r.chain[0].takeTick<r.chain[1].eventTick);
+  assert.deepEqual(r.chain.map(c=>c.kind),kinds);
+  if(teams)assert.deepEqual(r.chain.map(c=>c.team),teams);
+  assert.ok(r.chain.every((c,n)=>n===0||r.chain[n-1].takeTick<c.eventTick));
   assert.equal(r.pausedTicks,r.chain.reduce((n,c)=>n+c.approachTicks,0));
  }
  console.log('ME02_A1_CONSECUTIVE_SUMMARY '+JSON.stringify({cases:reports.length,
-  twoNativeTakes:reports.filter(r=>r.stop==='two-native-takes').length,
+  nativeTakesComplete:reports.filter(r=>r.stop==='native-takes-complete').length,
   unresolved:reports.filter(r=>r.stop==='unresolved-owner').length,
   blocked:reports.filter(r=>r.stop==='take-budget').length,
   noSecondWithinBudget:reports.filter(r=>r.stop==='live-budget').length}));
@@ -2819,11 +2838,11 @@ test('ME-01 structural scope: visible action LAB permissions are bounded indepen
   ['carry-solo','mixed',['carry']],
   ['pass-pair','mixed',['pass','reception']],
   ['cross-pair','mixed',['cross','reception']],
-  ['lofted-short','mixed',['pass','reception','aerial-control']],
-  ['lofted-pass','mixed',['pass','reception','aerial-control']],
-  ['lofted-switch','mixed',['pass','reception','aerial-control']],
-  ['chest-control','mixed',['cross','aerial-control']],
-  ['aerial-foot-control','mixed',['aerial-control']],
+  ['lofted-short','mixed',['pass','reception','aerial-control','carry']],
+  ['lofted-pass','mixed',['pass','reception','aerial-control','carry']],
+  ['lofted-switch','mixed',['pass','reception','aerial-control','carry']],
+  ['chest-control','mixed',['cross','aerial-control','carry']],
+  ['aerial-foot-control','mixed',['aerial-control','carry']],
   ['shot-solo','mixed',['shot']],
   ['header-pair','mixed',['cross','header','header-shot','header-pass','header-clearance']],
   ['volley-solo','mixed',['cross','volley']],
@@ -3123,7 +3142,10 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
   {side:'home',variantIndex:0,researchHalfTicks:600,requireComplete:true,requireObservedThrow:true},
   // Lock measured positive replay chains without injecting any physical
   // input. The original fixture geometry remains unchanged.
-  {side:'away',variantIndex:0,researchHalfTicks:1200,requireComplete:true,requireObservedCorner:true},
+  {side:'away',variantIndex:0,researchHalfTicks:1200,requireComplete:true},
+  // ME01-F step 1 (#1112): away V0 no longer produces its second-half corner
+  // after the first real aerial control; home V2 with longer halves does.
+  {side:'home',variantIndex:2,researchHalfTicks:1801,requireComplete:true,requireObservedCorner:true},
   {side:'home',variantIndex:2,researchHalfTicks:1200,requireComplete:true,requireOpening:true}]){
   const {requireComplete,requireObservedThrow=false,requireObservedCorner=false,requireOpening=false,...options}=config;
   const a=createNativeFullFieldSession(R,{...options,nativeOpeningRequired:true,diagnosticPeriodClockPolicy});
@@ -3374,7 +3396,8 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
      ['throw-in','away','away-10'],['goal-kick','home','home-3'],
      ['throw-in','away','away-10'],['goal-kick','home','home-4'],
      ['corner','away','away-10'],['throw-in','home','home-5'],
-     ['goal-kick','home','home-6']]);
+     ['corner','away','away-10'],['goal-kick','home','home-4'],
+     ['throw-in','away','away-10'],['throw-in','home','home-11']]);
     assert.equal(boundaries.length,takes.length);
     for(const t of takes){
      const event=boundaries.find(e=>e.tick===t.eventTick);
@@ -3385,12 +3408,12 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
      assert.equal(t.placementTick,t.eventTick);
      assert.ok(t.takeTick>t.placementTick&&end.tick>t.takeTick);
     }
-    assert.ok(takes.slice(0,6).every(t=>t.takeTick<half.takeTick));
-    assert.ok(takes[6].eventTick>half.takeTick);
+    assert.ok(takes.slice(0,8).every(t=>t.takeTick<half.takeTick));
+    assert.ok(takes.slice(8).every(t=>t.eventTick>half.takeTick));
    }
    if(requireComplete)assert.equal(stop,'full-time','bounded baseline must physically complete both periods');
    if(requireObservedCorner){
-    const t=takes.find(t=>t.kind==='corner'&&t.team==='away'&&t.actor==='away-8');
+    const t=takes.find(t=>t.kind==='corner'&&t.team==='away'&&t.playedTicks>options.researchHalfTicks);
     assert.ok(t,'measured extended native corner must remain authenticated');
     const event=boundaries.find(e=>e.tick===t.eventTick);
     assert.ok(event&&event.kind==='goal-line'&&event.restart==='corner'&&event.ready);
@@ -3416,7 +3439,7 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
   }finally{a.dispose();b.dispose();}
  }
  const kinds=[...new Set(reports.flatMap(r=>[r.opening,r.half,...r.takes].filter(Boolean).map(t=>t.kind)))].sort();
- assert.equal(reports.filter(r=>r.stop==='full-time').length,5);
+ assert.equal(reports.filter(r=>r.stop==='full-time').length,6);
  assert.deepEqual(kinds,['corner','goal-kick','kickoff','throw-in']);
  process.stdout.write('ME02_A2_P7_SUMMARY '+JSON.stringify({cases:reports.length,
   completed:reports.filter(r=>r.stop==='full-time').length,observedKinds:kinds,
