@@ -688,6 +688,9 @@ export function planDuelShoulderApproach({attacker,defender,attackingSide,ballPo
 export const SHOULDER_DISPLACE_TICKS=12;
 export const SHOULDER_BALANCE_TICKS=30;
 export const SHOULDER_COLLECTION_TICKS=60;
+// A brush barely unsettles a runner; a full shoulder costs him most of his
+// pace. The measured sideways response of the real bodies sets the difference.
+const SHOULDER_FULL_RESPONSE_MPS=0.35;
 export function observeNativeShoulderChallenge({tick,plan,players,ball,torsoPairs,bodies=[]}){
  if(!plan||!Array.isArray(torsoPairs)||!torsoPairs.includes([plan.actorId,plan.opponentId].sort().join('|')))return null;
  const actor=players.find(p=>p.id===plan.actorId),rival=players.find(p=>p.id===plan.opponentId);
@@ -704,8 +707,8 @@ export function observeNativeShoulderChallenge({tick,plan,players,ball,torsoPair
  // balance reaction. A manifold by itself does not win a challenge.
  const successful=before>=0.45&&lateralResponseMps>=0.045;
  const balance=successful?Object.freeze({until:tick+SHOULDER_BALANCE_TICKS,
-  forward,away,forwardSpeedMps:0.15,
-  lateralSpeedMps:clamp(1.25+lateralResponseMps,1.35,1.85)}):null;
+  forward,away,forwardSpeedMps:before,paceKept:0.80-0.40*Math.min(1,lateralResponseMps/SHOULDER_FULL_RESPONSE_MPS),
+  lateralSpeedMps:clamp(0.80+2*lateralResponseMps,0.90,1.85)}):null;
  return Object.freeze({tick,actorId:actor.id,opponentId:rival.id,
   source:'native-rapier-solver-manifold',physicalContact:true,ballImpulseCreated:false,
   lateralResponseMps,forwardLossMps,successful,balance,
@@ -713,15 +716,20 @@ export function observeNativeShoulderChallenge({tick,plan,players,ball,torsoPair
 }
 // A bounded response to a confirmed physical shoulder impact. A movement
 // target and speed cap only; the original mover and body guard decide XY.
+// Nobody stops dead after a shoulder: the player keeps running, is carried
+// off his line, and loses pace step by step until he has his balance back.
 export function planShoulderBalanceRecovery(player,state,tick){
  const impact=state?.lastShoulder,b=impact?.balance;
  if(!b||impact.opponentId!==player.id||tick<=impact.tick||tick>b.until)return null;
- const elapsed=tick-impact.tick;
- if(elapsed>SHOULDER_DISPLACE_TICKS)return Object.freeze({target:duelBound(player.x,player.y),maxSpeed:0.01,phase:'pause',movementOnly:true});
+ const elapsed=tick-impact.tick,displacing=elapsed<=SHOULDER_DISPLACE_TICKS;
+ const kept=1-(1-b.paceKept)*elapsed/SHOULDER_BALANCE_TICKS;
+ const forward=b.forwardSpeedMps*kept;
+ // The sideways push fades out while the feet come back under the body.
+ const lateral=b.lateralSpeedMps*(displacing?1:1-(elapsed-SHOULDER_DISPLACE_TICKS)/(SHOULDER_BALANCE_TICKS-SHOULDER_DISPLACE_TICKS));
  const dt=0.22;
- return Object.freeze({target:duelBound(player.x+dt*(b.forward.x*b.forwardSpeedMps+b.away.x*b.lateralSpeedMps),
-  player.y+dt*(b.forward.y*b.forwardSpeedMps+b.away.y*b.lateralSpeedMps)),
-  maxSpeed:Math.hypot(b.forwardSpeedMps,b.lateralSpeedMps),phase:'displace',movementOnly:true});
+ return Object.freeze({target:duelBound(player.x+dt*(b.forward.x*forward+b.away.x*lateral),
+  player.y+dt*(b.forward.y*forward+b.away.y*lateral)),
+  maxSpeed:Math.max(0.01,Math.hypot(forward,lateral)),phase:displacing?'displace':'regain',movementOnly:true});
 }
 // A successful shoulder impact opens a real collection opportunity, not a
 // possession grant. It ends on the first authenticated carry or deadline.

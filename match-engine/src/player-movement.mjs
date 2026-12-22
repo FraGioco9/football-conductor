@@ -130,6 +130,12 @@ export const PLAYER_KINEMATIC_LIMITS=Object.freeze({
  maxX:PLAYER_PITCH.lengthM/2-PLAYER_RADIUS_M,
  maxY:PLAYER_PITCH.widthM/2-PLAYER_RADIUS_M
 });
+// A defender beside a running carrier keeps that lane while he closes in for
+// the shoulder, unless a tackle or an interception is on right now. Beside a
+// carrier who is standing still he defends the ball as usual.
+const SHOULDER_LANE_MIN_RUN_MPS=0.3;
+const holdsShoulderLane=(planned,runner)=>!!planned?.shoulder&&['none','recover'].includes(planned.decision.kind)&&
+ Math.hypot(runner.vx??0,runner.vy??0)>=SHOULDER_LANE_MIN_RUN_MPS;
 // Every accepted duty uses the same centrally owned numerical envelope.
 const resolveDutyKinematicLimits=createPlayerDutyKinematicResolver(PLAYER_KINEMATIC_LIMITS,{
  maxSpeed:SLIDE_MAX_SPEED_MPS,acceleration:SLIDE_ACCEL_MPS2,braking:SLIDE_BRAKE_MPS2
@@ -2335,7 +2341,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const contact=collectiveControl?.lastInterventions?.[defender.id]??null;
     const next=advanceSlidingTackle({tick:tick+1,previous,source,allowLaunch:permitsDefense('sliding-tackle')&&available&&planned?.decision.kind==='sliding-tackle',cancel:!available||!!previous&&previous.opponentId!==opponent.id,contact});
     if(next)nextNativeSlides[defender.id]=Object.freeze({...next,opponentId:previous?.opponentId??opponent.id});
-    else if(planned?.decision.kind==='shoulder-challenge')nextNativeShoulders[defender.id]=planned.shoulder;
+    else if(planned?.decision.kind==='shoulder-challenge'||holdsShoulderLane(planned,opponent))nextNativeShoulders[defender.id]=planned.shoulder;
    }
   }
   nativeSlides=Object.freeze(nextNativeSlides);nativeShoulders=Object.freeze(nextNativeShoulders);

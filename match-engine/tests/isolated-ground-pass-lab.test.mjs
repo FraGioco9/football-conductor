@@ -876,9 +876,10 @@ test('F1-B17 native graded receiving to Carry continuity across collective and f
 test('F1-B19 moving lead to subsequent native Carry discovery with unmodified collective policy',{timeout:240000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
  const cases=[
-  ...[0,1,2].map(variantIndex=>({id:'overload-2v1',variantIndex})),
+  // ME01-F step 2 (#1112): V28 shows the moving-lead receptions now.
+  ...[0,1,28].map(variantIndex=>({id:'overload-2v1',variantIndex})),
   ...[0,1,2,3].map(variantIndex=>({id:'duel-2v2',variantIndex})),
-  ...[0,1,2,3].map(variantIndex=>({id:'duel-3v3',variantIndex})),
+  ...[0,1,2,28].map(variantIndex=>({id:'duel-3v3',variantIndex})),
   ...[1,5,6].map(variantIndex=>({id:'full-field-native',variantIndex}))
  ];
  for(const side of ['home','away'])for(const {id,variantIndex} of cases){
