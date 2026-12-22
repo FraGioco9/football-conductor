@@ -223,9 +223,9 @@ function* previewPostseasonPlan(division,matchday,season=1) {
   return result;
 }
 
-/** #581 — protected Debug-only World History. Shares domestic standings fixture
- * results; does not create fictitious international cups or publish official data.
- * A current season is historical only at the final 33rd domestic sporting slot.
+/** Protected Debug World History, derived only from the sealed seasonal corpus.
+ * A current season is historical only at the final 33rd domestic sporting slot,
+ * when both international finals are also completed.
  */
 export function createPreviewWorldHistory(manifest,progress){
  if(!competitionModel.validManifest(manifest)||!Array.isArray(manifest.divisions)||
@@ -252,12 +252,29 @@ export function createPreviewWorldHistory(manifest,progress){
    const championClubId=division.countryId+'-'+result.rows[0].club.clubId;
    return {competitionId:division.id,championClubId};
   });
-  seasons.push({seasonNumber:season,champions});
+  for(const competitionId of ['int-1','int-2']){
+   const cup=createPreviewCupSeasonData(manifest,competitionId,season,56);
+   const championClubId=cup.results.find(t=>t.id==='final')?.winnerId;
+   if(!championClubId||!cup.participants.some(c=>c.countryId+'-'+c.clubId===championClubId))
+    throw Error('Incomplete DEV World History cup');
+   champions.push({competitionId,championClubId});
+  }
+  const current=divisions.map(d=>previewSeasonDivision(d,season));
+  const tables=new Map(current.map(d=>[d.id,createPreviewStandings(d,rounds,season).rows.map(r=>r.club)]));
+  const brackets=new Map(current.map(d=>[d.id,createPreviewPostseason(d,DEBUG_MAX_MATCHDAY,season)]));
+  const next=nextDebugDivisions(current,tables,brackets);
+  const movements=countries.map(countryId=>{
+   const top=current.find(d=>d.id===countryId+'-1'),after=next.find(d=>d.id===top.id);
+   const beforeIds=new Set(top.clubs.map(c=>c.clubId)),afterIds=new Set(after.clubs.map(c=>c.clubId));
+   return {countryId,promoted:after.clubs.filter(c=>!beforeIds.has(c.clubId)).map(c=>countryId+'-'+c.clubId),
+    relegated:top.clubs.filter(c=>!afterIds.has(c.clubId)).map(c=>countryId+'-'+c.clubId)};
+  });
+  seasons.push({seasonNumber:season,champions,movements});
  }
  return {schemaVersion:1,providerId:'dev-world-history',status:seasons.length?'available':'empty',
   world:{seasonNumber:progress.season,phase:progress.season===0?'unstarted':'active'},
   provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false},
-  coverage:'domestic-only',seasons};
+  coverage:'all-competitions',seasons};
 }
 
 // Read-only club projection: reuse league/post-season engines and expose no future scores.

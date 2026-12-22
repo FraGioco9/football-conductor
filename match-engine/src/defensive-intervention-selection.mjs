@@ -5,7 +5,7 @@ import {createNativeFundamentalMask,nativeDefensiveInterventionAllowed} from './
 // No shirt number, positional role, random outcome, impulse or possession.
 export const DEFENSIVE_INTERVENTION_VERSION='me-628-contextual-defense-v1';
 export function selectDefensiveIntervention({actorId,context='duel',unavailable=false,
- recovering=false,activeSlide=false,shoulder=null,standing=null,sliding=null,
+ recovering=false,looseRun=false,activeSlide=false,shoulder=null,standing=null,sliding=null,
  interception=null,block=null,ballGapM=Infinity,allowedFundamentals=null}={}){
  const mask=createNativeFundamentalMask(allowedFundamentals),permits=kind=>nativeDefensiveInterventionAllowed(mask,kind);
  if(typeof actorId!=='string'||!['duel','pass','shot'].includes(context))return null;
@@ -13,6 +13,9 @@ export function selectDefensiveIntervention({actorId,context='duel',unavailable=
   actorId,kind,reason,plan,decisionOnly:true,physicalContactProven:false,officialPossession:false});
  if(unavailable)return result('none','movement-or-action-locked');
  if(activeSlide)return permits('sliding-tackle')?result('sliding-tackle','committed-slide',sliding):result('none','intervention-not-permitted');
+ // Running shoulder to shoulder for the same loose ball is still a duel.
+ if(recovering&&looseRun&&context==='duel'&&permits('shoulder-challenge')&&shoulder?.sideOn&&shoulder.parallel)
+  return result('shoulder-challenge','parallel-run-for-loose-ball',shoulder);
  if(recovering)return result('recover','collect-real-loose-ball');
  if(context==='shot')return permits('block')&&block?result('block','observed-shot-lane',block):result('none','shot-outside-reachable-lane');
  if(context==='pass')return permits('interception')&&interception?result('interception','observed-pass-lane',interception):result('none','pass-outside-reachable-lane');

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {request} from 'node:http';
 import {once} from 'node:events';
 import {runInNewContext} from 'node:vm';
-import {createPreviewStandings,createPreviewWorldHistory} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewStandings,createPreviewWorldHistory,createPreviewCupSeasonData,createPreviewPostseason,readDebugMembership} from '../tools/dev-standings-preview-data.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {matchPublicContext} from '../assets/match-public-context.mjs';
 import {competitionLogoUrl} from '../assets/public-image-urls.mjs';
@@ -116,14 +116,32 @@ test('#581 Debug: league champions come from exactly the same deterministic stan
   const projection=createPreviewWorldHistory(manifest,progress);
   assert.equal(projection.providerId,'dev-world-history');
   assert.deepEqual(projection.provenance,{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false});
-  assert.equal(projection.coverage,'domestic-only');
+  assert.equal(projection.coverage,'all-competitions');
   assert.deepEqual(projection.seasons.map(s=>s.seasonNumber),years);
   assert.equal(projection.status,years.length?'available':'empty');
   for(const season of projection.seasons){
-   assert.equal(season.champions.length,16);
-   assert.equal(new Set(season.champions.map(c=>c.competitionId)).size,16);
+   assert.equal(season.champions.length,18);
+   assert.equal(new Set(season.champions.map(c=>c.competitionId)).size,18);
+   assert.equal(season.movements.length,8);
+   for(const movement of season.movements){
+    const top=manifest.divisions.find(d=>d.id===movement.countryId+'-1');
+    const second=manifest.divisions.find(d=>d.id===movement.countryId+'-2');
+    const a=createPreviewStandings(top,30,season.seasonNumber),b=createPreviewStandings(second,30,season.seasonNumber);
+    const stay=createPreviewPostseason(top,33,season.seasonNumber).winnerId,up=createPreviewPostseason(second,33,season.seasonNumber).winnerId;
+    const key=c=>movement.countryId+'-'+c.clubId;
+    assert.deepEqual([...movement.promoted].sort(),[...b.rows.slice(0,2).map(r=>key(r.club)),movement.countryId+'-'+up].sort());
+    assert.deepEqual([...movement.relegated].sort(),[...a.rows.slice(14).map(r=>key(r.club)),...a.rows.slice(12,14).filter(r=>r.club.clubId!==stay).map(r=>key(r.club))].sort());
+    if(season.seasonNumber<6&&season.seasonNumber<progress.season){
+     const next=readDebugMembership(season.seasonNumber+1,progress);
+     for(const id of movement.promoted)assert.equal(next[id],top.id);
+     for(const id of movement.relegated)assert.equal(next[id],second.id);
+    }
+   }
    for(const {competitionId,championClubId} of season.champions){
-    assert.doesNotMatch(competitionId,/^int-/,'international cups have no DEV winner evidence');
+    if(competitionId.startsWith('int-')){
+     assert.equal(championClubId,createPreviewCupSeasonData(manifest,competitionId,season.seasonNumber,56).results.find(t=>t.id==='final').winnerId);
+     continue;
+    }
     const division=manifest.divisions.find(x=>x.id===competitionId);
     assert.ok(division);
     const winner=createPreviewStandings(division,30,season.seasonNumber).rows[0].club;
@@ -176,7 +194,8 @@ test('#581 Debug: History switches sources, retains filters, and excludes DEV wi
  assert.match(publicRuntime,/event\.detail/);
  assert.match(publicRuntime,/window\.addEventListener\('fc:dev-world-history'/);
  assert.match(publicRuntime,/if\(debugActive\(\)\)/);
- assert.match(publicRuntime,/competitionIds\.slice\(0,16\)/);
+ assert.match(publicRuntime,/p\.coverage==='all-competitions'/);
+ assert.match(publicRuntime,/choose\(filterControls\[2\],competitionIds\.map/);
  assert.doesNotMatch(publicRuntime,/debugIntro|world-history-intro/,'subtitle is absent in public and Debug modes');
  assert.match(publicRuntime,/fetch\('\/api\/world\/history'/);
  assert.match(devClient,/historyPath\|\|/);

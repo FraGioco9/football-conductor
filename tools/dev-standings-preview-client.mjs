@@ -444,7 +444,7 @@ function setPreviewEnabled(enabled) {
 }
 
 // World History consumes this protected, fictional projection separately from its
-// official archive fetch. Never modify the public API or fabricate INT cup winners.
+// official archive fetch. Cup winners are computed from the same sealed results.
 if(historyPath){
  let historyToken=0,historyManifestPromise=null;
  const publishHistory=detail=>window.dispatchEvent(new CustomEvent('fc:dev-world-history',{detail}));
@@ -497,11 +497,49 @@ if(clubPath||/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
 
 const cupPath=/^\/competitions\/(int-[12])(?:\/|$)/.exec(location.pathname);
 if(cupPath){
- let manifest,requestedKey,readyKey;
+ let manifest,requestedKey,readyKey,cupCatalogue;
+ function renderCupHistory(clock){
+  const panel=document.getElementById('competition-panel-history');
+  if(!panel||!cupCatalogue||window.fcCompetitionRoute?.get?.().view!=='history')return;
+  const key=clock.season+':'+clock.day;
+  if(panel.querySelector(':scope > .app-history-dev')?.dataset.historyKey===key)return;
+  panel.querySelector(':scope > .app-history-dev')?.remove();
+  const root=historyNode('div','app-history-dev');root.dataset.historyKey=key;
+  const archive=historyNode('section','app-history-dev-section');archive.id='app-history-archive';
+  archive.append(historyLabel('historySeasonArchive','h3'));
+  const box=historyNode('div','app-world-standings'),head=historyNode('div','app-history-dev-archive-head');
+  for(const name of ['historySeasonLabel','historyChampionLabel','historyRunnerUp'])head.append(historyLabel(name));
+  const list=historyNode('ol','app-history-dev-archive');
+  for(let season=clock.season;season>=1;season--){
+   const cup=createPreviewCupSeasonData(cupCatalogue,cupPath[1],season,season===clock.season?clock.day:56);
+   const final=cup.results.find(t=>t.id==='final'),leg=final?.legs?.[0];
+   if(!final?.winnerId||!leg)continue;
+   const byId=new Map(cup.participants.map(c=>[c.countryId+'-'+c.clubId,c]));
+   const runner=[leg.homeId,leg.awayId].find(id=>id!==final.winnerId);
+   if(!byId.has(final.winnerId)||!byId.has(runner))throw Error('Invalid DEV cup history final');
+   const li=historyNode('li'),row=historyNode('div','app-history-dev-season-button');
+   const link=historyNode('a','app-history-dev-season-link app-world-standing-club-link');
+   link.href='/competitions/'+cupPath[1]+'/fixtures?season='+season;link.append(historySeasonLabel(season));row.append(link);
+   for(const [index,id] of [final.winnerId,runner].entries()){
+    const rank=historyNode('span','app-history-dev-archive-club'+(index===0?' app-history-dev-archive-champion':''));
+    const label=historyLabel(index===0?'historyChampionLabel':'historyRunnerUp');label.className='app-history-dev-podium-label';
+    rank.append(label,historyIdentity(byId.get(id)));row.append(rank);
+   }
+   li.append(row);list.append(li);
+  }
+  if(!list.children.length){
+   const empty=panel.querySelector('[data-history-empty]');if(empty)empty.hidden=false;
+   window.fcHistorySetReady?.(true);return;
+  }
+  box.append(head,list);
+  archive.append(box);root.append(archive);panel.append(root);
+  const empty=panel.querySelector('[data-history-empty]');if(empty)empty.hidden=true;
+  window.fcAppRenderLanguage?.();window.fcHistorySetReady?.(true);
+ }
  async function refreshCup(){
   const context=window.fcCompetitionContext,api=window.fcCompetitionContextApi;
   const clock=devWorldClock.read();
-  if(!debugEnabled()||clock.season===0){requestedKey=null;readyKey=null;return;}
+  if(!debugEnabled()||clock.season===0){requestedKey=null;readyKey=null;clearHistoryPreview();return;}
   if(!api||context?.definition.id!==cupPath[1])return;
   api.setDebugSeason(clock.season);
   const selected=window.fcCompetitionContext;
@@ -509,11 +547,10 @@ if(cupPath){
   if(season>clock.season)return;
   const day=season===clock.season?clock.day:56;
   const key=season+':'+day;
-  // DEV cups use the static History shell, without invented archive records.
-  // Settle only a successfully accepted source for the current Debug season/day.
+  // Cup history uses resolved finals only. Settle the selected season/day atomically.
   const historyView=()=>window.fcCompetitionRoute?.get?.().view==='history';
   if(requestedKey===key&&readyKey===key&&selected.seasonData?.provenance?.kind==='fictional'){
-   if(historyView())window.fcHistorySetReady?.(true);
+   if(historyView())renderCupHistory(clock);
    return;
   }
   const revision=selected.revision;
@@ -526,7 +563,7 @@ if(cupPath){
    const catalogue=await manifest;
    if(!debugEnabled()||requestedKey!==key||window.fcCompetitionContext?.revision!==revision)return;
    const accepted=api.replaceSeasonData(createPreviewCupSeasonData(catalogue,cupPath[1],season,day),revision);
-   if(accepted){readyKey=key;if(historyView())window.fcHistorySetReady?.(true);}
+   if(accepted){cupCatalogue=catalogue;readyKey=key;if(historyView())renderCupHistory(clock);}
    else if(requestedKey===key)requestedKey=null;
   }catch(error){
    if(requestedKey===key)requestedKey=null;

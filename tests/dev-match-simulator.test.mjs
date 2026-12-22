@@ -356,3 +356,19 @@ test('DEV directory actors use actual XI identity slots and never leak a synthet
   assert.equal(new Set([...next[top.id],...next[second.id]].map(c=>c.clubId)).size,32);
  }
  });
+
+ test('DEBUG-SEASON-02: calendar links resolve the same masked daily results and participant bindings',async()=>{
+ const {readDebugMatchDay,readDebugMatch,readDebugMembership}=await import('../tools/dev-standings-preview-data.mjs');
+ for(let season=1;season<=6;season++){
+  const progress={season,day:20,matchdays:8};
+  const membership=readDebugMembership(season,progress);
+  assert.equal(Object.keys(membership).length,256);
+  assert.equal(readDebugMembership(season+1,progress),null);
+  for(const day of [13,20,54])for(const fixture of readDebugMatchDay(season,day,progress)){
+   assert.deepEqual(fixture,readDebugMatch(fixture.matchId,progress));
+   if(day>progress.day)assert.equal(fixture.result,null);
+   if(!fixture.competitionId.startsWith('int-'))for(const id of [fixture.homeClubId,fixture.awayClubId].filter(Boolean))
+    assert.equal(membership[id],fixture.competitionId);
+  }
+ }
+ });

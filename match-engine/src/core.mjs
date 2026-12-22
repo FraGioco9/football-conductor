@@ -752,6 +752,7 @@ export function createEngine(RAPIER, input = {}, {
      shoulderObservations:recorderShoulders,torsoPairs:recorderTorsoPairs,
      carryEvents:carryContactObserver?.snapshot()??[],reception:actionExecutor?.latestReceptionSnapshot()??null,
      keepers:keeperSnapshots(),decisions:playerFrame?.smallSidedMovementDecisions??[],
+     slides:[...Object.values(playerFrame?.nativeSlides??{}),playerFrame?.duelSlide].filter(Boolean),
      restartTake:nativeRestartTake});
     return result;
   }

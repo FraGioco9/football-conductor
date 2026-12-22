@@ -1,6 +1,14 @@
 // #1022 F1-P: engine-owned, session-local diagnostic journal. No physics or sporting authority.
 // Immutable evidence and confirmed actions. Outcomes describe only proven native observations.
 let nextSession=0;
+// A ball touch is attributed to an executed act by the same player within
+// 0.1 s. Longer than the slowest confirmation (12-tick keeper grip), the
+// settling delay keeps a touch pending until no act can still claim it.
+export const BALL_TOUCH_CLAIM_TICKS=6;
+export const BALL_TOUCH_SETTLE_TICKS=14;
+const BALL_CONTACT_SOURCES=new Set(['native-shoe-start','native-body-ball-start','native-keeper-glove']);
+const BALL_CLAIM_EVIDENCE=new Set(['native-sole-brake','native-restart-take']);
+const OFF_BALL_ACTIONS=new Set(['SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM']);
 export function createCanonicalActionRecorder(){
  const sessionId=`action-session-${++nextSession}`;
  const types=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','PARRY','KEEPER_DISTRIBUTION','FEINT']);
@@ -9,6 +17,7 @@ export function createCanonicalActionRecorder(){
  // A continuous native torso contact pair permits at most one challenge.
  // Separation (not loss of intent for a tick) closes the contact episode.
  const observedShoulderPairs=new Set(),shotIndex=new Map(),openEpisodes=new Map();
+ let pendingTouches=[],touchClaims=[];
  let tick=0,latest=Object.freeze([]);
  const validTick=n=>Number.isSafeInteger(n)&&n>0;
  const validActor=x=>typeof x==='string'&&x.length>0;
@@ -22,7 +31,7 @@ export function createCanonicalActionRecorder(){
   const record=Object.freeze({version:1,sessionId,recordId,occurrenceId,kind,source,actorId,occurrenceTick,recognitionTick:tick,...details});
   seen.add(recordId);byId.set(recordId,record);journal.push(record);return recordId;
  }
- function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],blockObservation=null,shieldGeometry=[],restarting=false,restartTake=null}){
+ function observe({tick:nextTick,foot=null,body=null,action=null,carryEvents=[],reception=null,keepers=[],decisions=[],shoulderObservations=[],torsoPairs=[],blockObservation=null,shieldGeometry=[],slides=[],restarting=false,restartTake=null}){
   if(!validTick(nextTick)||nextTick!==tick+1)throw new TypeError('Canonical action recorder requires consecutive physical ticks');
   tick=nextTick;const first=journal.length,candidates=new Map();
   const shoeKey=(actor,t,side)=>key('shoe-start',actor,t,side);
@@ -39,8 +48,17 @@ export function createCanonicalActionRecorder(){
   for(const actor of foot?.started??[]){
    if(!foot?.nativePairedFeet?.[actor]?.started?.length)contact(actor,tick,'unspecified');
   }
-  for(const [surface,ids] of [['lower-leg',body?.lowerLegBallStarts],['head',body?.headBallStarts],['aerial-control',body?.aerialControlStarts]]){
+  for(const [surface,ids] of [['lower-leg',body?.lowerLegBallStarts],['head',body?.headBallStarts],['aerial-control',body?.aerialControlStarts],['trunk',body?.torsoBallStarts]]){
    for(const actor of ids??[])append('contact','native-body-ball-start',tick,actor,key(surface,actor,tick),{surface});
+  }
+  // Executed attempts are evidence of a movement, never of a won ball.
+  for(const slide of slides??[]){
+   if(slide?.tick===tick&&slide.started===true&&slide.startTick===tick&&validActor(slide.actorId))
+    append('evidence','native-slide-start',tick,slide.actorId,key('slide-start',slide.actorId,tick),{technique:'sliding-tackle',opponentId:slide.opponentId??null});
+  }
+  for(const sample of body?.aerial??[]){
+   if(sample?.tick===tick&&sample.jumpStarted===true&&validActor(sample.actorId))
+    append('evidence','native-aerial-jump',tick,sample.actorId,key('aerial-jump',sample.actorId,tick),{technique:'jump'});
   }
   for(const decision of decisions??[]){
    if(decision?.tick!==tick||decision.originalCanonicalMover!==true||decision.readOnly!==true||!validActor(decision.id)||typeof decision.kind!=='string')continue;
@@ -234,7 +252,32 @@ export function createCanonicalActionRecorder(){
   // yet an approved base action mapping. Preserve it without inventing PASS.
   if(restartTake?.tick===tick&&restartTake.sameOriginalRapierWorld===true&&restartTake.physicalImpulseApplied===true)
    append('evidence','native-restart-take',tick,restartTake.actorId,key('restart-take',restartTake.actorId,tick),{restartType:restartTake.type,sourceEventTick:restartTake.sourceEventTick??null});
+  settleBallTouches(journal.slice(first),{body,keepers});
   latest=freezeList(journal.slice(first));return latest;
+ }
+ // Every authenticated ball contact ends up either inside an executed act or
+ // as one explicit, non-counting touch. Nothing is inferred from trajectories.
+ function settleBallTouches(records,{body,keepers}){
+  for(const r of records){
+   if(r.kind==='action'&&!OFF_BALL_ACTIONS.has(r.type)||r.kind==='evidence'&&BALL_CLAIM_EVIDENCE.has(r.source))
+    touchClaims.push({actorId:r.actorId,tick:r.occurrenceTick});
+   if(r.kind!=='contact'||!BALL_CONTACT_SOURCES.has(r.source))continue;
+   // A keeper's own body against the ball already in hand is not a new touch.
+   const grip=(keepers??[]).find(k=>k?.keeperId===r.actorId)?.catchState;
+   if(grip?.active===true&&(r.surface!=='glove'||validTick(grip.confirmedTick)&&grip.confirmedTick<tick))continue;
+   const part=r.surface==='aerial-control'?(body?.aerial??[]).find(s=>s.actorId===r.actorId&&s.contactStarted===true&&s.surface!=='head')?.surface??null:null;
+   pendingTouches.push({contactId:r.recordId,actorId:r.actorId,tick:r.occurrenceTick,surface:part??r.surface});
+  }
+  const waiting=[];
+  for(const touch of pendingTouches){
+   if(touchClaims.some(c=>c.actorId===touch.actorId&&Math.abs(c.tick-touch.tick)<=BALL_TOUCH_CLAIM_TICKS))continue;
+   if(tick-touch.tick<BALL_TOUCH_SETTLE_TICKS){waiting.push(touch);continue;}
+   append('evidence','native-ball-touch',touch.tick,touch.actorId,key('ball-touch',touch.contactId),{contactId:touch.contactId,surface:touch.surface});
+   touchClaims.push({actorId:touch.actorId,tick:touch.tick});
+  }
+  pendingTouches=waiting;
+  const oldest=Math.min(tick-BALL_TOUCH_SETTLE_TICKS,...waiting.map(t=>t.tick))-BALL_TOUCH_CLAIM_TICKS;
+  touchClaims=touchClaims.filter(c=>c.tick>=oldest);
  }
  function snapshot(asOfTick=tick){
   if(!Number.isSafeInteger(asOfTick)||asOfTick<0||asOfTick>tick)throw new RangeError('Canonical action snapshot outside observed ticks');
@@ -258,7 +301,7 @@ export function createCanonicalActionRecorder(){
  return Object.freeze({observe,snapshot,latest:()=>latest,revise,
   canonicalFutureStateSnapshot:()=>structuredClone({sessionId,tick,latest,journal,seen:[...seen],byId:[...byId],
    confirmed:[...confirmed],lastIntents:[...lastIntents],currentActions:[...currentActions],deliveryIndex:[...deliveryIndex],
-   gripIndex:[...gripIndex],revisions:[...revisions],observedShoulderPairs:[...observedShoulderPairs],shotIndex:[...shotIndex],openEpisodes:[...openEpisodes]})});
+   gripIndex:[...gripIndex],revisions:[...revisions],observedShoulderPairs:[...observedShoulderPairs],shotIndex:[...shotIndex],openEpisodes:[...openEpisodes],pendingTouches,touchClaims})});
 }
 
 // Pure read-side projection: logical revisions never remove original history.

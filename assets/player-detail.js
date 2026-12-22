@@ -376,6 +376,7 @@
   if(!active())return;
   const key=statsSourceKey(snapshot);if(key===lastStatsSource)return;
   lastStatsSource=key;invalidateStats();
+  matchesController?.invalidate();if(view==='matches')void ensurePlayerMatches();
  });
  function ensurePlayerStats(){
   if(!active()||preview||!statsHost||!id||!player||state!=='ready')return;
@@ -430,7 +431,9 @@
     clubName:key=>labels?.get(key),
     clubCrest:key=>verifiedClubCrest(key,crests),
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
+    debugSource:()=>globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true),
     fetchMatches:async(number,filters)=>{
+     if(globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true))throw Error('Debug individual match evidence unavailable');
      const query=new URLSearchParams();
      if(filters.season!=='all')query.set('season',String(filters.season));
      if(filters.competition!=='all')query.set('competition',filters.competition);

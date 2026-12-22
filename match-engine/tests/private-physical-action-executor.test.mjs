@@ -212,7 +212,7 @@ test('ME-01-QA U-01F1: explicit fundamental masks never grant an action or mutat
   [{id:'header-pair',collective:true},['cross','header','header-shot','header-pass','header-clearance']],
   [{id:'chest-control',collective:true},['cross','aerial-control','carry']],
   [{id:'aerial-foot-control',collective:true},['aerial-control','carry']],
-  [{id:'aerial-duel',collective:true},['header','header-shot','header-pass','header-clearance']],
+  [{id:'aerial-duel',collective:true},['header','header-shot','header-pass','header-clearance','carry']],
   [{id:'volley-solo',collective:true},['cross','volley']],
   ...['lofted-pass','lofted-short','lofted-switch'].map(id=>[{id,collective:true},['pass','reception','aerial-control','carry']]),
   ...['keeper-high-cross','keeper-high-intercept'].map(id=>[{id,collective:true},['cross','save','pass','clearance']]),

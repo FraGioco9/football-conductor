@@ -31,6 +31,11 @@ export const AERIAL_JUMP_TICKS=42;
 export const AERIAL_HEAD_REST_Z_M=1.72;
 export const AERIAL_JUMP_RISE_M=0.55;
 const AERIAL_HEAD_RADIUS_M=0.13,AERIAL_RECOVERY_TICKS=18;
+// Trunk and neck lean: the head moves sideways over planted hips, at a bounded
+// speed. Two contesting bodies therefore can still reach a ball between them.
+export const AERIAL_HEAD_LEAN_M=0.30;
+const AERIAL_HEAD_LEAN_SPEED_MPS=2,AERIAL_HEAD_CENTRED_GAP_M=0.12;
+const aerialLeanReach=elapsed=>Math.min(AERIAL_HEAD_LEAN_M,AERIAL_HEAD_LEAN_SPEED_MPS*PLAYER_DT*elapsed);
 export function aerialHeadHeight(elapsed){
  if(!Number.isSafeInteger(elapsed)||elapsed<0||elapsed>AERIAL_JUMP_TICKS)throw new RangeError('Bounded aerial jump tick required');
  return AERIAL_HEAD_REST_Z_M+AERIAL_JUMP_RISE_M*Math.sin(Math.PI*elapsed/AERIAL_JUMP_TICKS);
@@ -42,9 +47,11 @@ export function planNativeAerialJump(actor,ball){
  // Predict reach only; actual contact must be observed from Rapier.
  for(let k=6;k<=AERIAL_JUMP_TICKS-6;k++){
   const t=k*PLAYER_DT,z=p.z+v.z*t-4.905*t*t;
-  const gap=Math.hypot(p.x+v.x*t-(actor.x+actor.vx*t),p.y+v.y*t-(actor.y+actor.vy*t));
-  if(gap<=0.20&&Math.abs(z-aerialHeadHeight(k))<=0.12)
-   return freeze({actorId:actor.id,expectedTickOffset:k,decisionOnly:true});
+  const dx=p.x+v.x*t-(actor.x+actor.vx*t),dy=p.y+v.y*t-(actor.y+actor.vy*t),gap=Math.hypot(dx,dy);
+  if(gap<=0.20+aerialLeanReach(k)&&Math.abs(z-aerialHeadHeight(k))<=0.12){
+   const lean=Math.min(AERIAL_HEAD_LEAN_M,Math.max(0,gap-AERIAL_HEAD_CENTRED_GAP_M)),scale=gap>0?lean/gap:0;
+   return freeze({actorId:actor.id,expectedTickOffset:k,lean:freeze({x:dx*scale,y:dy*scale}),decisionOnly:true});
+  }
  }
  return null;
 }
@@ -75,19 +82,20 @@ export function createNativeAerialHead(R,world,ballCollider,actor){
   .setTranslation(actor.x,actor.y,AERIAL_HEAD_REST_Z_M).setCcdEnabled(true));
  const collider=world.createCollider(R.ColliderDesc.ball(AERIAL_HEAD_RADIUS_M)
   .setFriction(0.25).setRestitution(0.25).setCollisionGroups(0),head);
- let jumpStart=null,recoverUntil=0,prepared=null,lastTick=0,previousContact=false;
+ let jumpStart=null,jumpLean=null,recoverUntil=0,prepared=null,lastTick=0,previousContact=false;
  function prepare(player,tick,ball,deadBall=false){
   if(prepared!==null||tick!==lastTick+1||player?.id!==actor.id||player.team!==actor.team)
    throw new TypeError('Native aerial head needs consecutive canonical ticks');
   if(deadBall){jumpStart=null;recoverUntil=tick+AERIAL_RECOVERY_TICKS;}
   let started=false;
-  if(!deadBall&&jumpStart===null&&tick>=recoverUntil&&planNativeAerialJump(player,ball)){
-   jumpStart=tick;started=true;
-  }
+  const plan=!deadBall&&jumpStart===null&&tick>=recoverUntil?planNativeAerialJump(player,ball):null;
+  if(plan){jumpStart=tick;jumpLean=plan.lean;started=true;}
   const elapsed=jumpStart===null?null:tick-jumpStart+1;
   const active=elapsed!==null&&elapsed<=AERIAL_JUMP_TICKS;
   if(!active&&jumpStart!==null){jumpStart=null;recoverUntil=tick+AERIAL_RECOVERY_TICKS;}
-  const target={x:player.x,y:player.y,z:active?aerialHeadHeight(elapsed):AERIAL_HEAD_REST_Z_M};
+  const leanM=active?Math.hypot(jumpLean.x,jumpLean.y):0;
+  const leaning=leanM>0?Math.min(1,aerialLeanReach(elapsed)/leanM):0;
+  const target={x:player.x+(leaning?jumpLean.x*leaning:0),y:player.y+(leaning?jumpLean.y*leaning:0),z:active?aerialHeadHeight(elapsed):AERIAL_HEAD_REST_Z_M};
   collider.setCollisionGroups(active?(LEG_CATEGORY<<16)|BALL_CATEGORY:0);
   head.setNextKinematicTranslation(target);
   prepared={tick,active,started,elapsed:active?elapsed:null,incomingVelocity:freeze({...ball.velocity})};
@@ -108,7 +116,7 @@ export function createNativeAerialHead(R,world,ballCollider,actor){
    sameOriginalRapierWorld:true,physicalHeaderActionApplied:false,officialPossession:false,officialMatchResult:null});
   previousContact=contact;lastTick=tick;prepared=null;return result;
  }
- return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({jumpStart,recoverUntil,prepared,lastTick,previousContact})});
+ return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({jumpStart,jumpLean,recoverUntil,prepared,lastTick,previousContact})});
 }
 
 // AERIAL-03: independent, opt-in physical receiving surfaces. A prediction
@@ -249,7 +257,8 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
   const rigid=world.createRigidBody(R.RigidBodyDesc.dynamic()
    .setTranslation(actor.x,actor.y,LEG_CENTRE_Z_M)
    .setGravityScale(0).setCcdEnabled(true));
-  // Upper torso: native, mutually colliding selected human bodies ONLY.
+  // Upper torso: collides with the other selected bodies and, because the
+  // ball collider carries no group filter, physically with the ball too.
   const torso=world.createCollider(R.ColliderDesc.ball(
     dribbleGroundBallCentreZ===null?TORSO_RADIUS_M:D01_TORSO_RADIUS_M)
    .setTranslation(0,0,TORSO_OFFSET_Z_M)
@@ -269,7 +278,7 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
  }
  if(entries.length!==activePlayerIds.length)
   throw new Error('Selected physical body identity mismatch');
- let tick=0,prepared=null,disposed=false,previousBallIds=new Set();
+ let tick=0,prepared=null,disposed=false,previousBallIds=new Set(),previousTorsoBallIds=new Set();
  let lastAcceptedTick=0;
  let latest=null,prior=initialPlayers.map(p=>({id:p.id,x:p.x,y:p.y}));
  function requireLive(){if(disposed)throw new Error('Physical body guard disposed');}
@@ -322,6 +331,9 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
     !previousBallIds.has(e.id)).map(e=>e.id));
   const ends=freeze(entries.filter(e=>!now.has(e.id)&&
     previousBallIds.has(e.id)).map(e=>e.id));
+  // Read-only trunk/ball manifold, kept apart from the lower-leg evidence.
+  const torsoBall=new Set(entries.filter(e=>hasSolverContact(ballCollider,e.torso)).map(e=>e.id));
+  const torsoStarts=freeze([...torsoBall].filter(id=>!previousTorsoBallIds.has(id)));
   const opponentBodyPairs=[];
   for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
    const a=entries[i],b=entries[j];
@@ -341,12 +353,13 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
   if(canonicalBodyContacts&&allocatedAerial.some(sample=>!surfaces.includes(sample.surface)&&sample.contact))
    throw new Error('Unrequested aerial reach cannot witness physical contact');
   const aerial=aerialEnabled?freeze(allocatedAerial.filter(sample=>surfaces.includes(sample.surface))):null;
-  tick=nextTick;prepared=null;previousBallIds=now;
+  tick=nextTick;prepared=null;previousBallIds=now;previousTorsoBallIds=torsoBall;
   latest=freeze({
    version:SMALL_SIDED_BODY_VERSION,tick,
    oneOriginalRapierWorld:true,selectedColliderIds:freeze(entries.map(e=>e.id)),
    lowerLegBallContacts:ballContactIds,
    lowerLegBallStarts:starts,lowerLegBallEnds:ends,
+   torsoBallContacts:freeze([...torsoBall]),torsoBallStarts:torsoStarts,
    nativeOpposingTorsoPairs:freeze(opponentBodyPairs.sort()),
    bodies:sourceBodies,
    ...(aerialEnabled?{aerial,headBallContacts:freeze(aerial.filter(x=>x.version===NATIVE_AERIAL_VERSION&&x.contact).map(x=>x.actorId)),
@@ -381,13 +394,13 @@ export function createSmallSidedNativeBodyGuard(R,world,ballCollider,
  latest=freeze({version:SMALL_SIDED_BODY_VERSION,tick:0,
   oneOriginalRapierWorld:true,selectedColliderIds:freeze(entries.map(e=>e.id)),
   lowerLegBallContacts:freeze([]),lowerLegBallStarts:freeze([]),
-  lowerLegBallEnds:freeze([]),nativeOpposingTorsoPairs:freeze([]),
+  lowerLegBallEnds:freeze([]),torsoBallContacts:freeze([]),torsoBallStarts:freeze([]),nativeOpposingTorsoPairs:freeze([]),
   bodies:freeze([]),...(aerialEnabled?{aerial:freeze([]),headBallContacts:freeze([]),headBallStarts:freeze([]),aerialControlContacts:freeze([]),aerialControlStarts:freeze([])}:{}),ballProtectionProven:false,
   successfulPossession:false,tackleWon:false,officialMatchResult:null,
   evidenceSource:'native-rapier-solver-manifold'});
  return freeze({prepare,observe,snapshot,dispose,
   canonicalFutureStateSnapshot:()=>{requireLive();return structuredClone({tick,prepared,lastAcceptedTick,latest,prior,
-   previousBallIds:[...previousBallIds],surfaces:entries.map(e=>({id:e.id,head:e.head?.canonicalFutureStateSnapshot()??null,
+   previousBallIds:[...previousBallIds],previousTorsoBallIds:[...previousTorsoBallIds],surfaces:entries.map(e=>({id:e.id,head:e.head?.canonicalFutureStateSnapshot()??null,
     controls:e.controls.map(c=>c.canonicalFutureStateSnapshot())}))});},
   ...(canonicalBodyContacts?{physicalTopologySnapshot:()=>{
    requireLive();

@@ -5,10 +5,11 @@ import {createCarryContactEpisodeAudit} from './carry-contact-episode-audit.mjs'
 import assert from 'node:assert/strict';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,BALL_RADIUS} from '../src/core.mjs';
+import {BALL_TOUCH_CLAIM_TICKS,BALL_TOUCH_SETTLE_TICKS} from '../src/canonical-action-recorder.mjs';
 import {nativeObservedActionAllowed} from '../src/native-fundamental-mask.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {createNativeCarryContactObserver} from '../src/native-carry-contact-events.mjs';
-import {accumulateExplicitCarryMovement,CARRY_MOVEMENT_LABS,carryMovementLabIntent,carryTurnLabIntent,CARRY_BRAKE_REQUEST_TICK,carryBrakeLabIntent,CARRY_PACE_LAB_STAGES,carryPaceLabIntent,observeExplicitCarryMovement,createControlledActionLab,resolveInlineActionLabOptions,projectPerformedLabActions,observeSolverCarryTouch,carryRunwayFinished} from '../src/action-labs.mjs';
+import {accumulateExplicitCarryMovement,CARRY_MOVEMENT_LABS,carryMovementLabIntent,carryTurnLabIntent,CARRY_BRAKE_REQUEST_TICK,carryBrakeLabIntent,CARRY_PACE_LAB_STAGES,carryPaceLabIntent,observeExplicitCarryMovement,createControlledActionLab,resolveInlineActionLabOptions,projectPerformedLabActions,projectCanonicalLabActions,observeSolverCarryTouch,carryRunwayFinished} from '../src/action-labs.mjs';
 
 test('CONTROL: authentic no-reception baseline never awards possession',
  {timeout:45000},async()=>{
@@ -139,7 +140,7 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
   ['header-pair','mixed',['cross',...head],['head']],
   ['chest-control','mixed',['cross','aerial-control','carry'],['chest']],
   ['aerial-foot-control','mixed',['aerial-control','carry'],['foot']],
-  ['aerial-duel','mixed',head,['head']],
+  ['aerial-duel','mixed',[...head,'carry'],['head']],
   ['volley-solo','mixed',['cross','volley'],['foot']],
   ...['lofted-pass','lofted-short','lofted-switch'].map(id=>[id,'mixed',['pass','reception','aerial-control','carry'],['foot']]),
   ...['keeper-high-cross','keeper-high-intercept'].map(id=>[id,'mixed',['cross','save','pass','clearance'],[]]),
@@ -163,6 +164,7 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
    // exercises to observe the real recorder over a longer contact window.
    const horizon=['dribble-1v1','defender-1v1','duel-2v2','duel-3v3'].includes(id)?360:60;
    const history=new Map(),anchors=new Set(),counts={},sources={},unresolved={};
+   const touches=[],starts=[],gripped=new Set();
    const nativeKinds=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','KEEPER_DISTRIBUTION']);
    for(let tick=1;tick<=horizon;tick++){
     const f=session.step(),a=f.action;
@@ -197,6 +199,13 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
      if(record.kind==='unresolved')unresolved[record.reason]=(unresolved[record.reason]??0)+1;
      history.set(record.recordId,record);
     }
+    // Actions panel coverage: collect every native touch and slide start.
+    gripped.clear();for(const k of f.nativeKeeperStates??[])if(k.catchState?.active)gripped.add(k.keeperId);
+    const body=f.smallSidedNativeBodyGuard,touch=ids=>{for(const actor of ids??[])if(session.focus.includes(actor)&&!gripped.has(actor))touches.push([tick,actor]);};
+    touch(Object.entries(f.nativePairedFootEvidence??{}).filter(([,e])=>e.started?.length).map(([actor])=>actor));
+    for(const part of ['lowerLegBallStarts','torsoBallStarts','headBallStarts','aerialControlStarts'])touch(body?.[part]);
+    touch((f.nativeKeeperStates??[]).filter(k=>k.tick===tick&&k.contactStarted).map(k=>k.keeperId));
+    if(f.defensiveSlide?.startTick===tick)starts.push([tick,f.defensiveSlide.actorId]);
     assert.equal(f.physicsTick,tick,label);
     assert.deepEqual(f.allowedFundamentals,initial.allowedFundamentals,label);
     assert.deepEqual(f.movementFundamentals,f.allowedFundamentals,label);
@@ -212,6 +221,11 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
     }
     if(f.latestOrientedReception?.tick===tick)assert.ok(allowed.includes('reception'),label);
    }
+   const listed=projectCanonicalLabActions([...history.values()],session.focus);
+   const offBall=new Set(['dive','high-claim','jump','shoulder-challenge','sliding-tackle-attempt','keeper-challenge']);
+   for(const [tick,actor] of touches)if(tick<=horizon-BALL_TOUCH_SETTLE_TICKS)
+    assert.ok(listed.some(r=>r.id===actor&&!offBall.has(r.kind)&&Math.abs(r.occurrenceTick-tick)<=BALL_TOUCH_CLAIM_TICKS),label+': unlisted native touch '+actor+' at '+tick);
+   for(const [tick,actor] of starts)assert.ok(listed.some(r=>r.id===actor&&r.kind==='sliding-tackle-attempt'&&r.occurrenceTick===tick),label+': unlisted slide '+tick);
    const snapshot=session.canonicalActionJournalSnapshot();
    assert.equal(snapshot.asOfTick,horizon,label);assert.equal(snapshot.officialMatchAuthority,false,label);
    assert.deepEqual(snapshot.records,[...history.values()],label+': delta/snapshot disagreement');

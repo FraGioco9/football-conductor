@@ -220,7 +220,8 @@ test('LAB-05 bounce and mass/inertia revision remain deterministic across reset'
 
 // F1-P #1022: synthetic inputs exercise journal semantics only; native
 // integration is separately asserted below and in the real pass LAB.
-import {createCanonicalActionRecorder,projectCanonicalCurrentActions} from '../src/canonical-action-recorder.mjs';
+import {createCanonicalActionRecorder,projectCanonicalCurrentActions,BALL_TOUCH_SETTLE_TICKS} from '../src/canonical-action-recorder.mjs';
+import {projectCanonicalLabActions} from '../src/lab-observation.mjs';
 test('canonical journal separates contacts, intent, delayed execution and repeat evidence',()=>{
  const r=createCanonicalActionRecorder(),actor='home-10';
  const foot={started:[actor],nativePairedFeet:{[actor]:{started:['left']}}};
@@ -315,6 +316,40 @@ test('read-side revisions preserve original action identity and historical evide
  assert.equal(projectCanonicalCurrentActions([a,revision])[0].type,'CROSS');
  assert.equal(projectCanonicalCurrentActions([a,revision,retraction]).length,0);
  assert.equal(a.type,'PASS');assert.equal(r.snapshot().actionCount,1);
+});
+
+test('every real ball touch is listed once: inside an executed act or as a non-counting touch',()=>{
+ const actor='home-10',keeperId='away-1',ids=[actor,keeperId];
+ const run=(frames,ticks=BALL_TOUCH_SETTLE_TICKS+4)=>{
+  const r=createCanonicalActionRecorder();
+  for(let tick=1;tick<=ticks;tick++)r.observe({tick,...frames[tick]});
+  const s=r.snapshot();return {count:s.actionCount,rows:projectCanonicalLabActions(s.records,ids).map(x=>[x.id,x.kind,x.label,x.occurrenceTick,x.recognitionTick])};
+ };
+ const shoe={started:[actor],nativePairedFeet:{[actor]:{started:['left']}}},late=1+BALL_TOUCH_SETTLE_TICKS;
+ assert.deepEqual(run({1:{foot:shoe}}),{count:0,rows:[[actor,'ball-contact','Ball contact · Foot',1,late]]});
+ assert.deepEqual(run({1:{body:{torsoBallStarts:[actor]}}}),{count:0,rows:[[actor,'ball-contact','Ball contact · Body',1,late]]});
+ // One bounce that also brushes the leg stays one touch.
+ assert.equal(run({1:{foot:shoe},3:{body:{lowerLegBallStarts:[actor]}}}).rows.length,1);
+ // An executed act owns its own contact, with no second row.
+ assert.deepEqual(run({1:{foot:shoe,action:{tick:1,playerId:actor,action:'shot',appliedByRapier:true,actualPhysicsImpulseApplied:true}}}).rows.map(x=>x[1]),['shot']);
+ // A late catch claims its glove contact; without one it is a parry.
+ const glove={tick:1,keeperId,contactStarted:true};
+ assert.deepEqual(run({1:{keepers:[glove]}}),{count:0,rows:[[keeperId,'parry','Parry',1,late]]});
+ assert.deepEqual(run({1:{keepers:[glove]},12:{keepers:[{tick:12,keeperId,catchState:{active:true,heldSince:1,confirmedTick:12}}]}}).rows.map(x=>x[1]),['catch']);
+ // Ball in hand: the keeper's own body is not a new touch.
+ assert.deepEqual(run({1:{body:{lowerLegBallStarts:[keeperId]},keepers:[{tick:1,keeperId,catchState:{active:true,heldSince:1}}]}}).rows,[]);
+});
+
+test('slide, jump, keeper challenge and restart starts are listed immediately but never counted',()=>{
+ const actor='home-2',keeperId='away-1',r=createCanonicalActionRecorder();
+ const slide={tick:1,startTick:1,started:true,actorId:actor};
+ r.observe({tick:1,slides:[slide,slide],body:{aerial:[{tick:1,actorId:actor,jumpStarted:true}]},
+  keepers:[{tick:1,keeperId,started:true,plan:{kind:'challenge'}}],restartTake:{tick:1,type:'throw-in',actorId:actor,sameOriginalRapierWorld:true,physicalImpulseApplied:true}});
+ r.observe({tick:2,slides:[{...slide,tick:2,started:false}]});
+ const s=r.snapshot();
+ assert.equal(s.actionCount,0);
+ assert.deepEqual(projectCanonicalLabActions(s.records,[actor,keeperId]).map(x=>[x.id,x.label,x.recordKind,x.recognitionTick]).sort(),
+  [[keeperId,'Keeper challenge','evidence',1],[actor,'Jump','evidence',1],[actor,'Sliding tackle attempt','evidence',1],[actor,'Throw-in','evidence',1]]);
 });
 
 test('keeper release is a separate observed outcome, not another action or SAVE',()=>{

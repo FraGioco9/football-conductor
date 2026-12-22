@@ -100,6 +100,20 @@ export function findActivePlayerBlocker(player,candidate,players,activeIds,minSe
   (activeIds===null||activeIds.has(other.id))&&
   (candidate.x-other.x)**2+(candidate.y-other.y)**2<minSeparationM**2-1e-9);
 }
+// Physical body contact stops only the motion INTO the other body. The part of
+// the step along the contact line survives, so touching players can slide past
+// each other instead of freezing. It never adds speed or closes the distance.
+export function slideAlongPlayerContact(player,candidate,blocker,limits){
+ if(![player?.x,player?.y,candidate?.vx,candidate?.vy,blocker?.x,blocker?.y,limits?.dt,limits?.maxX,limits?.maxY].every(finite))
+  throw new TypeError('Finite player contact slide state required');
+ const nx=player.x-blocker.x,ny=player.y-blocker.y,gap=Math.hypot(nx,ny);
+ if(gap<1e-6)return null;
+ const inward=Math.min(0,(candidate.vx*nx+candidate.vy*ny)/gap);
+ const vx=candidate.vx-inward*nx/gap,vy=candidate.vy-inward*ny/gap;
+ if(Math.hypot(vx,vy)<1e-6)return null;
+ const x=clamp(player.x+vx*limits.dt,-limits.maxX,limits.maxX),y=clamp(player.y+vy*limits.dt,-limits.maxY,limits.maxY);
+ return Object.freeze({x,y,vx:(x-player.x)/limits.dt,vy:(y-player.y)/limits.dt});
+}
 export function activePhysicalPair(a,b,activeIds){
  return activeIds===null||(activeIds.has(a.id)&&activeIds.has(b.id));
 }

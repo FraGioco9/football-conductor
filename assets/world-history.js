@@ -52,15 +52,17 @@
  }
  const safeDebugPayload=p=>p&&p.schemaVersion===1&&p.providerId==='dev-world-history'&&
   p.provenance?.kind==='fictional'&&p.provenance?.sourceRef==='dev-fictional-preview'&&
-  p.provenance?.approved===false&&p.coverage==='domestic-only'&&
+  p.provenance?.approved===false&&p.coverage==='all-competitions'&&
   ['empty','available'].includes(p.status)&&p.world&&
-  Number.isSafeInteger(p.world.seasonNumber)&&p.world.seasonNumber>=0&&
+  Number.isSafeInteger(p.world.seasonNumber)&&p.world.seasonNumber>=0&&p.world.seasonNumber<=6&&
   Array.isArray(p.seasons)&&p.seasons.every(s=>Number.isSafeInteger(s.seasonNumber)&&
-   s.seasonNumber>=1&&s.seasonNumber<=4&&
-   Array.isArray(s.champions)&&s.champions.length===16&&
-   new Set(s.champions.map(c=>c.competitionId)).size===16&&
-   s.champions.every(c=>competitionIds.slice(0,16).includes(c.competitionId)&&
-    clubPattern.test(c.championClubId)&&c.championClubId.startsWith(c.competitionId.split('-')[0]+'-')))&&
+   s.seasonNumber>=1&&s.seasonNumber<=p.world.seasonNumber&&s.seasonNumber<=6&&
+   Array.isArray(s.champions)&&s.champions.length===18&&
+   new Set(s.champions.map(c=>c.competitionId)).size===18&&
+   s.champions.every(c=>competitionIds.includes(c.competitionId)&&
+    clubPattern.test(c.championClubId)&&(c.competitionId.startsWith('int-')||c.championClubId.startsWith(c.competitionId.split('-')[0]+'-')))&&
+   Array.isArray(s.movements)&&s.movements.length===8&&new Set(s.movements.map(m=>m.countryId)).size===8&&
+   s.movements.every(m=>ids.includes(m.countryId)&&[m.promoted,m.relegated].every(a=>Array.isArray(a)&&a.length===3&&a.every(id=>clubPattern.test(id)&&id.startsWith(m.countryId+'-')))&&new Set([...m.promoted,...m.relegated]).size===6))&&
   new Set(p.seasons.map(s=>s.seasonNumber)).size===p.seasons.length&&
   (p.status==='empty')===(p.seasons.length===0);
  const safePayload=p=>p&&p.schemaVersion===1&&p.providerId==='authoritative-world-history'&&
@@ -146,7 +148,7 @@
   text(retry,w.retry);
   choose(filterControls[0],(payload?.seasons||[]).map(s=>[String(s.seasonNumber),w.season+' '+s.seasonNumber]),w.allSeasons);
   choose(filterControls[1],ids.map((code,i)=>[code,w.countries[i]]),w.allCountries);
-  choose(filterControls[2],(debugActive()?competitionIds.slice(0,16):competitionIds).map(id=>[id,compLabel(id,w)]),w.allCompetitions);
+  choose(filterControls[2],competitionIds.map(id=>[id,compLabel(id,w)]),w.allCompetitions);
   root.querySelector('.fc-world-history-controls').setAttribute('aria-label',w.title+' — '+w.competition);
  }
  function render(){
@@ -235,6 +237,31 @@
     const [country,id]=champion.championClubId.split('-');
     club.href='/clubs/'+country.toLowerCase()+'/'+id+'/history#club-history-season-'+season.seasonNumber;
     holder.append(club);row.append(competition,holder);list.append(row);
+   }
+   if(debugActive()&&season.movements){
+    const labels={en:['Promoted','Relegated'],it:['Promosse','Retrocesse'],de:['Aufgestiegen','Abgestiegen'],es:['Ascendidos','Descendidos'],fr:['Promus','Relégués']}[document.documentElement.lang]||['Promoted','Relegated'];
+    for(const movement of season.movements){
+     if(countries.value&&movement.countryId!==countries.value)continue;
+     if(comps.value&&![movement.countryId+'-1',movement.countryId+'-2'].includes(comps.value))continue;
+     for(const [index,key] of ['promoted','relegated'].entries()){
+      const competitionId=movement.countryId+(key==='promoted'?'-2':'-1');
+      if(comps.value&&comps.value!==competitionId)continue;
+      const row=make('li','fc-world-history-row fc-world-history-movement');
+      const competition=make('span','fc-world-history-competition');
+      const title=make('a','fc-world-history-competition-name',compLabel(competitionId,w)+' · '+labels[index]);
+      title.href='/competitions/'+competitionId.toLowerCase()+'/standings?season='+season.seasonNumber;
+      competition.append(competitionMark(competitionId),title);
+      const holder=make('span','fc-world-history-club');
+      for(const [i,id] of movement[key].entries()){
+       if(i)holder.append(document.createTextNode(', '));
+       const [country,clubId]=id.split('-');
+       const link=make('a','',clubNames.get(id)||id);
+       link.href='/clubs/'+country.toLowerCase()+'/'+clubId+'/history#club-history-season-'+season.seasonNumber;
+       holder.append(link);
+      }
+      row.append(competition,holder);list.append(row);
+     }
+    }
    }
    section.append(list);archive.append(section);
   }
