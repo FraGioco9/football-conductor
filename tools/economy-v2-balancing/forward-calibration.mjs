@@ -245,6 +245,9 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 // the Academy to refill (one free plus MAX_PAID introductions). Clubs buy one player
 // per turn in a seeded order, largest surplus first, until nobody can trade. A player
 // moves at most once a season.
+// forcedSales (further arm): a club in debt accepts the calculator's low price for any
+// player it can release, whatever the sporting loss, until its cash plus expected prizes
+// cover its debt and wages for the season; then its normal floor applies again.
 const ROLE_SLOTS=CFG.formation.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map());
 const TRANSFER_TERM=3;
 export const MARKET_SLOPE=Object.freeze({
@@ -269,7 +272,7 @@ function expectedRetired(age){
  let alive=1;for(let k=1;k<=TRANSFER_TERM;k++)alive*=1-(age+k>40?1:HAZARD[age+k]??0);
  return 1-alive;
 }
-async function transferMarket(state,rosters,target,seed,prizes){
+async function transferMarket(state,rosters,target,seed,prizes,forcedSales=false){
  const moves=[];let fees=0n;
  const q=new Map(state.players.map(p=>[p,suit(p)]));
  const best=(a,b)=>q.get(b)-q.get(a)||a.numericId-b.numericId;
@@ -302,10 +305,12 @@ async function transferMarket(state,rosters,target,seed,prizes){
   quotes.set(p,{old,annual,agent:C.agentFee(annual,55,TRANSFER_TERM),early,rate:Number(C.sellerFee(1_000_000n,early))/1e6,years:expectedSeasons(p.age),range:PRICE.playerPrice(input),resale});
  }
  const market=[...quotes.keys()].sort(best),moved=new Set();
+ const mustSell=b=>forcedSales&&b.club.debt>0n&&b.club.cash+(b.expected??0n)<b.club.debt+b.wages;
  // Seller's floor (gross price, CC), or null when the player cannot leave.
  const floorOf=p=>{
   const s=box.get(p.sportingClub),x=quotes.get(p);
   if(moved.has(p)||s.roster.length<=s.size-1-MAX_PAID||s.roles.get(p.primaryRole).length<=(ROLE_SLOTS.get(p.primaryRole)??0))return null;
+  if(mustSell(s))return x.range.low;
   const loss=q.get(p)>(s.top[11]??0)?-gain(s,((s.top[11]??0)-q.get(p))/11):0;
   const replacement=s.roster.length>=s.size?0:Number(ECON.academyCosts[s.club.status]);
   return Math.max(x.range.low,(loss*x.years/TRANSFER_TERM-Number(x.old)*x.years+replacement+x.resale)/(1-x.rate));
@@ -336,11 +341,11 @@ async function transferMarket(state,rosters,target,seed,prizes){
    if(!pick)continue;
    const x=quotes.get(pick),s=box.get(pick.sportingClub);
    const starter=q.get(pick)>(s.top[11]??0); // in the seller's best XI
-   const fee=C.sellerFee(price,x.early);
+   const fee=C.sellerFee(price,x.early),forced=mustSell(s);
    b.club.cash-=price+x.agent;s.club.cash+=price-fee;fees+=fee+x.agent;
    b.wages+=x.annual;s.wages-=x.old;b.committed+=price+x.agent+x.annual;
    s.roster.splice(s.roster.indexOf(pick),1);b.roster.push(pick);
-   moves.push({player:pick.numericId,seller:s.club.id,buyer:b.club.id,price,low:x.range.low,high:x.range.high,starter,suitability:q.get(pick),age:pick.age,floor:BigInt(Math.round(floors.get(pick)))});
+   moves.push({player:pick.numericId,seller:s.club.id,buyer:b.club.id,price,low:x.range.low,high:x.range.high,starter,suitability:q.get(pick),age:pick.age,floor:BigInt(Math.round(floors.get(pick))),forced});
    pick.sportingClub=pick.owner=b.club.id;pick.contract={annual:x.annual,term:TRANSFER_TERM,startSeason:state.season};
    moved.add(pick);traded=true;refresh(s);refresh(b);
    for(const p of [...s.roster,...b.roster])if(quotes.has(p))floors.set(p,floorOf(p));
@@ -367,8 +372,10 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
 // Diagnostic arms, off by default: allowUpgrades:false (R4 upgrade rule off),
 // prudentUpgrades:true (three-season cover for upgrades), prizes:'B' (trial prize curve),
-// transfers:true (transfer market priced with the shared calculator; needs prizes:'B').
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes,transfers=false}={}){
+// transfers:true (transfer market priced with the shared calculator; needs prizes:'B'),
+// forcedSales:true (clubs in debt must sell; needs transfers).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes,transfers=false,forcedSales=false}={}){
+ if(forcedSales&&!transfers)throw Error('forced sales need the transfer market');
  if(prizes!==undefined&&prizes!=='B')throw Error('unknown prize curve '+prizes);
  if(transfers&&prizes!=='B')throw Error('transfer prices are measured on prize curve B');
  const seed=Number(state0.seed);
@@ -394,7 +401,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   state.players=survivors;
   // 3) R4 academy intake per club
   const rosters=new Map();for(const p of state.players){if(!rosters.has(p.sportingClub))rosters.set(p.sportingClub,[]);rosters.get(p.sportingClub).push(p);}
-  const market=transfers?await transferMarket(state,rosters,target,seed,prizes):null;
+  const market=transfers?await transferMarket(state,rosters,target,seed,prizes,forcedSales):null;
   let intake=0,upgrades=0,academySpend=0n;
   for(const club of state.clubs){
    const roster=rosters.get(club.id)||[];
