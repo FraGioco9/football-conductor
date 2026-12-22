@@ -259,9 +259,12 @@
     p710:{ranks:[7,10],stage:'playoff'},p89:{ranks:[8,9],stage:'playoff'},
     semi36:{ranks:[3,6],stage:'semifinal'},semi45:{ranks:[4,5],stage:'semifinal'}
   };
+  const tieOf=game=>knockoutPhases.flatMap(phase=>phase.ties).find(t=>t.id===game.tieId);
+  // The competition rules decide the venue, so pending finals are covered too.
+  const isNeutral=game=>tieOf(game)?.homePolicy==='neutral';
   function pendingName(game,home){
     const lang=document.documentElement.lang,words=participantCopy[lang]||participantCopy.en;
-    const tie=knockoutPhases.flatMap(phase=>phase.ties).find(t=>t.id===game.tieId);
+    const tie=tieOf(game);
     if(!tie||!Array.isArray(tie.participants)||tie.participants.length!==2)
       return {full:words.tbc,compact:words.tbc};
     // As in #732, leg 1 of a two-leg tie has participant B at home;
@@ -305,7 +308,9 @@
     label.setAttribute('aria-label',name.full);
     label.append(...nameSpans(name));
     if(club)label.href=window.fcRoutesRegistry.buildRoute({kind:'club',country:club.countryId.toLowerCase(),id:club.clubId,view:'overview'});
-    item.append(word(home?'fixturesHome':'fixturesAway',home?'Home':'Away','sr-only'),crest,label);
+    // Neither side is at home on neutral ground.
+    if(!isNeutral(game))item.append(word(home?'fixturesHome':'fixturesAway',home?'Home':'Away','sr-only'));
+    item.append(crest,label);
     return item;
   }
   function matchRow(game){
@@ -349,7 +354,8 @@
       link.append(score);scoreContent=link;
     }
     result.append(status,scoreContent,
-      element("span","app-fixture-stadium",clubs.get(game.homeId)?.stadiumName||"—"));
+      isNeutral(game)?word('postseasonNeutralVenue','Neutral venue','app-fixture-stadium'):
+        element("span","app-fixture-stadium",clubs.get(game.homeId)?.stadiumName||"—"));
     if(publicId){
       // Native full-card anchor supports the browser's new-tab context menu
       // and middle/Ctrl/Cmd-click without scripting. The score remains the
