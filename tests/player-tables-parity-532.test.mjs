@@ -29,8 +29,8 @@ test('#532 Club Roster Info follows public Positions-before-Age while preserving
  for(const language of ['en','de','es','fr','it']){
   const html=model.render(manifest,club,language,'?view=info',null,1,null,snap);
   const table=html.slice(html.indexOf('<table class="app-players-table club-roster-table"'));
-  assert.deepEqual([...table.matchAll(/data-club-roster-sort="([^"]+)"/g)].slice(0,8).map(x=>x[1]),
-   ['nationality','name','positions','age','height','foot','market_value_cc','agent'],language+' header order');
+  assert.deepEqual([...table.matchAll(/data-club-roster-sort="([^"]+)"/g)].slice(0,7).map(x=>x[1]),
+   ['nationality','name','positions','age','height','foot','market_value_cc'],language+' header order');
   const marketHeader=[...table.matchAll(/<th\b[^>]*>[\s\S]*?<\/th>/g)].find(m=>m[0].includes('data-club-roster-sort="market_value_cc"'))?.[0];
   assert.ok(marketHeader,language+' market value header');
   assert.doesNotMatch(marketHeader,/\b(?:title|data-roster-stat-help)\s*=/,language+' market value header has no tooltip');
@@ -44,10 +44,10 @@ test('#532 Club Roster Info follows public Positions-before-Age while preserving
  assert.match(gen,/bootstrapClubFirstPaint\.toString\(\)/);
  for(const src of [shell,read('assets/club-first-paint.mjs')]){
   assert.match(src,/else if\(index===2\)col\.className='app-players-view-third-column'/);
-  assert.match(src,/\['nationality','name','positions','age','height','foot','market_value_cc','agent'\]/);
+  assert.match(src,/\['nationality','name','positions','age','height','foot','market_value_cc'\]/);
  }
- assert.deepEqual([...shell.matchAll(/data-club-roster-sort="([^"]+)"/g)].slice(0,8).map(x=>x[1]),
-  ['nationality','name','positions','age','height','foot','market_value_cc','agent']);
+ assert.deepEqual([...shell.matchAll(/data-club-roster-sort="([^"]+)"/g)].slice(0,7).map(x=>x[1]),
+  ['nationality','name','positions','age','height','foot','market_value_cc']);
  assert.equal((shell.match(/class="app-players-loading-row"/g)||[]).length,5);
  const css=read('assets/app.css');
  assert.match(css,/\.app-players-table:not\(\[data-players-public\]\):not\(\[data-players-table-mode="attributes"\]\) col\.app-players-view-third-column\{width:var\(--app-players-positions-width\)\}/);

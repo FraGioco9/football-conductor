@@ -921,15 +921,15 @@ test('#822 Contract has reserved public-only layout and canonical first-paint ro
  assert.match(html,/data-detail-view="contract"[^>]*aria-controls="player-detail-contract-panel"/);
  assert.match(html,/data-detail-panel="contract"[^>]*aria-busy="true"/);
  assert.doesNotMatch(preview,/data-detail-view="contract"|data-detail-panel="contract"/);
- for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid","agent"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
+ for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
  assert.doesNotMatch(html.slice(html.indexOf('data-detail-panel="contract"'),html.indexOf('data-detail-panel="stats"')),/Promotion adjustment|Outstanding arrears/);
- assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned)"/);
+ assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned|agent)"|app-player-contract-representation/);
  assert.match(html,/data-contract-label="currentSalary">Salary per season<\/dt>/);
  assert.match(html,/data-contract-label="paid">Paid this season<\/dt>/);
  assert.equal(renderPlayerDetailPage(read('players/index.html'),'public'),html);
 });
 
-test('#822 signing timestamp includes local time and Representation has a balanced divider',()=>{
+test('#822 signing timestamp includes local time without a representation divider',()=>{
  const js=read('assets/player-detail.js'),css=read('assets/player-detail.css');
  const begin=js.indexOf(' function contractSignedDate('),end=js.indexOf(' function renderContract(){',begin);
  assert.ok(begin>=0&&end>begin);
@@ -942,7 +942,7 @@ test('#822 signing timestamp includes local time and Representation has a balanc
   assert.equal(mobile.textContent,'04/03/2026');
   assert.equal(mobile.dataset.contractTime,new Intl.DateTimeFormat(locale,{timeStyle:'short'}).format(new Date(stamp)));
  }
- assert.match(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
+ assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
  assert.match(css,/\[data-contract-value="signed"\] \.app-skeleton-bar\{width:170px\}/);
  assert.match(css,/\.app-player-contract-grid>\.app-panel,\.app-player-detail-info-view\{min-width:0;padding:24px 24px 12px\}/);
  assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{/,'no asymmetric final-row exception');
@@ -1074,11 +1074,12 @@ test('#822 Contract salary shows effective and actually paid amounts in all loca
  const labels={en:['Salary per season','Paid this season'],it:['Ingaggio per stagione','Pagato in stagione'],de:['Gehalt pro Saison','Diese Saison gezahlt'],es:['Salario por temporada','Pagado esta temporada'],fr:['Salaire par saison','Payé cette saison']};
  for(const [locale,expected] of Object.entries(labels)){
   const words=contractCopies[locale].split('|');
-  assert.equal(words.length,25);
-  assert.equal(words[contractKeys.indexOf('currentSalary')+3],expected[0]);
-  assert.equal(words[contractKeys.indexOf('paid')+3],expected[1]);
+  assert.equal(words.length,21);
+  assert.equal(words[contractKeys.indexOf('currentSalary')+2],expected[0]);
+  assert.equal(words[contractKeys.indexOf('paid')+2],expected[1]);
   assert.equal(contractKeys.includes('signedSalary'),false);
   assert.equal(contractKeys.includes('earned'),false);
+  assert.equal(contractKeys.includes('agent'),false);
  }
  const salaryLines=js.split('\n').filter(line=>line.includes('values.currentSalary=')||line.includes('values.paid=')).join('\n');
  const values=runInNewContext(salaryLines+'\nvalues',{values:{},c:{salaryPerSeasonCc:40,paidThisSeasonCc:15},money:n=>n});
@@ -1093,8 +1094,8 @@ test('#822 signed pending contracts use a concise localized start status',()=>{
  const start=js.indexOf(' const contractCopies='),end=js.indexOf(' const contractInteger=',start);
  const {contractCopies}=runInNewContext(js.slice(start,end)+'\n({contractCopies})');
  const expected={"en":"Pending start","it":"In attesa di decorrenza","de":"Beginn ausstehend","es":"Pendiente de inicio","fr":"En attente de début"};
- for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[14],label);
- assert.match(js,/signed_pending:w\[14\]/);
+ for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[12],label);
+ assert.match(js,/signed_pending:w\[12\]/);
 });
 
 
