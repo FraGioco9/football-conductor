@@ -707,3 +707,14 @@ test('Stats and Records use shared enabled-only hover styling and neutral disabl
  assert.ok(css.includes(group+':not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):hover{background:var(--fc-field-hover-bg);border-color:var(--fc-field-hover-border)}'));
  assert.ok(css.includes(group+':not(:disabled):not([aria-disabled="true"])[aria-pressed="true"]:hover{background:#176d61;color:#fff;border-color:var(--fc-field-hover-border)}'));
 });
+
+ test('DEBUG-SEASON-02: supplied synthetic player rankings retain protected routes and abbreviated club labels',()=>{
+  const r=fixture(),c=supplied('IT-1',16);
+  r.window.fcDevPreviewMode=true;r.window.fcDebugEnabled=true;
+  c.seasonData.participants[0].abbr='ABC';
+  c.seasonData.statistics.players=[{playerId:1000000000001,name:'Recorded Player',clubKey:'IT-1',appearances:2,starts:2,minutes:180,goals:1,assists:1,goalsAssistsPer90:1,redCards:1}];
+  r.api.mount(r.panel,c);buttons(r)[2].emit('click');
+  assert.ok(r.nodes().some(n=>n.href==='/players/1000000000001?view=stats'));
+  assert.ok(byClass(r,'fc-dev-stats-club-link').length>0);
+  assert.ok(byClass(r,'fc-dev-stats-club-link').every(n=>n.textContent==='ABC'));
+ });

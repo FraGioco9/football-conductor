@@ -109,7 +109,7 @@
   if(compactPreseason)return '<section class="club-records" data-record-period="'+scope+'" aria-busy="false">'+controls+
    '<p class="club-records-note club-records-preseason" role="status">'+escape(w.noMatches)+'</p></section>';
   const data=select(valid?historySnapshot.seasons:[],scope);
-  const note=debug?'Debug — '+(historySnapshot.coverage==='empty'?w.noMatches:''):valid&&historySnapshot.coverage==='empty'?w.noMatches:'';
+  const note=valid&&historySnapshot.coverage==='empty'?w.noMatches:'';
   const historyHref=season=>selected.base+'/history#club-history-season-'+season;
   const playerStatsHref=(id,season)=>'/players/'+id+'?view=stats'+(season?'#player-stats-season-'+season:'');
   const standingsHref=source=>'/competitions/'+source.division.toLowerCase()+'/standings?season='+source.season;
@@ -120,7 +120,8 @@
     escape(index?.divisions.get(source.division)?.name||source.division)+'</a>');
    if(source.opponent){
     const prefix=source.venue==='away'?'@ ':source.venue?'vs ':'';
-    details.push(prefix+escape(index?.clubs.get(source.opponent)?.primaryName||source.opponent));
+    const opponent=index?.clubs.get(source.opponent);
+    details.push(prefix+escape(opponent?.abbr||opponent?.compactName||opponent?.primaryName||source.opponent));
    }
    if(Number.isSafeInteger(source.season)&&source.season>0)
     details.push('<a class="app-world-standing-club-link app-history-season app-records-season-link" href="'+historyHref(source.season)+'">'+
@@ -136,7 +137,7 @@
   const seasonPlaceholder=(player=false)=>'<span class="app-history-season club-record-season-placeholder"'+
    (player?' data-record-placeholder="season"':'')+' aria-hidden="true">'+
    '<span>'+label('season')+' 1</span>'+bar+'</span>';
-  function card({key,value,sources,periods},position){
+  function card({key,value,sources},position){
    const first=sources[0];
    let amount='—';
    if(loading)amount='<span class="app-skeleton-bar"></span>';
@@ -150,8 +151,7 @@
    return '<article class="app-competition-stat-card"><h5 class="app-competition-stat-label">'+label(key)+'</h5>'+
     '<strong class="app-competition-stat-value">'+amount+'</strong>'+(loading?
      '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span>'+more+'</div>':
-    valid&&periods?.length?'<div class="club-records-sources"><a class="app-world-standing-club-link app-records-season-link" href="'+selected.base+'/history">'+
-     escape(w.season+' '+periods.join(', '))+'</a></div>':'')+'</article>';
+    '')+'</article>';
   }
   function playerCard({key,value,sources}){
    const holders=playerHolders(sources,clubKey),first=holders[0];

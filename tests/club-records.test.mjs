@@ -108,7 +108,7 @@ test('CLUB-RECORDS-01 linked evidence preserves season, all-time and tie context
  const verified=render({recordPeriod:'verified'});
  assert.match(verified,/href="\/competitions\/it-1\/standings\?season=1">4th<\/a>/);
  assert.match(verified,/href="\/competitions\/it-1\/standings\?season=1">IT-1<\/a>/);
- assert.match(verified,/href="\/clubs\/it\/17\/history">Season 1, 2<\/a>/);
+ assert.doesNotMatch(verified,/href="\/clubs\/it\/17\/history">Season 1, 2<\/a>/,'cumulative team totals do not repeat their season list');
  assert.match(verified,/href="\/players\/1\?view=stats">Season 1, 2<\/a>/);
  assert.match(verified,/href="\/matches\/15">3–0<\/a>/);
  const holders=records.playerHolders(records.select(snapshot.seasons,'verified').players[0].sources,'IT-17');

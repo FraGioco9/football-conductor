@@ -719,3 +719,20 @@ test('NAV-PERSIST-01 Competition History disposal releases dialogs, listeners an
  assert.equal(portal.length,2);assert.equal(scroll.style.overflow,'hidden');assert.equal(focused.length,count);
  next();assert.equal(scroll.style.overflow,'auto');assert.equal(listeners.size,0);
 });
+
+ test('DEBUG-SEASON-02: Competition History exposes only the archive without hiding Club Records',()=>{
+  const css=readFileSync(new URL('../assets/app.css',import.meta.url),'utf8');
+  assert.match(css,/#competition-panel-history #app-history-records,\s*#competition-panel-history \.app-history-dev-section:has\(>\.app-history-record-controls\)\{display:none!important\}/);
+ });
+
+ test('DEBUG-SEASON-02: domestic standings publish the same progress and player statistics atomically',()=>{
+  const start=client.indexOf('const statistics=readDebugCompetitionStatistics(season,definition.id,');
+  assert.ok(start>=0);
+  const end=client.indexOf('},contextRevision);',start);
+  assert.ok(end>start);
+  const publisher=client.slice(start,end);
+  assert.match(publisher,/\.\.\.progress/);
+  assert.match(publisher,/participants:division\.clubs,fixtures:fixtureData/);
+  assert.match(publisher,/statistics,status:"partial"/);
+  assert.doesNotMatch(publisher,/statistics:null/);
+ });

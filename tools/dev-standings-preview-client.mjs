@@ -1,6 +1,6 @@
 // DEV-only browser enhancement injected in memory by the loopback server.
 // This file must never be copied into a public artifact or loaded by public HTML.
-import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData, previewSeasonDivision } from "./dev-standings-preview-data.mjs";
+import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData, previewSeasonDivision, readDebugMatchProgress, readDebugCompetitionStatistics } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
 import { createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON } from "./dev-world-clock.mjs";
@@ -222,7 +222,7 @@ function historyIdentity(club,linked=true){
  const identity=historyNode("span","app-world-club-identity");
  const crest=historyNode("span","app-world-club-crest-placeholder");
  crest.dataset.clubCrest=club.countryId+"-"+club.clubId;crest.setAttribute("aria-hidden","true");
- const name=historyNode(linked?"a":"span",linked?"app-world-club-name app-world-standing-club-link":"app-world-club-name",club.primaryName);
+ const name=historyNode(linked?"a":"span",linked?"app-world-club-name app-world-standing-club-link":"app-world-club-name",club.abbr||club.compactName||club.primaryName);
  if(linked)name.href="/clubs/"+club.countryId.toLowerCase()+"/"+club.clubId+"/overview";
  identity.append(crest,name);return identity;
 }
@@ -823,11 +823,14 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
     // Complete all asynchronous preparation before touching the visible table.
     const [tbody,fixturesApi] = await Promise.all([waitForRows(),waitForFixturesApi()]);
     const contextRevision=window.fcCompetitionContext?.revision;
+    // The rankings and completed fixtures must use the same captured progress.
+    // Publishing null first can erase an already-populated Players view on refresh.
+    const statistics=readDebugCompetitionStatistics(season,definition.id,{...readDebugMatchProgress(sessionStorage),...progress});
     const publishContext=()=>window.fcCompetitionContextApi?.replaceSeasonData({
       season,rulesVersion:complete.rulesVersion,rulesSnapshot:complete.rulesSnapshot,
       participants:division.clubs,fixtures:fixtureData,
       results:fixtureData.filter(game=>game.homeGoals!==null&&game.awayGoals!==null),
-      statistics:null,status:"partial"
+      statistics,status:"partial"
     },contextRevision);
     // Delayed manifest/Fixtures responses must not commit data for an obsolete season.
     if(!isCurrent()||selectedSeason()!==season||debugSeason!==progress.season||matchdays!==progress.matchdays)return;

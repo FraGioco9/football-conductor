@@ -294,7 +294,7 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
   if(signal.aborted)return;
   hideVenueTooltip();
   const w=words();
-  host.querySelector('.app-player-matches-table').setAttribute('aria-label',debugPlayerSource()?({en:'Debug player matches',it:'Partite Debug del giocatore',de:'Debug-Spiele',es:'Partidos Debug',fr:'Matchs Debug'}[locale()]||'Debug player matches'):(tableTitles[locale()]||tableTitles.en));
+  host.querySelector('.app-player-matches-table').setAttribute('aria-label',debugPlayerSource()?({en:'Player matches',it:'Partite del giocatore',de:'Spiele des Spielers',es:'Partidos del jugador',fr:'Matchs du joueur'}[locale()]||'Player matches'):(tableTitles[locale()]||tableTitles.en));
   renderHeaders();
   const seasonValues=available?.seasons||[],competitionValues=available?.competitions||[];
   populate(competitionControl,competitionValues,competition,w.allCompetitions,key=>competitionName?.(key)||key,w.headers[1]);
@@ -317,7 +317,7 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
   }
   const filtered=filterPlayerMatches(items,season,competition);
   if(status==='error'||status==='unavailable'||filtered.length===0){
-   const debugUnavailable={en:'Debug: individual match evidence is unavailable.',it:'Debug: dati individuali delle partite non disponibili.',de:'Debug: individuelle Spieldaten nicht verfügbar.',es:'Debug: datos individuales de partidos no disponibles.',fr:'Debug : données individuelles des matchs indisponibles.'};
+   const debugUnavailable={en:'Individual match evidence is unavailable.',it:'Dati individuali delle partite non disponibili.',de:'Individuelle Spieldaten nicht verfügbar.',es:'Datos individuales de partidos no disponibles.',fr:'Données individuelles des matchs indisponibles.'};
    const message=status==='error'?w.error:status==='unavailable'?(debugSource()?(debugUnavailable[locale()]||debugUnavailable.en):w.unavailable):
     season==='all'&&competition==='all'?w.empty:w.filteredEmpty;
    tbody.replaceChildren();

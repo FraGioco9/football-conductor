@@ -161,9 +161,10 @@
    crest.dataset.clubCrest=record.clubKey;crest.setAttribute('aria-hidden','true');
    const match=record.clubKey.match(identity),club=context.seasonData.participants.find(c=>c.countryId+'-'+c.clubId===record.clubKey);
    const clubRoute=window.fcRoutesRegistry.buildRoute({kind:'club',country:match[1].toLowerCase(),id:match[2],view:'overview'});
-   const name=create('a',player?(record.name??'#'+record.playerId):record.clubName,'fc-dev-stats-team-name app-world-standing-club-link');
-   name.href=player?window.fcRoutesRegistry.buildRoute({kind:'player',id:record.playerId}):clubRoute;
-   if(player&&record.playerId>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true)name.href='/players/'+record.playerId+'?view=stats';
+   const shortClubName=club.abbr||club.compactName||club.primaryName||record.clubName;
+   const name=create('a',player?(record.name??'#'+record.playerId):shortClubName,'fc-dev-stats-team-name app-world-standing-club-link');
+   const protectedPlayer=player&&record.playerId>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+   name.href=protectedPlayer?'/players/'+record.playerId+'?view=stats':player?window.fcRoutesRegistry.buildRoute({kind:'player',id:record.playerId}):clubRoute;
    if(player){
     const portrait=create('span',undefined,'fc-dev-stats-player-portrait');
     // Only the player name is interactive.
@@ -176,7 +177,7 @@
     if(record.playerId>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true){portrait.dataset.portraitState='missing';}
     else{photo.src='/assets/players/portraits/'+record.playerId+'.webp';portrait.append(photo);}
     const label=create('span',undefined,'fc-dev-stats-player-label');
-    const clubLabel=create('a',club.primaryName,'fc-dev-stats-club-link');
+    const clubLabel=create('a',shortClubName,'fc-dev-stats-club-link');
     clubLabel.href=clubRoute;
     label.append(name,clubLabel);identityNode.append(portrait,label);
    }else identityNode.append(crest,name);

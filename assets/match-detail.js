@@ -533,7 +533,7 @@
   if(errorKind){
    root.dataset.matchLoad=errorKind==='missing'?'missing':'unavailable';
    const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:errorKind==='debug-not-yet'?
-    ({it:'Partita non ancora disponibile nella stagione Debug selezionata.',en:'Match not yet available in the selected Debug season.',de:'Spiel in der gewählten Debug-Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada Debug seleccionada.',fr:'Match pas encore disponible dans la saison Debug sélectionnée.'}[lang()]):tr.error}
+    ({it:'Partita non ancora disponibile nella stagione selezionata.',en:'Match not yet available in the selected season.',de:'Spiel in der gewählten Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada seleccionada.',fr:'Match pas encore disponible dans la saison sélectionnée.'}[lang()]):tr.error}
    renderBroadcastContext(tr);document.title=tr.match+' — Football Conductor';return;
   }
   const pitch=find('[data-match-pitch]');if(pitch)pitch.setAttribute('aria-label',tr.pitch);
