@@ -18,10 +18,10 @@ const NEW_PINS=Object.freeze({
     "compact-dark": "36847bf871ba3e3de70dffddd7a7a53e1ae0eb91"
   },
   "BR-1": {
-    "primary": "c767da67192ea0835c4b922d310171204deb7083",
-    "primary-dark": "910b5c41f31c6a5b1a9e09bd85187d791007c996",
-    "compact": "0d41ec484b6f6ef61e6d579c5283f25457804140",
-    "compact-dark": "4b74f369362b712e91567acf7be422a3264e4b4b"
+    "primary": "6d20c73bc19123a368e9e1898f5910bb7cfd70e0",
+    "primary-dark": "c84e043b387160be6344c6d39e614588b8094489",
+    "compact": "48962a04d691abc41db507d0a4b2a0d78f68d436",
+    "compact-dark": "5278cd5ce9f257544773e857d134706c642255ea"
   },
   "PT-2": {
     "primary": "82860962451237dc4ef4ad38a59c085a641d5c12",
