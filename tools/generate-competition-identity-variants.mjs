@@ -70,8 +70,8 @@ const provenance={
     "sourceSha256": "dae3f28840bed51cc908c6128bd067bbdd56538863cbe9fb6410587f564973f5"
   },
   "IT-2": {
-    "blob": "b0e3da4ecbb1dd45b9e338b122736031b6750630",
-    "primarySha256": "dce90ea385530913c8bfb335a7046ac2e223fa85901a0e5063036f36fdd945e4",
+    "blob": "9cb420e8a5d68f9024849718e9b4d4096e2c72a6",
+    "primarySha256": "bfa72687ccaf18c6da143e9d083b45eebabe73424d58ba94a08e018eb93b8aaf",
     "sourceSha256": "66bdd8b63174c60ee59cf9d892980998895ddae6f07f3a30e536ee30c57a4f5f"
   },
   "ES-1": {
