@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {uniformSoloCarryAttributes} from '../src/solo-carry-attribute-calibration.mjs';
 import {nativeSprintShoeApproachTarget,nativeCarryShoesOutsideBallLane,nativeCarryShoesClearOfBall,nativeCarryContactReleaseTargets,advanceD01LiveShoeGait,soloCarryTwoFootPositions,selectNativeCarryStridePhase,nativeShoeContactProfile,summarizeNativeFootTransition,hasExclusiveNativeShoeStart} from '../src/rapier-foot-contact-bridge.mjs';
-import {planNativeCarryTouch} from '../src/isolated-dribble-touches.mjs';
+import {planNativeCarryTouch,nativeOpposedCarryBearing} from '../src/isolated-dribble-touches.mjs';
 import {planNativeSprintRollingTorque,planNativeCarryPhaseImpulse,advanceSoloCarryPhase,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,planNativeOpenCarryMotion,hasNativeOpenCarrySpace,nearestNativeCarryOpponent,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from '../src/solo-carry-phases.mjs';
 
 test('ME-01-QA U-01C: distant opposition shares reference movement and selected carry impulse',()=>{
@@ -22,7 +22,11 @@ test('ME-01-QA U-01C: distant opposition shares reference movement and selected 
   const near={...opponent,x:ball.x+dir*3};
   assert.equal(hasNativeOpenCarrySpace(ball,near),false);
   assert.equal(planNativeOpenCarryMotion({player,ball,velocity,opponent:near,attackPolarity}),null);
-  assert.equal(planNativeCarryTouch({attacker:player,attackingSide:team,defender:near,ballPosition:ball,ballVelocity:velocity,phase,attackPolarity}).phaseProposal,undefined);
+  // A near opponent changes only the bearing, never the rolling-touch law.
+  const opposed=planNativeCarryTouch({attacker:player,attackingSide:team,defender:near,ballPosition:ball,ballVelocity:velocity,phase,attackPolarity});
+  const {angle,threatening}=nativeOpposedCarryBearing(ball,team,near,attackPolarity);
+  assert.equal(threatening,true);assert.notEqual(angle,0);
+  assert.deepEqual(opposed.phaseProposal,planNativeCarryPhaseImpulse({phase,player,attackingSide:team,ballVelocity:velocity,ballPosition:ball,attackPolarity,unit:{x:dir*Math.cos(angle),y:Math.sin(angle)}}));
  }
 });
 

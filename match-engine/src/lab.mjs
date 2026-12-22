@@ -56,7 +56,7 @@ function recordPerformedActions(){
  let records=delta;
  if(delta.some(r=>r.kind==='revision')){
   const snapshot=activeLab.canonicalActionJournalSnapshot();
-  records=[...snapshot.actions,...snapshot.records.filter(r=>r.kind==='evidence'&&r.source==='native-sole-brake')];
+  records=[...snapshot.actions,...snapshot.records.filter(r=>r.kind==='evidence')];
   performedActionKeys.clear();tbody.replaceChildren();
  }
  const events=projectCanonicalLabActions(records,ids);

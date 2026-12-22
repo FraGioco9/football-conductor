@@ -74,6 +74,20 @@ export function planNativeDefense({player,ball,velocity,opponents,owner,primary=
   mode:close?'close-down':'contain',decisionOnly:true,officialPossession:false});
 }
 
+// Two opponents chest to chest with a loose ball between them cannot both
+// reach it. The one farther from the ball eases back to a containing stance,
+// leaving room for a real touch by the nearer one. Movement only. A ball in
+// the air is contested by jumping, so nobody gives way under it.
+const LOOSE_BALL_CONTEST_GAP_M=1.15,LOOSE_BALL_CONTAIN_M=1.0,LOOSE_BALL_GROUND_HEIGHT_M=0.5;
+export function nativeLooseBallYieldTarget(player,rival,ball){
+ if(!player||!rival||ball.z>LOOSE_BALL_GROUND_HEIGHT_M)return null;
+ const px=player.x-ball.x,py=player.y-ball.y,rx=rival.x-ball.x,ry=rival.y-ball.y;
+ const own=Math.hypot(px,py),other=Math.hypot(rx,ry);
+ if(Math.hypot(player.x-rival.x,player.y-rival.y)>LOOSE_BALL_CONTEST_GAP_M||own<0.05||
+    px*rx+py*ry>-0.5*own*other||own<other||own===other&&player.id<rival.id)return null;
+ return Object.freeze({x:ball.x+px/own*LOOSE_BALL_CONTAIN_M,y:ball.y+py/own*LOOSE_BALL_CONTAIN_M});
+}
+
 export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
@@ -94,12 +108,13 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const owner=control?.kind==='controlled'?players.find(p=>p.id===control.playerId):null;
   const runner=own.find(p=>p.id===owner?.id)??own[0],dir=attackDirection(team,attackPolarity);
   const rivalNear=owner?owner.team!==team:!!rival&&gap(rival)<=1.15&&gap(rival)+0.15<gap(runner);
+  const yieldTarget=owner?null:nativeLooseBallYieldTarget(runner,rival,ball);
   const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
-   target:target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
+   target:yieldTarget?target(yieldTarget.x,yieldTarget.y):target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
   const reserved=[result[runner.id].target],coveredReceivers=[];
   for(const p of own.filter(p=>p.id!==runner.id)){
    if(defending){

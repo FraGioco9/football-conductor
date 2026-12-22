@@ -244,7 +244,7 @@ test('the LAB menu, transport and every action family run in real DEV Chrome',
    assert.equal(new Set(actionLog.carry.map(x=>x.tick+'|'+x.player+'|'+x.action)).size,actionLog.carry.length);
   assert.deepEqual(actionLog.start,[]);assert.equal(actionLog.options.length,3);
   assert.ok(actionLog.all.some(x=>x.action==='pass'));
-  assert.ok(actionLog.all.every(x=>x.canonicalId&&x.recordKind==='action'&&x.recognitionTick>=x.tick),'modern Actions must consume confirmed canonical engine records');
+  assert.ok(actionLog.all.every(x=>x.canonicalId&&['action','evidence'].includes(x.recordKind)&&x.recognitionTick>=x.tick),'modern Actions must consume confirmed canonical engine records');
   assert.equal(new Set(actionLog.all.map(x=>x.canonicalId)).size,actionLog.all.length);
   assert.ok(actionLog.all.some(x=>x.action==='receiving-contact'));
   assert.ok(actionLog.all.every(x=>actionLog.options.includes(x.player)&&x.tick>0));

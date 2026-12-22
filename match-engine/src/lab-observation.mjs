@@ -61,17 +61,34 @@ export function carryRunwayFinished(frame){
  return frame?.scenarioId==='carry-solo'&&!!frame.refereeEvidence?.lastEvent;
 }
 
+// Observed attempts and touches that are listed but never counted as actions.
+const touchLabels=Object.freeze({left:'Foot',right:'Foot',unspecified:'Foot','lower-leg':'Leg',head:'Head',chest:'Chest',
+ foot:'Raised foot','aerial-control':'Body',trunk:'Body'});
+const restartLabels=Object.freeze({kickoff:'Kick-off','throw-in':'Throw-in',corner:'Corner','goal-kick':'Goal kick'});
+function evidenceRow(r){
+ switch(r.source){
+  case 'native-sole-brake':return ['brake','Brake · Sole contact'];
+  case 'native-slide-start':return ['sliding-tackle-attempt','Sliding tackle attempt'];
+  case 'native-aerial-jump':return ['jump','Jump'];
+  case 'native-keeper-maneuver':return r.technique==='challenge'?['keeper-challenge','Keeper challenge']:null;
+  case 'native-restart-take':return ['restart-'+r.restartType,restartLabels[r.restartType]??'Restart'];
+  case 'native-ball-touch':return r.surface==='glove'?['parry','Parry']:['ball-contact','Ball contact · '+(touchLabels[r.surface]??'Body')];
+  default:return null;
+ }
+}
+
 // Presentation-only aliases of the shared engine journal. No inference,
 // deduplication by player/tick, or scene-specific classification here.
 export function projectCanonicalLabActions(records,ids){
  const labels={carry:'Carry',pass:'Pass',cross:'Cross',reception:'First touch',shot:'Shot',clearance:'Clearance',
   tackle:'Tackle',interception:'Interception',block:'Block','shoulder-challenge':'Shoulder challenge',
   dive:'Dive','high-claim':'High claim',catch:'Catch',punch:'Punch',parry:'Parry','keeper-distribution':'Keeper distribution',feint:'Feint'};
- return Object.freeze(records.filter(r=>ids.includes(r.actorId)&&(r.kind==='action'||r.kind==='evidence'&&r.source==='native-sole-brake')).map(r=>{
-  // Preserve the already accepted Brake diagnostic row, explicitly not a
-  // counted canonical action. The journal and all action counters exclude it.
-  let kind=r.kind==='evidence'?'brake':r.type.toLowerCase().replaceAll('_','-'),label=labels[kind]??kind;
-  if(kind==='brake')label='Brake · Sole contact';
+ return Object.freeze(records.filter(r=>ids.includes(r.actorId)&&(r.kind==='action'||r.kind==='evidence'&&evidenceRow(r))).map(r=>{
+  // Diagnostic rows are explicitly not counted canonical actions. The
+  // journal and all action counters exclude them.
+  const evidence=r.kind==='evidence'?evidenceRow(r):null;
+  let kind=evidence?.[0]??r.type.toLowerCase().replaceAll('_','-'),label=evidence?.[1]??labels[kind]??kind;
+  if(evidence);
   else if(kind==='carry')label=carryPhaseLabel(r.carryPhase);
   else if(r.technique==='header'){label='Header · '+label;kind='header-'+kind;}
   else if(r.technique==='volley'){label='Volley';kind='volley';}

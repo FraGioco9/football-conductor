@@ -331,6 +331,7 @@ export function createControlledActionLab(RAPIER,id,{
    if(action?.action==='pass'&&interceptionAudit.phase==='ready')interceptionAudit=Object.freeze({...interceptionAudit,phase:'flight',passTick:physics.tick,passDistanceM:action.passTarget.distanceM});
    else if(action?.action==='interception'&&interceptionAudit.phase==='flight')interceptionAudit=Object.freeze({...interceptionAudit,phase:'intercepted',interceptionTick:physics.tick,actorId:action.playerId});
    else if(action?.action==='carry'&&interceptionAudit.phase==='intercepted')interceptionAudit=Object.freeze({...interceptionAudit,phase:'collected',carryTick:physics.tick});
+   else if(canonicalBehaviorProfile!==null&&interceptionAudit.phase==='flight'&&starts.includes((shotSide==='home'?'away':'home')+'-2'))interceptionAudit=Object.freeze({...interceptionAudit,phase:'intercepted',interceptionTick:physics.tick,actorId:(shotSide==='home'?'away':'home')+'-2',deflected:true});
    else if(interceptionAudit.phase==='flight'&&starts.includes(shotSide+'-9'))interceptionAudit=Object.freeze({...interceptionAudit,phase:'received',recipientTick:physics.tick});
   }
   if(sharedLockedCarry&&

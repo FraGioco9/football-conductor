@@ -277,7 +277,10 @@ test('UME-02 same native contact selector for pair, overload and full participan
  for(const activePlayerIds of sets){
   const action=selectUniformAutonomousContactAction({...source,activePlayerIds});
   assert.equal(action?.action,'carry');assert.equal(action.decisionContext.smallSidedChoice.selected,'carry');
-  assert.ok(action.decisionContext.nativeCarryTouch);assert.ok(Math.hypot(...Object.values(action.impulseNs))<=0.42+1e-9);
+  // The impulse is the shared rolling-touch proposal, within its own budget.
+  const touch=action.decisionContext.nativeCarryTouch;assert.ok(touch);
+  assert.deepEqual(action.impulseNs,touch.phaseProposal.impulseNs);
+  assert.ok(Math.hypot(...Object.values(action.impulseNs))<={control:1.10,moderate:1.50,sprint:2.55}[touch.carryPhase]+1e-9);
   assert.equal(selectUniformAutonomousContactAction({...source,activePlayerIds,contactStarted:[],contactActive:[]}),null);
   assert.equal(selectUniformAutonomousContactAction({...source,activePlayerIds,contactActive:['home-10','away-2']}),null);
  }

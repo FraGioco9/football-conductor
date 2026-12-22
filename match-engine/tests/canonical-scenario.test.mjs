@@ -231,9 +231,9 @@ async function auditUNI02FullFieldAerial(){
   return {index:i,baseline:a[i]??null,modern:b[i]??null};
  };
  for(const side of ['home','away']){
-  const descriptor=describeModernScenario('full-field-native',{side,variantIndex:5});
+  const descriptor=describeModernScenario('full-field-native',{side,variantIndex:26});
   let baseline,modern;
-  const fixture=smallSidedSetup('full-field-native',side,INITIAL_PLAYERS,{variantIndex:5});
+  const fixture=smallSidedSetup('full-field-native',side,INITIAL_PLAYERS,{variantIndex:26});
   const counts=Object.fromEntries(['baseline','modern'].map(name=>[name,{states:0,aerial:0,
    proposedAerial:0,selectedAerial:0,nonSelectedAerial:0,unmatchedReceipts:0,
    firstAerial:null,firstSelected:null,maxZ:null,actions:[]}])) ;
@@ -293,7 +293,7 @@ async function auditUNI02FullFieldAerial(){
      if(liveModern){priorPlans.modern=observePlans(modern,y,true);modern.step();}
     }
    }
-   console.log('UNI02_TRACE_AUDIT_FULL_FIELD '+JSON.stringify({side,variantIndex:5,counts,firstDifference,
+   console.log('UNI02_TRACE_AUDIT_FULL_FIELD '+JSON.stringify({side,variantIndex:26,counts,firstDifference,
     independentWorldMatches:0}));
    coverage.push({side,baseline:counts.baseline.aerial,baselineSelected:counts.baseline.selectedAerial,
     baselineProposed:counts.baseline.proposedAerial,baselineFirstTick:counts.baseline.firstSelected?.tick,
@@ -301,24 +301,23 @@ async function auditUNI02FullFieldAerial(){
     firstBallDifference:firstDifference.ball?.tick});
   }finally{baseline?.dispose();modern?.dispose();}
  }
- // Preserve the certified UNI-01 actual selected witnesses at variant 5.
+ // Preserve the certified UNI-01 actual selected witnesses.
+ // ME01-F step 2 (#1112): moved from variant 5, whose first pass is now
+ // controlled on the ground, to variant 26, which has them on both sides.
  // Owner-approved contextual Motion legitimately changes the modern
  // trajectory; absence here is reported, not converted into a witness.
  // Modern positive coverage is independently mandatory over all variants.
  assert.equal(coverage.length,2);
  for(const row of coverage){
   assert.ok(row.baseline>0,row.side+' historical full-field aerial witness required');
-  // ME01-F step 1 (#1112): the away world is unchanged until home-11 really
-  // controls the ball with the chest (tick 222) and then goes after it,
-  // which adds one aerial-approach tick to the former 142.
-  const expected=row.side==='home'?20:143;
+  const expected=row.side==='home'?101:141;
   assert.equal(row.baseline,expected,row.side+' preserve historical aerial receipts');
   assert.equal(row.baselineProposed,expected,row.side+' preserve historical aerial proposals');
   assert.equal(row.baselineSelected,expected,row.side+' preserve historical selected targets');
-  assert.equal(row.baselineFirstTick,row.side==='home'?343:81);
-  assert.equal(row.firstBallDifference,42,row.side+' approved contextual first-touch divergence');
+  assert.equal(row.baselineFirstTick,row.side==='home'?103:76);
+  assert.equal(row.firstBallDifference,row.side==='home'?38:41,row.side+' approved contextual first-touch divergence');
  }
- console.log('UNI02_VARIANT5_DISPOSITION '+JSON.stringify({coverage,historicalSelected:163,
+ console.log('UNI02_VARIANT26_DISPOSITION '+JSON.stringify({coverage,historicalSelected:242,
   modernCoverageRequiredIn:'UNI02_FULL_FIELD_AERIAL_MATRIX',independentWorldMatches:0}));
 }
 

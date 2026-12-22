@@ -23,7 +23,8 @@ export function nativeLabFundamentalMask({id=null,collective=false,interceptionS
  if(id==='header-pair')return createNativeFundamentalMask(['cross','header','header-shot','header-pass','header-clearance']);
  if(id==='chest-control')return createNativeFundamentalMask(['cross','aerial-control','carry']);
  if(id==='aerial-foot-control')return createNativeFundamentalMask(['aerial-control','carry']);
- if(id==='aerial-duel')return createNativeFundamentalMask(['header','header-shot','header-pass','header-clearance']);
+ // Once headed and on the ground, the ball is collected like any other.
+ if(id==='aerial-duel')return createNativeFundamentalMask(['header','header-shot','header-pass','header-clearance','carry']);
  if(id==='volley-solo')return createNativeFundamentalMask(['cross','volley']);
  if(['lofted-pass','lofted-short','lofted-switch'].includes(id))return createNativeFundamentalMask(['pass','reception','aerial-control','carry']);
  if(['keeper-high-cross','keeper-high-intercept'].includes(id))return createNativeFundamentalMask(['cross','save','pass','clearance']);
