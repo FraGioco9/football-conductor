@@ -7,7 +7,7 @@
  * process OUTSIDE the same source tree. Source files, DEV approval and a
  * self-declared manifest are not authorization for Production.
  *
- * DEV may reuse the immutable already-owner-approved #722/PR #730 snapshot;
+ * DEV may reuse the immutable owner-approved #722/PR #730 and #1119/PR #1125 snapshots;
  * new portraits and Production still require the independent target gate.
  * Never read D1, an HTTP API or a mutable "latest" approval at build time.
  */
@@ -38,7 +38,7 @@ export function approvedPortraitPaths(sourceRoot,{target='unreleased',expectedMa
  }
  if(!targets.has(target))throw Error('Unknown portrait release target');
  if(target==='dev-preview'&&expectedManifestSha256===null){
-  // Reuse the 26 approved/published DEV faces; never infer approval from new files.
+  // Reuse only the owner-approved DEV faces; never infer approval from new files.
   // Snapshot hash integrity fails closed if any previously approved file drifts.
   const files=new Set();
   for(const [id,sha] of Object.entries(approvedDevPortraitSha256)){
