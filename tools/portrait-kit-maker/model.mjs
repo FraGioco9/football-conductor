@@ -6,6 +6,7 @@ const rows = {
   notice: ['Prova — nessun dato di gioco viene salvato.', 'Prototype — no game data is saved.', 'Prototyp — keine Spieldaten werden gespeichert.', 'Prototype — aucune donnée de jeu enregistrée.', 'Prototipo — no se guardan datos del juego.'],
   language: ['Lingua', 'Language', 'Sprache', 'Langue', 'Idioma'], theme: ['Chiaro / Scuro', 'Light / Dark', 'Hell / Dunkel', 'Clair / Sombre', 'Claro / Oscuro'],
   country: ['Paese', 'Country', 'Land', 'Pays', 'País'], club: ['Club', 'Club', 'Verein', 'Club', 'Club'],
+  competition: ['Patch competizione (manica)', 'Competition patch (sleeve)', 'Wettbewerbs-Patch (Ärmel)', 'Badge de compétition (manche)', 'Parche de competición (manga)'], noPatch: ['Nessuna patch', 'No patch', 'Kein Patch', 'Aucun badge', 'Sin parche'],
   player: ['Giocatore', 'Player', 'Spieler', 'Joueur', 'Jugador'], kits: ['Divise', 'Kits', 'Trikots', 'Tenues', 'Equipaciones'],
   preview: ['Anteprima', 'Preview', 'Vorschau', 'Aperçu', 'Vista previa'], controls: ['Controlli', 'Controls', 'Steuerung', 'Réglages', 'Controles'],
   home: ['Casa', 'Home', 'Heim', 'Domicile', 'Local'], away: ['Trasferta', 'Away', 'Auswärts', 'Extérieur', 'Visitante'],
@@ -76,7 +77,9 @@ export function createState(club) {
     similar: slot => ['home', 'away'].includes(slot) && kits.home.primary === kits.away.primary
   });
 }
-// Editor fields -> the options understood by renderKit (the crest image is added by the page).
+// The patches a club can wear: the leagues of its country and the two international cups. null = no patch.
+export const patchChoices = (club, competitions) => [...competitions.filter(c => c.id.startsWith(club.countryId + '-')), ...competitions.filter(c => c.id.startsWith('int-'))].map(c => c.id).concat(null);
+// Editor fields -> the options understood by renderKit (the crest and patch images are added by the page).
 export const toRender = kit => ({
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.edges, cuffs: kit.edges,

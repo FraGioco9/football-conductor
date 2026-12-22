@@ -480,20 +480,40 @@ function prepare(photo) {
   return result;
 }
 
-// Garment coordinates around a badge, without the average slant of the cloth under it.
-function upright(s, cloth, u0, v0, size, tall) {
-  const under = cloth.filter(i => !s.part[i] && s.U[i] >= u0 && s.U[i] <= u0 + size && s.V[i] >= v0 && s.V[i] <= v0 + tall), n = under.length || 1;
-  let mx = 0, my = 0; for (const i of under) { mx += i % s.w / n; my += Math.floor(i / s.w) / n; }
+// Garment coordinates around a badge, without the average slant of the cloth under it. The badge stays square
+// to the cloth it sits on: to the body on the chest, to the arm on a sleeve.
+function upright(s, cloth, part, u0, v0, size, tall) {
+  const { ax, ay } = part ? s.sleeves[part < 0 ? 0 : 1] : { ax: 0, ay: 1 };
+  const across = i => { const x = i % s.w; return ay * x - ax * (i - x) / s.w; }, along = i => { const x = i % s.w; return ax * x + ay * (i - x) / s.w; };
+  const under = cloth.filter(i => s.part[i] === part && s.U[i] >= u0 && s.U[i] <= u0 + size && s.V[i] >= v0 && s.V[i] <= v0 + tall), n = under.length || 1;
+  let mx = 0, my = 0; for (const i of under) { mx += across(i) / n; my += along(i) / n; }
   let xx = 0, xy = 0, yy = 0, ux = 0, uy = 0, vx = 0, vy = 0;
   for (const i of under) {
-    const x = i % s.w - mx, y = Math.floor(i / s.w) - my;
+    const x = across(i) - mx, y = along(i) - my;
     xx += x * x; xy += x * y; yy += y * y; ux += s.U[i] * x; uy += s.U[i] * y; vx += s.V[i] * x; vy += s.V[i] * y;
   }
   const det = xx * yy - xy * xy || 1, lean = (uy * xx - ux * xy) / det, slope = (vx * yy - vy * xy) / det;
-  return i => ({ u: s.U[i] - lean * (Math.floor(i / s.w) - my), v: s.V[i] - slope * (i % s.w - mx) });
+  return i => ({ u: s.U[i] - lean * (along(i) - my), v: s.V[i] - slope * (across(i) - mx) });
 }
-export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsSide: null, crest: null });
-// kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest.
+// Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
+function badge(s, cloth, lay, part, art, u, v, size) {
+  const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = upright(s, cloth, part, u0, v0, size, tall);
+  for (const i of cloth) {
+    if (s.part[i] !== part) continue;
+    const at = level(i), x = (at.u - u0) / size * art.width - 0.5, y = (at.v - v0) / tall * art.height - 0.5;
+    if (x < -1 || y < -1 || x > art.width || y > art.height) continue;
+    const fx = Math.floor(x), fy = Math.floor(y), sum = [0, 0, 0, 0];
+    for (let q = 0; q < 4; q++) {
+      const px = fx + (q & 1), py = fy + (q >> 1); if (px < 0 || py < 0 || px >= art.width || py >= art.height) continue;
+      const k = (py * art.width + px) * 4, share = (q & 1 ? x - fx : 1 - x + fx) * (q >> 1 ? y - fy : 1 - y + fy) * art.data[k + 3] / 255;
+      sum[3] += share; for (let c = 0; c < 3; c++) sum[c] += art.data[k + c] * share;
+    }
+    if (sum[3] > 0) lay(i, sum.slice(0, 3).map(value => value / sum[3]), sum[3]);
+  }
+}
+export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsSide: null, crest: null, patch: null });
+// kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest;
+// kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
@@ -501,7 +521,7 @@ export function renderKit(photo, kit) {
   if (![3, 5, 7, 9, 11].includes(kit.stripes) || !(kit.width >= 15 && kit.width <= 85)) throw Error('Invalid pattern size');
   const optional = value => value && parse(value), one = parse(kit.primary), two = parse(kit.secondary);
   const arms = kit.sleeves === 'pattern' ? null : parse(kit.sleeves), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem);
-  const pants = optional(kit.shorts), stripe = optional(kit.shortsSide), crest = kit.crest;
+  const pants = optional(kit.shorts), stripe = optional(kit.shortsSide), { crest, patch } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, paint } = prepare(photo);
   const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft);
   const lay = (i, colour, share) => {
@@ -525,24 +545,10 @@ export function renderKit(photo, kit) {
     if (!photo.shirt[a] || !photo.shirt[b] || s.part[a] === s.part[b]) continue;
     for (let c = 0; c < 3; c++) { const from = paint[a * 3 + c], to = paint[b * 3 + c]; for (let x = x0 - 1; x <= x0 + 2; x++) { const t = smooth(-1.5, 1.5, x - line); paint[(row + x) * 3 + c] = from * (1 - t) + to * t; } }
   }
-  if (crest) {
-    // Wide and tall crests cover the same area, as on real shirts.
-    const size = s.half * 0.5 * Math.sqrt(crest.width / crest.height), tall = size * crest.height / crest.width, u0 = s.half * 0.52 - size / 2, v0 = -s.length * 0.72 - tall / 2;
-    // The cloth slants over the chest: take that slant out, so the crest stands upright and keeps only the curve and the folds.
-    const level = upright(s, cloth, u0, v0, size, tall);
-    for (const i of cloth) {
-      if (s.part[i]) continue;
-      const { u, v } = level(i), x = (u - u0) / size * crest.width - 0.5, y = (v - v0) / tall * crest.height - 0.5;
-      if (x < -1 || y < -1 || x > crest.width || y > crest.height) continue;
-      const fx = Math.floor(x), fy = Math.floor(y), sum = [0, 0, 0, 0];
-      for (let q = 0; q < 4; q++) {
-        const px = fx + (q & 1), py = fy + (q >> 1); if (px < 0 || py < 0 || px >= crest.width || py >= crest.height) continue;
-        const k = (py * crest.width + px) * 4, share = (q & 1 ? x - fx : 1 - x + fx) * (q >> 1 ? y - fy : 1 - y + fy) * crest.data[k + 3] / 255;
-        sum[3] += share; for (let c = 0; c < 3; c++) sum[c] += crest.data[k + c] * share;
-      }
-      if (sum[3] > 0) lay(i, sum.slice(0, 3).map(v => v / sum[3]), sum[3]);
-    }
-  }
+  // Wide and tall crests cover the same area, as on real shirts.
+  if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, s.half * 0.5 * Math.sqrt(crest.width / crest.height));
+  // A little to the outside of the arm, so the seam of the shoulder never cuts the patch.
+  if (patch) badge(s, cloth, lay, -1, patch, -s.sleeves[0].half * 0.26, -s.sleeves[0].length * 0.43, Math.min(s.half * 0.3, s.sleeves[0].half * 0.9));
   if (collar || cuffs || hem) for (const i of cloth) {
     if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
     if (cuffs) lay(i, cuffs, soft(w * 0.022 - s.cuff[i]));

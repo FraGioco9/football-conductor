@@ -1,12 +1,12 @@
-import { PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languageNames, languages, neutrals, palette, sleevesStyle, toRender, translate } from './model.mjs';
+import { PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languageNames, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './model.mjs';
 /* global portraitKitEngine */
 const $ = id => document.getElementById(id);
-const { clubs, crests, photos } = JSON.parse($('kit-data').textContent);
+const { clubs, crests, competitions, photos } = JSON.parse($('kit-data').textContent);
 // Club numbers restart in every country.
 const crestId = c => c.countryId + '-' + c.clubId;
 const countries = [...new Set(clubs.map(c => c.countryId))];
 let lang = 'it', slot = 'home', openSection = 'shirt', player = photos[0].id, club = clubs.find(c => c.countryId === 'IT' && crests[crestId(c)]) || clubs[0];
-let state = createState(club);
+let state = createState(club), patch = club.league;
 const t = key => translate(lang, key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
 
@@ -43,7 +43,7 @@ function usePage() {
   busy = false; draw();
 }
 
-let busy = false, again = false, ticket = 0, crestCache = {};
+let busy = false, again = false, ticket = 0, artCache = {};
 async function pixelsOf(src, width, height) {
   const img = new Image(); img.src = src; await img.decode();
   const canvas = element('canvas'); canvas.width = width || img.naturalWidth; canvas.height = height || img.naturalHeight;
@@ -82,8 +82,11 @@ async function draw() {
   if (status[player] !== 'ready') { show('loading'); load(player); return; }
   if (busy) { again = true; return; }
   busy = true;
-  const wanted = { ...toRender(kit), crest: null }, art = crests[crestId(club)];
-  if (art) { try { const { data, width, height } = crestCache[crestId(club)] ??= await pixelsOf(art); wanted.crest = { data, width, height }; } catch { /* The shirt is still shown without its crest. */ } }
+  const wanted = toRender(kit), art = { crest: crests[crestId(club)], patch: competitions.find(c => c.id === patch)?.src };
+  for (const [name, src] of Object.entries(art)) {
+    if (!src) continue;
+    try { const { data, width, height } = artCache[src] ??= await pixelsOf(src); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
+  }
   post({ type: 'draw', id: player, kit: wanted, ticket: ++ticket });
 }
 
@@ -201,17 +204,18 @@ function refresh() {
   $('portrait').setAttribute('aria-label', t('player') + ' ' + player + ' — ' + club.primaryName + ' — ' + t(slot));
   draw();
 }
-function selectClub(next) { club = next; state = createState(club); buildClubs(); buildFields(); refresh(); }
+function selectClub(next) { club = next; state = createState(club); patch = club.league; buildClubs(); buildFields(); refresh(); }
 function buildClubs() {
   closeDropdown();
   const byName = id => clubs.filter(c => c.countryId === id).sort((a, b) => a.primaryName.localeCompare(b.primaryName));
   $('country-host').replaceChildren(dropdown('country', 'country-label', countries, club.countryId, t, v => { selectClub(byName(v)[0]); $('country').focus({ preventScroll: true }); }));
   $('club-host').replaceChildren(dropdown('club', 'club-label', byName(club.countryId), club, c => c.primaryName, v => { selectClub(v); $('club').focus({ preventScroll: true }); }));
+  $('competition-host').replaceChildren(dropdown('competition', 'competition-label', patchChoices(club, competitions), patch, id => competitions.find(c => c.id === id)?.name ?? t('noPatch'), v => { patch = v; refresh(); }));
 }
 function translatePage() {
   document.documentElement.lang = lang; document.querySelector('h1').textContent = t('title'); document.title = 'Football Conductor — ' + t('title');
   for (const id of ['notice', 'theme', 'create', 'remove', 'reset', 'download']) $(id).textContent = t(id);
-  for (const id of ['language', 'country', 'club']) $(id + '-label').textContent = t(id);
+  for (const id of ['language', 'country', 'club', 'competition']) $(id + '-label').textContent = t(id);
   $('slots').setAttribute('aria-label', t('kits')); $('players').setAttribute('aria-label', t('player'));
   document.querySelector('.preview').setAttribute('aria-label', t('preview')); document.querySelector('.controls').setAttribute('aria-label', t('controls'));
   for (const b of $('slots').children) b.textContent = t(b.dataset.slot);
