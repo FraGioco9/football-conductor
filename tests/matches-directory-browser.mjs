@@ -68,8 +68,16 @@ export async function verifyMatchesDirectory(browser){
    assert(measured.length>0&&measured.every(({alignment,gap})=>alignment==='last baseline'&&
     gap!==null&&Math.abs(gap)<=1.5),'competition and round text bottoms align at '+width+'px: '+JSON.stringify(measured));
   };
+  // Small screens keep the three filters behind one button beside the title.
+  const openFilters=async target=>{
+   const toggle=target.locator('#md-filter-toggle');
+   if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+  };
   for(const width of widths){
    await page.setViewportSize({width,height:800});
+   assert.equal(await page.locator('#md-filter-toggle').isVisible(),width<=540||!await page.locator('#md-current').isVisible(),'filter button only where the filters fold '+width);
+   if(width<=540&&await page.locator('#md-filter-toggle').getAttribute('aria-expanded')==='false')assert(!await page.locator('#md-filters').isVisible(),'filters start folded '+width);
+   await openFilters(page);
    assert.equal(await page.locator('#md-list').getAttribute('aria-busy'),'true');
    assert.equal(await page.locator('#md-list > *').count(),0,'no guessed competition or fixture rows '+width);
    assert.equal(await page.locator('#md-status').textContent(),'');
@@ -126,21 +134,24 @@ export async function verifyMatchesDirectory(browser){
    if(width<=540){
     const controls=await page.locator('.md-controls:not(.md-filters)').boundingBox();
     const season=await page.locator('#md-season').boundingBox();
-    const current=await page.locator('#md-current').boundingBox();
+    const current=await page.locator('#md-current-compact').boundingBox();
     const heading=await page.locator('#md-list h2').first().boundingBox();
     const firstRow=await page.locator('#md-list .md-row').first().boundingBox();
     const rowFont=await page.locator('#md-list .md-row').first().evaluate(row=>parseFloat(getComputedStyle(row).fontSize));
     assert(Math.abs(season.x-controls.x)<2,'season starts at content edge '+width);
     assert(Math.abs(next.x+next.width-(controls.x+controls.width))<2,'day navigation fills the remaining width '+width);
     assert(current.width<controls.width,'current day stays content-sized on mobile '+width);
-    assert(Math.abs(current.x+current.width/2-controls.x-controls.width/2)<2,'current day button stays centered '+width);
-    assert.equal(await page.locator('#md-current').evaluate(button=>getComputedStyle(button).textAlign),'center');
+    const title=await page.locator('#md-title').boundingBox(),toggle=await page.locator('#md-filter-toggle').boundingBox();
+    assert(!await page.locator('#md-current').isVisible(),'one current-day button at a time '+width);
+    assert(title.x+title.width<=current.x&&current.x+current.width<=toggle.x&&toggle.x+toggle.width<=controls.x+controls.width+1,'title, current day and filters share one line '+width);
+    assert(Math.abs(current.y+current.height/2-title.y-title.height/2)<4,'current day stays level with the title '+width);
+    assert(heading.height<=40,'competition heading stays compact '+width);
     assert(heading.y-searchBox.y-searchBox.height<20,'no empty status gap after search '+width);
     assert(firstRow.height<70,'mobile fixture row stays compact '+width);
     const horizontalPadding=await page.locator('#md-list .md-row').first().evaluate(row=>{const style=getComputedStyle(row);return [parseFloat(style.paddingLeft),parseFloat(style.paddingRight)]});
     assert.deepEqual(horizontalPadding,[0,0],'mobile fixture row has no side padding '+width);
     assert(rowFont<14,'mobile fixture typography stays compact '+width);
-    const logoScoreGaps=await page.locator('.md-row:not(.md-skeleton)').first().evaluate(row=>{
+    const logoScoreGaps=await page.locator('.md-row').first().evaluate(row=>{
      const score=row.querySelector('.md-score'),range=document.createRange();
      range.selectNodeContents(score);
      const text=range.getBoundingClientRect();
@@ -186,7 +197,7 @@ export async function verifyMatchesDirectory(browser){
   await page.getByText('No matches on this day.').waitFor();
   assert(await page.locator('#md-current').isEnabled());
   await page.locator('#md-next').click();await match.waitFor();
-  const headingDesktop=['Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1','Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final'];
+  const headingDesktop=['Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1','Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final · Neutral venue'];
   const headingMobile=['Round 2','Playoffs','Playoffs','Playoffs','Quarter-finals','Quarter-finals','Semi-finals','Semi-finals','Final'];
   assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingDesktop,'two-leg knockout headers retain leg labels but a single-leg final does not');
   await verifyHeadingBaselines(1440);
@@ -319,6 +330,10 @@ export async function verifyMatchesDirectory(browser){
   await match.waitFor();
   assert.equal(requests,4,'refresh after world invalidation');
   assert.equal(worldRequests,2,'shared world invalidation triggers one canonical read');
+  // Compact names shown on small screens are searchable, accents ignored.
+  await page.locator('#md-q').fill('capitolina');
+  await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='capitolina');
+  assert(await page.locator('#md-list .md-row').count()>0,'search finds a club by its compact name');
   await page.locator('#md-q').fill('xxxx');
   await page.getByText('No matching fixtures.').waitFor();
   assert.deepEqual(errors,[]);
@@ -390,7 +405,7 @@ export async function verifyMatchesDirectory(browser){
     selectedSeason:1,day:13,publication:'published',fixtures:denseFixtures}});
   });
   await dense.goto('http://app.localhost:2000/matches?season=1&day=13',{waitUntil:'domcontentloaded'});
-  await dense.waitForFunction(()=>document.querySelectorAll('#md-list .md-row:not(.md-skeleton)').length===128);
+  await dense.waitForFunction(()=>document.querySelectorAll('#md-list .md-row').length===128);
   assert.equal(await dense.locator('#md-list section').count(),16,'all sixteen domestic groups render');
   await dense.waitForFunction(()=>document.querySelectorAll('#md-list h2 > .md-logo img').length===16);
   for(const width of [320,390,540,768,1440]){
@@ -453,9 +468,19 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
   assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
-  assert.ok((await eventRow.locator('.md-events-home').textContent()).includes('Second Test Player (P)'));
-  assert.ok((await eventRow.locator('.md-events-away').textContent()).includes('Own Goal Test Player (OG)'));
+  assert.ok((await eventRow.locator('.md-events-home').innerText()).includes('Second Test Player (P)'));
+  assert.ok((await eventRow.locator('.md-events-away').innerText()).includes('Own Goal Test Player (OG)'));
   assert.deepEqual(await eventRow.locator('.md-event-player').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/players/101','/players/102','/players/103','/players/104']);
+  // Small screens abbreviate instead of wrapping: one line per team, event and heading.
+  await dense.setViewportSize({width:390,height:800});
+  assert.deepEqual((await eventRow.locator('.md-event-player').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),
+   ['A. Very Long Frozen Player Name','S. Test Player (P)','D. Test Player','O. Goal Test Player (OG)']);
+  assert.equal(await eventRow.locator('.md-event-player').nth(1).getAttribute('aria-label'),'Second Test Player (P)');
+  for(const width of [320,390,540,768,1440]){
+   await dense.setViewportSize({width,height:800});
+   const wrapped=await dense.locator('#md-list :is(.md-team-label,.md-event,.md-score,h2>a,h2>small)').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().height>2*parseFloat(getComputedStyle(n).fontSize)&&!n.matches('.md-score')||n.matches('.md-score')&&getComputedStyle(n).whiteSpace!=='pre').map(n=>n.className||n.textContent));
+   assert.deepEqual(wrapped,[],'nothing wraps '+width);
+  }
   for(const [lang,red,penalty] of [
    ['en','Second yellow card','Penalty goal'],['it','Secondo giallo','Gol su rigore'],
    ['de','Gelb-Rot','Elfmetertor'],['es','Segunda amarilla','Gol de penalti'],['fr','Deuxième jaune','But sur penalty']
@@ -473,7 +498,21 @@ export async function verifyMatchesDirectory(browser){
    assert.notEqual(markers[0].color,markers[2].color);
    await dense.waitForFunction(theme=>[...document.querySelectorAll('#md-list h2>.md-logo img')].length===16&&[...document.querySelectorAll('#md-list h2>.md-logo img')].every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg')),theme);
   }
+  // A folded group stays folded after a language change; the day bar stays in reach.
+  const group=dense.locator('#md-list section').first(),fold=group.locator('.md-group-toggle');
+  assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  await fold.click();
+  assert.equal(await group.locator('.md-row:visible').count(),0);
+  await dense.evaluate(()=>{document.documentElement.lang='it'});
+  await dense.waitForFunction(()=>document.querySelector('#md-title').textContent==='Partite');
+  assert.equal(await fold.getAttribute('aria-expanded'),'false');
+  assert.equal(await group.locator('.md-row:visible').count(),0);
+  await group.locator('h2').click({position:{x:600,y:10}});
+  assert.equal(await group.locator('.md-row:visible').count(),8,'the empty heading area also unfolds the group');
+  await dense.evaluate(()=>{document.documentElement.lang='en'});
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
+  const [scroller,dayBar]=await Promise.all(['.fc-shell-content-scroll','.md-day-bar'].map(q=>dense.locator(q).boundingBox()));
+  assert(dayBar.y>=scroller.y-1&&dayBar.y<scroller.y+30,'day navigation stays visible at the end of a long day');
   assert.equal(await dense.locator('#md-list .md-row').last().count(),1,'last fixture survives scrolling');
   await dense.locator('#md-country').click();
   await dense.locator('#md-country-menu [data-menu-value="BR"]').click();
@@ -483,6 +522,24 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(denseRequests,1,'return to cached day/filter never refetches');
 
   // Reject a duplicate official ID before rendering a link; retry a valid playout day.
+  // Shootouts and extra time are readable on the score itself, on aligned columns.
+  denseFixtures[5].result={homeGoals:0,awayGoals:0,extraTime:true,penalties:{home:5,away:6}};
+  denseFixtures[6].result={homeGoals:2,awayGoals:1,extraTime:true};
+  await dense.reload({waitUntil:'domcontentloaded'});
+  const shootout=dense.locator('.md-score[href="/matches/1005"]'),extra=dense.locator('.md-score[href="/matches/1006"]');
+  await shootout.waitFor();
+  assert.equal(await shootout.textContent(),'0 (5) – (6) 0');
+  assert.match(await shootout.getAttribute('aria-label'),/ 0 – 0 /);
+  assert.match(await shootout.getAttribute('aria-description'),/Penalties 5 – 6/);
+  assert.equal(await extra.locator('.md-extra-time').innerText(),'AET');
+  for(const width of [320,390,1440]){
+   await dense.setViewportSize({width,height:800});
+   const scores=await dense.locator('.md-score').evaluateAll(nodes=>nodes.map(n=>[n.getBoundingClientRect().x,n.scrollWidth-n.clientWidth]));
+   assert(scores.every(([x,over])=>Math.abs(x-scores[0][0])<1&&over<=1),'shootout scores fit an aligned column '+width);
+  }
+  await dense.evaluate(()=>{document.documentElement.lang='it'});
+  await dense.locator('.md-score[href="/matches/1005"][aria-description*="Rigori 5 – 6"]').waitFor();
+
   const corrupt=await context.newPage();
   let retries=0;
   const playout={matchId:'41',competitionId:'IT-1',phaseId:'playout',round:31,leg:1,

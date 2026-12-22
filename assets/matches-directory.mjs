@@ -1,5 +1,6 @@
 import './world-clock-adapter.js';
 import './competition-tabs.js';
+import './players-mobile.js';
 import {matchPublicContext,publicClubIdentityCatalog} from './match-public-context.mjs';
 import {competitionLogoUrl} from './public-image-urls.mjs';
 
@@ -15,14 +16,17 @@ const competitions=countries.flatMap(c=>[1,2].map(n=>matchPublicContext({competi
 const competitionIds=new Set(competitions.map(c=>c.id));
 const {clubs,clubCrests}=publicClubIdentityCatalog();
 const teams=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c]));
+const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+// Search accepts both the full and the compact club name shown on small screens.
+const searchNames=new Map([...teams].map(([id,c])=>[id,fold(c.primaryName+'\n'+c.compactName)]));
 const vocabulary={
- en:'Matches|Season|Sporting day|Current day|Country|Competition|Search team|All|International|England|Previous day|Next day|No matches on this day.|No matching fixtures.|Fixtures have not been published.|Publication in progress.|The world has not started.|Matches unavailable.|Retry|Scheduled|To be confirmed|Rank|Winner|Round|Leg|Neutral venue|League|Playoffs|Playout|Quarter-finals|Semi-finals|Final|Loading matches|Winner of playoff|Winner|Winner of semifinal|Winner of quarter-final|QF|SF',
- it:'Partite|Stagione|Giorno sportivo|Giorno corrente|Paese|Competizione|Cerca squadra|Tutti|Internazionale|Inghilterra|Giorno precedente|Giorno successivo|Nessuna partita in questo giorno.|Nessuna partita corrispondente.|Incontri non ancora pubblicati.|Pubblicazione in corso.|Il mondo non è ancora iniziato.|Partite non disponibili.|Riprova|In programma|Da definire|Posizione|Vincente|Turno|Gara|Campo neutro|Campionato|Playoff|Playout|Quarti di finale|Semifinali|Finale|Caricamento partite|Vincente playoff|Vincente|Vincente semifinale|Vincente quarto di finale|QF|SF',
- de:'Spiele|Saison|Spieltag|Aktueller Tag|Land|Wettbewerb|Team suchen|Alle|International|England|Vorheriger Tag|Nächster Tag|Keine Spiele an diesem Tag.|Keine passenden Spiele.|Spiele noch nicht veröffentlicht.|Veröffentlichung läuft.|Die Saison hat noch nicht begonnen.|Spiele nicht verfügbar.|Erneut versuchen|Angesetzt|Noch offen|Rang|Sieger|Runde|Spiel|Neutraler Platz|Liga|Playoffs|Playout|Viertelfinale|Halbfinale|Finale|Spiele werden geladen|Sieger aus Playoff|Sieger|Sieger des Halbfinals|Sieger des Viertelfinals|VF|HF',
- es:'Partidos|Temporada|Día deportivo|Día actual|País|Competición|Buscar equipo|Todos|Internacional|Inglaterra|Día anterior|Día siguiente|No hay partidos este día.|Ningún partido coincide.|Partidos aún sin publicar.|Publicación en curso.|El mundo aún no ha comenzado.|Partidos no disponibles.|Reintentar|Programado|Por confirmar|Puesto|Ganador|Ronda|Partido|Campo neutral|Liga|Playoffs|Permanencia|Cuartos de final|Semifinales|Final|Cargando partidos|Ganador del playoff|Ganador|Ganador de semifinal|Ganador de cuarto de final|CF|SF',
- fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|Programmé|À déterminer|Rang|Vainqueur|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Chargement des matchs|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF'
+ en:'Matches|Season|Sporting day|Current day|Country|Competition|Search team|All|International|England|Previous day|Next day|No matches on this day.|No matching fixtures.|Fixtures have not been published.|Publication in progress.|The world has not started.|Matches unavailable.|Retry|To be confirmed|Rank|Round|Leg|Neutral venue|League|Playoffs|Playout|Quarter-finals|Semi-finals|Final|Winner of playoff|Winner|Winner of semifinal|Winner of quarter-final|QF|SF|Filters|Penalties|After extra time|AET',
+ it:'Partite|Stagione|Giorno sportivo|Giorno corrente|Paese|Competizione|Cerca squadra|Tutti|Internazionale|Inghilterra|Giorno precedente|Giorno successivo|Nessuna partita in questo giorno.|Nessuna partita corrispondente.|Incontri non ancora pubblicati.|Pubblicazione in corso.|Il mondo non è ancora iniziato.|Partite non disponibili.|Riprova|Da definire|Posizione|Turno|Gara|Campo neutro|Campionato|Playoff|Playout|Quarti di finale|Semifinali|Finale|Vincente playoff|Vincente|Vincente semifinale|Vincente quarto di finale|QF|SF|Filtri|Rigori|Dopo i supplementari|d.t.s.',
+ de:'Spiele|Saison|Spieltag|Aktueller Tag|Land|Wettbewerb|Team suchen|Alle|International|England|Vorheriger Tag|Nächster Tag|Keine Spiele an diesem Tag.|Keine passenden Spiele.|Spiele noch nicht veröffentlicht.|Veröffentlichung läuft.|Die Saison hat noch nicht begonnen.|Spiele nicht verfügbar.|Erneut versuchen|Noch offen|Rang|Runde|Spiel|Neutraler Platz|Liga|Playoffs|Playout|Viertelfinale|Halbfinale|Finale|Sieger aus Playoff|Sieger|Sieger des Halbfinals|Sieger des Viertelfinals|VF|HF|Filter|Elfmeterschießen|Nach Verlängerung|n. V.',
+ es:'Partidos|Temporada|Día deportivo|Día actual|País|Competición|Buscar equipo|Todos|Internacional|Inglaterra|Día anterior|Día siguiente|No hay partidos este día.|Ningún partido coincide.|Partidos aún sin publicar.|Publicación en curso.|El mundo aún no ha comenzado.|Partidos no disponibles.|Reintentar|Por confirmar|Puesto|Ronda|Partido|Campo neutral|Liga|Playoffs|Permanencia|Cuartos de final|Semifinales|Final|Ganador del playoff|Ganador|Ganador de semifinal|Ganador de cuarto de final|CF|SF|Filtros|Penaltis|Tras la prórroga|t. pró.',
+ fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|À déterminer|Rang|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF|Filtres|Tirs au but|Après prolongation|a. p.'
 };
-const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry scheduled tbd rank winner round leg neutral league playoffs playout quarterfinals semifinals final loading playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort'.split(' ');
+const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry tbd rank round leg neutral league playoffs playout quarterfinals semifinals final playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort filters penalties extraTime extraTimeShort'.split(' ');
 const eventVocabulary={
  en:{ownGoal:'Own goal',penaltySuffix:'P',ownGoalSuffix:'OG',goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
  it:{ownGoal:'Autogol',penaltySuffix:'R',ownGoalSuffix:'AG',goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
@@ -32,6 +36,8 @@ const eventVocabulary={
 };
 const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
+let searchTimer=0;
+const collapsed=new Set(); // Group headings the reader folded; kept while the page stays mounted.
 let dayCache=new Map(),cacheWorld=null,devSlotsPromise=null;
 const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
 function node(tag,text,className){
@@ -113,8 +119,10 @@ function selection(){
 }
 function updateURL(changes,replace=false){
  if(!active())return;
+ clearTimeout(searchTimer);searchTimer=0;
  const params=new URLSearchParams(location.search);
- for(const [k,v] of Object.entries(changes)){if(v)params.set(k,v);else params.delete(k)}
+ // Text typed just before another choice must not be lost with its timer.
+ for(const [k,v] of Object.entries({q:el('q').value,...changes})){if(v)params.set(k,v);else params.delete(k)}
  const href='/matches'+(params.size?'?'+params:'');
  if(href!==location.pathname+location.search)history[replace?'replaceState':'pushState'](null,'',href);
  refresh();
@@ -158,6 +166,18 @@ function participant(id,ref,home=false){
 function fixtureMatchday(f){
  return f.phaseId==='league'?f.round:f.phaseId==='promotionPlayoffs'?'playoffs':f.phaseId;
 }
+function eventPlayer(event,tr){
+ const linked=Number.isSafeInteger(event.playerId)&&event.playerId>0;
+ const name=event.name??tr.unknown;
+ const suffix=event.type!=='goal'?'':event.ownGoal===true?tr.ownGoalSuffix:event.penalty===true?tr.penaltySuffix:'';
+ const player=linked?link('/players/'+event.playerId,null):node('span');
+ player.className='md-event-player';
+ if(event.name)player.append(node('span',name,'fc-player-full-name'),node('span',window.fcPlayersMobile.abbreviate(name),'fc-player-short-name'));
+ else player.append(node('span',name));
+ if(suffix)player.append(node('span',' ('+suffix+')','md-event-suffix'));
+ if(linked)player.setAttribute('aria-label',name+(suffix?' ('+suffix+')':''));
+ return player;
+}
 function eventSide(summary,side){
  const tr=eventVocabulary[locale];
  const list=node('div',null,'md-events md-events-'+side);
@@ -167,18 +187,20 @@ function eventSide(summary,side){
   const mark=node('span',null,'md-event-mark md-event-'+event.type);
   mark.setAttribute('role','img');mark.setAttribute('aria-label',label);
   mark.innerHTML=event.type==='goal'?ballMark:cardMark;
-  const player=Number.isSafeInteger(event.playerId)&&event.playerId>0
-   ?link('/players/'+event.playerId,event.name??tr.unknown)
-   :node('span',event.name??tr.unknown);
-  player.className='md-event-player';
   const minute=node('span',String(event.minute)+'′','md-event-minute');
-  if(event.type==='goal'&&(event.penalty===true||event.ownGoal===true))player.append(document.createTextNode(' ('+(event.ownGoal===true?tr.ownGoalSuffix:tr.penaltySuffix)+')'));
-  item.append(player,minute,mark);list.append(item);
+  item.append(eventPlayer(event,tr),minute,mark);list.append(item);
  }
  if(!summary.goalsRecorded||!summary.redCardsRecorded){
   list.append(node('span',!summary.goalsRecorded?tr.missing:tr.missingRed,'md-events-unknown'));
  }
  return list;
+}
+// Penalties sit beside each side's goals: 0 (5) – (6) 0.
+function scoreContent(r){
+ if(!r)return ['—'];
+ if(!r.penalties)return [r.homeGoals+' – '+r.awayGoals,...(r.extraTime?[node('small',words.extraTimeShort,'md-extra-time')]:[])];
+ const shootout=text=>node('small',text,'md-shootout');
+ return [String(r.homeGoals),shootout(' ('+r.penalties.home+')'),' – ',shootout('('+r.penalties.away+') '),String(r.awayGoals)];
 }
 function fixture(f){
  const row=node('div',null,'md-row'),href='/matches/'+f.matchId;
@@ -189,15 +211,16 @@ function fixture(f){
  const unresolvedTwoLegFirst=f.leg===1&&!f.neutral&&f.tieId&&f.tieId!=='final'&&!f.homeClubId&&!f.awayClubId;
  const homeRef=unresolvedTwoLegFirst?f.participantB:f.participantA;
  const awayRef=unresolvedTwoLegFirst?f.participantA:f.participantB;
- const score=link(href,r?r.homeGoals+' – '+r.awayGoals:'—');
+ const score=link(href,null);
+ score.append(...scoreContent(r));
  score.className='md-score';
- score.setAttribute('aria-label',[participantNames(f.homeClubId,homeRef).name,score.textContent,participantNames(f.awayClubId,awayRef).name].join(' '));
+ score.setAttribute('aria-label',[participantNames(f.homeClubId,homeRef).name,r?r.homeGoals+' – '+r.awayGoals:'—',participantNames(f.awayClubId,awayRef).name].join(' '));
  const homeBlock=node('div',null,'md-side md-side-home'),awayBlock=node('div',null,'md-side md-side-away');
  homeBlock.append(participant(f.homeClubId,homeRef,true));
  awayBlock.append(participant(f.awayClubId,awayRef));
  row.append(homeBlock,score,awayBlock);
  const info=[
-  r?.penalties?'('+r.penalties.home+' – '+r.penalties.away+' pen.)':r?.extraTime?'AET':'',f.status==='awaiting_participants'&&!f.neutral?words.tbd:'',f.neutral?words.neutral:f.venue];
+  r?.penalties?words.penalties+' '+r.penalties.home+' – '+r.penalties.away:r?.extraTime?words.extraTime:'',f.status==='awaiting_participants'&&!f.neutral?words.tbd:'',f.neutral?words.neutral:f.venue];
  // Fixture metadata remains available to assistive technology and on the
  // linked match detail, but must not allocate a second directory grid track.
  const summary=r?f.eventSummary:null;
@@ -220,7 +243,24 @@ function fixture(f){
  row.addEventListener('click',event=>{if(!event.target.closest('a')&&!window.getSelection()?.toString())location.assign(score.href)});
  return row;
 }
-const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+const chevron='<svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// A search or a chosen competition always opens its results.
+function groupToggle(body,key,label,forceOpen){
+ const button=node('button',null,'md-group-toggle');
+ button.type='button';button.innerHTML=chevron;button.setAttribute('aria-label',label);
+ const show=open=>{body.hidden=!open;button.setAttribute('aria-expanded',String(open))};
+ show(forceOpen||!collapsed.has(key));
+ button.onclick=()=>{
+  const open=body.hidden;
+  if(open)collapsed.delete(key);else collapsed.add(key);
+  show(open);
+ };
+ return button;
+}
+function showFilters(open){
+ root.toggleAttribute('data-filters-open',open);
+ el('filter-toggle').setAttribute('aria-expanded',String(open));
+}
 function render(){
  if(!active())return;
  const s=selection(),list=el('list'),status=el('status');
@@ -229,14 +269,17 @@ function render(){
  el('title').textContent=words.title;document.title=el('title').textContent+' — Football Conductor';
  root.querySelectorAll('[data-word]').forEach(n=>n.textContent=words[n.dataset.word]);
  el('current').textContent=words.current;
+ el('filter-toggle').setAttribute('aria-label',words.filters);
+ const filterCount=[s.country,s.competition,s.q].filter(Boolean).length;
+ el('filter-count').textContent=filterCount;el('filter-count').hidden=!filterCount;
  for(const k of ['prev','next'])el(k).setAttribute('aria-label',words[k]);
  options('season',world?Array.from({length:Math.max(1,world.seasonNumber)},(_,i)=>[world.seasonNumber-i,world.seasonNumber-i]):[],world?s.season:'');
  options('day',s.season?Array.from({length:56},(_,i)=>[i+1,i+1]):[],s.season?s.day:'');
  options('country',[['',words.all],...countries.map(c=>[c,region(c)])],s.country);
  options('competition',[['',words.all],...s.ids.map(c=>[c.id,c.name])],s.competition);
- if(el('q').value!==s.q)el('q').value=s.q;
+ if(!searchTimer&&el('q').value!==s.q)el('q').value=s.q;
  el('prev').disabled=!s.season||s.day<=1;el('next').disabled=!s.season||s.day>=56;
- el('current').disabled=!world?.seasonNumber||(s.season===world.seasonNumber&&s.day===Math.max(1,world.day));
+ el('current').disabled=el('current-compact').disabled=!world?.seasonNumber||(s.season===world.seasonNumber&&s.day===Math.max(1,world.day));
  el('season').disabled=!world?.seasonNumber;el('day').disabled=!s.season;
  // S0-19: only the settled canonical inaugural world may compact this page.
  const snapshot=window.fcWorldState?.get?.();
@@ -253,9 +296,11 @@ function render(){
  if(state==='error'){const retry=node('button',words.retry);retry.onclick=()=>start();status.append(words.unavailable+' ',retry);return}
  if(['zero','unpublished','unavailable'].includes(state)){status.textContent=compact?firstSeasonNotStarted[locale]:words[state];return}
  const needle=fold(s.q);
+ // One score width per day keeps every row aligned when a shootout needs more room.
+ list.classList.toggle('md-has-shootout',rows.some(f=>f.result?.penalties));
  for(const c of s.ids){
   if(s.competition&&c.id!==s.competition)continue;
-  const filtered=rows.filter(f=>f.competitionId===c.id&&(!needle||[f.homeClubId,f.awayClubId].some(id=>fold(teams.get(id)?.primaryName??'').includes(needle))));
+  const filtered=rows.filter(f=>f.competitionId===c.id&&(!needle||[f.homeClubId,f.awayClubId].some(id=>searchNames.get(id)?.includes(needle))));
   if(!filtered.length)continue;
   const rounds=new Map();
   for(const f of filtered){
@@ -273,8 +318,13 @@ function render(){
    const caption=fixtures[0].phaseId==='league'?words.round+' '+round:words[round]??round;
    const phaseLabel=node('small',caption);
    if(leg!=null&&!(round==='final'&&fixtures.every(f=>f.leg===1)))phaseLabel.append(node('span',' · '+words.leg+' '+leg,'md-leg'));
-   heading.append(competitionLogo(c,headingIndex++),link(href,c.name),phaseLabel);
-   group.append(heading,...fixtures.map(fixture));list.append(group);
+   if(fixtures.every(f=>f.neutral))phaseLabel.append(node('span',' · '+words.neutral,'md-leg'));
+   const body=node('div',null,'md-group-rows');
+   body.append(...fixtures.map(fixture));
+   const toggle=groupToggle(body,c.id+':'+headingIndex,c.name+' '+caption,Boolean(needle||s.competition));
+   heading.append(competitionLogo(c,headingIndex++),link(href,c.name),phaseLabel,toggle);
+   heading.addEventListener('click',event=>{if(!event.target.closest('a,button')&&!window.getSelection()?.toString())toggle.click()});
+   group.append(heading,body);list.append(group);
   }
  }
  if(state==='partial')status.textContent=words.partial;
@@ -447,11 +497,12 @@ window.addEventListener('pointermove',event=>{
  if(pointerX!==event.clientX||pointerY!==event.clientY)delete root.dataset.scrolling;
  pointerX=event.clientX;pointerY=event.clientY;
 },{passive:true,signal});
-el('q').oninput=()=>updateURL({q:el('q').value},true);
+el('q').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>updateURL({},true),150)};
+el('filter-toggle').onclick=()=>showFilters(!root.hasAttribute('data-filters-open'));
 el('prev').onclick=()=>updateURL({day:selection().day-1});
 el('next').onclick=()=>updateURL({day:selection().day+1});
-el('current').onclick=()=>updateURL({season:'',day:''});
-window.addEventListener('popstate',refresh,{signal});
+el('current').onclick=el('current-compact').onclick=()=>updateURL({season:'',day:''});
+window.addEventListener('popstate',()=>{clearTimeout(searchTimer);searchTimer=0;refresh()},{signal});
 window.addEventListener('fc:source-change',()=>{dayCache=new Map();devSlotsPromise=null;queueMicrotask(start)},{signal});
 window.addEventListener('fc:world-invalidated',()=>{dayCache=new Map();devSlotsPromise=null;queueMicrotask(start)},{signal});
 for(const event of ['fc:dev-progress-change','fc:dev-world-day-change'])
@@ -464,8 +515,9 @@ function dispose(){
  lifetime.abort();epoch++;observer.disconnect();dayCache.clear();
  for(const picker of menus.values())picker.binding.close();
  menus.clear();
+ clearTimeout(searchTimer);showFilters(false);
  el('q').oninput=null;
- for(const id of ['prev','next','current'])el(id).onclick=null;
+ for(const id of ['prev','next','current','current-compact','filter-toggle'])el(id).onclick=null;
  delete root.dataset.matchesInauguralEmpty;
  mountedMatches.delete(root);
 }

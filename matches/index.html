@@ -390,8 +390,14 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           </div>
         </section>
         <section id="app-divisions" class="app-view matches-directory" aria-labelledby="md-title">
- <h1 class="app-page-title" id="md-title">Matches</h1>
- <div class="md-controls">
+ <header class="app-players-header md-header">
+  <h1 class="app-page-title" id="md-title">Matches</h1>
+  <div class="md-header-actions">
+   <button type="button" id="md-current-compact" class="app-players-filter-trigger" data-word="current" disabled>Current day</button>
+   <button type="button" id="md-filter-toggle" class="app-players-filter-trigger" aria-expanded="false" aria-controls="md-filters" aria-label="Filters"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5Z"/></svg><span data-word="filters">Filters</span><span id="md-filter-count" class="app-players-filter-active" hidden></span></button>
+  </div>
+ </header>
+ <div class="md-controls md-day-bar">
   <div class="md-field"><span data-word="season" id="md-season-label">Season</span>
    <div class="language-control"><button id="md-season" class="language-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="md-season-label md-season-value" aria-controls="md-season-menu" disabled><span id="md-season-value"></span><svg class="language-chevron" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <div class="language-menu" id="md-season-menu" role="listbox" aria-labelledby="md-season-label" hidden></div></div></div>
@@ -404,7 +410,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
   </div>
   <button id="md-current" class="language-trigger" disabled>Current day</button>
  </div>
- <div class="md-controls md-filters">
+ <div class="md-controls md-filters" id="md-filters">
   <div class="md-field"><span data-word="country" id="md-country-label">Country</span>
    <div class="language-control"><button id="md-country" class="language-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="md-country-label md-country-value" aria-controls="md-country-menu" disabled><span id="md-country-value">All</span><svg class="language-chevron" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <div class="language-menu" id="md-country-menu" role="listbox" aria-labelledby="md-country-label" hidden></div></div></div>

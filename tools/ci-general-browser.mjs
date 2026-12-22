@@ -314,7 +314,7 @@ try{
      const href=await eventLink.getAttribute('href');
      const id=/\/players\/(\d+)$/.exec(href)?.[1];
      assert.ok(id&&Number(id)>=500001&&Number(id)<504000);
-     const name=(await eventLink.textContent()).replace(/ \([^)]*\)$/,'');
+     const name=await eventLink.locator('.fc-player-full-name').textContent();
      assert.equal(name,'DEV Player '+id);
      const profile={id:Number(id),display_name:name,first_name:'DEV',last_name:'Player '+id,nationality:'ITA',
       age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
