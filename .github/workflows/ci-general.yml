@@ -229,6 +229,12 @@ jobs:
             esac
           done <<< "$CHANGED"
 
+          # A mergeable (non-draft) PR must prove every lane: selective runs let
+          # cross-area regressions reach main. Drafts keep the fast path filter.
+          if [ "${{ github.event.pull_request.draft }}" = "false" ] && [ "$DOCS_ONLY" = "false" ]; then
+            SITE=true; BACKEND=true; ENGINE=true; BROWSER=true
+          fi
+
           echo "site=$SITE" >> "$GITHUB_OUTPUT"
           echo "backend=$BACKEND" >> "$GITHUB_OUTPUT"
           echo "engine=$ENGINE" >> "$GITHUB_OUTPUT"
@@ -269,15 +275,22 @@ jobs:
           ECOV2_INVENTORY
 
   source:
-    name: General source and site
+    name: General source and site (${{ matrix.group }}/4)
     needs: [changes]
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      # One failing group must not hide failures in the others.
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Provenance contracts read historical commits.
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify exact source
         run: |
@@ -291,11 +304,27 @@ jobs:
       - name: Discover test ownership
         run: node tools/ci-discovery.mjs
       - name: Check tracked frontend syntax and generated pages
+        if: matrix.group == 1
         run: |
           node tools/ci-general.mjs syntax
           node tools/generate-app-pages.mjs --check
+      - name: Restore SURNAMES-01 provenance
+        run: |
+          git fetch --no-tags origin '+refs/pull/439/head:refs/remotes/origin/ci-surnames-01-provenance'
+          git cat-file -e d27a46a5b0f5ac086d16e2de7786590820214255:data/players/surnames/countries/ESP.json
+      - name: Prepare Chrome for Site browser contracts
+        run: |
+          # The publication guard rejects source symlinks, including npm bin links.
+          # Keep the existing pinned JS package and its matching browser and headless shell.
+          npm install --no-save --no-package-lock --no-bin-links --no-audit --no-fund playwright@1.58.2
+          test -z "$(find node_modules -type l -print -quit)"
+          node node_modules/playwright/cli.js install chromium
+          CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          test -x "$CHROME"
+          "$CHROME" --version
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
       - name: General site contracts
-        run: node tools/ci-general.mjs site
+        run: node tools/ci-general.mjs site ${{ matrix.group }}/4
 
   backend:
     name: General backend contracts and migrations
