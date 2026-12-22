@@ -35,8 +35,10 @@ test('editor fields become renderer options', () => {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
-  assert.deepEqual([toRender({ ...kit, sleeves: '#000000' }).sleeves, toRender({ ...kit, sleeves: '#000000' }).collar], ['#000000', '#000000']);
-  assert.equal(toRender({ ...kit, hem: true, hemColor: '#000000' }).hem, '#000000');
+  // Cuffs and collar share one colour; the sleeves have their own.
+  const { sleeves, collar, cuffs } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF' });
+  assert.deepEqual([sleeves, collar, cuffs], ['#000000', '#FFFFFF', '#FFFFFF']);
+  assert.equal(toRender({ ...kit, hem: true, edges: '#000000' }).hem, '#000000');
   assert.ok(palette(club).includes('#FFFFFF'));
 });
 test('the page is one self-contained file', () => {

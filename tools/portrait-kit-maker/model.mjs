@@ -17,9 +17,8 @@ const rows = {
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
-  sleeves: ['Maniche e colletto', 'Sleeves and collar', 'Ärmel und Kragen', 'Manches et col', 'Mangas y cuello'], cuffs: ['Bordi maniche', 'Cuffs', 'Ärmelbündchen', 'Bords des manches', 'Bordes de mangas'],
-  collar: ['Colletto', 'Collar', 'Kragen', 'Col', 'Cuello'], hem: ['Bordo inferiore', 'Bottom hem', 'Saum', 'Ourlet', 'Dobladillo'],
-  hemColor: ['Colore bordo', 'Hem color', 'Saumfarbe', 'Couleur de l’ourlet', 'Color del dobladillo'],
+  sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'],
+  edges: ['Bordi maniche e colletto', 'Cuffs and collar', 'Bündchen und Kragen', 'Bords des manches et col', 'Bordes de mangas y cuello'], hem: ['Bordo inferiore', 'Bottom hem', 'Saum', 'Ourlet', 'Dobladillo'],
   shortsColor: ['Colore', 'Color', 'Farbe', 'Couleur', 'Color'], side: ['Bande laterali', 'Side stripes', 'Seitenstreifen', 'Bandes latérales', 'Bandas laterales'],
   sideColor: ['Colore bande', 'Stripe color', 'Streifenfarbe', 'Couleur des bandes', 'Color de las bandas'],
   solid: ['Tinta unita', 'Solid', 'Einfarbig', 'Uni', 'Liso'], vertical: ['Strisce verticali', 'Vertical stripes', 'Längsstreifen', 'Rayures verticales', 'Rayas verticales'],
@@ -57,7 +56,7 @@ export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pat
 const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, cuffs: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
+const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: false, shortsColor: a, side: false, sideColor: b });
 export function createState(club) {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
   const initial = slot => slot === 'away' ? make(s, p) : slot === 'goalkeeper' ? make('#808080', '#000000') : make(p, s);
@@ -80,6 +79,6 @@ export function createState(club) {
 // Editor fields -> the options understood by renderKit (the crest image is added by the page).
 export const toRender = kit => ({
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
-  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.sleeves, cuffs: kit.cuffs,
-  hem: kit.hem ? kit.hemColor : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
+  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.edges, cuffs: kit.edges,
+  hem: kit.hem ? kit.edges : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
 });
