@@ -29,7 +29,7 @@ test('kits are independent and can be reset', () => {
 });
 test('editor fields become renderer options', () => {
   const kit = createState(club).kit('home');
-  assert.deepEqual([toRender(kit).sleeves, toRender(kit).hem, toRender(kit).shortsSide], ['#A52332', null, null]);
+  assert.deepEqual([toRender(kit).sleeves, toRender(kit).hem, toRender(kit).shortsSide], ['#A52332', kit.edges, null]);
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
@@ -39,6 +39,7 @@ test('editor fields become renderer options', () => {
   const { sleeves, collar, cuffs } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF' });
   assert.deepEqual([sleeves, collar, cuffs], ['#000000', '#FFFFFF', '#FFFFFF']);
   assert.equal(toRender({ ...kit, hem: true, edges: '#000000' }).hem, '#000000');
+  assert.equal(toRender({ ...kit, hem: false }).hem, null);
   assert.ok(palette(club).includes('#FFFFFF'));
 });
 test('the page is one self-contained file', () => {
