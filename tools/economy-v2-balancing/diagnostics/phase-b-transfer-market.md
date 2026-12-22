@@ -124,9 +124,33 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 - Unsigned free agents rise from almost none to 40–78 per seed in the last seasons.
 - Over 50 seasons per seed: 553 replacement sales, 69 releases, 1.9M of penalties.
 
+## Roster floor of 18 (trial, not in the baseline)
+
+Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included, whether or not it is in debt. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
+
+Means per seed at season 10, unless stated:
+
+| | Baseline | Roster floor |
+|---|---:|---:|
+| Clubs below 18 players (all four seeds, of 1,024) | 106 | 0 |
+| Smallest roster | 12 | 18 |
+| Clubs in debt | 13.5 | 21.3 |
+| Total debt (M) | 94.5 | 141.1 |
+| Tier 3 / 4 / 5 clubs in debt | 8.6 / 7.6 / 0.0% | 12.1 / 12.2 / 3.1% |
+| Total cash (M) | 6,343 | 6,358 |
+| Mean suitability | 73.83 | 73.60 |
+
+- Clubs in debt rise on every seed; total debt rises on three and falls on 1268400334 (108M to 95M).
+- Emergency signings over ten seasons, all seeds: 270 Academy players, 258 of them from a lower tier, and 10 free agents. Few free agents are available in these seasons.
+- 30 weak players are sold, at 0.91M on average. 130 are still held after the season 10 market: 92 by clubs still under pressure, 27 because the club has 18 players and cannot afford an own-tier replacement, 11 because the formation needs their role. None lacks a buyer alone.
+- Assumptions to confirm: at most four paid introductions a season, as in C1; when nothing is affordable the club takes the option with the lowest first-year cost; an Academy price the club has no cash for becomes a debt at the season's close (18.2M per seed over ten seasons). C1 has no Academy purchase on credit.
+- Ten seasons do not show whether the extra debt settles.
+
+Checks: cash, debt and issuance identities hold in every season; with the rule off, three seasons on seeds 52841542 and 1268400334 are byte-identical to the baseline.
+
 ## Open points for Phase C
 
-- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). A roster floor for clubs in debt needs an owner decision.
+- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). A roster floor of 18 fixes the short rosters but puts more clubs in debt in the ten-season trial; adopting it needs an owner decision.
 - The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.
