@@ -5,8 +5,8 @@ import {patchRevisions} from "./competition-patch-revisions.mjs";
 const root=new URL("../assets/competitions/",import.meta.url);
 const provenance={
   "BR-2": {
-    "blob": "69f4eeea3e3a21fb15a088fb32e6e8f7638f0143",
-    "primarySha256": "67174f7b2b669389742969eecf46b4b7c65702be2d5b0d021ba31556e2730dca",
+    "blob": "e595b0957718f7f8260801d04c5002277fdcad47",
+    "primarySha256": "d8c9c2d665fe207a046a21f2073f3225dd17d77b6b438ef9d9201a46bffa610c",
     "sourceSha256": "1add6c73118c07e6e4f2640e7a8ce8c214fe93855ab85e797618d8d7ffcbc5bd"
   },
   "BR-1": {

@@ -12,10 +12,10 @@ const CANONICAL=JSON.parse(readFileSync(new URL("../data/divisions.json",import.
 const ORIGINAL_PINS=Object.freeze({});
 const NEW_PINS=Object.freeze({
   "BR-2": {
-    "primary": "69f4eeea3e3a21fb15a088fb32e6e8f7638f0143",
-    "primary-dark": "05cad58fe0e61c0ea47587954c46eed2c792f201",
-    "compact": "9a19618dbd171d2f1e1b199e8c52ee8f749d9627",
-    "compact-dark": "36847bf871ba3e3de70dffddd7a7a53e1ae0eb91"
+    "primary": "e595b0957718f7f8260801d04c5002277fdcad47",
+    "primary-dark": "094b286ac7ee8c4ef54f5d60d350cfc6aeec4e15",
+    "compact": "0dbfadd44486fec854059e49c0e3fa1ae49d6bec",
+    "compact-dark": "8b8cd1743a63419eaf0e43ea9a080ad3107a9e7c"
   },
   "BR-1": {
     "primary": "6d20c73bc19123a368e9e1898f5910bb7cfd70e0",
