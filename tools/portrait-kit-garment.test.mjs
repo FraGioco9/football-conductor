@@ -123,14 +123,22 @@ test('the crest stands upright although the cloth slants',()=>{
   for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a]>out[a+2]+60&&out[b+2]>out[b]+60){ line.push(y);break; } }
   assert.ok(line.length>20&&Math.max(...line)-Math.min(...line)<=2,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
 });
-test('the patch tilts with the arm, not with the cloth, and is not mirrored',()=>{
-  const photo=segment(figure()),s=photo.surface,{ ax,ay }=s.sleeves[0],size=40,data=new Uint8ClampedArray(size*size*4);
-  for(let i=0;i<size*size;i++)data.set((i/size|0)>=size/2?[0,0,255,255]:i%size<size/2?[255,0,0,255]:[0,160,0,255],i*4);
-  const V=s.V.map((v,i)=>v+0.15*(i%w)-0.15*82),out=renderKit({...photo,surface:{...s,V}},{pattern:'solid',primary:'#ffffff',patch:{width:size,height:size,data}}),line=[],red=[],green=[];
-  for(let i=0;i<w*h;i++){ const [r,g,b]=out.slice(i*4,i*4+3);if(photo.shirt[i]<1||s.part[i]!==-1)continue;if(r>g+80&&r>b+80)red.push(i%w);if(g>r+60&&g>b+60)green.push(i%w); }
-  for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a+2]<120&&out[a]+out[a+1]>100&&out[b+2]>out[b]+60&&out[b+2]>out[b+1]+60){ line.push(y+ax/ay*x);break; } }
-  assert.ok(line.length>8&&Math.max(...line)-Math.min(...line)<=2.5,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
-  assert.ok(red.length>20&&green.length>20&&Math.max(...red)<=Math.min(...green)+3);
+test('the patch sits on the outer edge of the arm, turned partly out of sight, straight and in proportion',()=>{
+  const photo=segment(figure()),s=photo.surface,{ ax,ay }=s.sleeves[0],art=Array.from({ length:40*60 },(_,i)=>i%40<20?[255,0,0,255]:[0,160,0,255]).flat();
+  const out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',patch:{ width:40,height:60,data:new Uint8ClampedArray(art) } }),rows=[];
+  for(let y=100;y<300;y++){
+    const row={ y,edge:-1,red:0,green:0,last:0 };
+    for(let x=0;x<w/2;x++){ const i=y*w+x,[r,g,b]=out.slice(i*4,i*4+3);if(photo.shirt[i]<1||s.part[i]!==-1)continue;if(row.edge<0)row.edge=x;const tint=r>g+80&&r>b+80?'red':g>r+60&&g>b+60?'green':'';if(tint){ if(!row.red&&!row.green)row.first=x;row[tint]++;row.last=x; } }
+    if(row.red+row.green)rows.push(row);
+  }
+  const full=rows.slice(12,-12),mean=key=>full.reduce((sum,r)=>sum+r[key],0)/full.length;
+  assert.ok(full.length>10,`${rows.length} rows`);
+  assert.ok(full.every(r=>r.first-r.edge<=2),'starts at the edge of the sleeve');
+  assert.ok(mean('red')<mean('green')*0.75,'the outer half turns away');
+  // The inner side is one straight line and the height matches the width of the cloth it covers.
+  const slope=(full.at(-1).last-full[0].last)/(full.at(-1).y-full[0].y);
+  assert.ok(full.every(r=>Math.abs(r.last-full[0].last-slope*(r.y-full[0].y))<=2.5),'straight');
+  assert.ok(Math.abs(rows.length-s.half*0.28*1.5)<s.half*0.28*Math.abs(ax/ay)+6,`${rows.length} rows tall`);
 });
 test('the hem band stands a third taller than the stitching up to both corners and no stripe shows under it',()=>{
   const photo=segment(figure({ sewn:true })),red=(out,x,y)=>out[(y*w+x)*4]>out[(y*w+x)*4+2]+60;

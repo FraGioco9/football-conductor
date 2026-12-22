@@ -495,9 +495,23 @@ function upright(s, cloth, part, u0, v0, size, tall) {
   const det = xx * yy - xy * xy || 1, lean = (uy * xx - ux * xy) / det, slope = (vx * yy - vy * xy) / det;
   return i => ({ u: s.U[i] - lean * (along(i) - my), v: s.V[i] - slope * (across(i) - mx) });
 }
+// The outer side of a sleeve, for a patch sewn where the arm turns away from the camera: u is the length of cloth from
+// the visible edge inwards (below 0 it is already behind the arm), v runs along that edge, so the patch lines up with it.
+function outerSide(s, cloth, part, u0, v0, size, tall) {
+  const k = s.sleeves[part < 0 ? 0 : 1], { ax, ay } = k, out = i => part * (ay * (i % s.w - k.cx) - ax * ((i - i % s.w) / s.w - k.cy));
+  const rim = new Map();
+  for (const i of cloth) if (s.part[i] === part && s.V[i] >= v0 && s.V[i] <= v0 + tall) { const row = Math.round(s.V[i]), d = out(i); if (!(rim.get(row) >= d)) rim.set(row, d); }
+  const n = rim.size || 1, middle = v0 + tall / 2;
+  let mean = 0, up = 0, square = 0; for (const [v, d] of rim) { mean += d / n; up += (v - middle) * d; square += (v - middle) ** 2; }
+  const lean = up / (square || 1), unit = Math.hypot(1, lean), r = k.half * 0.55; // the cloth rounds the arm tighter than the sleeve is wide
+  return i => {
+    const v = s.V[i] - middle, d = Math.max(0, (mean + lean * v - out(i)) / unit);
+    return { u: (d < r ? r * Math.acos(1 - d / r) : r * Math.PI / 2 + d - r) * -part, v: middle + (v + lean * (out(i) - mean)) / unit };
+  };
+}
 // Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
-function badge(s, cloth, lay, part, art, u, v, size) {
-  const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = upright(s, cloth, part, u0, v0, size, tall);
+function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
+  const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = wrap(s, cloth, part, u0, v0, size, tall);
   for (const i of cloth) {
     if (s.part[i] !== part) continue;
     const at = level(i), x = (at.u - u0) / size * art.width - 0.5, y = (at.v - v0) / tall * art.height - 0.5;
@@ -547,8 +561,9 @@ export function renderKit(photo, kit) {
   }
   // Wide and tall crests cover the same area, as on real shirts.
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, s.half * 0.5 * Math.sqrt(crest.width / crest.height));
-  // A little to the outside of the arm, so the seam of the shoulder never cuts the patch.
-  if (patch) badge(s, cloth, lay, -1, patch, -s.sleeves[0].half * 0.26, -s.sleeves[0].length * 0.43, Math.min(s.half * 0.3, s.sleeves[0].half * 0.9));
+  // Sewn on the outer side of the arm: from the front its far edge is already out of sight.
+  const across = s.half * 0.28;
+  if (patch) badge(s, cloth, lay, -1, patch, across * 0.34, -s.sleeves[0].length * 0.44, across, outerSide);
   if (collar || cuffs || hem) for (const i of cloth) {
     if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
     if (cuffs) lay(i, cuffs, soft(w * 0.022 - s.cuff[i]));
