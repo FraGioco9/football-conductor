@@ -234,7 +234,8 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 //  - buyer's ceiling: prize gain plus resale, minus the new salary and the agent fee;
 //  - seller's floor: prize loss plus resale minus the salary saved, plus the Academy
 //    cost of the replacement when it is not free, grossed up for C.sellerFee;
-//  - they trade when max(floor, low) <= min(ceiling, high), at the midpoint of the two.
+//  - they trade when max(floor, low) <= min(ceiling, high), at the midpoint of the
+//    two, rounded to two significant digits (no sale when no such price fits).
 // Gains and salaries count over the three-season contract, weighted by the public
 // retirement hazard. Salary, agent fee and seller fee are C1 terms.
 // A buyer has no debt, its mean prizes cover its wages also after the purchase, the
@@ -326,7 +327,9 @@ async function transferMarket(state,rosters,target,seed,prizes){
     if(holder&&q.get(holder)>=v)continue;
     const x=quotes.get(p),ceiling=Math.min(x.range.high,gain(b,(v-last)/11)*x.years/TRANSFER_TERM+x.resale-Number(x.annual)*x.years-Number(x.agent));
     if(ceiling-floor<=surplus)continue;
-    const at=BigInt(Math.round((ceiling+floor)/2));
+    const rounded=PRICE.salePrice(floor,ceiling);
+    if(rounded===null)continue;
+    const at=BigInt(rounded);
     if(at+x.agent+x.annual>limit||b.expected!==null&&b.wages+x.annual>b.expected)continue;
     pick=p;surplus=ceiling-floor;price=at;
    }

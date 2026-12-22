@@ -63,7 +63,8 @@ without exporting private state. A matched replay does not certify D07.
 
 `player-price.js` prices a player from public inputs only: age and suitability in
 each role covered. It returns a central value, a low-high range, and the versatility
-bonus (up to 10%). A 16-year-old costs the C1 Academy cost of the matching tier; the
+bonus (up to 10%). Every price is rounded up to two significant digits, the rule the
+game already uses. A 16-year-old costs the C1 Academy cost of the matching tier; the
 price then follows the expected remaining career. Its settings are draft and separate
 from the frozen C1 configuration. `index.html` and the offline bundle show it, and the
 forward engine's trial transfer market closes every sale inside the range. The game

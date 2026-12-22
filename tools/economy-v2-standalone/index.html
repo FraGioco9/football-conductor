@@ -1430,7 +1430,7 @@ root.ECOV2_WORLD=Object.freeze({verifyState,createAdmittedWorld,dispatch,coverag
 "use strict";
 // Draft calibration. Change only here; the page, the forward engine and the tests read it.
 const PRICE=Object.freeze({
- version:"player-price-draft-1",
+ version:"player-price-draft-2",
  // Price (CC) of a 16-year-old by best-role suitability: the C1 Academy cost at each
  // tier's middle suitability. Geometric between points and beyond the two ends.
  anchors:Object.freeze([[55,750000],[65,2500000],[73,5000000],[79,10000000],[83.5,20000000]].map(Object.freeze)),
@@ -1468,8 +1468,29 @@ function versatilityBonus(suitabilities){
  const x=[...suitabilities].sort((a,b)=>b-a);
  return PRICE.versatility.reduce((t,w,i)=>i+1<x.length?t+w*Math.max(0,1-(x[0]-x[i+1])/PRICE.versatilityGap):t,0);
 }
-// Three significant digits, whole CC.
-function round(v){const step=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/step)*step;}
+// Same rule as backend/src/player-market-value-rounding.mjs: up to two significant digits.
+function roundPlayerMarketValueBaseCc(raw){
+ if(typeof raw!=='number'||!Number.isFinite(raw)||raw<0)return null;
+ if(raw===0)return 0;
+ if(raw>Number.MAX_SAFE_INTEGER)return null;
+ let step=1;
+ // Compare magnitudes directly, avoiding log10 at decimal boundaries.
+ while(raw>=step*100)step*=10;
+ const lower=Math.floor(raw/step)*step;
+ // Compare the reconstructed multiple with the input, not a rounded quotient.
+ const rounded=lower<raw?lower+step:lower;
+ return Number.isSafeInteger(rounded)?rounded:null;
+}
+// Whole CC first, so floating-point noise never adds a step.
+const round=v=>roundPlayerMarketValueBaseCc(Math.round(v));
+/** Round price of a sale between two limits: the midpoint rounded up, or down when that
+ * passes the upper limit; null when no such price fits. */
+function salePrice(floor,ceiling){
+ const mid=(floor+ceiling)/2,up=round(mid);
+ if(up<=ceiling)return up;
+ const step=10**Math.max(0,String(Math.floor(mid)).length-2),down=Math.floor(mid/step)*step;
+ return down>=floor?down:null;
+}
 /** suitabilities: one value per distinct role the player can cover, in any order. */
 function playerPrice({age,suitabilities}){
  validAge(age);need(Array.isArray(suitabilities)&&suitabilities.length>0,"suitabilities");suitabilities.forEach(validSkill);
@@ -1484,7 +1505,7 @@ function expectedLater({age,suitabilities},seasons){
  for(let k=0;k<seasons;k++){x=x.map(s=>grown(age,s));if(++age>39)return null;}
  return {age,suitabilities:x};
 }
-root.ECOV2_PRICE=Object.freeze({config:PRICE,playerPrice,expectedLater,versatilityBonus});
+root.ECOV2_PRICE=Object.freeze({config:PRICE,playerPrice,expectedLater,versatilityBonus,salePrice});
 })(globalThis);
 /* Page wiring of the player price calculator. */
 (function(root){
