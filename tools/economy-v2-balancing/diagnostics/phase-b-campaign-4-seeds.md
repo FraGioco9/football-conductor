@@ -2,6 +2,8 @@
 
 Diagnostic evidence for Phase C. Not certification, not parameter approval.
 
+**Superseded** by `phase-b-campaign-updated-rules.md`: this campaign kept divisions and club tiers fixed. Kept as historical evidence.
+
 - Engine: `tools/economy-v2-balancing/forward-calibration.mjs` at `dabe198` (rules R1–R5, option A).
 - Configuration: single baseline, D1 pool 500M per nation; every other economic value equals frozen C1. No 480M comparison arm (owner decision).
 - Horizons: one 50-season run per seed. Seasons 1 and 5 are exact prefixes, because the horizon only bounds the season loop.
