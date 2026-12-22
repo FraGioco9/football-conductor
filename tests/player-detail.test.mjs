@@ -272,7 +272,8 @@ test('#555 default player Overview is a clean URL across initial load, tabs, leg
   const preview=current.pathname==='/admin/players/preview/player';
   const requested=new URLSearchParams(current.search).get('view');
   const view=requested==='info'?'info':(!preview&&requested==='stats'?'stats':'overview');
-  const context={preview,view,URL,URLSearchParams,location,history,views:[],render:()=>{},active:()=>true,signal:undefined,
+  const reservedDebugId=Number(current.pathname.split('/').pop())>=1000000000000;
+  const context={preview,view,reservedDebugId,URL,URLSearchParams,location,history,views:[],render:()=>{},active:()=>true,signal:undefined,
    window:{addEventListener:(name,fn)=>{listeners[name]=fn;}}};
   const api=runInNewContext(script.slice(begin,end)+'\n({setView,normalizeViewUrl,currentView:()=>view})',context);
   return {api,actions,listeners,path:()=>current.pathname+current.search+current.hash,
@@ -311,6 +312,11 @@ test('#555 default player Overview is a clean URL across initial load, tabs, leg
  assert.equal(normal.api.currentView(),'stats','Back/Forward restores public Stats');
  normal.api.setView('overview');
  assert.equal(normal.path(),'/players/33');
+ const protectedPlayer=setup('/players/1000000000001?view=stats');
+ protectedPlayer.api.setView('overview');assert.equal(protectedPlayer.api.currentView(),'stats');
+ protectedPlayer.api.setView('matches');assert.equal(protectedPlayer.path(),'/players/1000000000001?view=matches');
+ protectedPlayer.navigate('/players/1000000000001?view=info');protectedPlayer.listeners.popstate();
+ assert.equal(protectedPlayer.path(),'/players/1000000000001?view=stats');
  const legacy=setup('/players/33?view=overview&group=technical#positions');
  legacy.api.normalizeViewUrl();
  assert.equal(legacy.path(),'/players/33?group=technical#positions');

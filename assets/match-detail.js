@@ -427,8 +427,9 @@
   for(const side of ['home','away']){
    const list=find('[data-match-lineup="'+side+'"] .app-match-lineup-rows');
    if(!list)return;
-   const source=data?.status==='completed'&&(data?.provenance?.receiptHash||debugAtMount&&validDebugMatch(data))
-    ?matchStatistics?.statistics?.[side]:null;
+   const officialProof=data?.status==='completed'&&data?.provenance?.receiptHash;
+   const protectedProof=data?.status==='completed'&&debugAtMount&&validDebugMatch(data);
+   const source=(officialProof||protectedProof)?matchStatistics?.statistics?.[side]:null;
    // Frozen V2 statistics include substitute appearances as well as starters.
    // Preserve the eleven-row XI without replacing starters with substitutes.
    const appearances=source?.kind==='real_xi'&&Array.isArray(source.players)?source.players:null;
@@ -471,7 +472,8 @@
     const player=document.createElement('a');player.className='app-match-lineup-player';
     player.textContent=typeof starter.name==='string'&&starter.name.trim()?starter.name:tr.player+' #'+starter.playerId;
     if(starter.nationality)player.title=starter.nationality;
-    player.href=href('/players/'+starter.playerId+(debugAtMount?'?view=stats':''));
+    player.href=href('/players/'+starter.playerId);
+    if(debugAtMount)player.href=href('/players/'+starter.playerId+'?view=stats');
     player.target='_blank';player.rel='noopener noreferrer';
     nameBox.append(player);
     const vote=document.createElement('span');vote.className='app-match-lineup-rating';
