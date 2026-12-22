@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from './portrait-kit-garment.mjs';
-import { PATTERNS, SLOTS, createState, labelRows, languages, palette, toRender, translate } from './portrait-kit-maker/model.mjs';
+import { PATTERNS, SLEEVES, SLOTS, createState, labelRows, languages, palette, toRender, translate } from './portrait-kit-maker/model.mjs';
 import { buildPage } from './portrait-kit-maker/build.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -10,7 +10,7 @@ const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor:
 test('the editor offers exactly the patterns of the renderer', () => assert.deepEqual([...PATTERNS].sort(), Object.keys(patterns).sort()));
 test('every label exists in the five languages', () => {
   for (const [key, row] of Object.entries(labelRows)) { assert.equal(row.length, languages.length, key); assert.ok(row.every(v => v.trim()), key); }
-  for (const key of [...PATTERNS, ...SLOTS]) assert.ok(labelRows[key], key);
+  for (const key of [...PATTERNS, ...SLOTS, ...SLEEVES]) assert.ok(labelRows[key], key);
   const source = readFileSync(new URL('./portrait-kit-maker/editor.mjs', import.meta.url), 'utf8');
   for (const [, key] of source.matchAll(/\bt\('(\w+)'\)/g)) assert.ok(labelRows[key], key);
   assert.equal(translate('en', 'home'), 'Home');
@@ -31,6 +31,10 @@ test('editor fields become renderer options', () => {
   const kit = createState(club).kit('home');
   assert.deepEqual([toRender(kit).sleeves, toRender(kit).hem, toRender(kit).shortsSide], ['#A52332', null, null]);
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
+  for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, 'pattern', pattern);
+  }
   assert.equal(toRender({ ...kit, hem: true, hemColor: '#000000' }).hem, '#000000');
   assert.ok(palette(club).includes('#FFFFFF'));
 });

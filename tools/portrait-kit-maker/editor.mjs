@@ -1,4 +1,4 @@
-import { PATTERNS, createState, hasCount, hasWidth, languageNames, languages, neutrals, onSleeves, palette, toRender, translate } from './model.mjs';
+import { PATTERNS, SLEEVES, createState, hasCount, hasWidth, languageNames, languages, neutrals, palette, sleevesStyle, toRender, translate } from './model.mjs';
 /* global portraitKitEngine */
 const $ = id => document.getElementById(id);
 const { clubs, crests, photos } = JSON.parse($('kit-data').textContent);
@@ -152,9 +152,10 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId }, t(key)));
     const change = v => {
       state.change(slot, key, v); refresh();
-      if (['pattern', 'hem', 'side', 'sleevesPattern', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = $(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = $(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select') row.append(dropdown(id, labelId, PATTERNS, kit[key], t, change));
+    else if (type === 'sleeves') row.append(dropdown(id, labelId, SLEEVES, sleevesStyle(kit), t, change));
     else if (type === 'color') { row.classList.add('palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
     else {
@@ -173,8 +174,8 @@ function buildFields() {
       else { const row = element('div', { class: 'field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'hint' }, t('noCrest'))); box.append(row); }
     },
     trims(box) {
-      if (onSleeves(kit.pattern)) field(box, 'sleevesPattern', 'boolean');
-      if (!onSleeves(kit.pattern) || !kit.sleevesPattern) field(box, 'sleeves', 'color');
+      if (kit.pattern !== 'solid') field(box, 'sleevesStyle', 'sleeves');
+      if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
       field(box, 'cuffs', 'color'); field(box, 'collar', 'color'); field(box, 'hem', 'boolean');
       if (kit.hem) field(box, 'hemColor', 'color');
     },

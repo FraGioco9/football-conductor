@@ -16,8 +16,8 @@ const rows = {
   secondary: ['Colore secondario', 'Secondary color', 'Zweitfarbe', 'Couleur secondaire', 'Color secundario'],
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
-  sleevesPattern: ['Motivo sulle maniche', 'Pattern on sleeves', 'Muster auf Ärmeln', 'Motif sur les manches', 'Diseño en las mangas'],
-  sleeves: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], cuffs: ['Bordi maniche', 'Cuffs', 'Ärmelbündchen', 'Bords des manches', 'Bordes de mangas'],
+  sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
+  sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'], cuffs: ['Bordi maniche', 'Cuffs', 'Ärmelbündchen', 'Bords des manches', 'Bordes de mangas'],
   collar: ['Colletto', 'Collar', 'Kragen', 'Col', 'Cuello'], hem: ['Bordo inferiore', 'Bottom hem', 'Saum', 'Ourlet', 'Dobladillo'],
   hemColor: ['Colore bordo', 'Hem color', 'Saumfarbe', 'Couleur de l’ourlet', 'Color del dobladillo'],
   shortsColor: ['Colore', 'Color', 'Farbe', 'Couleur', 'Color'], side: ['Bande laterali', 'Side stripes', 'Seitenstreifen', 'Bandes latérales', 'Bandas laterales'],
@@ -46,14 +46,16 @@ export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? 
 export const SLOTS = Object.freeze(['home', 'away', 'third', 'goalkeeper']);
 export const PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'sash', 'central', 'band', 'chevron']);
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
-// Only these patterns continue on the sleeves; with the others the sleeves have one colour.
-export const onSleeves = pattern => ['vertical', 'horizontal', 'halves', 'quarters'].includes(pattern);
+export const SLEEVES = Object.freeze(['solid', 'follow']);
+// Until the user chooses, only these patterns go on over the sleeves, as on most real shirts.
+const onSleeves = pattern => ['vertical', 'horizontal', 'halves', 'quarters'].includes(pattern);
+export const sleevesStyle = kit => kit.pattern === 'solid' ? 'solid' : kit.sleevesStyle ?? (onSleeves(kit.pattern) ? 'follow' : 'solid');
 export const hasCount = pattern => ['vertical', 'horizontal'].includes(pattern);
 export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pattern);
 const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const make = (a, b, crest) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, crest, sleevesPattern: true, sleeves: a, cuffs: b, collar: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
+const make = (a, b, crest) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, crest, sleevesStyle: null, sleeves: a, cuffs: b, collar: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
 export function createState(club, crest = false) {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
   const initial = slot => slot === 'away' ? make(s, p, crest) : slot === 'goalkeeper' ? make('#808080', '#000000', crest) : make(p, s, crest);
@@ -76,6 +78,6 @@ export function createState(club, crest = false) {
 // Editor fields -> the options understood by renderKit (the crest image is added by the page).
 export const toRender = kit => ({
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
-  sleeves: onSleeves(kit.pattern) && kit.sleevesPattern ? 'pattern' : kit.sleeves, collar: kit.collar, cuffs: kit.cuffs,
+  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.collar, cuffs: kit.cuffs,
   hem: kit.hem ? kit.hemColor : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
 });

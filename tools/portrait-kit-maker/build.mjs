@@ -32,9 +32,17 @@ async function drawCrests() {
       if (!fs.existsSync(file)) continue;
       crests[countryId + '-' + clubId] = await page.evaluate(async source => {
         const img = new Image(); img.src = source; await img.decode();
-        const k = 112 / Math.max(img.naturalWidth, img.naturalHeight), canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k);
-        const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const draw = (size, x, y, w, h) => {
+          const k = size / Math.max(w, h), canvas = document.createElement('canvas');
+          canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+          const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+          return { canvas, ctx, k };
+        };
+        // The empty margin around the drawing is cut, so every crest has the same size on the shirt.
+        const { canvas: { width, height }, ctx, k } = draw(512, 0, 0, img.naturalWidth, img.naturalHeight), { data } = ctx.getImageData(0, 0, width, height);
+        let x0 = width, x1 = 0, y0 = height, y1 = 0;
+        for (let i = 0; i < width * height; i++) if (data[i * 4 + 3] > 20) { const x = i % width, y = (i - x) / width; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+        const { canvas } = draw(144, x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k);
         return canvas.toDataURL('image/webp', 0.88);
       }, 'data:image/svg+xml;base64,' + fs.readFileSync(file).toString('base64'));
     }
