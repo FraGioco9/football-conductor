@@ -31,6 +31,11 @@ export const AERIAL_JUMP_TICKS=42;
 export const AERIAL_HEAD_REST_Z_M=1.72;
 export const AERIAL_JUMP_RISE_M=0.55;
 const AERIAL_HEAD_RADIUS_M=0.13,AERIAL_RECOVERY_TICKS=18;
+// Trunk and neck lean: the head moves sideways over planted hips, at a bounded
+// speed. Two contesting bodies therefore can still reach a ball between them.
+export const AERIAL_HEAD_LEAN_M=0.30;
+const AERIAL_HEAD_LEAN_SPEED_MPS=2,AERIAL_HEAD_CENTRED_GAP_M=0.12;
+const aerialLeanReach=elapsed=>Math.min(AERIAL_HEAD_LEAN_M,AERIAL_HEAD_LEAN_SPEED_MPS*PLAYER_DT*elapsed);
 export function aerialHeadHeight(elapsed){
  if(!Number.isSafeInteger(elapsed)||elapsed<0||elapsed>AERIAL_JUMP_TICKS)throw new RangeError('Bounded aerial jump tick required');
  return AERIAL_HEAD_REST_Z_M+AERIAL_JUMP_RISE_M*Math.sin(Math.PI*elapsed/AERIAL_JUMP_TICKS);
@@ -42,9 +47,11 @@ export function planNativeAerialJump(actor,ball){
  // Predict reach only; actual contact must be observed from Rapier.
  for(let k=6;k<=AERIAL_JUMP_TICKS-6;k++){
   const t=k*PLAYER_DT,z=p.z+v.z*t-4.905*t*t;
-  const gap=Math.hypot(p.x+v.x*t-(actor.x+actor.vx*t),p.y+v.y*t-(actor.y+actor.vy*t));
-  if(gap<=0.20&&Math.abs(z-aerialHeadHeight(k))<=0.12)
-   return freeze({actorId:actor.id,expectedTickOffset:k,decisionOnly:true});
+  const dx=p.x+v.x*t-(actor.x+actor.vx*t),dy=p.y+v.y*t-(actor.y+actor.vy*t),gap=Math.hypot(dx,dy);
+  if(gap<=0.20+aerialLeanReach(k)&&Math.abs(z-aerialHeadHeight(k))<=0.12){
+   const lean=Math.min(AERIAL_HEAD_LEAN_M,Math.max(0,gap-AERIAL_HEAD_CENTRED_GAP_M)),scale=gap>0?lean/gap:0;
+   return freeze({actorId:actor.id,expectedTickOffset:k,lean:freeze({x:dx*scale,y:dy*scale}),decisionOnly:true});
+  }
  }
  return null;
 }
@@ -75,19 +82,20 @@ export function createNativeAerialHead(R,world,ballCollider,actor){
   .setTranslation(actor.x,actor.y,AERIAL_HEAD_REST_Z_M).setCcdEnabled(true));
  const collider=world.createCollider(R.ColliderDesc.ball(AERIAL_HEAD_RADIUS_M)
   .setFriction(0.25).setRestitution(0.25).setCollisionGroups(0),head);
- let jumpStart=null,recoverUntil=0,prepared=null,lastTick=0,previousContact=false;
+ let jumpStart=null,jumpLean=null,recoverUntil=0,prepared=null,lastTick=0,previousContact=false;
  function prepare(player,tick,ball,deadBall=false){
   if(prepared!==null||tick!==lastTick+1||player?.id!==actor.id||player.team!==actor.team)
    throw new TypeError('Native aerial head needs consecutive canonical ticks');
   if(deadBall){jumpStart=null;recoverUntil=tick+AERIAL_RECOVERY_TICKS;}
   let started=false;
-  if(!deadBall&&jumpStart===null&&tick>=recoverUntil&&planNativeAerialJump(player,ball)){
-   jumpStart=tick;started=true;
-  }
+  const plan=!deadBall&&jumpStart===null&&tick>=recoverUntil?planNativeAerialJump(player,ball):null;
+  if(plan){jumpStart=tick;jumpLean=plan.lean;started=true;}
   const elapsed=jumpStart===null?null:tick-jumpStart+1;
   const active=elapsed!==null&&elapsed<=AERIAL_JUMP_TICKS;
   if(!active&&jumpStart!==null){jumpStart=null;recoverUntil=tick+AERIAL_RECOVERY_TICKS;}
-  const target={x:player.x,y:player.y,z:active?aerialHeadHeight(elapsed):AERIAL_HEAD_REST_Z_M};
+  const leanM=active?Math.hypot(jumpLean.x,jumpLean.y):0;
+  const leaning=leanM>0?Math.min(1,aerialLeanReach(elapsed)/leanM):0;
+  const target={x:player.x+(leaning?jumpLean.x*leaning:0),y:player.y+(leaning?jumpLean.y*leaning:0),z:active?aerialHeadHeight(elapsed):AERIAL_HEAD_REST_Z_M};
   collider.setCollisionGroups(active?(LEG_CATEGORY<<16)|BALL_CATEGORY:0);
   head.setNextKinematicTranslation(target);
   prepared={tick,active,started,elapsed:active?elapsed:null,incomingVelocity:freeze({...ball.velocity})};
@@ -108,7 +116,7 @@ export function createNativeAerialHead(R,world,ballCollider,actor){
    sameOriginalRapierWorld:true,physicalHeaderActionApplied:false,officialPossession:false,officialMatchResult:null});
   previousContact=contact;lastTick=tick;prepared=null;return result;
  }
- return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({jumpStart,recoverUntil,prepared,lastTick,previousContact})});
+ return freeze({prepare,observe,canonicalFutureStateSnapshot:()=>structuredClone({jumpStart,jumpLean,recoverUntil,prepared,lastTick,previousContact})});
 }
 
 // AERIAL-03: independent, opt-in physical receiving surfaces. A prediction

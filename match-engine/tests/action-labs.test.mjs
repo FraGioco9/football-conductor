@@ -139,7 +139,7 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
   ['header-pair','mixed',['cross',...head],['head']],
   ['chest-control','mixed',['cross','aerial-control','carry'],['chest']],
   ['aerial-foot-control','mixed',['aerial-control','carry'],['foot']],
-  ['aerial-duel','mixed',head,['head']],
+  ['aerial-duel','mixed',[...head,'carry'],['head']],
   ['volley-solo','mixed',['cross','volley'],['foot']],
   ...['lofted-pass','lofted-short','lofted-switch'].map(id=>[id,'mixed',['pass','reception','aerial-control','carry'],['foot']]),
   ...['keeper-high-cross','keeper-high-intercept'].map(id=>[id,'mixed',['cross','save','pass','clearance'],[]]),

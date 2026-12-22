@@ -5,7 +5,7 @@ import {initializeRapier} from '../src/core.mjs';
 import {createControlledActionLab} from '../src/action-labs.mjs';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {smallSidedSetup} from '../src/small-sided-lab-scenarios.mjs';
-import {planLooseDuelApproaches,observeDuelBallControl,chooseIsolatedDribbleTouch,chooseDirectedDribbleTouch,planNativeCarryTouch,directedDribbleApproachTarget,planDribbleShield,observeDribbleShield,createDribbleShieldObserver,planDribbleDefender,chooseDribbleDefensiveTouch,createDribbleTransitionObserver,chooseDribbleRecoveryTouch,planDribbleTransitionTarget,planDribbleContactRelease,dribbleReleaseApproach,chooseSharedDuelTouch,resolveDuelActors,planDefensiveBallRelease,planDuelRecoveryApproach,routeDuelAroundOpponent,planDuelPostContactAlignment,observeEffectiveDuelIntervention,SLIDING_TACKLE_MAX_IMPULSE_NS,SLIDING_TACKLE_TARGET_SPEED_MPS,STANDING_TACKLE_TARGET_SPEED_MPS,isDuelGettingUp,SLIDING_GET_UP_TACKLER_TICKS,SLIDING_GET_UP_RIVAL_TICKS,planDuelShoulderApproach,observeNativeShoulderChallenge,planShoulderBalanceRecovery,isShoulderCollecting,SHOULDER_DISPLACE_TICKS,SHOULDER_COLLECTION_TICKS,planDuelInterception,chooseDuelInterceptionTouch,isSlideCollecting} from '../src/isolated-dribble-touches.mjs';
+import {nativeBallMovesWithPlayer,nativeOpposedCarryBearing,planNativeOpposedCarryMotion,createNativeBallControlObserver,planLooseDuelApproaches,observeDuelBallControl,chooseIsolatedDribbleTouch,chooseDirectedDribbleTouch,planNativeCarryTouch,directedDribbleApproachTarget,planDribbleShield,observeDribbleShield,createDribbleShieldObserver,planDribbleDefender,chooseDribbleDefensiveTouch,createDribbleTransitionObserver,chooseDribbleRecoveryTouch,planDribbleTransitionTarget,planDribbleContactRelease,dribbleReleaseApproach,chooseSharedDuelTouch,resolveDuelActors,planDefensiveBallRelease,planDuelRecoveryApproach,routeDuelAroundOpponent,planDuelPostContactAlignment,observeEffectiveDuelIntervention,SLIDING_TACKLE_MAX_IMPULSE_NS,SLIDING_TACKLE_TARGET_SPEED_MPS,STANDING_TACKLE_TARGET_SPEED_MPS,isDuelGettingUp,SLIDING_GET_UP_TACKLER_TICKS,SLIDING_GET_UP_RIVAL_TICKS,planDuelShoulderApproach,observeNativeShoulderChallenge,planShoulderBalanceRecovery,isShoulderCollecting,SHOULDER_DISPLACE_TICKS,SHOULDER_COLLECTION_TICKS,planDuelInterception,chooseDuelInterceptionTouch,isSlideCollecting} from '../src/isolated-dribble-touches.mjs';
 import {advanceD01LiveShoeGait,soloCarryTwoFootPositions}
  from '../src/rapier-foot-contact-bridge.mjs';
 import {advanceSoloCarryPhase,soloCarryPhaseConfiguration}
@@ -921,7 +921,9 @@ function* d07(emitMarker){
         successful++;assert.ok(e.lateralResponseMps>=0.045);
         const p=f.observedMovementPlayers.find(p=>p.id===e.opponentId);
         impact={e,x:p.x,y:p.y,forward:p.vx*e.balance.forward.x+p.vy*e.balance.forward.y,slowed:false,displaced:false,paused:false,collected:false};
-        assert.equal(w.candidateId,e.actorId);
+        // The recorded carrier may win a loose-ball run back with the shoulder:
+        // it is then no candidate for a recovery, being the carrier already.
+        assert.equal(w.candidateId,w.carrierId===e.actorId?null:e.actorId);
        }
       }
       if(impact&&f.physicsTick>impact.e.tick&&f.physicsTick<=impact.e.balance.until){
@@ -1055,6 +1057,7 @@ function* d07(emitMarker){
  });
 
 test('ME-01-QA U-01A: locked and autonomous opposed carry have identical live touch intent for every seed',()=>{
+ let rolling=0;
  for(const attackingSide of ['home','away']){
   const dir=attackingSide==='home'?1:-1,team=attackingSide==='home'?'away':'home';
   for(const y of [-5,0,5])for(const lateral of [-0.8,0,0.8])for(const vx of [0,1,3.5]){
@@ -1066,13 +1069,16 @@ test('ME-01-QA U-01A: locked and autonomous opposed carry have identical live to
      const {version,variantIndex:seed,tick:at,...locked}=chooseDirectedDribbleTouch({...source,variantIndex,tick});
      const {version:commonVersion,...expected}=common;
      assert.deepEqual(locked,expected);
-     assert.ok(locked.magnitudeNs<=0.30);
+     // Outside shielding the bound is the shared rolling-touch budget.
+     if(locked.phaseProposal){rolling++;assert.ok(locked.magnitudeNs<={control:1.10,moderate:1.50,sprint:2.55}[locked.carryPhase]+1e-9);}
+     else assert.ok(locked.magnitudeNs<=0.30);
      assert.equal(locked.genuineRapierShoeStartRequired,true);
      assert.equal(locked.officialPossession,false);
     }
    }
   }
  }
+ assert.ok(rolling>0);
  const source={attackingSide:'home',ballPosition:{x:30,y:0},ballVelocity:{x:0,y:0}};
  assert.ok(planNativeCarryTouch(source).magnitudeNs<=0.42);
  assert.throws(()=>planNativeCarryTouch({...source,defender:{team:'home',x:32,y:0}}),/Live native carry geometry/);
@@ -1144,4 +1150,43 @@ test('ME-02 dribbling resumes toward the opposing goal after evasion, for either
   assert.equal(ahead.bypassSide,-1);
   assert.ok(dir*ahead.desiredVelocity.x>0&&ahead.desiredVelocity.y<0);
  }
+});
+
+// ME01-F step 2 (#1112): shared rules behind real tackles.
+test('ME01-F a fast ball is controlled only while it really travels with its runner',()=>{
+ const player={id:'home-10',team:'home',x:0,y:0,vx:6,vy:0},b={x:0.5,y:0,z:0.11};
+ const control=(v,activePlayers=[player])=>observeDuelBallControl({players:[player],activePlayers,
+  ball:{position:b,velocity:{...v,z:0}},carryWitness:{playerId:'home-10',tick:1},tick:2}).kind;
+ assert.equal(nativeBallMovesWithPlayer(player,b,{x:7,y:0}),true);
+ assert.equal(control({x:7,y:0}),'controlled');
+ assert.equal(control({x:10,y:0}),'loose','a heavy touch leaves the player behind');
+ const rival={id:'away-2',team:'away',x:0.7,y:0.1,vx:6,vy:0};
+ assert.equal(control({x:7,y:0},[player,rival]),'loose','a nearer rival contests it');
+ assert.equal(control({x:7,y:0},[player,{...rival,x:1.4}]),'controlled');
+ assert.equal(control({x:7,y:0},[player,{...rival,team:'home'}]),'controlled');
+});
+test('ME01-F opposed carry bends around a threatening opponent, mirrored for both teams',()=>{
+ const b={x:0,y:1},defender={x:3,y:1.5};
+ const home=nativeOpposedCarryBearing(b,'home',defender),away=nativeOpposedCarryBearing({x:0,y:1},'away',{x:-3,y:1.5});
+ assert.equal(home.threatening,true);assert.equal(home.side,-1);
+ assert.ok(home.angle<0&&home.angle>=-0.70);assert.ok(Math.abs(home.angle-away.angle)<1e-12);
+ const passed=nativeOpposedCarryBearing(b,'home',{x:-3,y:1.5});
+ assert.equal(passed.threatening,false);assert.equal(passed.targetY,0);
+ const player={id:'home-10',team:'home',role:'forward',x:-0.45,y:1,vx:2,vy:0};
+ const near=planNativeOpposedCarryMotion({player,ball:b,velocity:{x:2,y:0},opponent:{id:'away-2',team:'away',...defender,vx:0,vy:0}});
+ assert.equal(near.phase,'control','an opponent close by calls for close control');
+ assert.ok(near.cycle&&near.configuration);
+ assert.ok(Number.isFinite(near.target.x)&&Number.isFinite(near.target.y));
+});
+test('ME01-F the first clean shoe contact on an undelivered ball makes its author the receiver',()=>{
+ const players=[{id:'home-10',team:'home',x:-0.4,y:0,vx:0,vy:0},{id:'away-2',team:'away',x:3,y:0,vx:0,vy:0}];
+ const ball={position:{x:0,y:0,z:0.11},velocity:{x:0,y:0,z:0}};
+ const observe=(starts,extra={})=>{
+  const o=createNativeBallControlObserver(['home-10','away-2'],['home-10','away-2']);
+  return o.observe({tick:1,players,ball,starts,active:starts,action:null,exclusiveShoeStart:starts.length===1,...extra});
+ };
+ const clean=observe(['home-10']);
+ assert.equal(clean.lastReception?.actorId??clean.lastReception?.playerId??clean.lastReception,'home-10');
+ assert.equal(observe(['home-10','away-2']).lastReception??null,null);
+ assert.equal(observe([]).lastReception??null,null);
 });

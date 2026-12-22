@@ -226,13 +226,15 @@ test('UNI-01 modern native active separation and ordinary locomotion law',{timeo
 test('SE-04B.7 original native ground and named aerial delivery intents are roster-invariant under matched observations and permissions',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier),sizes=[2,4,6,22],totals={ground:0,aerial:0,negative:0},rows=[];
  const cases=[...['home','away'].flatMap(side=>[{id:'pass-pair',side,kind:'ground',collective:false},{id:'header-pair',side,kind:'aerial',collective:true}]),
-  {id:'overload-2v1',side:'away',kind:'ground',collective:true}];
- for(const {id,side,kind,collective} of cases){
+  // ME01-F step 2 (#1112): away V28 is an overload with a natural ground
+  // lead now that defenders really tackle.
+  {id:'overload-2v1',side:'away',kind:'ground',collective:true,variantIndex:28}];
+ for(const {id,side,kind,collective,variantIndex=0} of cases){
   const moving=id==='pass-pair';
-  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex:0,movingGroundReceiver:moving,
+  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,movingGroundReceiver:moving,
    bodyGuardEnabled:collective,collectiveApproaches:collective,groundLeadEnabled:kind==='ground'});
   try{
-   const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{movingGroundReceiver:moving});
+   const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex,movingGroundReceiver:moving});
    const counts={native:0,ground:0,aerial:0,negative:0,bySize:Object.fromEntries(sizes.map(n=>[n,0]))};
    const actualIds=new Set(fixture.activeIds);
    let prior=lab.snapshot();
@@ -318,7 +320,7 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
  const R=await initializeRapier(rapier);
  const specs=[
   {id:'pass-pair',side:'away',kind:'ground',collective:false,required:true},
-  {id:'overload-2v1',side:'away',kind:'ground',collective:true,required:true},
+  {id:'overload-2v1',side:'away',kind:'ground',collective:true,required:true,variantIndex:28},
   {id:'header-pair',side:'home',kind:'aerial',collective:true,required:true},
   {id:'keeper-high-cross',side:'home',kind:'aerial',collective:true,required:false}
  ];
@@ -326,8 +328,9 @@ test('SE-04B.8 independent native delivery contexts preserve their own observed 
  try{
   for(const spec of specs){
    const moving=spec.id==='pass-pair';
-   const fixture=smallSidedSetup(spec.id,spec.side,INITIAL_PLAYERS,{movingGroundReceiver:moving});
-   const lab=createControlledActionLab(R,spec.id,{shotSide:spec.side,variantIndex:0,movingGroundReceiver:moving,
+   const variantIndex=spec.variantIndex??0;
+   const fixture=smallSidedSetup(spec.id,spec.side,INITIAL_PLAYERS,{variantIndex,movingGroundReceiver:moving});
+   const lab=createControlledActionLab(R,spec.id,{shotSide:spec.side,variantIndex,movingGroundReceiver:moving,
     bodyGuardEnabled:spec.collective,collectiveApproaches:spec.collective,groundLeadEnabled:spec.kind==='ground'});
    contexts.push({...spec,lab,fixture,active:new Set(fixture.activeIds),prior:lab.snapshot(),ticks:0,witnesses:0,negative:0,done:false});
   }
@@ -541,15 +544,17 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
  const totals=Object.fromEntries(['ticks','actions','passes','crosses','ground','namedAerial','freeAerial','negative','nonSelected','otherAerial','motion'].map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
  const byFamily=Object.fromEntries(['2v2','3v3','11v11'].map(f=>[f,Object.fromEntries(['ground','namedAerial','freeAerial','motion'].map(k=>[k,rows.filter(r=>r.family===f).reduce((n,r)=>n+r[k],0)]))]));
  if(certifiedBaseline){
-  assert.equal(matches.ground,28,'preserve certified independent ground matches');
-  assert.equal(matches.motion,4259,'preserve certified independent motion matches');
+  // ME01-F step 2 (#1112): re-measured (28 and 4259 before). Real tackles make
+  // these worlds diverge, so no ground delivery coincides between families.
+  assert.equal(matches.ground,0,'preserve certified independent ground matches');
+  assert.equal(matches.motion,3364,'preserve certified independent motion matches');
  }
  if(certifiedExtended){
-  assert.equal(matches.motion,8337,'preserve certified B.10 independent motion matches');
+  assert.equal(matches.motion,11166,'preserve certified B.10 independent motion matches');
   assert.equal(matches.ground,0);assert.equal(matches.namedAerial,0);assert.equal(matches.freeAerial,0);
-  // ME01-F step 1 (#1112) re-measured these totals (were 115776 and 363): only worlds with a
-  // real aerial control move, because that player now goes after the ball.
-  assert.equal(totals.motion,115312);assert.equal(totals.negative,486);
+  // ME01-F step 2 (#1112) re-measured these totals (motion matches 8337,
+  // motion 115312 and negative 486 before).
+  assert.equal(totals.motion,133843);assert.equal(totals.negative,294);
  }
  if(fullVariants){
   assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
@@ -662,10 +667,10 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
   if(!old.some(w=>w.batch===row.batch&&w.family===row.family))old.push(row);
   seen.set(row.key,old);
  }
- // Observation counters re-measured after ME01-F step 1 (#1112) (aerial 710/207 before);
- // the ground count is unchanged.
- assert.deepEqual(byKind,{ground:557,namedAerial:800,freeAerial:237});
- assert.equal(crossBatchDeliveryWitnesses.length,1594);
+ // Observation counters re-measured after ME01-F step 2 (#1112)
+ // (557/800/237 before): more passes along the ground, fewer named aerials.
+ assert.deepEqual(byKind,{ground:633,namedAerial:591,freeAerial:388});
+ assert.equal(crossBatchDeliveryWitnesses.length,1612);
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
  assert.ok(!mover.includes('resolveLabMovementPolicy'));
@@ -728,10 +733,10 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
    else{counts.unreduced++;assert.ok(row.equal);}
   }
  }
- assert.equal(totals.observations,1594);
+ assert.equal(totals.observations,1612);
  assert.equal(totals.reduced+totals.unreduced,totals.observations);
  assert.equal(totals.stable+totals.changed,totals.reduced);
- assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:557,namedAerial:800,freeAerial:237});
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:633,namedAerial:591,freeAerial:388});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
 
@@ -2777,10 +2782,11 @@ async function auditUNI02ReducedLocomotion(){
   const added=differences.filter(d=>d.modern.eligible).length,removed=differences.filter(d=>d.baseline.eligible).length;
   assert.equal(counts.modern-counts.baseline,added-removed);
   // Preserve the observed and owner-approved trace, not just its net count.
-  assert.deepEqual(counts,{baseline:261,modern:272});
-  assert.equal(added,11);assert.equal(removed,0);
-  assert.deepEqual(differences.map(d=>[d.tick,d.id,d.baseline.kind,d.modern.kind,d.modern.running?.intensity]),
-   Array.from({length:11},(_,i)=>[50+i,'home-2','approach-ball','press-ball','slow']));
+  // ME01-F step 2 (#1112): the 11 ticks where only the modern world pressed
+  // (home-2, from tick 50) are gone; both worlds now admit the same samples.
+  assert.deepEqual(counts,{baseline:272,modern:272});
+  assert.equal(added,0);assert.equal(removed,0);
+  assert.deepEqual(differences,[]);
   console.log('UNI02_TRACE_AUDIT_LOCOMOTION '+JSON.stringify({side,variantIndex,counts,added,removed,differences,firstDifference,
    independentWorldMatches:0}));
  }finally{baseline?.dispose();modern?.dispose();}

@@ -748,6 +748,9 @@ export function createPrivatePhysicalActionExecutor({
    if(applied?.action==='pass'&&interceptionPhase==='ready')interceptionPhase='flight';
    else if(applied?.action==='interception'&&interceptionPhase==='flight')interceptionPhase='intercepted';
    else if(applied?.action==='carry'&&interceptionPhase==='intercepted')interceptionPhase='collected';
+   // A real shoe contact by the defender already ends the pass, even when
+   // both feet touch the ball and no additional impulse is authorized.
+   else if(modernBehavior&&interceptionPhase==='flight'&&contact.started.includes(contestScope.defenderId))interceptionPhase='intercepted';
    else if(interceptionPhase==='flight'&&contact.started.includes(interceptionPassSide+'-9'))interceptionPhase='received';
   }
   tick=nextTick;action=applied;audit=currentAudit;

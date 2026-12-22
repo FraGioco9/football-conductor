@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RUNNING_INTENSITIES,referenceRunningCapacity,referenceRunningLimits,resolveRunningKinematicLimits,createPlayerDutyKinematicResolver,REFERENCE_RUNNING_PHYSICS,REFERENCE_RUNNING_ARRIVAL_TOLERANCE_M,REFERENCE_RUNNING_ACCELERATION_TAPER} from '../src/running-capacity.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
-import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
+import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceGoalkeeperBallOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,slideAlongPlayerContact,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from '../src/individual-kinematics.mjs';
 import {smallSidedSetup,createIsolatedDeliveryIntentProvider,createDeliveryDestinationIntentProvider,resolveNativeKeeperDestinationIntent,resolveKeeperDuelAttackerIntent,keeperDuelAttackerTarget,keeperDuelReboundTarget,keeperDuelGoalkeeperTarget,keeperDuelCloseDownTarget,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,createFallbackMovementIntentProvider,advanceMovingReceiverRelease,isMovingReceiverApproach,planNativeDescendingDeliveryTarget,createSmallSidedMovementSession,resolveSmallSidedMovementSession,resolveLabMovementPolicy,resolveLabMovementReceiptKind,resolveLabCarryReceiptPhase} from '../src/small-sided-lab-scenarios.mjs';
 import {createNativeFundamentalMask,nativeLabFundamentalMask,nativePermittedAerialSurfaces,nativeLabAerialSequence,resolveNativeMovementPolicy} from '../src/native-fundamental-mask.mjs';
 import {observePendingNativeGroundReception,planPendingNativeGroundLeadReception} from '../src/native-ground-lead-pass.mjs';
@@ -763,4 +763,23 @@ test('SE-04B.7 legacy carry receipt phase preserves priority and evaluates measu
    }
  assert.equal(cases,96);
  console.log('SE_04B_CARRY_RECEIPT_TOTALS '+JSON.stringify({cases,status:'PASS'}));
+});
+
+// ME01-F step 2 (#1112): body contact stops only the motion into the other body.
+test('ME01-F touching players slide along each other without closing or gaining speed',()=>{
+ const player={x:0,y:0},blocker={x:0.82,y:0};
+ let slid=0;
+ for(let a=0;a<360;a+=15){
+  const vx=5*Math.cos(a*Math.PI/180),vy=5*Math.sin(a*Math.PI/180);
+  const step=slideAlongPlayerContact(player,{vx,vy},blocker,limits);
+  if(!step){assert.ok(vx>0&&Math.abs(vy)<1e-6,'only a head-on step has nothing left');continue;}
+  slid++;
+  assert.ok(Math.hypot(step.vx,step.vy)<=5+1e-9);
+  assert.ok(step.vx<=1e-9,'never into the other body');
+  assert.ok(Math.abs(step.vy-vy)<=1e-9,'the motion along the contact survives');
+  assert.ok(Math.hypot(step.x-blocker.x,step.y-blocker.y)>=0.82-1e-9);
+ }
+ assert.equal(slid,23);
+ assert.equal(slideAlongPlayerContact(player,{vx:1,vy:1},{x:0,y:0},limits),null);
+ assert.throws(()=>slideAlongPlayerContact(player,{vx:NaN,vy:0},blocker,limits),/Finite player contact/);
 });

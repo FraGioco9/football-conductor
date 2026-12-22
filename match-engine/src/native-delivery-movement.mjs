@@ -102,7 +102,7 @@ export function createNativeDeliveryRequestProvider(request=null){
    return null;
   }
   if(player.id===defenderId){
-   if(['intercepted','collected'].includes(interceptionPhase))return destination(liveRecoveryCarry&&liveCarry?.target?liveCarry.target:recover());
+   if(['intercepted','collected'].includes(interceptionPhase))return liveRecoveryCarry?liveCarry?.target?destination(liveCarry.target):null:destination(recover());
    if(interceptionPhase==='flight'){
     const live=defensiveKind==='interception'?interceptionTarget:null;
     return destination(live??recover());

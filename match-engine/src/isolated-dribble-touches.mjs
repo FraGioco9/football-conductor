@@ -1,5 +1,6 @@
-import {attackDirection,validateAttackPolarity,goalwardCarryUnit,nativeOpenCarryUnit} from './match-directions.mjs';
-import {validateCarryMovementIntent,directionalCarryContactBearing,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,hasNativeOpenCarrySpace} from './solo-carry-phases.mjs';
+import {attackDirection,validateAttackPolarity,goalwardCarryUnit,nativeOpenCarryUnit,nativeCarryPursuitTarget} from './match-directions.mjs';
+import {validateCarryMovementIntent,directionalCarryContactBearing,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,hasNativeOpenCarrySpace,nativeReferenceCarryKinematics} from './solo-carry-phases.mjs';
+import {planOpenCarryCycle} from './native-open-carry-cycle.mjs';
 // #628 research: proposal only; actual ball impulse needs authentic Rapier START.
 import {selectDefensiveIntervention,planNativeShotBlock,observeNativeShotBlock,selectPermittedDefensiveTouch} from './defensive-intervention-selection.mjs';
 import {createNativeFundamentalMask,createNativeDuelFundamentalMask,nativeDefensiveInterventionAllowed,nativePhysicalActionAllowed,nativeObservedActionAllowed,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
@@ -10,6 +11,15 @@ export function isOpposingDuelPair(side,actor,opponent){
  return ['home','away'].includes(side)&&typeof actor?.id==='string'&&
   typeof opponent?.id==='string'&&actor.id.startsWith(side+'-')&&opponent.id.startsWith(opposite(side)+'-')&&
   (actor.team===undefined||actor.team===side)&&(opponent.team===undefined||opponent.team===opposite(side));
+}
+// A fast ball is still under control while it really travels with its
+// runner: small relative speed and still within reach a moment later. A
+// heavy touch that leaves the player behind stays loose at any speed, and
+// so does a fast ball that a rival is closer to than its runner.
+export function nativeBallMovesWithPlayer(player,b,v,rivals=[]){
+ return rivals.every(p=>p.team===player?.team||Math.hypot(p.x-b.x,p.y-b.y)>=Math.hypot(player.x-b.x,player.y-b.y))&&
+  [player?.vx,player?.vy].every(Number.isFinite)&&Math.hypot(v.x-player.vx,v.y-player.vy)<=2.5&&
+  Math.hypot(b.x-player.x+(v.x-player.vx)*.20,b.y-player.y+(v.y-player.vy)*.20)<=1.15;
 }
 // Provisional control requires a genuine carry witness and live ball geometry.
 export function observeNativeBallControl({players,ball,carryWitness,tick,activePlayers=players,attackPolarity=1}={}){
@@ -32,7 +42,7 @@ export function observeNativeBallControl({players,ball,carryWitness,tick,activeP
    (Number.isFinite(p.x)&&Number.isFinite(p.y)&&hasNativeOpenCarrySpace(b,p)));
  const near=player&&b&&v&&[player.x,player.y,b.x,b.y,b.z,v.x,v.y].every(Number.isFinite)&&
   Math.abs(b.x)<52.39&&Math.abs(b.y)<33.89&&Math.hypot(player.x-b.x,player.y-b.y)<=1.15&&
-  b.z>=0.095&&b.z<=0.23&&(speed<=5||sprintReachable);
+  b.z>=0.095&&b.z<=0.23&&(speed<=5||sprintReachable||nativeBallMovesWithPlayer(player,b,v,activePlayers));
  const controlled=!!near&&Number.isSafeInteger(carryWitness.tick)&&carryWitness.tick<=tick;
  return Object.freeze({kind:controlled?'controlled':'loose',playerId:controlled?player.id:null,
   sourceTick:controlled?carryWitness.tick:null,officialPossession:false});
@@ -116,10 +126,17 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
     witness={playerId:actor.id,tick};received=actor.id;
    }
   }
+  // The first clean shoe contact on a ball nobody is delivering is a real
+  // touch too: its author may now collect the ball instead of running into it.
+  if(received===null&&!real&&!witness&&!delivery&&!latest.delivery&&!latest.keeperHold&&!otherSurfaceContact&&
+     exclusiveShoeStart&&starts.length===1&&active.length===1&&starts[0]===active[0]&&outfieldIds.includes(starts[0])&&
+     [...started,...touching].every(id=>id===starts[0])&&
+     ![...headStarts,...headActive,...aerialControlStarts,...aerialControlActive].length)received=starts[0];
   // A confirmed uninterrupted native shoe episode can establish the same
   // provisional control as an applied Carry. A verified sole Brake also
   // retains physical control evidence without being a forward carry touch.
-  // Restrict new solver-only acquisition to open space; retain existing
+  // Restrict new solver-only acquisition to the player nearest the ball,
+  // ahead of every opponent; retain existing
   // witnesses, delivery/reception priority and ordinary live geometry.
   if(!witness&&!real&&!latest.delivery&&!delivery&&!latest.keeperHold&&mask.includes('carry')&&
      !otherSurfaceContact&&!bodyStarts.length&&!bodyActive.length&&!headStarts.length&&!headActive.length&&
@@ -132,7 +149,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
       active.length===1&&active[0]===actor.id&&touching.length===1&&touching[0]===actor.id&&
       ['left','right'].includes(event.foot)&&pair?.active?.length===1&&pair.active[0]===event.foot&&
       starts.every(id=>id===actor.id)&&
-      players.filter(p=>activeIds.includes(p.id)&&p.team!==actor.team).every(p=>hasNativeOpenCarrySpace(ball.position,p))){
+      players.filter(p=>activeIds.includes(p.id)&&p.team!==actor.team).every(p=>Math.hypot(p.x-ball.position.x,p.y-ball.position.y)>Math.hypot(actor.x-ball.position.x,actor.y-ball.position.y))){
     witness={playerId:actor.id,tick};
    }
   }
@@ -265,6 +282,26 @@ export function chooseDirectedDribbleTouch({attackingSide,ballPosition:b,ballVel
  const live=planNativeCarryTouch({attacker,attackingSide,defender,ballPosition:b,ballVelocity:v});
  return Object.freeze({...live,version:'me-628-directed-dribble-v1',variantIndex,tick});
 }
+// Bearing of an opposed carry: around a threatening opponent, otherwise
+// toward goal. One geometry for the runner's approach and for the touch.
+export function nativeOpposedCarryBearing(b,attackingSide,defender=null,attackPolarity=1){
+ const dir=attackDirection(attackingSide,attackPolarity);
+ const ahead=defender?dir*(defender.x-b.x):Infinity,lateral=defender?defender.y-b.y:0;
+ const pressure=clamp((5-Math.hypot(ahead,lateral))/3.5,0,1);
+ const threatening=ahead>=-0.65&&ahead<=5&&Math.abs(lateral)<2.2;
+ // Tie-break only a head-on geometry; do not vary the side with time.
+ const side=Math.abs(lateral)>0.12?-Math.sign(lateral):b.y>0?-1:1;
+ const targetY=threatening?clamp(defender.y+side*1.35,-32,32):0;
+ const goal=goalwardCarryUnit(b,attackingSide,attackPolarity);
+ const angle=threatening?clamp(Math.atan2(targetY-b.y,Math.max(1.5,ahead+1.0)),-0.70,0.70):Math.atan2(goal.y,dir*goal.x);
+ return Object.freeze({ahead,pressure,threatening,side,targetY,angle});
+}
+// An opponent close to the ball calls for close control; otherwise the
+// ordinary live pace selection applies.
+function selectNativeOpposedCarryPhase({attacker,ball,velocity,pressure,previousPhase=null,previousCycle=null}){
+ return pressure>0?'control':selectNativeOpenCarryPhase({previousPhase,previousCycle,playerSpeedMps:Math.hypot(attacker.vx,attacker.vy),
+  ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(attacker.x-ball.x,attacker.y-ball.y)});
+}
 // One live carry geometry for free play and locked duels. Physical
 // strength and tie-break come from live state, never a fixture seed.
 // Retain the accepted opposed-dribble ceiling and open-space ceiling.
@@ -302,17 +339,26 @@ export function planNativeCarryTouch({attacker=null,attackingSide,defender=null,
  }
  // Do not bypass the existing opposed-carry policy with an open-space intent.
  if(requested)return null;
- const tieSide=b.y>0?-1:1,maxImpulseNs=defender===null?0.42:0.30;
+ const maxImpulseNs=defender===null?0.42:0.30;
  const dir=attackDirection(attackingSide,attackPolarity);
- const ahead=defender?dir*(defender.x-b.x):Infinity,lateral=defender?defender.y-b.y:0;
- const pressure=clamp((5-Math.hypot(ahead,lateral))/3.5,0,1);
- const threatening=ahead>=-0.65&&ahead<=5&&Math.abs(lateral)<2.2;
- // Tie-break only a head-on geometry; do not vary the side with time.
- const side=Math.abs(lateral)>0.12?-Math.sign(lateral):tieSide;
- const targetY=threatening?clamp(defender.y+side*1.35,-32,32):0;
- const goal=goalwardCarryUnit(b,attackingSide,attackPolarity);
- const angle=threatening?clamp(Math.atan2(targetY-b.y,Math.max(1.5,ahead+1.0)),-0.70,0.70):Math.atan2(goal.y,dir*goal.x);
+ const {ahead,pressure,threatening,side,targetY,angle}=nativeOpposedCarryBearing(b,attackingSide,defender,attackPolarity);
  const shield=planDribbleShield(attacker,defender,b,v,attackingSide,attackPolarity);
+ // Outside shielding, an opposed carrier uses the same rolling-touch law as
+ // an unopposed one: the push is relative to the runner and has to be
+ // recoverable. Only the bearing (around the opponent) is different.
+ if(!shield&&!historicalFixedCarry&&!compactCarry&&defender!==null&&attacker?.team===attackingSide&&
+    [attacker.x,attacker.y,attacker.vx,attacker.vy].every(Number.isFinite)){
+  const unit={x:dir*Math.cos(angle),y:Math.sin(angle)};
+  const selected=phase??selectNativeOpposedCarryPhase({attacker,ball:b,velocity:v,pressure});
+  const proposal=planNativeCarryPhaseImpulse({phase:selected,player:attacker,attackingSide,ballVelocity:v,ballPosition:b,attackPolarity,playerAttributes,unit,contactShoe});
+  const dx=proposal.impulseNs?.x??0,dy=proposal.impulseNs?.y??0;
+  return Object.freeze({version:'me-628-native-carry-geometry-v1',dx,dy,magnitudeNs:Math.hypot(dx,dy),
+   desiredVelocity:Object.freeze({x:unit.x*proposal.controlledTargetSpeedMps,y:unit.y*proposal.controlledTargetSpeedMps}),targetY,
+   bypassSide:threatening?side:0,defenderAheadM:ahead,pressure,shieldingIntent:false,
+   fromLiveOpponent:true,opponentId:defender.id??null,soloCarry:false,fromLiveBallVelocity:true,
+   genuineRapierShoeStartRequired:true,decisionOnly:true,officialPossession:false,officialMatchAction:false,
+   carryPhase:selected,phaseProposal:proposal,rollingContact:true});
+ }
  const speed=threatening?2.5-0.5*pressure:3.0;
  const desired=shield?{x:dir*Math.max(.30,.85*shield.away.x*dir+.30),y:.85*shield.away.y}:
   {x:dir*speed*Math.cos(angle),y:speed*Math.sin(angle)};
@@ -351,7 +397,7 @@ export function directedDribbleApproachTarget(attacker,b,v,attackingSide,defende
 
 // Current opposed carry shares directed dribble approach and shielding.
 // No new possession or contact permission.
-export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,attackPolarity=1,carryIntent=null}={}){
+export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,attackPolarity=1,carryIntent=null,previousPhase=null,previousCycle=null,witnessTick=null,playerAttributes=undefined}={}){
  if(!player||!opponent||opponent.team===player.team||hasNativeOpenCarrySpace(ball,opponent))return null;
  const requested=validateCarryMovementIntent(carryIntent);
  // A current controlled carrier may stop the body under pressure. The
@@ -360,9 +406,17 @@ export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,atta
  // opposed carry selector still rejects explicit open-space impulses.
  if(requested?.stop===true)return Object.freeze({phase:requested.phase,
   target:Object.freeze({x:player.x,y:player.y}),carryIntent:requested});
- const phase=selectNativeOpenCarryPhase({playerSpeedMps:Math.hypot(player.vx,player.vy),
-  ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(player.x-ball.x,player.y-ball.y)});
- return Object.freeze({phase,target:directedDribbleApproachTarget(player,ball,velocity,player.team,opponent,attackPolarity)});
+ const {pressure,angle}=nativeOpposedCarryBearing(ball,player.team,opponent,attackPolarity);
+ const phase=selectNativeOpposedCarryPhase({attacker:player,ball,velocity,pressure,previousPhase,previousCycle});
+ if(planDribbleShield(player,opponent,ball,velocity,player.team,attackPolarity))
+  return Object.freeze({phase,target:directedDribbleApproachTarget(player,ball,velocity,player.team,opponent,attackPolarity)});
+ // The same paced approach, strike, release and interception of the rolling
+ // ball as open carry. An unpaced full-speed chase hits the ball away.
+ const unit={x:attackDirection(player.team,attackPolarity)*Math.cos(angle),y:Math.sin(angle)};
+ const configuration=nativeReferenceCarryKinematics(phase,playerAttributes);
+ const cycle=planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick});
+ return Object.freeze({phase,configuration,cycle,
+  target:nativeCarryPursuitTarget({target:cycle.target,player,ball,unit,team:player.team,polarity:attackPolarity})});
 }
 
 // D-03: protect a reachable ball from close side/rear pressure. The
@@ -617,10 +671,13 @@ export function planDuelShoulderApproach({attacker,defender,attackingSide,ballPo
  const sideOn=speed>=0.55&&parallel&&Math.abs(along)<=0.55&&Math.abs(across)>=0.78&&gap<=1.28;
  // Close on a shoulder-width lateral waypoint and then run alongside.
  // A finite predicted point follows the carrier instead of aiming through him.
- const offset=sideOn?0.99:1.10,lead=clamp(0.32+speed*0.18,0.32,0.85);
+ // Once side by side the defender leans in: the waypoint lies just inside
+ // body contact, and the real bodies decide how much gives way. Nobody is
+ // in the way of that lean, so it needs no route around the opponent.
+ const offset=sideOn?0.92:1.05,lead=clamp(0.32+speed*0.18,0.32,0.85);
  const target=duelBound(attacker.x+ux*lead-uy*side*offset,
   attacker.y+uy*lead+ux*side*offset);
- const route=routeDuelAroundOpponent(defender,attacker,target);
+ const route=sideOn?{detour:false,target}:routeDuelAroundOpponent(defender,attacker,target);
  if(route.detour)return null;
  return Object.freeze({actorId:defender.id,opponentId:attacker.id,target:route.target,
   sideOn,parallel,forward:Object.freeze({x:ux,y:uy}),away:Object.freeze({x:uy*side,y:-ux*side}),
@@ -768,19 +825,21 @@ export function chooseDuelInterceptionTouch({attackingSide,attacker,defender,bal
 // The caller supplies the existing slide plan and any genuine recovery lock.
 // No LAB identity or player formation role determines the decision.
 export function planNativeDefensiveIntervention({attacker,recipient=null,defender,ballPosition,ballVelocity,
- unavailable=false,recovering=false,activeSlide=false,sliding=null,available=true,
+ unavailable=false,recovering=false,looseRun=false,activeSlide=false,sliding=null,available=true,
  context='duel',allowShoulder=true,allowStanding=true,allowInterception=true,attackPolarity=1,allowedFundamentals=null}={}){
  const mask=createNativeFundamentalMask(allowedFundamentals),permits=kind=>nativeDefensiveInterventionAllowed(mask,kind);
  validateAttackPolarity(attackPolarity);
  if(!defender||defender.role==='goalkeeper')return null;
  const source={attackingSide:attacker?.team,attacker,defender,ballPosition,ballVelocity,attackPolarity};
  const eligible=available&&!unavailable&&!recovering;
- const shoulder=eligible&&context==='duel'&&allowShoulder&&permits('shoulder-challenge')?planDuelShoulderApproach(source):null;
+ // A ball briefly out of control stays contestable by shoulder while the
+ // rival is the one within playing distance (checked by the same planner).
+ const shoulder=(eligible||looseRun&&!unavailable)&&context==='duel'&&allowShoulder&&permits('shoulder-challenge')?planDuelShoulderApproach(source):null;
  const standing=eligible&&context==='duel'&&allowStanding&&(permits('standing-tackle')||permits('interception'))?chooseDribbleDefensiveTouch(source):null;
  const interception=eligible&&context!=='shot'&&allowInterception&&permits('interception')?
   context==='pass'?planNativePassInterception({passer:attacker,recipient,defender,ballPosition,ballVelocity,attackPolarity}):planDuelInterception(source):null;
  const block=eligible&&context==='shot'&&permits('block')?planNativeShotBlock({player:defender,ball:ballPosition,velocity:ballVelocity,attackPolarity}):null;
- const decision=selectDefensiveIntervention({actorId:defender.id,context,unavailable,recovering,activeSlide,allowedFundamentals:mask,
+ const decision=selectDefensiveIntervention({actorId:defender.id,context,unavailable,recovering,looseRun,activeSlide,allowedFundamentals:mask,
   shoulder,standing,sliding:eligible?sliding:null,interception:context==='pass'?(interception?.reachable?interception:null):interception,block,
   ballGapM:Math.hypot(defender.x-ballPosition.x,defender.y-ballPosition.y)});
  return Object.freeze({decision,shoulder,standing,interception,block});

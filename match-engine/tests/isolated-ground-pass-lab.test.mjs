@@ -605,11 +605,12 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
  {timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
  const cases=[
-  {id:'duel-3v3',variantIndex:1,full:false},
-  {id:'full-field-native',variantIndex:5,full:true}
+  // ME01-F step 2 (#1112): real tackles moved the natural lead passes; these
+  // are the ones the unmodified policy plays now.
+  {id:'duel-3v3',side:'away',variantIndex:15,full:false,lead:{tick:89,actor:'away-9',recipient:'away-11'}},
+  {id:'full-field-native',side:'home',variantIndex:10,full:true,lead:{tick:528,actor:'away-8',recipient:'away-6'}}
  ];
- for(const {id,variantIndex,full} of cases){
-  const side='home';
+ for(const {id,side,variantIndex,full,lead} of cases){
   const lab=full?
    createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
    createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,
@@ -678,7 +679,7 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
    console.log('F1_B_COLLECTIVE_LEAD_PROVENANCE '+JSON.stringify(row));
    rows.push(row);
    assert.equal(leads.length,1,JSON.stringify(row));
-   assert.deepEqual(leads[0],{tick:109,actor:'home-11',recipient:'home-9'});
+   assert.deepEqual(leads[0],lead);
    assert.ok(approaches.length>=1,JSON.stringify(row));
    assert.ok(approaches.every(p=>p.deliveryTick===leads[0].tick&&
     p.actor===leads[0].actor&&p.recipient===leads[0].recipient),JSON.stringify(row));
@@ -799,7 +800,9 @@ test('F1-B17 native graded receiving to Carry continuity across collective and f
       assert.ok(witness,'CARRY must have a distinct later physical impulse or solver episode');
       ep.carry={tick:carried.occurrenceTick,recognitionTick:tick,source:witness};
       ep.end='continuous-carry';ep.endTick=tick;
-     }else if(tick-ep.receptionTick>=120){
+     // ME01-F step 2 (#1112): with real defenders home-11 keeps the ball for
+     // 184 ticks before its next touch, still controlled all along.
+     }else if(tick-ep.receptionTick>=200){
       ep.end='observation-limit';ep.endTick=tick;
      }
     }
@@ -976,7 +979,7 @@ test('F1-B19 moving lead to subsequent native Carry discovery with unmodified co
 
 test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on distinct native shoe START',
  {timeout:90000},async()=>{
- const R=await initializeRapier(rapier),side='away',id='overload-2v1',variantIndex=0;
+ const R=await initializeRapier(rapier),side='away',id='duel-2v2',variantIndex=5;
  const lab=createControlledActionLab(R,id,{shotSide:side,variantIndex,
   bodyGuardEnabled:true,collectiveApproaches:true,groundLeadEnabled:true});
  try{
@@ -1068,14 +1071,17 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   console.log('F1_B_AWAY_EXTENDED_NATIVE_TRACE '+JSON.stringify(row));
   assert.equal(leads.length,1,JSON.stringify(row));
   assert.deepEqual({tick:leads[0].tick,actor:leads[0].actor,recipient:leads[0].recipient},
-   {tick:311,actor:actorId,recipient:recipientId});
-  assert.ok(approaches.length>=29,JSON.stringify(row));
+   {tick:250,actor:actorId,recipient:recipientId});
+  assert.ok(approaches.length>=22,JSON.stringify(row));
   assert.ok(lastTick>360,'observe the original delivery beyond the earlier 360-tick cap');
-  assert.equal(linkedReceptions.length,1,JSON.stringify(row));
-  const linked=linkedReceptions[0];
-  assert.equal(linked.tick,342);
+  // ME01-F step 2 (#1112): an earlier short pass is also really received
+  // (tick 43); the observed lead keeps exactly one linked reception.
+  const leadReceptions=linkedReceptions.filter(x=>x.matchesLead);
+  assert.equal(leadReceptions.length,1,JSON.stringify(row));
+  const linked=leadReceptions[0];
+  assert.equal(linked.tick,280);
   assert.equal(linked.actor,recipientId);
-  assert.equal(linked.originalPassTick,311);
+  assert.equal(linked.originalPassTick,250);
   assert.equal(linked.originalPassActorId,actorId);
   assert.equal(linked.matchesLead,true);
   assert.equal(linked.nativeExclusiveShoeStart,true);
@@ -1085,7 +1091,7 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   const control=rejections.find(x=>x.tick===linked.tick);
   assert.ok(control,JSON.stringify(row));
   assert.deepEqual(control.starts,[recipientId]);
-  assert.deepEqual(control.started,['left']);
+  assert.deepEqual(control.started,['right']);
   assert.equal(control.action,null);
   assert.equal(control.reception.actualPhysicsImpulseApplied,true);
   assert.equal(control.reception.groundReceivingOrientation.allowed,true);
@@ -1094,10 +1100,10 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   assert.equal(control.canonicalActions[0].type,'RECEPTION');
   assert.equal(control.canonicalActions[0].actorId,recipientId);
   assert.equal(control.canonicalActions[0].occurrenceTick,linked.tick);
-  const contact=rejections.find(x=>x.tick===349);
+  const contact=rejections.find(x=>x.tick===290);
   assert.ok(contact&&contact.tick>control.tick,JSON.stringify(row));
   assert.deepEqual(contact.starts,[recipientId]);
-  assert.deepEqual(contact.started,['right']);
+  assert.deepEqual(contact.started,['left']);
   assert.equal(contact.action?.action,'shot');
   assert.equal(contact.action.playerId,recipientId);
   assert.equal(contact.action.team,side);
@@ -1114,7 +1120,8 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   assert.equal(contact.action.decisionContext.rule,'unblocked-near-post-lane');
   assert.equal(contact.action.decisionContext.smallSidedChoice.selected,'shot');
   assert.equal(contact.action.decisionContext.smallSidedChoice.context.canShoot,true);
-  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canPass,true);
+  // Defenders now close the pass, so the shot is the only open choice.
+  assert.equal(contact.action.decisionContext.smallSidedChoice.context.canPass,false);
   assert.equal(contact.reception,null);
   assert.equal(contact.rejectionAudit.firstFailedGate,null);
   assert.equal(contact.rejectionAudit.passedInputGates,true);
@@ -1122,9 +1129,9 @@ test('F1-B14 AWAY moving lead recipient controls frontal delivery then shoots on
   assert.equal(contact.canonicalActions.length,1);
   assert.equal(contact.canonicalActions[0].type,'SHOT');
   assert.equal(contact.canonicalActions[0].actorId,recipientId);
-  assert.equal(contact.canonicalActions[0].occurrenceTick,349);
-  assert.equal(row.receptionActions,1);
-  assert.equal(row.linkedReceptions.length,1);
+  assert.equal(contact.canonicalActions[0].occurrenceTick,290);
+  assert.equal(row.receptionActions,2);
+  assert.equal(row.linkedReceptions.length,2);
   assert.equal(journal.officialMatchAuthority,false);
  }finally{lab.dispose();}
 });
