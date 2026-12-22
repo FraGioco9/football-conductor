@@ -60,8 +60,10 @@ function logo(src,competitionId){
 }
 // Inline the site-owned ball path so the mark does not depend on CSS mask
 // support or an additional asset request; the fixed slot is shared by cards.
-const ballMark='<svg viewBox="-48 -48 608 608" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M241,0 240,1 220,2 194,7 153,21 129,33 103,50 75,74 62,88 45,110 33,129 15,168 8,190 2,220 1,240 0,241 0,270 1,271 2,291 7,317 21,358 33,382 50,408 74,436 88,449 110,466 129,478 168,496 190,503 220,509 240,510 241,511 270,511 271,510 291,509 317,504 358,490 382,478 408,461 436,437 449,423 466,401 478,382 496,343 503,321 509,291 510,271 511,270 511,241 506,203 500,180 489,151 475,124 463,106 447,86 425,64 405,48 387,36 360,22 343,15 324,9 297,3 270,0Z M197,355 314,355 319,360 357,411 312,488 295,492 269,495 230,494 205,489 155,411Z M441,215 494,278 489,310 481,337 466,370 455,387 371,400 329,345 353,247 356,243Z M70,215 155,243 158,247 182,345 140,400 56,387 44,368 32,342 21,305 17,278Z M155,38 162,39 243,71 247,74 247,159 163,227 76,199 74,197 57,125 58,120 76,97 96,77 126,54Z M354,37 382,52 415,77 435,97 453,120 454,125 437,197 435,199 351,227 348,227 264,159 264,74 268,71Z"/></svg>';
-const cardMark='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" rx="1" fill="currentColor"/></svg>';
+// Keep the Matches navigation artwork unchanged, removing only the navigation
+// viewBox padding so the painted ball reaches the event SVG's bottom edge.
+const ballMark='<svg viewBox="0 -1 512 512" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M241,0 240,1 220,2 194,7 153,21 129,33 103,50 75,74 62,88 45,110 33,129 15,168 8,190 2,220 1,240 0,241 0,270 1,271 2,291 7,317 21,358 33,382 50,408 74,436 88,449 110,466 129,478 168,496 190,503 220,509 240,510 241,511 270,511 271,510 291,509 317,504 358,490 382,478 408,461 436,437 449,423 466,401 478,382 496,343 503,321 509,291 510,271 511,270 511,241 506,203 500,180 489,151 475,124 463,106 447,86 425,64 405,48 387,36 360,22 343,15 324,9 297,3 270,0Z M197,355 314,355 319,360 357,411 312,488 295,492 269,495 230,494 205,489 155,411Z M441,215 494,278 489,310 481,337 466,370 455,387 371,400 329,345 353,247 356,243Z M70,215 155,243 158,247 182,345 140,400 56,387 44,368 32,342 21,305 17,278Z M155,38 162,39 243,71 247,74 247,159 163,227 76,199 74,197 57,125 58,120 76,97 96,77 126,54Z M354,37 382,52 415,77 435,97 453,120 454,125 437,197 435,199 351,227 348,227 264,159 264,74 268,71Z"/></svg>';
+const cardMark='<svg viewBox="0 -1 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" rx="1" fill="currentColor"/></svg>';
 const headerLogos=new Map();
 function competitionLogo(c,index){
  const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
@@ -181,6 +183,7 @@ function eventSide(summary,side){
 function fixture(f){
  const row=node('div',null,'md-row'),href='/matches/'+f.matchId;
  const r=f.result;
+ if(!r||(r.homeGoals===0&&r.awayGoals===0))row.classList.add('md-row-balanced');
  // Bracket A/B is not a home/away ordering: the lower seed hosts leg 1,
  // while the higher seed hosts leg 2. Resolved club IDs are already authoritative.
  const unresolvedTwoLegFirst=f.leg===1&&!f.neutral&&f.tieId&&f.tieId!=='final'&&!f.homeClubId&&!f.awayClubId;

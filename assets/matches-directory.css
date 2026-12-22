@@ -74,6 +74,7 @@
 .matches-directory[data-matches-inaugural-empty="true"] #md-list[aria-busy="false"]:empty{min-height:0}
 
 /* One outer grid track: center event-free fixtures in the padded content area; top-align when event lists grow. */
+.md-row-balanced{padding-block:calc((var(--md-padding-start) + var(--md-padding-end))/2)}
 .md-row-with-events{align-items:start}
 .md-side{min-width:0;display:grid;align-content:start;gap:.22rem}
 .md-side>.md-team{min-height:var(--md-header-height)}
@@ -83,9 +84,10 @@
 .matches-directory{--md-event-red:#c77b80}
 html[data-theme="light"] .matches-directory{--md-event-red:#a84f56}
 
-.md-events{min-width:0;display:grid;gap:.18rem;font-size:.82em;line-height:1.3}
-.md-events-home{justify-items:end;text-align:right}
-.md-events-away{justify-items:start;text-align:left}
+.md-events{--md-event-inset:12px;min-width:0;display:grid;gap:.18rem;font-size:.82em;line-height:1.3}
+.md-events-home{justify-items:end;text-align:right;padding-inline-end:var(--md-event-inset)}
+.md-events-away{justify-items:start;text-align:left;padding-inline-start:var(--md-event-inset)}
+@container(max-width:44rem){.md-events{--md-event-inset:6px}}
 .md-event{display:flex;align-items:flex-end;color:var(--muted,currentColor);gap:.3em;max-width:100%;min-width:0}
 .md-events-away .md-event{flex-direction:row-reverse}
 .md-event-player{min-width:0;overflow-wrap:anywhere}

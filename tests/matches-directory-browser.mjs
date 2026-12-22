@@ -379,6 +379,8 @@ export async function verifyMatchesDirectory(browser){
   denseFixtures[2].status='scheduled';denseFixtures[2].result=null;
   denseFixtures[2].eventSummary=null;
   denseFixtures[3].eventSummary={home:{goalsRecorded:false,redCardsRecorded:false,events:[]},away:{goalsRecorded:false,redCardsRecorded:false,events:[]}};
+  denseFixtures[4].result={homeGoals:0,awayGoals:0};
+  denseFixtures[4].eventSummary={home:recorded([{type:'red',minute:66,name:'Dismissed in goalless match',playerId:105,reason:'direct'}]),away:recorded([])};
   let denseRequests=0;
   await dense.route('**/api/world',route=>route.fulfill({json:{world}}));
   await dense.route('**/api/matches?*',route=>{
@@ -405,20 +407,26 @@ export async function verifyMatchesDirectory(browser){
      gridRows:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
      hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:center(score)-(contentTop+contentBottom)/2,topOffset:score.top-contentTop,
      crests:[[home.width,home.height],[away.width,away.height]],padding,minHeight:parseFloat(style.minHeight),
+     balanced:['0 – 0','—'].includes(row.querySelector('.md-score').textContent),
      expectedCompactHeight:30+padding[0]+padding[1]+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
    }));
    assert.ok(eventGeometry[1].height>eventGeometry[0].height&&eventGeometry[1].height>eventGeometry[2].height,'event rows grow naturally '+width);
    assert.ok(eventGeometry.every(g=>g.track.every((n,i)=>Math.abs(n-eventGeometry[0].track[i])<1.5)),'all score and crest columns align '+width);
    assert.ok(eventGeometry.every(g=>g.centers.every(n=>Math.abs(n)<1.5)),'team headers and score share the same top line '+width);
    assert.ok(eventGeometry.every(g=>g.gridRows===1&&g.children===3&&g.crests.every(size=>size.every(n=>Math.abs(n-30)<.1))),'one grid track and 30px crests '+width);
-   assert.ok(eventGeometry.every(g=>[6,8].includes(g.padding[0])&&g.padding[1]===1.5*g.padding[0]&&Math.abs(g.minHeight-g.expectedCompactHeight)<1.5&&g.height>=g.minHeight-.1),'increased minimum height and 1.5x bottom padding '+width);
+   assert.ok(eventGeometry.every(g=>(g.balanced?[7.5,10].includes(g.padding[0])&&g.padding[1]===g.padding[0]:[6,8].includes(g.padding[0])&&g.padding[1]===1.5*g.padding[0])&&Math.abs(g.minHeight-g.expectedCompactHeight)<1.5&&g.height>=g.minHeight-.1),'symmetric 0–0/scheduled padding and 1.5x bottom padding otherwise '+width);
    assert.ok(eventGeometry.filter(g=>!g.hasEvents).every(g=>Math.abs(g.centerOffset)<1.5&&Math.abs(g.height-g.expectedCompactHeight)<1.5),'event-free fixtures are centered in the padded content area without a reserved footer '+width);
    assert.ok(eventGeometry[1].hasEvents&&Math.abs(eventGeometry[1].topOffset)<1.5,'eventful fixture headers stay on the upper line '+width);
    const eventBottomOffsets=await dense.locator('.md-event').evaluateAll(events=>events.map(event=>{
-    const bottoms=[...event.querySelectorAll('.md-event-player,.md-event-minute,.md-event-mark>svg')].map(e=>e.getBoundingClientRect().bottom);
-    return {count:bottoms.length,offset:Math.max(...bottoms)-Math.min(...bottoms)};
+    const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
+    const paintedBottom=new DOMPoint(b.x+b.width/2,b.y+b.height).matrixTransform(matrix).y;
+    const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
+    const labelBottoms=labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].at(-1).bottom});
+    const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
+    const inset=home?crest.right-mark.right:mark.left-crest.left;
+    return {count:labels.length,offset:Math.max(...labels.map(e=>Math.abs(e.getBoundingClientRect().bottom-paintedBottom))),textOffset:Math.max(...labelBottoms.map(y=>Math.abs(y-paintedBottom))),inset};
    }));
-   assert.ok(eventBottomOffsets.length===4&&eventBottomOffsets.every(e=>e.count===3&&e.offset<1),'player, minute and SVG share bottom edges '+width);
+   assert.ok(eventBottomOffsets.length===5&&eventBottomOffsets.every(e=>e.count===2&&e.offset<1&&e.textOffset<=2.5&&[6,12].some(n=>Math.abs(n-e.inset)<1)),'painted SVG bottom aligns with text and events are inset '+width);
    assert.ok(!eventGeometry[0].hasEvents&&!eventGeometry[2].hasEvents&&!eventGeometry[3].hasEvents,'0–0, scheduled and legacy missing events are all compact '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
@@ -437,6 +445,11 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await dense.locator('.md-row .md-score[href="/matches/1002"]').textContent(),'—');
   assert.match(await dense.locator('.md-row .md-score[href="/matches/1003"]').getAttribute('aria-description'),/Events not recorded/);
   const eventRow=dense.locator('.md-row:has(.md-score[href="/matches/1001"])');
+  assert.equal(await dense.locator('.md-row-balanced:has(.md-score[href="/matches/1004"]) .md-event-red').count(),1,'0–0 with red card retains balanced padding');
+  assert.ok(await dense.evaluate(async()=>{
+   const doc=new DOMParser().parseFromString(await (await fetch('/assets/matches-ball.svg')).text(),'image/svg+xml');
+   return [...document.querySelectorAll('.md-event-goal svg path')].every(p=>p.getAttribute('d')===doc.querySelector('path').getAttribute('d'));
+  }),'goal artwork matches the canonical Matches icon path');
   assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
   assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
