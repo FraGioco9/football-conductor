@@ -76,11 +76,13 @@
 .matches-directory[data-matches-inaugural-empty="true"] .md-controls{display:none}
 .matches-directory[data-matches-inaugural-empty="true"] #md-list[aria-busy="false"]:empty{min-height:0}
 
-/* Each team and its events form one vertically centered block in the score row. */
-.md-side{min-width:0;display:grid;align-content:center;gap:.22rem}
+/* Team names and score share the fixed top line; events extend below it. */
+.md-row{--md-header-height:max(1.5rem,calc(var(--md-team-lines) * var(--md-team-line-height)))}
+.md-side{min-width:0;display:grid;align-content:start;align-self:start;gap:.22rem}
+.md-side>.md-team{min-height:var(--md-header-height)}
 .md-side-home{grid-column:1;grid-row:1}
 .md-side-away{grid-column:3;grid-row:1}
-.md-row:not(.md-skeleton)>.md-score{grid-column:2;grid-row:1}
+.md-row:not(.md-skeleton)>.md-score{grid-column:2;grid-row:1;align-self:start;display:grid;place-items:center;min-height:var(--md-header-height)}
 .matches-directory{--md-event-red:#c77b80}
 html[data-theme="light"] .matches-directory{--md-event-red:#a84f56}
 
@@ -93,7 +95,5 @@ html[data-theme="light"] .matches-directory{--md-event-red:#a84f56}
 .md-event-minute,.md-event-mark{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .md-event-kind-red{color:var(--md-event-red)}
 .md-event-mark{width:16px;height:16px;display:inline-grid;place-items:center}
-.md-event-mark::before{content:"";display:block;background:currentColor}
-.md-event-goal::before{width:14px;height:14px;mask:url('/assets/matches-ball.svg') center/contain no-repeat}
-.md-event-red::before{width:10px;height:14px;border-radius:1px}
+.md-event-mark>svg{display:block;width:16px;height:16px;flex:none;overflow:visible}
 .md-events-unknown{color:var(--muted,currentColor);overflow-wrap:anywhere}

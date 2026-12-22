@@ -1290,24 +1290,3 @@ test('#1058 stable Info first-paint rows and Youth Club catalogue skeleton',()=>
  assert.ok(css.includes('min-height:36px;line-height:18px'));
  assert.ok(css.includes('.app-player-detail-info-view .app-player-detail-nationalities{display:flex;flex-wrap:wrap;align-items:center'));
 });
-
-test('reserved Debug player route resolves only through protected provider and masks on source switch',async()=>{
- const source=read('assets/player-detail.js');
- const start=source.indexOf(' function mountDebugPlayer('),end=source.indexOf('\n function mount(root,',start);
- assert.ok(start>0&&end>start);
- const handlers={},root={},panel={children:[],replaceChildren(...nodes){this.children=nodes}};
- const createElement=tag=>({tag,textContent:'',children:[],append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes}});
- const document={documentElement:{lang:'en'},createElement,title:''};
- const location={pathname:'/players/1000000000000',search:'?debugPlayer=1'};
- const window={fcDevPreviewMode:true,fcDebugEnabled:true,addEventListener:(event,fn)=>{handlers[event]=fn},
-  fcDevMatchLoader:async()=>({readDebugPlayerProfile:id=>({id,name:'Synthetic Player',clubId:'IT-1',clubName:'Debug Club',position:'GK',nationality:'ITA',source:'debug'})})};
- const mounted=new WeakMap();
- const mount=runInNewContext('('+source.slice(start,end).trim()+')',{window,document,location,mounted,AbortController,URLSearchParams,MutationObserver:class{observe(){}disconnect(){}}});
- const dispose=mount(root,panel);
- await new Promise(resolve=>setImmediate(resolve));
- assert.equal(panel.children[0].textContent,'Synthetic Player · Debug');
- window.fcDebugEnabled=false;await handlers['fc:source-change']();
- assert.equal(panel.children[1].textContent,'Debug player unavailable');
- dispose();
- assert.ok(source.indexOf("return mountDebugPlayer(root,panel)")<source.indexOf('const headingFallback=panel.querySelector'));
-});

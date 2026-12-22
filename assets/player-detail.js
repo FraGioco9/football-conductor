@@ -3,66 +3,11 @@
  if(window.fcMountPlayerDetail)return;
  const mounted=new WeakMap();
  let consumedProgressionReload=false;
- // Never request an authoritative profile for a reserved Debug player.
- function mountDebugPlayer(root,panel){
-  const lifetime=new AbortController(),signal=lifetime.signal,path=location.pathname;
-  const id=Number(/^\/players\/([1-9][0-9]*)$/.exec(path)?.[1]);
-  const enabled=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
-  const active=()=>!signal.aborted&&location.pathname===path;
-  const words={
-   en:['Debug player','Debug player unavailable','Club','Position','Nationality'],
-   it:['Giocatore Debug','Giocatore Debug non disponibile','Club','Ruolo','Nazionalità'],
-   de:['Debug-Spieler','Debug-Spieler nicht verfügbar','Verein','Position','Nationalität'],
-   es:['Jugador Debug','Jugador Debug no disponible','Club','Posición','Nacionalidad'],
-   fr:['Joueur Debug','Joueur Debug indisponible','Club','Poste','Nationalité']
-  };
-  const make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-  let ticket=0;
-  async function render(){
-   const current=++ticket;
-   if(!active())return;
-   const tr=words[document.documentElement.lang]||words.en;
-   // Clear immediately when switching sources; never retain protected names.
-   panel.replaceChildren(make('h2',tr[0]),make('p',enabled()?'…':tr[1]));
-   document.title=tr[0]+' — Football Conductor';
-   if(!enabled()||!Number.isSafeInteger(id)||id<1000000000000||typeof window.fcDevMatchLoader!=='function')return;
-   try{
-    const source=await window.fcDevMatchLoader();
-    if(current!==ticket||!active()||!enabled())return;
-    const profile=source.readDebugPlayerProfile(id);
-    if(!profile||profile.source!=='debug')throw Error('Missing isolated profile');
-    const [country,club]=profile.clubId.split('-');
-    const heading=make('h2',profile.name+' · Debug');
-    const details=make('dl','');
-    for(const [label,value] of [[tr[2],profile.clubName],[tr[3],profile.position],[tr[4],profile.nationality]]){
-     const dt=make('dt',label),dd=make('dd',value);
-     if(label===tr[2]){
-      const a=make('a',value),href='/clubs/'+country.toLowerCase()+'/'+club+'/overview';
-      a.href=window.fcAppHref?.(href)??href;dd.replaceChildren(a);
-     }
-     details.append(dt,dd);
-    }
-    panel.replaceChildren(heading,details);
-    document.title=profile.name+' · Debug — Football Conductor';
-   }catch{
-    if(current===ticket&&active())panel.replaceChildren(make('h2',tr[0]),make('p',tr[1]));
-   }
-  }
-  window.addEventListener('fc:source-change',render,{signal});
-  window.addEventListener('pageshow',render,{signal});
-  const observer=new MutationObserver(render);
-  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  const dispose=()=>{lifetime.abort();++ticket;observer.disconnect();mounted.delete(root)};
-  mounted.set(root,dispose);void render();return dispose;
- }
  function mount(root,{allowPreview=false,mountTabs=null,mountHistoryScroll=null}={}){
  if(!root)return null;
  const preview=root.dataset.playerDetailMode==='preview',panel=root.querySelector('[data-player-detail]');
  if(!panel||!(root.dataset.playerDetailMode==='public'||preview&&allowPreview))return null;
  if(mounted.has(root))return mounted.get(root);
- const reservedDebugId=Number(/^\/players\/([1-9][0-9]*)$/.exec(location.pathname)?.[1]);
- if(!preview&&(new URLSearchParams(location.search).get('debugPlayer')==='1'||
-    Number.isSafeInteger(reservedDebugId)&&reservedDebugId>=1000000000000&&reservedDebugId<1000000003520))return mountDebugPlayer(root,panel);
  const lifetime=new AbortController(),signal=lifetime.signal,mountedPath=location.pathname;
  const active=()=>!signal.aborted&&location.pathname===mountedPath;
  const headingFallback=panel.querySelector('[data-detail-heading-fallback]');

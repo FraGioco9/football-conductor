@@ -762,11 +762,46 @@ Object.freeze(debugMatchDataset.outcomes);
 Object.freeze(debugMatchDataset);
 
 // Profiles are resolved only from the isolated, protected roster snapshots.
-export function readDebugPlayerProfile(id){
- if(typeof window!=='undefined'&&(window.fcDevPreviewMode!==true||window.fcDebugEnabled!==true))return null;
- if(!Number.isSafeInteger(id)||id<1000000000000||!Object.hasOwn(debugMatchDataset.profiles,id))return null;
- const [name,clubId,position,nationality,clubName]=debugMatchDataset.profiles[id];
- return {id,name,clubId,clubName,position,nationality,source:'debug'};
+/** Validate a single read-only DEV database XI projection. A missing/malformed
+ * snapshot is never replaced with synthetic player identities in the directory. */
+export function readDevMatchPlayerSlots(snapshot){
+ if(!snapshot||snapshot.schemaVersion!==1||snapshot.source!=='dev-database'||
+  typeof snapshot.generation!=='string'||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||
+  !snapshot.slots||typeof snapshot.slots!=='object'||Array.isArray(snapshot.slots))return null;
+ const slots=new Map(),seen=new Set();
+ for(const [club,players] of Object.entries(snapshot.slots)){
+  if(!/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(club)||
+     !Array.isArray(players)||players.length!==11)return null;
+  const identities=[];
+  for(const p of players){
+   if(!p||!Number.isSafeInteger(p.id)||p.id<=0||p.id>=1000000000000||seen.has(p.id)||
+    typeof p.name!=='string'||!p.name.trim()||p.name.trim()!==p.name)return null;
+   seen.add(p.id);identities.push({id:p.id,name:p.name});
+  }
+  slots.set(club,identities);
+ }
+ return slots;
+}
+/** Reuse the already generated score, time and event type; only associate the
+ * isolated positional actor slot with the current DEV XI on the correct side.
+ * Own goals display the conceding club's actor. No current-DB identity is written
+ * into the embedded corpus or an official receipt. */
+export function projectDebugDirectoryPlayers(fixtures,slots){
+ return fixtures.map(f=>{
+  if(!f.eventSummary)return f;
+  const eventSummary=Object.fromEntries(['home','away'].map(side=>{
+   const summary=f.eventSummary[side];
+   return [side,{...summary,events:summary.events.map(e=>{
+    const actorSide=e.ownGoal?(side==='home'?'away':'home'):side;
+    const club=f[actorSide+'ClubId'];
+    const synthetic=debugMatchDataset.profiles[e.playerId];
+    const ordinal=(e.playerId-1000000000000)%11;
+    const person=synthetic?.[1]===club&&Number.isInteger(ordinal)&&ordinal>=0?slots?.get(club)?.[ordinal]:null;
+    return {...e,playerId:person?.id??null,name:person?.name??null};
+   })}];
+  }));
+  return {...f,eventSummary};
+ });
 }
 export function createPreviewStandings(division,matchdays=15,season=1){
  return runPlan(previewStandingsPlan(division,matchdays,season),debugMatchDataset);

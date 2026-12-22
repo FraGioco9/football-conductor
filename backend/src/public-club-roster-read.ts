@@ -6,7 +6,9 @@ import {readWorld} from './world-repository.ts';
 import {assertOpeningPublished} from './opening-world-publication.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {PUBLIC_EFFECTIVE_SALARY_SQL,PUBLIC_EFFECTIVE_END_SQL,publicRosterContractFacts,publicContractRepresentation} from './public-signed-term-read.ts';
-import {projectPublicFootballerDirectoryRecord,type InternalFootballer} from './footballer-public-projection.ts';
+import {projectPublicFootballerCard,projectPublicFootballerDirectoryRecord,type InternalFootballer} from './footballer-public-projection.ts';
+
+import {selectAutomaticXiV1,type LineupFootballerV1} from './temporary-lineup-v1.mjs';
 
 const clubKeys=new Set(clubs.map(club=>club.countryId+'-'+club.clubId));
 if(clubKeys.size!==320)throw Error('Invalid canonical club catalogue');
@@ -63,4 +65,33 @@ export async function readPublicClubRosterContracts(db:Database,clubKey:string){
     representation:publicContractRepresentation(row.mandate_id,row.agent_username)}};
  });
  return {clubKey,count:players.length,players};
+}
+
+/** DEV-only identity snapshot for hypothetical match events. The HTTP owner
+ * verifies the nonproduction environment before calling this read. No writes,
+ * credentials, private attributes or historic affiliation reconstruction. */
+export async function readDevMatchPlayerSlots(db:Database){
+ const before=await readWorld(db);await assertOpeningPublished(db);
+ const rows=(await db.prepare(`SELECT p.id,p.payload_json,a.club_key FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
+  INNER JOIN generated_players p ON p.id=a.player_id
+  ORDER BY a.club_key ASC,p.id ASC`).all<RosterRow&{club_key:string}>()).results;
+ const byClub=new Map<string,LineupFootballerV1[]>(),names=new Map<number,string>();
+ for(const row of rows){
+  if(!clubKeys.has(row.club_key)||!Number.isSafeInteger(row.id)||row.id<=0||row.id>=1000000000000||names.has(row.id))throw new ApiError(503,'roster_unavailable');
+  const stored=JSON.parse(row.payload_json) as StoredPlayer;
+  if(stored.career_status!=='active')throw new ApiError(503,'roster_unavailable');
+  const card=projectPublicFootballerCard(stored,{publicId:row.id});
+  const list=byClub.get(row.club_key)??[];
+  list.push({id:row.id,career_status:'active',primary_position:stored.primary_position,
+   secondary_positions:[...(stored.secondary_positions??[])],attributes:stored.attributes as Record<string,number>});
+  byClub.set(row.club_key,list);names.set(row.id,card.display_name);
+ }
+ const slots:Record<string,{id:number;name:string}[]>=Object.create(null);
+ for(const [club,list] of byClub){
+  const xi=selectAutomaticXiV1(list);
+  if(xi.starters)slots[club]=xi.starters.map(p=>({id:p.playerId,name:names.get(p.playerId)!}));
+ }
+ await assertOpeningPublished(db);const after=await readWorld(db);
+ if(before.generation!==after.generation||before.revision!==after.revision)throw new ApiError(409,'stale_world');
+ return {schemaVersion:1,source:'dev-database',generation:before.generation,revision:before.revision,slots};
 }

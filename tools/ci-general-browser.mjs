@@ -240,33 +240,69 @@ try{
       sessionStorage.setItem('football-conductor:calendar-dev-world-day','56');
       sessionStorage.setItem('football-conductor:standings-dev-matchdays','33');
      });
+     // The general browser lane is deliberately isolated from remote D1.
+     // Exercise the real transport/projection with a bounded DEV response.
+     let id=500000;
+     const slots=Object.fromEntries(['IT','ENG','ES','DE','FR','PT','NL','BR'].flatMap(c=>Array.from({length:40},(_,i)=>[
+      c+'-'+(i+1),Array.from({length:11},()=>({id:++id,name:'DEV Player '+id}))
+     ])));
+     await page.route('**/api/dev/match-players',route=>route.fulfill({json:{schemaVersion:1,source:'dev-database',generation:'dev-test-generation',revision:0,slots}}));
     }
     await navigate(page,path==='/matches'?'/matches?season=1&day=13':path);
     await page.locator('#main-content').waitFor({state:'visible'});
     await page.locator('.app-brand').first().waitFor({state:'visible'});
     if(path==='/matches'){
-     const eventLink=page.locator('.md-event-player[href*="debugPlayer=1"]').first();
+     const eventLink=page.locator('.md-event-player[href^="/players/"]').first();
      await eventLink.waitFor({state:'visible'});
+     assert.equal(await page.locator('#md-title').textContent(),'Matches');
+     assert.equal(await page.title(),'Matches — Football Conductor');
      const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
       const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
       const score=center(row.querySelector('.md-score'));
-      return [...row.querySelectorAll('.md-side')].map(block=>Math.abs(center(block)-score));
+      return [...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-score));
      }));
-     assert.ok(geometry.length>0&&geometry.every(g=>g.length===2&&g.every(y=>y<1.5)),'MATCHES-02 centered team/event blocks');
-     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
-     assert.ok(dimensions.length>0&&dimensions.every(([w,h])=>w===16&&h===16),'MATCHES-02 equal marker slots');
+     assert.ok(geometry.length>0&&geometry.every(g=>g.length===2&&g.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
+     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight,n.querySelector('svg')?.getBBox().width]));
+     assert.ok(dimensions.length>0&&dimensions.every(([w,h,paint])=>w===16&&h===16&&paint>0),'MATCHES-02 actually painted vector marks');
+     for(const theme of ['light','dark']){
+      await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await page.waitForFunction(theme=>{const imgs=[...document.querySelectorAll('#md-list h2>.md-logo img')];
+       return imgs.length>0&&imgs.every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg'));},theme);
+     }
+     // Both international competitions use the same canonical brand catalogue,
+     // rather than the neutral scoreboard fallback.
+     const intDay=await page.evaluate(async()=>{
+      const source=await window.fcDevMatchLoader(),progress=source.readDebugMatchProgress(sessionStorage);
+      for(let day=1;day<=56;day++){
+       const ids=new Set(source.readDebugMatchDay(1,day,progress).map(f=>f.competitionId));
+       if(ids.has('int-1')&&ids.has('int-2'))return day;
+      }
+      return null;
+     });
+     assert.ok(intDay);
+     await navigate(page,'/matches?season=1&day='+intDay+'&country=int');
+     for(const id of ['int-1','int-2']){
+      await page.locator('#md-list h2>.md-logo img[src*="/assets/competitions/'+id+'/compact"]').first().waitFor({state:'visible'});
+     }
+     await navigate(page,'/matches?season=1&day=13');
+     await eventLink.waitFor({state:'visible'});
      const href=await eventLink.getAttribute('href');
-     const id=/\/players\/(\d+)/.exec(href)?.[1];
-     assert.ok(id&&Number(id)>=1000000000000);
-     const requests=[];
-     page.on('request',r=>{if(new URL(r.url()).pathname.includes('/api/players/'+id))requests.push(r.url())});
+     const id=/\/players\/(\d+)$/.exec(href)?.[1];
+     assert.ok(id&&Number(id)>=500001&&Number(id)<504000);
+     const name=(await eventLink.textContent()).replace(/ \([^)]*\)$/,'');
+     assert.equal(name,'DEV Player '+id);
+     const profile={id:Number(id),display_name:name,first_name:'DEV',last_name:'Player '+id,nationality:'ITA',
+      age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
+     const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
+     let reads=0;
+     await page.route('**/api/players/'+id,route=>{reads++;return route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}})});
      await eventLink.click();
-     await page.waitForURL(url=>url.pathname==='/players/'+id&&url.searchParams.get('debugPlayer')==='1');
-     await page.waitForFunction(()=>document.querySelector('[data-player-detail] h2')?.textContent.endsWith(' · Debug'));
+     await page.waitForURL(url=>url.pathname==='/players/'+id&&!url.searchParams.has('debugPlayer'));
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
      await page.reload({waitUntil:'domcontentloaded'});
-     await page.waitForFunction(()=>document.querySelector('[data-player-detail] h2')?.textContent.endsWith(' · Debug'));
-     assert.deepEqual(requests,[],'Debug profile never reads the authoritative player API, including direct refresh');
-     console.log('MATCHES_02_DEBUG_PROFILE_AND_GEOMETRY PASS');
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
+     assert.ok(reads>0,'normal DEV player profile route served the verified ID');
+     console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
     }
    });
   }

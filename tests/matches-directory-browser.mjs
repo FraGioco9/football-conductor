@@ -393,13 +393,13 @@ export async function verifyMatchesDirectory(browser){
    const eventGeometry=await dense.locator('#md-list .md-row').evaluateAll(rows=>rows.map(row=>{
     const rect=row.getBoundingClientRect(),score=row.querySelector('.md-score').getBoundingClientRect();
     const [home,away]=[...row.querySelectorAll('.md-team .md-logo')].map(e=>e.getBoundingClientRect());
-    const blocks=[...row.querySelectorAll('.md-side')].map(e=>e.getBoundingClientRect());
+    const blocks=[...row.querySelectorAll('.md-side>.md-team')].map(e=>e.getBoundingClientRect());
     const center=r=>r.y+r.height/2;
     return {height:rect.height,track:[score.x,score.width,home.x,away.x],centers:blocks.map(b=>center(b)-center(score))};
    }));
    assert.ok(eventGeometry[1].height>eventGeometry[0].height&&eventGeometry[1].height>eventGeometry[2].height,'event rows grow naturally '+width);
    assert.ok(eventGeometry.every(g=>g.track.every((n,i)=>Math.abs(n-eventGeometry[0].track[i])<1.5)),'all score and crest columns align '+width);
-   assert.ok(eventGeometry.every(g=>g.centers.every(n=>Math.abs(n)<1.5)),'team and events blocks are vertically centered with score '+width);
+   assert.ok(eventGeometry.every(g=>g.centers.every(n=>Math.abs(n)<1.5)),'team headers and score share the same top line '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
     return {frame:[frame.width,frame.height],art:[art.width,art.height],
@@ -432,9 +432,10 @@ export async function verifyMatchesDirectory(browser){
   for(const theme of ['light','dark']){
    await dense.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
    assert.equal(await eventRow.locator('.md-event-red').count(),1);
-   const markers=await eventRow.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>({size:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],color:getComputedStyle(n).color})));
-   assert.ok(markers.every(m=>m.size[0]===16&&m.size[1]===16));
+   const markers=await eventRow.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>({size:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],color:getComputedStyle(n).color,painted:n.querySelector('svg')?.getBBox().width>0})));
+   assert.ok(markers.every(m=>m.size[0]===16&&m.size[1]===16&&m.painted));
    assert.notEqual(markers[0].color,markers[2].color);
+   await dense.waitForFunction(theme=>[...document.querySelectorAll('#md-list h2>.md-logo img')].length===16&&[...document.querySelectorAll('#md-list h2>.md-logo img')].every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg')),theme);
   }
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
   assert.equal(await dense.locator('#md-list .md-row').last().count(),1,'last fixture survives scrolling');

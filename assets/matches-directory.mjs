@@ -1,7 +1,7 @@
 import './world-clock-adapter.js';
 import './competition-tabs.js';
 import {matchPublicContext,publicClubIdentityCatalog} from './match-public-context.mjs';
-import {resolveScoreboardTheme} from './match-scoreboard-themes.mjs';
+import {competitionLogoUrl} from './public-image-urls.mjs';
 
 const mountedMatches=new WeakMap();
 export function mountMatches(root){
@@ -32,7 +32,7 @@ const eventVocabulary={
 };
 const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
-let dayCache=new Map(),cacheWorld=null;
+let dayCache=new Map(),cacheWorld=null,devSlotsPromise=null;
 const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
 function node(tag,text,className){
  const element=document.createElement(tag);
@@ -58,11 +58,18 @@ function logo(src,competitionId){
  }else showPlaceholder();
  return slot;
 }
+// Inline the site-owned ball path so the mark does not depend on CSS mask
+// support or an additional asset request; the fixed slot is shared by cards.
+const ballMark='<svg viewBox="-48 -48 608 608" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M241,0 240,1 220,2 194,7 153,21 129,33 103,50 75,74 62,88 45,110 33,129 15,168 8,190 2,220 1,240 0,241 0,270 1,271 2,291 7,317 21,358 33,382 50,408 74,436 88,449 110,466 129,478 168,496 190,503 220,509 240,510 241,511 270,511 271,510 291,509 317,504 358,490 382,478 408,461 436,437 449,423 466,401 478,382 496,343 503,321 509,291 510,271 511,270 511,241 506,203 500,180 489,151 475,124 463,106 447,86 425,64 405,48 387,36 360,22 343,15 324,9 297,3 270,0Z M197,355 314,355 319,360 357,411 312,488 295,492 269,495 230,494 205,489 155,411Z M441,215 494,278 489,310 481,337 466,370 455,387 371,400 329,345 353,247 356,243Z M70,215 155,243 158,247 182,345 140,400 56,387 44,368 32,342 21,305 17,278Z M155,38 162,39 243,71 247,74 247,159 163,227 76,199 74,197 57,125 58,120 76,97 96,77 126,54Z M354,37 382,52 415,77 435,97 453,120 454,125 437,197 435,199 351,227 348,227 264,159 264,74 268,71Z"/></svg>';
+const cardMark='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" rx="1" fill="currentColor"/></svg>';
 const headerLogos=new Map();
 function competitionLogo(c,index){
- let slots=headerLogos.get(c.id);
- if(!slots){slots=[];headerLogos.set(c.id,slots)}
- return slots[index]??=logo(resolveScoreboardTheme(c).logoAsset,c.id);
+ const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
+ const key=c.id+':'+theme;
+ let slots=headerLogos.get(key);
+ if(!slots){slots=[];headerLogos.set(key,slots)}
+ const url=competitionLogoUrl(c.id,'compact',theme);
+ return slots[index]??=logo(url?.slice(1),c.id);
 }
 function region(id){
  if(id==='ENG')return words.england;
@@ -157,8 +164,9 @@ function eventSide(summary,side){
   const label=event.type==='red'?(event.reason==='second_yellow'?tr.second:tr.red):(event.ownGoal===true?tr.ownGoal:event.penalty===true?tr.penalty:tr.goal);
   const mark=node('span',null,'md-event-mark md-event-'+event.type);
   mark.setAttribute('role','img');mark.setAttribute('aria-label',label);
+  mark.innerHTML=event.type==='goal'?ballMark:cardMark;
   const player=Number.isSafeInteger(event.playerId)&&event.playerId>0
-   ?link('/players/'+event.playerId+(debugMode()?'?debugPlayer=1':''),event.name??tr.unknown)
+   ?link('/players/'+event.playerId,event.name??tr.unknown)
    :node('span',event.name??tr.unknown);
   player.className='md-event-player';
   const minute=node('span',String(event.minute)+'′','md-event-minute');
@@ -203,7 +211,7 @@ function render(){
  const s=selection(),list=el('list'),status=el('status');
  locale=Object.hasOwn(vocabulary,document.documentElement.lang)?document.documentElement.lang:'en';
  words=Object.fromEntries(vocabulary[locale].split('|').map((v,i)=>[keys[i],v]));
- el('title').textContent=words.title+(debugMode()?' · Debug':'');document.title=el('title').textContent+' — Football Conductor';
+ el('title').textContent=words.title;document.title=el('title').textContent+' — Football Conductor';
  root.querySelectorAll('[data-word]').forEach(n=>n.textContent=words[n.dataset.word]);
  el('current').textContent=words.current;
  for(const k of ['prev','next'])el(k).setAttribute('aria-label',words[k]);
@@ -340,7 +348,15 @@ async function refresh(){
    const source=await window.fcDevMatchLoader();
    if(ticket!==epoch||!active()||!debugMode())return;
    const progress=source.readDebugMatchProgress(sessionStorage);
-   const fixtures=source.readDebugMatchDay(s.season,s.day,progress);
+   const raw=source.readDebugMatchDay(s.season,s.day,progress);
+   // One snapshot per directory/source lifetime; no per-match requests.
+   if(raw.some(f=>f.eventSummary)&&!devSlotsPromise){
+    devSlotsPromise=Promise.resolve().then(()=>window.fcDevMatchRosterLoader?.())
+     .then(data=>source.readDevMatchPlayerSlots(data)).catch(()=>null);
+   }
+   const slots=devSlotsPromise?await devSlotsPromise:null;
+   if(ticket!==epoch||!active()||!debugMode())return;
+   const fixtures=source.projectDebugDirectoryPlayers(raw,slots);
    if(fixtures.some(f=>!validDirectoryFixture(f)))throw Error('Invalid Debug fixtures');
    rows=fixtures;state='published';render();
   }catch{if(ticket===epoch&&active()&&debugMode()){rows=[];state='error';render();}}
@@ -421,13 +437,13 @@ el('prev').onclick=()=>updateURL({day:selection().day-1});
 el('next').onclick=()=>updateURL({day:selection().day+1});
 el('current').onclick=()=>updateURL({season:'',day:''});
 window.addEventListener('popstate',refresh,{signal});
-window.addEventListener('fc:source-change',()=>{dayCache=new Map();queueMicrotask(start)},{signal});
-window.addEventListener('fc:world-invalidated',()=>{dayCache=new Map();queueMicrotask(start)},{signal});
+window.addEventListener('fc:source-change',()=>{dayCache=new Map();devSlotsPromise=null;queueMicrotask(start)},{signal});
+window.addEventListener('fc:world-invalidated',()=>{dayCache=new Map();devSlotsPromise=null;queueMicrotask(start)},{signal});
 for(const event of ['fc:dev-progress-change','fc:dev-world-day-change'])
  window.addEventListener(event,()=>{if(debugMode())queueMicrotask(start)},{signal});
-window.addEventListener('pageshow',e=>{if(e.persisted)queueMicrotask(start)},{signal});
+window.addEventListener('pageshow',e=>{if(e.persisted){devSlotsPromise=null;queueMicrotask(start)}},{signal});
 const observer=new MutationObserver(render);
-observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
 function dispose(){
  if(signal.aborted)return;
  lifetime.abort();epoch++;observer.disconnect();dayCache.clear();

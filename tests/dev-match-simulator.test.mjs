@@ -50,7 +50,7 @@ test('Debug uses supplied lineups and the canonical fallback when a roster is ab
  assert.equal((await checkParity({...base,awayRoster,context:contexts[0]})).mode,'fallback_vs_xi');
  assert.equal((await checkParity({...base,context:contexts[0]})).mode,'fallback_vs_fallback');
 });
-test('Debug synthetic participants are stable, isolated and emit isolated named profile evidence',async()=>{
+test('Debug synthetic participants are stable, isolated and record isolated internal actor slots',async()=>{
  const homeRoster=await debugRoster('IT-1'),awayRoster=await debugRoster('IT-2');
  assert.equal(homeRoster.length,11);assert.equal(awayRoster.length,11);
  assert.ok(homeRoster.every(p=>!awayRoster.some(q=>q.id===p.id)));
@@ -92,13 +92,12 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  const {readFile}=await import('node:fs/promises');
  const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
  const {debugMatchDataset,generateDebugMatchDataset,createPreviewStandings,createPreviewPostseason,
-  createPreviewCupSeasonData,createPreviewCoefficientRankings,readDebugPlayerProfile}=await import('../tools/dev-standings-preview-data.mjs');
+  createPreviewCupSeasonData,createPreviewCoefficientRankings}=await import('../tools/dev-standings-preview-data.mjs');
  assert.equal(debugMatchDataset.version,'debug-match-dataset-v3');
  assert.equal(debugMatchDataset.simulator,LINEUP_SIMULATOR_VERSION);
  assert.equal(debugMatchDataset.rosterMode,'xi_vs_xi');
  assert.equal(Object.keys(debugMatchDataset.outcomes).length,24492);
  assert.equal(Object.keys(debugMatchDataset.profiles).length,2816);
- assert.equal(readDebugPlayerProfile(1),null);
  const counts={comparisons:0,league:0,postseason:0,cup:0,extraTime:0,penalties:0,
   regulation:0,secondLeg:0,singleKnockout:0,neutral:0,draws:0,regulationGoals:0,extraTimeGoals:0,
   domesticCutoffs:0,postseasonCutoffs:0,cupCutoffs:0,coefficientSeasons:0,redCards:0,recordedGoals:0,penaltyGoals:0,ownGoals:0};
@@ -126,7 +125,7 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
    const events=record[7][index],opponent=index===0?awayRoster:homeRoster;
    assert.ok(events.every(([minute,name,kind,id],i)=>minute>=1&&minute<=(eh===null?90:120)&&
     (!i||minute>=events[i-1][0])&&(kind==='own_goal'?opponent:roster).some(p=>p.id===id&&p.name===name)&&
-    ['goal','penalty','own_goal','direct','second_yellow'].includes(kind)&&readDebugPlayerProfile(id)?.name===name));
+    ['goal','penalty','own_goal','direct','second_yellow'].includes(kind)&&debugMatchDataset.profiles[id]?.[0]===name));
    const goals=events.filter(e=>['goal','penalty','own_goal'].includes(e[2])).length;
    counts.penaltyGoals+=events.filter(e=>e[2]==='penalty').length;
    counts.ownGoals+=events.filter(e=>e[2]==='own_goal').length;
@@ -302,4 +301,40 @@ test('protected Node event hash path is byte-equivalent to WebCrypto across even
   }
  }
  assert.ok(goals&&penalties&&ownGoals&&reds,JSON.stringify({goals,penalties,ownGoals,reds}));
+});
+
+test('DEV directory actors use actual XI identity slots and never leak a synthetic name or ID',async()=>{
+ const {debugMatchDataset,readDebugMatchDay,readDevMatchPlayerSlots,projectDebugDirectoryPlayers}=await import('../tools/dev-standings-preview-data.mjs');
+ const progress={season:6,day:56,matchdays:33};
+ let fixtures=[];
+ for(let day=1;day<=56;day++)fixtures.push(...readDebugMatchDay(1,day,progress).filter(f=>f.eventSummary));
+ const clubIds=new Set(fixtures.flatMap(f=>[f.homeClubId,f.awayClubId]));
+ const snapshot={schemaVersion:1,source:'dev-database',generation:'dev-test-generation',revision:0,slots:{}};
+ let id=5000;
+ for(const club of clubIds)snapshot.slots[club]=Array.from({length:11},()=>({id:++id,name:'DEV Player '+id}));
+ const slots=readDevMatchPlayerSlots(snapshot);assert.ok(slots);
+ const projected=projectDebugDirectoryPlayers(fixtures,slots);
+ let own=0,penalty=0;
+ for(const [index,f] of projected.entries()){
+  const raw=fixtures[index];
+  assert.deepEqual(f.result,raw.result);
+  for(const side of ['home','away']){
+   const events=f.eventSummary[side].events;
+   for(const [i,e] of events.entries()){
+    const source=raw.eventSummary[side].events[i];
+    const actorSide=e.ownGoal?(side==='home'?'away':'home'):side;
+    const club=f[actorSide+'ClubId'];
+    assert.equal(debugMatchDataset.profiles[source.playerId][1],club);
+    const expected=slots.get(club)[(source.playerId-1000000000000)%11];
+    assert.deepEqual(e,{...source,playerId:expected.id,name:expected.name});
+    if(e.ownGoal)own++;if(e.penalty)penalty++;
+   }
+  }
+ }
+ assert.ok(own&&penalty);
+ for(const f of projectDebugDirectoryPlayers(fixtures.slice(0,20),null))
+  for(const side of ['home','away'])assert.ok(f.eventSummary[side].events.every(e=>e.playerId===null&&e.name===null));
+ assert.equal(readDevMatchPlayerSlots({...snapshot,source:'official'}),null);
+ const invalid=structuredClone(snapshot);const clubs=Object.keys(invalid.slots);
+ invalid.slots[clubs[1]][0]=invalid.slots[clubs[0]][0];assert.equal(readDevMatchPlayerSlots(invalid),null);
 });
