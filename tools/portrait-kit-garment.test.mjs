@@ -4,16 +4,24 @@ import { segment,renderKit,patterns } from './portrait-kit-garment.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
-function figure({ shorts=DARK,fold=false }={}){
+// `sewn` curves the hem up at the sides, rounds its corners, sews it 10 px up and softens the outline.
+const hemRow=d=>405-12*(d/88)**2;
+function figure({ shorts=DARK,fold=false,sewn=false }={}){
   const data=new Uint8ClampedArray(w*h*4);
   const put=(x,y,c,k=1)=>data.set([c[0]*k,c[1]*k,c[2]*k,255],(y*w+x)*4);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const d=Math.abs(x-192+0.5),shoulder=120+Math.max(0,d-40)*0.32;
     if(d<30&&y>20&&y<140)put(x,y,SKIN);
-    if(y>=400&&d<98)put(x,y,shorts);
+    if(y>=400&&d<(sewn?89:98))put(x,y,shorts);
     if(y>=230&&y<440&&d>100&&d<128)put(x,y,SKIN);
     if(y>=shoulder&&y<405&&d<88&&!(d<30&&y<140))put(x,y,WHITE,fold?1-0.16*Math.exp(-((((x-192)*0.6+(y-300))/9)**2)):1);
     if(y>=shoulder&&y<236&&d>=88&&d<132)put(x,y,WHITE);
+    if(sewn&&y>=380&&d<89){
+      const up=hemRow(d)-y;
+      if(up<=0||(d>84&&up<(d-84)*1.5))put(x,y,shorts);
+      else if(d<88)put(x,y,WHITE,Math.abs(up-9)<1?0.93:Math.abs(up-11)<1?1.04:1);
+    }
+    if(sewn&&y>=410&&d>=89&&d<90){ put(x,y,shorts);data[(y*w+x)*4+3]=y===450?255:90; }
   }
   return { data,width:w,height:h };
 }
@@ -111,4 +119,22 @@ test('the crest stands upright although the cloth slants',()=>{
   const s=photo.surface,V=s.V.map((v,i)=>v+0.15*(i%w)-0.15*230),out=renderKit({...photo,surface:{...s,V}},{pattern:'solid',primary:'#ffffff',crest:{width:size,height:size,data}}),line=[];
   for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a]>out[a+2]+60&&out[b+2]>out[b]+60){ line.push(y);break; } }
   assert.ok(line.length>20&&Math.max(...line)-Math.min(...line)<=2,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
+});
+test('the hem band follows the stitching up to both corners and no stripe shows under it',()=>{
+  const photo=segment(figure({ sewn:true })),red=(out,x,y)=>out[(y*w+x)*4]>out[(y*w+x)*4+2]+60;
+  assert.deepEqual(photo.problems,[]);
+  const band=renderKit(photo,{ pattern:'solid',primary:'#1030a0',hem:'#ff2020',shorts:'#ffffff' });
+  for(const d of [0,40,70,80,86])for(const x of [192-d-1,192+d]){
+    const row=up=>Math.round(hemRow(d)-up);
+    assert.ok(red(band,x,row(7)),`band too low at ${x}`);
+    assert.ok(!red(band,x,row(13)),`band too high at ${x}`);
+  }
+  const hoops=renderKit(photo,{ pattern:'horizontal',primary:'#ffd000',secondary:'#101a80',shorts:'#ffffff' });
+  for(let x=108;x<277;x++)for(let y=385;y<h&&photo.shirt[y*w+x]>0.99;y++)assert.ok(hoops[(y*w+x)*4]>120,`stripe under the hem at ${x},${y}`);
+});
+test('light shorts keep no dark specks on their outline',()=>{
+  const photo=segment(figure({ sewn:true })),out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',shorts:'#ffffff' });
+  for(let y=420;y<h-4;y++)for(let x=80;x<304;x++){ const p=(y*w+x)*4;if(photo.data[p+3])assert.ok(out[p]>120,`dark speck at ${x},${y}`); }
+  // Rounding leftovers must not count as cloth: they have no light of their own to paint with.
+  assert.ok([photo.shirt,photo.shorts].every(share=>share.every(v=>v===0||v>=1e-3)));
 });
