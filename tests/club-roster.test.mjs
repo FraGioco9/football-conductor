@@ -381,16 +381,16 @@ test('#763 Roster Overview matches Players columns except the redundant Club col
  const snapshot={source:'ready',clubKey:'IT-1',count:1,players:[player]};
  const headerKeys=html=>[...html.matchAll(/<th scope="col"[^>]*>[\s\S]*?<\/th>/g)].map(m=>m[0].match(/data-(?:players|club-roster)-sort="([^"]+)"/)?.[1]||'club');
  const players=read('players/index.html').match(/<table class="app-players-table" data-players-public>[\s\S]*?<\/table>/)[0];
- const expected=['nationality','name','positions','age','height','foot','market_value_cc','agent'];
- assert.deepEqual(headerKeys(players),[...expected.slice(0,-1),'club','agent']);
+ const expected=['nationality','name','positions','age','height','foot','market_value_cc'];
+ assert.deepEqual(headerKeys(players),[...expected,'club']);
  const generated=read('clubs/_shared/index.html').match(/<section hidden class="club-roster club-first-paint-roster"[\s\S]*?<\/section>/)[0];
  assert.deepEqual(headerKeys(generated),expected);
- assert.equal((generated.match(/colspan="8"/g)||[]).length,5);
+ assert.equal((generated.match(/colspan="7"/g)||[]).length,5);
  for(const lang of ['en','it','de','es','fr']){
   const loaded=model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'');
   assert.deepEqual(headerKeys(loaded),expected);
-  assert.equal((loaded.match(/<td(?:\s|>)/g)||[]).length,8);
-  assert.match(loaded,/\$CC<\/td><td class="club-roster-agent-cell">—<\/td><\/tr>/);
+  assert.equal((loaded.match(/<td(?:\s|>)/g)||[]).length,7);
+  assert.match(loaded,/\$CC<\/td><\/tr>/);
   assert.doesNotMatch(loaded,/app-players-club-col|app-players-club-cell|data-club-roster-sort="(?:undefined|club)"/);
   for(const view of ['stats','attributes'])assert.doesNotMatch(model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'?view='+view),/app-market-value-col|app-players-club-col|app-players-club-cell/);
  }
@@ -412,17 +412,16 @@ test('#763 Roster Overview preserves identity and Age tracks and distributes sur
  assert.match(css,/--app-players-flag-width:54px;--app-players-name-width:248px;--app-players-positions-width:200px/);
  assert.match(css,/--app-players-flag-width:32px;--app-players-name-width:128px;--app-players-positions-width:112px/);
  assert.match(css,/--app-players-flag-width:30px;--app-players-name-width:120px;--app-players-positions-width:104px/);
- assert.match(tail,/--app-players-agent-width:146px;--app-roster-extra-width:calc\([^}]+ - var\(--app-players-agent-width\)\)/);
- const cases=[{identity:[54,248,200],fields:[78,96,90,196],agent:146,widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,74,172],agent:124,widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,70,172],agent:124,widths:[628,680,752,772]}];
- for(const {identity,fields,agent,widths:tableWidths} of cases){
-  const min=[...identity,...fields,agent].reduce((a,b)=>a+b,0);
+ assert.doesNotMatch(tail,/--app-players-agent-width/);
+ const cases=[{identity:[54,248,200],fields:[78,96,90,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,74,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,70,172],widths:[628,680,752,772]}];
+ for(const {identity,fields,widths:tableWidths} of cases){
+  const min=[...identity,...fields].reduce((a,b)=>a+b,0);
   for(const total of tableWidths){
    const extra=(Math.max(total,min)-min)/3;
-   const tracks=[...identity,fields[0],...fields.slice(1).map(w=>w+extra),agent];
+   const tracks=[...identity,fields[0],...fields.slice(1).map(w=>w+extra)];
    assert.deepEqual(tracks.slice(0,3),identity);
    assert.ok(Math.abs(tracks.reduce((a,b)=>a+b,0)-Math.max(total,min))<1e-8);
    assert.ok(tracks.slice(3,7).every((w,i)=>w>=fields[i]));
-   assert.equal(tracks[7],agent);
    assert.equal(tracks[3],fields[0]);
    assert.ok(Math.abs((tracks[6]-fields[3])-(tracks[4]-fields[1]))<1e-8);
   }
@@ -433,17 +432,17 @@ test('Contracts internal roster mode exposes only public signed salary and expir
  const {default:model}=await import('../assets/club-model.js');
  const params=new URLSearchParams('view=contracts');
  assert.equal(model.rosterView(params),'contracts');
- assert.deepEqual(Array.from(model.rosterSortKeys('contracts')),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','agent']);
+ assert.deepEqual(Array.from(model.rosterSortKeys('contracts')),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc']);
  const q=model.rosterViewQuery('?view=stats&competition=domestic&sort=goals&order=desc','contracts');
  assert.equal(q.toString(),'view=contracts&sort=goals&order=desc&sortCompetition=domestic');
  const row={id:1,display_name:'Example Player',nationality:'ITA',primary_position:'GK',secondary_positions:[],age:21,contract:{expiresSeason:2,currentSeasonalSalaryCc:125,representation:{kind:'human',username:'Agent01'}}};
  const html=model.renderRoster('IT-1','en',model.copies.en,{source:'ready',clubKey:'IT-1',count:1,players:[row]},'?view=contracts');
- assert.match(html,/data-roster-mode="contracts"/);assert.match(html,/Season 2/);assert.match(html,/125 \$CC/);assert.match(html,/Agent01/);
+ assert.match(html,/data-roster-mode="contracts"/);assert.match(html,/Season 2/);assert.match(html,/125 \$CC/);assert.doesNotMatch(html,/Agent01|club-roster-agent/);
  assert.match(html,/class="club-roster-player-link" href="\/players\/1"/);
  assert.match(html,/class="club-roster-salary-link" href="\/players\/1\?view=contract">125 \$CC<\/a>/);
  const modern=model.renderRoster('IT-1','en',model.copies.en,{source:'ready',clubKey:'IT-1',count:1,ccDenomination:'cc-denomination-v2',players:[{...row,contract:{...row.contract,currentSeasonalSalaryCc:125000}}]},'?view=contracts');
  assert.match(modern,/class="club-roster-salary-link" href="\/players\/1\?view=contract">125K \$CC<\/a>/);
- assert.match(modern,/class="club-roster-agent-link" href="\/profile\/Agent01">Agent01<\/a>/);
+ assert.doesNotMatch(modern,/Agent01|club-roster-agent/);
  assert.match(html,/Salary \/ season/);
  assert.doesNotMatch(html,/data-club-roster-control=|Annual payroll|Expiring|data-club-roster-sort="market_value_cc"/);
 });
@@ -677,7 +676,7 @@ test('S0-24: confirmed Season 0 Stats omits only the empty sporting table',async
  assert.match(render('stats',{...snapshot,count:0,players:[]}),/No players are currently assigned/);
 });
 
-test('#931 Info exposes canonical representation after market value, with stable missing-last sort',async()=>{
+test('PLAYER-NO-AGENT-01 ignores legacy representation and stale agent sort',async()=>{
  const {default:model}=await import('../assets/club-model.js');
  const rows=[{kind:'human',username:'Zed_01'},{kind:'ai',username:null},{kind:'human',username:null},{kind:'human',username:'Able_02'}]
  .map((representation,i)=>({id:i+1,display_name:'Player '+(i+1),nationality:'ITA',primary_position:'CM',age:23,height_cm:180,preferred_foot:'right',market_value_cc:1000,representation}));
@@ -685,14 +684,12 @@ test('#931 Info exposes canonical representation after market value, with stable
  for(const lang of ['en','it','de','es','fr']){
   const html=model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'?view=info&sort=agent&order=asc');
   const keys=[...html.matchAll(/data-club-roster-sort="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(keys,['nationality','name','positions','age','height','foot','market_value_cc','agent']);
-  assert.deepEqual([...html.matchAll(/class="club-roster-player-link" href="\/players\/(\d+)"/g)].map(m=>Number(m[1])),[4,2,1,3]);
-  assert.match(html,/href="\/profile\/Able_02">Able_02<\/a>/);
-  assert.match(html,/href="\/profile\/Zed_01">Zed_01<\/a>/);
-  assert.doesNotMatch(html,/href="\/profile\/null"/);
+  assert.deepEqual(keys,['nationality','name','positions','age','height','foot','market_value_cc']);
+  assert.doesNotMatch(html,/Able_02|Zed_01|club-roster-agent|href="\/profile\//);
+  assert.equal((html.match(/class="club-roster-player-link"/g)||[]).length,4);
  }
  assert.equal(model.rosterSortProjection(new URLSearchParams('?view=contracts&sort=agent')),null);
- assert.equal(model.rosterSortProjection(new URLSearchParams('?view=stats&sort=agent')),'info');
+ assert.equal(model.rosterSortProjection(new URLSearchParams('?view=stats&sort=agent')),null);
 });
 
 test('Roster accepts FC contract invalidation nonces without duplicate reads',()=>{

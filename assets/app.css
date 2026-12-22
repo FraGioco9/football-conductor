@@ -2398,22 +2398,19 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 
 /* #931 public directory: retain identity tracks and all columns at every
  * breakpoint; horizontal scrolling, not hidden contract data. */
-.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]){--app-players-agent-width:146px;--app-players-expires-width:104px;--app-players-salary-width:132px}
-.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]):not([data-players-table-mode="contracts"]){min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width) + var(--app-players-club-min) + var(--app-players-agent-width))}
-.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]):not([data-players-table-mode="contracts"]) th.app-players-club-col{width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-height-width) - var(--app-players-foot-width) - var(--app-players-market-width) - var(--app-players-agent-width))}
-.app-players-table[data-players-public][data-players-table-mode="contracts"]{min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-expires-width) + var(--app-players-salary-width) + var(--app-players-club-min) + var(--app-players-agent-width))}
+.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]){--app-players-expires-width:104px;--app-players-salary-width:132px}
+.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]):not([data-players-table-mode="contracts"]){min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width) + var(--app-players-club-min))}
+.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]):not([data-players-table-mode="contracts"]) th.app-players-club-col{width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-height-width) - var(--app-players-foot-width) - var(--app-players-market-width))}
+.app-players-table[data-players-public][data-players-table-mode="contracts"]{min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-expires-width) + var(--app-players-salary-width) + var(--app-players-club-min))}
 .app-players-table[data-players-public][data-players-table-mode="contracts"] th.app-players-expires-col{width:var(--app-players-expires-width)}
 .app-players-table[data-players-public][data-players-table-mode="contracts"] th.app-players-salary-col{width:var(--app-players-salary-width)}
-.app-players-table[data-players-public][data-players-table-mode="contracts"] th.app-players-club-col{width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-expires-width) - var(--app-players-salary-width) - var(--app-players-agent-width))}
-.app-players-table[data-players-public] th.app-players-agent-col{width:var(--app-players-agent-width)}
-.app-players-table[data-players-public] :is(th,td).app-players-agent-col{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-players-table[data-players-public] th.app-players-agent-col .app-players-sort-button{justify-content:flex-start}
+.app-players-table[data-players-public][data-players-table-mode="contracts"] th.app-players-club-col{width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-expires-width) - var(--app-players-salary-width))}
 .app-players-table[data-players-public][data-players-table-mode="contracts"] :is(th,td):is(.app-players-expires-col,.app-players-salary-col){text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .app-players-table[data-players-public][data-players-table-mode="contracts"] th:is(.app-players-expires-col,.app-players-salary-col) .app-players-sort-button{justify-content:center}
 .app-players-table .app-players-contract-link{color:inherit;font:inherit;text-decoration:none}
 .app-players-table .app-players-contract-link:is(:hover,:focus-visible){text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media(max-width:720px){
- .app-players-table[data-players-public]:not([data-players-table-mode="attributes"]){--app-players-agent-width:124px;--app-players-expires-width:90px;--app-players-salary-width:108px}
+ .app-players-table[data-players-public]:not([data-players-table-mode="attributes"]){--app-players-expires-width:90px;--app-players-salary-width:108px}
  body.app-body .app-players-tabs:not(.club-roster-tabs) .app-competition-tab{flex:0 0 min(136px,calc((100% - 8px)/3));width:min(136px,calc((100% - 8px)/3));min-width:0}
 }
 
@@ -2421,13 +2418,9 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
  .app-players-table[data-players-public]:not([data-players-table-mode="attributes"]){--app-players-expires-width:86px;--app-players-salary-width:104px}
 }
 
-/* #931 Roster Info: Agent is the final track; preserve the three identity
+/* Roster Info: preserve the three identity
  * columns and fixed Age; share surplus across the three flexible fields. */
-.app-players-table.club-roster-table[data-players-table-mode="overview"]{--app-players-agent-width:146px;--app-roster-extra-width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-height-width) - var(--app-players-foot-width) - var(--app-players-market-width) - var(--app-players-agent-width));min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width) + var(--app-players-agent-width))}
-.app-players-table.club-roster-table[data-players-table-mode="overview"] th.club-roster-agent-col{width:var(--app-players-agent-width)}
-.app-players-table.club-roster-table[data-players-table-mode="overview"] :is(th.club-roster-agent-col,td.club-roster-agent-cell){text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-players-table.club-roster-table[data-players-table-mode="overview"] th.club-roster-agent-col .app-players-sort-button{justify-content:flex-start}
-@media(max-width:720px){.app-players-table.club-roster-table[data-players-table-mode="overview"]{--app-players-agent-width:124px}}
+.app-players-table.club-roster-table[data-players-table-mode="overview"]{--app-roster-extra-width:calc(100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--app-players-age-width) - var(--app-players-height-width) - var(--app-players-foot-width) - var(--app-players-market-width));min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width))}
 
 /* #955: theme-specific competition artwork is reserved and inline at first paint. */
 html{--fc-logo-light-display:none;--fc-logo-dark-display:block}

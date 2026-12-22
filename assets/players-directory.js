@@ -43,13 +43,13 @@
  const integerValue=(value,min,max)=>/^(?:0|[1-9][0-9]{0,2})$/.test(value||'')&&Number(value)>=min&&Number(value)<=max?value:'';
  const positions=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
  const sortableCommon=new Set(['nationality','name','positions']);
- const sortableOverview=new Set(['nationality','name','age','positions','height','foot','market_value_cc','agent']);
- const sortableContracts=new Set(['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','agent']);
+ const sortableOverview=new Set(['nationality','name','age','positions','height','foot','market_value_cc']);
+ const sortableContracts=new Set(['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc']);
  const ccValue=value=>/^(?:0|[1-9][0-9]{0,15})$/.test(value||'')&&Number.isSafeInteger(Number(value))?value:'';
  const allowedSort=(view,group,sort)=>view==='attributes'
   ?sortableCommon.has(sort)||groups[group].includes(sort)
   :view==='contracts'?sortableContracts.has(sort):sortableOverview.has(sort);
- const preferredOrder=key=>['name','nationality','positions','foot','agent'].includes(key)?'asc':'desc';
+ const preferredOrder=key=>['name','nationality','positions','foot'].includes(key)?'asc':'desc';
  const ageValue=value=>/^(?:0|[1-9][0-9]{0,2})$/.test(value||'')&&Number(value)<=120?value:'';
  const filterLabels={
   en:{name:"Name",searchName:"Search by name…",min:"Min",max:"Max",attrRange:"Enter at least a minimum or a maximum for this attribute",badName:"Enter a valid player name",attrReverse:"Minimum attribute value cannot exceed maximum",sections:["Nationality","Positions","Age","Height","Preferred foot","Attributes"],multi:"Select multiple",picked:"selected",scopeN:"Include secondary nationality",scopeP:"Include secondary positions",search:"Search…",heightRange:"Height range",heights:["Min height (cm)","Max height (cm)"],stepMinus:"Decrease",stepPlus:"Increase",button:'Filters',active:'active',description:'Select filters and press Apply to update the list.',close:'Close filters',apply:'Apply filters',ageRange:'Age range',title:'Player filters',names:['Nationality','Position','Min age','Max age','Preferred foot'],all:'All',reset:'Reset filters',noMatches:'No matching players',range:'Minimum age cannot exceed maximum age'},
@@ -85,7 +85,7 @@
  };
  const language=()=>document.documentElement.lang.toLowerCase().slice(0,2);
  const locale=()=>labels[language()]||labels.en;
- const contractLabels={en:['Contracts','Expires','Salary / season','Season','Agent','AI','Human agent','Unavailable','Signed, pending start'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione','Agente','IA','Agente umano','Non disponibile','Firmato, in attesa di inizio'],de:['Verträge','Ablauf','Gehalt / Saison','Saison','Agent','KI','Menschlicher Agent','Nicht verfügbar','Unterzeichnet, noch nicht aktiv'],es:['Contratos','Vence','Salario / temp.','Temporada','Agente','IA','Agente humano','No disponible','Firmado, pendiente de inicio'],fr:['Contrats','Expiration','Salaire / saison','Saison','Agent','IA','Agent humain','Indisponible','Signé, en attente de début']};
+ const contractLabels={en:['Contracts','Expires','Salary / season','Season','Unavailable','Signed, pending start'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione','Non disponibile','Firmato, in attesa di inizio'],de:['Verträge','Ablauf','Gehalt / Saison','Saison','Nicht verfügbar','Unterzeichnet, noch nicht aktiv'],es:['Contratos','Vence','Salario / temp.','Temporada','No disponible','Firmado, pendiente de inicio'],fr:['Contrats','Expiration','Salaire / saison','Saison','Indisponible','Signé, en attente de début']};
  const contractLocale=()=>contractLabels[language()]||contractLabels.en;
  const attributeName=key=>(attrLabels[language()]||attrLabels.en).split('|')[allAttrs.indexOf(key)]||key;
  function parseLocation(){
@@ -221,7 +221,7 @@
    savedReturn.loadedThrough>=state.page&&savedReturn.loadedThrough<=state.page+4&&
    Number.isSafeInteger(savedReturn.playerId)&&savedReturn.playerId>0&&
    Number.isFinite(savedReturn.scrollTop)&&savedReturn.scrollTop>=0?savedReturn:null;
-  const cols=()=>state.view==='attributes'?3+groups[state.group].length:state.view==='contracts'?8:9;
+  const cols=()=>state.view==='attributes'?3+groups[state.group].length:state.view==='contracts'?7:8;
   const cell=(tr,value)=>{const td=document.createElement('td');td.textContent=value;tr.append(td);return td};
   function renderCount(count){
    if(!countNode)return;
@@ -427,13 +427,11 @@
     addHeader(globalThis.fcMarketValue?.label(language())||'Market value','market_value_cc');
     row.lastElementChild.classList.add('app-market-value-col');
     const club=document.createElement('th');club.scope='col';club.className='app-players-club-col';club.textContent=t.club;row.append(club);
-    addHeader(contractLocale()[4],'agent');row.lastElementChild.classList.add('app-players-agent-col');
    }else if(state.view==='contracts'){
     addHeader(t.columns[2],'positions');addHeader(t.columns[1],'age');
     addHeader(contractLocale()[1],'expiresSeason');row.lastElementChild.classList.add('app-players-expires-col');
     addHeader(contractLocale()[2],'currentSeasonalSalaryCc');row.lastElementChild.classList.add('app-players-salary-col');
     const club=document.createElement('th');club.scope='col';club.className='app-players-club-col';club.textContent=t.club;row.append(club);
-    addHeader(contractLocale()[4],'agent');row.lastElementChild.classList.add('app-players-agent-col');
    }else{
     addHeader(t.columns[2],'positions');
     for(const key of groups[state.group])addHeader(attributeName(key),key);
@@ -497,24 +495,11 @@
    }else{td.textContent='—';}
    tr.append(td);
   }
-  function agentCell(tr,player){
-   const t=contractLocale(),td=cell(tr,'');td.className='app-players-agent-col';
-   const representation=player.contract?.representation;
-   if(representation?.kind==='ai'){td.textContent=t[5];return;}
-   if(representation?.kind==='human'){
-    if(typeof representation.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(representation.username)){
-     const a=document.createElement('a');a.className='app-players-contract-link';a.href='/profile/'+representation.username;a.textContent=representation.username;td.append(a);
-    }else td.textContent=t[6];
-    return;
-   }
-   td.textContent='—';
-   if(!player.contract||player.contract.status==='unavailable')td.title=t[7];
-  }
   function contractCells(tr,player){
    const t=contractLocale(),contract=player.contract;
    const expires=cell(tr,'—');expires.className='app-players-expires-col';
    const salary=cell(tr,'—');salary.className='app-players-salary-col';
-   if(!contract||contract.status==='unavailable'){expires.title=t[7];salary.title=t[7];return;}
+   if(!contract||contract.status==='unavailable'){expires.title=t[4];salary.title=t[4];return;}
    if(!['under_contract','signed_pending'].includes(contract.status))return;
    if(Number.isSafeInteger(contract.expiresSeason)&&contract.expiresSeason>0)
     expires.textContent=t[3]+' '+new Intl.NumberFormat(language()).format(contract.expiresSeason);
@@ -522,7 +507,7 @@
     const formatted=globalThis.fcMarketValue?.formatCompactCc(contract.currentSeasonalSalaryCc,language())||'—';
     const a=document.createElement('a');a.className='app-players-contract-link';a.href='/players/'+player.id+'?view=contract';a.textContent=formatted;salary.textContent='';salary.append(a);
    }
-   if(contract.status==='signed_pending'){expires.title=t[8];salary.title=t[8];}
+   if(contract.status==='signed_pending'){expires.title=t[5];salary.title=t[5];}
   }
   function playerRows(players){
    const t=locale(),fragment=document.createDocumentFragment();
@@ -543,10 +528,10 @@
      cell(tr,Number.isSafeInteger(player.height_cm)?String(player.height_cm)+' cm':'—');
      cell(tr,player.preferred_foot==='left'?t.left:player.preferred_foot==='right'?t.right:player.preferred_foot==='both'?t.both:'—');
      cell(tr,globalThis.fcMarketValue?.formatCompactCc(player.market_value_cc,language())||'—').classList.add('app-market-value-col');
-     clubCell(tr,player);agentCell(tr,player);
+     clubCell(tr,player);
     }else if(state.view==='contracts'){
      cell(tr,positionsShown.join(', ')||'—');cell(tr,Number.isSafeInteger(player.age)?String(player.age):'—');
-     contractCells(tr,player);clubCell(tr,player);agentCell(tr,player);
+     contractCells(tr,player);clubCell(tr,player);
     }else {
      cell(tr,positionsShown.join(', ')||'—');
      for(const key of groups[state.group])cell(tr,Number.isSafeInteger(player.attributes?.[key])?String(player.attributes[key]):'—');

@@ -450,15 +450,14 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
                   <th scope="col"><button type="button" class="app-players-sort-button" data-players-sort="foot" aria-label="Sort by Foot"><span class="app-players-sort-label"><span data-app-i18n="playersColumnFoot">Foot</span><svg class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></th>
                   <th scope="col" class="app-market-value-col"><button type="button" class="app-players-sort-button" data-players-sort="market_value_cc" aria-label="Sort by Market value"><span class="app-players-sort-label"><span data-market-value-heading>Market value</span><svg class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></th>
                   <th scope="col" class="app-players-club-col">Club</th>
-                  <th scope="col" class="app-players-agent-col"><button type="button" class="app-players-sort-button" data-players-sort="agent" aria-label="Sort by Agent"><span class="app-players-sort-label"><span data-players-agent-heading>Agent</span><svg class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="app-players-loading-row" aria-hidden="false"><td colspan="9"><span class="sr-only" data-players-status role="status" aria-live="polite">Loading players…</span></td></tr>
-                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="9"></td></tr>
-                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="9"></td></tr>
-                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="9"></td></tr>
-                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="9"></td></tr>
+                <tr class="app-players-loading-row" aria-hidden="false"><td colspan="8"><span class="sr-only" data-players-status role="status" aria-live="polite">Loading players…</span></td></tr>
+                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="8"></td></tr>
+                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="8"></td></tr>
+                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="8"></td></tr>
+                <tr class="app-players-loading-row" aria-hidden="true"><td colspan="8"></td></tr>
               </tbody>
             </table>
           </div>
@@ -466,10 +465,10 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
            const params=new URLSearchParams(location.search),view=['attributes','contracts'].includes(params.get('view'))?params.get('view'):'overview';
            const groups={technical:['passing','technique','dribbling','shooting','crossing','tackling','marking','heading'],mental:['vision','positioning','decisions','composure'],physical:['speed','strength','stamina','agility'],goalkeeping:['gk_reflexes','gk_handling','gk_positioning','gk_aerial']};
            const group=Object.hasOwn(groups,params.get('group'))?params.get('group'):'technical';
-           const possibleSorts=new Set(['nationality','name','age','positions','height','foot','market_value_cc','agent','expiresSeason','currentSeasonalSalaryCc',...groups[group]]);
+           const possibleSorts=new Set(['nationality','name','age','positions','height','foot','market_value_cc','expiresSeason','currentSeasonalSalaryCc',...groups[group]]);
            const requestedSort=params.get('sort')||'';
-           const sort=requestedSort&&possibleSorts.has(requestedSort)&&(view==='attributes'?['nationality','name','positions',...groups[group]].includes(requestedSort):view==='contracts'?['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','agent'].includes(requestedSort):['nationality','name','age','positions','height','foot','market_value_cc','agent'].includes(requestedSort))?requestedSort:'';
-           const order=sort&&['asc','desc'].includes(params.get('order'))?params.get('order'):['nationality','name','positions','foot','agent'].includes(sort)?'asc':'desc';
+           const sort=requestedSort&&possibleSorts.has(requestedSort)&&(view==='attributes'?['nationality','name','positions',...groups[group]].includes(requestedSort):view==='contracts'?['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc'].includes(requestedSort):['nationality','name','age','positions','height','foot','market_value_cc'].includes(requestedSort))?requestedSort:'';
+           const order=sort&&['asc','desc'].includes(params.get('order'))?params.get('order'):['nationality','name','positions','foot'].includes(sort)?'asc':'desc';
            document.documentElement.dataset.playersView=view;document.documentElement.dataset.playersGroup=group;
            const countryCodes=new Set('ALG ARG AUS AUT BEL BRA CAN CHI CIV CMR COD COL CRO DEN ECU EGY ENG ESP FRA GER GRE HUN IRN ITA JPN KOR MAR MEX MLI NED NGA NOR PAN PAR POL POR RSA RUS SCO SEN SRB SUI SVK SWE TUR UKR URU USA VEN WAL'.split(' ')),positionCodes=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
            const numeric=(value,min,max)=>/^(?:0|[1-9][0-9]{0,2})$/.test(value||'')&&Number(value)>=min&&Number(value)<=max?value:'';
@@ -547,9 +546,8 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
            const triggerNode=document.querySelectorAll('[data-players-filter-open]')[0];
            if(triggerNode)triggerNode.setAttribute('aria-label',firstPaintFilterLabels[0]+(active?': '+active+' '+firstPaintFilterLabels[1]:''));
 
-           const contractLabels={en:['Contracts','Expires','Salary / season','Season','Agent','AI','Human agent','Unavailable','Signed, pending start'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione','Agente','IA','Agente umano','Non disponibile','Firmato, in attesa di inizio'],de:['Verträge','Ablauf','Gehalt / Saison','Saison','Agent','KI','Menschlicher Agent','Nicht verfügbar','Unterzeichnet, noch nicht aktiv'],es:['Contratos','Vence','Salario / temp.','Temporada','Agente','IA','Agente humano','No disponible','Firmado, pendiente de inicio'],fr:['Contrats','Expiration','Salaire / saison','Saison','Agent','IA','Agent humain','Indisponible','Signé, en attente de début']};
+           const contractLabels={en:['Contracts','Expires','Salary / season','Season','Unavailable','Signed, pending start'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione','Non disponibile','Firmato, in attesa di inizio'],de:['Verträge','Ablauf','Gehalt / Saison','Saison','Nicht verfügbar','Unterzeichnet, noch nicht aktiv'],es:['Contratos','Vence','Salario / temp.','Temporada','No disponible','Firmado, pendiente de inicio'],fr:['Contrats','Expiration','Salaire / saison','Saison','Indisponible','Signé, en attente de début']};
            const contractWords=contractLabels[locale]||contractLabels.en;
-           const agentHeading=document.querySelectorAll('[data-players-agent-heading]')[0];if(agentHeading)agentHeading.textContent=contractWords[4];
            const names={en:['Overview','Attributes','Technical','Mental','Physical','Goalkeeper'],it:['Panoramica','Attributi','Tecnici','Mentali','Fisici','Portiere'],de:['Übersicht','Attribute','Technisch','Mental','Physisch','Torwart'],es:['Resumen','Atributos','Técnicos','Mentales','Físicos','Portero'],fr:['Vue d’ensemble','Attributs','Techniques','Mentaux','Physiques','Gardien']}[locale]||['Overview','Attributes','Technical','Mental','Physical','Goalkeeper'];
            for(const [i,tab] of [...document.querySelectorAll('.app-players-tabs [data-players-view]')].entries()){const active=tab.dataset.playersView===view;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));tab.textContent=tab.dataset.playersView==='contracts'?contractWords[0]:names[i];}
            for(const [i,tab] of [...document.querySelectorAll('.app-players-groups [data-players-group]')].entries()){const active=tab.dataset.playersGroup===group;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));tab.textContent=names[i+2];}
@@ -565,7 +563,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
             replaceHeader(row.cells[5],'currentSeasonalSalaryCc',contractWords[2],'app-players-salary-col');
             row.deleteCell(6);
             table.dataset.playersTableMode='contracts';
-            for(const loadingRow of table.tBodies[0].rows)loadingRow.cells[0].colSpan=8;
+            for(const loadingRow of table.tBodies[0].rows)loadingRow.cells[0].colSpan=7;
            }
            if(view==='attributes'){
             const table=document.querySelector('.app-players-table'),row=table.tHead.rows[0],keys=groups[group];

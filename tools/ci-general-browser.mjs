@@ -395,7 +395,8 @@ try{
      const contractInsets=[];
      for(const contractPanel of await contractPanels.all()){
       const insets=await panelInsets(contractPanel);
-      assert.deepEqual(insets,beforeInsets,'Contract and Salary/Representation panels must match all Info insets');
+      assert.equal(await page.locator('[data-contract-value="agent"]').count(),0);
+      assert.deepEqual(insets,beforeInsets,'Contract and Salary panels must match all Info insets');
       contractInsets.push(insets);
      }
      const contractGap=await titleGap(contractPanels.first());

@@ -743,7 +743,7 @@ try{
    await form.locator('[data-contract-draft-start]').filter({hasText:'S1 · D1'}).waitFor();
    same(first,await geometry());
    assert.match(await form.locator('[data-contract-draft-end]').innerText(),/S2 · D56/);
-   assert.equal(await form.locator('[data-contract-draft-agent]').innerText(),'AI');
+   assert.equal(await form.locator('[data-contract-draft-agent]').count(),0);
    assert.equal(await form.locator('[data-contract-draft-sign]').isDisabled(),true);
    assert.match(await form.locator('[data-contract-draft-message]').innerText(),/Signing unavailable/);
    assert.equal(await form.locator('[data-contract-draft-salary]').innerText(),'—');
