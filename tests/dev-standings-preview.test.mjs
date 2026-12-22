@@ -1020,7 +1020,8 @@ test("CLUB-HISTORY-09: protected DEV History uses real preview match totals for 
  assert.equal(live.seasons[1].ongoing,true);
  for(const entry of live.seasons){
   const m=entry.memberships[0],s=m.stats;
-  const league=createPreviewStandings(division,entry.season===2?9:30,entry.season);
+  const membership=manifest.divisions.find(d=>d.id===m.competitionId);
+  const league=createPreviewStandings(membership,entry.season===2?9:30,entry.season);
   const position=league.rows.findIndex(row=>row.club.clubId===id)+1;
   assert.equal(m.position,position);
   assert.equal(m.points,league.rows[position-1].pts);

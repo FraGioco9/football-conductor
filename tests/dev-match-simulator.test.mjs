@@ -338,3 +338,21 @@ test('DEV directory actors use actual XI identity slots and never leak a synthet
  const invalid=structuredClone(snapshot);const clubs=Object.keys(invalid.slots);
  invalid.slots[clubs[1]][0]=invalid.slots[clubs[0]][0];assert.equal(readDevMatchPlayerSlots(invalid),null);
 });
+
+ test('DEBUG-SEASON-02: each country moves exactly three clubs per tier across all five boundaries',async()=>{
+ const {debugMatchDataset,createPreviewStandings,createPreviewPostseason}=await import('../tools/dev-standings-preview-data.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
+ for(let season=1;season<6;season++)for(const top of manifest.divisions.filter(d=>d.tier===1)){
+  const second=manifest.divisions.find(d=>d.countryId===top.countryId&&d.tier===2);
+  const a=createPreviewStandings(top,30,season),b=createPreviewStandings(second,30,season);
+  const stay=createPreviewPostseason(top,33,season).winnerId,up=createPreviewPostseason(second,33,season).winnerId;
+  const downIds=[...a.rows.slice(14).map(r=>r.club.clubId),...a.rows.slice(12,14).filter(r=>r.club.clubId!==stay).map(r=>r.club.clubId)];
+  const upIds=[...b.rows.slice(0,2).map(r=>r.club.clubId),up];
+  const next=debugMatchDataset.memberships[season+1];
+  const sorted=ids=>[...ids].sort((a,b)=>a-b);
+  assert.deepEqual(sorted(next[top.id].map(c=>c.clubId)),sorted([...a.clubs.map(c=>c.clubId).filter(id=>!downIds.includes(id)),...upIds]));
+  assert.deepEqual(sorted(next[second.id].map(c=>c.clubId)),sorted([...b.clubs.map(c=>c.clubId).filter(id=>!upIds.includes(id)),...downIds]));
+  assert.equal(new Set([...next[top.id],...next[second.id]].map(c=>c.clubId)).size,32);
+ }
+ });

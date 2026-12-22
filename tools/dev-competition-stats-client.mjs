@@ -26,14 +26,16 @@ async function refresh(){
   const data=await catalogue;
   if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
   const division=data.divisions.find(d=>d.countryId===route.countryId&&d.clubs.some(c=>c.clubId===route.clubId));
-  const summary=division?createPreviewClubSummary(division,route.clubId,progress):null;
+  const selected=viewedSeason();
+  const summaryProgress=selected>=1&&selected<progress.season?{season:selected,matchdays:33}:progress;
+  const summary=division&&selected<=progress.season?createPreviewClubSummary(division,route.clubId,summaryProgress):null;
   const history=division?createPreviewClubHistory(division,route.clubId,progress,{manifest:data,day}):null;
   if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
-  if(summary)summary.international=previewClubCups(data,route.countryId+'-'+route.clubId,progress.season,day);
+  if(summary)summary.international=previewClubCups(data,route.countryId+'-'+route.clubId,summary.season,summary.season<progress.season?56:day);
   publish(summary);
   const clock=window.fcWorldState?.get?.();
   publishHistory(history?{...history,worldDay:clock?.source==='dev'?clock.current?.day:null}:null);
-  publishFixtures(division?createPreviewClubFixtures(division,route.clubId,progress,viewedSeason(),clock?.source==='dev'?clock.current?.day:0):{source:'dev',clubKey:route.countryId+'-'+route.clubId,season:viewedSeason(),currentSeason:progress.season,day:clock?.current?.day,coverage:progress.season===0?'unstarted':'complete',rows:[],competitions:[],provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}});
+  publishFixtures(division?createPreviewClubFixtures(division,route.clubId,progress,viewedSeason(),clock?.source==='dev'?clock.current?.day:0,data):{source:'dev',clubKey:route.countryId+'-'+route.clubId,season:viewedSeason(),currentSeason:progress.season,day:clock?.current?.day,coverage:progress.season===0?'unstarted':'complete',rows:[],competitions:[],provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}});
  }catch{if(version===revision){publish(null);publishHistory(null);publishFixtures(null);}}
 }
 await new Promise(resolve=>{

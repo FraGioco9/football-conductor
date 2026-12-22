@@ -25,9 +25,8 @@ function assertDivision(division) {
     throw Error("Invalid DEV division");
   }
   const ids = new Set();
-  const start = competitionModel.firstClubId(division.tier);
   for (const club of division.clubs) {
-    if (!Number.isInteger(club.clubId) || club.clubId !== start + ids.size ||
+    if (!Number.isInteger(club.clubId) || club.clubId < 1 || club.clubId > 32 ||
         club.countryId !== division.countryId ||
         typeof club.primaryName !== "string" || !club.primaryName.trim() ||
         ids.has(club.clubId)) throw Error("Invalid or repeated DEV club identity");
@@ -264,6 +263,7 @@ export function createPreviewWorldHistory(manifest,progress){
 // Read-only club projection: reuse league/post-season engines and expose no future scores.
 export function createPreviewClubSummary(division,clubId,progress){
  if(progress?.season===0)return null;
+ division=previewClubDivision(division,clubId,progress.season);
  const played=previewSeasonMatchdays(progress.season,progress);
  const table=createPreviewStandings(division,played,progress.season);
  const position=table.rows.findIndex(row=>row.club.clubId===clubId);
@@ -304,13 +304,15 @@ export function readPreviewClubProgress(storage){
  */
 export function createPreviewClubHistory(division,clubId,progress,{manifest,day}={}){
  assertDivision(division);
- if(!Number.isInteger(clubId)||!division.clubs.some(c=>c.clubId===clubId)||
+ if(!Number.isInteger(clubId)||clubId<1||clubId>32||
    !Number.isInteger(progress?.season)||progress.season<0||progress.season>DEBUG_MAX_SEASON||
    !Number.isInteger(progress?.matchdays)||progress.matchdays<0||progress.matchdays>DEBUG_MAX_MATCHDAY)
   throw Error('Invalid DEV club History progress');
  const clubKey=division.countryId+'-'+clubId;
  const seasons=[];
+ const initialDivision=division;
  for(let season=1;season<=progress.season;season++){
+  division=previewClubDivision(initialDivision,clubId,season);
   const phaseProgress=previewSeasonProgress(season,progress);
   const leagueDays=previewSeasonMatchdays(season,progress);
   const league=createPreviewStandings(division,leagueDays,season);
@@ -361,8 +363,10 @@ export function createPreviewClubHistory(division,clubId,progress,{manifest,day}
 }
 
 // Club-only read of the same protected deterministic schedule. Never published.
-export function createPreviewClubFixtures(division,clubId,progress,season,day){
+export function createPreviewClubFixtures(division,clubId,progress,season,day,manifest=null){
  assertDivision(division);
+ if(Number.isInteger(season)&&season>=1&&season<=progress.season)
+  division=previewClubDivision(division,clubId,season);
  const definition=previewDefinition(division),clubKey=division.countryId+'-'+clubId;
  const base={source:'dev',clubKey,season,currentSeason:progress.season,day,competitions:[definition],rows:[],
   provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}};
@@ -389,7 +393,26 @@ export function createPreviewClubFixtures(division,clubId,progress,season,day){
    resolution:!played?null:g.penalties?'penalties':g.afterExtraTime?'extra-time':'regulation',
    penalties:played&&g.penalties?{for:home?g.penalties.homeGoals:g.penalties.awayGoals,against:home?g.penalties.awayGoals:g.penalties.homeGoals}:null};
  }).sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id,'en'));
- return {...base,rows,coverage:'partial',linkAuthority:'debug-match-dataset-v1',unavailable:['int-1','int-2']};
+ if(manifest){
+  for(const id of ['int-1','int-2']){
+   const definition=manifest.competitions.find(c=>c.id===id);
+   const cup=createPreviewCupSeasonData(manifest,id,season,viewedDay);
+   if(!cup.participants.some(c=>c.countryId+'-'+c.clubId===clubKey))continue;
+   base.competitions.push(definition);
+   for(const g of cup.fixtures.filter(f=>f.homeId===clubKey||f.awayId===clubKey)){
+    const home=g.homeId===clubKey,played=g.homeGoals!==null&&g.awayGoals!==null;
+    const matchId=debugMatchIdForFixture(season,id,g);
+    if(!matchId)throw Error('Missing Debug international fixture link');
+    rows.push({id:'dev:'+season+':'+id+':'+matchId,matchId,competitionId:id,season,day:g.day,round:g.round,
+     phaseId:g.phaseId,tieId:g.tieId,leg:g.leg,opponentId:home?g.awayId:g.homeId,venue:g.neutral?'neutral':home?'home':'away',
+     goalsFor:played?(home?g.homeGoals:g.awayGoals):null,goalsAgainst:played?(home?g.awayGoals:g.homeGoals):null,
+     resolution:!played?null:g.penalties?'penalties':g.afterExtraTime?'extra-time':'regulation',
+     penalties:played&&g.penalties?{for:home?g.penalties.homeGoals:g.penalties.awayGoals,against:home?g.penalties.awayGoals:g.penalties.homeGoals}:null});
+   }
+  }
+  rows.sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id,'en'));
+ }
+ return {...base,rows,coverage:'partial',linkAuthority:'debug-match-dataset-v1',unavailable:manifest?[]:['int-1','int-2']};
 }
 
 /**
@@ -711,14 +734,16 @@ export async function generateDebugMatchDataset(manifest,threads){
 async function buildDebugMatchDataset(manifest,simulate){
  const outcomes=Object.create(null),profiles=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes,profiles,simulate);
  const clubNames=new Map(manifest.divisions.flatMap(d=>d.clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName])));
- const previousTables=new Map();
+ const previousTables=new Map(),memberships=Object.create(null);
+ let divisions=manifest.divisions;
  for(let season=1;season<=DEBUG_MAX_SEASON;season++){
-  const tables=new Map();
+  const tables=new Map(),brackets=new Map();
+  memberships[season]=Object.fromEntries(divisions.map(d=>[d.id,d.clubs]));
   // Divisions are independent of each other; the cups need every final table.
-  await Promise.all(manifest.divisions.map(async division=>{
+  await Promise.all(divisions.map(async division=>{
    const table=await runPlanAsync(previewStandingsPlan(division,rounds,season),resolve);
    tables.set(division.id,table.rows.map(row=>row.club));
-   await runPlanAsync(previewPostseasonPlan(division,DEBUG_MAX_MATCHDAY,season),resolve);
+   brackets.set(division.id,await runPlanAsync(previewPostseasonPlan(division,DEBUG_MAX_MATCHDAY,season),resolve));
   }));
   for(const [index,id] of ['int-1','int-2'].entries()){
    const definition=manifest.competitions.find(competition=>competition.id===id);
@@ -730,12 +755,36 @@ async function buildDebugMatchDataset(manifest,simulate){
   }
   previousTables.clear();
   for(const [id,table] of tables)previousTables.set(id,table);
+  divisions=nextDebugDivisions(divisions,tables,brackets);
  }
  // Canonical key ordering makes the corpus independent of async completion order.
  return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,seed:DATASET_SEED,
-  rosterMode:'xi_vs_xi',seasons:DEBUG_MAX_SEASON,
+  rosterMode:'xi_vs_xi',seasons:DEBUG_MAX_SEASON,membershipVersion:1,memberships,
   profiles:Object.fromEntries(Object.keys(profiles).sort().map(key=>[key,[...profiles[key],clubNames.get(profiles[key][1])]])),
   outcomes:Object.fromEntries(Object.keys(outcomes).sort().map(key=>[key,outcomes[key]]))};
+}
+// The completed playout loser and promotion final winner are the third movements.
+// This is the protected equivalent of the results-derived membership proposal.
+function nextDebugDivisions(divisions,tables,brackets){
+ const byId=new Map(divisions.map(d=>[d.id,d]));
+ const next=new Map();
+ for(const country of new Set(divisions.map(d=>d.countryId))){
+  const top=byId.get(country+'-1'),second=byId.get(country+'-2');
+  const topRows=tables.get(top.id),secondRows=tables.get(second.id);
+  const stay=brackets.get(top.id).winnerId,up=brackets.get(second.id).winnerId;
+  if(!topRows.slice(12,14).some(c=>c.clubId===stay)||!secondRows.slice(2,6).some(c=>c.clubId===up))
+   throw Error('Unresolved Debug domestic transition');
+  const downIds=new Set([...topRows.slice(14).map(c=>c.clubId),...topRows.slice(12,14).filter(c=>c.clubId!==stay).map(c=>c.clubId)]);
+  const upIds=new Set([...secondRows.slice(0,2).map(c=>c.clubId),up]);
+  const down=topRows.filter(c=>downIds.has(c.clubId)),promoted=secondRows.filter(c=>upIds.has(c.clubId));
+  const move=(d,remove,add)=>({...d,clubs:[...d.clubs.filter(c=>!remove.has(c.clubId)),...add].sort((a,b)=>a.clubId-b.clubId)});
+  const a=move(top,downIds,promoted),b=move(second,upIds,down);
+  assertDivision(a);assertDivision(b);
+  if(down.length!==3||promoted.length!==3||new Set([...a.clubs,...b.clubs].map(c=>c.clubId)).size!==32)
+   throw Error('Unbalanced Debug domestic transition');
+  next.set(a.id,a);next.set(b.id,b);
+ }
+ return divisions.map(d=>next.get(d.id));
 }
 async function loadDebugDataset(){
  if(EMBEDDED_DEBUG_MATCH_DATASET!==null)return EMBEDDED_DEBUG_MATCH_DATASET;
@@ -747,7 +796,7 @@ async function loadDebugDataset(){
 export const debugMatchDataset=await loadDebugDataset();
 if(debugMatchDataset.version!==DATASET_VERSION||debugMatchDataset.simulator!==SIMULATOR_VERSION||
  debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!=='xi_vs_xi'||
- debugMatchDataset.seasons!==DEBUG_MAX_SEASON||!debugMatchDataset.outcomes||
+ debugMatchDataset.seasons!==DEBUG_MAX_SEASON||debugMatchDataset.membershipVersion!==1||!debugMatchDataset.memberships||!debugMatchDataset.outcomes||
  !debugMatchDataset.profiles||Object.keys(debugMatchDataset.profiles).length!==2816||
  Object.keys(debugMatchDataset.outcomes).length!==24492)
  throw Error('Invalid protected canonical Debug dataset');
@@ -765,7 +814,45 @@ for(const record of Object.values(debugMatchDataset.outcomes)){
 for(const profile of Object.values(debugMatchDataset.profiles))Object.freeze(profile);
 Object.freeze(debugMatchDataset.profiles);
 Object.freeze(debugMatchDataset.outcomes);
+for(let season=1;season<=DEBUG_MAX_SEASON;season++){
+ const membership=debugMatchDataset.memberships[season];
+ if(!membership||Object.keys(membership).length!==16)throw Error('Missing Debug season membership');
+ const seen=new Set();
+ for(const definition of domesticDefinitions){
+  const clubs=membership[definition.id];
+  assertDivision({...definition,clubs});
+  for(const club of clubs){
+   const key=club.countryId+'-'+club.clubId;
+   if(seen.has(key))throw Error('Duplicate Debug season membership');
+   seen.add(key);Object.freeze(club);
+  }
+  Object.freeze(clubs);
+ }
+ if(seen.size!==256)throw Error('Incomplete Debug season membership');
+ Object.freeze(membership);
+}
+Object.freeze(debugMatchDataset.memberships);
 Object.freeze(debugMatchDataset);
+
+// Resolve participants by season without rewriting the official catalogue.
+export function previewSeasonDivision(division,season){
+ assertDivision(division);
+ if(!Number.isInteger(season)||season<1||season>DEBUG_MAX_SEASON)throw Error('Invalid DEV season');
+ const clubs=debugMatchDataset.memberships[season][division.id];
+ const submitted=division.clubs.map(c=>c.clubId).sort((a,b)=>a-b).join(',');
+ const initial=debugMatchDataset.memberships[1][division.id].map(c=>c.clubId).sort((a,b)=>a-b).join(',');
+ const expected=clubs.map(c=>c.clubId).sort((a,b)=>a-b).join(',');
+ if(submitted!==initial&&submitted!==expected)throw Error('Invalid DEV division membership');
+ return {...division,clubs};
+}
+export function previewClubDivision(division,clubId,season){
+ assertDivision(division);
+ if(!Number.isInteger(season)||season<1||season>DEBUG_MAX_SEASON)throw Error('Invalid DEV season');
+ const id=[division.countryId+'-1',division.countryId+'-2'].find(id=>debugMatchDataset.memberships[season][id].some(c=>c.clubId===clubId));
+ if(!id)throw Error('Unknown DEV club');
+ const definition=domesticDefinitions.find(d=>d.id===id);
+ return {...definition,clubs:debugMatchDataset.memberships[season][id]};
+}
 
 // Profiles are resolved only from the isolated, protected roster snapshots.
 /** Validate a single read-only DEV database XI projection. A missing/malformed
@@ -810,10 +897,10 @@ export function projectDebugDirectoryPlayers(fixtures,slots){
  });
 }
 export function createPreviewStandings(division,matchdays=15,season=1){
- return runPlan(previewStandingsPlan(division,matchdays,season),debugMatchDataset);
+ return runPlan(previewStandingsPlan(previewSeasonDivision(division,season),matchdays,season),debugMatchDataset);
 }
 export function createPreviewPostseason(division,matchday,season=1){
- return runPlan(previewPostseasonPlan(division,matchday,season),debugMatchDataset);
+ return runPlan(previewPostseasonPlan(previewSeasonDivision(division,season),matchday,season),debugMatchDataset);
 }
 export function createPreviewInternationalCup(definition,entrants,season,throughDay){
  return runPlan(previewInternationalCupPlan(definition,entrants,season,throughDay),debugMatchDataset);
@@ -934,6 +1021,10 @@ function projectDebugMatch(entry,progress){
 export function readDebugMatch(matchId,progress){
  if(typeof matchId!=='string'||!/^[1-9][0-9]*$/.test(matchId)||!Number.isSafeInteger(Number(matchId)))return null;
  return projectDebugMatch(debugMatchRecords[Number(matchId)-1],progress);
+}
+export function readDebugMembership(season,progress){
+ if(!Number.isInteger(season)||season<1||season>progress?.season||season>DEBUG_MAX_SEASON)return null;
+ return Object.freeze(Object.fromEntries(Object.entries(debugMatchDataset.memberships[season]).flatMap(([id,clubs])=>clubs.map(c=>[c.countryId+'-'+c.clubId,id]))));
 }
 export function readDebugMatchDay(season,day,progress){
  if(!Number.isInteger(season)||!Number.isInteger(day)||day<1||day>56||season<1||season>progress.season)return [];

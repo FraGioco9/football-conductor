@@ -1,6 +1,6 @@
 // DEV-only browser enhancement injected in memory by the loopback server.
 // This file must never be copied into a public artifact or loaded by public HTML.
-import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData } from "./dev-standings-preview-data.mjs";
+import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData, previewSeasonDivision } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
 import { createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON } from "./dev-world-clock.mjs";
@@ -762,7 +762,7 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
     const season=selectedSeason(),progress={season:debugSeason,matchdays};
     const definition=season<debugSeason?competitionModel.resolveSeasonDefinition(currentDefinition,{season,formatId:'domestic-league-v1'}):currentDefinition;
     if(!definition)throw Error('Unavailable historical DEV rules');
-    const division={...legacyDivision,rules:definition.rules,metrics:definition.metrics};
+    const division=previewSeasonDivision({...legacyDivision,rules:definition.rules,metrics:definition.metrics},season);
     const playedDays=previewSeasonMatchdays(season,progress);
     const { rows, clubs } = createPreviewStandings(division,playedDays,season);
     // Prepare the complete DEV calendar from the same deterministic season seed.
@@ -800,6 +800,12 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
       document.querySelector(".app-world-standing-scroll")].filter(Boolean);
     const scrollState=scrollHosts.map(el=>({el,top:el.scrollTop,left:el.scrollLeft}));
     const focused=document.activeElement;
+    if(restorePrevious){
+      const ids=new Set([...tbody.rows].map(tr=>tr.dataset.worldClub));
+      if(rows.some(r=>!ids.has(r.club.countryId+'-'+r.club.clubId))){
+        restorePrevious();restorePrevious=null;
+      }
+    }
     const restoreFixtures=typeof fixturesApi?.snapshot==="function"
       ?fixturesApi.snapshot():null;
     // Only an active season has a "current matchday" shortcut. The router owns
@@ -830,11 +836,9 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
       restorePrevious.setSubviewSource?.(rows,fixtureData,definition);
       publishContext();return restorePrevious;
     }
-    const originalIds = new Set([...tbody.rows].map(x => x.dataset.worldClub));
-    if (originalIds.size !== competitionModel.profile.capacity || rows.some(r =>
-      !originalIds.has(r.club.countryId + "-" + r.club.clubId))) {
-      throw Error("DEV standings identities mismatch");
-    }
+    // Different season memberships require a fresh mount and a canonical rollback baseline.
+    const originalIds = new Set(rows.map(r => r.club.countryId + '-' + r.club.clubId));
+    if (originalIds.size !== competitionModel.profile.capacity) throw Error('DEV standings identities mismatch');
 
     // Construct the entire table detached. Inconsistencies cannot partly alter the UI.
     const fragment = document.createDocumentFragment();
