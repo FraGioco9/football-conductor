@@ -102,6 +102,28 @@ Debt by seed at season 10 (M):
 
 Checks: cash, debt and issuance identities hold in every season; with the rules off, four seasons on seed 52841542 are byte-identical to the baseline.
 
+### Fifty seasons
+
+C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. The first ten seasons match the ten-season trial on the metrics compared. Means per seed; not adopted in the baseline.
+
+| | Baseline | C1 contracts + three rules |
+|---|---:|---:|
+| Clubs in debt, mean of seasons 11–50 | 31.8 | 19.6 |
+| Clubs in debt, mean of seasons 36–50 | 30.0 | 16.6 |
+| Clubs in debt, season 50 | 23.5 | 29.3 |
+| Total debt, mean of seasons 11–50 (M) | 567.9 | 184.9 |
+| Total debt, season 50 (M) | 679.3 | 275.8 |
+| Total cash, season 50 (M) | 5,241 | 8,370 |
+| Spells in debt over 10 seasons (all four seeds) | 122 | 67 |
+| Tier 1 / 2 / 3 / 4 / 5 in debt, mean of seasons 11–50 | 1.6 / 12.3 / 19.7 / 14.1 / 3.0% | 0.0 / 1.6 / 8.4 / 10.2 / 8.2% |
+| Different champions per first division | 6.7 | 7.5 |
+
+- Debt moves in waves instead of growing steadily: mean total debt is 72M at season 20, 333M at 32, 134M at 45 and 276M at 50. The run ends on a rising wave, which is why season 50 alone has more clubs in debt than the baseline.
+- Tier 5 is worse than the baseline.
+- Rosters: 9–17% of clubs are below 18 players at the seasons sampled from 10 to 50; 1794 of 51,200 club-seasons are below 15 and 16 below 11, too few for a starting eleven.
+- Unsigned free agents rise from almost none to 40–78 per seed in the last seasons.
+- Over 50 seasons per seed: 553 replacement sales, 69 releases, 1.9M of penalties.
+
 ## Open points for Phase C
 
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
