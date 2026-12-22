@@ -809,8 +809,8 @@ for(const [engine,driver] of Object.entries(engines)){
       await page.evaluate(()=>document.documentElement.lang='en');
      }
      if(status==='in_progress'){
-      assert.equal(await page.locator('[data-match-overview="stadium"]').textContent(),'',
-       'Neutral matches must not inherit a registered home stadium');
+      assert.equal(await page.locator('[data-match-overview="stadium"]').textContent(),'Neutral venue',
+       'Neutral matches show the neutral venue label, never a registered home stadium');
      }
      if(status==='postponed'){
       assert.equal(await page.locator('[data-match-overview="date"]').textContent(),'25/11/2026');

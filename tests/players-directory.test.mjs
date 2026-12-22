@@ -318,7 +318,7 @@ test('Players Attributes always show fixed-width Positions after the name withou
  assert.match(html,/addSort\(positions,'positions',\{en:'Positions',it:'Posizioni',de:'Positionen',es:'Posiciones',fr:'Postes'\}\[locale\]\|\|'Positions'\)/);
  assert.match(html,/row\.append\(positions\);\s*for\(const key of keys\)/,'Positions must precede stats on first paint');
  assert.match(html,/colSpan=keys\.length\+3/);
- assert.match(renderer,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?8:9/);
+ assert.match(renderer,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?7:8/);
  assert.match(renderer,/addHeader\(t\.columns\[2\],'positions'\);\s*for\(const key of groups\[state\.group\]\)addHeader\(attributeName\(key\),key\)/);
  assert.match(renderer,/const positionsShown=\[player\.primary_position,\.\.\.\(Array\.isArray\(player\.secondary_positions\)\?player\.secondary_positions:\[\]\)\]\.filter\(Boolean\)/);
  assert.match(renderer,/else \{\s*cell\(tr,positionsShown\.join\(', '\)\|\|'—'\);\s*for\(const key of groups\[state\.group\]\)/);
@@ -1018,7 +1018,7 @@ test('Players refinement: accessible Name section, sort chevrons, animated divid
  assert.ok(generator.includes('app-players-name-section'),'generator retains the same Name section');
  assert.match(css,/\.app-players-sort-button\{[^}]*gap:0;line-height:1.2/);
  assert.match(css,/\.app-players-sort-chevron\{[^}]*width:16px;height:16px/);
- assert.equal((html.match(/class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16"/g)||[]).length,8);
+ assert.equal((html.match(/class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16"/g)||[]).length,7);
  assert.match(js,/chev\.setAttribute\('width','16'\);chev\.setAttribute\('height','16'\)/);
  assert.match(js,/const naturalHeight=Math\.max\(44,menu\.scrollHeight/);
  assert.match(js,/const expandAnimations=new WeakMap\(\)/);
@@ -1036,8 +1036,8 @@ test('Players table header geometry and independent sort-label anchoring',()=>{
  assert.match(css,/\.app-players-sort-label\{position:relative;display:inline-block;max-width:100%/);
  assert.match(css,/\.app-players-sort-chevron\{position:absolute;display:block;left:calc\(100% \+ 7px\);top:50%/);
  assert.match(css,/\.app-players-flag-col \.app-players-sort-chevron\{left:0\}/);
- assert.equal((html.match(/class="app-players-sort-label"/g)||[]).length,8);
- assert.equal((html.match(/class="app-players-sort-chevron"/g)||[]).length,8);
+ assert.equal((html.match(/class="app-players-sort-label"/g)||[]).length,7);
+ assert.equal((html.match(/class="app-players-sort-chevron"/g)||[]).length,7);
  assert.match(js,/wrapper\.append\(text\);button\.append\(wrapper\)/);
  assert.match(js,/chev\.append\(path\);wrapper\.append\(chev\)/);
  assert.match(html,/wrapper\.textContent=label;button\.append\(wrapper\)/);
