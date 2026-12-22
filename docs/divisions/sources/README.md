@@ -22,3 +22,9 @@ The canonical catalogue consists of 18 identities, 18 editable masters and 72 ru
 - [ ] Explicit owner release authorization. No merge/deploy/database change.
 
 Historical per-identity evidence and prior approved exceptions are retained in the PR and prior README revision at commit `edd0e4b18da44314a30dce1d3d46a25a25563944`.
+
+## #1113 — approved redesign integration (Draft/HOLD)
+
+Nine identities are replaced in place, including the canonical source/master and all four runtime variants: IT-1 A1, ENG-1 C1, ENG-2 B1, ES-1 D2, ES-2 A3, DE-1 B2, DE-2 C1, FR-1 A2 and FR-2 H1-B. The remaining nine identities retain their exact prior bytes. No superseded artwork is kept as a separate asset; earlier versions remain in Git history only.
+
+The new Compact canvas is 100 × 100 and the Primary patch is 100 × 150. The patch has a transparent symbol area, primary-colour outline and lower panel, 8-unit corner radius on the outline centreline, and original outlined Cinzel glyphs with the approved 20% enlargement of the first and last glyph of the dominant row. Dark artwork uses its canonical dark palette. The existing original source SHA-256 in metadata identifies the reused wordmark provenance; the new complete master and all runtime files are separately pinned by their exact bytes. The patch format is restricted to the nine approved IDs; the existing format and pins remain unchanged for the other nine. Owner release authorization and CI remain pending.
