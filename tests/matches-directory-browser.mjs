@@ -485,7 +485,14 @@ export async function verifyMatchesDirectory(browser){
    await dense.evaluate(lang=>{document.documentElement.lang=lang},lang);
    await eventRow.locator('.md-event-red[aria-label="'+red+'"]').waitFor();
    assert.equal(await eventRow.locator('.md-event-goal[aria-label="'+penalty+'"]').count(),1);
+   // Longer translated labels must not push the day picker over its arrows.
+   for(const width of [320,390]){
+    await dense.setViewportSize({width,height:800});
+    const boxes=await dense.locator('.md-day-bar :is(button,.md-field)').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length&&!n.closest('[role=listbox]')&&(n.matches('.md-field')||!n.closest('.md-field'))).map(n=>{const r=n.getBoundingClientRect(),inner=n.querySelector('button')?.getBoundingClientRect();return [r.left,Math.max(r.right,inner?.right??0)]}).sort((a,b)=>a[0]-b[0]));
+    assert.ok(boxes.length>=4&&boxes.every(([,right],i)=>i===boxes.length-1||right<=boxes[i+1][0]+.5),'day navigation never overlaps '+lang+' '+width+': '+JSON.stringify(boxes));
+   }
   }
+  await dense.setViewportSize({width:1440,height:800});
   await dense.evaluate(()=>{document.documentElement.lang='en'});
   for(const theme of ['light','dark']){
    await dense.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);

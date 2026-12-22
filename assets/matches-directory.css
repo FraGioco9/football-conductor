@@ -48,6 +48,8 @@
 /* The day stays reachable while a long day scrolls underneath. */
 .md-day-bar{position:sticky;top:0;z-index:10;margin-block:.35rem;padding-block:.4rem;background:var(--background)}
 .md-day-bar [data-word]{white-space:nowrap}
+/* A long label may run over the empty space above the arrow, never widen the picker. */
+.md-day-bar .md-field{grid-template-columns:minmax(0,1fr)}
 .md-header-actions{display:none;align-items:center;gap:.4rem}
 .md-header-actions .app-players-filter-trigger{position:relative;min-width:0;white-space:nowrap}
 #md-filter-count{position:absolute;inset-block-start:-8px;inset-inline-end:-6px;width:18px;height:18px}
