@@ -3,6 +3,8 @@ import './competition-tabs.js';
 import './players-mobile.js';
 import {matchPublicContext,publicClubIdentityCatalog} from './match-public-context.mjs';
 import {competitionLogoUrl} from './public-image-urls.mjs';
+import {directoryLocale,directoryWords,eventVocabulary,firstSeasonNotStarted} from './matches-directory-words.mjs';
+import {directoryValidation} from './matches-directory-validation.mjs';
 
 const mountedMatches=new WeakMap();
 export function mountMatches(root){
@@ -18,25 +20,10 @@ const competitions=countries.flatMap(c=>[1,2].map(n=>matchPublicContext({competi
 const competitionIds=new Set(competitions.map(c=>c.id));
 const {clubs,clubCrests}=publicClubIdentityCatalog();
 const teams=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c]));
+const {validDirectoryFixture,validDirectoryPayload}=directoryValidation({teams,competitionIds});
 const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 // Search accepts both the full and the compact club name shown on small screens.
 const searchNames=new Map([...teams].map(([id,c])=>[id,fold(c.primaryName+'\n'+c.compactName)]));
-const vocabulary={
- en:'Matches|Season|Sporting day|Current day|Country|Competition|Search team|All|International|England|Previous day|Next day|No matches on this day.|No matching fixtures.|Fixtures have not been published.|Publication in progress.|The world has not started.|Matches unavailable.|Retry|To be confirmed|Rank|Round|Leg|Neutral venue|League|Playoffs|Playout|Quarter-finals|Semi-finals|Final|Winner of playoff|Winner|Winner of semifinal|Winner of quarter-final|QF|SF|Filters|Penalties|After extra time|AET|Collapse all|Expand all',
- it:'Partite|Stagione|Giorno sportivo|Giorno corrente|Paese|Competizione|Cerca squadra|Tutti|Internazionale|Inghilterra|Giorno precedente|Giorno successivo|Nessuna partita in questo giorno.|Nessuna partita corrispondente.|Incontri non ancora pubblicati.|Pubblicazione in corso.|Il mondo non è ancora iniziato.|Partite non disponibili.|Riprova|Da definire|Posizione|Turno|Gara|Campo neutro|Campionato|Playoff|Playout|Quarti di finale|Semifinali|Finale|Vincente playoff|Vincente|Vincente semifinale|Vincente quarto di finale|QF|SF|Filtri|Rigori|Dopo i supplementari|d.t.s.|Chiudi tutte|Apri tutte',
- de:'Spiele|Saison|Spieltag|Aktueller Tag|Land|Wettbewerb|Team suchen|Alle|International|England|Vorheriger Tag|Nächster Tag|Keine Spiele an diesem Tag.|Keine passenden Spiele.|Spiele noch nicht veröffentlicht.|Veröffentlichung läuft.|Die Saison hat noch nicht begonnen.|Spiele nicht verfügbar.|Erneut versuchen|Noch offen|Rang|Runde|Spiel|Neutraler Platz|Liga|Playoffs|Playout|Viertelfinale|Halbfinale|Finale|Sieger aus Playoff|Sieger|Sieger des Halbfinals|Sieger des Viertelfinals|VF|HF|Filter|Elfmeterschießen|Nach Verlängerung|n. V.|Alle schließen|Alle öffnen',
- es:'Partidos|Temporada|Día deportivo|Día actual|País|Competición|Buscar equipo|Todos|Internacional|Inglaterra|Día anterior|Día siguiente|No hay partidos este día.|Ningún partido coincide.|Partidos aún sin publicar.|Publicación en curso.|El mundo aún no ha comenzado.|Partidos no disponibles.|Reintentar|Por confirmar|Puesto|Ronda|Partido|Campo neutral|Liga|Playoffs|Permanencia|Cuartos de final|Semifinales|Final|Ganador del playoff|Ganador|Ganador de semifinal|Ganador de cuarto de final|CF|SF|Filtros|Penaltis|Tras la prórroga|t. pró.|Cerrar todas|Abrir todas',
- fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|À déterminer|Rang|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF|Filtres|Tirs au but|Après prolongation|a. p.|Tout fermer|Tout ouvrir'
-};
-const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry tbd rank round leg neutral league playoffs playout quarterfinals semifinals final playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort filters penalties extraTime extraTimeShort collapseAll expandAll'.split(' ');
-const eventVocabulary={
- en:{ownGoal:'Own goal',penaltySuffix:'P',ownGoalSuffix:'OG',goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
- it:{ownGoal:'Autogol',penaltySuffix:'R',ownGoalSuffix:'AG',goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
- de:{ownGoal:'Eigentor',penaltySuffix:'E',ownGoalSuffix:'ET',goal:'Tor',penalty:'Elfmetertor',red:'Rote Karte',second:'Gelb-Rot',unknown:'Unbekannter Spieler',missing:'Ereignisse nicht erfasst',missingRed:'Platzverweise nicht erfasst'},
- es:{ownGoal:'Gol en propia puerta',penaltySuffix:'P',ownGoalSuffix:'PP',goal:'Gol',penalty:'Gol de penalti',red:'Tarjeta roja',second:'Segunda amarilla',unknown:'Jugador no registrado',missing:'Eventos no registrados',missingRed:'Expulsiones no registradas'},
- fr:{ownGoal:'But contre son camp',penaltySuffix:'P',ownGoalSuffix:'CSC',goal:'But',penalty:'But sur penalty',red:'Carton rouge',second:'Deuxième jaune',unknown:'Joueur non enregistré',missing:'Événements non enregistrés',missingRed:'Expulsions non enregistrées'}
-};
-const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
 let searchTimer=0;
 const collapsed=new Set(); // Group headings the reader folded; kept while the page stays mounted.
@@ -272,8 +259,7 @@ function showFilters(open){
 function render(){
  if(!active())return;
  const s=selection(),list=el('list'),status=el('status');
- locale=Object.hasOwn(vocabulary,document.documentElement.lang)?document.documentElement.lang:'en';
- words=Object.fromEntries(vocabulary[locale].split('|').map((v,i)=>[keys[i],v]));
+ locale=directoryLocale(document.documentElement.lang);words=directoryWords(locale);
  el('title').textContent=words.title;document.title=el('title').textContent+' — Football Conductor';
  root.querySelectorAll('[data-word]').forEach(n=>n.textContent=words[n.dataset.word]);
  el('current').textContent=words.current;
@@ -341,66 +327,6 @@ function render(){
  if(state==='partial')status.textContent=words.partial;
  if(!list.childElementCount&&(state!=='partial'||s.country||s.q||s.competition))
   status.append(' '+(s.country||s.q||s.competition?words.filtered:words.empty));
-}
-// Fail closed on malformed or duplicate match IDs rather than rendering broken links.
-const directoryPhases=new Set(['league','playout','promotionPlayoffs','playoffs','quarterfinals','semifinals','final']);
-const validScore=value=>Number.isSafeInteger(value)&&value>=0;
-function validEventSummary(summary,result){
- if(summary==null)return true; // Older read-only consumers may still supply a score-only response.
- if(!result||typeof summary!=='object')return false;
- for(const side of ['home','away']){
-  const data=summary[side];
-  if(!data||typeof data.goalsRecorded!=='boolean'||typeof data.redCardsRecorded!=='boolean'||!Array.isArray(data.events))return false;
-  let previous=0,goals=0;
-  for(const event of data.events){
-   if(!event||!['goal','red'].includes(event.type)||!Number.isInteger(event.minute)||
-    event.minute<1||event.minute>(result.extraTime?120:90)||event.minute<previous||
-    (event.name!==null&&(typeof event.name!=='string'||!event.name.trim()))||
-    (event.playerId!=null&&(!Number.isSafeInteger(event.playerId)||event.playerId<=0)))return false;
-   previous=event.minute;
-   if(event.type==='goal'){
-    if(!data.goalsRecorded||![true,false,null].includes(event.penalty)||
-       (event.ownGoal!==undefined&&![true,false,null].includes(event.ownGoal))||
-       (event.penalty===true&&event.ownGoal===true))return false;
-    goals++;
-   }else if(!data.redCardsRecorded||!['direct','second_yellow'].includes(event.reason))return false;
-  }
-  if(data.goalsRecorded&&goals!==result[side+'Goals'])return false;
- }
- return true;
-}
-function validDirectoryFixture(f){
- if(!f||typeof f!=='object'||typeof f.matchId!=='string'||!/^[1-9]\d*$/.test(f.matchId)||
-    !Number.isSafeInteger(Number(f.matchId))||!competitionIds.has(f.competitionId)||
-    !directoryPhases.has(f.phaseId)||!['completed','scheduled','awaiting_participants'].includes(f.status)||
-    (f.homeClubId!=null&&!teams.has(f.homeClubId))||(f.awayClubId!=null&&!teams.has(f.awayClubId))||
-    (f.venue!=null&&typeof f.venue!=='string')||
-    (f.neutral!=null&&typeof f.neutral!=='boolean'))return false;
- if(f.phaseId==='league'){
-  const max=f.competitionId.startsWith('int-')?6:30;
-  if(!Number.isInteger(f.round)||f.round<1||f.round>max||!teams.has(f.homeClubId)||!teams.has(f.awayClubId)||
-     f.leg!=null)return false;
- }else if(!Number.isInteger(f.leg)||f.leg<1||f.leg>2)return false;
- const completed=f.result!=null;
- if(completed!==(f.status==='completed')||
-    (f.status==='scheduled'&&(!f.homeClubId||!f.awayClubId)))return false;
- if(completed){
-  const r=f.result;
-  if(typeof r!=='object'||!validScore(r.homeGoals)||!validScore(r.awayGoals)||
-     (r.penalties!=null&&(!validScore(r.penalties.home)||!validScore(r.penalties.away))))return false;
- }
- return validEventSummary(f.eventSummary,f.result);
-}
-function validDirectoryPayload(data,s){
- if(!data||data.schemaVersion!==1||data.providerId!=='authoritative-world'||
-    !['published','partial','unpublished','unavailable'].includes(data.publication)||
-    data.selectedSeason!==s.season||data.day!==s.day||!Array.isArray(data.fixtures))return false;
- const ids=new Set();
- for(const f of data.fixtures){
-  if(!validDirectoryFixture(f)||ids.has(f.matchId))return false;
-  ids.add(f.matchId);
- }
- return true;
 }
 async function get(path){
  const response=await fetch(path,{credentials:'omit',cache:'no-store',signal});
