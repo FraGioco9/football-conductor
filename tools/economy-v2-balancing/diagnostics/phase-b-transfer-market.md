@@ -190,6 +190,24 @@ Option `currentPrizes`, off by default. A club counts on the mean prizes earned 
 - Debt still grows from season to season (66.3M at season 9, 78.4M at season 10). Ten seasons do not show where it settles.
 - Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the baseline byte for byte. Freeing claims from the origin club's places leaves the roster-rule results unchanged on all four seeds, because no club claimed. In a separate copy where every paid introduction was a claim, two seeds ran ten and eight seasons with the identities holding.
 
+## Fifty seasons with both trial rules (22 Dec 2026, not in the baseline)
+
+Roster rule and current-division prizes together, engine at `24faf0f`, four seeds, all complete with the cash and debt identities holding. The first ten seasons match the ten-season trial byte for byte. Means per seed; the baseline is the existing 50-season run.
+
+| Seasons | Debt (M), baseline / both rules | Clubs in debt | Clubs under 18 | Cash (M) | Mean suitability |
+|---|---:|---:|---:|---:|---:|
+| 11–20 | 87 / 127 | 14.3 / 12.5 | 42.8 / 22.4 | 6,471 / 7,016 | 73.15 / 72.99 |
+| 21–30 | 199 / 211 | 23.9 / 23.2 | 23.3 / 19.6 | 7,777 / 8,589 | 73.51 / 73.65 |
+| 31–40 | 277 / 355 | 24.7 / 28.5 | 51.8 / 43.5 | 7,918 / 8,705 | 72.95 / 72.52 |
+| 41–50 | 176 / 263 | 15.7 / 17.3 | 22.6 / 18.3 | 8,689 / 10,693 | 73.07 / 72.92 |
+
+- The lower debt seen at season 10 does not last. From season 11 total debt is higher than the baseline in every decade, with about as many clubs in debt.
+- Relegated clubs still enter debt less often: 216 of 4,463 against 321 of 4,522.
+- Part of the debt can hardly be repaid. At season 50, 24 clubs (18 in the baseline) have been in debt for ten seasons or more and hold 45% of it (39%). BR-3 on seed 1100082976 owes 118M with 12 players, 0.4M of wages and 1.6M of prizes, after 30 seasons in debt.
+- Wages move in waves in both runs: with both rules 4.7bn around seasons 26–28, 3.2bn at 38–40, 4.8bn at 50. Debt was highest in seasons 31–40, after the first peak.
+- No run of 50 seasons has only one of the two rules, so the higher debt cannot be assigned to either.
+- No accepted rule was found for debt a club cannot repay. That is an owner decision.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
