@@ -687,33 +687,39 @@ async function runPlanAsync(plan,resolve){
  while(!step.done)step=plan.next(await Promise.all(step.value.map(resolve)));
  return step.value;
 }
-async function canonicalOutcomeResolver(outcomes,profiles=null){
- const {simulateDebugMatch}=await import('./dev-match-simulator.mjs');
+async function canonicalOutcomeResolver(outcomes,profiles,simulate){
  const {debugRoster}=await import('./dev-match-rosters.mjs');
  return async request=>{
   const key=outcomeKey(request);
   if(!Object.hasOwn(outcomes,key)){
    // Only the protected corpus uses these synthetic, deterministic snapshots.
    const [homeRoster,awayRoster]=await Promise.all([debugRoster(request.homeClubId),debugRoster(request.awayClubId)]);
-   if(profiles)for(const [clubId,roster] of [[request.homeClubId,homeRoster],[request.awayClubId,awayRoster]])
+   for(const [clubId,roster] of [[request.homeClubId,homeRoster],[request.awayClubId,awayRoster]])
     for(const p of roster)if(!Object.hasOwn(profiles,p.id))profiles[p.id]=[p.name,clubId,p.primary_position,p.nationality];
-   outcomes[key]=packOutcome(await simulateDebugMatch({...request,datasetSeed:DATASET_SEED,homeRoster,awayRoster}));
+   outcomes[key]=packOutcome(await simulate({...request,datasetSeed:DATASET_SEED}));
   }
   return unpackOutcome(request,outcomes[key]);
  };
 }
-export async function generateDebugMatchDataset(manifest){
+export async function generateDebugMatchDataset(manifest,threads){
  if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV dataset manifest');
- const outcomes=Object.create(null),profiles=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes,profiles);
+ const {createDebugMatchPool}=await import('./dev-match-pool.mjs');
+ const pool=createDebugMatchPool(threads);
+ try{return await buildDebugMatchDataset(manifest,pool.simulate);}
+ finally{await pool.close();}
+}
+async function buildDebugMatchDataset(manifest,simulate){
+ const outcomes=Object.create(null),profiles=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes,profiles,simulate);
  const clubNames=new Map(manifest.divisions.flatMap(d=>d.clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName])));
  const previousTables=new Map();
  for(let season=1;season<=DEBUG_MAX_SEASON;season++){
   const tables=new Map();
-  for(const division of manifest.divisions){
+  // Divisions are independent of each other; the cups need every final table.
+  await Promise.all(manifest.divisions.map(async division=>{
    const table=await runPlanAsync(previewStandingsPlan(division,rounds,season),resolve);
    tables.set(division.id,table.rows.map(row=>row.club));
    await runPlanAsync(previewPostseasonPlan(division,DEBUG_MAX_MATCHDAY,season),resolve);
-  }
+  }));
   for(const [index,id] of ['int-1','int-2'].entries()){
    const definition=manifest.competitions.find(competition=>competition.id===id);
    if(!definition)throw Error('Missing DEV cup definition');
@@ -814,7 +820,9 @@ export function createPreviewInternationalCup(definition,entrants,season,through
 }
 // Explicit isolated generation for rule-configuration tests, never a browser fallback.
 export async function generatePreviewPostseason(division,matchday,season=1){
- return runPlanAsync(previewPostseasonPlan(division,matchday,season),await canonicalOutcomeResolver(Object.create(null)));
+ const {simulateDebugMatchRequest}=await import('./dev-match-pool.mjs');
+ return runPlanAsync(previewPostseasonPlan(division,matchday,season),
+  await canonicalOutcomeResolver(Object.create(null),Object.create(null),simulateDebugMatchRequest));
 }
 
 // DS-05: chronological Debug match IDs. This is a separate namespace from

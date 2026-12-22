@@ -164,7 +164,7 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  assert.equal(counts.regulation,24168);assert.equal(counts.secondLeg,264);
  assert.equal(counts.singleKnockout,60);assert.equal(counts.neutral,12);
  assert.deepEqual(seasonCounts,Array(6).fill(4082));
- assert.deepEqual(await generateDebugMatchDataset(manifest),debugMatchDataset);
+ assert.deepEqual(await generateDebugMatchDataset(manifest,1),debugMatchDataset);
  for(let season=1;season<=6;season++){
   for(const division of manifest.divisions){
    const full=createPreviewStandings(division,30,season);
