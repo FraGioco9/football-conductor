@@ -6,7 +6,7 @@ const { clubs, crests, photos } = JSON.parse($('kit-data').textContent);
 const crestId = c => c.countryId + '-' + c.clubId;
 const countries = [...new Set(clubs.map(c => c.countryId))];
 let lang = 'it', slot = 'home', openSection = 'shirt', player = photos[0].id, club = clubs.find(c => c.countryId === 'IT' && crests[crestId(c)]) || clubs[0];
-let state = createState(club, !!crests[crestId(club)]);
+let state = createState(club);
 const t = key => translate(lang, key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
 
@@ -82,7 +82,7 @@ async function draw() {
   if (status[player] !== 'ready') { show('loading'); load(player); return; }
   if (busy) { again = true; return; }
   busy = true;
-  const wanted = { ...toRender(kit), crest: null }, art = kit.crest && crests[crestId(club)];
+  const wanted = { ...toRender(kit), crest: null }, art = crests[crestId(club)];
   if (art) { try { const { data, width, height } = crestCache[crestId(club)] ??= await pixelsOf(art); wanted.crest = { data, width, height }; } catch { /* The shirt is still shown without its crest. */ } }
   post({ type: 'draw', id: player, kit: wanted, ticket: ++ticket });
 }
@@ -170,8 +170,8 @@ function buildFields() {
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range', [3, 11, 2]);
       if (hasWidth(kit.pattern)) field(box, 'width', 'range', [15, 85, 5]);
-      if (crests[crestId(club)]) field(box, 'crest', 'boolean');
-      else { const row = element('div', { class: 'field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'hint' }, t('noCrest'))); box.append(row); }
+      // The crest is always on the shirt; only a club that has no crest yet gets a note.
+      if (!crests[crestId(club)]) { const row = element('div', { class: 'field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'hint' }, t('noCrest'))); box.append(row); }
     },
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
@@ -202,7 +202,7 @@ function refresh() {
   $('portrait').setAttribute('aria-label', t('player') + ' ' + player + ' — ' + club.primaryName + ' — ' + t(slot));
   draw();
 }
-function selectClub(next) { club = next; state = createState(club, !!crests[crestId(club)]); buildClubs(); buildFields(); refresh(); }
+function selectClub(next) { club = next; state = createState(club); buildClubs(); buildFields(); refresh(); }
 function buildClubs() {
   closeDropdown();
   const byName = id => clubs.filter(c => c.countryId === id).sort((a, b) => a.primaryName.localeCompare(b.primaryName));

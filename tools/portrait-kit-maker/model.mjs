@@ -57,10 +57,10 @@ export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pat
 const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const make = (a, b, crest) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, crest, sleevesStyle: null, sleeves: a, cuffs: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
-export function createState(club, crest = false) {
+const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, cuffs: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
+export function createState(club) {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
-  const initial = slot => slot === 'away' ? make(s, p, crest) : slot === 'goalkeeper' ? make('#808080', '#000000', crest) : make(p, s, crest);
+  const initial = slot => slot === 'away' ? make(s, p) : slot === 'goalkeeper' ? make('#808080', '#000000') : make(p, s);
   const kits = { home: initial('home'), away: initial('away'), third: null, goalkeeper: initial('goalkeeper') };
   return Object.freeze({
     kit: slot => kits[slot] && { ...kits[slot] },

@@ -16,7 +16,7 @@ test('every label exists in the five languages', () => {
   assert.equal(translate('en', 'home'), 'Home');
 });
 test('kits are independent and can be reset', () => {
-  const state = createState(club, true);
+  const state = createState(club);
   assert.equal(state.kit('home').primary, '#A52332'); assert.equal(state.kit('away').primary, '#D5AA46'); assert.equal(state.kit('third'), null);
   state.change('home', 'primary', '#FFFFFF');
   assert.equal(state.kit('home').sleeves, '#FFFFFF'); assert.equal(state.kit('away').primary, '#D5AA46');

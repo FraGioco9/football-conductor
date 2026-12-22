@@ -456,6 +456,18 @@ function prepare(photo) {
   return result;
 }
 
+// Garment coordinates around a badge, without the average slant of the cloth under it.
+function upright(s, cloth, u0, v0, size, tall) {
+  const under = cloth.filter(i => !s.part[i] && s.U[i] >= u0 && s.U[i] <= u0 + size && s.V[i] >= v0 && s.V[i] <= v0 + tall), n = under.length || 1;
+  let mx = 0, my = 0; for (const i of under) { mx += i % s.w / n; my += Math.floor(i / s.w) / n; }
+  let xx = 0, xy = 0, yy = 0, ux = 0, uy = 0, vx = 0, vy = 0;
+  for (const i of under) {
+    const x = i % s.w - mx, y = Math.floor(i / s.w) - my;
+    xx += x * x; xy += x * y; yy += y * y; ux += s.U[i] * x; uy += s.U[i] * y; vx += s.V[i] * x; vy += s.V[i] * y;
+  }
+  const det = xx * yy - xy * xy || 1, lean = (uy * xx - ux * xy) / det, slope = (vx * yy - vy * xy) / det;
+  return i => ({ u: s.U[i] - lean * (Math.floor(i / s.w) - my), v: s.V[i] - slope * (i % s.w - mx) });
+}
 export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsSide: null, crest: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest.
 export function renderKit(photo, kit) {
@@ -492,9 +504,11 @@ export function renderKit(photo, kit) {
   if (crest) {
     // Wide and tall crests cover the same area, as on real shirts.
     const size = s.half * 0.5 * Math.sqrt(crest.width / crest.height), tall = size * crest.height / crest.width, u0 = s.half * 0.52 - size / 2, v0 = -s.length * 0.72 - tall / 2;
+    // The cloth slants over the chest: take that slant out, so the crest stands upright and keeps only the curve and the folds.
+    const level = upright(s, cloth, u0, v0, size, tall);
     for (const i of cloth) {
       if (s.part[i]) continue;
-      const x = (s.U[i] - u0) / size * crest.width - 0.5, y = (s.V[i] - v0) / tall * crest.height - 0.5;
+      const { u, v } = level(i), x = (u - u0) / size * crest.width - 0.5, y = (v - v0) / tall * crest.height - 0.5;
       if (x < -1 || y < -1 || x > crest.width || y > crest.height) continue;
       const fx = Math.floor(x), fy = Math.floor(y), sum = [0, 0, 0, 0];
       for (let q = 0; q < 4; q++) {

@@ -103,3 +103,12 @@ test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
   for(const extra of [{ stripes:4 },{ stripes:13 },{ width:5 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
 });
+test('the crest stands upright although the cloth slants',()=>{
+  const photo=segment(figure());
+  const w=photo.w??photo.width,size=40,data=new Uint8ClampedArray(size*size*4);
+  for(let i=0;i<size*size;i++)data.set((i/size|0)<size/2?[255,0,0,255]:[0,0,255,255],i*4);
+  // Slant the cloth more than a real chest does, then follow the line between the two halves of the crest.
+  const s=photo.surface,V=s.V.map((v,i)=>v+0.15*(i%w)-0.15*230),out=renderKit({...photo,surface:{...s,V}},{pattern:'solid',primary:'#ffffff',crest:{width:size,height:size,data}}),line=[];
+  for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a]>out[a+2]+60&&out[b+2]>out[b]+60){ line.push(y);break; } }
+  assert.ok(line.length>20&&Math.max(...line)-Math.min(...line)<=2,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
+});
