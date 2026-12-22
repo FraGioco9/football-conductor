@@ -82,7 +82,7 @@ Cash, debt and debtors are season 50, all seeds pooled. Prizes (cups included) a
 
 ## Limits
 
-- Several rules changed at once. This campaign does not isolate how much of the change comes from Academy upgrades and how much from sporting mobility.
+- Several rules changed at once. This campaign does not isolate how much of the change comes from Academy upgrades and how much from sporting mobility. See `phase-b-comparison-no-upgrades.md` for the comparison arm.
 - No transfer market (R5): an indebted club cannot sell players or shed wages.
 - Sporting results use a neutral seeded model, not the certified match adapter: no head-to-head tiebreak and no cup pots.
 
