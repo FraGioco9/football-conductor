@@ -62,7 +62,7 @@ try{
  const response=await fetch('../data/clubs.json');if(!response.ok)throw Error('Club catalogue unavailable');clubs=await response.json();
  clubs.forEach((c,i)=>$('club').add(new Option(c.primaryName+' ('+c.countryId+')',i)));
  for(const name of Object.keys(patterns))$('pattern').add(new Option(name[0].toUpperCase()+name.slice(1),name));
- $('pattern').value='stripes';
+ $('pattern').value='vertical';
  const refused=[];
  for(const id of ids){
   $('status').textContent='Preparing portrait '+(photos.length+refused.length+1)+' of '+ids.length+'…';await pause();

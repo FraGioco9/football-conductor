@@ -17,7 +17,7 @@ function figure({ shorts=DARK,fold=false }={}){
   }
   return { data,width:w,height:h };
 }
-const kit={ pattern:'stripes',primary:'#101418',secondary:'#1F5FC4',shorts:'#C4122F' };
+const kit={ pattern:'vertical',primary:'#101418',secondary:'#1F5FC4',shorts:'#C4122F' };
 const isBlue=(out,x,y)=>out[(y*w+x)*4+2]>out[(y*w+x)*4]+40;
 const edges=(out,y)=>{ const found=[];for(let x=110;x<275;x++)if(isBlue(out,x,y)!==isBlue(out,x+1,y))found.push(x);return found; };
 
@@ -59,4 +59,28 @@ test('invalid pattern or colour fails closed',()=>{
   const photo=segment(figure());
   assert.throws(()=>renderKit(photo,{ ...kit,pattern:'toString' }),/Unknown pattern/);
   assert.throws(()=>renderKit(photo,{ ...kit,primary:'red' }),/Invalid colour/);
+});
+test('trims, sleeves and crest change only their own cloth',()=>{
+  const photo=segment(figure()),plain={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff' },base=renderKit(photo,plain);
+  const changed=extra=>{ const out=renderKit(photo,{ ...plain,...extra }),at=[];for(let i=0;i<w*h;i++)if([0,1,2].some(c=>Math.abs(out[i*4+c]-base[i*4+c])>30))at.push([i%w,Math.floor(i/w)]);assert.ok(at.length>20,JSON.stringify(Object.keys(extra)));return at; };
+  assert.ok(changed({ hem:'#000000' }).every(([,y])=>y>385&&y<406));
+  assert.ok(changed({ collar:'#000000' }).every(([x,y])=>Math.abs(x-192)<50&&y<160));
+  assert.ok(changed({ cuffs:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>205&&y<260));
+  assert.ok(changed({ sleeves:'#000000' }).every(([x,y])=>Math.abs(x-192)>60&&y<260));
+  assert.ok(changed({ shortsSide:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>=400));
+  const crest={ width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v) };
+  assert.ok(changed({ crest }).every(([x,y])=>x>192&&x<270&&y>150&&y<260));
+});
+test('a hand over the shorts does not bend the side bands',()=>{
+  const source=figure();
+  for(let y=415;y<450;y++)for(let x=280;x<300;x++)source.data.set([...SKIN,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff',shortsSide:'#000000' });
+  const inner=y=>{ let x=289;while(out[(y*w+x)*4]<128)x--;return x; };
+  assert.ok(Math.abs(inner(470)-inner(500))<=1);
+  assert.ok(out[(430*w+276)*4]>128,'no band beside the hand');
+});
+test('sizes out of range fail closed',()=>{
+  const photo=segment(figure());
+  for(const extra of [{ stripes:4 },{ stripes:13 },{ width:5 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
 });
