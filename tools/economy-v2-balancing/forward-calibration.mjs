@@ -261,9 +261,13 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
     options.push({tier,from,q:lo+(hi-lo)/3,price:BigInt(ECON.academyCosts[tier-1]),annual:ceilingSalary(tier)});
    }
    const spendable=clubCoverage(b.club,b.club.division,b.wages,prizes).currentSpendable;
-   const covered=options.filter(x=>x.price+x.annual<=spendable);
-   if(!covered.length)continue;
-   const pick=covered.reduce((a,x)=>x.q>a.q?x:a);
+   // Outside the guard, a club with no debt whose expected prizes still pay the wages is not in
+   // an emergency: it refills anyway, with a price it has in cash.
+   const past=b.club.prizes??[],expected=past.length?past.reduce((a,x)=>a+x,0n)/BigInt(past.length):null;
+   const sound=x=>b.club.debt===0n&&expected!==null&&b.wages+x.annual<=expected&&x.price<=b.club.cash;
+   const covered=options.filter(x=>x.price+x.annual<=spendable),payable=covered.length?covered:options.filter(sound);
+   if(!payable.length){b.why=b.club.debt>0n?'debt':expected!==null&&b.wages>expected?'wages':'cannotPay';continue;}
+   const pick=payable.reduce((a,x)=>x.q>a.q?x:a);
    let p=pick.p;
    if(p){p.sportingClub=p.owner=b.club.id;p.contract=signed(pick.annual,pick.term,state.season);signings.push({player:p.numericId,club:b.club.id,annual:pick.annual,term:pick.term,suitability:pick.q,age:p.age,starter:false,emergency:true});}
    else{
@@ -276,7 +280,9 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
    p.emergency=true;b.wages+=p.contract.annual;b.roster.push(p);any=true;
   }
  }
- return {signings,academy,spend,short:short.filter(b=>b.roster.length<floor).length};
+ const shortWhy={debt:0,wages:0,cannotPay:0};
+ for(const b of short)if(b.roster.length<floor)shortWhy[b.why]++;
+ return {signings,academy,spend,short:short.filter(b=>b.roster.length<floor).length,shortWhy};
 }
 
 // ---- transfer market: calibration BASELINE (owner decision, 22 Dec 2026; needs prize
@@ -339,7 +345,9 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid){
 // agents or Academy players of its own tier or lower. After its own MAX_PAID paid places it
 // claims from the Academies of clubs of that tier with places left, at the same Academy cost,
 // using up the other club's place. It takes the best option its coverage guard allows, as in
-// C1, and never on credit; it stays below only when it can cover none (an emergency).
+// C1, and never on credit. With none, a club without debt whose expected prizes still pay its
+// wages takes the best one it has the cash for. It stays below only in an emergency: debt,
+// wages above expected prizes, or nothing it can pay for.
 // Once the club is no longer under
 // pressure, it sells at the calculator's low price the emergency signings whose suitability
 // is below its own tier's Academy band, keeping the roster minimum and the formation roles
@@ -708,7 +716,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
    ...(fixedContracts&&{renewals:market.renewals,lapsed:market.lapsed,signings:market.signings.length,freeAgents:state.players.length-contracted.length}),
    ...(contractExits&&{exits:market.exits.length,penaltySink:String(penaltySink)}),
    ...(emergency&&{emergencyFree:emergency.signings.length,emergencyAcademy:emergency.academy.length,emergencyLowerTier:emergency.academy.filter(x=>x.tier>x.own).length,
-    emergencyClaimed:emergency.academy.filter(x=>x.claimed).length,stillShort:emergency.short,weakSales:market.moves.filter(x=>x.weak).length,weakKept:market.weakKept,weakUnsold:state.players.filter(p=>p.emergency&&p.contract&&suit(p)<ECON.tierBounds[clubById.get(p.sportingClub).status][0]).length})}));
+    emergencyClaimed:emergency.academy.filter(x=>x.claimed).length,stillShort:emergency.short,shortWhy:emergency.shortWhy,weakSales:market.moves.filter(x=>x.weak).length,weakKept:market.weakKept,weakUnsold:state.players.filter(p=>p.emergency&&p.contract&&suit(p)<ECON.tierBounds[clubById.get(p.sportingClub).status][0]).length})}));
   // 8) next season: divisions, cup places and club tiers
   const detail={close,moves:market?.moves??[],exits:market?.exits??[],signings:market?.signings??[],clubs:state.clubs.map(c=>({id:c.id,division:c.division,status:c.status,strength:strengths.get(c.id),wages:wageByClub.get(c.id)||0n,size:(rosters.get(c.id)??[]).length,cash:c.cash,debt:c.debt,prize:(dom.get(c.id)||0n)+(cup.get(c.id)||0n)}))};
   const next=nextMembership(close),statuses=nextStatuses(close,coefficients);

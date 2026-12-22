@@ -126,7 +126,11 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 
 ## Roster floor of 18 (trial, not in the baseline)
 
-> The rule has since been revised by owner decision: no Academy purchase on credit; after its own four paid places a club claims players from other clubs' Academies at the same price; a club stays below 18 only when it can cover no option. The results below are for the earlier version. The trial of the revised rule is PENDING.
+> The rule has since been revised by owner decision: no Academy purchase on credit; after its own four paid places a club claims players from other clubs' Academies at the same price; a club may stay below 18 only in an emergency. The table below is for the earlier version.
+>
+> First revised version, "emergency" = the coverage guard allows no option, ten seasons on the four seeds: 86 clubs below 18 at season 10 (baseline 106), smallest roster 13, 13.3 clubs in debt per seed, total debt 101.4M, 51 Academy and 3 free-agent emergency signings, no claim from another club's Academy. In 150 of the 242 club-seasons below 18 the club started the season without debt, so the guard alone is too strict a test of an emergency.
+>
+> Second revised version, in which a club without debt whose expected prizes still pay its wages must also refill: PENDING.
 
 Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included, whether or not it is in debt. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
 
