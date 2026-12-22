@@ -126,37 +126,34 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 
 ## Roster floor of 18 (trial, not in the baseline)
 
-> The rule has since been revised by owner decision: no Academy purchase on credit; after its own four paid places a club claims players from other clubs' Academies at the same price; a club may stay below 18 only in an emergency. The table below is for the earlier version.
->
-> First revised version, "emergency" = the coverage guard allows no option, ten seasons on the four seeds: 86 clubs below 18 at season 10 (baseline 106), smallest roster 13, 13.3 clubs in debt per seed, total debt 101.4M, 51 Academy and 3 free-agent emergency signings, no claim from another club's Academy. In 150 of the 242 club-seasons below 18 the club started the season without debt, so the guard alone is too strict a test of an emergency.
->
-> Second revised version, in which a club without debt whose expected prizes still pay its wages must also refill: PENDING.
+Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included. By owner decision there is no Academy purchase on credit, a club that has used its own four paid places claims players from other clubs' Academies at the same price, and a club may stay below 18 only in an emergency. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
 
-Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included, whether or not it is in debt. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
+Emergency means debt, wages above expected prizes, or no option the club can pay for.
 
 Means per seed at season 10, unless stated:
 
-| | Baseline | Roster floor |
-|---|---:|---:|
-| Clubs below 18 players (all four seeds, of 1,024) | 106 | 0 |
-| Smallest roster | 12 | 18 |
-| Clubs in debt | 13.5 | 21.3 |
-| Total debt (M) | 94.5 | 141.1 |
-| Tier 3 / 4 / 5 clubs in debt | 8.6 / 7.6 / 0.0% | 12.1 / 12.2 / 3.1% |
-| Total cash (M) | 6,343 | 6,358 |
-| Mean suitability | 73.83 | 73.60 |
+| | Baseline | Earlier version, Academy on credit | Guard only | Current rule |
+|---|---:|---:|---:|---:|
+| Clubs below 18 players (all four seeds, of 1,024) | 106 | 0 | 86 | 63 |
+| Smallest roster | 12 | 18 | 13 | 12 |
+| Clubs in debt | 13.5 | 21.3 | 13.3 | 16.5 |
+| Total debt (M) | 94.5 | 141.1 | 101.4 | 111.9 |
+| Tier 3 / 4 / 5 clubs in debt | 8.6 / 7.6 / 0.0% | 12.1 / 12.2 / 3.1% | 9.0 / 7.3 / 0.0% | 10.2 / 9.9 / 0.0% |
+| Total cash (M) | 6,343 | 6,358 | 6,304 | 6,169 |
+| Mean suitability | 73.83 | 73.60 | 73.80 | 73.75 |
 
-- Clubs in debt rise on every seed; total debt rises on three and falls on 1268400334 (108M to 95M).
-- Emergency signings over ten seasons, all seeds: 270 Academy players, 258 of them from a lower tier, and 10 free agents. Few free agents are available in these seasons.
-- 30 weak players are sold, at 0.91M on average. 130 are still held after the season 10 market: 92 by clubs still under pressure, 27 because the club has 18 players and cannot afford an own-tier replacement, 11 because the formation needs their role. None lacks a buyer alone.
-- Assumptions to confirm: at most four paid introductions a season, as in C1; when nothing is affordable the club takes the option with the lowest first-year cost; an Academy price the club has no cash for becomes a debt at the season's close (18.2M per seed over ten seasons). C1 has no Academy purchase on credit.
-- Ten seasons do not show whether the extra debt settles.
+- "Guard only" lets a club stay short whenever C1's coverage guard allows no option. In 150 of its 242 club-seasons below 18 the club started the season without debt, so the current rule narrows the emergency.
+- The 63 clubs below 18 at season 10: 33 have debt, 25 have wages above expected prizes, 5 cannot pay for any option. The number still grows, from 41 at season 8.
+- Emergency signings over ten seasons, all seeds: 105 Academy players, 86 of them from a lower tier, and 5 free agents. 18 weak players are sold, at 1.88M on average.
+- No club claims a player from another club's Academy in ten seasons, so that part of the rule is not exercised.
+- Assumptions to confirm: the price of a claimed player leaves the system, like a club's own Academy cost, and does not go to the origin club; the claim uses up one of the origin club's four places.
+- Ten seasons do not show whether the short rosters and the extra debt settle.
 
 Checks: cash, debt and issuance identities hold in every season; with the rule off, three seasons on seeds 52841542 and 1268400334 are byte-identical to the baseline.
 
 ## Open points for Phase C
 
-- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). A roster floor of 18 fixes the short rosters but puts more clubs in debt in the ten-season trial; adopting it needs an owner decision.
+- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
 - The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.
