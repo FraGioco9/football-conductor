@@ -1932,3 +1932,64 @@ test('#893 directional release respects existing witnessed eligibility across ca
  const autonomous=planNativeCarryPhaseImpulse(args);
  assert.ok(autonomous.controlledTargetSpeedMps>p.controlledTargetSpeedMps,'unrelated autonomous proposal stays unchanged');
 });
+
+test('ME01-F step 1: a loose ball belongs to the clearly nearer runner and is followed without a push',async()=>{
+ const {hasNativeLooseBallPrecedence,planNativeLooseBallFollow,NATIVE_LOOSE_BALL_PRECEDENCE_M,NATIVE_LOOSE_BALL_FOLLOW_GAP_M}=await import('../src/solo-carry-phases.mjs');
+ for(const team of ['home','away']){
+  const dir=team==='home'?1:-1,player={id:team+'-10',team,x:0,y:0,vx:dir*3,vy:0};
+  const ball={x:dir*.8,y:0,z:.11},velocity={x:dir*3,y:0,z:0},control={kind:'loose',lastReception:{playerId:player.id,tick:5}};
+  const rival=extra=>({x:ball.x+dir*(.8+extra),y:0});
+  assert.equal(hasNativeLooseBallPrecedence(player,ball,null),true);
+  assert.equal(hasNativeLooseBallPrecedence(player,ball,rival(NATIVE_LOOSE_BALL_PRECEDENCE_M+.01)),true);
+  assert.equal(hasNativeLooseBallPrecedence(player,ball,rival(NATIVE_LOOSE_BALL_PRECEDENCE_M-.01)),false);
+  assert.equal(hasNativeLooseBallPrecedence(player,ball,rival(0)),false,'a level contest stays contested');
+  const base={player,ball,velocity,control,carryAllowed:true};
+  const speedOf=plan=>Math.sqrt(2*plan.configuration.brakingMps2*Math.hypot(plan.target.x-player.x,plan.target.y-player.y));
+  const chasing=planNativeLooseBallFollow(base);
+  assert.ok(chasing&&speedOf(chasing)>3,'a runner behind the ball still closes on it');
+  assert.ok((chasing.target.x-player.x)*dir>0&&Object.isFrozen(chasing));
+  const near={...ball,x:dir*(NATIVE_LOOSE_BALL_FOLLOW_GAP_M-.1)};
+  assert.ok(speedOf(planNativeLooseBallFollow({...base,ball:near}))<3,'a runner already on the ball lets it roll clear');
+  for(const rejected of [{carryAllowed:false},{control:{...control,kind:'controlled'}},{control:{...control,delivery:{tick:1}}},
+   {control:{...control,keeperHold:{}}},{control:{kind:'loose'}},{control:{...control,lastReception:{playerId:'other',tick:5}}},{player:{...player,role:'goalkeeper'}},{velocity:{x:0,y:0,z:0}},
+   {ball:{...ball,x:dir*2}},{opponent:rival(0)}])
+   assert.equal(planNativeLooseBallFollow({...base,...rejected}),null,JSON.stringify(rejected));
+ }
+});
+
+test('ME01-F step 1: a ball resting on the body is given room and other flights are untouched',async()=>{
+ const {planNativeBodyDrop,NATIVE_BODY_DROP_CLEARANCE_M}=await import('../src/native-aerial-movement.mjs');
+ const player={id:'home-9',team:'home',x:4,y:2,vx:.2,vy:0,facing:0},ball={x:4.2,y:2,z:1.55},velocity={x:.2,y:0,z:0};
+ const plan=planNativeBodyDrop(player,ball,velocity);
+ assert.ok(Math.abs(Math.hypot(ball.x-plan.target.x,ball.y-plan.target.y)-NATIVE_BODY_DROP_CLEARANCE_M)<1e-9);
+ assert.ok(plan.target.x<player.x,'the player gives way behind the ball');
+ assert.equal(plan.decisionOnly,true);assert.equal(plan.officialPossession,false);
+ assert.ok(planNativeBodyDrop(player,{...ball,x:player.x},velocity),'a centred ball uses the facing direction');
+ for(const [p,b,v] of [[player,{...ball,z:.11},velocity],[player,{...ball,z:2.4},velocity],[player,{...ball,x:5},velocity],
+  [player,ball,{x:.2,y:0,z:-4}],[player,ball,{x:8,y:0,z:0}],[{...player,role:'goalkeeper'},ball,velocity],[null,ball,velocity]])
+  assert.equal(planNativeBodyDrop(p,b,v),null);
+});
+
+test('ME01-F step 1: control becomes carrying in the real world, from the air and on the run',{timeout:120000},async()=>{
+ const R=(await import('@dimforge/rapier3d-deterministic-compat')).default;await R.init();
+ const {createModernSessionFromSelection}=await import('../src/canonical-scenario.mjs');
+ for(const selection of ['action:chest-control','action:aerial-foot-control','action:lofted-pass','action:pass-pair:moving'])
+  for(const side of ['home','away']){
+   const label=selection+' '+side,session=createModernSessionFromSelection(R,selection,{side,variantIndex:0});
+   try{
+    let resting=0,longestRest=0,pushed=0,longestPush=0,carried=0;
+    for(let tick=1;tick<=480;tick++){
+     const frame=session.step(),ball=frame.ball.position??frame.ball,velocity=frame.ball.velocity;
+     const players=frame.observedMovementPlayers.filter(p=>session.focus.includes(p.id));
+     const gap=Math.min(...players.map(p=>Math.hypot(p.x-ball.x,p.y-ball.y)));
+     const kind=(frame.nativeControl??frame.collectiveControl)?.kind;
+     resting=ball.z>1.2&&gap<.6&&Math.abs(velocity.z)<1?resting+1:0;longestRest=Math.max(longestRest,resting);
+     pushed=kind==='loose'&&gap>.35&&gap<.6&&Math.hypot(velocity.x,velocity.y)>4?pushed+1:0;longestPush=Math.max(longestPush,pushed);
+     if(frame.action?.action==='carry'||frame.lastAction?.action==='carry')carried++;
+    }
+    assert.ok(longestRest<60,label+': ball balanced on the body for '+longestRest+' ticks');
+    assert.ok(longestPush<60,label+': ball pushed blindly for '+longestPush+' ticks');
+    assert.ok(carried>0,label+': control never became a genuine carry');
+   }finally{session.dispose?.();}
+  }
+});

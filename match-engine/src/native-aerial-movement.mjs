@@ -49,3 +49,20 @@ export function planNativeDescendingDeliveryTarget(ball,ballPosition,velocity,he
  return freeze({x:bounded(px+velocity.x*offset,-51.99,51.99),
   y:bounded(py+velocity.y*offset,-33.49,33.49)});
 }
+
+// A slow ball resting on or just above the upper torso must fall in front of
+// the player. Give it room instead of running beneath it, which would keep it
+// balanced on the body. A falling ball is not resting: it stays with the
+// permitted aerial approach. Movement only: no ball impulse or contact authority.
+export const NATIVE_BODY_DROP_CLEARANCE_M=.70;
+export function planNativeBodyDrop(player,ball,velocity){
+ if(!player||player.role==='goalkeeper'||![player.x,player.y,player.vx,player.vy,ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite))return null;
+ const dx=ball.x-player.x,dy=ball.y-player.y,gap=Math.hypot(dx,dy);
+ if(ball.z<1.05||ball.z>1.85||gap>=NATIVE_BODY_DROP_CLEARANCE_M||Math.abs(velocity.z)>.80||
+    Math.hypot(velocity.x-player.vx,velocity.y-player.vy)>.80)return null;
+ const angle=gap>.05?Math.atan2(dy,dx):Number.isFinite(player.facing)?player.facing:0;
+ return freeze({kind:'aerial-approach',target:freeze({
+  x:bounded(ball.x-Math.cos(angle)*NATIVE_BODY_DROP_CLEARANCE_M,-51.99,51.99),
+  y:bounded(ball.y-Math.sin(angle)*NATIVE_BODY_DROP_CLEARANCE_M,-33.49,33.49)}),
+  bodyDrop:true,decisionOnly:true,officialPossession:false});
+}
