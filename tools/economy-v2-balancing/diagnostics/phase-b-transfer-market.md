@@ -42,8 +42,35 @@ Diagnostic evidence for Phase C: not certification, not parameter approval. On 2
 - 2,898 in total, about 14 per season and seed. Median price 4.5M; 18% were starters.
 - Mean club strength by tier at season 50 stays within 0.3 points of the static arm.
 
+## Why clubs under pressure do not sell
+
+Replay of the first 14 seasons of the forced-sales arm on the four seeds, with a probe on every player of each club the engine marks as forced to sell. The probe only reads: metrics and club files are byte-identical to the original run. Measured from season 2.
+
+- Of 870 club-seasons under pressure, 415 sold someone and 455 sold nobody.
+- In 451 of the 455 the club already had 18 players or fewer. The seller rule keeps `target - 1 - MAX_PAID` = 18 of 23 players, so nobody could be released.
+- Demand is not the limit: every one of the 426 blocked tier 3 and 4 clubs had at least one player whom a buyer could afford at the low price.
+
+| Clubs that sold nobody | Tier 3 | Tier 4 |
+|---|---:|---:|
+| Club-seasons | 209 | 221 |
+| With 18 players or fewer | 209 | 217 |
+| Players on the roster, mean | 16.1 | 16.4 |
+| Players with a buyer, roster minimum ignored | 60% | 52% |
+| Wages / expected prizes, median | 1.22 | 1.35 |
+| Share of wages paid to the five best-paid players | 75% | 77% |
+| Mean age of those five | 31.5 | 31.7 |
+| Clubs whose gap one sale would cover (upper bound) | 72 | 102 |
+| Clubs whose gap three sales would cover (upper bound) | 144 | 160 |
+
+The roster does not recover: a club that stays under pressure receives exactly one player per season (the free Academy introduction), because paid ones need financial cover, and loses 1.4 to retirement. The club stays below 18 players, keeps its highest salaries and adds debt each season.
+
+Limits:
+
+- The upper bounds use the low price less about 10% for the seller fee, plus the salary saved. They ignore formation roles and buyers competing for the same money.
+- Seasons 15–50 were not probed. The estimated share of clubs that do not sell is stable there (66–68%), and 65 of the 94 clubs in debt after season 50 have 19 players or fewer before the next retirements.
+
 ## Open points for Phase C
 
-- About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232). This is estimated from season-end data, not from the engine's own test. Most are tier 3 and 4 clubs. The cause, no buyer or no player that can be released, has not been measured.
+- About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.
 - Neutral seeded results, not the certified match adapter.
