@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {frozenMatchPlayerStatistics} from '../backend/src/match-player-statistics.mjs';
+import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
 import {LINEUP_V1_SLOTS} from '../backend/src/temporary-lineup-v1.mjs';
 const player=(id,role,goals=0)=>({playerId:id,role,started:true,minutes:90,goals,rating:6.7});
 const result=()=>({ratingVersion:'test-rating-v1',homeGoals:1,awayGoals:0,extraTime:null,
@@ -165,4 +166,32 @@ test('stats keeps immutable 1-based starting slots across shuffled V2 appearance
  const players=frozenMatchPlayerStatistics(input).home.players;
  assert.deepEqual(players.map(p=>[p.playerId,p.startingSlot,p.startingRole]),
   [[8,2,'RB'],[77,null,null],[93,1,'GK']]);
+});
+
+
+const directoryResult={
+ home:{kind:'real_xi'},away:{kind:'team_fallback'},homeGoals:2,awayGoals:1,
+ playerIdentityVersion:'player-identity-v1',playerIdentities:[{playerId:1,name:'Frozen Name'}],
+ events:[{type:'goal',minute:12,side:'home',playerId:1},{type:'goal',minute:112,side:'home',playerId:2}]
+};
+test('directory preserves legacy frozen goals, unknown identities and fallback coverage',()=>{
+ const summary=projectDirectoryEvents(directoryResult);
+ assert.deepEqual(summary,{
+  home:{goalsRecorded:true,redCardsRecorded:false,events:[
+   {type:'goal',minute:12,name:'Frozen Name',penalty:null},
+   {type:'goal',minute:112,name:null,penalty:null}]},
+  away:{goalsRecorded:false,redCardsRecorded:false,events:[]}
+ });
+ assert.throws(()=>projectDirectoryEvents({...directoryResult,homeGoals:3}),/coverage/);
+});
+test('directory includes only scored goals and direct/second-yellow dismissals from recorded evidence',()=>{
+ const extended={...directoryResult,eventModelVersion:'lineup-events-v1',events:[
+  {...directoryResult.events[0]}, {type:'yellow',minute:35,side:'home',playerId:1},
+  {type:'red',minute:77,side:'home',playerId:1,reason:'second_yellow'},directoryResult.events[1]]};
+ const summary=projectDirectoryEvents(extended);
+ assert.equal(summary.home.redCardsRecorded,true);
+ assert.deepEqual(summary.home.events.map(e=>e.type),['goal','red','goal']);
+ assert.deepEqual(summary.home.events[1],{type:'red',minute:77,name:'Frozen Name',reason:'second_yellow'});
+ assert.equal(summary.away.redCardsRecorded,false);
+ assert.ok(summary.home.events.every(e=>!Object.hasOwn(e,'playerId')));
 });

@@ -15,8 +15,8 @@ export function embedCanonicalDebugDataset(bytes,sourceRoot){
    'const {debugMatchDataset}=await import(process.argv[1]);process.stdout.write(JSON.stringify(debugMatchDataset));',moduleUrl],
    {encoding:'utf8',maxBuffer:16*1024*1024,timeout:120000});
   const data=JSON.parse(json);
-  if(data.version!=='debug-match-dataset-v1'||data.simulator!=='temporary-lineup-v1'||
-     data.seasons!==6||Object.keys(data.outcomes).length!==24492)
+  if(data.version!=='debug-match-dataset-v2'||data.simulator!=='temporary-lineup-v1'||
+     data.rosterMode!=='xi_vs_xi'||data.seasons!==6||Object.keys(data.outcomes).length!==24492)
    throw Error('Incomplete protected canonical Debug dataset');
   cache.set(root,json);
  }

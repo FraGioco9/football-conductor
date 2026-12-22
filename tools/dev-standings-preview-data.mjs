@@ -612,8 +612,8 @@ export function previewClubCups(manifest,clubKey,season,day){
 // DS-02/03: the same fixture planner is driven asynchronously by the canonical
 // simulator at build time and synchronously by the sealed lookup at read time.
 // No score RNG, alternate scoring formula or network access in the browser.
-const DATASET_SEED='FC-DEBUG-MATCH-DATASET-v1';
-const DATASET_VERSION='debug-match-dataset-v1';
+const DATASET_SEED='FC-DEBUG-MATCH-DATASET-v2';
+const DATASET_VERSION='debug-match-dataset-v2';
 const SIMULATOR_VERSION='temporary-lineup-v1';
 const EMBEDDED_DEBUG_MATCH_DATASET = null; // replaced only in the protected artifact/local DEV response
 function matchRequest(season,competitionId,fixtureId,homeClubId,awayClubId,context){
@@ -625,13 +625,33 @@ function outcomeKey(request){
 }
 function packOutcome(score){
  if(score.simulatorVersion!==SIMULATOR_VERSION||score.datasetVersion!==DATASET_VERSION||
-    score.mode!=='fallback_vs_fallback')throw Error('Unexpected canonical Debug match provenance');
+    score.mode!=='xi_vs_xi')throw Error('Unexpected canonical Debug match provenance');
  return [score.regulation.home,score.regulation.away,score.extraTime?.home??null,score.extraTime?.away??null,
-  score.penalties?.homeGoals??null,score.penalties?.awayGoals??null,score.winnerClubId];
+  score.penalties?.homeGoals??null,score.penalties?.awayGoals??null,score.winnerClubId,
+  ['home','away'].map(side=>score.eventSummary[side].events.map(e=>[e.minute,e.name,e.type==='goal'?'goal':e.reason]))];
+}
+function unpackDebugEvents(packed,duration,homeGoals,awayGoals){
+ if(!Array.isArray(packed)||packed.length!==2)throw Error('Missing Debug directory events');
+ return Object.fromEntries(['home','away'].map((side,index)=>{
+  if(!Array.isArray(packed[index]))throw Error('Invalid Debug event side');
+  let prior=0,goals=0;
+  const events=packed[index].map(record=>{
+   if(!Array.isArray(record)||record.length!==3)throw Error('Invalid Debug event');
+   const [minute,name,kind]=record;
+   if(!Number.isInteger(minute)||minute<1||minute>duration||minute<prior||
+    typeof name!=='string'||!name.trim()||!['goal','direct','second_yellow'].includes(kind))
+    throw Error('Invalid Debug event');
+   prior=minute;
+   if(kind==='goal'){goals++;return {type:'goal',minute,name,penalty:null};}
+   return {type:'red',minute,name,reason:kind};
+  });
+  if(goals!==(index===0?homeGoals:awayGoals))throw Error('Debug goal count mismatch');
+  return [side,{goalsRecorded:true,redCardsRecorded:true,events}];
+ }));
 }
 function unpackOutcome(request,record){
- if(!Array.isArray(record)||record.length!==7)throw Error('Missing canonical Debug match outcome: '+outcomeKey(request));
- const [rh,ra,eh,ea,ph,pa,winnerClubId]=record;
+ if(!Array.isArray(record)||record.length!==8)throw Error('Missing canonical Debug match outcome: '+outcomeKey(request));
+ const [rh,ra,eh,ea,ph,pa,winnerClubId,events]=record;
  if(![rh,ra].every(n=>Number.isSafeInteger(n)&&n>=0)||
     (eh===null)!==(ea===null)||(ph===null)!==(pa===null)||
     [eh,ea,ph,pa].some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0))||
@@ -639,6 +659,7 @@ function unpackOutcome(request,record){
     (winnerClubId!==null&&![request.homeClubId,request.awayClubId].includes(winnerClubId)))
   throw Error('Invalid canonical Debug match outcome: '+outcomeKey(request));
  const homeGoals=rh+(eh??0),awayGoals=ra+(ea??0);
+ unpackDebugEvents(events,eh===null?90:120,homeGoals,awayGoals);
  const {context}=request;
  const offset=context.mode==='second-leg'?context.firstLegAwayGoals-context.firstLegHomeGoals:0;
  const regulationDifference=rh-ra+offset,finalDifference=homeGoals-awayGoals+offset;
@@ -664,12 +685,13 @@ async function runPlanAsync(plan,resolve){
 }
 async function canonicalOutcomeResolver(outcomes){
  const {simulateDebugMatch}=await import('./dev-match-simulator.mjs');
+ const {debugRoster}=await import('./dev-match-rosters.mjs');
  return async request=>{
   const key=outcomeKey(request);
   if(!Object.hasOwn(outcomes,key)){
-   // The existing fictional seasons have no isolated player roster snapshots.
-   // Use the simulator's explicit fallback, not invented players or live data.
-   outcomes[key]=packOutcome(await simulateDebugMatch({...request,datasetSeed:DATASET_SEED,homeRoster:[],awayRoster:[]}));
+   // Only the protected corpus uses these synthetic, deterministic snapshots.
+   const [homeRoster,awayRoster]=await Promise.all([debugRoster(request.homeClubId),debugRoster(request.awayClubId)]);
+   outcomes[key]=packOutcome(await simulateDebugMatch({...request,datasetSeed:DATASET_SEED,homeRoster,awayRoster}));
   }
   return unpackOutcome(request,outcomes[key]);
  };
@@ -698,7 +720,7 @@ export async function generateDebugMatchDataset(manifest){
  }
  // Canonical key ordering makes the corpus independent of async completion order.
  return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,seed:DATASET_SEED,
-  rosterMode:'fallback_vs_fallback',seasons:DEBUG_MAX_SEASON,
+  rosterMode:'xi_vs_xi',seasons:DEBUG_MAX_SEASON,
   outcomes:Object.fromEntries(Object.keys(outcomes).sort().map(key=>[key,outcomes[key]]))};
 }
 async function loadDebugDataset(){
@@ -710,11 +732,17 @@ async function loadDebugDataset(){
 }
 export const debugMatchDataset=await loadDebugDataset();
 if(debugMatchDataset.version!==DATASET_VERSION||debugMatchDataset.simulator!==SIMULATOR_VERSION||
- debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!=='fallback_vs_fallback'||
+ debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!=='xi_vs_xi'||
  debugMatchDataset.seasons!==DEBUG_MAX_SEASON||!debugMatchDataset.outcomes||
  Object.keys(debugMatchDataset.outcomes).length!==24492)
  throw Error('Invalid protected canonical Debug dataset');
-for(const record of Object.values(debugMatchDataset.outcomes))Object.freeze(record);
+for(const record of Object.values(debugMatchDataset.outcomes)){
+ for(const side of record[7]){
+  for(const event of side)Object.freeze(event);
+  Object.freeze(side);
+ }
+ Object.freeze(record[7]);Object.freeze(record);
+}
 Object.freeze(debugMatchDataset.outcomes);
 Object.freeze(debugMatchDataset);
 
@@ -820,7 +848,7 @@ function projectDebugMatch(entry,progress){
    entry.phaseId==='semifinals'?markerDay(entry.season,'I10'):markerDay(entry.season,'I12'):
    entry.phaseId==='league'?0:entry.round===33?32:30;
  const known=cup?day>=reveal:roundsPlayed>=reveal;
- const [rh,ra,eh,ea,ph,pa,winnerClubId]=debugMatchDataset.outcomes[entry.key];
+ const [rh,ra,eh,ea,ph,pa,winnerClubId,events]=debugMatchDataset.outcomes[entry.key];
  const score=played&&known?{homeGoals:rh+(eh??0),awayGoals:ra+(ea??0),
   regulation:{home:rh,away:ra},extraTime:eh===null?null:{home:eh,away:ea},
   penalties:ph===null?null:{home:ph,away:pa},winnerClubId,
@@ -835,7 +863,8 @@ function projectDebugMatch(entry,progress){
   homeClubId,awayClubId,homeParticipant:homeClubId?{clubId:homeClubId}:null,
   awayParticipant:awayClubId?{clubId:awayClubId}:null,
   status:!known?'awaiting_participants':score?'completed':'scheduled',result:score,
-  provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false,rosterMode:debugMatchDataset.rosterMode}};
+  eventSummary:score?unpackDebugEvents(events,eh===null?90:120,score.homeGoals,score.awayGoals):null,
+  provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false,datasetVersion:DATASET_VERSION,rosterMode:debugMatchDataset.rosterMode}};
 }
 export function readDebugMatch(matchId,progress){
  if(typeof matchId!=='string'||!/^[1-9][0-9]*$/.test(matchId)||!Number.isSafeInteger(Number(matchId)))return null;

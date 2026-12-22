@@ -128,7 +128,7 @@ test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset previe
 test("DEV fictional result seed schema v2 is canonical and replayable",()=>{
  assert.equal(PREVIEW_SCHEMA_VERSION,3);
  const source=read("tools/dev-standings-preview-data.mjs").toString();
- assert.ok(source.includes("FC-DEBUG-MATCH-DATASET-v1"));
+ assert.ok(source.includes("FC-DEBUG-MATCH-DATASET-v2"));
  assert.doesNotMatch(source,/Math\.floor\(random\(\)\s*\*\s*[45]\)|DEV-COEF-SHOOTOUT|DEV-COEF-MATCH/);
  const division=manifest.divisions[0];
  assert.deepEqual(createPreviewStandings(division,30,1),createPreviewStandings(division,30,1));

@@ -2,7 +2,11 @@
 // The score/ET/penalty authority remains the existing official simulator.
 import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
 
-export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v1';
+import {planRecordedMatchTimelineV1} from '../backend/src/match-recorded-events-v1.mjs';
+import {validateRecordedMatchTimelineV1} from '../backend/src/match-event-validation-v1.mjs';
+import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
+
+export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v2';
 const competitionPattern=/^(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])$/;
 const clubPattern=/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/;
 const fail=reason=>{throw new TypeError('Invalid Debug match: '+reason)};
@@ -22,14 +26,21 @@ export function debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,h
 
 /** The caller supplies the isolated roster snapshots and the fixture context.
  * Empty rosters deliberately invoke the simulator's existing team fallback.
- * Do not substitute fictional player IDs or invent goals, events or penalties.
+ * Synthetic participants are supplied by the isolated Debug corpus builder;
+ * neither their IDs nor the full private simulation are published.
  */
 export async function simulateDebugMatch({datasetSeed,season,competitionId,fixtureId,
  homeClubId,awayClubId,homeRoster,awayRoster,context}){
  if(!Array.isArray(homeRoster)||!Array.isArray(awayRoster))fail('explicit roster snapshots required');
  const {matchKey,seed}=debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,homeClubId,awayClubId});
  const result=await simulateMatchV1({matchKey,seed,homeClubId,awayClubId,homeRoster,awayRoster,context});
+ const timeline=await planRecordedMatchTimelineV1({result,homeRoster,awayRoster});
+ const enriched={...result,...timeline,home:{...result.home,...timeline.home},away:{...result.away,...timeline.away},
+  playerIdentityVersion:'player-identity-v1',
+  playerIdentities:[...homeRoster,...awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};
+ validateRecordedMatchTimelineV1(enriched);
  return {
+  eventSummary:projectDirectoryEvents(enriched),
   source:'debug',datasetVersion:DEBUG_MATCH_DATASET_VERSION,
   simulatorVersion:LINEUP_SIMULATOR_VERSION,season,competitionId,fixtureId,
   matchKey,sourceSeedHash:result.sourceSeedHash,homeClubId,awayClubId,

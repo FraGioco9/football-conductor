@@ -23,6 +23,13 @@ const vocabulary={
  fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|Programmé|À déterminer|Rang|Vainqueur|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Chargement des matchs|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF'
 };
 const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry scheduled tbd rank winner round leg neutral league playoffs playout quarterfinals semifinals final loading playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort'.split(' ');
+const eventVocabulary={
+ en:{goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
+ it:{goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
+ de:{goal:'Tor',penalty:'Elfmetertor',red:'Rote Karte',second:'Gelb-Rot',unknown:'Unbekannter Spieler',missing:'Ereignisse nicht erfasst',missingRed:'Platzverweise nicht erfasst'},
+ es:{goal:'Gol',penalty:'Gol de penalti',red:'Tarjeta roja',second:'Segunda amarilla',unknown:'Jugador no registrado',missing:'Eventos no registrados',missingRed:'Expulsiones no registradas'},
+ fr:{goal:'But',penalty:'But sur penalty',red:'Carton rouge',second:'Deuxième jaune',unknown:'Joueur non enregistré',missing:'Événements non enregistrés',missingRed:'Expulsions non enregistrées'}
+};
 const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 non è ancora iniziata.',de:'Saison 1 hat noch nicht begonnen.',es:'La temporada 1 aún no ha comenzado.',fr:'La saison 1 n’a pas encore commencé.'};
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
 let dayCache=new Map(),cacheWorld=null;
@@ -142,6 +149,24 @@ function participant(id,ref,home=false){
 function fixtureMatchday(f){
  return f.phaseId==='league'?f.round:f.phaseId==='promotionPlayoffs'?'playoffs':f.phaseId;
 }
+function eventSide(summary,side){
+ const tr=eventVocabulary[locale];
+ const list=node('div',null,'md-events md-events-'+side);
+ for(const event of summary.events){
+  const item=node('div',null,'md-event');
+  const label=event.type==='red'?(event.reason==='second_yellow'?tr.second:tr.red):(event.penalty===true?tr.penalty:tr.goal);
+  const mark=node('span',event.type==='goal'?'⚽':'','md-event-mark md-event-'+event.type);
+  mark.setAttribute('role','img');mark.setAttribute('aria-label',label);
+  const player=node('span',event.name??tr.unknown,'md-event-player');
+  const minute=node('span',String(event.minute)+'′','md-event-minute');
+  if(event.penalty===true&&event.type==='goal')player.append(document.createTextNode(' (P)'));
+  item.append(player,minute,mark);list.append(item);
+ }
+ if(!summary.goalsRecorded||!summary.redCardsRecorded){
+  list.append(node('span',!summary.goalsRecorded?tr.missing:tr.missingRed,'md-events-unknown'));
+ }
+ return list;
+}
 function fixture(f){
  const row=node('div',null,'md-row'),href='/matches/'+f.matchId;
  const r=f.result;
@@ -157,6 +182,10 @@ function fixture(f){
  const info=[
   r?.penalties?'('+r.penalties.home+' – '+r.penalties.away+' pen.)':r?.extraTime?'AET':'',f.status==='awaiting_participants'&&!f.neutral?words.tbd:'',f.neutral?words.neutral:f.venue];
  const detail=info.filter(Boolean).join(' · ');
+ if(r&&f.eventSummary){
+  const home=eventSide(f.eventSummary.home,'home'),away=eventSide(f.eventSummary.away,'away');
+  if(home.childElementCount||away.childElementCount)row.append(home,away);
+ }
  const metadata=node('small',detail);row.append(metadata);
  row.addEventListener('click',event=>{if(!event.target.closest('a')&&!window.getSelection()?.toString())location.assign(score.href)});
  return row;
@@ -225,6 +254,27 @@ function render(){
 // Fail closed on malformed or duplicate match IDs rather than rendering broken links.
 const directoryPhases=new Set(['league','playout','promotionPlayoffs','playoffs','quarterfinals','semifinals','final']);
 const validScore=value=>Number.isSafeInteger(value)&&value>=0;
+function validEventSummary(summary,result){
+ if(summary==null)return true; // Older read-only consumers may still supply a score-only response.
+ if(!result||typeof summary!=='object')return false;
+ for(const side of ['home','away']){
+  const data=summary[side];
+  if(!data||typeof data.goalsRecorded!=='boolean'||typeof data.redCardsRecorded!=='boolean'||!Array.isArray(data.events))return false;
+  let previous=0,goals=0;
+  for(const event of data.events){
+   if(!event||!['goal','red'].includes(event.type)||!Number.isInteger(event.minute)||
+    event.minute<1||event.minute>(result.extraTime?120:90)||event.minute<previous||
+    (event.name!==null&&(typeof event.name!=='string'||!event.name.trim())))return false;
+   previous=event.minute;
+   if(event.type==='goal'){
+    if(!data.goalsRecorded||![true,false,null].includes(event.penalty))return false;
+    goals++;
+   }else if(!data.redCardsRecorded||!['direct','second_yellow'].includes(event.reason))return false;
+  }
+  if(data.goalsRecorded&&goals!==result[side+'Goals'])return false;
+ }
+ return true;
+}
 function validDirectoryFixture(f){
  if(!f||typeof f!=='object'||typeof f.matchId!=='string'||!/^[1-9]\d*$/.test(f.matchId)||
     !Number.isSafeInteger(Number(f.matchId))||!competitionIds.has(f.competitionId)||
@@ -245,7 +295,7 @@ function validDirectoryFixture(f){
   if(typeof r!=='object'||!validScore(r.homeGoals)||!validScore(r.awayGoals)||
      (r.penalties!=null&&(!validScore(r.penalties.home)||!validScore(r.penalties.away))))return false;
  }
- return true;
+ return validEventSummary(f.eventSummary,f.result);
 }
 function validDirectoryPayload(data,s){
  if(!data||data.schemaVersion!==1||data.providerId!=='authoritative-world'||

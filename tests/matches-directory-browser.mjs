@@ -364,6 +364,17 @@ export async function verifyMatchesDirectory(browser){
    homeClubId:'BR-34',awayClubId:'BR-29',venue:'Estádio das Charqueadas',
    result:{homeGoals:2,awayGoals:1},status:'completed'
   })));
+  const recorded=events=>({goalsRecorded:true,redCardsRecorded:true,events});
+  denseFixtures[0].result={homeGoals:0,awayGoals:0};
+  denseFixtures[0].eventSummary={home:recorded([]),away:recorded([])};
+  denseFixtures[1].eventSummary={
+   home:recorded([{type:'goal',minute:8,name:'A Very Long Frozen Player Name',penalty:null},
+    {type:'goal',minute:62,name:'Second Test Player',penalty:true},
+    {type:'red',minute:77,name:'Dismissed Test Player',reason:'second_yellow'}]),
+   away:recorded([{type:'goal',minute:55,name:'Away Test Player',penalty:null}])
+  };
+  denseFixtures[2].status='scheduled';denseFixtures[2].result=null;
+  denseFixtures[2].eventSummary=null;
   let denseRequests=0;
   await dense.route('**/api/world',route=>route.fulfill({json:{world}}));
   await dense.route('**/api/matches?*',route=>{
@@ -379,6 +390,14 @@ export async function verifyMatchesDirectory(browser){
    await dense.setViewportSize({width,height:800});
    const w=await dense.locator('#md-list').evaluate(n=>[n.scrollWidth,n.clientWidth]);
    assert(w[0]<=w[1]+1,'128 fixtures stay within the page at '+width+'px');
+   const eventGeometry=await dense.locator('#md-list .md-row').evaluateAll(rows=>rows.map(row=>{
+    const rect=row.getBoundingClientRect(),score=row.querySelector('.md-score').getBoundingClientRect();
+    const [home,away]=[...row.querySelectorAll('.md-team .md-logo')].map(e=>e.getBoundingClientRect());
+    return {height:rect.height,track:[score.x,score.width,home.x,away.x],offset:[score.y-rect.y,home.y-rect.y,away.y-rect.y]};
+   }));
+   assert.ok(eventGeometry[1].height>eventGeometry[0].height&&eventGeometry[1].height>eventGeometry[2].height,'event rows grow naturally '+width);
+   assert.ok(eventGeometry.every(g=>g.track.every((n,i)=>Math.abs(n-eventGeometry[0].track[i])<1.5)),'all score and crest columns align '+width);
+   assert.ok(eventGeometry.every(g=>g.offset.every((n,i)=>Math.abs(n-eventGeometry[0].offset[i])<1.5)),'match header stays aligned to row top '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
     return {frame:[frame.width,frame.height],art:[art.width,art.height],
@@ -391,6 +410,25 @@ export async function verifyMatchesDirectory(browser){
     logo.art.every(v=>Math.abs(v-artSize)<.1)&&
     logo.inset.every(v=>Math.abs(v-2)<.1)&&logo.overflow==='visible'&&logo.fit==='contain'),
     'all approved logos retain a centered 2px safety inset without clipping at '+width+'px: '+JSON.stringify(geometry));
+  }
+  const eventRow=dense.locator('.md-row:has(.md-score[href="/matches/1001"])');
+  assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
+  assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
+  assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
+  assert.ok((await eventRow.locator('.md-events-home').textContent()).includes('Second Test Player (P)'));
+  for(const [lang,red,penalty] of [
+   ['en','Second yellow card','Penalty goal'],['it','Secondo giallo','Gol su rigore'],
+   ['de','Gelb-Rot','Elfmetertor'],['es','Segunda amarilla','Gol de penalti'],['fr','Deuxième jaune','But sur penalty']
+  ]){
+   await dense.evaluate(lang=>{document.documentElement.lang=lang},lang);
+   await eventRow.locator('.md-event-red[aria-label="'+red+'"]').waitFor();
+   assert.equal(await eventRow.locator('.md-event-goal[aria-label="'+penalty+'"]').count(),1);
+  }
+  await dense.evaluate(()=>{document.documentElement.lang='en'});
+  for(const theme of ['light','dark']){
+   await dense.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
+   assert.equal(await eventRow.locator('.md-event-red').count(),1);
+   assert.ok(await eventRow.locator('.md-event-red').evaluate(e=>e.getBoundingClientRect().height>0));
   }
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
   assert.equal(await dense.locator('#md-list .md-row').last().count(),1,'last fixture survives scrolling');
