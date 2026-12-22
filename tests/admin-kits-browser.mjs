@@ -1,0 +1,106 @@
+/** Kit Editor acceptance against an in-memory API. The real one is covered by the backend runtime suite. */
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {defaultKits} from '../assets/kit-model.mjs';
+
+const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
+const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
+ secondaryColor:c.secondaryColor.toUpperCase(),league:c.clubId<=16?c.countryId+'-1':c.clubId<=32?c.countryId+'-2':null}));
+const names={2267:'Eric Holness',2369:'Second Player',2526:'Third Player'};
+
+/** Serves the editor data and keeps saves in memory; `stale` makes the next save lose against another admin. */
+export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false}={}){
+ const api={saved:new Map(),posts:[],stale:false},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+ await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
+ await page.route('**/api/account/permissions',route=>status===200?json(route,200,{permissions}):json(route,status,{error:{code:'unauthorized'}}));
+ await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
+ await page.route('**/api/admin/club-kits**',route=>{
+  const request=route.request(),key=new URL(request.url()).searchParams.get('club');
+  if(status!==200)return json(route,status,{error:{code:'fixture'}});
+  if(request.method()==='POST'){
+   assert.equal(request.headers()['x-csrf-token'],'fixture-csrf');
+   const body=request.postDataJSON();api.posts.push(body);
+   if(readOnly)return json(route,403,{error:{code:'forbidden'}});
+   if(api.stale){api.stale=false;return json(route,409,{error:{code:'stale_club_kits'}})}
+   api.saved.set(body.clubKey,{version:body.expectedVersion+1,kits:body.kits});
+   return json(route,200,{clubKey:body.clubKey,...api.saved.get(body.clubKey)});
+  }
+  if(!key)return json(route,200,{clubs});
+  const ids=signed[key]??[2267];
+  return json(route,200,{clubKey:key,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
+   signed:key in signed,players:ids.map(id=>({id,name:names[id]}))});
+ });
+ return api;
+}
+export const kitReady=page=>page.waitForFunction(()=>document.querySelector('[data-kit="content"]')?.hidden===false&&
+ document.querySelector('[data-kit="portrait"]')?.classList.contains('is-waiting')===false,undefined,{timeout:60000});
+export async function chooseKitOption(page,name,value){
+ await page.evaluate(([name,value])=>{
+  const select=document.querySelector(`[data-kit="${name}"]`);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));
+ },[name,value]);
+}
+
+export async function checkKitEditor(browser,origin='http://app.localhost:2000'){
+ const errors=[],open=async options=>{
+  const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  const api=await mockKitApi(page,options);
+  await page.goto(origin+'/admin/kits');
+  return {context,page,api};
+ };
+ {
+  const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
+  await kitReady(page);
+  const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
+  assert.equal(await page.locator('#app-nav-kits[aria-current="page"]').innerText(),'Kit Editor');
+  assert.equal(await page.locator('#app-nav-admin[aria-current="page"]').count(),0);
+  assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
+  if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
+  await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
+  await chooseKitOption(page,'player','2526');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Third Player'));
+  // A club without a suitable signed player shows the fallback player by name.
+  await chooseKitOption(page,'club','IT-2');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  await kit('slots').locator('button').nth(2).click();
+  await kit('create').click();
+  assert.equal(await save.isEnabled(),true);
+  // Leaving the club with unsaved work asks first, and refusing keeps the work.
+  page.once('dialog',dialog=>dialog.dismiss());
+  await chooseKitOption(page,'club','IT-1');
+  assert.equal(await selected(),'IT-2');
+  await save.click();
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');
+  assert.deepEqual([api.posts.length,api.posts[0].clubKey,api.posts[0].expectedVersion],[1,'IT-2',0]);
+  assert.ok(api.posts[0].kits.third);
+  await page.reload();await kitReady(page);
+  await chooseKitOption(page,'club','IT-2');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  await kit('slots').locator('button').nth(2).click();
+  assert.equal(await kit('remove').isVisible(),true,'The saved third kit is still there');
+  await kit('remove').click();api.stale=true;await save.click();
+  await page.waitForFunction(()=>document.querySelector('[data-kit="content"]').hidden===false&&!document.querySelector('[data-kit="remove"]').hidden);
+  assert.equal(await save.isDisabled(),true);
+  assert.equal(await kit('remove').isVisible(),true,'A conflict reloads the kits saved by the other admin');
+  await context.close();
+ }
+ for(const status of [401,403]){
+  const {context,page}=await open({status});
+  await page.waitForFunction(()=>document.querySelector('[data-admin-kits]').getAttribute('aria-busy')==='false');
+  assert.equal(await page.locator('[data-kit="content"]').isVisible(),false);
+  await page.waitForFunction(()=>!document.querySelector('#app-nav-kits'));
+  await context.close();
+ }
+ {
+  const {context,page}=await open({readOnly:true});await kitReady(page);
+  await page.locator('[data-kit="save"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Your account can view kits but cannot save them.');
+  await context.close();
+ }
+ for(const width of [320,768]){
+  const {context,page}=await open({width});await kitReady(page);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No sideways scrolling at '+width);
+  await context.close();
+ }
+ assert.deepEqual(errors,[]);
+}

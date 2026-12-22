@@ -1,0 +1,84 @@
+import {beforeAll,it,expect} from 'vitest';
+import {env} from 'cloudflare:workers';
+import {applyD1Migrations} from 'cloudflare:test';
+import {clearTestWorld} from './fixtures/test-world.ts';
+import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
+import {seedSignedTestTerm} from './fixtures/signed-contracts.ts';
+import {handleAdmin} from '../src/http-admin.ts';
+import {readWorld} from '../src/world-repository.ts';
+import type {Database} from '../src/database.ts';
+
+const bindings=env as any,db=bindings.DB as Database;
+const origin='http://app.localhost:2000',now=Math.floor(Date.now()/1000);
+const actor='kit-test-operator',email='kits@example.invalid',token='7'.repeat(64);
+const draftId='00000000-0000-4000-8000-000000000073';
+let csrf='',cookie='',accountId='';
+const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
+async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides:{csrf?:string;cookie?:string}={}){
+ const response=await handleAdmin(new Request(origin+'/api/admin/club-kits'+path,{
+  method,headers:{Cookie:overrides.cookie??cookie,Origin:origin,
+   ...(method==='POST'?{'Content-Type':'application/json','X-CSRF-Token':overrides.csrf??csrf}:{})},
+  body:method==='POST'?JSON.stringify(payload):undefined
+ }),service);
+ return {status:response.status,data:await response.json() as any,headers:response.headers};
+}
+beforeAll(async()=>{
+ await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
+ await clearTestWorld(db);
+ await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
+  .bind(actor,email,'fixture-no-login',now-100).run();
+ ({csrf,cookie,playerId:accountId}=await seedUnifiedAdminHttp(db,actor,email,now,token));
+ const {generation}=await readWorld(db);
+ await db.prepare(`INSERT INTO player_generation_drafts
+  (id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
+  VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
+  .bind(draftId,generation,0,accountId,'{}','[]',3,'kits-test','committed',now-100,now+100,now-50).run();
+ for(const id of [1,2267,2369])
+  await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,?,?)')
+   .bind(id,draftId,generation,0,JSON.stringify({id,display_name:'Player '+id,initial_age:18,career_status:'active'}),now-10).run();
+ await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'kits-1');
+ await seedSignedTestTerm(db,generation,2369,'IT-2',0,now,'kits-2');
+});
+
+it('reads clubs, deterministic defaults and the player who can wear the shirt',async()=>{
+ expect((await call('GET','',undefined,{cookie:''})).status).toBe(401);
+ expect((await call('PUT')).status).toBe(405);
+ const clubs=await call('GET');
+ expect(clubs.status).toBe(200);
+ expect(clubs.headers.get('cache-control')).toContain('private');
+ expect(clubs.data.clubs).toHaveLength(320);
+ expect(clubs.data.clubs.find((c:any)=>c.clubKey==='IT-1')).toMatchObject({league:'IT-1',primaryColor:expect.stringMatching(/^#[0-9A-F]{6}$/)});
+ expect(new Set(clubs.data.clubs.map((c:any)=>c.league)).size).toBe(17);
+ for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
+ // Player 1 is signed but has no photo that can wear the shirt, so the fallback player is offered.
+ const fallback=await call('GET','?club=IT-1');
+ expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,signed:false,players:[{id:2267,name:'Player 2267'}]});
+ expect(fallback.data.kits.third).toBeNull();
+ expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:2369,name:'Player 2369'}]});
+ expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
+});
+
+it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
+ const {kits}=(await call('GET','?club=IT-1')).data;
+ const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};
+ expect((await call('POST','',command,{csrf:'bad'})).status).toBe(403);
+ expect((await call('POST','?club=IT-1',command)).status).toBe(422);
+ expect((await call('POST','',{...command,extra:1})).status).toBe(422);
+ expect((await call('POST','',{...command,kits:{...kits,home:{...kits.home,primary:'#123456'}}})).status).toBe(422);
+ expect((await call('POST','',{...command,kits:{home:kits.home}})).status).toBe(422);
+ expect((await call('POST','',{...command,expectedVersion:1})).status).toBe(409);
+ expect((await call('POST','',command)).data).toMatchObject({clubKey:'IT-1',version:1,kits:{third:{primary:'#000000'}}});
+ expect((await call('POST','',{...command,kits})).status).toBe(409);
+ // Saving the same kits again is not a new version.
+ expect((await call('POST','',{...command,expectedVersion:1})).data.version).toBe(1);
+ expect((await call('POST','',{...command,expectedVersion:1,kits})).data.version).toBe(2);
+ expect((await call('GET','?club=IT-1')).data).toMatchObject({version:2,kits:{third:null}});
+ expect((await call('GET','?club=IT-2')).data.version).toBe(0);
+ expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions ORDER BY version').all()).results)
+  .toEqual([{version:1,actor:accountId},{version:2,actor:accountId}]);
+ for(const sql of ["UPDATE club_kit_versions SET kits_json='{}'",'DELETE FROM club_kit_versions',
+  "INSERT INTO club_kit_versions VALUES('IT-1',9,'{}','x',1)"])await expect(db.prepare(sql).run()).rejects.toThrow();
+ await db.prepare("DELETE FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(accountId).run();
+ expect((await call('POST','',{...command,expectedVersion:2})).status).toBe(403);
+ expect((await call('GET','?club=IT-1')).status).toBe(200);
+});

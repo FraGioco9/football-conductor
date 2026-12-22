@@ -69,6 +69,7 @@ Public GET: anonymous and optionally LAN, credential stripping, default DEV resp
 | Method | Path | Query |
 |---|---|---|
 | GET | `/api/admin/audit` | category, operation, from, to, id, cursor, outcome |
+| GET / POST | `/api/admin/club-kits` | club |
 | GET / POST | `/api/admin/club-licenses` | none |
 | GET | `/api/admin/club-licenses/accounts` | q (required) |
 | GET | `/api/admin/contracts` | page or playerId |

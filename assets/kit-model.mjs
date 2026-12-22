@@ -1,10 +1,23 @@
-// IMG-01D: kit state and labels for the portrait kit maker. No game data is read or written.
+// Club kits: state, rules and labels shared by the admin Kit Editor and the Worker.
 export const languages = Object.freeze(['it', 'en', 'de', 'fr', 'es']);
-export const languageNames = Object.freeze({ it: 'Italiano', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español' });
 const rows = {
-  title: ['Editor divise 3D', '3D kit maker', '3D-Trikoteditor', 'Créateur de maillots 3D', 'Editor de equipaciones 3D'],
-  notice: ['Prova — nessun dato di gioco viene salvato.', 'Prototype — no game data is saved.', 'Prototyp — keine Spieldaten werden gespeichert.', 'Prototype — aucune donnée de jeu enregistrée.', 'Prototipo — no se guardan datos del juego.'],
-  language: ['Lingua', 'Language', 'Sprache', 'Langue', 'Idioma'], theme: ['Chiaro / Scuro', 'Light / Dark', 'Hell / Dunkel', 'Clair / Sombre', 'Claro / Oscuro'],
+  title: ['Kit Editor', 'Kit Editor', 'Kit Editor', 'Kit Editor', 'Kit Editor'],
+  kitsDescription: ['Scegli un club, modifica le sue divise sul giocatore e salvale.', 'Choose a club, edit its kits on a player and save them.', 'Wähle einen Verein, bearbeite seine Trikots am Spieler und speichere sie.', 'Choisissez un club, modifiez ses tenues sur un joueur et enregistrez-les.', 'Elige un club, edita sus equipaciones sobre un jugador y guárdalas.'],
+  checking: ['Controllo dei permessi…', 'Checking access…', 'Zugriff wird geprüft…', 'Vérification de l’accès…', 'Comprobando el acceso…'],
+  signIn: ['Accedi per continuare.', 'Sign in to continue.', 'Melde dich an, um fortzufahren.', 'Connectez-vous pour continuer.', 'Inicia sesión para continuar.'],
+  denied: ['Non hai il permesso di modificare le divise.', 'You do not have permission to edit kits.', 'Du darfst keine Trikots bearbeiten.', 'Vous n’avez pas l’autorisation de modifier les tenues.', 'No tienes permiso para editar equipaciones.'],
+  schemaUnavailable: ['L’archivio delle divise non è ancora attivo su questo database.', 'The kit archive is not active on this database yet.', 'Das Trikotarchiv ist in dieser Datenbank noch nicht aktiv.', 'L’archive des tenues n’est pas encore active sur cette base de données.', 'El archivo de equipaciones aún no está activo en esta base de datos.'],
+  unavailable: ['Servizio non disponibile. Riprova.', 'Service unavailable. Try again.', 'Dienst nicht verfügbar. Versuche es erneut.', 'Service indisponible. Réessayez.', 'Servicio no disponible. Inténtalo de nuevo.'],
+  retry: ['Riprova', 'Try again', 'Erneut versuchen', 'Réessayer', 'Reintentar'],
+  save: ['Salva divise', 'Save kits', 'Trikots speichern', 'Enregistrer les tenues', 'Guardar equipaciones'], saving: ['Salvataggio…', 'Saving…', 'Wird gespeichert…', 'Enregistrement…', 'Guardando…'],
+  saved: ['Divise salvate.', 'Kits saved.', 'Trikots gespeichert.', 'Tenues enregistrées.', 'Equipaciones guardadas.'],
+  unsaved: ['Modifiche non salvate.', 'Unsaved changes.', 'Nicht gespeicherte Änderungen.', 'Modifications non enregistrées.', 'Cambios sin guardar.'],
+  defaults: ['Divise iniziali: non ancora salvate per questo club.', 'Starting kits: nothing saved for this club yet.', 'Standardtrikots: für diesen Verein noch nichts gespeichert.', 'Tenues de départ : rien d’enregistré pour ce club.', 'Equipaciones iniciales: aún no hay nada guardado para este club.'],
+  leave: ['Le modifiche non salvate andranno perse. Continuare?', 'Unsaved changes will be lost. Continue?', 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?', 'Les modifications non enregistrées seront perdues. Continuer ?', 'Se perderán los cambios sin guardar. ¿Continuar?'],
+  conflict: ['Un altro admin ha appena salvato queste divise: ora vedi la versione più recente.', 'Another admin just saved these kits: you now see the latest version.', 'Ein anderer Admin hat diese Trikots gerade gespeichert: Du siehst jetzt die neueste Version.', 'Un autre admin vient d’enregistrer ces tenues : la version la plus récente est affichée.', 'Otro administrador acaba de guardar estas equipaciones: ahora ves la versión más reciente.'],
+  saveDenied: ['Il tuo account può vedere le divise ma non salvarle.', 'Your account can view kits but cannot save them.', 'Dein Konto kann Trikots ansehen, aber nicht speichern.', 'Votre compte peut voir les maillots mais pas les enregistrer.', 'Tu cuenta puede ver las equipaciones, pero no guardarlas.'],
+  saveFailed: ['Salvataggio non riuscito. Le modifiche sono ancora qui: riprova.', 'Saving failed. Your changes are still here: try again.', 'Speichern fehlgeschlagen. Deine Änderungen sind noch da: Versuche es erneut.', 'Échec de l’enregistrement. Vos modifications sont toujours là : réessayez.', 'No se pudo guardar. Tus cambios siguen aquí: inténtalo de nuevo.'],
+  testPlayer: ['Giocatore di prova: nessun tesserato di questo club ha una foto adatta.', 'Test player: no signed player of this club has a suitable photo.', 'Testspieler: Kein Spieler dieses Vereins hat ein passendes Foto.', 'Joueur de test : aucun joueur du club n’a de photo adaptée.', 'Jugador de prueba: ningún jugador del club tiene una foto adecuada.'],
   country: ['Paese', 'Country', 'Land', 'Pays', 'País'], club: ['Club', 'Club', 'Verein', 'Club', 'Club'],
   competition: ['Patch competizione (manica)', 'Competition patch (sleeve)', 'Wettbewerbs-Patch (Ärmel)', 'Badge de compétition (manche)', 'Parche de competición (manga)'], noPatch: ['Nessuna patch', 'No patch', 'Kein Patch', 'Aucun badge', 'Sin parche'],
   player: ['Giocatore', 'Player', 'Spieler', 'Joueur', 'Jugador'], kits: ['Divise', 'Kits', 'Trikots', 'Tenues', 'Equipaciones'],
@@ -58,12 +71,35 @@ const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 5
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
 const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, side: false, sideColor: b });
-export function createState(club) {
+const KIT_KEYS = Object.keys(make('', ''));
+const initial = (club, slot) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
-  const initial = slot => slot === 'away' ? make(s, p) : slot === 'goalkeeper' ? make('#808080', '#000000') : make(p, s);
-  const kits = { home: initial('home'), away: initial('away'), third: null, goalkeeper: initial('goalkeeper') };
+  return slot === 'away' ? make(s, p) : slot === 'goalkeeper' ? make('#808080', '#000000') : make(p, s);
+};
+export const defaultKits = club => ({ home: initial(club, 'home'), away: initial(club, 'away'), third: null, goalkeeper: initial(club, 'goalkeeper') });
+
+const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'sideColor'];
+const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
+const step = (value, min, max, by) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
+const validKit = (kit, colors) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && COLORS.every(k => colors.includes(kit[k]))
+  && step(kit.stripes, 3, 11, 2) && step(kit.width, 15, 85, 5) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
+  && typeof kit.hem === 'boolean' && typeof kit.side === 'boolean';
+// Returns a clean copy with a fixed key order, or null when anything is outside the editor's rules.
+export function validateKits(club, kits) {
+  const colors = palette(club);
+  if (!sameKeys(kits, SLOTS) || !SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(kits[slot], colors))) return null;
+  return Object.fromEntries(SLOTS.map(slot => [slot, kits[slot] && Object.fromEntries(KIT_KEYS.map(k => [k, kits[slot][k]]))]));
+}
+
+export function createState(club, stored = null) {
+  const kits = structuredClone(stored ?? defaultKits(club));
+  const text = () => JSON.stringify(validateKits(club, kits));
+  let clean = text();
   return Object.freeze({
     kit: slot => kits[slot] && { ...kits[slot] },
+    kits: () => structuredClone(kits),
+    dirty: () => text() !== clean,
+    markSaved(value) { clean = JSON.stringify(validateKits(club, value)); },
     change(slot, key, value) {
       const kit = kits[slot];
       if (!kit || !Object.hasOwn(kit, key)) throw RangeError('Invalid field');
@@ -73,7 +109,7 @@ export function createState(club) {
     },
     createThird() { kits.third ??= { ...kits.home }; },
     removeThird() { kits.third = null; },
-    reset(slot) { if (kits[slot]) kits[slot] = initial(slot); },
+    reset(slot) { if (kits[slot]) kits[slot] = initial(club, slot); },
     similar: slot => ['home', 'away'].includes(slot) && kits.home.primary === kits.away.primary
   });
 }
@@ -85,3 +121,6 @@ export const toRender = kit => ({
   sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.edges, cuffs: kit.edges,
   hem: kit.hem ? kit.edges : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
 });
+
+// Players whose photo wears the plain garment the renderer can dress. The first one is the default test player.
+export const KIT_PLAYERS = Object.freeze([2267, 2369, 2526, 2575, 3374]);

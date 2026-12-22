@@ -39,6 +39,7 @@ import {readSeasonArchives} from './season-archive-read.ts';
 import {readSeasonTwoCandidate} from './season-two-candidate-read.ts';
 import {previewPlayerGeneration,readPlayerGenerationDraft,commitPlayerGeneration,listGeneratedPlayers} from './players-generation-command.ts';
 import {parseContractListQuery,readPlayerContracts,previewAdminContract,signAdminContract} from './player-club-contracts.ts';
+import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
 import {readClubLicenses,findLicenseAccounts,changeClubLicense} from './club-licenses.ts';
 import {readQualifiedSeasonReview,approveQualifiedSeasonSnapshot} from './qualified-season-authority.ts';
 import {prepareSeasonTwo,prepareQualifiedSeason} from './season-two-prepare-command.ts';
@@ -193,6 +194,8 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    if(url.search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    return json(200,await signAdminContract(db,session,await readJsonBody(request),request.headers.get('Idempotency-Key'),now));
   }
+  if(path==='/api/admin/club-kits'&&request.method==='GET')
+   return json(200,url.search?await readClubKits(db,url.search):readKitClubs());
   if(path==='/api/admin/club-licenses'&&request.method==='GET'){
    if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,{...await readClubLicenses(db),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
@@ -219,6 +222,10 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   // ordinary Admin calendar idempotency key is not accepted as authorization.
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
+  if(path==='/api/admin/club-kits'&&request.method==='POST'){
+   if(url.search)throw new ApiError(422,'invalid_club_kits');
+   return json(200,await saveClubKits(db,session,await readJsonBody(request),now));
+  }
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));

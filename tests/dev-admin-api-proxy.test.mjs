@@ -968,3 +968,30 @@ test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no 
   assert.equal(calls.length,1);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
+
+test('Kit Editor reads and saves pass through the local proxy, and nothing else on that path does',async()=>{
+ const seen=[];
+ const upstream=createServer(async(r,res)=>{
+  const parts=[];for await(const chunk of r)parts.push(chunk);
+  seen.push({url:r.url,method:r.method,csrf:r.headers['x-csrf-token'],body:Buffer.concat(parts).toString('utf8')});
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const bridge=createServer((r,res)=>proxyAdminApi(r,res,{target:'http://127.0.0.1:'+upstream.address().port}));
+ bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
+ const send=(path,method='GET')=>new Promise((resolve,reject)=>{
+  const headers={Host:'app.localhost:2000',Cookie:'fc_player_local=fixture'};
+  if(method==='POST')Object.assign(headers,{Origin:'http://app.localhost:2000','Content-Type':'application/json','X-CSRF-Token':'fixture-csrf'});
+  const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},res=>{res.resume();res.on('end',()=>resolve(res.statusCode))});
+  r.on('error',reject);r.end(method==='POST'?'{"clubKey":"IT-1"}':undefined);
+ });
+ try{
+  for(const path of ['','?club=IT-1','?club=ENG-40'])assert.equal(await send('/api/admin/club-kits'+path),200,path);
+  assert.equal(await send('/api/admin/club-kits','POST'),200);
+  assert.deepEqual(seen.at(-1),{url:'/api/admin/club-kits',method:'POST',csrf:'fixture-csrf',body:'{"clubKey":"IT-1"}'});
+  for(const bad of ['?extra=1','?club=IT-41','?club=it-1','?club=IT-1&club=IT-2'])assert.equal(await send('/api/admin/club-kits'+bad),403,bad);
+  assert.equal(await send('/api/admin/club-kits/IT-1'),404);
+  assert.equal(await send('/api/admin/club-kits','PUT'),405);
+  assert.equal(seen.length,4,'Refused requests never reach the Worker');
+ }finally{bridge.close();upstream.close()}
+});

@@ -126,7 +126,8 @@ test('Admin first-paint UI hint is separate from API authorization',()=>{
  assert.match(boot,/prepaintAdmin\(\)/);
  assert.match(boot,/fc:admin:nav-visible:v1/);
  assert.match(boot,/p\.includes\('admin\.access'\).*p\.includes\('admin\.world\.read'\)/s);
- assert.match(nav,/doc\.getElementById\('app-nav-admin'\)/);
+ assert.match(nav,/doc\.getElementById\(item\.id\)/);
+ assert.match(nav,/'app-nav-admin'/);assert.match(nav,/'app-nav-kits'/);assert.match(boot,/app-nav-kits/);
  assert.doesNotMatch(nav,/const ticket=\+\+request;show\(false\)/);
  assert.match(nav,/Transient API errors do not change sidebar geometry/);
  assert.match(license,/announceAccess\(true\)/);

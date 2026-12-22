@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { segment,renderKit,patterns } from './portrait-kit-garment.mjs';
+import { segment,renderKit,patterns } from '../assets/kit-garment.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];

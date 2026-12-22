@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { patterns } from './portrait-kit-garment.mjs';
-import { PATTERNS, SLEEVES, SLOTS, createState, labelRows, languages, palette, patchChoices, toRender, translate } from './portrait-kit-maker/model.mjs';
-import { buildPage } from './portrait-kit-maker/build.mjs';
+import { patterns } from '../assets/kit-garment.mjs';
+import { PATTERNS, SLEEVES, SLOTS, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../assets/kit-model.mjs';
+import { kitArtwork } from './render-admin-kits.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
 
@@ -11,7 +11,7 @@ test('the editor offers exactly the patterns of the renderer', () => assert.deep
 test('every label exists in the five languages', () => {
   for (const [key, row] of Object.entries(labelRows)) { assert.equal(row.length, languages.length, key); assert.ok(row.every(v => v.trim()), key); }
   for (const key of [...PATTERNS, ...SLOTS, ...SLEEVES]) assert.ok(labelRows[key], key);
-  const source = readFileSync(new URL('./portrait-kit-maker/editor.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../assets/admin-kits.mjs', import.meta.url), 'utf8');
   for (const [, key] of source.matchAll(/\bt\('(\w+)'\)/g)) assert.ok(labelRows[key], key);
   assert.equal(translate('en', 'home'), 'Home');
 });
@@ -42,18 +42,19 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, hem: false }).hem, null);
   assert.ok(palette(club).includes('#FFFFFF'));
 });
-test('the page is one self-contained file', () => {
-  const page = buildPage({ 'IT-1': 'data:image/webp;base64,AA' }, { 'IT-1': 'data:image/webp;base64,BB' });
-  assert.doesNotMatch(page, /\/\*(STYLES|DATA|ENGINE|EDITOR)\*\//);
-  assert.doesNotMatch(page, /^(import|export) /m);
-  assert.doesNotMatch(page, /<(script|img|link)[^>]+(src|href)="https?:/);
-  const { clubs, crests, competitions, photos } = JSON.parse(page.match(/<script id="kit-data" type="application\/json">(.*?)<\/script>/s)[1]);
-  assert.equal(clubs.length, 320); assert.equal(photos.length, 5); assert.ok(crests['IT-1']);
-  assert.equal(new Set(clubs.map(c => c.countryId + '-' + c.clubId)).size, 320);
-  // Every club starts with its approved league; clubs without one start without a patch.
-  assert.equal(competitions.length, 18); assert.ok(competitions.every(c => c.name)); assert.equal(competitions.find(c => c.id === 'IT-1').src, 'data:image/webp;base64,BB');
-  const league = id => clubs.find(c => c.countryId + '-' + c.clubId === id).league;
-  assert.deepEqual(['IT-1', 'IT-16', 'IT-17', 'IT-33'].map(league), ['IT-1', 'IT-1', 'IT-2', null]);
-  for (const c of clubs) assert.ok(patchChoices(c, competitions).includes(c.league));
-  assert.deepEqual(patchChoices(clubs.find(c => c.countryId === 'IT'), competitions), ['IT-1', 'IT-2', 'int-1', 'int-2', null]);
+test('the page data holds every competition, the available crests and the approved leagues', () => {
+  const { competitions, crests } = kitArtwork();
+  assert.equal(competitions.length, 18); assert.ok(competitions.every(c => c.id && c.name));
+  assert.equal(crests.length, 128); assert.ok(crests.includes('IT-1'));
+  assert.deepEqual(patchChoices(club, competitions), ['IT-1', 'IT-2', 'int-1', 'int-2', null]);
+});
+test('only complete kits in official colours are accepted, and a save clears the unsaved mark', () => {
+  const kits = defaultKits(club), change = fields => ({ ...kits, home: { ...kits.home, ...fields } });
+  assert.ok(validateKits(club, kits));
+  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { stripes: 999 }, { width: '1' }, { extra: 1 }]) assert.ok(!validateKits(club, change(fields)), JSON.stringify(fields));
+  assert.ok(!validateKits(club, { home: kits.home })); assert.ok(!validateKits(club, null));
+  const state = createState(club); assert.equal(state.dirty(), false);
+  state.createThird(); assert.equal(state.dirty(), true);
+  state.markSaved(state.kits()); assert.equal(state.dirty(), false);
+  assert.ok(createState(club, state.kits()).kits().third);
 });

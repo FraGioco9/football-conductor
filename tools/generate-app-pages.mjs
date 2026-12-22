@@ -9,6 +9,7 @@ import {augmentInspectionDirectory,renderInspectionShell} from './render-admin-i
 import {augmentMatchesDirectory,renderMatchesShell} from './render-admin-matches.mjs';
 import {augmentAuditDirectory} from './render-admin-audit.mjs';
 import {augmentMonitoringDirectory,renderMonitoringShell} from './render-admin-monitoring.mjs';
+import {augmentKitsDirectory,renderKitsShell} from './render-admin-kits.mjs';
 import {renderAdminContracts} from './render-admin-contracts.mjs';
 import {renderAdminLicenses} from './render-admin-licenses.mjs';
 import {renderInboxPage} from './render-inbox-page.mjs';
@@ -258,7 +259,7 @@ const writeOutput=(path,content)=>{
  content=stripRewardsAssets(content);
  content=augmentRewardsShell(path,content,competitionManifest.competitions,encode);
  if(path==='admin/index.html'){
-  content=augmentAuditDirectory(augmentMatchesDirectory(augmentMonitoringDirectory(augmentInspectionDirectory(content))));
+  content=augmentKitsDirectory(augmentAuditDirectory(augmentMatchesDirectory(augmentMonitoringDirectory(augmentInspectionDirectory(content)))));
   content=content.replace('</head>','  <link rel="stylesheet" href="/assets/admin-licenses.css">\n  <link rel="stylesheet" href="/assets/admin-support.css">\n  <script src="/assets/admin-licenses.js" defer></script>\n  <script type="module" src="/assets/admin-support.mjs"></script>\n</head>');
  }
  writeFinal(path,content);
@@ -267,6 +268,7 @@ const writeOutput=(path,content)=>{
   for(const mode of ['economy','reset','audit'])writeFinal('admin/'+mode+'/index.html',renderInspectionShell(sharedShell,mode));
   writeFinal('admin/monitoring/index.html',renderMonitoringShell(sharedShell));
   writeFinal('admin/matches/index.html',renderMatchesShell(sharedShell));
+  writeFinal('admin/kits/index.html',renderKitsShell(sharedShell));
   writeFinal('admin/rewards/index.html',augmentRewardsShell('admin/rewards/index.html',sharedShell,competitionManifest.competitions,encode));
  }
 };

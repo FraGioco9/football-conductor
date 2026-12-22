@@ -23,6 +23,7 @@ export const ADMIN_ROUTE_METHODS=Object.freeze({
   "/api/admin/contracts": "GET",
   "/api/admin/contracts/preview": "POST",
   "/api/admin/contracts/sign": "POST",
+  "/api/admin/club-kits": "GET|POST",
   "/api/admin/club-licenses": "GET|POST",
   "/api/admin/club-licenses/accounts": "GET",
   "/api/admin/world": "GET",
@@ -431,6 +432,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "category, operation, from, to, id, cursor, outcome"
   },
   {
+    "path": "/api/admin/club-kits",
+    "example": "/api/admin/club-kits",
+    "method": "GET|POST",
+    "access": "admin",
+    "query": "club"
+  },
+  {
     "path": "/api/admin/club-licenses",
     "example": "/api/admin/club-licenses",
     "method": "GET|POST",
@@ -763,6 +771,7 @@ const ADMIN_QUERY_HANDLED=new Set([
   "/api/admin/contracts",
   "/api/admin/contracts/preview",
   "/api/admin/contracts/sign",
+  "/api/admin/club-kits",
   "/api/admin/club-licenses",
   "/api/admin/club-licenses/accounts",
   "/api/admin/players/draft",

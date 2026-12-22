@@ -37,8 +37,8 @@ test('ARCH-CLEAN-02 security: approved hosting routes include exactly two Player
    source:'/inbox',destination:'/inbox/index.html'
   }]);
   assert.deepEqual(hosting.rewrites[0],{source:'/matches/:id([1-9][0-9]*)',destination:'/matches/_shared/index.html'});
-  assert.equal(hosting.redirects.filter(route=>route.source.startsWith('/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)')).length,2);
-  assert.equal(hosting.rewrites.filter(route=>route.source==='/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)').length,1);
+  assert.equal(hosting.redirects.filter(route=>route.source.startsWith('/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|kits|audit)')).length,2);
+  assert.equal(hosting.rewrites.filter(route=>route.source==='/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|kits|audit)').length,1);
   assert.equal(hosting.rewrites.some(r=>r.destination.includes('/app/')),false);
   assert.deepEqual(hosting.headers.filter(rule=>rule.source===trainingSource||rule.source==='/clubs/_training/:path*'),[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]},{"source":"/clubs/_training/:path*","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]);
   for(const path of ['/clubs/it/1/training','/clubs/eng/40/training'])assert.equal(publicRequestFile(path),'clubs/_training/index.html');

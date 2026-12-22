@@ -245,6 +245,7 @@
     "backend/tests/auth-runtime.test.ts",
     "backend/tests/catalogue-runtime.test.ts",
     "backend/tests/cloudflare-preview-delivery-runtime.test.ts",
+    "backend/tests/club-kits-runtime.test.ts",
     "backend/tests/club-licenses-runtime.test.ts",
     "backend/tests/coach-financial-exit-runtime.test.ts",
     "backend/tests/coach-ledger-receipt-runtime.test.ts",

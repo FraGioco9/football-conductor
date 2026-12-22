@@ -49,7 +49,7 @@ bg.addEventListener('click',()=>{const on=gallery.classList.toggle('dark');bg.se
 maskBtn.addEventListener('click',()=>{showMask=!showMask;maskBtn.setAttribute('aria-pressed',String(showMask));maskBtn.textContent=showMask?'Hide mask':'Show mask';draw();});
 </script>
 <script type="module">
-import { segment,renderKit,patterns } from './portrait-kit-garment.mjs';
+import { segment,renderKit,patterns } from '../assets/kit-garment.mjs';
 const $=id=>document.querySelector('#garment-'+id),ids=[3374,2267,2575,2369,2526],photos=[];
 const pause=()=>new Promise(done=>setTimeout(done));
 let clubs=[],swapped=false;
@@ -68,7 +68,7 @@ try{
   $('status').textContent='Preparing portrait '+(photos.length+refused.length+1)+' of '+ids.length+'…';await pause();
   const card=document.createElement('article');card.className='card';const head=document.createElement('strong');head.textContent='Player '+id;card.append(head);$('gallery').append(card);
   try{
-   const img=new Image();img.src='portrait-kit-samples/'+id+'.webp';await img.decode();
+   const img=new Image();img.src='../assets/kit-editor/players/'+id+'.webp';await img.decode();
    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.className='portrait photo';canvas.setAttribute('aria-label','Player '+id+' with the selected kit');
    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
    const photo=segment(ctx.getImageData(0,0,canvas.width,canvas.height));if(!photo.ok)throw Error(photo.problems.join(', '));
