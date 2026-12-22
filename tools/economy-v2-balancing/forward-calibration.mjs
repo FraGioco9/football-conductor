@@ -115,21 +115,47 @@ export function scaleStreamD1(stream){
  return out;
 }
 
+// ---- trial prize curve B (owner choice for Phase B; NOT the baseline, NOT approved) ----
+// Same pools as the baseline, steeper split. D1 500M = 100M participation + 125M
+// points + 275M placement with exponent 4. Cups: `band` is the amount for the round
+// reached (champion, finalist, semi-final, quarter-final, playoff, league phase);
+// every league-phase match also pays `match`: all to the winner, half each on a draw,
+// nothing to the loser. The 72 matches per cup are funded by an equal cut to the flat
+// part every entrant receives, so both cup totals stay exact (360M and 120M).
+export const PRIZES_B=Object.freeze({
+ d1:{participation:100_000_000n,points:125_000_000n,placement:275_000_000n,exponent:4n},
+ cups:{
+  'int-1':{match:1_000_000n,band:[74_600_000n,44_200_000n,28_800_000n,17_100_000n,7_200_000n,1_200_000n]},
+  'int-2':{match:300_000n,band:[25_000_000n,14_800_000n,9_700_000n,5_800_000n,2_500_000n,500_000n]},
+ },
+});
+function domesticB(rows){
+ const d=PRIZES_B.d1,w=(pool,weight)=>C.weighted(pool,rows.map(x=>({id:x.id,rank:x.rank,weight:weight(x)}))).alloc;
+ return [rows.map(x=>({id:x.id,amount:d.participation/16n})),w(d.points,x=>BigInt(x.points)),w(d.placement,x=>BigInt(17-x.rank)**d.exponent)];
+}
+export function cupPrizesB(cup){
+ const {match,band}=PRIZES_B.cups[cup.id];
+ return cup.rows.map(x=>({id:x.id,amount:band[x.band]+match*BigInt(x.leagueWins)+match/2n*BigInt(x.leagueDraws)}));
+}
+// Guaranteed yearly income used by the coverage guard.
+const guaranteed=(division,prizes)=>prizes==='B'&&division===1?PRIZES_B.d1.participation/16n:C.participation(division);
+
 // ---- economy: issuance distribution by season results ----
 // Rewards follow the played season: real table points and final league rank.
-function domesticIssuance(close){
+function domesticIssuance(close,prizes){
  const issue=new Map();
  for(const t of close.domestic){
   const division=Number(t.id.at(-1));
+  if(prizes==='B'&&division===1){for(const x of domesticB(t.rows).flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);continue;}
   const r=C.domesticRewards(division,t.rows.map(x=>({id:x.id,rank:x.rank,points:BigInt(x.points)})));
   const streams=[r.participation,r.points.alloc,r.placement.alloc].map(x=>division===1?scaleStreamD1(x):x); // D1 500M baseline
   for(const x of streams.flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  }
  return issue;
 }
-function cupIssuance(close){
+function cupIssuance(close,prizes){
  const issue=new Map();
- for(const cup of close.cups)for(const x of C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
+ for(const cup of close.cups)for(const x of prizes==='B'?cupPrizesB(cup):C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  return issue;
 }
 
@@ -137,9 +163,9 @@ function cupIssuance(close){
 // O0 = current obligations (this coming season's roster wages), G0 = guaranteed
 // participation; O1/G1 = next-season forecast (static market => same roster wages)
 // plus the S+1 D2 stress input. Returns the C.coverage verdict for the club.
-function clubCoverage(club,division,wageForecast){
- const G0=C.participation(division);
- const G1=C.participation(division)+C.participation(2); // + S+1 D2 stress (nextActive)
+function clubCoverage(club,division,wageForecast,prizes){
+ const G0=guaranteed(division,prizes);
+ const G1=G0+C.participation(2); // + S+1 D2 stress (nextActive)
  const O0=wageForecast,O1=wageForecast;
  const prefixes=[
   {order:0,seasonOffset:0,obligation:O0,guaranteed:G0},
@@ -152,15 +178,21 @@ function clubCoverage(club,division,wageForecast){
 // One free introduction per season (no intro cost); further paid introductions only
 // while the club stays COVERED and can fund the intro cost from currentSpendable.
 const MAX_PAID=4;
-async function academyIntake(state,club,roster,target,seed,allowUpgrades=true){
+async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,prudentUpgrades=false,prizes}={}){
  const added=[];let wageForecast=0n,free=false,extra=0,committed=0n,upgrades=0,spend=0n;
  for(const p of roster)if(p.contract)wageForecast+=BigInt(p.contract.annual);
- const initial=clubCoverage(club,club.division,wageForecast).currentSpendable;
+ const initial=clubCoverage(club,club.division,wageForecast,prizes).currentSpendable;
  // C1 conservative plan: price plus one salary at the tier ceiling and top factor.
  const plan=tier=>BigInt(ECON.academyCosts[tier-1])+C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
+ // Prudent rule (diagnostic arm): cash net of debt, plus three seasons of expected prizes
+ // (mean of the club's last three, or only the guaranteed part before any is known),
+ // must cover the price and three seasons of wages including the new player.
+ const past=club.prizes??[];
+ const expected=past.length?past.reduce((a,b)=>a+b,0n)/BigInt(past.length):guaranteed(club.division,prizes);
+ const prudent=tier=>{const price=BigInt(ECON.academyCosts[tier-1]);return club.cash-club.debt+3n*expected>=price+3n*(wageForecast+plan(tier)-price);};
  while(roster.length+added.length<target&&roster.length+added.length<ECON.physicalCap){
   const own=club.status+1;
-  const canUpgrade=allowUpgrades&&own>1&&extra<MAX_PAID&&plan(own-1)<=clubCoverage(club,club.division,wageForecast).currentSpendable&&committed+plan(own-1)<=initial*80n/100n;
+  const canUpgrade=allowUpgrades&&own>1&&extra<MAX_PAID&&plan(own-1)<=clubCoverage(club,club.division,wageForecast,prizes).currentSpendable&&committed+plan(own-1)<=initial*80n/100n&&(!prudentUpgrades||prudent(own-1));
   const tier=canUpgrade?own-1:own,isFree=!canUpgrade&&!free;
   if(!canUpgrade&&!isFree&&extra>=MAX_PAID)break;
   const cost=isFree?0n:BigInt(ECON.academyCosts[tier-1]);
@@ -181,7 +213,7 @@ async function academyIntake(state,club,roster,target,seed,allowUpgrades=true){
   p.contract={annual,term:3,startSeason:state.season};
   if(isFree)free=true; // one free own-tier introduction per season is always allowed
   else{
-   const cv=clubCoverage(club,club.division,wageForecast+annual);
+   const cv=clubCoverage(club,club.division,wageForecast+annual,prizes);
    if(cv.status!=='COVERED'||cv.currentSpendable<cost){state.nextNumericId--;break;}
    club.cash-=cost;spend+=cost;extra++;committed+=canUpgrade?plan(tier):cost+annual;if(canUpgrade)upgrades++;
   }
@@ -206,8 +238,10 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 }
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
-// allowUpgrades:false is a diagnostic comparison arm (R4 upgrade rule off), not the baseline.
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true}={}){
+// Diagnostic arms, off by default: allowUpgrades:false (R4 upgrade rule off),
+// prudentUpgrades:true (three-season cover for upgrades), prizes:'B' (trial prize curve).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes}={}){
+ if(prizes!==undefined&&prizes!=='B')throw Error('unknown prize curve '+prizes);
  const seed=Number(state0.seed);
  // working copy
  const state={seed,season:1,clubs:state0.clubs.map(c=>({...c,cash:BigInt(c.cash),debt:BigInt(c.debt),held:0n,claims:[]})).filter(c=>c.active),
@@ -234,7 +268,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true}={}
   let intake=0,upgrades=0,academySpend=0n;
   for(const club of state.clubs){
    const roster=rosters.get(club.id)||[];
-   const {added,upgrades:up,spend}=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed,allowUpgrades);
+   const {added,upgrades:up,spend}=await academyIntake(state,club,roster,target.get(club.id)||roster.length,seed,{allowUpgrades,prudentUpgrades,prizes});
    upgrades+=up;academySpend+=spend;
    for(const np of added){state.players.push(np);roster.push(np);}
    rosters.set(club.id,roster);
@@ -252,11 +286,11 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true}={}
   // 5) play the season, then credit its rewards (rights) to cash
   const strengths=new Map(state.clubs.map(c=>[c.id,clubStrength(rosters.get(c.id)||[])/11]));
   const close=await playSeason({seed,season,clubs:state.clubs,cups,strengths});
-  const dom=domesticIssuance(close),cup=cupIssuance(close);
+  const dom=domesticIssuance(close,prizes),cup=cupIssuance(close,prizes);
   let issuance=0n;
   for(const club of state.clubs){
    const got=(dom.get(club.id)||0n)+(cup.get(club.id)||0n);
-   issuance+=got;club.cash+=got;
+   issuance+=got;club.cash+=got;club.prizes=[got,...(club.prizes??[])].slice(0,3);
   }
   // 6) rollover (certified): reclassify carried claims to old, book current wage
   //    obligations as debt, then settle with C.paymentPlan (old-by-due, then current).

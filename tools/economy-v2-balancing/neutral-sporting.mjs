@@ -54,14 +54,14 @@ function cup(r,S,ids){
   }while(pairs.some(([a,b])=>met.has(key(a,b))));
   for(const [h,a] of pairs){met.add(key(h,a));book(t,h,a,match(r,S.get(h),S.get(a),false));}
  }
- const rows=rank(t),pos=new Map(rows.map(x=>[x.id,x.rank])),at=k=>rows[k-1].id,rec=new Map(rows.map(x=>[x.id,x]));
+ const rows=rank(t).map(x=>({...x,leagueWins:x.w,leagueDraws:x.d})),pos=new Map(rows.map(x=>[x.id,x.rank])),at=k=>rows[k-1].id,rec=new Map(rows.map(x=>[x.id,x]));
  const play=(x,y,legs=2,neutral=false)=>{const [a,b]=pos.get(x)<pos.get(y)?[x,y]:[y,x];return tie(r,S,a,b,legs,neutral,rec);};
  const po=[[5,12],[6,11],[7,10],[8,9]].map(([a,b])=>play(at(a),at(b)));
  const qf=[play(at(1),po[3]),play(at(4),po[0]),play(at(2),po[2]),play(at(3),po[1])];
  const sf=[play(qf[0],qf[1]),play(qf[2],qf[3])];
  const champion=play(sf[0],sf[1],1,true);
  const band=id=>id===champion?0:sf.includes(id)?1:qf.includes(id)?2:(pos.get(id)<=4||po.includes(id))?3:pos.get(id)<=12?4:5;
- return {champion,finalists:sf,rows:rows.map(x=>({id:x.id,rank:x.rank,band:band(x.id),wins:x.w,draws:x.d}))};
+ return {champion,finalists:sf,rows:rows.map(x=>({id:x.id,rank:x.rank,band:band(x.id),wins:x.w,draws:x.d,leagueWins:x.leagueWins,leagueDraws:x.leagueDraws}))};
 }
 
 export function openingCups(state0){
