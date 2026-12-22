@@ -223,7 +223,8 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
  return {added,upgrades,spend};
 }
 
-// ---- transfer market (diagnostic arm, off by default; needs prize curve B) ----
+// ---- transfer market: calibration BASELINE (owner decision, 22 Dec 2026; needs prize
+// curve B). Final parameter approval stays in Phase C ----
 // Runs once a season after retirements and before Academy intake.
 // Price: every sale closes inside the low-high range of the shared calculator
 // (economy-v2-standalone/player-price.js: suitability, age, extra roles). MARKET_SLOPE,
@@ -246,7 +247,7 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 // the Academy to refill (one free plus MAX_PAID introductions). Clubs buy one player
 // per turn in a seeded order, largest surplus first, until nobody can trade. A player
 // moves at most once a season.
-// forcedSales (further arm): a club in debt accepts the calculator's low price for any
+// forcedSales (also baseline): a club in debt accepts the calculator's low price for any
 // player it can release, whatever the sporting loss, until its cash plus expected prizes
 // cover its debt and wages for the season; then its normal floor applies again.
 const ROLE_SLOTS=CFG.formation.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map());
@@ -371,12 +372,14 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 }
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
-// Diagnostic arms, off by default: allowUpgrades:false (R4 upgrade rule off),
-// prudentUpgrades:true (three-season cover for upgrades), prizes:'C1-split' (former
-// C1-shaped split of the same pools; the default 'B' is the baseline),
-// transfers:true (transfer market priced with the shared calculator; needs curve B),
-// forcedSales:true (clubs in debt must sell; needs transfers).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=false,forcedSales=false}={}){
+// The defaults are the calibration baseline: prize curve B, the transfer market priced
+// with the shared calculator, and forced sales for clubs in debt.
+// Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
+// (three-season cover for upgrades), forcedSales:false (free market only),
+// transfers:false (static market, which also turns forced sales off) and
+// prizes:'C1-split' (former C1-shaped split of the same pools; static market, because
+// transfer prices are measured on curve B).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers}={}){
  if(forcedSales&&!transfers)throw Error('forced sales need the transfer market');
  if(prizes!=='B'&&prizes!=='C1-split')throw Error('unknown prize curve '+prizes);
  if(transfers&&prizes!=='B')throw Error('transfer prices are measured on prize curve B');
