@@ -36,6 +36,9 @@ async function checkParity(input){
   playerIdentityVersion:'player-identity-v1',
   playerIdentities:[...input.homeRoster,...input.awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};
  assert.deepEqual(actual.eventSummary,projectDirectoryEvents(enriched));
+ assert.deepEqual(actual.recordedTimeline,timeline.events);
+ const {frozenMatchPlayerStatistics}=await import('../backend/src/match-player-statistics.mjs');
+ assert.deepEqual(actual.playerStatistics,frozenMatchPlayerStatistics(enriched));
  assert.equal(Object.hasOwn(actual,'events'),false);
  return actual;
 }
@@ -120,7 +123,8 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
   assert.equal(actual.homeGoals,rh+(eh??0));assert.equal(actual.awayGoals,ra+(ea??0));
   assert.equal(actual.winnerClubId,winner);assert.equal(actual.penalties?.away??null,pa);
   assert.equal(actual.mode,'xi_vs_xi');
-  assert.equal(record.length,8);
+  assert.equal(record.length,10);
+  assert.ok(Array.isArray(record[8])&&record[9].every(s=>atob(s).length===88));
   for(const [index,roster] of [homeRoster,awayRoster].entries()){
    const events=record[7][index],opponent=index===0?awayRoster:homeRoster;
    assert.ok(events.every(([minute,name,kind,id],i)=>minute>=1&&minute<=(eh===null?90:120)&&
@@ -372,3 +376,42 @@ test('DEV directory actors use actual XI identity slots and never leak a synthet
   }
  }
  });
+
+test('DEBUG-SEASON-02: ChampionAwareV1 preserves fixed quotas, opposite-cup swaps and relegated holders',async()=>{
+ const {allocateDebugCupEntrants,debugMatchDataset,createPreviewCupSeasonData}=await import('../tools/dev-standings-preview-data.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
+ const base=debugMatchDataset.cupEntrants[1];
+ const same=allocateDebugCupEntrants(base,[{competitionId:'int-1',championClubId:'IT-4'},{competitionId:'int-2',championClubId:'IT-1'}]);
+ assert.ok(same['int-1'].includes('IT-4')&&same['int-2'].includes('IT-1'));
+ const relegated=allocateDebugCupEntrants(base,[{competitionId:'int-1',championClubId:'IT-32'},{competitionId:'int-2',championClubId:'IT-31'}]);
+ assert.ok(relegated['int-1'].includes('IT-32')&&relegated['int-2'].includes('IT-31'));
+ for(let season=1;season<6;season++)for(const id of ['int-1','int-2']){
+  const winner=createPreviewCupSeasonData(manifest,id,season,56).results.find(r=>r.id==='final').winnerId;
+  assert.ok(debugMatchDataset.cupEntrants[season+1][id].includes(winner));
+  assert.equal(new Set(Object.values(debugMatchDataset.cupEntrants[season+1]).flat()).size,48);
+ }
+});
+test('DEBUG-SEASON-02: protected appearance and event counters reconcile with matches, rankings and player pages',async()=>{
+ const {readDebugMatchDay,readDebugCompetitionStatistics,readDebugPlayerStats,readDebugPlayerMatchPage}=await import('../tools/dev-standings-preview-data.mjs');
+ const progress={season:1,day:56,matchdays:33};
+ let goals=0,assists=0,yellows=0,reds=0,own=0,gameCount=0,actor;
+ for(let day=1;day<=56;day++)for(const m of readDebugMatchDay(1,day,progress).filter(m=>m.competitionId==='IT-1'&&m.status==='completed')){
+  gameCount++;goals+=m.result.homeGoals+m.result.awayGoals;
+  own+=m.recordedTimeline.filter(e=>e.type==='goal'&&e.creation==='own_goal').length;
+  assists+=m.recordedTimeline.filter(e=>e.type==='goal'&&e.assistingPlayerId!==null).length;
+  yellows+=m.recordedTimeline.filter(e=>e.type==='yellow').length;
+  reds+=m.recordedTimeline.filter(e=>e.type==='red').length;
+  actor??=m.playerStatistics.home.players[0].playerId;
+  assert.equal(m.playerStatistics.home.players.length,11);
+ }
+ const stats=readDebugCompetitionStatistics(1,'IT-1',progress),sum=k=>stats.players.reduce((n,p)=>n+p[k],0);
+ assert.equal(stats.overview.matchesPlayed,gameCount);assert.equal(sum('goals')+own,goals);
+ assert.equal(sum('assists'),assists);assert.equal(sum('yellowCards'),yellows);assert.equal(sum('redCards'),reds);
+ assert.equal(sum('appearances'),gameCount*22);
+ assert.equal(readDebugCompetitionStatistics(1,'IT-1',{season:1,day:1,matchdays:0}).players.length,0);
+ assert.equal(readDebugCompetitionStatistics(2,'IT-1',progress).players.length,0);
+ const player=readDebugPlayerStats(actor,progress),page=readDebugPlayerMatchPage(actor,progress);
+ assert.equal(page.total,player.seasons[0].data.total.appearances);
+ assert.ok(page.items.every(m=>m.performance.playerId===actor));
+});

@@ -56,7 +56,12 @@ function debugHtml(bytes,path) {
  // Player detail shells remain byte-identical in public and protected Debug
  // staging: player identity is read-only and Training is an authenticated,
  // authoritative surface, never a simulated sporting projection.
- if(path==='players/_shared/index.html'||path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ if(path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ if(path==='players/_shared/index.html'){
+  const html=bytes.toString('utf8');
+  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected player HTML');
+  return Buffer.from(html.replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+ }
  if(path==='clubs/_shared/index.html'){
   const html=bytes.toString('utf8');
   if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected club HTML');

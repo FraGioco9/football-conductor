@@ -115,6 +115,10 @@
  const context={draftId:params.get('draftId'),index:params.get('index'),returnView:params.get('returnView'),returnGroup:params.get('returnGroup'),returnPage:params.get('returnPage'),returnScroll:params.get('returnScroll'),returnSort:params.get('returnSort'),returnOrder:params.get('returnOrder')};
  const idMatch=!preview&&/^\/players\/([1-9][0-9]*)$/.exec(location.pathname);
  const id=idMatch&&numeric(idMatch[1])?Number(idMatch[1]):null;
+ const reservedDebugId=id>=1000000000000;
+ const protectedDebugPlayer=()=>reservedDebugId&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+ if(reservedDebugId){if(!['stats','matches'].includes(view))view='stats';for(const tab of views)if(!['stats','matches'].includes(tab.dataset.detailView)){tab.hidden=true;tab.disabled=true;}}
+ const debugPlayerSource=async()=>{if(!protectedDebugPlayer()||typeof window.fcDevMatchLoader!=='function')throw Error('not-found');const source=await window.fcDevMatchLoader();if(!protectedDebugPlayer())throw Error('not-found');return source;};
  const validPreview=preview&&draftPattern.test(context.draftId||'')&&numeric(context.index)&&Number(context.index)<=1000
   &&[...params.keys()].every(k=>['draftId','index','returnView','returnGroup','returnPage','returnScroll','returnSort','returnOrder','view','group'].includes(k));
  // Symmetric lanes: stable spacing for compatible primary and secondary positions.
@@ -400,6 +404,7 @@
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
     fetchStats:(number,readSignal)=>{
      const source=globalThis.fcWorldState?.get?.();
+     if(reservedDebugId)return debugPlayerSource().then(data=>data.readDebugPlayerStats(number,data.readDebugMatchProgress(sessionStorage)));
      return source?.source==='dev'?module.projectDebugPlayerStats(number,player,source.current):readPlayerStatistics(number,readSignal);
     }});
    if(view==='stats')await statsController.load();
@@ -432,7 +437,9 @@
     clubCrest:key=>verifiedClubCrest(key,crests),
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
     debugSource:()=>globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true),
+    debugPlayerSource:protectedDebugPlayer,
     fetchMatches:async(number,filters)=>{
+     if(reservedDebugId){const data=await debugPlayerSource();return data.readDebugPlayerMatchPage(number,data.readDebugMatchProgress(sessionStorage),filters);}
      if(globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true))throw Error('Debug individual match evidence unavailable');
      const query=new URLSearchParams();
      if(filters.season!=='all')query.set('season',String(filters.season));
@@ -673,7 +680,7 @@
   // Publish the exact same role-derived defaults to the local fictional renderer.
   // Before profile hydration this stays empty, rather than inventing a position.
   if(!preview){const keys=defaultProgressionKeys(player).join(' ');if(root.dataset.progressionProfileState!==state)root.dataset.progressionProfileState=state;if(root.dataset.progressionDefaultKeys!==keys)root.dataset.progressionDefaultKeys=keys;const supporting=supportingProgressionKeys(player).join(' ');if(root.dataset.progressionSupportingKeys!==supporting)root.dataset.progressionSupportingKeys=supporting;}
-  syncProgression();
+  if(!reservedDebugId)syncProgression();
   syncStatsScoreLabel();
   if(view==='stats')void ensurePlayerStats();else statsController?.render();
   if(view==='matches')void ensurePlayerMatches();else matchesController?.render();
@@ -779,7 +786,7 @@
   try{
    if(preview&&!validPreview)throw Error('expired');
    if(!preview&&(!id||[...new URLSearchParams(location.search).keys()].some(k=>!['view','group',...(view==='progression'?['period','season','attributes']:[])].includes(k))))throw Error('not-found');
-   const response=preview?{player:await authorizedDraft()}:await (async()=>{
+   const response=reservedDebugId?await (async()=>{const source=await debugPlayerSource();const p=source.readDebugPlayerProfile(id);if(!p)throw Error('not-found');return {player:{...p,clubKey:p.clubId,display_name:p.display_name,secondary_positions:[],attributes:{}}};})():preview?{player:await authorizedDraft()}:await (async()=>{
     // Acquire the shared world before the initial public profile GET on every
     // detail view, so Overview can reuse the same verified profile.
     // The app owns the world request; importing its adapter does not start another read.
@@ -841,7 +848,7 @@
  }
  function setView(next){
   if(!active())return;
-  if(!['overview','info',...(preview?[]:['contract','stats','matches','history','progression'])].includes(next)||next===view)return;
+  if(reservedDebugId&&!['stats','matches'].includes(next)||!['overview','info',...(preview?[]:['contract','stats','matches','history','progression'])].includes(next)||next===view)return;
   view=next;
   const url=new URL(location.href);
   syncViewParam(url,next);
@@ -867,9 +874,9 @@
   if(url.pathname+url.search+url.hash!==current)
    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
  }
- window.addEventListener('popstate',()=>{if(!active())return;view=new URLSearchParams(location.search).get('view')==='info'?'info':(!preview&&new URLSearchParams(location.search).get('view')==='contract'?'contract':!preview&&new URLSearchParams(location.search).get('view')==='stats'?'stats':!preview&&new URLSearchParams(location.search).get('view')==='matches'?'matches':!preview&&new URLSearchParams(location.search).get('view')==='history'?'history':!preview&&new URLSearchParams(location.search).get('view')==='progression'?'progression':'overview');normalizeViewUrl();render();},{signal});
+ window.addEventListener('popstate',()=>{if(!active())return;view=new URLSearchParams(location.search).get('view')==='info'?'info':(!preview&&new URLSearchParams(location.search).get('view')==='contract'?'contract':!preview&&new URLSearchParams(location.search).get('view')==='stats'?'stats':!preview&&new URLSearchParams(location.search).get('view')==='matches'?'matches':!preview&&new URLSearchParams(location.search).get('view')==='history'?'history':!preview&&new URLSearchParams(location.search).get('view')==='progression'?'progression':'overview');if(reservedDebugId&&!['stats','matches'].includes(view))view='stats';normalizeViewUrl();render();},{signal});
  const invalidateProfileLease=()=>{profileFence++;profileWorldLease=null;};
- window.addEventListener('fc:source-change',invalidateProfileLease,{signal});
+ window.addEventListener('fc:source-change',()=>{invalidateProfileLease();if(reservedDebugId)void load();},{signal});
  window.addEventListener('fc:world-invalidated',()=>{invalidateProfileLease();if(!preview)invalidateStats();},{signal});
  window.addEventListener('pageshow',e=>{if(e.persisted){invalidateProfileLease();if(active()&&!preview)invalidateStats();}if(active()&&e.persisted&&(preview||view==='contract'||view==='overview'||view==='progression'))void load();},{signal});
  const observer=new MutationObserver(render);

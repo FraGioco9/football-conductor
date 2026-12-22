@@ -427,7 +427,7 @@
   for(const side of ['home','away']){
    const list=find('[data-match-lineup="'+side+'"] .app-match-lineup-rows');
    if(!list)return;
-   const source=data?.status==='completed'&&data?.provenance?.receiptHash
+   const source=data?.status==='completed'&&(data?.provenance?.receiptHash||debugAtMount&&validDebugMatch(data))
     ?matchStatistics?.statistics?.[side]:null;
    // Frozen V2 statistics include substitute appearances as well as starters.
    // Preserve the eleven-row XI without replacing starters with substitutes.
@@ -471,7 +471,7 @@
     const player=document.createElement('a');player.className='app-match-lineup-player';
     player.textContent=typeof starter.name==='string'&&starter.name.trim()?starter.name:tr.player+' #'+starter.playerId;
     if(starter.nationality)player.title=starter.nationality;
-    player.href=href('/players/'+starter.playerId);
+    player.href=href('/players/'+starter.playerId+(debugAtMount?'?view=stats':''));
     player.target='_blank';player.rel='noopener noreferrer';
     nameBox.append(player);
     const vote=document.createElement('span');vote.className='app-match-lineup-rating';
@@ -730,7 +730,7 @@
    if(!validContext(context,item))throw Error('Invalid Debug context');
    clubs={clubs:context.clubs};competitions={competitions:context.competitions};
    themeResolver=theme.resolveBroadcastEliteTheme;broadcastState=theme.broadcastEliteState;
-   broadcastDismissals=theme.broadcastEliteDismissals;data=item;errorKind=null;
+   broadcastDismissals=theme.broadcastEliteDismissals;data=item;matchStatistics=item.playerStatistics?{statistics:item.playerStatistics,provenance:{kind:'fictional'}}:null;errorKind=null;
    const feedback=find('[data-match-feedback]');if(feedback)feedback.hidden=true;
    render();
   }catch{if(active()&&debugMode()&&ticket===debugEpoch){data=null;clearDebugPresentation();errorKind='error';render();}}

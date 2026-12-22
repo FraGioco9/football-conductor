@@ -14,7 +14,7 @@
   if(record[key]===undefined||record[key]===null||!Number.isSafeInteger(clubMatches)||clubMatches<1)return false;
   const halfGames=Math.ceil(clubMatches*0.5),halfMinutes=clubMatches*90*0.5;
   if(key==='mvpAwards')return record.mvpAwards>=1&&record.mvpAwards<=record.mvpCoveredAppearances&&record.mvpCoveredAppearances<=record.appearances;
-  if(key==='goals'||key==='assists')return record[key]>=1;
+  if(key==='goals'||key==='assists'||key==='yellowCards'||key==='redCards')return record[key]>=1;
   if(key==='averageRating')return record.ratedAppearances>=halfGames;
   if(key==='cleanSheets')return record.cleanSheets>=1&&record.appearances>=halfGames;
   if(key==='goalsAssistsPer90')return count(record.goals)&&count(record.assists)&&record.goals+record.assists>=1&&record.minutes>=clubMatches*90*0.4;
@@ -128,7 +128,7 @@
    playerIds.add(identity);
    for(const [key] of players)if(player[key]!==undefined&&player[key]!==null&&
     (['averageRating','goalsAssistsPer90'].includes(key)?!finite(player[key])||player[key]<0:!count(player[key])))throw Error('Invalid player metric');
-   for(const metric of ['yellowCards','subAppearances','ratedAppearances'])if(player[metric]!==undefined&&player[metric]!==null&&!count(player[metric]))throw Error('Invalid player tiebreaker');
+   for(const metric of ['yellowCards','redCards','subAppearances','ratedAppearances'])if(player[metric]!==undefined&&player[metric]!==null&&!count(player[metric]))throw Error('Invalid player tiebreaker');
    if(!count(player.goals)||!count(player.starts)||!count(player.minutes))throw Error('Missing player counter');
    if(player.averageRating!==undefined&&player.averageRating!==null&&(!count(player.ratedAppearances)||player.ratedAppearances<1||player.ratedAppearances>player.appearances||player.averageRating<4||player.averageRating>10))throw Error('Invalid rating coverage');
    if(player.starts>player.appearances||player.minutes<player.appearances||player.minutes>120*player.appearances)throw Error('Invalid player participation');
@@ -163,6 +163,7 @@
    const clubRoute=window.fcRoutesRegistry.buildRoute({kind:'club',country:match[1].toLowerCase(),id:match[2],view:'overview'});
    const name=create('a',player?(record.name??'#'+record.playerId):record.clubName,'fc-dev-stats-team-name app-world-standing-club-link');
    name.href=player?window.fcRoutesRegistry.buildRoute({kind:'player',id:record.playerId}):clubRoute;
+   if(player&&record.playerId>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true)name.href='/players/'+record.playerId+'?view=stats';
    if(player){
     const portrait=create('span',undefined,'fc-dev-stats-player-portrait');
     // Only the player name is interactive.
@@ -172,7 +173,8 @@
     photo.onload=()=>{portrait.dataset.portraitState='ready'};
     photo.onerror=()=>{portrait.dataset.portraitState='missing';photo.removeAttribute('src')};
     // Generic persistent-ID paths: no player-specific crop rules or asset list.
-    photo.src='/assets/players/portraits/'+record.playerId+'.webp';portrait.append(photo);
+    if(record.playerId>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true){portrait.dataset.portraitState='missing';}
+    else{photo.src='/assets/players/portraits/'+record.playerId+'.webp';portrait.append(photo);}
     const label=create('span',undefined,'fc-dev-stats-player-label');
     const clubLabel=create('a',club.primaryName,'fc-dev-stats-club-link');
     clubLabel.href=clubRoute;
@@ -258,7 +260,7 @@
    }else{
     const player=view==='players',section=create('section',undefined,'fc-dev-stats-section'),grid=create('div',undefined,'fc-dev-stats-leader-grid');
     const playedByClub=player?new Map((stats?.teams||[]).map(team=>[team.clubKey,team.mp])):null;
-    for(const [key,labelKey,label,ascending=false] of player?players:teams){
+    for(const [key,labelKey,label,ascending=false] of player?(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true?[...players,['yellowCards','statsDevYellowCards','Yellow cards'],['redCards','statsDevRedCards','Red cards']]:players):teams){
      const card=create('section',undefined,'app-competition-stat-card '+(player?'app-competition-stat-card--compact':'app-competition-stat-card--fluid')+' fc-dev-stats-leader-card'+(player?'':' fc-dev-stats-team-card'));
      card.append(localized('h4',labelKey,label,'app-competition-stat-label fc-dev-stats-leader-title'));
      const records=[...(stats?.[player?'players':'teams']||[])].filter(record=>player?eligible(key,record,playedByClub.get(record.clubKey)):record[key]!==undefined&&record[key]!==null).sort((a,b)=>compareRank(a,b,key,player,ascending)||compareIdentity(a,b,player));

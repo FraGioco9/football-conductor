@@ -88,10 +88,11 @@
  function render({selected,historySnapshot,language='en',recordPeriod='season',ordinal,index}){
   const w=words[language]||words.en,clubKey=selected.countryId+'-'+selected.clubId;
   const scope=recordPeriod==='verified'?'verified':'season';
-  const valid=historySnapshot?.source==='authoritative'&&historySnapshot.clubKey===clubKey&&
+  const debug=historySnapshot?.source==='dev'&&historySnapshot.provenance?.kind==='fictional'&&historySnapshot.provenance?.sourceRef==='dev-fictional-preview'&&historySnapshot.provenance?.approved===false;
+  const valid=(historySnapshot?.source==='authoritative'||debug)&&historySnapshot.clubKey===clubKey&&
    ['complete','empty'].includes(historySnapshot.coverage)&&Array.isArray(historySnapshot.seasons)&&
-   Number.isInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber<=2;
-  const unavailable=historySnapshot?.source==='unavailable'||historySnapshot?.source==='dev';
+   (debug?Number.isInteger(historySnapshot.currentSeason)&&historySnapshot.currentSeason<=6:Number.isInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber<=2);
+  const unavailable=historySnapshot?.source==='unavailable'||historySnapshot?.source==='dev'&&!debug;
   const label=key=>'<span data-record-label="'+key+'">'+escape(w[key])+'</span>';
   const loading=!valid&&!unavailable;
   const controls='<div class="app-history-record-controls">'+[['season','season'],['verified','allTime']].map(([id,key])=>
@@ -100,7 +101,7 @@
   if(loading)return '<section class="club-records" data-record-period="'+scope+'" aria-busy="true">'+controls+'</section>';
   // S0-27/S0-28: collapse both verified empty inaugural record scopes.
   const world=historySnapshot?.world;
-  const compactPreseason=valid&&historySnapshot.coverage==='empty'&&
+  const compactPreseason=valid&&!debug&&historySnapshot.coverage==='empty'&&
    (world.seasonNumber===0&&world.day===0&&world.phase==='unstarted'||
     world.seasonNumber===1&&['preparing','active'].includes(world.phase))&&
    historySnapshot.seasons.every(s=>Array.isArray(s.memberships)&&s.memberships.every(m=>m.stats?.played===0))&&
@@ -108,7 +109,7 @@
   if(compactPreseason)return '<section class="club-records" data-record-period="'+scope+'" aria-busy="false">'+controls+
    '<p class="club-records-note club-records-preseason" role="status">'+escape(w.noMatches)+'</p></section>';
   const data=select(valid?historySnapshot.seasons:[],scope);
-  const note=valid&&historySnapshot.coverage==='empty'?w.noMatches:'';
+  const note=debug?'Debug — '+(historySnapshot.coverage==='empty'?w.noMatches:''):valid&&historySnapshot.coverage==='empty'?w.noMatches:'';
   const historyHref=season=>selected.base+'/history#club-history-season-'+season;
   const playerStatsHref=(id,season)=>'/players/'+id+'?view=stats'+(season?'#player-stats-season-'+season:'');
   const standingsHref=source=>'/competitions/'+source.division.toLowerCase()+'/standings?season='+source.season;
