@@ -12,7 +12,8 @@ export const DEBUG_SEASON_BOOTSTRAP='<script>'+'document.documentElement.dataset
 // Loader is installed only by protected HTML; the public match pages have no Debug data URL.
 export const DEBUG_MATCH_BOOTSTRAP='<script>'+ 
  'if(window.fcDebugEnabled===true)document.documentElement.dataset.fcDebugMatch="true";'+
- 'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");</script>';
+ 'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");'+
+ 'window.fcDevMatchRosterLoader=async()=>{if(window.fcDebugEnabled!==true)return null;const r=await fetch("/api/dev/match-players",{credentials:"omit",cache:"no-store"});return r.ok?r.json():null};</script>';
 const MANIFEST="__fc_dev__/artifact-manifest.json";
 // Injected only into DEV responses/artifacts, before the body can paint.
 export const DEBUG_FIRST_PAINT="<style>html[data-fc-debug-pending=\"true\"] .app-world-standings{visibility:hidden}</style><script>"+"(()=>{let timer;const release=()=>{delete document.documentElement.dataset.fcDebugPending;clearTimeout(timer)};window.fcDebugFirstPaintRelease=release;try{if(sessionStorage.getItem('football-conductor:debug-enabled')==='on'&&/^\\/competitions\\/(?:it|eng|es|de|fr|pt|nl|br)-[12](?:\\/(?:index\\.html)?)?$/.test(location.pathname)){document.documentElement.dataset.fcDebugPending=\"true\";timer=setTimeout(release,10000)}}catch{release()}})();</script>";

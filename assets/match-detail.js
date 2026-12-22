@@ -318,7 +318,7 @@
   write('[data-match-overview="stadium"]',data?(publishedStadium(data.venue)||homeStadium||(isNeutral?tr.neutralVenue:'')):'');
   const resolution=data?verifiedResolution(data,tr):'';
   write('[data-match-overview="status"]',data?(tr.statusNames[data.status]||'')+
-   (resolution?' · '+resolution:'')+(debugAtMount?' · Debug':''):'');
+   (resolution?' · '+resolution:''):'');
   const awardSlot=find('[data-match-overview="mvp"]');
   if(awardSlot){
    awardSlot.replaceChildren();
@@ -494,7 +494,7 @@
   if(status){
    status.textContent=errorKind?'UNAVAILABLE':data?state.status:'';
    const description=data?(tr.statusNames[data.status]||'')+(verifiedResolution(data,tr)?' · '+verifiedResolution(data,tr):''):errorKind?tr.error:'';
-   if(description)status.setAttribute('aria-label',description+(debugAtMount?' · Debug':''));
+   if(description)status.setAttribute('aria-label',description);
    else status.removeAttribute('aria-label');
   }
   const score=find('[data-v7-score]');

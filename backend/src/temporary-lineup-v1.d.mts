@@ -27,7 +27,7 @@ export interface LineupMatchResultV1 {
  mvpVersion?:'match-mvp-v1';
  mvp?:import('./match-mvp-v1.mjs').FrozenMatchMvpV1;
  /** New match-only event evidence; absent from immutable legacy receipts. */
- eventModelVersion?:'lineup-events-v1';
+ eventModelVersion?:'lineup-events-v1'|'lineup-events-v2';
  playerIdentityVersion?:'player-identity-v1';
  playerIdentities?:Array<{playerId:number;name:string|null;nationality:string|null}>;
  mode:'xi_vs_xi'|'xi_vs_fallback'|'fallback_vs_xi'|'fallback_vs_fallback';

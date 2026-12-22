@@ -153,19 +153,24 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const devOperator=raw==='/api/dev/operator'&&localClient&&!shared&&!lanEnabled&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787'&&
   typeof operatorSource==='string'&&/^[a-f0-9]{40}$/.test(operatorSource);
+ // A single read-only DEV XI snapshot; never forward to a remote/shared proxy
+ // or LAN peer. Preserve the exact app loopback origin for Worker verification.
+ const devMatchPlayers=raw==='/api/dev/match-players'&&localClient&&!shared&&
+  req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
  // Local delivery inbox is not a shared Preview browser route.
  const inbox=!shared&&raw==='/api/dev/inbox';
  const training=isTrainingTransportPath(raw);
  const player=raw.startsWith('/api/account/')||training;
  const clubRoleMethod=accountClubRoleMethod(raw);
+ if(devMatchPlayers&&req.headers.origin!==undefined&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  if(player&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return reply(res,403,'forbidden');
- const method=anonymousRead||inbox?'GET':devOperator?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
+ const method=anonymousRead||inbox?'GET':devMatchPlayers?'GET':devOperator?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
  if(!method)return reply(res,404,'not_found');
  if(method==='GET|POST'?!['GET','POST'].includes(req.method):req.method!==method)return reply(res,405,'method_not_allowed');
  if((clubRoleMethod||training)&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  const chunks=[];let length=0;
  try{for await(const chunk of req){length+=chunk.length;if(length>(devOperator?DEV_OPERATOR_MAX_BYTES:raw==='/api/admin/support'?800*1024:training?256*1024:4096))return reply(res,413,'request_too_large');chunks.push(chunk)}}catch{return reply(res,400,'invalid_request')}
- const headers={};for(const key of anonymousRead?[]:['origin','content-type','cookie','x-csrf-token','idempotency-key','accept'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
+ const headers={};for(const key of anonymousRead||devMatchPlayers?[]:['origin','content-type','cookie','x-csrf-token','idempotency-key','accept'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
  const playerReplay=!anonymousRead&&localClient&&req.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(raw);
  if(playerReplay&&req.headers['x-fc-player-replay-version']!==undefined){
   const value=req.headers['x-fc-player-replay-version'];
@@ -173,9 +178,9 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  }
  // Preserve the validated external loopback host for the Worker's exact-origin check.
  if(!publicRead)headers.host=req.headers.host;
- const body=Buffer.concat(chunks);if(anonymousRead&&body.length)return reply(res,400,'invalid_request');
+ const body=Buffer.concat(chunks);if((anonymousRead||devMatchPlayers)&&body.length)return reply(res,400,'invalid_request');
  if(shared)return proxySharedNonproduction(req,res,{target,path:raw,body,publicRead:anonymousRead,send});
- const maxResponseBytes=devOperator?DEV_OPERATOR_MAX_BYTES:protectedResponseLimit(raw,anonymousRead);
+ const maxResponseBytes=devOperator?DEV_OPERATOR_MAX_BYTES:devMatchPlayers?1024*1024:protectedResponseLimit(raw,anonymousRead);
  if(body.length)headers['content-length']=body.length;
  return new Promise(resolve=>{
   // Internal transport dependency for isolated tests; target admission above is unchanged.
@@ -187,9 +192,9 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(!response.complete||bytes>maxResponseBytes){resolve(reply(res,503,'admin_unavailable'));return}
     if(response.statusCode>=300&&response.statusCode<400){resolve(reply(res,503,'admin_unavailable'));return}
     const out={'Content-Type':inbox&&response.headers['content-type']?.startsWith('text/html')?'text/html; charset=utf-8':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-    if(inboxMethod||clubRoleMethod||training||playerReplay)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
+    if(inboxMethod||clubRoleMethod||training||playerReplay||devMatchPlayers)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
     if(inbox&&response.headers['content-security-policy'])out['Content-Security-Policy']=response.headers['content-security-policy'];
-    for(const key of anonymousRead?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
+    for(const key of anonymousRead||devMatchPlayers?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
     if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];
     if(singlePlayer){
      const canonical=response.headers['x-fc-cc-denomination'];

@@ -4,7 +4,7 @@
 import {ATTRIBUTES} from './players-generator-core.mjs';
 import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {simulateMatchV1,attachTestRatingsV1,buildCandidateMatchReceiptV1,LINEUP_SIMULATOR_VERSION} from './temporary-lineup-v1.mjs';
-import {planRecordedMatchTimelineV1} from './match-recorded-events-v1.mjs';
+import {planRecordedMatchTimelineV2} from './match-recorded-events-v1.mjs';
 import {sealMatchMvpV1} from './match-mvp-v1.mjs';
 import {resolvePublishedKnockoutV1} from './match-knockout-binding-v1.mjs';
 
@@ -126,7 +126,7 @@ export async function planMatchSimulationReceiptV1(db,{match,world,seed,context,
  // Score/ET/shootout stay under the ONE canonical temporary-lineup-v1 authority.
  // Official events are computed once from the frozen source roster BEFORE the
  // receipt is atomically persisted, never on a public read or replay.
- const timeline=await planRecordedMatchTimelineV1({result:score,
+ const timeline=await planRecordedMatchTimelineV2({result:score,
   homeRoster:snapshot.homeRoster,awayRoster:snapshot.awayRoster});
  const outcome=attachTestRatingsV1({...score,...timeline,
   home:{...score.home,...timeline.home},away:{...score.away,...timeline.away}});

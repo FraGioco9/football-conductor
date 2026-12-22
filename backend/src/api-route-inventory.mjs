@@ -737,6 +737,11 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
     "policy": "explicit local mode only; not a shared Preview browser route"
   },
   {
+    "path": "/api/dev/match-players",
+    "method": "GET",
+    "policy": "read-only player XI identity snapshot; verified local or DEV/Preview pool only; never Production/LAN proxy"
+  },
+  {
     "path": "/api/dev/operator",
     "method": "GET|POST",
     "policy": "special local shared-D1 operator source only; never LAN/shared proxy"

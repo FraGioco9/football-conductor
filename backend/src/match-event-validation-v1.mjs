@@ -1,8 +1,10 @@
 /** #690 — independent, read-only validation of v2 frozen event evidence.
  * No calls to current affiliations, wall clock, RNG or simulation. Throws closed.
- * Must run only for eventModelVersion === lineup-events-v1; never retrofit v1.
+ * Accepts the two explicitly versioned recorded timelines; never retrofit legacy unrecorded results.
  */
 export const VERIFIED_EVENT_MODEL_VERSION='lineup-events-v1';
+export const VERIFIED_EVENT_MODEL_VERSION_V2='lineup-events-v2';
+export const isRecordedMatchEventVersion=version=>version===VERIFIED_EVENT_MODEL_VERSION||version===VERIFIED_EVENT_MODEL_VERSION_V2;
 const valid=id=>Number.isSafeInteger(id)&&id>0;
 const reject=reason=>{throw new TypeError('Invalid frozen match events: '+reason)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -86,8 +88,9 @@ function finish(state,record,duration){
  * A valid digest does not excuse fabricated player participation.
  */
 export function validateRecordedMatchTimelineV1(result){
- if(result?.eventModelVersion!==VERIFIED_EVENT_MODEL_VERSION||
+ if(!isRecordedMatchEventVersion(result?.eventModelVersion)||
   !result.home||!result.away||!Array.isArray(result.events))reject('event schema');
+ const extended=result.eventModelVersion===VERIFIED_EVENT_MODEL_VERSION_V2;
  const duration=result.extraTime===null?90:120;
  const states={home:startSide(result.home,duration),away:startSide(result.away,duration)};
  const all=new Set();
@@ -184,9 +187,12 @@ export function validateRecordedMatchTimelineV1(result){
     from:event.fromPlayerId,to:event.toPlayerId});
    pendingGlobal={side:name,minute:event.minute,type:'goal',goalId:event.goalId};
   }else if(event.type==='goal'){
-   if(!on(event.playerId)||typeof event.goalId!=='string'||
+   const ownGoal=extended&&event.creation==='own_goal';
+   const opponent=states[name==='home'?'away':'home'];
+   const actorValid=ownGoal?(!opponent.fallback&&valid(event.playerId)&&opponent.on.has(event.playerId)):on(event.playerId);
+   if(!actorValid||typeof event.goalId!=='string'||
     !event.goalId.startsWith(name+':')||
-    !['open_play_solo','open_play_pass'].includes(event.creation))
+    !(extended?['open_play_solo','open_play_pass','penalty','own_goal']:['open_play_solo','open_play_pass']).includes(event.creation))
     reject('goal scorer/creation');
    if(goalIds.has(event.goalId))reject('duplicate goal ID');goalIds.add(event.goalId);
    const pending=state.pending.get(event.goalId);
@@ -196,7 +202,8 @@ export function validateRecordedMatchTimelineV1(result){
     state.people.get(pending.from).assists++;
     state.pending.delete(event.goalId);
    }else if(event.assistingPlayerId!==null||pending)reject('solo goal assist');
-   state.people.get(event.playerId).goals++;goals[side]++;
+   if(!ownGoal)state.people.get(event.playerId).goals++;
+   goals[side]++;
    if(event.period==='regulation')regGoals[side]++;
    else etGoals[side]++;
   }else reject('unknown match event');

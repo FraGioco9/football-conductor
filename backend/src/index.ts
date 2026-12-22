@@ -22,7 +22,7 @@ import {parsePublicProgressionQuery} from './public-progression-contract.ts';
 import {readProgressionSnapshot} from './public-progression-snapshot.ts';
 import {projectPublicProgression} from './public-progression-projection.ts';
 import {readPublicPlayerStatsLineupV1,readPublicPlayerMatchesLineupV1} from './public-sporting-read-lineup-v1.ts';
-import {readPublicClubRoster,readPublicClubRosterContracts} from './public-club-roster-read.ts';
+import {readPublicClubRoster,readPublicClubRosterContracts,readDevMatchPlayerSlots} from './public-club-roster-read.ts';
 import {readPublicMatchLineupV1 as readPublicMatch,readPublicMatchStatisticsV1,readPublicMatchEventsV1,readPublishedCompetitionMatchesLineupV1 as readPublishedCompetitionMatches,readPublishedClubFixturesBeforeCalendarLineupV1 as readPublishedClubFixturesBeforeCalendar} from './public-match-read-lineup-v1.ts';
 import {parsePublicPlayerQuery} from './public-players-filters.mjs';
 import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery} from './public-match-query.mjs';
@@ -54,6 +54,19 @@ export default {
         const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
         return json(200,{schemaVersion:1,pool:'dev-preview',origin:c.origin,sharedWorld:true,separateSignIn:true});
       }catch{return json(503,{error:{code:'environment_unavailable'}})}
+    }
+    if(url.pathname==='/api/dev/match-players'){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{
+        if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(503,'environment_unavailable');
+        const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
+        if(request.headers.get('Origin')&&request.headers.get('Origin')!==c.origin)return json(403,{error:{code:'forbidden'}});
+        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB)));
+      }catch(error){
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
+        return json(503,{error:{code:'roster_unavailable'}});
+      }
     }
     // D13 is a club resource, but it is private; dispatch before public reads.
     if(trainingRoute(url.pathname))return handlePlayer(request,env);

@@ -32,7 +32,7 @@ test('CONFIG-PARITY: canonical DEV scores, tables and brackets replay identical 
  const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
  assert.equal(hash(records),hash(independentlyGenerated));
  assert.equal(data.debugMatchDataset.simulator,'temporary-lineup-v1');
- assert.equal(data.debugMatchDataset.rosterMode,'fallback_vs_fallback');
+ assert.equal(data.debugMatchDataset.rosterMode,'xi_vs_xi');
 });
 
 test('CONFIG-DEV: configured semifinal ranks drive participants without tier inference',async()=>{
