@@ -11,8 +11,9 @@ import {join,extname} from 'node:path';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {repositoryRoot,stagePublicArtifact,publicRequestFile} from '../tools/publication-guard.mjs';
+import {embedCanonicalDebugDataset} from '../tools/dev-match-dataset-build.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
-import {createPreviewStandings} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewClubFixtures,createPreviewStandings,previewClubDivision,previewSeasonDivision} from '../tools/dev-standings-preview-data.mjs';
 if(process.env.FA_CLUB_QA_DIR!==undefined)throw Error('Retired screenshot setting; use FC_CLUB_QA_DIR');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 const chrome=()=>{
@@ -85,6 +86,8 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
   }catch{res.writeHead(404);res.end()}
  });
  const router=createPreviewServer();let devManifestDelay=0;
+ // Build the protected dataset once before the browser waits start; a cold build outlasts them.
+ embedCanonicalDebugDataset(readFileSync(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
  const devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';if(devManifestDelay&&req.url==='/competitions/_shared/manifest.json')setTimeout(()=>router.emit('request',req,res),devManifestDelay);else router.emit('request',req,res)});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  devServer.listen(0,'127.0.0.1');await once(devServer,'listening');
@@ -1704,7 +1707,7 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
      await run("document.querySelector('.club-competition-next a').blur()");
      assert.equal(await run(fixtureDecoration),'none','Blur clears the keyboard underline');
      const fixtureText=await run("document.querySelector('.club-competition-next a').textContent");
-     for(const id of [upcoming.homeId,upcoming.awayId])assert.ok(fixtureText.includes(division.clubs.find(c=>c.clubId===id).primaryName));
+     for(const id of [upcoming.homeId,upcoming.awayId])assert.ok(fixtureText.includes(previewSeasonDivision(division,2).clubs.find(c=>c.clubId===id).primaryName));
      assert.equal(await run("(()=>{const root=document.querySelector('.fc-shell-content-scroll');return root.scrollWidth<=root.clientWidth+1})()"),true,'Live Competition summary fits at '+width);
      await run("document.querySelector('.club-competition-match-name').textContent='Ausgeschieden in der Qualifikationsrunde gegen Sportgemeinschaft Reinickendorf'");
      const beforeTransition=await run("(()=>{const panel=document.querySelector('.club-competition').getBoundingClientRect(),layout=document.querySelector('.club-overview-layout').getBoundingClientRect();return {height:panel.height,offset:panel.top-layout.top}})()");
@@ -1740,16 +1743,18 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     await wait("document.querySelector('.club-competition-next a')?.getAttribute('href').includes('matchday=')");
     assert.equal(await run("document.querySelector('.club-competition-context')"),null,'No Season/Preview caption in DEV');
     await run("(()=>{const control=document.querySelector('[data-dev-control=world-day-number]');control.value='28';control.dispatchEvent(new Event('change',{bubbles:true}))})()");
-    const advanced=createPreviewStandings(division,16,3),advancedIndex=advanced.rows.findIndex(r=>r.club.clubId===1);
-    await wait("document.querySelector('.club-competition-next a')?.getAttribute('href')==='/competitions/it-1/fixtures?matchday=17'");
+    // Club 1 is relegated after season 2, so season 3 is played in the second division.
+    const seasonThree=previewClubDivision(division,1,3);assert.equal(seasonThree.id,'IT-2');
+    const advanced=createPreviewStandings(seasonThree,16,3),advancedIndex=advanced.rows.findIndex(r=>r.club.clubId===1);
+    await wait("document.querySelector('.club-competition-next a')?.getAttribute('href')==='/competitions/it-2/fixtures?matchday=17'");
     assert.equal(await run("document.querySelector('[data-club-position]').textContent"),englishOrdinal(advancedIndex+1));
-    assert.equal(await run("document.querySelector('.club-competition-next a').getAttribute('href')"),'/competitions/it-1/fixtures?matchday=17');
-    assert.equal(await run("document.querySelector('.club-competition-name a').getAttribute('href')"),'/competitions/it-1/standings');
+    assert.equal(await run("document.querySelector('.club-competition-next a').getAttribute('href')"),'/competitions/it-2/fixtures?matchday=17');
+    assert.equal(await run("document.querySelector('.club-competition-name a').getAttribute('href')"),'/competitions/it-2/standings');
     await run("document.querySelector('.club-competition-name a').click()");
-    await wait("location.pathname==='/competitions/it-1/standings'&&window.fcCompetitionContext?.selectedSeason===3&&window.fcCompetitionContext?.seasonData?.season===3&&document.documentElement.dataset.fcStandingsLoading==='false'");
+    await wait("location.pathname==='/competitions/it-2/standings'&&window.fcCompetitionContext?.selectedSeason===3&&window.fcCompetitionContext?.seasonData?.season===3&&document.documentElement.dataset.fcStandingsLoading==='false'");
     assert.deepEqual(await run("[...document.querySelectorAll('#app-standings-body tr[data-world-club]')].map(row=>[row.dataset.worldClub,Number(row.children[9].textContent)])"),advanced.rows.map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]),'Club -> Standings preserves the displayed season and full table');
     await visit('/clubs/it/1/overview',devOrigin);
-    await wait("document.querySelector('.club-competition-name a')?.getAttribute('href')==='/competitions/it-1/standings'");
+    await wait("document.querySelector('.club-competition-name a')?.getAttribute('href')==='/competitions/it-2/standings'");
     await run("document.querySelector('[data-dev-control=reset-global]').click()");
     await wait("document.querySelector('.club-competition-next a')===null&&[...document.querySelectorAll('[data-club-position]')].every(el=>el.textContent==='—')");
     assert.equal(await run("[...document.querySelectorAll('[data-club-position]')].every(el=>el.textContent==='—')"),true,'Reset cannot leave a fabricated club position');
@@ -2181,22 +2186,25 @@ test('CLUB-FIXTURES browser: canonical reads, delayed tabs, controls, responsive
   assert.deepEqual(await run('window.__errors'),[]);
   useDev=true;
   const devSetup=season=>"sessionStorage.setItem('football-conductor:debug-enabled','on');sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','"+season+"');sessionStorage.setItem('football-conductor:standings-dev-matchdays','4');sessionStorage.setItem('football-conductor:calendar-dev-world-day','16');";
+  // The page lists the club's cup ties too, so expect the exact protected schedule.
+  const devManifest=JSON.parse(readFileSync(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
+  const devRows=season=>createPreviewClubFixtures(devManifest.divisions.find(d=>d.id==='IT-1'),1,{season,day:16,matchdays:4},season,16,devManifest).rows.length;
   let devBootstrap=await cmd('Page.addScriptToEvaluateOnNewDocument',{source:devSetup(1)});
-  await visit();await wait("window.fcWorldState?.get?.().source==='dev'&&document.querySelectorAll('[data-club-fixture-id]').length===30");
+  await visit();await wait("window.fcWorldState?.get?.().source==='dev'&&document.querySelectorAll('[data-club-fixture-id]').length==="+devRows(1));
   assert.equal(await run("document.querySelector('.club-fixtures').dataset.clubFixturesSource"),'dev');
   // Bound the old feedback loop so the regression fails without hanging Chrome.
   await run("window.__fixtureRequests=0;window.__nativeDispatch=window.dispatchEvent.bind(window);window.dispatchEvent=e=>{if(e.type==='fc:club-fixtures-selection'&&++window.__fixtureRequests>8)return true;return window.__nativeDispatch(e)};document.querySelector('.club-tabs a[href$=\"/history\"]').click()");
   await delay(150);
   assert.equal(await run('window.__fixtureRequests<=1'),true,'History redraw must not request Fixtures repeatedly');
-  await run("document.querySelector('.club-tabs a[href*=\"/fixtures\"]').click()");await wait("document.querySelectorAll('[data-club-fixture-id]').length===30");
+  await run("document.querySelector('.club-tabs a[href*=\"/fixtures\"]').click()");await wait("document.querySelectorAll('[data-club-fixture-id]').length==="+devRows(1));
   await cmd('Page.navigate',{url:origin+'/clubs/it/1/history'});await wait("document.documentElement.dataset.clubReady==='true'&&document.querySelector('.club-history [data-club-history-toggle]')");
   await run("document.querySelector('.club-history [data-club-history-toggle]').click()");
   assert.equal(await run("document.querySelector('.club-history [data-club-history-toggle]').getAttribute('aria-expanded')"),'true','cold History remains interactive');
-  await run("document.querySelector('.club-tabs a[href*=\"/fixtures\"]').click()");await wait("document.querySelectorAll('[data-club-fixture-id]').length===30");
+  await run("document.querySelector('.club-tabs a[href*=\"/fixtures\"]').click()");await wait("document.querySelectorAll('[data-club-fixture-id]').length==="+devRows(1));
   await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:devBootstrap.identifier});
   devBootstrap=await cmd('Page.addScriptToEvaluateOnNewDocument',{source:devSetup(2)});
   await cmd('Page.navigate',{url:origin+'/clubs/it/1/fixtures?season=999'});
-  await wait("location.search===''&&document.querySelectorAll('[data-club-fixture-id]').length===30&&window.fcWorldState.get().source==='dev'");
+  await wait("location.search===''&&document.querySelectorAll('[data-club-fixture-id]').length==="+devRows(2)+"&&window.fcWorldState.get().source==='dev'");
   assert.deepEqual(await run("[...document.querySelectorAll('[data-club-fixture-control=season] [data-menu-value]')].map(n=>n.dataset.menuValue)"),['2','1'],'DEV shares positive season policy');
   await run("document.querySelector('[data-club-fixture-control=season] button').click();document.querySelector('[data-club-fixture-control=season] [data-menu-value=\"1\"]').click()");
   await wait("location.search==='?season=1'&&document.querySelectorAll('[data-club-fixture-id]').length>=30");

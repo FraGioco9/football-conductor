@@ -9,7 +9,8 @@ import {tmpdir} from 'node:os';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
-import {isAllowlistedPublicPath,publicRequestFile} from '../tools/publication-guard.mjs';
+import {embedCanonicalDebugDataset} from '../tools/dev-match-dataset-build.mjs';
+import {isAllowlistedPublicPath,publicRequestFile,repositoryRoot} from '../tools/publication-guard.mjs';
 
 function chrome(){
   const windows=process.platform==='win32'?[
@@ -84,6 +85,8 @@ test('CAL-IMP-02 real browser: Season/Week, 5 languages, Dark/Light, 320/390/844
       res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
     }catch{res.writeHead(404);res.end('Not found')}
   });
+  // Build the protected dataset once before the browser waits start; a cold build outlasts them.
+  embedCanonicalDebugDataset(await readFile(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
   const router=createPreviewServer(),devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
   publicServer.listen(0,'127.0.0.1');devServer.listen(0,'127.0.0.1');
   await Promise.all([once(publicServer,'listening'),once(devServer,'listening')]);

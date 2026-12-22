@@ -10,7 +10,7 @@ import {tmpdir} from "node:os";
 import {join,resolve,extname,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import {once} from "node:events";
-import {createPreviewStandings} from "../tools/dev-standings-preview-data.mjs";
+import {createPreviewStandings,previewSeasonDivision,readDebugCompetitionStatistics} from "../tools/dev-standings-preview-data.mjs";
 import {createPreviewServer} from "../tools/dev-standings-preview.mjs";
 import {embedCanonicalDebugDataset} from "../tools/dev-match-dataset-build.mjs";
 import {setTimeout as delay} from "node:timers/promises";
@@ -689,7 +689,7 @@ const devServer=createServer((req,res)=>{
       await snap("TABS-MOBILE "+width+" "+theme+" end",width,height);
       await run("window.fcCompetitionRoute.set({view:'standings'})");
       tabGeometry=await tabState();assert.equal(tabGeometry.selected,true);assert.equal(tabGeometry.left,'false');
-      const expectedStadiums=createPreviewStandings(division,7,2).rows.map(row=>({homeId:row.recent[0].homeId,stadium:division.clubs.find(c=>c.clubId===row.recent[0].homeId).stadiumName}));
+      const expectedStadiums=createPreviewStandings(division,7,2).rows.map(row=>({homeId:row.recent[0].homeId,stadium:previewSeasonDivision(division,2).clubs.find(c=>c.clubId===row.recent[0].homeId).stadiumName}));
       for(const index of [0,1]){
         await tap('#app-standings-compact-list > li:nth-child('+(index+1)+') .app-world-form-dot');
         await wait("(()=>{const t=document.getElementById('fc-dev-form-tooltip');return !t.hidden&&getComputedStyle(t).opacity==='1'})()");
@@ -745,7 +745,7 @@ const devServer=createServer((req,res)=>{
         const layout=await run("(()=>{const rows=[...document.querySelectorAll('[data-fixture-match]')],r=e=>e.getBoundingClientRect(),toolbar=r(document.querySelector('.app-fixtures-toolbar')),n=r(document.querySelector('.app-fixtures-navigation')),c=r(document.getElementById('app-fixtures-current'));return {rows:rows.length,scroll:document.documentElement.scrollWidth,width:innerWidth,fit:rows.every(e=>r(e).left>=0&&r(e).right<=innerWidth),names:rows.every(e=>[...e.querySelectorAll('.app-fixture-name')].every(n=>n.scrollWidth<=n.clientWidth+1)),controls:(!c.width&&!c.height)||((n.right<=c.left+1||c.right<=n.left+1||n.bottom<=c.top+1||c.bottom<=n.top+1)&&c.right<=innerWidth),geometry:{toolbar:{left:toolbar.left,right:toolbar.right,width:toolbar.width},navigation:{left:n.left,right:n.right,width:n.width,center:n.left+n.width/2},current:{left:c.left,right:c.right,width:c.width},lang:document.documentElement.lang}}})()");
         assert.equal(layout.rows,8);assert.ok(layout.scroll<=layout.width,width+" "+theme+" "+lang+" no horizontal page overflow");assert.equal(layout.fit,true);assert.equal(layout.names,true,"club names wrap without clipping");assert.equal(layout.controls,true,"round controls and current shortcut do not overlap; "+JSON.stringify(layout.geometry));
       }
-      const matchDetails=await run("(()=>{const clubs=window.fcCompetitionDivision.clubs,r=e=>e.getBoundingClientRect();return [...document.querySelectorAll('[data-fixture-match]')].every(row=>{const home=clubs.find(c=>c.clubId===Number(row.dataset.fixtureMatch.split(':')[1])),status=row.querySelector('.app-fixture-status'),score=row.querySelector('.app-fixture-score'),stadium=row.querySelector('.app-fixture-stadium');return stadium.textContent===home.stadiumName&&r(status).bottom<=r(score).top&&r(score).bottom<=r(stadium).top&&Math.abs(r(stadium).height-2*parseFloat(getComputedStyle(stadium).lineHeight))<=1&&getComputedStyle(stadium).whiteSpace==='normal'&&getComputedStyle(stadium).webkitLineClamp==='2'})})()");
+      const matchDetails=await run("(()=>{const clubs="+JSON.stringify(previewSeasonDivision(division,2).clubs)+",r=e=>e.getBoundingClientRect();return [...document.querySelectorAll('[data-fixture-match]')].every(row=>{const home=clubs.find(c=>c.clubId===Number(row.dataset.fixtureMatch.split(':')[1])),status=row.querySelector('.app-fixture-status'),score=row.querySelector('.app-fixture-score'),stadium=row.querySelector('.app-fixture-stadium');return stadium.textContent===home.stadiumName&&r(status).bottom<=r(score).top&&r(score).bottom<=r(stadium).top&&Math.abs(r(stadium).height-2*parseFloat(getComputedStyle(stadium).lineHeight))<=1&&getComputedStyle(stadium).whiteSpace==='normal'&&getComputedStyle(stadium).webkitLineClamp==='2'})})()");
       assert.equal(matchDetails,true,"status above result and home stadium below with exactly two reserved mobile lines");
       const hierarchy=await run("(()=>{const row=document.querySelector('[data-fixture-match]'),result=row.querySelector('.app-fixture-result'),name=row.querySelector('.app-fixture-home'),score=row.querySelector('.app-fixture-score'),status=row.querySelector('.app-fixture-status');return {resultWidth:result.getBoundingClientRect().width,nameWidth:name.getBoundingClientRect().width,scoreSize:parseFloat(getComputedStyle(score).fontSize),statusSize:parseFloat(getComputedStyle(status).fontSize)}})()");
       assert.ok(hierarchy.resultWidth<=100&&hierarchy.nameWidth>0,"mobile keeps a compact result column and a visible team-name column");
@@ -839,7 +839,16 @@ const devServer=createServer((req,res)=>{
       assert.equal(await run("document.querySelectorAll('.app-history-dev [data-history-player-record]:not([hidden])') .length"),6,'Six seasonal player record slots');
       await run("document.querySelector('.app-history-dev [data-history-record-scope=\"all-time\"]').click()");
       assert.equal(await run("document.querySelectorAll('.app-history-dev [data-history-player-record]:not([hidden])') .length"),6,'Six all-time player record slots');
-      assert.equal(await run("!!document.querySelector('.app-history-dev [data-history-player-records] strong,.app-history-dev [data-history-player-records] [data-club-crest]')"),false);
+      // Debug records are projections of the completed seasons' match ledger, never invented values.
+      const playerTotals=new Map();
+      for(const season of [1,2,3,4])for(const row of readDebugCompetitionStatistics(season,division.id,{season:4,day:50,matchdays:30}).players){
+        const total=playerTotals.get(row.playerId)||{goals:0,assists:0,appearances:0};
+        for(const field of Object.keys(total))total[field]+=row[field];
+        playerTotals.set(row.playerId,total);
+      }
+      const playerRecords=await run("Object.fromEntries(['totalGoals','totalAssists','totalAppearances'].map(metric=>[metric,document.querySelector('.app-history-dev [data-history-player-record=\"'+metric+'\"] strong')?.textContent??null]))");
+      const best=field=>String(Math.max(...[...playerTotals.values()].map(row=>row[field])));
+      assert.deepEqual(playerRecords,{totalGoals:best('goals'),totalAssists:best('assists'),totalAppearances:best('appearances')},division.id+' all-time player records');
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev [data-history-record]:not([hidden])')].map(c=>c.dataset.historyRecord)"),['titles','podiums','streak','totalWins','totalGoals','totalPoints']);
       const tiedExpansion=await run(`(async()=>{
         const button=document.querySelector('.app-history-dev [data-history-record]:not([hidden]) [data-history-record-expand]');
@@ -1099,12 +1108,13 @@ const devServer=createServer((req,res)=>{
       await wait(statsEmptyReady);
       const overviewStats=await sampleStats('#fc-dev-stats .fc-dev-stats-card');
       await showStats('players');
-      const playerStats=await hideStats('#fc-dev-stats .fc-dev-stats-leader-card',8);
+      // Debug adds the yellow and red card leaderboards to the eight public ones.
+      const playerStats=await hideStats('#fc-dev-stats .fc-dev-stats-leader-card',10);
       await showStats('teams');
       const teamStats=await hideStats('#fc-dev-stats .fc-dev-stats-team-card',7);
       const baseline=overviewStats.offsets[0],expected=width<=650?71:57;
       const statsGeometry={overview:overviewStats.dimensions,players:playerStats.dimensions,teams:teamStats.dimensions.length,baseline,expected,overviewOffsets:overviewStats.offsets,playerOffsets:playerStats.offsets,aligned:baseline===expected&&overviewStats.offsets.every(v=>v===baseline)&&playerStats.offsets.every(v=>v===baseline)};
-      assert.ok(statsGeometry.overview.length===3&&statsGeometry.players.length===8&&statsGeometry.teams===7&&(statsGeometry.aligned||(statsGeometry.overviewOffsets.every(v=>v===null)&&statsGeometry.playerOffsets.every(v=>v===statsGeometry.expected)))&&[...statsGeometry.overview,...statsGeometry.players].every(c=>c.height>=107.5&&c.scroll<=c.client+1),'Stats Overview/Players use a shared label slot and grow without clipping at '+width+' '+theme+' '+JSON.stringify(statsGeometry));
+      assert.ok(statsGeometry.overview.length===3&&statsGeometry.players.length===10&&statsGeometry.teams===7&&(statsGeometry.aligned||(statsGeometry.overviewOffsets.every(v=>v===null)&&statsGeometry.playerOffsets.every(v=>v===statsGeometry.expected)))&&[...statsGeometry.overview,...statsGeometry.players].every(c=>c.height>=107.5&&c.scroll<=c.client+1),'Stats Overview/Players use a shared label slot and grow without clipping at '+width+' '+theme+' '+JSON.stringify(statsGeometry));
       const statsLabelGeometry={teams:teamStats.label,players:playerStats.label,overview:overviewStats.label};
       for(const [view,geometry] of Object.entries(statsLabelGeometry))assert.deepEqual(geometry,historyLabelGeometry,'History and Stats '+view+' labels have identical computed typography and placement at '+width+' '+theme);
       assert.ok(Math.abs(parseFloat(historyLabelGeometry.size)-14)<.1,'Shared Stats/History label uses 14px at '+width+' '+theme);
@@ -1218,6 +1228,8 @@ const devServer=createServer((req,res)=>{
     await run("sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','4');sessionStorage.setItem('football-conductor:standings-dev-matchdays','30')");
     const crestFrameObserver=await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`window.__crestLeaks=[];function crestFrame(){if(document.documentElement?.dataset.fcDevStandingsPending==='true'){for(const i of document.querySelectorAll('.app-club-crest-image')){if(i.getClientRects().length&&getComputedStyle(i).visibility==='visible')window.__crestLeaks.push(i.parentElement.dataset.clubCrest)}}requestAnimationFrame(crestFrame)}requestAnimationFrame(crestFrame);`});
     devManifestDelay=250;
+    // Promotion and relegation change the members, so names come from the displayed season.
+    const seasonFourNames=country=>Object.fromEntries(previewSeasonDivision(crestManifest.divisions.find(d=>d.id===country+'-1'),4).clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName]));
     for(const width of [1440,390]){
       await cmd('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<620});
       for(const country of ['DE','BR','PT','IT']){
@@ -1227,7 +1239,7 @@ const devServer=createServer((req,res)=>{
           await wait("document.readyState==='complete'&&location.pathname==='/competitions/"+country.toLowerCase()+"-1/standings'");
           await wait("document.documentElement.dataset.fcDevStandingsPending!=='true'&&document.querySelector('.app-world-standing-table tbody tr td')?.textContent==='1'&&!!window.fcClubCrests&&[...document.querySelectorAll('#competition-panel-standings [data-club-crest]')].filter(h=>Object.hasOwn(window.fcClubCrests,h.dataset.clubCrest)).every(h=>h.dataset.clubCrestLoaded==='true')");
           assert.deepEqual(await run('window.__crestLeaks'),[],'No crest paints while DEV standings are hidden for refresh');
-          const association=await run(`(()=>{const clubs=new Map(window.fcCompetitionDivision.clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName]));return [...document.querySelectorAll('#competition-panel-standings [data-world-club]')].map(row=>{const h=row.querySelector('[data-club-crest]'),img=h?.querySelector('img'),name=row.querySelector('.app-world-club-name,.app-world-mobile-club-name')?.textContent,b=h.getBoundingClientRect(),i=img?.getBoundingClientRect(),visible=row.getClientRects().length>0;return {id:row.dataset.worldClub,host:h.dataset.clubCrest,name,expected:clubs.get(row.dataset.worldClub),src:img?.getAttribute('src')||null,expectedSrc:window.fcClubCrests[row.dataset.worldClub]?'/'+window.fcClubCrests[row.dataset.worldClub]:null,inside:!visible||!i||(i.top>=b.top-1&&i.bottom<=b.bottom+1&&i.left>=b.left-1&&i.right<=b.right+1)}})})()`);
+          const association=await run(`(()=>{const clubs=new Map(Object.entries(${JSON.stringify(seasonFourNames(country))}));return [...document.querySelectorAll('#competition-panel-standings [data-world-club]')].map(row=>{const h=row.querySelector('[data-club-crest]'),img=h?.querySelector('img'),name=row.querySelector('.app-world-club-name,.app-world-mobile-club-name')?.textContent,b=h.getBoundingClientRect(),i=img?.getBoundingClientRect(),visible=row.getClientRects().length>0;return {id:row.dataset.worldClub,host:h.dataset.clubCrest,name,expected:clubs.get(row.dataset.worldClub),src:img?.getAttribute('src')||null,expectedSrc:window.fcClubCrests[row.dataset.worldClub]?'/'+window.fcClubCrests[row.dataset.worldClub]:null,inside:!visible||!i||(i.top>=b.top-1&&i.bottom<=b.bottom+1&&i.left>=b.left-1&&i.right<=b.right+1)}})})()`);
           assert.equal(association.length,32,'Both standings projections have all club identities');
           assert.ok(association.every(r=>r.id===r.host&&r.name===r.expected&&r.src===r.expectedSrc&&r.inside),'Crest association after refresh: '+JSON.stringify({country,width,refresh,association}));
           if(refresh)await snap('CLUB-CRESTS REFRESH '+country+' '+width,width,900);

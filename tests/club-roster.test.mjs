@@ -447,24 +447,26 @@ test('Contracts internal roster mode exposes only public signed salary and expir
  assert.doesNotMatch(html,/data-club-roster-control=|Annual payroll|Expiring|data-club-roster-sort="market_value_cc"/);
 });
 
-test('Contracts preserves Info identity and Age tracks at every breakpoint',()=>{
- for(const [identity,info,contracts] of [
-  [[54,248,200],[78,96,90,196],[78,104,132,146]],
-  [[32,128,112],[62,76,74,172],[62,90,108,124]],
-  [[30,120,104],[60,72,70,172],[60,86,104,124]]
+test('Contracts keeps identity and Age fixed while expiry and salary share the surplus at every breakpoint',()=>{
+ const css=read('assets/club-page.css');
+ for(const [identity,contracts] of [
+  [[54,248,200],[78,104,132]],
+  [[32,128,112],[62,90,108]],
+  [[30,120,104],[60,86,104]]
  ]){
-  const min=identity.concat(info).reduce((a,b)=>a+b,0);
-  assert.equal(identity.concat(contracts).reduce((a,b)=>a+b,0),min);
+  const min=identity.concat(contracts).reduce((a,b)=>a+b,0);
+  const [age,expiry,salary]=contracts;
+  assert.ok(css.includes(`--app-players-age-width:${age}px;--club-contract-expiry-width:${expiry}px;--club-contract-salary-width:${salary}px`));
   for(const width of [min-40,min,min+100,min+400]){
-   const extra=(Math.max(min,width)-min)/3;
-   assert.equal(info[0],contracts[0]);
+   const extra=(Math.max(min,width)-min)/2;
    const tracks=[...identity,contracts[0],...contracts.slice(1).map(w=>w+extra)];
    assert.ok(Math.abs(tracks.reduce((a,b)=>a+b,0)-Math.max(min,width))<1e-8);
   }
  }
- const css=read('assets/club-page.css');
  assert.ok(css.includes('th:nth-child(4){width:var(--app-players-age-width)}'));
- assert.match(css,/--club-contract-extra:calc\(\(100% - var\(--club-contract-min-width\)\) \/ 3\)/);
+ assert.ok(css.includes('th:nth-child(5){width:calc(var(--club-contract-expiry-width) + var(--club-contract-extra))}'));
+ assert.ok(css.includes('th:nth-child(6){width:calc(var(--club-contract-salary-width) + var(--club-contract-extra))}'));
+ assert.match(css,/--club-contract-extra:calc\(\(100% - var\(--club-contract-min-width\)\) \/ 2\)/);
 });
 
 test('Roster subview changes select the snapshot before one scoped render',async()=>{
@@ -705,7 +707,8 @@ test('Roster accepts FC contract invalidation nonces without duplicate reads',()
  let invalidations=0;
  const mount=new Function('localStorage','window','clearRosterReads','rosterCacheClubKey','selected','refreshClubRoster','paintRoster','lifetimeSignal','isActive','let rosterSnapshot;'+fragment);
  mount(localStorage,window,()=>{invalidations++},null,{view:'roster'},()=>{},()=>{},lifetimeSignal,()=>active);
- assert.equal(signals.size,2);for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
+ assert.deepEqual([...signals.keys()].sort(),['fc:dev-progress-change','fc:dev-world-day-change','fc:roster-contracts-changed','fc:source-change','storage']);
+ for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
  const canonical='fc:roster-contracts:v1',storage=key=>listeners.get('storage')({key});
  values.set(canonical,'new-1');storage(canonical);assert.equal(invalidations,1);
  storage(canonical);assert.equal(invalidations,1);
