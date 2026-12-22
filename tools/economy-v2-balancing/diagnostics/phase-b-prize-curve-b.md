@@ -1,6 +1,6 @@
 # ECOV2 Phase B — prize curve B, cup match prizes and prudent upgrades
 
-Diagnostic evidence for Phase C. Curve B is a trial: not a new baseline, not certification, not parameter approval.
+Diagnostic evidence for Phase C: not certification, not parameter approval. Curve B was a trial when these runs were made; on 22 Dec 2026 the owner made it the calibration baseline (without the prudent rule). "Current" below is the former C1-shaped split, still available as `prizes:'C1-split'`.
 
 - Engine at `77dc63a`, same four S0 states, 50 seasons, 8/8 runs completed. Issuance is exactly 4.880bn and the cash and debt identities hold in all 400 seasons.
 - With the new options off, a two-season run on seed 52841542 matches the `a44ec2f` campaign ("current" below). Curve B prizes were recomputed independently for every club over three seasons in each arm and match.

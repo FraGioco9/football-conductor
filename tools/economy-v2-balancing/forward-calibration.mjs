@@ -115,8 +115,9 @@ export function scaleStreamD1(stream){
  return out;
 }
 
-// ---- trial prize curve B (owner choice for Phase B; NOT the baseline, NOT approved) ----
-// Same pools as the baseline, steeper split. D1 500M = 100M participation + 125M
+// ---- prize curve B: calibration BASELINE split (owner decision, 22 Dec 2026) ----
+// Final parameter approval stays in Phase C; C1 config.js is untouched. Same pools as
+// the former C1-shaped split (prizes:'C1-split', kept for comparison), but steeper. D1 500M = 100M participation + 125M
 // points + 275M placement with exponent 4. Cups: `band` is the amount for the round
 // reached (champion, finalist, semi-final, quarter-final, playoff, league phase);
 // every league-phase match also pays `match`: all to the winner, half each on a draw,
@@ -222,7 +223,7 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
  return {added,upgrades,spend};
 }
 
-// ---- transfer market (diagnostic arm, off by default; needs prizes:'B') ----
+// ---- transfer market (diagnostic arm, off by default; needs prize curve B) ----
 // Runs once a season after retirements and before Academy intake.
 // Price: every sale closes inside the low-high range of the shared calculator
 // (economy-v2-standalone/player-price.js: suitability, age, extra roles). MARKET_SLOPE,
@@ -371,12 +372,13 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
 // Diagnostic arms, off by default: allowUpgrades:false (R4 upgrade rule off),
-// prudentUpgrades:true (three-season cover for upgrades), prizes:'B' (trial prize curve),
-// transfers:true (transfer market priced with the shared calculator; needs prizes:'B'),
+// prudentUpgrades:true (three-season cover for upgrades), prizes:'C1-split' (former
+// C1-shaped split of the same pools; the default 'B' is the baseline),
+// transfers:true (transfer market priced with the shared calculator; needs curve B),
 // forcedSales:true (clubs in debt must sell; needs transfers).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes,transfers=false,forcedSales=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=false,forcedSales=false}={}){
  if(forcedSales&&!transfers)throw Error('forced sales need the transfer market');
- if(prizes!==undefined&&prizes!=='B')throw Error('unknown prize curve '+prizes);
+ if(prizes!=='B'&&prizes!=='C1-split')throw Error('unknown prize curve '+prizes);
  if(transfers&&prizes!=='B')throw Error('transfer prices are measured on prize curve B');
  const seed=Number(state0.seed);
  // working copy
