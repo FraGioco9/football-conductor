@@ -126,6 +126,8 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 
 ## Roster floor of 18 (trial, not in the baseline)
 
+> The rule has since been revised by owner decision: no Academy purchase on credit; after its own four paid places a club claims players from other clubs' Academies at the same price; a club stays below 18 only when it can cover no option. The results below are for the earlier version. The trial of the revised rule is PENDING.
+
 Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included, whether or not it is in debt. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
 
 Means per seed at season 10, unless stated:
