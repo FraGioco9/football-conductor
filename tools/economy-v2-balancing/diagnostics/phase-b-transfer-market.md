@@ -170,6 +170,26 @@ A case is a club that starts a season without debt and closes it in debt. Baseli
 - In 49 of the 111 baseline cases the club was not under pressure when the season started, because the check uses the mean prizes of the last three seasons, D1 included; 30 of them had just been relegated. With the roster rule: 69 of 127, 41 of them just relegated.
 - Transfers do not cause it. With the roster rule, 8 of the 127 cases would have closed without debt but for Academy and other costs.
 
+## Prizes expected in the current division (trial, not in the baseline)
+
+Option `currentPrizes`, off by default. A club counts on the mean prizes earned since it last changed division (three seasons at most). Right after a change it counts on the average of its new division and club tier in the season just played. Run with the roster rule, ten seasons, four seeds: all complete with the cash and debt identities holding. Values at season 10, cash and debt as means per seed.
+
+| | Baseline | Roster rule | Roster rule + current division |
+|---|---:|---:|---:|
+| Total debt (M) | 94.5 | 111.9 | 78.4 |
+| Clubs in debt per seed | 13.5 | 16.5 | 11.3 |
+| Clubs under 18 players, of 1,024 | 106 | 63 | 75 |
+| Smallest roster | 12 | 12 | 13 |
+| Total cash (M) | 6,343 | 6,169 | 7,079 |
+| Mean suitability | 73.83 | 73.75 | 73.58 |
+| Relegated clubs entering debt, seasons 2–10 | 46 of 853 | 56 of 852 | 25 of 856 |
+| Promoted clubs entering debt, seasons 2–10 | 1 of 815 | 0 of 811 | 5 of 833 |
+
+- More contracts lapse, as expected when more clubs offer one-season renewals: 7,569 against 5,259 with the roster rule alone.
+- Clubs under 18 at season 10: 34 in debt, 35 with wages above expected prizes, 6 unable to pay.
+- Debt still grows from season to season (66.3M at season 9, 78.4M at season 10). Ten seasons do not show where it settles.
+- Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the baseline byte for byte. Freeing claims from the origin club's places leaves the roster-rule results unchanged on all four seeds, because no club claimed. In a separate copy where every paid introduction was a claim, two seeds ran ten and eight seasons with the identities holding.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
