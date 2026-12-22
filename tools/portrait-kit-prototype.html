@@ -1,9 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Football Conductor — Portrait Kit Prototype</title>
 <style>
-:root{color-scheme:light dark;font:15px system-ui;background:#f2f4f7;color:#15212b}*{box-sizing:border-box}body{max-width:1260px;margin:auto;padding:28px}h1{font-size:26px;margin:0 0 8px}p{line-height:1.55;max-width:75ch}label{display:block;font-weight:600;margin-bottom:6px}select,button{font:inherit;padding:9px 13px;border:1px solid #8a929b;border-radius:7px;background:#fff;color:#15212b}button{cursor:pointer}header{margin-bottom:20px}.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px;background:#fff;border:1px solid #d6dbe0;border-radius:12px}.swatch{display:inline-block;width:20px;height:20px;border:1px solid #888;border-radius:4px;vertical-align:middle}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #d6dbe0;border-radius:10px;padding:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.portrait{width:100%;height:auto;display:block;background:#dce1e8;border-radius:6px}.dark .portrait{background:#242b33}.label{font-size:12px;color:#485766;margin:4px 0}.card strong{display:block;margin-bottom:8px}#status{font-size:14px}@media(prefers-color-scheme:dark){:root{background:#151a20;color:#e5e9ef}.toolbar,.card{background:#202730;border-color:#48525d}select,button{background:#303943;color:#eee}.label{color:#bac6d0}}
+:root{color-scheme:light dark;font:15px system-ui;background:#f2f4f7;color:#15212b}*{box-sizing:border-box}body{max-width:1260px;margin:auto;padding:28px}h1{font-size:26px;margin:0 0 8px}p{line-height:1.55;max-width:75ch}label{display:block;font-weight:600;margin-bottom:6px}select,button{font:inherit;padding:9px 13px;border:1px solid #8a929b;border-radius:7px;background:#fff;color:#15212b}button{cursor:pointer}header{margin-bottom:20px}.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px;background:#fff;border:1px solid #d6dbe0;border-radius:12px}.swatch{display:inline-block;width:20px;height:20px;border:1px solid #888;border-radius:4px;vertical-align:middle}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #d6dbe0;border-radius:10px;padding:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.portrait{width:100%;height:auto;display:block;background:#dce1e8;border-radius:6px}.dark .portrait{background:#242b33}.photo{aspect-ratio:3/4}h2{font-size:20px;margin:34px 0 8px}.label{font-size:12px;color:#485766;margin:4px 0}.card strong{display:block;margin-bottom:8px}#status{font-size:14px}@media(prefers-color-scheme:dark){:root{background:#151a20;color:#e5e9ef}.toolbar,.card{background:#202730;border-color:#48525d}select,button{background:#303943;color:#eee}.label{color:#bac6d0}}
 </style></head>
-<body><header><h1>Portrait kit prototype</h1><p>20 existing player portraits, recoloured without image generation. Only the shirt is targeted; the estimated mask boundaries are subject to visual approval. No changes to player identities or original files.</p></header>
+<body><h1>Portrait kit prototype</h1>
+<section aria-labelledby="garment-title"><h2 id="garment-title">New baseline: patterns wrapped around the body</h2><p>Five trial portraits with a neutral white shirt and dark shorts. Shirt and shorts are found automatically; patterns follow the torso, the sleeves and the folds. The photo itself is never regenerated.</p>
+<div class="toolbar"><div><label for="garment-club">Club palette</label><select id="garment-club" disabled></select></div><div><label for="garment-pattern">Pattern (demo)</label><select id="garment-pattern" disabled></select></div><div><label for="garment-shorts">Shorts</label><select id="garment-shorts" disabled><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="original">Original</option></select></div><button id="garment-swap" type="button" aria-pressed="false" disabled>Swap colours</button><button id="garment-background" type="button" aria-pressed="false">Dark background</button></div>
+<p id="garment-status" role="status">Loading trial portraits…</p><div id="garment-gallery" class="gallery"></div></section>
+<header><h2>Existing portraits: solid colours</h2><p>20 existing player portraits, recoloured without image generation. Only the shirt is targeted; the estimated mask boundaries are subject to visual approval. No changes to player identities or original files.</p></header>
 <div class="toolbar"><div><label for="club">Club palette</label><select id="club" disabled></select></div><div><label for="color">Shirt colour</label><select id="color"><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="original">Original</option></select></div><div><label>Selected colour</label><span class="swatch" id="swatch"></span> <span id="hex"></span></div><button id="background" type="button" aria-pressed="false">Dark background</button><button id="mask" type="button" aria-pressed="false">Show mask</button></div>
 <p id="status" role="status">Loading originals…</p><main id="gallery" class="gallery"></main>
 <script type="module">
@@ -43,4 +47,38 @@ try{
 club.addEventListener('change',draw);col.addEventListener('change',draw);
 bg.addEventListener('click',()=>{const on=gallery.classList.toggle('dark');bg.setAttribute('aria-pressed',String(on));bg.textContent=on?'Light background':'Dark background';});
 maskBtn.addEventListener('click',()=>{showMask=!showMask;maskBtn.setAttribute('aria-pressed',String(showMask));maskBtn.textContent=showMask?'Hide mask':'Show mask';draw();});
+</script>
+<script type="module">
+import { segment,renderKit,patterns } from './portrait-kit-garment.mjs';
+const $=id=>document.querySelector('#garment-'+id),ids=[3374,2267,2575,2369,2526],photos=[];
+const pause=()=>new Promise(done=>setTimeout(done));
+let clubs=[],swapped=false;
+function draw(){
+ const club=clubs[Number($('club').value)],colours=[club.primaryColor,club.secondaryColor];if(swapped)colours.reverse();
+ const kit={pattern:$('pattern').value,primary:colours[0],secondary:colours[1],shorts:{primary:colours[0],secondary:colours[1],original:null}[$('shorts').value]};
+ for(const {canvas,photo} of photos)canvas.getContext('2d').putImageData(new ImageData(renderKit(photo,kit),photo.w,photo.h),0,0);
+}
+try{
+ const response=await fetch('../data/clubs.json');if(!response.ok)throw Error('Club catalogue unavailable');clubs=await response.json();
+ clubs.forEach((c,i)=>$('club').add(new Option(c.primaryName+' ('+c.countryId+')',i)));
+ for(const name of Object.keys(patterns))$('pattern').add(new Option(name[0].toUpperCase()+name.slice(1),name));
+ $('pattern').value='stripes';
+ const refused=[];
+ for(const id of ids){
+  $('status').textContent='Preparing portrait '+(photos.length+refused.length+1)+' of '+ids.length+'…';await pause();
+  const card=document.createElement('article');card.className='card';const head=document.createElement('strong');head.textContent='Player '+id;card.append(head);$('gallery').append(card);
+  try{
+   const img=new Image();img.src='portrait-kit-samples/'+id+'.webp';await img.decode();
+   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.className='portrait photo';canvas.setAttribute('aria-label','Player '+id+' with the selected kit');
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+   const photo=segment(ctx.getImageData(0,0,canvas.width,canvas.height));if(!photo.ok)throw Error(photo.problems.join(', '));
+   card.append(canvas);photos.push({canvas,photo});
+  }catch(e){refused.push(id);const msg=document.createElement('p');msg.textContent='Not usable: '+e.message;card.append(msg);}
+ }
+ if(photos.length){draw();for(const id of ['club','pattern','shorts','swap'])$(id).disabled=false;}
+ $('status').textContent=photos.length+' / '+ids.length+' portraits ready'+(refused.length?' — refused: '+refused.join(', '):'')+'.';
+}catch(e){$('status').textContent=e.message;}
+for(const id of ['club','pattern','shorts'])$(id).addEventListener('change',draw);
+$('swap').addEventListener('click',()=>{swapped=!swapped;$('swap').setAttribute('aria-pressed',String(swapped));draw();});
+$('background').addEventListener('click',()=>{const on=$('gallery').classList.toggle('dark');$('background').setAttribute('aria-pressed',String(on));$('background').textContent=on?'Light background':'Dark background';});
 </script></body></html>
