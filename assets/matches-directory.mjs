@@ -195,13 +195,25 @@ function fixture(f){
  row.append(homeBlock,score,awayBlock);
  const info=[
   r?.penalties?'('+r.penalties.home+' – '+r.penalties.away+' pen.)':r?.extraTime?'AET':'',f.status==='awaiting_participants'&&!f.neutral?words.tbd:'',f.neutral?words.neutral:f.venue];
- const detail=info.filter(Boolean).join(' · ');
- if(r&&f.eventSummary){
-  const home=eventSide(f.eventSummary.home,'home'),away=eventSide(f.eventSummary.away,'away');
+ // Fixture metadata remains available to assistive technology and on the
+ // linked match detail, but must not allocate a second directory grid track.
+ const summary=r?f.eventSummary:null;
+ const hasEvents=Boolean(summary&&(summary.home.events.length||summary.away.events.length));
+ if(hasEvents){
+  row.classList.add('md-row-with-events');
+  const home=eventSide(summary.home,'home'),away=eventSide(summary.away,'away');
   if(home.childElementCount)homeBlock.append(home);
   if(away.childElementCount)awayBlock.append(away);
+ }else if(r){
+  const tr=eventVocabulary[locale];
+  if(!summary)info.push(tr.missing);
+  else for(const [side,name] of [['home',participantNames(f.homeClubId,homeRef).name],['away',participantNames(f.awayClubId,awayRef).name]]){
+   const data=summary[side];
+   if(!data.goalsRecorded||!data.redCardsRecorded)info.push(name+': '+(!data.goalsRecorded?tr.missing:tr.missingRed));
+  }
  }
- const metadata=node('small',detail);row.append(metadata);
+ const detail=info.filter(Boolean).join(' · ');
+ if(detail)score.setAttribute('aria-description',detail);
  row.addEventListener('click',event=>{if(!event.target.closest('a')&&!window.getSelection()?.toString())location.assign(score.href)});
  return row;
 }

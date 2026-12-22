@@ -258,12 +258,20 @@ try{
      assert.equal(await page.title(),'Matches — Football Conductor');
      const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
       const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
-      const score=center(row.querySelector('.md-score'));
-      return [...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-score));
+      const score=row.querySelector('.md-score'),box=row.getBoundingClientRect(),style=getComputedStyle(row);
+      return {teamOffsets:[...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-center(score))),
+       tracks:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
+       hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:Math.abs(center(score)-center(row)),
+       upperOffset:Math.abs(score.getBoundingClientRect().top-box.top-parseFloat(style.borderTopWidth)-parseFloat(style.paddingTop)),
+       crestSizes:[...row.querySelectorAll('.md-team>.md-logo')].map(crest=>[crest.offsetWidth,crest.offsetHeight]),
+       height:box.height,compactHeight:30+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
      }));
-     assert.ok(geometry.length>0&&geometry.every(g=>g.length===2&&g.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
-     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight,n.querySelector('svg')?.getBBox().width]));
-     assert.ok(dimensions.length>0&&dimensions.every(([w,h,paint])=>w===16&&h===16&&paint>0),'MATCHES-02 actually painted vector marks');
+     assert.ok(geometry.length>0&&geometry.every(g=>g.teamOffsets.length===2&&g.teamOffsets.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
+     assert.ok(geometry.every(g=>g.tracks===1&&g.children===3&&g.crestSizes.length===2&&g.crestSizes.every(s=>s.every(v=>v===30))),'MATCHES-02 one track and 30px crests');
+     assert.ok(geometry.some(g=>!g.hasEvents)&&geometry.some(g=>g.hasEvents),'MATCHES-02 mixed event-free and eventful fixtures');
+     assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center or eventful top line');
+     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),r=svg.getBoundingClientRect();return [n.offsetWidth,n.offsetHeight,r.width,r.height,svg.getBBox().width]}));
+     assert.ok(dimensions.length>0&&dimensions.every(([w,h,sw,sh,paint])=>w===12&&h===12&&sw===12&&sh===12&&paint>0),'MATCHES-02 actually painted 12px vector marks');
      for(const theme of ['light','dark']){
       await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
       await page.waitForFunction(theme=>{const imgs=[...document.querySelectorAll('#md-list h2>.md-logo img')];
@@ -303,6 +311,7 @@ try{
      await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
      assert.ok(reads>0,'normal DEV player profile route served the verified ID');
      console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
+     console.log('MATCHES_02_SINGLE_TRACK_COMPACT_ROWS_30PX_CRESTS_12PX_MARKS PASS');
     }
    });
   }

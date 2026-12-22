@@ -91,6 +91,8 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await page.locator('.md-row .md-team:last-of-type > .md-logo + a').count(),8);
   assert.equal(await page.locator('#md-list img').count(),0,'failed images keep the placeholders');
   assert.equal(await page.locator('#md-list [title]').count(),0,'club and fixture tooltips are removed');
+  assert.equal(await page.locator('.md-row > small').count(),0,'venue and unavailable events never allocate a footer track');
+  assert.equal(await match.getAttribute('aria-description'),'Estádio das Charqueadas · Events not recorded');
   await match.hover();
   assert.equal(await match.evaluate(a=>getComputedStyle(a).textDecorationLine),'none');
   await page.evaluate(()=>document.querySelector('.fc-shell-content-scroll').dispatchEvent(new Event('scroll')));
@@ -243,7 +245,8 @@ export async function verifyMatchesDirectory(browser){
   assert.deepEqual((await fixtureSides('26')).names,['Winner of quarter-final 2','Winner of quarter-final 1'],'first leg uses expected home-away placeholder order');
   assert.deepEqual((await fixtureSides('27')).names,['Winner of quarter-final 3','Winner of quarter-final 4'],'second leg retains expected home-away placeholder order');
   assert.deepEqual((await fixtureSides('28')).names,['Winner of semifinal 1','Winner of semifinal 2'],'international final has readable semifinal winners');
-  const fixtureDetail=async id=>page.locator('#md-list .md-row:has(a.md-score[href="/matches/'+id+'"]) small').innerText();
+  const fixtureDetail=async id=>page.locator('#md-list .md-row a.md-score[href="/matches/'+id+'"]').getAttribute('aria-description');
+  assert.equal(await page.locator('#md-list .md-row > small').count(),0,'unresolved fixtures have no second row');
   assert.equal(await fixtureDetail('28'),'Neutral venue','neutral final does not redundantly show To be confirmed');
   assert.equal(await fixtureDetail('25'),'To be confirmed','unresolved non-neutral final still shows participant status');
   assert(!/playoff (89|512|611|710)\b/i.test(await page.locator('#md-list').innerText()),'never display encoded tie IDs');
@@ -375,6 +378,7 @@ export async function verifyMatchesDirectory(browser){
   };
   denseFixtures[2].status='scheduled';denseFixtures[2].result=null;
   denseFixtures[2].eventSummary=null;
+  denseFixtures[3].eventSummary={home:{goalsRecorded:false,redCardsRecorded:false,events:[]},away:{goalsRecorded:false,redCardsRecorded:false,events:[]}};
   let denseRequests=0;
   await dense.route('**/api/world',route=>route.fulfill({json:{world}}));
   await dense.route('**/api/matches?*',route=>{
@@ -395,11 +399,20 @@ export async function verifyMatchesDirectory(browser){
     const [home,away]=[...row.querySelectorAll('.md-team .md-logo')].map(e=>e.getBoundingClientRect());
     const blocks=[...row.querySelectorAll('.md-side>.md-team')].map(e=>e.getBoundingClientRect());
     const center=r=>r.y+r.height/2;
-    return {height:rect.height,track:[score.x,score.width,home.x,away.x],centers:blocks.map(b=>center(b)-center(score))};
+    const style=getComputedStyle(row),contentTop=rect.top+parseFloat(style.borderTopWidth)+parseFloat(style.paddingTop);
+    return {height:rect.height,track:[score.x,score.width,home.x,away.x],centers:blocks.map(b=>center(b)-center(score)),
+     gridRows:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
+     hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:center(score)-center(rect),topOffset:score.top-contentTop,
+     crests:[[home.width,home.height],[away.width,away.height]],
+     expectedCompactHeight:30+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
    }));
    assert.ok(eventGeometry[1].height>eventGeometry[0].height&&eventGeometry[1].height>eventGeometry[2].height,'event rows grow naturally '+width);
    assert.ok(eventGeometry.every(g=>g.track.every((n,i)=>Math.abs(n-eventGeometry[0].track[i])<1.5)),'all score and crest columns align '+width);
    assert.ok(eventGeometry.every(g=>g.centers.every(n=>Math.abs(n)<1.5)),'team headers and score share the same top line '+width);
+   assert.ok(eventGeometry.every(g=>g.gridRows===1&&g.children===3&&g.crests.every(size=>size.every(n=>Math.abs(n-30)<.1))),'one grid track and 30px crests '+width);
+   assert.ok(eventGeometry.filter(g=>!g.hasEvents).every(g=>Math.abs(g.centerOffset)<1.5&&Math.abs(g.height-g.expectedCompactHeight)<1.5),'event-free fixtures are vertically centered with no reserved footer '+width);
+   assert.ok(eventGeometry[1].hasEvents&&Math.abs(eventGeometry[1].topOffset)<1.5,'eventful fixture headers stay on the upper line '+width);
+   assert.ok(!eventGeometry[0].hasEvents&&!eventGeometry[2].hasEvents&&!eventGeometry[3].hasEvents,'0–0, scheduled and legacy missing events are all compact '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();
     return {frame:[frame.width,frame.height],art:[art.width,art.height],
@@ -413,6 +426,9 @@ export async function verifyMatchesDirectory(browser){
     logo.inset.every(v=>Math.abs(v-2)<.1)&&logo.overflow==='visible'&&logo.fit==='contain'),
     'all approved logos retain a centered 2px safety inset without clipping at '+width+'px: '+JSON.stringify(geometry));
   }
+  assert.equal(await dense.locator('.md-row .md-score[href="/matches/1000"]').textContent(),'0 – 0');
+  assert.equal(await dense.locator('.md-row .md-score[href="/matches/1002"]').textContent(),'—');
+  assert.match(await dense.locator('.md-row .md-score[href="/matches/1003"]').getAttribute('aria-description'),/Events not recorded/);
   const eventRow=dense.locator('.md-row:has(.md-score[href="/matches/1001"])');
   assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
@@ -432,8 +448,8 @@ export async function verifyMatchesDirectory(browser){
   for(const theme of ['light','dark']){
    await dense.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
    assert.equal(await eventRow.locator('.md-event-red').count(),1);
-   const markers=await eventRow.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>({size:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],color:getComputedStyle(n).color,painted:n.querySelector('svg')?.getBBox().width>0})));
-   assert.ok(markers.every(m=>m.size[0]===16&&m.size[1]===16&&m.painted));
+   const markers=await eventRow.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>({size:[n.getBoundingClientRect().width,n.getBoundingClientRect().height],svg:[n.querySelector('svg').getBoundingClientRect().width,n.querySelector('svg').getBoundingClientRect().height],color:getComputedStyle(n).color,painted:n.querySelector('svg')?.getBBox().width>0})));
+   assert.ok(markers.every(m=>[...m.size,...m.svg].every(v=>v===12)&&m.painted));
    assert.notEqual(markers[0].color,markers[2].color);
    await dense.waitForFunction(theme=>[...document.querySelectorAll('#md-list h2>.md-logo img')].length===16&&[...document.querySelectorAll('#md-list h2>.md-logo img')].every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg')),theme);
   }
